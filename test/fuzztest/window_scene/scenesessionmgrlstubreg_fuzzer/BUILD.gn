@@ -80,6 +80,7 @@ ohos_fuzztest("SceneSessionMgrLStubRegFuzzTest") {
     "dsoftbus:softbus_client",
     "eventhandler:libeventhandler",
     "ffrt:libffrt",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hicollie:libhicollie",
     "hilog:libhilog",
