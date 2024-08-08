@@ -31,7 +31,7 @@ group("window_scene") {
 group("test") {
   testonly = true
   deps = [
-    "test/unittest:unittest",
     "test/dms_unittest:unittest",
+    "test/unittest:unittest",
   ]
 }
