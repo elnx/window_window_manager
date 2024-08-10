@@ -100,7 +100,8 @@ const std::unordered_set<WindowType> INVALID_SYSTEM_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_INCOMING_CALL,
     WindowType::WINDOW_TYPE_BOOT_ANIMATION,
     WindowType::WINDOW_TYPE_FREEZE_DISPLAY,
-    WindowType::WINDOW_TYPE_PLACEHOLDER
+    WindowType::WINDOW_TYPE_PLACEHOLDER,
+    WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT
 };
 const std::unordered_set<WindowType> INVALID_SCB_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_WALLPAPER,
