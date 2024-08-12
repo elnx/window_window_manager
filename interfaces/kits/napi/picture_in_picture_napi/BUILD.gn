@@ -55,6 +55,7 @@ ohos_shared_library("pipwindow_napi") {
     "ace_engine:ace_xcomponent_controller",
     "c_utils:utils",
     "common_event_service:cesfwk_innerkits",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
