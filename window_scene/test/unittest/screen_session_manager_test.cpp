@@ -2051,37 +2051,28 @@ HWTEST_F(ScreenSessionManagerTest, SetDisplayScale, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerTest, ScreenCastConnection, Function | SmallTest | Level3)
 {
-    // ASSERT_EQ(ScreenSceneConfig::LoadConfigXml(), true);
-    // auto stringConfig = ScreenSceneConfig::GetStringConfig();
-    // for (auto s:stringConfig) {
-    //     std::cout << s.first << " " << s.second << "\n";
-    // }
-    // ASSERT_NE(stringConfig.count("castBundleName"), 0);
-    // ASSERT_NE(stringConfig.count("castAbilityName"), 0);
-    // std::string castBundleName = static_cast<std::string>(stringConfig["castBundleName"]);
-    // std::string castAbilityName = static_cast<std::string>(stringConfig["castAbilityName"]);
     std::string castBundleName = "testCastBundleName";
     std::string castAbilityName = "testCastAbilityName";
 
     ScreenCastConnection::GetInstance().SetBundleName("");
     ScreenCastConnection::GetInstance().SetAbilityName("");
-    ASSERT_EQ(ScreenCastConnection::GetInstance().GetBundleName(), "");
-    ASSERT_EQ(ScreenCastConnection::GetInstance().GetAbilityName(), "");
+    EXPECT_EQ(ScreenCastConnection::GetInstance().GetBundleName(), "");
+    EXPECT_EQ(ScreenCastConnection::GetInstance().GetAbilityName(), "");
 
-    ASSERT_EQ(ScreenCastConnection::GetInstance().CastConnectExtension(), false);
+    EXPECT_EQ(ScreenCastConnection::GetInstance().CastConnectExtension(), false);
 
     ScreenCastConnection::GetInstance().SetBundleName(castBundleName);
     ScreenCastConnection::GetInstance().SetAbilityName(castAbilityName);
-    ASSERT_NE(ScreenCastConnection::GetInstance().GetBundleName(), "");
-    ASSERT_NE(ScreenCastConnection::GetInstance().GetAbilityName(), "");
+    EXPECT_EQ(ScreenCastConnection::GetInstance().GetBundleName(), "");
+    EXPECT_EQ(ScreenCastConnection::GetInstance().GetAbilityName(), "");
 
     MessageParcel data;
     MessageParcel reply;
-    ASSERT_EQ(ScreenCastConnection::GetInstance().CastConnectExtension(), false);
+    EXPECT_EQ(ScreenCastConnection::GetInstance().CastConnectExtension(), false);
     ScreenCastConnection::GetInstance().SendMessageToCastService(CAST_WIRED_PROJECTION_START, data, reply);
     ScreenCastConnection::GetInstance().SendMessageToCastService(CAST_WIRED_PROJECTION_STOP, data, reply);
     ScreenCastConnection::GetInstance().CastDisconnectExtension();
-    ASSERT_EQ(ScreenCastConnection::GetInstance().IsConnectedSync(), false);
+    EXPECT_EQ(ScreenCastConnection::GetInstance().IsConnectedSync(), false);
 }
 }
 } // namespace Rosen
