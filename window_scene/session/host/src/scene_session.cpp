@@ -1274,7 +1274,7 @@ bool SceneSession::CheckGetAvoidAreaAvailable(AvoidAreaType type)
     WindowMode mode = GetWindowMode();
     WindowType winType = GetWindowType();
     std::string uiType = systemConfig_.uiType_;
-    if (WindowHelper::IsMainWindow(winType)) {
+    if (WindowHelper::IsMainWindow(winType) || winType == WindowType::WINDOW_TYPE_VOICE_INTERACTION) {
         if (mode == WindowMode::WINDOW_MODE_FLOATING && type != AvoidAreaType::TYPE_SYSTEM) {
             return false;
         }
