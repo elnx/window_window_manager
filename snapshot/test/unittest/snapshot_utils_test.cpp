@@ -550,6 +550,52 @@ HWTEST_F(SnapshotUtilsTest, ProcessDisplayId01, Function | SmallTest | Level3)
     displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
     ASSERT_EQ(true, SnapShotUtils::ProcessDisplayId(displayId, isDisplayIdSet));
 }
+
+/**
+ * @tc.name: ProcessArgs001
+ * @tc.desc: ProcessArgs test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, ProcessArgs001, Function | SmallTest | Level3)
+{
+    constexpr int ARGC = 0;
+    int testArgc = ARGC;
+    char *testArgv[ARGC] = {};
+    CmdArguments cmdArguments;
+    cmdArguments.fileName = "";
+    SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
+}
+
+/**
+ * @tc.name: ProcessArgs002
+ * @tc.desc: ProcessArgs test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, ProcessArgs002, Function | SmallTest | Level3)
+{
+    constexpr int ARGC = 1;
+    int testArgc = ARGC;
+    char *testArgv[ARGC] = {(char *)"-m"};
+    CmdArguments cmdArguments;
+    cmdArguments.fileName = "";
+    SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
+}
+
+/**
+ * @tc.name: ProcessArgs003
+ * @tc.desc: ProcessArgs test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, ProcessArgs003, Function | SmallTest | Level3)
+{
+    constexpr int ARGC = 10;
+    int testArgc = ARGC;
+    char *testArgv[ARGC] = {(char *)"-i", (char *)"0", (char *)"-w", (char *)"64", (char *)"-h", (char *)"64", (char *)"-f",
+        (char *)"/data/local/tmp/snapshot_display_test.jpeg", (char *)"-t", (char *)"jpeg"};
+    CmdArguments cmdArguments;
+    cmdArguments.fileName = "";
+    SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
