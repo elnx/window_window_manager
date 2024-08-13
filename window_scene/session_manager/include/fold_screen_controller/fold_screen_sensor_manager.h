@@ -55,6 +55,8 @@ public:
 
     void TriggerDisplaySwitch();
 
+    void SetUnregisterPosture(bool unregisterPosture);
+
 protected:
     FoldStatus GetCurrentState();
 
@@ -71,7 +73,7 @@ private:
 
     SensorUser hallUser {};
 
-    void notifyFoldAngleChanged(float foldAngle);
+    void NotifyFoldAngleChanged(float foldAngle);
 
     FoldScreenSensorManager();
 

@@ -45,7 +45,6 @@ namespace {
     constexpr int32_t SENSOR_SUCCESS = 0;
     constexpr int32_t POSTURE_INTERVAL = 100000000;
     constexpr uint16_t SENSOR_EVENT_FIRST_DATA = 0;
-    constexpr int32_t HALL_FOLDED_THRESHOLD = 0;
     constexpr float ACCURACY_ERROR_FOR_ALTA = 0.0001F;
     static float INWARD_HALF_FOLDED_MIN_THRESHOLD = static_cast<float>(system::GetIntParameter<int32_t>
         ("const.fold.half_folded_min_threshold", 85));
@@ -53,6 +52,7 @@ namespace {
         ("const.large_fold.half_folded_min_threshold", 25));
     constexpr float MINI_NOTIFY_FOLD_ANGLE = 0.5F;
     float oldFoldAngle = 0.0F;
+    bool unregisterPosture_ = false;
 } // namespace
 WM_IMPLEMENT_SINGLE_INSTANCE(FoldScreenSensorManager);
 
@@ -144,10 +144,10 @@ void FoldScreenSensorManager::HandlePostureData(const SensorEvent * const event)
     }
     TLOGD(WmsLogTag::DMS, "angle value in PostureData is: %{public}f.", globalAngle);
     sensorFoldStateManager_->HandleAngleChange(globalAngle, globalHall, foldScreenPolicy_);
-    notifyFoldAngleChanged(globalAngle);
+    NotifyFoldAngleChanged(globalAngle);
 }
 
-void FoldScreenSensorManager::notifyFoldAngleChanged(float foldAngle)
+void FoldScreenSensorManager::NotifyFoldAngleChanged(float foldAngle)
 {
     if (fabs(foldAngle - oldFoldAngle) < MINI_NOTIFY_FOLD_ANGLE) {
         return;
@@ -173,16 +173,16 @@ void FoldScreenSensorManager::HandleHallData(const SensorEvent * const event)
         return;
     }
     ExtHallData *extHallData = reinterpret_cast<ExtHallData *>(event[SENSOR_EVENT_FIRST_DATA].data);
-    uint16_t flag = (uint16_t)(*extHallData).flag;
+    uint16_t flag = static_cast<uint16_t>((*extHallData).flag);
     if (!(flag & (1 << 1))) {
         TLOGI(WmsLogTag::DMS, "NOT Support Extend Hall.");
         return;
     }
-    if (globalHall == (uint16_t)(*extHallData).hall) {
+    if (globalHall == static_cast<uint16_t>((*extHallData).hall)) {
         TLOGI(WmsLogTag::DMS, "Hall don't change, hall = %{public}u", globalHall);
         return;
     }
-    globalHall = (uint16_t)(*extHallData).hall;
+    globalHall = static_cast<uint16_t>((*extHallData).hall);
     if (globalHall == USHRT_MAX || std::isless(globalAngle, ANGLE_MIN_VAL) ||
         std::isgreater(globalAngle, ANGLE_MAX_VAL + ACCURACY_ERROR_FOR_ALTA)) {
         TLOGE(WmsLogTag::DMS, "Invalid value, hall value is: %{public}u, angle value is: %{public}f.",
@@ -190,10 +190,15 @@ void FoldScreenSensorManager::HandleHallData(const SensorEvent * const event)
         return;
     }
     TLOGI(WmsLogTag::DMS, "hall value is: %{public}u, angle value is: %{public}f", globalHall, globalAngle);
-    if (globalHall == HALL_FOLDED_THRESHOLD) {
+    if (unregisterPosture_) {
         globalAngle = ANGLE_MIN_VAL;
     }
     sensorFoldStateManager_->HandleHallChange(globalAngle, globalHall, foldScreenPolicy_);
+}
+
+void FoldScreenSensorManager::SetUnregisterPosture(bool unregisterPosture)
+{
+    unregisterPosture_ = unregisterPosture;
 }
 
 void FoldScreenSensorManager::RegisterApplicationStateObserver()
@@ -203,9 +208,9 @@ void FoldScreenSensorManager::RegisterApplicationStateObserver()
 
 void FoldScreenSensorManager::TriggerDisplaySwitch()
 {
-    TLOGI(WmsLogTag::DMS, "TriggerDisplaySwitch hall value is: %{public}u, angle value is: %{public}f",
+    TLOGI(WmsLogTag::DMS, "hall value is: %{public}u, angle value is: %{public}f",
         globalHall, globalAngle);
-    if (globalHall == HALL_FOLDED_THRESHOLD) {
+    if (unregisterPosture_) {
         globalAngle = ANGLE_MIN_VAL;
     } else {
         if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {

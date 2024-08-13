@@ -555,6 +555,7 @@ void ScreenSession::ReportNotifyModeChange(DisplayOrientation displayOrientation
 void ScreenSession::UpdateRotationAfterBoot(bool foldToExpand)
 {
     if (foldToExpand) {
+        TLOGI(WmsLogTag::DMS, "need rotation after boot");
         SensorRotationChange(currentSensorRotation_);
     }
 }
