@@ -111,5 +111,8 @@ FoldStatus SingleDisplaySensorFoldStateManager::GetNextFoldState(float angle, in
     return state;
 }
 
-void SingleDisplaySensorFoldStateManager::RegisterApplicationStateObserver() {}
+void SingleDisplaySensorFoldStateManager::RegisterApplicationStateObserver()
+{
+    TLOGI(WmsLogTag::DMS, "current application not support");
+}
 } // namespace OHOS::Rosen
