@@ -2146,6 +2146,7 @@ HWTEST_F(ScreenSessionManagerTest, ScreenCastConnection, Function | SmallTest | 
 
     MessageParcel data;
     MessageParcel reply;
+    ScreenCastConnection::GetInstance().CastConnectExtension();
     ScreenCastConnection::GetInstance().SendMessageToCastService(CAST_WIRED_PROJECTION_START, data, reply);
     ScreenCastConnection::GetInstance().SendMessageToCastService(CAST_WIRED_PROJECTION_STOP, data, reply);
     ScreenCastConnection::GetInstance().CastDisconnectExtension();
@@ -2444,6 +2445,127 @@ HWTEST_F(ScreenSessionManagerTest, GetCurrentScreenPhyBounds01, Function | Small
     ssm->GetCurrentScreenPhyBounds(phyWidth, phyHeight, isReset, screenId);
     ASSERT_FALSE(isReset);
 
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: SetClient
+ * @tc.desc: SetClient
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetClient, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    sptr<IScreenSessionManagerClient> client = nullptr;
+    ssm->SetClient(client);
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: SwitchUser
+ * @tc.desc: SwitchUser
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SwitchUser, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ssm->SwitchUser();
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: ScbClientDeathCallback
+ * @tc.desc: ScbClientDeathCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, ScbClientDeathCallback, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    int32_t deathScbPid = ssm->currentScbPId_;
+    ssm->currentScbPId_ = -1;     // INVALID_SCB_PID
+    ssm->ScbClientDeathCallback(deathScbPid);
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+
+    deathScbPid = ssm->currentScbPId_;
+    ssm->currentScbPId_ = 0;
+    ssm->ScbClientDeathCallback(deathScbPid);
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+
+    deathScbPid = 0;
+    ssm->currentScbPId_ = -1;     // INVALID_SCB_PID
+    ssm->ScbClientDeathCallback(deathScbPid);
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+
+    deathScbPid = 0;
+    ssm->currentScbPId_ = 0;
+    ssm->ScbClientDeathCallback(deathScbPid);
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: NotifyClientProxyUpdateFoldDisplayMode?
+ * @tc.desc: NotifyClientProxyUpdateFoldDisplayMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, NotifyClientProxyUpdateFoldDisplayMode, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    FoldDisplayMode displayMode = FoldDisplayMode::FULL;
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+    ssm->NotifyClientProxyUpdateFoldDisplayMode(displayMode);
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: OnScreenRotationLockedChange
+ * @tc.desc: OnScreenRotationLockedChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, OnScreenRotationLockedChange, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    bool isLocked = false;
+    ScreenId screenId = 1050;
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+    ssm->OnScreenRotationLockedChange(isLocked, screenId);
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: OnScreenOrientationChange
+ * @tc.desc: OnScreenOrientationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, OnScreenOrientationChange, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    float screenOrientation = 75.2f;
+    ScreenId screenId = 1050;
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+    ssm->OnScreenOrientationChange(screenOrientation, screenId);
+    ssm = nullptr;
+}
+
+/**
+ * @tc.name: OnSensorRotationChange
+ * @tc.desc: OnSensorRotationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, OnSensorRotationChange, Function | SmallTest | Level3)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    float screenOrientation = 75.2f;
+    ScreenId screenId = 1050;
+    ASSERT_EQ(ssm->clientProxy_, nullptr);
+    ssm->OnSensorRotationChange(screenOrientation, screenId);
     ssm = nullptr;
 }
 }
