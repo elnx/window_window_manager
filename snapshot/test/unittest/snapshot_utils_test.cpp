@@ -590,8 +590,8 @@ HWTEST_F(SnapshotUtilsTest, ProcessArgs003, Function | SmallTest | Level3)
 {
     constexpr int ARGC = 10;
     int testArgc = ARGC;
-    char *testArgv[ARGC] = {(char *)"-i", (char *)"0", (char *)"-w", (char *)"64", (char *)"-h", (char *)"64", (char *)"-f",
-        (char *)"/data/local/tmp/snapshot_display_test.jpeg", (char *)"-t", (char *)"jpeg"};
+    char *testArgv[ARGC] = {(char *)"-i", (char *)"0", (char *)"-w", (char *)"64", (char *)"-h", (char *)"64",
+        (char *)"-f", (char *)"/data/local/tmp/snapshot_display_test.jpeg", (char *)"-t", (char *)"jpeg"};
     CmdArguments cmdArguments;
     cmdArguments.fileName = "";
     SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
