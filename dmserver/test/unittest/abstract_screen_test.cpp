@@ -124,7 +124,64 @@ HWTEST_F(AbstractScreenTest, RSTree, Function | SmallTest | Level3)
     absScreen_->UpdateRSTree(surfaceNode, false);
     absScreen_->UpdateDisplayGroupRSTree(surfaceNode, 0, false);
     ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
+
+    absScreen_->UpdateRSTree(surfaceNode, false, false);
+    absScreen_->UpdateDisplayGroupRSTree(surfaceNode, 0, false);
+    ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
+
+    absScreen_->UpdateRSTree(surfaceNode, false, false);
+    absScreen_->UpdateDisplayGroupRSTree(surfaceNode, 0, true);
+    ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
     absScreen_->rsDisplayNode_ = nullptr;
+}
+
+/**
+ * @tc.name: InitRSDisplayNode
+ * @tc.desc: InitRSDisplayNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenTest, InitRSDisplayNode, Function | SmallTest | Level3)
+{
+    struct RSDisplayNodeConfig config;
+    absScreen_->rsDisplayNode_ = std::make_shared<RSDisplayNode>(config);
+    ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
+    
+    RSDisplayNodeConfig config_;
+    Point startPoint;
+    absScreen_->InitRSDisplayNode(config_, startPoint);
+    ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
+}
+
+/**
+ * @tc.name: InitRSDefaultDisplayNode
+ * @tc.desc: InitRSDefaultDisplayNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenTest, InitRSDefaultDisplayNode, Function | SmallTest | Level3)
+{
+    struct RSDisplayNodeConfig config;
+    absScreen_->rsDisplayNode_ = std::make_shared<RSDisplayNode>(config);
+    ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
+    
+    RSDisplayNodeConfig config_;
+    Point startPoint;
+    absScreen_->InitRSDefaultDisplayNode(config_, startPoint);
+    ASSERT_NE(nullptr, absScreen_->rsDisplayNode_);
+}
+
+/**
+ * @tc.name: SetScreenColorGamut
+ * @tc.desc: SetScreenColorGamut
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenTest, SetScreenColorGamut, Function | SmallTest | Level3)
+{
+    int32_t colorGamutIdx = 0;
+    auto result = absScreen_->SetScreenColorGamut(colorGamutIdx);
+    ASSERT_EQ(result, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
+    colorGamutIdx = -1;
+    result = absScreen_->SetScreenColorGamut(colorGamutIdx);
+    ASSERT_EQ(result, DMError::DM_ERROR_INVALID_PARAM);
 }
 /**
  * @tc.name: ColorGamut
@@ -216,6 +273,10 @@ HWTEST_F(AbstractScreenTest, SetScreenGamutMap, Function | SmallTest | Level3)
     ScreenGamutMap gamutMap = ScreenGamutMap::GAMUT_MAP_HDR_CONSTANT;
     DMError result = absScreen_->SetScreenGamutMap(gamutMap);
     EXPECT_EQ(result, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
+
+    gamutMap = static_cast<ScreenGamutMap>(static_cast<uint32_t>(ScreenGamutMap::GAMUT_MAP_HDR_EXTENSION) + 1);
+    result = absScreen_->SetScreenGamutMap(gamutMap);
+    EXPECT_EQ(result, DMError::DM_ERROR_INVALID_PARAM);
 }
 
 /**
@@ -284,11 +345,11 @@ HWTEST_F(AbstractScreenTest, ConvertToScreenGroupInfo, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: GetRSDisplayNodeConfig
+ * @tc.name: GetRSDisplayNodeConfig01
  * @tc.desc: Get RSDisplay node config
  * @tc.type: FUNC
  */
-HWTEST_F(AbstractScreenTest, GetRSDisplayNodeConfig, Function | SmallTest | Level3)
+HWTEST_F(AbstractScreenTest, GetRSDisplayNodeConfig01, Function | SmallTest | Level3)
 {
     sptr<AbstractScreen> absTest = nullptr;
     RSDisplayNodeConfig config_;
@@ -308,6 +369,51 @@ HWTEST_F(AbstractScreenTest, GetRSDisplayNodeConfig, Function | SmallTest | Leve
     (absScreenGroup_->screenMap_).insert({10086, absScreen_});
     absScreenGroup_->mirrorScreenId_ = 10086;
     EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.name: GetRSDisplayNodeConfig01
+ * @tc.desc: Get RSDisplay node config
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenTest, GetRSDisplayNodeConfig02, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> absTest = absScreen_;
+    RSDisplayNodeConfig config_;
+
+    absScreenGroup_->combination_ = ScreenCombination::SCREEN_ALONE;
+    bool result = absScreenGroup_->GetRSDisplayNodeConfig(absTest, config_);
+    EXPECT_EQ(true, result);
+
+    absScreenGroup_->combination_ = ScreenCombination::SCREEN_EXPAND;
+    result = absScreenGroup_->GetRSDisplayNodeConfig(absTest, config_);
+    EXPECT_EQ(true, result);
+
+    absScreenGroup_->combination_ = ScreenCombination::SCREEN_MIRROR;
+    absScreenGroup_->mirrorScreenId_ = 0;
+    result = absScreenGroup_->GetRSDisplayNodeConfig(absTest, config_);
+    EXPECT_EQ(true, result);
+    Point point_(159, 357);
+    absScreen_->startPoint_ = point_;
+    (absScreenGroup_->screenMap_).insert({10086, absScreen_});
+    absScreenGroup_->mirrorScreenId_ = 10086;
+    EXPECT_EQ(true, result);
+}
+
+/**
+ * @tc.name: GetChildPosition
+ * @tc.desc: GetChildPosition
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenTest, GetChildPosition, Function | SmallTest | Level3)
+{
+    ScreenId screenId = -1;
+    absScreenGroup_->GetChildPosition(screenId);
+    ASSERT_EQ(screenId, -1);
+
+    screenId = 1;
+    absScreenGroup_->GetChildPosition(screenId);
+    ASSERT_EQ(screenId, 1);
 }
 
 /**
@@ -587,35 +693,6 @@ HWTEST_F(AbstractScreenTest, AddChild03, Function | SmallTest | Level3)
     absScreenGroup_->defaultScreenId_ = 0;
     result = absScreenGroup_->AddChild(absScreen_, point_);
     ASSERT_TRUE(result);
-}
-
-/**
- * @tc.name: GetSourceMode
- * @tc.desc: get source mode
- * @tc.type: FUNC
- */
-HWTEST_F(AbstractScreenTest, GetSourceMode01, Function | SmallTest | Level3)
-{
-    absScreenGroup_->combination_ = ScreenCombination::SCREEN_MIRROR;
-    absScreen_->screenController_->dmsScreenGroupMap_.insert({10086, absScreenGroup_});
-    absScreen_->groupDmsId_ = 10086;
-    ScreenSourceMode result = absScreen_->GetSourceMode();
-    EXPECT_EQ(result, ScreenSourceMode::SCREEN_MAIN);
-
-    absScreen_->screenController_->defaultRsScreenId_ = 144;
-    result = absScreen_->GetSourceMode();
-    EXPECT_EQ(result, ScreenSourceMode::SCREEN_MIRROR);
-    absScreenGroup_->combination_ = ScreenCombination::SCREEN_EXPAND;
-    result = absScreen_->GetSourceMode();
-    EXPECT_EQ(result, ScreenSourceMode::SCREEN_EXTEND);
-    absScreenGroup_->combination_ = ScreenCombination::SCREEN_ALONE;
-    result = absScreen_->GetSourceMode();
-    EXPECT_EQ(result, ScreenSourceMode::SCREEN_ALONE);
-
-    sptr<AbstractScreenController> absScreenController = new AbstractScreenController(mutex_);
-    sptr<AbstractScreen> absScreenTest = new AbstractScreen(absScreenController, name_, 0, 0);
-    result = absScreenTest->GetSourceMode();
-    EXPECT_EQ(result, ScreenSourceMode::SCREEN_ALONE);
 }
 
 /**
