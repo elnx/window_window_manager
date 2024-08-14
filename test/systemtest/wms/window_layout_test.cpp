@@ -668,9 +668,6 @@ HWTEST_F(WindowLayoutTest, moveWindowTo05, Function | MediumTest | Level3)
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(sessionInfo, nullptr);
     ASSERT_NE(sceneSession, nullptr);
 
-    ASSERT_EQ(WMError::WM_OK, window->Create(abilityContext_, sceneSession));
-
-    window->property_->SetPersistentId(10002);
 
     Rect rectOld;
     Rect rectNow;
@@ -679,6 +676,7 @@ HWTEST_F(WindowLayoutTest, moveWindowTo05, Function | MediumTest | Level3)
     EXPECT_EQ(WMError::WM_OK, ret);
     ret = window->Show();
     EXPECT_EQ(WMError::WM_OK, ret);
+    window->property_->SetPersistentId(10002);
 
     rectOld = window->property_->GetWindowRect();
     ret = window->MoveTo(0, 0);
@@ -721,8 +719,6 @@ HWTEST_F(WindowLayoutTest, moveWindowTo06, Function | MediumTest | Level3)
     sptr<WindowSceneSessionImpl> window = new WindowSceneSessionImpl(option);
     ASSERT_NE(window, nullptr);
 
-    window->property_->SetPersistentId(10006);
-
     SessionInfo sessionInfo = { "bundleName_moveWindowTo06", "moduleName_moveWindowTo06", "abilityName_moveWindowTo06" };
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(sessionInfo, nullptr);
     ASSERT_NE(sceneSession, nullptr);
@@ -734,6 +730,7 @@ HWTEST_F(WindowLayoutTest, moveWindowTo06, Function | MediumTest | Level3)
     EXPECT_EQ(WMError::WM_OK, ret);
     ret = window->Show();
     EXPECT_EQ(WMError::WM_OK, ret);
+    window->property_->SetPersistentId(10006);
 
     rectOld = window->property_->GetWindowRect();
     ret = window->MoveTo(-500, -500);
@@ -784,8 +781,6 @@ HWTEST_F(WindowLayoutTest, moveWindowTo07, Function | MediumTest | Level3)
     sptr<WindowSceneSessionImpl> window = new WindowSceneSessionImpl(option);
     ASSERT_NE(window, nullptr);
 
-    window->property_->SetPersistentId(10007);
-
     SessionInfo sessionInfo = { "bundleName_moveWindowTo07", "moduleName_moveWindowTo07", "abilityName_moveWindowTo07" };
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(sessionInfo, nullptr);
     ASSERT_NE(sceneSession, nullptr);
@@ -797,6 +792,7 @@ HWTEST_F(WindowLayoutTest, moveWindowTo07, Function | MediumTest | Level3)
     EXPECT_EQ(WMError::WM_OK, ret);
     ret = window->Show();
     EXPECT_EQ(WMError::WM_OK, ret);
+    window->property_->SetPersistentId(10007);
 
     rectOld = window->property_->GetWindowRect();
     ret = window->MoveTo(-500, -500);
