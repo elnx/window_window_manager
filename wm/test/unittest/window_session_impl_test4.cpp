@@ -1106,6 +1106,81 @@ HWTEST_F(WindowSessionImplTest4, SetAPPWindowIcon, Function | SmallTest | Level2
     icon = nullptr;
     ASSERT_EQ(window->SetAPPWindowIcon(icon), WMError::WM_ERROR_NULLPTR);
 }
+
+/**
+ * @tc.name: GetAppForceLandscapeConfig01
+ * @tc.desc: GetAppForceLandscapeConfig
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest4, GetAppForceLandscapeConfig01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    SSERT_NE(option, nullptr);
+    ption->SetWindowName("GetAppForceLandscapeConfig01");
+    ptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    SSERT_NE(window, nullptr);
+    SSERT_NE(window->property_, nullptr);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    AppForceLandscapeConfig config = {};
+    window->GetAppForceLandscapeConfig(config);
+    window->hostSession_ = nullptr;
+    WMError res = window->GetAppForceLandscapeConfig(config);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW));
+}
+
+/**
+ * @tc.name: UpdatePiPControlStatus01
+ * @tc.desc: UpdatePiPControlStatus
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest4, UpdatePiPControlStatus01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    SSERT_NE(option, nullptr);
+    ption->SetWindowName("UpdatePiPControlStatus01");
+    ptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    SSERT_NE(window, nullptr);
+    SSERT_NE(window->property_, nullptr);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    auto controlType = PipControlType::VIDEO_PLAY_PAUSE;
+    auto status = PipControlStatus::ENABLED;
+    window->UpdatePiPControlStatus(controlType,status);
+    window->hostSession_ = nullptr;
+    window->UpdatePiPControlStatus(controlType,status);
+}
+
+/**
+ * @tc.name: NotifyWindowVisibility01
+ * @tc.desc: NotifyWindowVisibility
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest4, NotifyWindowVisibility01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    SSERT_NE(option, nullptr);
+    ption->SetWindowName("NotifyWindowVisibility01");
+    ptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    SSERT_NE(window, nullptr);
+    SSERT_NE(window->property_, nullptr);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->NotifyWindowVisibility(false);
+    sptr<IWindowVisibilityChangedListener> listener = new IWindowVisibilityChangedListener();
+    window->RegisterWindowVisibilityChangeListener(listener);
+    window->NotifyWindowVisibility(false);
+    window->UnregisterWindowVisibilityChangeListener(listener);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
