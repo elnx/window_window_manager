@@ -38,15 +38,18 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, float angl
     sptr<FoldScreenPolicy> foldScreenPolicy)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (foldScreenPolicy == nullptr) {
+        TLOGE(WmsLogTag::DMS, "foldScreenPolicy is null");
+        return;
+    }
     if (nextState == FoldStatus::UNKNOWN) {
-        WLOGFW("fold state is UNKNOWN");
+        TLOGE(WmsLogTag::DMS, "fold state is UNKNOWN");
         return;
     }
+    TLOGI(WmsLogTag::DMS, "current state: %{public}d, next state: %{public}d.", mState_, nextState);
     if (mState_ == nextState) {
-        WLOGFI("fold state doesn't change, foldState = %{public}d.", mState_);
         return;
     }
-    WLOGFI("current state: %{public}d, next state: %{public}d.", mState_, nextState);
     ReportNotifyFoldStatusChange((int32_t)mState_, (int32_t)nextState, angle);
 
     NotifyReportFoldStatusToScb(mState_, nextState, angle);
@@ -89,7 +92,10 @@ void SensorFoldStateManager::ClearState(sptr<FoldScreenPolicy> foldScreenPolicy)
     foldScreenPolicy->ClearState();
 }
 
-void SensorFoldStateManager::RegisterApplicationStateObserver() {}
+void SensorFoldStateManager::RegisterApplicationStateObserver()
+{
+    TLOGI(WmsLogTag::DMS, "current application not support");
+}
 
 
 void SensorFoldStateManager::NotifyReportFoldStatusToScb(FoldStatus currentStatus, FoldStatus nextStatus,
