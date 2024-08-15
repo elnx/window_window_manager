@@ -876,6 +876,12 @@ HWTEST_F(SceneSessionTest5, SetPrivacyMode, Function | SmallTest | Level2)
     session->SetPrivacyMode(true);
     session->SetSessionProperty(nullptr);
     session->SetPrivacyMode(true);
+
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    EXPECT_NE(property, nullptr);
+    property->SetPrivacyMode(true);
+    session->SetSessionProperty(property);
+    session->SetPrivacyMode(true);
 }
 
 /**
@@ -1057,11 +1063,21 @@ HWTEST_F(SceneSessionTest5, HandleActionUpdateSetBrightness, Function | SmallTes
     EXPECT_EQ(WMError::WM_OK, res);
 
     info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    info.isSystem_ = false;
     sptr<SceneSession> session1 = sptr<SceneSession>::MakeSptr(info, nullptr);
-    session1->SetSessionState(SessionState::STATE_CONNECT);
     res = session1->HandleActionUpdateSetBrightness(property, session1, action);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_SESSION, res);
+
+    info.isSystem_ = false;
+    sptr<SceneSession> session2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session2->SetSessionState(SessionState::STATE_CONNECT);
+    res = session2->HandleActionUpdateSetBrightness(property, session2, action);
     EXPECT_EQ(WMError::WM_OK, res);
+
+    sptr<SceneSession> session3 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session3->SetSessionState(SessionState::STATE_CONNECT);
+    property->SetBrightness(1.0);
+    res = session3->HandleActionUpdateSetBrightness(property, session3, action);
+    EXPECT_EQ(session3->GetBrightness(), 1.0);
 }
 
 /**
@@ -1120,6 +1136,112 @@ HWTEST_F(SceneSessionTest5, SetUniqueDensityDpi, Function | SmallTest | Level2)
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, session->SetUniqueDensityDpi(true, 641));
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, session->SetUniqueDensityDpi(false, 79));
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, session->SetUniqueDensityDpi(false, 641));
+
+    session->sessionStage_ = new SessionStageMocker();
+    EXPECT_NE(nullptr, session->sessionStage_);
+    EXPECT_EQ(WMError::WM_OK, session->SetUniqueDensityDpi(false, 641));
+}
+
+/**
+ * @tc.name: HandleUpdatePropertyByAction02
+ * @tc.desc: HandleUpdatePropertyByAction02 function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, HandleUpdatePropertyByAction02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleUpdatePropertyByAction";
+    info.bundleName_ = "HandleUpdatePropertyByAction";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_RECT;
+    auto res = session->HandleUpdatePropertyByAction(nullptr, nullptr, action);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, res);
+    res = session->HandleUpdatePropertyByAction(nullptr, session, action);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, res);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    res = session->HandleUpdatePropertyByAction(property, session, action);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, res);
+    action = WSPropertyChangeAction::ACTION_UPDATE_FLAGS;
+    res = session->HandleUpdatePropertyByAction(property, session, action);
+    EXPECT_EQ(WMError::WM_OK, res);
+}
+
+/**
+ * @tc.name: HandleActionUpdateModeSupportInfo
+ * @tc.desc: HandleActionUpdateModeSupportInfo function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, HandleActionUpdateModeSupportInfo, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleActionUpdateModeSupportInfo";
+    info.bundleName_ = "HandleActionUpdateModeSupportInfo";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(session, nullptr);
+    sptr<SceneSession> session2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(session2, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->isSystemCalling_ = true;
+    ASSERT_NE(session, nullptr);
+    session->SetSessionProperty(nullptr);
+    ASSERT_EQ(WMError::WM_OK, session->HandleActionUpdateModeSupportInfo(property, session2,
+        WSPropertyChangeAction::ACTION_UPDATE_RECT));
+
+    property->isSystemCalling_ = false;
+    session->SetSessionProperty(property);
+    ASSERT_EQ(WMError::WM_ERROR_NOT_SYSTEM_APP, session->HandleActionUpdateModeSupportInfo(property, session2,
+        WSPropertyChangeAction::ACTION_UPDATE_RECT));
+}
+
+/**
+ * @tc.name: UpdateUIParam
+ * @tc.desc: UpdateUIParam function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, UpdateUIParam, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateUIParam";
+    info.bundleName_ = "UpdateUIParam";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(session, nullptr);
+    session->isFocused_ = true;
+    session->isVisible_ = true;
+    uint32_t res = session->UpdateUIParam();
+    ASSERT_EQ(1, res);
+}
+
+/**
+ * @tc.name: UpdateVisibilityInner
+ * @tc.desc: UpdateVisibilityInner function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, UpdateVisibilityInner, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateVisibilityInner";
+    info.bundleName_ = "UpdateVisibilityInner";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(session, nullptr);
+    session->isVisible_ = true;
+    ASSERT_EQ(false, session->UpdateVisibilityInner(true));
+}
+
+/**
+ * @tc.name: UpdateInteractiveInner
+ * @tc.desc: UpdateInteractiveInner function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, UpdateInteractiveInner, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateInteractiveInner";
+    info.bundleName_ = "UpdateInteractiveInner";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(session, nullptr);
+    session->foregroundInteractiveStatus_.store(true);
+    ASSERT_EQ(false, session->UpdateInteractiveInner(true));
+    ASSERT_EQ(true, session->UpdateInteractiveInner(false));
 }
 
 /**
@@ -1226,6 +1348,58 @@ HWTEST_F(SceneSessionTest5, HandleActionUpdateTurnScreenOn, Function | SmallTest
     res = session->HandleActionUpdateTurnScreenOn(
         property, session_, WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON);
     EXPECT_EQ(res, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: HandleActionUpdatePrivacyMode1
+ * @tc.desc: HandleActionUpdatePrivacyMode1
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, HandleActionUpdatePrivacyMode1, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleActionUpdatePrivacyMode1";
+    info.bundleName_ = "HandleActionUpdatePrivacyMode1";
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_MAIN_WINDOW_BASE);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(session, nullptr);
+    EXPECT_NE(session->property_, nullptr);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    session->surfaceNode_ = surfaceNode;
+    session->property_->SetPrivacyMode(false);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetPrivacyMode(true);
+    auto res =
+        session->HandleActionUpdatePrivacyMode(property, session, WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE);
+    EXPECT_EQ(WMError::WM_OK, res);
+    EXPECT_EQ(true, session->property_->GetPrivacyMode());
+}
+
+/**
+ * @tc.name: HandleActionUpdatePrivacyMode2
+ * @tc.desc: HandleActionUpdatePrivacyMode2
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, HandleActionUpdatePrivacyMode2, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "HandleActionUpdatePrivacyMode2";
+    info.bundleName_ = "HandleActionUpdatePrivacyMode2";
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_MAIN_WINDOW_BASE);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(session, nullptr);
+    EXPECT_NE(session->property_, nullptr);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    session->surfaceNode_ = surfaceNode;
+    session->property_->SetPrivacyMode(true);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetPrivacyMode(false);
+    auto res =
+        session->HandleActionUpdatePrivacyMode(property, session, WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE);
+    EXPECT_EQ(WMError::WM_OK, res);
+    EXPECT_EQ(false, session->property_->GetPrivacyMode());
 }
 
 }

@@ -1619,6 +1619,10 @@ HWTEST_F(WindowSessionTest2, NotifyCloseExistPipWindow, Function | SmallTest | L
     ManagerState key = ManagerState{0};
     session_->GetStateFromManager(key);
     session_->NotifyUILostFocus();
+
+    session_->lostFocusFunc_ = []() {};
+    session_->NotifyUILostFocus();
+
     session_->SetSystemSceneBlockingFocus(true);
     session_->GetBlockingFocus();
     session_->sessionStage_ = mockSessionStage;
@@ -1928,6 +1932,35 @@ HWTEST_F(WindowSessionTest2, ShouldCreateDetectTaskInRecent, Function | SmallTes
     ASSERT_EQ(ret, false);
     ret = session_->ShouldCreateDetectTaskInRecent(false, false, false);
     ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: CreateWindowStateDetectTask
+ * @tc.desc: CreateWindowStateDetectTask Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest2, CreateWindowStateDetectTask, Function | SmallTest | Level2)
+{
+    auto isScreenLockedCallback = [this]() { return ssm_->IsScreenLocked(); };
+    session_->RegisterIsScreenLockedCallback(isScreenLockedCallback);
+    session_->SetSessionState(SessionState::STATE_CONNECT);
+    bool isAttach = true;
+    session_->CreateWindowStateDetectTask(isAttach, WindowMode::WINDOW_MODE_UNDEFINED);
+    ASSERT_EQ(isAttach, true);
+
+    session_->handler_ = nullptr;
+    session_->CreateWindowStateDetectTask(false, WindowMode::WINDOW_MODE_UNDEFINED);
+    ASSERT_EQ(session_->handler_, nullptr);
+}
+
+/**
+ * @tc.name: SetOffset01
+ * @tc.desc: SetOffset Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest2, SetOffset01, Function | SmallTest | Level2)
+{
+    session_->SetOffset(0, 0);
 }
 }
 } // namespace Rosen

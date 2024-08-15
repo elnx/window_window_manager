@@ -1211,6 +1211,12 @@ HWTEST_F(WindowSessionImplTest, RegisterListener02, Function | SmallTest | Level
     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
     res = window->UnregisterSubWindowCloseListeners(listener10);
     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+
+    sptr<ISwitchFreeMultiWindowListener> listener11 = nullptr;
+    res = window->RegisterSwitchFreeMultiWindowListener(listener11);
+    ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+    res = window->UnregisterSwitchFreeMultiWindowListener(listener11);
+    ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterListener02 end";
 }
@@ -1720,6 +1726,9 @@ HWTEST_F(WindowSessionImplTest, Notify02, Function | SmallTest | Level2)
     window->NotifySubWindowClose(terminateCloseProcess);
     ASSERT_EQ(terminateCloseProcess, false);
 
+    bool enable = false;
+    window->NotifySwitchFreeMultiWindow(enable);
+
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplTest: Notify02 end";
 }
@@ -1888,6 +1897,22 @@ HWTEST_F(WindowSessionImplTest, SetUniqueVirtualPixelRatio, Function | SmallTest
     ASSERT_NE(window, nullptr);
     window->SetUniqueVirtualPixelRatio(true, 3.25f);
     window->SetUniqueVirtualPixelRatio(false, 3.25f);
+}
+
+/**
+ * @tc.name: SetParentExtensionWindow
+ * @tc.desc: SetParentExtensionWindow Test
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest, SetParentExtensionWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetParentExtensionWindow");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<WindowSessionImpl> parentWindow = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    window->SetParentExtensionWindow(parentWindow);
+    EXPECT_EQ(window->parentExtensionWindow_, sptr<Window>(parentWindow));
 }
 }
 } // namespace Rosen

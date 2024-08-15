@@ -48,7 +48,8 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest7::ssm_ = nullptr;
 
 bool SceneSessionManagerTest7::gestureNavigationEnabled_ = true;
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest7::callbackFunc_ = [](bool enable) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest7::callbackFunc_ = [](bool enable,
+    const std::string& bundleName) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -565,6 +566,685 @@ HWTEST_F(SceneSessionManagerTest7, GetAllSessionDumpInfo01, Function | SmallTest
     sceneSession->isVisible_ = false;
     ret = ssm_->GetAllSessionDumpInfo(dumpInfo);
     EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: UpdateNormalSessionAvoidArea
+ * @tc.desc: UpdateNormalSessionAvoidArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UpdateNormalSessionAvoidArea, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "UpdateNormalSessionAvoidArea";
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    int32_t persistentId = 1;
+    bool needUpdate = true;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->avoidAreaListenerSessionSet_.clear();
+    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
+    sceneSession->isVisible_ = false;
+    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
+}
+
+/**
+ * @tc.name: UpdateNormalSessionAvoidArea01
+ * @tc.desc: UpdateNormalSessionAvoidArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UpdateNormalSessionAvoidArea01, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "UpdateNormalSessionAvoidArea01";
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    int32_t persistentId = 1;
+    bool needUpdate = true;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->avoidAreaListenerSessionSet_.clear();
+    ssm_->avoidAreaListenerSessionSet_.insert(persistentId);
+    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
+    sceneSession = nullptr;
+    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
+}
+
+/**
+ * @tc.name: UnregisterWindowManagerAgent
+ * @tc.desc: UnregisterWindowManagerAgent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UnregisterWindowManagerAgent, Function | SmallTest | Level3)
+{
+    WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR;
+    sptr<IWindowManagerAgent> windowManagerAgent = nullptr;
+    ASSERT_NE(nullptr, ssm_);
+    auto ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
+    type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE;
+    ret = ssm_->UnregisterWindowManagerAgent(type, windowManagerAgent);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: FindSessionByAffinity
+ * @tc.desc: FindSessionByAffinity
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, FindSessionByAffinity, Function | SmallTest | Level3)
+{
+    std::string affinity = "";
+    ASSERT_NE(nullptr, ssm_);
+    auto ret = ssm_->FindSessionByAffinity(affinity);
+    EXPECT_EQ(ret, nullptr);
+    affinity = "Test";
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "FindSessionByAffinity";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->SetCollaboratorType(CollaboratorType::DEFAULT_TYPE);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ret = ssm_->FindSessionByAffinity(affinity);
+    EXPECT_EQ(ret, nullptr);
+    sceneSession->SetCollaboratorType(CollaboratorType::OTHERS_TYPE);
+    sceneSession->sessionInfo_.sessionAffinity = "Test";
+    ret = ssm_->FindSessionByAffinity(affinity);
+    EXPECT_EQ(ret, sceneSession);
+}
+
+/**
+ * @tc.name: FindSessionByAffinity01
+ * @tc.desc: FindSessionByAffinity
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, FindSessionByAffinity01, Function | SmallTest | Level3)
+{
+    std::string affinity = "Test";
+    sptr<SceneSession> sceneSession = nullptr;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    auto ret = ssm_->FindSessionByAffinity(affinity);
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.name: ProcessUpdateRotationChange01
+ * @tc.desc: ProcessUpdateRotationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessUpdateRotationChange01, Function | SmallTest | Level3)
+{
+    DisplayId defaultDisplayId = 0;
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    ASSERT_NE(nullptr, displayInfo);
+    std::map<DisplayId, sptr<DisplayInfo>> displayInfoMap;
+    DisplayStateChangeType type = DisplayStateChangeType::BEFORE_SUSPEND;
+    sptr<SceneSession> sceneSession = nullptr;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->ProcessUpdateRotationChange(defaultDisplayId, displayInfo, displayInfoMap, type);
+}
+
+/**
+ * @tc.name: ProcessUpdateRotationChange02
+ * @tc.desc: ProcessUpdateRotationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessUpdateRotationChange02, Function | SmallTest | Level3)
+{
+    DisplayId defaultDisplayId = 0;
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    ASSERT_NE(nullptr, displayInfo);
+    std::map<DisplayId, sptr<DisplayInfo>> displayInfoMap;
+    DisplayStateChangeType type = DisplayStateChangeType::BEFORE_SUSPEND;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "UpdateAvoidArea";
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    sceneSession->SetSessionState(SessionState::STATE_INACTIVE);
+    WSRectF bounds = { 0, 0, 0, 0 };
+    sceneSession->SetBounds(bounds);
+    displayInfo->width_ = 0;
+    displayInfo->height_ = 0;
+    sceneSession->SetRotation(Rotation::ROTATION_0);
+    displayInfo->SetRotation(Rotation::ROTATION_90);
+    ssm_->ProcessUpdateRotationChange(defaultDisplayId, displayInfo, displayInfoMap, type);
+    displayInfo->height_ = 1;
+    ssm_->ProcessUpdateRotationChange(defaultDisplayId, displayInfo, displayInfoMap, type);
+    displayInfo->width_ = 1;
+    ssm_->ProcessUpdateRotationChange(defaultDisplayId, displayInfo, displayInfoMap, type);
+}
+
+/**
+ * @tc.name: SetSkipSelfWhenShowOnVirtualScreen
+ * @tc.desc: SetSkipSelfWhenShowOnVirtualScreen
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetSkipSelfWhenShowOnVirtualScreen, Function | SmallTest | Level3)
+{
+    uint64_t surfaceNodeId = 0;
+    bool isSkip = true;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->skipSurfaceNodeIds_.clear();
+    ssm_->SetSkipSelfWhenShowOnVirtualScreen(surfaceNodeId, isSkip);
+    ssm_->skipSurfaceNodeIds_.push_back(surfaceNodeId);
+    ssm_->SetSkipSelfWhenShowOnVirtualScreen(surfaceNodeId, isSkip);
+}
+
+/**
+ * @tc.name: SetSkipSelfWhenShowOnVirtualScreen01
+ * @tc.desc: SetSkipSelfWhenShowOnVirtualScreen
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, SetSkipSelfWhenShowOnVirtualScreen01, Function | SmallTest | Level3)
+{
+    uint64_t surfaceNodeId = 0;
+    bool isSkip = false;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->skipSurfaceNodeIds_.clear();
+    ssm_->SetSkipSelfWhenShowOnVirtualScreen(surfaceNodeId, isSkip);
+    ssm_->skipSurfaceNodeIds_.push_back(surfaceNodeId);
+    ssm_->SetSkipSelfWhenShowOnVirtualScreen(surfaceNodeId, isSkip);
+}
+
+/**
+ * @tc.name: GetMainWindowInfos
+ * @tc.desc: GetMainWindowInfos
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetMainWindowInfos, Function | SmallTest | Level3)
+{
+    int32_t topNum = 1;
+    std::vector<MainWindowInfo> topNInfo;
+    topNInfo.clear();
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "GetMainWindowInfos";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession->property_);
+    sceneSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    auto ret = ssm_->GetMainWindowInfos(topNum, topNInfo);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    sceneSession->isVisible_ = false;
+    ret = ssm_->GetMainWindowInfos(topNum, topNInfo);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    ret = ssm_->GetMainWindowInfos(topNum, topNInfo);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    sceneSession->isVisible_ = true;
+    ret = ssm_->GetMainWindowInfos(topNum, topNInfo);
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: WindowLayerInfoChangeCallback
+ * @tc.desc: WindowLayerInfoChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, WindowLayerInfoChangeCallback, Function | SmallTest | Level3)
+{
+    std::shared_ptr<RSOcclusionData> occlusiontionData = nullptr;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->WindowLayerInfoChangeCallback(occlusiontionData);
+    VisibleData visibleData;
+    visibleData.push_back(std::make_pair(0, WINDOW_LAYER_INFO_TYPE::ALL_VISIBLE));
+    visibleData.push_back(std::make_pair(1, WINDOW_LAYER_INFO_TYPE::SEMI_VISIBLE));
+    visibleData.push_back(std::make_pair(2, WINDOW_LAYER_INFO_TYPE::INVISIBLE));
+    visibleData.push_back(std::make_pair(3, WINDOW_LAYER_INFO_TYPE::WINDOW_LAYER_DYNAMIC_STATUS));
+    visibleData.push_back(std::make_pair(4, WINDOW_LAYER_INFO_TYPE::WINDOW_LAYER_STATIC_STATUS));
+    visibleData.push_back(std::make_pair(5, WINDOW_LAYER_INFO_TYPE::WINDOW_LAYER_UNKNOWN_TYPE));
+    occlusiontionData = std::make_shared<RSOcclusionData>(visibleData);
+    ASSERT_NE(nullptr, occlusiontionData);
+    ssm_->WindowLayerInfoChangeCallback(occlusiontionData);
+}
+
+/**
+ * @tc.name: NotifySessionMovedToFront
+ * @tc.desc: NotifySessionMovedToFront
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 1;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "GetMainWindowInfos";
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
+    sceneSession->sessionInfo_.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    ASSERT_NE(nullptr, sceneSession->sessionInfo_.abilityInfo);
+    sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = false;
+    ssm_->sceneSessionMap_.insert(std::make_pair(persistentId, sceneSession));
+    ssm_->NotifySessionMovedToFront(persistentId);
+    sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = true;
+    ssm_->NotifySessionMovedToFront(persistentId);
+    sceneSession->sessionInfo_.abilityInfo = nullptr;
+    ssm_->NotifySessionMovedToFront(persistentId);
+    sceneSession->sessionInfo_.isSystem_ = true;
+    ssm_->NotifySessionMovedToFront(persistentId);
+    ssm_->listenerController_ = nullptr;
+    ssm_->NotifySessionMovedToFront(persistentId);
+}
+
+/**
+ * @tc.name: ProcessVirtualPixelRatioChange02
+ * @tc.desc: ProcessVirtualPixelRatioChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessVirtualPixelRatioChange02, Function | SmallTest | Level3)
+{
+    DisplayId defaultDisplayId = 0;
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    std::map<DisplayId, sptr<DisplayInfo>> displayInfoMap;
+    DisplayStateChangeType type = DisplayStateChangeType::BEFORE_SUSPEND;
+    ASSERT_NE(nullptr, displayInfo);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessVirtualPixelRatioChange02";
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    sptr<SceneSession> sceneSession1 = nullptr;
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
+    ssm_->ProcessVirtualPixelRatioChange(defaultDisplayId, displayInfo, displayInfoMap, type);
+}
+
+/**
+ * @tc.name: ProcessVirtualPixelRatioChange03
+ * @tc.desc: ProcessVirtualPixelRatioChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessVirtualPixelRatioChange03, Function | SmallTest | Level3)
+{
+    DisplayId defaultDisplayId = 0;
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    std::map<DisplayId, sptr<DisplayInfo>> displayInfoMap;
+    DisplayStateChangeType type = DisplayStateChangeType::BEFORE_SUSPEND;
+    ASSERT_NE(nullptr, displayInfo);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessVirtualPixelRatioChange03";
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession1);
+    sceneSession1->SetSessionState(SessionState::STATE_ACTIVE);
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession2);
+    sceneSession2->SetSessionState(SessionState::STATE_INACTIVE);
+    ssm_->sceneSessionMap_.insert(std::make_pair(3, sceneSession2));
+    ssm_->ProcessVirtualPixelRatioChange(defaultDisplayId, displayInfo, displayInfoMap, type);
+}
+
+/**
+ * @tc.name: ProcessBackEvent01
+ * @tc.desc: ProcessBackEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent01, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessBackEvent01";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->focusedSessionId_ = 1;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->needBlockNotifyFocusStatusUntilForeground_ = true;
+    auto ret = ssm_->ProcessBackEvent();
+    EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ProcessBackEvent02
+ * @tc.desc: ProcessBackEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent02, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessBackEvent02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->sessionInfo_.isSystem_ = true;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->focusedSessionId_ = 1;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
+    ssm_->rootSceneProcessBackEventFunc_ = nullptr;
+    auto ret = ssm_->ProcessBackEvent();
+    EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ProcessBackEvent03
+ * @tc.desc: ProcessBackEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent03, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessBackEvent03";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->sessionInfo_.isSystem_ = true;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->focusedSessionId_ = 1;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
+    RootSceneProcessBackEventFunc func = [](){};
+    ssm_->rootSceneProcessBackEventFunc_ = func;
+    ASSERT_NE(nullptr, ssm_->rootSceneProcessBackEventFunc_);
+    auto ret = ssm_->ProcessBackEvent();
+    EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ProcessBackEvent02
+ * @tc.desc: ProcessBackEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent04, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessBackEvent04";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->sessionInfo_.isSystem_ = false;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->focusedSessionId_ = 1;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
+    ssm_->rootSceneProcessBackEventFunc_ = nullptr;
+    auto ret = ssm_->ProcessBackEvent();
+    EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ProcessBackEvent05
+ * @tc.desc: ProcessBackEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent05, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "ProcessBackEvent03";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->sessionInfo_.isSystem_ = false;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->focusedSessionId_ = 1;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
+    RootSceneProcessBackEventFunc func = [](){};
+    ssm_->rootSceneProcessBackEventFunc_ = func;
+    ASSERT_NE(nullptr, ssm_->rootSceneProcessBackEventFunc_);
+    auto ret = ssm_->ProcessBackEvent();
+    EXPECT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: GetWindowVisibilityChangeInfo
+ * @tc.desc: GetWindowVisibilityChangeInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, GetWindowVisibilityChangeInfo, Function | SmallTest | Level3)
+{
+    std::vector<std::pair<uint64_t, WindowVisibilityState>> currVisibleData;
+    currVisibleData.emplace_back(2, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    currVisibleData.emplace_back(4, WindowVisibilityState::WINDOW_LAYER_STATE_MAX);
+    currVisibleData.emplace_back(5, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
+    currVisibleData.emplace_back(7, WindowVisibilityState::WINDOW_LAYER_STATE_MAX);
+    currVisibleData.emplace_back(9, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->lastVisibleData_.emplace_back(1, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    ssm_->lastVisibleData_.emplace_back(4, WindowVisibilityState::WINDOW_VISIBILITY_STATE_PARTICALLY_OCCLUSION);
+    ssm_->lastVisibleData_.emplace_back(5, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
+    ssm_->lastVisibleData_.emplace_back(6, WindowVisibilityState::WINDOW_LAYER_STATE_MAX);
+    ssm_->GetWindowVisibilityChangeInfo(currVisibleData);
+}
+
+/**
+ * @tc.name: UpdateAvoidArea
+ * @tc.desc: UpdateAvoidArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UpdateAvoidArea, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 0;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    ssm_->UpdateAvoidArea(persistentId);
+}
+
+/**
+ * @tc.name: UpdateAvoidArea01
+ * @tc.desc: UpdateAvoidArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UpdateAvoidArea01, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 0;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    ssm_->UpdateAvoidArea(persistentId);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "UpdateAvoidArea01";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession->property_);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    ssm_->sceneSessionMap_.insert(std::make_pair(persistentId, sceneSession));
+    ssm_->UpdateAvoidArea(persistentId);
+}
+
+/**
+ * @tc.name: UpdateAvoidArea02
+ * @tc.desc: UpdateAvoidArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UpdateAvoidArea02, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 0;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.clear();
+    ssm_->UpdateAvoidArea(persistentId);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "UpdateAvoidArea02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession->property_);
+    sceneSession->property_->SetWindowType(WindowType::APP_WINDOW_BASE);
+    ssm_->sceneSessionMap_.insert(std::make_pair(persistentId, sceneSession));
+    ssm_->UpdateAvoidArea(persistentId);
+}
+
+/**
+ * @tc.name: NotifySessionMovedToFront01
+ * @tc.desc: NotifySessionMovedToFront
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront01, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 1;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "NotifySessionMovedToFront01";
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
+    sceneSession->sessionInfo_.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    ASSERT_NE(nullptr, sceneSession->sessionInfo_.abilityInfo);
+    sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = true;
+    ssm_->sceneSessionMap_.insert(std::make_pair(persistentId, sceneSession));
+    ssm_->NotifySessionMovedToFront(persistentId);
+}
+
+/**
+ * @tc.name: NotifySessionMovedToFront02
+ * @tc.desc: NotifySessionMovedToFront
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront02, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 1;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "NotifySessionMovedToFront02";
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
+    sceneSession->sessionInfo_.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    ASSERT_NE(nullptr, sceneSession->sessionInfo_.abilityInfo);
+    sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = false;
+    ssm_->sceneSessionMap_.insert(std::make_pair(persistentId, sceneSession));
+    ssm_->NotifySessionMovedToFront(persistentId);
+}
+
+/**
+ * @tc.name: NotifySessionMovedToFront03
+ * @tc.desc: NotifySessionMovedToFront
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront03, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 1;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "NotifySessionMovedToFront03";
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
+    sceneSession->sessionInfo_.abilityInfo = nullptr;
+    ssm_->NotifySessionMovedToFront(persistentId);
+}
+
+/**
+ * @tc.name: NotifySessionMovedToFront04
+ * @tc.desc: NotifySessionMovedToFront
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront04, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 1;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "NotifySessionMovedToFront04";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
+    sceneSession->sessionInfo_.isSystem_ = true;
+    ssm_->NotifySessionMovedToFront(persistentId);
+}
+
+/**
+ * @tc.name: NotifySessionMovedToFront05
+ * @tc.desc: NotifySessionMovedToFront
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront05, Function | SmallTest | Level3)
+{
+    int32_t persistentId = 1;
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "NotifySessionMovedToFront05";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = nullptr;
+    ssm_->NotifySessionMovedToFront(persistentId);
+}
+
+/**
+ * @tc.name: UpdateNormalSessionAvoidArea02
+ * @tc.desc: UpdateNormalSessionAvoidArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, UpdateNormalSessionAvoidArea02, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "UpdateNormalSessionAvoidArea02";
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    sceneSession->winRect_ = { 1, 1, 1, 1 };
+    int32_t persistentId = 1;
+    bool needUpdate = true;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->avoidAreaListenerSessionSet_.clear();
+    ssm_->avoidAreaListenerSessionSet_.insert(persistentId);
+    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
 }
 }
 } // namespace Rosen
