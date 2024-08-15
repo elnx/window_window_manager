@@ -348,9 +348,9 @@ HWTEST_F(SnapshotUtilsTest, Write11, Function | MediumTest | Level3)
         .height = 256,
         .stride = 256 * RGB565_PIXEL_BYTES,
         .format = Media::PixelFormat::RGB_565,
-        .data = new uint8_t
+        .data = new uint8_t[256 * RGB565_PIXEL_BYTES * 256 * RGB565_PIXEL_BYTES]
     };
-    ASSERT_TRUE(SnapShotUtils::WriteToJpeg(1, param));
+    ASSERT_TRUE(SnapShotUtils::WriteToJpeg(0, param));
 }
 
 /**
@@ -365,7 +365,7 @@ HWTEST_F(SnapshotUtilsTest, Write12, Function | MediumTest | Level3)
         .height = 256,
         .stride = 256 * RGB565_PIXEL_BYTES,
         .format = Media::PixelFormat::RGB_565,
-        .data = new uint8_t
+        .data = new uint8_t[256 * RGB565_PIXEL_BYTES * 256 * RGB565_PIXEL_BYTES]
     };
     ASSERT_TRUE(SnapShotUtils::WriteToJpeg(defaultFile_, param));
 }
