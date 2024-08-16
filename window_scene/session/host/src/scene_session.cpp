@@ -3274,7 +3274,8 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
 {
     auto systemBarProperties = property->GetSystemBarProperty();
     for (auto iter : systemBarProperties) {
-        if (iter.first == type && GetIsDisplayStatusBarTemporarily() && specificCallback_ && specificCallback_->onUpdateAvoidArea_) {
+        if (iter.first == type && GetIsDisplayStatusBarTemporarily() && 
+        specificCallback_ && specificCallback_->onUpdateAvoidArea_) {
             SetIsDisplayStatusBarTemporarily(false);
             if (Session::IsScbCoreEnabled()) {
                 sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
