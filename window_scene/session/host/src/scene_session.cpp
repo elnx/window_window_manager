@@ -3274,15 +3274,15 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
 {
     auto systemBarProperties = property->GetSystemBarProperty();
     for (auto iter : systemBarProperties) {
-        if (iter.first == type) {
-            if (GetIsDisplayStatusBarTemporarily() && specificCallback_ && specificCallback_->onUpdateAvoidArea_) {
-                SetIsDisplayStatusBarTemporarily(false);
-                if (Session::IsScbCoreEnabled()) {
-                    session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
-                } else {
-                    session->specificCallback_->onUpdateAvoidArea_(sceneSession->GetPersistentId());
-                }
+        if (iter.first == type && GetIsDisplayStatusBarTemporarily() && specificCallback_ && specificCallback_->onUpdateAvoidArea_) {
+            SetIsDisplayStatusBarTemporarily(false);
+            if (Session::IsScbCoreEnabled()) {
+                sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
+            } else {
+                sceneSession->specificCallback_->onUpdateAvoidArea_(sceneSession->GetPersistentId());
             }
+        }
+        if (iter.first == type) {
             sceneSession->SetSystemBarProperty(iter.first, iter.second);
             TLOGD(WmsLogTag::WMS_IMMS, "SetSystemBarProperty: %{public}d, enable: %{public}d",
                 static_cast<int32_t>(iter.first), iter.second.enable_);
