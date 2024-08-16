@@ -202,6 +202,7 @@ void SessionListenerController::NotifySessionMovedToFront(int32_t persistentId)
     taskScheduler_->PostVoidSyncTask(task, "NotifySessionMovedToFront" + std::to_string(persistentId));
 }
 
+/** @note @window.focus */
 void SessionListenerController::NotifySessionFocused(int32_t persistentId)
 {
     if (persistentId == -1) {
@@ -224,6 +225,7 @@ void SessionListenerController::NotifySessionFocused(int32_t persistentId)
     taskScheduler_->PostVoidSyncTask(task, "NotifySessionFocused" + std::to_string(persistentId));
 }
 
+/** @note @window.focus */
 void SessionListenerController::NotifySessionUnfocused(int32_t persistentId)
 {
     if (persistentId == -1) {

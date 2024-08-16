@@ -3062,6 +3062,7 @@ WMError SceneSession::HandleActionUpdateKeepScreenOn(const sptr<WindowSessionPro
     return WMError::WM_OK;
 }
 
+/** @note @window.focus */
 WMError SceneSession::HandleActionUpdateFocusable(const sptr<WindowSessionProperty>& property,
     const sptr<SceneSession>& sceneSession, WSPropertyChangeAction action)
 {
@@ -3774,6 +3775,7 @@ bool SceneSession::IsDirtyWindow()
     return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
 }
 
+/** @note @window.focus */
 void SceneSession::NotifyUILostFocus()
 {
     if (moveDragController_) {

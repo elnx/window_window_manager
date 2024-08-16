@@ -59,6 +59,7 @@ WMError WindowAgent::UpdateWindowModeSupportInfo(uint32_t modeSupportInfo)
     return WMError::WM_OK;
 }
 
+/** @note @window.focus */
 WMError WindowAgent::UpdateFocusStatus(bool focused)
 {
     if (window_ == nullptr) {

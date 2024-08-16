@@ -371,6 +371,7 @@ void JsSceneSessionManager::OnOutsideDownEvent(int32_t x, int32_t y)
     taskScheduler_->PostMainThreadTask(task, info);
 }
 
+/** @note @window.focus */
 void JsSceneSessionManager::OnShiftFocus(int32_t persistentId)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "[NAPI]OnShiftFocus");
@@ -463,6 +464,7 @@ void JsSceneSessionManager::ProcessOutsideDownEvent()
     SceneSessionManager::GetInstance().SetOutsideDownEventListener(func);
 }
 
+/** @note @window.focus */
 void JsSceneSessionManager::ProcessShiftFocus()
 {
     ProcessShiftFocusFunc func = [this](int32_t persistentId) {
@@ -508,6 +510,7 @@ napi_value JsSceneSessionManager::RegisterCallback(napi_env env, napi_callback_i
     return (me != nullptr) ? me->OnRegisterCallback(env, info) : nullptr;
 }
 
+/** @note @window.focus */
 napi_value JsSceneSessionManager::UpdateFocus(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "UpdateFocus");
@@ -764,6 +767,7 @@ napi_value JsSceneSessionManager::PreloadInLakeApp(napi_env env, napi_callback_i
     return (me != nullptr) ? me->OnPreloadInLakeApp(env, info) : nullptr;
 }
 
+/** @note @window.focus */
 napi_value JsSceneSessionManager::RequestFocusStatus(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "[NAPI]");
@@ -771,6 +775,7 @@ napi_value JsSceneSessionManager::RequestFocusStatus(napi_env env, napi_callback
     return (me != nullptr) ? me->OnRequestFocusStatus(env, info) : nullptr;
 }
 
+/** @note @window.focus */
 napi_value JsSceneSessionManager::RequestAllAppSessionUnfocus(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "[NAPI]");
@@ -1001,6 +1006,7 @@ void JsSceneSessionManager::ProcessRegisterCallback(ListenerFunctionType listene
     }
 }
 
+/** @note @window.focus */
 napi_value JsSceneSessionManager::OnUpdateFocus(napi_env env, napi_callback_info info)
 {
     size_t argc = 4;
@@ -2270,6 +2276,7 @@ napi_value JsSceneSessionManager::OnPreloadInLakeApp(napi_env env, napi_callback
     return NapiGetUndefined(env);
 }
 
+/** @note @window.focus */
 napi_value JsSceneSessionManager::OnRequestFocusStatus(napi_env env, napi_callback_info info)
 {
     size_t argc = 4;
@@ -2321,6 +2328,7 @@ napi_value JsSceneSessionManager::OnRequestFocusStatus(napi_env env, napi_callba
     return NapiGetUndefined(env);
 }
 
+/** @note @window.focus */
 napi_value JsSceneSessionManager::OnRequestAllAppSessionUnfocus(napi_env env, napi_callback_info info)
 {
     size_t argc = 4;

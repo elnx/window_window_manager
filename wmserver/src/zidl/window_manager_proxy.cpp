@@ -169,6 +169,7 @@ WMError WindowManagerProxy::DestroyWindow(uint32_t windowId, bool /* onlySelf */
     return static_cast<WMError>(ret);
 }
 
+/** @note @window.focus */
 WMError WindowManagerProxy::RequestFocus(uint32_t windowId)
 {
     MessageParcel data;
@@ -1255,6 +1256,7 @@ MaximizeMode WindowManagerProxy::GetMaximizeMode()
     return static_cast<MaximizeMode>(ret);
 }
 
+/** @note @window.focus */
 void WindowManagerProxy::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     MessageParcel data;

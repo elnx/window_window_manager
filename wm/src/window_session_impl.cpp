@@ -774,6 +774,7 @@ WSError WindowSessionImpl::UpdateDisplayId(uint64_t displayId)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 WSError WindowSessionImpl::UpdateFocus(bool isFocused)
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "focus: %{public}u, id: %{public}d", isFocused, GetPersistentId());
@@ -793,12 +794,14 @@ WSError WindowSessionImpl::UpdateFocus(bool isFocused)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 bool WindowSessionImpl::IsFocused() const
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "window id = %{public}d, isFocused = %{public}d", GetPersistentId(), isFocused_);
     return isFocused_;
 }
 
+/** @note @window.focus */
 WMError WindowSessionImpl::RequestFocus() const
 {
     if (IsWindowSessionInvalid()) {
@@ -1289,6 +1292,7 @@ WindowState WindowSessionImpl::GetRequestWindowState() const
     return requestState_;
 }
 
+/** @note @window.focus */
 WMError WindowSessionImpl::SetFocusable(bool isFocusable)
 {
     if (IsWindowSessionInvalid()) {
@@ -1300,6 +1304,7 @@ WMError WindowSessionImpl::SetFocusable(bool isFocusable)
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
 }
 
+/** @note @window.focus */
 bool WindowSessionImpl::GetFocusable() const
 {
     bool isFocusable = property_->GetFocusable();
@@ -2278,6 +2283,7 @@ void WindowSessionImpl::NotifyUIContentFocusStatus()
     }
 }
 
+/** @note @window.focus */
 void WindowSessionImpl::NotifyAfterFocused()
 {
     NotifyWindowAfterFocused();
@@ -2288,6 +2294,7 @@ void WindowSessionImpl::NotifyAfterFocused()
     }
 }
 
+/** @note @window.focus */
 void WindowSessionImpl::NotifyAfterUnfocused(bool needNotifyUiContent)
 {
     NotifyWindowAfterUnfocused();
@@ -2300,6 +2307,7 @@ void WindowSessionImpl::NotifyAfterUnfocused(bool needNotifyUiContent)
     }
 }
 
+/** @note @window.focus */
 void WindowSessionImpl::NotifyWindowAfterFocused()
 {
     std::lock_guard<std::recursive_mutex> lockListener(lifeCycleListenerMutex_);
@@ -2307,6 +2315,7 @@ void WindowSessionImpl::NotifyWindowAfterFocused()
     CALL_LIFECYCLE_LISTENER(AfterFocused, lifecycleListeners);
 }
 
+/** @note @window.focus */
 void WindowSessionImpl::NotifyWindowAfterUnfocused()
 {
     std::lock_guard<std::recursive_mutex> lockListener(lifeCycleListenerMutex_);

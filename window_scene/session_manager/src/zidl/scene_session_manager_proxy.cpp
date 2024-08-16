@@ -319,6 +319,7 @@ WSError SceneSessionManagerProxy::DestroyAndDisconnectSpecificSessionWithDetachC
     return static_cast<WSError>(ret);
 }
 
+/** @note @window.focus */
 WMError SceneSessionManagerProxy::RequestFocusStatus(int32_t persistentId, bool isFocused, bool byForeground,
     FocusChangeReason reason)
 {
@@ -613,6 +614,7 @@ WMError SceneSessionManagerProxy::SetGestureNavigaionEnabled(bool enable)
     return static_cast<WMError>(ret);
 }
 
+/** @note @window.focus */
 void SceneSessionManagerProxy::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     MessageParcel data;
@@ -1150,6 +1152,7 @@ WSError SceneSessionManagerProxy::TerminateSessionNew(const sptr<AAFwk::SessionI
     return static_cast<WSError>(reply.ReadInt32());
 }
 
+/** @note @window.focus */
 WSError SceneSessionManagerProxy::GetFocusSessionToken(sptr<IRemoteObject>& token)
 {
     WLOGFD("run SceneSessionManagerProxy::GetFocusSessionToken");
@@ -1178,6 +1181,7 @@ WSError SceneSessionManagerProxy::GetFocusSessionToken(sptr<IRemoteObject>& toke
     return static_cast<WSError>(reply.ReadInt32());
 }
 
+/** @note @window.focus */
 WSError SceneSessionManagerProxy::GetFocusSessionElement(AppExecFwk::ElementName& element)
 {
     WLOGFD("run SceneSessionManagerProxy::GetFocusSessionElement");
@@ -1758,6 +1762,7 @@ WMError SceneSessionManagerProxy::GetVisibilityWindowInfo(std::vector<sptr<Windo
     return static_cast<WMError>(reply.ReadInt32());
 }
 
+/** @note @window.focus */
 WSError SceneSessionManagerProxy::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
 {
     WLOGFD("run SceneSessionManagerProxy::ShiftAppWindowFocus");

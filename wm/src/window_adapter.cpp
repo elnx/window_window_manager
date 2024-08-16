@@ -103,6 +103,7 @@ WMError WindowAdapter::DestroyWindow(uint32_t windowId)
     return wmsProxy->DestroyWindow(windowId);
 }
 
+/** @note @window.focus */
 WMError WindowAdapter::RequestFocus(uint32_t windowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
@@ -668,6 +669,7 @@ MaximizeMode WindowAdapter::GetMaximizeMode()
     return wmsProxy->GetMaximizeMode();
 }
 
+/** @note @window.focus */
 void WindowAdapter::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     INIT_PROXY_CHECK_RETURN();
@@ -724,6 +726,7 @@ WMError WindowAdapter::UpdateSessionWindowVisibilityListener(int32_t persistentI
     return static_cast<WMError>(ret);
 }
 
+/** @note @window.focus */
 WMError WindowAdapter::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
@@ -816,6 +819,7 @@ WMError WindowAdapter::BindDialogSessionTarget(uint64_t persistentId, sptr<IRemo
     return static_cast<WMError>(wmsProxy->BindDialogSessionTarget(persistentId, targetToken));
 }
 
+/** @note @window.focus */
 WMError WindowAdapter::RequestFocusStatus(int32_t persistentId, bool isFocused)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);

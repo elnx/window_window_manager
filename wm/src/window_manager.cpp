@@ -122,6 +122,7 @@ void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId
     }
 }
 
+/** @note @window.focus */
 void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "NotifyFocused [%{public}u; %{public}" PRIu64"; %{public}d; %{public}d; %{public}u]",
@@ -137,6 +138,7 @@ void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChange
     }
 }
 
+/** @note @window.focus */
 void WindowManager::Impl::NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "NotifyUnfocused [%{public}u; %{public}" PRIu64"; %{public}d; %{public}d; %{public}u]",
@@ -398,6 +400,7 @@ WMError WindowManager::UnregisterWMSConnectionChangedListener()
     return WMError::WM_OK;
 }
 
+/** @note @window.focus */
 WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
     if (listener == nullptr) {
@@ -426,6 +429,7 @@ WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedList
     return ret;
 }
 
+/** @note @window.focus */
 WMError WindowManager::UnregisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
     if (listener == nullptr) {
@@ -958,6 +962,7 @@ WMError WindowManager::NotifyDisplayInfoChange(const sptr<IRemoteObject>& token,
     return WMError::WM_OK;
 }
 
+/** @note @window.focus */
 void WindowManager::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     SingletonContainer::Get<WindowAdapter>().GetFocusWindowInfo(focusInfo);
@@ -972,6 +977,7 @@ void WindowManager::OnWMSConnectionChanged(int32_t userId, int32_t screenId, boo
     }
 }
 
+/** @note @window.focus */
 void WindowManager::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const
 {
     if (focusChangeInfo == nullptr) {

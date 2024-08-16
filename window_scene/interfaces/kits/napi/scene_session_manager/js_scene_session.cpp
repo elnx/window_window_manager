@@ -1176,6 +1176,7 @@ napi_value JsSceneSession::SetSystemSceneOcclusionAlpha(napi_env env, napi_callb
     return (me != nullptr) ? me->OnSetSystemSceneOcclusionAlpha(env, info) : nullptr;
 }
 
+/** @note @window.focus */
 napi_value JsSceneSession::SetFocusable(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "[NAPI]SetFocusable");
@@ -1674,6 +1675,7 @@ napi_value JsSceneSession::OnSetSystemSceneOcclusionAlpha(napi_env env, napi_cal
     return NapiGetUndefined(env);
 }
 
+/** @note @window.focus */
 napi_value JsSceneSession::OnSetFocusable(napi_env env, napi_callback_info info)
 {
     size_t argc = 4;
@@ -2027,6 +2029,7 @@ void JsSceneSession::OnRaiseAboveTarget(int32_t subWindowId)
     taskScheduler_->PostMainThreadTask(task, "OnRaiseAboveTarget: " + std::to_string(subWindowId));
 }
 
+/** @note @window.focus */
 void JsSceneSession::OnSessionFocusableChange(bool isFocusable)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "[NAPI]OnSessionFocusableChange, state: %{public}u", isFocusable);

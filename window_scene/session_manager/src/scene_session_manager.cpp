@@ -3705,6 +3705,7 @@ WMError SceneSessionManager::SetGestureNavigaionEnabled(bool enable)
     return taskScheduler_->PostSyncTask(task, "SetGestureNavigaionEnabled");
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::SetFocusedSessionId(int32_t persistentId)
 {
     if (focusedSessionId_ == persistentId) {
@@ -3716,11 +3717,13 @@ WSError SceneSessionManager::SetFocusedSessionId(int32_t persistentId)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 int32_t SceneSessionManager::GetFocusedSessionId() const
 {
     return focusedSessionId_;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     if (!SessionPermission::IsSACalling()) {
@@ -4261,6 +4264,7 @@ void SceneSessionManager::TraverseSessionTreeFromBottomToTop(TraverseFunc func)
     return;
 }
 
+/** @note @window.focus */
 WMError SceneSessionManager::RequestFocusStatus(int32_t persistentId, bool isFocused, bool byForeground,
     FocusChangeReason reason)
 {
@@ -4288,6 +4292,7 @@ WMError SceneSessionManager::RequestFocusStatus(int32_t persistentId, bool isFoc
     return WMError::WM_OK;
 }
 
+/** @note @window.focus */
 WMError SceneSessionManager::RequestFocusStatusBySCB(int32_t persistentId, bool isFocused, bool byForeground,
     FocusChangeReason reason)
 {
@@ -4324,6 +4329,7 @@ WMError SceneSessionManager::RequestFocusStatusBySCB(int32_t persistentId, bool 
     return WMError::WM_OK;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::RequestAllAppSessionUnfocus()
 {
     auto task = [this]() {
@@ -4334,6 +4340,7 @@ void SceneSessionManager::RequestAllAppSessionUnfocus()
 }
 
 /**
+ *  @note @window.focus
  * request focus and ignore its state
  * only used when app main window start before foreground
 */
@@ -4374,6 +4381,7 @@ WSError SceneSessionManager::RequestSessionFocusImmediately(int32_t persistentId
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::RequestSessionFocus(int32_t persistentId, bool byForeground, FocusChangeReason reason)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "id: %{public}d, by foreground: %{public}d, reason: %{public}d",
@@ -4417,6 +4425,7 @@ WSError SceneSessionManager::RequestSessionFocus(int32_t persistentId, bool byFo
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::RequestSessionUnfocus(int32_t persistentId, FocusChangeReason reason)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "RequestSessionUnfocus, id: %{public}d", persistentId);
@@ -4448,6 +4457,7 @@ WSError SceneSessionManager::RequestSessionUnfocus(int32_t persistentId, FocusCh
     return ShiftFocus(nextSession, reason);
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::RequestAllAppSessionUnfocusInner()
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "RequestAllAppSessionUnfocus");
@@ -4467,6 +4477,7 @@ WSError SceneSessionManager::RequestAllAppSessionUnfocusInner()
     return ShiftFocus(nextSession, FocusChangeReason::WIND);
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::RequestFocusBasicCheck(int32_t persistentId)
 {
     // basic focus rule
@@ -4482,6 +4493,7 @@ WSError SceneSessionManager::RequestFocusBasicCheck(int32_t persistentId)
 }
 
 /**
+ * @note @window.focus
  * When switching focus, check if the blockingType window has been  traversed downwards.
  *
  * @return true: traversed downwards, false: not.
@@ -4512,6 +4524,7 @@ bool SceneSessionManager::CheckFocusIsDownThroughBlockingType(sptr<SceneSession>
     return false;
 }
 
+/** @note @window.focus */
 bool SceneSessionManager::CheckTopmostWindowFocus(sptr<SceneSession>& focusedSession, sptr<SceneSession>& sceneSession)
 {
     bool isFocusedMainSessionTopmost =
@@ -4526,6 +4539,7 @@ bool SceneSessionManager::CheckTopmostWindowFocus(sptr<SceneSession>& focusedSes
     return false;
 }
 
+/** @note @window.focus */
 bool SceneSessionManager::CheckRequestFocusImmdediately(sptr<SceneSession>& sceneSession)
 {
     if ((sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
@@ -4551,6 +4565,7 @@ bool SceneSessionManager::CheckClickFocusIsDownThroughFullScreen(const sptr<Scen
     return sceneSession->GetZOrder() < focusedSession->GetZOrder();
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::RequestFocusSpecificCheck(sptr<SceneSession>& sceneSession, bool byForeground,
     FocusChangeReason reason)
 {
@@ -4619,6 +4634,7 @@ bool SceneSessionManager::CheckParentSessionVisible(const sptr<SceneSession>& se
     return true;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::DumpAllSessionFocusableInfo(int32_t persistentId)
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "id: %{public}d", persistentId);
@@ -4637,6 +4653,7 @@ void SceneSessionManager::DumpAllSessionFocusableInfo(int32_t persistentId)
     TraverseSessionTree(func, true);
 }
 
+/** @note @window.focus */
 sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(int32_t persistentId)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "GetNextFocusableSession, id: %{public}d", persistentId);
@@ -4665,6 +4682,7 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(int32_t persiste
 }
 
 /**
+ * @note @window.focus
  * Find the session through the specific zOrder, it is located abve it, its' blockingFocus attribute is true,
  * and it is the closest;
  */
@@ -4702,6 +4720,7 @@ sptr<SceneSession> SceneSessionManager::GetTopNearestBlockingFocusSession(uint32
     return ret;
 }
 
+/** @note @window.focus */
 sptr<SceneSession> SceneSessionManager::GetTopFocusableNonAppSession()
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "GetTopFocusableNonAppSession.");
@@ -4722,18 +4741,21 @@ sptr<SceneSession> SceneSessionManager::GetTopFocusableNonAppSession()
     return ret;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::SetShiftFocusListener(const ProcessShiftFocusFunc& func)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "SetShiftFocusListener");
     shiftFocusFunc_ = func;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::SetSCBFocusedListener(const NotifySCBAfterUpdateFocusFunc& func)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "SetSCBFocusedListener");
     notifySCBAfterFocusedFunc_ = func;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::SetSCBUnfocusedListener(const NotifySCBAfterUpdateFocusFunc& func)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "SetSCBUnfocusedListener");
@@ -4752,6 +4774,7 @@ void SceneSessionManager::SetStartUIAbilityErrorListener(const ProcessStartUIAbi
     startUIAbilityErrorFunc_ = func;
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::ShiftFocus(sptr<SceneSession>& nextSession, FocusChangeReason reason)
 {
     // unfocus
@@ -4785,6 +4808,7 @@ WSError SceneSessionManager::ShiftFocus(sptr<SceneSession>& nextSession, FocusCh
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::UpdateFocusStatus(sptr<SceneSession>& sceneSession, bool isFocused)
 {
     if (sceneSession == nullptr) {
@@ -4805,6 +4829,7 @@ void SceneSessionManager::UpdateFocusStatus(sptr<SceneSession>& sceneSession, bo
     }
 }
 
+/** @note @window.focus */
 void SceneSessionManager::NotifyFocusStatus(sptr<SceneSession>& sceneSession, bool isFocused)
 {
     if (sceneSession == nullptr) {
@@ -4877,6 +4902,7 @@ int32_t SceneSessionManager::NotifyRssThawApp(const int32_t uid, const std::stri
     return ret;
 }
 
+/** @note @window.focus */
 void SceneSessionManager::NotifyFocusStatusByMission(sptr<SceneSession>& prevSession, sptr<SceneSession>& currSession)
 {
     if (listenerController_ != nullptr) {
@@ -4891,6 +4917,7 @@ void SceneSessionManager::NotifyFocusStatusByMission(sptr<SceneSession>& prevSes
     }
 }
 
+/** @note @window.focus */
 void SceneSessionManager::NotifyUnFocusedByMission(sptr<SceneSession>& sceneSession)
 {
     if (listenerController_ == nullptr) {
@@ -4902,6 +4929,7 @@ void SceneSessionManager::NotifyUnFocusedByMission(sptr<SceneSession>& sceneSess
     }
 }
 
+/** @note @window.focus */
 bool SceneSessionManager::MissionChanged(sptr<SceneSession>& prevSession, sptr<SceneSession>& currSession)
 {
     if (prevSession == nullptr && currSession == nullptr) {
@@ -4913,6 +4941,7 @@ bool SceneSessionManager::MissionChanged(sptr<SceneSession>& prevSession, sptr<S
     return prevSession->GetMissionId() != currSession->GetMissionId();
 }
 
+/** @note @window.focus */
 std::string SceneSessionManager::GetAllSessionFocusInfo()
 {
     std::ostringstream os;
@@ -4929,6 +4958,7 @@ std::string SceneSessionManager::GetAllSessionFocusInfo()
     return os.str();
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::UpdateFocus(int32_t persistentId, bool isFocused)
 {
     auto task = [this, persistentId, isFocused]() {
@@ -5353,6 +5383,7 @@ __attribute__((no_sanitize("cfi"))) void SceneSessionManager::OnSessionStateChan
     ProcessWindowModeType();
 }
 
+/** @note @window.focus */
 void SceneSessionManager::ProcessFocusWhenForeground(sptr<SceneSession>& sceneSession)
 {
     auto persistentId = sceneSession->GetPersistentId();
@@ -5448,6 +5479,7 @@ void SceneSessionManager::NotifyRSSWindowModeTypeUpdate()
     SessionManagerAgentController::GetInstance().UpdateWindowModeTypeInfo(type);
 }
 
+/** @note @window.focus */
 void SceneSessionManager::ProcessSubSessionForeground(sptr<SceneSession>& sceneSession)
 {
     if (sceneSession == nullptr) {
@@ -5500,6 +5532,7 @@ void SceneSessionManager::ProcessSubSessionForeground(sptr<SceneSession>& sceneS
     }
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::ProcessModalTopmostRequestFocusImmdediately(sptr<SceneSession>& sceneSession)
 {
     // focus must on modal topmost subwindow when APP_MAIN_WINDOW or sub winodw request focus
@@ -5539,6 +5572,7 @@ WSError SceneSessionManager::ProcessModalTopmostRequestFocusImmdediately(sptr<Sc
     return ret;
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::ProcessDialogRequestFocusImmdediately(sptr<SceneSession>& sceneSession)
 {
     // focus must on dialog when APP_MAIN_WINDOW or sub winodw request focus
@@ -7445,6 +7479,7 @@ void SceneSessionManager::ClearDisplayStatusBarTemporarilyFlags()
     }
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::GetFocusSessionToken(sptr<IRemoteObject>& token)
 {
     if (!SessionPermission::IsSACalling()) {
@@ -7467,6 +7502,7 @@ WSError SceneSessionManager::GetFocusSessionToken(sptr<IRemoteObject>& token)
     return taskScheduler_->PostSyncTask(task, "GetFocusSessionToken");
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::GetFocusSessionElement(AppExecFwk::ElementName& element)
 {
     AppExecFwk::RunningProcessInfo info;
@@ -8587,6 +8623,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
     taskScheduler_->PostAsyncTask(task, "FlushUIParams");
 }
 
+/** @note @window.focus */
 void SceneSessionManager::PostProcessFocus()
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSessionManager::PostProcessFocus");
@@ -8732,6 +8769,7 @@ WSError SceneSessionManager::RaiseWindowToTop(int32_t persistentId)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 WSError SceneSessionManager::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
 {
     WLOGFI("from id: %{public}d to id: %{public}d", sourcePersistentId, targetPersistentId);

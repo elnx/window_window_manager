@@ -88,6 +88,7 @@ void SessionManagerAgentController::UpdateCameraFloatWindowStatus(uint32_t acces
     }
 }
 
+/** @note @window.focus */
 void SessionManagerAgentController::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool isFocused)
 {
     for (auto& agent : smAgentContainer_.GetAgentsByType(
