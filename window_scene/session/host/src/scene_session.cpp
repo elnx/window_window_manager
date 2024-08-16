@@ -3275,7 +3275,7 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
     auto systemBarProperties = property->GetSystemBarProperty();
     for (auto iter : systemBarProperties) {
         if (iter.first == type) {
-            if (GetIsDisplayStatusBarTemporarily() && specificCallback_->onUpdateAvoidArea_){
+            if (GetIsDisplayStatusBarTemporarily() && specificCallback_ != nullptr && specificCallback_->onUpdateAvoidArea_){
                 SetIsDisplayStatusBarTemporarily(false);
                 specificCallback_->onUpdateAvoidArea_(sceneSession->GetPersistentId());
             }
