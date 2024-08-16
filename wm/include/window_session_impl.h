@@ -404,6 +404,9 @@ private:
     void UpdateFrameLayoutCallbackIfNeeded(WindowSizeChangeReason wmReason);
     bool IsNotifyInteractiveDuplicative(bool interactive);
     void SetUniqueVirtualPixelRatioForSub(bool useUniqueDensity, float virtualPixelRatio);
+    OHOS::Ace::UIContentErrorCode InitializeUIContentByType(std::unique_ptr<Ace::UIContent>& uiContent,
+        WindowSetUIContentType type, bool isUIExtensionAbility, const std::string& contentInfo,
+        napi_value& storage, BackupAndRestoreType restoreType);
 
     static std::recursive_mutex lifeCycleListenerMutex_;
     static std::recursive_mutex windowChangeListenerMutex_;
@@ -459,6 +462,7 @@ private:
     std::string restoredRouterStack_; // It was set and get in same thread, which is js thread.
     bool hasFirstNotifyInteractive_ = false;
     bool interactive_ = true;
+    std::atomic<bool> isUiContentDestructing_ = false;
 };
 } // namespace Rosen
 } // namespace OHOS

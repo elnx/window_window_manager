@@ -637,7 +637,7 @@ void WindowSessionImpl::UpdateRectForRotation(const Rect& wmRect, const Rect& pr
                 return;
             }
             window->rotationAnimationCount_--;
-            if (window->rotationAnimationCount_ == 0) {
+            if (window->rotationAnimationCount_ == 0 && !window->isUiContentDestructing_) {
                 window->NotifyRotationAnimationEnd();
             }
         });
@@ -985,6 +985,38 @@ void WindowSessionImpl::DestroyExistUIContent()
         uiContent->Destroy();
     }
 }
+OHOS::Ace::UIContentErrorCode WindowSessionImpl::InitializeUIContentByType(std::unique_ptr<Ace::UIContent>& uiContent,
+    WindowSetUIContentType type, bool isUIExtensionAbility, const std::string& contentInfo,
+    napi_value& storage, BackupAndRestoreType restoreType)
+{
+    switch (type) {
+        default:
+        case WindowSetUIContentType::DEFAULT: {
+            if (isUIExtensionAbility) {
+                // subWindow created by UIExtensionAbility
+                uiContent->SetUIExtensionSubWindow(true);
+                uiContent->SetUIExtensionAbilityProcess(true);
+            } else {
+                auto routerStack = GetRestoredRouterStack();
+                auto infoType = GetAceContentInfoType(BackupAndRestoreType::RESOURCESCHEDULE_RECOVERY);
+                if (!routerStack.empty() &&
+                    uiContent->Restore(this, routerStack, storage, infoType) == Ace::UIContentErrorCode::NO_ERRORS) {
+                    TLOGI(WmsLogTag::WMS_LIFE, "Restore router stack succeed.");
+                    break;
+                }
+            }
+            return uiContent->Initialize(this, contentInfo, storage);
+        }
+        case WindowSetUIContentType::RESTORE:
+            return uiContent->Restore(this, contentInfo, storage, GetAceContentInfoType(restoreType));
+        case WindowSetUIContentType::BY_NAME:
+            return uiContent->InitializeByName(this, contentInfo, storage);
+        case WindowSetUIContentType::BY_ABC:
+            auto abcContent = GetAbcContent(contentInfo);
+            return uiContent->Initialize(this, abcContent, storage);
+    }
+    return OHOS::Ace::UIContentErrorCode::NO_ERRORS;
+}
 
 WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
     WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
@@ -1001,44 +1033,19 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
         TLOGE(WmsLogTag::WMS_LIFE, "uiContent nullptr id: %{public}d", GetPersistentId());
         return WMError::WM_ERROR_NULLPTR;
     }
-    switch (setUIContentType) {
-        default:
-        case WindowSetUIContentType::DEFAULT: {
-            if (isUIExtensionAbilityProcess_ && property_->GetExtensionFlag() == true) {
-                // subWindow created by UIExtensionAbility
-                uiContent->SetUIExtensionSubWindow(true);
-                uiContent->SetUIExtensionAbilityProcess(true);
-            } else {
-                auto routerStack = GetRestoredRouterStack();
-                auto type = GetAceContentInfoType(BackupAndRestoreType::RESOURCESCHEDULE_RECOVERY);
-                if (!routerStack.empty() &&
-                    uiContent->Restore(this, routerStack, storage, type) == Ace::UIContentErrorCode::NO_ERRORS) {
-                    TLOGI(WmsLogTag::WMS_LIFE, "Restore router stack succeed.");
-                    break;
-                }
-            }
-            aceRet = uiContent->Initialize(this, contentInfo, storage);
-            break;
-        }
-        case WindowSetUIContentType::RESTORE:
-            aceRet = uiContent->Restore(this, contentInfo, storage, GetAceContentInfoType(restoreType));
-            break;
-        case WindowSetUIContentType::BY_NAME:
-            aceRet = uiContent->InitializeByName(this, contentInfo, storage);
-            break;
-        case WindowSetUIContentType::BY_ABC:
-            auto abcContent = GetAbcContent(contentInfo);
-            aceRet = uiContent->Initialize(this, abcContent, storage);
-            break;
-    }
+    bool isUIExtensionAbility = isUIExtensionAbilityProcess_ && property_->GetExtensionFlag() == true;
+    aceRet = InitializeUIContentByType(uiContent, setUIContentType, isUIExtensionAbility,
+        contentInfo, storage, restoreType);
     // make uiContent available after Initialize/Restore
     {
         std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+        isUiContentDestructing_ = true;
         uiContent_ = std::move(uiContent);
         RegisterFrameLayoutCallback();
         WLOGFI("Initialized, isUIExtensionSubWindow:%{public}d, isUIExtensionAbilityProcess:%{public}d",
             uiContent_->IsUIExtensionSubWindow(), uiContent_->IsUIExtensionAbilityProcess());
     }
+    isUiContentDestructing_ = false;
     return WMError::WM_OK;
 }
 
@@ -2321,13 +2328,16 @@ void WindowSessionImpl::NotifyBeforeDestroy(std::string windowName)
         if (auto uiContent = GetUIContentSharedPtr()) {
             uiContent->Destroy();
         }
-
-        std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
-        if (uiContent_ != nullptr) {
-            uiContent_ = nullptr;
-            TLOGD(WmsLogTag::WMS_LIFE, "NotifyBeforeDestroy: uiContent destroy success, persistentId:%{public}d",
-                GetPersistentId());
+        {
+            std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+            isUiContentDestructing_ = true;
+            if (uiContent_ != nullptr) {
+                uiContent_ = nullptr;
+                TLOGD(WmsLogTag::WMS_LIFE, "NotifyBeforeDestroy: uiContent destroy success, persistentId:%{public}d",
+                    GetPersistentId());
+            }
         }
+        isUiContentDestructing_ = false;
     };
     if (handler_) {
         handler_->PostSyncTask(task, "wms:NotifyBeforeDestroy");
