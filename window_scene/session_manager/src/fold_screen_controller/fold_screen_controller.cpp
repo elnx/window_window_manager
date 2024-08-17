@@ -174,4 +174,24 @@ void FoldScreenController::ExitCoordination()
 {
     foldScreenPolicy_->ExitCoordination();
 }
+
+bool FoldScreenController::GetModeChangeRunningStatus()
+{
+    return foldScreenPolicy_->GetModeChangeRunningStatus();
+}
+
+void FoldScreenController::SetdisplayModeRunningStatus(bool status)
+{
+    foldScreenPolicy_->SetdisplayModeRunningStatus(status);
+}
+
+bool FoldScreenController::GetdisplayModeRunningStatus()
+{
+    return foldScreenPolicy_->GetdisplayModeRunningStatus();
+}
+
+FoldDisplayMode FoldScreenController::GetLastCacheDisplayMode()
+{
+    return foldScreenPolicy_->GetLastCacheDisplayMode();
+}
 } // namespace OHOS::Rosen
