@@ -36,7 +36,7 @@ public:
     void TearDown();
 private:
     sptr<SceneSessionManager> ssm_;
-    static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
+    static constexpr uint32_t WAIT_SYNC_IN_NS = 500000;
 };
 
 void SceneSessionManagerTest8::SetUpTestCase()
@@ -308,6 +308,8 @@ HWTEST_F(SceneSessionManagerTest8, NotifyUpdateRectAfterLayout, Function | Small
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.emplace(0, sceneSession);
     ssm_->NotifyUpdateRectAfterLayout();
+    constexpr uint32_t NOT_WAIT_SYNC_IN_NS = 500000;
+    usleep(NOT_WAIT_SYNC_IN_NS);
 }
 
 /**
@@ -350,6 +352,8 @@ HWTEST_F(SceneSessionManagerTest8, DestroyExtensionSession, Function | SmallTest
     sceneSession->combinedExtWindowFlags_ = extensionWindowFlags;
     EXPECT_EQ(false, sceneSession->combinedExtWindowFlags_.privacyModeFlag);
     ssm_->DestroyExtensionSession(iRemoteObjectMocker);
+    constexpr uint32_t DES_WAIT_SYNC_IN_NS = 500000;
+    usleep(DES_WAIT_SYNC_IN_NS);
 }
 
 /**
@@ -539,6 +543,130 @@ HWTEST_F(SceneSessionManagerTest8, RegisterSessionChangeByActionNotifyManagerFun
 
     sceneSession->NotifySessionChangeByActionNotifyManager(sceneSession1, property,
         WSPropertyChangeAction::ACTION_UPDATE_TOPMOST);
+}
+
+/**
+ * @tc.name: RegisterRequestFocusStatusNotifyManagerFunc
+ * @tc.desc: test function : RegisterRequestFocusStatusNotifyManagerFunc
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, RegisterRequestFocusStatusNotifyManagerFunc, Function | SmallTest | Level3)
+{
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->RegisterRequestFocusStatusNotifyManagerFunc(sceneSession);
+    EXPECT_EQ(nullptr, sceneSession);
+}
+
+/**
+ * @tc.name: CheckRequestFocusImmdediately
+ * @tc.desc: test function : CheckRequestFocusImmdediately
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, CheckRequestFocusImmdediately, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "CheckRequestFocusImmdediately";
+    sessionInfo.abilityName_ = "CheckRequestFocusImmdediately";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_SUB_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    EXPECT_EQ(WindowType::APP_SUB_WINDOW_BASE, sceneSession->GetWindowType());
+    ssm_->CheckRequestFocusImmdediately(sceneSession);
+}
+
+/**
+ * @tc.name: HandleTurnScreenOn
+ * @tc.desc: test function : HandleTurnScreenOn
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, HandleTurnScreenOn, Function | SmallTest | Level3)
+{
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->HandleTurnScreenOn(sceneSession);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "HandleTurnScreenOn";
+    sessionInfo.abilityName_ = "HandleTurnScreenOn";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_SUB_WINDOW_BASE);
+    sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->GetSessionProperty()->SetTurnScreenOn(false);
+    ssm_->HandleTurnScreenOn(sceneSession);
+    EXPECT_EQ(false, sceneSession->GetSessionProperty()->IsTurnScreenOn());
+    sceneSession->GetSessionProperty()->SetTurnScreenOn(true);
+    ssm_->HandleTurnScreenOn(sceneSession);
+    constexpr uint32_t NOT_WAIT_SYNC_IN_NS = 500000;
+    usleep(NOT_WAIT_SYNC_IN_NS);
+}
+/**
+ * @tc.name: HandleKeepScreenOn
+ * @tc.desc: test function : HandleKeepScreenOn
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, HandleKeepScreenOn, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "HandleTurnScreenOn";
+    sessionInfo.abilityName_ = "HandleTurnScreenOn";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_SUB_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+
+    ssm_->HandleKeepScreenOn(sceneSession, false);
+    sceneSession->keepScreenLock_ = nullptr;
+    ssm_->HandleKeepScreenOn(sceneSession, true);
+    bool enable = true;
+    EXPECT_EQ(WSError::WS_OK, ssm_->GetFreeMultiWindowEnableState(enable));
+}
+
+/**
+ * @tc.name: SetBrightness
+ * @tc.desc: test function : SetBrightness
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, SetBrightness, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SetBrightness";
+    sessionInfo.abilityName_ = "SetBrightness";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->persistentId_ = 2024;
+
+    ssm_->SetDisplayBrightness(3.14f);
+    std::shared_ptr<AppExecFwk::EventHandler> pipeEventHandler = nullptr;
+    ssm_->eventHandler_ = pipeEventHandler;
+    EXPECT_EQ(nullptr, ssm_->eventHandler_);
+    ssm_->SetBrightness(sceneSession, 3.15f);
+
+    ssm_->Init();
+    EXPECT_NE(nullptr, ssm_->eventHandler_);
+
+    ssm_->SetFocusedSessionId(2024);
+    EXPECT_EQ(2024, ssm_->GetFocusedSessionId());
+    ssm_->SetBrightness(sceneSession, 3.15f);
+}
+
+/**
+ * @tc.name: TerminateSessionNew
+ * @tc.desc: test function : TerminateSessionNew
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, TerminateSessionNew, Function | SmallTest | Level3)
+{
+    sptr<AAFwk::SessionInfo> sessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
+    EXPECT_NE(nullptr, sessionInfo);
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    EXPECT_NE(nullptr, iRemoteObjectMocker);
+    sessionInfo->sessionToken = iRemoteObjectMocker;
+
+    SessionInfo info;
+    info.bundleName_ = "TerminateSessionNew";
+    info.abilityName_ = "TerminateSessionNew";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(nullptr, sceneSession);
+    sceneSession->SetAbilityToken(iRemoteObjectMocker);
+    ssm_->sceneSessionMap_.emplace(0, sceneSession);
+    ssm_->TerminateSessionNew(sessionInfo, true, true);
 }
 
 }

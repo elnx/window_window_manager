@@ -1061,6 +1061,35 @@ HWTEST_F(SceneSessionTest, TransferPointerEventDecorDialog, Function | SmallTest
 }
 
 /**
+ * @tc.name: TransferPointerEventSystemDialog
+ * @tc.desc: TransferPointerEventSystemDialog
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, TransferPointerEventSystemDialog, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "TransferPointerEventSystemDialog";
+    info.bundleName_ = "TransferPointerEventSystemDialogBundle";
+    info.windowType_ = 2123;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    sptr<SceneSession> scensession =
+        new (std::nothrow) SceneSession(info, specificCallback_);
+    scensession->moveDragController_ = new MoveDragController(12);
+    scensession->SetSessionState(SessionState::STATE_ACTIVE);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent_ =  MMI::PointerEvent::Create();
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    property->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    property->SetDecorEnable(true);
+    property->SetDragEnabled(true);
+    property->SetPersistentId(13);
+    scensession->property_ = property;
+    EXPECT_NE(scensession, nullptr);
+}
+
+/**
  * @tc.name: CalculateAvoidAreaRect
  * @tc.desc: CalculateAvoidAreaRect
  * @tc.type: FUNC
@@ -1819,6 +1848,40 @@ HWTEST_F(SceneSessionTest, SetMoveDragCallback, Function | SmallTest | Level2)
     
     sceneSession->moveDragController_ = nullptr;
     sceneSession->SetMoveDragCallback();
+}
+
+/**
+ * @tc.name: GetScreenWidthAndHeight
+ * @tc.desc: GetScreenWidthAndHeight
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, GetScreenWidthAndHeight, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "GetScreenWidthAndHeight";
+    info.bundleName_ = "GetScreenWidthAndHeight";
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->isActive_ = true;
+
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
+    EXPECT_NE(property, nullptr);
+    property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    property->SetKeyboardSessionGravity(SessionGravity::SESSION_GRAVITY_BOTTOM, 0);
+    sceneSession->SetSessionProperty(property);
+
+    uint32_t screenWidth = 0;
+    uint32_t screenHeight = 0;
+    bool result = sceneSession->GetScreenWidthAndHeight(property, screenWidth, screenHeight);
+    ASSERT_EQ(result, true);
+
+    sceneSession->SetSessionProperty(nullptr);
+    result = sceneSession->GetScreenWidthAndHeight(property, screenWidth, screenHeight);
+    ASSERT_EQ(result, true);
 }
 }
 }
