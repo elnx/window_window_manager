@@ -20,11 +20,19 @@
 #include "unique_fd.h"
 #include "screen_session_manager.h"
 #include "session_permission.h"
+#include "screen_rotation_controller.h"
 
 namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr int LINE_WIDTH = 30;
+const std::string ARG_DUMP_HELP = "-h";
+const std::string ARG_DUMP_ALL = "-a";
+const std::string STATUS_FOLD_HALF = "-z";
+const std::string STATUS_EXPAND = "-y";
+const std::string STATUS_FOLD = "-p";
+const std::string ARG_DUMP_FOLD_STATUS = "-f";
+const std::string ARG_SET_ROTATION_SENSOR = "-motion"; // rotation event inject
 }
 
 static std::string GetProcessNameByPid(int32_t pid)
@@ -76,29 +84,41 @@ void ScreenSessionDumper::OutputDumpInfo()
 
 void ScreenSessionDumper::ExcuteDumpCmd()
 {
-    const std::string ARG_DUMP_HELP = "-h";
-    const std::string ARG_DUMP_ALL = "-a";
-    const std::string STATUS_FOLD_HALF = "-z";
-    const std::string STATUS_EXPAND = "-y";
-    const std::string STATUS_FOLD = "-p";
-    const std::string ARG_DUMP_FOLD_STATUS = "-f";
-    if (params_.empty() || params_[0] == ARG_DUMP_HELP) { //help command
-        ShowHelpInfo();
-    }
-
     if (!(SessionPermission::IsSACalling() || SessionPermission::IsStartByHdcd())) {
         TLOGE(WmsLogTag::DMS, "dump permission denied!");
         return;
     }
-    if (!params_.empty() && params_[0] == ARG_DUMP_ALL) { // dump all info command
+    if (params_.empty()) {
+        TLOGE(WmsLogTag::DMS, "params is null");
+        return;
+    }
+    if (params_[0] == ARG_DUMP_HELP) {
+        ShowHelpInfo();
+    } else if (params_[0] == ARG_DUMP_ALL) {
         ShowAllScreenInfo();
-    } else if (!params_.empty() && params_[0] == ARG_DUMP_FOLD_STATUS) { // dump fold status command
+    } else if (params_[0] == ARG_DUMP_FOLD_STATUS) {
         DumpFoldStatus();
-    } else if (params_.size() == 1 && (params_[0] == STATUS_FOLD_HALF ||
-        params_[0] == STATUS_EXPAND || params_[0] == STATUS_FOLD)) {
+    } else if (params_[0] == STATUS_FOLD_HALF || params_[0] == STATUS_EXPAND || params_[0] == STATUS_FOLD) {
         ShowNotifyFoldStatusChangedInfo();
+    } else if (params_[0].find(ARG_SET_ROTATION_SENSOR) != std::string::npos) {
+        SetMotionSensorVaule(params_[0]);
     }
     OutputDumpInfo();
+}
+
+void ScreenSessionDumper::SetMotionSensorVaule(std::string input)
+{
+    size_t commaPos = input.find(',');
+     if (commaPos != std::string::npos && input.substr(0, commaPos) == ARG_SET_ROTATION_SENSOR) {
+        std::string valueStr = input.substr(commaPos + 1);
+        int32_t value = std::stoi(valueStr);
+        if (value <  DeviceRotation::INVALID || value > DeviceRotation::ROTATION_LANDSCAPE_INVERTED) {
+            TLOGE(WmsLogTag::DMS, "params is invalid: %{public}d", value);
+            return;
+        }
+        ScreenRotationController::HandleSensorEventInput(static_cast<DeviceRotation>(value));
+        TLOGI(WmsLogTag::DMS, "mock motion sensor: %{public}d", value);
+     }
 }
 
 void ScreenSessionDumper::DumpEventTracker(EventTracker& tracker)
