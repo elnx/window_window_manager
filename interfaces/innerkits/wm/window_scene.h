@@ -80,7 +80,7 @@ public:
      */
     sptr<Window> CreateWindow(const std::string& windowName, sptr<WindowOption>& option) const;
 
-        /**
+    /**
      * Create a window instance based on the parameters windowName and option.
      *
      * @param windowName the id of this window
