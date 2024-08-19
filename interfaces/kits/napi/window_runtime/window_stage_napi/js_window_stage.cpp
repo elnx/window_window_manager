@@ -626,7 +626,7 @@ napi_value JsWindowStage::OnSetDefaultDensityEnabled(napi_env env, napi_callback
 static void OnCreateSubWindowTask(napi_env env, NapiAsyncTask& task, int32_t status, WindowOption option,
     std::shared_ptr<WindowScene> weakScene, std::string windowName)
 {
-    auto windowOption = sptr<Rosen::WindowOption>::MakeSptr(option);
+    sptr<Rosen::WindowOption> windowOption = new Rosen::WindowOption(option);
     windowOption->SetWindowType(Rosen::WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     windowOption->SetWindowMode(Rosen::WindowMode::WINDOW_MODE_FLOATING);
     windowOption->SetOnlySupportSceneBoard(true);
