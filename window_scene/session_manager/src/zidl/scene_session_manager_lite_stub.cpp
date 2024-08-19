@@ -279,6 +279,7 @@ int SceneSessionManagerLiteStub::HandleTerminateSessionNew(MessageParcel& data, 
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerLiteStub::HandleGetFocusSessionToken(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleGetFocusSessionToken!");
@@ -289,6 +290,7 @@ int SceneSessionManagerLiteStub::HandleGetFocusSessionToken(MessageParcel& data,
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerLiteStub::HandleGetFocusSessionElement(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleGetFocusSessionElement!");
@@ -381,6 +383,7 @@ int SceneSessionManagerLiteStub::HandleMoveSessionsToBackground(MessageParcel& d
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerLiteStub::HandleGetFocusSessionInfo(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run");

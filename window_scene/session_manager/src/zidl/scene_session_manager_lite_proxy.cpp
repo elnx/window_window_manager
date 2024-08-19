@@ -413,6 +413,7 @@ WSError SceneSessionManagerLiteProxy::TerminateSessionNew(const sptr<AAFwk::Sess
     return static_cast<WSError>(reply.ReadInt32());
 }
 
+/** @note @window.focus */
 WSError SceneSessionManagerLiteProxy::GetFocusSessionToken(sptr<IRemoteObject>& token)
 {
     WLOGFD("run SceneSessionManagerLiteProxy::GetFocusSessionToken");
@@ -441,6 +442,7 @@ WSError SceneSessionManagerLiteProxy::GetFocusSessionToken(sptr<IRemoteObject>& 
     return static_cast<WSError>(reply.ReadInt32());
 }
 
+/** @note @window.focus */
 WSError SceneSessionManagerLiteProxy::GetFocusSessionElement(AppExecFwk::ElementName& element)
 {
     WLOGFD("run SceneSessionManagerLiteProxy::GetFocusSessionElement");
@@ -721,6 +723,7 @@ WSError SceneSessionManagerLiteProxy::ClearAllSessions()
     return static_cast<WSError>(reply.ReadInt32());
 }
 
+/** @note @window.focus */
 void SceneSessionManagerLiteProxy::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     WLOGFI("get focus Winow info lite proxy");

@@ -455,6 +455,7 @@ void Session::UpdateSessionTouchable(bool touchable)
     NotifySessionTouchableChange(touchable);
 }
 
+/** @note @window.focus */
 WSError Session::SetFocusable(bool isFocusable)
 {
     WLOGFI("SetFocusable id: %{public}d, focusable: %{public}d", GetPersistentId(), isFocusable);
@@ -471,6 +472,7 @@ WSError Session::SetFocusable(bool isFocusable)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 bool Session::GetFocusable() const
 {
     auto property = GetSessionProperty();
@@ -481,6 +483,7 @@ bool Session::GetFocusable() const
     return true;
 }
 
+/** @note @window.focus */
 bool Session::IsFocused() const
 {
     return isFocused_;
@@ -496,6 +499,7 @@ bool Session::NeedNotify() const
     return needNotify_;
 }
 
+/** @note @window.focus */
 void Session::SetFocusedOnShow(bool focusedOnShow)
 {
     if (focusedOnShow == focusedOnShow_) {
@@ -505,6 +509,7 @@ void Session::SetFocusedOnShow(bool focusedOnShow)
     focusedOnShow_ = focusedOnShow;
 }
 
+/** @note @window.focus */
 bool Session::IsFocusedOnShow() const
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "IsFocusedOnShow:%{public}d, id: %{public}d", focusedOnShow_, GetPersistentId());
@@ -583,6 +588,7 @@ bool Session::GetRSVisible() const
     return isRSVisible_;
 }
 
+/** @note @window.focus */
 bool Session::GetFocused() const
 {
     return isFocused_;
@@ -2016,17 +2022,20 @@ void Session::SetSessionInfoChangeNotifyManagerListener(const NotifySessionInfoC
     sessionInfoChangeNotifyManagerFunc_ = func;
 }
 
+/** @note @window.focus */
 void Session::SetRequestFocusStatusNotifyManagerListener(const NotifyRequestFocusStatusNotifyManagerFunc& func)
 {
     requestFocusStatusNotifyManagerFunc_ = func;
 }
 
+/** @note @window.focus */
 void Session::SetNotifyUIRequestFocusFunc(const NotifyUIRequestFocusFunc& func)
 {
     std::unique_lock<std::shared_mutex> lock(uiRequestFocusMutex_);
     requestFocusFunc_ = func;
 }
 
+/** @note @window.focus */
 void Session::SetNotifyUILostFocusFunc(const NotifyUILostFocusFunc& func)
 {
     std::unique_lock<std::shared_mutex> lock(uiLostFocusMutex_);
@@ -2059,6 +2068,7 @@ void Session::NotifySessionStateChange(const SessionState& state)
     PostTask(task, "NotifySessionStateChange");
 }
 
+/** @note @window.focus */
 void Session::SetSessionFocusableChangeListener(const NotifySessionFocusableChangeFunc& func)
 {
     sessionFocusableChangeFunc_ = func;
@@ -2076,6 +2086,7 @@ void Session::SetClickListener(const NotifyClickFunc& func)
     clickFunc_ = func;
 }
 
+/** @note @window.focus */
 void Session::NotifySessionFocusableChange(bool isFocusable)
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "id: %{public}d, focusable: %{public}u", GetPersistentId(), isFocusable);
@@ -2100,6 +2111,7 @@ void Session::NotifyClick()
     }
 }
 
+/** @note @window.focus */
 void Session::NotifyRequestFocusStatusNotifyManager(bool isFocused, bool byForeground, FocusChangeReason reason)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "NotifyRequestFocusStatusNotifyManager id: %{public}d, focused: %{public}d,\
@@ -2124,6 +2136,7 @@ bool Session::GetStateFromManager(const ManagerState key)
     }
 }
 
+/** @note @window.focus */
 void Session::NotifyUIRequestFocus()
 {
     WLOGFD("NotifyUIRequestFocus id: %{public}d", GetPersistentId());
@@ -2133,6 +2146,7 @@ void Session::NotifyUIRequestFocus()
     }
 }
 
+/** @note @window.focus */
 void Session::NotifyUILostFocus()
 {
     WLOGFD("NotifyUILostFocus id: %{public}d", GetPersistentId());
@@ -2155,6 +2169,7 @@ void Session::PresentFoucusIfNeed(int32_t pointerAction)
     }
 }
 
+/** @note @window.focus */
 WSError Session::UpdateFocus(bool isFocused)
 {
     if (isFocused_ == isFocused) {
@@ -2169,6 +2184,7 @@ WSError Session::UpdateFocus(bool isFocused)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 WSError Session::NotifyFocusStatus(bool isFocused)
 {
     if (!IsSessionValid()) {
@@ -2322,6 +2338,7 @@ WSError Session::UpdateWindowMode(WindowMode mode)
     return WSError::WS_OK;
 }
 
+/** @note @window.focus */
 WSError Session::SetSystemSceneBlockingFocus(bool blocking)
 {
     TLOGW(WmsLogTag::WMS_FOCUS, "Session set blocking focus, id: %{public}d, mode: %{public}d, Session is not system.",
@@ -2329,6 +2346,7 @@ WSError Session::SetSystemSceneBlockingFocus(bool blocking)
     return WSError::WS_ERROR_INVALID_SESSION;
 }
 
+/** @note @window.focus */
 bool Session::GetBlockingFocus() const
 {
     return blockingFocus_;

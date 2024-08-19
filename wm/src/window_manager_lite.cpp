@@ -96,6 +96,7 @@ void WindowManagerLite::Impl::NotifyWMSDisconnected(int32_t userId, int32_t scre
     }
 }
 
+/** @note @window.focus */
 void WindowManagerLite::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
 {
     if (focusChangeInfo == nullptr) {
@@ -119,6 +120,7 @@ void WindowManagerLite::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusCh
     }
 }
 
+/** @note @window.focus */
 void WindowManagerLite::Impl::NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo)
 {
     if (focusChangeInfo == nullptr) {
@@ -228,6 +230,7 @@ WindowManagerLite::~WindowManagerLite()
     destroyed_ = true;
 }
 
+/** @note @window.focus */
 WMError WindowManagerLite::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
     if (listener == nullptr) {
@@ -256,6 +259,7 @@ WMError WindowManagerLite::RegisterFocusChangedListener(const sptr<IFocusChanged
     return ret;
 }
 
+/** @note @window.focus */
 WMError WindowManagerLite::UnregisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
     if (listener == nullptr) {
@@ -334,12 +338,14 @@ WMError WindowManagerLite::UnregisterVisibilityChangedListener(const sptr<IVisib
     return ret;
 }
 
+/** @note @window.focus */
 void WindowManagerLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     WLOGFD("In");
     SingletonContainer::Get<WindowAdapterLite>().GetFocusWindowInfo(focusInfo);
 }
 
+/** @note @window.focus */
 void WindowManagerLite::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const
 {
     if (focusChangeInfo == nullptr) {

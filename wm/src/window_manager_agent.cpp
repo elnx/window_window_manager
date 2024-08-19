@@ -20,6 +20,7 @@
 
 namespace OHOS {
 namespace Rosen {
+/** @note @window.focus */
 void WindowManagerAgent::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused)
 {
     SingletonContainer::Get<WindowManager>().UpdateFocusChangeInfo(focusChangeInfo, focused);

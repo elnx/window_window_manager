@@ -310,6 +310,7 @@ int SceneSessionManagerStub::HandleDestroyAndDisconnectSpcificSessionWithDetachC
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerStub::HandleRequestFocusStatus(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFI("run");
@@ -344,6 +345,7 @@ int SceneSessionManagerStub::HandleUnregisterWindowManagerAgent(MessageParcel& d
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerStub::HandleGetFocusSessionInfo(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFI("run HandleGetFocusSessionInfo!");
@@ -549,6 +551,7 @@ int SceneSessionManagerStub::HandleTerminateSessionNew(MessageParcel& data, Mess
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerStub::HandleGetFocusSessionToken(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleGetFocusSessionToken!");
@@ -559,6 +562,7 @@ int SceneSessionManagerStub::HandleGetFocusSessionToken(MessageParcel& data, Mes
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerStub::HandleGetFocusSessionElement(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleGetFocusSessionElement!");
@@ -866,6 +870,7 @@ int SceneSessionManagerStub::HandleUpdateSessionWindowVisibilityListener(Message
     return ERR_NONE;
 }
 
+/** @note @window.focus */
 int SceneSessionManagerStub::HandleShiftAppWindowFocus(MessageParcel& data, MessageParcel& reply)
 {
     int32_t sourcePersistentId = data.ReadInt32();
