@@ -3273,11 +3273,9 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
     const sptr<WindowSessionProperty>& property, const sptr<SceneSession>& sceneSession)
 {
     auto systemBarProperties = property->GetSystemBarProperty();
-    auto iter = systemBarProperties.find(type);
-    if (iter == systemBarProperties.end()) {
-        return;
-    }
-    if (GetIsDisplayStatusBarTemporarily() &&
+    
+    if (auto iter = systemBarProperties.find(type); iter == systemBarProperties.end()) {
+        if (GetIsDisplayStatusBarTemporarily() &&
         sceneSession->specificCallback_ &&
         sceneSession->specificCallback_->onUpdateAvoidArea_) {
         SetIsDisplayStatusBarTemporarily(false);
@@ -3286,11 +3284,12 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
         } else {
             sceneSession->specificCallback_->onUpdateAvoidArea_(sceneSession->GetPersistentId());
         }
+        }
+        sceneSession->SetSystemBarProperty(iter->first, iter->second);
+        TLOGD(WmsLogTag::WMS_IMMS, "%{public}d, enable: %{public}d",
+            static_cast<int32_t>(iter->first), iter->second.enable_);
     }
-    sceneSession->SetSystemBarProperty(iter->first, iter->second);
-    TLOGD(WmsLogTag::WMS_IMMS, "SetSystemBarProperty: %{public}d, enable: %{public}d",
-        static_cast<int32_t>(iter->first), iter->second.enable_);
-}
+} 
 
 void SceneSession::SetWindowFlags(const sptr<SceneSession>& sceneSession,
     const sptr<WindowSessionProperty>& property)
