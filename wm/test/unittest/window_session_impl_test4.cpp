@@ -1080,6 +1080,8 @@ HWTEST_F(WindowSessionImplTest4, SetAPPWindowIcon, Function | SmallTest | Level2
     ASSERT_EQ(window->SetAPPWindowIcon(icon), WMError::WM_ERROR_NULLPTR);
     icon = nullptr;
     ASSERT_EQ(window->SetAPPWindowIcon(icon), WMError::WM_ERROR_NULLPTR);
+}
+
  * @tc.name: GetAppForceLandscapeConfig01
  * @tc.desc: GetAppForceLandscapeConfig
  * @tc.type: FUNC
