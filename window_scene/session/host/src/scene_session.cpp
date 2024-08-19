@@ -3273,7 +3273,7 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
     const sptr<WindowSessionProperty>& property, const sptr<SceneSession>& sceneSession)
 {
     auto systemBarProperties = property->GetSystemBarProperty();
-    auto iter = systemBarProperties.find(type):
+    auto iter = systemBarProperties.find(type);
     if (iter == systemBarProperties.end()) {
         return;
     }
@@ -3287,9 +3287,9 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
             sceneSession->specificCallback_->onUpdateAvoidArea_(sceneSession->GetPersistentId());
         }
     }
-    sceneSession->SetSystemBarProperty(iter.first, iter.second);
+    sceneSession->SetSystemBarProperty(iter->first, iter->second);
     TLOGD(WmsLogTag::WMS_IMMS, "SetSystemBarProperty: %{public}d, enable: %{public}d",
-        static_cast<int32_t>(iter.first), iter.second.enable_);
+        static_cast<int32_t>(iter->first), iter->second.enable_);
 }
 
 void SceneSession::SetWindowFlags(const sptr<SceneSession>& sceneSession,
