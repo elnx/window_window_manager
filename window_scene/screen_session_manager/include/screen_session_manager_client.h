@@ -83,7 +83,8 @@ public:
 
     void OnFoldStatusChangedReportUE(const std::vector<std::string>& screenFoldInfo) override;
 
-    void UpdateDisplayScale(ScreenId id, float scaleX, float scaleY, float pivotX, float pivotY);
+    void UpdateDisplayScale(ScreenId id, float scaleX, float scaleY, float pivotX, float pivotY, float translateX,
+                            float translateY);
 protected:
     ScreenSessionManagerClient() = default;
     virtual ~ScreenSessionManagerClient() = default;
@@ -102,6 +103,9 @@ private:
     void OnScreenRotationLockedChanged(ScreenId screenId, bool isLocked) override;
 
     void SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId) override;
+
+    void UpdateDisplayNodeScale(sptr<ScreenSession>& session, const float& scaleX, const float& scaleY,
+                                const float& translateX, const float& translateY);
 
     mutable std::mutex screenSessionMapMutex_;
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMap_;
