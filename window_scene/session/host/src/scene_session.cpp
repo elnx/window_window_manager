@@ -3273,7 +3273,7 @@ void SceneSession::HandleSpecificSystemBarProperty(WindowType type,
     const sptr<WindowSessionProperty>& property, const sptr<SceneSession>& sceneSession)
 {
     auto systemBarProperties = property->GetSystemBarProperty();
-    if (auto iter = systemBarProperties.find(type); iter == systemBarProperties.end()) {
+    if (auto iter = systemBarProperties.find(type); iter != systemBarProperties.end()) {
         if (GetIsDisplayStatusBarTemporarily() &&
             sceneSession->specificCallback_ &&
             sceneSession->specificCallback_->onUpdateAvoidArea_) {
