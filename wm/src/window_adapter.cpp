@@ -346,6 +346,12 @@ WMError WindowAdapter::RegisterWMSConnectionChangedListener(const WMSConnectionC
     return SessionManager::GetInstance().RegisterWMSConnectionChangedListener(callbackFunc);
 }
 
+void WindowAdapter::RegisterContinueStateCallback(const SetContinueStateFunc &callbackFunc)
+{
+    TLOGI(WmsLogTag::DEFAULT, "call");
+    SessionManager::GetInstance().RegisterContinueStateCallback(callbackFunc);
+}
+
 void WindowAdapter::WindowManagerAndSessionRecover()
 {
     ClearWindowAdapter();

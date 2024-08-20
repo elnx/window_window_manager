@@ -435,6 +435,9 @@ WMError WindowSessionImpl::Connect()
     auto ret = hostSession->Connect(
         iSessionStage, iWindowEventChannel, surfaceNode_, windowSystemConfig_, property_,
         token, identityToken_);
+    if (ret == WSError::WS_OK) {
+        RegisterContinueStateCallback();
+    }
     TLOGI(WmsLogTag::WMS_LIFE, "Window Connect [name:%{public}s, id:%{public}d, type:%{public}u], ret:%{public}u",
         property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType(), ret);
     return static_cast<WMError>(ret);
@@ -1073,6 +1076,29 @@ void WindowSessionImpl::RegisterFrameLayoutCallback()
             }
         }
     });
+}
+
+void WindowSessionImpl::RegisterContinueStateCallback()
+{
+    auto callbackFunc = [weakThis = wptr(this)](const sptr<IRemoteObject>& token, const ContinueState& continueState) {
+        auto windowObj = weakThis.promote();
+        if (windowObj == nullptr) {
+            TLOGE(WmsLogTag::DEFAULT, "RegisterContinueStateCallback: windowObj is nullptr!");
+            return;
+        }
+        auto hostSession = windowObj->GetHostSession();
+        if (hostSession == nullptr) {
+            TLOGE(WmsLogTag::DEFAULT, "RegisterContinueStateCallback: hostSession is nullptr!");
+            return;
+        }
+        if (hostSession->AsObject() != token) {
+            TLOGE(WmsLogTag::DEFAULT, "RegisterContinueStateCallback: hostSession is not equal!");
+            return;
+        }
+        TLOGI(WmsLogTag::DEFAULT, "RegisterContinueStateCallback: SetContinueState!");
+        windowObj->SetContinueState(continueState);
+    };
+    SingletonContainer::Get<WindowAdapter>().RegisterContinueStateCallback(callbackFunc);
 }
 
 WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, napi_env env, napi_value storage,

@@ -104,6 +104,16 @@ public:
         SessionManagerLite::GetInstance().DeleteSessionListener(listener);
         return ret;
     }
+    WSError SetSessionContinueState(const sptr<IRemoteObject>& token, const ContinueState& continueState) override
+    {
+        TLOGI(WmsLogTag::DEFAULT, "continueState is %{public}d", continueState);
+        auto ret = SceneSessionManagerLiteProxy::SetSessionContinueState(token, continueState);
+        if (ret != WSError::WS_OK) {
+            return ret;
+        }
+        SessionManagerLite::GetInstance().SetContinueState(token, continueState);
+        return WSError::WS_OK;
+    }
     
 private:
     static inline BrokerDelegator<SceneSessionManagerLiteProxyMock> delegator_;
@@ -147,6 +157,16 @@ sptr<ISessionManagerService> SessionManagerLite::GetSessionManagerServiceProxy()
     InitSessionManagerServiceProxy();
     InitSceneSessionManagerLiteProxy();
     return sessionManagerServiceProxy_;
+}
+
+void SessionManagerLite::SetContinueState(const sptr<IRemoteObject>& token, const ContinueState& continueState)
+{
+    if (setContinueStateFunc_ == nullptr) {
+        TLOGW(WmsLogTag::DEFAULT, "SetContinueStateFunc is null!");
+        return;
+    }
+    TLOGI(WmsLogTag::DEFAULT, "continueState is %{public}d", continueState);
+    setContinueStateFunc_(token, continueState);
 }
 
 void SessionManagerLite::SaveSessionListener(const sptr<ISessionListener>& listener)
@@ -384,6 +404,12 @@ WMError SessionManagerLite::RegisterWMSConnectionChangedListener(const WMSConnec
         RegisterSMSRecoverListener();
     }
     return WMError::WM_OK;
+}
+
+void SessionManagerLite::RegisterContinueStateCallback(const SetContinueStateFunc &callbackFunc)
+{
+    TLOGI(WmsLogTag::DEFAULT, "enter");
+    setContinueStateFunc_ = callbackFunc;
 }
 
 WMError SessionManagerLite::InitMockSMSProxy()

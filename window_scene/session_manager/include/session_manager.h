@@ -42,6 +42,7 @@ public:
     using WindowManagerRecoverCallbackFunc = std::function<void()>;
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
     using UserSwitchCallbackFunc = std::function<void()>;
+    using SetContinueStateFunc = std::function<void(const sptr<IRemoteObject>&, const ContinueState&)>;
     void RegisterWindowManagerRecoverCallbackFunc(const WindowManagerRecoverCallbackFunc& callbackFunc);
     void RecoverSessionManagerService(const sptr<ISessionManagerService>& sessionManagerService);
     void OnWMSConnectionChanged(
@@ -50,7 +51,7 @@ public:
     void Clear();
     WMError RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc);
     void RegisterUserSwitchListener(const UserSwitchCallbackFunc& callbackFunc);
-
+    void RegisterContinueStateCallback(const SetContinueStateFunc& callbackFunc);
     sptr<ISceneSessionManager> GetSceneSessionManagerProxy();
     void OnFoundationDied();
 
