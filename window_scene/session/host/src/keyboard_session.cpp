@@ -84,6 +84,7 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Show keyboard session, id: %{public}d, calling session id: %{public}d",
             session->GetPersistentId(), session->GetCallingSessionId());
         session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property);
+        session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         return session->SceneSession::Foreground(property);
     };
     PostTask(task, "Show");
@@ -276,10 +277,10 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
             return WSError::WS_ERROR_NULLPTR;
         }
         sessionProperty->SetKeyboardLayoutParams(params);
-        sessionProperty->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_), 0);
         session->MoveAndResizeKeyboard(params, sessionProperty);
         session->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_), 0);
 
+        session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         TLOGI(WmsLogTag::WMS_KEYBOARD, "adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
             "LandscapeKeyboardRect: %{public}s, PortraitKeyboardRect: %{public}s, LandscapePanelRect: %{public}s, "
             "PortraitPanelRect: %{public}s, requestRect: %{public}s", session->GetPersistentId(),
@@ -527,7 +528,7 @@ void KeyboardSession::RelayoutKeyBoard()
     if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT) {
         return;
     }
-    if (!GetScreenWidthAndHeight(sessionProperty, screenWidth, screenHeight)) {
+    if (!GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight)) {
         return;
     }
 
@@ -627,7 +628,7 @@ std::string KeyboardSession::GetSessionScreenName()
     return "";
 }
 
-bool KeyboardSession::GetScreenWidthAndHeight(const sptr<WindowSessionProperty>& sessionProperty,
+bool KeyboardSession::GetScreenWidthAndHeightFromServer(const sptr<WindowSessionProperty>& sessionProperty,
     uint32_t& screenWidth, uint32_t& screenHeight)
 {
     if (isScreenAngleMismatch_) {
@@ -655,16 +656,40 @@ bool KeyboardSession::GetScreenWidthAndHeight(const sptr<WindowSessionProperty>&
     return true;
 }
 
+bool KeyboardSession::GetScreenWidthAndHeightFromClient(const sptr<WindowSessionProperty>& sessionProperty,
+    uint32_t& screenWidth, uint32_t& screenHeight)
+{
+    if (isScreenAngleMismatch_) {
+        screenWidth = targetScreenWidth_;
+        screenHeight = targetScreenHeight_;
+        return true;
+    }
+
+    auto defaultDisplayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
+    if (defaultDisplayInfo != nullptr) {
+        screenWidth = defaultDisplayInfo->GetWidth();
+        screenHeight = defaultDisplayInfo->GetHeight();
+    } else {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "defaultDisplayInfo is null, get screenWidth and screenHeight failed");
+        return false;
+    }
+    return true;
+}
+
 void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
-    const sptr<WindowSessionProperty>& sessionProperty)
+    const sptr<WindowSessionProperty>& sessionProperty, bool isShow)
 {
     uint32_t screenWidth = 0;
     uint32_t screenHeight = 0;
     auto newWinRect = winRect_;
     auto newRequestRect = GetSessionRequestRect();
-    if (!GetScreenWidthAndHeight(sessionProperty, screenWidth, screenHeight)) {
+    bool ret = (isShow) ? GetScreenWidthAndHeightFromServer(sessionProperty, screenWidth, screenHeight) :
+        GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight);
+    if (!ret) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "GetScreenWidthAndHeight failed, is show: %{public}d", isShow);
         return;
     }
+
     bool isLandscape = screenWidth > screenHeight ? true : false;
     Rect rect = isLandscape ? params.LandscapeKeyboardRect_ : params.PortraitKeyboardRect_;
     SessionGravity gravity = static_cast<SessionGravity>(params.gravity_);
@@ -677,10 +702,9 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
         newRequestRect= newWinRect;
     } else if (rect.width_ > 0 && rect.height_ > 0) {
         newWinRect = SessionHelper::TransferToWSRect(rect);
-        newRequestRect = SessionHelper::TransferToWSRect(rect);
+        newRequestRect = newWinRect;
     }
     SetSessionRequestRect(newRequestRect);
-    NotifySessionRectChange(newRequestRect, SizeChangeReason::UNDEFINED);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, gravity: %{public}d, rect: %{public}s, newRequestRect: %{public}s"
         ", isLandscape: %{public}d, screenWidth: %{public}d, screenHeight: %{public}d", GetPersistentId(), gravity,
         rect.ToString().c_str(), newRequestRect.ToString().c_str(), isLandscape, screenWidth, screenHeight);

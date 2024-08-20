@@ -75,8 +75,11 @@ private:
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
     std::shared_ptr<RSTransaction> GetRSTransaction();
     std::string GetSessionScreenName();
-    void MoveAndResizeKeyboard(const KeyboardLayoutParams& params, const sptr<WindowSessionProperty>& sessionProperty);
-    bool GetScreenWidthAndHeight(const sptr<WindowSessionProperty>& sessionProperty,
+    void MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
+        const sptr<WindowSessionProperty>& sessionProperty, bool isShow);
+    bool GetScreenWidthAndHeightFromServer(const sptr<WindowSessionProperty>& sessionProperty,
+        uint32_t& screenWidth, uint32_t& screenHeight);
+    bool GetScreenWidthAndHeightFromClient(const sptr<WindowSessionProperty>& sessionProperty,
         uint32_t& screenWidth, uint32_t& screenHeight);
 
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
