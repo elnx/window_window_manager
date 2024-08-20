@@ -36,11 +36,14 @@ KeyEventFilterFunc convert2Func(OH_NativeWindowManager_KeyEventFilter filter)
         OH_Input_SetKeyEventKeyCode(input, keyEvent.GetKeyCode());
         auto iter = keyEventActionMap.find(keyEvent.GetKeyAction());
         if (iter == keyEventActionMap.end()) {
+            OH_Input_DestroyKeyEvent(&input);
             return false;
         }
         OH_Input_SetKeyEventAction(input, iter->second);
         OH_Input_SetKeyEventActionTime(input, keyEvent.GetActionTime());
-        return filter(input);
+        bool isFilter = filter(input);
+        OH_Input_DestroyKeyEvent(&input);
+        return isFilter;
     };
     return func ;
 }
