@@ -230,6 +230,7 @@ void SceneSessionManager::Init()
     if (ret != 0) {
         WLOGFW("Add thread %{public}s to watchdog failed.", WINDOW_INFO_REPORT_THREAD.c_str());
     }
+    taskScheduler_->SetExportHandler(eventHandler_);
 
     listenerController_ = std::make_shared<SessionListenerController>();
     listenerController_->Init();
@@ -1719,6 +1720,7 @@ std::future<int32_t> SceneSessionManager::RequestSceneSessionActivation(
             scnSession->SetExitSplitOnBackground(false);
         }
         scnSession->RemoveLifeCycleTask(LifeCycleTaskType::START);
+        abilityInfoMap_.clear(); //clear cache after terminate
         return ret;
     };
     std::string taskName = "RequestSceneSessionActivation:PID:" +
@@ -3346,6 +3348,12 @@ std::shared_ptr<AppExecFwk::AbilityInfo> SceneSessionManager::QueryAbilityInfoFr
         TLOGE(WmsLogTag::DEFAULT, "bundleMgr_ is nullptr");
         return nullptr;
     }
+    SessionInfoList list = {
+        .uid_ = uId, .bundleName_ = bundleName, .abilityName_ = abilityName, .moduleName_ = moduleName
+    };
+    if (abilityInfoMap_.count(list)) {
+        return abilityInfoMap_[list];
+    }
     AAFwk::Want want;
     want.SetElementName("", bundleName, abilityName, moduleName);
     std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
@@ -3361,6 +3369,7 @@ std::shared_ptr<AppExecFwk::AbilityInfo> SceneSessionManager::QueryAbilityInfoFr
         WLOGFE("Get ability info from BMS failed!");
         return nullptr;
     }
+    abilityInfoMap_[list] = abilityInfo;
     return abilityInfo;
 }
 
@@ -4894,14 +4903,18 @@ void SceneSessionManager::NotifyFocusStatus(sptr<SceneSession>& sceneSession, bo
 int32_t SceneSessionManager::NotifyRssThawApp(const int32_t uid, const std::string& bundleName,
     const std::string& reason)
 {
-    uint32_t resType = ResourceSchedule::ResType::SYNC_RES_TYPE_THAW_ONE_APP;
-    nlohmann::json payload;
-    payload.emplace("uid", uid);
-    payload.emplace("bundleName", bundleName);
-    payload.emplace("reason", reason);
-    nlohmann::json reply;
-    int32_t ret = ResourceSchedule::ResSchedClient::GetInstance().ReportSyncEvent(resType, 0, payload, reply);
-    return ret;
+    auto task = [uid, bundleName, reason]() {
+        uint32_t resType = ResourceSchedule::ResType::SYNC_RES_TYPE_THAW_ONE_APP;
+        nlohmann::json payload;
+        payload.emplace("uid", uid);
+        payload.emplace("bundleName", bundleName);
+        payload.emplace("reason", reason);
+        nlohmann::json reply;
+        ResourceSchedule::ResSchedClient::GetInstance().ReportSyncEvent(resType, 0, payload, reply);
+    };
+    auto taskName = "NotifyRssThawApp" + std::to_string(uid);
+    taskScheduler_->AddExportTask(taskName, task);
+    return 0;
 }
 
 void SceneSessionManager::NotifyFocusStatusByMission(sptr<SceneSession>& prevSession, sptr<SceneSession>& currSession)
@@ -5753,11 +5766,6 @@ void SceneSessionManager::NotifyCompleteFirstFrameDrawing(int32_t persistentId)
         TLOGE(WmsLogTag::WMS_MAIN, " abilityInfoPtr is nullptr, persistentId: %{public}d", persistentId);
         return;
     }
-    if ((listenerController_ != nullptr) && !scnSession->GetSessionInfo().isSystem_ &&
-        !(abilityInfoPtr->excludeFromMissions)) {
-        WLOGFD("NotifySessionCreated, id: %{public}d", persistentId);
-        listenerController_->NotifySessionCreated(persistentId);
-    }
 
     if (eventHandler_ != nullptr) {
         auto task = [persistentId]() {
@@ -5773,7 +5781,12 @@ void SceneSessionManager::NotifyCompleteFirstFrameDrawing(int32_t persistentId)
     if (taskScheduler_ == nullptr) {
         return;
     }
-    auto task = [this, abilityInfoPtr]() {
+    auto task = [this, abilityInfoPtr, scnSession, persistentId]() {
+        if ((listenerController_ != nullptr) && !scnSession->GetSessionInfo().isSystem_ &&
+            !(abilityInfoPtr->excludeFromMissions)) {
+            WLOGFD("NotifySessionCreated, id: %{public}d", persistentId);
+            listenerController_->NotifySessionCreated(persistentId);
+        }
         ProcessPreload(*abilityInfoPtr);
     };
     return taskScheduler_->PostAsyncTask(task, "NotifyCompleteFirstFrameDrawing" + std::to_string(persistentId));
@@ -6917,15 +6930,18 @@ void SceneSessionManager::NotifyWindowInfoChange(int32_t persistentId, WindowUpd
         taskScheduler_->PostAsyncTask(task, "WindowChangeFunc:id:" + std::to_string(persistentId));
         return;
     }
-    auto task = [this, weakSceneSession, type]() {
-        auto sceneSession = weakSceneSession.promote();
+    auto exportTask = [this]() {
         NotifyAllAccessibilityInfo();
-        if (WindowChangedFunc_ != nullptr && sceneSession != nullptr &&
-            sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
-            WindowChangedFunc_(sceneSession->GetPersistentId(), type);
+    };
+    taskScheduler_->AddExportTask("NotifyAllAccessibilityInfo", exportTask);
+    auto task = [this, weakSceneSession, type]() {
+        auto scnSession = weakSceneSession.promote();
+        if (WindowChangedFunc_ != nullptr && scnSession != nullptr &&
+            scnSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
+            WindowChangedFunc_(scnSession->GetPersistentId(), type);
         }
     };
-    taskScheduler_->PostAsyncTask(task, "NotifyWindowInfoChange:id:" + std::to_string(persistentId));
+    taskScheduler_->PostAsyncTask(task, "NotifyWindowInfoChange:PID:" + std::to_string(persistentId));
 
     auto notifySceneInputTask = [weakSceneSession, type]() {
         auto sceneSession = weakSceneSession.promote();
@@ -7244,7 +7260,9 @@ void SceneSessionManager::DealwithVisibilityChange(const std::vector<std::pair<u
 #ifdef MEMMGR_WINDOW_ENABLE
     if (memMgrWindowInfos.size() != 0) {
         WLOGD("Notify memMgrWindowInfos changed start");
-        Memory::MemMgrClient::GetInstance().OnWindowVisibilityChanged(memMgrWindowInfos);
+        taskScheduler_ ->AddExportTask("notifyMemMgr", [memMgrWindowInfos]() {
+            Memory::MemMgrClient::GetInstance().OnWindowVisibilityChanged(memMgrWindowInfos);
+        });
     }
 #endif
 }
