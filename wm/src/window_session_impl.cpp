@@ -16,7 +16,6 @@
 #include "window_session_impl.h"
 
 #include <cstdlib>
-#include <optional>
 
 #include <common/rs_common_def.h>
 #include <filesystem>
@@ -203,8 +202,8 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option)
     isMainHandlerAvailable_ = option->GetMainHandlerAvailable();
     isIgnoreSafeArea_ = WindowHelper::IsSubWindow(optionWindowType);
     windowOption_ = option;
-    surfaceNode_ = CreateSurfaceNode(property_->GetWindowName(), optionWindowType);
     handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
+    surfaceNode_ = CreateSurfaceNode(property_->GetWindowName(), optionWindowType);
     if (surfaceNode_ != nullptr) {
         vsyncStation_ = std::make_shared<VsyncStation>(surfaceNode_->GetId());
     }
@@ -235,7 +234,7 @@ void WindowSessionImpl::MakeSubOrDialogWindowDragableAndMoveble()
     }
 }
 
-RSSurfaceNode::SharedPtr WindowSessionImpl::CreateSurfaceNode(std::string name, WindowType type)
+RSSurfaceNode::SharedPtr WindowSessionImpl::CreateSurfaceNode(const std::string& name, WindowType type)
 {
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     rsSurfaceNodeConfig.SurfaceNodeName = name;
@@ -306,10 +305,7 @@ bool WindowSessionImpl::IsMainHandlerAvailable() const
 
 int32_t WindowSessionImpl::GetPersistentId() const
 {
-    if (property_) {
-        return property_->GetPersistentId();
-    }
-    return INVALID_SESSION_ID;
+    return property_->GetPersistentId();
 }
 
 sptr<WindowSessionProperty> WindowSessionImpl::GetProperty() const
@@ -371,7 +367,7 @@ ColorSpace WindowSessionImpl::GetColorSpace()
 
 WMError WindowSessionImpl::WindowSessionCreateCheck()
 {
-    if (!property_ || vsyncStation_ == nullptr || !vsyncStation_->IsVsyncReceiverCreated()) {
+    if (vsyncStation_ == nullptr || !vsyncStation_->IsVsyncReceiverCreated()) {
         return WMError::WM_ERROR_NULLPTR;
     }
     const auto& name = property_->GetWindowName();
@@ -401,7 +397,7 @@ WMError WindowSessionImpl::WindowSessionCreateCheck()
 
 void WindowSessionImpl::SetDefaultDisplayIdIfNeed()
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
+    TLOGI(WmsLogTag::WMS_LIFE, "in");
     auto displayId = property_->GetDisplayId();
     if (displayId == DISPLAY_ID_INVALID) {
         auto defaultDisplayId = SingletonContainer::IsDestroyed() ? DISPLAY_ID_INVALID :
@@ -412,15 +408,9 @@ void WindowSessionImpl::SetDefaultDisplayIdIfNeed()
     }
 }
 
-WMError WindowSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Context>& context,
-    const sptr<Rosen::ISession>& iSession, const std::string& identityToken)
-{
-    return WMError::WM_OK;
-}
-
 WMError WindowSessionImpl::Connect()
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "Called");
+    TLOGI(WmsLogTag::WMS_LIFE, "in");
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
     sptr<ISessionStage> iSessionStage(this);
@@ -908,7 +898,6 @@ int32_t WindowSessionImpl::GetFloatingWindowParentId()
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
     for (const auto& winPair : windowSessionMap_) {
         if (winPair.second.second && WindowHelper::IsMainWindow(winPair.second.second->GetType()) &&
-            winPair.second.second->GetProperty() &&
             context_.get() == winPair.second.second->GetContext().get()) {
             WLOGFD("Find parent, [parentName: %{public}s, selfPersistentId: %{public}d]",
                 winPair.second.second->GetProperty()->GetWindowName().c_str(), GetPersistentId());
@@ -945,7 +934,7 @@ void WindowSessionImpl::UpdateTitleButtonVisibility()
     bool hideMaximizeButton = (!(modeSupportInfo & WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN) &&
         (GetMode() == WindowMode::WINDOW_MODE_FLOATING || WindowHelper::IsSplitWindowMode(GetMode()))) ||
         (!(modeSupportInfo & WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING) &&
-        GetMode() == WindowMode::WINDOW_MODE_FULLSCREEN);
+         GetMode() == WindowMode::WINDOW_MODE_FULLSCREEN);
     bool hideMinimizeButton = false;
     GetTitleButtonVisible(isPC, hideMaximizeButton, hideMinimizeButton, hideSplitButton);
     TLOGI(WmsLogTag::WMS_LAYOUT, "[hideSplit, hideMaximize, hideMinimizeButton]:[%{public}d, %{public}d, %{public}d]",
@@ -1092,7 +1081,7 @@ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, nap
     }
 
     auto parentExtensionWindow = parentExtensionWindow_.promote();
-    if (parentExtensionWindow != nullptr && property_ != nullptr && property_->GetExtensionFlag()) {
+    if (parentExtensionWindow != nullptr && property_->GetExtensionFlag()) {
         static_cast<WindowSessionImpl*>(parentExtensionWindow.GetRefPtr())->SetUIContentComplete();
     }
 
@@ -1449,10 +1438,6 @@ WMError WindowSessionImpl::SetBrightness(float brightness)
         TLOGE(WmsLogTag::DEFAULT, "non app window does not support set brightness, type: %{public}u", GetType());
         return WMError::WM_ERROR_INVALID_TYPE;
     }
-    if (!property_) {
-        TLOGE(WmsLogTag::DEFAULT, "property is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
     property_->SetBrightness(brightness);
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS);
 }
@@ -1476,10 +1461,6 @@ void WindowSessionImpl::SetRequestedOrientation(Orientation orientation)
 
 Orientation WindowSessionImpl::GetRequestedOrientation()
 {
-    if (!property_) {
-        WLOGFE("property is nullptr id: %{public}d", GetPersistentId());
-        return Orientation::UNSPECIFIED;
-    }
     return property_->GetRequestedOrientation();
 }
 
@@ -1533,7 +1514,7 @@ Ace::UIContent* WindowSessionImpl::GetUIContentWithId(uint32_t winId) const
 
 void WindowSessionImpl::OnNewWant(const AAFwk::Want& want)
 {
-    WLOGFI("Window [name:%{public}s, id:%{public}d]",
+    WLOGFI("[name:%{public}s, id:%{public}d]",
         property_->GetWindowName().c_str(), GetPersistentId());
     if (auto uiContent = GetUIContentSharedPtr()) {
         uiContent->OnNewWant(want);
@@ -1599,7 +1580,7 @@ WMError WindowSessionImpl::EnableDrag(bool enableDrag)
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
     WMError errorCode = hostSession->SetSystemWindowEnableDrag(enableDrag);
-    TLOGI(WmsLogTag::WMS_EVENT, "IPC, sessionId: %{public}d ,errcode: %{public}d", GetPersistentId(),
+    TLOGI(WmsLogTag::WMS_EVENT, "Id: %{public}d, errcode: %{public}d", GetPersistentId(),
         static_cast<int>(errorCode));
     return static_cast<WMError>(errorCode);
 }
@@ -2168,9 +2149,8 @@ void WindowSessionImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDes
 
 void WindowSessionImpl::ClearVsyncStation()
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ != nullptr) {
-        vsyncStation_.reset();
+        vsyncStation_->Destroy();
     }
 }
 
@@ -2210,17 +2190,16 @@ void WindowSessionImpl::NotifyAfterForeground(bool needNotifyListeners, bool nee
         CALL_UI_CONTENT(Foreground);
     }
 
-    if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "vsyncStation is nullptr");
-        return;
-    }
-    TLOGD(WmsLogTag::WMS_MAIN, "SetFrameRateLinkerEnable: true, linkerId = %{public}" PRIu64,
-        vsyncStation_->GetFrameRateLinkerId());
-    vsyncStation_->SetFrameRateLinkerEnable(true);
-    if (WindowHelper::IsMainWindow(GetType())) {
-        TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: %{public}d, WindowType: %{public}d",
-            WindowHelper::IsMainWindow(GetType()), GetType());
-        vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(true);
+    if (vsyncStation_ != nullptr) {
+        TLOGD(WmsLogTag::WMS_MAIN, "enable FrameRateLinker, linkerId = %{public}" PRIu64,
+            vsyncStation_->GetFrameRateLinkerId());
+        vsyncStation_->SetFrameRateLinkerEnable(true);
+        if (WindowHelper::IsMainWindow(GetType())) {
+            TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: enable soloist linker");
+            vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(true);
+        }
+    } else {
+        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
     }
 }
 
@@ -2236,17 +2215,16 @@ void WindowSessionImpl::NotifyAfterBackground(bool needNotifyListeners, bool nee
         CALL_UI_CONTENT(Background);
     }
 
-    if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "vsyncStation is nullptr");
-        return;
-    }
-    TLOGD(WmsLogTag::WMS_MAIN, "SetFrameRateLinkerEnable: false, linkerId = %{public}" PRIu64,
-        vsyncStation_->GetFrameRateLinkerId());
-    vsyncStation_->SetFrameRateLinkerEnable(false);
-    if (WindowHelper::IsMainWindow(GetType())) {
-        TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: %{public}d, WindowType: %{public}d",
-            WindowHelper::IsMainWindow(GetType()), GetType());
-        vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(false);
+    if (vsyncStation_ != nullptr) {
+        TLOGD(WmsLogTag::WMS_MAIN, "disable FrameRateLinker, linkerId = %{public}" PRIu64,
+            vsyncStation_->GetFrameRateLinkerId());
+        vsyncStation_->SetFrameRateLinkerEnable(false);
+        if (WindowHelper::IsMainWindow(GetType())) {
+            TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: disable soloist linker");
+            vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(false);
+        }
+    } else {
+        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
     }
 }
 
@@ -2280,7 +2258,7 @@ void WindowSessionImpl::NotifyUIContentFocusStatus()
             isNeedKeyboard = uiContent->NeedSoftKeyboard();
         }
         // whether keep the keyboard created by other windows, support system window and app subwindow.
-        bool keepKeyboardFlag = (window->property_) ? window->property_->GetKeepKeyboardFlag() : false;
+        bool keepKeyboardFlag = window->property_->GetKeepKeyboardFlag();
         TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, isNeedKeyboard: %{public}d, keepKeyboardFlag: %{public}d",
             window->GetPersistentId(), isNeedKeyboard, keepKeyboardFlag);
         RequestInputMethodCloseKeyboard(isNeedKeyboard, keepKeyboardFlag);
@@ -2513,7 +2491,7 @@ WSError WindowSessionImpl::NotifyDestroy()
             }
         }
     } else if (WindowHelper::IsSubWindow(property_->GetWindowType())) {
-        if (property_->GetExtensionFlag() == true && !isUIExtensionAbilityProcess_ && needRemoveWindowInputChannel_) {
+        if (property_->GetExtensionFlag() == true && !isUIExtensionAbilityProcess_) {
             Destroy();
         }
     }
@@ -3182,14 +3160,8 @@ bool WindowSessionImpl::IsKeyboardEvent(const std::shared_ptr<MMI::KeyEvent>& ke
 
 void WindowSessionImpl::RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback)
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    if (state_ == WindowState::STATE_DESTROYED) {
-        WLOGFE("failed, window is destroyed");
-        return;
-    }
-
     if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "failed, vsyncStation is null");
+        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
         return;
     }
     vsyncStation_->RequestVsync(vsyncCallback);
@@ -3197,9 +3169,8 @@ void WindowSessionImpl::RequestVsync(const std::shared_ptr<VsyncCallback>& vsync
 
 int64_t WindowSessionImpl::GetVSyncPeriod()
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "Get vsync period failed, vsyncStation is nullptr");
+        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
         return 0;
     }
     return vsyncStation_->GetVSyncPeriod();
@@ -3207,9 +3178,8 @@ int64_t WindowSessionImpl::GetVSyncPeriod()
 
 void WindowSessionImpl::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType)
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "failed, vsyncStation is nullptr");
+        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
         return;
     }
     vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
@@ -3343,9 +3313,7 @@ WMError WindowSessionImpl::SetWindowGravity(WindowGravity gravity, uint32_t perc
 {
     auto sessionGravity = static_cast<SessionGravity>(gravity);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "%{public}u, percent: %{public}u", sessionGravity, percent);
-    if (property_ != nullptr) {
-        property_->SetKeyboardSessionGravity(sessionGravity, percent);
-    }
+    property_->SetKeyboardSessionGravity(sessionGravity, percent);
 
     if (auto hostSession = GetHostSession()) {
         return static_cast<WMError>(hostSession->SetKeyboardSessionGravity(
@@ -3606,9 +3574,8 @@ WMError WindowSessionImpl::GetCallingWindowRect(Rect& rect) const
 
 void WindowSessionImpl::SetUiDvsyncSwitch(bool dvsyncSwitch)
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
         return;
     }
     vsyncStation_->SetUiDvsyncSwitch(dvsyncSwitch);
@@ -3670,7 +3637,7 @@ void WindowSessionImpl::SetUIContentComplete()
 {
     bool setUIContentCompleted = false;
     if (setUIContentCompleted_.compare_exchange_strong(setUIContentCompleted, true)) {
-        TLOGI(WmsLogTag::WMS_LIFE, "persistentId=%{public}d", GetPersistentId());
+        TLOGI(WmsLogTag::WMS_LIFE, "Id=%{public}d", GetPersistentId());
         handler_->RemoveTask(SET_UICONTENT_TIMEOUT_LISTENER_TASK_NAME + std::to_string(GetPersistentId()));
     } else {
         TLOGI(WmsLogTag::WMS_LIFE, "already SetUIContent");
