@@ -82,8 +82,22 @@ void ScreenSessionDumper::ExcuteDumpCmd()
     const std::string STATUS_EXPAND = "-y";
     const std::string STATUS_FOLD = "-p";
     const std::string ARG_DUMP_FOLD_STATUS = "-f";
+    const std::string RESET_MAIN_PX = "-reset-main-px";
+    const std::string RESET_EXTAND_PX = "-reset-extand-px";
+
     if (params_.empty() || params_[0] == ARG_DUMP_HELP) { //help command
         ShowHelpInfo();
+    }
+    TLOGE(WmsLogTag::DMS, "dump params size = %{public}d", static_cast<uint32_t>(params_.size()));
+    if (params_.size( == 3)) {
+        TLOGE(WmsLogTag::DMS, "dump params[0] = %{public}s ,params[1] = %{public}s ,para,s[2] = %{public}s",
+            params_[0].c_str(), params_[1].c_str(), params_[2].c_str());
+        ScreenSessionManager::GetInstance().MultiScreenModeChange(params_[0], params_[1], params_[2]);
+        return;
+    }
+    if (params_[0] == RESET_MAIN_PX || params_[0] == RESET_EXTAND_PX) {
+        ScreenSessionManager::GetInstance().ResetResolution(params_[0]);
+        return;
     }
 
     if (!(SessionPermission::IsSACalling() || SessionPermission::IsStartByHdcd())) {
@@ -228,6 +242,8 @@ void ScreenSessionDumper::DumpScreenSessionById(ScreenId id)
         << static_cast<int32_t>(screenSession->GetRotation()) << std::endl;
     oss << std::left << std::setw(LINE_WIDTH) << "ScreenRequestedOrientation: "
         << static_cast<int32_t>(screenSession->GetScreenRequestedOrientation()) << std::endl;
+    oss << std::left << std::setw(LINE_WIDTH) << "isExtended: "
+        << static_cast<int32_t>(screenSession->GetIsExtand()) << std::endl;
     dumpInfo_.append(oss.str());
 }
 

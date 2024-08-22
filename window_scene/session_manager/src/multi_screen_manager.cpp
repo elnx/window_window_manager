@@ -230,4 +230,200 @@ DMError MultiScreenManager::MirrorSwitch(const ScreenId mainScreenId, const std:
     TLOGI(WmsLogTag::DMS, "mirror switch end switchStatus: %{public}d", switchStatus);
     return switchStatus;
 }
+
+void MultiScreenManager::MultiScreenModeChange(sptr<ScreenSession> firstSession, sptr<screenSession> secondarySession,
+    const std::string& operateType)
+{
+    TLOGE(WmsLogTag::DMS, "huangji enter");
+    ScreenCombination firstCombination = firstSession->GetScreenCombination();
+    if (firstCombination == ScreenCombination::SCREEN_MAIN) {
+        DofirstMainChange(firstSession, secondarySession, operateType);
+    } else if (firstCombination == ScreenCombination::SCREEN_MIRROR) {
+        DofirstMirrorChange(firstSession, secondarySession, operateType);
+    } else if (firstCombination == ScreenCombination::SCREEN_EXTEND) {
+        DofirstExtandChange(firstSession, secondarySession, operateType);
+    } else {
+        TLOGE(WmsLogTag::DMS, "huangji first screen status error");
+    }
+}
+
+void MultiScreenManager::DofirstMainChange(sptr<ScreenSession> firstSession, sptr<screenSession> secondarySession,
+    const std::string& operateType)
+{
+    TLOGE(WmsLogTag::DMS, "huangji enter");
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        return;
+    }
+    firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
+    if (operateType == "extand") {
+        if (secondaryCombination == ScreenCombination::SCREEN_MIRROR) { //mirror to extand 4,6
+            TLOGI(WmsLogTag::DMS, "huangji exec switch extand");
+            std::shared_ptr<RSDisplayNode> displayNode = secondarySession->GetDisplayNode();
+            if (displayNode != nullptr) {
+                displayNode->RemoveFromTree();
+            }
+            secondarySession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
+            secondarySession->ReleaseDisplayNode();
+            RSDisplayNodeConfig config = { secondarySession->screenId_ };
+            secondarySession->setIsExtand(true);
+            firstSession->setIsExtand(false);
+            secondarySession->CreateDisplayNode(config);
+            scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::CONNECTED,
+                secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtand());
+            TLOGI(WmsLogTag::DMS, "huangji exec switch mirror to extand 4/6 end");
+        } else {
+            TLOGI(WmsLogTag::DMS, "huangji already extand no need to change");
+        }
+    } else if (operateType == "mirror") {
+        TLOGI(WmsLogTag::DMS, "huangji exec switch mirror");
+        if (secondaryCombination == ScreenCombination::SCREEN_EXTAND) { // mirror to extand 12,14
+            /*这里要将第二个屏的窗口迁移到第一个屏上面去，然后将第二个屏切换为镜像 */
+            /*创造镜像*/
+            scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::DISCONNECTED,
+                secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtand());
+            /*创建第一个屏的镜像*/
+            std::shared_ptr<RSDisplayNode> displayNode = secondarySession->GetDisplayNode();
+            if (displayNode != nullptr) {
+                displayNode->RemoveFromTree();
+            }
+            NodeId nodeId = firstSession->GetDisplayNode() == nullptr ? 0 : firstSession->GetDisplayNode()->GetId();
+            secondarySession->ReleaseDisplayNode();
+            secondarySession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+            secondarySession->setIsExtand(true);
+            firstSession->setIsExtand(false);
+            RSDisplayNodeConfig config = { secondarySession->screenId_, true, nodeId };
+            secondarySession->CreateDisplayNode(config);
+            TLOGI(WmsLogTag::DMS, "huangji exec switch mirror 12/14 end");
+        } else {
+            TLOGE(WmsLogTag::DMS, "huangji already mirror no need to change");
+        } 
+    } else {
+            TLOGE(WmsLogTag::DMS, "huangji param error!");
+    }  
+}
+
+void MultiScreenManager::DofirstMirrorChange(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession,
+    const std::string& operateType)
+{
+    TLOGE(WmsLogTag::DMS, "huangji enter");
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        return;
+    }
+    if (operateType == "extand") { // 1, 7
+        /* 3, 将 secondarySession 切为扩展屏*/
+        TLOGI(WmsLogTag::DMS, "huangji exec switch extand");
+        secondarySession->setIsExtand(true);
+        secondarySession->SetScreenCombination(ScreenCombination::SCREEN_EXTAND);
+
+        /*1, 将 firstSession 从镜像切为主屏*/
+        std::shared_ptr<RSDisplayNode> displayNode = firstSession->GetDisplayNode();
+        if (displayNode != nullptr) {
+                displayNode->RemoveFromTree();
+        }
+        firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+        firstSession->ReleaseDisplayNode();
+        RSDisplayNodeConfig config = { firstSession->screenId_ };
+        firstSession->setIsExtand(false);
+        firstSession->CreateDisplayNode(config);
+        ScreenSessionManager::GetInstance().SetDefaultScreenId(firstSession->GetScreenId());
+
+        scbClient->OnScreenConnectionChanged(firstSession->GetScreenId(), ScreenEvent::CONNECTED,
+            firstSession->GetRSScreenId(), firstSession->GetName(), firstSession->GetIsExtand());
+        
+        /* 2, 将 secondarySession 的窗口迁移到 firstsession */
+        TLOGI(WmsLogTag::DMS, "-------huangji mainScreenId:%{public}" PRIu64", extandScreenId=%{public}" PRIu64,
+            firstsession->GetScreenId(), secondarySession->GetScreenId());
+        secondarySession->screenExtandChange(firstsession->GetScreenId(), secondarySession->GetScreenId());
+
+        TLOGI(WmsLogTag::DMS, "-------huangji exec switch extand 1/7 end");
+    } else if (operateType == "mirror") { // 2 3 5 8
+        /* 1, 将 firstSession 从镜像切为主屏*/
+        TLOGI(WmsLogTag::DMS, "huangji exec switch mirror");
+        std::shared_ptr<RSDisplayNode> displayNode = firstSession->GetDisplayNode();
+        if (displayNode != nullptr) {
+            displayNode->RemoveFromTree();
+        }
+        firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+        firstSession->ReleaseDisplayNode();
+        RSDisplayNodeConfig config = { firstSession->screenId_ };
+        firstSession->setIsExtand(false);
+        firstSession->CreateDisplayNode(config);
+        ScreenSessionManager::GetInstance().SetDefaultScreenId(firstSession->GetScreenId());
+        scbClient->OnScreenConnectionChanged(firstSession->GetScreenId(), ScreenEvent::CONNECTED,
+            firstSession->GetRSScreenId(), firstSession->GetName(), firstSession->GetIsExtand());
+        /* 2, 将 secondarySession 的窗口迁移到 firstsession */
+        /* 3, 将 secondarySessionq 切为镜像模式*/
+        /* 创建镜像 */
+        scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::DISCONNECTED,
+            secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtand());
+        /* 创建内屏的镜像 */
+        displayNode = secondarySession->GetDisplayNode();
+        if (displayNode != nullptr) {
+            displayNode->RemoveFromTree();
+        }
+        NodeId nodeId = firstsession->GetDisplayNode() == nullptr ? 0 :firstSession->GetDisplayNode()->GetId();
+        secondarySession->ReleaseDisplayNode();
+        secondarySession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+        secondarySession->setIsExtand(true);
+        config = {secondarySession->screenId_, true, nodeId };
+        secondarySession->CreateDisplayNode(config);
+        TLOGI(WmsLogTag::DMS, "huangji exec switch mirror 2/3/5/8 end");
+    } else {
+        TLOGE(WmsLogTag::DMS, "huangji param error!");
+    }
+}
+
+void MultiScreenManager::DofirstExtandChange(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession,
+    const std::string& operateType)
+{
+    TLOGE(WmsLogTag::DMS, "huangji enter");
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        return;
+    }
+    if (operateType == "extand") { // 9 11 13 15
+        /* firstSession 设置为主屏*/
+        TLOGI(WmsLogTag::DMS, "huangji exec switch extand");
+        firstSession->setIsExtand(false);
+        firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+        ScreenSessionManager::GetInstance().SetDefaultScreenId(firstsession->GetScreenId());
+
+        /* secondarySession 设置为扩展屏*/
+        secondarySession->setIsExtand(true);
+        secondarySession->SetScreenCombination(ScreenCombination::SCREEN_EXTAND);
+        TLOGI(WmsLogTag::DMS, "huangji mainScreenId:%{public}" PRIu64", extandScreenId=%{public}" PRIu64, firstsession->GetScreenId(), secondarySession->GetScreenId());
+        secondarySession->screenExtandChange(firstSession->GetScreenId(), secondarySession->GetScreenId());
+        TLOGE(WmsLogTag::DMS, "huangji exec switch extand 9/11/13/15 end");
+        /* 接下来是交换主副屏的窗口 需要调整窗口的交换接口 */
+    } else if (operateType == "mirror") { //10 16
+        /* firstSession 设置为主屏 */
+        TLOGE(WmsLogTag::DMS, "huangji exec switch mirror");
+        firstSession->setIsExtand(false);
+        firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+        ScreenSessionManager::GetInstance().SetDefaultScreenId(firstsession->GetScreenId());
+        TLOGI(WmsLogTag::DMS, "huangji mainScreenId:%{public}" PRIu64", extandScreenId=%{public}" PRIu64, firstSession->GetScreenId(), secondarySession->GetScreenId());
+        firstSession->ScreenExtandChange(firstSession->GetScreenId(), secondarySession->GetScreenId());
+        /* secondarySession 窗口迁移到 fitstSession 合并两个屏幕的窗口一起到 firstSession */
+        /* 创建镜像 */
+        scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::DISCONNECTED,
+            secondarySession->GetRSScreenId(), secondarySession->GetName());
+        /* 创建内屏的镜像 */
+        std::shared_ptr<RSDisplayNode> displayNode = secondarySession->GetDisplayNode();
+        if (displayNode != nullptr) {
+            displayNode->RemoveFromTree();
+        }
+        NodeId nodeId = firstsession->GetDisplayNode() == nullptr ? 0 :firstSession->GetDisplayNode()->GetId();
+        secondarySession->ReleaseDisplayNode();
+        secondarySession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+        secondarySession->setIsExtand(true);
+        config = {secondarySession->screenId_, true, nodeId };
+        secondarySession->CreateDisplayNode(config);
+        TLOGI(WmsLogTag::DMS, "huangji exec switch mirror 10/16 end");
+    } else {
+        TLOGE(WmsLogTag::DMS, "huangji param error!");
+    }
+}
 } // namespace OHOS::Rosen
