@@ -24,7 +24,7 @@ bool ScreenInfo::Marshalling(Parcel &parcel) const
         parcel.WriteBool(isScreenGroup_) && parcel.WriteUint32(static_cast<uint32_t>(rotation_)) &&
         parcel.WriteUint32(static_cast<uint32_t>(orientation_)) &&
         parcel.WriteUint32(static_cast<uint32_t>(sourceMode_)) &&
-        parcel.WriteUint32(static_cast<uint32_t>(type_)) &&
+        parcel.WriteUint32(static_cast<uint32_t>(type_)) && parcel.WriteBool(isExtended_) &&
         parcel.WriteUint32(modeId_) && parcel.WriteUint32(static_cast<uint32_t>(modes_.size()));
     if (!res) {
         return false;
@@ -69,7 +69,7 @@ bool ScreenInfo::InnerUnmarshalling(Parcel& parcel)
     bool res1 = parcel.ReadUint64(id_) &&
         parcel.ReadUint32(virtualWidth_) && parcel.ReadUint32(virtualHeight_) &&
         parcel.ReadFloat(virtualPixelRatio_) && parcel.ReadUint64(lastParent_) && parcel.ReadUint64(parent_) &&
-        parcel.ReadBool(isScreenGroup_) && parcel.ReadUint32(rotation) &&
+        parcel.ReadBool(isScreenGroup_) && parcel.ReadUint32(rotation) && parcel.ReadBool(isExtended_) &&
         parcel.ReadUint32(orientation) && parcel.ReadUint32(sourceMode) && parcel.ReadUint32(type) &&
         parcel.ReadUint32(modeId_) && parcel.ReadUint32(size);
     if (!res1) {

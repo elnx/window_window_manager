@@ -366,6 +366,8 @@ enum class ScreenCombination : uint32_t {
     SCREEN_EXPAND,
     SCREEN_MIRROR,
     SCREEN_UNIQUE,
+    SCREEN_EXTAND,
+    SCREEN_MAIN,
 };
 
 struct Point {

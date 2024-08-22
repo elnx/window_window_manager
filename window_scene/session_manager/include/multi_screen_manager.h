@@ -35,6 +35,9 @@ public:
     DMError MirrorSwitch(const ScreenId mainScreenId, const std::vector<ScreenId>& screenIds,
         ScreenId& screenGroupId);
 
+    void MultiScreenModeChange(sptr<ScreenSession> mainSession, sptr<ScreenSession> secondarySession,
+        const std::string& operateType);
+
 private:
     MultiScreenManager();
     ~MultiScreenManager();
@@ -48,6 +51,16 @@ private:
     DMError PhysicalScreenMirrorSwitch(const std::vector<ScreenId>& screenIds);
 
     DMError PhysicalScreenUniqueSwitch(const std::vector<ScreenId>& screenIds);
+
+    /* pc multi screen switch */
+    void DofirstExtandChange(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession,
+        const std::string& operateType);
+
+    void DofirstMirrorChange(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession,
+        const std::string& operateType);
+
+    void DofirstMainChange(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession,
+        const std::string& operateType);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_MULTI_SCREEN_MANAGER_H

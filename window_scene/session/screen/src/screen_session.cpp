@@ -245,6 +245,34 @@ DMError ScreenSession::GetScreenSupportedColorGamuts(std::vector<ScreenColorGamu
     return DMError::DM_OK;
 }
 
+void ScreenSession::setIsExtand(bool isExtend)
+{
+    isExtended_ = isExtend;
+}
+
+bool ScreenSession::GetIsExtand() const
+{
+    return isExtended_;
+}
+
+void ScreenSession::SetIsInternal(bool isInternal)
+{
+    isInternal_ =isInternal;
+}
+
+bool ScreenSession::GetIsInternal() const
+{
+    return isInternal_;
+}
+
+void ScreenSession::SetIsCurrentInUse(bool isInUse)
+{
+    isInUse_ = isInUse;
+}
+bool ScreenSession::GetIsCurrentInUse() const
+{
+    return isInUse_;
+}
 std::string ScreenSession::GetName()
 {
     return name_;
@@ -429,6 +457,18 @@ void ScreenSession::SensorRotationChange(float sensorRotation)
     for (auto& listener : screenChangeListenerList_) {
         listener->OnSensorRotationChange(sensorRotation, screenId_);
     }
+}
+
+void ScreenSession::ScreenExtandChange(ScreenId mainScreenId, ScreenId extandScreenId)
+{
+    WLOGFI("huangji ScreenExtandChange mainScreenId:%{public}" PRIu64", extandScreenId=%{public}" PRIu64,
+        mainScreenId, extandScreenId);
+
+    WLOGFI("huangji ScreenExtandChange screenChangeListenerList_ size=%{public}ld", screenChangeListenerList_.size()); 
+
+    for(auto& listener : screenChangeListenerList_) {
+        listener->OnScreenExtandChange(mainScreenId, extandScreenId);
+    } 
 }
 
 void ScreenSession::ScreenOrientationChange(Orientation orientation, FoldDisplayMode foldDisplayMode)
@@ -787,6 +827,7 @@ void ScreenSession::FillScreenInfo(sptr<ScreenInfo> info) const
     }
     info->SetScreenId(screenId_);
     info->SetName(name_);
+    info->SetIsExtended(GetIsExtand());
     uint32_t width = 0;
     uint32_t height = 0;
     sptr<SupportedScreenModes> screenSessionModes = GetActiveScreenMode();
