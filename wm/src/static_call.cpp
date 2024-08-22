@@ -15,7 +15,6 @@
 
 #include "static_call.h"
 #include "session/host/include/zidl/session_interface.h"
-#include "foundation/window/window_manager/wm/include/static_call.h"
 
 namespace OHOS {
 namespace Rosen {
