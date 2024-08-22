@@ -22,7 +22,6 @@
 #include "window_manager_hilog.h"
 #include "singleton_container.h"
 #include "perform_reporter.h"
-#include "foundation/window/window_manager/wm/include/static_call.h"
 
 namespace OHOS {
 namespace Rosen {
