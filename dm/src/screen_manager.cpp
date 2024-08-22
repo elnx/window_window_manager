@@ -482,23 +482,23 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
     return ret;
 }
 
-DMError ScreenManager::MultiScreenModeSwitch(ScreenId mainScreenId, ScreenId secondaryScreenId,
-    ScreenSourceMode secondaryScreenMode)
+DMError ScreenManager::SetMultiScreenMode(ScreenId primaryScreenId, ScreenId secondaryScreenId,
+    MultiScreenMode secondaryScreenMode)
 {
-    WLOGFI("mainScreenId:%{public}" PRIu64",secondaryScreenId:%{public}" PRIu64",secondaryScreenMode:%{public}u",
-        mainScreenId, secondaryScreenId, secondaryScreenMode);
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MultiScreenModeSwitch(mainScreenId,
+    WLOGFI("pId:%{public}" PRIu64",sId:%{public}" PRIu64",sMode:%{public}u",
+        primaryScreenId, secondaryScreenId, secondaryScreenMode);
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetMultiScreenMode(primaryScreenId,
         secondaryScreenId, secondaryScreenMode);
     return ret;
 }
 
-DMError ScreenManager::SetMultiScreenRelativePosition(ExtendOption firstScreenOption,
-    ExtendOption secondScreenOption)
+DMError ScreenManager::SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
+    MultiScreenPositionOptions secondScreenOption)
 {
     WLOGFI("mId:%{public}" PRIu64", X:%{public}u, Y:%{public}u,sId:%{public}" PRIu64", X:%{public}u, Y:%{public}u",
-        firstScreenOption.screenId_, firstScreenOption.startX_, firstScreenOption.startY_,
+        mainScreenOptions.screenId_, mainScreenOptions.startX_, mainScreenOptions.startY_,
         secondScreenOption.screenId_, secondScreenOption.startX_, secondScreenOption.startY_);
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetMultiScreenRelativePosition(firstScreenOption,
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetMultiScreenRelativePosition(mainScreenOptions,
         secondScreenOption);
     return ret;
 }

@@ -120,18 +120,18 @@ public:
      * @param secondaryScreenMode Screen Combination Mode.
      * @return DM_OK means make mirror success, others means make mirror failed.
      */
-    DMError MultiScreenModeSwitch(ScreenId mainScreenId, ScreenId secondaryScreenId,
-        ScreenSourceMode secondaryScreenMode);
+    DMError SetMultiScreenMode(ScreenId primaryScreenId, ScreenId secondaryScreenId,
+        MultiScreenMode secondaryScreenMode);
 
      /**
      * @brief Set Screen Relative Position
      *
-     * @param firstScreenOption Main screen id and position.
+     * @param mainScreenOptions Main screen id and position.
      * @param secondScreenOption secondary screen id and position.
      * @return DM_OK means make mirror success, others means make mirror failed.
      */
-    DMError SetMultiScreenRelativePosition(ExtendOption firstScreenOption,
-        ExtendOption secondScreenOption);
+    DMError SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
+        MultiScreenPositionOptions secondScreenOption);
 
     /**
     * @brief Make screens as unique-screen.

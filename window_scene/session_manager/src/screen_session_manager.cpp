@@ -2667,11 +2667,11 @@ DMError ScreenSessionManager::MakeMirror(ScreenId mainScreenId, std::vector<Scre
     return makeResult;
 }
 
-DMError ScreenSessionManager::MultiScreenModeSwitch(ScreenId mainScreenId, ScreenId secondaryScreenId,
-    ScreenSourceMode secondaryScreenMode)
+DMError ScreenSessionManager::SetMultiScreenMode(ScreenId primaryScreenId, ScreenId secondaryScreenId,
+    MultiScreenMode secondaryScreenMode)
 {
-    TLOGI(WmsLogTag::DMS, "mainScreenId:%{public}" PRIu64",secondaryScreenId:%{public}" PRIu64",Mode:%{public}u",
-        mainScreenId, secondaryScreenId, secondaryScreenMode);
+    TLOGI(WmsLogTag::DMS, "pId:%{public}" PRIu64",sId:%{public}" PRIu64",sMode:%{public}u",
+        primaryScreenId, secondaryScreenId, secondaryScreenMode);
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied! calling clientName: %{public}s, calling pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
@@ -2680,19 +2680,19 @@ DMError ScreenSessionManager::MultiScreenModeSwitch(ScreenId mainScreenId, Scree
     return DMError::DM_OK;
 }
 
-DMError ScreenSessionManager::SetMultiScreenRelativePosition(ExtendOption firstScreenOption,
-    ExtendOption secondScreenOption)
+DMError ScreenSessionManager::SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
+    MultiScreenPositionOptions secondScreenOption)
 {
     TLOGI(WmsLogTag::DMS,
         "mID:%{public}" PRIu64", X:%{public}u, Y:%{public}u,sID:%{public}" PRIu64", X:%{public}u, Y:%{public}u",
-        firstScreenOption.screenId_, firstScreenOption.startX_, firstScreenOption.startY_,
+        mainScreenOptions.screenId_, mainScreenOptions.startX_, mainScreenOptions.startY_,
         secondScreenOption.screenId_, secondScreenOption.startX_, secondScreenOption.startY_);
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied! calling clientName: %{public}s, calling pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
-    sptr<ScreenSession> firstScreenSession = GetScreenSession(firstScreenOption.screenId_);
+    sptr<ScreenSession> firstScreenSession = GetScreenSession(mainScreenOptions.screenId_);
     if (!firstScreenSession) {
         TLOGE(WmsLogTag::DMS, "firstScreenSession is null");
         return DMError::DM_ERROR_NULLPTR;
@@ -2704,7 +2704,7 @@ DMError ScreenSessionManager::SetMultiScreenRelativePosition(ExtendOption firstS
         return DMError::DM_ERROR_NULLPTR;
     }
     ScreenProperty secondProperty = secondScreenSession->GetScreenProperty();
-    firstProperty.SetStartPosition(firstScreenOption.startX_, firstScreenOption.startY_);
+    firstProperty.SetStartPosition(mainScreenOptions.startX_, mainScreenOptions.startY_);
     secondProperty.SetStartPosition(secondScreenOption.startX_, secondScreenOption.startY_);
     return DMError::DM_OK;
 }
