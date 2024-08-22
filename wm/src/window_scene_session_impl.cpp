@@ -2639,9 +2639,9 @@ WMError WindowSceneSessionImpl::SetShadowRadius(float radius)
     if (MathHelper::LessNotEqual(radius, 0.0)) {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-
     surfaceNode_->SetShadowRadius(radius);
     RSTransaction::FlushImplicitTransaction();
+
     return WMError::WM_OK;
 }
 
@@ -2657,7 +2657,6 @@ WMError WindowSceneSessionImpl::SetShadowColor(std::string color)
     if (!ColorParser::Parse(color, colorValue)) {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-
     surfaceNode_->SetShadowColor(colorValue);
     RSTransaction::FlushImplicitTransaction();
     return WMError::WM_OK;
@@ -2687,6 +2686,36 @@ WMError WindowSceneSessionImpl::SetShadowOffsetY(float offsetY)
     surfaceNode_->SetShadowOffsetY(offsetY);
     RSTransaction::FlushImplicitTransaction();
     return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::SetShadow(float radius, const std::string& color, float offsetX, float offsetY)
+{
+    WMError ret = CheckParmAndPermission();
+    if (ret != WMError::WM_OK) {
+        return ret;
+    }
+
+    WLOGFI("Set window %{public}s shadow: %{public}f, %{public}s, %{public}f, %{public}f",
+        GetWindowName().c_str(), radius, color.c_str(), offsetX, offsetY);
+    uint32_t colorValue = 0;
+    if (!color.empty()) {
+        if (!ColorParser::Parse(color, colorValue)) {
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+        surfaceNode_->SetShadowColor(colorValue);
+    }
+    surfaceNode_->SetShadowRadius(radius);
+    if (offsetX != FLT_MAX) {
+        surfaceNode_->SetShadowOffsetX(offsetX);
+    }
+    if (offsetY != FLT_MAX) {
+        surfaceNode_->SetShadowOffsetY(offsetY);
+    }
+    RSTransaction::FlushImplicitTransaction();
+
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return static_cast<WMError>(hostSession->SetShadow(radius, color, offsetX, offsetY));
 }
 
 WMError WindowSceneSessionImpl::SetBlur(float radius)

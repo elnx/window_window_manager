@@ -4452,6 +4452,35 @@ bool SceneSession::IsMinimizedByUserSwitch() const
     return isMinimizedByUserSwitch_;
 }
 
+void SceneSession::RegisterSetShadowCallbackFunc(const SetShadowCallbackFunc& callbackFunc)
+{
+    setShadowCallbackFunc_ = callbackFunc;
+}
+
+WSError SceneSession::SetShadow(float radius, const std::string& color, float offsetX, float offsetY)
+{
+    if (setShadowCallbackFunc_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_SCB, "set shadow func is null, id %{public}d", GetPersistentId());
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    if (radius < 0) {
+        TLOGE(WmsLogTag::WMS_SCB, "set shadow invalid radius: %{public}f, id %{public}d", radius, GetPersistentId());
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+
+    std::string newColor = color.empty() ? shadowConfig_.color_ : color;
+    float newOffsetX = offsetX != FLT_MAX ? offsetX : shadowConfig_.offsetX_;
+    float newOffsetY = offsetY != FLT_MAX ? offsetY : shadowConfig_.offsetY_;
+    setShadowCallbackFunc_(radius, newColor, newOffsetX, newOffsetY);
+
+    // save params for next calling
+    shadowConfig_.radius_ = radius;
+    shadowConfig_.color_ = newColor;
+    shadowConfig_.offsetX_ = newOffsetX;
+    shadowConfig_.offsetY_ = newOffsetY;
+    return WSError::WS_OK;
+}
+
 void SceneSession::UnregisterSessionChangeListeners()
 {
     auto task = [weakThis = wptr(this)] {

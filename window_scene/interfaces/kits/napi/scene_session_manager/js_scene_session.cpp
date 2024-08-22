@@ -67,6 +67,7 @@ const std::string KEYBOARD_GRAVITY_CHANGE_CB = "keyboardGravityChange";
 const std::string ADJUST_KEYBOARD_LAYOUT_CB = "adjustKeyboardLayout";
 const std::string LAYOUT_FULL_SCREEN_CB = "layoutFullScreenChange";
 const std::string NEXT_FRAME_LAYOUT_FINISH_CB = "nextFrameLayoutFinish";
+const std::string SET_SHADOW_CB = "setShadow";
 constexpr int ARG_COUNT_3 = 3;
 constexpr int ARG_COUNT_4 = 4;
 constexpr int ARG_INDEX_0 = 0;
@@ -121,6 +122,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {ADJUST_KEYBOARD_LAYOUT_CB,             ListenerFuncType::ADJUST_KEYBOARD_LAYOUT_CB},
     {LAYOUT_FULL_SCREEN_CB,                 ListenerFuncType::LAYOUT_FULL_SCREEN_CB},
     {NEXT_FRAME_LAYOUT_FINISH_CB,           ListenerFuncType::NEXT_FRAME_LAYOUT_FINISH_CB},
+    {SET_SHADOW_CB,                         ListenerFuncType::SET_SHADOW_CB},
 };
 } // namespace
 
@@ -1207,6 +1209,48 @@ void JsSceneSession::NotifyFrameLayoutFinish()
     taskScheduler_->PostMainThreadTask(task, "NotifyFrameLayoutFinish");
 }
 
+void JsSceneSession::ProcessSetShadowRegister()
+{
+    SetShadowCallbackFunc func = [this](float radius, const std::string& color, float offsetX, float offsetY) {
+        this->SetShadow(radius, color, offsetX, offsetY);
+    };
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGI(WmsLogTag::WMS_SCB, "session is nullptr");
+        return;
+    }
+    session->RegisterSetShadowCallbackFunc(func);
+    TLOGD(WmsLogTag::WMS_SCB, "success");
+}
+
+void JsSceneSession::SetShadow(float radius, const std::string& color, float offsetX, float offsetY)
+{
+    TLOGI(WmsLogTag::WMS_SCB, "[NAPI]SetShadow");
+    std::shared_ptr<NativeReference> jsCallBack = GetJSCallback(SET_SHADOW_CB);
+    if (jsCallBack == nullptr) {
+        return;
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_SCB, "session is nullptr");
+        return;
+    }
+    auto task = [jsCallBack, env = env_, radius, newColor = color, offsetX, offsetY]() {
+        if (!jsCallBack) {
+            TLOGE(WmsLogTag::WMS_SCB, "[NAPI]jsCallBack is nullptr");
+            return;
+        }
+        napi_value jsShadowRadiusObj = CreateJsValue(env, radius);
+        napi_value jsShadowColorObj = CreateJsValue(env, newColor);
+        napi_value jsShadowOffsetXObj = CreateJsValue(env, offsetX);
+        napi_value jsShadowOffsetYObj = CreateJsValue(env, offsetY);
+        napi_value argv[] = {jsShadowRadiusObj, jsShadowColorObj, jsShadowOffsetXObj, jsShadowOffsetYObj};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, "SetShadow");
+}
+
 void JsSceneSession::Finalizer(napi_env env, void* data, void* hint)
 {
     WLOGI("[NAPI]Finalizer");
@@ -1684,6 +1728,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::NEXT_FRAME_LAYOUT_FINISH_CB):
             ProcessFrameLayoutFinishRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::SET_SHADOW_CB):
+            ProcessSetShadowRegister();
             break;
         default:
             break;
