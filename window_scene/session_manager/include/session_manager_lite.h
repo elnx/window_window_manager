@@ -42,6 +42,7 @@ WM_DECLARE_SINGLE_INSTANCE_BASE(SessionManagerLite);
 public:
     using UserSwitchCallbackFunc = std::function<void()>;
     using WMSConnectionChangedCallbackFunc = std::function<void(int32_t, int32_t, bool)>;
+    using SetContinueStateFunc = std::function<void(const sptr<IRemoteObject>&, const ContinueState&)>;
     void ClearSessionManagerProxy();
     void Clear();
 
@@ -60,6 +61,8 @@ public:
 
     WMError RegisterWMSConnectionChangedListener(const WMSConnectionChangedCallbackFunc& callbackFunc);
 
+    void RegisterContinueStateCallback(const SetContinueStateFunc& callbackFunc);
+    void SetContinueState(const sptr<IRemoteObject>& token, const ContinueState& continueState);
 protected:
     SessionManagerLite() = default;
     virtual ~SessionManagerLite();
@@ -99,6 +102,7 @@ private:
     WMSConnectionChangedCallbackFunc wmsConnectionChangedFunc_ = nullptr;
     // above guarded by wmsConnectionMutex_, among OnWMSConnectionChanged for wms connection event, user switched,
     // register WMSConnectionChangedListener.
+    SetContinueStateFunc setContinueStateFunc_ = nullptr;
 };
 } // namespace OHOS::Rosen
 

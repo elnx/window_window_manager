@@ -340,6 +340,12 @@ void SessionManager::RegisterUserSwitchListener(const UserSwitchCallbackFunc& ca
     userSwitchCallbackFunc_ = callbackFunc;
 }
 
+void SessionManager::RegisterContinueStateCallback(const SetContinueStateFunc &callbackFunc)
+{
+    TLOGI(WmsLogTag::DEFAULT, "enter");
+    SessionManagerLite::GetInstance().RegisterContinueStateCallback(callbackFunc);
+}
+
 void SessionManager::OnFoundationDied()
 {
     TLOGI(WmsLogTag::WMS_RECOVER, "enter");
