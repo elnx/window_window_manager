@@ -181,6 +181,7 @@ ohos_systemtest("wms_window_immersive_test2") {
   ]
 
   external_deps = [
+    "ability_runtime:runtime",
     "c_utils:utils",
     "hilog:libhilog",
     "power_manager:powermgr_client",
