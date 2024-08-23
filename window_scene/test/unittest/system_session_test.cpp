@@ -350,11 +350,11 @@ HWTEST_F(SystemSessionTest, RectCheck, Function | SmallTest | Level1)
     systemSession_->RectCheck(curWidth, curHeight);
 
     curWidth = 1930;
-    uint32_t curHeight = 0;
+    curHeight = 0;
     systemSession_->RectCheck(curWidth, curHeight);
 
     curWidth = 330;
-    uint32_t curHeight = 0;
+    curHeight = 0;
     systemSession_->RectCheck(curWidth, curHeight);
 
     curWidth = 330;

@@ -303,24 +303,24 @@ HWTEST_F(SubSessionTest, RectCheck, Function | SmallTest | Level1)
     sptr<Session> session = new (std::nothrow) Session(info);
     EXPECT_NE(nullptr, session);
     subSession_->parentSession_ = session;
-    uint32_t curWidth = 100;
-    uint32_t curHeight = 200;
+    curWidth = 100;
+    curHeight = 200;
     subSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 300;
-    uint32_t curHeight = 200;
+    curWidth = 300;
+    curHeight = 200;
     subSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 1930;
-    uint32_t curHeight = 200;
+    curWidth = 1930;
+    curHeight = 200;
     subSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 330;
-    uint32_t curHeight = 200;
+    curWidth = 330;
+    curHeight = 200;
     subSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 330;
-    uint32_t curHeight = 1930;
+    curWidth = 330;
+    curHeight = 1930;
     subSession_->RectCheck(curWidth, curHeight);
 }
 }
