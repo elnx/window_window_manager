@@ -559,47 +559,46 @@ WSError WindowSessionImpl::SetActive(bool active)
 WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     const std::shared_ptr<RSTransaction>& rsTransaction)
 {
-    // delete after replace ws_common.h with wm_common.h
-    auto wmReason = static_cast<WindowSizeChangeReason>(reason);
-    Rect wmRect = { rect.posX_, rect.posY_, rect.width_, rect.height_ };
-    auto preRect = GetRect();
-    property_->SetWindowRect(wmRect);
-    if (reason == SizeChangeReason::DRAG_END) {
-        property_->SetRequestRect(wmRect);
-    }
-
-    TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s, reason:%{public}u, hasRSTransaction: %{public}d"
-        ", WindowInfo:[name: %{public}s, id:%{public}d]", rect.ToString().c_str(), wmReason, rsTransaction != nullptr,
-        GetWindowName().c_str(), GetPersistentId());
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
-        "WindowSessionImpl::UpdateRect id: %d [%d, %d, %u, %u] reason: %u hasRSTransaction: %u", GetPersistentId(),
-        wmRect.posX_, wmRect.posY_, wmRect.width_, wmRect.height_, wmReason, rsTransaction != nullptr);
-    if (handler_ != nullptr && wmReason == WindowSizeChangeReason::ROTATION) {
-        postTaskDone_ = false;
-        UpdateRectForRotation(wmRect, preRect, wmReason, rsTransaction);
-    } else if (handler_ != nullptr) {
-        UpdateRectForOtherReason(wmRect, preRect, wmReason, rsTransaction);
-    } else {
-        if ((wmRect != preRect) || (wmReason != lastSizeChangeReason_) || !postTaskDone_) {
-            NotifySizeChange(wmRect, wmReason);
-            lastSizeChangeReason_ = wmReason;
-            postTaskDone_ = true;
+    auto task = [weak = wptr(this), reason, rect, rsTransaction, this] {
+        auto  window = weak.promote();
+        if (!window) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "window is null, updateRect failed");
+            return;
         }
-        handler_->PostTask([weak = wptr(this), wmReason, wmRect, rsTransaction]() {
-            auto window = weak.promote();
-            if (!window) {
-                return;
+        // delete after replace ws_common.h with wm_common.h
+        auto wmReason = static_cast<WindowSizeChangeReason>(reason);
+        Rect wmRect = { rect.posX_, rect.posY_, rect.width_, rect.height_ };
+        auto preRect = window->GetRect();
+        window->property_->SetWindowRect(wmRect);
+        if (reason == SizeChangeReason::DRAG_END) {
+            window->property_->SetRequestRect(wmRect);
+        }
+        TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s, reason:%{public}u, hasRSTransaction: %{public}d"
+            ", WindowInfo:[name: %{public}s, id:%{public}d]", rect.ToString().c_str(), wmReason,
+            rsTransaction != nullptr, window->GetWindowName().c_str(), window->GetPersistentId());
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
+            "WindowSessionImpl::UpdateRect id: %d [%d, %d, %u, %u] reason: %u hasRSTransaction: %u",
+            window->GetPersistentId(), wmRect.posX_, wmRect.posY_, wmRect.width_, wmRect.height_, wmReason,
+            rsTransaction != nullptr);
+        if (window->handler_ != nullptr && wmReason == WindowSizeChangeReason::ROTATION) {
+            window->postTaskDone_ = false;
+            UpdateRectForRotation(wmRect, preRect, wmReason, rsTransaction);
+        } else if (window->handler_ != nullptr) {
+            UpdateRectForOtherReason(wmRect, preRect, wmReason, rsTransaction);
+        } else {
+            if ((wmRect != preRect) || (wmReason != window->lastSizeChangeReason_) || !window->postTaskDone_) {
+                NotifySizeChange(wmRect, wmReason);
+                window->lastSizeChangeReason_ = wmReason;
+                window->postTaskDone_ = true;
             }
             window->UpdateViewportConfig(wmRect, wmReason, rsTransaction);
-            window->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-        });
-    }
-
-    sptr<IFutureCallback> layoutCallback = property_->GetLayoutCallback();
-    if (layoutCallback) {
-        layoutCallback->OnUpdateSessionRect(rect);
-    }
-
+        }
+        sptr<IFutureCallback> layoutCallback = window->property_->GetLayoutCallback();
+        if (layoutCallback) {
+            layoutCallback->OnUpdateSessionRect(rect);
+        }
+    };
+    handler_->PostTask(task, "WMS_WindowSessionImpl_UpdateRect");
     return WSError::WS_OK;
 }
 
@@ -666,6 +665,7 @@ void WindowSessionImpl::UpdateRectForOtherReason(const Rect& wmRect, const Rect&
             window->lastSizeChangeReason_ = wmReason;
         }
         window->UpdateViewportConfig(wmRect, wmReason, rsTransaction);
+        window->UpdateFrameLayoutCallbackIfNeeded(wmReason);
         if (rsTransaction && ifNeedCommitRsTransaction) {
             rsTransaction->Commit();
         }
