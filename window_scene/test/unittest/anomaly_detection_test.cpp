@@ -134,10 +134,10 @@ void WindowTypeTest(sptr<SceneSessionManager> ssm_)
 {
     int32_t order = 1;
     int32_t callingId = 1;
-    int32_t persistenId = 2;
+    int32_t persistentId = 2;
     auto sceneSession = GetSceneSession("WindowTypeTest");
     ASSERT_NE(sceneSession, nullptr);
-    sceneSession->persistentId_ = persistenId;
+    sceneSession->persistentId_ = persistentId;
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     sceneSession->isVisible_ = true;
     sceneSession->state_ = SessionState::STATE_ACTIVE;
@@ -168,10 +168,10 @@ void SubWindowTest(sptr<SceneSessionManager> ssm_)
 {
     int32_t order = 100;
     int32_t mainId = 1;
-    int32_t persistenId = 2;
+    int32_t persistentId = 2;
     auto sceneSession = GetSceneSession("SubWindowTest");
     ASSERT_NE(sceneSession, nullptr);
-    sceneSession->persistentId_ = persistenId;
+    sceneSession->persistentId_ = persistentId;
     sceneSession->zOrder_ = order;
     sceneSession->property_->SetCallingSessionId(mainId);
     sceneSession->isVisible_ = true;

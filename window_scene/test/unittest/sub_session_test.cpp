@@ -293,9 +293,9 @@ HWTEST_F(SubSessionTest, IsVisibleForeground01, Function | SmallTest | Level1)
  * @tc.desc: test function : RectCheck
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStubTest, RectCheck, Function | SmallTest | Level1)
+HWTEST_F(SubSessionTest, RectCheck, Function | SmallTest | Level1)
 {
-    ASSERT_NE(mainSession_, nullptr);
+    ASSERT_NE(subSession_, nullptr);
     SessionInfo info;
     info.abilityName_ = "testRectCheck";
     info.moduleName_ = "testRectCheck";
@@ -305,23 +305,23 @@ HWTEST_F(SessionStubTest, RectCheck, Function | SmallTest | Level1)
     subSession_->parentSession_ = session;
     uint32_t curWidth = 100;
     uint32_t curHeight = 200;
-    subSession_->RectCheck(curWith, curHeight);
+    subSession_->RectCheck(curWidth, curHeight);
 
     uint32_t curWidth = 300;
     uint32_t curHeight = 200;
-    subSession_->RectCheck(curWith, curHeight);
+    subSession_->RectCheck(curWidth, curHeight);
 
     uint32_t curWidth = 1930;
     uint32_t curHeight = 200;
-    subSession_->RectCheck(curWith, curHeight);
+    subSession_->RectCheck(curWidth, curHeight);
 
     uint32_t curWidth = 330;
     uint32_t curHeight = 200;
-    subSession_->RectCheck(curWith, curHeight);
+    subSession_->RectCheck(curWidth, curHeight);
 
     uint32_t curWidth = 330;
     uint32_t curHeight = 1930;
-    subSession_->RectCheck(curWith, curHeight);
+    subSession_->RectCheck(curWidth, curHeight);
 }
 }
 }

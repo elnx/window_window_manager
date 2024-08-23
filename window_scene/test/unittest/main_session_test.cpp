@@ -266,23 +266,23 @@ HWTEST_F(MainSessionTest, RectCheck03, Function | SmallTest | Level1)
     mainSession_->parentSession_ = session;
     uint32_t curWidth = 100;
     uint32_t curHeight = 200;
-    mainSession_->RectCheck(curWith, curHeight);
+    mainSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 300;
-    uint32_t curHeight = 200;
-    mainSession_->RectCheck(curWith, curHeight);
+    curWidth = 300;
+    curHeight = 200;
+    mainSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 1930;
-    uint32_t curHeight = 200;
-    mainSession_->RectCheck(curWith, curHeight);
+    curWidth = 1930;
+    curHeight = 200;
+    mainSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 330;
-    uint32_t curHeight = 200;
-    mainSession_->RectCheck(curWith, curHeight);
+    curWidth = 330;
+    curHeight = 200;
+    mainSession_->RectCheck(curWidth, curHeight);
 
-    uint32_t curWidth = 330;
-    uint32_t curHeight = 1930;
-    mainSession_->RectCheck(curWith, curHeight);
+    curWidth = 330;
+    curHeight = 1930;
+    mainSession_->RectCheck(curWidth, curHeight);
 }
 
 /**
