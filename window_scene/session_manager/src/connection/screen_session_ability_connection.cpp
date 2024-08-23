@@ -273,6 +273,8 @@ int32_t ScreenSessionAbilityConnection::SendMessageBlock(
 int32_t ScreenSessionAbilityConnectionStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
     MessageOption& option)
 {
+    (void)reply;
+    (void)option;
     TLOGI(WmsLogTag::DMS, "OnRemoteRequest code is %{public}u", code);
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         TLOGE(WmsLogTag::DMS, "InterfaceToken check failed");

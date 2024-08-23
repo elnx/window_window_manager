@@ -38,7 +38,7 @@ AbstractDisplay::AbstractDisplay(DisplayId id, sptr<SupportedScreenModes>& info,
       orientation_(absScreen->orientation_)
 {
     name_ = absScreen->GetScreenName();
-    RequestRotation(absScreen->rotation_);
+    (void)RequestRotation(absScreen->rotation_);
     if (width_ > height_) {
         displayOrientation_ = DisplayOrientation::LANDSCAPE;
     } else {
