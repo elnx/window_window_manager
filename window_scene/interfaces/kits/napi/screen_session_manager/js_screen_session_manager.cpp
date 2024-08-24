@@ -107,6 +107,10 @@ JsScreenSessionManager::~JsScreenSessionManager()
 
 void JsScreenSessionManager::Finalizer(napi_env env, void* data, void* hint)
 {
+    if (data == nullptr) {
+        ACCOUNT_LOGE("Data is nullptr");
+        return;
+    }
     TLOGI(WmsLogTag::DMS, "[NAPI]Finalizer. jsScreenSessionManager refcount before DecStrongRef: %{public}d",
         static_cast<JsScreenSessionManager*>(data)->GetSptrRefCount());
     // Expected to release the jsScreenSessionManager object here

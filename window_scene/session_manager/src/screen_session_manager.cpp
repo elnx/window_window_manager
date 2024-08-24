@@ -2311,6 +2311,10 @@ DMError ScreenSessionManager::GetSupportedColorSpaces(ScreenId screenId,
 {
     TLOGI(WmsLogTag::DMS, "GetSupportedColorSpaces %{public}" PRIu64, screenId);
     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+    if (screenId == SCREEN_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "screenId invalid");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "GetSupportedColorSpaces nullptr");
         return DMError::DM_ERROR_INVALID_PARAM;
@@ -3411,6 +3415,10 @@ bool ScreenSessionManager::CheckScreenInScreenGroup(sptr<ScreenSession> screen) 
     std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     auto groupSmsId = screen->groupSmsId_;
     auto iter = smsScreenGroupMap_.find(groupSmsId);
+    if (screen == nullptr) {
+        TLOGE(WmsLogTag::DMS, "CheckScreenInScrennGroup nullptr");
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
     if (iter == smsScreenGroupMap_.end()) {
         TLOGE(WmsLogTag::DMS, "groupSmsId:%{public}" PRIu64"is not in smsScreenGroupMap_.", groupSmsId);
         return false;
