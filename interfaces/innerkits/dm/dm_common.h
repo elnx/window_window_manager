@@ -339,6 +339,11 @@ enum class ScreenSourceMode: uint32_t {
     SCREEN_UNIQUE = 4,
 };
 
+enum class MultiScreenMode: uint32_t {
+    SCREEN_MIRROR = 0,
+    SCREEN_EXTEND = 1,
+};
+
 /**
  * @brief Enumerates the fold status.
  */
@@ -391,7 +396,7 @@ struct ExpandOption {
     uint32_t startY_;
 };
 
-struct ExtendOption {
+struct MultiScreenPositionOptions {
     ScreenId screenId_;
     uint32_t startX_;
     uint32_t startY_;
