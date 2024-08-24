@@ -275,8 +275,19 @@ public:
     DMError ProxyForFreeze(const std::set<int32_t>& pidList, bool isProxy) override;
     DMError ResetAllFreezeStatus() override;
 
+    void PcModeSwitch(const std::string& type);
+
     void ReportFoldStatusToScb(std::vector<std::string>& screenFoldInfo);
     std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution() override;
+
+    void SetDefaultScreenId(screenId defaultId);
+
+    sptr<IScreenSessionManagerClient> GetClientProxy();
+
+    void ResetResolution(const std::string& type);
+
+    void MultiScreenModeChange(const std::string& mainScreenId, const std::string& secondaryScreenId,
+        const std::string& secondaryScreenMode);
 
 protected:
     ScreenSessionManager();
@@ -411,6 +422,7 @@ private:
     uint32_t virtualScreenCount_ = 0;
     sptr<AgentDeathRecipient> deathRecipient_ { nullptr };
 
+    uint32_t currentExpandScreenCount_ = 0;
     sptr<SessionDisplayPowerController> sessionDisplayPowerController_;
     sptr<ScreenCutoutController> screenCutoutController_;
     sptr<FoldScreenController> foldScreenController_;
