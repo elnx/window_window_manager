@@ -1139,16 +1139,20 @@ WSError Session::SetActive(bool active)
         TLOGD(WmsLogTag::WMS_LIFE, "Session active do not change: [%{public}d]", active);
         return WSError::WS_DO_NOTHING;
     }
-    if (!sessionStage_) {
-        TLOGE(WmsLogTag::WMS_LIFE, "session stage is nullptr");
-        return WSError::WS_ERROR_NULLPTR;
-    }
     if (active && GetSessionState() == SessionState::STATE_FOREGROUND) {
+        if (!sessionStage_) {
+            TLOGE(WmsLogTag::WMS_LIFE, "session stage is nullptr");
+            return WSError::WS_ERROR_NULLPTR;
+        }
         sessionStage_->SetActive(true);
         UpdateSessionState(SessionState::STATE_ACTIVE);
         isActive_ = active;
     }
     if (!active && GetSessionState() == SessionState::STATE_ACTIVE) {
+        if (!sessionStage_) {
+            TLOGE(WmsLogTag::WMS_LIFE, "session stage is nullptr");
+            return WSError::WS_ERROR_NULLPTR;
+        }
         sessionStage_->SetActive(false);
         UpdateSessionState(SessionState::STATE_INACTIVE);
         isActive_ = active;
