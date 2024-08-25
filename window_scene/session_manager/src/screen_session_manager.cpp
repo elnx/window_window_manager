@@ -486,14 +486,14 @@ void ScreenSessionManager::OnVirtualScreenChange(ScreenId screenId, ScreenEvent 
     if (screenEvent == ScreenEvent::CONNECTED) {
         if (clientProxy_) {
             clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::CONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName());
+                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtand());
         }
         return;
     }
     if (screenEvent == ScreenEvent::DISCONNECTED) {
         if (clientProxy_) {
             clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName());
+                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtand());
         }
     }
 }
@@ -567,6 +567,106 @@ void ScreenSessionManager::SendCastEvent(const bool &isPlugIn)
     ScreenCastConnection::GetInstance().CastDisconnectExtension();
 }
 
+void ScreenSessionManager::SetDefaultScreenId(ScreenId defaultScreenId)
+{
+    defaultScreenId_ = defaultScreenId;
+}
+
+sptr<IScreenSessionManagerClient> ScreenSessionManager::GetClientProxy()
+{
+    return clientProxy_;
+}
+
+void ScreenSessionManager::ResetResolution(const std::string& operateType)
+{
+    TLOGE(WmsLogTag::DMS, "huangji ResetResolution operateType: %{public}s", operateType.c_str());
+    sptr<ScreenSession> mainSession = nullptr;
+    sptr<ScreenSession> secondarySession = nullptr;
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+    for (auto sessionIt : screenSessionMap_) {
+        auto screenSession = sessionIt.second;
+        if(screenSession == nullptr) {
+            TLOGE(WmsLogTag::DMS, "huangji screenSession is nullptr!");
+            continue;
+        }
+        if (!screenSession->GetIsCurrentInUse()) {
+            TLOGE(WmsLogTag::DMS, "huangji current screen: %{public}" PRIu64" is not in user!", sessionIt.first);
+            continue;
+        }
+        if (!screenSession->GetIsExtand()) {
+            mainSession = screenSession;
+            TLOGE(WmsLogTag::DMS, "huangji get mainSession");
+        } else {
+            secondarySession = screenSession;
+            TLOGE(WmsLogTag::DMS, "huangji get secondarySession");
+        }
+    }
+
+    if(mainSession != nullptr && operateType == "-reset-main-px") {
+        TLOGE(WmsLogTag::DMS, "huangji set main screen resolution Id: %{public}" PRIu64, mainSession->GetScreenId());
+        mainSession->PropertyChange(mainSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+        NotifyScreenChanged(mainSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
+        NotifyDisplayChanged(mainSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+
+        std::map<DisplayId, sptr<DisplayInfo>> emptyMap;
+        NotifyDisplayStateChange(GetDefaultScreenId(), mainSession->ConvertToDisplayInfo(),
+            emptyMap, DisplayStateChangeType::VIRTUAL_PIXEL_RATIO_CHANGE);
+        TLOGE(WmsLogTag::DMS, "huangji set main screen resolution  VIRTUAL_PIXEL_RATIO_CHANGE");
+        return;
+    }
+    if (secondarySession != nullptr && operateType == "-reset-extand-px") {
+        TLOGE(WmsLogTag::DMS, "huangji set secondary screen resolution Id: %{public}" PRIu64, secondarySession->GetScreenId());
+        secondarySession->PropertyChange(secondarySession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+        NotifyScreenChanged(secondarySession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
+        NotifyDisplayChanged(secondarySession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+
+        std::map<DisplayId, sptr<DisplayInfo>> emptyMap;
+        NotifyDisplayStateChange(GetDefaultScreenId(), secondarySession->ConvertToDisplayInfo(),
+            emptyMap, DisplayStateChangeType::VIRTUAL_PIXEL_RATIO_CHANGE);
+        NotifyScreenChanged(secondarySession->ConvertToScreenInfo(), ScreenChangeEvent::VIRTUAL_PIXEL_RATIO_CHANGED);
+        NotifyDisplayChanged(secondarySession->ConvertToDisplayInfo(),
+            DisplayChangeEvent::DISPLAY_VIRTUAL_PIXEL_RATIO_CHANGED);
+        TLOGE(WmsLogTag::DMS, "huangji set secondary screen resolution  VIRTUAL_PIXEL_RATIO_CHANGE");
+        return;
+    }
+}
+
+void ScreenSessionManager::MultiScreenModeChange(const std::string& firstScreenIdStr, const std::string& secondaryScreenIdStr,
+    const std::string& secondaryChandeMode)
+{
+    ScreenId firstScreenId = static_cast<ScreenId>(std::stoi(firstScreenIdStr));
+    ScreenId secondaryScreenId = static_cast<ScreenId>(std::stoi(secondaryScreenIdStr));
+    TLOGE(WmsLogTag::DMS, "huangji mainId=%{public}" PRIu64" secondId=%{public}" PRIu64" operateType: %{public}s", firstScreenId,
+        secondaryScreenId, secondaryChandeMode.c_str());
+    sptr<ScreenSession> firstSession = nullptr;
+    sptr<ScreenSession> secondarySession = nullptr;
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+    for (auto sessionIt : screenSessionMap_) {
+        auto screenSession = sessionIt.second;
+        if(screenSession == nullptr) {
+            TLOGE(WmsLogTag::DMS, "huangji screenSession is nullptr!");
+            continue;
+        }
+        if (!screenSession->GetIsCurrentInUse()) {
+            TLOGE(WmsLogTag::DMS, "huangji current screen: %{public}" PRIu64" is not in user!", sessionIt.first);
+            continue;
+        }
+        if (sessionIt.first == firstScreenId) {
+            firstSession = screenSession;
+            TLOGE(WmsLogTag::DMS, "huangji get newMainSession");
+        }
+        if (sessionIt.first == secondaryScreenId){
+            secondarySession = screenSession;
+            TLOGE(WmsLogTag::DMS, "huangji get secondarySession");
+        }
+    }
+    if ( firstSession != nullptr && secondarySession != nullptr) {
+        MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, secondaryChandeMode);
+    } else {
+        TLOGE(WmsLogTag::DMS, "huangji params error");
+    }
+}
+
 void ScreenSessionManager::NotifyCastWhenScreenConnectChange(bool isConnected)
 {
     if (isConnected) {
@@ -606,14 +706,14 @@ void ScreenSessionManager::HandleScreenEvent(sptr<ScreenSession> screenSession,
         if (foldScreenController_ != nullptr) {
             if (screenId == 0 && clientProxy_) {
                 clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::CONNECTED,
-                    screenSession->GetRSScreenId(), screenSession->GetName());
+                    screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtand());
             }
             return;
         }
 
         if (clientProxy_ && !phyMirrorEnable) {
             clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::CONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName());
+                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtand());
         }
         if (phyMirrorEnable) {
             NotifyScreenConnected(screenSession->ConvertToScreenInfo());
@@ -629,7 +729,7 @@ void ScreenSessionManager::HandleScreenEvent(sptr<ScreenSession> screenSession,
         }
         if (clientProxy_) {
             clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName());
+                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtand());
         }
         {
             std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
@@ -1162,6 +1262,9 @@ sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(Scree
     }
     screenSession->SetMirrorScreenType(MirrorScreenType::PHYSICAL_MIRROR);
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+    screenSession->SetIsInternal(false);
+    screenSession->setIsExtand(true);
+    screenSession->SetIsCurrentInUse(true);
     NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::SCREEN_SWITCH_CHANGE);
     hdmiScreenCount_ = hdmiScreenCount_ + 1;
     NotifyCaptureStatusChanged();
@@ -1185,7 +1288,13 @@ sptr<ScreenSession> ScreenSessionManager::GetScreenSessionInner(ScreenId screenI
         .name = screenName,
         .property = property,
     };
-    return new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    sptr<ScreenSession> screenSession = nullptr;
+    screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    screenSession->setIsExtand(false);
+    screenSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+    screenSession->SetIsInternal(true);
+    screenSession->SetIsCurrentInUse(true);
+    return screenSession;
 }
 
 void ScreenSessionManager::CreateScreenProperty(ScreenId screenId, ScreenProperty& property)
@@ -4625,6 +4734,16 @@ void ScreenSessionManager::OnScreenOrientationChange(float screenOrientation, Sc
     clientProxy_->OnScreenOrientationChanged(screenId, screenOrientation);
 }
 
+void ScreenSessionManager::OnScreenExtandChange(ScreenId mainScreenId, ScreenId extandScreenId)
+{
+    TLOGI(WmsLogTag::DMS, "huangji mainScreenId: %{public}" PRIu64 " extandScreenId: %{public}" PRIu64, mainScreenId, extandScreenId);
+    if (!clientProxy_) {
+        TLOGI(WmsLogTag::DMS, "OnScreenExtandChange clientProxy_ is null");
+        return;
+    }
+    clientProxy_->OnScreenExtandChanged(mainScreenId, extandScreenId);
+}
+
 void ScreenSessionManager::OnScreenRotationLockedChange(bool isLocked, ScreenId screenId)
 {
     TLOGI(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " isLocked: %{public}d", screenId, isLocked);
@@ -4822,7 +4941,7 @@ void ScreenSessionManager::SetClientInner()
             return;
         }
         clientProxy_->OnScreenConnectionChanged(iter.first, ScreenEvent::CONNECTED,
-            iter.second->GetRSScreenId(), iter.second->GetName());
+            iter.second->GetRSScreenId(), iter.second->GetName(), iter.second->GetIsExtand());
     }
 }
 
