@@ -1007,7 +1007,7 @@ HWTEST_F(sceneSessionManagerProxyTest, SetProcessWatermark, Function | SmallTest
 {
     sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy_ =
-            new (std::nothrow) SceneSessionManagerProxy(iRemoteObjectMocker);
+        new (std::nothrow) SceneSessionManagerProxy(iRemoteObjectMocker);
     EXPECT_NE(sceneSessionManagerProxy_, nullptr);
 
     int32_t pid = 1000;
