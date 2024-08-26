@@ -1645,12 +1645,19 @@ HWTEST_F(SceneSessionManagerTest, GetAppForceLandscapeConfig, Function | SmallTe
 */
 HWTEST_F(SceneSessionManagerTest, SetProcessWatermark, Function | SmallTest | Level3)
 {
+    auto result = ssm_->SetProcessWatermark(100, "", true);
+    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+
     int32_t pid = 1000;
     const std::string busiessName = "SetProcessWatermarkBusiessName";
-    bool isEnabled = false;
-
-    auto result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
+    bool isEnabled = true;
+    result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
     ASSERT_EQ(result, WMError::WM_OK);
+    ASSERT_NE(ssm_->processWatermarkPidMap_.find(pid), ssm_->processWatermarkPidMap_.end());
+    isEnabled = false;
+    result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
+    ASSERT_EQ(result, WMError::WM_OK);
+    ASSERT_EQ(ssm_->processWatermarkPidMap_.find(pid), ssm_->processWatermarkPidMap_.end());
 
     SessionInfo info;
     sptr<SceneSession> sceneSession1 = ssm_->CreateSceneSession(info, nullptr);
@@ -1669,18 +1676,50 @@ HWTEST_F(SceneSessionManagerTest, SetProcessWatermark, Function | SmallTest | Le
     ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId, sceneSession2});
     ssm_->sceneSessionMap_.insert({sceneSession3->GetPersistentId, sceneSession3});
     ssm_->sceneSessionMap_.insert({-1, nullptr});
-
-    result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
-    ASSERT_EQ(result, WMError::WM_OK);
-
     isEnabled = true;
     result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
     ASSERT_EQ(result, WMError::WM_OK);
-
+    isEnabled = false;
+    result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
+    ASSERT_EQ(result, WMError::WM_OK);
     ssm_->sceneSessionMap_.erase(sceneSession1->GetPersistentId());
     ssm_->sceneSessionMap_.erase(sceneSession2->GetPersistentId());
     ssm_->sceneSessionMap_.erase(sceneSession3->GetPersistentId());
     ssm_->sceneSessionMap_.erase(-1);
+}
+
+/**
+ * @tc.name: DeleteProcessWatermarkPid
+ * @tc.desc: SceneSesionManager DeleteProcessWatermarkPid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, DeleteProcessWatermarkPid, Function | SmallTest | Level3)
+{
+    ssm_->processWatermarkPidMap_.insert({1, "test"});
+    ssm_->DeleteProcessWatermarkPid(1);
+    ASSERT_EQ(ssm_->processWatermarkPidMap_.find(1), ssm_->processWatermarkPidMap_.end());
+}
+
+/**
+ * @tc.name: DoAddProcessWatermarkForSession
+ * @tc.desc: SceneSesionManager DoAddProcessWatermarkForSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, DoAddProcessWatermarkForSession, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession1 = ssm_->CreateSceneSession(info, nullptr);
+    sceneSession1->SetCallingPid(1);
+    ssm_->DoAddProcessWatermarkForSession(sceneSession1->GetPersistentId());
+
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId, sceneSession1});
+    ssm_->DoAddProcessWatermarkForSession(sceneSession1->GetPersistentId());
+
+    ssm_->processWatermarkPidMap_.insert({1, "test"});
+    ssm_->DoAddProcessWatermarkForSession(sceneSession1->GetPersistentId());
+
+    ssm_->sceneSessionMap_.erase(sceneSession1->GetPersistentId());
+    ssm_->processWatermarkPidMap_.erase(1);
 }
 }
 } // namespace Rosen
