@@ -44,9 +44,14 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindo
 constexpr Rect g_emptyRect = {0, 0, 0, 0};
 constexpr int32_t MIN_DECOR_HEIGHT = 37;
 constexpr int32_t MAX_DECOR_HEIGHT = 112;
+constexpr size_t ARGC_ONE = 1;
+constexpr size_t ARGC_TWO = 2;
+constexpr size_t ARGC_THREE = 3;
+constexpr size_t ARGC_FOUR = 4;
 constexpr size_t INDEX_ZERO = 0;
 constexpr size_t INDEX_ONE = 1;
 constexpr size_t INDEX_TWO = 2;
+constexpr size_t INDEX_THREE = 3;
 constexpr double MIN_GRAY_SCALE = 0.0;
 constexpr double MAX_GRAY_SCALE = 1.0;
 }
@@ -5132,60 +5137,69 @@ napi_value JsWindow::OnSetCornerRadius(napi_env env, napi_callback_info info)
     return NapiGetUndefined(env);
 }
 
+napi_value JsWindow::OnSetShadowInner(napi_env env, size_t argc, napi_value argv[])
+{
+    double radius = 0.0;
+    if (argv[INDEX_ZERO] == nullptr || napi_get_value_double(env, argv[INDEX_ZERO], &radius) != napi_ok) {
+        WLOGFE("Failed to convert param radius");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    if (MathHelper::LessNotEqual(radius, 0.0)) {
+        WLOGFE("Invalid radius: %{public}f", radius);
+        return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+
+    std::string color = "";
+    if (argc >= ARGC_TWO && argv[INDEX_ONE] != nullptr) { // parse the 2nd param: color
+        if (!ConvertFromJsValue(env, argv[INDEX_ONE], color)) {
+            WLOGFE("Failed to convert param color");
+            return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM);
+        }
+    }
+
+    double offsetX = FLT_MAX;
+    if (argc >= ARGC_THREE && argv[INDEX_TWO] != nullptr) { // parse the 3rd param: offsetX
+        if (napi_get_value_double(env, argv[INDEX_TWO], &offsetX) != napi_ok) { // 2: the 3rd param
+            WLOGFE("Failed to convert param offsetX");
+            return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM);
+        }
+        offsetX = (offsetX >= FLT_MAX || offsetX <= FLT_MIN) ? FLT_MAX : offsetX;
+    }
+
+    double offsetY = FLT_MAX;
+    if (argc >= ARGC_FOUR && argv[INDEX_THREE] != nullptr) { // parse the 4th param: offsetY
+        if (napi_get_value_double(env, argv[INDEX_THREE], &offsetY) != napi_ok) {  // 3: the 4th param
+            WLOGFE("Failed to convert param offsetY");
+            return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM);
+        }
+        offsetY = (offsetY >= FLT_MAX || offsetY <= FLT_MIN) ? FLT_MAX : offsetY;
+    }
+    auto ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetShadow(radius, color,
+        static_cast<float>(offsetX), static_cast<float>(offsetY)));
+    if (ret != WmErrorCode::WM_OK) {
+        return NapiThrowError(env, ret);
+    }
+
+    return NapiGetUndefined(env);
+}
+
 napi_value JsWindow::OnSetShadow(napi_env env, napi_callback_info info)
 {
-    WmErrorCode ret = WmErrorCode::WM_OK;
-    double result = 0.0;
-    size_t argc = 4;
-    napi_value argv[4] = {nullptr};
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc < 1) { // 1: min param num
+    if (argc < ARGC_ONE) { // 1: min param num
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     if (windowToken_ == nullptr) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
+    auto windowType = windowToken_->GetType();
+    if (!WindowHelper::IsSystemWindow(windowType) && !WindowHelper::IsSubWindow(windowType)) {
+        WLOGFE("Invalid window type: %{public}d", windowType);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
     }
-
-    if (argv[0] == nullptr) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-    }
-    napi_status statusCode = napi_get_value_double(env, argv[0], &result);
-    if (statusCode != napi_ok) {
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-    }
-    if (MathHelper::LessNotEqual(result, 0.0)) {
-        return NapiThrowError(env,  WmErrorCode::WM_ERROR_INVALID_PARAM);
-    }
-    ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetShadowRadius(result));
-    if ((ret == WmErrorCode::WM_OK) && (argc >= 2)) { // parse the 2nd param: color
-        std::string color;
-        if (ConvertFromJsValue(env, argv[1], color)) {
-            ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetShadowColor(color));
-        }
-    }
-
-    if ((ret == WmErrorCode::WM_OK) && argc >= 3) { // parse the 3rd param: offsetX
-        if (argv[2] != nullptr) { // 2: the 3rd param
-            napi_get_value_double(env, argv[2], &result);
-            ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetShadowOffsetX(result));
-        }
-    }
-
-    if ((ret == WmErrorCode::WM_OK) && argc >= 4) { // parse the 4th param: offsetY
-        if (argv[3] != nullptr) {  // 3: the 4th param
-            napi_get_value_double(env, argv[3], &result);
-            ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetShadowOffsetY(result));
-        }
-    }
-
-    if (ret != WmErrorCode::WM_OK) {
-        napi_throw(env, JsErrUtils::CreateJsError(env, ret));
-    }
-
-    return NapiGetUndefined(env);
+    return OnSetShadowInner(env, argc, argv);
 }
 
 napi_value JsWindow::OnSetBlur(napi_env env, napi_callback_info info)

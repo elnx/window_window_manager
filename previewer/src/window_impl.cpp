@@ -977,6 +977,11 @@ WMError WindowImpl::SetShadowOffsetY(float offsetY)
     return WMError::WM_OK;
 }
 
+WMError WindowImpl::SetShadow(float radius, const std::string& color, float offsetX, float offsetY)
+{
+    return WMError::WM_OK;
+}
+
 WMError WindowImpl::SetBlur(float radius)
 {
     return WMError::WM_OK;

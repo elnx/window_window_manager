@@ -80,6 +80,8 @@ using NotifyLayoutFullScreenChangeFunc = std::function<void(bool isLayoutFullScr
 using SetSkipSelfWhenShowOnVirtualScreenCallback = std::function<void(uint64_t surfaceNodeId, bool isSkip)>;
 using NotifyForceSplitFunc = std::function<AppForceLandscapeConfig(const std::string& bundleName)>;
 using UpdatePrivateStateAndNotifyFunc = std::function<void(int32_t persistentId)>;
+using SetShadowCallbackFunc = std::function<void(float, const std::string&, float, float)>;
+
 class SceneSession : public Session {
 public:
     friend class HidumpController;
@@ -285,6 +287,8 @@ public:
     bool IsDeviceWakeupByApplication() const;
     void SetStartingWindowExitAnimationFlag(bool enable);
     bool NeedStartingWindowExitAnimation() const override;
+    void RegisterSetShadowCallbackFunc(const SetShadowCallbackFunc& callback);
+    WSError SetShadow(float radius, const std::string& color, float offsetX, float offsetY) override;
 
     void NotifyWindowVisibility();
     WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
@@ -535,6 +539,7 @@ private:
     std::atomic_bool isDeviceWakeupByApplication_ { false };
     std::atomic_bool needStartingWindowExitAnimation_ { true };
     bool needDefaultAnimationFlag_ = true;
+    SetShadowCallbackFunc setShadowCallbackFunc_;
     PiPTemplateInfo pipTemplateInfo_ = {0, 0, {}};
     SessionEventParam sessionEventParam_ = { 0, 0 };
     std::atomic_bool isStartMoving_ { false };
@@ -573,6 +578,9 @@ private:
 
     // Multi User
     bool isMinimizedByUserSwitch_ { false };
+
+    // animation and effect
+    OHOS::Rosen::WindowShadowConfig shadowConfig_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
