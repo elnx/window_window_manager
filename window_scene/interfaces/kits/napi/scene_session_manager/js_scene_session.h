@@ -73,6 +73,7 @@ enum class ListenerFuncType : uint32_t {
     ADJUST_KEYBOARD_LAYOUT_CB,
     LAYOUT_FULL_SCREEN_CB,
     NEXT_FRAME_LAYOUT_FINISH_CB,
+    SET_SHADOW_CB,
 };
 
 class SceneSession;
@@ -222,6 +223,7 @@ private:
     void ProcessAdjustKeyboardLayoutRegister();
     void ProcessLayoutFullScreenChangeRegister();
     void ProcessFrameLayoutFinishRegister();
+    void ProcessSetShadowRegister();
     void ProcessRegisterCallback(ListenerFuncType listenerFuncType);
 
     void ChangeSessionVisibilityWithStatusBar(SessionInfo& info, bool visible);
@@ -270,6 +272,7 @@ private:
     void OnAdjustKeyboardLayout(const KeyboardLayoutParams& params);
     void OnLayoutFullScreenChange(bool isLayoutFullScreen);
     void NotifyFrameLayoutFinish();
+    void SetShadow(float radius, const std::string& color, float offsetX, float offsetY);
 
     std::shared_ptr<NativeReference> GetJSCallback(const std::string& functionName);
 

@@ -106,6 +106,7 @@ public:
     virtual WMError SetShadowColor(std::string color) override;
     virtual WMError SetShadowOffsetX(float offsetX) override;
     virtual WMError SetShadowOffsetY(float offsetY) override;
+    virtual WMError SetShadow(float radius, const std::string& color, float offsetX, float offsetY) override;
     virtual WMError SetBlur(float radius) override;
     virtual WMError SetBackdropBlur(float radius) override;
     virtual WMError SetBackdropBlurStyle(WindowBlurStyle blurStyle) override;
