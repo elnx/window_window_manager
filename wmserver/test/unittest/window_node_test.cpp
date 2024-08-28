@@ -929,7 +929,7 @@ HWTEST_F(WindowNodeTest, GetVisibilityState001, Function | SmallTest | Level1)
 HWTEST_F(WindowNodeTest, GetTouchable01, Function | SmallTest | Level1)
 {
     std::string windowName = "WindowNode33";
-    auto property = CreateWindowProperty(33, windowName);
+    sptr<WindowProperty> property = CreateWindowProperty(33, windowName);
     ASSERT_NE(nullptr, property);
     sptr<WindowNode> windowNode = new WindowNode(property);
     ASSERT_NE(nullptr, windowNode);

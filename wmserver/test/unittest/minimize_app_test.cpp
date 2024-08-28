@@ -110,7 +110,7 @@ HWTEST_F(MinimizeAppTest, MinimizeAppTest01, Function | SmallTest | Level2)
  */
 HWTEST_F(MinimizeAppTest, MinimizeAppTest02, Function | SmallTest | Level2)
 {
-    sptr<WindowNode> node1 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(10));
 
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::MINIMIZE_ALL);
 
@@ -127,7 +127,7 @@ HWTEST_F(MinimizeAppTest, MinimizeAppTest02, Function | SmallTest | Level2)
 HWTEST_F(MinimizeAppTest, MinimizeAppTest03, Function | SmallTest | Level2)
 {
     MinimizeApp::SetMinimizedByOtherConfig(false);
-    sptr<WindowNode> node1 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(11));
 
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::OTHER_WINDOW);
     ASSERT_EQ(false, MinimizeApp::IsNodeNeedMinimize(node1));
@@ -142,7 +142,7 @@ HWTEST_F(MinimizeAppTest, MinimizeAppTest03, Function | SmallTest | Level2)
  */
 HWTEST_F(MinimizeAppTest, MinimizeAppTest04, Function | SmallTest | Level2)
 {
-    sptr<WindowNode> node1 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(12));
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::LAYOUT_TILE);
 
     ASSERT_EQ(node1, MinimizeApp::GetRecoverdNodeFromMinimizeList());
@@ -161,7 +161,7 @@ HWTEST_F(MinimizeAppTest, MinimizeAppTest05, Function | SmallTest | Level2)
     auto getNodes = MinimizeApp::GetNeedMinimizeAppNodesWithReason(MinimizeReason::MINIMIZE_ALL);
     ASSERT_EQ(nullptr, getNodes[0].promote());
 
-    sptr<WindowNode> node1 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(13));
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::MINIMIZE_ALL);
     auto getNodes2 = MinimizeApp::GetNeedMinimizeAppNodesWithReason(MinimizeReason::MINIMIZE_ALL);
     ASSERT_EQ(node1, getNodes2[1]);
@@ -177,8 +177,8 @@ HWTEST_F(MinimizeAppTest, IsNodeNeedMinimizeWithReason01, Function | SmallTest |
 {
     ASSERT_EQ(false, MinimizeApp::IsNodeNeedMinimizeWithReason(nullptr, MinimizeReason::MINIMIZE_ALL));
 
-    sptr<WindowNode> node1 = new WindowNode();
-    sptr<WindowNode> node2 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(14));
+    sptr<WindowNode> node2 = new WindowNode(CreateWindowProperty(15));
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::MINIMIZE_BUTTON);
     MinimizeApp::AddNeedMinimizeApp(node2, MinimizeReason::MINIMIZE_ALL);
 
@@ -196,8 +196,8 @@ HWTEST_F(MinimizeAppTest, IsNodeNeedMinimizeWithReason01, Function | SmallTest |
  */
 HWTEST_F(MinimizeAppTest, ClearNodesWithReason01, Function | SmallTest | Level2)
 {
-    sptr<WindowNode> node1 = new WindowNode();
-    sptr<WindowNode> node2 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(16));
+    sptr<WindowNode> node2 = new WindowNode(CreateWindowProperty(17));
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::MINIMIZE_BUTTON);
     MinimizeApp::AddNeedMinimizeApp(node2, MinimizeReason::MINIMIZE_ALL);
 
@@ -213,7 +213,7 @@ HWTEST_F(MinimizeAppTest, ClearNodesWithReason01, Function | SmallTest | Level2)
  */
 HWTEST_F(MinimizeAppTest, GetRecoverdNodeFromMinimizeList01, Function | SmallTest | Level2)
 {
-    sptr<WindowNode> node1 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(18));
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::MINIMIZE_BUTTON);
 
     ASSERT_EQ(nullptr, MinimizeApp::GetRecoverdNodeFromMinimizeList());
@@ -235,7 +235,7 @@ HWTEST_F(MinimizeAppTest, IsNodeNeedMinimize01, Function | SmallTest | Level2)
  */
 HWTEST_F(MinimizeAppTest, ExecuteMinimizeTargetReasons01, Function | SmallTest | Level2)
 {
-    sptr<WindowNode> node1 = new WindowNode();
+    sptr<WindowNode> node1 = new WindowNode(CreateWindowProperty(19));
     MinimizeApp::AddNeedMinimizeApp(node1, MinimizeReason::MINIMIZE_BUTTON);
 
     MinimizeApp::ExecuteMinimizeTargetReasons(MinimizeReason::MINIMIZE_BUTTON);
