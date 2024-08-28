@@ -287,6 +287,7 @@ private:
     // window effect
     napi_value OnSetCornerRadius(napi_env env, napi_callback_info info);
     napi_value OnSetShadow(napi_env env, napi_callback_info info);
+    napi_value OnSetShadowInner(napi_env env, size_t argc, napi_value argv[]);
     napi_value OnSetBlur(napi_env env, napi_callback_info info);
     napi_value OnSetBackdropBlur(napi_env env, napi_callback_info info);
     napi_value OnSetBackdropBlurStyle(napi_env env, napi_callback_info info);

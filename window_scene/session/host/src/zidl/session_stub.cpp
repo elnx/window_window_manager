@@ -155,6 +155,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetDialogSessionBackGestureEnabled(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_FRAME_LAYOUT_FINISH):
             return HandleNotifyFrameLayoutFinish(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_SHADOW_RADIUS):
+            return HandleSetShadow(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -816,6 +818,40 @@ int SessionStub::HandleSetDialogSessionBackGestureEnabled(MessageParcel& data, M
     TLOGD(WmsLogTag::WMS_DIALOG, "called");
     bool isEnabled = data.ReadBool();
     WSError ret = SetDialogSessionBackGestureEnabled(isEnabled);
+    reply.WriteInt32(static_cast<int32_t>(ret));
+    return ERR_NONE;
+}
+
+int SessionStub::HandleSetShadow(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::DEFAULT, "called");
+    float radius = 0.0;
+    bool isColorEmpty = true;
+    std::string color = "";
+    float offsetX = 0.0;
+    float offsetY = 0.0;
+
+    if (!data.ReadFloat(radius)) {
+        reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_IPC_FAILED));
+        return ERR_NONE;
+    }
+
+    if (!data.ReadBool(isColorEmpty)) {
+        reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_IPC_FAILED));
+        return ERR_NONE;
+    }
+
+    if (!isColorEmpty && !data.ReadString(color)) {
+        reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_IPC_FAILED));
+        return ERR_NONE;
+    }
+
+    if (!data.ReadFloat(offsetX) || !data.ReadFloat(offsetY)) {
+        reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_IPC_FAILED));
+        return ERR_NONE;
+    }
+
+    WSError ret = SetShadow(radius, color, offsetX, offsetY);
     reply.WriteInt32(static_cast<int32_t>(ret));
     return ERR_NONE;
 }

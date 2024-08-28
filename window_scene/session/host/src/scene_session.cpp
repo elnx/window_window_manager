@@ -76,6 +76,8 @@ SceneSession::SceneSession(const SessionInfo& info, const sptr<SpecificSessionCa
     GeneratePersistentId(false, info.persistentId_);
     specificCallback_ = specificCallback;
     SetCollaboratorType(info.collaboratorType_);
+    // init shadow radius as invalid value -1.0f
+    shadowConfig_.radius_ = -1.0f;
     TLOGI(WmsLogTag::WMS_LIFE, "Create session, id: %{public}d", GetPersistentId());
 }
 
@@ -4463,6 +4465,54 @@ void SceneSession::SetMinimizedFlagByUserSwitch(bool isMinimized)
 bool SceneSession::IsMinimizedByUserSwitch() const
 {
     return isMinimizedByUserSwitch_;
+}
+
+void SceneSession::RegisterSetShadowCallbackFunc(const SetShadowCallbackFunc& callbackFunc)
+{
+    auto task = [weakThis = wptr(this), callback = callbackFunc] {
+        auto sceneSession = weakThis.promote();
+        if (sceneSession == nullptr) {
+            WLOGFE("session is null");
+            return;
+        }
+        sceneSession->setShadowCallbackFunc_ = callback;
+        auto& shadowConfig = sceneSession->shadowConfig_;
+        if (callback && shadowConfig.radius_ >= 0) {
+            callback(shadowConfig.radius_, shadowConfig.color_, shadowConfig.offsetX_, shadowConfig.offsetY_);
+        }
+    };
+    PostTask(task, "RegisterSetShadowCallbackFunc");
+}
+
+WSError SceneSession::SetShadow(float radius, const std::string& color, float offsetX, float offsetY)
+{
+    if (radius < 0) {
+        TLOGE(WmsLogTag::WMS_SCB, "set shadow invalid radius: %{public}f, id %{public}d", radius, GetPersistentId());
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+
+    auto task = [weakThis = wptr(this), radius, refColor = color, offsetX, offsetY] {
+        auto sceneSession = weakThis.promote();
+        if (sceneSession == nullptr) {
+            WLOGFE("session is null");
+            return;
+        }
+        auto& shadowConfig = sceneSession->shadowConfig_;
+        std::string newColor = refColor.empty() ? shadowConfig.color_ : refColor;
+        float newOffsetX = offsetX != FLT_MAX ? offsetX : shadowConfig.offsetX_;
+        float newOffsetY = offsetY != FLT_MAX ? offsetY : shadowConfig.offsetY_;
+        if (sceneSession->setShadowCallbackFunc_) {
+            sceneSession->setShadowCallbackFunc_(radius, newColor, newOffsetX, newOffsetY);
+        }
+
+        // save params for next calling
+        shadowConfig.radius_ = radius;
+        shadowConfig.color_ = newColor;
+        shadowConfig.offsetX_ = newOffsetX;
+        shadowConfig.offsetY_ = newOffsetY;
+    };
+    PostTask(task, "SetShadow");
+    return WSError::WS_OK;
 }
 
 void SceneSession::UnregisterSessionChangeListeners()

@@ -1024,6 +1024,15 @@ public:
      */
     virtual WMError SetShadowOffsetY(float offsetY) { return WMError::WM_OK; }
     /**
+     * @brief Set shadow params of all.
+     *
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError SetShadow(float radius, const std::string& color, float offsetX, float offsetY)
+    {
+        return WMError::WM_OK;
+    }
+    /**
      * @brief Set blur property.
      *
      * @param radius Blur value.

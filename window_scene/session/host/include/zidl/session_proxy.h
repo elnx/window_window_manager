@@ -89,6 +89,7 @@ public:
     WSError NotifyFrameLayoutFinishFromApp(bool notifyListener, const WSRect& rect) override;
     WSError SetDialogSessionBackGestureEnabled(bool isEnabled) override;
     WMError SetSystemWindowEnableDrag(bool enableDrag) override;
+    WSError SetShadow(float radius, const std::string& color, float offsetX, float offsetY) override;
 
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;
