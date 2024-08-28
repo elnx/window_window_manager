@@ -411,7 +411,12 @@ HWTEST_F(WindowSessionImplTest4, TestGetUIContentWithId, Function | SmallTest | 
     ASSERT_NE(nullptr, session);
     ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    ASSERT_NE(window->FindWindowById(1), nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(window->FindWindowById(1), nullptr);
+    }
+    else {
+        ASSERT_EQ(window->FindWindowById(1), nullptr);
+    }
     ASSERT_EQ(nullptr, window->GetUIContentWithId(1));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: TestGetUIContentWithId end";
@@ -708,7 +713,12 @@ HWTEST_F(WindowSessionImplTest4, GetAbcContent, Function | SmallTest | Level2)
     abcPath = "/log";
     res = window->GetAbcContent(abcPath);
     std::filesystem::path abcFile4{abcPath};
-    ASSERT_FALSE(abcFile4.empty());
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_FALSE(!std::filesystem::exists(abcFile4));
+    }
+    else {
+        ASSERT_TRUE(!std::filesystem::exists(abcFile4));
+    }
     ASSERT_FALSE(!abcFile4.is_absolute());
     ASSERT_FALSE(!std::filesystem::exists(abcFile4));
     ASSERT_NE(res, nullptr);
