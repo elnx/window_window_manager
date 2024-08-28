@@ -82,6 +82,11 @@ ohos_shared_library("scene_session") {
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "ffrt:libffrt",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:EGL",
+    "graphic_2d:GLESv3",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
@@ -173,6 +178,11 @@ ohos_shared_library("screen_session") {
 
   external_deps = [
     "c_utils:utils",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:EGL",
+    "graphic_2d:GLESv3",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
