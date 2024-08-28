@@ -17,6 +17,7 @@
 #include "window_manager_agent_stub.h"
 #include "window_manager_agent.h"
 #include "marshalling_helper.h"
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;

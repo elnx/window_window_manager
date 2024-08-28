@@ -22,6 +22,7 @@
 #include "ability_context_impl.h"
 #include "mock_session.h"
 #include "session/host/include/scene_session.h"
+#include "scene_board_judgement.h"
 
 
 using namespace testing;
