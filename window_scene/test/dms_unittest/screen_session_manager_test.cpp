@@ -42,6 +42,8 @@ public:
     void TearDown() override;
 
     static sptr<ScreenSessionManager> ssm_;
+    static int sp;
+    static std::map<int, sptr<ScreenSessionManager>> ssmMap_;
 
     ScreenId DEFAULT_SCREEN_ID {0};
     ScreenId VIRTUAL_SCREEN_ID {2};
@@ -49,15 +51,21 @@ public:
 };
 
 sptr<ScreenSessionManager> ScreenSessionManagerTest::ssm_ = nullptr;
+int ScreenSessionManagerTest::sp = 0;
+std::map<int,sptr<ScreenSessionManager>> ScreenSessionManagerTest::ssmMap_ = {};
 
 void ScreenSessionManagerTest::SetUpTestCase()
 {
     ssm_ = new ScreenSessionManager();
+    for (int num = 0;num < 20;num++) {
+        ssmMap_[num] = new ScreenSessionManager();
+    }
 }
 
 void ScreenSessionManagerTest::TearDownTestCase()
 {
     ssm_ = nullptr;
+    ssmMap_.clear();
 }
 
 void ScreenSessionManagerTest::SetUp()
@@ -829,26 +837,25 @@ HWTEST_F(ScreenSessionManagerTest, NotifyScreenChanged, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerTest, NotifyDisplayEvent, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
 
     DisplayEvent event = DisplayEvent::KEYGUARD_DRAWN;
-    ssm->NotifyDisplayEvent(event);
-    ASSERT_EQ(ssm->keyguardDrawnDone_, true);
+    ssmMap_[sp]->NotifyDisplayEvent(event);
+    ASSERT_EQ(ssmMap_[sp]->keyguardDrawnDone_, true);
     
     event = DisplayEvent::SCREEN_LOCK_SUSPEND;
-    ssm->NotifyDisplayEvent(event);
-    ASSERT_EQ(ssm->gotScreenOffNotify_, true);
+    ssmMap_[sp]->NotifyDisplayEvent(event);
+    ASSERT_EQ(ssmMap_[sp]->gotScreenOffNotify_, true);
 
     event = DisplayEvent::SCREEN_LOCK_OFF;
-    ssm->NotifyDisplayEvent(event);
-    ASSERT_EQ(ssm->gotScreenOffNotify_, true);
+    ssmMap_[sp]->NotifyDisplayEvent(event);
+    ASSERT_EQ(ssmMap_[sp]->gotScreenOffNotify_, true);
 
     event = DisplayEvent::SCREEN_LOCK_FINGERPRINT;
-    ssm->NotifyDisplayEvent(event);
-    ASSERT_EQ(ssm->gotScreenlockFingerprint_, true);
+    ssmMap_[sp]->NotifyDisplayEvent(event);
+    ASSERT_EQ(ssmMap_[sp]->gotScreenlockFingerprint_, true);
 
-    ssm = nullptr;
+    sp++;
 }
 
 
@@ -2086,14 +2093,13 @@ HWTEST_F(ScreenSessionManagerTest, SetVirtualScreenBlackList01, Function | Small
  */
 HWTEST_F(ScreenSessionManagerTest, SetVirtualScreenBlackList02, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1010;
     ScreenId rsScreenId = SCREEN_ID_INVALID;
-    ASSERT_FALSE(ssm->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
+    ASSERT_FALSE(ssmMap_[sp]->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
     std::vector<uint64_t> windowId = {10, 20, 30};
-    ssm->SetVirtualScreenBlackList(screenId, windowId);
-    ssm = nullptr;
+    ssmMap_[sp]->SetVirtualScreenBlackList(screenId, windowId);
+    sp++;
 }
 
 /**
@@ -2166,17 +2172,16 @@ HWTEST_F(ScreenSessionManagerTest, ScreenCastConnection, Function | SmallTest | 
  */
 HWTEST_F(ScreenSessionManagerTest, ReportFoldStatusToScb, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
-    ssm->clientProxy_ = nullptr;
+    ASSERT_NE(ssmMap_[sp], nullptr);
+    ssmMap_[sp]->clientProxy_ = nullptr;
     FoldStatus currentStatus = FoldStatus::FOLDED;
     FoldStatus nextStatus = FoldStatus::HALF_FOLD;
     int32_t duration = 1;
     float postureAngle = 1.2;
     std::vector<std::string> screenFoldInfo {std::to_string(static_cast<int32_t>(currentStatus)),
         std::to_string(static_cast<int32_t>(nextStatus)), std::to_string(duration), std::to_string(postureAngle)};
-    ssm->ReportFoldStatusToScb(screenFoldInfo);
-    ssm = nullptr;
+    ssmMap_[sp]->ReportFoldStatusToScb(screenFoldInfo);
+    sp++;
 }
 
 /**
@@ -2186,15 +2191,14 @@ HWTEST_F(ScreenSessionManagerTest, ReportFoldStatusToScb, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerTest, DisablePowerOffRenderControl01, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
     ScreenId rsScreenId = SCREEN_ID_INVALID;
     ScreenId rsScreenId1 = 1060;
-    ssm->screenIdManager_.sms2RsScreenIdMap_[screenId] = rsScreenId1;
+    ssmMap_[sp]->screenIdManager_.sms2RsScreenIdMap_[screenId] = rsScreenId1;
     ASSERT_TRUE(ssm->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
-    ssm->DisablePowerOffRenderControl(screenId);
-    ssm = nullptr;
+    ssmMap_[sp]->DisablePowerOffRenderControl(screenId);
+    sp++;
 }
 
 /**
@@ -2204,13 +2208,12 @@ HWTEST_F(ScreenSessionManagerTest, DisablePowerOffRenderControl01, Function | Sm
  */
 HWTEST_F(ScreenSessionManagerTest, DisablePowerOffRenderControl02, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1010;
     ScreenId rsScreenId = SCREEN_ID_INVALID;
-    ASSERT_FALSE(ssm->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
-    ssm->DisablePowerOffRenderControl(screenId);
-    ssm = nullptr;
+    ASSERT_FALSE(ssmMap_[sp]->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
+    ssmMap_[sp]->DisablePowerOffRenderControl(screenId);
+    sp++;
 }
 
 /**
@@ -2220,12 +2223,11 @@ HWTEST_F(ScreenSessionManagerTest, DisablePowerOffRenderControl02, Function | Sm
  */
 HWTEST_F(ScreenSessionManagerTest, CheckAndSendHiSysEvent, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     std::string eventName =  "GET_DISPLAY_SNAPSHOT";
     std::string bundleName = "hmos.screenshot";
-    ssm->CheckAndSendHiSysEvent(eventName, bundleName);
-    ssm = nullptr;
+    ssmMap_[sp]->CheckAndSendHiSysEvent(eventName, bundleName);
+    sp++;
 }
 
 /**
@@ -2235,14 +2237,13 @@ HWTEST_F(ScreenSessionManagerTest, CheckAndSendHiSysEvent, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerTest, NotifyFoldToExpandCompletion, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     bool foldToExpand = false;
-    ssm->NotifyFoldToExpandCompletion(foldToExpand);
+    ssmMap_[sp]->NotifyFoldToExpandCompletion(foldToExpand);
 
     foldToExpand = true;
-    ssm->NotifyFoldToExpandCompletion(foldToExpand);
-    ssm = nullptr;
+    ssmMap_[sp]->NotifyFoldToExpandCompletion(foldToExpand);
+    sp++;
 }
 
 /**
@@ -2252,12 +2253,11 @@ HWTEST_F(ScreenSessionManagerTest, NotifyFoldToExpandCompletion, Function | Smal
  */
 HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea01, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
     DMRect area = DMRect{};
-    ssm->UpdateAvailableArea(screenId, area);
-    ssm = nullptr;
+    ssmMap_[sp]->UpdateAvailableArea(screenId, area);
+    sp++;
 }
 
 /**
@@ -2267,18 +2267,17 @@ HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea01, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea02, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
     DMRect area{0, 0, 600, 900};
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
     ASSERT_NE(screenSession, nullptr);
-    ssm->screenSessionMap_[screenId] = screenSession;
-    auto screenSession1 = ssm->GetScreenSession(screenId);
+    ssmMap_[sp]->screenSessionMap_[screenId] = screenSession;
+    auto screenSession1 = ssmMap_[sp]->GetScreenSession(screenId);
     ASSERT_EQ(screenSession1, screenSession);
     ASSERT_TRUE(screenSession->UpdateAvailableArea(area));
-    ssm->UpdateAvailableArea(screenId, area);
-    ssm = nullptr;
+    ssmMap_[sp]->UpdateAvailableArea(screenId, area);
+    sp++;
 }
 
 /**
@@ -2288,16 +2287,15 @@ HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea02, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea03, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
     ASSERT_NE(screenSession, nullptr);
     DMRect area = screenSession->GetAvailableArea();
-    ssm->screenSessionMap_[screenId] = screenSession;
+    ssmMap_[sp]->screenSessionMap_[screenId] = screenSession;
     ASSERT_FALSE(screenSession->UpdateAvailableArea(area));
-    ssm->UpdateAvailableArea(screenId, area);
-    ssm = nullptr;
+    ssmMap_[sp]->UpdateAvailableArea(screenId, area);
+    sp++;
 }
 
 /**
@@ -2307,11 +2305,10 @@ HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea03, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerTest, NotifyAvailableAreaChanged01, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     DMRect area = DMRect{};
-    ssm->NotifyAvailableAreaChanged(area);
-    ssm = nullptr;
+    ssmMap_[sp]->NotifyAvailableAreaChanged(area);
+    sp++;
 }
 
 /**
@@ -2321,32 +2318,31 @@ HWTEST_F(ScreenSessionManagerTest, NotifyAvailableAreaChanged01, Function | Smal
  */
 HWTEST_F(ScreenSessionManagerTest, NotifyFoldStatusChanged02, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     std::string statusParam;
-    auto ret = ssm->NotifyFoldStatusChanged(statusParam);
+    auto ret = ssmMap_[sp]->NotifyFoldStatusChanged(statusParam);
     ASSERT_EQ(ret, -1);
 
     statusParam =  "-z";     // STATUS_FOLD_HALF
-    ret = ssm->NotifyFoldStatusChanged(statusParam);
+    ret = ssmMap_[sp]->NotifyFoldStatusChanged(statusParam);
     ASSERT_EQ(ret, 0);
 
     statusParam = "-y";     // STATUS_EXPAND
-    ret = ssm->NotifyFoldStatusChanged(statusParam);
+    ret = ssmMap_[sp]->NotifyFoldStatusChanged(statusParam);
     ASSERT_EQ(ret, 0);
     
     statusParam = "-coor";     // ARG_FOLD_DISPLAY_COOR
-    ret = ssm->NotifyFoldStatusChanged(statusParam);
+    ret = ssmMap_[sp]->NotifyFoldStatusChanged(statusParam);
 
-    ASSERT_EQ(ssm->foldScreenController_, nullptr);
-    ssm->foldScreenController_ = new FoldScreenController(ssm->displayInfoMutex_, ssm->screenPowerTaskScheduler_);
-    ASSERT_NE(ssm->foldScreenController_, nullptr);
+    ASSERT_EQ(ssmMap_[sp]->foldScreenController_, nullptr);
+    ssmMap_[sp]->foldScreenController_ = new FoldScreenController(ssmMap_[sp]->displayInfoMutex_, ssmMap_[sp]->screenPowerTaskScheduler_);
+    ASSERT_NE(ssmMap_[sp]->foldScreenController_, nullptr);
     statusParam = "-y";
-    ssm->HandleFoldScreenPowerInit();
-    ret = ssm->NotifyFoldStatusChanged(statusParam);
+    ssmMap_[sp]->HandleFoldScreenPowerInit();
+    ret = ssmMap_[sp]->NotifyFoldStatusChanged(statusParam);
     ASSERT_EQ(ret, 0);
 
-    ssm = nullptr;
+    sp++;
 }
 
 /**
@@ -2356,13 +2352,12 @@ HWTEST_F(ScreenSessionManagerTest, NotifyFoldStatusChanged02, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerTest, Dump, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     int fd = 2;
     std::vector<std::u16string> args;
-    int ret = ssm->Dump(fd, args);
+    int ret = ssmMap_[sp]->Dump(fd, args);
     ASSERT_EQ(ret, 0);
-    ssm = nullptr;
+    sp++;
 }
 
 /**
@@ -2372,12 +2367,11 @@ HWTEST_F(ScreenSessionManagerTest, Dump, Function | SmallTest | Level3)
  */
 HWTEST_F(ScreenSessionManagerTest, GetDisplayNode01, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
-    auto ret = ssm->GetDisplayNode(screenId);
+    auto ret = ssmMap_[sp]->GetDisplayNode(screenId);
     ASSERT_EQ(ret, nullptr);
-    ssm = nullptr;
+    sp++;
 }
 
 /**
@@ -2387,15 +2381,14 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayNode01, Function | SmallTest | Leve
  */
 HWTEST_F(ScreenSessionManagerTest, GetDisplayNode02, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
     ASSERT_NE(screenSession, nullptr);
-    ssm->screenSessionMap_[screenId] = screenSession;
-    auto ret = ssm->GetDisplayNode(screenId);
+    ssmMap_[sp]->screenSessionMap_[screenId] = screenSession;
+    auto ret = ssmMap_[sp]->GetDisplayNode(screenId);
     ASSERT_NE(ret, nullptr);
-    ssm = nullptr;
+    sp++;
 }
 
 /**
@@ -2405,11 +2398,10 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayNode02, Function | SmallTest | Leve
  */
 HWTEST_F(ScreenSessionManagerTest, GetScreenProperty01, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
-    auto ret = ssm->GetScreenProperty(screenId);
-    ssm = nullptr;
+    auto ret = ssmMap_[sp]->GetScreenProperty(screenId);
+    sp++;
 }
 
 /**
@@ -2419,14 +2411,13 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenProperty01, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerTest, GetScreenProperty02, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(screenId, ScreenProperty(), 0);
     ASSERT_NE(screenSession, nullptr);
-    ssm->screenSessionMap_[screenId] = screenSession;
-    auto ret = ssm->GetScreenProperty(screenId);
-    ssm = nullptr;
+    ssmMap_[sp]->screenSessionMap_[screenId] = screenSession;
+    auto ret = ssmMap_[sp]->GetScreenProperty(screenId);
+    sp++;
 }
 
 /**
@@ -2436,22 +2427,21 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenProperty02, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerTest, GetCurrentScreenPhyBounds01, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     float phyWidth = 0.0f;
     float phyHeight = 0.0f;
     bool isReset = true;
-    ASSERT_EQ(ssm->foldScreenController_, nullptr);
+    ASSERT_EQ(ssmMap_[sp]->foldScreenController_, nullptr);
     ScreenId screenId = 1050;
-    ssm->GetCurrentScreenPhyBounds(phyWidth, phyHeight, isReset, screenId);
+    ssmMap_[sp]->GetCurrentScreenPhyBounds(phyWidth, phyHeight, isReset, screenId);
     ASSERT_EQ(isReset, true);
 
-    ssm->foldScreenController_ = new FoldScreenController(ssm->displayInfoMutex_, ssm->screenPowerTaskScheduler_);
-    ASSERT_NE(ssm->foldScreenController_, nullptr);
-    ssm->GetCurrentScreenPhyBounds(phyWidth, phyHeight, isReset, screenId);
+    ssmMap_[sp]->foldScreenController_ = new FoldScreenController(ssmMap_[sp]->displayInfoMutex_, ssmMap_[sp]->screenPowerTaskScheduler_);
+    ASSERT_NE(ssmMap_[sp]->foldScreenController_, nullptr);
+    ssmMap_[sp]->GetCurrentScreenPhyBounds(phyWidth, phyHeight, isReset, screenId);
     ASSERT_FALSE(isReset);
 
-    ssm = nullptr;
+    sp++;
 }
 
 /**
@@ -2461,17 +2451,16 @@ HWTEST_F(ScreenSessionManagerTest, GetCurrentScreenPhyBounds01, Function | Small
  */
 HWTEST_F(ScreenSessionManagerTest, SetVirtualScreenStatus, Function | SmallTest | Level3)
 {
-    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    ASSERT_NE(ssm, nullptr);
+    ASSERT_NE(ssmMap_[sp], nullptr);
     ScreenId screenId = 1050;
-    auto ret = ssm->SetVirtualScreenStatus(screenId, VirtualScreenStatus::VIRTUAL_SCREEN_PAUSE);
+    auto ret = ssmMap_[sp]->SetVirtualScreenStatus(screenId, VirtualScreenStatus::VIRTUAL_SCREEN_PAUSE);
     ASSERT_FALSE(ret);
     ScreenId rsScreenId = SCREEN_ID_INVALID;
     ScreenId rsScreenId1 = 1060;
-    ssm->screenIdManager_.sms2RsScreenIdMap_[screenId] = rsScreenId1;
-    ASSERT_TRUE(ssm->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
-    ssm->SetVirtualScreenStatus(screenId, VirtualScreenStatus::VIRTUAL_SCREEN_PAUSE);
-    ssm = nullptr;
+    ssmMap_[sp]->screenIdManager_.sms2RsScreenIdMap_[screenId] = rsScreenId1;
+    ASSERT_TRUE(ssmMap_[sp]->ConvertScreenIdToRsScreenId(screenId, rsScreenId));
+    ssmMap_[sp]->SetVirtualScreenStatus(screenId, VirtualScreenStatus::VIRTUAL_SCREEN_PAUSE);
+    sp++;
 }
 
 /**
