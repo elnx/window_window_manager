@@ -208,7 +208,7 @@ HWTEST_F(WindowSessionImplTest3, GetAppForceLandscapeConfig, Function | SmallTes
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(res, WMError::WM_OK);
     }
-    else{
+    else {
         ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     }
     ASSERT_EQ(config.mode_, 0);
