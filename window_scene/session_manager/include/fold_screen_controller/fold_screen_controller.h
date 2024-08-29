@@ -51,7 +51,7 @@ public:
      *    Avoid fold to expand process queues public interface
      */
     bool GetModeChangeRunningStatus();
-    void SetdisplayModeChangeStatus(bool status);zj
+    void SetdisplayModeChangeStatus(bool status);
     bool GetdisplayModeRunningStatus();
     FoldDisplayMode GetLastCacheDisplayMode();
 private:
