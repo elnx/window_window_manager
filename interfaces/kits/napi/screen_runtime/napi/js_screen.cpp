@@ -90,7 +90,6 @@ napi_valuetype GetType(napi_env env, napi_value value)
 
 napi_value JsScreen::OnSetOrientation(napi_env env, napi_callback_info info)
 {
-    WLOGI("OnSetOrientation is called");
     bool paramValidFlag = true;
     Orientation orientation = Orientation::UNSPECIFIED;
     size_t argc = 4;
@@ -123,7 +122,8 @@ napi_value JsScreen::OnSetOrientation(napi_env env, napi_callback_info info)
         lastParam = argv[ARGC_TWO - 1];
     }
     napi_value result = nullptr;
-    std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    std::unique_ptr<NapiAsyncTask> napiAsyncTask = JsScreen::CreateEmptyAsyncTask(env,
+        lastParam, &result);
     auto asyncTask = [this, orientation, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreen::OnSetOrientation");
         DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(screen_->SetOrientation(orientation));
@@ -183,7 +183,7 @@ napi_value JsScreen::OnSetScreenActiveMode(napi_env env, napi_callback_info info
         lastParam = argv[ARGC_TWO - 1];
     }
     napi_value result = nullptr;
-    std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    std::unique_ptr<NapiAsyncTask> napiAsyncTask = JsScreen::CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [this, modeId, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreen::OnSetScreenActiveMode");
         DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(screen_->SetScreenActiveMode(modeId));
@@ -239,7 +239,7 @@ napi_value JsScreen::OnSetDensityDpi(napi_env env, napi_callback_info info)
         lastParam = argv[ARGC_TWO - 1];
     }
     napi_value result = nullptr;
-    std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    std::unique_ptr<NapiAsyncTask> napiAsyncTask = JsScreen::CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [this, densityDpi, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreen::OnSetDensityDpi");
         DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(screen_->SetDensityDpi(densityDpi));
@@ -359,6 +359,24 @@ napi_value CreateJsScreenModeObject(napi_env env, const sptr<SupportedScreenMode
     napi_set_named_property(env, objValue, "height", CreateJsValue(env, height));
     napi_set_named_property(env, objValue, "refreshRate", CreateJsValue(env, refreshRate));
     return objValue;
+}
+
+std::unique_ptr<NapiAsyncTask> JsScreen::CreateEmptyAsyncTask(napi_env env, napi_value lastParam, napi_value* result)
+{
+    napi_valuetype type = napi_undefined;
+    napi_typeof(env, lastParam, &type);
+    if (lastParam == nullptr || type != napi_function) {
+        napi_deferred nativeDeferred = nullptr;
+        napi_create_promise(env, &nativeDeferred, result);
+        return std::make_unique<NapiAsyncTask>(nativeDeferred, std::unique_ptr<NapiAsyncTask::ExecuteCallback>(),
+            std::unique_ptr<NapiAsyncTask::CompleteCallback>());
+    } else {
+        napi_get_undefined(env, result);
+        napi_ref callbackRef = nullptr;
+        napi_create_reference(env, lastParam, 1, &callbackRef);
+        return std::make_unique<NapiAsyncTask>(callbackRef, std::unique_ptr<NapiAsyncTask::ExecuteCallback>(),
+            std::unique_ptr<NapiAsyncTask::CompleteCallback>());
+    }
 }
 }  // namespace Rosen
 }  // namespace OHOS
