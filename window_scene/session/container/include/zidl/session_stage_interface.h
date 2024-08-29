@@ -20,6 +20,7 @@
 #include <list>
 #include <map>
 
+#include "display_info.h"
 #include "interfaces/include/ws_common.h"
 #include "occupied_area_change_info.h"
 
@@ -42,7 +43,7 @@ public:
     virtual WSError SetActive(bool active) = 0;
     virtual WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) = 0;
-    virtual void UpdateDensity() = 0;
+    virtual void UpdateDensity(sptr<DisplayInfo> windowDisplayInfo = nullptr) = 0;
     virtual WSError UpdateOrientation() = 0;
 
     /**
