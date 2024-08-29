@@ -47,6 +47,13 @@ public:
     void LockDisplayStatus(bool locked);
     void SetOnBootAnimation(bool onBootAnimation);
     void UpdateForPhyScreenPropertyChange();
+    /*
+     *    Avoid fold to expand process queues public interface
+     */
+    bool GetModeChangeRunningStatus();
+    void SetdisplayModeChangeStatus(bool status);zj
+    bool GetdisplayModeRunningStatus();
+    FoldDisplayMode GetLastCacheDisplayMode();
 private:
     sptr<FoldScreenPolicy> GetFoldScreenPolicy(DisplayDeviceType productType);
     sptr<FoldScreenPolicy> foldScreenPolicy_;
