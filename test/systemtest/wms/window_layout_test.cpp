@@ -122,6 +122,10 @@ void WindowLayoutTest::SetUp()
 
 void WindowLayoutTest::TearDown()
 {
+    for (auto window: activeWindows_) {
+        window->Destroy();
+    }
+    sleep(1);
     abilityContext_ = nullptr;
 }
 
