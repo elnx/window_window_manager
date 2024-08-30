@@ -54,6 +54,8 @@ private:
     void DumpScreenPropertyById(ScreenId id);
     void ShowNotifyFoldStatusChangedInfo();
     void ShowIllegalArgsInfo();
+    void SetMotionSensorValue(std::string input);
+    void SetRotationLockedValue(std::string input);
 
 private:
     int fd_;
