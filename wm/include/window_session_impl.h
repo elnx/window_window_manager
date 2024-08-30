@@ -258,6 +258,8 @@ public:
     virtual void SetUiDvsyncSwitch(bool dvsyncSwitch) override;
     virtual WMError EnableDrag(bool enableDrag) override;
     WMError SetContinueState(int32_t continueState) override;
+    void UpdateFixedFontsizeFlag(bool fixedFontsizeFlag) override;
+    void UpdateFixedFontsizeFlagConfig(bool fixedFontsizeFlag);
 
 protected:
     WMError Connect();

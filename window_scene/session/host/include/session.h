@@ -218,6 +218,7 @@ public:
         const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
     WSError UpdateDensity();
     WSError UpdateOrientation();
+    WSError UpdateFixedFontsizeFlag(bool fixedFontsizeFlag);
 
     void SetShowRecent(bool showRecent);
     void SetSystemActive(bool systemActive);

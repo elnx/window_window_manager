@@ -3703,7 +3703,7 @@ void WindowSessionImpl::AddSetUIContentTimeoutCheck()
             TLOGI(WmsLogTag::WMS_LIFE, "window is nullptr");
             return;
         }
-        
+
         if (window->setUIContentCompleted_.load()) {
             TLOGI(WmsLogTag::WMS_LIFE, "already SetUIContent");
             return;
@@ -3746,6 +3746,23 @@ void WindowSessionImpl::NotifySetUIContentComplete()
             mainWindow->SetUIContentComplete();
         }
     }
+}
+
+void WindowSessionImpl::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
+{
+    UpdateFixedFontsizeFlagConfig(false);
+    WLOGFI("UpdateFixedFontsizeFlag: Undefine action");
+}
+
+void WindowSessionImpl::UpdateFixedFontsizeFlagConfig(bool fixedFontsizeFlag)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "config[%{public}u]", fixedFontsizeFlag);
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent == nullptr) {
+        WLOGFW("uiContent is null!");
+        return;
+    }
+    uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag);
 }
 } // namespace Rosen
 } // namespace OHOS

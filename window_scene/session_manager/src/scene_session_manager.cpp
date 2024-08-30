@@ -8048,6 +8048,26 @@ void SceneSessionManager::ProcessVirtualPixelRatioChange(DisplayId defaultDispla
     taskScheduler_->PostSyncTask(task, "ProcessVirtualPixelRatioChange:DID:" + std::to_string(defaultDisplayId));
 }
 
+void SceneSessionManager::ReportFixedFontsizeFlagToArkUI(bool fixedFontsizeFlag)
+{
+    auto task = [this, fixedFontsizeFlag]() {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (const auto &item : sceneSessionMap_) {
+            auto scnSession = item.second;
+            if (scnSession == nullptr) {
+                WLOGFE("SceneSessionManager::ReportFixedFontsizeFlagToArkUI null scene session");
+                continue;
+            }
+            scnSession->UpdateFixedFontsizeFlag(fixedFontsizeFlag);
+            WLOGFD("UpdateFixedFontsizeFlag name=%{public}s, persistentId=%{public}d, winType=%{public}d, "
+                "state=%{public}d, visible-%{public}d", scnSession->GetWindowName().c_str(), item.first,
+                scnSession->GetWindowType(), scnSession->GetSessionState(), scnSession->IsVisible());
+        }
+        return WSError::WS_OK;
+    };
+    taskScheduler_->PostSyncTask(task, "ReportFixedFontsizeFlagToArkUI:Flag:" + std::to_string(fixedFontsizeFlag));
+}
+
 void SceneSessionManager::ProcessUpdateRotationChange(DisplayId defaultDisplayId, sptr<DisplayInfo> displayInfo,
     const std::map<DisplayId, sptr<DisplayInfo>>& displayInfoMap, DisplayStateChangeType type)
 {
@@ -10237,6 +10257,9 @@ WMError SceneSessionManager::CheckAndReportScreenFoldStatus(ScreenFoldData& data
         }
         lastScreenHalfFoldData.SetInvalid();
     }
+    std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
+    bool fixedFontsizeFlag = (foldScreenType[0] == '2') && (data.currentScreenFoldStatus_ == 1);
+    ReportFixedFontsizeFlagToArkUI(fixedFontsizeFlag);
     WMError currentScreenFoldStatusReportRet = ReportScreenFoldStatus(data);
     return (currentScreenFoldStatusReportRet == WMError::WM_OK) ? lastScreenHalfFoldReportRet :
         currentScreenFoldStatusReportRet;

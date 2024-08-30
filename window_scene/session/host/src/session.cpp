@@ -892,6 +892,23 @@ WSError Session::UpdateDensity()
     return WSError::WS_OK;
 }
 
+WSError Session::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
+{
+    WLOGFI("session update FixedFontsizeFlag: id: %{public}d.", GetPersistentId());
+    if (!IsSessionValid()) {
+        TLOGW(WmsLogTag::WMS_MAIN, "Session is invalid, id: %{public}d state: %{public}u", GetPersistentId(),
+              GetSessionState());
+        return WSError::WS_ERROR_INVALID_SESSION;
+    }
+    if (sessionStage_ != nullptr) {
+        sessionStage_->UpdateFixedFontsizeFlag(fixedFontsizeFlag);
+    } else {
+        WLOGFE("Session::UpdateFixedFontsizeFlag sessionStage_ is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return WSError::WS_OK;
+}
+
 WSError Session::UpdateOrientation()
 {
     TLOGD(WmsLogTag::DMS, "update orientation: id: %{public}d.", GetPersistentId());
