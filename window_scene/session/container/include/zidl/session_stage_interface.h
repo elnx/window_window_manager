@@ -44,6 +44,14 @@ public:
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) = 0;
     virtual void UpdateDensity() = 0;
     virtual WSError UpdateOrientation() = 0;
+
+    /**
+     * @brief Update FixedFontsizeFlag status.
+     *
+     * Called when the screen folding state changes, update to the UIExtension process.
+     *
+     * @param fixedFontsizeFlag Indicates the fixed fontsize status.
+     */
     virtual void UpdateFixedFontsizeFlag(bool fixedFontsizeFlag) = 0;
 
     /**

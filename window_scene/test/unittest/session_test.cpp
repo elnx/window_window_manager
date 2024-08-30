@@ -1575,6 +1575,18 @@ HWTEST_F(WindowSessionTest, SetSessionRect01, Function | SmallTest | Level2)
     session_->SetSessionRect(rect);
     ASSERT_EQ(rect, session_->winRect_);
 }
+
+/**
+ * @tc.name: UpdateFixedFontsizeFlag
+ * @tc.desc: UpdateFixedFontsizeFlag test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest, UpdateFixedFontsizeFlag, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->sessionStage_ = nullptr;
+    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->UpdateFixedFontsizeFlag(true));
+}
 }
 } // namespace Rosen
 } // namespace OHOS

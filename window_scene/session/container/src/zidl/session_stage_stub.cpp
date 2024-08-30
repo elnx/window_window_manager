@@ -535,9 +535,12 @@ int SessionStageStub::HandleNotifyDumpInfo(MessageParcel& data, MessageParcel& r
         TLOGE(WmsLogTag::DEFAULT, "HandleNotifyDumpInfo write info failed");
         return ERR_TRANSACTION_FAILED;
     }
+    return ERR_NONE;
+}
+
 int SessionStageStub::HandleUpdateFixedFontsizeFlag(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("HandleUpdateFixedFontsizeFlag!");
+    TLOGD(WmsLogTag::DEFAULT, "HandleUpdateFixedFontsizeFlag!");
     bool fixedFontsizeFlag = data.ReadBool();
     UpdateFixedFontsizeFlag(fixedFontsizeFlag);
     return ERR_NONE;
