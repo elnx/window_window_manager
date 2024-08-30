@@ -152,6 +152,21 @@ HWTEST_F(DisplayManagerProxyTest, CreateVirtualScreen01, Function | SmallTest | 
     auto screenId3 = proxy2.CreateVirtualScreen(virtualOption2, displayManagerAgent2);
     ASSERT_EQ(SCREEN_ID_INVALID, screenId3);
 }
+
+HWTEST_F(DisplayManagerProxyTest, CreateVirtualScreen02, Function | SmallTest | Level1)
+{
+    sptr<RemoteMocker> remoteMocker = new RemoteMocker();
+    DisplayManagerProxy proxy(remoteMocker);
+    ASSERT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy.remoteObject_);
+
+    VirtualScreenOption virtualOption;
+    sptr<IConsumerSurface> surface = OHOS::IConsumerSurface::Create();
+    virtualOption.surface_ = surface;
+    virtualOption.name_ = "testVirtualOption";
+    sptr<IRemoteObject> displayManagerAgent = new RemoteMocker();
+    auto screenId = proxy.CreateVirtualScreen(virtualOption, displayManagerAgent);
+    ASSERT_EQ(0, screenId);
+}
 /**
  * @tc.name: DestroyVirtualScreen01
  * @tc.desc: test DisplayManagerProxy::DestroyVirtualScreen
@@ -175,6 +190,7 @@ HWTEST_F(DisplayManagerProxyTest, DestroyVirtualScreen01, Function | SmallTest |
     auto result3 = proxy2.DestroyVirtualScreen(0);
     ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED, result3);
 }
+
 /**
  * @tc.name: SetVirtualScreenSurface01
  * @tc.desc: test DisplayManagerProxy::SetVirtualScreenSurface
@@ -245,6 +261,19 @@ HWTEST_F(DisplayManagerProxyTest, GetDisplaySnapshot01, Function | SmallTest | L
     remoteMocker->sendRequestResult_ = 1;
     auto result3 = proxy2.GetDisplaySnapshot(0);
     ASSERT_EQ(nullptr, result3);
+}
+
+HWTEST_F(DisplayManagerProxyTest, GetDisplaySnapshot02, Function | SmallTest | Level1)
+{
+    sptr<RemoteMocker> remoteMocker = new RemoteMocker();
+    DmErrorCode errorCode;
+    DisplayManagerProxy proxy(remoteMocker);
+    ASSERT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy.remoteObject_);
+
+    remoteMocker->sendRequestResult_ = 1;
+    auto result = proxy.GetDisplaySnapshot(0, &errorCode);
+    ASSERT_EQ(errorCode, DmErrorCode::DM_OK);
+    ASSERT_EQ(nullptr, result);
 }
 /**
  * @tc.name: GetScreenSupportedColorGamuts01
@@ -416,6 +445,20 @@ HWTEST_F(DisplayManagerProxyTest, RegisterDisplayManagerAgent01, Function | Smal
     EXPECT_EQ(result01, DMError::DM_OK);
 }
 
+HWTEST_F(DisplayManagerProxyTest, RegisterDisplayManagerAgent02, Function | SmallTest | Level1)
+{
+    sptr<RemoteMocker> remoteMocker = new RemoteMocker();
+    DisplayManagerProxy proxy1(remoteMocker);
+    EXPECT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy1.remoteObject_);
+
+    remoteMocker->sendRequestResult_ = 1;
+
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    DisplayManagerAgentType type = DisplayManagerAgentType::SCREENSHOT_EVENT_LISTENER;
+    DMError result01 = proxy1.RegisterDisplayManagerAgent(displayManagerAgent, type);
+    EXPECT_EQ(result01, DMError::DM_ERROR_IPC_FAILED);
+}
+
 /**
  * @tc.name: UnregisterDisplayManagerAgent01
  * @tc.desc: test DisplayManagerProxy::UnregisterDisplayManagerAgent
@@ -432,6 +475,18 @@ HWTEST_F(DisplayManagerProxyTest, UnregisterDisplayManagerAgent01, Function | Sm
     EXPECT_EQ(result01, DMError::DM_OK);
 }
 
+HWTEST_F(DisplayManagerProxyTest, UnregisterDisplayManagerAgent02, Function | SmallTest | Level1)
+{
+    sptr<RemoteMocker> remoteMocker = new RemoteMocker();
+    DisplayManagerProxy proxy1(remoteMocker);
+    EXPECT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy1.remoteObject_);
+
+    remoteMocker->sendRequestResult_ = 1;
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    DisplayManagerAgentType type = DisplayManagerAgentType::SCREENSHOT_EVENT_LISTENER;
+    DMError result01 = proxy1.UnregisterDisplayManagerAgent(displayManagerAgent, type);
+    EXPECT_EQ(result01, DMError::DM_OK);
+}
 /**
  * @tc.name: WakeUpBegin01
  * @tc.desc: test DisplayManagerProxy::WakeUpBegin
@@ -1285,6 +1340,16 @@ HWTEST_F(DisplayManagerProxyTest, IsScreenRotationLocked, Function | SmallTest |
     EXPECT_EQ(DMError::DM_OK, result);
 }
 
+HWTEST_F(DisplayManagerProxyTest, IsScreenRotationLocked01, Function | SmallTest | Level1)
+{
+    sptr<RemoteMocker> remoteMocker = new RemoteMocker();
+    DisplayManagerProxy proxy(remoteMocker);
+    EXPECT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy.remoteObject_);
+    bool isLocked = true;
+    remoteMocker->sendRequestResult_ = 1;
+    auto result2 = proxy.IsScreenRotationLocked(isLocked);
+    EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED, result2);
+}
 /**
  * @tc.name: SetScreenRotationLocked
  * @tc.desc: test DisplayManagerProxy::SetScreenRotationLocked
@@ -1581,6 +1646,23 @@ HWTEST_F(DisplayManagerProxyTest, MakeUniqueScreen02, Function | SmallTest | Lev
     std::vector<ScreenId> screenIds;
     auto result = proxy.MakeUniqueScreen(screenIds);
     EXPECT_EQ(DMError::DM_OK, result);
+}
+
+HWTEST_F(DisplayManagerProxyTest, GetAllDisplayPhysicalResolution, Function | SmallTest | Level1)
+{
+    sptr<RemoteMocker> remoteMocker = new RemoteMocker();
+    DisplayManagerProxy proxy1(remoteMocker);
+    EXPECT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy1.remoteObject_);
+    std::vector<DisplayPhysicalResolution> displayPhysicalResolution1 =
+        proxy1.GetAllDisplayPhysicalResolution();
+    EXPECT_TRUE(displayPhysicalResolution1.empty() == false);
+    
+    DisplayManagerProxy proxy2(remoteMocker);
+    EXPECT_EQ(static_cast<sptr<IRemoteObject>>(remoteMocker), proxy2.remoteObject_);
+    remoteMocker->sendRequestResult_ = 1;
+    std::vector<DisplayPhysicalResolution> displayPhysicalResolution2 =
+        proxy2.GetAllDisplayPhysicalResolution();
+    EXPECT_TRUE(displayPhysicalResolution2.empty() == false);
 }
 }
 } // namespace Rosen
