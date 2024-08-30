@@ -211,6 +211,7 @@ HWTEST_F(WindowManagerTest, GetSnapshotByWindowId01, Function | SmallTest | Leve
     int32_t windowId = -1;
     std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
     WMError ret = windowManager.GetSnapshotByWindowId(windowId, pixelMap);
+    GTEST_LOG_(INFO) << (int)ret;
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 }
 
