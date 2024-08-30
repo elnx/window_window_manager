@@ -1029,6 +1029,7 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
         TLOGE(WmsLogTag::WMS_LIFE, "uiContent nullptr id: %{public}d", GetPersistentId());
         return WMError::WM_ERROR_NULLPTR;
     }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Call uiContent->UpdateFixedFontsizeFlagConfig(%{public}u)", fixedFontsizeFlag_);
     switch (setUIContentType) {
         default:
         case WindowSetUIContentType::DEFAULT: {
@@ -3751,18 +3752,19 @@ void WindowSessionImpl::NotifySetUIContentComplete()
 void WindowSessionImpl::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
 {
     UpdateFixedFontsizeFlagConfig(false);
-    WLOGFI("UpdateFixedFontsizeFlag: Undefine action");
+    TLOGI(WmsLogTag::WMS_LAYOUT, "UpdateFixedFontsizeFlag: Undefine action");
 }
 
 void WindowSessionImpl::UpdateFixedFontsizeFlagConfig(bool fixedFontsizeFlag)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "config[%{public}u]", fixedFontsizeFlag);
+    fixedFontsizeFlag_ = fixedFontsizeFlag;
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
-        WLOGFW("uiContent is null!");
+        TLOGW(WmsLogTag::WMS_LAYOUT, "uiContent is null!");
         return;
     }
-    uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Call uiContent->UpdateFixedFontsizeFlagConfig(%{public}u)", fixedFontsizeFlag);
 }
 } // namespace Rosen
 } // namespace OHOS

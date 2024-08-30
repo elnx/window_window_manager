@@ -405,7 +405,7 @@ HWTEST_F(WindowSessionImplTest, WindowSessionCreateCheck01, Function | SmallTest
     option1->SetWindowName("WindowSessionCreateCheck"); // set the same name
     sptr<WindowSessionImpl> window1 =
         new (std::nothrow) WindowSessionImpl(option1);
-        
+
     ASSERT_NE(nullptr, window1);
 
     WMError res = window1->WindowSessionCreateCheck();
@@ -2005,6 +2005,21 @@ HWTEST_F(WindowSessionImplTest, NotifySetUIContentComplete, Function | SmallTest
     ASSERT_NE(nullptr, window);
     window->NotifySetUIContentComplete();
     EXPECT_EQ(window->setUIContentCompleted_.load(), false);
+}
+
+/**
+ * @tc.name: UpdateFixedFontsizeFlag
+ * @tc.desc: UpdateFixedFontsizeFlag
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateFixedFontsizeFlag, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    window->UpdateFixedFontsizeFlag(true);
+    window->UpdateFixedFontsizeFlagConfig(true);
 }
 }
 } // namespace Rosen
