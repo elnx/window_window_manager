@@ -1243,11 +1243,12 @@ void ScreenSessionManager::CreateScreenProperty(ScreenId screenId, ScreenPropert
     }
     property.SetRefreshRate(screenRefreshRate);
     property.SetDefaultDeviceRotationOffset(defaultDeviceRotationOffset_);
-
-    if (foldScreenController_ != nullptr && screenId == 0
-        && (g_screenRotationOffSet == ROTATION_90 || g_screenRotationOffSet == ROTATION_270)) {
-        screenBounds = RRect({ 0, 0, screenMode.GetScreenHeight(), screenMode.GetScreenWidth() }, 0.0f, 0.0f);
-        property.SetBounds(screenBounds);
+    if (!FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        if (foldScreenController_ != nullptr && screenId == 0 &&
+            (g_screenRotationOffSet == ROTATION_90 || g_screenRotationOffSet == ROTATION_270)) {
+            screenBounds = RRect({ 0, 0, screenMode.GetScreenHeight(), screenMode.GetScreenWidth() }, 0.0f, 0.0f);
+            property.SetBounds(screenBounds);
+    }
     }
     property.CalcDefaultDisplayOrientation();
 }
