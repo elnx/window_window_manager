@@ -44,6 +44,7 @@
 #include "include/core/SkRegion.h"
 #include "ability_info.h"
 #include "screen_fold_data.h"
+#include "dm_common.h"
 
 namespace OHOS::AAFwk {
 class SessionInfo;
@@ -404,6 +405,7 @@ protected:
 private:
     std::atomic<bool> enterRecent_ { false };
     bool isKeyboardPanelEnabled_ = false;
+    bool fixedFontsizeFlag_ = false;
     static sptr<SceneSessionManager> CreateInstance();
     void Init();
     void RegisterAppListener();

@@ -241,6 +241,9 @@ void SceneSessionManager::Init()
     RegisterAppListener();
     openDebugTrace = std::atoi((system::GetParameter("persist.sys.graphic.openDebugTrace", "0")).c_str()) != 0;
     isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
+    std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
+    auto foldStatus = ScreenSessionManagerClient::GetInstance().GetFoldStatus();
+    fixedFontsizeFlag_ = (foldScreenType[0] == '2') && (foldStatus == FoldStatus::FOLDED);
     SceneInputManager::GetInstance().Init();
 
     // MMI window state error check
@@ -1584,6 +1587,7 @@ void SceneSessionManager::InitSceneSession(sptr<SceneSession>& sceneSession, con
         TLOGI(WmsLogTag::WMS_LIFE, "ancoSceneState: %{public}d", sceneSession->GetSessionInfo().ancoSceneState);
         PreHandleCollaborator(sceneSession);
     }
+    sceneSession->SetFixedFontsizeFlag(fixedFontsizeFlag_);
 }
 
 void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, ActionType action, ScreenId fromScreenId)
@@ -8055,13 +8059,13 @@ void SceneSessionManager::ReportFixedFontsizeFlagToArkUI(bool fixedFontsizeFlag)
         for (const auto &item : sceneSessionMap_) {
             auto scnSession = item.second;
             if (scnSession == nullptr) {
-                WLOGFE("SceneSessionManager::ReportFixedFontsizeFlagToArkUI null scene session");
+                TLOGE(WmsLogTag::WMS_LIFE, "SceneSessionManager::ReportFixedFontsizeFlagToArkUI null scene session");
                 continue;
             }
             scnSession->UpdateFixedFontsizeFlag(fixedFontsizeFlag);
-            WLOGFD("UpdateFixedFontsizeFlag name=%{public}s, persistentId=%{public}d, winType=%{public}d, "
-                "state=%{public}d, visible-%{public}d", scnSession->GetWindowName().c_str(), item.first,
-                scnSession->GetWindowType(), scnSession->GetSessionState(), scnSession->IsVisible());
+            TLOGE(WmsLogTag::WMS_LIFE, "UpdateFixedFontsizeFlag name=%{public}s, persistentId=%{public}d, "
+                "winType=%{public}d, state=%{public}d, visible-%{public}d", scnSession->GetWindowName().c_str(),
+                item.first,scnSession->GetWindowType(), scnSession->GetSessionState(), scnSession->IsVisible());
         }
         return WSError::WS_OK;
     };
@@ -10258,8 +10262,8 @@ WMError SceneSessionManager::CheckAndReportScreenFoldStatus(ScreenFoldData& data
         lastScreenHalfFoldData.SetInvalid();
     }
     std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
-    bool fixedFontsizeFlag = (foldScreenType[0] == '2') && (data.currentScreenFoldStatus_ == 1);
-    ReportFixedFontsizeFlagToArkUI(fixedFontsizeFlag);
+    fixedFontsizeFlag_ = (foldScreenType[0] == '2') && (data.currentScreenFoldStatus_ == 1);
+    ReportFixedFontsizeFlagToArkUI(fixedFontsizeFlag_);
     WMError currentScreenFoldStatusReportRet = ReportScreenFoldStatus(data);
     return (currentScreenFoldStatusReportRet == WMError::WM_OK) ? lastScreenHalfFoldReportRet :
         currentScreenFoldStatusReportRet;

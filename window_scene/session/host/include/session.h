@@ -219,6 +219,7 @@ public:
     WSError UpdateDensity();
     WSError UpdateOrientation();
     WSError UpdateFixedFontsizeFlag(bool fixedFontsizeFlag);
+    void SetFixedFontsizeFlag(bool fixedFontsizeFlag);
 
     void SetShowRecent(bool showRecent);
     void SetSystemActive(bool systemActive);
@@ -680,6 +681,7 @@ private:
     std::atomic_bool foregroundInteractiveStatus_ { true };
     std::atomic<bool> isAttach_{ false };
     sptr<IPatternDetachCallback> detachCallback_ = nullptr;
+    bool fixedFontsizeFlag_ {false};
 
     std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode_;
     mutable std::mutex leashWinSurfaceNodeMutex_;

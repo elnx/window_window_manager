@@ -537,7 +537,7 @@ int SessionStageStub::HandleNotifyDumpInfo(MessageParcel& data, MessageParcel& r
     }
 int SessionStageStub::HandleUpdateFixedFontsizeFlag(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("HandleUpdateFixedFontsizeFlag!");
+    TLOGD(WmsLogTag::DEFAULT, "HandleUpdateFixedFontsizeFlag!");
     bool fixedFontsizeFlag = data.ReadBool();
     UpdateFixedFontsizeFlag(fixedFontsizeFlag);
     return ERR_NONE;

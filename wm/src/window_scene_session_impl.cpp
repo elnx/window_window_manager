@@ -3816,7 +3816,7 @@ WMError WindowSceneSessionImpl::GetWindowStatus(WindowStatus& windowStatus)
 void WindowSceneSessionImpl::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
 {
     UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag);
-    WLOGFI("UpdateFixedFontsizeFlag:[%{public}u]", fixedFontsizeFlag);
+    TLOGI(WmsLogTag::WMS_IMMS, "UpdateFixedFontsizeFlag:[%{public}u]", fixedFontsizeFlag);
 }
 } // namespace Rosen
 } // namespace OHOS

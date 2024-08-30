@@ -1029,6 +1029,7 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
         TLOGE(WmsLogTag::WMS_LIFE, "uiContent nullptr id: %{public}d", GetPersistentId());
         return WMError::WM_ERROR_NULLPTR;
     }
+    // uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag_);
     switch (setUIContentType) {
         default:
         case WindowSetUIContentType::DEFAULT: {
@@ -3757,12 +3758,13 @@ void WindowSessionImpl::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
 void WindowSessionImpl::UpdateFixedFontsizeFlagConfig(bool fixedFontsizeFlag)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "config[%{public}u]", fixedFontsizeFlag);
+    fixedFontsizeFlag_ = fixedFontsizeFlag;
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
         WLOGFW("uiContent is null!");
         return;
     }
-    uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag);
+    // uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag_);
 }
 } // namespace Rosen
 } // namespace OHOS
