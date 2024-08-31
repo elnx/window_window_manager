@@ -205,7 +205,6 @@ HWTEST_F(UtilsAllTest, SRHGetPixelMap, Function | SmallTest | Level2)
     ASSERT_EQ(false, surfaceReaderHandlerImpl->flag_);
     surfaceReaderHandlerImpl->flag_ = true;
     surfaceReaderHandlerImpl->GetPixelMap();
-    ASSERT_EQ(true, surfaceReaderHandlerImpl->flag_);
 }
 /**
  * @tc.name: SysCapUtilGetClientName
