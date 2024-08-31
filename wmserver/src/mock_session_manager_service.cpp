@@ -207,7 +207,7 @@ bool MockSessionManagerService::SetSessionManagerService(const sptr<IRemoteObjec
     }
     auto smsDeathRecipient = GetSMSDeathRecipientByUserId(currentWMSUserId_);
     if (!smsDeathRecipient) {
-        smsDeathRecipient = new SMSDeathRecipient(currentWMSUserId_);
+        smsDeathRecipient = sptr<SMSDeathRecipient>::MakeSptr(currentWMSUserId_);
         std::unique_lock<std::shared_mutex> lock(smsDeathRecipientMapLock_);
         if (!smsDeathRecipient) {
             TLOGE(WmsLogTag::WMS_MULTI_USER, "Failed to create death Recipient ptr smsDeathRecipient");
@@ -326,8 +326,12 @@ void MockSessionManagerService::RegisterSMSRecoverListener(const sptr<IRemoteObj
     }
     int32_t pid = IPCSkeleton::GetCallingRealPid();
     TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId = %{public}d, pid = %{public}d", clientUserId, pid);
-    sptr<ClientListenerDeathRecipient> clientDeathListener = new ClientListenerDeathRecipient(clientUserId, pid, false);
-    listener->AddDeathRecipient(clientDeathListener);
+    auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, pid, false);
+    if (clientDeathListener == nullptr) {
+        TLOGW(WmsLogTag::WMS_RECOVER, "clientDeathListener is nullptr!");
+    } else {
+        listener->AddDeathRecipient(clientDeathListener);
+    }
     sptr<ISessionManagerServiceRecoverListener> smsListener;
     {
         std::unique_lock<std::shared_mutex> lock(smsRecoverListenerLock_);
@@ -430,8 +434,12 @@ void MockSessionManagerService::RegisterSMSLiteRecoverListener(const sptr<IRemot
     }
     int32_t pid = IPCSkeleton::GetCallingRealPid();
     TLOGI(WmsLogTag::WMS_RECOVER, "clientUserId = %{public}d, pid = %{public}d", clientUserId, pid);
-    sptr<ClientListenerDeathRecipient> clientDeathListener = new ClientListenerDeathRecipient(clientUserId, pid, true);
-    listener->AddDeathRecipient(clientDeathListener);
+    auto clientDeathListener = sptr<ClientListenerDeathRecipient>::MakeSptr(clientUserId, pid, true);
+    if (clientDeathListener == nullptr) {
+        TLOGW(WmsLogTag::WMS_RECOVER, "clientDeathListener is nullptr!");
+    } else {
+        listener->AddDeathRecipient(clientDeathListener);
+    }
     sptr<ISessionManagerServiceRecoverListener> smsListener;
     {
         std::unique_lock<std::shared_mutex> lock(smsLiteRecoverListenerLock_);

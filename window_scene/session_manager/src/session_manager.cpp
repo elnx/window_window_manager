@@ -198,7 +198,7 @@ WMError SessionManager::InitMockSMSProxy()
         return WMError::WM_OK;
     }
     if (!foundationDeath_) {
-        foundationDeath_ = new FoundationDeathRecipient();
+        foundationDeath_ = sptr<FoundationDeathRecipient>::MakeSptr();
         if (!foundationDeath_) {
             WLOGFE("Failed to create death Recipient ptr FoundationDeathRecipient");
             return WMError::WM_ERROR_NO_MEM;
@@ -229,7 +229,7 @@ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManager
     }
     sceneSessionManagerProxy_ = iface_cast<ISceneSessionManager>(remoteObject);
     if (sceneSessionManagerProxy_) {
-        ssmDeath_ = new SSMDeathRecipient();
+        ssmDeath_ = sptr<SSMDeathRecipient>::MakeSptr();
         if (!ssmDeath_) {
             WLOGFE("Failed to create death Recipient ptr WMSDeathRecipient");
             return;
@@ -252,7 +252,11 @@ void SessionManager::RegisterSMSRecoverListener()
         }
         isRecoverListenerRegistered_ = true;
         TLOGI(WmsLogTag::WMS_RECOVER, "Register recover listener");
-        smsRecoverListener_ = new SessionManagerServiceRecoverListener();
+        smsRecoverListener_ = sptr<SessionManagerServiceRecoverListener>::MakeSptr();
+        if (smsRecoverListener_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "smsRecoverListener is nullptr!");
+            return;
+        }
         std::string identity = IPCSkeleton::ResetCallingIdentity();
         mockSessionManagerServiceProxy_->RegisterSMSRecoverListener(smsRecoverListener_);
         IPCSkeleton::SetCallingIdentity(identity);

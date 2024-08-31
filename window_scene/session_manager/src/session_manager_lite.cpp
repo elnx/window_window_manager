@@ -333,7 +333,7 @@ void SessionManagerLite::InitSceneSessionManagerLiteProxy()
     }
     sceneSessionManagerLiteProxy_ = iface_cast<ISceneSessionManagerLite>(remoteObject);
     if (sceneSessionManagerLiteProxy_) {
-        ssmDeath_ = new SSMDeathRecipientLite();
+        ssmDeath_ = sptr<SSMDeathRecipientLite>::MakeSptr();
         if (!ssmDeath_) {
             WLOGFE("Failed to create death Recipient ptr WMSDeathRecipient");
             return;
@@ -438,7 +438,11 @@ void SessionManagerLite::RegisterSMSRecoverListener()
         }
         recoverListenerRegistered_ = true;
         TLOGI(WmsLogTag::WMS_RECOVER, "Register recover listener");
-        smsRecoverListener_ = new SessionManagerServiceLiteRecoverListener();
+        smsRecoverListener_ = sptr<SessionManagerServiceLiteRecoverListener>::MakeSptr();
+        if (smsRecoverListener_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_RECOVER, "smsRecoverListener is nullptr!");
+            return;
+        }
         std::string identity = IPCSkeleton::ResetCallingIdentity();
         mockSessionManagerServiceProxy_->RegisterSMSLiteRecoverListener(smsRecoverListener_);
         IPCSkeleton::SetCallingIdentity(identity);
