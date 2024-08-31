@@ -268,7 +268,10 @@ HWTEST_F(WindowInnerManagerTest, UpdateInnerWindow, Function | SmallTest | Level
 HWTEST_F(WindowInnerManagerTest, TerminateAbility, Function | SmallTest | Level2)
 {
     wim_->isRecentHolderEnable_ = true;
-    sptr<WindowNode> node = new WindowNode();
+    sptr<WindowProperty> property = new WindowProperty();
+    property->SetWindowId(99);
+    property->SetWindowName("test");
+    sptr<WindowNode> node = new WindowNode(property);
     wptr<WindowNode> node1 = node;
     wim_->TerminateAbility(node1);
     ASSERT_EQ(wim_->isRecentHolderEnable_, true);
