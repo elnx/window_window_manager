@@ -202,7 +202,6 @@ HWTEST_F(SceneSessionManagerTest2, SetStatusBarEnabled, Function | SmallTest | L
 
     ssm_->SetStatusBarEnabledChangeListener(nullptr);
     ssm_->SetGestureNavigaionEnabled(true);
-
 }
 
 /**
