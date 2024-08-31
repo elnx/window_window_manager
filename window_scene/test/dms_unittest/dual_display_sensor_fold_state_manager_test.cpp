@@ -23,8 +23,9 @@
 using namespace testing;
 using namespace testing::ext;
 
-namespace OHOS {
-namespace Rosen {
+namespace OHOS::Rosen {
+using OHOS::AppExecFwk::AppStateData;
+using OHOS::AppExecFwk::ApplicationState;
 namespace {
 constexpr uint32_t SLEEP_TIME_US = 100000;
 const float INWARD_FOLDED_THRESHOLD = static_cast<float>(system::GetIntParameter<int32_t>
@@ -184,6 +185,48 @@ namespace {
         mgr.RegisterApplicationStateObserver();
         ASSERT_NE(mgr.applicationStateObserver_, nullptr);
     }
+
+    /**
+     * @tc.name: OnForegroundApplicationChanged
+     * @tc.desc: OnForegroundApplicationChanged
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, OnForegroundApplicationChanged, Function | SmallTest | Level3) 
+    {
+        ApplicationStateObserver observer;
+        AppStateData appData;
+        appData.state = static_cast<int32_t>(ApplicationState::APP_STATE_FOREGROUND);
+        appData.bundleName = "testApp";
+        observer.OnForegroundApplicationChanged(appData);
+        std::string foregroundApp = observer.GetForegroundApp();
+        EXPECT_EQ(foregroundApp, "testApp");
+
+        appData.state = static_cast<int32_t>(ApplicationState::APP_STATE_BACKGROUND);
+        observer.OnForegroundApplicationChanged(appData);
+        foregroundApp = observer.GetForegroundApp();
+        EXPECT_EQ(foregroundApp, "");
+    }
+
+    /**
+     * @tc.name: OnForegroundApplicationChanged02
+     * @tc.desc: OnForegroundApplicationChanged
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplaySensorFoldStateManagerTest, OnForegroundApplicationChanged02, Function | SmallTest | Level3) 
+    {
+        ApplicationStateObserver observer;
+        AppStateData appData;
+        appData.state = static_cast<int32_t>(ApplicationState::APP_STATE_FOREGROUND);
+        appData.bundleName = "testApp";
+        observer.OnForegroundApplicationChanged(appData);
+        std::string foregroundApp = observer.GetForegroundApp();
+        EXPECT_EQ(foregroundApp, "testApp");
+
+        appData.state = static_cast<int32_t>(ApplicationState::APP_STATE_BACKGROUND);
+        appData.bundleName = "testApp2";
+        observer.OnForegroundApplicationChanged(appData);
+        foregroundApp = observer.GetForegroundApp();
+        EXPECT_EQ(foregroundApp, "testApp");
+    }
 }
-} // namespace Rosen
-} // namespace OHOS
+}// namespace Rosen
