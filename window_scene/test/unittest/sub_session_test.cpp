@@ -131,7 +131,14 @@ HWTEST_F(SubSessionTest, TransferKeyEvent04, Function | SmallTest | Level1)
     std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
     ASSERT_NE(keyEvent, nullptr);
 
-    subSession_->SetParentSession(subSession_);
+    SessionInfo info;
+    info.abilityName_ = "TransferKeyEvent04";
+    info.moduleName_ = "TransferKeyEvent04";
+    info.bundleName_ = "TransferKeyEvent04";
+    sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(parentSession, nullptr);
+
+    subSession_->SetParentSession(parentSession);
     subSession_->SetSessionState(SessionState::STATE_CONNECT);
     ASSERT_EQ(WSError::WS_ERROR_NULLPTR, subSession_->TransferKeyEvent(keyEvent));
 }
