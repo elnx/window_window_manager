@@ -90,8 +90,8 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             uint32_t avoidAreaTypeId = data.ReadUint32();
             if (static_cast<uint32_t>(AvoidAreaType::TYPE_SYSTEM) > avoidAreaTypeId &&
                 static_cast<uint32_t>(AvoidAreaType::TYPE_NAVIGATION_INDICATOR) < avoidAreaTypeId) {
-                    return ERR_INVALID_DATA;
-            } 
+                return ERR_INVALID_DATA;
+            }
             auto avoidAreaType = static_cast<AvoidAreaType>(avoidAreaTypeId);
             AvoidArea avoidArea = GetAvoidAreaByType(windowId, avoidAreaType);
             reply.WriteParcelable(&avoidArea);
