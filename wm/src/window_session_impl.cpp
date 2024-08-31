@@ -1339,7 +1339,7 @@ WMError WindowSessionImpl::SetTouchable(bool isTouchable)
 /** @note @window.hierarchy */
 WMError WindowSessionImpl::SetTopmost(bool topmost)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "%{public}d", topmost);
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "%{public}d", topmost);
     auto isPC = windowSystemConfig_.uiType_ == UI_TYPE_PC;
     if (!isPC) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1376,7 +1376,23 @@ WMError WindowSessionImpl::SetResizeByDragEnabled(bool dragEnabled)
 /** @note @window.hierarchy */
 WMError WindowSessionImpl::SetRaiseByClickEnabled(bool raiseEnabled)
 {
-    WLOGFD("%{public}d", raiseEnabled);
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "%{public}d", raiseEnabled);
+    auto parentId = GetParentId();
+    if (parentId == INVALID_SESSION_ID) {
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Only the children of the main window can be raised!");
+        return WMError::WM_ERROR_INVALID_PARENT;
+    }
+
+    if (!WindowHelper::IsSubWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Must be app sub window window!");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+
+    if (state_ != WindowState::STATE_SHOWN) {
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "The sub window must be shown!");
+        return WMError::WM_DO_NOTHING;
+    }
+
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
