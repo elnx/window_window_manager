@@ -232,6 +232,30 @@ HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest08, Function | SmallTe
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
 }
+
+/**
+ * @tc.name: OnRemoteRequest09
+ * @tc.desc: abnormal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteStubTest, OnRemoteRequest09, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(ScreenSessionManagerLiteStub::GetDescriptor());
+    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER;
+    data.WriteUint32(static_cast<uint32_t>(type));
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    data.WriteRemoteObject(displayManagerAgent->AsObject());
+
+    uint32_t code = static_cast<uint32_t>(
+        IScreenSessionManagerLite::ScreenManagerLiteMessage::TRANS_ID_SCENE_BOARD_GET_CURRENT_FOLD_CREASE_REGION);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, 0);
+}
 }
 }
 }

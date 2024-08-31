@@ -367,6 +367,61 @@ namespace {
     }
 
     /**
+     * @tc.name: OnRemoteRequest17
+     * @tc.desc: TRANS_ID_ON_FOLD_ANGLE_CHANGED
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DisplayManagerAgentStubTest, OnRemoteRequest17, Function | SmallTest | Level1)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+
+        data.WriteInterfaceToken(DisplayManagerAgentStub::GetDescriptor());
+        uint32_t displayMode = 0;
+        data.WriteUint32(displayMode);
+        uint32_t code = static_cast<uint32_t>(IDisplayManagerAgent::TRANS_ID_ON_AVAILABLE_AREA_CHANGED);
+        int res = stub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(res, 0);
+    }
+
+    /**
+     * @tc.name: OnRemoteRequest18
+     * @tc.desc: TRANS_ID_ON_CAPTURE_STATUS_CHANGED
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DisplayManagerAgentStubTest, OnRemoteRequest18, Function | SmallTest | Level1)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+
+        data.WriteInterfaceToken(DisplayManagerAgentStub::GetDescriptor());
+        uint32_t displayMode = 0;
+        data.WriteUint32(displayMode);
+        uint32_t code = static_cast<uint32_t>(IDisplayManagerAgent::TRANS_ID_ON_CAPTURE_STATUS_CHANGED);
+        int res = stub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(res, 0);
+    }
+
+    /**
+     * @tc.name: OnRemoteRequest19
+     * @tc.desc: default
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DisplayManagerAgentStubTest, OnRemoteRequest19, Function | SmallTest | Level1)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+
+        data.WriteInterfaceToken(DisplayManagerAgentStub::GetDescriptor());
+        uint32_t code = 100; // invalid code
+        int res = stub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(res, 0);
+    }
+
+    /**
      * @tc.name: ProcPrivateWindowList
      * @tc.desc: ProcPrivateWindowList test
      * @tc.type: FUNC
