@@ -71,6 +71,32 @@ namespace {
     }
 
     /**
+     * @tc.name: RegisterSettingDpiObserver02
+     * @tc.desc: RegisterSettingDpiObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingDpiObserver02, Function | SmallTest | Level3)
+    {
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        auto func2 = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        sptr<SettingObserver> tmpDpiObserver;
+
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        screenSettingHelper.RegisterSettingDpiObserver(func);
+        ASSERT_NE(screenSettingHelper.dpiObserver_, nullptr);
+        tmpDpiObserver = screenSettingHelper.dpiObserver_;
+
+        screenSettingHelper.RegisterSettingDpiObserver(func2);
+        ASSERT_EQ(screenSettingHelper.dpiObserver_, tmpDpiObserver);
+    }
+
+    /**
      * @tc.name: UnregisterSettingDpiObserver01
      * @tc.desc: UnregisterSettingDpiObserver
      * @tc.type: FUNC
@@ -91,6 +117,24 @@ namespace {
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         screenSettingHelper.dpiObserver_ = nullptr;
+        screenSettingHelper.UnregisterSettingDpiObserver();
+        ASSERT_EQ(screenSettingHelper.dpiObserver_, nullptr);
+    }
+
+    /**
+     * @tc.name: UnregisterSettingDpiObserver03
+     * @tc.desc: RegisterSettingDpiObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingDpiObserver03, Function | SmallTest | Level3)
+    {
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        screenSettingHelper.RegisterSettingDpiObserver(func);
+        ASSERT_NE(screenSettingHelper.dpiObserver_, nullptr);
+
         screenSettingHelper.UnregisterSettingDpiObserver();
         ASSERT_EQ(screenSettingHelper.dpiObserver_, nullptr);
     }
@@ -126,6 +170,32 @@ namespace {
     }
 
     /**
+     * @tc.name: RegisterSettingCastObserver02
+     * @tc.desc: RegisterSettingCastObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingCastObserver02, Function | SmallTest | Level3)
+    {
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        auto func2 = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        sptr<SettingObserver> tmpCastObserver;
+
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        screenSettingHelper.RegisterSettingCastObserver(func);
+        ASSERT_NE(screenSettingHelper.castObserver_, nullptr);
+
+        tmpCastObserver = screenSettingHelper.castObserver_;
+        screenSettingHelper.RegisterSettingCastObserver(func2);
+        ASSERT_EQ(screenSettingHelper.castObserver_, tmpCastObserver);
+    }
+
+    /**
      * @tc.name: UnregisterSettingCastObserver
      * @tc.desc: UnregisterSettingCastObserver
      * @tc.type: FUNC
@@ -133,6 +203,23 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, UnregisterSettingCastObserver, Function | SmallTest | Level3)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        screenSettingHelper.UnregisterSettingCastObserver();
+        ASSERT_EQ(screenSettingHelper.castObserver_, nullptr);
+    }
+
+    /**
+     * @tc.name: UnregisterSettingCastObserver
+     * @tc.desc: UnregisterSettingCastObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingCastObserver02, Function | SmallTest | Level3)
+    {
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        screenSettingHelper.RegisterSettingCastObserver(func);
         screenSettingHelper.UnregisterSettingCastObserver();
         ASSERT_EQ(screenSettingHelper.castObserver_, nullptr);
     }
@@ -153,6 +240,48 @@ namespace {
     }
 
     /**
+     * @tc.name: RegisterSettingRotationObserver
+     * @tc.desc: RegisterSettingRotationObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingRotationObserver, Function | SmallTest | Level3)
+    {
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        screenSettingHelper.RegisterSettingRotationObserver(func);
+        ASSERT_NE(screenSettingHelper.rotationObserver_, nullptr);
+    }
+
+    /**
+     * @tc.name: RegisterSettingRotationObserver02
+     * @tc.desc: RegisterSettingRotationObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, RegisterSettingRotationObserver02, Function | SmallTest | Level3)
+    {
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        sptr<SettingObserver> tmpRotationObserver;
+
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        auto func2 = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        screenSettingHelper.RegisterSettingRotationObserver(func);
+        ASSERT_NE(screenSettingHelper.rotationObserver_, nullptr);
+        tmpRotationObserver = screenSettingHelper.rotationObserver_;
+
+        screenSettingHelper.RegisterSettingRotationObserver(func2);
+        ASSERT_EQ(screenSettingHelper.rotationObserver_, tmpRotationObserver);
+    }
+
+    /**
      * @tc.name: UnregisterSettingRotationObserver
      * @tc.desc: UnregisterSettingRotationObserver
      * @tc.type: FUNC
@@ -160,6 +289,25 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, UnregisterSettingRotationObserver, Function | SmallTest | Level3)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        screenSettingHelper.UnregisterSettingRotationObserver();
+        ASSERT_EQ(screenSettingHelper.rotationObserver_, nullptr);
+    }
+
+    /**
+     * @tc.name: UnregisterSettingRotationObserver2
+     * @tc.desc: UnregisterSettingRotationObserver
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenSettingHelperTest, UnregisterSettingRotationObserver2, Function | SmallTest | Level3)
+    {
+        ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
+        auto func = [] (const std::string&) {
+            TLOGI(WmsLogTag::DMS, "UT test");
+        };
+
+        screenSettingHelper.RegisterSettingRotationObserver(func);
+        ASSERT_NE(screenSettingHelper.rotationObserver_, nullptr);
+
         screenSettingHelper.UnregisterSettingRotationObserver();
         ASSERT_EQ(screenSettingHelper.rotationObserver_, nullptr);
     }

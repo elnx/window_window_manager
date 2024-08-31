@@ -74,6 +74,82 @@ HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayMode, Function | 
 }
 
 /**
+ * @tc.name: ChangeScreenDisplayMode02
+ * @tc.desc: test function : ChangeScreenDisplayMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayMode02, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    sptr<ScreenSession> session = new ScreenSession();
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL) = session;
+    FoldDisplayMode displayMode = FoldDisplayMode::MAIN;
+    policy.currentDisplayMode_ = FoldDisplayMode::MAIN;
+    
+    policy.ChangeScreenDisplayMode(displayMode);
+    ASSERT_EQ(ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL), nullptr);
+}
+
+/**
+ * @tc.name: ChangeScreenDisplayMode03
+ * @tc.desc: test function : ChangeScreenDisplayMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayMode03, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    sptr<ScreenSession> session = new ScreenSession();
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL) = session;
+    FoldDisplayMode displayMode = FoldDisplayMode::FULL;
+    policy.currentDisplayMode_ = FoldDisplayMode::MAIN;
+    
+    policy.ChangeScreenDisplayMode(displayMode);
+    ASSERT_EQ(ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL), nullptr);
+}
+
+/**
+ * @tc.name: ChangeScreenDisplayMode04
+ * @tc.desc: test function : ChangeScreenDisplayMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayMode04, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    sptr<ScreenSession> session = new ScreenSession();
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL) = session;
+    FoldDisplayMode displayMode = FoldDisplayMode::UNKNOWN;
+    policy.currentDisplayMode_ = FoldDisplayMode::MAIN;
+    
+    policy.ChangeScreenDisplayMode(displayMode);
+    ASSERT_EQ(ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL), nullptr);
+}
+
+/**
+ * @tc.name: ChangeScreenDisplayMode05
+ * @tc.desc: test function : ChangeScreenDisplayMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayMode05, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    sptr<ScreenSession> session = new ScreenSession();
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL) = session;
+    FoldDisplayMode displayMode = FoldDisplayMode::COORDINATION;
+    policy.currentDisplayMode_ = FoldDisplayMode::MAIN;
+    
+    policy.ChangeScreenDisplayMode(displayMode);
+    ASSERT_EQ(ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_FULL), nullptr);
+}
+
+/**
  * @tc.name: SendSensorResult
  * @tc.desc: test function : SendSensorResult
  * @tc.type: FUNC
@@ -89,6 +165,87 @@ HWTEST_F(SingleDisplayPocketFoldPolicyTest, SendSensorResult, Function | SmallTe
     policy.currentDisplayMode_ = FoldDisplayMode::FULL;
     policy.SendSensorResult(foldStatue);
     ASSERT_EQ(policy.currentDisplayMode_, FoldDisplayMode::FULL);
+}
+
+/**
+ * @tc.name: GetCurrentFoldCreaseRegion
+ * @tc.desc: test function : GetCurrentFoldCreaseRegion
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, GetCurrentFoldCreaseRegion, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    std::vector<DMRect> rect = {
+        {
+            0, 1064, 2496, 2496
+        }
+    };
+    sptr<FoldCreaseRegion> expectedRegion = new FoldCreaseRegion(0, rect);
+    policy.currentFoldCreaseRegion_ = expectedRegion;
+
+    sptr<FoldCreaseRegion> actualRegion = policy.GetCurrentFoldCreaseRegion();
+    ASSERT_EQ(actualRegion, expectedRegion);
+}
+
+/**
+ * @tc.name: GetCurrentFoldCreaseRegion02
+ * @tc.desc: test function : GetCurrentFoldCreaseRegion
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, GetCurrentFoldCreaseRegion02, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    sptr<FoldCreaseRegion> actualRegion = policy.GetCurrentFoldCreaseRegion();
+    ASSERT_NE(actualRegion, nullptr);
+}
+
+/**
+ * @tc.name: GetCurrentFoldCreaseRegion03
+ * @tc.desc: test function : GetCurrentFoldCreaseRegion
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, GetCurrentFoldCreaseRegion03, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    policy.currentFoldCreaseRegion_ = nullptr;
+    sptr<FoldCreaseRegion> actualRegion = policy.GetCurrentFoldCreaseRegion();
+    ASSERT_EQ(actualRegion, nullptr);
+}
+
+/**
+ * @tc.name: LockDisplayStatus
+ * @tc.desc: test function : GetCurrentFoldCreaseRegion
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, LockDisplayStatus, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    policy.LockDisplayStatus(true);
+
+    ASSERT_EQ(policy.lockDisplayStatus_, true);
+}
+
+/**
+ * @tc.name: LockDisplayStatus
+ * @tc.desc: test function : GetCurrentFoldCreaseRegion
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, LockDisplayStatus02, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    policy.LockDisplayStatus(false);
+
+    ASSERT_EQ(policy.lockDisplayStatus_, false);
 }
 
 /**
@@ -197,6 +354,21 @@ HWTEST_F(SingleDisplayPocketFoldPolicyTest, ReportFoldDisplayModeChange, Functio
 }
 
 /**
+ * @tc.name: ReportFoldDisplayModeChange02
+ * @tc.desc: test function : ReportFoldDisplayModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ReportFoldDisplayModeChange02, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    FoldDisplayMode displayMode = FoldDisplayMode::FULL;
+    policy.ReportFoldDisplayModeChange(displayMode);
+    ASSERT_EQ(policy.currentDisplayMode_, FoldDisplayMode::UNKNOWN);
+}
+
+/**
  * @tc.name: ReportFoldStatusChangeBegin
  * @tc.desc: test function : ReportFoldStatusChangeBegin
  * @tc.type: FUNC
@@ -236,10 +408,68 @@ HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayModeToFull, Funct
     std::recursive_mutex mutex;
     SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
     sptr<ScreenSession> screenSession = new ScreenSession();
+
     policy.onBootAnimation_ = true;
     policy.ChangeScreenDisplayModeToFull(screenSession);
     ASSERT_TRUE(policy.onBootAnimation_);
 }
+
+/**
+ * @tc.name: ChangeScreenDisplayModePower
+ * @tc.desc: test function : ChangeScreenDisplayModePower
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayModePower, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+    policy.ChangeScreenDisplayModePower(ScreenPowerStatus::POWER_STATUS_ON);
+    policy.ChangeScreenDisplayModePower(ScreenPowerStatus::POWER_STATUS_OFF);
+}
+
+/**
+ * @tc.name: SendPropertyChangeResult
+ * @tc.desc: test function : SendPropertyChangeResult
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, SendPropertyChangeResult, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+    sptr<ScreenSession> screenSession = new ScreenSession();
+
+    policy.SendPropertyChangeResult(screenSession, 0, ScreenPropertyChangeReason::UNDEFINED);
+}
+
+/**
+ * @tc.name: ChangeScreenDisplayModeToMainOnBootAnimation
+ * @tc.desc: test function : SendPropertyChangeResult
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayModeToMainOnBootAnimation, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+    sptr<ScreenSession> screenSession = new ScreenSession();
+
+    policy.ChangeScreenDisplayModeToMainOnBootAnimation(screenSession);
+}
+
+/**
+ * @tc.name: ChangeScreenDisplayModeToFullOnBootAnimation
+ * @tc.desc: test function : SendPropertyChangeResult
+ * @tc.type: FUNC
+ */
+HWTEST_F(SingleDisplayPocketFoldPolicyTest, ChangeScreenDisplayModeToFullOnBootAnimation, Function | SmallTest | Level3)
+{
+    std::recursive_mutex mutex;
+    SingleDisplayPocketFoldPolicy policy = SingleDisplayPocketFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+    sptr<ScreenSession> screenSession = new ScreenSession();
+
+    policy.ChangeScreenDisplayModeToFullOnBootAnimation(screenSession);
+}
+
 }
 } // namespace Rosen
 } // namespace OHOS

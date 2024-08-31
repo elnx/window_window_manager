@@ -240,6 +240,21 @@ namespace {
     }
 
     /**
+     * @tc.name: GetCurrentFoldCreaseRegion
+     * @tc.desc: test function :GetCurrentFoldCreaseRegion
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, GetCurrentFoldCreaseRegion02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetCurrentFoldCreaseRegion();
+        ASSERT_EQ(ret, nullptr);
+    }
+
+    /**
      * @tc.name: GetCurrentScreenId01
      * @tc.desc: test function :GetCurrentScreenId
      * @tc.type: FUNC
@@ -328,6 +343,103 @@ namespace {
 
         fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
         fsc_.UpdateForPhyScreenPropertyChange();
+        ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);
+    }
+
+    /**
+     * @tc.name: ExitCoordination
+     * @tc.desc: test function :GetCurrentScreenId
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, ExitCoordination, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = nullptr;
+        fsc_.ExitCoordination();
+        ASSERT_EQ(fsc_.foldScreenPolicy_, nullptr);
+    }
+
+    /**
+     * @tc.name: ExitCoordination
+     * @tc.desc: test function :FoldScreenPolicy
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, ExitCoordination02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        fsc_.ExitCoordination();
+        ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);
+    }
+
+    /**
+     * @tc.name: SetdisplayModeChangeStatus
+     * @tc.desc: test function :FoldScreenPolicy
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, SetdisplayModeChangeStatus, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        fsc_.SetdisplayModeChangeStatus(true);
+        fsc_.SetdisplayModeChangeStatus(false);
+    }
+
+    /**
+     * @tc.name: GetdisplayModeRunningStatus
+     * @tc.desc: test function :FoldScreenPolicy
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, GetdisplayModeRunningStatus, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldDisplayMode DisplayMode;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        DisplayMode = fsc_.GetLastCacheDisplayMode();
+        ASSERT_EQ(DisplayMode, FoldDisplayMode::UNKNOWN);
+    }
+
+    /**
+     * @tc.name: AddOrRemoveDisplayNodeToTree
+     * @tc.desc: test function :FoldScreenPolicy
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, AddOrRemoveDisplayNodeToTree, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        ScreenId screenId = 0;
+        int32_t command = 0;
+
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = nullptr;
+        fsc_.AddOrRemoveDisplayNodeToTree(screenId, command);
+        ASSERT_EQ(fsc_.foldScreenPolicy_, nullptr);
+    }
+
+    /**
+     * @tc.name: AddOrRemoveDisplayNodeToTree02
+     * @tc.desc: test function :FoldScreenPolicy
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, AddOrRemoveDisplayNodeToTree02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        ScreenId screenId = 0;
+        int32_t command = 0;
+
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        fsc_.AddOrRemoveDisplayNodeToTree(screenId, command);
         ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);
     }
 }

@@ -189,6 +189,15 @@ HWTEST_F(SingleDisplaySensorFoldStateManagerTest, GetNextFoldState02, Function |
     angel = 130.0F + 0.1;
     auto result8 = manager.GetNextFoldState(angel, hall);
     EXPECT_EQ(static_cast<int>(result8), 2);
+
+    angel = 140.0F + 0.1;
+    result8 = manager.GetNextFoldState(angel, hall);
+    EXPECT_EQ(static_cast<int>(result8), 1);
+
+    angel = 140.0F + 0.1;
+    hall = 2;
+    result8 = manager.GetNextFoldState(angel, hall);
+    EXPECT_EQ(static_cast<int>(result1), 0);
 }
 }
 }

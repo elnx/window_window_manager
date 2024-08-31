@@ -133,6 +133,10 @@ HWTEST_F(ScreenSessionDumperTest, OutputDumpInfo, Function | SmallTest | Level1)
     sptr<ScreenSessionDumper> dumper = new ScreenSessionDumper(fd, args);
     dumper->OutputDumpInfo();
     ASSERT_EQ(dumper->fd_, -1);
+
+    fd = 123;
+    dumper->OutputDumpInfo();
+    ASSERT_EQ(dumper->fd_, 123);
 }
 
 /**
@@ -394,6 +398,18 @@ HWTEST_F(ScreenSessionDumperTest, ShowIllegalArgsInfo, Function | SmallTest | Le
     dumper->params_[0] = "0";
     dumper->ShowIllegalArgsInfo();
     ASSERT_EQ(dumper->fd_, 1);
+}
+
+/**
+ * @tc.name: GetProcessNameByPid
+ * @tc.desc: test function : GetProcessNameByPid
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionDumperTest, GetProcessNameByPid, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionDumper> dumper = new ScreenSessionDumper(fd, args);
+    str::string processName = dumper->GetProcessNameByPid(38959684039689);
+    ASSERT_EQ(processName, "UNKNOWN");
 }
 
 /**
