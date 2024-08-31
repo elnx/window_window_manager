@@ -278,7 +278,8 @@ protected:
     virtual float GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo);
     void UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason reason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,
-        const sptr<DisplayInfo>& info = nullptr);
+        const sptr<DisplayInfo>& info = nullptr,
+        const std::map<AvoidAreaType, AvoidArea> avoidAreas = {});
     void NotifySizeChange(Rect rect, WindowSizeChangeReason reason);
     void NotifySubWindowClose(bool& terminateCloseProcess);
     void NotifySwitchFreeMultiWindow(bool enable);
@@ -310,6 +311,9 @@ protected:
     sptr<WindowSessionProperty> property_;
     SystemSessionConfig windowSystemConfig_;
     NotifyNativeWinDestroyFunc notifyNativeFunc_;
+
+    // avoid area
+    std::map<AvoidAreaType, AvoidArea> lastAvoidAreas_;
 
     std::recursive_mutex mutex_;
     static std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>> windowSessionMap_;
