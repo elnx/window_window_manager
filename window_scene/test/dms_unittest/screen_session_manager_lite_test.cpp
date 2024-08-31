@@ -180,6 +180,80 @@ HWTEST_F(ScreenSessionManagerLiteTest, Clear, Function | SmallTest | Level3)
     screenSessionManagerLite.Clear();
     ASSERT_EQ(screenSessionManagerLite.screenSessionManager_, nullptr);
 }
+
+/**
+ * @tc.name: RegisterDisplayManagerAgent01
+ * @tc.desc: RegisterDisplayManagerAgent01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteTest, RegisterDisplayManagerAgent01, Function | SmallTest | Level3)
+{
+    ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
+    screenSessionManagerLite.screenSessionManager_ = nullptr;
+
+    const sptr<IDisplayManagerAgent> displayManagerAgent;
+    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_MANAGER_MAX_AGENT_TYPE;
+    DMError ret = screenSessionManagerLite.RegisterDisplayManagerAgent(displayManagerAgent, type);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: UnregisterDisplayManagerAgent01
+ * @tc.desc: UnregisterDisplayManagerAgent01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteTest, UnregisterDisplayManagerAgent01, Function | SmallTest | Level3)
+{
+    ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
+    screenSessionManagerLite.screenSessionManager_ = nullptr;
+    
+    const sptr<IDisplayManagerAgent> displayManagerAgent;
+    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_MANAGER_MAX_AGENT_TYPE;
+    DMError ret = screenSessionManagerLite.UnregisterDisplayManagerAgent(displayManagerAgent, type);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: SetFoldDisplayMode
+ * @tc.desc: SetFoldDisplayMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteTest, SetFoldDisplayMode, Function | SmallTest | Level3)
+{
+    ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
+    screenSessionManagerLite.screenSessionManager_ = nullptr;
+    
+    FoldDisplayMode displayMode = FoldDisplayMode::MAIN;
+    screenSessionManagerLite.SetFoldDisplayMode(displayMode);
+}
+
+/**
+ * @tc.name: Clear01
+ * @tc.desc: Clear01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteTest, Clear01, Function | SmallTest | Level3)
+{
+    ScreenSessionManagerLite screenSessionManagerLite = ScreenSessionManagerLite();
+    screenSessionManagerLite.screenSessionManager_ = nullptr;
+    screenSessionManagerLite.destroyed_ = true;
+    
+    screenSessionManagerLite.Clear();
+}
+
+/**
+ * @tc.name: OnRemoteDied
+ * @tc.desc: OnRemoteDied
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteTest, OnRemoteDied, Function | SmallTest | Level3)
+{
+    sptr<ScreenSMDeathRecipient> ssmDeath = new (std::nothrow) ScreenSMDeathRecipient();
+    ASSERT_NE(ssmDeath, nullptr);
+
+    wptr<IRemoteObject> wptrDeath = nullptr;
+    ssmDeath->OnRemoteDied(wptrDeath);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
