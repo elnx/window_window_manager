@@ -24,17 +24,17 @@
 #include <application_context.h>
 #include "anr_handler.h"
 #include "color_parser.h"
-#include "common/include/future_callback.h"
 #include "display_info.h"
-#include "singleton_container.h"
 #include "display_manager.h"
 #include "display_manager_adapter.h"
+#include "future_callback.h"
 #include "input_transfer_station.h"
 #include "perform_reporter.h"
 #include "session_helper.h"
 #include "session_permission.h"
 #include "session/container/include/window_event_channel.h"
 #include "session_manager/include/session_manager.h"
+#include "singleton_container.h"
 #include "window_adapter.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
@@ -1414,12 +1414,9 @@ WMError WindowSceneSessionImpl::MoveToAsync(int32_t x, int32_t y)
         return WMError::WM_ERROR_OPER_FULLSCREEN_FAILED;
     }
     auto ret = MoveTo(x, y);
-    if (state_ == WindowState::STATE_SHOWN) {
-        sptr<IFutureCallback> layoutCallback = property_->GetLayoutCallback();
-        if (layoutCallback) {
-            layoutCallback->ResetLock();
-            layoutCallback->GetResult(WINDOW_LAYOUT_TIMEOUT);
-        }
+    if (state_ == WindowState::STATE_SHOWN && layoutCallback_) {
+        layoutCallback_->ResetLock();
+        layoutCallback_->GetResult(WINDOW_LAYOUT_TIMEOUT);
     }
     return static_cast<WMError>(ret);
 }
@@ -1582,12 +1579,9 @@ WMError WindowSceneSessionImpl::ResizeAsync(uint32_t width, uint32_t height)
         return WMError::WM_ERROR_OPER_FULLSCREEN_FAILED;
     }
     auto ret = Resize(width, height);
-    if (state_ == WindowState::STATE_SHOWN) {
-        sptr<IFutureCallback> layoutCallback = property_->GetLayoutCallback();
-        if (layoutCallback) {
-            layoutCallback->ResetLock();
-            layoutCallback->GetResult(WINDOW_LAYOUT_TIMEOUT);
-        }
+    if (state_ == WindowState::STATE_SHOWN && layoutCallback_) {
+        layoutCallback_->ResetLock();
+        layoutCallback_->GetResult(WINDOW_LAYOUT_TIMEOUT);
     }
     return static_cast<WMError>(ret);
 }
