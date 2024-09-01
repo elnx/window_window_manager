@@ -51,10 +51,6 @@ bool TraverseFuncTest(const sptr<SceneSession>& session)
     return true;
 }
 
-void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
-{
-}
-
 void ProcessStatusBarEnabledChangeFuncTest(bool enable)
 {
 }

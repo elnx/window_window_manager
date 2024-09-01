@@ -81,10 +81,6 @@ ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest3::callbackFunc
     gestureNavigationEnabled_ = enable;
 };
 
-void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
-{
-}
-
 void ProcessStatusBarEnabledChangeFuncTest(bool enable, const std::string& bundleName)
 {
 }
@@ -1694,10 +1690,6 @@ HWTEST_F(SceneSessionManagerTest3, UpdateWindowMode, Function | SmallTest | Leve
     int32_t windowMode = 3;
     WSError result = ssm_->UpdateWindowMode(persistentId, windowMode);
     ASSERT_EQ(result, WSError::WS_ERROR_INVALID_WINDOW);
-    WindowChangedFunc func = [](int32_t persistentId, WindowUpdateType type) {
-        OHOS::Rosen::WindowChangedFuncTest(persistentId, type);
-    };
-    ssm_->RegisterWindowChanged(func);
 }
 
 /**
