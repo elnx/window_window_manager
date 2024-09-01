@@ -1068,5 +1068,18 @@ void WindowExtensionSessionImpl::NotifyExtensionTimeout(int32_t errorCode)
     CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
     hostSession->NotifyExtensionTimeout(errorCode);
 }
+
+WSError WindowExtensionSessionImpl::NotifyDumpInfo(const std::vector<std::string> params,
+    std::vector<std::string>& info)
+{
+    TLOGI(WmsLogTag::WMS_UIEXT, "NotifyDumpInfo, persistentId=%{public}d", GetPersistentId());
+    auto uiContentSharedPtr = GetUIContentSharedPtr();
+    if (uiContentSharedPtr == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "uiContent is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    uiContentSharedPtr->DumpInfo(params, info);
+    return WSError::WS_OK;
+}
 } // namespace Rosen
 } // namespace OHOS

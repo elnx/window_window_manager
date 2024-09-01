@@ -94,6 +94,7 @@ public:
     bool PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent) override;
     void NotifySetUIContent() override;
     void NotifyExtensionTimeout(int32_t errorCode) override;
+    WSError NotifyDumpInfo(const std::vector<std::string> params, std::vector<std::string>& info) override;
 
 protected:
     NotifyTransferComponentDataFunc notifyTransferComponentDataFunc_;
