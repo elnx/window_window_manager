@@ -1903,6 +1903,26 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyExtensionTimeout, Function | Smal
 }
 
 /**
+ * @tc.name: NotifyDumpInfo
+ * @tc.desc: NotifyDumpInfo Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, NotifyDumpInfo, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, window_);
+    window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_NE(nullptr, window_->uiContent_);
+    std::vector<std::string> params;
+    std::vector<std::string> info;
+    auto ret = window_->NotifyDumpInfo(params, info);
+    ASSERT_EQ(WSError::WS_OK, ret);
+
+    window_->uiContent_ = nullptr;
+    ret = window_->NotifyDumpInfo(params, info);
+    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, ret);
+}
+
+/**
  * @tc.name: GetRealParentId
  * @tc.desc: GetRealParentId Test
  * @tc.type: FUNC
