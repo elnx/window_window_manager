@@ -20,6 +20,7 @@
 
 #include "context.h"
 #include "interfaces/include/ws_common.h"
+#include "iremote_object_mocker.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_window_event_channel.h"
 #include "session_info.h"
@@ -57,7 +58,8 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest4::ssm_ = nullptr;
 bool SceneSessionManagerTest4::gestureNavigationEnabled_ = true;
 
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest4::callbackFunc_ = [](bool enable) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest4::callbackFunc_ = [](bool enable,
+    const std::string& bundleName) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -1290,46 +1292,6 @@ HWTEST_F(SceneSessionManagerTest4, GetStartupPage, Function | SmallTest | Level3
 }
 
 /**
- * @tc.name: UpdatePropertyDragEnabled
- * @tc.desc: UpdatePropertyDragEnabled
- * @tc.type: FUNC
-*/
-HWTEST_F(SceneSessionManagerTest4, UpdatePropertyDragEnabled, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    SessionInfo info;
-    info.abilityName_ = "abilityName";
-    info.bundleName_ = "bundleName";
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    property->SetSystemCalling(true);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    auto result = ssm_->UpdatePropertyDragEnabled(property, sceneSession);
-    ASSERT_EQ(result, WMError::WM_OK);
-}
-
-/**
- * @tc.name: UpdatePropertyRaiseEnabled
- * @tc.desc: UpdatePropertyRaiseEnabled
- * @tc.type: FUNC
-*/
-HWTEST_F(SceneSessionManagerTest4, UpdatePropertyRaiseEnabled, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    SessionInfo info;
-    info.abilityName_ = "abilityName";
-    info.bundleName_ = "bundleName";
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    property->SetSystemCalling(true);
-    auto result = ssm_->UpdatePropertyRaiseEnabled(property, sceneSession);
-    EXPECT_EQ(result, WMError::WM_OK);
-}
-
-/**
  * @tc.name: HandleHideNonSystemFloatingWindows
  * @tc.desc: HandleHideNonSystemFloatingWindows
  * @tc.type: FUNC
@@ -1426,38 +1388,17 @@ HWTEST_F(SceneSessionManagerTest4, UpdateBrightness, Function | SmallTest | Leve
 }
 
 /**
- * @tc.name: NotifyStackEmpty
- * @tc.desc: NotifyStackEmpty
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest4, NotifyStackEmpty, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "bundleName";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    int32_t persistentId = 1;
-    ssm_->sceneSessionMap_.insert(std::make_pair(0, nullptr));
-    ssm_->sceneSessionMap_.insert(std::make_pair(persistentId, sceneSession));
-    WSError result = ssm_->NotifyStackEmpty(0);
-    EXPECT_EQ(result, WSError::WS_OK);
-    result = ssm_->NotifyStackEmpty(persistentId);
-    EXPECT_EQ(result, WSError::WS_OK);
-}
-
-/**
- * @tc.name: RegisterSessionExceptionFunc01
+ * @tc.name: RegisterSessionExceptionFunc
  * @tc.desc: RegisterSessionExceptionFunc
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest4, RegisterSessionExceptionFunc01, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest4, RegisterSessionExceptionFunc, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "bundleName";
     sessionInfo.persistentId_ = 1;
-    sessionInfo.isSystem_ = false;
+    sessionInfo.isSystem_ = true;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert(std::make_pair(sessionInfo.persistentId_, sceneSession));
@@ -1467,38 +1408,39 @@ HWTEST_F(SceneSessionManagerTest4, RegisterSessionExceptionFunc01, Function | Sm
     ASSERT_NE(ssm_->listenerController_, nullptr);
     ssm_->RegisterSessionExceptionFunc(sceneSession);
 
-    sessionInfo.isSystem_ = true;
-    ssm_->RegisterSessionExceptionFunc(sceneSession);
+    sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
+    ASSERT_NE(abilitySessionInfo, nullptr);
+    WSError result = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, false, false);
+    EXPECT_EQ(result, WSError::WS_OK);
+
+    abilitySessionInfo->errorCode = 1;
+    result = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, false, false);
+    EXPECT_EQ(result, WSError::WS_OK);
+
+    abilitySessionInfo->errorCode = 0;
+    result = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, false, false);
+    EXPECT_EQ(result, WSError::WS_OK);
+
+    sessionInfo.isSystem_ = false;
+    result = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, false, false);
+    EXPECT_EQ(result, WSError::WS_OK);
+
     ssm_->listenerController_ = nullptr;
-    ssm_->RegisterSessionExceptionFunc(sceneSession);
-    int32_t type = CollaboratorType::RESERVE_TYPE;
-    EXPECT_EQ(ssm_->CheckCollaboratorType(type), true);
+    result = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, false, false);
+    EXPECT_EQ(result, WSError::WS_OK);
+
+    sessionInfo.persistentId_ = 2;
+    result = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, false, false);
+    EXPECT_EQ(result, WSError::WS_OK);
+    usleep(WAIT_SYNC_IN_NS);
 }
 
 /**
- * @tc.name: RegisterSessionExceptionFunc02
- * @tc.desc: RegisterSessionExceptionFunc
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest4, RegisterSessionExceptionFunc02, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "bundleName";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    ssm_->sceneSessionMap_.insert(std::make_pair(sessionInfo.persistentId_, nullptr));
-    ssm_->RegisterSessionExceptionFunc(sceneSession);
-    int32_t type = CollaboratorType::RESERVE_TYPE;
-    EXPECT_EQ(ssm_->CheckCollaboratorType(type), true);
-}
-
-/**
- * @tc.name: RegisterSessionSnapshotFunc01
+ * @tc.name: RegisterSessionSnapshotFunc
  * @tc.desc: RegisterSessionSnapshotFunc
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest4, RegisterSessionSnapshotFunc01, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest4, RegisterSessionSnapshotFunc, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
     SessionInfo sessionInfo;
@@ -1510,41 +1452,33 @@ HWTEST_F(SceneSessionManagerTest4, RegisterSessionSnapshotFunc01, Function | Sma
     sessionInfo.abilityInfo->excludeFromMissions = true;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(sceneSession, nullptr);
-    ssm_->sceneSessionMap_.insert(std::make_pair(sessionInfo.persistentId_, sceneSession));
-    std::shared_ptr<SessionListenerController> listenerController =
-        std::make_shared<SessionListenerController>();
-    ssm_->listenerController_ = listenerController;
+    sceneSession->scenePersistence_ = sptr<ScenePersistence>::MakeSptr("bundleName", 1);
+    ASSERT_NE(sceneSession->scenePersistence_, nullptr);
+    struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    sceneSession->surfaceNode_ = std::make_shared<RSSurfaceNode>(rsSurfaceNodeConfig, true, 0);
+    ASSERT_NE(sceneSession->surfaceNode_, nullptr);
+    sceneSession->surfaceNode_->bufferAvailable_ = true;
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
     ASSERT_NE(ssm_->listenerController_, nullptr);
     ssm_->RegisterSessionSnapshotFunc(sceneSession);
+    EXPECT_EQ(sceneSession->Snapshot(1.f), nullptr);
 
     sessionInfo.abilityInfo->excludeFromMissions = false;
-    ssm_->RegisterSessionSnapshotFunc(sceneSession);
-    ssm_->listenerController_ = nullptr;
-    ssm_->RegisterSessionSnapshotFunc(sceneSession);
-    sessionInfo.abilityInfo = nullptr;
-    ssm_->RegisterSessionSnapshotFunc(sceneSession);
-    sessionInfo.isSystem_ = false;
-    ssm_->RegisterSessionSnapshotFunc(sceneSession);
-    int32_t type = CollaboratorType::RESERVE_TYPE;
-    EXPECT_EQ(ssm_->CheckCollaboratorType(type), true);
-}
+    EXPECT_EQ(sceneSession->Snapshot(1.f), nullptr);
 
-/**
- * @tc.name: RegisterSessionSnapshotFunc02
- * @tc.desc: RegisterSessionSnapshotFunc
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest4, RegisterSessionSnapshotFunc02, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "bundleName";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    ssm_->sceneSessionMap_.insert(std::make_pair(sessionInfo.persistentId_, nullptr));
-    ssm_->RegisterSessionSnapshotFunc(sceneSession);
-    int32_t type = CollaboratorType::RESERVE_TYPE;
-    EXPECT_EQ(ssm_->CheckCollaboratorType(type), true);
+    ssm_->listenerController_ = nullptr;
+    EXPECT_EQ(sceneSession->Snapshot(1.f), nullptr);
+
+    sessionInfo.abilityInfo = nullptr;
+    EXPECT_EQ(sceneSession->Snapshot(1.f), nullptr);
+
+    sessionInfo.isSystem_ = true;
+    EXPECT_EQ(sceneSession->Snapshot(1.f), nullptr);
+
+    sessionInfo.persistentId_ = 2;
+    EXPECT_EQ(sceneSession->Snapshot(1.f), nullptr);
+    usleep(WAIT_SYNC_IN_NS);
 }
 
 /**
@@ -1710,6 +1644,129 @@ HWTEST_F(SceneSessionManagerTest4, GetNextFocusableSession, Function | SmallTest
     ssm_->sceneSessionMap_.insert(std::make_pair(5, sceneSession05));
     sptr<SceneSession> result = ssm_->GetNextFocusableSession(1);
     EXPECT_EQ(result, sceneSession);
+}
+
+/**
+ * @tc.name: GetTopNearestBlockingFocusSession
+ * @tc.desc: GetTopNearestBlockingFocusSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, GetTopNearestBlockingFocusSession, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "bundleName";
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession01 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> sceneSession02 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> sceneSession03 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> sceneSession04 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> parentSceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession01, nullptr);
+    ASSERT_NE(sceneSession02, nullptr);
+    ASSERT_NE(sceneSession03, nullptr);
+    ASSERT_NE(sceneSession04, nullptr);
+    ASSERT_NE(parentSceneSession, nullptr);
+
+    sceneSession01->SetZOrder(1);
+    sceneSession01->isVisible_ = true;
+    sceneSession01->SetSessionState(SessionState::STATE_FOREGROUND);
+
+    sceneSession02->SetZOrder(2);
+    sceneSession02->isVisible_ = true;
+    sceneSession02->SetSessionState(SessionState::STATE_FOREGROUND);
+    sceneSession02->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    sceneSession02->blockingFocus_ = false;
+
+    sceneSession03->SetZOrder(3);
+    sceneSession03->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    parentSceneSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    sceneSession03->property_->SetParentPersistentId(8);
+
+    sceneSession04->SetZOrder(4);
+    sceneSession04->property_->SetParentPersistentId(1);
+
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession01));
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession02));
+    ssm_->sceneSessionMap_.insert(std::make_pair(3, sceneSession03));
+    ssm_->sceneSessionMap_.insert(std::make_pair(4, sceneSession04));
+    ssm_->sceneSessionMap_.insert(std::make_pair(8, parentSceneSession));
+
+    sptr<SceneSession> ret = ssm_->GetTopNearestBlockingFocusSession(0, true);
+    EXPECT_EQ(ret, sceneSession01);
+
+    ret = ssm_->GetTopNearestBlockingFocusSession(10, true);
+    EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.name: RequestFocusSpecificCheck
+ * @tc.desc: RequestFocusSpecificCheck
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, RequestFocusSpecificCheck, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "bundleName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    bool byForeground = true;
+    FocusChangeReason reason = FocusChangeReason::CLIENT_REQUEST;
+    sceneSession->SetForceHideState(ForceHideState::HIDDEN_WHEN_FOCUSED);
+    WSError result = ssm_->RequestFocusSpecificCheck(sceneSession, byForeground, reason);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_OPERATION);
+
+    sceneSession->SetForceHideState(ForceHideState::NOT_HIDDEN);
+    sptr<SceneSession> sceneSession01 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession01, nullptr);
+    ssm_->sceneSessionMap_.insert(std::make_pair(0, sceneSession01));
+    sceneSession01->parentSession_ = sceneSession;
+    result = ssm_->RequestFocusSpecificCheck(sceneSession, byForeground, reason);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ProcessModalExtensionPointDown
+ * @tc.desc: ProcessModalExtensionPointDown
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, ProcessModalExtensionPointDown, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(token, nullptr);
+    int32_t posX = 1;
+    int32_t posY = 1;
+    ExtensionWindowAbilityInfo extensionWindowAbilityInfo;
+    extensionWindowAbilityInfo.persistentId = 1;
+    extensionWindowAbilityInfo.parentId = 2;
+    ssm_->extSessionInfoMap_.insert(std::make_pair(token, extensionWindowAbilityInfo));
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "bundleName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession));
+    ssm_->ProcessModalExtensionPointDown(token, posX, posY);
+
+    ExtensionWindowEventInfo eventInfo;
+    eventInfo.pid = 0;
+    eventInfo.persistentId = 1;
+    sceneSession->modalUIExtensionInfoList_.push_back(eventInfo);
+    ssm_->ProcessModalExtensionPointDown(token, posX, posY);
+
+    eventInfo.persistentId = 4;
+    ssm_->ProcessModalExtensionPointDown(token, posX, posY);
+
+    eventInfo.pid = 4;
+    ssm_->ProcessModalExtensionPointDown(token, posX, posY);
+
+    sceneSession->modalUIExtensionInfoList_.clear();
+    ssm_->ProcessModalExtensionPointDown(token, posX, posY);
+    bool result = true;
+    EXPECT_EQ(WSError::WS_OK, ssm_->GetFreeMultiWindowEnableState(result));
+    usleep(WAIT_SYNC_IN_NS);
 }
 }
 } // namespace Rosen

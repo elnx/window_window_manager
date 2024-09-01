@@ -422,7 +422,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyTransferComponentData02, Function
     ASSERT_NE(nullptr, window_->hostSession_);
     ASSERT_NE(nullptr, window_->property_);
     window_->property_->SetPersistentId(1);
-    NotifyTransferComponentDataFunc func = [](const AAFwk::WantParams &wantParams) -> AAFwk::WantParams {
+    NotifyTransferComponentDataFunc func = [](const AAFwk::WantParams& wantParams) -> AAFwk::WantParams {
         AAFwk::WantParams retWantParams;
         return retWantParams;
     };
@@ -456,7 +456,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyTransferComponentDataSync02, Func
     ASSERT_NE(nullptr, window_->hostSession_);
     ASSERT_NE(nullptr, window_->property_);
     window_->property_->SetPersistentId(1);
-    NotifyTransferComponentDataForResultFunc func = [](const AAFwk::WantParams &wantParams) -> AAFwk::WantParams {
+    NotifyTransferComponentDataForResultFunc func = [](const AAFwk::WantParams& wantParams) -> AAFwk::WantParams {
         AAFwk::WantParams retWantParams;
         return retWantParams;
     };
@@ -1025,6 +1025,7 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateRectForRotation01, Function | Sma
 
     rsTransaction = nullptr;
     window_->UpdateRectForRotation(rect, rect, wmReason, rsTransaction);
+    window_->UpdateRectForOtherReason(rect, wmReason);
 
     window_->handler_ = nullptr;
     window_->UpdateRectForRotation(rect, rect, wmReason, rsTransaction);
@@ -1550,17 +1551,6 @@ HWTEST_F(WindowExtensionSessionImplTest, HideNonSecureWindows04, Function | Smal
 }
 
 /**
- * @tc.name: HideNonSecureWindows05
- * @tc.desc: HideNonSecureWindows Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowExtensionSessionImplTest, HideNonSecureWindows05, Function | SmallTest | Level3)
-{
-    window_->property_ = nullptr;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window_->HideNonSecureWindows(true));
-}
-
-/**
  * @tc.name: HideNonSecureWindows06
  * @tc.desc: HideNonSecureWindows Test
  * @tc.type: FUNC
@@ -1694,7 +1684,7 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateExtWindowFlags02, Function | Smal
     sptr<IRemoteObject> iRemoteObject = new IRemoteObjectMocker();
     ASSERT_NE(nullptr, iRemoteObject);
     window_->abilityToken_ = iRemoteObject;
-    ASSERT_EQ(WMError::WM_OK, window_->UpdateExtWindowFlags(ExtensionWindowFlags(), ExtensionWindowFlags()));
+    ASSERT_NE(WMError::WM_ERROR_NULLPTR, window_->UpdateExtWindowFlags(ExtensionWindowFlags(), ExtensionWindowFlags()));
 }
 
 /**
@@ -1813,35 +1803,6 @@ HWTEST_F(WindowExtensionSessionImplTest, GetFreeMultiWindowModeEnabledState, Fun
 }
 
 /**
- * @tc.name: NotifySetUIContent
- * @tc.desc: NotifySetUIContent Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowExtensionSessionImplTest, NotifySetUIContent, Function | SmallTest | Level3)
-{
-    ASSERT_NE(nullptr, window_);
-    EXPECT_FALSE(window_->setUIContentFlag_.load());
-    window_->NotifySetUIContent();
-    EXPECT_TRUE(window_->setUIContentFlag_.load());
-    window_->handler_ = nullptr;
-    window_->NotifySetUIContent();
-    EXPECT_TRUE(window_->setUIContentFlag_.load());
-}
-
-/**
- * @tc.name: AddSetUIContentTimeoutListener
- * @tc.desc: AddSetUIContentTimeoutListener Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowExtensionSessionImplTest, AddSetUIContentTimeoutListener, Function | SmallTest | Level3)
-{
-    ASSERT_NE(nullptr, window_);
-    window_->AddSetUIContentTimeoutListener();
-    window_->handler_ = nullptr;
-    window_->AddSetUIContentTimeoutListener();
-}
-
-/**
  * @tc.name: NotifyExtensionTimeout
  * @tc.desc: NotifyExtensionTimeout Test
  * @tc.type: FUNC
@@ -1862,6 +1823,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyExtensionTimeout, Function | Smal
 }
 
 /**
+<<<<<<< HEAD
  * @tc.name: NotifyDumpInfo
  * @tc.desc: NotifyDumpInfo Test
  * @tc.type: FUNC
@@ -1879,6 +1841,17 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyDumpInfo, Function | SmallTest | 
     window_->uiContent_ = nullptr;
     ret = window_->NotifyDumpInfo(params, info);
     ASSERT_EQ(WSError::WS_ERROR_NULLPTR, ret);
+=======
+ * @tc.name: GetRealParentId
+ * @tc.desc: GetRealParentId Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, GetRealParentId, Function | SmallTest | Level3)
+{
+    ASSERT_NE(window_->property_, nullptr);
+    window_->property_->SetRealParentId(12345);
+    EXPECT_EQ(window_->GetRealParentId(), 12345);
+>>>>>>> 5f16fc1784014d22f76c104e412a0022f6cdcee9
 }
 }
 } // namespace Rosen

@@ -269,54 +269,6 @@ HWTEST_F(SceneSessionTest2, HandleEnterWinwdowArea2, Function | SmallTest | Leve
 }
 
 /**
- * @tc.name: HandlePointerStyle
- * @tc.desc: HandlePointerStyle
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest2, HandlePointerStyle, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsFloatingWindowAppType";
-    info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> scensession;
-    scensession = new (std::nothrow) SceneSession(info, specificCallback_);
-    EXPECT_NE(scensession, nullptr);
-    std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
-    ASSERT_EQ(scensession->HandlePointerStyle(pointerEvent), WSError::WS_ERROR_NULLPTR);
-
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
-    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    property->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    property->SetPersistentId(11);
-    scensession->property_ = property;
-
-    std::shared_ptr<MMI::PointerEvent> pointerEvent_ = MMI::PointerEvent::Create();
-    ASSERT_EQ(scensession->HandlePointerStyle(pointerEvent_), WSError::WS_DO_NOTHING);
-
-    pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
-    pointerEvent_->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
-    ASSERT_EQ(scensession->HandlePointerStyle(pointerEvent_), WSError::WS_DO_NOTHING);
-
-    pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
-    pointerEvent_->SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
-    ASSERT_EQ(scensession->HandlePointerStyle(pointerEvent_), WSError::WS_DO_NOTHING);
-
-    pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
-    pointerEvent_->SetButtonId(MMI::PointerEvent::BUTTON_NONE);
-    ASSERT_EQ(scensession->HandlePointerStyle(pointerEvent_), WSError::WS_DO_NOTHING);
-
-    pointerEvent_->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
-    pointerEvent_->SetButtonId(MMI::PointerEvent::BUTTON_NONE);
-    ASSERT_EQ(scensession->HandlePointerStyle(pointerEvent_), WSError::WS_DO_NOTHING);
-}
-
-/**
  * @tc.name: TransferPointerEvent
  * @tc.desc: TransferPointerEvent
  * @tc.type: FUNC
@@ -472,6 +424,47 @@ HWTEST_F(SceneSessionTest2, SetParentPersistentId, Function | SmallTest | Level2
 }
 
 /**
+ * @tc.name: GetMainSessionId
+ * @tc.desc: GetMainSessionId Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest2, GetMainSessionId, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "GetMainSessionId";
+    info.moduleName_ = "GetMainSessionId";
+    info.bundleName_ = "GetMainSessionId";
+
+    sptr<Session> session = sptr<Session>::MakeSptr(info);
+    EXPECT_NE(session, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_NE(property, nullptr);
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    property->SetPersistentId(0);
+    session->SetSessionProperty(property);
+
+    sptr<Session> subSession = sptr<Session>::MakeSptr(info);
+    EXPECT_NE(subSession, nullptr);
+    subSession->SetParentSession(session);
+    sptr<WindowSessionProperty> subProperty = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_NE(subProperty, nullptr);
+    subProperty->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subProperty->SetPersistentId(1);
+    subSession->SetSessionProperty(subProperty);
+
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->SetParentSession(subSession);
+    sptr<WindowSessionProperty> sceneProperty = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_NE(sceneProperty, nullptr);
+    sceneProperty->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sceneProperty->SetPersistentId(2);
+    sceneSession->SetSessionProperty(sceneProperty);
+    auto result = sceneSession->GetMainSessionId();
+    ASSERT_EQ(result, 0);
+}
+
+/**
  * @tc.name: GetSessionSnapshotFilePath
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -574,7 +567,7 @@ HWTEST_F(SceneSessionTest2, NotifyClientToUpdateRect01, Function | SmallTest | L
     ASSERT_NE(mockSessionStage, nullptr);
     scensession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
     scensession->sessionStage_ = mockSessionStage;
-    auto ret = scensession->NotifyClientToUpdateRect(nullptr);
+    auto ret = scensession->NotifyClientToUpdateRect("SceneSessionTest2", nullptr);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
 
@@ -602,6 +595,7 @@ HWTEST_F(SceneSessionTest2, UpdateSizeChangeReason01, Function | SmallTest | Lev
     scensession->sessionStage_ = mockSessionStage;
     scensession->UpdateSizeChangeReason(SizeChangeReason::ROTATION);
     ASSERT_EQ(scensession->reason_, SizeChangeReason::ROTATION);
+    ASSERT_EQ(WSError::WS_OK, scensession->UpdateSizeChangeReason(SizeChangeReason::UNDEFINED));
 }
 
 /**
@@ -656,6 +650,21 @@ HWTEST_F(SceneSessionTest2, UpdatePiPRect, Function | SmallTest | Level2)
     SizeChangeReason reason = SizeChangeReason::PIP_START;
     WSError result = scenesession->UpdatePiPRect(rect, reason);
     ASSERT_EQ(result, WSError::WS_OK);
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    scenesession->SetSessionProperty(property);
+    result = scenesession->UpdatePiPRect(rect, reason);
+    ASSERT_EQ(result, WSError::WS_DO_NOTHING);
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    scenesession->SetSessionProperty(property);
+    scenesession->isTerminating_ = true;
+    result = scenesession->UpdatePiPRect(rect, reason);
+    ASSERT_EQ(result, WSError::WS_OK);
+
+    scenesession->isTerminating_ = false;
+    result = scenesession->UpdatePiPRect(rect, reason);
+    ASSERT_EQ(result, WSError::WS_OK);
 }
 
 /**
@@ -681,6 +690,11 @@ HWTEST_F(SceneSessionTest2, UpdatePiPControlStatus, Function | SmallTest | Level
     auto status = WsPiPControlStatus::PLAY;
     WSError result = sceneSession->UpdatePiPControlStatus(controlType, status);
     ASSERT_EQ(result, WSError::WS_OK);
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    sceneSession->SetSessionProperty(property);
+    result = sceneSession->UpdatePiPControlStatus(controlType, status);
+    ASSERT_EQ(result, WSError::WS_DO_NOTHING);
 }
 
 /**
@@ -903,7 +917,7 @@ HWTEST_F(SceneSessionTest2, NotifyForceHideChange, Function | SmallTest | Level2
 
     scensession->SetSessionProperty(nullptr);
     scensession->NotifyForceHideChange(true);
-    ASSERT_EQ(scensession->property_->forceHide_, false);
+    ASSERT_EQ(scensession->property_, nullptr);
 }
 
 /**
@@ -1122,6 +1136,10 @@ HWTEST_F(SceneSessionTest2, GetSessionTargetRect, Function | SmallTest | Level2)
     };
     scensession->SetWindowDragHotAreaListener(dragHotAreaFunc);
     EXPECT_NE(nullptr,  scensession->moveDragController_);
+    scensession->moveDragController_ = nullptr;
+    rectResult = scensession->GetSessionTargetRect();
+    scensession->SetWindowDragHotAreaListener(dragHotAreaFunc);
+    ASSERT_EQ(0, rectResult.width_);
 }
 
 /*
@@ -1596,30 +1614,13 @@ HWTEST_F(SceneSessionTest2, GetAINavigationBarArea, Function | SmallTest | Level
 
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     sceneSession->SetSessionProperty(property);
+    sceneSession->specificCallback_ = new SceneSession::SpecificSessionCallback();
+    ASSERT_NE(nullptr, sceneSession->specificCallback_);
     sceneSession->specificCallback_->onGetAINavigationBarArea_ = [](uint64_t displayId) {
         WSRect rect = {1, 1, 1, 1};
         return rect;
     };
     sceneSession->GetAINavigationBarArea(rect, avoidArea);
-}
-
-/**
- * @tc.name: HandlePointerStyle01
- * @tc.desc:  * @tc.name: HandlePointerStyle
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest2, HandlePointerStyle01, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "HandlePointerStyle";
-    info.bundleName_ = "HandlePointerStyle";
-
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-
-    std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
-    OHOS::Rosen::DisplayManager displayManager;
-    MMI::PointerEvent::PointerItem pointerItem;
 }
 
 /**
@@ -1787,6 +1788,10 @@ HWTEST_F(SceneSessionTest2, IsStartMoving, Function | SmallTest | Level2)
     sceneSession->ClearExtWindowFlags();
     bool isRegister = true;
     sceneSession->UpdateRectChangeListenerRegistered(isRegister);
+    
+    sceneSession->sessionStage_ = new SessionStageMocker();
+    EXPECT_NE(nullptr, sceneSession->sessionStage_);
+    sceneSession->NotifyDisplayMove(from, to);
 }
 
 /**
@@ -1828,6 +1833,10 @@ HWTEST_F(SceneSessionTest2, SetTemporarilyShowWhenLocked, Function | SmallTest |
     sceneSession->SetTemporarilyShowWhenLocked(false);
     isTemporarilyShowWhenLocked = sceneSession->IsTemporarilyShowWhenLocked();
     ASSERT_EQ(isTemporarilyShowWhenLocked, false);
+
+    sceneSession->isTemporarilyShowWhenLocked_.store(true);
+    sceneSession->SetTemporarilyShowWhenLocked(true);
+    ASSERT_EQ(sceneSession->IsTemporarilyShowWhenLocked(), true);
 }
 
 /**

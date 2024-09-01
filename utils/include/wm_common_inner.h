@@ -104,6 +104,7 @@ struct SystemConfig : public Parcelable {
     WindowMode defaultWindowMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
     KeyboardAnimationConfig keyboardAnimationConfig_;
     std::string uiType_;
+    std::string multiWindowUIType_;
     bool supportTypeFloatWindow_ = false;
 
     virtual bool Marshalling(Parcel& parcel) const override
@@ -119,6 +120,10 @@ struct SystemConfig : public Parcelable {
         }
 
         if (!parcel.WriteString(uiType_)) {
+            return false;
+        }
+
+        if (!parcel.WriteString(multiWindowUIType_)) {
             return false;
         }
 
@@ -143,6 +148,7 @@ struct SystemConfig : public Parcelable {
         }
         config->keyboardAnimationConfig_ = *keyboardConfig;
         config->uiType_ = parcel.ReadString();
+        config->multiWindowUIType_ = parcel.ReadString();
         config->supportTypeFloatWindow_ = parcel.ReadBool();
         return config;
     }
@@ -301,8 +307,9 @@ namespace {
     constexpr uint32_t DIVIDER_WIDTH = 8;
     constexpr uint32_t WINDOW_TITLE_BAR_HEIGHT = 48;
     constexpr uint32_t WINDOW_FRAME_WIDTH = 5;
+    constexpr uint32_t WINDOW_FRAME_WIDTH_TOUCH = 16;
     constexpr uint32_t WINDOW_FRAME_CORNER_WIDTH = 16; // the frame width of corner
-    constexpr uint32_t HOTZONE_TOUCH = 20;
+    constexpr uint32_t HOTZONE_TOUCH = 24;
     constexpr uint32_t HOTZONE_POINTER = 4;
     constexpr uint32_t MIN_FLOATING_WIDTH = 320;
     constexpr uint32_t MIN_FLOATING_HEIGHT = 240;

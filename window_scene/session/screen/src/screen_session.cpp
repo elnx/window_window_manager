@@ -228,6 +228,8 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetScaleY(property_.GetScaleY());
     displayInfo->SetPivotX(property_.GetPivotX());
     displayInfo->SetPivotY(property_.GetPivotY());
+    displayInfo->SetTranslateX(property_.GetTranslateX());
+    displayInfo->SetTranslateY(property_.GetTranslateY());
     return displayInfo;
 }
 
@@ -280,15 +282,15 @@ ScreenProperty ScreenSession::GetScreenProperty() const
     return property_;
 }
 
-void ScreenSession::SetScreenScale(const float scaleX, const float scaleY, const float pivotX, const float pivotY)
+void ScreenSession::SetScreenScale(float scaleX, float scaleY, float pivotX, float pivotY, float translateX,
+                                   float translateY)
 {
     property_.SetScaleX(scaleX);
     property_.SetScaleY(scaleY);
     property_.SetPivotX(pivotX);
     property_.SetPivotY(pivotY);
-    if (updateScreenPivotCallback_ != nullptr) {
-        updateScreenPivotCallback_(pivotX, pivotY);
-    }
+    property_.SetTranslateX(translateX);
+    property_.SetTranslateY(translateY);
 }
 
 void ScreenSession::SetDefaultDeviceRotationOffset(uint32_t defaultRotationOffset)
@@ -470,9 +472,9 @@ void ScreenSession::SetUpdateToInputManagerCallback(std::function<void(float)> u
     updateToInputManagerCallback_ = updateToInputManagerCallback;
 }
 
-void ScreenSession::SetUpdateScreenPivotCallback(std::function<void(float, float)> updateScreenPivotCallback)
+void ScreenSession::SetUpdateScreenPivotCallback(std::function<void(float, float)>&& updateScreenPivotCallback)
 {
-    updateScreenPivotCallback_ = updateScreenPivotCallback;
+    updateScreenPivotCallback_ = std::move(updateScreenPivotCallback);
 }
 
 VirtualScreenFlag ScreenSession::GetVirtualScreenFlag()
