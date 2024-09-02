@@ -2484,8 +2484,14 @@ void JsSceneSession::PendingSessionActivation(SessionInfo& info)
         info.isCalledRightlyByCallerId_ = isCalledRightlyByCallerId;
     }
     std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
-    auto task = [this, sessionInfo]() {
-        PendingSessionActivationInner(sessionInfo);
+    auto weak = weak_from_this();
+    auto task = [weak, sessionInfo]() {
+        auto shared = weak.lock();
+        if (shared == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "shared is null");
+            return;
+        }
+        shared->PendingSessionActivationInner(sessionInfo);
     };
     sceneSession->PostLifeCycleTask(task, "PendingSessionActivation", LifeCycleTaskType::START);
     if (info.fullScreenStart_) {
