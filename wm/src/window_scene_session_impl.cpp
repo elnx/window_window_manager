@@ -3814,7 +3814,7 @@ WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
     }
  
     enableGestureBack_ = enable;
-    if (windowSystemConfig_.uiType_ == "pc") {
+    if (windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     auto hostSession = GetHostSession();
