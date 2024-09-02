@@ -1278,6 +1278,9 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onPiPStateChange_ = [this](const std::string& bundleName, bool isForeground) {
         this->UpdatePiPWindowStateChanged(bundleName, isForeground);
     };
+    specificCb->onUpdateGestureBackEnabled_ = [this](const int32_t persistentId, bool isConnect) {
+        this->UpdateGestureBackEnabled(persistentId, isConnect);
+    };
     return specificCb;
 }
 
@@ -3013,6 +3016,7 @@ WSError SceneSessionManager::ProcessBackEvent()
         }
         WLOGFI("ProcessBackEvent session persistentId:%{public}d needBlock::%{public}d",
             focusedSessionId_, needBlockNotifyFocusStatusUntilForeground_);
+        
         if (needBlockNotifyFocusStatusUntilForeground_) {
             WLOGFD("RequestSessionBack when start session");
             session->RequestSessionBack(false);
@@ -3711,7 +3715,7 @@ WMError SceneSessionManager::SetGestureNavigationEnabled(bool enable)
             return WMError::WM_OK;
         }
         if (gestureNavigationEnabledChangeFunc_) {
-            gestureNavigationEnabledChangeFunc_(enable, bundleName);
+            gestureNavigationEnabledChangeFunc_(enable, bundleName, GestureBackType::GESTURE_ALL);
         }
         if (statusBarEnabledChangeFunc_) {
             statusBarEnabledChangeFunc_(enable, bundleName);
@@ -4841,6 +4845,16 @@ WSError SceneSessionManager::ShiftFocus(sptr<SceneSession>& nextSession, FocusCh
     }
     TLOGI(WmsLogTag::WMS_FOCUS, "focusedId: %{public}d, nextId: %{public}d, reason: %{public}d",
         focusedId, nextId, reason);
+    auto task = [this]() {
+        for (auto persistentId : gestureBackEnableListenerSessionSet_) {
+            auto sceneSession = GetSceneSession(persistentId);
+            if (sceneSession == nullptr || !IsSessionVisible(sceneSession)) {
+                continue;
+            }
+            UpdateGestureBackEnabled(persistentId, true);
+        }
+    };
+    taskScheduler_->PostAsyncTask(task, "UpdateFocusStatus");
     return WSError::WS_OK;
 }
 
@@ -5044,7 +5058,19 @@ WSError SceneSessionManager::UpdateWindowMode(int32_t persistentId, int32_t wind
         return WSError::WS_ERROR_INVALID_WINDOW;
     }
     WindowMode mode = static_cast<WindowMode>(windowMode);
-    return sceneSession->UpdateWindowMode(mode);
+
+    auto ret = sceneSession->UpdateWindowMode(mode);
+    auto task = [this]() {
+        for (auto persistentId : gestureBackEnableListenerSessionSet_) {
+            auto sceneSession = GetSceneSession(persistentId);
+            if (sceneSession == nullptr || !IsSessionVisible(sceneSession)) {
+                continue;
+            }
+            UpdateGestureBackEnabled(persistentId, true);
+        }
+    };
+    taskScheduler_->PostAsyncTask(task, "UpdateWindowMode");
+    return ret;
 }
 
 #ifdef SECURITY_COMPONENT_MANAGER_ENABLE
@@ -7706,6 +7732,8 @@ void SceneSessionManager::UpdateNormalSessionAvoidArea(
 {
     bool ret = true;
     if (sceneSession == nullptr || !IsSessionVisibleForeground(sceneSession)) {
+        TLOGI(WmsLogTag::WMS_IMMS, "id: %{public}u, isVisible: %{public}u, sessionState: %{public}u",
+            persistentId, sceneSession->IsVisible(), sceneSession->GetSessionState());
         needUpdate = false;
         return;
     }
@@ -7776,6 +7804,53 @@ void SceneSessionManager::UpdateAvoidArea(const int32_t persistentId)
         return;
     };
     taskScheduler_->PostAsyncTask(task, "UpdateAvoidArea:PID:" + std::to_string(persistentId));
+    return;
+}
+
+void SceneSessionManager::UpdateGestureBackEnabled(const int32_t persistentId, bool isConnect)
+{
+    auto task = [this, persistentId, isConnect]() {
+        auto sceneSession = GetSceneSession(persistentId);
+        if (sceneSession == nullptr) {
+            TLOGD(WmsLogTag::WMS_IMMS, "sceneSession is nullptr.");
+            return;
+        }
+        if (!isConnect) {
+            needEnableGestureBack_ = true;
+            UpdateGestureBackEnableStatus(true);
+            sceneSession->SetGestureBackEnable(true);
+            sceneSession->SetGestureBackEnableFlag(false);
+            gestureBackEnableListenerSessionSet_.erase(persistentId);
+            return;
+        }
+        auto needUpdate = sceneSession->GetGestureBackEnableFlag();
+        if (needUpdate) {
+            gestureBackEnableListenerSessionSet_.insert(persistentId);
+        } else {
+            gestureBackEnableListenerSessionSet_.erase(persistentId);
+            return;
+        }
+        
+        NotifyWindowInfoChange(persistentId, WindowUpdateType::WINDOW_UPDATE_BOUNDS);
+
+        if (sceneSession->GetWindowType() != WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
+            sceneSession->GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN ||
+            (sceneSession->GetSessionState() != SessionState::STATE_FOREGROUND &&
+            sceneSession->GetSessionState() != SessionState::STATE_ACTIVE) ||
+            enterRecent_.load() || persistentId != GetFocusedSessionId()) {
+            needEnableGestureBack_ = true;
+        } else {
+            auto enable = sceneSession->GetGestureBackEnabled();
+            needEnableGestureBack_ = enable;
+        }
+        if (needEnableGestureBack_ == lastEnableGestureBack_) {
+            return;
+        }
+        lastEnableGestureBack_ = needEnableGestureBack_;
+        UpdateGestureBackEnableStatus(needEnableGestureBack_);
+        return;
+    };
+    taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabled:PID:" + std::to_string(persistentId));
     return;
 }
 
@@ -9967,6 +10042,16 @@ WSError SceneSessionManager::NotifyEnterRecentTask(bool enterRecent)
     enterRecent_.store(enterRecent);
     SetSystemAnimatedScenes(enterRecent ?
         SystemAnimatedSceneType::SCENE_ENTER_RECENTS : SystemAnimatedSceneType::SCENE_EXIT_RECENTS);
+    auto task = [this]() {
+        for (auto persistentId : gestureBackEnableListenerSessionSet_) {
+            auto sceneSession = GetSceneSession(persistentId);
+            if (sceneSession == nullptr || !IsSessionVisible(sceneSession)) {
+                continue;
+            }
+            UpdateGestureBackEnabled(persistentId, true);
+        }
+    };
+    taskScheduler_->PostAsyncTask(task, "Exit enterRecent");
     return WSError::WS_OK;
 }
 
@@ -10362,5 +10447,27 @@ WMError SceneSessionManager::GetCurrentPiPWindowInfo(std::string& bundleName)
     }
     TLOGW(WmsLogTag::WMS_PIP, "no PiP window");
     return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::UpdateGestureBackEnableStatus(bool enable)
+{
+    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+        TLOGI(WmsLogTag::WMS_IMMS, "permission denied!");
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
+    std::string callerBundleName = SessionPermission::GetCallingBundleName();
+    TLOGD(WmsLogTag::WMS_IMMS, "enable:%{public}d name:%{public}s", enable, callerBundleName.c_str());
+    auto task = [this, enable, bundleName = std::move(callerBundleName)]() {
+        SessionManagerAgentController::GetInstance().NotifyGestureNavigationEnabledResult(enable);
+        if (!gestureNavigationEnabledChangeFunc_) {
+            TLOGI(WmsLogTag::WMS_IMMS, "callback func is null");
+            return WMError::WM_OK;
+        }
+        if (gestureNavigationEnabledChangeFunc_) {
+            gestureNavigationEnabledChangeFunc_(enable, bundleName, GestureBackType::GESTURE_SIDE);
+        }
+        return WMError::WM_OK;
+    };
+    return taskScheduler_->PostSyncTask(task, "UpdateGestureBackEnableStatus");
 }
 } // namespace OHOS::Rosen

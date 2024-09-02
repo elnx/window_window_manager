@@ -170,6 +170,8 @@ public:
     uint32_t GetStatusBarHeight() override;
     void NotifySessionFullScreen(bool fullScreen) override;
     WMError GetWindowStatus(WindowStatus& windowStatus) override;
+    virtual WMError SetGestureBackEnabled(bool enable) override;
+    virtual bool GetGestureBackEnabled() const override;
 
 protected:
     void DestroySubWindow();
@@ -231,6 +233,7 @@ private:
     std::atomic<bool> isDefaultDensityEnabled_ = false;
     std::atomic<uint32_t> getAvoidAreaCnt_ = 0;
     bool enableImmersiveMode_ = false;
+    bool enableGestureBack_ = false;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
 
     /*
