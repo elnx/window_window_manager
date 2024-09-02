@@ -36,6 +36,10 @@ int32_t SnapshotStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
         case TRANS_ID_GET_SNAPSHOT : {
             AAFwk::Snapshot snapshot_;
             sptr<IRemoteObject> abilityObject = data.ReadRemoteObject();
+            if (abilityObject == nullptr) {
+                TLOGE(WmsLogTag::DEFAULT, "Read remote Object failed");
+                return ERR_INVALID_DATA;
+            }
             int32_t ret = GetSnapshot(abilityObject, snapshot_);
             if (snapshot_.GetPixelMap() == nullptr) {
                 reply.WriteParcelable(nullptr);
