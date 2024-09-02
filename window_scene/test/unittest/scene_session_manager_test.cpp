@@ -58,10 +58,6 @@ private:
 
 sptr<SceneSessionManager> SceneSessionManagerTest::ssm_ = nullptr;
 
-void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
-{
-}
-
 void ProcessStatusBarEnabledChangeFuncTest(bool enable)
 {
 }

@@ -3917,7 +3917,7 @@ void SceneSessionManager::NotifySessionForCallback(const sptr<SceneSession>& sce
 
 void SceneSessionManager::NotifyWindowInfoChangeFromSession(int32_t persistentId)
 {
-    WLOGFD("NotifyWindowInfoChange, persistentId = %{public}d", persistentId);
+    WLOGFD("persistentId = %{public}d", persistentId);
     sptr<SceneSession> sceneSession = GetSceneSession(persistentId);
     if (sceneSession == nullptr) {
         WLOGFE("sceneSession nullptr");
@@ -5111,11 +5111,6 @@ void SceneSessionManager::DeleteStateDetectTask()
 bool SceneSessionManager::IsScreenLocked() const
 {
     return isScreenLocked_;
-}
-
-void SceneSessionManager::RegisterWindowChanged(const WindowChangedFunc& func)
-{
-    WindowChangedFunc_ = func;
 }
 
 bool SceneSessionManager::JudgeNeedNotifyPrivacyInfo(DisplayId displayId,
@@ -6921,43 +6916,20 @@ WMError SceneSessionManager::GetUnreliableWindowInfo(int32_t windowId,
 
 void SceneSessionManager::NotifyWindowInfoChange(int32_t persistentId, WindowUpdateType type)
 {
-    WLOGFD("NotifyWindowInfoChange, persistentId = %{public}d, updateType = %{public}d", persistentId, type);
-    sptr<SceneSession> sceneSession = GetSceneSession(persistentId);
-    if (sceneSession == nullptr) {
-        WLOGFE("NotifyWindowInfoChange sceneSession nullptr!");
-        return;
-    }
-    wptr<SceneSession> weakSceneSession(sceneSession);
+    WLOGFD("persistentId = %{public}d, updateType = %{public}d", persistentId, type);
     if (processingFlushUIParams_.load()) {
         TLOGD(WmsLogTag::WMS_PIPELINE, "Processing flush, notify later.");
-        auto task = [this, weakSceneSession, type]() {
-            auto sceneSession = weakSceneSession.promote();
-            if (WindowChangedFunc_ != nullptr && sceneSession != nullptr &&
-                sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
-                WindowChangedFunc_(sceneSession->GetPersistentId(), type);
-            }
-        };
-        taskScheduler_->PostAsyncTask(task, "WindowChangeFunc:id:" + std::to_string(persistentId));
         return;
     }
-    auto task = [this, weakSceneSession, type]() {
-        auto sceneSession = weakSceneSession.promote();
-        NotifyAllAccessibilityInfo();
-        if (WindowChangedFunc_ != nullptr && sceneSession != nullptr &&
-            sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
-            WindowChangedFunc_(sceneSession->GetPersistentId(), type);
-        }
-    };
-    taskScheduler_->PostAsyncTask(task, "NotifyWindowInfoChange:PID:" + std::to_string(persistentId));
 
-    auto notifySceneInputTask = [weakSceneSession, type]() {
-        auto sceneSession = weakSceneSession.promote();
-        if (sceneSession == nullptr) {
-            return;
+    auto task = [this, persistentId, type] {
+        NotifyAllAccessibilityInfo();
+
+        if (auto sceneSession = GetSceneSession(persistentId)) {
+            SceneInputManager::GetInstance().NotifyWindowInfoChange(sceneSession, type);
         }
-        SceneInputManager::GetInstance().NotifyWindowInfoChange(sceneSession, type);
     };
-    taskScheduler_->PostAsyncTask(notifySceneInputTask);
+    taskScheduler_->PostAsyncTask(task, "NotifyWindowInfoChange:id:" + std::to_string(persistentId));
 }
 
 bool SceneSessionManager::FillWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos,

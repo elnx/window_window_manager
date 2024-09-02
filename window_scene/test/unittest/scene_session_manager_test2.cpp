@@ -96,10 +96,6 @@ ProcessStatusBarEnabledChangeFunc SceneSessionManagerTest2::statusBarEnabledCall
     statusBarEnabled_ = enable;
 };
 
-void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
-{
-}
-
 void ProcessStatusBarEnabledChangeFuncTest(bool enable)
 {
 }

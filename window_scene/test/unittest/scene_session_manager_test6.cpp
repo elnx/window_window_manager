@@ -60,10 +60,6 @@ ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest6::callbackFunc
     gestureNavigationEnabled_ = enable;
 };
 
-void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
-{
-}
-
 void ProcessStatusBarEnabledChangeFuncTest(bool enable)
 {
 }
@@ -1121,8 +1117,6 @@ HWTEST_F(SceneSessionManagerTest6, SendTouchEvent, Function | SmallTest | Level3
     ASSERT_NE(nullptr, ssm_);
     ret = ssm_->SendTouchEvent(pointerEvent, 0);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, ret);
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->RegisterWindowChanged(WindowChangedFuncTest);
 }
 
 /**
