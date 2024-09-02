@@ -121,7 +121,8 @@ HWTEST_F(InputWindowMonitorTest, UpdateDisplayInfo02, Function | SmallTest | Lev
  */
 HWTEST_F(InputWindowMonitorTest, TransformWindowRects, Function | SmallTest | Level2)
 {
-    sptr<WindowNode> windowNode = new WindowNode();
+    sptr<WindowProperty> property = sptr<WindowProperty>::MakeSptr();
+    sptr<WindowNode> windowNode = new WindowNode(property);
     Rect areaRect;
     std::vector<Rect> touchHotAreas;
     std::vector<Rect> pointerHotAreas;
