@@ -3796,5 +3796,38 @@ WMError WindowSceneSessionImpl::GetWindowStatus(WindowStatus& windowStatus)
     TLOGD(WmsLogTag::DEFAULT, "Id:%{public}u, WindowStatus:%{public}u", GetWindowId(), windowStatus);
     return WMError::WM_OK;
 }
+
+WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
+{
+    TLOGD(WmsLogTag::WMS_IMMS, "id: %{public}u, enable: %{public}u", GetWindowId(), enable);
+    if (property_ == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "property is null, WinId:%{public}u", GetWindowId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    if (!WindowHelper::IsWindowModeSupported(property_->GetModeSupportInfo(), WindowMode::WINDOW_MODE_FULLSCREEN)) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    const WindowType curWindowType = GetType();
+    if (!WindowHelper::IsMainWindow(curWindowType)) {
+        TLOGI(WmsLogTag::WMS_IMMS, "only main window support");
+        return WMError::WM_OK;
+    }
+ 
+    enableGestureBack_ = enable;
+    if (windowSystemConfig_.uiType_ == "pc") {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
+    return hostSession->SetGestureBackEnabled(enable);
+}
+ 
+bool WindowSceneSessionImpl::GetGestureBackEnabled() const
+{
+    TLOGD(WmsLogTag::WMS_IMMS, "id: %{public}u, GetGestureBackEnabled = %{public}u",
+        GetWindowId(), enableGestureBack_);
+    return enableGestureBack_;
+}
+
 } // namespace Rosen
 } // namespace OHOS

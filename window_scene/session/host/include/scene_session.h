@@ -81,6 +81,7 @@ using SetSkipSelfWhenShowOnVirtualScreenCallback = std::function<void(uint64_t s
 using NotifyForceSplitFunc = std::function<AppForceLandscapeConfig(const std::string& bundleName)>;
 using UpdatePrivateStateAndNotifyFunc = std::function<void(int32_t persistentId)>;
 using PiPStateChangeCallback = std::function<void(const std::string& bundleName, bool isForeground)>;
+using UpdateGestureBackEnabledCallback = std::function<void(const int32_t& persistentId, bool isConnect)>;
 class SceneSession : public Session {
 public:
     friend class HidumpController;
@@ -101,6 +102,7 @@ public:
         CameraSessionChangeCallback onCameraSessionChange_;
         SetSkipSelfWhenShowOnVirtualScreenCallback onSetSkipSelfWhenShowOnVirtualScreen_;
         PiPStateChangeCallback onPiPStateChange_;
+        UpdateGestureBackEnabledCallback onUpdateGestureBackEnabled_;
     };
 
     // callback for notify SceneBoard
@@ -357,6 +359,11 @@ public:
     }
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) override;
+    WMError SetGestureBackEnabled(bool isEnabled) override;
+    void SetGestureBackEnable(bool enable);
+    bool GetGestureBackEnabled();
+    void SetGestureBackEnableFlag(bool enable);
+    bool GetGestureBackEnableFlag();
     void SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func);
 
     bool CheckGetAvoidAreaAvailable(AvoidAreaType type) override;
@@ -579,6 +586,10 @@ private:
      * Window ZOrder: PC
      */
     bool isPcScenePanel_ { false };
+
+    // Enable Gesture Back
+    bool isEnableGestureBack_ { true };
+    bool isEnableGestureBackFlag_ { false };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

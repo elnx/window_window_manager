@@ -2107,6 +2107,60 @@ HWTEST_F(SceneSessionManagerTest2, NotifyCreateToastSession, Function | SmallTes
     sptr<SceneSession> session = new (std::nothrow) SceneSession(Info, nullptr);
     ssm_->NotifyCreateToastSession(persistentId, session);
 }
+
+/**
+ * @tc.name: UpdateGestureBackEnableStatus
+ * @tc.desc: UpdateGestureBackEnableStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnableStatus, Function | SmallTest | Level3)
+{
+    ASSERT_NE(callbackFunc_, nullptr);
+
+    WMError result00 = ssm_->UpdateGestureBackEnableStatus(true);
+    ASSERT_EQ(result00, WMError::WM_OK);
+
+    ssm_->SetGestureNavigationEnabledChangeListener(callbackFunc_);
+    WMError result01 = ssm_->UpdateGestureBackEnableStatus(true);
+    ASSERT_EQ(result01, WMError::WM_OK);
+    sleep(WAIT_SLEEP_TIME);
+    ASSERT_EQ(gestureNavigationEnabled_, true);
+
+    WMError result02 = ssm_->UpdateGestureBackEnableStatus(false);
+    ASSERT_EQ(result02, WMError::WM_OK);
+    sleep(WAIT_SLEEP_TIME);
+    ASSERT_EQ(gestureNavigationEnabled_, false);
+
+    ssm_->SetGestureNavigationEnabledChangeListener(nullptr);
+    WMError result03 = ssm_->UpdateGestureBackEnableStatus(true);
+    ASSERT_EQ(result03, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UpdateGestureBackEnabled
+ * @tc.desc: UpdateGestureBackEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnabled, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->UpdateGestureBackEnabled(1, false);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest2";
+    sessionInfo.abilityName_ = "UpdateGestureBackEnabled";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession->property_);
+    sceneSession->isEnableGestureBack_ =false;
+    sceneSession->isEnableGestureBackFlag_ =true;
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    ssm_->SetFocusedSessionId(1);
+    ssm_->UpdateGestureBackEnabled(1, false);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    ssm_->UpdateGestureBackEnabled(1, false);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
