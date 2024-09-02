@@ -321,7 +321,7 @@ int WindowManagerService::Dump(int fd, const std::vector<std::u16string>& args)
 void WindowManagerService::LoadWindowParameter()
 {
     const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "HandsetSmartWindow");
-    if (multiWindowUIType == "HandsetSmartWindow") {
+    if (multiWindowUIType == "FreeFormMultiWindow") {
         systemConfig_.windowUIType_ = StartingWindow::windowUIType_ =
             WindowNodeContainer::windowUIType_ = WindowUIType::PHONE_WINDOW;
     } else if (multiWindowUIType == "FreeFormMultiWindow") {
