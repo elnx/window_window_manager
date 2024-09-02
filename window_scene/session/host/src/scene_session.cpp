@@ -254,6 +254,7 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             session->specificCallback_->onWindowInfoUpdate_(
                 persistentId, WindowUpdateType::WINDOW_UPDATE_ADDED);
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
+            session->specificCallback_->onUpdateGestureBackEnabled_(persistentId, true);
         } else {
             TLOGI(WmsLogTag::WMS_LIFE, "foreground specific callback does not take effect, callback function null");
         }
@@ -329,6 +330,7 @@ WSError SceneSession::BackgroundTask(const bool isSaveSnapshot)
             session->specificCallback_->onWindowInfoUpdate_(
                 session->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_REMOVED);
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
+            session->specificCallback_->onUpdateGestureBackEnabled_(session->GetPersistentId(), true);
         }
         return WSError::WS_OK;
     };
@@ -391,6 +393,9 @@ WSError SceneSession::DisconnectTask(bool isFromClient, bool isSaveSnapshot)
         session->isTerminating_ = false;
         if (session->specificCallback_ != nullptr) {
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
+            if (session->specificCallback_->onUpdateGestureBackEnabled_ != nullptr) {
+                session->specificCallback_->onUpdateGestureBackEnabled_(session->GetPersistentId(), false);
+            }
         }
         return WSError::WS_OK;
     },
@@ -3058,6 +3063,52 @@ WMError SceneSession::UpdateSessionPropertyByAction(const sptr<WindowSessionProp
         return WMError::WM_OK;
     }
     return PostSyncTask(task, "UpdateProperty");
+}
+
+WMError SceneSession::SetGestureBackEnabled(bool isEnabled)
+{
+    auto task = [weakThis = wptr(this), isEnabled] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_IMMS, "session is null");
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        if (session->isEnableGestureBack_ == isEnabled) {
+            TLOGD(WmsLogTag::WMS_IMMS, "isEnabled equals last");
+            return WMError::WM_OK;
+        }
+        int32_t persistentId = session->GetPersistentId();
+        if (session->specificCallback_ != nullptr &&
+            session->specificCallback_->onUpdateGestureBackEnabled_ != nullptr) {
+            session->isEnableGestureBack_ = isEnabled;
+            session->isEnableGestureBackFlag_ = true;
+            TLOGI(WmsLogTag::WMS_IMMS, "id: %{public}d, isEnabled: %{public}d", session->GetPersistentId(), isEnabled);
+            session->specificCallback_->onUpdateGestureBackEnabled_(persistentId, true);
+            return WMError::WM_OK;
+        }
+        return WMError::WM_ERROR_NULLPTR;
+    };
+    return PostSyncTask(task, "SetGestureBackEnabled");
+}
+
+void SceneSession::SetGestureBackEnable(bool enable)
+{
+    isEnableGestureBack_ = enable;
+}
+
+bool SceneSession::GetGestureBackEnabled()
+{
+    return isEnableGestureBack_;
+}
+
+void SceneSession::SetGestureBackEnableFlag(bool enable)
+{
+    isEnableGestureBackFlag_ = enable;
+}
+
+bool SceneSession::GetGestureBackEnableFlag()
+{
+    return isEnableGestureBackFlag_;
 }
 
 void SceneSession::SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func)
