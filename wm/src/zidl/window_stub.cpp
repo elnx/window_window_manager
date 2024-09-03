@@ -118,7 +118,6 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             } else {
                 UpdateOccupiedAreaChangeInfo(info);
             }
-
             break;
         }
         case WindowMessage::TRANS_ID_UPDATE_OCCUPIED_AREA_AND_RECT: {
@@ -127,8 +126,21 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
                 WLOGFE("OccupiedAreaChangeInfo is null");
                 return ERR_INVALID_DATA;
             }
-            struct Rect rect { data.ReadInt32(), data.ReadInt32(), data.ReadUint32(), data.ReadUint32() };
-            bool hasRSTransaction = data.ReadBool();
+            int32_t posX = 0;
+            int32_t posY = 0;
+            uint32_t width = 0;
+            uint32_t height = 0;
+            if (!data.ReadInt32(posX) || !data.ReadInt32(posY) ||
+                !data.ReadUint32(width) || !data.ReadUint32(height)) {
+                WLOGFE("Rect value read failed.");
+                return ERR_INVALID_DATA;
+            }
+            struct Rect rect { posX, posY, width, height };
+            bool hasRSTransaction = true;
+            if (!data.ReadBool(hasRSTransaction)) {
+                WLOGFE("hasRSTransaction value read failed.");
+                return ERR_INVALID_DATA;
+            }
             if (hasRSTransaction) {
                 auto rsTransaction = data.ReadParcelable<RSTransaction>();
                 if (!rsTransaction) {
@@ -140,7 +152,6 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             } else {
                 UpdateOccupiedAreaAndRect(info, rect);
             }
-
             break;
         }
         case WindowMessage::TRANS_ID_UPDATE_ACTIVE_STATUS: {
