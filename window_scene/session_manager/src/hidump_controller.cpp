@@ -222,7 +222,7 @@ void HidumpController::DumpLayoutParam(
         << session->GetZOrder() << "|"
         << std::setprecision(precision) << session->GetAspectRatio() << "|"
         << std::setprecision(precision) << session->GetFloatingScale() << "|"
-        << session->IsDirtyWindow() << "|"
+        << session->isDirty_ << "|"
         << property->GetDragEnabled() << "|"
         << property->GetRaiseEnabled() << "|"
         << std::endl
@@ -307,7 +307,7 @@ void HidumpController::DumpKeyboardParam(
     oss << "Keyboard:"
         << std::endl
         << session->GetSCBKeepKeyboardFlag() << "|"
-        << session->IsSystemInput() << "|"
+        << session->sessionInfo_.isSystemInput_ << "|"
         << static_cast<uint32_t>(property->sessionGravity_) << "|"
         << property->sessionGravitySizePercent_ << "|"
         << property->GetKeepKeyboardFlag() << "|"
@@ -502,7 +502,7 @@ void HidumpController::DumpVisibleParamList(std::ostringstream& oss)
 void HidumpController::DumpVisibleParam(std::ostringstream& oss, sptr<SceneSession> session)
 {
     oss << "Visible: "
-        << session->GetRSVisible() << "|"
+        << session->GetVisible() << "|"
         << static_cast<uint32_t>(session->GetVisibilityState()) << "|"
         << std::endl;
 }
