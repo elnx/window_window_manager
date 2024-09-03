@@ -545,7 +545,6 @@ int SceneSessionManagerStub::HandleDumpSessionWithId(MessageParcel& data, Messag
 int SceneSessionManagerStub::HandleTerminateSessionNew(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD("run HandleTerminateSessionNew");
-    TLOGD("run HandleTerminateSessionNew");
     sptr<AAFwk::SessionInfo> abilitySessionInfo = data.ReadParcelable<AAFwk::SessionInfo>();
     if (abilitySessionInfo == nullptr) {
         WLOGFE("abilitySessionInfo is null");
