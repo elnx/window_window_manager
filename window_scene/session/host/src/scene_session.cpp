@@ -4448,7 +4448,7 @@ void SceneSession::UnregisterSessionChangeListeners()
         auto session = weakThis.promote();
         if (session == nullptr) {
             WLOGFE("UnregisterSessionChangeListeners session is null");
-            return;
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         if (session->sessionChangeCallback_) {
             session->sessionChangeCallback_->onBindDialogTarget_ = nullptr;
@@ -4471,6 +4471,7 @@ void SceneSession::UnregisterSessionChangeListeners()
             session->sessionChangeCallback_->onLayoutFullScreenChangeFunc_ = nullptr;
         }
         session->Session::UnregisterSessionChangeListeners();
+        return WSError::WS_OK;
     };
     PostSyncTask(task, "UnregisterSessionChangeListeners");
 }
