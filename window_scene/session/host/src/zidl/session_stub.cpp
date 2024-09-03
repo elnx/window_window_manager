@@ -233,7 +233,12 @@ int SessionStub::HandleHide(MessageParcel& data, MessageParcel& reply)
 int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD("Connect!");
+    TLOGD("Connect!");
     sptr<IRemoteObject> sessionStageObject = data.ReadRemoteObject();
+    if (sessionStageObject == nullptr) {
+        TLOGE("Read sessionStageObject failed, nullptr returned.");
+        return ERR_INVALID_DATA;
+    }
     if (sessionStageObject == nullptr) {
         TLOGE("Read sessionStageObject failed, nullptr returned.");
         return ERR_INVALID_DATA;
@@ -244,9 +249,14 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         TLOGE("Read eventChannelObject failed, nullptr returned.");
         return ERR_INVALID_DATA;
     }
+    if (eventChannelObject == nullptr) {
+        TLOGE("Read eventChannelObject failed, nullptr returned.");
+        return ERR_INVALID_DATA;
+    }
     sptr<IWindowEventChannel> eventChannel = iface_cast<IWindowEventChannel>(eventChannelObject);
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
     if (sessionStage == nullptr || eventChannel == nullptr || surfaceNode == nullptr) {
+        TLOGE("Failed to read scene session stage object or event channel object!");
         TLOGE("Failed to read scene session stage object or event channel object!");
         return ERR_INVALID_DATA;
     }
@@ -261,6 +271,7 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         property = data.ReadStrongParcelable<WindowSessionProperty>();
         if (property == nullptr) {
             TLOGE("Failed to read WindowSessionPropertyl, nullptr returned.");
+            TLOGE("Failed to read WindowSessionPropertyl, nullptr returned.");
             return ERR_INVALID_DATA;
         }
     } else {
@@ -272,10 +283,16 @@ int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
         token = data.ReadRemoteObject();
         if (token == nullptr) {
             TLOGE("Failed to read token, nullptr returned.");
+            TLOGE("Failed to read token, nullptr returned.");
             return ERR_INVALID_DATA;
         }
     } else {
         WLOGI("accept token is nullptr");
+    }
+    std::string identityToken = "";
+    if (!data.ReadString(identityToken)) {
+        TLOGE("Read identityToken failed.");
+        return ERR_INVALID_DATA;
     }
     std::string identityToken = "";
     if (!data.ReadString(identityToken)) {
@@ -388,6 +405,25 @@ int SessionStub::HandleTerminateSession(MessageParcel& data, MessageParcel& repl
         return ERR_INVALID_VALUE;
     }
     abilitySessionInfo->resultCode = resultCode_;
+    bool hasCallerToken = false;
+    if (!data.ReadBool(hasCallerToken)) {
+        TLOGE("Read hasCallerToken failed.");
+        return ERR_INVALID_VALUE;
+    }
+    if (hasCallerToken) {
+        auto callerToken_ = data.ReadRemoteObject();
+        if (callerToken_ == nullptr) {
+            TLOGE("Read callerToken failed, nullptr returned.");
+            return ERR_INVALID_DATA;
+        }
+        abilitySessionInfo->callerToken = callerToken_;
+    }
+    int32_t resultCode_ = 0;
+    if (!data.ReadInt32(resultCode_)) {
+        TLOGE("Read resultCode failed.");
+        return ERR_INVALID_VALUE;
+    }
+    abilitySessionInfo->resultCode = resultCode_;
     WSError errCode = TerminateSession(abilitySessionInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -395,6 +431,7 @@ int SessionStub::HandleTerminateSession(MessageParcel& data, MessageParcel& repl
 
 int SessionStub::HandleSessionException(MessageParcel& data, MessageParcel& reply)
 {
+    TLOGD("run HandleSessionException");
     TLOGD("run HandleSessionException");
     std::shared_ptr<AAFwk::Want> localWant(data.ReadParcelable<AAFwk::Want>());
     if (localWant == nullptr) {
@@ -448,6 +485,7 @@ int SessionStub::HandleSessionException(MessageParcel& data, MessageParcel& repl
 int SessionStub::HandleChangeSessionVisibilityWithStatusBar(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD("HandleChangeSessionVisibilityWithStatusBar");
+    TLOGD("HandleChangeSessionVisibilityWithStatusBar");
     sptr<AAFwk::Want> localWant = data.ReadParcelable<AAFwk::Want>();
     if (localWant == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "localWant is nullptr");
@@ -455,6 +493,46 @@ int SessionStub::HandleChangeSessionVisibilityWithStatusBar(MessageParcel& data,
     }
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     abilitySessionInfo->want = *localWant;
+    int32_t requestCode_ = 0;
+    if (!data.ReadInt32(requestCode_)) {
+        TLOGE("Read requestCode failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int32_t persistentId_ = 0;
+    if (!data.ReadInt32(persistentId_)) {
+        TLOGE("Read persistentId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int32_t state_ = 0;
+    if (!data.ReadInt32(state_)) {
+        TLOGE("Read state failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int64_t uiAbilityId_ = 0;
+    if (!data.ReadInt64(uiAbilityId_)) {
+        TLOGE("Read uiAbilityId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    uint32_t callingTokenId_ = 0;
+    if (!data.ReadUint32(callingTokenId_)) {
+        TLOGE("Read callingTokenId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    bool reuse_ = 0;
+    if (!data.ReadBool(reuse_)) {
+        TLOGE("Read reuse failed.");
+        return ERR_INVALID_VALUE;
+    }
+    auto processOptions = data.ReadParcelable<AAFwk::ProcessOptions>();
+    if (processOptions == nullptr) {
+        TLOGE("Read processOptions failed.");
+    }
+    abilitySessionInfo->requestCode = requestCode_;
+    abilitySessionInfo->persistentId = persistentId_;
+    abilitySessionInfo->state = static_cast<AAFwk::CallToState>(state_);
+    abilitySessionInfo->uiAbilityId = uiAbilityId_;
+    abilitySessionInfo->callingTokenId = callingTokenId_;
+    abilitySessionInfo->reuse = reuse_;
     int32_t requestCode_ = 0;
     if (!data.ReadInt32(requestCode_)) {
         TLOGE("Read requestCode failed.");
@@ -534,6 +612,7 @@ int SessionStub::HandleChangeSessionVisibilityWithStatusBar(MessageParcel& data,
 
 int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParcel& reply)
 {
+    TLOGD("PendingSessionActivation!");
     TLOGD("PendingSessionActivation!");
     sptr<AAFwk::Want> localWant = data.ReadParcelable<AAFwk::Want>();
     if (localWant == nullptr) {
