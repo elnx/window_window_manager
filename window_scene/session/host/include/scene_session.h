@@ -359,6 +359,8 @@ public:
     {
         return systemConfig_.freeMultiWindowSupport_ && systemConfig_.freeMultiWindowEnable_;
     }
+    bool IsPcOrPadEnableActivation() const;
+    void UnregisterSessionChangeListeners() override;
 
 protected:
     void NotifySessionRectChange(const WSRect& rect, const SizeChangeReason& reason = SizeChangeReason::UNDEFINED);
