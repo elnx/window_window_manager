@@ -643,7 +643,7 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
             screenWidth : rect.width_);
         newWinRect.height_ = static_cast<int32_t>(rect.height_);
         newWinRect.posX_ = (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) ? 0 : rect.posX_;
-        newWinRect.posY_ = static_cast<int32_t>(screenHeight) - rect.height_;
+        newWinRect.posY_ = static_cast<int32_t>(screenHeight) - static_cast<int32_t>(rect.height_);
         newRequestRect= newWinRect;
     } else if (rect.width_ > 0 && rect.height_ > 0) {
         newWinRect = SessionHelper::TransferToWSRect(rect);
