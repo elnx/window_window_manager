@@ -7812,8 +7812,6 @@ void SceneSessionManager::UpdateGestureBackEnabled(const int32_t persistentId, b
         if (!isConnect) {
             needEnableGestureBack_ = true;
             UpdateGestureBackEnableStatus(true);
-            sceneSession->SetGestureBackEnable(true);
-            sceneSession->SetGestureBackEnableFlag(false);
             gestureBackEnableListenerSessionSet_.erase(persistentId);
             return;
         }
@@ -7824,20 +7822,16 @@ void SceneSessionManager::UpdateGestureBackEnabled(const int32_t persistentId, b
             gestureBackEnableListenerSessionSet_.erase(persistentId);
             return;
         }
-        
-        NotifyWindowInfoChange(persistentId, WindowUpdateType::WINDOW_UPDATE_BOUNDS);
-
+        auto needEnableGestureBack_ = sceneSession->GetGestureBackEnabled();
         if (sceneSession->GetWindowType() != WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
             sceneSession->GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN ||
             (sceneSession->GetSessionState() != SessionState::STATE_FOREGROUND &&
             sceneSession->GetSessionState() != SessionState::STATE_ACTIVE) ||
             enterRecent_.load() || persistentId != GetFocusedSessionId()) {
             needEnableGestureBack_ = true;
-        } else {
-            auto enable = sceneSession->GetGestureBackEnabled();
-            needEnableGestureBack_ = enable;
         }
         if (needEnableGestureBack_ == lastEnableGestureBack_) {
+            TLOGI(WmsLogTag::WMS_IMMS, "gestureback enable equals last.");
             return;
         }
         lastEnableGestureBack_ = needEnableGestureBack_;
@@ -10445,10 +10439,6 @@ WMError SceneSessionManager::GetCurrentPiPWindowInfo(std::string& bundleName)
 
 WMError SceneSessionManager::UpdateGestureBackEnableStatus(bool enable)
 {
-    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
-        TLOGI(WmsLogTag::WMS_IMMS, "permission denied!");
-        return WMError::WM_ERROR_NOT_SYSTEM_APP;
-    }
     std::string callerBundleName = SessionPermission::GetCallingBundleName();
     TLOGD(WmsLogTag::WMS_IMMS, "enable:%{public}d name:%{public}s", enable, callerBundleName.c_str());
     auto task = [this, enable, bundleName = std::move(callerBundleName)]() {

@@ -81,7 +81,7 @@ using SetSkipSelfWhenShowOnVirtualScreenCallback = std::function<void(uint64_t s
 using NotifyForceSplitFunc = std::function<AppForceLandscapeConfig(const std::string& bundleName)>;
 using UpdatePrivateStateAndNotifyFunc = std::function<void(int32_t persistentId)>;
 using PiPStateChangeCallback = std::function<void(const std::string& bundleName, bool isForeground)>;
-using UpdateGestureBackEnabledCallback = std::function<void(const int32_t& persistentId, bool isConnect)>;
+using UpdateGestureBackEnabledCallback = std::function<void(const int32_t persistentId, bool isConnect)>;
 class SceneSession : public Session {
 public:
     friend class HidumpController;
@@ -359,10 +359,7 @@ public:
     }
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) override;
-    WMError SetGestureBackEnabled(bool isEnabled) override;
-    void SetGestureBackEnable(bool enable);
     bool GetGestureBackEnabled();
-    void SetGestureBackEnableFlag(bool enable);
     bool GetGestureBackEnableFlag();
     void SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func);
 
@@ -446,7 +443,7 @@ private:
     void GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) const;
     void HandleStyleEvent(MMI::WindowArea area) override;
     WSError HandleEnterWinwdowArea(int32_t windowX, int32_t windowY);
-
+    WMError SetGestureBackEnabled(bool isEnabled) override;
     // session lifecycle funcs
     WSError ForegroundTask(const sptr<WindowSessionProperty>& property);
 
