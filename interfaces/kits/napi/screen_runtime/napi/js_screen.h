@@ -45,6 +45,8 @@ private:
     napi_value OnSetDensityDpi(napi_env env, napi_callback_info info);
     void NapiSendDmsEvent(napi_env env, std::function<void()> asyncTask,
         std::unique_ptr<AbilityRuntime::NapiAsyncTask>& napiAsyncTask);
+    std::unique_ptr<AbilityRuntime::NapiAsyncTask> CreateEmptyAsyncTask(napi_env env,
+        napi_value lastParam, napi_value* result);
 };
 }  // namespace Rosen
 }  // namespace OHOS

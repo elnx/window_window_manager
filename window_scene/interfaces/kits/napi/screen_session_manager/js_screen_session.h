@@ -16,6 +16,7 @@
 #ifndef OHOS_WINDOW_SCENE_JS_SCREEN_SESSION_H
 #define OHOS_WINDOW_SCENE_JS_SCREEN_SESSION_H
 
+#include <js_runtime_utils.h>
 #include <map>
 
 #include <native_engine/native_engine.h>
@@ -57,6 +58,8 @@ private:
     void OnScreenRotationLockedChange(bool isLocked, ScreenId screenId) override;
     void OnScreenDensityChange();
     void OnScreenExtandChange(ScreenId mainScreenId, ScreenId extandScreenId) override;
+    std::unique_ptr<AbilityRuntime::NapiAsyncTask> CreateEmptyAsyncTask(napi_env env,
+        napi_value lastParam, napi_value* result);
 
     napi_env env_;
     sptr<ScreenSession> screenSession_;
