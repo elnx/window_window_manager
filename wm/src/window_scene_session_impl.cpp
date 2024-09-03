@@ -2222,6 +2222,16 @@ WmErrorCode WindowSceneSessionImpl::StartMoveSystemWindow()
     }
 }
 
+WMError WindowSceneSessionImpl::GetStartMoveFlag()
+{
+   WLOGFI("id: %{public}d", GetPersistentId());
+   bool isMoving = false;
+   if (auto hostSession = GetHostSession()) {
+       hostSession->GetStartMoveFlag(isMoving);
+   }
+   return isMoving;
+}
+
 WMError WindowSceneSessionImpl::Close()
 {
     WLOGFI("id: %{public}d", GetPersistentId());

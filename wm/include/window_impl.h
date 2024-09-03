@@ -206,6 +206,7 @@ public:
     virtual WMError Recover() override;
     virtual WMError Close() override;
     virtual void StartMove() override;
+    virtual void GetStartMoveFlag() override;
     virtual WMError SetGlobalMaximizeMode(MaximizeMode mode) override;
     virtual MaximizeMode GetGlobalMaximizeMode() const override;
     virtual WMError SetImmersiveModeEnabledState(bool enable) override;
