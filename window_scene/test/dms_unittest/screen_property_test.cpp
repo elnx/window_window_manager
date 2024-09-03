@@ -388,6 +388,111 @@ HWTEST_F(ScreenPropertyTest, SetDensityInCurResolution, Function | SmallTest | L
     delete property;
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetDensityInCurResolution end";
 }
+
+/**
+ * @tc.name: CalcDefaultDisplayOrientation
+ * @tc.desc: normal function
+ * @tc.type:FUNC
+ */
+HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: CalcDefaultDisplayOrientation start";
+    ScreenProperty property;
+    property.bounds_.rect_.width_ = 1000;
+    property.bounds_.rect_.height_ = 2000;
+    property.CalcDefaultDisplayOrientation();
+    ASSERT_EQ(property.displayOrientation_, DisplayOrientation::PORTRAIT);
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: CalcDefaultDisplayOrientation end";
+}
+
+/**
+ * @tc.name: CalcDefaultDisplayOrientation02
+ * @tc.desc: normal function
+ * @tc.type:FUNC
+ */
+HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: CalcDefaultDisplayOrientation02 start";
+    ScreenProperty property;
+    property.bounds_.rect_.width_ = 2000;
+    property.bounds_.rect_.height_ = 1000;
+    property.CalcDefaultDisplayOrientation();
+    ASSERT_EQ(property.displayOrientation_, DisplayOrientation::LANDSCAPE);
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: CalcDefaultDisplayOrientation02 end";
+}
+
+/**
+ * @tc.name: CalcDefaultDisplayOrientation03
+ * @tc.desc: normal function
+ * @tc.type:FUNC
+ */
+HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation03, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: CalcDefaultDisplayOrientation03 start";
+    ScreenProperty property;
+    property.bounds_.rect_.width_ = 1000;
+    property.bounds_.rect_.height_ = 1000;
+    property.CalcDefaultDisplayOrientation();
+    ASSERT_EQ(property.displayOrientation_, DisplayOrientation::PORTRAIT);
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: CalcDefaultDisplayOrientation03 end";
+}
+
+/**
+ * @tc.name: SetOffset02
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetOffset02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOffset02 start";
+    ScreenProperty *property = new(std::nothrow) ScreenProperty();
+    int32_t maxOffsetX = INT32_MAX;
+    int32_t maxOffsetY = INT32_MAX;
+    property->SetOffset(maxOffsetX, maxOffsetY);
+    int32_t ret_x = property->GetOffsetX();
+    int32_t ret_y = property->GetOffsetY();
+    ASSERT_EQ(ret_x, maxOffsetX);
+    ASSERT_EQ(ret_y, maxOffsetY);
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOffset02 end";
+}
+
+/**
+ * @tc.name: SetOffset03
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetOffset03, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOffset03 start";
+    ScreenProperty *property = new(std::nothrow) ScreenProperty();
+    int32_t minOffsetX = INT32_MIN;
+    int32_t minOffsetY = INT32_MIN;
+    property->SetOffset(minOffsetX, minOffsetY);
+    int32_t ret_x = property->GetOffsetX();
+    int32_t ret_y = property->GetOffsetY();
+    ASSERT_EQ(ret_x, minOffsetX);
+    ASSERT_EQ(ret_y, minOffsetY);
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOffset03 end";
+}
+
+/**
+ * @tc.name: SetOffset04
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetOffset04, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOffset04 start";
+    ScreenProperty *property = new(std::nothrow) ScreenProperty();
+    int32_t negOffsetX = -1000;
+    int32_t negOffsetY = -2000;
+    property->SetOffset(negOffsetX, negOffsetY);
+    int32_t ret_x = property->GetOffsetX();
+    int32_t ret_y = property->GetOffsetY();
+    ASSERT_EQ(ret_x, negOffsetX);
+    ASSERT_EQ(ret_y, negOffsetY);
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetOffset04 end";
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
