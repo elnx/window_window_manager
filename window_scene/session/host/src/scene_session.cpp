@@ -4472,7 +4472,7 @@ void SceneSession::UnregisterSessionChangeListeners()
         }
         session->Session::UnregisterSessionChangeListeners();
     };
-    PostTask(task, "UnregisterSessionChangeListeners");
+    PostSyncTask(task, "UnregisterSessionChangeListeners");
 }
 
 void SceneSession::SetVisibilityChangedDetectFunc(const VisibilityChangedDetectFunc& func)
