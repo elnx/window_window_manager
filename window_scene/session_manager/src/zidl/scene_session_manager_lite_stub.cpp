@@ -129,13 +129,7 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
 int SceneSessionManagerLiteStub::HandleSetSessionLabel(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD("run HandleSetSessionLabel!");
-    TLOGD("run HandleSetSessionLabel!");
     sptr<IRemoteObject> token = data.ReadRemoteObject();
-    std::string label = "";
-    if (token == nullptr|| !data.ReadString(label)) {
-        TLOGE(WmsLogTag::WMS_LIFE,"token or label is nullptr");
-        return ERR_INVALID_DATA;
-    }
     std::string label = "";
     if (token == nullptr|| !data.ReadString(label)) {
         TLOGE(WmsLogTag::WMS_LIFE,"token or label is nullptr");
@@ -309,7 +303,6 @@ int SceneSessionManagerLiteStub::HandleGetSessionInfoByContinueSessionId(Message
 
 int SceneSessionManagerLiteStub::HandleTerminateSessionNew(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD("run HandleTerminateSessionNew");
     TLOGD("run HandleTerminateSessionNew");
     sptr<AAFwk::SessionInfo> abilitySessionInfo = data.ReadParcelable<AAFwk::SessionInfo>();
     if (abilitySessionInfo == nullptr) {
