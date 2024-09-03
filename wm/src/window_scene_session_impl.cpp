@@ -597,6 +597,10 @@ bool WindowSceneSessionImpl::HandlePointDownEvent(const std::shared_ptr<MMI::Poi
     bool isSystemDragEnabledType = WindowHelper::IsSystemWindow(windowType) && property_->GetDragEnabled();
     if (property_->GetWindowMode() == Rosen::WindowMode::WINDOW_MODE_FLOATING || isSystemDragEnabledType) {
         dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect);
+        if ((windowSystemConfig_.uiType_ == "pc" || IsFreeMultiWindowMode()) &&
+             sourceType != MMI::PointerEvent::SOURCE_TYPE_MOUSE) {
+             dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect, WINDOW_FRAME_WIDTH_TOUCH);
+        }   
     }
     TLOGD(WmsLogTag::WMS_EVENT, "dragType: %{public}d", dragType);
     bool isDecorDialog = windowType == WindowType::WINDOW_TYPE_DIALOG && property_->IsDecorEnable();
