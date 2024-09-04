@@ -348,9 +348,9 @@ HWTEST_F(SnapshotUtilsTest, Write11, Function | MediumTest | Level3)
         .height = 256,
         .stride = 256 * RGB565_PIXEL_BYTES,
         .format = Media::PixelFormat::RGB_565,
-        .data = new uint8_t
+        .data = new uint8_t[256 * RGB565_PIXEL_BYTES * 256 * RGB565_PIXEL_BYTES]
     };
-    ASSERT_TRUE(SnapShotUtils::WriteToJpeg(1, param));
+    ASSERT_TRUE(SnapShotUtils::WriteToJpeg(0, param));
 }
 
 /**
@@ -365,7 +365,7 @@ HWTEST_F(SnapshotUtilsTest, Write12, Function | MediumTest | Level3)
         .height = 256,
         .stride = 256 * RGB565_PIXEL_BYTES,
         .format = Media::PixelFormat::RGB_565,
-        .data = new uint8_t
+        .data = new uint8_t[256 * RGB565_PIXEL_BYTES * 256 * RGB565_PIXEL_BYTES]
     };
     ASSERT_TRUE(SnapShotUtils::WriteToJpeg(defaultFile_, param));
 }
@@ -549,6 +549,52 @@ HWTEST_F(SnapshotUtilsTest, ProcessDisplayId01, Function | SmallTest | Level3)
     ASSERT_EQ(true, SnapShotUtils::ProcessDisplayId(displayId, isDisplayIdSet));
     displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
     ASSERT_EQ(true, SnapShotUtils::ProcessDisplayId(displayId, isDisplayIdSet));
+}
+
+/**
+ * @tc.name: ProcessArgs001
+ * @tc.desc: ProcessArgs test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, ProcessArgs001, Function | SmallTest | Level3)
+{
+    constexpr int ARGC = 0;
+    int testArgc = ARGC;
+    char *testArgv[ARGC] = {};
+    CmdArguments cmdArguments;
+    cmdArguments.fileName = "";
+    SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
+}
+
+/**
+ * @tc.name: ProcessArgs002
+ * @tc.desc: ProcessArgs test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, ProcessArgs002, Function | SmallTest | Level3)
+{
+    constexpr int ARGC = 1;
+    int testArgc = ARGC;
+    char *testArgv[ARGC] = {(char *)"-m"};
+    CmdArguments cmdArguments;
+    cmdArguments.fileName = "";
+    SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
+}
+
+/**
+ * @tc.name: ProcessArgs003
+ * @tc.desc: ProcessArgs test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, ProcessArgs003, Function | SmallTest | Level3)
+{
+    constexpr int ARGC = 10;
+    int testArgc = ARGC;
+    char *testArgv[ARGC] = {(char *)"-i", (char *)"0", (char *)"-w", (char *)"64", (char *)"-h", (char *)"64",
+        (char *)"-f", (char *)"/data/local/tmp/snapshot_display_test.jpeg", (char *)"-t", (char *)"jpeg"};
+    CmdArguments cmdArguments;
+    cmdArguments.fileName = "";
+    SnapShotUtils::ProcessArgs(testArgc, testArgv, cmdArguments);
 }
 }
 } // namespace Rosen
