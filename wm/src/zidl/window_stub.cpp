@@ -235,7 +235,7 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             DumpInfo(params);
             break;
         }
-        case WindowMessage::TRANS_ID_NOTIFY_CLIENT_POINT_UP: {
+        case WindowMessage::TRANS_ID_NOTIFY_CLIENT_POINT_UP: { 
             auto pointerEvent = MMI::PointerEvent::Create();
             if (!pointerEvent || !pointerEvent->ReadFromParcel(data)) {
                 WLOGFE("Read Pointer Event failed");

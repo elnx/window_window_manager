@@ -435,7 +435,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
-        case WindowManagerMessage::TRANS_ID_DISPATCH_KEY_EVENT: {
+        case WindowManagerMessage::TRANS_ID_DISPATCH_KEY_EVENT: {  
             uint32_t windowId = 0;
             if (!data.ReadUint32(windowId)) {
                 TLOGE(WmsLogTag::WMS_EVENT, "Read failed!");
