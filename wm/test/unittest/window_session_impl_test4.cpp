@@ -1030,6 +1030,69 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible03, Function | SmallTest |
 }
 
 /**
+ * @tc.name: SetForceSplitEnable
+ * @tc.desc: SetForceSplitEnable Test
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest4, SetForceSplitEnable, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("SetForceSplitEnable");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    ASSERT_NE(window->property_, nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->SetForceSplitEnable(true);
+    ASSERT_NE(window->property_, nullptr);
+    window->uiContent_ = nullptr;
+    window->SetForceSplitEnable(false);
+    ASSERT_NE(window->property_, nullptr);
+}
+
+/**
+ * @tc.name: NotifyUIContentFocusStatus
+ * @tc.desc: NotifyUIContentFocusStatus Test
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest4, NotifyUIContentFocusStatus, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("NotifyUIContentFocusStatus");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    ASSERT_NE(window->property_, nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->NotifyUIContentFocusStatus();
+    ASSERT_NE(window->property_, nullptr);
+    window->uiContent_ = nullptr;
+    window->NotifyUIContentFocusStatus();
+    ASSERT_NE(window->property_, nullptr);
+}
+
+/**
+ * @tc.name: SetAPPWindowIcon
+ * @tc.desc: SetAPPWindowIcon Test
+ * @tc.type: FUNC
+*/
+HWTEST_F(WindowSessionImplTest4, SetAPPWindowIcon, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("SetAPPWindowIcon");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    ASSERT_NE(window->property_, nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    auto icon = std::make_shared<Media::PixelMap>();
+    ASSERT_EQ(window->SetAPPWindowIcon(icon), WMError::WM_OK);
+    window->uiContent_ = nullptr;
+    ASSERT_EQ(window->SetAPPWindowIcon(icon), WMError::WM_ERROR_NULLPTR);
+    icon = nullptr;
+    ASSERT_EQ(window->SetAPPWindowIcon(icon), WMError::WM_ERROR_NULLPTR);
+}
+
  * @tc.name: GetAppForceLandscapeConfig01
  * @tc.desc: GetAppForceLandscapeConfig
  * @tc.type: FUNC
