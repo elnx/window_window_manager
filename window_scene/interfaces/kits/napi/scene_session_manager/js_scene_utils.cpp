@@ -1347,6 +1347,7 @@ napi_value SessionTypeInit(napi_env env)
     return objValue;
 }
 
+
 struct AsyncInfo {
     napi_env env;
     napi_async_work work;
