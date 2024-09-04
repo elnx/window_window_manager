@@ -29,6 +29,7 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowS
 
 int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option)
 {
+    
     if (staticDestroyMonitor_.IsDestroyed()) {
         WLOGFE("Main thread finished, static data has been destroyed");
         return ERR_INVALID_STATE;
@@ -235,7 +236,7 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             DumpInfo(params);
             break;
         }
-        case WindowMessage::TRANS_ID_NOTIFY_CLIENT_POINT_UP: { 
+        case WindowMessage::TRANS_ID_NOTIFY_CLIENT_POINT_UP: {
             auto pointerEvent = MMI::PointerEvent::Create();
             if (!pointerEvent || !pointerEvent->ReadFromParcel(data)) {
                 WLOGFE("Read Pointer Event failed");
