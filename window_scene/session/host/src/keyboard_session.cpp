@@ -25,6 +25,7 @@
 
 namespace OHOS::Rosen {
 
+
 KeyboardSession::KeyboardSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback,
     const sptr<KeyboardSessionCallback>& keyboardCallback)
     : SystemSession(info, specificCallback)
