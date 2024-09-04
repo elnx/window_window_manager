@@ -544,14 +544,22 @@ int SceneSessionManagerStub::HandleDumpSessionWithId(MessageParcel& data, Messag
 
 int SceneSessionManagerStub::HandleTerminateSessionNew(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("run HandleTerminateSessionNew");
+    TLOGD(WmsLogTag::WMS_LIFE, "run HandleTerminateSessionNew");
     sptr<AAFwk::SessionInfo> abilitySessionInfo = data.ReadParcelable<AAFwk::SessionInfo>();
     if (abilitySessionInfo == nullptr) {
-        WLOGFE("abilitySessionInfo is null");
+        TLOGE(WmsLogTag::WMS_LIFE, "abilitySessionInfo is null");
         return ERR_INVALID_DATA;
     }
-    bool needStartCaller = data.ReadBool();
-    bool isFromBroker = data.ReadBool();
+    bool needStartCaller = false;
+    if (!data.ReadBool(needStartCaller)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "read needStartCaller failed.");
+        return ERR_INVALID_DATA;
+    }
+    bool isFromBroker = false;
+    if (!data.ReadBool(isFromBroker)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "read isFromBroker failed.");
+        return ERR_INVALID_DATA;
+    }
     WSError errCode = TerminateSessionNew(abilitySessionInfo, needStartCaller, isFromBroker);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -1000,6 +1008,7 @@ int SceneSessionManagerStub::HandleGetFreeMultiWindowEnableState(MessageParcel& 
 
 int SceneSessionManagerStub::HandleGetCallingWindowWindowStatus(MessageParcel&data, MessageParcel&reply)
 {
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "run HandleGetCallingWindowWindowStatus!");
     int32_t persistentId = data.ReadInt32();
     WindowStatus windowStatus = WindowStatus::WINDOW_STATUS_UNDEFINED;
     WMError ret = GetCallingWindowWindowStatus(persistentId, windowStatus);
@@ -1014,6 +1023,7 @@ int SceneSessionManagerStub::HandleGetCallingWindowWindowStatus(MessageParcel&da
 
 int SceneSessionManagerStub::HandleGetCallingWindowRect(MessageParcel&data, MessageParcel& reply)
 {
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "run HandleGetCallingWindowRect!");
     int32_t persistentId = data.ReadInt32();
     Rect rect = {0, 0, 0, 0};
     WMError ret = GetCallingWindowRect(persistentId, rect);

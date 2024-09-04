@@ -232,37 +232,54 @@ int SessionStub::HandleHide(MessageParcel& data, MessageParcel& reply)
 
 int SessionStub::HandleConnect(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("Connect!");
+    TLOGD(WmsLogTag::WMS_LIFE, "Connect!");
     sptr<IRemoteObject> sessionStageObject = data.ReadRemoteObject();
+    if (sessionStageObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read sessionStageObject failed, nullptr returned.");
+        return ERR_INVALID_DATA;
+    }
     sptr<ISessionStage> sessionStage = iface_cast<ISessionStage>(sessionStageObject);
     sptr<IRemoteObject> eventChannelObject = data.ReadRemoteObject();
+    if (eventChannelObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read eventChannelObject failed, nullptr returned.");
+        return ERR_INVALID_DATA;
+    }
     sptr<IWindowEventChannel> eventChannel = iface_cast<IWindowEventChannel>(eventChannelObject);
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
     if (sessionStage == nullptr || eventChannel == nullptr || surfaceNode == nullptr) {
-        WLOGFE("Failed to read scene session stage object or event channel object!");
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to read scene session stage object or event channel object!");
         return ERR_INVALID_DATA;
     }
 
     sptr<WindowSessionProperty> property = nullptr;
-    if (data.ReadBool()) {
+    bool hasWindowSessionProperty = false;
+    if (!data.ReadBool(hasWindowSessionProperty)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read hasWindowSessionProperty failed.");
+        return ERR_INVALID_DATA;
+    }
+    if (hasWindowSessionProperty) {
         property = data.ReadStrongParcelable<WindowSessionProperty>();
         if (property == nullptr) {
-            return ERR_INVALID_DATA;
+            TLOGW(WmsLogTag::WMS_LIFE, "Failed to read WindowSessionPropertyl, nullptr returned.");
         }
     } else {
-        WLOGFW("Property not exist!");
+        TLOGW(WmsLogTag::WMS_LIFE, "Property not exist!");
     }
 
     sptr<IRemoteObject> token = nullptr;
     if (property && property->GetTokenState()) {
         token = data.ReadRemoteObject();
         if (token == nullptr) {
-            return ERR_INVALID_DATA;
+            TLOGE(WmsLogTag::WMS_LIFE, "Failed to read token, nullptr returned.");
         }
     } else {
-        WLOGI("accept token is nullptr");
+        TLOGI(WmsLogTag::WMS_LIFE, "accept token is nullptr");
     }
-    std::string identityToken = data.ReadString();
+    std::string identityToken = "";
+    if (!data.ReadString(identityToken)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read identityToken failed.");
+        return ERR_INVALID_DATA;
+    }
     SystemSessionConfig systemConfig;
     WSError errCode = Connect(sessionStage, eventChannel, surfaceNode, systemConfig, property, token,
         identityToken);
@@ -315,12 +332,8 @@ int SessionStub::HandleDrawingCompleted(MessageParcel& data, MessageParcel& repl
 
 int SessionStub::HandleSessionEvent(MessageParcel& data, MessageParcel& reply)
 {
-    uint32_t eventId = 0;
-    if (!data.ReadUint32(eventId)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read eventId failed");
-        return ERR_INVALID_DATA;
-    }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "eventId: %{public}d", eventId);
+    uint32_t eventId = data.ReadUint32();
+    WLOGFD("HandleSessionEvent eventId: %{public}d", eventId);
     WSError errCode = OnSessionEvent(static_cast<SessionEvent>(eventId));
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -346,7 +359,7 @@ int SessionStub::HandleLayoutFullScreenChange(MessageParcel& data, MessageParcel
 
 int SessionStub::HandleTerminateSession(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("run HandleTerminateSession");
+    TLOGD(WmsLogTag::WMS_LIFE, "run HandleTerminateSession");
     std::shared_ptr<AAFwk::Want> localWant(data.ReadParcelable<AAFwk::Want>());
     if (localWant == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "localWant is nullptr");
@@ -354,10 +367,24 @@ int SessionStub::HandleTerminateSession(MessageParcel& data, MessageParcel& repl
     }
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     abilitySessionInfo->want = *localWant;
-    if (data.ReadBool()) {
-        abilitySessionInfo->callerToken = data.ReadRemoteObject();
+    bool hasCallerToken = false;
+    if (!data.ReadBool(hasCallerToken)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read hasCallerToken failed.");
+        return ERR_INVALID_VALUE;
     }
-    abilitySessionInfo->resultCode = data.ReadInt32();
+    if (hasCallerToken) {
+        auto callerToken = data.ReadRemoteObject();
+        if (callerToken == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Read callerToken failed, nullptr returned.");
+        }
+        abilitySessionInfo->callerToken = callerToken;
+    }
+    int32_t resultCode = 0;
+    if (!data.ReadInt32(resultCode)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read resultCode failed.");
+        return ERR_INVALID_VALUE;
+    }
+    abilitySessionInfo->resultCode = resultCode;
     WSError errCode = TerminateSession(abilitySessionInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -365,7 +392,7 @@ int SessionStub::HandleTerminateSession(MessageParcel& data, MessageParcel& repl
 
 int SessionStub::HandleSessionException(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("run HandleSessionException");
+    TLOGD(WmsLogTag::WMS_LIFE, "run HandleSessionException");
     std::shared_ptr<AAFwk::Want> localWant(data.ReadParcelable<AAFwk::Want>());
     if (localWant == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "localWant is nullptr");
@@ -373,14 +400,42 @@ int SessionStub::HandleSessionException(MessageParcel& data, MessageParcel& repl
     }
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     abilitySessionInfo->want = *localWant;
-    if (data.ReadBool()) {
-        abilitySessionInfo->callerToken = data.ReadRemoteObject();
+    bool hasCallerToken = false;
+    if (!data.ReadBool(hasCallerToken)) {
+        TLOGE("Read hasCallerToken failed.");
+        return ERR_INVALID_VALUE;
     }
-
-    abilitySessionInfo->persistentId = data.ReadInt32();
-    abilitySessionInfo->errorCode = data.ReadInt32();
-    abilitySessionInfo->errorReason = data.ReadString();
-    abilitySessionInfo->identityToken = data.ReadString();
+    if (hasCallerToken) {
+        auto callerToken = data.ReadRemoteObject();
+        if (callerToken == nullptr) {
+            TLOGE("Read callerToken failed, nullptr returned.");
+        }
+        abilitySessionInfo->callerToken = callerToken;
+    }
+    int32_t persistentId = 0;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE("Read persistentId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int32_t errorCode = 0;
+    if (!data.ReadInt32(errorCode)) {
+        TLOGE("Read errorCode failed.");
+        return ERR_INVALID_VALUE;
+    }
+    std::string errorReason = "";
+    if (!data.ReadString(errorReason)) {
+        TLOGE("Read errorReason failed.");
+        return ERR_INVALID_VALUE;
+    }
+    std::string identityToken = "";
+    if (!data.ReadString(identityToken)) {
+        TLOGE("Read identityToken failed.");
+        return ERR_INVALID_VALUE;
+    }
+    abilitySessionInfo->persistentId = persistentId;
+    abilitySessionInfo->errorCode = errorCode;
+    abilitySessionInfo->errorReason = errorReason;
+    abilitySessionInfo->identityToken = identityToken;
     WSError errCode = NotifySessionException(abilitySessionInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -388,7 +443,7 @@ int SessionStub::HandleSessionException(MessageParcel& data, MessageParcel& repl
 
 int SessionStub::HandleChangeSessionVisibilityWithStatusBar(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("HandleChangeSessionVisibilityWithStatusBar");
+    TLOGD(WmsLogTag::WMS_LIFE, "HandleChangeSessionVisibilityWithStatusBar");
     sptr<AAFwk::Want> localWant = data.ReadParcelable<AAFwk::Want>();
     if (localWant == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "localWant is nullptr");
@@ -396,21 +451,77 @@ int SessionStub::HandleChangeSessionVisibilityWithStatusBar(MessageParcel& data,
     }
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     abilitySessionInfo->want = *localWant;
-    abilitySessionInfo->requestCode = data.ReadInt32();
-    abilitySessionInfo->persistentId = data.ReadInt32();
-    abilitySessionInfo->state = static_cast<AAFwk::CallToState>(data.ReadInt32());
-    abilitySessionInfo->uiAbilityId = data.ReadInt64();
-    abilitySessionInfo->callingTokenId = data.ReadUint32();
-    abilitySessionInfo->reuse = data.ReadBool();
+    int32_t requestCode = 0;
+    if (!data.ReadInt32(requestCode)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read requestCode failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int32_t persistentId = 0;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read persistentId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int32_t state = 0;
+    if (!data.ReadInt32(state)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read state failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int64_t uiAbilityId = 0;
+    if (!data.ReadInt64(uiAbilityId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read uiAbilityId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    uint32_t callingTokenId = 0;
+    if (!data.ReadUint32(callingTokenId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read callingTokenId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    bool reuse = 0;
+    if (!data.ReadBool(reuse)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read reuse failed.");
+        return ERR_INVALID_VALUE;
+    }
+    auto processOptions = data.ReadParcelable<AAFwk::ProcessOptions>();
+    if (processOptions == nullptr) {
+        TLOGW(WmsLogTag::WMS_LIFE, "Read processOptions failed.");
+    }
+    abilitySessionInfo->requestCode = requestCode;
+    abilitySessionInfo->persistentId = persistentId;
+    abilitySessionInfo->state = static_cast<AAFwk::CallToState>(state);
+    abilitySessionInfo->uiAbilityId = uiAbilityId;
+    abilitySessionInfo->callingTokenId = callingTokenId;
+    abilitySessionInfo->reuse = reuse;
     abilitySessionInfo->processOptions =
-        std::shared_ptr<AAFwk::ProcessOptions>(data.ReadParcelable<AAFwk::ProcessOptions>());
-    if (data.ReadBool()) {
-        abilitySessionInfo->callerToken = data.ReadRemoteObject();
+        std::shared_ptr<AAFwk::ProcessOptions>(processOptions);
+    bool hasCallerToken = false;
+    if (!data.ReadBool(hasCallerToken)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read hasCallerToken failed.");
+        return ERR_INVALID_VALUE;
     }
-    if (data.ReadBool()) {
-        abilitySessionInfo->startSetting.reset(data.ReadParcelable<AAFwk::AbilityStartSetting>());
+    if (hasCallerToken) {
+        auto callerToken = data.ReadRemoteObject();
+        if (callerToken == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Read callerToken failed, nullptr returned.");
+        }
+        abilitySessionInfo->callerToken = callerToken;
     }
-    bool visible = data.ReadBool();
+    bool hasAbilityStartSetting = false;
+    if (!data.ReadBool(hasAbilityStartSetting)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read hasAbilityStartSetting failed.");
+        return ERR_INVALID_VALUE;
+    }
+    if (hasAbilityStartSetting) {
+        auto abilityStartSetting = data.ReadParcelable<AAFwk::AbilityStartSetting>();
+        if (abilityStartSetting == nullptr) {
+            TLOGW(WmsLogTag::WMS_LIFE, "Read abilityStartSetting failed, nullptr returned.");
+        }
+        abilitySessionInfo->startSetting.reset(abilityStartSetting);
+    }
+    bool visible = false;
+    if (!data.ReadBool(visible)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read visible data failed.");
+        return ERR_INVALID_VALUE;
+    }
     WSError errCode = ChangeSessionVisibilityWithStatusBar(abilitySessionInfo, visible);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -418,7 +529,7 @@ int SessionStub::HandleChangeSessionVisibilityWithStatusBar(MessageParcel& data,
 
 int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFD("PendingSessionActivation!");
+    TLOGD(WmsLogTag::WMS_LIFE, "PendingSessionActivation!");
     sptr<AAFwk::Want> localWant = data.ReadParcelable<AAFwk::Want>();
     if (localWant == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "localWant is nullptr");
@@ -426,21 +537,89 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
     }
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     abilitySessionInfo->want = *localWant;
-    abilitySessionInfo->requestCode = data.ReadInt32();
-    abilitySessionInfo->persistentId = data.ReadInt32();
-    abilitySessionInfo->state = static_cast<AAFwk::CallToState>(data.ReadInt32());
-    abilitySessionInfo->uiAbilityId = data.ReadInt64();
-    abilitySessionInfo->callingTokenId = data.ReadUint32();
-    abilitySessionInfo->reuse = data.ReadBool();
-    abilitySessionInfo->processOptions.reset(data.ReadParcelable<AAFwk::ProcessOptions>());
-    abilitySessionInfo->canStartAbilityFromBackground = data.ReadBool();
-    abilitySessionInfo->isAtomicService = data.ReadBool();
-    abilitySessionInfo->isBackTransition = data.ReadBool();
-    if (data.ReadBool()) {
-        abilitySessionInfo->callerToken = data.ReadRemoteObject();
+    int32_t requestCode = 0;
+    if (!data.ReadInt32(requestCode)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read requestCode failed.");
+        return ERR_INVALID_VALUE;
     }
-    if (data.ReadBool()) {
-        abilitySessionInfo->startSetting.reset(data.ReadParcelable<AAFwk::AbilityStartSetting>());
+    int32_t persistentId = 0;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read persistentId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int32_t state = 0;
+    if (!data.ReadInt32(state)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read state failed.");
+        return ERR_INVALID_VALUE;
+    }
+    int64_t uiAbilityId = 0;
+    if (!data.ReadInt64(uiAbilityId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read uiAbilityId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    uint32_t callingTokenId = 0;
+    if (!data.ReadUint32(callingTokenId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read callingTokenId failed.");
+        return ERR_INVALID_VALUE;
+    }
+    bool reuse = 0;
+    if (!data.ReadBool(reuse)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read reuse failed.");
+        return ERR_INVALID_VALUE;
+    }
+    auto processOptions = data.ReadParcelable<AAFwk::ProcessOptions>();
+    if (processOptions == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read processOptions failed.");
+    }
+    bool canStartAbilityFromBackground = 0;
+    if (!data.ReadBool(canStartAbilityFromBackground)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read canStartAbilityFromBackground failed.");
+        return ERR_INVALID_VALUE;
+    }
+    bool isAtomicService = 0;
+    if (!data.ReadBool(isAtomicService)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isAtomicService failed.");
+        return ERR_INVALID_VALUE;
+    }
+    bool isBackTransition = 0;
+    if (!data.ReadBool(isBackTransition)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isBackTransition failed.");
+        return ERR_INVALID_VALUE;
+    }
+    abilitySessionInfo->requestCode = requestCode;
+    abilitySessionInfo->persistentId = persistentId;
+    abilitySessionInfo->state = static_cast<AAFwk::CallToState>(state);
+    abilitySessionInfo->uiAbilityId = uiAbilityId;
+    abilitySessionInfo->callingTokenId = callingTokenId;
+    abilitySessionInfo->reuse = reuse;
+    abilitySessionInfo->processOptions.reset(processOptions);
+    abilitySessionInfo->canStartAbilityFromBackground = canStartAbilityFromBackground;
+    abilitySessionInfo->isAtomicService = isAtomicService;
+    abilitySessionInfo->isBackTransition = isBackTransition;
+    bool hasCallerToken = false;
+    if (!data.ReadBool(hasCallerToken)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read hasCallerToken failed.");
+        return ERR_INVALID_VALUE;
+    }
+    if (hasCallerToken) {
+        auto callerToken_ = data.ReadRemoteObject();
+        if (callerToken_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Read callerToken failed, nullptr returned.");
+            return ERR_INVALID_DATA;
+        }
+        abilitySessionInfo->callerToken = callerToken_;
+    }
+    bool hasAbilityStartSetting = false;
+    if (!data.ReadBool(hasAbilityStartSetting)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read hasAbilityStartSetting failed.");
+        return ERR_INVALID_VALUE;
+    }
+    if (hasAbilityStartSetting) {
+        auto abilityStartSetting = data.ReadParcelable<AAFwk::AbilityStartSetting>();
+        if (abilityStartSetting == nullptr) {
+            TLOGW(WmsLogTag::WMS_LIFE, "Read abilityStartSetting failed, nullptr returned.");
+        }
+        abilitySessionInfo->startSetting.reset(abilityStartSetting);
     }
     WSError errCode = PendingSessionActivation(abilitySessionInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
@@ -449,29 +628,16 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
 
 int SessionStub::HandleUpdateSessionRect(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "In");
-    int32_t posX = 0;
-    int32_t posY = 0;
-    uint32_t width = 0;
-    uint32_t height = 0;
-    if (!data.ReadInt32(posX) || !data.ReadInt32(posY) || !data.ReadUint32(width) || !data.ReadUint32(height)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read rect failed");
-        return ERR_INVALID_DATA;
-    }
+    WLOGFD("HandleUpdateSessionRect!");
+    auto posX = data.ReadInt32();
+    auto posY = data.ReadInt32();
+    auto width = data.ReadUint32();
+    auto height = data.ReadUint32();
     WSRect rect = {posX, posY, width, height};
-    TLOGI(WmsLogTag::WMS_LAYOUT, "rect:[%{public}d, %{public}d, %{public}u, %{public}u]", posX, posY,
+    WLOGFI("HandleUpdateSessionRect [%{public}d, %{public}d, %{public}u, %{public}u]", posX, posY,
         width, height);
-    uint32_t changeReason = 0;
-    if (!data.ReadUint32(changeReason)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read changeReason failed");
-        return ERR_INVALID_DATA;
-    }
-    SizeChangeReason reason = static_cast<SizeChangeReason>(changeReason);
-    bool isGlobal = false;
-    if (!data.ReadBool(isGlobal)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read isGlobal failed");
-        return ERR_INVALID_DATA;
-    }
+    const SizeChangeReason& reason = static_cast<SizeChangeReason>(data.ReadUint32());
+    auto isGlobal = data.ReadBool();
     WSError errCode = UpdateSessionRect(rect, reason, isGlobal);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -487,12 +653,8 @@ int SessionStub::HandleRaiseToAppTop(MessageParcel& data, MessageParcel& reply)
 
 int SessionStub::HandleRaiseAboveTarget(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_HIERARCHY, "In");
-    uint32_t subWindowId = 0;
-    if (!data.ReadUint32(subWindowId)) {
-        TLOGE(WmsLogTag::WMS_HIERARCHY, "read subWindowId failed");
-        return ERR_INVALID_DATA;
-    }
+    WLOGFD("RaiseAboveTarget!");
+    auto subWindowId = data.ReadInt32();
     WSError errCode = RaiseAboveTarget(subWindowId);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -535,10 +697,7 @@ int SessionStub::HandleMarkProcessed(MessageParcel& data, MessageParcel& reply)
 int SessionStub::HandleSetGlobalMaximizeMode(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("HandleSetGlobalMaximizeMode!");
-    uint32_t mode = 0;
-    if (!data.ReadUint32(mode)) {
-        return ERR_INVALID_DATA;
-    }
+    auto mode = data.ReadUint32();
     WSError errCode = SetGlobalMaximizeMode(static_cast<MaximizeMode>(mode));
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -574,12 +733,8 @@ int SessionStub::HandleGetAvoidAreaByType(MessageParcel& data, MessageParcel& re
 
 int SessionStub::HandleSetAspectRatio(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "In");
-    float ratio = 0.0f;
-    if (!data.ReadFloat(ratio)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "read ratio failed");
-        return ERR_INVALID_DATA;
-    }
+    WLOGFD("HandleSetAspectRatio!");
+    float ratio = data.ReadFloat();
     WSError errCode = SetAspectRatio(ratio);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
@@ -757,13 +912,14 @@ int SessionStub::HandleProcessPointDownSession(MessageParcel& data, MessageParce
     TLOGD(WmsLogTag::WMS_EVENT, "called");
     int32_t posX = 0;
     int32_t posY = 0;
-    if (!data.ReadInt32(posX) || !data.ReadInt32(posY)) {
+    if (data.ReadInt32(posX) && data.ReadInt32(posY)) {
+        WSError errCode = ProcessPointDownSession(posX, posY);
+        reply.WriteUint32(static_cast<uint32_t>(errCode));
+        return ERR_NONE;
+    } else {
         TLOGE(WmsLogTag::WMS_EVENT, "Read failed!");
         return ERR_INVALID_DATA;
     }
-    WSError errCode = ProcessPointDownSession(posX, posY);
-    reply.WriteUint32(static_cast<uint32_t>(errCode));
-    return ERR_NONE;
 }
 
 int SessionStub::HandleSendPointerEvenForMoveDrag(MessageParcel& data, MessageParcel& reply)
@@ -794,19 +950,8 @@ int SessionStub::HandleUpdateRectChangeListenerRegistered(MessageParcel& data, M
 int SessionStub::HandleSetKeyboardSessionGravity(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "run HandleSetKeyboardSessionGravity!");
-    uint32_t gravityValue = 0;
-    if (!data.ReadUint32(gravityValue) ||
-        gravityValue < static_cast<uint32_t>(SessionGravity::SESSION_GRAVITY_FLOAT) ||
-        gravityValue > static_cast<uint32_t>(SessionGravity::SESSION_GRAVITY_DEFAULT)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Gravity read failed, gravityValue: %{public}d", gravityValue);
-        return ERR_INVALID_DATA;
-    }
-    SessionGravity gravity = static_cast<SessionGravity>(gravityValue);
-    uint32_t percent = 0;
-    if (!data.ReadUint32(percent)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Percent read failed.");
-        return ERR_INVALID_DATA;
-    }
+    SessionGravity gravity = static_cast<SessionGravity>(data.ReadUint32());
+    uint32_t percent = data.ReadUint32();
     WSError ret = SetKeyboardSessionGravity(gravity, percent);
     reply.WriteInt32(static_cast<int32_t>(ret));
     return ERR_NONE;
@@ -815,11 +960,8 @@ int SessionStub::HandleSetKeyboardSessionGravity(MessageParcel& data, MessagePar
 int SessionStub::HandleSetCallingSessionId(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "run HandleSetCallingSessionId!");
-    uint32_t callingSessionId = INVALID_WINDOW_ID;
-    if (!data.ReadUint32(callingSessionId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSessionId read failed.");
-        return ERR_INVALID_DATA;
-    }
+    uint32_t callingSessionId = data.ReadUint32();
+
     SetCallingSessionId(callingSessionId);
     reply.WriteInt32(static_cast<int32_t>(WSError::WS_OK));
     return ERR_NONE;
@@ -852,12 +994,7 @@ int SessionStub::HandleAdjustKeyboardLayout(MessageParcel& data, MessageParcel& 
 
 int SessionStub::HandleUpdatePropertyByAction(MessageParcel& data, MessageParcel& reply)
 {
-    uint32_t actionValue = 0;
-    if (!data.ReadUint32(actionValue)) {
-        TLOGE(WmsLogTag::DEFAULT, "read action error");
-        return ERR_INVALID_DATA;
-    }
-    auto action = static_cast<WSPropertyChangeAction>(actionValue);
+    auto action = static_cast<WSPropertyChangeAction>(data.ReadUint32());
     TLOGD(WmsLogTag::DEFAULT, "action:%{public}u", action);
     sptr<WindowSessionProperty> property = nullptr;
     if (data.ReadBool()) {

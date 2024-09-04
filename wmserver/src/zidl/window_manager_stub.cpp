@@ -34,22 +34,34 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
 {
     MemoryGuard cacheGuard;
     if (data.ReadInterfaceToken() != GetDescriptor()) {
-        WLOGFE("InterfaceToken check failed");
+        TLOGE(WmsLogTag::WMS_LIFE, "InterfaceToken check failed");
         return ERR_TRANSACTION_FAILED;
     }
     auto msgId = static_cast<WindowManagerMessage>(code);
     switch (msgId) {
         case WindowManagerMessage::TRANS_ID_CREATE_WINDOW: {
             sptr<IRemoteObject> windowObject = data.ReadRemoteObject();
+            if (windowObject == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_CREATE_WINDOW read windowObject failed, nullptr returned.");
+                return ERR_INVALID_DATA;
+            }
             sptr<IWindow> windowProxy = iface_cast<IWindow>(windowObject);
             sptr<WindowProperty> windowProperty = data.ReadStrongParcelable<WindowProperty>();
+            if (windowProperty == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_CREATE_WINDOW read windowProperty failed, nullptr returned.");
+                return ERR_INVALID_DATA;
+            }
             std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
             uint32_t windowId;
             sptr<IRemoteObject> token = nullptr;
             if (windowProperty && windowProperty->GetTokenState()) {
                 token = data.ReadRemoteObject();
+                if (token == nullptr) {
+                    TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_CREATE_WINDOW read token failed, nullptr returned.");
+                    return ERR_INVALID_DATA;
+                }
             } else {
-                WLOGI("accept token is nullptr");
+                TLOGI(WmsLogTag::WMS_LIFE, "accept token is nullptr");
             }
             WMError errCode = CreateWindow(windowProxy, windowProperty, surfaceNode, windowId, token);
             reply.WriteUint32(windowId);
@@ -62,29 +74,41 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         }
         case WindowManagerMessage::TRANS_ID_ADD_WINDOW: {
             sptr<WindowProperty> windowProperty = data.ReadStrongParcelable<WindowProperty>();
+            if (windowProperty == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_ADD_WINDOW read windowProperty failed, nullptr returned.");
+                return ERR_INVALID_DATA;
+            }
             WMError errCode = AddWindow(windowProperty);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_REMOVE_WINDOW: {
-            uint32_t windowId = data.ReadUint32();
-            bool isFromInnerkits = data.ReadBool();
+            uint32_t windowId = 0;
+            if (!data.ReadUint32(windowId)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_REMOVE_WINDOW read windowId failed.");
+                return ERR_INVALID_DATA;
+            }
+            bool isFromInnerkits = false;
+            if (!data.ReadBool(isFromInnerkits)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_REMOVE_WINDOW read isFromInnerkits failed.");
+                return ERR_INVALID_DATA;
+            }
             WMError errCode = RemoveWindow(windowId, isFromInnerkits);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_DESTROY_WINDOW: {
-            uint32_t windowId = data.ReadUint32();
+            uint32_t windowId = 0;
+            if (!data.ReadUint32(windowId)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_DESTROY_WINDOW read windowId failed.");
+                return ERR_INVALID_DATA;
+            }
             WMError errCode = DestroyWindow(windowId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_REQUEST_FOCUS: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                TLOGE(WmsLogTag::WMS_FOCUS, "read focus failed");
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
             WMError errCode = RequestFocus(windowId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
@@ -102,16 +126,8 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_REGISTER_WINDOW_MANAGER_AGENT: {
-            uint32_t windowType = 0;
-            if (!data.ReadUint32(windowType) ||
-                windowType >= static_cast<uint32_t>(WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_END)) {
-                return ERR_INVALID_DATA;
-            }
-            auto type = static_cast<WindowManagerAgentType>(windowType);
+            auto type = static_cast<WindowManagerAgentType>(data.ReadUint32());
             sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
-            if (windowManagerAgentObject == nullptr) {
-                return ERR_INVALID_DATA;
-            }
             sptr<IWindowManagerAgent> windowManagerAgentProxy =
                 iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
             WMError errCode = RegisterWindowManagerAgent(type, windowManagerAgentProxy);
@@ -119,15 +135,8 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_UNREGISTER_WINDOW_MANAGER_AGENT: {
-            uint32_t windowType = 0;
-            if (!data.ReadUint32(windowType)) {
-                return ERR_INVALID_DATA;
-            }
-            auto type = static_cast<WindowManagerAgentType>(windowType);
+            auto type = static_cast<WindowManagerAgentType>(data.ReadUint32());
             sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
-            if (windowManagerAgentObject == nullptr) {
-                return ERR_INVALID_DATA;
-            }
             sptr<IWindowManagerAgent> windowManagerAgentProxy =
                 iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
             WMError errCode = UnregisterWindowManagerAgent(type, windowManagerAgentProxy);
@@ -135,55 +144,38 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_NOTIFY_READY_MOVE_OR_DRAG: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
             sptr<WindowProperty> windowProperty = data.ReadStrongParcelable<WindowProperty>();
-            if (windowProperty == nullptr) {
-                return ERR_INVALID_DATA;
-            }
             sptr<MoveDragProperty> moveDragProperty = data.ReadStrongParcelable<MoveDragProperty>();
-            if (moveDragProperty == nullptr) {
-                return ERR_INVALID_DATA;
-            }
             NotifyServerReadyToMoveOrDrag(windowId, windowProperty, moveDragProperty);
             break;
         }
         case WindowManagerMessage::TRANS_ID_PROCESS_POINT_DOWN: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                return ERR_INVALID_DATA;
-            }
-            bool isPointDown = false;
-            if (!data.ReadBool(isPointDown)) {
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
+            bool isPointDown = data.ReadBool();
             ProcessPointDown(windowId, isPointDown);
             break;
         }
         case WindowManagerMessage::TRANS_ID_PROCESS_POINT_UP: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
             ProcessPointUp(windowId);
             break;
         }
         case WindowManagerMessage::TRANS_ID_GET_TOP_WINDOW_ID: {
-            uint32_t mainWinId = 0;
-            if (!data.ReadUint32(mainWinId)) {
-                TLOGE(WmsLogTag::WMS_HIERARCHY, "read mainWinId failed");
-                return ERR_INVALID_DATA;
-            }
-            uint32_t topWinId = 0;
+            uint32_t mainWinId = data.ReadUint32();
+            uint32_t topWinId;
             WMError errCode = GetTopWindowId(mainWinId, topWinId);
             reply.WriteUint32(topWinId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_MINIMIZE_ALL_APP_WINDOWS: {
-            WMError errCode = MinimizeAllAppWindows(data.ReadUint64());
+            uint64_t displayId = 0;
+            if (!data.ReadUint64(displayId)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_MINIMIZE_ALL_APP_WINDOWS read displayId failed.");
+                return ERR_INVALID_DATA;
+            }
+            WMError errCode = MinimizeAllAppWindows(displayId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
@@ -193,23 +185,13 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_UPDATE_LAYOUT_MODE: {
-            uint32_t layoutMode = 0;
-            if (!data.ReadUint32(layoutMode)) {
-                TLOGE(WmsLogTag::WMS_LAYOUT, "read layoutMode failed");
-                return ERR_INVALID_DATA;
-            }
-            auto mode = static_cast<WindowLayoutMode>(layoutMode);
+            auto mode = static_cast<WindowLayoutMode>(data.ReadUint32());
             WMError errCode = SetWindowLayoutMode(mode);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_UPDATE_PROPERTY: {
-            uint32_t actionValue = 0;
-            if (!data.ReadUint32(actionValue)) {
-                TLOGE(WmsLogTag::DEFAULT, "read action error");
-                return ERR_INVALID_DATA;
-            }
-            auto action = static_cast<PropertyChangeAction>(actionValue);
+            auto action = static_cast<PropertyChangeAction>(data.ReadUint32());
             sptr<WindowProperty> windowProperty = new WindowProperty();
             windowProperty->Read(data, action);
             WMError errCode = UpdateProperty(windowProperty, action);
@@ -272,20 +254,13 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_NOTIFY_WINDOW_TRANSITION: {
             sptr<WindowTransitionInfo> from = data.ReadParcelable<WindowTransitionInfo>();
             sptr<WindowTransitionInfo> to = data.ReadParcelable<WindowTransitionInfo>();
-            bool isFromClient = false;
-            if (!data.ReadBool(isFromClient)) {
-                return ERR_INVALID_DATA;
-            }
+            bool isFromClient = data.ReadBool();
             WMError errCode = NotifyWindowTransition(from, to, isFromClient);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_GET_FULLSCREEN_AND_SPLIT_HOT_ZONE: {
-            DisplayId displayId = 0;
-            if (!data.ReadUint64(displayId)) {
-                TLOGE(WmsLogTag::WMS_FOCUS, "read displayId failed");
-                return ERR_INVALID_DATA;
-            }
+            DisplayId displayId = data.ReadUint64();
             ModeChangeHotZones hotZones = { { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } };
             WMError errCode = GetModeChangeHotZones(displayId, hotZones);
             reply.WriteInt32(static_cast<int32_t>(errCode));
@@ -336,14 +311,8 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_UPDATE_RS_TREE: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                return ERR_INVALID_DATA;
-            }
-            bool isAdd = false;
-            if (!data.ReadBool(isAdd)) {
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
+            bool isAdd = data.ReadBool();
             WMError errCode = UpdateRsTree(windowId, isAdd);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
@@ -351,33 +320,20 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_BIND_DIALOG_TARGET: {
             uint32_t windowId = data.ReadUint32();
             sptr<IRemoteObject> targetToken = data.ReadRemoteObject();
-            if (targetToken == nullptr) {
-                TLOGE(WmsLogTag::WMS_DIALOG, "Read targetToken object failed!");
-                return ERR_INVALID_DATA;
-            }
             WMError errCode = BindDialogTarget(windowId, targetToken);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_SET_ANCHOR_AND_SCALE : {
-            int32_t x = 0;
-            int32_t y = 0;
-            if (!data.ReadInt32(x) || !data.ReadInt32(y)) {
-                return ERR_INVALID_DATA;
-            }
-            float scale = 0.0f;
-            if (!data.ReadFloat(scale)) {
-                return ERR_INVALID_DATA;
-            }
+            int32_t x = data.ReadInt32();
+            int32_t y = data.ReadInt32();
+            float scale = data.ReadFloat();
             SetAnchorAndScale(x, y, scale);
             break;
         }
         case WindowManagerMessage::TRANS_ID_SET_ANCHOR_OFFSET: {
-            int32_t deltaX = 0;
-            int32_t deltaY = 0;
-            if (!data.ReadInt32(deltaX) || !data.ReadInt32(deltaY)) {
-                return ERR_INVALID_DATA;
-            }
+            int32_t deltaX = data.ReadInt32();
+            int32_t deltaY = data.ReadInt32();
             SetAnchorOffset(deltaX, deltaY);
             break;
         }
@@ -386,21 +342,13 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_RAISE_WINDOW_Z_ORDER: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                TLOGE(WmsLogTag::WMS_HIERARCHY, "read windowId failed");
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
             WMError errCode = RaiseToAppTop(windowId);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
         case WindowManagerMessage::TRANS_ID_GET_SNAPSHOT: {
-            uint32_t windowId = 0;
-            if (!data.ReadUint32(windowId)) {
-                TLOGE(WmsLogTag::DEFAULT, "read windowId error");
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
             std::shared_ptr<Media::PixelMap> pixelMap = GetSnapshot(windowId);
             reply.WriteParcelable(pixelMap.get());
             break;
@@ -412,25 +360,9 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_SET_WINDOW_GRAVITY: {
-            uint32_t windowId = INVALID_WINDOW_ID;
-            if (!data.ReadUint32(windowId)) {
-                TLOGE(WmsLogTag::WMS_KEYBOARD, "Read windowId failed.");
-                return ERR_INVALID_DATA;
-            }
-            uint32_t gravityValue = 0;
-            if (!data.ReadUint32(gravityValue) ||
-                gravityValue < static_cast<uint32_t>(WindowGravity::WINDOW_GRAVITY_FLOAT) ||
-                gravityValue > static_cast<uint32_t>(WindowGravity::WINDOW_GRAVITY_BOTTOM)) {
-                TLOGE(WmsLogTag::WMS_KEYBOARD, "Window gravity value read failed, gravityValue: %{public}d",
-                    gravityValue);
-                return ERR_INVALID_DATA;
-            }
-            WindowGravity gravity = static_cast<WindowGravity>(gravityValue);
-            uint32_t percent = 0;
-            if (!data.ReadUint32(percent)) {
-                TLOGE(WmsLogTag::WMS_KEYBOARD, "Percent read failed.");
-                return ERR_INVALID_DATA;
-            }
+            uint32_t windowId = data.ReadUint32();
+            WindowGravity gravity = static_cast<WindowGravity>(data.ReadUint32());
+            uint32_t percent = data.ReadUint32();
             WMError errCode = SetWindowGravity(windowId, gravity, percent);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
@@ -452,9 +384,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         }
         case WindowManagerMessage::TRANS_ID_NOTIFY_DUMP_INFO_RESULT: {
             std::vector<std::string> info;
-            if (!data.ReadStringVector(&info)) {
-                return ERR_INVALID_DATA;
-            }
+            data.ReadStringVector(&info);
             NotifyDumpInfoResult(info);
             break;
         }
@@ -474,11 +404,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_SET_MAXIMIZE_MODE: {
-            uint32_t modeId = 0;
-            if (!data.ReadUint32(modeId)) {
-                return ERR_INVALID_DATA;
-            }
-            MaximizeMode maximizeMode = static_cast<MaximizeMode>(modeId);
+            MaximizeMode maximizeMode = static_cast<MaximizeMode>(data.ReadUint32());
             SetMaximizeMode(maximizeMode);
             break;
         }
