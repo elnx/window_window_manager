@@ -772,12 +772,11 @@ sptr<WindowSessionImpl> WindowSessionImpl::FindExtensionWindowWithContext()
         return nullptr;
     }
     std::shared_lock<std::shared_mutex> lock(windowExtensionSessionMutex_);
-    for (const auto& window : windowExtensionSessionSet_) {
-        if (window && context_.get() == window->GetContext().get()) {
-            return window;
-        }
-    }
-    return nullptr;
+    auto iter = std::find_if(windowExtensionSessionSet_.begin(), windowExtensionSessionSet_.end(),
+        [this](const sptr<WindowSessionImpl>& window) {
+            return window != nullptr && context_.get() == window->GetContext().get();
+        });
+    return iter != windowExtensionSessionSet_.end() ? *iter : nullptr;
 }
 
 void WindowSessionImpl::SetUniqueVirtualPixelRatioForSub(bool useUniqueDensity, float virtualPixelRatio)
