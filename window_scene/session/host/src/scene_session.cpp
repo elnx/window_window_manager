@@ -1034,6 +1034,25 @@ WSError SceneSession::UpdateSessionRect(const WSRect& rect, const SizeChangeReas
 }
 
 /** @note @window.hierarchy */
+WSError SceneSession::BringToAppTop()
+{
+    auto task = [weakThis = wptr(this)]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_HIERARCHY, "session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        if (session->sessionChangeCallback_ && session->sessionChangeCallback_->onRaiseToTop_) {
+            TLOGI(WmsLogTag::WMS_HIERARCHY, "id: %{public}d", session->GetPersistentId());
+            session->sessionChangeCallback_->onRaiseToTop_();
+            session->SetMainSessionUIStateDirty(true);
+        }
+        return WSError::WS_OK;
+    };
+    return PostSyncTask(task, "BringToAppTop");
+}
+
+/** @note @window.hierarchy */
 WSError SceneSession::RaiseToAppTop()
 {
     if (!SessionPermission::IsSystemCalling()) {
