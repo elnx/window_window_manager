@@ -40,7 +40,7 @@ public:
         return nullptr;
     }
 
-    static inline napi_value (napi_env env, const DmErrorCode& errorCode, std::string msg = "")
+    static inline napi_value CreateJsError(napi_env env, const DmErrorCode& errorCode, std::string msg = "")
     {
         return nullptr;
     }
@@ -90,7 +90,7 @@ private:
     {
         return "";
     }
-};
+}
 } // namespace OHOS::Rosen
 
 #endif //WINDOW_WINDOW_MANAGER_JS_ERROR_UTILS_H
