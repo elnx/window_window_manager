@@ -965,7 +965,7 @@ void WindowManagerProxy::DispatchKeyEvent(uint32_t windowId, std::shared_ptr<MMI
         WLOGFE("Write anchor delatX failed");
         return;
     }
-    if (!event->WriteToParcel(data)) {
+    if (!event || !event->WriteToParcel(data)) {
         WLOGFE("Write event faild");
         return;
     }
