@@ -26,6 +26,12 @@ sptr<Window> StaticCall::CreateWindow(const std::string& windowName,
     return Window::Create(windowName, option, context);
 }
 
+sptr<Window> StaticCall::CreateWindow(const std::string& windowName,
+    sptr<WindowOption>& option, std::shared_ptr<AbilityRuntime::Context> context, WMError& errorCode)
+{
+    return Window::Create(windowName, option, context, errorCode);
+}
+
 sptr<Window> StaticCall::CreateWindow(sptr<WindowOption>& option, std::shared_ptr<AbilityRuntime::Context> context,
     const sptr<IRemoteObject>& iSession, const std::string& identityToken)
 {
