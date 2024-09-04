@@ -597,6 +597,10 @@ bool WindowSceneSessionImpl::HandlePointDownEvent(const std::shared_ptr<MMI::Poi
     bool isSystemDragEnabledType = WindowHelper::IsSystemWindow(windowType) && property_->GetDragEnabled();
     if (property_->GetWindowMode() == Rosen::WindowMode::WINDOW_MODE_FLOATING || isSystemDragEnabledType) {
         dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect);
+        if ((windowSystemConfig_.uiType_ == "pc" || IsFreeMultiWindowMode()) &&
+             sourceType != MMI::PointerEvent::SOURCE_TYPE_MOUSE) {
+             dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect, WINDOW_FRAME_WIDTH_TOUCH);
+        }   
     }
     TLOGD(WmsLogTag::WMS_EVENT, "dragType: %{public}d", dragType);
     bool isDecorDialog = windowType == WindowType::WINDOW_TYPE_DIALOG && property_->IsDecorEnable();
@@ -2228,6 +2232,16 @@ WmErrorCode WindowSceneSessionImpl::StartMoveSystemWindow()
         TLOGE(WmsLogTag::WMS_SYSTEM, "hostSession is nullptr");
         return WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY;
     }
+}
+
+WMError WindowSceneSessionImpl::GetStartMoveFlag()
+{
+   WLOGFI("id: %{public}d", GetPersistentId());
+   bool isMoving = false;
+   if (auto hostSession = GetHostSession()) {
+       hostSession->GetStartMoveFlag(isMoving);
+   }
+   return isMoving;
 }
 
 WMError WindowSceneSessionImpl::Close()

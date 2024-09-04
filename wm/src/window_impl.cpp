@@ -2949,6 +2949,16 @@ void WindowImpl::StartMove()
     WLOGI("[StartMove] windowId %{public}u", GetWindowId());
 }
 
+bool WindowImpl::GetStartMoveFlag()
+{
+    if (!moveDragProperty_) {
+        WLOGE("pointerEvent has not been started");
+        return false; 
+    }
+    WLOGI("windowId %{public}u", GetWindowId());
+    return moveDragProperty_->startDragFlag_;
+}
+
 void WindowImpl::ResetMoveOrDragState()
 {
     if (!WindowHelper::IsMainWindow(GetType())) {

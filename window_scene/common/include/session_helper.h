@@ -117,7 +117,16 @@ public:
     static AreaType GetAreaType(int32_t pointWinX, int32_t pointWinY,
         int32_t sourceType, int outside, float vpr, const WSRect& rect)
     {
+        return GetAreaType(pointWinX, pointWinY, sourceType, outside, vpr, rect, WINDOW_FRAME_WIDTH);
+    }    
+
+    static AreaType GetAreaType(int32_t pointWinX, int32_t pointWinY,
+        int32_t sourceType, int outside, float vpr, const WSRect& rect, int32_t insideEdge)
+    {
         int32_t insideCorner = WINDOW_FRAME_CORNER_WIDTH * vpr;
+        int32_t leftOut = -outside;
+        int32_t leftIn = insideEdge;
+        int32_t leftCorner = insideCorner;
         int32_t insideEdge = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ?
             static_cast<int32_t>(WINDOW_FRAME_WIDTH * vpr) : static_cast<int32_t>(WINDOW_FRAME_WIDTH_TOUCH * vpr);
         int32_t leftOut = -outside;
