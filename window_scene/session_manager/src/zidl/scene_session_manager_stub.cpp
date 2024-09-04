@@ -544,20 +544,20 @@ int SceneSessionManagerStub::HandleDumpSessionWithId(MessageParcel& data, Messag
 
 int SceneSessionManagerStub::HandleTerminateSessionNew(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD("run HandleTerminateSessionNew");
+    TLOGD(WmsLogTag::WMS_LIFE, "run HandleTerminateSessionNew");
     sptr<AAFwk::SessionInfo> abilitySessionInfo = data.ReadParcelable<AAFwk::SessionInfo>();
     if (abilitySessionInfo == nullptr) {
-        WLOGFE("abilitySessionInfo is null");
+        TLOGE(WmsLogTag::WMS_LIFE, "abilitySessionInfo is null");
         return ERR_INVALID_DATA;
     }
     bool needStartCaller = false;
     if (!data.ReadBool(needStartCaller)) {
-        TLOGE("read needStartCaller failed.");
+        TLOGE(WmsLogTag::WMS_LIFE, "read needStartCaller failed.");
         return ERR_INVALID_DATA;
     }
     bool isFromBroker = false;
     if (!data.ReadBool(isFromBroker)) {
-        TLOGE("read isFromBroker failed.");
+        TLOGE(WmsLogTag::WMS_LIFE, "read isFromBroker failed.");
         return ERR_INVALID_DATA;
     }
     WSError errCode = TerminateSessionNew(abilitySessionInfo, needStartCaller, isFromBroker);

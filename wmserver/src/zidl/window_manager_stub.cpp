@@ -34,7 +34,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
 {
     MemoryGuard cacheGuard;
     if (data.ReadInterfaceToken() != GetDescriptor()) {
-        WLOGFE("InterfaceToken check failed");
+        TLOGE(WmsLogTag::WMS_LIFE, "InterfaceToken check failed");
         return ERR_TRANSACTION_FAILED;
     }
     auto msgId = static_cast<WindowManagerMessage>(code);
@@ -42,13 +42,13 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_CREATE_WINDOW: {
             sptr<IRemoteObject> windowObject = data.ReadRemoteObject();
             if (windowObject == nullptr) {
-                TLOGE("TRANS_ID_CREATE_WINDOW read windowObject failed, nullptr returned.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_CREATE_WINDOW read windowObject failed, nullptr returned.");
                 return ERR_INVALID_DATA;
             }
             sptr<IWindow> windowProxy = iface_cast<IWindow>(windowObject);
             sptr<WindowProperty> windowProperty = data.ReadStrongParcelable<WindowProperty>();
             if (windowProperty == nullptr) {
-                TLOGE("TRANS_ID_CREATE_WINDOW read windowProperty failed, nullptr returned.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_CREATE_WINDOW read windowProperty failed, nullptr returned.");
                 return ERR_INVALID_DATA;
             }
             std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
@@ -57,11 +57,11 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             if (windowProperty && windowProperty->GetTokenState()) {
                 token = data.ReadRemoteObject();
                 if (token == nullptr) {
-                    TLOGE("TRANS_ID_CREATE_WINDOW read token failed, nullptr returned.");
+                    TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_CREATE_WINDOW read token failed, nullptr returned.");
                     return ERR_INVALID_DATA;
                 }
             } else {
-                WLOGI("accept token is nullptr");
+                TLOGI(WmsLogTag::WMS_LIFE, "accept token is nullptr");
             }
             WMError errCode = CreateWindow(windowProxy, windowProperty, surfaceNode, windowId, token);
             reply.WriteUint32(windowId);
@@ -75,7 +75,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_ADD_WINDOW: {
             sptr<WindowProperty> windowProperty = data.ReadStrongParcelable<WindowProperty>();
             if (windowProperty == nullptr) {
-                TLOGE("TRANS_ID_ADD_WINDOW read windowProperty failed, nullptr returned.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_ADD_WINDOW read windowProperty failed, nullptr returned.");
                 return ERR_INVALID_DATA;
             }
             WMError errCode = AddWindow(windowProperty);
@@ -85,12 +85,12 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_REMOVE_WINDOW: {
             uint32_t windowId = 0;
             if (!data.ReadUint32(windowId)) {
-                TLOGE("TRANS_ID_REMOVE_WINDOW read windowId failed.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_REMOVE_WINDOW read windowId failed.");
                 return ERR_INVALID_DATA;
             }
             bool isFromInnerkits = false;
             if (!data.ReadBool(isFromInnerkits)) {
-                TLOGE("TRANS_ID_REMOVE_WINDOW read isFromInnerkits failed.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_REMOVE_WINDOW read isFromInnerkits failed.");
                 return ERR_INVALID_DATA;
             }
             WMError errCode = RemoveWindow(windowId, isFromInnerkits);
@@ -100,7 +100,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_DESTROY_WINDOW: {
             uint32_t windowId = 0;
             if (!data.ReadUint32(windowId)) {
-                TLOGE("TRANS_ID_DESTROY_WINDOW read windowId failed.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_DESTROY_WINDOW read windowId failed.");
                 return ERR_INVALID_DATA;
             }
             WMError errCode = DestroyWindow(windowId);
@@ -172,7 +172,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         case WindowManagerMessage::TRANS_ID_MINIMIZE_ALL_APP_WINDOWS: {
             uint64_t displayId = 0;
             if (!data.ReadUint64(displayId)) {
-                TLOGE("TRANS_ID_MINIMIZE_ALL_APP_WINDOWS read displayId failed.");
+                TLOGE(WmsLogTag::WMS_LIFE, "TRANS_ID_MINIMIZE_ALL_APP_WINDOWS read displayId failed.");
                 return ERR_INVALID_DATA;
             }
             WMError errCode = MinimizeAllAppWindows(displayId);
