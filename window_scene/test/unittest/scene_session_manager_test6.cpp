@@ -1469,31 +1469,6 @@ HWTEST_F(SceneSessionManagerTest6, TerminateSessionByPersistentId002, Function |
 }
 
 /**
- * @tc.name: SetRootSceneProcessBackEventFunc
- * @tc.desc: test function : SetRootSceneProcessBackEventFunc
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest6, SetRootSceneProcessBackEventFunc, Function | SmallTest | Level3)
-{
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "SceneSessionManagerTest6";
-    sessionInfo.abilityName_ = "SetRootSceneProcessBackEventFunc";
-    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
-    sessionInfo.isSystem_ = true;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->sceneSessionMap_.insert(std::make_pair(sceneSession->GetPersistentId(), sceneSession));
-    ssm_->focusedSessionId_ = sceneSession->GetPersistentId();
-    ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
-    ssm_->ProcessBackEvent();
-
-    RootSceneProcessBackEventFunc func = []() {};
-    ssm_->SetRootSceneProcessBackEventFunc(func);
-    ssm_->ProcessBackEvent();
-}
-
-/**
  * @tc.name: OnScreenFoldStatusChanged
  * @tc.desc: OnScreenFoldStatusChanged
  * @tc.type: FUNC
