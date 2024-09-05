@@ -3107,6 +3107,7 @@ void WindowSessionImpl::DispatchKeyEventCallback(const std::shared_ptr<MMI::KeyE
 
 WSError WindowSessionImpl::HandleBackEvent()
 {
+    
     TLOGI(WmsLogTag::WMS_EVENT, "in");
     bool isConsumed = false;
     std::shared_ptr<IInputEventConsumer> inputEventConsumer;
