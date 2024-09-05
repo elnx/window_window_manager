@@ -2086,7 +2086,7 @@ WMError WindowSceneSessionImpl::MaximizeFloating()
     WLOGFI("WindowSceneSessionImpl::MaximizeFloating id: %{public}d", GetPersistentId());
 
     if (property_->GetCompatibleModeInPc()) {
-        TLOGE(WmsLogTag::WMS_IMMS, "isompatibleModeInPc, can not MaximizeFloating");
+        TLOGE(WmsLogTag::WMS_IMMS, "isCompatibleModeInPc, can not MaximizeFloating");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
 
