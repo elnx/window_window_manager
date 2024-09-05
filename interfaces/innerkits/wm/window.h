@@ -2189,7 +2189,6 @@ public:
      * @return the height of status bar.
      */
     virtual uint32_t GetStatusBarHeight() { 
-        WLOGFE("maoliang virtual window GetStatusBarHeight");
         return 0; 
     }
 
