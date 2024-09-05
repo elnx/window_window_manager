@@ -36,7 +36,6 @@ using HandlReadPropertyFunc = void (WindowSessionProperty::*)(Parcel& parcel);
 
 class WindowSessionProperty : public Parcelable {
 public:
-    friend class HidumpController;
     WindowSessionProperty() = default;
     ~WindowSessionProperty() = default;
     explicit WindowSessionProperty(const sptr<WindowSessionProperty>& property);
@@ -302,6 +301,7 @@ private:
 
     double textFieldPositionY_ = 0.0;
     double textFieldHeight_ = 0.0;
+    
     bool isNeedUpdateWindowMode_ = false;
     std::function<void()> touchHotAreasChangeCallback_;
     bool isLayoutFullScreen_ = false;
