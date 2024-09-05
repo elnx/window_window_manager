@@ -277,7 +277,8 @@ enum class SystemBarSettingFlag : uint32_t {
 enum class WindowUIType : uint8_t {
     PHONE_WINDOW = 0,
     PC_WINDOW,
-    PAD_WINDOW
+    PAD_WINDOW,
+    INVALID_WINDOW
 };
 
 /**
@@ -325,7 +326,8 @@ enum class WindowFlag : uint32_t {
     WINDOW_FLAG_WATER_MARK = 1 << 4,
     WINDOW_FLAG_IS_MODAL = 1 << 5,
     WINDOW_FLAG_HANDWRITING = 1 << 6,
-    WINDOW_FLAG_END = 1 << 7,
+    WINDOW_FLAG_IS_TOAST = 1 << 7,
+    WINDOW_FLAG_END = 1 << 8,
 };
 
 /**
