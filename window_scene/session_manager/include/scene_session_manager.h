@@ -368,6 +368,7 @@ public:
     WMError UpdateAppHookDisplayInfo(int32_t uid, const HookInfo& hookInfo, bool enable);
     void InitScheduleUtils();
     void ProcessDisplayScale(sptr<DisplayInfo>& displayInfo);
+    int32_t GetRootMainWindowId(const int32_t persistentId);
 
     /*
      * Mutil Window
