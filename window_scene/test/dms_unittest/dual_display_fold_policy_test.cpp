@@ -129,6 +129,21 @@ namespace {
     }
 
     /**
+     * @tc.name: SendSensorResult02
+     * @tc.desc: SendSensorResult
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, SendSensorResult02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+        dualDisplayFoldPolicy.currentDisplayMode_ = FoldDisplayMode::UNKNOWN;
+        dualDisplayFoldPolicy.SendSensorResult(FoldStatus::EXPAND);
+        ASSERT_EQ(dualDisplayFoldPolicy.currentDisplayMode_, FoldDisplayMode::UNKNOWN);
+    }
+
+    /**
      * @tc.name: SetOnBootAnimation
      * @tc.desc: SetOnBootAnimation
      * @tc.type: FUNC
@@ -158,6 +173,28 @@ namespace {
     }
 
     /**
+     * @tc.name: GetCurrentFoldCreaseRegion02
+     * @tc.desc: GetCurrentFoldCreaseRegion
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, GetCurrentFoldCreaseRegion02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+
+        std::vector<DMRect> rect = {
+            {
+                0, 0, 0, 0
+            }
+        };
+        sptr<FoldCreaseRegion> expectedRegion = new FoldCreaseRegion(0, rect);
+
+        dualDisplayFoldPolicy.currentFoldCreaseRegion_ = expectedRegion;
+        sptr<FoldCreaseRegion> res = dualDisplayFoldPolicy.GetCurrentFoldCreaseRegion();
+        ASSERT_EQ(res, expectedRegion);
+    }
+
+    /**
      * @tc.name: LockDisplayStatus
      * @tc.desc: LockDisplayStatus
      * @tc.type: FUNC
@@ -167,6 +204,20 @@ namespace {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
         bool locked = false;
+        dualDisplayFoldPolicy.LockDisplayStatus(locked);
+        ASSERT_EQ(locked, dualDisplayFoldPolicy.lockDisplayStatus_);
+    }
+
+    /**
+     * @tc.name: LockDisplayStatus02
+     * @tc.desc: LockDisplayStatus
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, LockDisplayStatus02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        bool locked = true;
         dualDisplayFoldPolicy.LockDisplayStatus(locked);
         ASSERT_EQ(locked, dualDisplayFoldPolicy.lockDisplayStatus_);
     }
@@ -369,6 +420,142 @@ namespace {
         dualDisplayFoldPolicy.AddOrRemoveDisplayNodeToTree(screenId, command);
         FoldDisplayMode mode = ssm_.GetFoldDisplayMode();
         ASSERT_EQ(mode, ssm_.GetFoldDisplayMode());
+    }
+    
+    /**
+     * @tc.name: CheckDisplayMode
+     * @tc.desc: CheckDisplayMode
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        bool flag = false;
+
+        dualDisplayFoldPolicy.currentDisplayMode_ = FoldDisplayMode::MAIN;
+        flag = dualDisplayFoldPolicy.CheckDisplayMode(FoldDisplayMode::COORDINATION);
+        ASSERT_EQ(flag, false);
+    }
+
+    /**
+     * @tc.name: CheckDisplayMode02
+     * @tc.desc: CheckDisplayMode
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        bool flag = false;
+
+        dualDisplayFoldPolicy.currentDisplayMode_ = FoldDisplayMode::SUB;
+        flag = dualDisplayFoldPolicy.CheckDisplayMode(FoldDisplayMode::SUB);
+        ASSERT_EQ(flag, false);
+    }
+
+    /**
+     * @tc.name: CheckDisplayMode03
+     * @tc.desc: CheckDisplayMode
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, CheckDisplayMode03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        bool flag = false;
+
+        dualDisplayFoldPolicy.currentDisplayMode_ = FoldDisplayMode::MAIN;
+        flag = dualDisplayFoldPolicy.CheckDisplayMode(FoldDisplayMode::SUB);
+        ASSERT_EQ(flag, true);
+    }
+    
+    /**
+     * @tc.name: TriggerScreenDisplayModeUpdate02
+     * @tc.desc: test function : TriggerScreenDisplayModeUpdate
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerScreenDisplayModeUpdate02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        ScreenId mainScreenId = 1002;
+
+        sptr<ScreenSession> session = new ScreenSession();
+        ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
+
+        FoldDisplayMode displayMode = FoldDisplayMode::SUB;
+        dualDisplayFoldPolicy.TriggerScreenDisplayModeUpdate(displayMode);
+        ASSERT_NE(ScreenSessionManager::GetInstance().GetScreenSession(mainScreenId), nullptr);
+    }
+    
+    /**
+     * @tc.name: TriggerScreenDisplayModeUpdate03
+     * @tc.desc: test function : TriggerScreenDisplayModeUpdate
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerScreenDisplayModeUpdate03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        ScreenId mainScreenId = 1002;
+
+        sptr<ScreenSession> session = new ScreenSession();
+        ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
+    
+        FoldDisplayMode displayMode = FoldDisplayMode::MAIN;
+        dualDisplayFoldPolicy.TriggerScreenDisplayModeUpdate(displayMode);
+        ASSERT_NE(ScreenSessionManager::GetInstance().GetScreenSession(mainScreenId), nullptr);
+    }
+    
+    /**
+     * @tc.name: TriggerScreenDisplayModeUpdate04
+     * @tc.desc: test function : TriggerScreenDisplayModeUpdate
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerScreenDisplayModeUpdate04, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        ScreenId mainScreenId = 1002;
+
+        sptr<ScreenSession> session = new ScreenSession();
+        ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
+    
+        FoldDisplayMode displayMode = FoldDisplayMode::UNKNOWN;
+        dualDisplayFoldPolicy.TriggerScreenDisplayModeUpdate(displayMode);
+        ASSERT_NE(ScreenSessionManager::GetInstance().GetScreenSession(mainScreenId), nullptr);
+    }
+    
+    /**
+     * @tc.name: TriggerScreenDisplayModeUpdate04
+     * @tc.desc: test function : TriggerScreenDisplayModeUpdate
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerScreenDisplayModeUpdate05, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        ScreenId mainScreenId = 1002;
+
+        sptr<ScreenSession> session = new ScreenSession();
+        ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
+    
+        FoldDisplayMode displayMode = FoldDisplayMode::COORDINATION;
+        dualDisplayFoldPolicy.TriggerScreenDisplayModeUpdate(displayMode);
+        ASSERT_NE(ScreenSessionManager::GetInstance().GetScreenSession(mainScreenId), nullptr);
+    }
+
+    /**
+     * @tc.name: ExitCoordination
+     * @tc.desc: test function : ExitCoordination
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, ExitCoordination, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        dualDisplayFoldPolicy.ExitCoordination();
     }
 }
 } // namespace Rosen

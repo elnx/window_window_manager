@@ -14,6 +14,9 @@
  */
 #include <fcntl.h>
 #include <gtest/gtest.h>
+#include <iostream>
+#include <sstream>
+#include <regex>
 #include "display.h"
 #include "display_manager.h"
 #include "snapshot_utils.h"
@@ -31,6 +34,9 @@ constexpr int BPP = 4;
 constexpr int RGBA8888BUF_SIZE = 10;
 constexpr int RGB888BUF_SIZE = 10;
 constexpr int RGB565BUF_SIZE = 10;
+const char *VALID_SNAPSHOT_PATH = "/data/local/tmp";
+const char *VALID_SNAPSHOT_SUFFIX = ".jpeg";
+const char *VALID_SNAPSHOT_PNG_SUFFIX = ".png";
 }
 class SnapshotUtilsTest : public testing::Test {
 public:
@@ -60,6 +66,12 @@ void SnapshotUtilsTest::SetUp()
 
 void SnapshotUtilsTest::TearDown()
 {
+}
+
+bool hasDateTimeFormat(const std::string& str)
+{
+    std::regex dateTimeRegex("_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}");
+    return std::regex_search(str, dateTimeRegex);
 }
 
 namespace {
@@ -103,6 +115,71 @@ HWTEST_F(SnapshotUtilsTest, Check03, Function | SmallTest | Level3)
     ASSERT_EQ(false, SnapShotUtils::CheckFileNameValid(fileName5));
     std::string fileName6 = "/data/local/tmp/test.png";
     ASSERT_EQ(false, SnapShotUtils::CheckFileNameValid(fileName6));
+}
+
+/**
+ * @tc.name: CheckFileNameValid
+ * @tc.desc: CheckFileNameValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckFileNameValid, Function | SmallTest | Level3)
+{
+    std::string fileName = "/data/local/tmp/snapshot_2023-08-31_12-34-56.png";
+    std::string fileType = "png";
+    bool valid = SnapShotUtils::CheckFileNameValid(fileName, fileType);
+    EXPECT_TRUE(valid);
+}
+
+/**
+ * @tc.name: CheckFileNameValid02
+ * @tc.desc: CheckFileNameValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckFileNameValid02, Function | SmallTest | Level3)
+{
+    std::string fileName = "/data/local/tmp/snapshot_2023-08-31_12-34-56.someext";
+    std::string fileType = "other";
+    bool valid = SnapShotUtils::CheckFileNameValid(fileName, fileType);
+    EXPECT_FALSE(valid);
+}
+
+/**
+ * @tc.name: CheckFileNameValid03
+ * @tc.desc: CheckFileNameValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckFileNameValid03, Function | SmallTest | Level3)
+{
+    std::string fileName = "short";
+    std::string fileType = "png";
+    bool valid = SnapShotUtils::CheckFileNameValid(fileName, fileType);
+    EXPECT_FALSE(valid);
+}
+
+/**
+ * @tc.name: CheckFileNameValid04
+ * @tc.desc: CheckFileNameValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckFileNameValid04, Function | SmallTest | Level3)
+{
+    std::string fileName = "invalid/path/to/snapshot_2023-08-31_12-34-56.png";
+    std::string fileType = "png";
+    bool valid = SnapShotUtils::CheckFileNameValid(fileName, fileType);
+    EXPECT_FALSE(valid);
+}
+
+/**
+ * @tc.name: CheckFileNameValid05
+ * @tc.desc: CheckFileNameValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckFileNameValid05, Function | SmallTest | Level3)
+{
+    std::string fileName = "valid/path/to/snapshot_2023-08-31_12-34-56.wrongext";
+    std::string fileType = "png";
+    bool valid = SnapShotUtils::CheckFileNameValid(fileName, fileType);
+    EXPECT_FALSE(valid);
 }
 
 /**
@@ -350,6 +427,72 @@ HWTEST_F(SnapshotUtilsTest, CheckWHValid, Function | SmallTest | Level3)
 }
 
 /**
+ * @tc.name: CheckWHValid02
+ * @tc.desc: Check width and height whether valid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckWHValid02, Function | SmallTest | Level3)
+{
+    int32_t validWidth = 100;
+    int32_t validHeight = 200;
+    bool valid = SnapShotUtils::CheckWidthAndHeightValid(validWidth, validHeight);
+    EXPECT_TRUE(valid);
+}
+
+/**
+ * @tc.name: CheckWidthAndHeightValid
+ * @tc.desc: CheckWidthAndHeightValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckWidthAndHeightValid, Function | SmallTest | Level3)
+{
+    int32_t invalidWidth = -1;
+    int32_t validHeight = 200;
+    bool valid = SnapShotUtils::CheckWidthAndHeightValid(invalidWidth, validHeight);
+    EXPECT_FALSE(valid);
+}
+
+/**
+ * @tc.name: CheckWidthAndHeightValid02
+ * @tc.desc: CheckWidthAndHeightValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckWidthAndHeightValid02, Function | SmallTest | Level3)
+{
+    int32_t validWidth = 100;
+    int32_t invalidHeight = -1;
+    bool valid = SnapShotUtils::CheckWidthAndHeightValid(validWidth, invalidHeight);
+    EXPECT_FALSE(valid);
+}
+
+/**
+ * @tc.name: CheckWidthAndHeightValid03
+ * @tc.desc: CheckWidthAndHeightValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckWidthAndHeightValid03, Function | SmallTest | Level3)
+{
+    int32_t largeWidth = DisplayManager::MAX_RESOLUTION_SIZE_SCREENSHOT + 1;
+    int32_t validHeight = 200;
+    bool valid = SnapShotUtils::CheckWidthAndHeightValid(largeWidth, validHeight);
+    EXPECT_FALSE(valid);
+}
+
+/**
+ * @tc.name: CheckWidthAndHeightValid04
+ * @tc.desc: CheckWidthAndHeightValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, CheckWidthAndHeightValid04, Function | SmallTest | Level3)
+{
+    int32_t validWidth = 100;
+    int32_t largeHeight = DisplayManager::MAX_RESOLUTION_SIZE_SCREENSHOT + 1;
+    bool valid = SnapShotUtils::CheckWidthAndHeightValid(validWidth, largeHeight);
+    EXPECT_FALSE(valid);
+}
+
+
+/**
  * @tc.name: CheckParamValid01
  * @tc.desc: Check jpeg param whether valid width
  * @tc.type: FUNC
@@ -517,6 +660,40 @@ HWTEST_F(SnapshotUtilsTest, ProcessDisplayId01, Function | SmallTest | Level3)
     displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
     ASSERT_EQ(true, SnapShotUtils::ProcessDisplayId(displayId, isDisplayIdSet));
 }
+
+/**
+ * @tc.name: PrintUsage
+ * @tc.desc: PrintUsage
+ * @tc.type: FUNC
+ */
+HWTEST_F(SnapshotUtilsTest, PrintUsage, Function | SmallTest | Level3)
+{
+    std::stringstream buffer;
+    std::streambuf* oldCoutStreamBuf = std::cout.rdbuf(buffer.rdbuf());
+    SnapShotUtils::PrintUsage("test");
+
+    std::cout.rdbuf(oldCoutStreamBuf);
+    std::string output = buffer.str();
+    std::string expectOutput = "usage: test [-i displayId] [-f output_file] [-w width] [-h height] [-t type] [-m]\n";
+    ASSERT_EQ(expectOutput, output);
+}
+
+HWTEST_F(SnapshotUtilsTest, GenerateFileName, Function | SmallTest | Level3)
+{
+    std::string fileName = SnapShotUtils::GenerateFileName("png", 0);
+    EXPECT_TRUE(fileName.find(VALID_SNAPSHOT_PATH) == 0);
+    EXPECT_TRUE(hasDateTimeFormat(fileName));
+    EXPECT_EQ(fileName.substr(fileName.length() - strlen(VALID_SNAPSHOT_PNG_SUFFIX)), VALID_SNAPSHOT_PNG_SUFFIX);
+}
+
+HWTEST_F(SnapshotUtilsTest, GenerateFileName02, Function | SmallTest | Level3)
+{
+    std::string fileName = SnapShotUtils::GenerateFileName("other", 0);
+    EXPECT_TRUE(fileName.find(VALID_SNAPSHOT_PATH) == 0);
+    EXPECT_TRUE(hasDateTimeFormat(fileName));
+    EXPECT_EQ(fileName.substr(fileName.length() - strlen(VALID_SNAPSHOT_SUFFIX)), VALID_SNAPSHOT_SUFFIX);
+}
+
 }
 } // namespace Rosen
 } // namespace OHOS

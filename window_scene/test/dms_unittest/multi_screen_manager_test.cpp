@@ -68,6 +68,33 @@ HWTEST_F(MultiScreenManagerTest, FilterPhysicalAndVirtualScreen, Function | Smal
 }
 
 /**
+ * @tc.name: FilterPhysicalAndVirtualScreen02
+ * @tc.desc: FilterPhysicalAndVirtualScreen func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, FilterPhysicalAndVirtualScreen02, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> allScreenIds = {1, 2, 3};
+    std::vector<ScreenId> physicalScreenIds;
+    std::vector<ScreenId> virtualScreenIds;
+    sptr<ScreenSession> session = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[0] = session;
+
+    sptr<ScreenSession> session1 = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[0] = session1;
+
+    sptr<ScreenSession> session2 = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[0] = session2;
+
+    sptr<ScreenSession> session3 = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[0] = session3;
+
+    MultiScreenManager::GetInstance().FilterPhysicalAndVirtualScreen(allScreenIds,
+        physicalScreenIds, virtualScreenIds);
+    EXPECT_EQ(virtualScreenIds.size(), 0);
+}
+
+/**
  * @tc.name: VirtualScreenMirrorSwitch
  * @tc.desc: VirtualScreenMirrorSwitch func
  * @tc.type: FUNC
@@ -77,8 +104,11 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch01, Function | SmallTe
     ScreenId mainScreenId = 1;
     std::vector<ScreenId> ScreenIds = {2, 3};
     ScreenId screenGroupId;
-    MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(mainScreenId, ScreenIds, screenGroupId);
+    DMError ret;
+
+    ret = MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(mainScreenId, ScreenIds, screenGroupId);
     EXPECT_EQ(screenGroupId, 0);
+    EXPECT_EQ(ret, DMError::DM_ERROR_INVALID_PARAM);
 }
 
 /**
@@ -358,6 +388,7 @@ HWTEST_F(MultiScreenManagerTest, MirrorSwitch, Function | SmallTest | Level1)
     DMError ret = MultiScreenManager::GetInstance().MirrorSwitch(1, screenIds, screenGroupId);
     EXPECT_EQ(ret, DMError::DM_OK);
 }
+
 }
 } // namespace Rosen
 } // namespace OHOS

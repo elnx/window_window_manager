@@ -136,6 +136,39 @@ HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, Function | SmallTest | 
 }
 
 /**
+ * @tc.name: HandlePostureData02
+ * @tc.desc: test function : HandlePostureData
+ * @tc.type: FUNC
+ */
+HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData02, Function | SmallTest | Level3)
+{
+    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+
+    SensorEvent event;
+    PostureData postureData;
+    postureData.angle = 45.0F;
+    event.data = reinterpret_cast<uint8_t*>(&postureData);
+    event.dataLen = sizeof(PostureData);
+    mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
+
+    mgr.globalHall = 180;
+    mgr.HandlePostureData(&event);
+    EXPECT_EQ(mgr.globalAngle, 45);
+
+    mgr.globalHall = 181;
+    mgr.HandlePostureData(&event);
+    EXPECT_EQ(mgr.globalAngle, 45);
+
+    mgr.globalHall = USHRT_MAX;
+    mgr.HandlePostureData(&event);
+    EXPECT_EQ(mgr.globalAngle, 45);
+
+    mgr.globalHall = -1;
+    mgr.HandlePostureData(&event);
+    EXPECT_EQ(mgr.globalAngle, 45);
+}
+
+/**
  * @tc.name: notifyFoldAngleChanged
  * @tc.desc: test function : notifyFoldAngleChanged
  * @tc.type: FUNC
@@ -206,6 +239,97 @@ HWTEST_F(FoldScreenSensorManagerTest, TriggerDisplaySwitch, Function | SmallTest
         EXPECT_NE(mgr.globalAngle, 25);
     }
 }
+
+/**
+ * @tc.name: HandleHallData02
+ * @tc.desc: test function : HandleHallData
+ * @tc.type: FUNC
+ */
+HWTEST_F(FoldScreenSensorManagerTest, HandleHallData02, Function | SmallTest | Level3)
+{
+    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    SensorEvent event;
+    FoldScreenSensorManager::ExtHallData hallData;
+    hallData = {1 << 1, 100};
+    mgr.globalHall = 100;
+    event.dataLen = sizeof(FoldScreenSensorManager::ExtHallData);
+    event.data = reinterpret_cast<uint8_t*>(&hallData);
+    mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
+
+    mgr.HandleHallData(&event);
+    EXPECT_EQ(mgr.globalHall, 100);
+
+    hallData = {1 << 1, 200};
+    event.data = reinterpret_cast<uint8_t*>(&hallData);
+
+    mgr.HandleHallData(&event);
+    EXPECT_EQ(mgr.globalHall, 200);
+
+    hallData = {1 << 1, -1};
+    event.data = reinterpret_cast<uint8_t*>(&hallData);
+
+    mgr.HandleHallData(&event);
+    EXPECT_EQ(mgr.globalHall, 0);
+
+    hallData = {1 << 1, USHRT_MAX};
+    event.data = reinterpret_cast<uint8_t*>(&hallData);
+
+    mgr.HandleHallData(&event);
+    EXPECT_EQ(mgr.globalHall, USHRT_MAX);
+
+    hallData = {1 << 1, USHRT_MAX - 1};
+    event.data = reinterpret_cast<uint8_t*>(&hallData);
+
+    mgr.HandleHallData(&event);
+    EXPECT_EQ(mgr.globalHall, USHRT_MAX - 1);
+
+    hallData = {1 << 1, 0};
+    event.data = reinterpret_cast<uint8_t*>(&hallData);
+
+    mgr.HandleHallData(&event);
+    EXPECT_EQ(mgr.globalHall, ANGLE_MIN_VAL);
+}
+
+/**
+ * @tc.name: RegisterApplicationStateObserver
+ * @tc.desc: test function : RegisterApplicationStateObserver
+ * @tc.type: FUNC
+ */
+HWTEST_F(FoldScreenSensorManagerTest, RegisterApplicationStateObserver, Function | SmallTest | Level3)
+{
+    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
+    mgr.RegisterApplicationStateObserver();
+}
+
+/**
+ * @tc.name: SetFoldScreenPolicy
+ * @tc.desc: test function : SetFoldScreenPolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(FoldScreenSensorManagerTest, SetFoldScreenPolicy, Function | SmallTest | Level3)
+{
+    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    sptr<FoldScreenPolicy> foldScreenPolicy = new FoldScreenPolicy();
+
+    mgr.SetFoldScreenPolicy(foldScreenPolicy);
+    EXPECT_EQ(mgr.foldScreenPolicy_, foldScreenPolicy);
+}
+
+/**
+ * @tc.name: SetSensorFoldStateManager
+ * @tc.desc: test function : SetSensorFoldStateManager
+ * @tc.type: FUNC
+ */
+HWTEST_F(FoldScreenSensorManagerTest, SetSensorFoldStateManager, Function | SmallTest | Level3)
+{
+    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    sptr<SensorFoldStateManager> sensorFoldStateManager = new SensorFoldStateManager();
+
+    mgr.SetSensorFoldStateManager(sensorFoldStateManager);
+    EXPECT_EQ(mgr.sensorFoldStateManager_, sensorFoldStateManager);
+}
+
 }
 } // namespace Rosen
 } // namespace OHOS
