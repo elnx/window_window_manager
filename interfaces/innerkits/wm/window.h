@@ -2188,7 +2188,10 @@ public:
      *
      * @return the height of status bar.
      */
-    virtual uint32_t GetStatusBarHeight() { return 0; }
+    virtual uint32_t GetStatusBarHeight() { 
+        WLOGFE("maoliang virtual window GetStatusBarHeight");
+        return 0; 
+    }
 
     /**
      * @brief Get whether the free multi-window mode is enabled or not.
