@@ -377,6 +377,11 @@ bool WindowImpl::IsMainHandlerAvailable() const
     return isMainHandlerAvailable_;
 }
 
+int32_t WindowImpl::GetStatusBarHeight()
+{
+    return 66;
+}
+
 SystemBarProperty WindowImpl::GetSystemBarPropertyByType(WindowType type) const
 {
     auto curProperties = property_->GetSystemBarProperty();
