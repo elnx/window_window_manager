@@ -16,7 +16,8 @@ import("../../../../../windowmanager_aafwk.gni")
 
 config("scene_session_manager_napi_config") {
   visibility = [ ":*" ]
-  include_dirs = [ "${window_base_path}/wm/include" ]
+  include_dirs = [ "${window_base_path}/wm/include",
+                   "${window_base_path}/animation/window_animation/include" ]
 }
 
 ohos_shared_library("scenesessionmanager_napi") {

@@ -20,6 +20,7 @@ config("session_manager_service_config") {
   include_dirs = [
     "${window_base_path}/interfaces/kits/napi/screen_runtime/api",
     "${window_base_path}/interfaces/kits/napi/screen_runtime/napi",
+    "${window_base_path}/animation/window_animation/include"
   ]
 }
 
