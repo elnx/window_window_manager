@@ -6495,7 +6495,13 @@ static void CreateNewSubWindowTask(const sptr<Window>& windowToken, const std::s
     windowOption->SetOnlySupportSceneBoard(true);
     windowOption->SetParentId(windowToken->GetWindowId());
     windowOption->SetWindowTag(WindowTag::SUB_WINDOW);
-    auto window = Window::Create(windowName, windowOption, windowToken->GetContext());
+    WMError errorCode = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    auto window = Window::Create(windowName, windowOption, windowToken->GetContext(), errorCode);
+    if (errorCode == WMError::WM_ERROR_DEVICE_NOT_SUPPORT) {
+        TLOGE(WmsLogTag::WMS_SUB, "create sub window failed");
+        task.Reject(env, JsErrUtils::CreateJsError(env, errorCode, "create sub window failed"));
+        return;
+    }
     if (window == nullptr) {
         TLOGE(WmsLogTag::WMS_SUB, "create sub window failed");
         task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
