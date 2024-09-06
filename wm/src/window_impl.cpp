@@ -377,7 +377,7 @@ bool WindowImpl::IsMainHandlerAvailable() const
     return isMainHandlerAvailable_;
 }
 
-int32_t WindowImpl::GetStatusBarHeight()
+uint32_t WindowImpl::GetStatusBarHeight()
 {
     return 66;
 }
