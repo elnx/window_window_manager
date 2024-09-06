@@ -3877,7 +3877,7 @@ WSError SceneSession::UpdatePiPControlStatus(WsPiPControlType controlType, WsPiP
 WSError SceneSession::SetAutoStartPiP(bool isAutoStart)
 {
     int32_t callingPid = IPCSkeleton::GetCallingPid();
-    auto task = [weakThis = wptr(this), rect, reason, callingPid]() {
+    auto task = [weakThis = wptr(this), isAutoStart, callingPid]() {
         auto session = weakThis.promote();
         if (!session || session->isTerminating_) {
             TLOGE(WmsLogTag::WMS_PIP, "session is null or is terminating");
