@@ -453,10 +453,7 @@ uint32_t WindowSessionImpl::GetStatusBarHeight()
 {
     uint32_t height = 0;
     auto hostSession = GetHostSession();
-    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, height);
-    height = static_cast<uint32_t>(hostSession->GetStatusBarHeight());
     WLOGI("maoliang WindowSessionImpl::GetStatusBarHeight 777");
-    TLOGI(WmsLogTag::WMS_LIFE, "StatusBarVectorHeight is %{public}u", height);
     return height;
 }
 
