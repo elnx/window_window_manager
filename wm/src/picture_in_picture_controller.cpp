@@ -545,37 +545,6 @@ void PictureInPictureController::WindowLifeCycleListener::AfterDestroyed()
     PictureInPictureManager::DoClose(true, true);
 }
 
-void PictureInPictureController::PipMainWindowLifeCycleImpl::AfterBackground()
-{
-    std::string value = "true";
-    ErrCode ret = getSettingsAutoStartStatus(KEY, value);
-    TLOGI(WmsLogTag::WMS_PIP, "getSettingsAutoStartStatus, value=%{public}s", value.c_str());
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "get setting auto pip failed, ret=%{public}d", ret);
-    }
-    if (value == "false") {
-        return;
-    }
-    if (windowListener_ != nullptr) {
-        auto curMode = windowListener_->GetMode();
-        if (curMode == WindowMode::WINDOW_MODE_FLOATING) {
-            TLOGI(WmsLogTag::WMS_PIP, "floating not process");
-            return;
-        }
-        if (!windowListener_->IsValid()) {
-            TLOGI(WmsLogTag::WMS_PIP, "split close not process");
-            return;
-        }
-    }
-    PictureInPictureManager::AutoStartPipWindow(navigationId_);
-    TLOGI(WmsLogTag::WMS_PIP, "called success");
-}
-
-void PictureInPictureController::PipMainWindowLifeCycleImpl::BackgroundFailed(int32_t type)
-{
-    TLOGD(WmsLogTag::WMS_PIP, "PipMainWindowLifeCycleImpl BackgroundFailed");
-}
-
 void PictureInPictureController::DoActionEvent(const std::string& actionName, int32_t status)
 {
     TLOGI(WmsLogTag::WMS_PIP, "actionName: %{public}s", actionName.c_str());
@@ -912,55 +881,6 @@ napi_ref PictureInPictureController::GetCustomNodeController()
 napi_ref PictureInPictureController::GetTypeNode() const
 {
     return pipOption_ == nullptr ? nullptr : pipOption_->GetTypeNodeRef();
-}
-
-PictureInPictureController::PiPMainWindowListenerImpl::PiPMainWindowListenerImpl(const sptr<Window> window)
-{
-    mode_ = window ? window->GetMode() : WindowMode::WINDOW_MODE_UNDEFINED;
-    handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
-}
-
-void PictureInPictureController::PiPMainWindowListenerImpl::OnModeChange(WindowMode mode, bool hasDeco)
-{
-    TLOGI(WmsLogTag::WMS_PIP, "called");
-    if (mode == WindowMode::WINDOW_MODE_FULLSCREEN &&
-        (mode_ == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode_ == WindowMode::WINDOW_MODE_SPLIT_SECONDARY)) {
-        isValid_ = false;
-        DelayReset();
-    } else {
-        isValid_ = true;
-    }
-    mode_ = mode;
-}
-
-void PictureInPictureController::PiPMainWindowListenerImpl::DelayReset()
-{
-    TLOGI(WmsLogTag::WMS_PIP, "called");
-    if (handler_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_PIP, "task is not append to queue");
-        isValid_ = true;
-        return;
-    }
-    auto delayTask = [weakThis = wptr(this)]() {
-        auto listener = weakThis.promote();
-        if (!listener) {
-            TLOGE(WmsLogTag::WMS_PIP, "listener is nullptr");
-            return;
-        }
-        listener->isValid_ = true;
-        TLOGI(WmsLogTag::WMS_PIP, "reset to valid");
-    };
-    handler_->PostTask(std::move(delayTask), "wms:PiPMainWindowListenerImpl_DelayReset", DELAY_RESET);
-}
-
-WindowMode PictureInPictureController::PiPMainWindowListenerImpl::GetMode()
-{
-    return mode_;
-}
-
-bool PictureInPictureController::PiPMainWindowListenerImpl::IsValid()
-{
-    return isValid_;
 }
 } // namespace Rosen
 } // namespace OHOS

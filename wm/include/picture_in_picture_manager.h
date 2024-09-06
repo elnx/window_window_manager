@@ -52,7 +52,8 @@ public:
     static void DoLocateSource();
     static void DoActionEvent(const std::string& actionName, int32_t status);
     static void DoControlEvent(PiPControlType controlType, PiPControlStatus status);
-    static void AutoStartPipWindow(std::string navigationId);
+    static void AutoStartPiP();
+    static void AutoStartPipWindow();
     static void DoDestroy();
     static std::shared_ptr<NativeReference> innerCallbackRef_;
 private:
