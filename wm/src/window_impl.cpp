@@ -379,6 +379,7 @@ bool WindowImpl::IsMainHandlerAvailable() const
 
 uint32_t WindowImpl::GetStatusBarHeight()
 {
+    WLOGI("maoliang WindowImpl::GetStatusBarHeight 7777");
     return 66;
 }
 
