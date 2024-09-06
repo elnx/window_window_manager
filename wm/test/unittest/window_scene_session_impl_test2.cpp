@@ -1463,6 +1463,7 @@ HWTEST_F(WindowSceneSessionImplTest2, Maximize03, Function | SmallTest | Level2)
 
     ASSERT_NE(nullptr, window);
     // case1: only set maximize()
+    window->windowSystemConfig_.uiType = "pc";
     MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
     auto ret = window->Maximize(presentation);
     ASSERT_EQ(WMError::WM_OK, ret);
