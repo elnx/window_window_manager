@@ -145,6 +145,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleUpdatePiPRect(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_PIP_CONTROL_STATUS):
             return HandleUpdatePiPControlStatus(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_AUTOSTART_PIP):
+            return HandleSetAutoStartPiP(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_LAYOUT_FULL_SCREEN_CHANGE):
             return HandleLayoutFullScreenChange(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_FORCE_LANDSCAPE_CONFIG):
@@ -694,36 +696,16 @@ int SessionStub::HandleNotifyPiPWindowPrepareClose(MessageParcel& data, MessageP
     return ERR_NONE;
 }
 
-int SessionStub::HandleUpdatePiPRect(MessageParcel& data, MessageParcel& reply)
+int SessionStub::HandleSetAutoStartPiP(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "HandleUpdatePiPRect!");
-    int32_t posX = 0;
-    int32_t posY = 0;
-    uint32_t width = 0;
-    uint32_t height = 0;
-    int32_t reason = 0;
-    if (!data.ReadInt32(posX)) {
-        TLOGE(WmsLogTag::WMS_PIP, "read posX error");
+    TLOGD(WmsLogTag::WMS_PIP, "HandleSetAutoStartPiP!");
+    bool isAutoStart = false;
+    if (!data.ReadBool(isAutoStart)) {
+        TLOGE(WmsLogTag::WMS_PIP, "read isAutoStart error");
         return ERR_INVALID_DATA;
     }
-    if (!data.ReadInt32(posY)) {
-        TLOGE(WmsLogTag::WMS_PIP, "read posY error");
-        return ERR_INVALID_DATA;
-    }
-    if (!data.ReadUint32(width)) {
-        TLOGE(WmsLogTag::WMS_PIP, "read width error");
-        return ERR_INVALID_DATA;
-    }
-    if (!data.ReadUint32(height)) {
-        TLOGE(WmsLogTag::WMS_PIP, "read height error");
-        return ERR_INVALID_DATA;
-    }
-    Rect rect = {posX, posY, width, height};
-    if (!data.ReadInt32(reason)) {
-        TLOGE(WmsLogTag::WMS_PIP, "read reason error");
-        return ERR_INVALID_DATA;
-    }
-    WSError errCode = UpdatePiPRect(rect, static_cast<SizeChangeReason>(reason));
+
+    WSError errCode = SetAutoStartPiP(isAutoStart);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }

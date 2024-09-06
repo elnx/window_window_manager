@@ -959,6 +959,20 @@ void SceneSession::SetSessionPiPControlStatusChangeCallback(const NotifySessionP
     PostTask(task, __func__);
 }
 
+void SceneSession::SetAutoStartPiPStatusChangeCallback(const NotifyAutoStartPiPStatusChangeFunc& func)
+{
+    auto task = [weakThis = wptr(this), func]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_PIP, "session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        session->autoStartPiPStatusChangeFunc_ = func;
+        return WSError::WS_OK;
+    };
+    PostTask(task, __func__);
+}
+
 void SceneSession::UpdateSessionRectInner(const WSRect& rect, const SizeChangeReason& reason)
 {
     auto newWinRect = winRect_;
@@ -3857,6 +3871,33 @@ WSError SceneSession::UpdatePiPControlStatus(WsPiPControlType controlType, WsPiP
         return WSError::WS_OK;
     };
     PostTask(task, "UpdatePiPControlStatus");
+    return WSError::WS_OK;
+}
+
+WSError SceneSession::SetAutoStartPiP(bool isAutoStart)
+{
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    auto task = [weakThis = wptr(this), rect, reason, callingPid]() {
+        auto session = weakThis.promote();
+        if (!session || session->isTerminating_) {
+            TLOGE(WmsLogTag::WMS_PIP, "session is null or is terminating");
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        if (callingPid != session->GetCallingPid()) {
+            TLOGW(WmsLogTag::WMS_PIP, "permission denied, not call by the same process");
+            return WSError::WS_ERROR_INVALID_PERMISSION;
+        }
+        if (session->autoStartPiPStatusChangeFunc_) {
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::SetAutoStartPiP");
+            session->autoStartPiPStatusChangeFunc_(isAutoStart);
+        }
+        return WSError::WS_OK;
+    };
+    if (mainHandler_ != nullptr) {
+        mainHandler_->PostTask(std::move(task), "wms:SetAutoStartPiP", 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    } else {
+        PostTask(task, "SetAutoStartPiP");
+    }
     return WSError::WS_OK;
 }
 

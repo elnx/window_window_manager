@@ -201,6 +201,20 @@ public:
     {
         return WSError::WS_OK;
     }
+
+    /**
+     * @brief Update the required params to system.
+     *
+     * Update the required rect and reason to determine the final size of pip window. Called when start pip,
+     * show pip window, update pip size and pip restore.\n
+     * Make sure the caller's process is same with the process which created pip window.\n
+     *
+     * @param rect Indicates the {@link Rect} structure containing required size and position.
+     * @param reason Indicates the {@link SizeChangeReason} reason.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetAutoStartPiP(bool isAutoStart) { return WSError::WS_OK; }
+
     virtual WSError ProcessPointDownSession(int32_t posX, int32_t posY) { return WSError::WS_OK; }
     virtual WSError SendPointEventForMoveDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
     {

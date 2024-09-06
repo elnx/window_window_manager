@@ -1710,6 +1710,15 @@ public:
     virtual void UpdatePiPControlStatus(PiPControlType controlType, PiPControlStatus status) {}
 
     /**
+     * @brief set auto start status for window.
+     *
+     * @param width width of pip window.
+     * @param height width of pip window.
+     * @param reason reason of update.
+     */
+    virtual void SetAutoStartPiP(bool isAutoStart) {}
+
+    /**
      * @brief When get focused, keep the keyboard created by other windows, support system window and app subwindow.
      *
      * @param keepKeyboardFlag true means the keyboard should be preserved, otherwise means the opposite.

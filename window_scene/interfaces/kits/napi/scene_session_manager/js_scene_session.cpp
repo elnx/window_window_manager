@@ -68,6 +68,7 @@ const std::string KEYBOARD_GRAVITY_CHANGE_CB = "keyboardGravityChange";
 const std::string ADJUST_KEYBOARD_LAYOUT_CB = "adjustKeyboardLayout";
 const std::string LAYOUT_FULL_SCREEN_CB = "layoutFullScreenChange";
 const std::string NEXT_FRAME_LAYOUT_FINISH_CB = "nextFrameLayoutFinish";
+const std::string SET_AUTO_START_PIP_CB = "setAutoStartPiP";
 constexpr int ARG_COUNT_3 = 3;
 constexpr int ARG_COUNT_4 = 4;
 constexpr int ARG_INDEX_0 = 0;
@@ -122,6 +123,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {ADJUST_KEYBOARD_LAYOUT_CB,             ListenerFuncType::ADJUST_KEYBOARD_LAYOUT_CB},
     {LAYOUT_FULL_SCREEN_CB,                 ListenerFuncType::LAYOUT_FULL_SCREEN_CB},
     {NEXT_FRAME_LAYOUT_FINISH_CB,           ListenerFuncType::NEXT_FRAME_LAYOUT_FINISH_CB},
+    {SET_AUTO_START_PIP_CB,                 ListenerFuncType::SET_AUTO_START_PIP_CB}
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -759,6 +761,20 @@ void JsSceneSession::ProcessSessionRectChangeRegister()
 void JsSceneSession::ProcessSessionPiPControlStatusChangeRegister()
 {
     NotifySessionPiPControlStatusChangeFunc func = [this](WsPiPControlType controlType, WsPiPControlStatus status) {
+        this->OnSessionPiPControlStatusChange(controlType, status);
+    };
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->SetSessionPiPControlStatusChangeCallback(func);
+    TLOGI(WmsLogTag::WMS_PIP, "register success");
+}
+
+void JsSceneSession::ProcessAutoStartPiPStatusChangeRegister()
+{
+    NotifyAutoStartPiPStatusChangeFunc func = [this](bool isAutoStart) {
         this->OnSessionPiPControlStatusChange(controlType, status);
     };
     auto session = weakSession_.promote();
