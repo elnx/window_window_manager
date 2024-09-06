@@ -601,6 +601,13 @@ napi_value JsWindow::RaiseToAppTop(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnRaiseToAppTop(env, info) : nullptr;
 }
 
+napi_value JsWindow::BringToAppTop(napi_env env, napi_callback_info info)
+{
+    WLOGI("RaiseToAppTop");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnBringToAppTop(env, info) : nullptr;
+}
+
 napi_value JsWindow::DisableWindowDecor(napi_env env, napi_callback_info info)
 {
     WLOGI("DisableWindowDecor");
@@ -4737,6 +4744,39 @@ napi_value JsWindow::OnSetSnapshotSkip(napi_env env, napi_callback_info info)
     return NapiGetUndefined(env);
 }
 
+napi_value JsWindow::OnBringToAppTop(napi_env env, napi_callback_info info)
+{
+    NapiAsyncTask::CompleteCallback complete =
+        [this](napi_env env, NapiAsyncTask& task, int32_t status) {
+            wptr<Window> weakToken(windowToken_);
+            auto window = weakToken.promote();
+            if (window == nullptr) {
+                TLOGE(WmsLogTag::WMS_HIERARCHY, "window is nullptr");
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+
+            WmErrorCode errCode = window->BringToAppTop();
+            if (errCode != WmErrorCode::WM_OK) {
+                TLOGE(WmsLogTag::WMS_HIERARCHY, "Bring window to app top failed");
+                task.Reject(env, JsErrUtils::CreateJsError(env, errCode));
+                return;
+            }
+            task.Resolve(env, NapiGetUndefined(env));
+            TLOGI(WmsLogTag::WMS_HIERARCHY, "Window [%{public}u, %{public}s] zorder raise success",
+                window->GetWindowId(), window->GetWindowName().c_str());
+        };
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    napi_value lastParam = (argc == 0) ? nullptr :
+        ((argv[0] != nullptr && GetType(env, argv[0]) == napi_function) ? argv[0] : nullptr);
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsWindow::OnBringToAppTop",
+        env, CreateAsyncTaskWithLastParam(env, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
 napi_value JsWindow::OnRaiseToAppTop(napi_env env, napi_callback_info info)
 {
     NapiAsyncTask::CompleteCallback complete =
@@ -6607,6 +6647,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "setCallingWindow", moduleName, JsWindow::SetCallingWindow);
     BindNativeFunction(env, object, "setSnapshotSkip", moduleName, JsWindow::SetSnapshotSkip);
     BindNativeFunction(env, object, "raiseToAppTop", moduleName, JsWindow::RaiseToAppTop);
+    BindNativeFunction(env, object, "raiseToAppTop", moduleName, JsWindow::BringToAppTop);
     BindNativeFunction(env, object, "disableWindowDecor", moduleName, JsWindow::DisableWindowDecor);
     BindNativeFunction(env, object, "dump", moduleName, JsWindow::Dump);
     BindNativeFunction(env, object, "setForbidSplitMove", moduleName, JsWindow::SetForbidSplitMove);
