@@ -441,6 +441,7 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
 {
     TLOGI(WmsLogTag::WMS_PIP, "enable: %{public}u, mainWindow: %{public}u", enable, mainWindowId_);
     isAutoStartEnabled_ = enable;
+    mainWindow_->SetAutoStartPiP(enable);
     if (isAutoStartEnabled_) {
         // cache navigation here as we cannot get containerId while BG
         if (!IsPullPiPAndHandleNavigation()) {
