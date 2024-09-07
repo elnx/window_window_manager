@@ -36,7 +36,7 @@
 #include "parameters.h"
 #include <hisysevent.h>
 #include "hitrace_meter.h"
-#include "screen_session_manager/include/screen_session_manager_client.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/ws_ffrt_helper.h"
 #include "singleton_container.h"
 #include "perform_reporter.h"
@@ -966,6 +966,12 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
         property->SetFullScreenStart(GetSessionInfo().fullScreenStart_);
     }
     if (sessionProperty && property) {
+        property->SetRequestedOrientation(sessionProperty->GetRequestedOrientation());
+        property->SetDefaultRequestedOrientation(sessionProperty->GetDefaultRequestedOrientation());
+        TLOGI(WmsLogTag::DEFAULT, "windId: %{public}d, requestedOrientation: %{public}u,"
+            " defaultRequestedOrientation: %{public}u", GetPersistentId(),
+            static_cast<uint32_t>(sessionProperty->GetRequestedOrientation()),
+            static_cast<uint32_t>(sessionProperty->GetDefaultRequestedOrientation()));
         property->SetCompatibleModeInPc(sessionProperty->GetCompatibleModeInPc());
         property->SetIsSupportDragInPcCompatibleMode(sessionProperty->GetIsSupportDragInPcCompatibleMode());
         if (sessionProperty->GetCompatibleModeInPc()) {
@@ -1139,6 +1145,13 @@ void Session::ResetSessionConnectState()
         GetPersistentId(), GetSessionState());
     SetSessionState(SessionState::STATE_DISCONNECT);
     SetCallingPid(-1);
+}
+
+void Session::ResetIsActive()
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d, isActive: %{public}u",
+        GetPersistentId(), IsActive());
+    isActive_ = false;
 }
 
 WSError Session::Disconnect(bool isFromClient)

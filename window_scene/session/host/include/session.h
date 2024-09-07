@@ -140,6 +140,7 @@ public:
     WSError Hide() override;
     WSError DrawingCompleted() override;
     void ResetSessionConnectState();
+    void ResetIsActive();
 
     bool RegisterLifecycleListener(const std::shared_ptr<ILifecycleListener>& listener);
     bool UnregisterLifecycleListener(const std::shared_ptr<ILifecycleListener>& listener);
@@ -465,6 +466,7 @@ public:
     void ResetDirtyFlags();
     static bool IsScbCoreEnabled();
     bool IsVisible() const;
+    virtual bool IsNeedSyncScenePanelGlobalPosition() { return true; }
 
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
