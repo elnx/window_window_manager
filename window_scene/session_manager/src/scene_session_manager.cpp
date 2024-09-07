@@ -9051,7 +9051,7 @@ std::shared_ptr<SkRegion> SceneSessionManager::GetDisplayRegion(DisplayId displa
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_MAIN, "get display info failed of display: %{public}" PRIu64, displayId);
         return nullptr;
-    }
+    }::
     int32_t displayWidth = displayInfo->GetWidth();
     int32_t displayHeight = displayInfo->GetHeight();
     if (displayWidth == 0 || displayHeight == 0) {
