@@ -1482,6 +1482,11 @@ public:
      */
     virtual void StartMove() {}
     /**
+     * @brief start move main window. It is called by ACE when title is moved.
+     *
+     */
+    virtual bool GetStartMoveFlag() { return false; }
+    /**
      * @brief Set flag that need remove window input channel.
      *
      * @param needRemoveWindowInputChannel True means remove input channel, false means not remove.
