@@ -133,6 +133,7 @@ public:
     virtual WMError GetCallingWindowRect(int32_t persistentId, Rect& rect);
     virtual WMError GetWindowModeType(WindowModeType& windowModeType);
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType);
+    virtual WMError GetStatusBarHeight(uint32_t& height);
     
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;

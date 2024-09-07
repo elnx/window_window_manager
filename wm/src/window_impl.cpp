@@ -379,8 +379,13 @@ bool WindowImpl::IsMainHandlerAvailable() const
 
 uint32_t WindowImpl::GetStatusBarHeight()
 {
-    WLOGI("maoliang WindowImpl::GetStatusBarHeight 7777");
-    return 66;
+    uint32_t height = 0;
+    WMError ret = SingletonContainer::Get<WindowAdapter>().GetStatusBarHeight(height);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "GetStatusBarHeight errCode:%{public}d winId:%{public}u Height is :%{public}u.",
+            static_cast<int32_t>(ret), property_->GetWindowId(), static_cast<uint32_t>(height));
+    }
+    return height;
 }
 
 SystemBarProperty WindowImpl::GetSystemBarPropertyByType(WindowType type) const

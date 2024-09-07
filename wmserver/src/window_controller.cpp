@@ -1887,5 +1887,15 @@ void WindowController::SetDragFrameGravity(int32_t dragGravity)
 {
     dragFrameGravity_ = dragGravity;
 }
+
+WMError WindowController::GetStatusBarHeight(uint32_t& height)
+{
+    height = 0;
+    auto statusbarWindow = windowRoot_->GetWindowNode(sysBarWinId_[WindowType::WINDOW_TYPE_STATUS_BAR]);
+    if (statusbarWindow != nullptr && statusbarWindow->parent_ != nullptr) {
+        height = statusbarWindow->GetWindowRect().height_;
+    }
+    return WMError::WM_OK;
+}
 } // namespace OHOS
 } // namespace Rosen
