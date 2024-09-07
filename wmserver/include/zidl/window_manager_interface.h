@@ -241,6 +241,10 @@ public:
     {
         return WMError::WM_OK;
     };
+    virtual WMError GetStatusBarHeight(uint32_t& height)
+    {
+        return WMError::WM_OK;
+    };
 };
 }
 }
