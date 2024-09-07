@@ -47,7 +47,6 @@ sptr<PictureInPictureController> PictureInPictureManager::activeController_ = nu
 wptr<PictureInPictureController> PictureInPictureManager::autoStartController_ = nullptr;
 std::map<int32_t, wptr<PictureInPictureController>> PictureInPictureManager::autoStartControllerMap_ = {};
 std::map<int32_t, sptr<PictureInPictureController>> PictureInPictureManager::windowToControllerMap_ = {};
-sptr<IWindowLifeCycle> PictureInPictureManager::mainWindowLifeCycleImpl_;
 std::shared_mutex PictureInPictureManager::controllerMapMutex_;
 std::mutex PictureInPictureManager::mutex_;
 std::shared_ptr<NativeReference> PictureInPictureManager::innerCallbackRef_ = nullptr;
@@ -134,21 +133,7 @@ void PictureInPictureManager::AttachAutoStartController(int32_t handleId,
     if (pipController == nullptr) {
         return;
     }
-    if (autoStartController_ != nullptr && mainWindowLifeCycleImpl_ != nullptr) {
-        sptr<WindowSessionImpl> previousMainWindow = WindowSceneSessionImpl::GetMainWindowWithId(
-            autoStartController_->GetMainWindowId());
-        if (previousMainWindow != nullptr) {
-            previousMainWindow->UnregisterLifeCycleListener(mainWindowLifeCycleImpl_);
-        }
-    }
     autoStartController_ = pipController;
-    sptr<WindowSessionImpl> mainWindow = WindowSceneSessionImpl::GetMainWindowWithId(
-        autoStartController_->GetMainWindowId());
-    if (mainWindow != nullptr) {
-        mainWindowLifeCycleImpl_ = new PictureInPictureController::PipMainWindowLifeCycleImpl(
-            pipController->GetPiPNavigationId(), mainWindow);
-        mainWindow->RegisterLifeCycleListener(mainWindowLifeCycleImpl_);
-    }
     autoStartControllerMap_[handleId] = pipController;
 }
 
@@ -164,11 +149,6 @@ void PictureInPictureManager::DetachAutoStartController(int32_t handleId,
         pipController.GetRefPtr() != autoStartController_.GetRefPtr()) {
         TLOGE(WmsLogTag::WMS_PIP, "not same pip controller or no active pip controller");
         return;
-    }
-    sptr<WindowSessionImpl> mainWindow = WindowSceneSessionImpl::GetMainWindowWithId(
-        autoStartController_->GetMainWindowId());
-    if (mainWindow != nullptr && mainWindowLifeCycleImpl_ != nullptr) {
-        mainWindow->UnregisterLifeCycleListener(mainWindowLifeCycleImpl_);
     }
     autoStartController_ = nullptr;
 }

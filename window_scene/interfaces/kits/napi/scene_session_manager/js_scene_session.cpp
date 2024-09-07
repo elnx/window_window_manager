@@ -2257,7 +2257,7 @@ void JsSceneSession::OnAutoStartPiPStatusChange(bool isAutoStart)
             TLOGE(WmsLogTag::WMS_PIP, "[NAPI]jsCallBack is nullptr");
             return;
         }
-        napi_value isAutoStartValue = CreateJsValue(env, controlType);
+        napi_value isAutoStartValue = CreateJsValue(env, isAutoStart);
         napi_value argv[] = {isAutoStartValue};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };

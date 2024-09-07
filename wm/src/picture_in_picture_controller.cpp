@@ -37,7 +37,6 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr int32_t DELAY_RESET = 100;
     constexpr int32_t PIP_DESTROY_TIMEOUT = 600;
     constexpr int32_t PIP_SUCCESS = 1;
     constexpr int32_t FAILED = 0;
@@ -73,7 +72,6 @@ PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption
 PictureInPictureController::~PictureInPictureController()
 {
     PictureInPictureManager::DetachAutoStartController(handleId_, weakRef_);
-    remoteObj_ = nullptr;
 }
 
 WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType startType)

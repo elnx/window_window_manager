@@ -1252,7 +1252,7 @@ void SessionProxy::NotifyPiPWindowPrepareClose()
     }
 }
 
-WSError SessionProxy::UpdatePiPRect(bool isAutoStart)
+WSError SessionProxy::UpdatePiPRect(const Rect& rect, SizeChangeReason reason)
 {
     MessageParcel data;
     MessageParcel reply;
