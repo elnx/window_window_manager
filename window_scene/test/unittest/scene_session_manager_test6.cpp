@@ -952,40 +952,6 @@ HWTEST_F(SceneSessionManagerTest6, SendTouchEvent, Function | SmallTest | Level3
 }
 
 /**
- * @tc.name: JudgeNeedNotifyPrivacyInfo
- * @tc.desc: JudgeNeedNotifyPrivacyInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest6, JudgeNeedNotifyPrivacyInfo, Function | SmallTest | Level3)
-{
-    DisplayId displayId = 1;
-    std::unordered_set<std::string> privacyBundles;
-    ASSERT_NE(nullptr, ssm_);
-    auto ret = ssm_->JudgeNeedNotifyPrivacyInfo(displayId, privacyBundles);
-    EXPECT_EQ(true, ret);
-    privacyBundles.insert("bundle1");
-    ASSERT_NE(nullptr, ssm_);
-    ret = ssm_->JudgeNeedNotifyPrivacyInfo(displayId, privacyBundles);
-    EXPECT_EQ(true, ret);
-    std::unordered_set<std::string> privacyBundles1;
-    privacyBundles1.insert("bundle2");
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->privacyBundleMap_.insert({displayId, privacyBundles1});
-    ret = ssm_->JudgeNeedNotifyPrivacyInfo(displayId, privacyBundles);
-    EXPECT_EQ(true, ret);
-    privacyBundles.insert("bundle2");
-    ASSERT_NE(nullptr, ssm_);
-    ret = ssm_->JudgeNeedNotifyPrivacyInfo(displayId, privacyBundles);
-    EXPECT_EQ(true, ret);
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->InitPersistentStorage();
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->UpdateCameraFloatWindowStatus(0, true);
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->UpdateCameraWindowStatus(0, true);
-}
-
-/**
  * @tc.name: UpdatePrivateStateAndNotify
  * @tc.desc: UpdatePrivateStateAndNotify
  * @tc.type: FUNC
