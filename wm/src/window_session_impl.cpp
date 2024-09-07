@@ -1029,6 +1029,7 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
         TLOGE(WmsLogTag::WMS_LIFE, "uiContent nullptr id: %{public}d", GetPersistentId());
         return WMError::WM_ERROR_NULLPTR;
     }
+    // uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag_);
     switch (setUIContentType) {
         default:
         case WindowSetUIContentType::DEFAULT: {
@@ -3703,7 +3704,7 @@ void WindowSessionImpl::AddSetUIContentTimeoutCheck()
             TLOGI(WmsLogTag::WMS_LIFE, "window is nullptr");
             return;
         }
-        
+
         if (window->setUIContentCompleted_.load()) {
             TLOGI(WmsLogTag::WMS_LIFE, "already SetUIContent");
             return;
@@ -3746,6 +3747,24 @@ void WindowSessionImpl::NotifySetUIContentComplete()
             mainWindow->SetUIContentComplete();
         }
     }
+}
+
+void WindowSessionImpl::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
+{
+    UpdateFixedFontsizeFlagConfig(false);
+    WLOGFI("UpdateFixedFontsizeFlag: Undefine action");
+}
+
+void WindowSessionImpl::UpdateFixedFontsizeFlagConfig(bool fixedFontsizeFlag)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "config[%{public}u]", fixedFontsizeFlag);
+    fixedFontsizeFlag_ = fixedFontsizeFlag;
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent == nullptr) {
+        WLOGFW("uiContent is null!");
+        return;
+    }
+    // uiContent->UpdateFixedFontsizeFlagConfig(fixedFontsizeFlag_);
 }
 } // namespace Rosen
 } // namespace OHOS
