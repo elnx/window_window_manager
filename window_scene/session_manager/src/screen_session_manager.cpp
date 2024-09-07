@@ -5545,7 +5545,13 @@ DMError ScreenSessionManager::SetMultiScreenRelativePosition(MultiScreenPosition
         return DMError::DM_ERROR_NULLPTR;
     }
     firstScreenSession->SetStartPosition(mainScreenOptions.startX_, mainScreenOptions.startY_);
+    firstScreenSession->PropertyChange(firstScreenSession->GetScreenProperty(),
+        ScreenPropertyChangeReason::RELATIVE_POSITION_CHANGE);
+    firstScreenSession->GetDisplayNode()->SetDisplayOffset(mainScreenOptions.startX_, mainScreenOptions.startY_);
     secondScreenSession->SetStartPosition(secondScreenOption.startX_, secondScreenOption.startY_);
+    secondScreenSession->PropertyChange(secondScreenSession->GetScreenProperty(),
+        ScreenPropertyChangeReason::RELATIVE_POSITION_CHANGE);
+    secondScreenSession->GetDisplayNode()->SetDisplayOffset(secondScreenOption.startX_, secondScreenOption.startY_);
     return DMError::DM_OK;
 }
 
