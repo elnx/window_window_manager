@@ -107,8 +107,6 @@ private:
     };
 
 private:
-    static sptr<IRemoteObject> remoteObj_;
-    static ErrCode getSettingsAutoStartStatus(const std::string& key, std::string& value);
     uint32_t GetPipPriority(uint32_t pipTemplateType);
     WMError CreatePictureInPictureWindow(StartPipType startType);
     WMError ShowPictureInPictureWindow(StartPipType startType);

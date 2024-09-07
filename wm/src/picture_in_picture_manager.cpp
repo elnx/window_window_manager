@@ -280,7 +280,7 @@ void PictureInPictureManager::DoControlEvent(PiPControlType controlType, PiPCont
 
 void PictureInPictureManager::AutoStartPipWindow()
 {
-    TLOGD(WmsLogTag::WMS_PIP, "called");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
     if (autoStartController_ == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "autoStartController_ is null");
         return;

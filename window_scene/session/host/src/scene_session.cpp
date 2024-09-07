@@ -3876,6 +3876,7 @@ WSError SceneSession::UpdatePiPControlStatus(WsPiPControlType controlType, WsPiP
 
 WSError SceneSession::SetAutoStartPiP(bool isAutoStart)
 {
+    TLOGI(WmsLogTag::WMS_PIP, "isAutoStart:%{public}u", isAutoStart);
     int32_t callingPid = IPCSkeleton::GetCallingPid();
     auto task = [weakThis = wptr(this), isAutoStart, callingPid]() {
         auto session = weakThis.promote();

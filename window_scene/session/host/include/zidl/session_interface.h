@@ -203,14 +203,9 @@ public:
     }
 
     /**
-     * @brief Update the required params to system.
+     * @brief Update the auto start pip window status.
      *
-     * Update the required rect and reason to determine the final size of pip window. Called when start pip,
-     * show pip window, update pip size and pip restore.\n
-     * Make sure the caller's process is same with the process which created pip window.\n
-     *
-     * @param rect Indicates the {@link Rect} structure containing required size and position.
-     * @param reason Indicates the {@link SizeChangeReason} reason.
+     * @param isAutoStart Indicates the {@link bool}
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError SetAutoStartPiP(bool isAutoStart) { return WSError::WS_OK; }

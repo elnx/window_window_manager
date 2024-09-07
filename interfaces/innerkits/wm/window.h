@@ -1712,9 +1712,7 @@ public:
     /**
      * @brief set auto start status for window.
      *
-     * @param width width of pip window.
-     * @param height width of pip window.
-     * @param reason reason of update.
+     * @param isAutoStart true means auto start pip window when background, otherwise means the opposite.
      */
     virtual void SetAutoStartPiP(bool isAutoStart) {}
 

@@ -732,7 +732,7 @@ int SessionStub::HandleUpdatePiPRect(MessageParcel& data, MessageParcel& reply)
 
 int SessionStub::HandleSetAutoStartPiP(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "HandleSetAutoStartPiP!");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
     bool isAutoStart = false;
     if (!data.ReadBool(isAutoStart)) {
         TLOGE(WmsLogTag::WMS_PIP, "read isAutoStart error");

@@ -332,10 +332,8 @@ HWTEST_F(PictureInPictureManagerTest, DoRestore, Function | SmallTest | Level2)
 HWTEST_F(PictureInPictureManagerTest, AutoStartPipWindow, Function | SmallTest | Level2)
 {
     int result = 0;
-
-    std::string navId = "";
     PictureInPictureManager::autoStartController_ = nullptr;
-    PictureInPictureManager::AutoStartPipWindow(navId);
+    PictureInPictureManager::AutoStartPipWindow();
     ASSERT_EQ(result, 0);
 
     sptr<PipOption> option = new (std::nothrow) PipOption();
@@ -343,15 +341,10 @@ HWTEST_F(PictureInPictureManagerTest, AutoStartPipWindow, Function | SmallTest |
     sptr<PictureInPictureController> pipController =
         new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
     PictureInPictureManager::autoStartController_ = pipController;
-    ASSERT_EQ(navId, "");
     option->SetTypeNodeEnabled(true);
-    PictureInPictureManager::AutoStartPipWindow(navId);
+    PictureInPictureManager::AutoStartPipWindow();
     option->SetTypeNodeEnabled(false);
-    PictureInPictureManager::AutoStartPipWindow(navId);
-    ASSERT_EQ(result, 0);
-    navId = "NavId";
-    ASSERT_NE(navId, "");
-    PictureInPictureManager::AutoStartPipWindow(navId);
+    PictureInPictureManager::AutoStartPipWindow();
     ASSERT_EQ(result, 0);
     SingletonContainer::Get<PiPReporter>().ReportPiPActionEvent(1, "close");
 }

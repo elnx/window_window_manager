@@ -73,7 +73,7 @@ enum class ListenerFuncType : uint32_t {
     ADJUST_KEYBOARD_LAYOUT_CB,
     LAYOUT_FULL_SCREEN_CB,
     NEXT_FRAME_LAYOUT_FINISH_CB,
-    SET_AUTO_START_PIP_CB
+    AUTO_START_PIP_CB
 };
 
 class SceneSession;
