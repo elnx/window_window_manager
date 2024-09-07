@@ -1894,7 +1894,9 @@ WMError WindowController::GetStatusBarHeight(uint32_t& height)
     auto statusbarWindow = windowRoot_->GetWindowNode(sysBarWinId_[WindowType::WINDOW_TYPE_STATUS_BAR]);
     if (statusbarWindow != nullptr && statusbarWindow->parent_ != nullptr) {
         height = statusbarWindow->GetWindowRect().height_;
+        WLOGFE("WindowController::GetStatusBarHeight %{public}u", height);
     }
+    WLOGFE("WindowController::GetStatusBarHeight window is null %{public}u", height);
     return WMError::WM_OK;
 }
 } // namespace OHOS

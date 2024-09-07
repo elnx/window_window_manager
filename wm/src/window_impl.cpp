@@ -382,9 +382,11 @@ uint32_t WindowImpl::GetStatusBarHeight()
     uint32_t height = 0;
     WMError ret = SingletonContainer::Get<WindowAdapter>().GetStatusBarHeight(height);
     if (ret != WMError::WM_OK) {
+        WLOGFE("maoliang not ok");
         TLOGE(WmsLogTag::DEFAULT, "GetStatusBarHeight errCode:%{public}d winId:%{public}u Height is :%{public}u.",
             static_cast<int32_t>(ret), property_->GetWindowId(), static_cast<uint32_t>(height));
     }
+    WLOGFE("WindowImpl::GetStatusBarHeight %{public}u", height);
     return height;
 }
 
