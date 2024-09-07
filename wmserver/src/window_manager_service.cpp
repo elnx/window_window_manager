@@ -1604,7 +1604,7 @@ void WindowManagerService::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 
 WMError WindowManagerService::GetStatusBarHeight(uint32_t& height)
 {
-    TLOGFI(WmsLogTag::DEFAULT, "GetStatusBarHeight in wms");
+    TLOGI(WmsLogTag::DEFAULT, "GetStatusBarHeight in wms");
     return windowController_->GetStatusBarHeight(height);
 }
 } // namespace Rosen
