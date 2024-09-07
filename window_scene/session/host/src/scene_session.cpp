@@ -3104,21 +3104,6 @@ WMError SceneSession::SetGestureBackEnabled(bool isEnabled)
     return PostSyncTask(task, "SetGestureBackEnabled");
 }
 
-void SceneSession::SetGestureBackEnable(bool enable)
-{
-    isEnableGestureBack_ = enable;
-}
-
-bool SceneSession::GetGestureBackEnabled()
-{
-    return isEnableGestureBack_;
-}
-
-void SceneSession::SetGestureBackEnableFlag(bool enable)
-{
-    isEnableGestureBackFlag_ = enable;
-}
-
 bool SceneSession::GetGestureBackEnableFlag()
 {
     return isEnableGestureBackFlag_;
@@ -4544,5 +4529,13 @@ void SceneSession::UnregisterSessionChangeListeners()
 void SceneSession::SetVisibilityChangedDetectFunc(const VisibilityChangedDetectFunc& func)
 {
     visibilityChangedDetectFunc_ = func;
+}
+
+void SceneSession::UpdateGestureBackEnabled()
+{
+    if (specificCallback_ != nullptr 
+        && specificCallback_->onUpdateGestureBackEnabled_ != nullptr) {
+        specificCallback_->onUpdateGestureBackEnabled_(GetPersistentId(), true);
+    }
 }
 } // namespace OHOS::Rosen

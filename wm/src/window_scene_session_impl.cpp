@@ -3817,6 +3817,9 @@ WMError WindowSceneSessionImpl::GetWindowStatus(WindowStatus& windowStatus)
 WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "id: %{public}u, enable: %{public}u", GetWindowId(), enable);
+    if (windowSystemConfig_.IsPcWindow()) {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     if (property_ == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "property is null, WinId:%{public}u", GetWindowId());
         return WMError::WM_ERROR_NULLPTR;
@@ -3828,9 +3831,6 @@ WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
     if (!WindowHelper::IsMainWindow(curWindowType)) {
         TLOGI(WmsLogTag::WMS_IMMS, "only main window support");
         return WMError::WM_OK;
-    }
-    if (windowSystemConfig_.IsPcWindow()) {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     enableGestureBack_ = enable;
     auto hostSession = GetHostSession();

@@ -170,8 +170,8 @@ public:
     uint32_t GetStatusBarHeight() override;
     void NotifySessionFullScreen(bool fullScreen) override;
     WMError GetWindowStatus(WindowStatus& windowStatus) override;
-    virtual WMError SetGestureBackEnabled(bool enable) override;
-    virtual bool GetGestureBackEnabled() const override;
+    WMError SetGestureBackEnabled(bool enable) override;
+    bool GetGestureBackEnabled() const override;
 
 protected:
     void DestroySubWindow();
