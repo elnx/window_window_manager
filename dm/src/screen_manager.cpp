@@ -49,6 +49,7 @@ public:
     DMError RegisterDisplayManagerAgent();
     DMError UnregisterDisplayManagerAgent();
     void OnRemoteDied();
+    static void ClearDeathRecipientBeforeCloseSo();
 
 private:
     void NotifyScreenConnect(sptr<ScreenInfo> info);
@@ -212,6 +213,12 @@ ScreenManager::ScreenManager()
 ScreenManager::~ScreenManager()
 {
     WLOGFI("Destroy screenmanager instance");
+}
+
+extern "C" __attribute__((destructor)) void ScreenManager::Impl::ClearDeathRecipientBeforeCloseSo()
+{
+    WLOGFE("libdm.z.so will remove, BaseAdapter start clear!");
+    SingletonContainer::Get<ScreenManagerAdapter>().Clear();
 }
 
 ScreenManager::Impl::~Impl()
