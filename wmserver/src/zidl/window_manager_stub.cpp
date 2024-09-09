@@ -496,7 +496,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
         }
         case WindowManagerMessage::TRANS_ID_GET_STATUS_BAR_HEIGHT: {
             uint32_t height = 0;
-            WMError errCode = GetStatusBarHeight(&height);
+            WMError errCode = GetStatusBarHeight(height);
             reply.WriteInt32(static_cast<int32_t>(errCode));
             reply.WriteUint32(height);
             break;
