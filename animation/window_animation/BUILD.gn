@@ -40,9 +40,9 @@ ohos_shared_library("window_animation") {
   cflags_cc = [ "-std=c++17" ]
 
   external_deps = [
-    "graphic_2d:librender_service_client",
     "c_utils:utils",
     "eventhandler:libeventhandler",
+    "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "ipc:ipc_core",
   ]
