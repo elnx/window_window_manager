@@ -3224,7 +3224,9 @@ void Session::SetMainSessionUIStateDirty(bool dirty)
 
 bool Session::IsScbCoreEnabled()
 {
-    return system::GetParameter("persist.window.scbcore.enable", "1") == "1";
+    auto deviceType = system::GetParameter("const.product.devicetype", "unknown");
+    return (deviceType == "phone" || deviceType == "2in1" || deviceType == "tablet") &&
+        system::GetParameter("persist.window.scbcore.enable", "1") == "1";
 }
 
 bool Session::IsVisible() const
