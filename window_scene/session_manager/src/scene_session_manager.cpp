@@ -10474,4 +10474,31 @@ WMError SceneSessionManager::GetCurrentPiPWindowInfo(std::string& bundleName)
     TLOGW(WmsLogTag::WMS_PIP, "no PiP window");
     return WMError::WM_OK;
 }
+
+WMError SceneSessionManager::SetSnapshotSkipByUserIdAndBundleNameList(const int32_t userId,
+    const std::vector<std::string>& bundleNameList)
+{
+    if (!SessionPermission::IsSACalling() && !SessionPermission::IsShellCall()) {
+        TLOGE(WmsLogTag::DEFAULT, "The caller has no permission granted.");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    TLOGI(WmsLogTag::DEFAULT, "set snapshot skip by userId and bundleNameList, userId:%{pubilc}d",
+        userId);
+    for (const auto& item : sceneSessionMap_) {
+        auto sceneSession = item.second;
+        if (sceneSession == nullptr) {
+            continue;
+        }
+        std::string name = sceneSession->GetSessionInfo().bundleName_;
+        auto iter = std::find(bundleNameList.begin(), bundleNameList.end(), name);
+        if (iter != bundleNameList.end()) {
+            TLOGI(WmsLogTag::DEFAULT, "set RS snapshot skip true, name:%{pubilc}s",
+                name.c_str());
+            sceneSession->SetSnapshotSkip(true);
+            continue;
+        }
+        sceneSession->SetSnapshotSkip(false);
+    }
+    return WMError::WM_OK;
+}
 } // namespace OHOS::Rosen

@@ -389,6 +389,8 @@ public:
     WMError GetProcessSurfaceNodeIdByPersistentId(const int32_t pid,
         const std::vector<int32_t>& persistentIds, std::vector<uint64_t>& surfaceNodeIds) override;
     void RefreshPcZOrderList(uint32_t startZOrder, std::vector<int32_t>&& persistentIds);
+    WMError SetSnapshotSkipByUserIdAndBundleNameList(const inst32_t userId,
+        const std::vector<std::string>& bundleNameList) override;
 
     /*
      * PiP Window
