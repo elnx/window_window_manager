@@ -10313,7 +10313,8 @@ void SceneSessionManager::DeleteProcessWatermarkPid(int32_t pid)
     {
         std::unique_lock<std::shared_mutex> lock(processWatermarkPidMapMutex_);
         if (processWatermarkPidMap_.find(pid) != processWatermarkPidMap_.end()) {
-            TLOGI(WmsLogTag::DEFAULT, "process died, delete pid from process watermark pid map. pid:%{public}d", pid);
+            TLOGI(WmsLogTag::DEFAULT, "process died, delete pid from process watermark pid map. pid:%{public}d",
+                pid);
             processWatermarkPidMap_.erase(pid);
         }
     }
