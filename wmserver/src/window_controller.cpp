@@ -348,6 +348,9 @@ WMError WindowController::AddWindowNode(sptr<WindowProperty>& property)
 
     if (WindowHelper::IsSystemBarWindow(node->GetWindowType())) {
         sysBarWinId_[node->GetWindowType()] = node->GetWindowId();
+        if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR) {
+            statusBarHeight_ = property->GetWindowRect().height_;
+        }
     }
     if (node->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         ResizeSoftInputCallingWindowIfNeed(node);
@@ -1890,12 +1893,7 @@ void WindowController::SetDragFrameGravity(int32_t dragGravity)
 
 WMError WindowController::GetStatusBarHeight(uint32_t& height)
 {
-    height = 0;
-    auto statusbarWindow = windowRoot_->GetWindowNode(sysBarWinId_[WindowType::WINDOW_TYPE_STATUS_BAR]);
-    if (statusbarWindow != nullptr && statusbarWindow->parent_ != nullptr) {
-        height = statusbarWindow->GetWindowRect().height_;
-        TLOGE(WmsLogTag::DEFAULT, "could not find status bar window");
-    }
+    height = statusBarHeight_;
     return WMError::WM_OK;
 }
 } // namespace OHOS
