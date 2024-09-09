@@ -4519,13 +4519,13 @@ bool SceneSession::IsMinimizedByUserSwitch() const
     return isMinimizedByUserSwitch_;
 }
 
-void SceneSession::UnregisterSessionChangeListeners()
+WMError SceneSession::UnregisterSessionChangeListeners()
 {
     auto task = [weakThis = wptr(this)] {
         auto session = weakThis.promote();
         if (session == nullptr) {
             WLOGFE("UnregisterSessionChangeListeners session is null");
-            return;
+            return WMError::WM_OK;
         }
         if (session->sessionChangeCallback_) {
             session->sessionChangeCallback_->onBindDialogTarget_ = nullptr;
@@ -4548,8 +4548,9 @@ void SceneSession::UnregisterSessionChangeListeners()
             session->sessionChangeCallback_->onLayoutFullScreenChangeFunc_ = nullptr;
         }
         session->Session::UnregisterSessionChangeListeners();
+        return WMError::WM_OK;
     };
-    PostTask(task, "UnregisterSessionChangeListeners");
+    return PostSyncTask(task, "UnregisterSessionChangeListeners");
 }
 
 void SceneSession::SetVisibilityChangedDetectFunc(const VisibilityChangedDetectFunc& func)

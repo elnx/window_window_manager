@@ -2068,7 +2068,7 @@ void Session::SetBufferAvailableChangeListener(const NotifyBufferAvailableChange
     WLOGFD("SetBufferAvailableChangeListener, id: %{public}d", GetPersistentId());
 }
 
-void Session::UnregisterSessionChangeListeners()
+WMError Session::UnregisterSessionChangeListeners()
 {
     sessionStateChangeFunc_ = nullptr;
     sessionFocusableChangeFunc_ = nullptr;
@@ -2092,6 +2092,7 @@ void Session::UnregisterSessionChangeListeners()
     contextTransparentFunc_ = nullptr;
     sessionRectChangeFunc_ = nullptr;
     WLOGFD("UnregisterSessionChangeListenser, id: %{public}d", GetPersistentId());
+    return WMError::WM_OK;
 }
 
 void Session::SetSessionStateChangeNotifyManagerListener(const NotifySessionStateChangeNotifyManagerFunc& func)
