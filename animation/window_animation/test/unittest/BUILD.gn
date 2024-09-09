@@ -29,8 +29,7 @@ ohos_unittest("RSWindowAnimationTest") {
 
   deps = [
     "${window_base_path}/animation/window_animation:window_animation",
-    "//foundation/communication/ipc/interfaces/innerkits/ipc_core:ipc_core",
-    "//foundation/window/window_manager/wm:libwm",
+    "${window_base_path}/wm:libwm",
     "//third_party/googletest:gtest_main",
   ]
 

@@ -12,7 +12,7 @@
     "component": {
       "name": "window_manager",
       "subsystem": "window",
-      "syscap":[
+      "syscap": [
         "SystemCapability.WindowManager.WindowManager.Core",
         "SystemCapability.Window.SessionManager"
       ],

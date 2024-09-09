@@ -15,7 +15,7 @@ import("//build/ohos.gni")
 import("../../windowmanager_aafwk.gni")
 
 config("window_animation_config") {
-  include_dirs = [ "//foundation/window/window_manager/animation/window_animation/include" ]
+  include_dirs = [ "./include" ]
 }
 
 ohos_shared_library("window_animation") {

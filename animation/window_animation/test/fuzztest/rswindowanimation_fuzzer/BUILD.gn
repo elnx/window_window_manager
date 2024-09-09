@@ -23,7 +23,6 @@ ohos_fuzztest("RSWindowAnimationFuzzTest") {
 
   include_dirs = [
     "../../../include",
-    "//foundation/communication/ipc/interfaces/innerkits/ipc_core/include",
   ]
   cflags = [
     "-g",
@@ -33,7 +32,6 @@ ohos_fuzztest("RSWindowAnimationFuzzTest") {
   ]
   sources = [ "rswindowanimation_fuzzer.cpp" ]
   deps = [
-    "//foundation/communication/ipc/interfaces/innerkits/ipc_core:ipc_core",
     "../../../../window_animation:window_animation",
   ]
 
@@ -41,6 +39,7 @@ ohos_fuzztest("RSWindowAnimationFuzzTest") {
     "c_utils:utils",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 }
 
