@@ -442,7 +442,7 @@ int SessionStageStub::HandleSetPiPControlEvent(MessageParcel& data, MessageParce
 
 int SessionStageStub::HandleSetSplitButtonVisible(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "called");
+    TLOGD(WmsLogTag::WMS_LAYOUT, "called");
     bool isVisible = data.ReadBool();
     SetSplitButtonVisible(isVisible);
     return ERR_NONE;
