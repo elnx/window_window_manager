@@ -597,6 +597,21 @@ bool Session::GetSystemTouchable() const
     return forceTouchable_ && systemTouchable_ && GetTouchable();
 }
 
+bool Session::GetSystemTouchable() const
+{
+    return rectChangeBySystem_;
+}
+
+void Session::SetRectChangeBySystem(bool rectChangeBySystem)
+{
+    if (rectChangeBySystem_ != rectChangeBySystem) {
+        rectChangeBySystem_ = rectChangeBySystem;
+        TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d rectChangeBySystem_:%{public}d", GetPersistentId(),
+            rectChangeBySystem_);
+        NotifySessionInfoChange();
+    }
+}
+
 bool Session::IsSystemActive() const
 {
     return isSystemActive_;

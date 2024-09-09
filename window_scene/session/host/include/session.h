@@ -324,6 +324,8 @@ public:
     void SetForceTouchable(bool touchable);
     virtual void SetSystemTouchable(bool touchable);
     bool GetSystemTouchable() const;
+    bool GetRectChangeBySystem() const;
+    void SetRectChangeBySystem(bool rectChangeBySystem);
     virtual WSError SetRSVisible(bool isVisible);
     bool GetRSVisible() const;
     bool GetFocused() const;
@@ -676,6 +678,7 @@ private:
     float vpr_ { 1.5f };
     bool forceTouchable_ { true };
     bool systemTouchable_ { true };
+    bool rectChangeBySystem_ { false };
     std::atomic_bool foregroundInteractiveStatus_ { true };
     std::atomic<bool> isAttach_{ false };
     sptr<IPatternDetachCallback> detachCallback_ = nullptr;

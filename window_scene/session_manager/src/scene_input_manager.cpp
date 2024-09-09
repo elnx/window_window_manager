@@ -73,7 +73,7 @@ bool operator!=(const std::vector<float>& a, const std::vector<float>& b)
 bool IsEqualWindowInfo(const MMI::WindowInfo& a, const MMI::WindowInfo& b)
 {
     if (a.id != b.id || a.pid != b.pid || a.uid != b.uid || a.agentWindowId != b.agentWindowId || a.flags != b.flags ||
-        a.displayId != b.displayId || a.zOrder != b.zOrder) {
+        a.displayId != b.displayId || a.zOrder != b.zOrder || a.rectChangeBySystem != b.rectChangeBySystem) {
         return false;
     }
 
