@@ -290,6 +290,11 @@ WMError WindowController::CreateWindow(sptr<IWindow>& window, sptr<WindowPropert
 
     node->stateMachine_.SetWindowId(windowId);
     node->stateMachine_.SetWindowType(property->GetWindowType());
+    WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+    if (property->GetWindowType() == WINDOWTYPE::WINDOW_TYPE_STATUS_BAR) {
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        statusBarHeight_ = property->GetWindowRect().height_; 
+    }
     return windowRoot_->SaveWindow(node);
 }
 
