@@ -759,19 +759,15 @@ HWTEST_F(SceneSessionTest4, SetGestureBackEnabled, Function | SmallTest | Level2
 
     sptr<SceneSession> session = nullptr;
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, session->SetGestureBackEnabled(false));
-
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->isEnableGestureBack_ = false;
     EXPECT_EQ(WMError::WM_OK, sceneSession->SetGestureBackEnabled(false));
-
     sceneSession->specificCallback_ = nullptr;
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, sceneSession->SetGestureBackEnabled(true));
-
     sceneSession->specificCallback_ = new SceneSession::SpecificSessionCallback();
     EXPECT_NE(nullptr, sceneSession->specificCallback_);
-
-    auto func = [sceneSession](const int32_t persistentId, bool isConnect) {
+    auto func = [sceneSession](const int32_t persistentId) {
         return;
     };
     sceneSession->specificCallback_->onUpdateGestureBackEnabled_ = func;

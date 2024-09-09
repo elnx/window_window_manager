@@ -200,13 +200,16 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
     }
     const WindowType& type = GetType();
     auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context_);
+    auto info = property_->GetSessionInfo();
     if (abilityContext && abilityContext->GetAbilityInfo()) {
-        auto info = property_->GetSessionInfo();
         info.abilityName_ = abilityContext->GetAbilityInfo()->name;
-        info.moduleName_ = context_->GetHapModuleInfo()->moduleName;
+        info.moduleName_ = context_->GetHapModuleInfo() ? context_->GetHapModuleInfo()->moduleName : "";
         info.bundleName_ = abilityContext->GetAbilityInfo()->bundleName;
-        property_->SetSessionInfo(info);
+    } else if (context_) {
+        info.moduleName_ = context_->GetHapModuleInfo() ? context_->GetHapModuleInfo()->moduleName : "";
+        info.bundleName_ = context_->GetBundleName();
     }
+    property_->SetSessionInfo(info);
     if (WindowHelper::IsSubWindow(type) && property_->GetExtensionFlag() == false) { // sub window
         auto parentSession = FindParentSessionByParentId(property_->GetParentId());
         if (parentSession == nullptr || parentSession->GetHostSession() == nullptr) {
@@ -741,20 +744,6 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
                 onlySupportFullScreen, property_->GetFullScreenStart());
             Maximize(MaximizePresentation::ENTER_IMMERSIVE);
         }
-        // get orientation configuration
-        AppExecFwk::DisplayOrientation displayOrientation =
-            static_cast<AppExecFwk::DisplayOrientation>(
-                static_cast<uint32_t>(abilityInfo->orientation));
-        if (ABILITY_TO_SESSION_ORIENTATION_MAP.count(displayOrientation) == 0) {
-            WLOGFE("id:%{public}u Do not support this Orientation type", GetWindowId());
-            return;
-        }
-        Orientation orientation = ABILITY_TO_SESSION_ORIENTATION_MAP.at(displayOrientation);
-        if (orientation < Orientation::BEGIN || orientation > Orientation::END) {
-            WLOGFE("Set orientation from ability failed");
-            return;
-        }
-        property_->SetRequestedOrientation(orientation);
     }
 }
 
@@ -2229,6 +2218,16 @@ WmErrorCode WindowSceneSessionImpl::StartMoveSystemWindow()
         TLOGE(WmsLogTag::WMS_SYSTEM, "hostSession is nullptr");
         return WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY;
     }
+}
+
+bool WindowSceneSessionImpl::GetStartMoveFlag()
+{
+    bool isMoving = false;
+    if (auto hostSession = GetHostSession()) {
+        hostSession->GetStartMoveFlag(isMoving);
+    }
+    TLOGI(WmsLogTag::DEFAULT, "id: %{public}d, isMoving: %{public}d", GetPersistentId(), isMoving);
+    return isMoving;
 }
 
 WMError WindowSceneSessionImpl::Close()
@@ -3816,22 +3815,15 @@ WMError WindowSceneSessionImpl::GetWindowStatus(WindowStatus& windowStatus)
 
 WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
 {
-    TLOGD(WmsLogTag::WMS_IMMS, "id: %{public}u, enable: %{public}u", GetWindowId(), enable);
-    if (windowSystemConfig_.IsPcWindow()) {
+    if (windowSystemConfig_.uiType == UI_TYPE_PC) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
-    if (property_ == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "property is null, WinId:%{public}u", GetWindowId());
-        return WMError::WM_ERROR_NULLPTR;
+    if (property_ == nullptr ||
+        !WindowHelper::IsMainFullScreenWindow(GetType(), property_->GetWindowMode())) {
+        TLOGI(WmsLogTag::WMS_IMMS, "property is null or this window is not supported");
+        return WMError::WM_ERROR_INVALID_PARAM;
     }
-    if (!WindowHelper::IsWindowModeSupported(property_->GetModeSupportInfo(), WindowMode::WINDOW_MODE_FULLSCREEN)) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-    const WindowType curWindowType = GetType();
-    if (!WindowHelper::IsMainWindow(curWindowType)) {
-        TLOGI(WmsLogTag::WMS_IMMS, "only main window support");
-        return WMError::WM_OK;
-    }
+    TLOGD(WmsLogTag::WMS_IMMS, "id: %{public}u, enable: %{public}u", GetWindowId(), enable);
     enableGestureBack_ = enable;
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
@@ -3840,6 +3832,11 @@ WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
  
 bool WindowSceneSessionImpl::GetGestureBackEnabled() const
 {
+    if (property_ == nullptr ||
+        !WindowHelper::IsMainFullScreenWindow(GetType(), property_->GetWindowMode())) {
+        TLOGI(WmsLogTag::WMS_IMMS, "property is null or this window is not supported");
+        return true;
+    }
     TLOGD(WmsLogTag::WMS_IMMS, "id: %{public}u, GetGestureBackEnabled = %{public}u",
         GetWindowId(), enableGestureBack_);
     return enableGestureBack_;

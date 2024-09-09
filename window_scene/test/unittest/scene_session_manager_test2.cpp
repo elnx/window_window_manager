@@ -2115,25 +2115,11 @@ HWTEST_F(SceneSessionManagerTest2, NotifyCreateToastSession, Function | SmallTes
  */
 HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnableStatus, Function | SmallTest | Level3)
 {
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->UpdateGestureBackEnableStatus(true);
     ASSERT_NE(callbackFunc_, nullptr);
-
-    WMError result00 = ssm_->UpdateGestureBackEnableStatus(true);
-    ASSERT_EQ(result00, WMError::WM_OK);
-
     ssm_->SetGestureNavigationEnabledChangeListener(callbackFunc_);
-    WMError result01 = ssm_->UpdateGestureBackEnableStatus(true);
-    ASSERT_EQ(result01, WMError::WM_OK);
-    sleep(WAIT_SLEEP_TIME);
-    ASSERT_EQ(gestureNavigationEnabled_, true);
-
-    WMError result02 = ssm_->UpdateGestureBackEnableStatus(false);
-    ASSERT_EQ(result02, WMError::WM_OK);
-    sleep(WAIT_SLEEP_TIME);
-    ASSERT_EQ(gestureNavigationEnabled_, false);
-
-    ssm_->SetGestureNavigationEnabledChangeListener(nullptr);
-    WMError result03 = ssm_->UpdateGestureBackEnableStatus(true);
-    ASSERT_EQ(result03, WMError::WM_OK);
+    ssm_->UpdateGestureBackEnableStatus(true);
 }
 
 /**
@@ -2144,7 +2130,7 @@ HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnableStatus, Function | Sma
 HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnabled, Function | SmallTest | Level3)
 {
     ASSERT_NE(nullptr, ssm_);
-    ssm_->UpdateGestureBackEnabled(1, false);
+    ssm_->UpdateGestureBackEnabled(1);
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest2";
     sessionInfo.abilityName_ = "UpdateGestureBackEnabled";
@@ -2157,9 +2143,9 @@ HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnabled, Function | SmallTes
     sceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
     ssm_->SetFocusedSessionId(1);
-    ssm_->UpdateGestureBackEnabled(1, false);
+    ssm_->UpdateGestureBackEnabled(1);
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    ssm_->UpdateGestureBackEnabled(1, false);
+    ssm_->UpdateGestureBackEnabled(1);
 }
 }
 } // namespace Rosen

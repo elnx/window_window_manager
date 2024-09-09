@@ -1605,7 +1605,6 @@ HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled, Function | SmallTest
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetGestureBackEnabled(false));
-
     window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
@@ -1614,31 +1613,11 @@ HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled, Function | SmallTest
     window->property_->SetWindowName("SetGestureBackEnabled");
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     window->state_ = WindowState::STATE_CREATED;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetGestureBackEnabled(false));
-
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetGestureBackEnabled(false));
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     ASSERT_EQ(WMError::WM_OK, window->SetGestureBackEnabled(true));
     ASSERT_EQ(true, window->GetGestureBackEnabled());
-    ASSERT_EQ(WMError::WM_OK, window->SetGestureBackEnabled(false));
-    ASSERT_EQ(false, window->GetGestureBackEnabled());
-
-    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetGestureBackEnabled(false));
-    ASSERT_EQ(false, window->GetGestureBackEnabled());
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetGestureBackEnabled(true));
-    ASSERT_EQ(false, window->GetGestureBackEnabled());
-    
-    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetGestureBackEnabled(true));
-    ASSERT_EQ(false, window->GetGestureBackEnabled());
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetGestureBackEnabled(false));
-    ASSERT_EQ(false, window->GetGestureBackEnabled());
-
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    ASSERT_EQ(WMError::WM_OK, window->SetGestureBackEnabled(true));
-    ASSERT_EQ(false, window->GetGestureBackEnabled());
     ASSERT_EQ(WMError::WM_OK, window->SetGestureBackEnabled(false));
     ASSERT_EQ(false, window->GetGestureBackEnabled());
 }
