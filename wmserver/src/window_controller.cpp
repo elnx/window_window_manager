@@ -348,6 +348,9 @@ WMError WindowController::AddWindowNode(sptr<WindowProperty>& property)
 
     if (WindowHelper::IsSystemBarWindow(node->GetWindowType())) {
         sysBarWinId_[node->GetWindowType()] = node->GetWindowId();
+        if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR) {
+            statusBarHeight_ = property->GetWindowRect().height_;
+        }
     }
     if (node->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         ResizeSoftInputCallingWindowIfNeed(node);
@@ -1890,13 +1893,8 @@ void WindowController::SetDragFrameGravity(int32_t dragGravity)
 
 WMError WindowController::GetStatusBarHeight(uint32_t& height)
 {
-    height = 0;
-    auto statusbarWindow = windowRoot_->GetWindowNode(sysBarWinId_[WindowType::WINDOW_TYPE_STATUS_BAR]);
-    if (statusbarWindow != nullptr && statusbarWindow->parent_ != nullptr) {
-        height = statusbarWindow->GetWindowRect().height_;
-        WLOGFE("WindowController::GetStatusBarHeight %{public}u", height);
-    }
-    WLOGFE("WindowController::GetStatusBarHeight window is null %{public}u", height);
+    height = statusBarHeight_;
+    WLOGFE("WindowController::GetStatusBarHeight window %{public}u", height);
     return WMError::WM_OK;
 }
 } // namespace OHOS

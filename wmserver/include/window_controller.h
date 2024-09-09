@@ -150,6 +150,7 @@ private:
     };
     const int32_t INVALID_GRAVITY = -1;
     int32_t dragFrameGravity_ = INVALID_GRAVITY;
+    uint32_t statusBarHeight_ = 0;
 };
 } // Rosen
 } // OHOS
