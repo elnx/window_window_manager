@@ -7169,7 +7169,7 @@ bool SceneSessionManager::GetSessionRSVisible(const sptr<Session>& session,
         }
         if (session->GetWindowId() == visibilitySession->GetWindowId()) {
             if (isVisible) {
-                sessionRSVisible = true;   
+                sessionRSVisible = true;
             }
             break;
         }
@@ -7660,7 +7660,7 @@ bool SceneSessionManager::UpdateSessionAvoidAreaIfNeed(const int32_t& persistent
     if (lastUpdatedAvoidArea_.find(persistentId) == lastUpdatedAvoidArea_.end()) {
         lastUpdatedAvoidArea_[persistentId] = {};
     }
-    
+
     bool needUpdate = true;
     if (auto iter = lastUpdatedAvoidArea_[persistentId].find(avoidAreaType);
         iter != lastUpdatedAvoidArea_[persistentId].end()) {
@@ -10288,13 +10288,7 @@ WMError SceneSessionManager::SetProcessWatermark(int32_t pid, const std::string&
         }
         int32_t callingPid = sceneSession->GetCallingPid();
         if (pid == callingPid) {
-            auto surfaceNode = sceneSession->GetSurfaceNode();
-            if (surfaceNode == nullptr) {
-                TLOGE(WmsLogTag::DEFAULT, "surfaceNode is nullptr when set process watermark, wid:%{public}d",
-                    sceneSession->GetPersistentId());
-                continue;
-            }
-            surfaceNode->SetWatermarkEnabled(busiessName, isEnabled);
+            sceneSession->SetWatermarkEnabled(busiessName, isEnabled);
         }
     }
     return WMError::WM_OK;
@@ -10309,26 +10303,27 @@ void SceneSessionManager::DoAddProcessWatermarkForSession(int32_t persistentId)
     auto callingPid = sceneSession->GetCallingPid();
     auto iter = processWatermarkPidMap_.find(callingPid);
     if (iter != processWatermarkPidMap_.end()) {
-        TLOGE(WmsLogTag::DEFAULT, "no need to set process watermark");
         return;
     }
-    auto surfaceNode = sceneSession->GetSurfaceNode();
-    if (surfaceNode == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "surfaceNode is nullptr");
-        return;
-    }
-    std::string busiessName = iter->second;
-    TLOGI(WmsLogTag::DEFAULT, "send RS set process watermark. busiessName:%{public}s", busiessName.c_str());
-    surfaceNode->SetWatermarkEnabled(busiessName, true);
+    sceneSession->SetWatermarkEnabled(iter->second, true);
 }
 
 void SceneSessionManager::DeleteProcessWatermarkPid(int32_t pid)
 {
-    TLOGI(WmsLogTag::DEFAULT, "process died, delete pid from process watermark pid map. pid:%{public}d", pid);
-    std::unique_lock<std::shared_mutex> lock(processWatermarkPidMapMutex_);
-    if (processWatermarkPidMap_.find(pid) != processWatermarkPidMap_.end()) {
-        processWatermarkPidMap_.erase(pid);
+    {
+        std::unique_lock<std::shared_mutex> lock(processWatermarkPidMapMutex_);
+        if (processWatermarkPidMap_.find(pid) != processWatermarkPidMap_.end()) {
+            TLOGI(WmsLogTag::DEFAULT, "process died, delete pid from process watermark pid map. pid:%{public}d", pid);
+            processWatermarkPidMap_.erase(pid);
+        }
     }
+    std::ostringstream oss;
+    oss << "processWatermarkPidMap_[ ";
+    for (const auto& item : processWatermarkPidMap_) {
+        oss << item.first << ":" << item.second.c_str() << " ";
+    }
+    oss << "]" << std::endl;
+    TLOGI(WmsLogTag::DEFAULT, "%{public}s", oss.str().c_str());
 }
 
 WMError SceneSessionManager::GetProcessSurfaceNodeIdByPersistentId(const int32_t pid,

@@ -2444,6 +2444,22 @@ void SceneSession::SetSnapshotSkip(bool isSkip)
     RSTransaction::FlushImplicitTransaction();
 }
 
+void SceneSession::SetWatermarkEnabled(const std::string& busiessName, bool isEnabled)
+{
+    if (!surfaceNode_) {
+        TLOGE(WmsLogTag::DEFAULT, "surfaceNode_ is null");
+        return;
+    }
+    TLOGI(WmsLogTag::DEFAULT, "send RS set process watermark. busiessName:%{public}s, isEnabled:%{public}d",
+        busiessName.c_str(), isEnabled);
+    surfaceNode_->SetWatermarkEnabled(busiessName, isEnabled);
+    auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
+    if (leashWinSurfaceNode != nullptr) {
+        leashWinSurfaceNode->SetWatermarkEnabled(busiessName, isEnabled);
+    }
+    RSTransaction::FlushImplicitTransaction();
+}
+
 void SceneSession::SetPiPTemplateInfo(const PiPTemplateInfo& pipTemplateInfo)
 {
     pipTemplateInfo_ = pipTemplateInfo;

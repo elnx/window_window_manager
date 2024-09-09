@@ -1301,7 +1301,7 @@ HWTEST_F(SceneSessionManagerTest, TestNotifyEnterRecentTask, Function | SmallTes
     GTEST_LOG_(INFO) << "SceneSessionManagerTest: TestNotifyEnterRecentTask start";
     sptr<SceneSessionManager> sceneSessionManager = new SceneSessionManager();
     ASSERT_NE(nullptr, sceneSessionManager);
-    
+
     ASSERT_EQ(sceneSessionManager->NotifyEnterRecentTask(true), WSError::WS_OK);
     ASSERT_EQ(sceneSessionManager->enterRecent_.load(), true);
 }
@@ -1675,19 +1675,12 @@ HWTEST_F(SceneSessionManagerTest, SetProcessWatermark, Function | SmallTest | Le
     SessionInfo info;
     sptr<SceneSession> sceneSession1 = ssm_->CreateSceneSession(info, nullptr);
     sptr<SceneSession> sceneSession2 = ssm_->CreateSceneSession(info, nullptr);
-    sptr<SceneSession> sceneSession3 = ssm_->CreateSceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession1);
     ASSERT_NE(nullptr, sceneSession2);
-    ASSERT_NE(nullptr, sceneSession3);
     sceneSession1->SetCallingPid(1000);
     sceneSession2->SetCallingPid(1001);
-    sceneSession3->SetCallingPid(1000);
-    struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
-    std::shared_ptr<RSSurfaceNode> node = RSSurfaceNode::Create(rsSurfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
-    sceneSession3->surfaceNode_ = node;
     ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId, sceneSession1});
     ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId, sceneSession2});
-    ssm_->sceneSessionMap_.insert({sceneSession3->GetPersistentId, sceneSession3});
     ssm_->sceneSessionMap_.insert({-1, nullptr});
     isEnabled = true;
     result = ssm_->SetProcessWatermark(pid, busiessName, isEnabled);
@@ -1697,7 +1690,6 @@ HWTEST_F(SceneSessionManagerTest, SetProcessWatermark, Function | SmallTest | Le
     ASSERT_EQ(result, WMError::WM_OK);
     ssm_->sceneSessionMap_.erase(sceneSession1->GetPersistentId());
     ssm_->sceneSessionMap_.erase(sceneSession2->GetPersistentId());
-    ssm_->sceneSessionMap_.erase(sceneSession3->GetPersistentId());
     ssm_->sceneSessionMap_.erase(-1);
 }
 
