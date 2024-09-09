@@ -17,6 +17,7 @@ import("../../../../../windowmanager_aafwk.gni")
 config("screen_session_manager_napi_public_config") {
   visibility = [ ":*" ]
   include_dirs = [
+    "${window_base_path}/animation/window_animation/include",
     "${window_base_path}/window_scene/interfaces/kits/napi",
     "${window_base_path}/wm/include",
   ]
