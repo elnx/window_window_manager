@@ -87,8 +87,8 @@ ohos_static_library("libdm_static") {
     "c_utils:utils",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
-    "image_framework:image_native",
     "ipc:ipc_single",
+    "image_framework:image_native",
     "samgr:samgr_proxy",
   ]
 
@@ -134,12 +134,11 @@ ohos_shared_library("libdm") {
     "c_utils:utils",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
-    "image_framework:image_native",
     "ipc:ipc_single",
+    "image_framework:image_native",
     "samgr:samgr_proxy",
   ]
 
-  innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"
 }
