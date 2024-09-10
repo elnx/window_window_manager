@@ -21,9 +21,7 @@ ohos_fuzztest("RSWindowAnimationFuzzTest") {
   fuzz_config_file = "."
   module_out_path = module_output_path
 
-  include_dirs = [
-    "../../../include",
-  ]
+  include_dirs = [ "../../../include" ]
   cflags = [
     "-g",
     "-O0",
@@ -31,9 +29,7 @@ ohos_fuzztest("RSWindowAnimationFuzzTest") {
     "-fno-omit-frame-pointer",
   ]
   sources = [ "rswindowanimation_fuzzer.cpp" ]
-  deps = [
-    "../../../../window_animation:window_animation",
-  ]
+  deps = [ "../../../../window_animation:window_animation" ]
 
   external_deps = [
     "c_utils:utils",
