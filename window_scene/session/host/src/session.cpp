@@ -2410,6 +2410,9 @@ WSError Session::UpdateWindowMode(WindowMode mode)
         if (!sessionStage_) {
             return WSError::WS_ERROR_NULLPTR;
         }
+        if (systemConfig_.IsPcWindow()) {
+            surfaceNode_->SetRSWindowMode(static_cast<RSWindowMode>(mode));
+        }
         return sessionStage_->UpdateWindowMode(mode);
     }
     return WSError::WS_OK;
