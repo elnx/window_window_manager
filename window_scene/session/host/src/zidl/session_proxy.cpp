@@ -1757,6 +1757,7 @@ void SessionProxy::NotifyExtensionEventAsync(uint32_t notifyEvent)
         return;
     }
 }
+
 WMError SessionProxy::SetGestureBackEnabled(bool isEnabled)
 {
     MessageParcel data;

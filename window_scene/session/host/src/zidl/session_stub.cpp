@@ -952,6 +952,6 @@ int SessionStub::HandleSetGestureBackEnabled(MessageParcel& data, MessageParcel&
     }
     WMError ret = SetGestureBackEnabled(isEnabled);
     reply.WriteInt32(static_cast<int32_t>(ret));
-    return ERR_NONE
+    return ERR_NONE;
 }
 } // namespace OHOS::Rosen
