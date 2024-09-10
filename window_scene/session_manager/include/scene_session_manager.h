@@ -787,6 +787,8 @@ private:
 
     std::condition_variable nextFlushCompletedCV_;
     std::mutex nextFlushCompletedMutex_;
+    mutable std::shared_mutex idBundlesSnapshotSkipPidSetMutex_;
+    std::unordered_set<std::string> idBundleSnapshotSkipPidSet_;
     RootSceneProcessBackEventFunc rootSceneProcessBackEventFunc_ = nullptr;
 
     struct SessionInfoList {

@@ -5466,6 +5466,9 @@ __attribute__((no_sanitize("cfi"))) void SceneSessionManager::OnSessionStateChan
                 ProcessSubSessionBackground(sceneSession);
             }
             break;
+        case SessionState::STATE_CONNECT:
+            DoIdBundlesSnapshotSkipForSession(persistentId);
+            break;
         default:
             break;
     }
@@ -10484,14 +10487,21 @@ WMError SceneSessionManager::SetSnapshotSkipByUserIdAndBundleNameList(const int3
     }
     TLOGI(WmsLogTag::DEFAULT, "set snapshot skip by userId and bundleNameList, userId:%{pubilc}d",
         userId);
+    {
+        std::unique_lock<std::shared_mutex> lock(idBundlesSnapshotSkipPidSetMutex_);
+        idBundleSnapshotSkipPidSet_.clear();
+        for (auto& bundleName : bundleNameList) {
+            idBundleSnapshotSkipPidSet_.insert(bundleName);
+        }
+    }
     for (const auto& item : sceneSessionMap_) {
         auto sceneSession = item.second;
         if (sceneSession == nullptr) {
             continue;
         }
         std::string name = sceneSession->GetSessionInfo().bundleName_;
-        auto iter = std::find(bundleNameList.begin(), bundleNameList.end(), name);
-        if (iter != bundleNameList.end()) {
+        auto iter = idBundleSnapshotSkipPidSet_.find(name);
+        if (iter != idBundleSnapshotSkipPidSet_.end()) {
             TLOGI(WmsLogTag::DEFAULT, "set RS snapshot skip true, name:%{pubilc}s",
                 name.c_str());
             sceneSession->SetSnapshotSkip(true);
@@ -10500,5 +10510,21 @@ WMError SceneSessionManager::SetSnapshotSkipByUserIdAndBundleNameList(const int3
         sceneSession->SetSnapshotSkip(false);
     }
     return WMError::WM_OK;
+}
+
+void SceneSessionManager::DoIdBundlesSnapshotSkipForSession(int32_t persistentId)
+{
+    auto sceneSession = GetSceneSession(persistendId);
+    if (sceneSession == nullptr) {
+        return;
+    }
+    std::string name = sceneSession->GetSessionInfo().bundleName_;
+    auto iter = idBundleSnapshotSkipPidSet_.find(name);
+    if (iter == idBundleSnapshotSkipPidSet_.end()) {
+        return;
+    }
+    TLOGI(WmsLogTag::DEFAULT, "new session set RS snapshot skip true, name:%{pubilc}s",
+                name.c_str());
+    sceneSession->SetSnapshotSkip(true);
 }
 } // namespace OHOS::Rosen

@@ -205,6 +205,10 @@ bool MockSessionManagerService::SetSessionManagerService(const sptr<IRemoteObjec
         std::unique_lock<std::shared_mutex> lock(sessionManagerServiceMapLock_);
         sessionManagerServiceMap_[currentWMSUserId_] = sessionManagerService;
     }
+    auto iter = userIdBundleNameListMap_.find(currentWMSUserId_);
+    if (iter != userIdBundleNameListMap_.end()) {
+        SetSnapshotSkipByUserIdAndBundleNameList(iter->first, iter->second);
+    }
     auto smsDeathRecipient = GetSMSDeathRecipientByUserId(currentWMSUserId_);
     if (!smsDeathRecipient) {
         smsDeathRecipient = new SMSDeathRecipient(currentWMSUserId_);
