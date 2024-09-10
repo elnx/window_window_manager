@@ -91,6 +91,7 @@ public:
         TRANS_ID_GET_HOST_WINDOW_RECT,
         TRANS_ID_GET_UNRELIABLE_WINDOW_INFO_ID,
         TRANS_ID_GET_FREE_MULTI_WINDOW_ENABLE_STATE,
+        TRANS_ID_GET_STATUS_BAR_HEIGHT,
     };
     virtual WMError CreateWindow(sptr<IWindow>& window, sptr<WindowProperty>& property,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode,
@@ -238,6 +239,14 @@ public:
         return WMError::WM_OK;
     };
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType)
+    {
+        return WMError::WM_OK;
+    };
+    virtual WMError GetStatusBarHeight(uint32_t& height)
+    {
+        return WMError::WM_OK;
+    };
+    virtual WMError GetStatusBarHeight(uint32_t& height)
     {
         return WMError::WM_OK;
     };
