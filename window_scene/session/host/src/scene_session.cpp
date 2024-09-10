@@ -3156,6 +3156,11 @@ WMError SceneSession::SetGestureBackEnabled(bool isEnabled)
     return WMError::WM_OK;
 }
 
+bool SceneSession::GetGestureBackEnabled()
+{
+    return isEnableGestureBack_;
+}
+
 bool SceneSession::GetGestureBackEnableFlag()
 {
     return isEnableGestureBackFlag_;

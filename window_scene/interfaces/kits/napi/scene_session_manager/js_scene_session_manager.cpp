@@ -477,7 +477,7 @@ void JsSceneSessionManager::ProcessGestureNavigationEnabledChangeListener()
     ProcessGestureNavigationEnabledChangeFunc func = [this](bool enable, const std::string& bundleName,
         GestureBackType type) {
         WLOGFD("GestureNavigationEnabledUpdate");
-        OnGestureNavigationEnabledUpdate(enable, bundleName, type);
+        this->OnGestureNavigationEnabledUpdate(enable, bundleName, type);
     };
     SceneSessionManager::GetInstance().SetGestureNavigationEnabledChangeListener(func);
 }
