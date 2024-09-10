@@ -346,14 +346,13 @@ void JsSceneSessionManager::OnGestureNavigationEnabledUpdate(bool enable, const 
 {
     TLOGI(WmsLogTag::WMS_MAIN, "enable:%{public}d bundleName:%{public}s type:%{public}u",
         enable, bundleName.c_str(), type);
-    auto task = [enable, bundleName, type, jsCallBack = GetJSCallback(GESTURE_NAVIGATION_ENABLED_CHANGE_CB),
-        env = env_] {
+    auto task =
+        [enable, bundleName, type, jsCallBack = GetJSCallback(GESTURE_NAVIGATION_ENABLED_CHANGE_CB), env = env_] {
         if (jsCallBack == nullptr) {
             WLOGFE("[NAPI]jsCallBack is nullptr");
             return;
         }
-        napi_value argv[] = {CreateJsValue(env, enable), CreateJsValue(env, bundleName),
-            CreateJsValue(env, type)};
+        napi_value argv[] = {CreateJsValue(env, enable), CreateJsValue(env, bundleName), CreateJsValue(env, type)};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, "OnGestureNavigationEnabledUpdate" + std::to_string(enable));
@@ -475,10 +474,15 @@ void JsSceneSessionManager::ProcessStatusBarEnabledChangeListener()
 
 void JsSceneSessionManager::ProcessGestureNavigationEnabledChangeListener()
 {
-    ProcessGestureNavigationEnabledChangeFunc func = [this](bool enable, const std::string& bundleName,
+    ProcessGestureNavigationEnabledChangeFunc func = [weakThis = wptr(this)](bool enable, const std::string& bundleName,
         GestureBackType type) {
+        auto weakptr = weakThis.promote();
+        if (weakptr == nullptr) {
+            WLOGFE("ProcessGestureNavigationEnabledChangeFunc is nullptr");
+            return;
+        }
         WLOGFD("GestureNavigationEnabledUpdate");
-        this->OnGestureNavigationEnabledUpdate(enable, bundleName, type);
+        weakptr->OnGestureNavigationEnabledUpdate(enable, bundleName, type);
     };
     SceneSessionManager::GetInstance().SetGestureNavigationEnabledChangeListener(func);
 }

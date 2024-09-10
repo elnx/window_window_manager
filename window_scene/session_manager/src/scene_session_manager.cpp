@@ -10147,13 +10147,18 @@ WSError SceneSessionManager::NotifyEnterRecentTask(bool enterRecent)
     enterRecent_.store(enterRecent);
     SetSystemAnimatedScenes(enterRecent ?
         SystemAnimatedSceneType::SCENE_ENTER_RECENTS : SystemAnimatedSceneType::SCENE_EXIT_RECENTS);
-    auto task = [this]() {
-        for (auto persistentId : gestureBackEnableListenerSessionSet_) {
-            auto sceneSession = GetSceneSession(persistentId);
-            if (sceneSession == nullptr || !IsSessionVisible(sceneSession)) {
+    auto task = [weakThis = wptr(this)]() {
+        auto mgr = weakThis.promote();
+        if (mgr == nullptr) {
+            TLOGI(WmsLogTag::WMS_IMMS, "sceneSession manager is nullptr");
+            return WSError::WS_ERROR_NULLPTR;
+        }
+        for (auto persistentId : mgr->gestureBackEnableListenerSessionSet_) {
+            auto sceneSession = mgr->GetSceneSession(persistentId);
+            if (sceneSession == nullptr || !mgr->IsSessionVisible(sceneSession)) {
                 continue;
             }
-            UpdateGestureBackEnabled(persistentId);
+            mgr->UpdateGestureBackEnabled(persistentId);
         }
     };
     taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabledTask");
