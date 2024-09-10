@@ -3816,7 +3816,7 @@ WMError WindowSceneSessionImpl::GetWindowStatus(WindowStatus& windowStatus)
 
 WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
 {
-    if (windowSystemConfig_.uiType == UI_TYPE_PC) {
+    if (windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     if (property_ == nullptr ||
