@@ -87,7 +87,7 @@ int32_t MockSessionManagerServiceStub::OnRemoteRequest(uint32_t code, MessagePar
     return ERR_NONE;
 }
 
-int32_t HandleSetSnapshotSkipByUserIdAndBundleNameList(MessageParcel& data, MessageParcel& reply)
+int32_t MockSessionManagerServiceStub::HandleSetSnapshotSkipByUserIdAndBundleNameList(MessageParcel& data, MessageParcel& reply)
 {
     int32_t userId = data.ReadInt32();
     std::vector<std::string> bundleNameList;
@@ -100,7 +100,7 @@ int32_t HandleSetSnapshotSkipByUserIdAndBundleNameList(MessageParcel& data, Mess
     return ERR_NONE;
 }
 
-int32_t HandleSetSnapshotSkipByMap(MessageParcel& data, MessageParcel& reply)
+int32_t MockSessionManagerServiceStub::HandleSetSnapshotSkipByMap(MessageParcel& data, MessageParcel& reply)
 {
     int32_t mapSize = data.ReadInt32();
     std::unordered_map<int32_t, std::vector<std::string>> idBundlesMap;

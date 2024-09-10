@@ -10514,7 +10514,7 @@ WMError SceneSessionManager::SetSnapshotSkipByUserIdAndBundleNameList(const int3
 
 void SceneSessionManager::DoIdBundlesSnapshotSkipForSession(int32_t persistentId)
 {
-    auto sceneSession = GetSceneSession(persistendId);
+    auto sceneSession = GetSceneSession(persistentId);
     if (sceneSession == nullptr) {
         return;
     }
