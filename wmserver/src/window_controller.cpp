@@ -308,10 +308,10 @@ WMError WindowController::CreateWindow(sptr<IWindow>& window, sptr<WindowPropert
 
     node->stateMachine_.SetWindowId(windowId);
     node->stateMachine_.SetWindowType(property->GetWindowType());
-    WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
-    if (property->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && property->GetWindowRect().height_ > statusBarHeight_) {
-        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
-        statusBarHeight_ = property->GetWindowRect().height_; 
+    WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, node->GetWindowRect().height_);
+    if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
+        WLOGFE("maoliang createWindow is statusBar id:%{public}u height:%{public}u", windowId, node->GetWindowRect().height_);
+        statusBarHeight_ = node->GetWindowRect().height_; 
     }
     return windowRoot_->SaveWindow(node);
 }
@@ -1916,6 +1916,12 @@ void WindowController::SetDragFrameGravity(int32_t dragGravity)
 
 WMError WindowController::GetStatusBarHeight(uint32_t& height)
 {
+    if (statusBarHeight_ == 0) {
+        auto statusbarWindow = windowRoot_->GetWindowNode(sysBarWinId_[WindowType::WINDOW_TYPE_STATUS_BAR]);
+        if (statusbarWindow != nullptr && statusbarWindow->parent_ != nullptr) {
+            statusBarHeight_ = statusbarWindow->GetWindowRect().height_;
+        }
+    }
     height = statusBarHeight_;
     WLOGFE("WindowController::GetStatusBarHeight window %{public}u", height);
     return WMError::WM_OK;
