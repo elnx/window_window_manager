@@ -146,7 +146,10 @@ ohos_unittest("ws_system_session_test") {
 
   sources = [ "system_session_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -159,7 +162,10 @@ ohos_unittest("ws_system_session_lifecycle_test") {
 
   sources = [ "system_session_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -172,7 +178,10 @@ ohos_unittest("ws_keyboard_session_test") {
 
   sources = [ "keyboard_session_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -186,7 +195,10 @@ ohos_unittest("ws_main_session_test") {
 
   sources = [ "main_session_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -199,7 +211,10 @@ ohos_unittest("ws_main_session_lifecycle_test") {
 
   sources = [ "main_session_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -212,7 +227,10 @@ ohos_unittest("ws_scb_system_session_test") {
 
   sources = [ "scb_system_session_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -225,7 +243,10 @@ ohos_unittest("ws_sub_session_test") {
 
   sources = [ "sub_session_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -238,7 +259,10 @@ ohos_unittest("ws_sub_session_lifecycle_test") {
 
   sources = [ "sub_session_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -251,7 +275,10 @@ ohos_unittest("ws_task_scheduler_test") {
 
   sources = [ "task_scheduler_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -264,7 +291,10 @@ ohos_unittest("ws_session_permission_test") {
 
   sources = [ "session_permission_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -277,7 +307,10 @@ ohos_unittest("ws_session_listener_controller_test") {
 
   sources = [ "session_listener_controller_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:ability_manager",
@@ -291,7 +324,10 @@ ohos_unittest("ws_event_stage_test") {
 
   sources = [ "event_stage_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -308,7 +344,10 @@ ohos_unittest("ws_scene_persistent_storage_test") {
 
   include_dirs = [ "${window_base_path}/window_scene/session/host/include" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -324,7 +363,10 @@ ohos_unittest("ws_extension_session_test") {
   sources = [ "extension_session_test.cpp" ]
   include_dirs = [ "${window_base_path}/window_scene/session/host/include" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
   defines = [ "ACCESSIBILITY_MOCK" ]
 
   external_deps = [
@@ -341,7 +383,10 @@ ohos_unittest("ws_ffrt_helper_test") {
   sources = [ "ws_ffrt_helper_test.cpp" ]
   include_dirs = [ "${window_base_path}/window_scene/session/host/include" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -356,7 +401,10 @@ ohos_unittest("ws_root_scene_session_test") {
 
   include_dirs = [ "${window_base_path}/window_scene/session/host/include" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -371,7 +419,10 @@ ohos_unittest("ws_scene_persistence_test") {
 
   include_dirs = [ "${window_base_path}/window_scene/session/host/include" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -388,7 +439,10 @@ ohos_unittest("ws_session_test") {
     "session_test3.cpp",
   ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -406,7 +460,10 @@ ohos_unittest("ws_session_lifecycle_test") {
 
   sources = [ "session_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -456,7 +513,10 @@ ohos_unittest("ws_window_scene_config_test") {
 
   sources = [ "window_scene_config_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -469,7 +529,10 @@ ohos_unittest("ws_scene_session_manager_lite_test") {
 
   sources = [ "scene_session_manager_lite_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -483,7 +546,10 @@ ohos_unittest("ws_scene_session_manager_lifecycle_test") {
 
   sources = [ "scene_session_manager_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -503,7 +569,10 @@ ohos_unittest("ws_scene_session_manager_lifecycle_test2") {
 
   sources = [ "scene_session_manager_lifecycle_test2.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -523,7 +592,10 @@ ohos_unittest("ws_scene_session_manager_proxy_lifecycle_test") {
 
   sources = [ "scene_session_manager_proxy_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -538,7 +610,10 @@ ohos_unittest("ws_scene_session_manager_stub_lifecycle_test") {
 
   sources = [ "scene_session_manager_stub_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -552,7 +627,10 @@ ohos_unittest("ws_session_stage_proxy_lifecycle_test") {
 
   sources = [ "session_stage_proxy_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:base",
@@ -566,7 +644,10 @@ ohos_unittest("ws_session_stage_stub_lifecycle_test") {
 
   sources = [ "session_stage_stub_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -580,7 +661,10 @@ ohos_unittest("ws_scene_session_manager_test") {
 
   sources = [ "scene_session_manager_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -600,7 +684,10 @@ ohos_unittest("ws_scene_session_manager_test2") {
 
   sources = [ "scene_session_manager_test2.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -620,7 +707,10 @@ ohos_unittest("ws_scene_session_manager_test3") {
 
   sources = [ "scene_session_manager_test3.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -640,7 +730,10 @@ ohos_unittest("ws_scene_session_manager_test4") {
 
   sources = [ "scene_session_manager_test4.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -660,7 +753,10 @@ ohos_unittest("ws_scene_session_manager_test5") {
 
   sources = [ "scene_session_manager_test5.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -680,7 +776,10 @@ ohos_unittest("ws_scene_session_manager_test6") {
 
   sources = [ "scene_session_manager_test6.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -700,7 +799,10 @@ ohos_unittest("ws_scene_session_manager_test7") {
 
   sources = [ "scene_session_manager_test7.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -720,7 +822,10 @@ ohos_unittest("ws_scene_session_manager_test8") {
 
   sources = [ "scene_session_manager_test8.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   include_dirs = [ "${ability_runtime_services_path}/abilitymgr/include" ]
 
@@ -743,7 +848,10 @@ ohos_unittest("ws_scene_session_manager_test9") {
 
   sources = [ "scene_session_manager_test9.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -763,7 +871,10 @@ ohos_unittest("ws_scene_session_manager_test10") {
 
   sources = [ "scene_session_manager_test10.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -783,7 +894,10 @@ ohos_unittest("ws_scene_session_manager_proxy_test") {
 
   sources = [ "scene_session_manager_proxy_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -798,7 +912,10 @@ ohos_unittest("ws_session_manager_agent_controller_test") {
 
   sources = [ "session_manager_agent_controller_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -812,7 +929,10 @@ ohos_unittest("ws_session_manager_test") {
 
   sources = [ "session_manager_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -835,7 +955,10 @@ ohos_unittest("ws_session_manager_lite_test") {
     "session_manager_lite_test.cpp",
   ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -853,7 +976,10 @@ ohos_unittest("ws_scene_session_manager_stub_test") {
 
   sources = [ "scene_session_manager_stub_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -873,7 +999,10 @@ ohos_unittest("ws_scene_session_test") {
     "scene_session_test5.cpp",
   ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -887,7 +1016,10 @@ ohos_unittest("ws_scene_session_lifecycle_test") {
 
   sources = [ "scene_session_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
@@ -901,7 +1033,10 @@ ohos_unittest("ws_scene_session_dirty_manager_test") {
 
   sources = [ "scene_session_dirty_manager_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -923,7 +1058,10 @@ ohos_unittest("ws_scene_session_dirty_manager_test2") {
 
   sources = [ "scene_session_dirty_manager_test2.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -946,7 +1084,10 @@ ohos_unittest("ws_window_session_property_test") {
 
   sources = [ "window_session_property_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [ "c_utils:utils" ]
 }
@@ -972,7 +1113,10 @@ ohos_unittest("ws_move_drag_controller_test") {
 
   sources = [ "move_drag_controller_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1048,7 +1192,10 @@ ohos_unittest("ws_scene_session_converter_test") {
 
   sources = [ "scene_session_converter_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -1065,7 +1212,10 @@ ohos_unittest("ws_session_stage_proxy_test") {
 
   sources = [ "session_stage_proxy_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:base",
@@ -1079,7 +1229,10 @@ ohos_unittest("ws_session_stage_stub_test") {
 
   sources = [ "session_stage_stub_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -1093,7 +1246,10 @@ ohos_unittest("ws_window_event_channel_proxy_test") {
 
   sources = [ "window_event_channel_proxy_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1117,7 +1273,10 @@ ohos_unittest("ws_window_event_channel_proxy_mock_test") {
     "ENABLE_MOCK_READ_INT64",
   ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1130,7 +1289,10 @@ ohos_unittest("ws_extension_session_manager_test") {
 
   sources = [ "extension_session_manager_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1143,7 +1305,10 @@ ohos_unittest("ws_window_event_channel_stub_test") {
 
   sources = [ "window_event_channel_stub_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -1162,7 +1327,10 @@ ohos_unittest("ws_window_event_channel_stub_mock_test") {
 
   include_dirs = [ "${window_base_path}/window_scene/test/mock" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -1176,7 +1344,10 @@ ohos_unittest("ws_hidumper_controller_test") {
 
   sources = [ "hidumper_controller_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -1190,7 +1361,10 @@ ohos_unittest("ws_session_stub_test") {
 
   sources = [ "session_stub_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1205,7 +1379,10 @@ ohos_unittest("ws_session_stub_lifecycle_test") {
 
   sources = [ "session_stub_lifecycle_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1227,7 +1404,10 @@ ohos_unittest("ws_session_stub_mock_test") {
 
   include_dirs = [ "${window_base_path}/window_scene/test/mock" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1245,7 +1425,10 @@ ohos_unittest("ws_distributed_client_test") {
     "distributed_client_test.cpp",
   ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_runtime:mission_info",
@@ -1279,7 +1462,10 @@ ohos_unittest("ws_scene_session_manager_lite_stub_test") {
 
   sources = [ "scene_session_manager_lite_stub_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1313,7 +1499,10 @@ ohos_unittest("ws_dfx_hisysevent_test") {
 
   sources = [ "dfx_hisysevent_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1436,7 +1625,10 @@ ohos_unittest("ws_anr_handler_test") {
 
   sources = [ "anr_handler_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
@@ -1450,7 +1642,10 @@ ohos_unittest("ws_anr_manager_test") {
 
   sources = [ "anr_manager_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "c_utils:utils",
