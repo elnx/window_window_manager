@@ -474,15 +474,10 @@ void JsSceneSessionManager::ProcessStatusBarEnabledChangeListener()
 
 void JsSceneSessionManager::ProcessGestureNavigationEnabledChangeListener()
 {
-    ProcessGestureNavigationEnabledChangeFunc func = [weakThis = wptr(this)](bool enable, const std::string& bundleName,
+    ProcessGestureNavigationEnabledChangeFunc func = [this](bool enable, const std::string& bundleName,
         GestureBackType type) {
-        auto weakptr = weakThis.promote();
-        if (weakptr == nullptr) {
-            WLOGFE("ProcessGestureNavigationEnabledChangeFunc is nullptr");
-            return;
-        }
         WLOGFD("GestureNavigationEnabledUpdate");
-        weakptr->OnGestureNavigationEnabledUpdate(enable, bundleName, type);
+        OnGestureNavigationEnabledUpdate(enable, bundleName, type);
     };
     SceneSessionManager::GetInstance().SetGestureNavigationEnabledChangeListener(func);
 }
