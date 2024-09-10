@@ -102,7 +102,10 @@ ohos_unittest("ws_anomaly_detection_test") {
 
   sources = [ "anomaly_detection_test.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/animation/window_animation:window_animation",
+  ]
 
   external_deps = [
     "ability_base:session_info",
