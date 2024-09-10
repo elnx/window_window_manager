@@ -104,6 +104,7 @@ private:
     void OnScreenExtendChanged(ScreenId mainScreenId, ScreenId extendScreenId) override;
 
     void SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId) override;
+    void UpdateDisplayNodeByScreen(sptr<ScreenSession> screenSession, std::shared_ptr<RSDisplayNode> displayNode);
 
     mutable std::mutex screenSessionMapMutex_;
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMap_;
