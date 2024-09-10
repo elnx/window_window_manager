@@ -67,6 +67,13 @@ void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shar
     StartAsyncTraceArgs(HITRACE_TAG_WINDOW_MANAGER, static_cast<int32_t>(TraceTaskId::STARTING_WINDOW),
         "wms:async:ShowStartingWindow");
     auto node = windowRoot_->FindWindowNodeWithToken(info->GetAbilityToken());
+    if (node != nullptr) {
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
+            WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+            statusBarHeight_ = property->GetWindowRect().height_; 
+        }
+    }
     if (node == nullptr) {
         if (!isColdStart) {
             WLOGFE("no windowNode exists but is hot start!");
@@ -96,11 +103,21 @@ void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shar
         }
     }
 
+    WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+    if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        statusBarHeight_ = property->GetWindowRect().height_; 
+    }
     if (!WindowHelper::CheckSupportWindowMode(node->GetWindowMode(), node->GetModeSupportInfo(), info)) {
         WLOGFE("need to cancel starting window");
         return;
     }
 
+    WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+    if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        statusBarHeight_ = property->GetWindowRect().height_; 
+    }
     if (windowRoot_->AddWindowNode(0, node, true) != WMError::WM_OK) {
         return;
     }
@@ -257,12 +274,19 @@ WMError WindowController::CreateWindow(sptr<IWindow>& window, sptr<WindowPropert
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+
     if (property->GetWindowType() != WindowType::WINDOW_TYPE_BOOT_ANIMATION) {
         surfaceNode->SetFrameGravity(Gravity::RESIZE);
     }
 
     sptr<WindowNode> node = windowRoot_->FindWindowNodeWithToken(token);
     if (node != nullptr && WindowHelper::IsMainWindow(property->GetWindowType()) && node->startingWindowShown_) {
+        WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        if (property->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && property->GetWindowRect().height_ > statusBarHeight_) {
+            WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+            statusBarHeight_ = property->GetWindowRect().height_; 
+        }
         StartingWindow::HandleClientWindowCreate(node, window, windowId, surfaceNode, property, pid, uid);
         windowRoot_->AddDeathRecipient(node);
         windowRoot_->AddSurfaceNodeIdWindowNodePair(surfaceNode->GetId(), node);
@@ -290,6 +314,11 @@ WMError WindowController::CreateWindow(sptr<IWindow>& window, sptr<WindowPropert
 
     node->stateMachine_.SetWindowId(windowId);
     node->stateMachine_.SetWindowType(property->GetWindowType());
+    WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+    if (property->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && property->GetWindowRect().height_ > statusBarHeight_) {
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        statusBarHeight_ = property->GetWindowRect().height_; 
+    }
     return windowRoot_->SaveWindow(node);
 }
 
