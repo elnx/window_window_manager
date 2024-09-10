@@ -459,10 +459,12 @@ void ScreenSessionManagerClient::UpdateDisplayNodeByScreen(sptr<ScreenSession> s
     auto screenProperty = screenSession->GetScreenProperty();
     RRect bounds = screenProperty.GetBounds();
     float rotation = -1 * screenSession->ConvertRotationToFloat(screenSession->GetRotation());
+    displayNode->SetFrame(0, 0, 0, 0);
+    displayNode->SetBounds(0, 0, 0, 0);
+    displayNode->SetRotation(0);
     displayNode->SetFrame(bounds.rect_.left_, bounds.rect_.top_, bounds.rect_.width_, bounds.rect_.height_);
     displayNode->SetBounds(bounds.rect_.left_, bounds.rect_.top_, bounds.rect_.width_, bounds.rect_.height_);
     displayNode->SetRotation(rotation);
-    displayNode->DoFlushModifier();
     WLOGFI("info: [%{public}f %{public}f %{public}f %{public}f], rotation: %{public}f",
         bounds.rect_.left_, bounds.rect_.top_, bounds.rect_.width_, bounds.rect_.height_, rotation);
 }
