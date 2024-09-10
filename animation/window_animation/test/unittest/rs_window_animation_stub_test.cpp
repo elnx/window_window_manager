@@ -183,6 +183,24 @@ HWTEST_F(RSWindowAnimationStubTest, StartApp002, TestSize.Level1)
 }
 
 /**
+ * @tc.name: StartApp003
+ * @tc.desc: Verify the StartApp
+ * @tc.type:FUNC
+ */
+HWTEST_F(RSWindowAnimationStubTest, StartApp003, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "RSWindowAnimationStubTest StartApp003 start";
+    MessageParcel data1;
+    MessageParcel reply;
+    MessageOption option;
+    data1.WriteInterfaceToken(RSIWindowAnimationController::GetDescriptor());
+    int res = windowAnimationStub_->OnRemoteRequest(
+        RSIWindowAnimationController::ON_START_APP, data1, reply, option);
+    ASSERT_EQ(res, ERR_INVALID_DATA);
+    GTEST_LOG_(INFO) << "RSWindowAnimationStubTest StartApp003 end";
+}
+
+/**
  * @tc.name: AppTransition001
  * @tc.desc: Verify the AppTransition
  * @tc.type:FUNC
@@ -479,7 +497,27 @@ HWTEST_F(RSWindowAnimationStubTest, WindowAnimationTargetsUpdate001, TestSize.Le
     res = windowAnimationStub_->OnRemoteRequest(
         RSIWindowAnimationController::ON_WINDOW_ANIMATION_TARGETS_UPDATE, data3, reply, option);
     ASSERT_EQ(res, ERR_NONE);
-    GTEST_LOG_(INFO) << "RSWindowAnimationStubTest CloseWinWindowAnimationTargetsUpdate001dow001 end";
+    MessageParcel data4;
+    data4.WriteInterfaceToken(RSIWindowAnimationController::GetDescriptor());
+    res = windowAnimationStub_->OnRemoteRequest(
+        RSIWindowAnimationController::ON_WINDOW_ANIMATION_TARGETS_UPDATE, data4, reply, option);
+    ASSERT_EQ(res, ERR_INVALID_DATA);
+    MessageParcel data5;
+    data5.WriteInterfaceToken(RSIWindowAnimationController::GetDescriptor());
+    data5.WriteBool(true);
+    res = windowAnimationStub_->OnRemoteRequest(
+        RSIWindowAnimationController::ON_WINDOW_ANIMATION_TARGETS_UPDATE, data5, reply, option);
+    ASSERT_EQ(res, ERR_INVALID_DATA);
+    MessageParcel data6;
+    data6.WriteInterfaceToken(RSIWindowAnimationController::GetDescriptor());
+    data6.WriteBool(true);
+    data6.WriteParcelable(windowAnimationTarget_.get());
+    data6.WriteUint32(1);
+    data6.WriteParcelable(windowAnimationTarget_.get());
+    res = windowAnimationStub_->OnRemoteRequest(
+        RSIWindowAnimationController::ON_WINDOW_ANIMATION_TARGETS_UPDATE, data6, reply, option);
+    ASSERT_EQ(res, ERR_NONE);
+    GTEST_LOG_(INFO) << "RSWindowAnimationStubTest CloseWinWindowAnimationTargetsUpdate001 end";
 }
 
 /**
