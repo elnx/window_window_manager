@@ -10485,7 +10485,7 @@ WMError SceneSessionManager::SetSnapshotSkipByUserIdAndBundleNameList(const int3
         TLOGE(WmsLogTag::DEFAULT, "The caller has no permission granted.");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
-    TLOGI(WmsLogTag::DEFAULT, "set snapshot skip by userId and bundleNameList, userId:%{pubilc}d",
+    TLOGI(WmsLogTag::DEFAULT, "set snapshot skip by userId and bundleNameList, userId:%{public}d",
         userId);
     {
         std::unique_lock<std::shared_mutex> lock(idBundlesSnapshotSkipPidSetMutex_);
@@ -10502,7 +10502,7 @@ WMError SceneSessionManager::SetSnapshotSkipByUserIdAndBundleNameList(const int3
         std::string name = sceneSession->GetSessionInfo().bundleName_;
         auto iter = idBundleSnapshotSkipPidSet_.find(name);
         if (iter != idBundleSnapshotSkipPidSet_.end()) {
-            TLOGI(WmsLogTag::DEFAULT, "set RS snapshot skip true, name:%{pubilc}s",
+            TLOGI(WmsLogTag::DEFAULT, "set RS snapshot skip true, name:%{public}s",
                 name.c_str());
             sceneSession->SetSnapshotSkip(true);
             continue;
@@ -10523,7 +10523,7 @@ void SceneSessionManager::DoIdBundlesSnapshotSkipForSession(int32_t persistentId
     if (iter == idBundleSnapshotSkipPidSet_.end()) {
         return;
     }
-    TLOGI(WmsLogTag::DEFAULT, "new session set RS snapshot skip true, name:%{pubilc}s",
+    TLOGI(WmsLogTag::DEFAULT, "new session set RS snapshot skip true, name:%{public}s",
                 name.c_str());
     sceneSession->SetSnapshotSkip(true);
 }
