@@ -35,6 +35,7 @@ ohos_fuzztest("WindowExtensionStubFuzzTest") {
   ]
   sources = [ "windowextensionstub_fuzzer.cpp" ]
   deps = [
+    "${window_base_path}/animation/window_animation:window_animation",
     "${window_base_path}/extension/window_extension:libwindow_extension",
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/window_scene/session:scene_session",

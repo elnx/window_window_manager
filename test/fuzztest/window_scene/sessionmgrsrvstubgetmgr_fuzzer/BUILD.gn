@@ -30,6 +30,7 @@ ohos_fuzztest("SessionMgrSrvStubGetMgrFuzzTest") {
   ]
   sources = [ "sessionmgrsrvstubgetmgr_fuzzer.cpp" ]
   deps = [
+    "${window_base_path}/animation/window_animation:window_animation",
     "${window_base_path}/window_scene/session_manager:scene_session_manager",
     "${window_base_path}/window_scene/session_manager_service:session_manager_service",
   ]
