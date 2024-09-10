@@ -10160,6 +10160,7 @@ WSError SceneSessionManager::NotifyEnterRecentTask(bool enterRecent)
             }
             mgr->UpdateGestureBackEnabled(persistentId);
         }
+        return WSError::WS_OK;
     };
     taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabledTask");
     return WSError::WS_OK;
