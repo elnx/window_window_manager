@@ -291,7 +291,7 @@ WMError WindowController::CreateWindow(sptr<IWindow>& window, sptr<WindowPropert
     node->stateMachine_.SetWindowId(windowId);
     node->stateMachine_.SetWindowType(property->GetWindowType());
     WLOGFE("maoliang createWindow not statusBar id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
-    if (property->GetWindowType() == WINDOWTYPE::WINDOW_TYPE_STATUS_BAR) {
+    if (property->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && property->GetWindowRect().height_ > statusBarHeight_) {
         WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
         statusBarHeight_ = property->GetWindowRect().height_; 
     }
@@ -353,7 +353,7 @@ WMError WindowController::AddWindowNode(sptr<WindowProperty>& property)
 
     if (WindowHelper::IsSystemBarWindow(node->GetWindowType())) {
         sysBarWinId_[node->GetWindowType()] = node->GetWindowId();
-        if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR) {
+        if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && property->GetWindowRect().height_ > statusBarHeight_) {
             statusBarHeight_ = property->GetWindowRect().height_;
         }
     }
