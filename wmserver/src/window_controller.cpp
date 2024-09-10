@@ -101,6 +101,11 @@ void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shar
         return;
     }
 
+    WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+    if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", windowId, property->GetWindowRect().height_);
+        statusBarHeight_ = property->GetWindowRect().height_; 
+    }
     if (windowRoot_->AddWindowNode(0, node, true) != WMError::WM_OK) {
         return;
     }
