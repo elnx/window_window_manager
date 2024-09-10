@@ -1604,7 +1604,10 @@ void WindowManagerService::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 
 WMError WindowManagerService::GetStatusBarHeight(uint32_t& height)
 {
-    return windowController_->GetStatusBarHeight(height);
+    auto task = [this, &height]() {
+        return windowController_->GetStatusBarHeight(height);
+    };
+    return PostSyncTask(task, "GetStatusBarHeight");
 }
 } // namespace Rosen
 } // namespace OHOS
