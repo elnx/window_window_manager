@@ -70,7 +70,7 @@ void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shar
     if (node != nullptr) {
         WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", node->GetWindowId(), node->GetWindowRect().height_);
         if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
-            WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", node->GetWindowId(, node->GetWindowRect().height_);
+            WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", node->GetWindowId(), node->GetWindowRect().height_);
             statusBarHeight_ = node->GetWindowRect().height_; 
         }
     }
@@ -105,14 +105,14 @@ void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shar
 
     WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", node->GetWindowId(), node->GetWindowRect().height_);
     if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR && node->GetWindowRect().height_ > statusBarHeight_) {
-        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", node->GetWindowId(, node->GetWindowRect().height_);
+        WLOGFE("maoliang createWindow id:%{public}u height:%{public}u", node->GetWindowId(), node->GetWindowRect().height_);
         statusBarHeight_ = node->GetWindowRect().height_; 
     }
     if (!WindowHelper::CheckSupportWindowMode(node->GetWindowMode(), node->GetModeSupportInfo(), info)) {
         WLOGFE("need to cancel starting window");
         return;
     }
-    
+
     if (windowRoot_->AddWindowNode(0, node, true) != WMError::WM_OK) {
         return;
     }
