@@ -217,6 +217,7 @@ ohos_static_library("dm_unittest_common") {
     "../../../snapshot:snapshot_display",
     "../../../test/common/utils:libtestutil",
     "//commonlibrary/c_utils/base:utils",
+    "//foundation/graphic/graphic_2d/rosen/modules/render_service_base:librender_service_base",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "//foundation/multimedia/image_framework/interfaces/innerkits:image_native",  # PixelMap
     "//foundation/multimodalinput/input/frameworks/proxy:libmmi-client",
