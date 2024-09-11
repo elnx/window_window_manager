@@ -229,7 +229,8 @@ int32_t MockSessionManagerServiceProxy::SetSnapshotSkipByUserIdAndBundleNameList
     return reply.ReadInt32();
 }
 
-int32_t MockSessionManagerServiceProxy::SetSnapshotSkipByMap(const std::unordered_map<int32_t, std::vector<std::string>> &idBundlesMap)
+int32_t MockSessionManagerServiceProxy::SetSnapshotSkipByMap(
+    const std::unordered_map<int32_t, std::vector<std::string>> &idBundlesMap)
 {
     MessageParcel data;
     MessageParcel reply;

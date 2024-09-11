@@ -811,7 +811,8 @@ int32_t MockSessionManagerService::SetSnapshotSkipByUserIdAndBundleNameList(cons
     return ERR_NONE;
 }
 
-int32_t MockSessionManagerService::SetSnapshotSkipByMap(const std::unordered_map<int32_t, std::vector<std::string>> &idBundlesMap)
+int32_t MockSessionManagerService::SetSnapshotSkipByMap(
+    const std::unordered_map<int32_t, std::vector<std::string>> &idBundlesMap)
 {
     int32_t flag = ERR_NONE;
     for (auto it = idBundlesMap.begin(); it != idBundlesMap.end(); ++it) {

@@ -87,7 +87,8 @@ int32_t MockSessionManagerServiceStub::OnRemoteRequest(uint32_t code, MessagePar
     return ERR_NONE;
 }
 
-int32_t MockSessionManagerServiceStub::HandleSetSnapshotSkipByUserIdAndBundleNameList(MessageParcel& data, MessageParcel& reply)
+int32_t MockSessionManagerServiceStub::HandleSetSnapshotSkipByUserIdAndBundleNameList(
+    MessageParcel& data, MessageParcel& reply)
 {
     int32_t userId = data.ReadInt32();
     std::vector<std::string> bundleNameList;

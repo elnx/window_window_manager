@@ -208,6 +208,47 @@ HWTEST_F(MockSessionManagerServiceTest, GetProcessSurfaceNodeIdByPersistentId, F
         pid, persistentIds, surfaceNodeIds);
     ASSERT_EQ(0, surfaceNodeIds.size());
 }
+
+/**
+ * @tc.name: SetSnapshotSkipByUserIdAndBundleNameList
+ * @tc.desc: SetSnapshotSkipByUserIdAndBundleNameList
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, SetSnapshotSkipByUserIdAndBundleNameList, Function | SmallTest | Level2)
+{
+    int32_t userId = 100;
+    std::vector<std::string> bundleNameList = {"com.huawei.hmos.notepad", "com.huawei.hmos.health"};
+    auto mockSMSService = MockSessionManagerService::GetInstance();
+    mockSMSService.SetSnapshotSkipByUserIdAndBundleNameList(
+        userId, bundleNameList);
+    auto iter = mockSMSService.userIdBundleNameListMap_.find(userId);
+    EXPECT_NE(iter, mockSMSService.userIdBundleNameListMap_.end());
+    ASSERT_EQ(2, iter->second.size());
+}
+
+/**
+ * @tc.name: SetSnapshotSkipByMap
+ * @tc.desc: SetSnapshotSkipByMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, SetSnapshotSkipByMap, Function | SmallTest | Level2)
+{
+    int32_t userId = 100;
+    int32_t userId_1 = 101;
+    std::vector<std::string> bundleNameList = {"com.huawei.hmos.notepad", "com.huawei.hmos.health"};
+    std::vector<std::string> bundleNameList_1 = {"com.huawei.hmos.notepad"};
+    std::unordered_map<int32_t, std::vector<std::string>> idBundlesMap;
+    idBundlesMap[userId] = bundleNameList;
+    idBundlesMap[userId_1] = bundleNameList_1;
+    auto mockSMSService = MockSessionManagerService::GetInstance();
+    mockSMSService.SetSnapshotSkipByMap(idBundlesMap);
+    auto iter1 = mockSMSService.userIdBundleNameListMap_.find(userId);
+    auto iter2 = mockSMSService.userIdBundleNameListMap_.find(userId_1);
+    EXPECT_NE(iter1, mockSMSService.userIdBundleNameListMap_.end());
+    ASSERT_EQ(2, iter1->second.size());
+    EXPECT_NE(iter2, mockSMSService.userIdBundleNameListMap_.end());
+    ASSERT_EQ(1, iter2->second.size());
+}
 }
 }
 }
