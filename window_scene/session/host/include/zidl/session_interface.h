@@ -45,6 +45,7 @@ public:
     virtual WSError DrawingCompleted() = 0;
 
     // scene session
+    virtual WSError UpdateActiveStatus(bool isActive) { return WSError::WS_OK; }
     virtual WSError OnSessionEvent(SessionEvent event) { return WSError::WS_OK; }
     virtual WSError OnLayoutFullScreenChange(bool isLayoutFullScreen) { return WSError::WS_OK; }
     virtual WSError RaiseToAppTop() { return WSError::WS_OK; }
@@ -73,6 +74,10 @@ public:
     virtual WSError TransferExtensionData(const AAFwk::WantParams& wantParams) { return WSError::WS_OK; }
     virtual WSError TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel)
+    {
+        return WSError::WS_OK;
+    }
+    virtual WSError NotifyFrameLayoutFinishFromApp(bool notifyListener, const WSRect& rect)
     {
         return WSError::WS_OK;
     }
@@ -125,7 +130,7 @@ public:
     }
     virtual WSError GetStartMoveFlag(bool& isMoving) { return WSError::WS_OK; }
     virtual WSError ChangeSessionVisibilityWithStatusBar(const sptr<AAFwk::SessionInfo> abilitySessionInfo,
-        bool isShow) { return WSError::WS_OK; }
+        bool visible) { return WSError::WS_OK; }
     virtual WSError UpdateRectChangeListenerRegistered(bool isRegister)
     {
         return WSError::WS_OK;

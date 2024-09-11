@@ -71,10 +71,11 @@ enum class ListenerFuncType : uint32_t {
     KEYBOARD_GRAVITY_CHANGE_CB,
     ADJUST_KEYBOARD_LAYOUT_CB,
     LAYOUT_FULL_SCREEN_CB,
+    NEXT_FRAME_LAYOUT_FINISH_CB,
 };
 
 class SceneSession;
-class JsSceneSession : public std::enable_shared_from_this<JsSceneSession> {
+class JsSceneSession : public RefBase {
 public:
     JsSceneSession(napi_env env, const sptr<SceneSession>& session);
     ~JsSceneSession();
@@ -205,6 +206,7 @@ private:
     void ProcessKeyboardGravityChangeRegister();
     void ProcessAdjustKeyboardLayoutRegister();
     void ProcessLayoutFullScreenChangeRegister();
+    void ProcessFrameLayoutFinishRegister();
     void ProcessRegisterCallback(ListenerFuncType listenerFuncType);
 
     void ChangeSessionVisibilityWithStatusBar(SessionInfo& info, bool visible);
@@ -251,6 +253,7 @@ private:
     void OnKeyboardGravityChange(SessionGravity gravity);
     void OnAdjustKeyboardLayout(const KeyboardLayoutParams& params);
     void OnLayoutFullScreenChange(bool isLayoutFullScreen);
+    void NotifyFrameLayoutFinish();
 
     std::shared_ptr<NativeReference> GetJSCallback(const std::string& functionName);
 

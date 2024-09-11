@@ -17,7 +17,7 @@
         "SystemCapability.Window.SessionManager"
       ],
       "features": [
-        "window_manager_feature_coverage = false",
+        "window_manager_feature_coverage",
         "window_manager_dayu210_resource_config",
         "window_manager_feature_subscribe_motion",
         "window_manager_feature_tp_enable"
@@ -37,7 +37,6 @@
           "hisysevent",
           "ability_runtime",
           "napi",
-          "node",
           "common_event_service",
           "hilog",
           "access_token",
@@ -103,7 +102,6 @@
             "//foundation/window/window_manager/wm:libwm_lite",
             "//foundation/window/window_manager/wm:libwm_ndk",
             "//foundation/window/window_manager/utils:libwmutil",
-            "//foundation/window/window_manager/utils:libwmutil_base",
             "//foundation/window/window_manager/window_scene/common:window_scene_common"
           ],
           "service_group": [

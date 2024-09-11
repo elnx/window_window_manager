@@ -21,7 +21,6 @@
 #include <ui/rs_surface_node.h>
 
 #include "marshalling_helper.h"
-#include "permission.h"
 #include "window_manager.h"
 #include "window_manager_hilog.h"
 
@@ -1086,7 +1085,12 @@ WSError SceneSessionManagerProxy::GetSessionDumpInfo(const std::vector<std::stri
         WLOGFE("Write params failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    if (Remote()->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_SESSION_DUMP_INFO),
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("remote is null");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_SESSION_DUMP_INFO),
         data, reply, option) != ERR_NONE) {
         WLOGFE("SendRequest failed");
         return WSError::WS_ERROR_IPC_FAILED;
@@ -1825,26 +1829,6 @@ WMError SceneSessionManagerProxy::GetWindowModeType(WindowModeType& windowModeTy
     }
     windowModeType = static_cast<WindowModeType>(reply.ReadUint32());
     return static_cast<WMError>(reply.ReadInt32());
-}
-
-WMError SceneSessionManagerProxy::MinimizeAllAppWindows(DisplayId displayId)
-{
-    if (!Permission::IsSystemCallingOrStartByHdcd(true)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Not system app, no right, displayId %{public}" PRIu64, displayId);
-        return WMError::WM_ERROR_NOT_SYSTEM_APP;
-    }
-    TLOGE(WmsLogTag::WMS_LIFE, "Not support minimize, displayId %{public}" PRIu64, displayId);
-    return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-}
-
-WMError SceneSessionManagerProxy::ToggleShownStateForAllAppWindows()
-{
-    if (!Permission::IsSystemCallingOrStartByHdcd(true)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Not system app, no right");
-        return WMError::WM_ERROR_NOT_SYSTEM_APP;
-    }
-    TLOGE(WmsLogTag::WMS_LIFE, "Not support call toggleShownState");
-    return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 WMError SceneSessionManagerProxy::GetWindowStyleType(WindowStyleType& windowStyleType)
