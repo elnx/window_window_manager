@@ -235,6 +235,7 @@ public:
     virtual int32_t GetStatusBarHeight() { return 0; }
     virtual WSError SetDialogSessionBackGestureEnabled(bool isEnabled) { return WSError::WS_OK; }
     virtual WMError SetGestureBackEnabled(bool isEnabled) { return WMError::WM_OK; }
+    virtual WSError RequestFocus(bool isFocused) { return WSError::WS_OK; }
     virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {};
 };
 } // namespace OHOS::Rosen
