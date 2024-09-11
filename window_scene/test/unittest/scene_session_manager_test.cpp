@@ -1301,7 +1301,7 @@ HWTEST_F(SceneSessionManagerTest, TestNotifyEnterRecentTask, Function | SmallTes
     GTEST_LOG_(INFO) << "SceneSessionManagerTest: TestNotifyEnterRecentTask start";
     sptr<SceneSessionManager> sceneSessionManager = new SceneSessionManager();
     ASSERT_NE(nullptr, sceneSessionManager);
-    
+
     ASSERT_EQ(sceneSessionManager->NotifyEnterRecentTask(true), WSError::WS_OK);
     ASSERT_EQ(sceneSessionManager->enterRecent_.load(), true);
 }
@@ -1714,6 +1714,17 @@ HWTEST_F(SceneSessionManagerTest, GetCurrentPiPWindowInfo02, Function | SmallTes
     auto result = ssm_->GetCurrentPiPWindowInfo(bundleName);
     ASSERT_EQ(result, WMError::WM_OK);
     ASSERT_EQ(info1.abilityName_, bundleName);
+}
+
+/**
+ * @tc.name: ReportFixedFontsizeFlagToArkUI
+ * @tc.desc: ReportFixedFontsizeFlagToArkUI tEST
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, ReportFixedFontsizeFlagToArkUI, Function | SmallTest | Level3)
+{
+    ssm_->ReportFixedFontsizeFlagToArkUI(true);
+    ssm_->ReportFixedFontsizeFlagToArkUI(false);
 }
 }
 } // namespace Rosen

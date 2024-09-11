@@ -595,6 +595,17 @@ HWTEST_F(SessionStageProxyTest, NotifyDumpInfo, Function | SmallTest | Level1)
     ASSERT_EQ(WSError::WS_ERROR_NULLPTR, res);
     MockMessageParcel::ClearAllErrorFlag();
 }
+
+/**
+ * @tc.name: UpdateFixedFontsizeFlag
+ * @tc.desc: test function : UpdateFixedFontsizeFlag
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, UpdateFixedFontsizeFlag, Function | SmallTest | Level1)
+{
+    ASSERT_TRUE(sessionStage_ != nullptr);
+    sessionStage_->UpdateFixedFontsizeFlag(true);
+}
 }
 }
 }

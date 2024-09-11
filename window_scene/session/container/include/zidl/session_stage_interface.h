@@ -44,6 +44,7 @@ public:
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) = 0;
     virtual void UpdateDensity() = 0;
     virtual WSError UpdateOrientation() = 0;
+    virtual void UpdateFixedFontsizeFlag(bool fixedFontsizeFlag) = 0;
 
     /**
      * @brief Update session viewport config.

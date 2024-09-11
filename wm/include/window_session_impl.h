@@ -259,6 +259,8 @@ public:
     virtual void SetUiDvsyncSwitch(bool dvsyncSwitch) override;
     virtual WMError EnableDrag(bool enableDrag) override;
     WMError SetContinueState(int32_t continueState) override;
+    void UpdateFixedFontsizeFlag(bool fixedFontsizeFlag) override;
+    void UpdateFixedFontsizeFlagConfig(bool fixedFontsizeFlag);
 
 protected:
     WMError Connect();
@@ -499,6 +501,7 @@ private:
     WindowSizeChangeReason lastSizeChangeReason_ = WindowSizeChangeReason::END;
     bool postTaskDone_ = false;
     int16_t rotationAnimationCount_ { 0 };
+    bool fixedFontsizeFlag_ = false;
 };
 } // namespace Rosen
 } // namespace OHOS
