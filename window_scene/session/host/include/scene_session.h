@@ -276,6 +276,8 @@ public:
     std::string GetClientIdentityToken() const;
 
     sptr<MoveDragController> moveDragController_ = nullptr;
+    bool GetFloatMiniState() const;
+    void SetFloatMiniState(bool floatMiniState);
 
     // Session recover
     bool IsRecovered() const { return isRecovered_; }
@@ -591,6 +593,11 @@ private:
      * Window ZOrder: PC
      */
     bool isPcScenePanel_ { false };
+
+    /*
+     * Float window minimized state
+     */
+    std::atomic_bool floatMiniState_ { false };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

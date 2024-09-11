@@ -138,6 +138,7 @@ private:
     static napi_value CompatibleFullScreenRecover(napi_env env, napi_callback_info info);
     static napi_value CompatibleFullScreenMinimize(napi_env env, napi_callback_info info);
     static napi_value CompatibleFullScreenClose(napi_env env, napi_callback_info info);
+    static napi_value SetFloatMiniState(napi_env env, napi_callback_info info);
 
     napi_value OnRegisterCallback(napi_env env, napi_callback_info info);
     napi_value OnUpdateNativeVisibility(napi_env env, napi_callback_info info);
@@ -183,6 +184,7 @@ private:
     napi_value OnCompatibleFullScreenRecover(napi_env env, napi_callback_info info);
     napi_value OnCompatibleFullScreenMinimize(napi_env env, napi_callback_info info);
     napi_value OnCompatibleFullScreenClose(napi_env env, napi_callback_info info);
+    napi_value OnSetFloatMiniState(napi_env env, napi_callback_info info);
     napi_value OnSyncScenePanelGlobalPosition(napi_env env, napi_callback_info info);
     napi_value OnUnSyncScenePanelGlobalPosition(napi_env env, napi_callback_info info);
 

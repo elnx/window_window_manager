@@ -2008,6 +2008,24 @@ HWTEST_F(SceneSessionTest, GetScreenWidthAndHeightFromServer, Function | SmallTe
     result = sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight);
     ASSERT_EQ(result, true);
 }
+
+/**
+ * @tc.name: SetFloatMiniState
+ * @tc.desc: SetFloatMiniState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, SetFloatMiniState, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetFloatMiniState";
+    info.bundleName_ = "SetFloatMiniState";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    ASSERT_EQ(sceneSession->GetFloatMiniState(), false);
+
+    sceneSession->SetFloatMiniState(true);
+    ASSERT_EQ(sceneSession->GetFloatMiniState(), true);
+}
 }
 }
 }

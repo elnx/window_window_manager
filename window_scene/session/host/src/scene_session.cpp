@@ -2832,6 +2832,16 @@ int32_t SceneSession::GetCollaboratorType() const
     return collaboratorType_;
 }
 
+void SceneSession::SetFloatMiniState(bool floatMiniState)
+{
+    floatMiniState_.store(floatMiniState);
+}
+
+bool SceneSession::GetFloatMiniState() const
+{
+    return floatMiniState_.load();
+}
+
 void SceneSession::SetCollaboratorType(int32_t collaboratorType)
 {
     collaboratorType_ = collaboratorType;
@@ -3062,12 +3072,14 @@ WSError SceneSession::PendingSessionActivation(const sptr<AAFwk::SessionInfo> ab
         if (!session->IsPcOrPadEnableActivation() && WindowHelper::IsMainWindow(session->GetWindowType())) {
             SessionState sessionState = session->GetSessionState();
             TLOGI(WmsLogTag::WMS_LIFE, "sceneSession state:%{public}d, isFoundationCall:%{public}u, "
-                "canStartAbilityFromBackground:%{public}u, foregroundInteractiveStatus:%{public}u",
+                "canStartAbilityFromBackground:%{public}u, foregroundInteractiveStatus:%{public}u, "
+                "floatMiniState:%{public}u",
                 sessionState, isFoundationCall, abilitySessionInfo->canStartAbilityFromBackground,
-                session->GetForegroundInteractiveStatus());
+                session->GetForegroundInteractiveStatus(), session->GetFloatMiniState());
             bool isSessionForeground = sessionState == SessionState::STATE_FOREGROUND ||
                 sessionState == SessionState::STATE_ACTIVE;
-            if (isSessionForeground && !session->GetForegroundInteractiveStatus()) {
+            if (isSessionForeground && (!session->GetForegroundInteractiveStatus() ||
+                session->GetFloatMiniState())) {
                 TLOGW(WmsLogTag::WMS_LIFE, "start ability invalid, sceneSession in a non interactive state");
                 return WSError::WS_ERROR_INVALID_OPERATION;
             }
