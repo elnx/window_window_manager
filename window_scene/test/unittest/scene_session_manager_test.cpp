@@ -567,7 +567,6 @@ HWTEST_F(SceneSessionManagerTest, GetSessionSnapshotPixelMap, Function | SmallTe
     info.abilityName_ = "GetPixelMap";
     info.bundleName_ = "GetPixelMap1";
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
-    sceneSession->SetSessionState(SessionState::STATE_ACTIVE);
 
     int32_t persistentId = 65535;
     float scaleValue = 0.5f;

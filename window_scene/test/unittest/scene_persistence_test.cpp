@@ -192,57 +192,6 @@ HWTEST_F(ScenePersistenceTest, IsSnapshotExisted, Function | SmallTest | Level1)
 }
 
 /**
- * @tc.name: GetLocalSnapshotPixelMap
- * @tc.desc: test function : get local snapshot pixelmap
- * @tc.type: FUNC
- */
-HWTEST_F(ScenePersistenceTest, GetLocalSnapshotPixelMap, Function | SmallTest | Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "GetPixelMap";
-    info.bundleName_ = "GetPixelMap1";
-    sptr<Session> session = new Session(info);
-    ASSERT_NE(nullptr, session);
-    auto abilityInfo = session->GetSessionInfo();
-    auto persistentId = abilityInfo.persistentId_;
-    ScenePersistence::CreateSnapshotDir("storage");
-    sptr<ScenePersistence> scenePersistence =
-        new ScenePersistence(abilityInfo.bundleName_, persistentId);
-    ASSERT_NE(nullptr, scenePersistence);
-    auto result = scenePersistence->GetLocalSnapshotPixelMap(0.5, 0.5);
-    EXPECT_EQ(result, nullptr);
-
-    bool result2 = scenePersistence->IsSnapshotExisted();
-    EXPECT_EQ(result2, false);
-
-    // create pixelMap
-    const uint32_t colors[1] = { 0x6f0000ff };
-    constexpr uint32_t COMMON_SIZE = 1;
-    uint32_t colorsLength = sizeof(colors) / sizeof(colors[0]);
-    const int32_t offset = 0;
-    Media::InitializationOptions opts;
-    opts.size.width = COMMON_SIZE;
-    opts.size.height = COMMON_SIZE;
-    opts.pixelFormat = Media::PixelFormat::RGBA_8888;
-    opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
-    int32_t stride = opts.size.width;
-    std::shared_ptr<Media::PixelMap> pixelMap1 = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
-
-    scenePersistence->SaveSnapshot(pixelMap1);
-    int maxScenePersistencePollNum = 100;
-    scenePersistence->snapshotPath_ = "/data/1.png";
-    for (int i = 0; i < maxScenePersistencePollNum; i++) {
-        result = scenePersistence->GetLocalSnapshotPixelMap(0.8, 0.2);
-        result2 = scenePersistence->IsSnapshotExisted();
-    }
-    EXPECT_NE(result, nullptr);
-    ASSERT_EQ(result2, true);
-
-    result = scenePersistence->GetLocalSnapshotPixelMap(0.0, 0.2);
-    EXPECT_NE(result, nullptr);
-}
-
-/**
  * @tc.name: IsSavingSnapshot
  * @tc.desc: test function : IsSavingSnapshot
  * @tc.type: FUNC

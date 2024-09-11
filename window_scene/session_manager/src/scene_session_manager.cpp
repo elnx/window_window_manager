@@ -9112,31 +9112,14 @@ WSError SceneSessionManager::GetAppMainSceneSession(sptr<SceneSession>& sceneSes
 std::shared_ptr<Media::PixelMap> SceneSessionManager::GetSessionSnapshotPixelMap(const int32_t persistentId,
     const float scaleParam)
 {
-    auto sceneSession = GetSceneSession(persistentId);
-    if (!sceneSession) {
-        WLOGFE("get scene session is nullptr");
-        return nullptr;
-    }
-
-    wptr<SceneSession> weakSceneSession(sceneSession);
-    auto task = [this, persistentId, scaleParam, weakSceneSession]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetSessionSnapshotPixelMap(%d )", persistentId);
-        auto scnSession = weakSceneSession.promote();
-        std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
-        if (scnSession == nullptr) {
-            WLOGFE("session is nullptr");
-            return pixelMap;
+    auto task = [this, persistentId, scaleParam]() -> std::shared_ptr<Media::PixelMap> {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetSessionSnapshotPixelMap(%d)", persistentId);
+        auto sceneSession = GetSceneSession(persistentId);
+        if (!sceneSession) {
+            TLOGE(WmsLogTag::WMS_MAIN, "session is nullptr");
+            return nullptr;
         }
-
-        if (scnSession->GetSessionState() == SessionState::STATE_ACTIVE ||
-            scnSession->GetSessionState() == SessionState::STATE_FOREGROUND) {
-            pixelMap = scnSession->Snapshot(false, scaleParam);
-        }
-        if (!pixelMap) {
-            WLOGFI("get local snapshot pixelmap start");
-            pixelMap = scnSession->GetSnapshotPixelMap(snapshotScale_, scaleParam);
-        }
-        return pixelMap;
+        return sceneSession->Snapshot(false, scaleParam);
     };
     return taskScheduler_->PostSyncTask(task, "GetSessionSnapshotPixelMap" + std::to_string(persistentId));
 }
