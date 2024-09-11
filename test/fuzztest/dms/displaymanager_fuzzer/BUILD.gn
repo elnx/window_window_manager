@@ -33,8 +33,9 @@ ohos_fuzztest("DisplayManagerFuzzTest") {
 
   sources = [ "displaymanager_fuzzer.cpp" ]
   deps = [
+    "${graphic_base_path}/graphic_2d/rosen/modules/render_service_base:librender_service_base",
+    "${graphic_base_path}/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "${window_base_path}/dm:libdm",
-    "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
   ]
   external_deps = [
     "c_utils:utils",

@@ -35,9 +35,10 @@ ohos_fuzztest("WindowIPCFuzzTest") {
 
   sources = [ "windowipc_fuzzer.cpp" ]
   deps = [
+    "${graphic_base_path}/graphic_2d/rosen/modules/animation/window_animation:window_animation",
+    "${graphic_base_path}/graphic_2d/rosen/modules/render_service_base:librender_service_base",
+    "${graphic_base_path}/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "${window_base_path}/wm:libwm",
-    "//foundation/graphic/graphic_2d/rosen/modules/animation/window_animation:window_animation",
-    "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
   ]
 
   external_deps = [
