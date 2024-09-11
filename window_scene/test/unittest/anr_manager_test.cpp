@@ -30,30 +30,6 @@ public:
 
 namespace {
 /**
- * @tc.name: AddTimer
- * @tc.desc: AddTimer
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(AnrManagerTest, AddTimer, Function | SmallTest | Level1)
-{
-    int ret = 0;
-    Rosen::ANRManager anrMgr;
-    bool switcherTemp = anrMgr.switcher_;
-    anrMgr.switcher_ = false;
-    anrMgr.AddTimer(0, 1);
-
-    anrMgr.switcher_ = true;
-    anrMgr.anrTimerCount_ = MAX_ANR_TIMER_COUNT;
-    anrMgr.AddTimer(0, 1);
-
-    anrMgr.anrTimerCount_ = 0;
-    anrMgr.AddTimer(0, 1);
-    anrMgr.switcher_ = switcherTemp;
-    ASSERT_EQ(ret, 0);
-}
-
-/**
  * @tc.name: IsANRTriggered
  * @tc.desc: IsANRTriggered
  * @tc.type: FUNC
@@ -93,25 +69,6 @@ HWTEST_F(AnrManagerTest, RemoveTimers, Function | SmallTest | Level1)
 }
 
 /**
- * @tc.name: GetAppInfoByPersistentId
- * @tc.desc: GetAppInfoByPersistentId
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(AnrManagerTest, GetAppInfoByPersistentId, Function | SmallTest | Level1)
-{
-    Rosen::ANRManager::AppInfo appInfo;
-    Rosen::ANRManager anrMgr;
-    auto ret = anrMgr.GetAppInfoByPersistentId(0);
-    ASSERT_EQ(ret.pid, -1);
-
-    appInfo.pid = 123;
-    anrMgr.applicationMap_.emplace(0, appInfo);
-    ret = anrMgr.GetAppInfoByPersistentId(0);
-    ASSERT_EQ(ret.pid, 123);
-}
-
-/**
  * @tc.name: SwitchAnr
  * @tc.desc: SwitchAnr
  * @tc.type: FUNC
@@ -144,26 +101,6 @@ HWTEST_F(AnrManagerTest, GetBundleName, Function | SmallTest | Level1)
     };
     ret = anrMgr.GetBundleName(1, 2);
     ASSERT_EQ(ret, "12");
-}
-
-/**
- * @tc.name: ExecuteAnrObserver
- * @tc.desc: ExecuteAnrObserver
- * @tc.type: FUNC
- * @tc.require:
- */
-HWTEST_F(AnrManagerTest, ExecuteAnrObserver, Function | SmallTest | Level1)
-{
-    Rosen::ANRManager anrMgr;
-    anrMgr.anrObserver_ = nullptr;
-    anrMgr.ExecuteAnrObserver(1);
-    ASSERT_EQ(anrMgr.anrObserver_, nullptr);
-    int32_t ret = 0;
-    anrMgr.anrObserver_ = [&ret](int32_t pid) {
-        ret = pid;
-    };
-    anrMgr.ExecuteAnrObserver(123);
-    ASSERT_EQ(ret, 123);
 }
 }
 }

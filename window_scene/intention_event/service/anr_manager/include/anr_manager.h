@@ -35,7 +35,6 @@ class ANRManager final {
 public:
     DISALLOW_COPY_AND_MOVE(ANRManager);
     void Init();
-    void AddTimer(int32_t eventId, int32_t persistentId);
     void MarkProcessed(int32_t eventId, int32_t persistentId);
     bool IsANRTriggered(int32_t persistentId);
     void SwitchAnr(bool status);
@@ -53,8 +52,6 @@ private:
     };
     void RemoveTimers(int32_t persistentId);
     void RemovePersistentId(int32_t persistentId);
-    void ExecuteAnrObserver(int32_t pid);
-    ANRManager::AppInfo GetAppInfoByPersistentId(int32_t persistentId);
 private:
     std::atomic_bool switcher_ { true };
     std::atomic_int32_t anrTimerCount_ { 0 };

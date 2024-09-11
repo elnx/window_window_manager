@@ -41,44 +41,6 @@ void ANRManager::Init()
     DelayedSingleton<TimerManager>::GetInstance()->Init();
 }
 
-void ANRManager::AddTimer(int32_t eventId, int32_t persistentId)
-{
-    std::lock_guard<std::mutex> guard(mtx_);
-    if (!switcher_) {
-        WLOGFD("Anr is off, dispatch event without timer");
-        return;
-    }
-    if (anrTimerCount_ >= MAX_ANR_TIMER_COUNT) {
-        WLOGFD("AddAnrTimer failed, anrTimerCount exceeded %{public}d", MAX_ANR_TIMER_COUNT);
-        return;
-    }
-    int32_t timerId = DelayedSingleton<TimerManager>::GetInstance()->AddTimer(ANRTimeOutTime::INPUT_UI_TIMEOUT_TIME,
-        [this, eventId, persistentId]() {
-        WLOGFE("Anr callback enter. persistentId:%{public}d, eventId:%{public}d", persistentId, eventId);
-        DelayedSingleton<EventStage>::GetInstance()->SetAnrStatus(persistentId, true);
-        AppInfo appInfo = GetAppInfoByPersistentId(persistentId);
-        DfxHisysevent::ApplicationBlockInput(eventId, appInfo.pid, appInfo.bundleName, persistentId);
-        WLOGFE("Application not responding. persistentId:%{public}d, eventId:%{public}d, pid:%{public}d, "
-            "bundleName:%{public}s", persistentId, eventId, appInfo.pid, appInfo.bundleName.c_str());
-        ExecuteAnrObserver(appInfo.pid);
-        std::vector<int32_t> timerIds = DelayedSingleton<EventStage>::GetInstance()->GetTimerIds(persistentId);
-        for (int32_t item : timerIds) {
-            DelayedSingleton<TimerManager>::GetInstance()->RemoveTimer(item);
-            anrTimerCount_--;
-        }
-        WLOGFE("Anr callback leave. persistentId:%{public}d, eventId:%{public}d", persistentId, eventId);
-    });
-    if (timerId == NONEXISTENT_TIMER_ID) {
-        WLOGFD("AddTimer for eventId:%{public}d, persistentId:%{public}d failed, result from timerManager",
-            eventId, persistentId);
-        return;
-    }
-    anrTimerCount_++;
-    DelayedSingleton<EventStage>::GetInstance()->SaveANREvent(persistentId, eventId, timerId);
-    WLOGFD("AddTimer for persistentId:%{public}d, timerId:%{public}d, eventId:%{public}d",
-        persistentId, timerId, eventId);
-}
-
 void ANRManager::MarkProcessed(int32_t eventId, int32_t persistentId)
 {
     CALL_DEBUG_ENTER;
@@ -138,17 +100,6 @@ void ANRManager::SetAnrObserver(std::function<void(int32_t)> anrObserver)
     anrObserver_ = anrObserver;
 }
 
-ANRManager::AppInfo ANRManager::GetAppInfoByPersistentId(int32_t persistentId)
-{
-    if (applicationMap_.find(persistentId) != applicationMap_.end()) {
-        WLOGFD("PersistentId:%{public}d -> pid:%{public}d, bundleName:%{public}s",
-            persistentId, applicationMap_[persistentId].pid, applicationMap_[persistentId].bundleName.c_str());
-        return applicationMap_[persistentId];
-    }
-    WLOGFD("No application matches persistentId:%{public}d", persistentId);
-    return ANRManager::AppInfo();
-}
-
 void ANRManager::RemoveTimers(int32_t persistentId)
 {
     WLOGFD("Remove timers for persistentId:%{public}d", persistentId);
@@ -195,16 +146,6 @@ std::string ANRManager::GetBundleName(int32_t pid, int32_t uid)
     }
     appInfoGetter_(pid, bundleName, uid);
     return bundleName;
-}
-
-void ANRManager::ExecuteAnrObserver(int32_t pid)
-{
-    CALL_DEBUG_ENTER;
-    if (anrObserver_ != nullptr) {
-        anrObserver_(pid);
-    } else {
-        WLOGFE("AnrObserver is nullptr, do nothing, pid:%{public}d", pid);
-    }
 }
 } // namespace Rosen
 } // namespace OHOS
