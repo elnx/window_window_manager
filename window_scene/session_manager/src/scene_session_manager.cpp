@@ -120,6 +120,7 @@ const std::string ARG_DUMP_DETAIL = "-c";
 constexpr uint64_t NANO_SECOND_PER_SEC = 1000000000; // ns
 const int32_t LOGICAL_DISPLACEMENT_32 = 32;
 constexpr int32_t GET_TOP_WINDOW_DELAY = 100;
+constexpr char SMALL_FOLDING_DEVICE = '2';
 
 static const std::chrono::milliseconds WAIT_TIME(10 * 1000); // 10 * 1000 wait for 10s
 
@@ -243,7 +244,7 @@ void SceneSessionManager::Init()
     isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
     std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
     auto foldStatus = ScreenSessionManagerClient::GetInstance().GetFoldStatus();
-    fixedFontsizeFlag_ = (foldScreenType[0] == '2') && (foldStatus == FoldStatus::FOLDED);
+    fixedFontsizeFlag_ = (foldScreenType[0] == SMALL_FOLDING_DEVICE) && (foldStatus == FoldStatus::FOLDED);
     SceneInputManager::GetInstance().Init();
 
     // MMI window state error check
@@ -10262,7 +10263,7 @@ WMError SceneSessionManager::CheckAndReportScreenFoldStatus(ScreenFoldData& data
         lastScreenHalfFoldData.SetInvalid();
     }
     std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
-    fixedFontsizeFlag_ = (foldScreenType[0] == '2') && (data.currentScreenFoldStatus_ == 1);
+    fixedFontsizeFlag_ = (foldScreenType[0] == SMALL_FOLDING_DEVICE) && (data.currentScreenFoldStatus_ == 1);
     ReportFixedFontsizeFlagToArkUI(fixedFontsizeFlag_);
     WMError currentScreenFoldStatusReportRet = ReportScreenFoldStatus(data);
     return (currentScreenFoldStatusReportRet == WMError::WM_OK) ? lastScreenHalfFoldReportRet :
