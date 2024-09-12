@@ -4355,7 +4355,7 @@ void ScreenSessionManager::ScbStatusRecoveryWhenSwitchUser(std::vector<int32_t> 
         TLOGE(WmsLogTag::DMS, "fail to get default screenSession");
         return;
     }
-    if (g_foldScreenFlag) {
+    if (g_foldScreenFlag && !FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
         auto displayMode = GetFoldDisplayMode();
         // fold device will be callback NotifyFoldToExpandCompletion to UpdateRotationAfterBoot
         if (displayMode == FoldDisplayMode::FULL) {
