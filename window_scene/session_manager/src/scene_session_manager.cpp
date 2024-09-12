@@ -2978,8 +2978,13 @@ WSError SceneSessionManager::DestroyAndDisconnectSpecificSessionInner(const int3
             TLOGW(WmsLogTag::WMS_SUB, "ParentSession is nullptr, id: %{public}d", persistentId);
         }
         auto sessionProperty = sceneSession->GetSessionProperty();
-        if (sessionProperty && sessionProperty->GetExtensionFlag() == true) {
+        if (sessionProperty && sessionProperty->GetExtensionFlag() == true &&
+            !sessionProperty->GetIsUIExtensionAbilityProcess()) {
             sceneSession->NotifyDestroy();
+            int32_t errorCode = AAFwk::AbilityManagerClient::GetInstance()->
+                TerminateUIServiceExtensionAbility(sceneSession->GetAbilityToken());
+            TLOGI(WmsLogTag::WMS_SUB, "TerminateUIServiceExtensionAbility Id:%{public}d errorCode:%{public}d",
+                sceneSession->GetPersistentId(), errorCode);
         }
     }
     {
@@ -10546,5 +10551,19 @@ WMError SceneSessionManager::GetCurrentPiPWindowInfo(std::string& bundleName)
     }
     TLOGW(WmsLogTag::WMS_PIP, "no PiP window");
     return WMError::WM_OK;
+}
+
+int32_t SceneSessionManager::GetRootMainWindowId(const int32_t persistentId)
+{
+    sptr<Session> session = GetSceneSession(persistentId);
+    while (session != nullptr && SessionHelper::IsSubWindow(session->GetWindowType()))
+    {
+        session = session->GetParentSession();
+    }
+    if (session != nullptr && SessionHelper::IsMainWindow(session->GetWindowType())) {
+        TLOGI(WmsLogTag::WMS_MAIN, "id:%{public}d", session->GetPersistentId());
+        return session->GetPersistentId();
+    }
+    return -1;
 }
 } // namespace OHOS::Rosen
