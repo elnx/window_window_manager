@@ -348,6 +348,9 @@ WMError WindowController::AddWindowNode(sptr<WindowProperty>& property)
 
     if (WindowHelper::IsSystemBarWindow(node->GetWindowType())) {
         sysBarWinId_[node->GetWindowType()] = node->GetWindowId();
+        if (node->GetWindowType() == WindowType::WINDOW_TYPE_STATUS_BAR) {
+            statusBarHeight_ = node->GetWindowRect().height_;
+        }
     }
     if (node->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
         ResizeSoftInputCallingWindowIfNeed(node);
@@ -1887,6 +1890,12 @@ WMError WindowController::BindDialogTarget(uint32_t& windowId, sptr<IRemoteObjec
 void WindowController::SetDragFrameGravity(int32_t dragGravity)
 {
     dragFrameGravity_ = dragGravity;
+}
+
+WMError WindowController::GetStatusBarHeight(uint32_t& height)
+{
+    height = statusBarHeight_;
+    return WMError::WM_OK;
 }
 } // namespace OHOS
 } // namespace Rosen
