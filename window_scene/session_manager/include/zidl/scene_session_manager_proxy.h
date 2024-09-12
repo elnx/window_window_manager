@@ -118,6 +118,8 @@ public:
     WMError GetWindowStyleType(WindowStyleType& windowStyleType) override;
     WMError GetProcessSurfaceNodeIdByPersistentId(const int32_t pid,
         const std::vector<int32_t>& persistentIds, std::vector<uint64_t>& surfaceNodeIds) override;
+    WMError SetSnapshotSkipByUserIdAndBundleNameList(const int32_t userId,
+        const std::vector<std::string>& bundleNameList) override;
 
 private:
     template<typename T>
