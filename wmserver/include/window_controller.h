@@ -89,6 +89,7 @@ public:
     WMError SetAspectRatio(uint32_t windowId, float ratio);
     void FlushWindowInfo(uint32_t windowId);
     void SetDragFrameGravity(int32_t dragGravity);
+    WMError GetStatusBarHeight(uint32_t& height);
 
 private:
     uint32_t GenWindowId();
@@ -149,6 +150,7 @@ private:
     };
     const int32_t INVALID_GRAVITY = -1;
     int32_t dragFrameGravity_ = INVALID_GRAVITY;
+    uint32_t statusBarHeight_ = 0;
 };
 } // Rosen
 } // OHOS
