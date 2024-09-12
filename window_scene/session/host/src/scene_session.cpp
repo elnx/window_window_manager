@@ -463,7 +463,7 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             session->moveDragController_->InitMoveDragProperty();
             if (session->IsFullScreenMovable()) {
                 WSRect rect = session->moveDragController_->GetFullScreenToFloatingRect(session->winRect_,
-                    session->lastRect_);
+                    session->lastWindowRect_);
                 session->Session::UpdateRect(rect, SizeChangeReason::RECOVER, "OnSessionEvent", nullptr);
                 session->moveDragController_->SetStartMoveFlag(true);
                 session->moveDragController_->CalcFirstMoveTargetRect(rect, true);
@@ -3713,9 +3713,9 @@ void SceneSession::SetLastSafeRect(WSRect rect)
     return;
 }
 
-void SceneSession::SetLastRect(WSRect rect)
+void SceneSession::SetLastWindowRect(WSRect rect)
 {
-    lastRect_ = rect;
+    lastWindowRect_ = rect;
 }
 
 void SceneSession::SetMovable(bool movable)

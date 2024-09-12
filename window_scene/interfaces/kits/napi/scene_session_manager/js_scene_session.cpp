@@ -264,7 +264,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "setSystemSceneBlockingFocus", moduleName,
         JsSceneSession::SetSystemSceneBlockingFocus);
     BindNativeFunction(env, objValue, "setScale", moduleName, JsSceneSession::SetScale);
-    BindNativeFunction(env, objValue, "setWindowLastSafeRect", moduleName, JsSceneSession::SetWindowLastSafeRect);
+    BindNativeFunction(env, objValue, "setLastWindowRect", moduleName, JsSceneSession::SetLastWindowRect);
     BindNativeFunction(env, objValue, "setMovable", moduleName, JsSceneSession::SetMovable);
     BindNativeFunction(env, objValue, "setOffset", moduleName, JsSceneSession::SetOffset);
     BindNativeFunction(env, objValue, "setExitSplitOnBackground", moduleName,
@@ -3699,14 +3699,14 @@ napi_value JsSceneSession::OnSetScale(napi_env env, napi_callback_info info)
     return NapiGetUndefined(env);
 }
 
-napi_value JsSceneSession::SetWindowLastSafeRect(napi_env env, napi_callback_info info)
+napi_value JsSceneSession::SetLastWindowRect(napi_env env, napi_callback_info info)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
-    return (me != nullptr) ? me->OnSetWindowLastSafeRect(env, info) : nullptr;
+    return (me != nullptr) ? me->OnSetLastWindowRect(env, info) : nullptr;
 }
 
-napi_value JsSceneSession::OnSetWindowLastSafeRect(napi_env env, napi_callback_info info)
+napi_value JsSceneSession::OnSetLastWindowRect(napi_env env, napi_callback_info info)
 {
     size_t argc = ARG_COUNT_4;
     napi_value argv[ARG_COUNT_4] = {nullptr};
@@ -3751,7 +3751,7 @@ napi_value JsSceneSession::OnSetWindowLastSafeRect(napi_env env, napi_callback_i
         return NapiGetUndefined(env);
     }
     WSRect lastRect = { left, top, width, height };
-    session->SetLastRect(lastRect);
+    session->SetLastWindowRect(lastRect);
     return NapiGetUndefined(env);
 }
 
