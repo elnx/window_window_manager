@@ -16,6 +16,7 @@
 #include "screen_session_manager_client.h"
 
 #include <hitrace_meter.h>
+#include <parameters.h>
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
 #include <transaction/rs_transaction.h>
@@ -26,6 +27,10 @@
 
 namespace OHOS::Rosen {
 namespace {
+
+const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotate_policy", 0);
+const bool FOLD_SCREEN_FLAG = system::GetParameter("const.window.foldscreen.type", "") != "";
+constexpr int32_t SCREEN_ROTATE_DEVICE { 1 };
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenSessionManagerClient" };
 std::mutex g_instanceMutex;
 } // namespace
@@ -417,27 +422,51 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
         WLOGFE("screenSessionManager_ is null");
         return;
     }
-    if (oldScbPids.size() == 0) {
-        WLOGFE("oldScbPids size 0");
-        return;
-    }
     std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
     for (const auto& iter : screenSessionMap_) {
         auto displayNode = screenSessionManager_->GetDisplayNode(iter.first);
         if (displayNode == nullptr) {
-            WLOGFE("display node is null");
+            WLOGFE("display node is null, id: %{public}" PRIu64, iter.first);
             continue;
         }
         auto transactionProxy = RSTransactionProxy::GetInstance();
+        if (!oldScbPids.empty()) {
+            displayNode->SetScbNodePid(oldScbPids, currentScbPid);
+        }
+        if (FOLD_SCREEN_FLAG != true && ROTATE_POLICY == SCREEN_ROTATE_DEVICE) {
+            UpdateDisplayNodeByScreen(iter.second, displayNode);
+        }
         if (transactionProxy != nullptr) {
-            displayNode->SetScbNodePid(oldScbPids, currentScbPid);
             transactionProxy->FlushImplicitTransaction();
-        } else {
-            displayNode->SetScbNodePid(oldScbPids, currentScbPid);
-            WLOGFW("transactionProxy is null");
         }
     }
     WLOGFI("switch user callback end");
+}
+
+void ScreenSessionManagerClient::UpdateDisplayNodeByScreen(sptr<ScreenSession> screenSession,
+    std::shared_ptr<RSDisplayNode> displayNode)
+{
+    static bool firstboot = true;
+    if (firstboot) {
+        firstboot = false;
+        WLOGFI("firstboot, not update info");
+        return;
+    }
+    if (screenSession == nullptr) {
+        WLOGFE("screenSession is null");
+        return;
+    }
+    auto screenProperty = screenSession->GetScreenProperty();
+    RRect bounds = screenProperty.GetBounds();
+    float rotation = -1 * screenSession->ConvertRotationToFloat(screenSession->GetRotation());
+    displayNode->SetFrame(0, 0, 0, 0);
+    displayNode->SetBounds(0, 0, 0, 0);
+    displayNode->SetRotation(0);
+    displayNode->SetFrame(bounds.rect_.left_, bounds.rect_.top_, bounds.rect_.width_, bounds.rect_.height_);
+    displayNode->SetBounds(bounds.rect_.left_, bounds.rect_.top_, bounds.rect_.width_, bounds.rect_.height_);
+    displayNode->SetRotation(rotation);
+    WLOGFI("info: [%{public}f %{public}f %{public}f %{public}f], rotation: %{public}f",
+        bounds.rect_.left_, bounds.rect_.top_, bounds.rect_.width_, bounds.rect_.height_, rotation);
 }
 
 void ScreenSessionManagerClient::SwitchingCurrentUser()
