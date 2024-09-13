@@ -487,6 +487,7 @@ void WindowNodeContainer::HandleRemoveWindowDisplayOrientation(sptr<WindowNode>&
             WLOGFI("[FixOrientation] next rotatable window is fixed, do not animation");
             SetDisplayOrientationFromWindow(nextRotatableWindow, false);
         } else {
+            WLOGFE("[ZKTEST] SetDisplayOrientationFromWindow(nextRotatableWindow, true)");
             SetDisplayOrientationFromWindow(nextRotatableWindow, true);
         }
     }
@@ -494,6 +495,7 @@ void WindowNodeContainer::HandleRemoveWindowDisplayOrientation(sptr<WindowNode>&
 
 void WindowNodeContainer::SetDisplayOrientationFromWindow(sptr<WindowNode>& node, bool withAnimation)
 {
+    WLOGFE("[ZKTEST] SetDisplayOrientationFromWindow. windowId:%{public}d, withAnimation: %{public}d", node->GetWindowId(), withAnimation);
     DisplayManagerServiceInner::GetInstance().SetOrientationFromWindow(node->GetDisplayId(),
         node->GetRequestedOrientation(), withAnimation);
 }

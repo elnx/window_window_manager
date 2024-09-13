@@ -285,6 +285,7 @@ DMError DisplayManagerService::SetOrientation(ScreenId screenId, Orientation ori
 DMError DisplayManagerService::SetOrientationFromWindow(ScreenId screenId, Orientation orientation, bool withAnimation)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "dms:SetOrientationFromWindow(%" PRIu64")", screenId);
+    WLOGFE("[ZKTEST] SetOrientationFromWindow. screenId: %{public}" PRIu64", orientation:%{public}d, withAnimation: %{public}d", screenId, orientation, withAnimation);
     return abstractScreenController_->SetOrientation(screenId, orientation, true, withAnimation);
 }
 

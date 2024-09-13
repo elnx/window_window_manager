@@ -184,6 +184,7 @@ Rotation ScreenRotationController::ProcessAutoRotationLandscapeOrientation(Devic
 
 void ScreenRotationController::SetScreenRotation(Rotation targetRotation, bool withAnimation)
 {
+    WLOGFE("[ZKTEST] ProcessOrientationSwitch. targetRotation:%{public}d, GetCurrentDisplayRotation(): %{public}d", targetRotation, GetCurrentDisplayRotation());
     if (targetRotation == GetCurrentDisplayRotation()) {
         return;
     }
@@ -227,6 +228,9 @@ bool ScreenRotationController::IsSensorRelatedOrientation(Orientation orientatio
 void ScreenRotationController::ProcessSwitchToSensorRelatedOrientation(
     Orientation orientation, DeviceRotation sensorRotationConverted)
 {
+    WLOGFE("[ZKTEST] ProcessSwitchToSensorRelatedOrientation. Orientation: %{public}d, DeviceRotation: %{public}d",
+        orientation, sensorRotationConverted);
+
     lastOrientationType_ = orientation;
     switch (orientation) {
         case Orientation::AUTO_ROTATION_RESTRICTED: {
@@ -428,6 +432,7 @@ bool ScreenRotationController::IsDisplayRotationHorizontal(Rotation rotation)
 
 void ScreenRotationController::ProcessSwitchToSensorUnrelatedOrientation(Orientation orientation, bool withAnimation)
 {
+    WLOGFE("[ZKTEST] ProcessSwitchToSensorUnrelatedOrientation. orientation:%{public}d, withAnimation: %{public}d", orientation, withAnimation);
     if (lastOrientationType_ == orientation) {
         return;
     }
@@ -463,9 +468,12 @@ void ScreenRotationController::ProcessSwitchToSensorUnrelatedOrientation(Orienta
 
 void ScreenRotationController::ProcessOrientationSwitch(Orientation orientation, bool withAnimation)
 {
+    WLOGFE("[ZKTEST] ProcessOrientationSwitch. orientation:%{public}d, withAnimation: %{public}d", orientation, withAnimation);
     if (!IsSensorRelatedOrientation(orientation)) {
+        WLOGFE("[ZKTEST] ProcessOrientationSwitch. to ProcessSwitchToSensorUnrelatedOrientation");
         ProcessSwitchToSensorUnrelatedOrientation(orientation, withAnimation);
     } else {
+        WLOGFE("[ZKTEST] ProcessOrientationSwitch. to ProcessSwitchToSensorRelatedOrientation");
         ProcessSwitchToSensorRelatedOrientation(orientation, lastSensorRotationConverted_);
     }
 }
