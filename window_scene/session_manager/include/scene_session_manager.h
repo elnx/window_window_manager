@@ -306,6 +306,7 @@ public:
     WMError GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus) override;
     WMError GetCallingWindowRect(int32_t persistentId, Rect& rect) override;
     WMError GetWindowBackHomeStatus(bool &isBackHome) override;
+    WMError GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId);
 
     void OnBundleUpdated(const std::string& bundleName, int userId);
     void OnConfigurationUpdated(const std::shared_ptr<AppExecFwk::Configuration>& configuration);

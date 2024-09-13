@@ -83,6 +83,8 @@ const std::map<uint32_t, SceneSessionManagerLiteStubFunc> SceneSessionManagerLit
                    &SceneSessionManagerLiteStub::HandleGetVisibilityWindowInfo),
     std::make_pair(static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_WINDOW_BACK_HOME_STATUS),
         &SceneSessionManagerLiteStub::HandleGetWindowBackHomeStatus),
+    std::make_pair(static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_ROOT_MAIN_WINDOW_ID),
+        &SceneSessionManagerLiteStub::HandleGetRootMainWindowId),
 };
 
 int SceneSessionManagerLiteStub::OnRemoteRequest(uint32_t code,
@@ -421,6 +423,27 @@ int SceneSessionManagerLiteStub::HandleGetWindowBackHomeStatus(MessageParcel &da
         return ERR_INVALID_DATA;
     }
     reply.WriteInt32(static_cast<int32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SceneSessionManagerLiteStub::HandleGetRootMainWindowId(MessageParcel &data, MessageParcel &reply)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "call");
+    int32_t persistentId = INVALID_WINDOW_ID;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to readInt32 windowId");
+        return ERR_INVALID_DATA;
+    }
+    int32_t hostWindowId = INVALID_WINDOW_ID;
+    WMError errCode = GetRootMainWindowId(persistentId, hostWindowId);
+    if (errCode != WMError::WM_OK) {
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to GetRootMainWindowId(%{public}d)", hostWindowId);
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteInt32(hostWindowId)) {
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to WriteInt32 hostWindowId");
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

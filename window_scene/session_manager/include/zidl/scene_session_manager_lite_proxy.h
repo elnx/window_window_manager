@@ -60,6 +60,7 @@ public:
     WMError CheckWindowId(int32_t windowId, int32_t &pid) override;
     WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) override;
     WMError GetWindowBackHomeStatus(bool &isBackHome) override;
+    WMError GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId) override;
 
 private:
     template<typename T>

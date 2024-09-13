@@ -788,4 +788,35 @@ WMError SceneSessionManagerLiteProxy::GetWindowBackHomeStatus(bool &isBackHome)
     isBackHome = reply.ReadBool();
     return static_cast<WMError>(reply.ReadInt32());
 }
+
+WMError SceneSessionManagerLiteProxy::GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGI(WmsLogTag::WMS_MAIN, "WriteInterfaceToken failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteInt32(persistentId)) {
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to write windowId");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGI(WmsLogTag::WMS_MAIN, "remote is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    int32_t ret = remote->SendRequest(static_cast<uint32_t>(
+        SceneSessionManagerLiteMessage::TRANS_ID_GET_ROOT_MAIN_WINDOW_ID), data, reply, option);
+    if (ret != ERR_NONE) {
+        TLOGI(WmsLogTag::WMS_MAIN, "Send request failed, ret:%{public}d", ret);
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!reply.ReadInt32(hostWindowId)) {
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to read pid");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return WMError::WM_OK;
+}
 } // namespace OHOS::Rosen

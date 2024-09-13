@@ -61,6 +61,7 @@ public:
     WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) override;
     WSError UpdateWindowMode(int32_t persistentId, int32_t windowMode);
     WMError GetWindowBackHomeStatus(bool &isBackHome) override;
+    WMError GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId);
 
 protected:
     SceneSessionManagerLite() = default;

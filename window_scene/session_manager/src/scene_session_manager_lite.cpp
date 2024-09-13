@@ -204,4 +204,9 @@ WMError SceneSessionManagerLite::GetWindowBackHomeStatus(bool &isBackHome)
     return SceneSessionManager::GetInstance().GetWindowBackHomeStatus(isBackHome);
 }
 
+WMError SceneSessionManagerLite::GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId)
+{
+    return SceneSessionManager::GetInstance().GetRootMainWindowId(persistentId, hostWindowId);
+}
+
 } // namespace OHOS::Rosen
