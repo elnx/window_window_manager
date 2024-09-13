@@ -799,7 +799,7 @@ WMError SceneSessionManagerLiteProxy::GetRootMainWindowId(const int32_t persiste
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!data.WriteInt32(persistentId)) {
-        TLOGI(WmsLogTag::WMS_MAIN, "Failed to write windowId");
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to write persistentId");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();
@@ -814,7 +814,7 @@ WMError SceneSessionManagerLiteProxy::GetRootMainWindowId(const int32_t persiste
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!reply.ReadInt32(hostWindowId)) {
-        TLOGI(WmsLogTag::WMS_MAIN, "Failed to read pid");
+        TLOGI(WmsLogTag::WMS_MAIN, "Failed to read hostWindowId");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     return WMError::WM_OK;
