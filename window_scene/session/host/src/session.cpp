@@ -910,6 +910,23 @@ WSError Session::UpdateDensity()
     return WSError::WS_OK;
 }
 
+WSError Session::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "session update FixedFontsizeFlag: id: %{public}d.", GetPersistentId());
+    if (!IsSessionValid()) {
+        TLOGW(WmsLogTag::WMS_MAIN, "Session is invalid, id: %{public}d state: %{public}u", GetPersistentId(),
+              GetSessionState());
+        return WSError::WS_ERROR_INVALID_SESSION;
+    }
+    if (sessionStage_ != nullptr) {
+        sessionStage_->UpdateFixedFontsizeFlag(fixedFontsizeFlag);
+    } else {
+        TLOGI(WmsLogTag::WMS_MAIN, "Session::UpdateFixedFontsizeFlag sessionStage_ is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return WSError::WS_OK;
+}
+
 WSError Session::UpdateOrientation()
 {
     TLOGD(WmsLogTag::DMS, "update orientation: id: %{public}d.", GetPersistentId());
@@ -958,6 +975,7 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     NotifyConnect();
     callingBundleName_ = DelayedSingleton<ANRManager>::GetInstance()->GetBundleName(callingPid_, callingUid_);
     DelayedSingleton<ANRManager>::GetInstance()->SetApplicationInfo(persistentId_, callingPid_, callingBundleName_);
+    UpdateFixedFontsizeFlag(fixedFontsizeFlag_);
     return WSError::WS_OK;
 }
 
@@ -3279,5 +3297,10 @@ void Session::SetScbCoreEnabled(bool enabled)
 bool Session::IsVisible() const
 {
     return isVisible_;
+}
+
+void Session::SetFixedFontsizeFlag(bool fixedFontsizeFlag)
+{
+    fixedFontsizeFlag_ = fixedFontsizeFlag;
 }
 } // namespace OHOS::Rosen

@@ -46,6 +46,15 @@ public:
     virtual WSError UpdateOrientation() = 0;
 
     /**
+     * @brief Update FixedFontsizeFlag status.
+     *
+     * Called when the screen folding state changes, update to the UIExtension process.
+     *
+     * @param fixedFontsizeFlag Indicates the fixed fontsize status.
+     */
+    virtual void UpdateFixedFontsizeFlag(bool fixedFontsizeFlag) = 0;
+
+    /**
      * @brief Update session viewport config.
      *
      * Called when viewport configuration parameters such as density or orientation changes, update to the UIExtension

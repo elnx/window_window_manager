@@ -1816,6 +1816,17 @@ HWTEST_F(SceneSessionManagerTest, GetCurrentPiPWindowInfo02, Function | SmallTes
     ASSERT_EQ(result, WMError::WM_OK);
     ASSERT_EQ(info1.abilityName_, bundleName);
 }
+
+/**
+ * @tc.name: ReportFixedFontsizeFlagToArkUI
+ * @tc.desc: ReportFixedFontsizeFlagToArkUI tEST
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, ReportFixedFontsizeFlagToArkUI, Function | SmallTest | Level3)
+{
+    ssm_->ReportFixedFontsizeFlagToArkUI(true);
+    ssm_->ReportFixedFontsizeFlagToArkUI(false);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

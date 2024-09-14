@@ -123,6 +123,7 @@ const std::string ARG_DUMP_DETAIL = "-c";
 constexpr uint64_t NANO_SECOND_PER_SEC = 1000000000; // ns
 const int32_t LOGICAL_DISPLACEMENT_32 = 32;
 constexpr int32_t GET_TOP_WINDOW_DELAY = 100;
+constexpr char SMALL_FOLDING_DEVICE = '2';
 
 const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
     {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
@@ -265,6 +266,9 @@ void SceneSessionManager::Init()
     RegisterAppListener();
     openDebugTrace_ = std::atoi((system::GetParameter("persist.sys.graphic.openDebugTrace", "0")).c_str()) != 0;
     isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
+    std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
+    auto foldStatus = ScreenSessionManagerClient::GetInstance().GetFoldStatus();
+    fixedFontsizeFlag_ = (foldScreenType[0] == SMALL_FOLDING_DEVICE) && (foldStatus == FoldStatus::FOLDED);
     SceneInputManager::GetInstance().Init();
 
     // MMI window state error check
@@ -1595,6 +1599,7 @@ void SceneSessionManager::InitSceneSession(sptr<SceneSession>& sceneSession, con
         TLOGI(WmsLogTag::WMS_LIFE, "ancoSceneState: %{public}d", sceneSession->GetSessionInfo().ancoSceneState);
         PreHandleCollaborator(sceneSession);
     }
+    sceneSession->SetFixedFontsizeFlag(fixedFontsizeFlag_);
 }
 
 void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, ActionType action, ScreenId fromScreenId)
@@ -8116,6 +8121,26 @@ void SceneSessionManager::ProcessVirtualPixelRatioChange(DisplayId defaultDispla
     taskScheduler_->PostSyncTask(task, "ProcessVirtualPixelRatioChange:DID:" + std::to_string(defaultDisplayId));
 }
 
+void SceneSessionManager::ReportFixedFontsizeFlagToArkUI(bool fixedFontsizeFlag)
+{
+    auto task = [this, fixedFontsizeFlag]() {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (const auto &item : sceneSessionMap_) {
+            auto scnSession = item.second;
+            if (scnSession == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "SceneSessionManager::ReportFixedFontsizeFlagToArkUI null scene session");
+                continue;
+            }
+            scnSession->UpdateFixedFontsizeFlag(fixedFontsizeFlag);
+            TLOGE(WmsLogTag::WMS_LIFE, "UpdateFixedFontsizeFlag name=%{public}s, persistentId=%{public}d, "
+                "winType=%{public}d, state=%{public}d, visible-%{public}d", scnSession->GetWindowName().c_str(),
+                item.first,scnSession->GetWindowType(), scnSession->GetSessionState(), scnSession->IsVisible());
+        }
+        return WSError::WS_OK;
+    };
+    taskScheduler_->PostSyncTask(task, "ReportFixedFontsizeFlagToArkUI:Flag:" + std::to_string(fixedFontsizeFlag));
+}
+
 void SceneSessionManager::ProcessUpdateRotationChange(DisplayId defaultDisplayId, sptr<DisplayInfo> displayInfo,
     const std::map<DisplayId, sptr<DisplayInfo>>& displayInfoMap, DisplayStateChangeType type)
 {
@@ -10318,6 +10343,9 @@ WMError SceneSessionManager::CheckAndReportScreenFoldStatus(ScreenFoldData& data
         }
         lastScreenHalfFoldData.SetInvalid();
     }
+    std::string foldScreenType = system::GetParameter("const.window.foldscreen.type", "");
+    fixedFontsizeFlag_ = (foldScreenType[0] == SMALL_FOLDING_DEVICE) && (data.currentScreenFoldStatus_ == 1);
+    ReportFixedFontsizeFlagToArkUI(fixedFontsizeFlag_);
     WMError currentScreenFoldStatusReportRet = ReportScreenFoldStatus(data);
     return (currentScreenFoldStatusReportRet == WMError::WM_OK) ? lastScreenHalfFoldReportRet :
         currentScreenFoldStatusReportRet;

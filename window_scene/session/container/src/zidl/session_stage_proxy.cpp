@@ -156,10 +156,38 @@ void SessionStageProxy::UpdateDensity()
         WLOGFE("remote is null");
         return;
     }
-    
+
     if (remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_DENSITY_CHANGE),
         data, reply, option) != ERR_NONE) {
         WLOGFE("SendRequest failed");
+        return;
+    }
+}
+
+void SessionStageProxy::UpdateFixedFontsizeFlag(bool fixedFontsizeFlag)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
+        return;
+    }
+
+    if (!data.WriteBool(fixedFontsizeFlag)) {
+        TLOGE(WmsLogTag::DEFAULT, "Write fixedFontsizeFlag failed");
+        return;
+    }
+
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::DMS, "remote is null");
+        return;
+    }
+
+    if (remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_FIXEDFONTSIZEFLAG_CHANGE),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::DMS, "SendRequest failed");
         return;
     }
 }
@@ -259,7 +287,7 @@ WSError SessionStageProxy::SwitchFreeMultiWindow(bool enable)
         TLOGE(WmsLogTag::DEFAULT, "Write enable failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    
+
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "remote is null");
@@ -616,7 +644,7 @@ WSError SessionStageProxy::NotifyWindowVisibility(bool isVisible)
         return WSError::WS_ERROR_IPC_FAILED;
     }
     uint32_t messageCode = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_VISIBILITY_CHANGE);
-    
+
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         WLOGFE("remote is null");
