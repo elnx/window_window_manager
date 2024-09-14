@@ -92,6 +92,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetPipActionEvent(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_PIP_CONTROL_EVENT):
             return HandleSetPiPControlEvent(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_SPLIT_BUTTON_VISIBLE):
+            return HandleSetSplitButtonVisible(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_DISPLAYID_CHANGE):
             return HandleUpdateDisplayId(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_DISPLAY_MOVE):
@@ -435,6 +437,14 @@ int SessionStageStub::HandleSetPiPControlEvent(MessageParcel& data, MessageParce
         return ERR_INVALID_VALUE;
     }
     SetPiPControlEvent(static_cast<WsPiPControlType>(controlType), static_cast<WsPiPControlStatus>(status));
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleSetSplitButtonVisible(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "called");
+    bool isVisible = data.ReadBool();
+    SetSplitButtonVisible(isVisible);
     return ERR_NONE;
 }
 

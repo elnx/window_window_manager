@@ -1694,6 +1694,15 @@ WSError SceneSession::SetPiPControlEvent(WsPiPControlType controlType, WsPiPCont
     return sessionStage_->SetPiPControlEvent(controlType, status);
 }
 
+WSError SceneSession::SetSplitButtonVisible(bool isVizible)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "isVizible: %{public}d", isVizible);
+    if (!sessionStage_) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->SetSplitButtonVisible(isVizible);
+}
+
 void SceneSession::HandleStyleEvent(MMI::WindowArea area)
 {
     static std::pair<int32_t, MMI::WindowArea> preWindowArea =

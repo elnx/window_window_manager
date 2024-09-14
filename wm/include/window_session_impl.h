@@ -228,6 +228,7 @@ public:
     bool IsMainHandlerAvailable() const override;
     WSError SetPipActionEvent(const std::string& action, int32_t status) override;
     WSError SetPiPControlEvent(WsPiPControlType controlType, WsPiPControlStatus status) override;
+    WSError SetSplitButtonVisible(bool isVisible) override;
 
     void UpdatePiPRect(const Rect& rect, WindowSizeChangeReason reason) override;
     void UpdatePiPControlStatus(PiPControlType controlType, PiPControlStatus status) override;
@@ -488,6 +489,7 @@ private:
     KeyEventFilterFunc keyEventFilter_;
     WindowTitleVisibleFlags windowTitleVisibleFlags_;
     sptr<WindowOption> windowOption_;
+    bool isSplitButtonVisible_ = true;
 
     std::string restoredRouterStack_; // It was set and get in same thread, which is js thread.
 

@@ -713,7 +713,7 @@ void WindowSessionImpl::GetTitleButtonVisible(bool isPC, bool& hideMaximizeButto
     if (hideSplitButton > !windowTitleVisibleFlags_.isSplitVisible) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "isSplitVisible param INVALID");
     }
-    hideSplitButton = hideSplitButton || (!windowTitleVisibleFlags_.isSplitVisible);
+    hideSplitButton = hideSplitButton || (!windowTitleVisibleFlags_.isSplitVisible) || !isSplitButtonVisible_;
     if (hideCloseButton > !windowTitleVisibleFlags_.isCloseVisible) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "isCloseVisible param INVALID");
     }
@@ -2824,6 +2824,14 @@ WSError WindowSessionImpl::SetPiPControlEvent(WsPiPControlType controlType, WsPi
             static_cast<PiPControlStatus>(status));
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_SetPiPControlEvent");
+    return WSError::WS_OK;
+}
+
+WSError WindowSessionImpl::SetSplitButtonVisible(bool isVisible)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "isVisible: %{public}d", isVisible);
+    isSplitButtonVisible_ = isVisible;
+    UpdateTitleButtonVisibility();
     return WSError::WS_OK;
 }
 
