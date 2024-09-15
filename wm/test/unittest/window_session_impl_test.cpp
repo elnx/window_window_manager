@@ -1776,26 +1776,155 @@ HWTEST_F(WindowSessionImplTest, SetAceAbilityHandler, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: SetRaiseByClickEnabled01
+ * @tc.name: SetRaiseByClickEnabledForMainWindow
  * @tc.desc: SetRaiseByClickEnabled and check the retCode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabled01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabledForMainWindow, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = new WindowOption();
-    option->SetWindowName("SetRaiseByClickEnabled01");
-    sptr<WindowSessionImpl> window = new(std::nothrow) WindowSessionImpl(option);
-    ASSERT_NE(nullptr, window);
-    WMError retCode = window->SetRaiseByClickEnabled(true);
-    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
-    window->property_->SetPersistentId(1);
+    option->SetWindowName("SetRaiseByClickEnabledForMainWindow");
+    sptr<WindowSessionImpl> mainWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, mainWindow);
+
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->property_->SetPersistentId(6);
+    mainWindow->property_->SetParentPersistentId(0);
+    EXPECT_EQ(mainWindow->SetRaiseByClickEnabled(true), WMError::WM_ERROR_INVALID_PARENT);
+}
+
+/**
+ * @tc.name: SetRaiseByClickEnabledForFloatWindow
+ * @tc.desc: SetRaiseByClickEnabled and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabledForFloatWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetParentWindowForFloatWindow");
+    sptr<WindowSessionImpl> mainWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, mainWindow);
+
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->property_->SetPersistentId(6);
+    mainWindow->property_->SetParentPersistentId(0);
+
+    option->SetWindowName("SetRaiseByClickEnabledForFloatWindow");
+    sptr<WindowSessionImpl> floatWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, floatWindow);
+
+    floatWindow->property_->SetParentPersistentId(6);
+    floatWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    EXPECT_EQ(floatWindow->SetRaiseByClickEnabled(true), WMError::WM_ERROR_INVALID_CALLING);
+}
+
+/**
+ * @tc.name: SetRaiseByClickEnabledForDialogWindow
+ * @tc.desc: SetRaiseByClickEnabled and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabledForDialogWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetParentWindowForDialogWindow");
+    sptr<WindowSessionImpl> mainWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, mainWindow);
+
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->property_->SetPersistentId(6);
+    mainWindow->property_->SetParentPersistentId(0);
+
+    option->SetWindowName("SetRaiseByClickEnabledForDialogWindow");
+    sptr<WindowSessionImpl> dialogWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, dialogWindow);
+
+    dialogWindow->property_->SetParentPersistentId(6);
+    dialogWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    EXPECT_EQ(dialogWindow->SetRaiseByClickEnabled(true), WMError::WM_ERROR_INVALID_CALLING);
+}
+
+/**
+ * @tc.name: SetRaiseByClickEnabledForNotShownWindow
+ * @tc.desc: SetRaiseByClickEnabled and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabledForNotShownWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetParentWindowForNotShownWindow");
+    sptr<WindowSessionImpl> mainWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, mainWindow);
+
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->property_->SetPersistentId(6);
+    mainWindow->property_->SetParentPersistentId(0);
+
+    option->SetWindowName("SetRaiseByClickEnabledForNotShownWindow");
+    sptr<WindowSessionImpl> subWindow = new WindowSessionImpl(option);
+    subWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindow->property_->SetParentPersistentId(6);
+    EXPECT_NE(nullptr, subWindow);
+
+    subWindow->state_ = WindowState::STATE_HIDDEN;
+    EXPECT_EQ(subWindow->SetRaiseByClickEnabled(true), WMError::WM_DO_NOTHING);
+}
+
+/**
+ * @tc.name: SetRaiseByClickEnabledForInvalidWindow
+ * @tc.desc: SetRaiseByClickEnabled and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabledForInvalidWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetParentWindowForInvalidWindow");
+    sptr<WindowSessionImpl> mainWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, mainWindow);
+
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->property_->SetPersistentId(6);
+    mainWindow->property_->SetParentPersistentId(0);
+
+    option->SetWindowName("SetRaiseByClickEnabledForInvalidWindow");
+    sptr<WindowSessionImpl> subWindow = new WindowSessionImpl(option);
+    subWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindow->property_->SetParentPersistentId(6);
+    EXPECT_NE(nullptr, subWindow);
+
+    subWindow->property_->SetPersistentId(0);
+    EXPECT_EQ(subWindow->SetRaiseByClickEnabled(true), WMError::WM_ERROR_INVALID_WINDOW);
+}
+
+/**
+ * @tc.name: SetRaiseByClickEnabledForSubWindow
+ * @tc.desc: SetRaiseByClickEnabled and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetRaiseByClickEnabledForSubWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetParentWindowForSubWindow");
+    sptr<WindowSessionImpl> mainWindow = new WindowSessionImpl(option);
+    EXPECT_NE(nullptr, mainWindow);
+
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->property_->SetPersistentId(6);
+    mainWindow->property_->SetParentPersistentId(0);
+
+    option->SetWindowName("SetRaiseByClickEnabledForSubWindow");
+    sptr<WindowSessionImpl> subWindow = new WindowSessionImpl(option);
+    subWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindow->property_->SetParentPersistentId(6);
+    subWindow->property_->SetPersistentId(8);
+    subWindow->state_ = WindowState::STATE_SHOWN;
+    EXPECT_NE(nullptr, subWindow);
+
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
-    ASSERT_NE(nullptr, session);
-    window->hostSession_ = session;
-    window->state_ = WindowState::STATE_CREATED;
-    window->SetRaiseByClickEnabled(true);
-    ASSERT_NE(nullptr, session);
+    EXPECT_NE(nullptr, session);
+
+    subWindow->hostSession_ = session;
+    EXPECT_EQ(WMError::WM_OK, subWindow->SetRaiseByClickEnabled(true));
 }
 
 /**
