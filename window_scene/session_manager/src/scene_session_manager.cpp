@@ -8954,7 +8954,6 @@ void SceneSessionManager::CheckFocusedSessionZOrder(uint32_t dirty) {
         focusedSession->GetLastZOrder() <= focusedSession->GetZOrder()) {
         return;
     }
-
     auto voiceInterActionSession = GetSceneSessionByType(WindowType::WINDOW_TYPE_VOICE_INTERACTION);
     if (voiceInterActionSession == nullptr) {
         return;
