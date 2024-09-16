@@ -890,6 +890,7 @@ WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
         winRect_ = rect;
         TLOGD(WmsLogTag::WMS_MAIN, "Session is invalid, id: %{public}d state: %{public}u",
             GetPersistentId(), GetSessionState());
+        dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
         return WSError::WS_ERROR_INVALID_SESSION;
     }
     winRect_ = rect;
