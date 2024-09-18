@@ -118,6 +118,7 @@ ohos_shared_library("window_extension_module") {
   external_deps = [
     "ability_runtime:ability_context_native",
     "ability_runtime:abilitykit_native",
+    "ability_runtime:runtime",
     "common_event_service:cesfwk_innerkits",
     "hilog:libhilog",
     "napi:ace_napi",
