@@ -3703,7 +3703,7 @@ WMError SceneSessionManager::ReleaseForegroundSessionScreenLock()
                 continue;
             }
 
-            res = scnSession->keepScreenLock_->UnLock();
+            auto res = scnSession->keepScreenLock_->UnLock();
             if (res != ERR_OK) {
                 WLOGFE("release screen lock failed: window: [%{public}d, %{public}s], err: %{public}d]",
                     persistentId, scnSession->GetWindowName().c_str(), res);
