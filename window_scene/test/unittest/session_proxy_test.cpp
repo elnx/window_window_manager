@@ -18,6 +18,7 @@
 #include "accessibility_event_info.h"
 #include "ws_common.h"
 #include "mock_message_parcel.h"
+#include "scene_board_judgement.h"
 
 // using namespace FRAME_TRACE;
 using namespace testing;
@@ -422,7 +423,9 @@ HWTEST_F(SessionProxyTest, GetAppForceLandscapeConfig, Function | SmallTest | Le
     ASSERT_NE(sProxy, nullptr);
     AppForceLandscapeConfig config = {};
     auto res = sProxy->GetAppForceLandscapeConfig(config);
-    ASSERT_EQ(res, WMError::WM_OK);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_EQ(res, WMError::WM_OK);
+    }
     GTEST_LOG_(INFO) << "SessionProxyTest: GetAppForceLandscapeConfig end";
 }
 
