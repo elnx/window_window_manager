@@ -2762,6 +2762,9 @@ DMError ScreenSessionManager::DestroyVirtualScreen(ScreenId screenId)
             }
             screenSessionMap_.erase(smsScreenMapIter);
             NotifyScreenDisconnected(screenId);
+            if (screenId == blackListVirtualScreenId_) {
+                HandlerVirtualScreenBlackListEnd(screenId, blackListWindowIds_);
+            }
             TLOGI(WmsLogTag::DMS, "DestroyVirtualScreen success, id: %{public}" PRIu64"", screenId);
         }
     }
@@ -5432,19 +5435,20 @@ void ScreenSessionManager::RegisterApplicationStateObserver()
 #endif
 }
 
-void ScreenSessionManager::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
+void ScreenSessionManager::SetVirtualScreenBlackList(ScreenId virtualScreenId,
+    const std::vector<uint64_t>& windowIdList)
 {
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied!");
         return;
     }
-    TLOGI(WmsLogTag::DMS, "Enter, screenId: %{public}" PRIu64, screenId);
+    TLOGI(WmsLogTag::DMS, "Enter, virtualScreenId: %{public}" PRIu64, virtualScreenId);
     if (windowIdList.empty()) {
         TLOGE(WmsLogTag::DMS, "WindowIdList is empty");
         return;
     }
     ScreenId rsScreenId = SCREEN_ID_INVALID;
-    if (!ConvertScreenIdToRsScreenId(screenId, rsScreenId)) {
+    if (!ConvertScreenIdToRsScreenId(virtualScreenId, rsScreenId)) {
         TLOGE(WmsLogTag::DMS, "No corresponding rsId");
         return;
     }
@@ -5453,8 +5457,31 @@ void ScreenSessionManager::SetVirtualScreenBlackList(ScreenId screenId, std::vec
         return;
     }
     std::vector<uint64_t> surfaceNodeIds;
-    clientProxy_->OnGetSurfaceNodeIdsFromMissionIdsChanged(windowIdList, surfaceNodeIds);
+    std::vector<uint64_t> tempWindowIdList = windowIdList;
+    clientProxy_->OnGetSurfaceNodeIdsFromMissionIdsChanged(tempWindowIdList, surfaceNodeIds);
     rsInterface_.SetVirtualScreenBlackList(rsScreenId, surfaceNodeIds);
+    if (!isSurfaceNodeIdUpdateListenerRegistered_) {
+        blackListVirtualScreenId_ = virtualScreenId;
+        blackListWindowIds_ = windowIdList;
+        clientProxy_->OnSurfaceNodeIdChanaged(virtualScreenId, windowIdList, false);
+        isSurfaceNodeIdUpdateListenerRegistered_ = true;
+    }
+}
+
+void ScreenSessionManager::HandlerVirtualScreenBlackListEnd(ScreenId virtualScreenId,
+    std::vector<uint64_t> windowIdList)
+{
+    if (isSurfaceNodeIdUpdateListenerRegistered_) {
+        TLOGI(WmsLogTag::DMS, "Enter");
+        if (!clientProxy_) {
+            TLOGE(WmsLogTag::DMS, "clientProxy_ is nullptr");
+            return;
+        }
+        clientProxy_->OnSurfaceNodeIdChanaged(virtualScreenId, windowIdList, true);
+        blackListVirtualScreenId_ = SCREEN_ID_INVALID;
+        blackListWindowIds_.clear();
+        isSurfaceNodeIdUpdateListenerRegistered_ = false;
+    }
 }
 
 void ScreenSessionManager::DisablePowerOffRenderControl(ScreenId screenId)

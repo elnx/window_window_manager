@@ -375,6 +375,41 @@ void ScreenSessionManagerClientProxy::OnGetSurfaceNodeIdsFromMissionIdsChanged(s
     reply.ReadUInt64Vector(&surfaceNodeIds);
 }
 
+void ScreenSessionManagerClientProxy::OnSurfaceNodeIdChanaged(ScreenId virtualScreenId,
+    const std::vector<uint64_t>& windowIdList, bool isVirtualScreenEnd)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGE("remote is nullptr");
+        return;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteUint64(virtualScreenId)) {
+        WLOGFE("Write virtualScreenId failed");
+        return;
+    }
+    if (!data.WriteUInt64Vector(windowIdList)) {
+        WLOGFE("Write windowIdList failed");
+        return;
+    }
+    if (!data.WriteBool(isVirtualScreenEnd)) {
+        WLOGFE("Write isVirtualScreenEnd failed");
+        return;
+    }
+    if (remote->SendRequest(
+        static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_SURFACE_NODE_ID_CHANGED),
+        data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+        return;
+    }
+}
+
 void ScreenSessionManagerClientProxy::OnUpdateFoldDisplayMode(FoldDisplayMode displayMode)
 {
     sptr<IRemoteObject> remote = Remote();

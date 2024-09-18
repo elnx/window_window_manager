@@ -85,6 +85,8 @@ public:
 
     void UpdateDisplayScale(ScreenId id, float scaleX, float scaleY, float pivotX, float pivotY, float translateX,
                             float translateY);
+    void OnSurfaceNodeIdChanaged(ScreenId virtualScreenId, const std::vector<uint64_t>& windowIdList,
+        bool isVirtualScreenEnd) override;
 protected:
     ScreenSessionManagerClient() = default;
     virtual ~ScreenSessionManagerClient() = default;

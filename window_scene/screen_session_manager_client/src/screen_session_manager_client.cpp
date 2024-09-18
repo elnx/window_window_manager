@@ -258,6 +258,14 @@ void ScreenSessionManagerClient::OnGetSurfaceNodeIdsFromMissionIdsChanged(std::v
     }
 }
 
+void ScreenSessionManagerClient::OnSurfaceNodeIdChanaged(ScreenId virtualScreenId,
+    const std::vector<uint64_t>& windowIdList, bool isVirtualScreenEnd)
+{
+    if (displayChangeListener_) {
+        displayChangeListener_->OnSurfaceNodeIdChanaged(virtualScreenId, windowIdList, isVirtualScreenEnd);
+    }
+}
+
 void ScreenSessionManagerClient::OnScreenshot(DisplayId displayId)
 {
     if (displayChangeListener_) {

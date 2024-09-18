@@ -79,6 +79,9 @@ int ScreenSessionManagerClientStub::OnRemoteRequest(uint32_t code, MessageParcel
         case ScreenSessionManagerClientMessage::TRANS_ID_ON_FOLDSTATUS_CHANGED_REPORT_UE: {
             return HandleOnFoldStatusChangedReportUE(data, reply);
         }
+        case ScreenSessionManagerClientMessage::TRANS_ID_ON_SURFACE_NODE_ID_CHANGED: {
+            return HandleOnSurfaceNodeIdChanged(data, reply);
+        }
         default: {
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -253,6 +256,19 @@ int ScreenSessionManagerClientStub::HandleOnFoldStatusChangedReportUE(MessagePar
     std::vector<std::string> screenFoldInfo;
     data.ReadStringVector(&screenFoldInfo);
     OnFoldStatusChangedReportUE(screenFoldInfo);
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::HandleOnSurfaceNodeIdChanged(MessageParcel& data, MessageParcel& reply)
+{
+    ScreenId virtualScreenId = static_cast<ScreenId>(data.ReadUint64());
+    std::vector<uint64_t> windowIdList;
+    if (!data.ReadUInt64Vector(&windowIdList)) {
+        WLOGFE("Write windowIdList failed");
+        return ERR_TRANSACTION_FAILED;
+    }
+    bool isVirtualScreenEnd = data.ReadBool();
+    OnSurfaceNodeIdChanaged(virtualScreenId, windowIdList, isVirtualScreenEnd);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

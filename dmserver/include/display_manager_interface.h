@@ -316,7 +316,7 @@ public:
     {
         return DMError::DM_OK;
     }
-    virtual void SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList) {}
+    virtual void SetVirtualScreenBlackList(ScreenId screenId, const std::vector<uint64_t>& windowIdList) {}
     virtual void DisablePowerOffRenderControl(ScreenId screenId) {}
 
     virtual std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution()
