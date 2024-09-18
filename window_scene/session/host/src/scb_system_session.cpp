@@ -46,16 +46,6 @@ SCBSystemSession::~SCBSystemSession()
     WLOGD("~SCBSystemSession, id: %{public}d", GetPersistentId());
 }
 
-void SCBSystemSession::RegisterBufferAvailableCallback(const SystemSessionBufferAvailableCallback& func)
-{
-    if (surfaceNode_) {
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "Set buffer available callback");
-        surfaceNode_->SetBufferAvailableCallback(func);
-    } else {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "surfaceNode_ is null");
-    }
-}
-
 WSError SCBSystemSession::ProcessPointDownSession(int32_t posX, int32_t posY)
 {
     const auto& id = GetPersistentId();
@@ -246,6 +236,15 @@ void SCBSystemSession::NotifyClientToUpdateAvoidArea()
     if (GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
         keyboardPanelRectUpdateCallback_ && isKeyboardPanelEnabled_) {
         keyboardPanelRectUpdateCallback_();
+    }
+}
+
+void SCBSystemSession::SyncScenePanelGlobalPosition(bool needSync)
+{
+    TLOGI(WmsLogTag::WMS_PIPELINE, "change isNeedSyncGlobalPos from %{public}d to %{public}d",
+        isNeedSyncGlobalPos_, needSync);
+    if (isNeedSyncGlobalPos_ != needSync) {
+        isNeedSyncGlobalPos_ = needSync;
     }
 }
 } // namespace OHOS::Rosen

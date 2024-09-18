@@ -22,7 +22,7 @@
 #include "mock/mock_session_stage.h"
 #include "mock/mock_keyboard_session.h"
 #include "session/host/include/session.h"
-#include "screen_session_manager/include/screen_session_manager_client.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/scene_session.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
@@ -343,7 +343,7 @@ HWTEST_F(KeyboardSessionTest, SetKeyboardSessionGravity, Function | SmallTest | 
     ret = keyboardSession->SetKeyboardSessionGravity(SessionGravity::SESSION_GRAVITY_BOTTOM, 0);
     ASSERT_EQ(ret, WSError::WS_OK);
 
-    keyboardSession->sessionChangeCallback_->onKeyboardGravityChange_ = [](SessionGravity) {
+    keyboardSession->keyboardGravityChangeFunc_ = [](SessionGravity) {
         return 0;
     };
     ret = keyboardSession->SetKeyboardSessionGravity(SessionGravity::SESSION_GRAVITY_BOTTOM, 0);
@@ -1084,7 +1084,7 @@ HWTEST_F(KeyboardSessionTest, RaiseCallingSession01, Function | SmallTest | Leve
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);
 
-    callingSession->updateRectCallback_ = [&resultRect](const WSRect& rect, const SizeChangeReason& reason) {
+    callingSession->updateRectCallback_ = [&resultRect](const WSRect& rect, const SizeChangeReason reason) {
         resultRect.posX_ = rect.posX_;
         resultRect.posY_ = rect.posY_;
         resultRect.width_ = rect.width_;
@@ -1167,7 +1167,7 @@ HWTEST_F(KeyboardSessionTest, RaiseCallingSession03, Function | SmallTest | Leve
     ASSERT_NE(callingSession, nullptr);
     callingSession->winRect_ = { 1, 1, 1, 1 };
     callingSession->oriPosYBeforeRaisedByKeyboard_ = 0;
-    callingSession->updateRectCallback_ = [](const WSRect& rect, const SizeChangeReason& reason) {};
+    callingSession->updateRectCallback_ = [](const WSRect& rect, const SizeChangeReason reason) {};
     keyboardSession->keyboardCallback_->onGetSceneSession_ = [callingSession](int32_t persistentId) {
         return callingSession;
     };
@@ -1208,7 +1208,7 @@ HWTEST_F(KeyboardSessionTest, IsCallingSessionSplitMode01, Function | SmallTest 
     ASSERT_NE(callingSession, nullptr);
     callingSession->oriPosYBeforeRaisedByKeyboard_ = 0;
     callingSession->winRect_ = { 0, 0, 0, 0 };
-    callingSession->updateRectCallback_ = [](const WSRect& rect, const SizeChangeReason& reason) {};
+    callingSession->updateRectCallback_ = [](const WSRect& rect, const SizeChangeReason reason) {};
     keyboardSession->keyboardCallback_->onGetSceneSession_ = [callingSession](int32_t persistentId) {
         return callingSession;
     };

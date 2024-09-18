@@ -24,7 +24,6 @@
 
 #include <iremote_broker.h>
 #include <want.h>
-#include "ability_info.h"
 
 namespace OHOS::AAFwk {
 class AbilityStartSetting;
@@ -107,24 +106,6 @@ const std::map<WSError, WSErrorCode> WS_JS_TO_ERROR_CODE_MAP {
     { WSError::WS_ERROR_NULLPTR,         WSErrorCode::WS_ERROR_STATE_ABNORMALLY },
     { WSError::WS_ERROR_EDM_CONTROLLED,  WSErrorCode::WS_ERROR_EDM_CONTROLLED },
     { WSError::WS_ERROR_INVALID_WINDOW,  WSErrorCode::WS_ERROR_STATE_ABNORMALLY },
-};
-
-const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
-    {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
-    {"landscape",                           OHOS::AppExecFwk::DisplayOrientation::LANDSCAPE},
-    {"portrait",                            OHOS::AppExecFwk::DisplayOrientation::PORTRAIT},
-    {"follow_recent",                       OHOS::AppExecFwk::DisplayOrientation::FOLLOWRECENT},
-    {"landscape_inverted",                  OHOS::AppExecFwk::DisplayOrientation::LANDSCAPE_INVERTED},
-    {"portrait_inverted",                   OHOS::AppExecFwk::DisplayOrientation::PORTRAIT_INVERTED},
-    {"auto_rotation",                       OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION},
-    {"auto_rotation_landscape",             OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_LANDSCAPE},
-    {"auto_rotation_portrait",              OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_PORTRAIT},
-    {"auto_rotation_restricted",            OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_RESTRICTED},
-    {"auto_rotation_landscape_restricted",  OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_LANDSCAPE_RESTRICTED},
-    {"auto_rotation_portrait_restricted",   OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_PORTRAIT_RESTRICTED},
-    {"locked",                              OHOS::AppExecFwk::DisplayOrientation::LOCKED},
-    {"auto_rotation_unspecified",           OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_UNSPECIFIED},
-    {"follow_desktop",                      OHOS::AppExecFwk::DisplayOrientation::FOLLOW_DESKTOP},
 };
 
 enum class SessionState : uint32_t {
@@ -277,6 +258,10 @@ enum class FocusChangeReason {
      */
     FOCUSABLE,
     /**
+     * select last focused app when requestSessionUnFocus.
+     */
+    LAST_FOCUSED_APP,
+    /**
      * focus change max.
      */
     MAX,
@@ -349,6 +334,7 @@ struct SessionInfo {
     bool fullScreenStart_ = false;
     bool isAtomicService_ = false;
     bool isBackTransition_ = false;
+    bool needClearInNotShowRecent_ = false;
 
     /*
      * UIExtension
@@ -356,6 +342,7 @@ struct SessionInfo {
     int32_t realParentId_ = INVALID_SESSION_ID;
     uint32_t uiExtensionUsage_ = 0;
     bool isAsyncModalBinding_ = false;
+    uint32_t parentWindowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
     SessionViewportConfig config_;
 };
 
@@ -406,6 +393,7 @@ enum class SessionEvent : uint32_t {
     EVENT_SPLIT_PRIMARY,
     EVENT_SPLIT_SECONDARY,
     EVENT_DRAG_START,
+    EVENT_DRAG,
 };
 
 enum class BrokerStates: uint32_t {
@@ -480,9 +468,20 @@ struct WSRectT {
                GreatOrEqual(pointY, posY_) && LessOrEqual(pointY, posY_ + height_);
     }
 
+    inline bool IsOverlap(const WSRectT<T>& a) const
+    {
+        int32_t xStart = std::max(posX_, a.posX_);
+        int32_t xEnd = std::min(posX_ + static_cast<int32_t>(width_),
+            a.posX_ + static_cast<int32_t>(a.width_));
+        int32_t yStart = std::max(posY_, a.posY_);
+        int32_t yEnd = std::min(posY_ + static_cast<int32_t>(height_),
+            a.posY_ + static_cast<int32_t>(a.height_));
+        return yStart < yEnd && xStart < xEnd;
+    }
+
     inline bool IsInvalid() const
     {
-        return IsEmpty() || NearZero(width_) || NearZero(height_);
+        return IsEmpty() || LessOrEqual(width_, 0) || LessOrEqual(height_, 0);
     }
 
     inline std::string ToString() const
@@ -589,6 +588,8 @@ struct DeviceScreenConfig {
 struct SessionEventParam {
     int32_t pointerX_ = 0;
     int32_t pointerY_ = 0;
+    int32_t sessionWidth_ = 0;
+    int32_t sessionHeight_ = 0;
 };
 
 /**
@@ -648,6 +649,7 @@ struct SessionUIParam {
     float transY_ { 0.0f }; // global translateY
     uint32_t zOrder_ { 0 };
     std::string sessionName_;
+    bool needSync_ { true };
 };
 
 enum class SessionUIDirtyFlag {

@@ -1052,6 +1052,12 @@ public:
      */
     virtual WMError RequestFocus() const { return WMError::WM_OK; }
     /**
+     * @brief Request to get focus or lose focus.
+     *
+     * @return WM_OK means request success, others means request failed.
+     */
+    virtual WMError RequestFocusByClient(bool isFocused) const { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    /**
      * @brief Check current focus status.
      *
      * @return True means window is focused, false means window is unfocused.
@@ -1510,6 +1516,13 @@ public:
      */
     virtual void StartMove() {}
     /**
+     * @brief get start move flag.
+     *
+     * @return true means window is moving. Otherwise is not moving
+     *
+     */
+    virtual bool GetStartMoveFlag() { return false; }
+    /**
      * @brief start move system window. It is called by application.
      *
      */
@@ -1708,6 +1721,13 @@ public:
      * @param status pip control status.
      */
     virtual void UpdatePiPControlStatus(PiPControlType controlType, PiPControlStatus status) {}
+
+    /**
+     * @brief set auto start status for window.
+     *
+     * @param isAutoStart true means auto start pip window when background, otherwise means the opposite.
+     */
+    virtual void SetAutoStartPiP(bool isAutoStart) {}
 
     /**
      * @brief When get focused, keep the keyboard created by other windows, support system window and app subwindow.
@@ -2227,12 +2247,27 @@ public:
      */
     virtual int32_t GetRealParentId() const { return static_cast<int32_t>(INVALID_WINDOW_ID); }
 
+    /*
+     * @brief Get the parent window type of UIExtension
+     *
+     * @return Parent window type of UIExtension
+     */
+    virtual WindowType GetParentWindowType() const { return WindowType::WINDOW_TYPE_APP_MAIN_WINDOW; }
+
     /**
      * @brief Notify modal UIExtension it may be covered
      *
      * @param byLoadContent True when called by loading content, false when called by creating non topmost subwindow
      */
     virtual void NotifyModalUIExtensionMayBeCovered(bool byLoadContent) {}
+
+    /**
+     * @brief Notify extension asynchronously
+     *
+     * @param notifyEvent event type
+     * @return * void
+     */
+    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
 };
 }
 }
