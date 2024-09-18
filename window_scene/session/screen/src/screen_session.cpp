@@ -158,6 +158,13 @@ ScreenSession::ScreenSession(const std::string& name, ScreenId smsId, ScreenId r
     RSTransaction::FlushImplicitTransaction();
 }
 
+ScreenSession::ScreenSession(const std::string& name, ScreenId smsId, ScreenId rsId, ScreenId defaultScreenId,
+    std::string reason)
+    : name_(name), screenId_(smsId), rsId_(rsId), defaultScreenId_(defaultScreenId)
+{
+    WLOGI("create screen session without displayNode id: %{public}" PRIu64, smsId);
+}
+
 void ScreenSession::SetDisplayNodeScreenId(ScreenId screenId)
 {
     std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
