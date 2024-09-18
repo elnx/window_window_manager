@@ -418,6 +418,9 @@ protected:
     WSError NotifyClientToUpdateRectTask(const std::string& updateReason, std::shared_ptr<RSTransaction> rsTransaction);
     bool CheckPermissionWithPropertyAnimation(const sptr<WindowSessionProperty>& property) const;
 
+    /*
+     * Window Immersive
+     */
     void UpdateGestureBackEnabled() override;
 
     std::string GetRectInfo(const WSRect& rect)
@@ -455,9 +458,13 @@ private:
     void GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) const;
     void HandleStyleEvent(MMI::WindowArea area) override;
     WSError HandleEnterWinwdowArea(int32_t windowX, int32_t windowY);
-    WMError SetGestureBackEnabled(bool isEnabled) override;
     // session lifecycle funcs
     WSError ForegroundTask(const sptr<WindowSessionProperty>& property);
+
+    /*
+     * Gesture Back
+     */
+    WMError SetGestureBackEnabled(bool isEnabled) override;
 
 #ifdef DEVICE_STATUS_ENABLE
     void RotateDragWindow(std::shared_ptr<RSTransaction> rsTransaction);
@@ -596,7 +603,9 @@ private:
      */
     bool isPcScenePanel_ { false };
 
-    // Enable Gesture Back
+    /*
+     * Gesture Back
+     */
     bool isEnableGestureBack_ { true };
     bool isEnableGestureBackFlag_ { false };
 };

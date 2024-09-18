@@ -912,14 +912,14 @@ napi_value JsWindow::CreateSubWindowWithOptions(napi_env env, napi_callback_info
 
 napi_value JsWindow::SetGestureBackEnabled(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_IMMS, "[NAPI]SetGestureBackEnabled");
+    TLOGD(WmsLogTag::WMS_IMMS, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
     return (me != nullptr) ? me->OnSetGestureBackEnabled(env, info) : nullptr;
 }
  
 napi_value JsWindow::GetGestureBackEnabled(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_IMMS, "[NAPI]GetGestureBackEnabled");
+    TLOGD(WmsLogTag::WMS_IMMS, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
     return (me != nullptr) ? me->OnGetGestureBackEnabled(env, info) : nullptr;
 }

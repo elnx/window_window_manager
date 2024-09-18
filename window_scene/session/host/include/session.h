@@ -491,7 +491,10 @@ protected:
     void UpdateSessionTouchable(bool touchable);
     virtual WSError UpdateActiveStatus(bool isActive) { return WSError::WS_OK; }
 
-    virtual void UpdateGestureBackEnabled() {};
+    /*
+     * Gesture Back
+     */
+    virtual void UpdateGestureBackEnabled() {}
 
     WSRectF UpdateTopBottomArea(const WSRectF& rect, MMI::WindowArea area);
     WSRectF UpdateLeftRightArea(const WSRectF& rect, MMI::WindowArea area);
