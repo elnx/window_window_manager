@@ -1818,7 +1818,8 @@ HWTEST_F(SceneSessionManagerTest, GetCurrentPiPWindowInfo02, Function | SmallTes
 }
 
 
-/** @tc.name: SetSnapshotSkipByUserIdAndBundleNameList
+/** 
+ * @tc.name: SetSnapshotSkipByUserIdAndBundleNameList
  * @tc.desc: SetSnapshotSkipByUserIdAndBundleNameList
  * @tc.type: FUNC
  */
