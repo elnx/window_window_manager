@@ -3278,14 +3278,9 @@ sptr<ScreenSession> ScreenSessionManager::InitVirtualScreen(ScreenId smsScreenId
     VirtualScreenOption option)
 {
     TLOGI(WmsLogTag::DMS, "InitVirtualScreen: Enter");
-    ScreenSessionConfig config = {
-        .screenId = smsScreenId,
-        .rsId = rsId,
-        .defaultScreenId = GetDefaultScreenId(),
-        .name = option.name_,
-    };
     sptr<ScreenSession> screenSession =
-        new(std::nothrow) ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+        new(std::nothrow) ScreenSession(option.name_, smsScreenId, rsId, GetDefaultScreenId(), "");
+
     sptr<SupportedScreenModes> info = new(std::nothrow) SupportedScreenModes();
     if (screenSession == nullptr || info == nullptr) {
         TLOGI(WmsLogTag::DMS, "InitVirtualScreen: new screenSession or info failed");

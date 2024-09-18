@@ -90,6 +90,8 @@ public:
     ScreenSession(ScreenId screenId, const ScreenProperty& property, ScreenId defaultScreenId);
     ScreenSession(ScreenId screenId, const ScreenProperty& property, NodeId nodeId, ScreenId defaultScreenId);
     ScreenSession(const std::string& name, ScreenId smsId, ScreenId rsId, ScreenId defaultScreenId);
+    ScreenSession(const std::string& name, ScreenId smsId, ScreenId rsId, ScreenId defaultScreenId,
+        std::string reason);
     virtual ~ScreenSession() = default;
 
     void CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config);
