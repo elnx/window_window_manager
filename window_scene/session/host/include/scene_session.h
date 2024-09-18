@@ -418,8 +418,6 @@ protected:
     WSError NotifyClientToUpdateRectTask(const std::string& updateReason, std::shared_ptr<RSTransaction> rsTransaction);
     bool CheckPermissionWithPropertyAnimation(const sptr<WindowSessionProperty>& property) const;
 
-    void UpdateGestureBackEnabled() override;
-
     std::string GetRectInfo(const WSRect& rect)
     {
         using std::to_string;
@@ -438,6 +436,12 @@ protected:
     virtual void NotifyClientToUpdateAvoidArea();
     bool PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const;
 
+    /*
+     * Gesture Back
+     */
+    void UpdateGestureBackEnabled() override;
+
+
     sptr<SpecificSessionCallback> specificCallback_ = nullptr;
     sptr<SessionChangeCallback> sessionChangeCallback_ = nullptr;
     sptr<SceneSession> keyboardPanelSession_ = nullptr;
@@ -455,9 +459,13 @@ private:
     void GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) const;
     void HandleStyleEvent(MMI::WindowArea area) override;
     WSError HandleEnterWinwdowArea(int32_t windowX, int32_t windowY);
-    WMError SetGestureBackEnabled(bool isEnabled) override;
     // session lifecycle funcs
     WSError ForegroundTask(const sptr<WindowSessionProperty>& property);
+
+    /*
+     * Gesture Back
+     */
+    WMError SetGestureBackEnabled(bool isEnabled) override;
 
 #ifdef DEVICE_STATUS_ENABLE
     void RotateDragWindow(std::shared_ptr<RSTransaction> rsTransaction);
@@ -596,9 +604,11 @@ private:
      */
     bool isPcScenePanel_ { false };
 
-    // Enable Gesture Back
+    /*
+     * Gesture Back
+     */
     bool isEnableGestureBack_ { true };
-    bool isEnableGestureBackFlag_ { false };
+    bool isEnableGestureBackHadSet_ { false };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

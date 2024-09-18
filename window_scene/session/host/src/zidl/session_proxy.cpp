@@ -1841,7 +1841,7 @@ WMError SessionProxy::SetGestureBackEnabled(bool isEnabled)
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (Remote()->SendRequest(
-        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_GESTUREBACK_ENABLE),
+        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_GESTURE_BACK_ENABLE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_IMMS, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;

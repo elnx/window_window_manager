@@ -2253,7 +2253,15 @@ public:
      * @param byLoadContent True when called by loading content, false when called by creating non topmost subwindow
      */
     virtual void NotifyModalUIExtensionMayBeCovered(bool byLoadContent) {}
-     
+
+    /**
+     * @brief Notify extension asynchronously
+     *
+     * @param notifyEvent event type
+     * @return * void
+     */
+    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
+
     /**
      * @brief Set whether to enable gesture back.
      * @param enable the value true means to enable gesture back, and false means the opposite.
@@ -2267,14 +2275,6 @@ public:
      * @return the value true means to enable gesture back, and false means the opposite.
      */
     virtual bool GetGestureBackEnabled() const { return true; }
-
-    /**
-     * @brief Notify extension asynchronously
-     *
-     * @param notifyEvent event type
-     * @return * void
-     */
-    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
 };
 }
 }
