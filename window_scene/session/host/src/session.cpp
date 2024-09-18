@@ -53,6 +53,8 @@ constexpr uint32_t MAX_LIFE_CYCLE_TASK_IN_QUEUE = 15;
 constexpr int64_t LIFE_CYCLE_TASK_EXPIRED_TIME_LIMIT = 350;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
 constexpr int64_t STATE_DETECT_DELAYTIME = 3 * 1000;
+const std::string SHELL_BUNDLE_NAME = "com.huawei.shell_assistant";
+const std::string SHELL_APP_IDENTIFIER = "5765880207854632823";
 const std::map<SessionState, bool> ATTACH_MAP = {
     { SessionState::STATE_DISCONNECT, false },
     { SessionState::STATE_CONNECT, false },
@@ -177,6 +179,15 @@ std::shared_ptr<RSSurfaceNode> Session::GetLeashWinSurfaceNode() const
     return leashWinSurfaceNode_;
 }
 
+std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNodeForMoveDrag() const
+{
+    auto movedSurfaceNode = GetLeashWinSurfaceNode();
+    if (!movedSurfaceNode) {
+        movedSurfaceNode = surfaceNode_;
+    }
+    return movedSurfaceNode;
+}
+
 std::shared_ptr<Media::PixelMap> Session::GetSnapshot() const
 {
     return snapshot_;
@@ -204,6 +215,12 @@ void Session::SetSessionInfoWant(const std::shared_ptr<AAFwk::Want>& want)
 {
     std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
     sessionInfo_.want = want;
+}
+
+void Session::ResetSessionInfoResultCode()
+{
+    std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+    sessionInfo_.resultCode = -1; // -1: initial result code
 }
 
 void Session::SetSessionInfoPersistentId(int32_t persistentId)
@@ -272,6 +289,11 @@ void Session::SetScreenId(uint64_t screenId)
     if (sessionStage_) {
         sessionStage_->UpdateDisplayId(screenId);
     }
+}
+
+void Session::SetAppInstanceKey(const std::string& appInstanceKey)
+{
+    sessionInfo_.appInstanceKey_ = appInstanceKey;
 }
 
 const SessionInfo& Session::GetSessionInfo() const
@@ -883,7 +905,10 @@ WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     }
     winRect_ = rect;
     if (sessionStage_ != nullptr) {
-        sessionStage_->UpdateRect(rect, reason, rsTransaction);
+        int32_t rotateAnimationDuration = GetRotateAnimationDuration();
+        SceneAnimationConfig config { .rsTransaction_ = rsTransaction,
+            .animationDuration_ = rotateAnimationDuration };
+        sessionStage_->UpdateRect(rect, reason, config);
         SetClientRect(rect);
         RectCheckProcess();
     } else {
@@ -996,6 +1021,7 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
             property->SetDragEnabled(sessionProperty->GetIsSupportDragInPcCompatibleMode());
         }
         property->SetIsAppSupportPhoneInPc(sessionProperty->GetIsAppSupportPhoneInPc());
+        property->SetCompatibleModeEnableInPad(sessionProperty->GetCompatibleModeEnableInPad());
         property->SetCompatibleWindowSizeInPc(sessionProperty->GetCompatibleInPcPortraitWidth(),
             sessionProperty->GetCompatibleInPcPortraitHeight(), sessionProperty->GetCompatibleInPcLandscapeWidth(),
             sessionProperty->GetCompatibleInPcLandscapeHeight());
@@ -1209,7 +1235,7 @@ WSError Session::Hide()
 WSError Session::DrawingCompleted()
 {
     TLOGD(WmsLogTag::WMS_LIFE, "id: %{public}d", GetPersistentId());
-    if (!SessionPermission::IsSameBundleNameAsCalling("com.huawei.shell_assistant")) {
+    if (!SessionPermission::IsSameAppAsCalling(SHELL_BUNDLE_NAME, SHELL_APP_IDENTIFIER)) {
         TLOGE(WmsLogTag::WMS_LIFE, "permission denied!");
         return WSError::WS_ERROR_INVALID_PERMISSION;
     }
@@ -1979,7 +2005,7 @@ WSError Session::TransferFocusStateEvent(bool focusState)
     return windowEventChannel_->TransferFocusState(focusState);
 }
 
-std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, const float scaleParam) const
+std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scaleParam, bool useCurWindow) const
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "Snapshot[%d][%s]", persistentId_, sessionInfo_.bundleName_.c_str());
     if (scenePersistence_ == nullptr) {
@@ -1996,7 +2022,7 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, const float s
         .scaleX = scaleValue,
         .scaleY = scaleValue,
         .useDma = true,
-        .useCurWindow = false,
+        .useCurWindow = useCurWindow,
     };
     bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode_, callback, config);
     if (!ret) {
@@ -2086,6 +2112,25 @@ void Session::SetBufferAvailableChangeListener(const NotifyBufferAvailableChange
     WLOGFD("SetBufferAvailableChangeListener, id: %{public}d", GetPersistentId());
 }
 
+void Session::SetAcquireRotateAnimationConfigFunc(const AcquireRotateAnimationConfigFunc& func)
+{
+    if (func == nullptr) {
+        TLOGI(WmsLogTag::DEFAULT, "func is nullptr");
+        return;
+    }
+    acquireRotateAnimationConfigFunc_ = func;
+}
+
+int32_t Session::GetRotateAnimationDuration()
+{
+    if (acquireRotateAnimationConfigFunc_) {
+        RotateAnimationConfig rotateAnimationConfig;
+        acquireRotateAnimationConfigFunc_(rotateAnimationConfig);
+        return rotateAnimationConfig.duration_;
+    }
+    return ROTATE_ANIMATION_DURATION;
+}
+
 void Session::UnregisterSessionChangeListeners()
 {
     sessionStateChangeFunc_ = nullptr;
@@ -2109,6 +2154,7 @@ void Session::UnregisterSessionChangeListeners()
     sessionInfoLockedStateChangeFunc_ = nullptr;
     contextTransparentFunc_ = nullptr;
     sessionRectChangeFunc_ = nullptr;
+    acquireRotateAnimationConfigFunc_ = nullptr;
     WLOGFD("UnregisterSessionChangeListenser, id: %{public}d", GetPersistentId());
 }
 
@@ -2321,6 +2367,28 @@ WSError Session::SetCompatibleModeInPc(bool enable, bool isSupportDragInPcCompat
         property->SetDragEnabled(isSupportDragInPcCompatibleMode);
     }
     return WSError::WS_OK;
+}
+
+WSError Session::SetCompatibleModeEnableInPad(bool enable)
+{
+    TLOGI(WmsLogTag::WMS_SCB, "id: %{public}d, enable: %{public}d", persistentId_, enable);
+    if (!IsSessionValid()) {
+        TLOGW(WmsLogTag::WMS_SCB, "Session is invalid, id: %{public}d state: %{public}u",
+            GetPersistentId(), GetSessionState());
+        return WSError::WS_ERROR_INVALID_SESSION;
+    }
+    auto property = GetSessionProperty();
+    if (!property) {
+        TLOGE(WmsLogTag::WMS_SCB, "id: %{public}d property is nullptr", persistentId_);
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    property->SetCompatibleModeEnableInPad(enable);
+
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_SCB, "sessionStage is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->NotifyCompatibleModeEnableInPad(enable);
 }
 
 WSError Session::SetAppSupportPhoneInPc(bool isSupportPhone)
@@ -2769,6 +2837,7 @@ WSError Session::UpdateMaximizeMode(bool isMaximize)
 /** @note @window.hierarchy */
 void Session::SetZOrder(uint32_t zOrder)
 {
+    lastZOrder_ = zOrder_;
     zOrder_ = zOrder;
     NotifySessionInfoChange();
 }
@@ -2777,6 +2846,12 @@ void Session::SetZOrder(uint32_t zOrder)
 uint32_t Session::GetZOrder() const
 {
     return zOrder_;
+}
+
+/** @note @window.hierarchy */
+uint32_t Session::GetLastZOrder() const
+{
+    return lastZOrder_;
 }
 
 void Session::SetUINodeId(uint32_t uiNodeId)

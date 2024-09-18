@@ -150,6 +150,19 @@ HWTEST_F(WindowAdapterTest, SkipSnapshotForAppProcess, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: ReleaseForegroundSessionScreenLock 
+ * @tc.desc: WindowAdapter/ReleaseForegroundSessionScreenLock
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, ReleaseForegroundSessionScreenLock, Function | SmallTest | Level2)
+{
+    WindowAdapter windowAdapter;
+    windowAdapter.ReleaseForegroundSessionScreenLock();
+    auto ret = windowAdapter.InitWMSProxy();
+    ASSERT_EQ(true, ret);
+}
+
+/**
  * @tc.name: SetWindowAnimationController
  * @tc.desc: WindowAdapter/SetWindowAnimationController
  * @tc.type: FUNC
@@ -610,6 +623,22 @@ HWTEST_F(WindowAdapterTest, GetWindowStyleType, Function | SmallTest | Level2)
     WindowStyleType windowStyleType = Rosen::WindowStyleType::WINDOW_STYLE_DEFAULT;
     windowAdapter.GetWindowStyleType(windowStyleType);
     ASSERT_EQ(Rosen::WindowStyleType::WINDOW_STYLE_DEFAULT, windowStyleType);
+}
+
+/**
+ * @tc.name: SetProcessWatermark
+ * @tc.desc: WindowAdapter/SetProcessWatermark
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, SetProcessWatermark, Function | SmallTest | Level2)
+{
+    int32_t pid = 1000;
+    const std::string watermarkName = "SetProcessWatermarkName";
+    bool isEnabled = true;
+    WindowAdapter windowAdapter;
+    windowAdapter.SetProcessWatermark(pid, watermarkName, isEnabled);
+    auto ret = windowAdapter.InitWMSProxy();
+    ASSERT_EQ(true, ret);
 }
 
 }

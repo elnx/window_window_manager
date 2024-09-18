@@ -89,7 +89,10 @@ void SensorFoldStateManager::ClearState(sptr<FoldScreenPolicy> foldScreenPolicy)
     foldScreenPolicy->ClearState();
 }
 
-void SensorFoldStateManager::RegisterApplicationStateObserver() {}
+void SensorFoldStateManager::RegisterApplicationStateObserver()
+{
+    TLOGI(WmsLogTag::DMS, "current device is not supported");
+}
 
 
 void SensorFoldStateManager::NotifyReportFoldStatusToScb(FoldStatus currentStatus, FoldStatus nextStatus,
