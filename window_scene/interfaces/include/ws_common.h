@@ -334,6 +334,7 @@ struct SessionInfo {
     bool fullScreenStart_ = false;
     bool isAtomicService_ = false;
     bool isBackTransition_ = false;
+    bool needClearInNotShowRecent_ = false;
 
     /*
      * UIExtension
@@ -465,6 +466,17 @@ struct WSRectT {
     {
         return GreatOrEqual(pointX, posX_) && LessOrEqual(pointX, posX_ + width_) &&
                GreatOrEqual(pointY, posY_) && LessOrEqual(pointY, posY_ + height_);
+    }
+
+    inline bool IsOverlap(const WSRectT<T>& a) const
+    {
+        int32_t xStart = std::max(posX_, a.posX_);
+        int32_t xEnd = std::min(posX_ + static_cast<int32_t>(width_),
+            a.posX_ + static_cast<int32_t>(a.width_));
+        int32_t yStart = std::max(posY_, a.posY_);
+        int32_t yEnd = std::min(posY_ + static_cast<int32_t>(height_),
+            a.posY_ + static_cast<int32_t>(a.height_));
+        return yStart < yEnd && xStart < xEnd;
     }
 
     inline bool IsInvalid() const
