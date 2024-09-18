@@ -3206,7 +3206,7 @@ WMError SceneSession::SetGestureBackEnabled(bool isEnabled)
     }
     TLOGI(WmsLogTag::WMS_IMMS, "id: %{public}d, isEnabled: %{public}d", GetPersistentId(), isEnabled);
     isEnableGestureBack_ = isEnabled;
-    isEnableGestureBackFlag_ = true;
+    isEnableGestureBackHadSet_ = true;
     specificCallback_->onUpdateGestureBackEnabled_(GetPersistentId());
     return WMError::WM_OK;
 }
@@ -3218,7 +3218,7 @@ bool SceneSession::GetGestureBackEnabled()
 
 bool SceneSession::GetGestureBackEnableFlag()
 {
-    return isEnableGestureBackFlag_;
+    return isEnableGestureBackHadSet_;
 }
 
 void SceneSession::SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func)

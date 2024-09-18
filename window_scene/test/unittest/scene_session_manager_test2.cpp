@@ -2138,7 +2138,7 @@ HWTEST_F(SceneSessionManagerTest2, UpdateGestureBackEnabled, Function | SmallTes
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, sceneSession->property_);
     sceneSession->isEnableGestureBack_ =false;
-    sceneSession->isEnableGestureBackFlag_ =true;
+    sceneSession->isEnableGestureBackHadSet_ =true;
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);

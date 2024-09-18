@@ -608,7 +608,7 @@ private:
      * Gesture Back
      */
     bool isEnableGestureBack_ { true };
-    bool isEnableGestureBackFlag_ { false };
+    bool isEnableGestureBackHadSet_ { false };
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

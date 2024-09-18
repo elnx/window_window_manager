@@ -656,7 +656,6 @@ private:
     bool needBlockNotifyFocusStatusUntilForeground_ {false};
     bool needBlockNotifyUnfocusStatus_ {false};
     bool isPrepareTerminateEnable_ {false};
-    bool openDebugTrace {false};
     bool lastGestureBackEnable_ { true };
 
     /*
