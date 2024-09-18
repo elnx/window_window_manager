@@ -1817,7 +1817,6 @@ HWTEST_F(SceneSessionManagerTest, GetCurrentPiPWindowInfo02, Function | SmallTes
     ASSERT_EQ(info1.abilityName_, bundleName);
 }
 
-
 /** 
  * @tc.name: SetSnapshotSkipByUserIdAndBundleNameList
  * @tc.desc: SetSnapshotSkipByUserIdAndBundleNameList
