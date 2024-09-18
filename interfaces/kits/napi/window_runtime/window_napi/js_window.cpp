@@ -6536,24 +6536,17 @@ napi_value JsWindow::OnSetGestureBackEnabled(napi_env env, napi_callback_info in
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType()) &&
         !WindowHelper::IsSubWindow(windowToken_->GetType())) {
-        TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]OnSetGestureBackEnabled is not allowed since invalid window type");
+        TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]set gesture back enable is not allowed since invalid window type");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
     }
-    napi_value nativeVal = argv[0];
-    if (nativeVal == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to enable");
-        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-    }
     bool enable = true;
-    napi_get_value_bool(env, nativeVal, &enable);
-    TLOGI(WmsLogTag::WMS_IMMS, "[NAPI]OnSetGestureBackEnabled to %{public}d", static_cast<int32_t>(enable));
+    napi_get_value_bool(env, argv[0], &enable);
+    TLOGI(WmsLogTag::WMS_IMMS, "[NAPI]set gesture back enable to %{public}d", static_cast<int32_t>(enable));
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetGestureBackEnabled(enable));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "Window gesture back set enabled failed, ret = %{public}d", ret);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
-    TLOGI(WmsLogTag::WMS_IMMS, "window [%{public}u, %{public}s] OnSetGestureBackEnabled end",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     return NapiGetUndefined(env);
 }
  
@@ -6565,12 +6558,11 @@ napi_value JsWindow::OnGetGestureBackEnabled(napi_env env, napi_callback_info in
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType()) &&
         !WindowHelper::IsSubWindow(windowToken_->GetType())) {
-        TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]OnGetGestureBackEnabled is not allowed since invalid window type");
+        TLOGE(WmsLogTag::WMS_IMMS, "[NAPI] enable is not allowed since invalid window type");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
     }
- 
     bool isEnabled = windowToken_->GetGestureBackEnabled();
-    TLOGI(WmsLogTag::WMS_IMMS, "window [%{public}u, %{public}s] get isEnableGestureBack end, isEnabled = %{public}u",
+    TLOGI(WmsLogTag::WMS_IMMS, "window [%{public}u, %{public}s], enable = %{public}u",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), isEnabled);
     return CreateJsValue(env, isEnabled);
 }

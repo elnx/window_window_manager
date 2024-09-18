@@ -3818,8 +3818,7 @@ WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
     if (windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
-    if (property_ == nullptr ||
-        !WindowHelper::IsMainFullScreenWindow(GetType(), property_->GetWindowMode())) {
+    if (!WindowHelper::IsMainFullScreenWindow(GetType(), property_->GetWindowMode())) {
         TLOGI(WmsLogTag::WMS_IMMS, "property is null or this window is not supported");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
@@ -3832,8 +3831,7 @@ WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
  
 bool WindowSceneSessionImpl::GetGestureBackEnabled() const
 {
-    if (property_ == nullptr ||
-        !WindowHelper::IsMainFullScreenWindow(GetType(), property_->GetWindowMode())) {
+    if (!WindowHelper::IsMainFullScreenWindow(GetType(), property_->GetWindowMode())) {
         TLOGI(WmsLogTag::WMS_IMMS, "property is null or this window is not supported");
         return true;
     }

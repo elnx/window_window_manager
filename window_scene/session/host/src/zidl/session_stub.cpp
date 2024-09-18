@@ -199,7 +199,7 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleRequestFocus(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_EXTENSION_EVENT_ASYNC):
             return HandleNotifyExtensionEventAsync(data, reply);
-        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_GESTUREBACK_ENABLE):
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_GESTURE_BACK_ENABLE):
             return HandleSetGestureBackEnabled(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
@@ -1077,7 +1077,7 @@ int SessionStub::HandleNotifyExtensionEventAsync(MessageParcel& data, MessagePar
 
 int SessionStub::HandleSetGestureBackEnabled(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_IMMS, "called");
+    TLOGD(WmsLogTag::WMS_IMMS, "in");
     bool isEnabled;
     if (!data.ReadBool(isEnabled)) {
         return ERR_INVALID_DATA;

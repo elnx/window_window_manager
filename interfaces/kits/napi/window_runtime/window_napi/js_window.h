@@ -242,8 +242,6 @@ private:
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStatus(napi_env env, napi_callback_info info);
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
-    napi_value OnSetGestureBackEnabled(napi_env env, napi_callback_info info);
-    napi_value OnGetGestureBackEnabled(napi_env env, napi_callback_info info);
     
     napi_value OnRequestFocus(napi_env env, napi_callback_info info);
 
@@ -310,6 +308,12 @@ private:
      * Sub Window
      */
     napi_value OnCreateSubWindowWithOptions(napi_env env, napi_callback_info info);
+
+    /*
+     * Gesture Back
+     */
+    napi_value OnSetGestureBackEnabled(napi_env env, napi_callback_info info);
+    napi_value OnGetGestureBackEnabled(napi_env env, napi_callback_info info);
 
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<JsWindowRegisterManager> registerManager_ = nullptr;

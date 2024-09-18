@@ -7890,10 +7890,10 @@ void SceneSessionManager::UpdateGestureBackEnabled(const int32_t persistentId)
             return;
         }
         if (!sceneSession->GetGestureBackEnableFlag()) {
-            gestureBackEnableListenerSessionSet_.erase(persistentId);
+            gestureBackEnableListenerSet_.erase(persistentId);
             return;
         }
-        gestureBackEnableListenerSessionSet_.insert(persistentId);
+        gestureBackEnableListenerSet_.insert(persistentId);
         auto needEnableGestureBack = sceneSession->GetGestureBackEnabled();
         if (sceneSession->GetWindowType() != WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
             sceneSession->GetWindowMode() != WindowMode::WINDOW_MODE_FULLSCREEN ||
@@ -7902,12 +7902,12 @@ void SceneSessionManager::UpdateGestureBackEnabled(const int32_t persistentId)
             enterRecent_.load() || persistentId != GetFocusedSessionId()) {
             needEnableGestureBack = true;
         }
-        if (needEnableGestureBack == lastEnableGestureBack_) { 
+        if (needEnableGestureBack == lastGestureBackEnable_) { 
             TLOGI(WmsLogTag::WMS_IMMS, "gestureback enable equals last. Id : %{public}d, status : %{public}d", 
                 persistentId, needEnableGestureBack);
             return;
         }
-        lastEnableGestureBack_ = needEnableGestureBack;
+        lastGestureBackEnable_ = needEnableGestureBack;
         UpdateGestureBackEnableStatus(needEnableGestureBack);
     };
     taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabled:PID:" + std::to_string(persistentId));
@@ -10148,7 +10148,7 @@ WSError SceneSessionManager::NotifyEnterRecentTask(bool enterRecent)
     SetSystemAnimatedScenes(enterRecent ?
         SystemAnimatedSceneType::SCENE_ENTER_RECENTS : SystemAnimatedSceneType::SCENE_EXIT_RECENTS);
     auto task = [this]() {
-        for (auto persistentId : gestureBackEnableListenerSessionSet_) {
+        for (auto persistentId : gestureBackEnableListenerSet_) {
             auto sceneSession = GetSceneSession(persistentId);
             if (sceneSession == nullptr || !IsSessionVisible(sceneSession)) {
                 continue;

@@ -418,11 +418,6 @@ protected:
     WSError NotifyClientToUpdateRectTask(const std::string& updateReason, std::shared_ptr<RSTransaction> rsTransaction);
     bool CheckPermissionWithPropertyAnimation(const sptr<WindowSessionProperty>& property) const;
 
-    /*
-     * Window Immersive
-     */
-    void UpdateGestureBackEnabled() override;
-
     std::string GetRectInfo(const WSRect& rect)
     {
         using std::to_string;
@@ -440,6 +435,12 @@ protected:
     bool UpdateZOrderInner(uint32_t zOrder);
     virtual void NotifyClientToUpdateAvoidArea();
     bool PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const;
+
+    /*
+     * Gesture Back
+     */
+    void UpdateGestureBackEnabled() override;
+
 
     sptr<SpecificSessionCallback> specificCallback_ = nullptr;
     sptr<SessionChangeCallback> sessionChangeCallback_ = nullptr;
