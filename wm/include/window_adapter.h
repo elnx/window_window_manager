@@ -134,6 +134,7 @@ public:
     virtual WMError GetWindowModeType(WindowModeType& windowModeType);
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType);
     virtual WMError SkipSnapshotForAppProcess(int32_t pid, bool skip);
+    virtual WMError ReleaseForegroundSessionScreenLock();
     
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;
