@@ -411,6 +411,11 @@ public:
      */
     WMError SkipSnapshotForAppProcess(int32_t pid, bool skip) override;
 
+    /*
+     * Window Snapshot
+     */
+    WMError ReleaseForegroundSessionScreenLock() override;
+
 protected:
     SceneSessionManager();
     virtual ~SceneSessionManager();
