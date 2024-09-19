@@ -51,6 +51,7 @@ public:
     void RegisterWindowInfoQueriedListener(const sptr<IWindowInfoQueriedListener>& listener);
     sptr<CutoutInfo> GetCutoutInfo(DisplayId displayId) const;
     void NotifyPrivateWindowStateChanged(bool hasPrivate);
+    void NotifyFoldPowerModeChanged(bool isPowerOn);
 };
 } // namespace OHOS::Rosen
 

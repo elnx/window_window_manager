@@ -45,6 +45,7 @@ public:
     void OnDisplayChange(sptr<DisplayInfo>, DisplayChangeEvent);
     void OnScreenshot(sptr<ScreenshotInfo>);
     void NotifyPrivateWindowStateChanged(bool hasPrivate);
+    void NotifyFoldPowerModeChanged(bool isPowerOn);
     void NotifyFoldStatusChanged(FoldStatus);
     void NotifyFoldAngleChanged(std::vector<float> foldAngles);
     void NotifyCaptureStatusChanged(bool isCapture);

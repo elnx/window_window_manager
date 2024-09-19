@@ -396,6 +396,8 @@ DMError RegisterDisplayListenerWithType(napi_env env, const std::string& type, n
         ret = SingletonContainer::Get<DisplayManager>().RegisterFoldAngleListener(displayListener);
     } else if (type == EVENT_CAPTURE_STATUS_CHANGED) {
         ret = SingletonContainer::Get<DisplayManager>().RegisterCaptureStatusListener(displayListener);
+    } else if (type == EVENT_FOLD_POWER_MODE_CHANGED) {
+        ret = SingletonContainer::Get<DisplayManager>().RegisterFoldPowerModeListener(displayListener);
     } else {
         WLOGFE("RegisterDisplayListenerWithType failed, %{public}s not support", type.c_str());
         return DMError::DM_ERROR_INVALID_PARAM;
@@ -458,6 +460,9 @@ DMError UnregisterAllDisplayListenerWithType(const std::string& type)
         } else if (type == EVENT_CAPTURE_STATUS_CHANGED) {
             sptr<DisplayManager::ICaptureStatusListener> thisListener(it->second);
             ret = SingletonContainer::Get<DisplayManager>().UnregisterCaptureStatusListener(thisListener);
+        } else if (type == EVENT_FOLD_POWER_MODE_CHANGED) {
+            sptr<DisplayManager::IFoldPowerModeListener> thisListener(it->second);
+            ret = SingletonContainer::Get<DisplayManager>().UnregisterFoldPowerModeListener(thisListener);
         } else {
             ret = DMError::DM_ERROR_INVALID_PARAM;
         }
@@ -501,6 +506,9 @@ DMError UnRegisterDisplayListenerWithType(napi_env env, const std::string& type,
             } else if (type == EVENT_CAPTURE_STATUS_CHANGED) {
                 sptr<DisplayManager::ICaptureStatusListener> thisListener(it->second);
                 ret = SingletonContainer::Get<DisplayManager>().UnregisterCaptureStatusListener(thisListener);
+            } else if (type == EVENT_FOLD_POWER_MODE_CHANGED) {
+                sptr<DisplayManager::IFoldPowerModeListener> thisListener(it->second);
+                ret = SingletonContainer::Get<DisplayManager>().UnregisterFoldPowerModeListener(thisListener);
             } else {
                 ret = DMError::DM_ERROR_INVALID_PARAM;
             }

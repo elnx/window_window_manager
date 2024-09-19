@@ -72,6 +72,8 @@ public:
     DMError UnregisterScreenshotListener(sptr<IScreenshotListener> listener);
     DMError RegisterPrivateWindowListener(sptr<IPrivateWindowListener> listener);
     DMError UnregisterPrivateWindowListener(sptr<IPrivateWindowListener> listener);
+    DMError RegisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener);
+    DMError UnregisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener);
     DMError RegisterPrivateWindowListChangeListener(sptr<IPrivateWindowListChangeListener> listener);
     DMError UnregisterPrivateWindowListChangeListener(sptr<IPrivateWindowListChangeListener> listener);
     DMError RegisterFoldStatusListener(sptr<IFoldStatusListener> listener);
@@ -98,6 +100,7 @@ private:
     void ClearCaptureStatusCallback();
     void ClearDisplayModeCallback();
     void NotifyPrivateWindowStateChanged(bool hasPrivate);
+    void NotifyFoldPowerModeChanged(bool isPowerOn);
     void NotifyPrivateStateWindowListChanged(DisplayId id, std::vector<std::string> privacyWindowList);
     void NotifyScreenshot(sptr<ScreenshotInfo> info);
     void NotifyDisplayPowerEvent(DisplayPowerEvent event, EventStatus status);
@@ -124,6 +127,7 @@ private:
     std::set<sptr<IDisplayPowerEventListener>> powerEventListeners_;
     std::set<sptr<IScreenshotListener>> screenshotListeners_;
     std::set<sptr<IPrivateWindowListener>> privateWindowListeners_;
+    std::set<sptr<IFoldPowerModeListener>> foldPowerModeListeners_;
     std::set<sptr<IPrivateWindowListChangeListener>> privateWindowListChangeListeners_;
     std::set<sptr<IFoldStatusListener>> foldStatusListeners_;
     std::set<sptr<IFoldAngleListener>> foldAngleListeners_;
@@ -140,6 +144,8 @@ private:
     sptr<DisplayManagerScreenshotAgent> screenshotListenerAgent_;
     class DisplayManagerPrivateWindowAgent;
     sptr<DisplayManagerPrivateWindowAgent> privateWindowListenerAgent_;
+    class DisplayManagerFoldPowerModeAgent;
+    sptr<DisplayManagerFoldPowerModeAgent> foldPowerModeListenerAgent_;
     class DisplayManagerPrivateWindowListAgent;
     sptr<DisplayManagerPrivateWindowListAgent> privateWindowListChangeListenerAgent_;
     class DisplayManagerFoldStatusAgent;
@@ -274,6 +280,21 @@ public:
     virtual void NotifyPrivateWindowStateChanged(bool hasPrivate) override
     {
         pImpl_->NotifyPrivateWindowStateChanged(hasPrivate);
+    }
+private:
+    sptr<Impl> pImpl_;
+};
+
+class DisplayManager::Impl::DisplayManagerFoldPowerModeAgent : public DisplayManagerAgentDefault {
+public:
+    explicit DisplayManagerFoldPowerModeAgent(sptr<Impl> impl) : pImpl_(impl)
+    {
+    }
+    ~DisplayManagerFoldPowerModeAgent() = default;
+
+    virtual void NotifyFoldPowerModeChanged(bool hasPrivate) override
+    {
+        pImpl_->NotifyFoldPowerModeChanged(hasPrivate);
     }
 private:
     sptr<Impl> pImpl_;
@@ -937,6 +958,18 @@ void DisplayManager::Impl::NotifyPrivateWindowStateChanged(bool hasPrivate)
     }
 }
 
+void DisplayManager::Impl::NotifyFoldPowerModeChanged(bool isPowerOn)
+{
+    std::set<sptr<IFoldPowerModeListener>> foldPowerModeListeners;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        foldPowerModeListeners = foldPowerModeListeners_;
+    }
+    for (auto& listener : foldPowerModeListeners) {
+        listener->OnFoldPowerMode(isPowerOn);
+    }
+}
+
 void DisplayManager::Impl::NotifyPrivateStateWindowListChanged(DisplayId id, std::vector<std::string> privacyWindowList)
 {
     std::set<sptr<IPrivateWindowListChangeListener>> privateWindowListChangeListeners;
@@ -965,6 +998,24 @@ DMError DisplayManager::UnregisterPrivateWindowListener(sptr<IPrivateWindowListe
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterPrivateWindowListener(listener);
+}
+
+DMError DisplayManager::RegisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("RegisterFoldPowerModeListener listener is nullptr.");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return pImpl_->RegisterFoldPowerModeListener(listener);
+}
+
+DMError DisplayManager::UnregisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("UnregisterFoldPowerModeListener listener is nullptr.");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return pImpl_->UnregisterFoldPowerModeListener(listener);
 }
 
 DMError DisplayManager::RegisterPrivateWindowListChangeListener(sptr<IPrivateWindowListChangeListener> listener)
@@ -1020,6 +1071,45 @@ DMError DisplayManager::Impl::UnregisterPrivateWindowListener(sptr<IPrivateWindo
             privateWindowListenerAgent_,
             DisplayManagerAgentType::PRIVATE_WINDOW_LISTENER);
         privateWindowListenerAgent_ = nullptr;
+    }
+    return ret;
+}
+
+DMError DisplayManager::Impl::RegisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    DMError ret = DMError::DM_OK;
+    if (foldPowerModeListenerAgent_ == nullptr) {
+        foldPowerModeListenerAgent_ = new DisplayManagerFoldPowerModeAgent(this);
+        ret = SingletonContainer::Get<DisplayManagerAdapter>().RegisterDisplayManagerAgent(
+            foldPowerModeListenerAgent_,
+            DisplayManagerAgentType::FOLD_POWER_MODE_LISTENER);
+    }
+    if (ret != DMError::DM_OK) {
+        WLOGFW("RegisterDisplayManagerAgent failed !");
+        foldPowerModeListenerAgent_ = nullptr;
+    } else {
+        WLOGI("foldPowerModeListener register success");
+        foldPowerModeListeners_.insert(listener);
+    }
+    return ret;
+}
+
+DMError DisplayManager::Impl::UnregisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto iter = std::find(foldPowerModeListeners_.begin(), foldPowerModeListeners_.end(), listener);
+    if (iter == foldPowerModeListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    foldPowerModeListeners_.erase(iter);
+    DMError ret = DMError::DM_OK;
+    if (foldPowerModeListeners_.empty() && foldPowerModeListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<DisplayManagerAdapter>().UnregisterDisplayManagerAgent(
+            foldPowerModeListenerAgent_,
+            DisplayManagerAgentType::FOLD_POWER_MODE_LISTENER);
+        foldPowerModeListenerAgent_ = nullptr;
     }
     return ret;
 }

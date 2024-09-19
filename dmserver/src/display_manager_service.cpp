@@ -806,6 +806,11 @@ void DisplayManagerService::NotifyPrivateWindowStateChanged(bool hasPrivate)
     DisplayManagerAgentController::GetInstance().NotifyPrivateWindowStateChanged(hasPrivate);
 }
 
+void DisplayManagerService::NotifyFoldPowerModeChanged(bool isPowerOn)
+{
+    DisplayManagerAgentController::GetInstance().NotifyFoldPowerModeChanged(isPowerOn);
+}
+
 std::vector<DisplayPhysicalResolution> DisplayManagerService::GetAllDisplayPhysicalResolution()
 {
     if (allDisplayPhysicalResolution_.empty()) {

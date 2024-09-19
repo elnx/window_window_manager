@@ -1761,6 +1761,17 @@ void ScreenSessionManager::SetScreenPowerForFold(ScreenPowerStatus status)
         return;
     }
     SetScreenPowerForFold(foldScreenController_->GetCurrentScreenId(), status);
+    bool isPowerOn = false;
+    if (status == ScreenPowerStatus::POWER_STATUS_ON) {
+        isPowerOn = true;
+    }
+    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_POWER_MODE_LISTENER);
+    if (agents.empty()) {
+        return;
+    }
+    for (auto& agent : agents) {
+        agent->NotifyFoldPowerModeChanged(isPowerOn);
+    }
 }
 
 void ScreenSessionManager::SetScreenPowerForFold(ScreenId screenId, ScreenPowerStatus status)

@@ -71,6 +71,16 @@ public:
         virtual void OnPrivateWindow([[maybe_unused]]bool hasPrivate) {}
     };
 
+    class IFoldPowerModeListener : public virtual RefBase {
+    public:
+        /**
+         * @brief Monitor whether the existence of fold power mode has changed.
+         *
+         * @param isPowerOn True means the display fold power mode on, false means the opposite.
+         */
+        virtual void OnFoldPowerMode([[maybe_unused]]bool isPowerOn) {}
+    };
+
     class IPrivateWindowListChangeListener : public virtual RefBase {
     public:
         /**
@@ -402,6 +412,22 @@ public:
      * @return DM_OK means unregister success, others means unregister failed.
      */
     DMError UnregisterPrivateWindowListener(sptr<IPrivateWindowListener> listener);
+
+    /**
+     * @brief Register a listener for the event of fold power mode.
+     *
+     * @param listener IFoldPowerModeListener.
+     * @return DM_OK means register success, others means register failed.
+     */
+    DMError RegisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener);
+
+    /**
+     * @brief Unregister an existed listener for the event of fold power mode.
+     *
+     * @param listener IFoldPowerModeListener.
+     * @return DM_OK means unregister success, others means unregister failed.
+     */
+    DMError UnregisterFoldPowerModeListener(sptr<IFoldPowerModeListener> listener);
 
     /**
      * @brief Register a listener for the event of private window.

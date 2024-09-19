@@ -70,6 +70,9 @@ int32_t DisplayManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& d
         case TRANS_ID_ON_PRIVATE_WINDOW: {
             return ProcPrivateWindow(data);
         }
+        case TRANS_ID_ON_FOLD_POWER_MODE: {
+            return ProcFoldPowerMode(data);
+        }
         case TRANS_ID_ON_PRIVATE_WINDOW_LIST: {
             return ProcPrivateWindowList(data);
         }
@@ -225,6 +228,13 @@ int32_t DisplayManagerAgentStub::ProcPrivateWindow(MessageParcel& data)
 {
     bool hasPrivate = data.ReadBool();
     NotifyPrivateWindowStateChanged(hasPrivate);
+    return 0;
+}
+
+int32_t DisplayManagerAgentStub::ProcFoldPowerMode(MessageParcel& data)
+{
+    bool isPowerOn = data.ReadBool();
+    NotifyFoldPowerModeChanged(isPowerOn);
     return 0;
 }
 
