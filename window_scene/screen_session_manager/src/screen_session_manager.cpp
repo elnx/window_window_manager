@@ -4960,6 +4960,13 @@ void ScreenSessionManager::SetClientInner()
             return;
         }
         if (iter.second->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
+            std::ostringstream oss;
+            oss << "ScreenConnectionChanged  screenId: " << iter.first
+                << "  rsId:" << iter.second->GetRSScreenId()
+                << "  name: " << iter.second->GetName()
+                << "  IsExtend: " << iter.second->GetIsExtend();
+            TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+            screenEventTracker_.RecordEvent(oss.str());
             clientProxy_->OnScreenConnectionChanged(iter.first, ScreenEvent::CONNECTED,
                 iter.second->GetRSScreenId(), iter.second->GetName(), iter.second->GetIsExtend());
         }
