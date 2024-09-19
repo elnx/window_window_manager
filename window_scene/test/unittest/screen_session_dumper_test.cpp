@@ -358,6 +358,7 @@ HWTEST_F(ScreenSessionDumperTest, DumpScreenPropertyById, Function | SmallTest |
     ASSERT_EQ(dumper->fd_, 1);
 }
 
+#ifndef IS_RELEASE_VERSION
 /**
  * @tc.name: ShowNotifyFoldStatusChangedInfo
  * @tc.desc: test function : ShowNotifyFoldStatusChangedInfo
@@ -395,6 +396,7 @@ HWTEST_F(ScreenSessionDumperTest, ShowIllegalArgsInfo, Function | SmallTest | Le
     dumper->ShowIllegalArgsInfo();
     ASSERT_EQ(dumper->fd_, 1);
 }
+#endif
 }
 }
 }
