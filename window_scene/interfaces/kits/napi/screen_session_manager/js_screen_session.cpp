@@ -204,7 +204,8 @@ napi_value JsScreenSession::OnSetScreenRotationLocked(napi_env env, napi_callbac
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [isLocked, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenSession::OnSetScreenRotationLocked");
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        auto res = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().SetScreenRotationLockedFromJs(isLocked));
         if (res == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));

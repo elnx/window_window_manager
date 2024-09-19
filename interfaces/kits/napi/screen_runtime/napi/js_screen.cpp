@@ -118,15 +118,15 @@ napi_value JsScreen::OnSetOrientation(napi_env env, napi_callback_info info)
         return NapiGetUndefined(env);
     }
     napi_value lastParam = nullptr;
-    if (argc >= ARGC_TWO && argv[ARGC_TWO - 1] != nullptr &&
-        GetType(env, argv[ARGC_TWO - 1]) == napi_function) {
+    if (argc >= ARGC_TWO && argv[ARGC_TWO - 1] != nullptr && GetType(env, argv[ARGC_TWO - 1]) == napi_function) {
         lastParam = argv[ARGC_TWO - 1];
     }
     napi_value result = nullptr;
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [this, orientation, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreen::OnSetOrientation");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(screen_->SetOrientation(orientation));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(screen_->SetOrientation(orientation));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
             WLOGI("OnSetOrientation success");
@@ -186,7 +186,8 @@ napi_value JsScreen::OnSetScreenActiveMode(napi_env env, napi_callback_info info
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [this, modeId, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreen::OnSetScreenActiveMode");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(screen_->SetScreenActiveMode(modeId));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(screen_->SetScreenActiveMode(modeId));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
             WLOGI("OnSetScreenActiveMode success");
@@ -242,7 +243,8 @@ napi_value JsScreen::OnSetDensityDpi(napi_env env, napi_callback_info info)
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [this, densityDpi, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreen::OnSetDensityDpi");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(screen_->SetDensityDpi(densityDpi));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(screen_->SetDensityDpi(densityDpi));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
             WLOGI("OnSetDensityDpi success");

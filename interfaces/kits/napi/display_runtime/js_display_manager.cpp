@@ -557,7 +557,8 @@ napi_value OnRegisterDisplayManagerCallback(napi_env env, napi_callback_info inf
         return NapiGetUndefined(env);
     }
     std::lock_guard<std::mutex> lock(mtx_);
-    DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(RegisterDisplayListenerWithType(env, cbType, value));
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+    DmErrorCode ret = dmJsToErrorCode->GetErrorCode(RegisterDisplayListenerWithType(env, cbType, value));
     if (ret != DmErrorCode::DM_OK) {
         DmErrorCode errCode = DmErrorCode::DM_ERROR_INVALID_PARAM;
         if (ret == DmErrorCode::DM_ERROR_NOT_SYSTEM_APP) {
@@ -591,15 +592,16 @@ napi_value OnUnregisterDisplayManagerCallback(napi_env env, napi_callback_info i
         return NapiGetUndefined(env);
     }
     std::lock_guard<std::mutex> lock(mtx_);
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
     DmErrorCode ret;
     if (argc == ARGC_ONE) {
-        ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(cbType));
+        ret = dmJsToErrorCode->GetErrorCode(UnregisterAllDisplayListenerWithType(cbType));
     } else {
         napi_value value = argv[INDEX_ONE];
         if ((value == nullptr) || (!NapiIsCallable(env, value))) {
-            ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(cbType));
+            ret = dmJsToErrorCode->GetErrorCode(UnregisterAllDisplayListenerWithType(cbType));
         } else {
-            ret = DM_JS_TO_ERROR_CODE_MAP.at(UnRegisterDisplayListenerWithType(env, cbType, value));
+            ret = dmJsToErrorCode->GetErrorCode(UnRegisterDisplayListenerWithType(env, cbType, value));
         }
     }
     if (ret != DmErrorCode::DM_OK) {
@@ -640,7 +642,8 @@ napi_value OnHasPrivateWindow(napi_env env, napi_callback_info info)
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
-    DmErrorCode errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+    DmErrorCode errCode = dmJsToErrorCode->GetErrorCode(
         SingletonContainer::Get<DisplayManager>().HasPrivateWindow(displayId, hasPrivateWindow));
     WLOGI("[NAPI]Display id = %{public}" PRIu64", hasPrivateWindow = %{public}u err = %{public}d",
         static_cast<uint64_t>(displayId), hasPrivateWindow, errCode);
@@ -754,7 +757,8 @@ napi_value OnSetFoldDisplayMode(napi_env env, napi_callback_info info)
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
-    DmErrorCode errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+    DmErrorCode errCode = dmJsToErrorCode->GetErrorCode(
         SingletonContainer::Get<DisplayManager>().SetFoldDisplayModeFromJs(mode));
     if (errCode != DmErrorCode::DM_OK) {
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(errCode)));
@@ -782,7 +786,8 @@ napi_value OnSetFoldStatusLocked(napi_env env, napi_callback_info info)
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM), errMsg));
         return NapiGetUndefined(env);
     }
-    DmErrorCode errCode = DM_JS_TO_ERROR_CODE_MAP.at(
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+    DmErrorCode errCode = dmJsToErrorCode->GetErrorCode(
         SingletonContainer::Get<DisplayManager>().SetFoldStatusLockedFromJs(locked));
     if (errCode != DmErrorCode::DM_OK) {
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(errCode)));

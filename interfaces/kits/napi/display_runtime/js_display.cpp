@@ -265,7 +265,8 @@ napi_value JsDisplay::OnRegisterDisplayManagerCallback(napi_env env, napi_callba
         return NapiGetUndefined(env);
     }
     std::lock_guard<std::mutex> lock(mtx_);
-    DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(RegisterDisplayListenerWithType(env, cbType, value));
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+    DmErrorCode ret = dmJsToErrorCode->GetErrorCode(RegisterDisplayListenerWithType(env, cbType, value));
     if (ret != DmErrorCode::DM_OK) {
         WLOGFE("Failed to register display listener with type");
         std::string errMsg = "Failed to register display listener with type";
@@ -326,15 +327,16 @@ napi_value JsDisplay::OnUnregisterDisplayManagerCallback(napi_env env, napi_call
         return NapiGetUndefined(env);
     }
     std::lock_guard<std::mutex> lock(mtx_);
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
     DmErrorCode ret;
     if (argc == ARGC_ONE) {
-        ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(cbType));
+        ret = dmJsToErrorCode->GetErrorCode(UnregisterAllDisplayListenerWithType(cbType));
     } else {
         napi_value value = argv[INDEX_ONE];
         if ((value == nullptr) || (!NapiIsCallable(env, value))) {
-            ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(cbType));
+            ret = dmJsToErrorCode->GetErrorCode(UnregisterAllDisplayListenerWithType(cbType));
         } else {
-            ret = DM_JS_TO_ERROR_CODE_MAP.at(UnRegisterDisplayListenerWithType(env, cbType, value));
+            ret = dmJsToErrorCode->GetErrorCode(UnRegisterDisplayListenerWithType(env, cbType, value));
         }
     }
     if (ret != DmErrorCode::DM_OK) {
@@ -483,7 +485,8 @@ napi_value JsDisplay::OnGetAvailableArea(napi_env env, napi_callback_info info)
     auto asyncTask = [this, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplay::OnGetAvailableArea");
         DMRect area;
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display_->GetAvailableArea(area));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(display_->GetAvailableArea(area));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsRectObject(env, area));
             WLOGI("JsDisplay::OnGetAvailableArea success");
@@ -518,7 +521,8 @@ napi_value JsDisplay::OnHasImmersiveWindow(napi_env env, napi_callback_info info
     auto asyncTask = [this, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplay::OnHasImmersiveWindow");
         bool immersive = false;
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display_->HasImmersiveWindow(immersive));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(display_->HasImmersiveWindow(immersive));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsValue(env, immersive));
             WLOGI("JsDisplay::OnHasImmersiveWindow success - immersive window exists: %{public}d", immersive);
@@ -586,7 +590,8 @@ napi_value JsDisplay::OnGetSupportedColorSpaces(napi_env env, napi_callback_info
     auto asyncTask = [this, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplay::OnGetSupportedColorSpaces");
         std::vector<uint32_t> colorSpaces;
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display_->GetSupportedColorSpaces(colorSpaces));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(display_->GetSupportedColorSpaces(colorSpaces));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsColorSpaceArray(env, colorSpaces));
             WLOGI("OnGetSupportedColorSpaces success");
@@ -655,7 +660,8 @@ napi_value JsDisplay::OnGetSupportedHDRFormats(napi_env env, napi_callback_info 
     auto asyncTask = [this, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplay::OnGetSupportedHDRFormats");
         std::vector<uint32_t> hdrFormats;
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display_->GetSupportedHDRFormats(hdrFormats));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(display_->GetSupportedHDRFormats(hdrFormats));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsHDRFormatArray(env, hdrFormats));
             WLOGI("OnGetSupportedHDRFormats success");
