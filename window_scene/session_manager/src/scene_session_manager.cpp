@@ -10786,7 +10786,6 @@ WMError SceneSessionManager::GetRootMainWindowId(const int32_t persistentId, int
     }
     TLOGI(WmsLogTag::WMS_MAIN, "persistentId:%{public}d hostWindowId:%{public}d", persistentId, hostWindowId);
     return WMError::WM_OK;
-    
 }
 
 } // namespace OHOS::Rosen
