@@ -123,6 +123,8 @@ const std::string ARG_DUMP_DETAIL = "-c";
 constexpr uint64_t NANO_SECOND_PER_SEC = 1000000000; // ns
 const int32_t LOGICAL_DISPLACEMENT_32 = 32;
 constexpr int32_t GET_TOP_WINDOW_DELAY = 100;
+constexpr int32_t MAX_INSTANCE_COUNT = 10;
+const std::string APP_INSTANCE_KEY_PREFIX = "app_instance_";
 
 const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
     {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
@@ -1170,6 +1172,10 @@ sptr<RootSceneSession> SceneSessionManager::GetRootSceneSession()
         system::SetParameter("bootevent.wms.fullscreen.ready", "true");
         rootSceneSession_ = sptr<RootSceneSession>::MakeSptr();
         rootSceneSession_->SetEventHandler(taskScheduler_->GetEventHandler());
+        rootSceneSession_->SetGetMaxInstanceCountFunc([this](std::string bundleName) { return GetMaxInstanceCount(bundleName); });
+        rootSceneSession_->SetGetInstanceCountFunc([this](std::string bundleName) {return GetInstanceCount(bundleName); });
+        rootSceneSession_->SetCreateOrGetInstanceKeyFunc([this](std::string bundleName, int32_t maxCount) {return CreateOrGetInstanceKey(bundleName, maxCount); });
+        rootSceneSession_->SetIsValidInstanceKeyFunc([this](std::string bundleName, std::string instanceKey) {return IsValidInstanceKey(bundleName, instanceKey); });
         AAFwk::AbilityManagerClient::GetInstance()->SetRootSceneSession(rootSceneSession_->AsObject());
         return rootSceneSession_;
     };
@@ -1618,6 +1624,12 @@ void SceneSessionManager::InitSceneSession(sptr<SceneSession>& sceneSession, con
     sceneSession->SetSystemConfig(systemConfig_);
     sceneSession->SetSnapshotScale(snapshotScale_);
     UpdateParentSessionForDialog(sceneSession, property);
+
+    TLOGI(WmsLogTag::WMS_LIFE, "Init multi instance callback, id: %{public}d", sceneSession->GetPersistendId());
+    sceneSession->SetGetMaxInstanceCountFunc([this](std::string bundleName) { return GetMaxInstanceCount(bundleName); });
+    sceneSession->SetGetInstanceCountFunc([this](std::string bundleName) {return GetInstanceCount(bundleName); });
+    sceneSession->SetCreateOrGetInstanceKeyFunc([this](std::string bundleName, int32_t maxCount) {return CreateOrGetInstanceKey(bundleName, maxCount); });
+    sceneSession->SetIsValidInstanceKeyFunc([this](std::string bundleName, std::string instanceKey) {return IsValidInstanceKey(bundleName, instanceKey); });
 }
 
 void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, ActionType action, ScreenId fromScreenId)
@@ -1722,6 +1734,7 @@ sptr<AAFwk::SessionInfo> SceneSessionManager::SetAbilitySessionInfo(const sptr<S
         abilitySessionInfo->want.SetParam(AAFwk::Want::PARAM_RESV_DISPLAY_ID,
             static_cast<int>(sessionProperty->GetDisplayId()));
     }
+    abilitySessionInfo->instanceKey = sessionInfo.appInstanceKey_;
     return abilitySessionInfo;
 }
 
@@ -3361,6 +3374,107 @@ void SceneSessionManager::GetStartupPage(const SessionInfo& sessionInfo, std::st
     }
     WLOGFI("%{public}d, %{public}d, %{public}s, %{public}x",
         abilityInfo.startWindowIconId, abilityInfo.startWindowBackgroundId, path.c_str(), bgColor);
+}
+
+bool SceneSessionManager::GetApplicationInfo(const std::string& bundleName, AppExecFwk::ApplicationInfo& appInfo)
+{
+    if (!bundleMgr_) {
+        TLOGE(WmsLogTag::DEFAULT, "bundleMgr_ is nullptr");
+        return false;
+    }
+    if (!bundleMgr_->GetApplicationInfo(bundleName, AppExecFwk::ApplicationFlag::GET_BASIC_APPLICATION_INFO, currentUserId_, appInfo)) {
+        TLOGE(WmsLogTag::DEFAULT, "Get application info fail");
+        return false;
+    }
+    return true;
+}
+
+int32_t SceneSessionManager::GetMaxInstanceCount(const std::string& bundleName) 
+{
+    if (systemConfig_.uiType_ != OHOS::Rosen::UI_TYPE_PC) {
+        return 0;
+    }
+    AppExecFwk::ApplicationInfo appInfo;
+    if (!GetApplicationInfo(bundleName, appInfo)) {
+        return 0;
+    }
+    if (appInfo.multiAppMode.multiAppModeType == AppExecFwk::MultiAppModeType::MULTI_INSTANCE) {
+        return appInfo.multiAppMode.maxCount;
+    }
+    return 0;
+}
+
+int32_t SceneSessionManager::GetInstanceCount(const std::string& bundleName)
+{
+    auto iter = bundleInstaceIdListMap_.find(bundleName);
+    if (iter == bundleInstaceIdListMap_.end()) {
+        return 0;
+    } else {
+        return iter->second.size();
+    }
+}
+
+std::string SceneSessionManager::CreateOrGetInstanceKey(const std::string& bundleName, int32_t maxCount)
+{
+    maxCount = std::min(maxCount, MAX_INSTANCE_COUNT);
+    auto iter = bundleInstaceIdListMap_.find(bundleName);
+    if (iter == bundleInstaceIdListMap_.end()) {
+        auto instanceId = 0;
+        bundleInstaceIdListMap_.emplace(bundleName, std::vector{ instanceId });
+        return APP_INSTANCE_KEY_PREFIX + std::to_string(instanceId);
+    } else {
+        auto instanceIdList = iter->second;
+        if (instanceIdList.size() < maxCount) {
+            auto instanceId = findMinimumAvailableInstanceId(instanceIdList, maxCount);
+            bundleInstaceIdListMap_[bundleName].push_back(instanceId);
+            return APP_INSTANCE_KEY_PREFIX + std::to_string(instanceId);
+        } else {
+            return APP_INSTANCE_KEY_PREFIX + std::to_string(instanceIdList[instanceIdList.size() - 1]);
+        }
+    }
+}
+
+bool SceneSessionManager::IsValidInstanceKey(const std::string& bundleName, const std::string& instanceKey)
+{
+    auto iter = bundleInstaceIdListMap_.find(bundleName);
+    if (iter == bundleInstaceIdListMap_.end()) {
+        return false;
+    }
+    auto instanceIdList = iter->second;
+    for (auto instanceId : instanceIdlist) {
+        if(APP_INSTANCE_KEY_PREFIX + std::to_string(instanceId) == instanceKey) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool SceneSessionManager::RemoveInstanceKey(const std::string& bundleName, const std::string& instanceKey)
+{
+    auto iter = bundleInstaceIdListMap_.find(bundleName);
+    if (iter == bundleInstaceIdListMap_.end()) {
+        return false;
+    }
+    auto instanceIdList = iter->second;
+    for (auto it = instanceIdList.begin(); it != instanceIdList.end(); ++it) {
+        if (APP_INSTANCE_KEY_PREFIX + std::string(*it) == instanceKey) {
+            instanceIdList.erase(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+uint32_t SceneSessionManager::findMinimumAvailableInstanceId(const std::vector<int32_t>& instanceIdList, 
+    const uint32_t maxInstanceCount)
+{
+    for (auto i = 0; i < maxInstanceCount; i++) {
+        if(std::find(instanceIdList.begin(), instanceIdList.end(), i) == instanceIdList.end()) {
+            return i;
+        }
+    }
+    TLOGE(WmsLogTag::DEFAULT, "Not found available instanceId");
+    return 0;
 }
 
 bool SceneSessionManager::GetStartingWindowInfoFromCache(

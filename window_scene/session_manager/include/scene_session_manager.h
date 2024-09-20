@@ -146,6 +146,18 @@ public:
     void StartAbilityBySpecified(const SessionInfo& sessionInfo);
     void NotifyWindowStateErrorFromMMI(int32_t pid, int32_t persistentId);
 
+    
+    //Multi instance
+    std::map<std::string, std::vector<int32_t>> bundleInstanceIdListMap_;
+    bool GetApplicationInfo(const std::string& bundleName, AppExecFwk::ApplicationInfo& appInfo);
+    int32_t GetMaxInstanceCount(const std::string& bundleName);
+    int32_t GetInstanceCount(const std::string& bundleName);
+    std::string CreateOrGetInstanceKey(const std::string& bundleName, int32_t maxCount);
+    bool IsValidInstanceKey(const std::string& bundleName, const std:string& instanceKey);
+    bool RemoveInstanceKey(const std::string& bundleName, const std:string& instanceKey);
+    uint32_t findMinimumAvailableInstanceId(const std::vector<int32_t>& instanceIdList, const uint32_t maxInstanceCount);
+
+
     void SetRootSceneContext(const std::weak_ptr<AbilityRuntime::Context>& contextWeak);
     sptr<RootSceneSession> GetRootSceneSession();
     WSRect GetRootSessionAvoidSessionRect(AvoidAreaType type);

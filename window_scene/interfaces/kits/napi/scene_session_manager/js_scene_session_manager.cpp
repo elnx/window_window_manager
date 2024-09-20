@@ -199,6 +199,10 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::UpdateAppHookDisplayInfo);
     BindNativeFunction(env, exportObj, "refreshPcZOrder", moduleName,
         JsSceneSessionManager::RefreshPcZOrder);
+    BindNativeFunction(env, exportObj, "getMaxInstanceCount", moduleName,
+        JsSceneSessionManager::GetMaxInstanceCount);
+    BindNativeFunction(env, exportObj, "createOrGetInstanceKey", moduleName,
+        JsSceneSessionManager::CreateOrGetInstanceKey);
     return NapiGetUndefined(env);
 }
 
@@ -981,6 +985,36 @@ napi_value JsSceneSessionManager::IsScbCoreEnabled(napi_env env, napi_callback_i
     TLOGD(WmsLogTag::WMS_PIPELINE, "[NAPI]");
     JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
     return (me != nullptr) ? me->OnIsScbCoreEnabled(env, info) : nullptr;
+}
+
+napi_value JsSceneSessionManager::GetMaxInstanceCount(napi_env env, napi_callbck_info info)
+{
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    if (me == nullptr) {
+        TLOGW(WmsLogTag::WNS_LIFE, "me is null");
+        return nullptr;
+    }
+    return me->OnGetMaxInstanceCount(env, info);
+}
+
+napi_value JsSceneSessionManager::GetInstanceCount(napi_env env, napi_callbck_info info)
+{
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    if (me == nullptr) {
+        TLOGW(WmsLogTag::WNS_LIFE, "me is null");
+        return nullptr;
+    }
+    return me->OnGetInstanceCount(env, info);
+}
+
+napi_value JsSceneSessionManager::CreateOrGetInstanceKey(napi_env env, napi_callbck_info info)
+{
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    if (me == nullptr) {
+        TLOGW(WmsLogTag::WNS_LIFE, "me is null");
+        return nullptr;
+    }
+    return me->OnCreateOrGetInstanceKey(env, info);
 }
 
 napi_value JsSceneSessionManager::RefreshPcZOrder(napi_env env, napi_callback_info info)
@@ -3182,6 +3216,92 @@ napi_value JsSceneSessionManager::OnRefreshPcZOrder(napi_env env, napi_callback_
     }
     SceneSessionManager::GetInstance().RefreshPcZOrderList(startZOrder, std::move(persistentIds));
     return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSessionManager::OnGetMaxInstanceCount(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if(argc < ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    std::string bundleName;
+    if (!ConvertFromJsValue(env, argv[0], bundleName)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Failed to convert parameter to bundleName");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    int32_t maxInstanceCount = SceneSessionManager::GetInstance().GetMaxInstanceCount(bundleName);
+    napi_value result = nullptr;
+    napi_create_int32(env, maxInstanceCount, &result);
+    return result;
+}
+
+napi_value JsSceneSessionManager::OnGetInstanceCount(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if(argc < ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    std::string bundleName;
+    if (!ConvertFromJsValue(env, argv[0], bundleName)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Failed to convert parameter to bundleName");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    int32_t instanceCount = SceneSessionManager::GetInstance().GetInstanceCount(bundleName);
+    napi_value result = nullptr;
+    napi_create_int32(env, instanceCount, &result);
+    return result;
+}
+
+napi_value JsSceneSessionManager::OnCreateOrGetInstanceKey(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if(argc < ARGC_TWO) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Argc is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    std::string bundleName;
+    if (!ConvertFromJsValue(env, argv[0], bundleName)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Failed to convert parameter to bundleName");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    int32_t maxCount;
+    if (!ConvertFromJsValue(env, argv[1], maxCount)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[NAPI]Failed to convert parameter to maxCount");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "failed to create napi object");
+        return NapiGetUndefined(env);
+    }
+
+    std::string instanceKey = SceneSessionManager::GetInstance().CreateOrGetInstanceKey(bundleName, maxCount);
+    napi_value result = nullptr;
+    napi_create_string_utf8(env, instanceKey.c_str(), instanceKey.length(), &result);
+    return result;
 }
 
 void JsSceneSessionManager::OnCloseTargetFloatWindow(const std::string& bundleName)

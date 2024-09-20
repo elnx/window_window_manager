@@ -350,7 +350,12 @@ struct SessionInfo {
     bool isAsyncModalBinding_ = false;
     uint32_t parentWindowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
     SessionViewportConfig config_;
+
+    // multi instance
+    bool isNewAppInstance_ = false;
+    std::string appInstanceKey_;
 };
+
 
 enum class SessionFlag : uint32_t {
     SESSION_FLAG_NEED_AVOID = 1,
