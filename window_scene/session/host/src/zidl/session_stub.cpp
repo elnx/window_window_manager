@@ -554,6 +554,10 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
         auto abilityStartSetting = data.ReadParcelable<AAFwk::AbilityStartSetting>();
         abilitySessionInfo->startSetting.reset(abilityStartSetting);
     }
+    if(!data.ReadString(abilitySessionInfo->instanceKey)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read instanceKey failed.");
+        return ERR_INVALID_VALUE;
+    }
     WSError errCode = PendingSessionActivation(abilitySessionInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;

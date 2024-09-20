@@ -3155,6 +3155,7 @@ static SessionInfo MakeSessionInfoDuringPendingActivation(const sptr<AAFwk::Sess
     info.isAtomicService_ = abilitySessionInfo->isAtomicService;
     info.isBackTransition_ = abilitySessionInfo->isBackTransition;
     info.needClearInNotShowRecent_ = abilitySessionInfo->needClearInNotShowRecent;
+    info.appInstanceKey_ = abilitySessionInfo->instanceKey;
 
     if (info.want != nullptr) {
         info.windowMode = info.want->GetIntParam(AAFwk::Want::PARAM_RESV_WINDOW_MODE, 0);
@@ -3212,6 +3213,14 @@ WSError SceneSession::PendingSessionActivation(const sptr<AAFwk::SessionInfo> ab
         }
         session->sessionInfo_.startMethod = StartMethod::START_CALL;
         SessionInfo info = MakeSessionInfoDuringPendingActivation(abilitySessionInfo, session->GetPersistentId());
+        int32_t maxInstanceCount = 0;
+        if (session->getMaxInstanceCountFunc_) {
+            maxInstanceCount = session->getMaxInstanceCountFunc_(info.bundleName_);
+            TLOGI(WmsLogTag::WMS_LIFE, "id:%{public}d maxInstanceCount:%{public}d", session->GetPersistentId(), maxInstanceCount);
+        }
+        if (maxInstanceCount > 0 && !session->CheckInstanceKey(abilitySessionInfo, info)) {
+            return WSError::WS_ERROR_INVALID_PARAM;
+        }
         session->HandleCastScreenConnection(info, session);
         if (session->pendingSessionActivationFunc_) {
             session->pendingSessionActivationFunc_(info);
@@ -4828,5 +4837,42 @@ void SceneSession::SetDefaultDisplayIdIfNeed()
             sessionProperty->SetDisplayId(defaultDisplayId);
         }
     }
+}
+
+void SceneSession::SetGetMaxInstanceCountFunc(const GetMaxInstanceCountFunc& func)
+{
+    getMaxInstanceCountFunc_ = func;
+}
+
+void SceneSession::SetGetInstanceCountFunc(const GetInstanceCountFunc& func)
+{
+    getInstanceCountFunc_ = func;
+}
+
+void SceneSession::SetCreateOrGetInstanceKeyFunc(const CreateOrGetInstanceKeyFunc& func)
+{
+    createOrGetInstanceKeyFunc_ = func;
+}
+
+void SceneSession::SetIsValidInstanceKeyFunc(const IsValidInstanceKeyFunc& func)
+{
+    inValidInstanceKeyFunc_ = func;
+}
+
+bool SceneSession::CheckInstanceKey(const sptr<AAFwk::SessionInfo> abilitySessionInfo, SessionInfo& info)
+{
+    if (info.appInstanceKey_.empty()) {
+        if (abilitySessionInfo->persistentId != 0) {
+            TLOGE(WmsLogTag::WMS_LIFE, "empty instance key, persistentId:%{public}d",
+                abilitySessionInfo->persistentId);
+            return false;
+        }
+        info.isNewAppInstance_ = session->getInstanceCountFunc_(info.bundleName_) < maxInstanceCount;
+        info.appInstanceKey_ = session->createOrGetInstanceKeyFunc_(info.bundleName_, maxInstanceCount);
+    } else if (!session->isValidInstanceKeyFunc_(info.bundleName_, info.appInstanceKey_)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "invalid instancekey:%{public}s", info.appInstanceKey_.c_str());
+        return false;
+    }
+    return true;
 }
 } // namespace OHOS::Rosen

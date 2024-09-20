@@ -84,6 +84,10 @@ using NotifyForceSplitFunc = std::function<AppForceLandscapeConfig(const std::st
 using UpdatePrivateStateAndNotifyFunc = std::function<void(int32_t persistentId)>;
 using PiPStateChangeCallback = std::function<void(const std::string& bundleName, bool isForeground)>;
 using NotifyPrivacyModeChangeFunc = std::function<void(uint32_t isPrivacyMode)>;
+using GetMaxInstanceCountFunc = std::function<int32_t(const std::string& bundleName)>;
+using GetInstanceCountFunc = std::function<int32_t(const std::string& bundleName)>;
+using CreateOrGetInstanceKeyFunc = std::function<std::string(const std::string& bundleName, int32_t maxCount)>;
+using IsValidInstanceKeyFunc = std::function<bool(const std::string& bundleName, const std::string& instanceKey)>;
 class SceneSession : public Session {
 public:
     friend class HidumpController;
@@ -431,6 +435,12 @@ public:
 
     void SetPrivacyModeChangeNotifyFunc(const NotifyPrivacyModeChangeFunc& func);
 
+    //multi instance
+    void SetGetMaxInstanceCountFunc(const GetMaxInstanceCountFunc& func);
+    void SetGetInstanceCountFunc(const GetInstanceCountFunc& func);
+    void SetCreateOrGetInstanceKeyFunc(const CreateOrGetInstanceKeyFunc& func);
+    void SetIsValidInstanceKeyFunc(const IsValidInstanceKeyFunc& func);
+
     /*
      * Multi Window
      */
@@ -639,6 +649,13 @@ private:
     
     // Set true if either sessionProperty privacyMode or combinedExtWindowFlags_ privacyModeFlag is true.
     bool isPrivacyMode_ { false };
+
+    //multi instance
+    GetMaxInstanceCountFunc getMaxInstanceCountFunc_;
+    GetInstanceCountFunc getInstanceCountFunc_;
+    CreateOrGetInstanceKeyFunc createOrGetInstanceKeyFunc_;
+    IsValidInstanceKeyFunc IsValidInstanceKeyFunc_;
+    bool CheckInstanceKey(const sptr<AAFwk::SessionInfo> abilitySessionInfo, SessionInfo& info);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

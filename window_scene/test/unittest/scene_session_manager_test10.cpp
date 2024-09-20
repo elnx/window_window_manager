@@ -275,6 +275,88 @@ HWTEST_F(SceneSessionManagerTest10, ProcessFocusZOrderChange, Function | SmallTe
     sceneSession->zOrder_ = 101;
     ssm_->ProcessFocusZOrderChange(97);
 }
+
+/**
+ * @tc.name: GetInstanceCount
+ * @tc.desc: GetInstanceCount
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, GetInstanceCount, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    std::string bundleName = 'non_exist_bundle';
+    ASSERT_EQ(0, ssm_->GetInstanceCount(bundleName));
+    
+}
+
+/**
+ * @tc.name: CreateOrGetInstanceKey
+ * @tc.desc: CreateOrGetInstanceKey
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, CreateOrGetInstanceKey, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    std::string APP_INSTANCE_KEY_PREFIX = "app_instance_";
+    
+    std::string bundleName1 = 'non_exist_bundle';
+    int32_t maxCount1 = 10
+    ASSERT_EQ(APP_INSTANCE_KEY_PREFIX + '0', ssm_->CreateOrGetInstanceKey(bundleName1, maxCount1));
+    
+    std::string bundleName2 = 'exist_bundle';
+    int32_t maxCount2 = 10
+    ssm_->bundleInstanceIdListMap_[bundleName2] = {0, 1, 2, 3};
+    ASSERT_EQ(APP_INSTANCE_KEY_PREFIX + '0', ssm_->CreateOrGetInstanceKey(bundleName2, maxCount2));
+}
+
+/**
+ * @tc.name: IsValidInstanceKey
+ * @tc.desc: IsValidInstanceKey
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, IsValidInstanceKey, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    std::string APP_INSTANCE_KEY_PREFIX = "app_instance_";
+
+    std::string bundleName1 = 'non_exist_bundle';
+    std::string instanceKey1 = "app_instance_key1";
+    ASSERT_EQ(false, ssm_->IsValidInstanceKey(bundleName1, instanceKey1));
+    
+    std::string bundleName2 = 'exist_bundle';
+    std::string instanceKey2 = "200";
+    ssm_->bundleInstanceIdListMap_[bundleName2] = {0, 1, 2, 3};
+    ASSERT_EQ(false, ssm_->IsValidInstanceKey(bundleName2, instanceKey2));
+
+    std::string bundleName3 = 'exist_bundle';
+    std::string instanceKey3 = APP_INSTANCE_KEY_PREFIX + "1";
+    ssm_->bundleInstanceIdListMap_[bundleName3] = {0, 1, 2, 3};
+    ASSERT_EQ(true, ssm_->IsValidInstanceKey(bundleName3, instanceKey3));
+}
+
+/**
+ * @tc.name: RemoveInstanceKey
+ * @tc.desc: RemoveInstanceKey
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, RemoveInstanceKey, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    std::string bundleName1 = 'non_exist_bundle';
+    std::string instanceKey1 = "app_instance_key1";
+    ASSERT_EQ(false, ssm_->RemoveInstanceKey(bundleName1, instanceKey1));
+
+    std::string bundleName2 = 'exist_bundle';
+    std::string instanceKey2 = "app_instance_key100";
+    ssm_->bundleInstanceIdListMap_[bundleName2] = {0, 1, 2, 3};
+    ASSERT_EQ(false, ssm_->RemoveInstanceKey(bundleName2, instanceKey2));
+
+    std::string bundleName3 = 'exist_bundle';
+    std::string instanceKey3 = "app_instance_key2";
+    ssm_->bundleInstanceIdListMap_[bundleName3] = {0, 1, 2, 3};
+    ASSERT_EQ(true, ssm_->RemoveInstanceKey(bundleName3, instanceKey3));
+    
+}
 }  // namespace
 }
 }
