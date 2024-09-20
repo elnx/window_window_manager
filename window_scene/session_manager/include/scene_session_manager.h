@@ -153,8 +153,8 @@ public:
     int32_t GetMaxInstanceCount(const std::string& bundleName);
     int32_t GetInstanceCount(const std::string& bundleName);
     std::string CreateOrGetInstanceKey(const std::string& bundleName, int32_t maxCount);
-    bool IsValidInstanceKey(const std::string& bundleName, const std:string& instanceKey);
-    bool RemoveInstanceKey(const std::string& bundleName, const std:string& instanceKey);
+    bool IsValidInstanceKey(const std::string& bundleName, const std::string& instanceKey);
+    bool RemoveInstanceKey(const std::string& bundleName, const std::string& instanceKey);
     uint32_t findMinimumAvailableInstanceId(const std::vector<int32_t>& instanceIdList, const uint32_t maxInstanceCount);
 
 

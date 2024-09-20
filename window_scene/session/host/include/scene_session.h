@@ -86,7 +86,7 @@ using PiPStateChangeCallback = std::function<void(const std::string& bundleName,
 using NotifyPrivacyModeChangeFunc = std::function<void(uint32_t isPrivacyMode)>;
 using GetMaxInstanceCountFunc = std::function<int32_t(const std::string& bundleName)>;
 using GetInstanceCountFunc = std::function<int32_t(const std::string& bundleName)>;
-using CreateOrGetInstanceKeyFunc = std::funtion<std::string(const std::string& bundleName, int32_t maxCount)>;
+using CreateOrGetInstanceKeyFunc = std::function<std::string(const std::string& bundleName, int32_t maxCount)>;
 using IsValidInstanceKeyFunc = std::function<bool(const std::string& bundleName, const std::string& instanceKey)>;
 class SceneSession : public Session {
 public:

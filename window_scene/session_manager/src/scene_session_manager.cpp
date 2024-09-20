@@ -3406,8 +3406,8 @@ int32_t SceneSessionManager::GetMaxInstanceCount(const std::string& bundleName)
 
 int32_t SceneSessionManager::GetInstanceCount(const std::string& bundleName)
 {
-    auto iter = bundleInstaceIdListMap_.find(bundleName);
-    if (iter == bundleInstaceIdListMap_.end()) {
+    auto iter = bundleInstanceIdListMap_.find(bundleName);
+    if (iter == bundleInstanceIdListMap_.end()) {
         return 0;
     } else {
         return iter->second.size();
@@ -3417,16 +3417,16 @@ int32_t SceneSessionManager::GetInstanceCount(const std::string& bundleName)
 std::string SceneSessionManager::CreateOrGetInstanceKey(const std::string& bundleName, int32_t maxCount)
 {
     maxCount = std::min(maxCount, MAX_INSTANCE_COUNT);
-    auto iter = bundleInstaceIdListMap_.find(bundleName);
-    if (iter == bundleInstaceIdListMap_.end()) {
+    auto iter = bundleInstanceIdListMap_.find(bundleName);
+    if (iter == bundleInstanceIdListMap_.end()) {
         auto instanceId = 0;
-        bundleInstaceIdListMap_.emplace(bundleName, std::vector{ instanceId });
+        bundleInstanceIdListMap_.emplace(bundleName, std::vector{ instanceId });
         return APP_INSTANCE_KEY_PREFIX + std::to_string(instanceId);
     } else {
         auto instanceIdList = iter->second;
         if (instanceIdList.size() < maxCount) {
             auto instanceId = findMinimumAvailableInstanceId(instanceIdList, maxCount);
-            bundleInstaceIdListMap_[bundleName].push_back(instanceId);
+            bundleInstanceIdListMap_[bundleName].push_back(instanceId);
             return APP_INSTANCE_KEY_PREFIX + std::to_string(instanceId);
         } else {
             return APP_INSTANCE_KEY_PREFIX + std::to_string(instanceIdList[instanceIdList.size() - 1]);
@@ -3436,8 +3436,8 @@ std::string SceneSessionManager::CreateOrGetInstanceKey(const std::string& bundl
 
 bool SceneSessionManager::IsValidInstanceKey(const std::string& bundleName, const std::string& instanceKey)
 {
-    auto iter = bundleInstaceIdListMap_.find(bundleName);
-    if (iter == bundleInstaceIdListMap_.end()) {
+    auto iter = bundleInstanceIdListMap_.find(bundleName);
+    if (iter == bundleInstanceIdListMap_.end()) {
         return false;
     }
     auto instanceIdList = iter->second;
@@ -3451,8 +3451,8 @@ bool SceneSessionManager::IsValidInstanceKey(const std::string& bundleName, cons
 
 bool SceneSessionManager::RemoveInstanceKey(const std::string& bundleName, const std::string& instanceKey)
 {
-    auto iter = bundleInstaceIdListMap_.find(bundleName);
-    if (iter == bundleInstaceIdListMap_.end()) {
+    auto iter = bundleInstanceIdListMap_.find(bundleName);
+    if (iter == bundleInstanceIdListMap_.end()) {
         return false;
     }
     auto instanceIdList = iter->second;
