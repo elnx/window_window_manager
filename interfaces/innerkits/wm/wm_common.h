@@ -141,6 +141,7 @@ enum class SubWindowModalType : uint32_t {
     TYPE_NORMAL,
     TYPE_DIALOG,
     TYPE_WINDOW_MODALITY,
+    TYPE_TOAST,
     TYPE_APPLICATION_MODALITY,
 };
 
@@ -270,6 +271,12 @@ enum class SystemBarSettingFlag : uint32_t {
     ALL_SETTING = COLOR_SETTING | ENABLE_SETTING,
     FOLLOW_SETTING = 1 << 2
 };
+
+inline SystemBarSettingFlag operator|(SystemBarSettingFlag lhs, SystemBarSettingFlag rhs)
+{
+    using T = std::underlying_type_t<SystemBarSettingFlag>;
+    return static_cast<SystemBarSettingFlag>(static_cast<T>(lhs) | static_cast<T>(rhs));
+}
 
 /**
  * @brief Enumerates flag of multiWindowUIType.
@@ -825,6 +832,7 @@ enum class MaximizeMode : uint32_t {
     MODE_AVOID_SYSTEM_BAR,
     MODE_FULL_FILL,
     MODE_RECOVER,
+    MODE_END,
 };
 
 /**
