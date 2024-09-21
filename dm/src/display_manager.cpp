@@ -759,8 +759,77 @@ sptr<Display> DisplayManager::GetDefaultDisplay()
     return pImpl_->GetDefaultDisplay();
 }
 
-sptr<Display> DisplayManager::GetDefaultDisplaySync()
+void DisplayManager::AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemoteObject>& abilityToken)
 {
+    if (abilityToken == nullptr || displayId == DISPLAY_ID_INVALID) {
+        WLOGFE("abilityToken is nullptr or display id invalid!");
+        return;
+    }
+    std::lock_guard<std::recursive_mutex> lock(displayOperateMutex_);
+    for (auto iter = displayIdList_.begin(); iter != displayIdList_.end(); ++iter) {
+        if (iter->first == abilityToken && iter->second == displayId) {
+            return;
+        }
+    }
+    displayIdList_.emplace_back(std::make_pair(abilityToken, displayId));
+    ShowDisplayIdList();
+}
+
+void DisplayManager::RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken)
+{
+    if (abilityToken == nullptr) {
+        WLOGFE("abilityToken is nullptr!");
+        return;
+    }
+    std::lock_guard<std::recursive_mutex> lock(displayOperateMutex_);
+    for (auto iter = displayIdList_.begin(); iter != displayIdList_.end(); ++iter) {
+        if (iter->first == abilityToken) {
+            displayIdList_.erase(iter);
+            WLOGFI("remove list id: %{public}" PRIu64, iter->second());
+            break;
+        }
+    }
+    ShowDisplayIdList();
+}
+
+DisplayId DisplayManager::GetCallingAbilityDisplayId()
+{
+    DisplayId displayId = DISPLAY_ID_INVALID;
+    std::lock_guard<std::recursive_mutex> lock(displayOperateMutex_);
+    if (displayIdList_.empty()) {
+        return displayId;
+    }
+    int displayCount = 0;
+    for (auto iter = displayIdList_.begin(); iter != displayIdList_.end(); ++iter) {
+        if (displayId == DISPLAY_ID_INVALID || displayId != iter->second) {
+            displayCount++;
+        }
+        displayId = iter->second;
+        if (displayCount > 1) {
+            break;
+        }
+    }
+    return displayCount == 1 ? displayId : DISPLAY_ID_INVALID;
+}
+
+void DisplayManager::ShowDisplayIdList()
+{
+    std::ostringstream oss;
+    oss << "current display id list:[";
+    for (auto iter = displayIdList_.begin(); iter != displayIdList_.end(); ++iter) {
+        oss << iter->second << ",";
+    }
+    WLOGFI("%{public}s", oss.str().c_str());
+}
+
+sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi)
+{
+    if (isFromNapi) {
+        DisplayId displayId = GetCallingAbilityDisplayId();
+        if (displayId == DISPLAY_ID_INVALID) {
+            return pImpl_->GetDisplayById(displayId);
+        }
+    }
     return pImpl_->GetDefaultDisplaySync();
 }
 

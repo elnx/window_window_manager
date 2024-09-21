@@ -18,6 +18,7 @@
 
 #include <vector>
 #include <mutex>
+#include <ipc_skeleton.h>
 #include <pixel_map.h>
 #include <set>
 
@@ -179,7 +180,7 @@ public:
      *
      * @return Default display id.
      */
-    sptr<Display> GetDefaultDisplaySync();
+    sptr<Display> GetDefaultDisplaySync(bool isFromNapi = false);
 
     /**
      * @brief Get the display object by id.
@@ -666,10 +667,30 @@ public:
 
     constexpr static int32_t MAX_RESOLUTION_SIZE_SCREENSHOT = 3840; // max resolution, 4K
 
+    /**
+     * @brief add current ability displayId by ams
+     *
+     * @param displayId current displayId.
+     * @param abilityToken ability token
+     */
+    void AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemoteObject>& abilityToken);
+
+    /**
+     * @brief remove current ability displayId by ams
+     *
+     * @param abilityToken ability token
+     */
+    void RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken);
 private:
     DisplayManager();
     ~DisplayManager();
     void OnRemoteDied();
+
+    DisplayId GetCallingAbilityDisplayId();
+    void ShowDisplayIdList();
+    std::recursive_mutex displayOperateMutex_;
+    std::vector<std::pair<wptr<IRemoteObject>, DisplayId>> displayIdList_ {};
+
 
     class Impl;
     std::recursive_mutex mutex_;
