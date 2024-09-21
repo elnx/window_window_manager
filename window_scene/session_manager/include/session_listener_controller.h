@@ -19,8 +19,11 @@
 #include <mutex>
 #include <vector>
 #include <list>
+#include "pixel_map.h"
 
+#define SUPPORT_SCREEN
 #include "mission_listener_interface.h"
+
 #include "ws_common.h"
 
 namespace OHOS {

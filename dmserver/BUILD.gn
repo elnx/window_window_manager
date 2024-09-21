@@ -76,6 +76,12 @@ ohos_shared_library("libdms") {
     "ipc:ipc_single",
     "libxml2:libxml2",
     "safwk:system_ability_fwk",
+    "image_framework:pixelconvertadapter",
+    "graphic_2d:color_manager",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "samgr:samgr_proxy",
+    "graphic_2d:librender_service_base",
   ]
 
   defines = []

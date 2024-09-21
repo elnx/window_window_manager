@@ -69,6 +69,13 @@ ohos_shared_library("scenesessionmanager_napi") {
     "input:libmmi-client",
     "ipc:ipc_single",
     "napi:ace_napi",
+    "ets_runtime:libark_jsruntime",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "libxml2:libxml2",
+    "preferences:native_preferences",
+    "samgr:samgr_proxy",
+    "graphic_2d:librender_service_base",
   ]
 
   defines = []

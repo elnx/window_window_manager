@@ -20,7 +20,8 @@
 #include <unordered_map>
 #include <mutex>
 #include <shared_mutex>
-
+#define OHOS_BUILD_ENABLE_SECURITY_COMPONENT //pointer_event.h
+#define SUPPORT_SCREEN
 #include "mission_snapshot.h"
 #include "transaction/rs_interfaces.h"
 

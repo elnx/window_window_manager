@@ -53,6 +53,8 @@ ohos_shared_library("screen_napi") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "napi:ace_napi",
+    "graphic_2d:librender_service_base",
+    "ipc:ipc_core",
   ]
 
   defines = []

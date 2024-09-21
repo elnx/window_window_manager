@@ -118,13 +118,17 @@ ohos_shared_library("screen_session_manager") {
     "ability_runtime:app_manager",
     "ability_runtime:dataobs_manager",
     "ability_runtime:extension_manager",
+    "ability_runtime:ability_start_setting",
     "c_utils:utils",
+    "eventhandler:libeventhandler",
+    "graphic_2d:libcomposer",
     "common_event_service:cesfwk_innerkits",
     "config_policy:configpolicy_util",
     "data_share:datashare_common",
     "data_share:datashare_consumer",
     "eventhandler:libeventhandler",
     "graphic_2d:librender_service_client",
+    "graphic_2d:2d_graphics",
     "hicollie:libhicollie",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
@@ -134,6 +138,7 @@ ohos_shared_library("screen_session_manager") {
     "libxml2:libxml2",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "graphic_2d:librender_service_base",
   ]
 
   defines = []

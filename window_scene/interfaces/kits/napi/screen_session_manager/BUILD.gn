@@ -54,6 +54,9 @@ ohos_shared_library("screensessionmanager_napi") {
     "image_framework:image_native",
     "ipc:ipc_core",
     "napi:ace_napi",
+    "ets_runtime:libark_jsruntime",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
   ]
 
   defines = []

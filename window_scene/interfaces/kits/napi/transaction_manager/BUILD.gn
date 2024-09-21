@@ -51,6 +51,13 @@ ohos_shared_library("transactionmanager_napi") {
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "napi:ace_napi",
+    "ets_runtime:libark_jsruntime",
+    "eventhandler:libeventhandler",
+    "graphic_2d:2d_graphics",
+    "libxml2:libxml2",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
+    "ipc:ipc_core",
   ]
 
   relative_install_dir = "module"

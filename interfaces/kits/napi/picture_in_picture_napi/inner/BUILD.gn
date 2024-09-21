@@ -57,6 +57,10 @@ ohos_shared_library("pip_napi") {
     "hitrace:hitrace_meter",
     "image_framework:image",
     "napi:ace_napi",
+    "ets_runtime:libark_jsruntime",
+    "eventhandler:libeventhandler",
+    "ability_runtime:ability_manager",
+    "ipc:ipc_core",
   ]
   relative_install_dir = "module"
   part_name = "window_manager"

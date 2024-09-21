@@ -68,6 +68,7 @@ ohos_static_library("wm_napi_util") {
     "ipc:ipc_single",
     "napi:ace_napi",
     "node:node_header_notice",
+    "c_utils:utils",
   ]
 
   subsystem_name = "window"
