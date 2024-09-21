@@ -492,8 +492,7 @@ void JsSceneSessionManager::ProcessStatusBarEnabledChangeListener()
 
 void JsSceneSessionManager::ProcessGestureNavigationEnabledChangeListener()
 {
-    auto func = [this](bool enable, const std::string& bundleName,
-        GestureBackType type) {
+    auto func = [this](bool enable, const std::string& bundleName, GestureBackType type) {
         this->OnGestureNavigationEnabledUpdate(enable, bundleName, type);
     };
     SceneSessionManager::GetInstance().SetGestureNavigationEnabledChangeListener(func);

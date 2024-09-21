@@ -384,8 +384,6 @@ public:
 
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) override;
-    bool GetGestureBackEnabled();
-    bool GetGestureBackEnableFlag();
     void SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func);
 
     bool CheckGetAvoidAreaAvailable(AvoidAreaType type) override;
@@ -432,6 +430,12 @@ public:
      * Multi Window
      */
     WSError SetSplitButtonVisible(bool isVisible);
+
+    /*
+     * Gesture Back
+     */
+    bool GetGestureBackEnabled();
+    bool GetGestureBackEnableFlag();
 
 protected:
     void NotifySessionRectChange(const WSRect& rect,

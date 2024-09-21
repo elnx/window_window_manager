@@ -244,7 +244,6 @@ private:
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStatus(napi_env env, napi_callback_info info);
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
-    
     napi_value OnRequestFocus(napi_env env, napi_callback_info info);
 
     // colorspace, gamut
