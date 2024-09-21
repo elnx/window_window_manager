@@ -2101,6 +2101,36 @@ WMError WindowSceneSessionImpl::Recover()
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::Restore()
+{
+    WLOGFI("id: %{public}d", GetPersistentId());
+    if (IsWindowSessionInvalid()) {
+        WLOGFE("session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (WindowHelper::IsMainWindow(GetType())){
+        TLOGE(WmsLogTag::WMS_LAYOUT,"Restore fail, not main window");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    bool isPcAppInPad = false;
+    bool isAppSupportPhoneInPc = false;
+    isPcAppInPad = property_->GetIsPcAppInPad();
+    isAppSupportPhoneInPc = property_->GetIsAppSupportPhoneInPc();
+    auto isPC = windowSystemConfig_.uiType_ == UI_TYPE_PC;
+    if(!(isPC || isPcAppInPad)){
+        WLOGFE("This is not PC or PcAppInPad,The device is not supported");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    if(isAppSupportPhoneInPc){
+        WLOGFE("This is isAppSupportPhoneInPc,The device is not supported");
+        return static_cast<WMError>(WmErrorCode::WM_ERROR_SYSTEM_ABORMALLY);
+    }
+    hostSession->OnRestoreMainWindow();
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::Recover(uint32_t reason)
 {
     WLOGFI("id: %{public}d, reason: %{public}u", GetPersistentId(), reason);
