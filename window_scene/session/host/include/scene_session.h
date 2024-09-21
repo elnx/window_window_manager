@@ -469,7 +469,6 @@ protected:
      */
     void UpdateGestureBackEnabled() override;
 
-
     sptr<SpecificSessionCallback> specificCallback_ = nullptr;
     sptr<SessionChangeCallback> sessionChangeCallback_ = nullptr;
     sptr<SceneSession> keyboardPanelSession_ = nullptr;
