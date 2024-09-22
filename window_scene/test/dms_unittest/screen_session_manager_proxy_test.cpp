@@ -2042,6 +2042,122 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorSpace, Function | SmallTes
     func();
     EXPECT_EQ(resultValue, 1);
 }
+
+/**
+ * @tc.name: GetSnapshotByPicker
+ * @tc.desc: GetSnapshotByPicker func
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetSnapshotByPicker, Function | SmallTest | Level1)
+{
+    Media::Rect rect{};
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    std::shared_ptr<Media::PixelMap> expectation = nullptr;
+    std::shared_ptr<Media::PixelMap> res = nullptr;
+    DmErrorCode* errorCode = nullptr;
+    res = screenSessionManagerProxy->GetSnapshotByPicker(rect, errorCode);
+    EXPECT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: GetDeviceScreenConfig02
+ * @tc.desc: GetDeviceScreenConfig02 func
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetDeviceScreenConfig02, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+    screenSessionManagerProxy->GetDeviceScreenConfig();
+}
+
+/**
+ * @tc.name: ProxyForFreeze
+ * @tc.desc: ProxyForFreeze func
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, ProxyForFreeze, Function | SmallTest | Level1)
+{
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    std::set<int32_t> pidList;
+    bool isProxy = true;
+    static_cast<void>(screenSessionManagerProxy->ProxyForFreeze(pidList, isProxy));
+}
+
+/**
+ * @tc.name: SetVirtualScreenSurface
+ * @tc.desc: SetVirtualScreenSurface func
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenSurface, Function | SmallTest | Level1)
+{
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+    MessageParcel data;
+
+    ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
+    sptr<IBufferProducer> bp = nullptr;
+    static_cast<void>(screenSessionManagerProxy->SetVirtualScreenSurface(screenId, bp));
+}
+
+/**
+ * @tc.name: GetDisplaySnapshot02
+ * @tc.desc: GetDisplaySnapshot02
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetDisplaySnapshot02, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    std::shared_ptr<Media::PixelMap> expectation = nullptr;
+    std::shared_ptr<Media::PixelMap> res = nullptr;
+    DisplayId displayId {0};
+    DmErrorCode* errorCode = nullptr;
+    static_cast<void>(screenSessionManagerProxy->GetDisplaySnapshot(displayId, errorCode));
+}
+
+/**
+ * @tc.name: SetVirtualScreenFlag02
+ * @tc.desc: SetVirtualScreenFlag02
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenFlag02, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    ScreenId screenId = SCREEN_ID_INVALID;
+    VirtualScreenFlag screenFlag = VirtualScreenFlag::CAST;
+    screenSessionManagerProxy->SetVirtualScreenFlag(screenId, screenFlag);
+}
+
+/**
+ * @tc.name: SetVirtualScreenFlag03
+ * @tc.desc: SetVirtualScreenFlag03
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenFlag03, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    ScreenId screenId = 0;
+    VirtualScreenFlag screenFlag = VirtualScreenFlag::MAX;
+    DMError error = screenSessionManagerProxy->SetVirtualScreenFlag(screenId, screenFlag);
+    EXPECT_EQ(error, DMError::DM_ERROR_INVALID_PARAM);
+}
 }
 }
 }

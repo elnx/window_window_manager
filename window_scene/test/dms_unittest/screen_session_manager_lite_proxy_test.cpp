@@ -78,6 +78,40 @@ HWTEST_F(ScreenSessionManagerLiteProxyTest, RegisterDisplayManagerAgent, Functio
 }
 
 /**
+ * @tc.name: RegisterDisplayManagerAgent01
+ * @tc.desc: RegisterDisplayManagerAgent01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteProxyTest, RegisterDisplayManagerAgent01, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    MessageParcel reply;
+
+    sptr<IDisplayManagerAgent> displayManagerAgent = nullptr;
+    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER;
+    DMError err = screenSessionManagerLiteProxy_->RegisterDisplayManagerAgent(displayManagerAgent, type);
+    EXPECT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: UnregisterDisplayManagerAgent01
+ * @tc.desc: UnregisterDisplayManagerAgent01
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerLiteProxyTest, UnregisterDisplayManagerAgent01, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+
+    MessageParcel reply;
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_STATE_LISTENER;
+    DMError err = screenSessionManagerLiteProxy_->UnregisterDisplayManagerAgent(displayManagerAgent, type);
+    EXPECT_EQ(err, static_cast<DMError>(reply.ReadInt32()));
+    err = screenSessionManagerLiteProxy_->UnregisterDisplayManagerAgent(nullptr, type);
+    EXPECT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
+}
+
+/**
  * @tc.name: UnregisterDisplayManagerAgent
  * @tc.desc: UnregisterDisplayManagerAgent
  * @tc.type: FUNC
