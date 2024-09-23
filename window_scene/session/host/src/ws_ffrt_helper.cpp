@@ -86,12 +86,12 @@ private:
 
 WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>())
 {
-    // static bool firstInit = [] {
-    //     int ret = ffrt_set_cpu_worker_max_num(ffrt_qos_user_interactive, FFRT_USER_INTERACTIVE_MAX_THREAD_NUM);
-    //     WLOGI("FFRT user interactive qos max thread number = %{public}d, retcode = %{public}d",
-    //         FFRT_USER_INTERACTIVE_MAX_THREAD_NUM, ret);
-    //     return true;
-    // }();
+    static bool firstInit = [] {
+        int ret = ffrt_set_cpu_worker_max_num(ffrt_qos_user_interactive, FFRT_USER_INTERACTIVE_MAX_THREAD_NUM);
+        WLOGI("FFRT user interactive qos max thread number = %{public}d, retcode = %{public}d",
+            FFRT_USER_INTERACTIVE_MAX_THREAD_NUM, ret);
+        return true;
+    }();
 }
 
 WSFFRTHelper::~WSFFRTHelper() = default;
