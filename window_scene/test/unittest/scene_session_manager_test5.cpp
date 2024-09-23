@@ -465,7 +465,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestFocusClient, Function | SmallTest | Le
     sceneSession->persistentId_ = 1;
     sceneSession->isVisible_ = true;
     sceneSession->state_ = SessionState::STATE_ACTIVE;
-    sceneSession->SetZorder(1);
+    sceneSession->SetZOrder(1);
     
     SessionInfo info2;
     info2.abilityName_ = "RequestFocusTest2";
@@ -481,7 +481,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestFocusClient, Function | SmallTest | Le
     sceneSession2->persistentId_ = 2;
     sceneSession2->isVisible_ = true;
     sceneSession2->state_ = SessionState::STATE_ACTIVE;
-    sceneSession2->SetZorder(2);
+    sceneSession2->SetZOrder(2);
 
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
@@ -521,7 +521,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestFocusClient01, Function | SmallTest | 
     sceneSession->persistentId_ = 1;
     sceneSession->isVisible_ = true;
     sceneSession->state_ = SessionState::STATE_ACTIVE;
-    sceneSession->SetZorder(1);
+    sceneSession->SetZOrder(1);
     
     SessionInfo info2;
     info2.abilityName_ = "RequestFocusTest2";
@@ -537,7 +537,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestFocusClient01, Function | SmallTest | 
     sceneSession2->persistentId_ = 2;
     sceneSession2->isVisible_ = true;
     sceneSession2->state_ = SessionState::STATE_ACTIVE;
-    sceneSession2->SetZorder(2);
+    sceneSession2->SetZOrder(2);
 
     SessionInfo info3;
     info3.abilityName_ = "RequestFocusTest3";
@@ -553,7 +553,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestFocusClient01, Function | SmallTest | 
     sceneSession3->persistentId_ = 3;
     sceneSession3->isVisible_ = true;
     sceneSession3->state_ = SessionState::STATE_ACTIVE;
-    sceneSession3->SetZorder(3);
+    sceneSession3->SetZOrder(3);
     sceneSession3->blockingFocus_ = true;
 
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
