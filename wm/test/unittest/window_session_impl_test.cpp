@@ -286,16 +286,30 @@ HWTEST_F(WindowSessionImplTest, ColorSpace, Function | SmallTest | Level2)
     option->SetWindowName("ColorSpace");
     sptr<WindowSessionImpl> window =
         new (std::nothrow) WindowSessionImpl(option);
-    ASSERT_NE(nullptr, window);
+    ASSERT_NE(window, nullptr);
+    ASSERT_NE(window->property_, nullptr);
     window->property_->SetPersistentId(1);
 
     window->SetColorSpace(ColorSpace::COLOR_SPACE_DEFAULT);
     ColorSpace colorSpace = window->GetColorSpace();
     ASSERT_EQ(colorSpace, ColorSpace::COLOR_SPACE_DEFAULT);
 
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(session, nullptr);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_CREATED;
+    ASSERT_FALSE(window->IsWindowSessionInvalid());
+    window->surfaceNode_ = nullptr;
     window->SetColorSpace(ColorSpace::COLOR_SPACE_WIDE_GAMUT);
     ColorSpace colorSpace1 = window->GetColorSpace();
-    ASSERT_EQ(colorSpace1, ColorSpace::COLOR_SPACE_WIDE_GAMUT);
+    ASSERT_EQ(colorSpace1, ColorSpace::COLOR_SPACE_DEFAULT);
+
+    struct RSSurfaceNodeConfig config;
+    window->surfaceNode_ = RSSurfaceNode::Create(config);
+    window->SetColorSpace(ColorSpace::COLOR_SPACE_WIDE_GAMUT);
+    ColorSpace colorSpace2 = window->GetColorSpace();
+    ASSERT_EQ(colorSpace2, ColorSpace::COLOR_SPACE_WIDE_GAMUT);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: ColorSpace end";
 }
 
@@ -599,6 +613,17 @@ HWTEST_F(WindowSessionImplTest, RequestFocusByClient, Function | SmallTest | Lev
     ASSERT_NE(window, nullptr);
 
     WMError res = window->RequestFocusByClient(true);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
+    res = window->RequestFocusByClient(false);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "RequestFocusByClient", "RequestFocusByClient", "RequestFocusByClient" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(session, nullptr);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_INITIAL;
+    res = window->RequestFocusByClient(true);
     ASSERT_EQ(res, WMError::WM_OK);
     res = window->RequestFocusByClient(false);
     ASSERT_EQ(res, WMError::WM_OK);
@@ -1233,6 +1258,34 @@ HWTEST_F(WindowSessionImplTest, RegisterListener02, Function | SmallTest | Level
     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterListener02 end";
+}
+
+/**
+ * @tc.name: RegisterListener03
+ * @tc.desc: RegisterListener and UnregisterListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, RegisterListener03, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterListener03 start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterListener03");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule",
+                               "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+
+    sptr<IMainWindowCloseListener> listener12 = nullptr;
+    WMError res = window->RegisterMainWindowCloseListeners(listener12);
+    EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
+    res = window->UnregisterMainWindowCloseListeners(listener12);
+    EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
+
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterListener03 end";
 }
 
 /**
