@@ -414,9 +414,10 @@ void WindowExtensionSessionImpl::NotifyKeyEvent(const std::shared_ptr<MMI::KeyEv
         auto ret = MiscServices::InputMethodController::GetInstance()->DispatchKeyEvent(keyEvent,
             [weakThis = wptr(this), isConsumedPromise, isTimeout](const std::shared_ptr<MMI::KeyEvent>& keyEvent,
                 bool consumed) {
-                promoteThis = weakThis.promote();
+                auto promoteThis = weakThis.promote();
                 if (promoteThis == nullptr) {
-                    WLOGE("promoteThis is nullptr")
+                    WLOGE("promoteThis is nullptr");
+                    return;
                 }
                 promoteThis->InputMethodKeyEventResultCallback(keyEvent, consumed, isConsumedPromise, isTimeout);
             });
