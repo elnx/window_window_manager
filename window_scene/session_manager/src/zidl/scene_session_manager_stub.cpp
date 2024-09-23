@@ -134,6 +134,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleRaiseWindowToTop(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_TOP_WINDOW_ID):
             return HandleGetTopWindowId(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PARENT_MAIN_WINDOW_ID):
+            return HandleGetParentMainWindowId(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_NOTIFY_WINDOW_EXTENSION_VISIBILITY_CHANGE):
             return HandleNotifyWindowExtensionVisibilityChange(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_UPDATE_WINDOW_VISIBILITY_LISTENER):
@@ -172,6 +174,10 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleSkipSnapshotForAppProcess(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_RELEASE_SESSION_SCREEN_LOCK):
             return HandleReleaseForegroundSessionScreenLock(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SNAPSHOT_SKIP_BY_USERID_AND_BUNDLENAMELIST):
+            return HandleSetSnapshotSkipByUserIdAndBundleNameList(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_PROCESS_WATERMARK):
+            return HandleSetProcessWatermark(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -877,6 +883,24 @@ int SceneSessionManagerStub::HandleGetTopWindowId(MessageParcel& data, MessagePa
     return ERR_NONE;
 }
 
+int SceneSessionManagerStub::HandleGetParentMainWindowId(MessageParcel& data, MessageParcel& reply)
+{
+    uint32_t windowId = INVALID_SESSION_ID;
+    if (!data.ReadUint32(windowId)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "read windowId failed");
+        return ERR_INVALID_DATA;
+    }
+    uint32_t mainWindowId = INVALID_SESSION_ID;
+    WMError errCode = GetParentMainWindowId(windowId, mainWindowId);
+    if (!reply.WriteUint32(mainWindowId)) {
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
 int SceneSessionManagerStub::HandleUpdateSessionWindowVisibilityListener(MessageParcel& data, MessageParcel& reply)
 {
     int32_t persistentId = data.ReadInt32();
@@ -1105,4 +1129,46 @@ int SceneSessionManagerStub::HandleReleaseForegroundSessionScreenLock(MessagePar
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
+<<<<<<< HEAD
+=======
+
+int SceneSessionManagerStub::HandleSetSnapshotSkipByUserIdAndBundleNameList(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t userId = -1;
+    if (!data.ReadInt32(userId)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to readInt32 userId");
+        return ERR_INVALID_DATA;
+    }
+    std::vector<std::string> bundleNameList;
+    if (!data.ReadStringVector(&bundleNameList)) {
+        TLOGE(WmsLogTag::DEFAULT, "Fail to read bundleNameList");
+        return ERR_INVALID_DATA;
+    }
+    WMError errCode = SetSnapshotSkipByUserIdAndBundleNameList(userId, bundleNameList);
+    reply.WriteInt32(static_cast<int32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SceneSessionManagerStub::HandleSetProcessWatermark(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t pid = INVALID_PID;
+    if (!data.ReadInt32(pid)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to readInt32 pid");
+        return ERR_INVALID_DATA;
+    }
+    std::string watermarkName;
+    if (!data.ReadString(watermarkName)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to readString watermarkName");
+        return ERR_INVALID_DATA;
+    }
+    bool isEnabled = false;
+    if (!data.ReadBool(isEnabled)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to readBool isEnabled");
+        return ERR_INVALID_DATA;
+    }
+    WMError errCode = SetProcessWatermark(pid, watermarkName, isEnabled);
+    reply.WriteInt32(static_cast<int32_t>(errCode));
+    return ERR_NONE;
+}
+>>>>>>> b625da6d78d4d8a6ee9b152128486497a138eccd
 } // namespace OHOS::Rosen

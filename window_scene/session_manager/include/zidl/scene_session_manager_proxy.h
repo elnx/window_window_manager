@@ -97,6 +97,7 @@ public:
     WSError UnregisterIAbilityManagerCollaborator(int32_t type) override;
     WSError NotifyWindowExtensionVisibilityChange(int32_t pid, int32_t uid, bool visible) override;
     WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId) override;
+    WMError GetParentMainWindowId(uint32_t windowId, uint32_t& mainWindowId) override;
     WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) override;
     WSError ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId) override;
     void AddExtensionWindowStageToSCB(const sptr<ISessionStage>& sessionStage,
@@ -120,6 +121,9 @@ public:
         const std::vector<int32_t>& persistentIds, std::vector<uint64_t>& surfaceNodeIds) override;
     WMError SkipSnapshotForAppProcess(int32_t pid, bool skip) override;
     WMError ReleaseForegroundSessionScreenLock() override;
+    WMError SetSnapshotSkipByUserIdAndBundleNameList(const int32_t userId,
+        const std::vector<std::string>& bundleNameList) override;
+    WMError SetProcessWatermark(int32_t pid, const std::string& watermarkName, bool isEnabled) override;
 
 private:
     template<typename T>
