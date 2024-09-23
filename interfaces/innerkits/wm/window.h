@@ -1482,8 +1482,9 @@ public:
      */
     virtual void StartMove() {}
     /**
-     * @brief start move main window. It is called by ACE when title is moved.
+     * @brief get start move flag.
      *
+     * @return true means window is moving. Otherwise is not moving.
      */
     virtual bool GetStartMoveFlag() { return false; }
     /**

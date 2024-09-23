@@ -1199,7 +1199,10 @@ WSError SessionProxy::GetStartMoveFlag(bool& isMoving)
         TLOGE(WmsLogTag::DEFAULT, "SendRequest failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    isMoving = reply.ReadBool();
+    if (!reply.ReadBool(isMoving)) {
+        TLOGE(WmsLogTag::DEFAULT, "Read isMoving failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
     int32_t ret = reply.ReadInt32();
     return static_cast<WSError>(ret);
 }

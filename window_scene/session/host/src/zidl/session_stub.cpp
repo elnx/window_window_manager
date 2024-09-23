@@ -718,7 +718,10 @@ int SessionStub::HandleGetStartMoveFlag(MessageParcel& data, MessageParcel& repl
 {
     bool isMoving = false;
     WSError errCode = GetStartMoveFlag(isMoving);
-    reply.WriteBool(isMoving);
+    if (!reply.WriteBool(isMoving)) {
+        TLOGE(WmsLogTag::DEFAULT, "Write isMoving failed");
+        return ERR_INVALID_DATA;
+    }
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
