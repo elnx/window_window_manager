@@ -445,6 +445,138 @@ HWTEST_F(SceneSessionManagerTest5, RequestSessionFocus, Function | SmallTest | L
 }
 
 /**
+ * @tc.name: RequestFocusClient
+ * @tc.desc: RequestFocusClient
+ * @tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerTest5, RequestFocusClient, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "RequestFocusTest1";
+    info.bundleName_ = "RequestFocusTest1";
+    sptr<SceneSession> scensession = nullptr;
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(property, nullptr);
+    property->SetFocusable(false);
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_ = property;
+    sceneSession->persistentId_ = 1;
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_ACTIVE;
+    sceneSession->SetZorder(1);
+    
+    SessionInfo info2;
+    info2.abilityName_ = "RequestFocusTest2";
+    info2.bundleName_ = "RequestFocusTest2";
+    sptr<SceneSession> scensession2 = nullptr;
+    sptr<WindowSessionProperty> property2 = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(property2, nullptr);
+    property2->SetFocusable(false);
+    property2->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info2, nullptr);
+    ASSERT_NE(sceneSession2, nullptr);
+    sceneSession2->property_ = property2;
+    sceneSession2->persistentId_ = 2;
+    sceneSession2->isVisible_ = true;
+    sceneSession2->state_ = SessionState::STATE_ACTIVE;
+    sceneSession2->SetZorder(2);
+
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+    
+    FocusChangeReason reason = FocusChangeReason::CLIENT_REQUEST;
+    ssm_->RequestSessionFocus(1, false, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 1);
+    ssm_->RequestSessionFocus(2, false, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 2);
+
+    ssm_->RequestSessionUnfocus(2, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 1);
+    ssm_->RequestSessionUnfocus(1, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 0);
+   
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: RequestFocusClient
+ * @tc.desc: RequestFocusClient
+ * @tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerTest5, RequestFocusClient01, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "RequestFocusTest1";
+    info.bundleName_ = "RequestFocusTest1";
+    sptr<SceneSession> scensession = nullptr;
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(property, nullptr);
+    property->SetFocusable(false);
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_ = property;
+    sceneSession->persistentId_ = 1;
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_ACTIVE;
+    sceneSession->SetZorder(1);
+    
+    SessionInfo info2;
+    info2.abilityName_ = "RequestFocusTest2";
+    info2.bundleName_ = "RequestFocusTest2";
+    sptr<SceneSession> scensession2 = nullptr;
+    sptr<WindowSessionProperty> property2 = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(property2, nullptr);
+    property2->SetFocusable(false);
+    property2->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info2, nullptr);
+    ASSERT_NE(sceneSession2, nullptr);
+    sceneSession2->property_ = property2;
+    sceneSession2->persistentId_ = 2;
+    sceneSession2->isVisible_ = true;
+    sceneSession2->state_ = SessionState::STATE_ACTIVE;
+    sceneSession2->SetZorder(2);
+
+    SessionInfo info3;
+    info3.abilityName_ = "RequestFocusTest3";
+    info3.bundleName_ = "RequestFocusTest3";
+    sptr<SceneSession> scensession3 = nullptr;
+    sptr<WindowSessionProperty> property3 = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(property3, nullptr);
+    property3->SetFocusable(false);
+    property3->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession3 = new (std::nothrow) SceneSession(info3, nullptr);
+    ASSERT_NE(sceneSession3, nullptr);
+    sceneSession3->property_ = property3;
+    sceneSession3->persistentId_ = 3;
+    sceneSession3->isVisible_ = true;
+    sceneSession3->state_ = SessionState::STATE_ACTIVE;
+    sceneSession3->SetZorder(3);
+    sceneSession3->blockingFocus_ = true;
+
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+    ssm_->sceneSessionMap_.insert({sceneSession3->GetPersistentId(), sceneSession3});
+    
+    FocusChangeReason reason = FocusChangeReason::CLIENT_REQUEST;
+    ssm_->RequestSessionFocus(1, false, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 1);
+    ssm_->RequestSessionFocus(3, false, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 3);
+    ssm_->RequestSessionFocus(2, false, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 2);
+
+    auto ret = ssm_->RequestSessionUnfocus(3, reason);
+    ASSERT_EQ(WSError::WS_DO_NOTHING, ret);
+    ssm_->RequestSessionUnfocus(2, reason);
+    ASSERT_EQ(ssm_->focusedSessionId_, 1);
+   
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
  * @tc.name: SetShiftFocusListener
  * @tc.desc: SetShiftFocusListener
  * @tc.type: FUNC
