@@ -429,6 +429,11 @@ public:
         const std::vector<std::string>& bundleNameList) override;
 
     /*
+     * Window Snapshot
+     */
+    WMError ReleaseForegroundSessionScreenLock() override;
+
+    /*
      * Multi instance
      */
     int32_t GetMaxInstanceCount(const std::string& bundleName);
