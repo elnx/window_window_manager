@@ -35,7 +35,6 @@ private:
     std::shared_ptr<Media::PixelMap> mPixelMap = std::make_shared<Media::PixelMap>();
 };
 
-constexpr const char* UNDERLINE_SEPARATOR = "_";
 constexpr const char* IMAGE_SUFFIX = ".jpg";
 
 static sptr<ScenePersistence> scenePersistence = new ScenePersistence("testBundleName", 1423);
