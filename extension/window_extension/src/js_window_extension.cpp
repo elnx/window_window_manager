@@ -215,8 +215,9 @@ sptr<IRemoteObject> JsWindowExtension::OnConnect(const AAFwk::Want& want)
     napi_env env = jsRuntime_.GetNapiEnv();
     std::unique_ptr<AbilityRuntime::NapiAsyncTask::CompleteCallback> complete =
         std::make_unique<AbilityRuntime::NapiAsyncTask::CompleteCallback>(
-        [env] (napi_env env, AbilityRuntime::NapiAsyncTask& task, int32_t status) {
-            napi_value napiWant = OHOS::AppExecFwk::WrapWant(env, want);
+        [=] (napi_env env, AbilityRuntime::NapiAsyncTask& task, int32_t status) {
+            napi_env napiEnv = jsRuntime_.GetNapiEnv();
+            napi_value napiWant = OHOS::AppExecFwk::WrapWant(napiEnv, want);
             napi_value argv[] = { napiWant };
             CallJsMethod("onConnect", argv, AbilityRuntime::ArraySize(argv));
         }
@@ -298,10 +299,10 @@ void JsWindowExtension::OnStart(const AAFwk::Want& want, sptr<AAFwk::SessionInfo
 void JsWindowExtension::OnWindowCreated() const
 {
     napi_env env = jsRuntime_.GetNapiEnv();
-    auto window = stub_->GetWindow();
     std::unique_ptr<AbilityRuntime::NapiAsyncTask::CompleteCallback> complete =
         std::make_unique<AbilityRuntime::NapiAsyncTask::CompleteCallback>(
-        [window] (napi_env env, AbilityRuntime::NapiAsyncTask& task, int32_t status) {
+        [=] (napi_env env, AbilityRuntime::NapiAsyncTask& task, int32_t status) {
+            auto window = stub_->GetWindow();
             if (window == nullptr) {
                 WLOGFE("get window failed");
                 return;
