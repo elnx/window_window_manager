@@ -52,9 +52,9 @@ ohos_shared_library("extensionwindow") {
     ":extension_window_js",
   ]
 
-  external_deps = [ 
+  external_deps = [
+    "ets_runtime:libark_jsruntime",
     "napi:ace_napi",
-    "ets_runtime:libark_jsruntime"
   ]
 
   relative_install_dir = "module/application"
@@ -103,17 +103,17 @@ ohos_shared_library("extensionwindow_napi") {
   ]
 
   external_deps = [
+    "ability_runtime:ability_manager",
     "ability_runtime:runtime",
     "ace_engine:ace_uicontent",
+    "bundle_framework:appexecfwk_base",
     "c_utils:utils",
+    "ets_runtime:libark_jsruntime",
     "eventhandler:libeventhandler",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
-    "napi:ace_napi",
-    "ets_runtime:libark_jsruntime",
-    "bundle_framework:appexecfwk_base",
-    "ability_runtime:ability_manager",
     "ipc:ipc_core",
+    "napi:ace_napi",
   ]
 
   innerapi_tags = [ "platformsdk" ]

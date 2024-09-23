@@ -51,9 +51,9 @@ ohos_shared_library("windowstage") {
     ":window_stage_js",
   ]
 
-  external_deps = [ 
+  external_deps = [
+    "ets_runtime:libark_jsruntime",
     "napi:ace_napi",
-    "ets_runtime:libark_jsruntime" 
   ]
 
   relative_install_dir = "module/application"

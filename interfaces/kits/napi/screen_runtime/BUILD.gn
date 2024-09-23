@@ -49,12 +49,12 @@ ohos_shared_library("screen_napi") {
   external_deps = [
     "ability_runtime:runtime",
     "c_utils:utils",
+    "graphic_2d:librender_service_base",
     "graphic_surface:surface",  # use for SurfaceUtils
     "hilog:libhilog",
     "hitrace:hitrace_meter",
-    "napi:ace_napi",
-    "graphic_2d:librender_service_base",
     "ipc:ipc_core",
+    "napi:ace_napi",
   ]
 
   defines = []

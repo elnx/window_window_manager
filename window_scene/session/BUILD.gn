@@ -82,6 +82,9 @@ ohos_shared_library("scene_session") {
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "ffrt:libffrt",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
@@ -90,10 +93,7 @@ ohos_shared_library("scene_session") {
     "init:libbegetutil",
     "input:libmmi-client",
     "ipc:ipc_single",
-    "graphic_2d:2d_graphics",
-    "graphic_2d:libcomposer",
     "samgr:samgr_proxy",
-    "graphic_2d:librender_service_base",
   ]
   if (!(host_os == "linux" && host_cpu == "arm64")) {
     external_deps += [ "preferences:native_preferences" ]
@@ -177,19 +177,19 @@ ohos_shared_library("screen_session") {
 
   external_deps = [
     "c_utils:utils",
+    "eventhandler:libeventhandler",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hicollie:libhicollie",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
     "hitrace:hitrace_meter",
-    "init:libbegetutil",
-    "graphic_2d:2d_graphics",
     "image_framework:image_native",
-    "skia:skia_canvaskit",
-    "eventhandler:libeventhandler",
-    "graphic_2d:libcomposer",
-    "graphic_2d:librender_service_base",
+    "init:libbegetutil",
     "ipc:ipc_core",
+    "skia:skia_canvaskit",
   ]
   public_external_deps = [
     "ability_base:base",
