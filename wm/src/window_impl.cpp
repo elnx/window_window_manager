@@ -2738,7 +2738,12 @@ void WindowImpl::HandleBackKeyPressedEvent(const std::shared_ptr<MMI::KeyEvent>&
 
 void WindowImpl::PerformBack()
 {
-    auto task = [this]() {
+    auto task = [weakThis = wptr(this)]() {
+        auto res = weakThis.promote();
+        if (!res) {
+            TLOGE(WmsLogTag::WMS_IMMS, "res is null");
+            return {};
+        }
         if (!WindowHelper::IsMainWindow(property_->GetWindowType())) {
             WLOGD("it is not a main window");
             return;
