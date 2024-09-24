@@ -4742,6 +4742,10 @@ void ScreenSessionManager::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
         TLOGI(WmsLogTag::DMS, "Agents is empty");
         return;
     }
+    {
+        std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
+        lastDisplayMode_ = displayMode;
+    }
     for (auto& agent : agents) {
         int32_t agentPid = dmAgentContainer_.GetAgentPid(agent);
         if (!IsFreezed(agentPid,
@@ -5421,8 +5425,8 @@ void ScreenSessionManager::NotifyUnfreezedAgents(const int32_t& pid, const std::
             if (agentType == DisplayManagerAgentType::DISPLAY_EVENT_LISTENER) {
                 agent->OnDisplayChange(screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_UNFREEZED);
             } else if (agentType == DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER) {
-                FoldDisplayMode displayMode = GetFoldDisplayMode();
-                agent->NotifyDisplayModeChanged(displayMode);
+                std::lock_guard<std::mutex> lock(lastStatusUpdateMutex_);
+                agent->NotifyDisplayModeChanged(lastDisplayMode_);
             } else if (agentType == DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER) {
                 FoldStatus foldStatus = GetFoldStatus();
                 agent->NotifyFoldStatusChanged(foldStatus);
