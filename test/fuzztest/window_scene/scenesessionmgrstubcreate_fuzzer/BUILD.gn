@@ -23,6 +23,7 @@ ohos_fuzztest("SceneSessionMgrStubCreateFuzzTest") {
   module_out_path = module_output_path
 
   include_dirs = [
+    "${window_base_path}/animation/window_animation/include",
     "${window_base_path}/window_scene",
     "${window_base_path}/window_scene/session_manager/include",
     "${window_base_path}/window_scene/session_manager/include/zidl",

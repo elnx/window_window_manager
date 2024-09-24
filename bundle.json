@@ -116,6 +116,21 @@
         "inner_kits": [
           {
             "type": "so",
+            "name": "//foundation/window/window_manager/animation/window_animation:window_animation",
+            "header": {
+            "header_files": [
+                "rs_iwindow_animation_controller.h",
+                "rs_iwindow_animation_finished_callback.h",
+                "rs_window_animation_finished_callback_stub.h",
+                "rs_window_animation_finished_callback.h",
+                "rs_window_animation_stub.h",
+                "rs_window_animation_target.h"
+              ],
+              "header_base": "//foundation/window/window_manager/animation/window_animation/include"
+            }
+          },
+          {
+            "type": "so",
             "name": "//foundation/window/window_manager/wm:libwm",
             "header": {
               "header_files": [
@@ -398,16 +413,17 @@
           }
         ],
         "test": [
-          "//foundation/window/window_manager/dm:test",
-          "//foundation/window/window_manager/dm_lite:test",
-          "//foundation/window/window_manager/dmserver:test",
-          "//foundation/window/window_manager/snapshot:test",
-          "//foundation/window/window_manager/utils:test",
-          "//foundation/window/window_manager/wm:test",
-          "//foundation/window/window_manager/wmserver:test",
-          "//foundation/window/window_manager/test:test",
-          "//foundation/window/window_manager/extension/window_extension:test",
-          "//foundation/window/window_manager/window_scene:test"
+            "//foundation/window/window_manager/animation/window_animation/test:test",
+            "//foundation/window/window_manager/dm:test",
+            "//foundation/window/window_manager/dm_lite:test",
+            "//foundation/window/window_manager/dmserver:test",
+            "//foundation/window/window_manager/extension/window_extension:test",
+            "//foundation/window/window_manager/snapshot:test",
+            "//foundation/window/window_manager/test:test",
+            "//foundation/window/window_manager/utils:test",
+            "//foundation/window/window_manager/wm:test",
+            "//foundation/window/window_manager/wmserver:test",
+            "//foundation/window/window_manager/window_scene:test"
         ]
       }
     }

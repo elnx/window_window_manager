@@ -35,6 +35,7 @@ ohos_fuzztest("SessionStageStubUpdateFuzzTest") {
   ]
   sources = [ "sessionstagestubupdate_fuzzer.cpp" ]
   deps = [
+    "${window_base_path}/animation/window_animation:window_animation",
     "${window_base_path}/dm:libdm",
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/utils:libwmutil_base",

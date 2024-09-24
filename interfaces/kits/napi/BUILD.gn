@@ -15,6 +15,7 @@ import("//build/ohos.gni")
 
 group("napi_packages") {
   deps = [
+    "animation/window_animation_manager:windowanimationmanager_napi",
     "display_runtime:display_napi",
     "embeddable_window_stage:embeddablewindowstage_kit",
     "extension_window:extensionwindow_napi",

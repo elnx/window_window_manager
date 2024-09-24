@@ -31,6 +31,7 @@ ohos_shared_library("libintention_event") {
   sources = [ "src/intention_event_manager.cpp" ]
 
   deps = [
+    "${window_base_path}/animation/window_animation:window_animation",
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/utils:libwmutil_base",
     "../common:window_scene_common",
@@ -47,7 +48,6 @@ ohos_shared_library("libintention_event") {
     "ffrt:libffrt",
     "graphic_2d:libcomposer",
     "graphic_2d:librender_service_client",
-    "graphic_2d:window_animation",
     "hicollie:libhicollie",
     "hilog:libhilog",
     "hisysevent:libhisysevent",

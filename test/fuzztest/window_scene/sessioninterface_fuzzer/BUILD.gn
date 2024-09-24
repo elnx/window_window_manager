@@ -37,6 +37,7 @@ ohos_fuzztest("SessionInterfaceFuzzTest") {
   ]
   sources = [ "sessioninterface_fuzzer.cpp" ]
   deps = [
+    "${window_base_path}/animation/window_animation:window_animation",
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/utils:libwmutil_base",
     "${window_base_path}/window_scene/common:window_scene_common",
