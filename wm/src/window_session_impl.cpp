@@ -1969,7 +1969,22 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SubscribeContainerModalButtonsRectChange([vpr, this](Rect& decorRect, Rect& titleButtonLeftRect) {
+<<<<<<< HEAD
+        uiContent->SubscribeContainerModalButtonsRectChange(
+            [vpr, weak = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
+=======
+<<<<<<< HEAD
+        uiContent->SubscribeContainerModalButtonsRectChange(
+            [vpr, weak = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
+=======
+        uiContent->SubscribeContainerModalButtonsRectChange([vpr, weak = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
+>>>>>>> fb3a1ddf186a9f3cc68eeb9c16dd6af2b860478f
+>>>>>>> af906be6c0d629a4adcf5820c44327ec8d88c024
+            auto window = weak.promote();
+            if (!window) {
+                TLOGE(WmsLogTag::WMS_LAYOUT, "window is null");
+                return;
+            }
             TitleButtonRect titleButtonRect;
             titleButtonRect.posX_ = static_cast<int32_t>(decorRect.width_) -
                 static_cast<int32_t>(titleButtonLeftRect.width_) - titleButtonLeftRect.posX_;
