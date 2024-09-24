@@ -2738,12 +2738,17 @@ void WindowImpl::HandleBackKeyPressedEvent(const std::shared_ptr<MMI::KeyEvent>&
 
 void WindowImpl::PerformBack()
 {
-    auto task = [this]() {
-        if (!WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    auto task = [weak = wptr(this)]() {
+        auto window = weak.promote();
+        if (!window) {
+            TLOGE(WmsLogTag::WMS_IMMS, "res is null");
+            return;
+        }
+        if (!WindowHelper::IsMainWindow(window->property_->GetWindowType())) {
             WLOGD("it is not a main window");
             return;
         }
-        auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context_);
+        auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(window->context_);
         if (abilityContext == nullptr) {
             WLOGFE("abilityContext is null");
             return;
@@ -2753,18 +2758,18 @@ void WindowImpl::PerformBack()
         if (ret == ERR_OK && needMoveToBackground) {
             abilityContext->MoveAbilityToBackground();
             WLOGD("id: %{public}u closed, to move Ability: %{public}u",
-                  property_->GetWindowId(), needMoveToBackground);
+                  window->property_->GetWindowId(), needMoveToBackground);
             return;
         }
         // TerminateAbility will invoke last ability, CloseAbility will not.
-        bool shouldTerminateAbility = WindowHelper::IsFullScreenWindow(property_->GetWindowMode());
+        bool shouldTerminateAbility = WindowHelper::IsFullScreenWindow(window->property_->GetWindowMode());
         if (shouldTerminateAbility) {
             abilityContext->TerminateSelf();
         } else {
             abilityContext->CloseAbility();
         }
         WLOGD("id: %{public}u closed, to kill Ability: %{public}u",
-              property_->GetWindowId(), static_cast<uint32_t>(shouldTerminateAbility));
+              window->property_->GetWindowId(), static_cast<uint32_t>(shouldTerminateAbility));
     };
     handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
     handler_->PostTask(task, "WindowImpl::PerformBack");
