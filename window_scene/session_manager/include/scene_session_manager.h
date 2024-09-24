@@ -20,7 +20,6 @@
 #include <unordered_map>
 #include <mutex>
 #include <shared_mutex>
-
 #include "mission_snapshot.h"
 #include "transaction/rs_interfaces.h"
 
