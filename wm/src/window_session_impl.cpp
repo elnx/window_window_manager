@@ -1870,8 +1870,12 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (auto uiContent = GetUIContentSharedPtr()) {
+<<<<<<< HEAD
         uiContent->SubscribeContainerModalButtonsRectChange(
             [vpr, weak = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
+=======
+        uiContent->SubscribeContainerModalButtonsRectChange([vpr, weak = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
+>>>>>>> fb3a1ddf186a9f3cc68eeb9c16dd6af2b860478f
             auto window = weak.promote();
             if (!window) {
                 TLOGE(WmsLogTag::WMS_LAYOUT, "window is null");
