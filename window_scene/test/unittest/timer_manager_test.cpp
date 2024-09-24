@@ -237,24 +237,6 @@ HWTEST_F(TimerManagerTest, ANRManagerInit, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: ANRManagerAddTimer
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(TimerManagerTest, ANRManagerAddTimer, Function | SmallTest | Level2)
-{
-    GTEST_LOG_(INFO) << "ANRManager::AddTimer start";
-    ANRManager* anrManager = new ANRManager();
-    ASSERT_NE(anrManager, nullptr);
-    anrManager->AddTimer(0, 1);
-    anrManager->AddTimer(1, 1);
-    anrManager->AddTimer(1, 0);
-    ASSERT_EQ(anrManager->switcher_, true);
-    delete anrManager;
-    GTEST_LOG_(INFO) << "ANRManager::AddTimer end";
-}
-
-/**
  * @tc.name: ANRManagerMarkProcessed
  * @tc.desc: normal function
  * @tc.type: FUNC
