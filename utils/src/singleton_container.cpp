@@ -35,6 +35,7 @@ SingletonContainer::~SingletonContainer()
                 continue;
             }
 
+            auto tempId = it->first;
             if (dependencySetMap.find(it->first) != dependencySetMap.end()) {
                 for (auto mid : dependencySetMap[it->first]) {
                     singletonMap[mid].refCount--;
@@ -43,7 +44,7 @@ SingletonContainer::~SingletonContainer()
             }
 
             for (const auto &[k, v] : stringMap) {
-                if (v == it->first) {
+                if (v == tempId) {
                     WLOGFD("remove %{public}s", k.c_str());
                     break;
                 }
