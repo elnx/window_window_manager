@@ -7413,7 +7413,7 @@ bool SceneSessionManager::GetSessionRSVisible(const sptr<Session>& session,
     const std::vector<std::pair<uint64_t, WindowVisibilityState>>& currVisibleData)
 {
     bool sessionRSVisible = false;
-    for (const auto& elem : currVisibleData) {
+    for (const auto& [surfaceId, visibleState] : currVisibleData) {
         uint64_t surfaceId = elem.first;
         WindowVisibilityState visibleState = elem.second;
         bool isVisible = visibleState < WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
