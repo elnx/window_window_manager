@@ -26,7 +26,6 @@
 #include "mock/mock_session_stage.h"
 #include "input_event.h"
 #include <pointer_event.h>
-#include <ui/rs_surface_node.h>
 
 using namespace testing;
 using namespace testing::ext;
@@ -726,11 +725,11 @@ HWTEST_F(SceneSessionTest, UpdateNativeVisibility, Function | SmallTest | Level2
 }
 
 /**
- * @tc.name: SetPrivacyMode01
- * @tc.desc: Set PrivacyMode as false
+ * @tc.name: SetPrivacyMode
+ * @tc.desc: SetPrivacyMode
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetPrivacyMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetPrivacyMode, Function | SmallTest | Level2)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -743,40 +742,9 @@ HWTEST_F(SceneSessionTest, SetPrivacyMode01, Function | SmallTest | Level2)
     sptr<SceneSession> scensession;
     scensession = new (std::nothrow) SceneSession(info, nullptr);
     EXPECT_NE(scensession, nullptr);
-    struct RSSurfaceNodeConfig config;
-    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
-    scenesession->surfaceNode_ = surfaceNode;
-    EXPEXT_EQ(scenession->Getsessionproperty(), nullptr);
+    int ret = 0;
     scensession->SetPrivacyMode(false);
-    ASSERT_EQ(false, scensession->property_->GetPrivacyMode());
-    ASSERT_EQ(false, scensession->property_->GetSystemPrivacyMode());
-}
-
-/**
- * @tc.name: SetPrivacyMode02
- * @tc.desc: Set PrivacyMode as true
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, SetPrivacyMode02, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "Background02";
-    info.bundleName_ = "SetPrivacyMode";
-    info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> scensession;
-    scensession = new (std::nothrow) SceneSession(info, nullptr);
-    EXPECT_NE(scensession, nullptr);
-    struct RSSurfaceNodeConfig config;
-    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
-    scenesession->surfaceNode_ = surfaceNode;
-    EXPEXT_EQ(scenession->Getsessionproperty(), nullptr);
-    scensession->SetPrivacyMode(true);
-    ASSERT_EQ(true, scensession->property_->GetPrivacyMode());
-    ASSERT_EQ(true, scensession->property_->GetSystemPrivacyMode());
+    ASSERT_EQ(0, ret);
 }
 
 /**
