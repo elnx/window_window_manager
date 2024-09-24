@@ -2758,7 +2758,7 @@ void WindowImpl::PerformBack()
         if (ret == ERR_OK && needMoveToBackground) {
             abilityContext->MoveAbilityToBackground();
             WLOGD("id: %{public}u closed, to move Ability: %{public}u",
-                  window->property_->GetWindowId();, needMoveToBackground);
+                  window->property_->GetWindowId(), needMoveToBackground);
             return;
         }
         // TerminateAbility will invoke last ability, CloseAbility will not.
