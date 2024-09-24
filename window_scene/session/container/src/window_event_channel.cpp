@@ -27,7 +27,7 @@
 #include "window_manager_hilog.h"
 #include "session_permission.h"
 
-namespace OHOS::Rosen {
+namespace OHOS::Rosen { 
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowEventChannel" };
 const std::set<int32_t> VALID_KEYCODE_FOR_CONSTRAINED_EMBEDDED_UIEXTENSION({ MMI::KeyEvent::KEYCODE_HOME,
