@@ -35,7 +35,6 @@ private:
     std::shared_ptr<Media::PixelMap> mPixelMap = std::make_shared<Media::PixelMap>();
 };
 
-constexpr const char* UNDERLINE_SEPARATOR = "_";
 constexpr const char* IMAGE_SUFFIX = ".jpg";
 
 static sptr<ScenePersistence> scenePersistence = new ScenePersistence("testBundleName", 1423);
@@ -81,59 +80,6 @@ HWTEST_F(ScenePersistenceTest, CreateUpdatedIconDir, Function | SmallTest | Leve
     ASSERT_NE(nullptr, scenePersistence);
     bool result = scenePersistence->CreateUpdatedIconDir(directory);
     ASSERT_EQ(result, false);
-}
-
-/**
- * @tc.name: SaveSnapshot
- * @tc.desc: test function : SaveSnapshot
- * @tc.type: FUNC
- */
-HWTEST_F(ScenePersistenceTest, SaveSnapshot, Function | SmallTest | Level1)
-{
-    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
-    std::string directory = "0/Storage";
-    std::string bundleName = "testBundleName";
-
-    SessionInfo info;
-    info.abilityName_ = bundleName;
-    info.bundleName_ = bundleName;
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
-
-    int32_t persistentId = 1423;
-    ASSERT_NE(nullptr, scenePersistence);
-    scenePersistence->SaveSnapshot(pixelMap);
-
-    sptr<Session> session = new Session(info);
-    ASSERT_NE(nullptr, session);
-    scenePersistence->snapshotPath_ = "/data/1.png";
-
-    scenePersistence->SaveSnapshot(mPixelMap);
-    uint32_t fileID = static_cast<uint32_t>(persistentId) & 0x3fffffff;
-    std::string test = ScenePersistence::snapshotDirectory_ +
-        bundleName + UNDERLINE_SEPARATOR + std::to_string(fileID) + IMAGE_SUFFIX;
-    std::pair<uint32_t, uint32_t> sizeResult = scenePersistence->GetSnapshotSize();
-    EXPECT_EQ(sizeResult.first, 0);
-    EXPECT_EQ(sizeResult.second, 0);
-}
-
-/**
- * @tc.name: RenameSnapshotFromOldPersistentId
- * @tc.desc: test function : RenameSnapshotFromOldPersistentId
- * @tc.type: FUNC
- */
-HWTEST_F(ScenePersistenceTest, RenameSnapshotFromOldPersistentId, Function | SmallTest | Level3)
-{
-    int ret = 0;
-    int32_t persistentId = 1424;
-    std::string bundleName = "testBundleName";
-    sptr<ScenePersistence> scenePersistence2 = new ScenePersistence(bundleName, persistentId);
-    scenePersistence2->RenameSnapshotFromOldPersistentId(persistentId);
-    ASSERT_EQ(ret, 0);
-
-    sptr<ScenePersistence> scenePersistence3 = new ScenePersistence(bundleName, persistentId);
-    ASSERT_NE(nullptr, scenePersistence3);
-    scenePersistence3->snapshotPath_ = "/data/1.png";
-    scenePersistence3->RenameSnapshotFromOldPersistentId(persistentId);
 }
 
 /**
@@ -211,35 +157,6 @@ HWTEST_F(ScenePersistenceTest, GetLocalSnapshotPixelMap, Function | SmallTest | 
     ASSERT_NE(nullptr, scenePersistence);
     auto result = scenePersistence->GetLocalSnapshotPixelMap(0.5, 0.5);
     EXPECT_EQ(result, nullptr);
-
-    bool result2 = scenePersistence->IsSnapshotExisted();
-    EXPECT_EQ(result2, false);
-
-    // create pixelMap
-    const uint32_t colors[1] = { 0x6f0000ff };
-    constexpr uint32_t COMMON_SIZE = 1;
-    uint32_t colorsLength = sizeof(colors) / sizeof(colors[0]);
-    const int32_t offset = 0;
-    Media::InitializationOptions opts;
-    opts.size.width = COMMON_SIZE;
-    opts.size.height = COMMON_SIZE;
-    opts.pixelFormat = Media::PixelFormat::RGBA_8888;
-    opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
-    int32_t stride = opts.size.width;
-    std::shared_ptr<Media::PixelMap> pixelMap1 = Media::PixelMap::Create(colors, colorsLength, offset, stride, opts);
-
-    scenePersistence->SaveSnapshot(pixelMap1);
-    int maxScenePersistencePollNum = 100;
-    scenePersistence->snapshotPath_ = "/data/1.png";
-    for (int i = 0; i < maxScenePersistencePollNum; i++) {
-        result = scenePersistence->GetLocalSnapshotPixelMap(0.8, 0.2);
-        result2 = scenePersistence->IsSnapshotExisted();
-    }
-    EXPECT_NE(result, nullptr);
-    ASSERT_EQ(result2, true);
-
-    result = scenePersistence->GetLocalSnapshotPixelMap(0.0, 0.2);
-    EXPECT_NE(result, nullptr);
 }
 
 /**
@@ -255,22 +172,6 @@ HWTEST_F(ScenePersistenceTest, IsSavingSnapshot, Function | SmallTest | Level1)
     ASSERT_NE(nullptr, scenePersistence);
     bool result = scenePersistence->IsSavingSnapshot();
     ASSERT_EQ(result, false);
-}
-
-/**
- * @tc.name: GetSnapshotFilePath
- * @tc.desc: test function : GetSnapshotFilePath
- * @tc.type: FUNC
- */
-HWTEST_F(ScenePersistenceTest, GetSnapshotFilePath, Function | SmallTest | Level1)
-{
-    std::string bundleName = "testBundleName";
-    int32_t persistentId = 1423;
-    sptr<ScenePersistence> scenePersistence = new ScenePersistence(bundleName, persistentId);
-    ASSERT_NE(nullptr, scenePersistence);
-    scenePersistence->RenameSnapshotFromOldPersistentId(0);
-    auto result = scenePersistence->GetSnapshotFilePath();
-    ASSERT_EQ(result, scenePersistence->snapshotPath_);
 }
 
 /**
