@@ -7414,8 +7414,6 @@ bool SceneSessionManager::GetSessionRSVisible(const sptr<Session>& session,
 {
     bool sessionRSVisible = false;
     for (const auto& [surfaceId, visibleState] : currVisibleData) {
-        uint64_t surfaceId = elem.first;
-        WindowVisibilityState visibleState = elem.second;
         bool isVisible = visibleState < WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION;
         sptr<SceneSession> visibilitySession = SelectSesssionFromMap(surfaceId);
         if (visibilitySession == nullptr) {
