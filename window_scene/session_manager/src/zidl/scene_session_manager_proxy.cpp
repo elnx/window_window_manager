@@ -13,7 +13,6 @@
  * limitations under the License.
  */
 
-#define SUPPORT_SCREEN //mission_snapshot.h
 #include "session_manager/include/zidl/scene_session_manager_proxy.h"
 
 #include <ipc_types.h>
