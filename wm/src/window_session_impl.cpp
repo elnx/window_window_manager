@@ -1969,7 +1969,7 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
             [vpr, weak = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
             auto window = weak.promote();
             if (!window) {
-                TLOGE(WmsLogTag::WMS_LAYOUT, "window is null");
+                TLOGNE(WmsLogTag::WMS_LAYOUT, "window is null");
                 return;
             }
             TitleButtonRect titleButtonRect;
