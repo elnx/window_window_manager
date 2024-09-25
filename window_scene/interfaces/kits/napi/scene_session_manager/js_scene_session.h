@@ -108,7 +108,7 @@ private:
     static napi_value CloseKeyboardSyncTransaction(napi_env env, napi_callback_info info);
     static napi_value NotifyTargetScreenWidthAndHeight(napi_env env, napi_callback_info info);
     static napi_value SetScale(napi_env env, napi_callback_info info);
-    static napi_value SetWindowLastSafeRect(napi_env env, napi_callback_info info);
+    static napi_value SetLastWindowRect(napi_env env, napi_callback_info info);
     static napi_value SetMovable(napi_env env, napi_callback_info info);
     static napi_value SetSplitButtonVisible(napi_env env, napi_callback_info info);
     static napi_value RequestHideKeyboard(napi_env env, napi_callback_info info);
@@ -162,7 +162,7 @@ private:
     napi_value OnCloseKeyboardSyncTransaction(napi_env env, napi_callback_info info);
     napi_value OnNotifyTargetScreenWidthAndHeight(napi_env env, napi_callback_info info);
     napi_value OnSetScale(napi_env env, napi_callback_info info);
-    napi_value OnSetWindowLastSafeRect(napi_env env, napi_callback_info info);
+    napi_value OnSetLastWindowRect(napi_env env, napi_callback_info info);
     napi_value OnSetMovable(napi_env env, napi_callback_info info);
     napi_value OnSetSplitButtonVisible(napi_env env, napi_callback_info info);
     napi_value OnRequestHideKeyboard(napi_env env, napi_callback_info info);
