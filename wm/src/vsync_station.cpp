@@ -17,7 +17,6 @@
 
 #include <functional>
 
-#include <hitrace_meter.h>
 #include <transaction/rs_interfaces.h>
 #include <ui/rs_ui_display_soloist.h>
 
@@ -37,7 +36,7 @@ constexpr int64_t VSYNC_TIME_OUT_MILLISECONDS = 600;
 VsyncStation::VsyncStation(NodeId nodeId, const std::shared_ptr<AppExecFwk::EventHandler>& vsyncHandler)
     : nodeId_(nodeId),
       vsyncHandler_(vsyncHandler),
-      vsyncTimeoutTaskName_(VSYNC_TIME_OUT_TASK + std::to_string(nodeId)),
+      vsyncTimeoutTaskName_(VSYNC_TIME_OUT_TASK + std::to_string(nodeId_)),
       frameRateLinker_(RSFrameRateLinker::Create())
 {
     if (!vsyncHandler_) {
@@ -55,16 +54,7 @@ VsyncStation::VsyncStation(NodeId nodeId, const std::shared_ptr<AppExecFwk::Even
 
 VsyncStation::~VsyncStation()
 {
-    TLOGI(WmsLogTag::WMS_MAIN, "id %{public}" PRIu64 " destructed", nodeId_);
-}
-
-void VsyncStation::Destroy()
-{
     TLOGI(WmsLogTag::WMS_MAIN, "id %{public}" PRIu64 " destroyed", nodeId_);
-    std::lock_guard<std::mutex> lock(mutex_);
-    destroyed_ = true;
-    receiver_.reset();
-    frameRateLinker_.reset();
 }
 
 bool VsyncStation::IsVsyncReceiverCreated()
@@ -80,10 +70,6 @@ std::shared_ptr<VSyncReceiver> VsyncStation::GetOrCreateVsyncReceiver()
 
 std::shared_ptr<VSyncReceiver> VsyncStation::GetOrCreateVsyncReceiverLocked()
 {
-    if (destroyed_) {
-        TLOGW(WmsLogTag::WMS_MAIN, "VsyncStation has been destroyed");
-        return nullptr;
-    }
     if (receiver_ == nullptr) {
         auto& rsClient = RSInterfaces::GetInstance();
         auto receiver = rsClient.CreateVSyncReceiver("WM_" + std::to_string(::getprocpid()), frameRateLinker_->GetId(),
@@ -109,7 +95,6 @@ __attribute__((no_sanitize("cfi"))) void VsyncStation::RequestVsync(
     std::shared_ptr<VSyncReceiver> receiver;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        // check if receiver is ready
         receiver = GetOrCreateVsyncReceiverLocked();
         if (receiver == nullptr) {
             return;
@@ -131,7 +116,7 @@ __attribute__((no_sanitize("cfi"))) void VsyncStation::RequestVsync(
 
         // post timeout task for a new vsync
         vsyncHandler_->RemoveTask(vsyncTimeoutTaskName_);
-        auto task = [weakThis = weak_from_this()] {
+        auto task = [weakThis = std::weak_ptr<VsyncStation>(shared_from_this())] {
             if (auto sp = weakThis.lock()) {
                 sp->OnVsyncTimeOut();
             }
@@ -140,7 +125,7 @@ __attribute__((no_sanitize("cfi"))) void VsyncStation::RequestVsync(
     }
 
     WindowFrameTraceImpl::GetInstance()->VsyncStartFrameTrace();
-    auto task = [weakThis = weak_from_this()]
+    auto task = [weakThis = std::weak_ptr<VsyncStation>(shared_from_this())]
         (int64_t timestamp, int64_t frameCount, void* client) {
         if (auto sp = weakThis.lock()) {
             sp->VsyncCallbackInner(timestamp, frameCount);
@@ -170,8 +155,6 @@ void VsyncStation::RemoveCallback()
 
 void VsyncStation::VsyncCallbackInner(int64_t timestamp, int64_t frameCount)
 {
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
-        "OnVsyncCallback %" PRId64 ":%" PRId64, timestamp, frameCount);
     Callbacks vsyncCallbacks;
     {
         std::lock_guard<std::mutex> lock(mutex_);
@@ -198,58 +181,34 @@ void VsyncStation::OnVsyncTimeOut()
     hasRequestedVsync_ = false;
 }
 
-std::shared_ptr<RSFrameRateLinker> VsyncStation::GetFrameRateLinker()
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (destroyed_) {
-        TLOGW(WmsLogTag::WMS_MAIN, "VsyncStation has been destroyed");
-        return nullptr;
-    }
-    return frameRateLinker_;
-}
-
 FrameRateLinkerId VsyncStation::GetFrameRateLinkerId()
 {
-    if (auto frameRateLinker = GetFrameRateLinker()) {
-        return frameRateLinker->GetId();
-    }
-    return 0;
+    return frameRateLinker_->GetId();
 }
 
 void VsyncStation::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType)
 {
-    if (auto frameRateLinker = GetFrameRateLinker()) {
-        if (frameRateLinker->IsEnable()) {
-            TLOGD(WmsLogTag::WMS_MAIN, "rate %{public}d, linkerId %{public}" PRIu64, rate, frameRateLinker->GetId());
-            FrameRateRange range = {0, RANGE_MAX_REFRESHRATE, rate, rateType};
-            frameRateLinker->UpdateFrameRateRange(range, animatorExpectedFrameRate);
-        }
+    if (frameRateLinker_->IsEnable()) {
+        TLOGD(WmsLogTag::WMS_MAIN, "rate %{public}d, linkerId %{public}" PRIu64, rate, frameRateLinker_->GetId());
+        FrameRateRange range = {0, RANGE_MAX_REFRESHRATE, rate, rateType};
+        frameRateLinker_->UpdateFrameRateRange(range, animatorExpectedFrameRate);
     }
 }
 
 void VsyncStation::SetFrameRateLinkerEnable(bool enabled)
 {
-    if (auto frameRateLinker = GetFrameRateLinker()) {
-        if (!enabled) {
-            FrameRateRange range = {0, RANGE_MAX_REFRESHRATE, 0};
-            TLOGI(WmsLogTag::WMS_MAIN, "rate %{public}d, linkerId %{public}" PRIu64,
-                range.preferred_, frameRateLinker->GetId());
-            frameRateLinker->UpdateFrameRateRange(range);
-            frameRateLinker->UpdateFrameRateRangeImme(range);
-        }
-        frameRateLinker->SetEnable(enabled);
+    if (!enabled) {
+        FrameRateRange range = {0, RANGE_MAX_REFRESHRATE, 0};
+        TLOGI(WmsLogTag::WMS_MAIN, "rate %{public}d, linkerId %{public}" PRIu64,
+            range.preferred_, frameRateLinker_->GetId());
+        frameRateLinker_->UpdateFrameRateRange(range);
+        frameRateLinker_->UpdateFrameRateRangeImme(range);
     }
+    frameRateLinker_->SetEnable(enabled);
 }
 
 void VsyncStation::SetDisplaySoloistFrameRateLinkerEnable(bool enabled)
 {
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (destroyed_) {
-            TLOGW(WmsLogTag::WMS_MAIN, "VsyncStation has been destroyed");
-            return;
-        }
-    }
     RSDisplaySoloistManager& soloistManager = RSDisplaySoloistManager::GetInstance();
     soloistManager.SetMainFrameRateLinkerEnable(enabled);
 }

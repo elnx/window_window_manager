@@ -27,6 +27,7 @@ config("wm_napi_util_config") {
 config("wm_napi_util_public_config") {
   include_dirs = [
     ".",
+    "//third_party/node/src",
     "../../../innerkits/dm",
   ]
 }
@@ -67,7 +68,6 @@ ohos_static_library("wm_napi_util") {
     "hilog:libhilog",
     "ipc:ipc_single",
     "napi:ace_napi",
-    "node:node_header_notice",
   ]
 
   subsystem_name = "window"

@@ -36,7 +36,6 @@ enum class WindowStateChangeReason : uint32_t {
     NORMAL,
     KEYGUARD,
     TOGGLING,
-    USER_SWITCH,
 };
 
 enum class WindowUpdateReason : uint32_t {
@@ -104,7 +103,7 @@ struct SystemConfig : public Parcelable {
     WindowMode defaultWindowMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
     KeyboardAnimationCurve animationIn_;
     KeyboardAnimationCurve animationOut_;
-    WindowUIType windowUIType_ = WindowUIType::INVALID_WINDOW;
+    std::string uiType_;
     bool supportTypeFloatWindow_ = false;
 
     virtual bool Marshalling(Parcel& parcel) const override
@@ -119,7 +118,7 @@ struct SystemConfig : public Parcelable {
             return false;
         }
 
-        if (!parcel.WriteUint8(static_cast<uint8_t>(windowUIType_))) {
+        if (!parcel.WriteString(uiType_)) {
             return false;
         }
 
@@ -149,24 +148,9 @@ struct SystemConfig : public Parcelable {
             return nullptr;
         }
         config->animationOut_ = *animationOut;
-        config->windowUIType_ = static_cast<WindowUIType>(parcel.ReadUint8());
+        config->uiType_ = parcel.ReadString();
         config->supportTypeFloatWindow_ = parcel.ReadBool();
         return config;
-    }
-
-    bool IsPhoneWindow() const
-    {
-        return windowUIType_ == WindowUIType::PHONE_WINDOW;
-    }
-
-    bool IsPcWindow() const
-    {
-        return windowUIType_ == WindowUIType::PC_WINDOW;
-    }
-
-    bool IsPadWindow() const
-    {
-        return windowUIType_ == WindowUIType::PAD_WINDOW;
     }
 };
 

@@ -21,7 +21,6 @@
 
 #include <refbase.h>
 #include <screen_manager/screen_types.h>
-#include <shared_mutex>
 #include <ui/rs_display_node.h>
 
 #include "screen_property.h"
@@ -32,7 +31,7 @@
 #include "screen_group.h"
 #include "screen_group_info.h"
 #include "event_handler.h"
-#include "screen_session_manager/include/screen_rotation_property.h"
+#include "session_manager/include/screen_rotation_property.h"
 
 namespace OHOS::Rosen {
 using SetScreenSceneDpiFunc = std::function<void(float density)>;
@@ -49,7 +48,6 @@ public:
     virtual void OnSensorRotationChange(float sensorRotation, ScreenId screenId) = 0;
     virtual void OnScreenOrientationChange(float screenOrientation, ScreenId screenId) = 0;
     virtual void OnScreenRotationLockedChange(bool isLocked, ScreenId screenId) = 0;
-    virtual void OnScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId) = 0;
 };
 
 enum class MirrorScreenType : int32_t {
@@ -111,18 +109,17 @@ public:
     void SetScreenRequestedOrientation(Orientation orientation);
     Orientation GetScreenRequestedOrientation() const;
     void SetUpdateToInputManagerCallback(std::function<void(float)> updateToInputManagerCallback);
-    void SetUpdateScreenPivotCallback(std::function<void(float, float)>&& updateScreenPivotCallback);
 
     void SetVirtualPixelRatio(float virtualPixelRatio);
     void SetScreenSceneDpiChangeListener(const SetScreenSceneDpiFunc& func);
     void SetScreenSceneDpi(float density);
     void SetDensityInCurResolution(float densityInCurResolution);
     void SetScreenType(ScreenType type);
+    void SetMirrorScreenType(MirrorScreenType type);
+    MirrorScreenType GetMirrorScreenType();
 
     void SetScreenSceneDestroyListener(const DestroyScreenSceneFunc& func);
     void DestroyScreenScene();
-
-    void SetScreenScale(float scaleX, float scaleY, float pivotX, float pivotY, float translateX, float translateY);
 
     std::string GetName();
     ScreenId GetScreenId();
@@ -167,7 +164,6 @@ public:
 
     void UpdateToInputManager(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
     void UpdatePropertyAfterRotation(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
-    void UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
     void UpdatePropertyByFoldControl(const ScreenProperty& updatedProperty);
     void UpdateDisplayState(DisplayState displayState);
     void UpdateRefreshRate(uint32_t refreshRate);
@@ -182,22 +178,10 @@ public:
     VirtualScreenFlag GetVirtualScreenFlag();
     void SetVirtualScreenFlag(VirtualScreenFlag screenFlag);
 
-    std::string name_ { "UNKNOWN" };
+    std::string name_ { "UNKNOW" };
     ScreenId screenId_ {};
     ScreenId rsId_ {};
     ScreenId defaultScreenId_ = SCREEN_ID_INVALID;
-
-    void SetIsExtend(bool isExtend);
-    bool GetIsExtend() const;
-    void SetIsInternal(bool isInternal);
-    bool GetIsInternal() const;
-    void SetIsCurrentInUse(bool isInUse);
-    bool GetIsCurrentInUse() const;
-
-    bool isPrimary_ { false };
-    bool isInternal_ { false };
-    bool isExtended_ { false };
-    bool isInUse_ { false };
 
     NodeId nodeId_ {};
 
@@ -207,7 +191,7 @@ public:
     bool isScreenGroup_ { false };
     ScreenId groupSmsId_ { SCREEN_ID_INVALID };
     ScreenId lastGroupSmsId_ { SCREEN_ID_INVALID };
-    std::atomic<bool> isScreenLocked_ = true;
+    bool isScreenLocked_ = true;
 
     void Connect();
     void Disconnect();
@@ -218,7 +202,6 @@ public:
     void SensorRotationChange(float sensorRotation);
     void ScreenOrientationChange(Orientation orientation, FoldDisplayMode foldDisplayMode);
     void ScreenOrientationChange(float orientation);
-    void ScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId);
     DMRect GetAvailableArea();
     void SetAvailableArea(DMRect area);
     bool UpdateAvailableArea(DMRect area);
@@ -226,11 +209,7 @@ public:
     void UpdateRotationAfterBoot(bool foldToExpand);
     std::shared_ptr<Media::PixelMap> GetScreenSnapshot(float scaleX, float scaleY);
     void SetDefaultDeviceRotationOffset(uint32_t defaultRotationOffset);
-
-    void SetMirrorScreenType(MirrorScreenType mirrorType);
-    MirrorScreenType GetMirrorScreenType();
     Rotation ConvertIntToRotation(int rotation);
-    void SetStartPosition(uint32_t startX, uint32_t startY);
 
 private:
     ScreenProperty property_;
@@ -239,17 +218,16 @@ private:
     std::vector<IScreenChangeListener*> screenChangeListenerList_;
     ScreenCombination combination_ { ScreenCombination::SCREEN_ALONE };
     VirtualScreenFlag screenFlag_ { VirtualScreenFlag::DEFAULT };
+    MirrorScreenType mirrorScreenType_ { MirrorScreenType::VIRTUAL_MIRROR };
     bool hasPrivateWindowForeground_ = false;
-    mutable std::shared_mutex displayNodeMutex_;
+    std::recursive_mutex mutex_;
     std::atomic<bool> touchEnabled_ { true };
     std::function<void(float)> updateToInputManagerCallback_ = nullptr;
-    std::function<void(float, float)> updateScreenPivotCallback_ = nullptr;
     bool isFold_ = false;
     float currentSensorRotation_ { 0.0f };
     std::vector<uint32_t> hdrFormats_;
     std::vector<uint32_t> colorSpaces_;
-    MirrorScreenType mirrorScreenType_ { MirrorScreenType::VIRTUAL_MIRROR };
-    SetScreenSceneDpiFunc setScreenSceneDpiCallback_ = nullptr;
+    SetScreenSceneDpiFunc SetScreenSceneDpiCallback_ = nullptr;
     DestroyScreenSceneFunc destroyScreenSceneCallback_ = nullptr;
     void ReportNotifyModeChange(DisplayOrientation displayOrientation);
 };

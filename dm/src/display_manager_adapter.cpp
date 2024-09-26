@@ -28,7 +28,7 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerAdapter"};
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerAdapter"};
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerAdapter)
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenManagerAdapter)
@@ -270,7 +270,8 @@ DMError ScreenManagerAdapter::IsScreenRotationLocked(bool& isLocked)
     return displayManagerServiceProxy_->IsScreenRotationLocked(isLocked);
 }
 
-bool ScreenManagerAdapter::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
+bool ScreenManagerAdapter::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state,
+    PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
     return displayManagerServiceProxy_->SetSpecifiedScreenPower(screenId, state, reason);
@@ -339,21 +340,6 @@ bool DisplayManagerAdapter::SuspendEnd()
     return displayManagerServiceProxy_->SuspendEnd();
 }
 
-ScreenId DisplayManagerAdapter::GetInternalScreenId()
-{
-    INIT_PROXY_CHECK_RETURN(false);
-
-    return displayManagerServiceProxy_->GetInternalScreenId();
-}
-
-bool DisplayManagerAdapter::SetScreenPowerById(ScreenId screenId, ScreenPowerState state,
-    PowerStateChangeReason reason)
-{
-    INIT_PROXY_CHECK_RETURN(false);
-    
-    return displayManagerServiceProxy_->SetScreenPowerById(screenId, state, reason);
-}
-
 bool DisplayManagerAdapter::SetDisplayState(DisplayState state)
 {
     INIT_PROXY_CHECK_RETURN(false);
@@ -366,13 +352,6 @@ DisplayState DisplayManagerAdapter::GetDisplayState(DisplayId displayId)
     INIT_PROXY_CHECK_RETURN(DisplayState::UNKNOWN);
 
     return displayManagerServiceProxy_->GetDisplayState(displayId);
-}
-
-bool DisplayManagerAdapter::TryToCancelScreenOff()
-{
-    INIT_PROXY_CHECK_RETURN(false);
-
-    return displayManagerServiceProxy_->TryToCancelScreenOff();
 }
 
 void DisplayManagerAdapter::NotifyDisplayEvent(DisplayEvent event)
@@ -479,22 +458,6 @@ DMError ScreenManagerAdapter::MakeMirror(ScreenId mainScreenId, std::vector<Scre
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     return displayManagerServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId);
-}
-
-DMError ScreenManagerAdapter::SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
-    MultiScreenMode screenMode)
-{
-    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-
-    return displayManagerServiceProxy_->SetMultiScreenMode(mainScreenId, secondaryScreenId, screenMode);
-}
-
-DMError ScreenManagerAdapter::SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
-    MultiScreenPositionOptions secondScreenOption)
-{
-    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-
-    return displayManagerServiceProxy_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
 }
 
 DMError ScreenManagerAdapter::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
@@ -639,14 +602,6 @@ DMError DisplayManagerAdapter::SetFoldDisplayModeFromJs(const FoldDisplayMode mo
     return displayManagerServiceProxy_->SetFoldDisplayModeFromJs(mode);
 }
 
-void DisplayManagerAdapter::SetDisplayScale(ScreenId screenId,
-    float scaleX, float scaleY, float pivotX, float pivotY)
-{
-    INIT_PROXY_CHECK_RETURN();
-
-    return displayManagerServiceProxy_->SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
-}
-
 void DisplayManagerAdapter::SetFoldStatusLocked(bool locked)
 {
     INIT_PROXY_CHECK_RETURN();
@@ -776,7 +731,6 @@ VirtualScreenFlag ScreenManagerAdapter::GetVirtualScreenFlag(ScreenId screenId)
         WLOGFE("screenId id is invalid");
         return VirtualScreenFlag::DEFAULT;
     }
-
     return displayManagerServiceProxy_->GetVirtualScreenFlag(screenId);
 }
 
@@ -800,18 +754,6 @@ DMError ScreenManagerAdapter::SetVirtualScreenRefreshRate(ScreenId screenId, uin
     return displayManagerServiceProxy_->SetVirtualScreenRefreshRate(screenId, refreshInterval);
 }
 
-void DisplayManagerAdapter::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
-{
-    INIT_PROXY_CHECK_RETURN();
-    displayManagerServiceProxy_->SetVirtualScreenBlackList(screenId, windowIdList);
-}
-
-void DisplayManagerAdapter::DisablePowerOffRenderControl(ScreenId screenId)
-{
-    INIT_PROXY_CHECK_RETURN();
-    displayManagerServiceProxy_->DisablePowerOffRenderControl(screenId);
-}
-
 DMError DisplayManagerAdapter::ProxyForFreeze(const std::set<int32_t>& pidList, bool isProxy)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -822,6 +764,18 @@ DMError DisplayManagerAdapter::ResetAllFreezeStatus()
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     return displayManagerServiceProxy_->ResetAllFreezeStatus();
+}
+
+void DisplayManagerAdapter::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
+{
+    INIT_PROXY_CHECK_RETURN();
+    displayManagerServiceProxy_->SetVirtualScreenBlackList(screenId, windowIdList);
+}
+
+void DisplayManagerAdapter::DisablePowerOffRenderControl(ScreenId screenId)
+{
+    INIT_PROXY_CHECK_RETURN();
+    displayManagerServiceProxy_->DisablePowerOffRenderControl(screenId);
 }
 
 std::vector<DisplayPhysicalResolution> DisplayManagerAdapter::GetAllDisplayPhysicalResolution()
@@ -836,11 +790,4 @@ DMError DisplayManagerAdapter::SetVirtualScreenSecurityExemption(ScreenId screen
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     return displayManagerServiceProxy_->SetVirtualScreenSecurityExemption(screenId, pid, windowIdList);
 }
-
-bool ScreenManagerAdapter::SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus)
-{
-    INIT_PROXY_CHECK_RETURN(false);
-    return displayManagerServiceProxy_->SetVirtualScreenStatus(screenId, screenStatus);
-}
-
 } // namespace OHOS::Rosen

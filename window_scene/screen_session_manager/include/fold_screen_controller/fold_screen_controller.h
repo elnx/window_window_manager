@@ -28,7 +28,6 @@ enum class DisplayDeviceType :uint32_t {
     DISPLAY_DEVICE_UNKNOWN = 0,
     SINGLE_DISPLAY_DEVICE,
     DOUBLE_DISPLAY_DEVICE,
-    SINGLE_DISPLAY_POCKET_DEVICE,
 };
 
 class FoldScreenController : public RefBase {
@@ -37,20 +36,16 @@ public:
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler);
     virtual ~FoldScreenController();
 
-    void BootAnimationFinishPowerInit();
     void SetDisplayMode(const FoldDisplayMode displayMode);
     FoldDisplayMode GetDisplayMode();
     bool IsFoldable();
     FoldStatus GetFoldStatus();
-    bool GetTentMode();
     void SetFoldStatus(FoldStatus foldStatus);
-    void OnTentModeChanged(bool isTentMode);
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion();
     ScreenId GetCurrentScreenId();
     void LockDisplayStatus(bool locked);
     void SetOnBootAnimation(bool onBootAnimation);
     void UpdateForPhyScreenPropertyChange();
-    void ExitCoordination();
     /*
      *    Avoid fold to expand process queues public interface
      */
@@ -58,7 +53,6 @@ public:
     void SetdisplayModeChangeStatus(bool status);
     bool GetdisplayModeRunningStatus();
     FoldDisplayMode GetLastCacheDisplayMode();
-    void AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command);
 private:
     sptr<FoldScreenPolicy> GetFoldScreenPolicy(DisplayDeviceType productType);
     sptr<FoldScreenPolicy> foldScreenPolicy_;

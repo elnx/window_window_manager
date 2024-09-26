@@ -17,7 +17,7 @@
 #include "session/host/include/session.h"
 #include "common/include/session_permission.h"
 #include "display_manager.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "screen_session_manager/include/screen_session_manager_client.h"
 #include "session_helper.h"
 #include <parameters.h>
 #include "window_helper.h"
@@ -61,7 +61,7 @@ SessionGravity KeyboardSession::GetKeyboardGravity() const
     if (sessionProperty) {
         sessionProperty->GetSessionGravity(gravity, percent);
     }
-    TLOGD(WmsLogTag::WMS_KEYBOARD, "gravity: %{public}d", gravity);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "gravity: %{public}d", gravity);
     return gravity;
 }
 
@@ -71,20 +71,17 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Session property is null");
         return WSError::WS_ERROR_NULLPTR;
     }
-    if (!CheckPermissionWithPropertyAnimation(property)) {
-        return WSError::WS_ERROR_NOT_SYSTEM_APP;
-    }
     auto task = [weakThis = wptr(this), property]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Session is null, show keyboard failed");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
+        session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property, true);
+        session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         session->UseFocusIdIfCallingSessionIdInvalid();
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Show keyboard session, id: %{public}d, calling session id: %{public}d",
             session->GetPersistentId(), session->GetCallingSessionId());
-        session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property, true);
-        session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         return session->SceneSession::Foreground(property);
     };
     PostTask(task, "Show");
@@ -93,9 +90,6 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
 
 WSError KeyboardSession::Hide()
 {
-    if (!CheckPermissionWithPropertyAnimation(GetSessionProperty())) {
-        return WSError::WS_ERROR_NOT_SYSTEM_APP;
-    }
     auto task = [weakThis = wptr(this)]() {
         auto session = weakThis.promote();
         if (!session) {
@@ -113,8 +107,8 @@ WSError KeyboardSession::Hide()
         ret = session->SceneSession::Background();
         WSRect rect = {0, 0, 0, 0};
         session->NotifyKeyboardPanelInfoChange(rect, false);
-        if (session->systemConfig_.IsPcWindow() || session->GetSessionScreenName() == "HiCar" ||
-            session->GetSessionScreenName() == "SuperLauncher") {
+        if (session->systemConfig_.uiType_ == "pc" || session->GetSessionScreenName() == "HiCar"
+            || session->GetSessionScreenName() == "SuperLauncher") {
             TLOGD(WmsLogTag::WMS_KEYBOARD, "pc or virtual screen, restore calling session");
             session->RestoreCallingSession();
             auto sessionProperty = session->GetSessionProperty();
@@ -152,23 +146,21 @@ WSError KeyboardSession::Disconnect(bool isFromClient)
     return WSError::WS_OK;
 }
 
-WSError KeyboardSession::NotifyClientToUpdateRect(const std::string& updateReason,
-    std::shared_ptr<RSTransaction> rsTransaction)
+WSError KeyboardSession::NotifyClientToUpdateRect(std::shared_ptr<RSTransaction> rsTransaction)
 {
-    auto task = [weakThis = wptr(this), rsTransaction, updateReason]() {
+    auto task = [weakThis = wptr(this), rsTransaction]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-
-        WSError ret = session->NotifyClientToUpdateRectTask(updateReason, rsTransaction);
+        WSError ret = session->NotifyClientToUpdateRectTask(rsTransaction);
         if (ret != WSError::WS_OK) {
             return ret;
         }
         if (session->reason_ != SizeChangeReason::DRAG) {
             session->reason_ = SizeChangeReason::UNDEFINED;
-            session->dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+            session->isDirty_ = false;
         }
         return ret;
     };
@@ -176,55 +168,25 @@ WSError KeyboardSession::NotifyClientToUpdateRect(const std::string& updateReaso
     return WSError::WS_OK;
 }
 
-void KeyboardSession::UpdateKeyboardAvoidArea()
-{
-    if (!IsSessionForeground()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground, no need update avoid Area");
-        return;
-    }
-    if (specificCallback_ != nullptr && specificCallback_->onUpdateAvoidArea_ != nullptr) {
-        if (Session::IsScbCoreEnabled()) {
-            dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
-        } else {
-            specificCallback_->onUpdateAvoidArea_(GetPersistentId());
-        }
-    }
-}
-
 void KeyboardSession::OnKeyboardPanelUpdated()
 {
+    if (!IsSessionForeground()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboard session is not foreground");
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
     WSRect panelRect = { 0, 0, 0, 0 };
     panelRect = (keyboardPanelSession_ == nullptr) ? panelRect : keyboardPanelSession_->GetSessionRect();
     RaiseCallingSession(panelRect);
-    UpdateKeyboardAvoidArea();
-}
-
-void KeyboardSession::OnCallingSessionUpdated()
-{
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
-    if (!IsSessionForeground()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground.");
-        return;
+    if (specificCallback_ != nullptr && specificCallback_->onUpdateAvoidArea_ != nullptr) {
+        specificCallback_->onUpdateAvoidArea_(GetPersistentId());
     }
-    WSRect panelRect = { 0, 0, 0, 0 };
-    panelRect = (keyboardPanelSession_ == nullptr) ? panelRect : keyboardPanelSession_->GetSessionRect();
-    sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
-    if (callingSession == nullptr) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
-        return;
-    }
-    bool isCallingSessionFloating = (callingSession->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING);
-    if (!CheckIfNeedRaiseCallingSession(callingSession, isCallingSessionFloating)) {
-        return;
-    }
-    WSRect callingSessionRect = callingSession->GetSessionRect();
-    NotifyOccupiedAreaChangeInfo(callingSession, callingSessionRect, panelRect);
-
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "callSession Rect: %{public}s", callingSessionRect.ToString().c_str());
 }
 
 WSError KeyboardSession::SetKeyboardSessionGravity(SessionGravity gravity, uint32_t percent)
 {
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardId: %{public}d, gravity: %{public}d, percent: %{public}d",
+        GetPersistentId(), gravity, percent);
     if (keyboardGravityChangeFunc_) {
         keyboardGravityChangeFunc_(gravity);
     }
@@ -301,6 +263,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         sessionProperty->SetKeyboardLayoutParams(params);
         session->MoveAndResizeKeyboard(params, sessionProperty, false);
         session->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_), 0);
+
         session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         TLOGI(WmsLogTag::WMS_KEYBOARD, "adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
             "LandscapeKeyboardRect: %{public}s, PortraitKeyboardRect: %{public}s, LandscapePanelRect: %{public}s, "
@@ -335,6 +298,27 @@ int32_t KeyboardSession::GetFocusedSessionId()
     return keyboardCallback_->onGetFocusedSessionId_();
 }
 
+int32_t KeyboardSession::GetStatusBarHeight()
+{
+    int32_t statusBarHeight = 0;
+    auto sessionProperty = GetSessionProperty();
+    if (specificCallback_ == nullptr || specificCallback_->onGetSceneSessionVectorByType_ == nullptr ||
+        sessionProperty == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardCallback_ or session property is null, get statusBarHeight failed!");
+        return statusBarHeight;
+    }
+
+    std::vector<sptr<SceneSession>> statusBarVector = specificCallback_->onGetSceneSessionVectorByType_(
+        WindowType::WINDOW_TYPE_STATUS_BAR, GetSessionProperty()->GetDisplayId());
+    for (const auto& statusBar : statusBarVector) {
+        if (statusBar != nullptr && statusBar->GetSessionRect().height_ > statusBarHeight) {
+            statusBarHeight = statusBar->GetSessionRect().height_;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Status Bar height: %{public}d", statusBarHeight);
+    return statusBarHeight;
+}
+
 void KeyboardSession::NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& callingSession, const WSRect& rect,
     const WSRect& occupiedArea, const std::shared_ptr<RSTransaction>& rsTransaction)
 {
@@ -353,7 +337,7 @@ void KeyboardSession::NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& cal
         textFieldPositionY = sessionProperty->GetTextFieldPositionY();
         textFieldHeight = sessionProperty->GetTextFieldHeight();
     }
-    sptr<OccupiedAreaChangeInfo> info = sptr<OccupiedAreaChangeInfo>::MakeSptr(OccupiedAreaType::TYPE_INPUT,
+    sptr<OccupiedAreaChangeInfo> info = new OccupiedAreaChangeInfo(OccupiedAreaType::TYPE_INPUT,
         SessionHelper::TransferToRect(safeRect), safeRect.height_, textFieldPositionY, textFieldHeight);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "lastSafeRect: %{public}s, safeRect: %{public}s, keyboardRect: %{public}s, "
         "textFieldPositionY_: %{public}f, textFieldHeight_: %{public}f", lastSafeRect.ToString().c_str(),
@@ -363,6 +347,10 @@ void KeyboardSession::NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& cal
 
 void KeyboardSession::NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboardPanelShow)
 {
+    if (!isKeyboardPanelEnabled_) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "KeyboardPanel is not enabled");
+        return;
+    }
     if (!sessionStage_) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "sessionStage_ is nullptr, notify keyboard panel rect change failed");
         return;
@@ -392,7 +380,7 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
          callingSession->GetParentSession()->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING);
     bool isFreeMultiWindowMode = callingSession->IsFreeMultiWindowMode();
     if (isCallingSessionFloating && isMainOrParentFloating &&
-        (systemConfig_.IsPhoneWindow() || (systemConfig_.IsPadWindow() && !isFreeMultiWindowMode))) {
+        (systemConfig_.uiType_ == "phone" || (systemConfig_.uiType_ == "pad" && !isFreeMultiWindowMode))) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "No need to raise calling session in float window.");
         return false;
     }
@@ -403,10 +391,6 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
 void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect,
     const std::shared_ptr<RSTransaction>& rsTransaction)
 {
-    if (!IsSessionForeground()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground.");
-        return;
-    }
     sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
     if (callingSession == nullptr) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
@@ -420,12 +404,12 @@ void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect,
     }
 
     WSRect callingSessionRect = callingSession->GetSessionRect();
-    int32_t oriPosYBeforeRaisedByKeyboard = callingSession->GetOriPosYBeforeRaisedByKeyboard();
-    if (oriPosYBeforeRaisedByKeyboard != 0 && isCallingSessionFloating) {
-        callingSessionRect.posY_ = oriPosYBeforeRaisedByKeyboard;
+    WSRect callingSessionRestoringRect = callingSession->GetRestoringRectForKeyboard();
+    if (!SessionHelper::IsEmptyRect(callingSessionRestoringRect) && isCallingSessionFloating) {
+        callingSessionRect = callingSessionRestoringRect;
     }
     if (SessionHelper::IsEmptyRect(SessionHelper::GetOverlap(keyboardPanelRect, callingSessionRect, 0, 0)) &&
-        oriPosYBeforeRaisedByKeyboard == 0) {
+        SessionHelper::IsEmptyRect(callingSessionRestoringRect)) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "No overlap area, keyboardRect: %{public}s, callingRect: %{public}s",
             keyboardPanelRect.ToString().c_str(), callingSessionRect.ToString().c_str());
         NotifyOccupiedAreaChangeInfo(callingSession, callingSessionRect, keyboardPanelRect, rsTransaction);
@@ -433,25 +417,25 @@ void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect,
     }
 
     WSRect newRect = callingSessionRect;
-    int32_t statusHeight = callingSession->GetStatusBarHeight();
+    int32_t statusHeight = GetStatusBarHeight();
     if (isCallingSessionFloating && callingSessionRect.posY_ > statusHeight) {
-        if (oriPosYBeforeRaisedByKeyboard == 0) {
-            oriPosYBeforeRaisedByKeyboard = callingSessionRect.posY_;
-            callingSession->SetOriPosYBeforeRaisedByKeyboard(callingSessionRect.posY_);
+        if (SessionHelper::IsEmptyRect(callingSessionRestoringRect)) {
+            callingSessionRestoringRect = callingSessionRect;
+            callingSession->SetRestoringRectForKeyboard(callingSessionRect);
         }
         // calculate new rect of calling session
-        newRect.posY_ = std::max(keyboardPanelRect.posY_ - newRect.height_, statusHeight);
-        newRect.posY_ = std::min(oriPosYBeforeRaisedByKeyboard, newRect.posY_);
+        newRect.posY_ = std::max(keyboardPanelRect.posY_ - static_cast<int32_t>(newRect.height_), statusHeight);
+        newRect.posY_ = std::min(callingSessionRestoringRect.posY_, newRect.posY_);
         NotifyOccupiedAreaChangeInfo(callingSession, newRect, keyboardPanelRect, rsTransaction);
         callingSession->UpdateSessionRect(newRect, SizeChangeReason::UNDEFINED);
     } else {
         NotifyOccupiedAreaChangeInfo(callingSession, newRect, keyboardPanelRect, rsTransaction);
     }
 
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardRect: %{public}s, callSession OriRect: %{public}s, newRect: %{public}s"
-        ", oriPosYBeforeRaisedByKeyboard: %{public}d, isCallingSessionFloating: %{public}d",
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardRect: %{public}s, CallSession OriRect: %{public}s, NewRect: %{public}s"
+        ", RestoreRect_: %{public}s, isCallingSessionFloating: %{public}d",
         keyboardPanelRect.ToString().c_str(), callingSessionRect.ToString().c_str(), newRect.ToString().c_str(),
-        oriPosYBeforeRaisedByKeyboard, isCallingSessionFloating);
+        callingSessionRestoringRect.ToString().c_str(), isCallingSessionFloating);
 }
 
 void KeyboardSession::RestoreCallingSession(const std::shared_ptr<RSTransaction>& rsTransaction)
@@ -461,20 +445,16 @@ void KeyboardSession::RestoreCallingSession(const std::shared_ptr<RSTransaction>
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
         return;
     }
-    const WSRect& emptyRect = { 0, 0, 0, 0 };
-    int32_t oriPosYBeforeRaisedByKeyboard = callingSession->GetOriPosYBeforeRaisedByKeyboard();
-    NotifyOccupiedAreaChangeInfo(callingSession, emptyRect, emptyRect, rsTransaction);
-    if (oriPosYBeforeRaisedByKeyboard != 0 &&
+    WSRect callingSessionRestoringRect = callingSession->GetRestoringRectForKeyboard();
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "callingSessionRestoringRect: %{public}s, sessionMode: %{public}d",
+        callingSessionRestoringRect.ToString().c_str(), callingSession->GetWindowMode());
+    WSRect keyboardRect = { 0, 0, 0, 0 };
+    NotifyOccupiedAreaChangeInfo(callingSession, callingSessionRestoringRect, keyboardRect, rsTransaction);
+    if (!SessionHelper::IsEmptyRect(callingSessionRestoringRect) &&
         callingSession->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING) {
-        WSRect callingSessionRestoringRect = callingSession->GetSessionRect();
-        if (oriPosYBeforeRaisedByKeyboard != 0) {
-            callingSessionRestoringRect.posY_ = oriPosYBeforeRaisedByKeyboard;
-        }
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "oriPosYBeforeRaisedByKeyboard: %{public}d, sessionMode: %{public}d",
-            oriPosYBeforeRaisedByKeyboard, callingSession->GetWindowMode());
         callingSession->UpdateSessionRect(callingSessionRestoringRect, SizeChangeReason::UNDEFINED);
     }
-    callingSession->SetOriPosYBeforeRaisedByKeyboard(0); // 0: default value
+    callingSession->SetRestoringRectForKeyboard(keyboardRect);
 }
 
 // Use focused session id when calling session id is invalid.
@@ -505,9 +485,6 @@ void KeyboardSession::UpdateCallingSessionIdAndPosition(uint32_t callingSessionI
         TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curSessionId, callingSessionId);
         RestoreCallingSession();
 
-        MoveAndResizeKeyboard(sessionProperty->GetKeyboardLayoutParams(), sessionProperty, true);
-        NotifySessionRectChange(GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
-
         sessionProperty->SetCallingSessionId(callingSessionId);
         WSRect panelRect = { 0, 0, 0, 0 };
         panelRect = (keyboardPanelSession_ == nullptr) ? panelRect : keyboardPanelSession_->GetSessionRect();
@@ -524,12 +501,14 @@ void KeyboardSession::RelayoutKeyBoard()
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Session property is nullptr, relayout keyboard failed");
         return;
     }
-
     uint32_t screenWidth = 0;
     uint32_t screenHeight = 0;
     SessionGravity gravity = SessionGravity::SESSION_GRAVITY_DEFAULT;
     uint32_t percent = 0;
     sessionProperty->GetSessionGravity(gravity, percent);
+    auto displayId = sessionProperty->GetDisplayId();
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Gravity: %{public}d, percent: %{public}d, displayId: %{public}" PRIu64,
+        gravity, percent, displayId);
     if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT) {
         return;
     }
@@ -548,8 +527,8 @@ void KeyboardSession::RelayoutKeyBoard()
     }
     requestRect.posY_ = static_cast<int32_t>(screenHeight - requestRect.height_);
     sessionProperty->SetRequestRect(requestRect);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, rect: %{public}s, gravity: %{public}d", GetPersistentId(),
-        SessionHelper::TransferToWSRect(requestRect).ToString().c_str(), gravity);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, rect: %{public}s", GetPersistentId(),
+        SessionHelper::TransferToWSRect(requestRect).ToString().c_str());
 }
 
 void KeyboardSession::OpenKeyboardSyncTransaction()
@@ -587,7 +566,9 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
         }
         if (isKeyboardShow) {
             session->RaiseCallingSession(keyboardPanelRect, rsTransaction);
-            session->UpdateKeyboardAvoidArea();
+            if (session->specificCallback_ != nullptr && session->specificCallback_->onUpdateAvoidArea_ != nullptr) {
+                session->specificCallback_->onUpdateAvoidArea_(session->GetPersistentId());
+            }
         } else {
             session->RestoreCallingSession(rsTransaction);
             auto sessionProperty = session->GetSessionProperty();
@@ -631,44 +612,5 @@ std::string KeyboardSession::GetSessionScreenName()
         }
     }
     return "";
-}
-
-void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
-    const sptr<WindowSessionProperty>& sessionProperty, bool isShow)
-{
-    uint32_t screenWidth = 0;
-    uint32_t screenHeight = 0;
-    WSRect newWinRect = winRect_;
-    WSRect newRequestRect = GetSessionRequestRect();
-    bool ret = (isShow) ? GetScreenWidthAndHeightFromServer(sessionProperty, screenWidth, screenHeight) :
-        GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight);
-    if (!ret) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "getScreenWidthAndHeight failed, isShow: %{public}d", isShow);
-        return;
-    }
-    bool isLandscape = screenWidth > screenHeight ? true : false;
-    WSRect rect = isLandscape ? SessionHelper::TransferToWSRect(params.LandscapeKeyboardRect_) :
-        SessionHelper::TransferToWSRect(params.PortraitKeyboardRect_);
-    SessionGravity gravity = static_cast<SessionGravity>(params.gravity_);
-    if (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM || gravity == SessionGravity::SESSION_GRAVITY_DEFAULT) {
-        newWinRect.width_ = (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) ?
-            static_cast<int32_t>(screenWidth) : rect.width_;
-        newWinRect.height_ = rect.height_;
-        newWinRect.posX_ = (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) ? 0 : rect.posX_;
-        newWinRect.posY_ = static_cast<int32_t>(screenHeight) - rect.height_;
-        newRequestRect= newWinRect;
-    } else if (rect.width_ > 0 && rect.height_ > 0) {
-        newWinRect = rect;
-        newRequestRect = newWinRect;
-    }
-    SetSessionRequestRect(newRequestRect);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, gravity: %{public}d, rect: %{public}s, newRequestRect: %{public}s"
-        ", isLandscape: %{public}d, screenWidth: %{public}d, screenHeight: %{public}d", GetPersistentId(), gravity,
-        rect.ToString().c_str(), newRequestRect.ToString().c_str(), isLandscape, screenWidth, screenHeight);
-}
-
-bool KeyboardSession::IsVisibleForeground() const
-{
-    return isVisible_;
 }
 } // namespace OHOS::Rosen

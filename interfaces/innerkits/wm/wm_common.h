@@ -21,7 +21,6 @@
 #include <float.h>
 #include <sstream>
 #include <string>
-#include <vector>
 
 namespace OHOS {
 namespace Rosen {
@@ -272,26 +271,39 @@ enum class SystemBarSettingFlag : uint32_t {
     FOLLOW_SETTING = 1 << 2
 };
 
-inline SystemBarSettingFlag operator|(SystemBarSettingFlag lhs, SystemBarSettingFlag rhs)
-{
-    using T = std::underlying_type_t<SystemBarSettingFlag>;
-    return static_cast<SystemBarSettingFlag>(static_cast<T>(lhs) | static_cast<T>(rhs));
-}
-
-/**
- * @brief Enumerates flag of multiWindowUIType.
- */
-enum class WindowUIType : uint8_t {
-    PHONE_WINDOW = 0,
-    PC_WINDOW,
-    PAD_WINDOW,
-    INVALID_WINDOW
-};
-
 /**
  * @brief Used to map from WMError to WmErrorCode.
  */
-extern const std::map<WMError, WmErrorCode> WM_JS_TO_ERROR_CODE_MAP;
+const std::map<WMError, WmErrorCode> WM_JS_TO_ERROR_CODE_MAP {
+    {WMError::WM_OK,                                   WmErrorCode::WM_OK                           },
+    {WMError::WM_DO_NOTHING,                           WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_DESTROYED_OBJECT,               WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_DEVICE_NOT_SUPPORT,             WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT     },
+    {WMError::WM_ERROR_INVALID_OPERATION,              WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_INVALID_PARAM,                  WmErrorCode::WM_ERROR_INVALID_PARAM          },
+    {WMError::WM_ERROR_INVALID_PERMISSION,             WmErrorCode::WM_ERROR_NO_PERMISSION          },
+    {WMError::WM_ERROR_NOT_SYSTEM_APP,                 WmErrorCode::WM_ERROR_NOT_SYSTEM_APP         },
+    {WMError::WM_ERROR_INVALID_TYPE,                   WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_INVALID_WINDOW,                 WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_INVALID_WINDOW_MODE_OR_SIZE,    WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_IPC_FAILED,                     WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY      },
+    {WMError::WM_ERROR_NO_MEM,                         WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY      },
+    {WMError::WM_ERROR_NO_REMOTE_ANIMATION,            WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY      },
+    {WMError::WM_ERROR_INVALID_DISPLAY,                WmErrorCode::WM_ERROR_INVALID_DISPLAY        },
+    {WMError::WM_ERROR_INVALID_PARENT,                 WmErrorCode::WM_ERROR_INVALID_PARENT         },
+    {WMError::WM_ERROR_OPER_FULLSCREEN_FAILED,         WmErrorCode::WM_ERROR_OPER_FULLSCREEN_FAILED },
+    {WMError::WM_ERROR_REPEAT_OPERATION,               WmErrorCode::WM_ERROR_REPEAT_OPERATION       },
+    {WMError::WM_ERROR_NULLPTR,                        WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+    {WMError::WM_ERROR_SAMGR,                          WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY      },
+    {WMError::WM_ERROR_START_ABILITY_FAILED,           WmErrorCode::WM_ERROR_START_ABILITY_FAILED   },
+    {WMError::WM_ERROR_PIP_DESTROY_FAILED,             WmErrorCode::WM_ERROR_PIP_DESTROY_FAILED     },
+    {WMError::WM_ERROR_PIP_STATE_ABNORMALLY,           WmErrorCode::WM_ERROR_PIP_STATE_ABNORMALLY   },
+    {WMError::WM_ERROR_PIP_CREATE_FAILED,              WmErrorCode::WM_ERROR_PIP_CREATE_FAILED      },
+    {WMError::WM_ERROR_PIP_INTERNAL_ERROR,             WmErrorCode::WM_ERROR_PIP_INTERNAL_ERROR     },
+    {WMError::WM_ERROR_PIP_REPEAT_OPERATION,           WmErrorCode::WM_ERROR_PIP_REPEAT_OPERATION   },
+    {WMError::WM_ERROR_INVALID_CALLING,                WmErrorCode::WM_ERROR_INVALID_CALLING        },
+    {WMError::WM_ERROR_INVALID_SESSION,                WmErrorCode::WM_ERROR_STATE_ABNORMALLY       },
+};
 
 /**
  * @brief Enumerates flag of window.
@@ -408,21 +420,11 @@ enum class WindowGravity : uint32_t {
 /**
  * @brief Enumerates window setuicontent type.
  */
-enum class WindowSetUIContentType : uint32_t {
+enum class WindowSetUIContentType: uint32_t {
     DEFAULT,
-    RESTORE,
+    DISTRIBUTE,
     BY_NAME,
     BY_ABC,
-};
-
-/**
- * @brief Enumerates restore type.
- */
-enum class BackupAndRestoreType : int32_t {
-    NONE = 0,                       // no backup and restore
-    CONTINUATION = 1,               // distribute
-    APP_RECOVERY = 2,               // app recovery
-    RESOURCESCHEDULE_RECOVERY = 3,  // app is killed due to resource schedule
 };
 
 /**
@@ -449,7 +451,7 @@ struct PointInfo {
  * @brief topN main window info.
  */
 struct MainWindowInfo : public Parcelable {
-    virtual bool Marshalling(Parcel& parcel) const override
+    virtual bool Marshalling(Parcel &parcel) const override
     {
         if (!parcel.WriteInt32(pid_)) {
             return false;
@@ -543,8 +545,7 @@ namespace {
     constexpr int32_t SYSTEM_USERID = 0;
     constexpr int32_t BASE_USER_RANGE = 200000;
     constexpr int32_t DEFAULT_SCREEN_ID = 0;
-    constexpr int32_t FULL_CIRCLE_DEGREE = 360;
-    constexpr int32_t ONE_FOURTH_FULL_CIRCLE_DEGREE = 90;
+    constexpr uint64_t INVALID_DISPLAY_ID = -1ULL;
 }
 
 inline int32_t GetUserIdByUid(int32_t uid)
@@ -823,7 +824,6 @@ enum class MaximizeMode : uint32_t {
     MODE_AVOID_SYSTEM_BAR,
     MODE_FULL_FILL,
     MODE_RECOVER,
-    MODE_END,
 };
 
 /**
@@ -885,30 +885,6 @@ public:
         }
         delete avoidArea;
         return nullptr;
-    }
-
-    std::string ToString() const
-    {
-        std::stringstream ss;
-        if (isEmptyAvoidArea()) {
-            ss << "empty";
-            return ss.str();
-        }
-
-        std::vector<std::pair<std::string, Rect>> rects = {
-            std::make_pair("top", topRect_),
-            std::make_pair("bottom", bottomRect_),
-            std::make_pair("left", leftRect_),
-            std::make_pair("right", rightRect_)
-        };
-        for (const auto& pair: rects) {
-            if (!pair.second.IsUninitializedRect()) {
-                auto rect = pair.second;
-                ss << pair.first << " [" << rect.posX_ << " " << rect.posY_ << " "
-                    << rect.width_ << " " << rect.height_ << "] ";
-            }
-        }
-        return ss.str();
     }
 };
 
@@ -1048,10 +1024,10 @@ struct VsyncCallback {
 };
 
 struct WindowLimits {
-    uint32_t maxWidth_ = INT32_MAX;
-    uint32_t maxHeight_ = INT32_MAX;
-    uint32_t minWidth_ = 1;
-    uint32_t minHeight_ = 1;
+    uint32_t maxWidth_ = UINT32_MAX;
+    uint32_t maxHeight_ = UINT32_MAX;
+    uint32_t minWidth_ = 0;
+    uint32_t minHeight_ = 0;
     float maxRatio_ = FLT_MAX;
     float minRatio_ = 0.0f;
     float vpRatio_ = 1.0f;
@@ -1197,31 +1173,6 @@ enum ForceHideState : uint32_t {
     NOT_HIDDEN = 0,
     HIDDEN_WHEN_FOCUSED,
     HIDDEN_WHEN_UNFOCUSED
-};
-
-enum class ExtensionWindowAttribute : int32_t {
-    SYSTEM_WINDOW = 0,
-    SUB_WINDOW = 1,
-    UNKNOWN = 2
-};
-
-struct SystemWindowOptions {
-    int32_t windowType = -1;
-};
-
-struct SubWindowOptions {
-    std::string title;
-    bool decorEnabled = false;
-    bool isModal = false;
-    bool isTopmost = false;
-};
-
-struct ExtensionWindowConfig {
-    std::string windowName;
-    ExtensionWindowAttribute windowAttribute = ExtensionWindowAttribute::UNKNOWN;
-    Rect windowRect;
-    SubWindowOptions subWindowOptions;
-    SystemWindowOptions systemWindowOptions;
 };
 
 /**

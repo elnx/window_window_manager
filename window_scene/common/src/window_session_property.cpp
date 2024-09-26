@@ -155,6 +155,11 @@ void WindowSessionProperty::SetSessionInfo(const SessionInfo& info)
     sessionInfo_ = info;
 }
 
+void WindowSessionProperty::SetLayoutCallback(const sptr<IFutureCallback>& callback)
+{
+    layoutCallback_ = callback;
+}
+
 void WindowSessionProperty::SetWindowRect(const struct Rect& rect)
 {
     windowRect_ = rect;
@@ -205,11 +210,6 @@ void WindowSessionProperty::SetRequestedOrientation(Orientation orientation)
     requestedOrientation_ = orientation;
 }
 
-void WindowSessionProperty::SetDefaultRequestedOrientation(Orientation orientation)
-{
-    defaultRequestedOrientation_ = orientation;
-}
-
 void WindowSessionProperty::SetPrivacyMode(bool isPrivate)
 {
     isPrivacyMode_ = isPrivate;
@@ -255,9 +255,9 @@ const SessionInfo& WindowSessionProperty::GetSessionInfo() const
     return sessionInfo_;
 }
 
-SessionInfo& WindowSessionProperty::EditSessionInfo()
+sptr<IFutureCallback> WindowSessionProperty::GetLayoutCallback() const
 {
-    return sessionInfo_;
+    return layoutCallback_;
 }
 
 Rect WindowSessionProperty::GetWindowRect() const
@@ -308,11 +308,6 @@ bool WindowSessionProperty::GetRaiseEnabled() const
 Orientation WindowSessionProperty::GetRequestedOrientation() const
 {
     return requestedOrientation_;
-}
-
-Orientation WindowSessionProperty::GetDefaultRequestedOrientation() const
-{
-    return defaultRequestedOrientation_;
 }
 
 bool WindowSessionProperty::GetPrivacyMode() const
@@ -837,57 +832,6 @@ void WindowSessionProperty::UnmarshallingWindowMask(Parcel& parcel, WindowSessio
     }
 }
 
-bool WindowSessionProperty::MarshallingSessionInfo(Parcel& parcel) const
-{
-    if (!parcel.WriteString(sessionInfo_.bundleName_) || !parcel.WriteString(sessionInfo_.moduleName_) ||
-        !parcel.WriteString(sessionInfo_.abilityName_) ||
-        !parcel.WriteInt32(static_cast<int32_t>(sessionInfo_.continueState))) {
-        return false;
-    }
-    const auto& want = sessionInfo_.want;
-    bool hasWant = want != nullptr;
-    if (!parcel.WriteBool(hasWant)) {
-        return false;
-    }
-    if (hasWant && !parcel.WriteParcelable(want.get())) {
-        return false;
-    }
-    return true;
-}
-
-bool WindowSessionProperty::UnmarshallingSessionInfo(Parcel& parcel, WindowSessionProperty* property)
-{
-    std::string bundleName;
-    std::string moduleName;
-    std::string abilityName;
-    if (!parcel.ReadString(bundleName) || !parcel.ReadString(moduleName) || !parcel.ReadString(abilityName)) {
-        TLOGE(WmsLogTag::DEFAULT, "Failed to read String!");
-        return false;
-    }
-    SessionInfo info = { bundleName, moduleName, abilityName };
-    int32_t continueState;
-    if (!parcel.ReadInt32(continueState)) {
-        TLOGE(WmsLogTag::DEFAULT, "Failed to read continueState!");
-        return false;
-    }
-    info.continueState = static_cast<ContinueState>(continueState);
-    bool hasWant;
-    if (!parcel.ReadBool(hasWant)) {
-        TLOGE(WmsLogTag::DEFAULT, "Failed to read hasWant!");
-        return false;
-    }
-    if (hasWant) {
-        std::shared_ptr<AAFwk::Want> want(parcel.ReadParcelable<AAFwk::Want>());
-        if (want == nullptr) {
-            TLOGE(WmsLogTag::DEFAULT, "Failed to read want!");
-            return false;
-        }
-        info.want = want;
-    }
-    property->SetSessionInfo(info);
-    return true;
-}
-
 void WindowSessionProperty::SetCompatibleModeInPc(bool compatibleModeInPc)
 {
     compatibleModeInPc_ = compatibleModeInPc;
@@ -927,16 +871,6 @@ int32_t WindowSessionProperty::GetCompatibleInPcLandscapeHeight() const
     return compatibleInPcLandscapeHeight_;
 }
 
-void WindowSessionProperty::SetIsAppSupportPhoneInPc(bool isSupportPhone)
-{
-    isAppSupportPhoneInPc_ = isSupportPhone;
-}
-
-bool WindowSessionProperty::GetIsAppSupportPhoneInPc() const
-{
-    return isAppSupportPhoneInPc_;
-}
-
 void WindowSessionProperty::SetIsPcAppInPad(bool isPcAppInPad)
 {
     isPcAppInPad_ = isPcAppInPad;
@@ -945,18 +879,6 @@ void WindowSessionProperty::SetIsPcAppInPad(bool isPcAppInPad)
 bool WindowSessionProperty::GetIsPcAppInPad() const
 {
     return isPcAppInPad_;
-}
-
-void WindowSessionProperty::SetCompatibleModeEnableInPad(bool enable)
-{
-    std::lock_guard<std::mutex> lock(compatibleModeMutex_);
-    compatibleModeEnableInPad_ = enable;
-}
-
-bool WindowSessionProperty::GetCompatibleModeEnableInPad() const
-{
-    std::lock_guard<std::mutex> lock(compatibleModeMutex_);
-    return compatibleModeEnableInPad_;
 }
 
 void WindowSessionProperty::SetSubWindowLevel(uint32_t subWindowLevel)
@@ -979,6 +901,33 @@ bool WindowSessionProperty::GetIsSupportDragInPcCompatibleMode() const
     return isSupportDragInPcCompatibleMode_;
 }
 
+bool WindowSessionProperty::MarshallingFutureCallback(Parcel& parcel) const
+{
+    if (!layoutCallback_) {
+        if (!parcel.WriteBool(false)) {
+            return false;
+        }
+    } else {
+        if (!parcel.WriteBool(true) ||
+            !(static_cast<MessageParcel*>(&parcel))->WriteRemoteObject(layoutCallback_->AsObject())) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void WindowSessionProperty::UnmarshallingFutureCallback(Parcel& parcel, WindowSessionProperty* property)
+{
+    if (!parcel.ReadBool()) {
+        return;
+    }
+    sptr<IFutureCallback> callback =
+        iface_cast<IFutureCallback>((static_cast<MessageParcel*>(&parcel))->ReadRemoteObject());
+    if (callback != nullptr) {
+        property->SetLayoutCallback(callback);
+    }
+}
+
 bool WindowSessionProperty::Marshalling(Parcel& parcel) const
 {
     return parcel.WriteString(windowName_) && parcel.WriteInt32(windowRect_.posX_) &&
@@ -992,7 +941,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isPrivacyMode_) && parcel.WriteBool(isSystemPrivacyMode_) &&
         parcel.WriteBool(isSnapshotSkip_) &&
         parcel.WriteUint64(displayId_) && parcel.WriteInt32(persistentId_) &&
-        MarshallingSessionInfo(parcel) &&
+        parcel.WriteString(sessionInfo_.bundleName_) && parcel.WriteString(sessionInfo_.moduleName_) &&
+        parcel.WriteString(sessionInfo_.abilityName_) &&
         parcel.WriteInt32(parentPersistentId_) &&
         parcel.WriteUint32(accessTokenId_) && parcel.WriteUint32(static_cast<uint32_t>(maximizeMode_)) &&
         parcel.WriteUint32(static_cast<uint32_t>(requestedOrientation_)) &&
@@ -1010,9 +960,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteUint32(static_cast<uint32_t>(windowState_)) &&
         parcel.WriteBool(isNeedUpdateWindowMode_) && parcel.WriteUint32(callingSessionId_) &&
         parcel.WriteBool(isLayoutFullScreen_) &&
-        parcel.WriteInt32(realParentId_) &&
         parcel.WriteBool(isExtensionFlag_) &&
-        parcel.WriteBool(isUIExtensionAbilityProcess_) &&
         parcel.WriteUint32(static_cast<uint32_t>(uiExtensionUsage_)) &&
         parcel.WriteUint32(static_cast<uint32_t>(parentWindowType_)) &&
         MarshallingWindowMask(parcel) &&
@@ -1020,9 +968,9 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(compatibleModeInPc_) &&
         parcel.WriteInt32(compatibleInPcPortraitWidth_) && parcel.WriteInt32(compatibleInPcPortraitHeight_) &&
         parcel.WriteInt32(compatibleInPcLandscapeWidth_) && parcel.WriteInt32(compatibleInPcLandscapeHeight_) &&
-        parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
-        parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_);
+        parcel.WriteBool(isPcAppInPad_) &&
+        MarshallingFutureCallback(parcel);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1047,10 +995,8 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetSnapshotSkip(parcel.ReadBool());
     property->SetDisplayId(parcel.ReadUint64());
     property->SetPersistentId(parcel.ReadInt32());
-    if (!UnmarshallingSessionInfo(parcel, property)) {
-        delete property;
-        return nullptr;
-    }
+    SessionInfo info = { parcel.ReadString(), parcel.ReadString(), parcel.ReadString() };
+    property->SetSessionInfo(info);
     property->SetParentPersistentId(parcel.ReadInt32());
     property->SetAccessTokenId(parcel.ReadUint32());
     property->SetMaximizeMode(static_cast<MaximizeMode>(parcel.ReadUint32()));
@@ -1078,9 +1024,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsNeedUpdateWindowMode(parcel.ReadBool());
     property->SetCallingSessionId(parcel.ReadUint32());
     property->SetIsLayoutFullScreen(parcel.ReadBool());
-    property->SetRealParentId(parcel.ReadInt32());
     property->SetExtensionFlag(parcel.ReadBool());
-    property->SetIsUIExtensionAbilityProcess(parcel.ReadBool());
     property->SetUIExtensionUsage(static_cast<UIExtensionUsage>(parcel.ReadUint32()));
     property->SetParentWindowType(static_cast<WindowType>(parcel.ReadUint32()));
     UnmarshallingWindowMask(parcel, property);
@@ -1093,10 +1037,9 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetCompatibleModeInPc(parcel.ReadBool());
     property->SetCompatibleWindowSizeInPc(parcel.ReadInt32(), parcel.ReadInt32(),
                                           parcel.ReadInt32(), parcel.ReadInt32());
-    property->SetIsAppSupportPhoneInPc(parcel.ReadBool());
     property->SetIsSupportDragInPcCompatibleMode(parcel.ReadBool());
     property->SetIsPcAppInPad(parcel.ReadBool());
-    property->SetCompatibleModeEnableInPad(parcel.ReadBool());
+    UnmarshallingFutureCallback(parcel, property);
     return property;
 }
 
@@ -1118,7 +1061,6 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     turnScreenOn_ = property->turnScreenOn_;
     keepScreenOn_ = property->keepScreenOn_;
     requestedOrientation_ = property->requestedOrientation_;
-    defaultRequestedOrientation_ = property->defaultRequestedOrientation_;
     isPrivacyMode_ = property->isPrivacyMode_;
     isSystemPrivacyMode_ = property->isSystemPrivacyMode_;
     isSnapshotSkip_ = property->isSnapshotSkip_;
@@ -1132,6 +1074,9 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     maximizeMode_ = property->maximizeMode_;
     windowMode_ = property->windowMode_;
     limits_ = property->limits_;
+    sessionGravity_ = property->sessionGravity_;
+    sessionGravitySizePercent_ = property->sessionGravitySizePercent_;
+    modeSupportInfo_ = property->modeSupportInfo_;
     sysBarPropMap_ = property->sysBarPropMap_;
     isDecorEnable_ = property->isDecorEnable_;
     animationFlag_ = property->animationFlag_;
@@ -1145,6 +1090,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     isLayoutFullScreen_ = property->isLayoutFullScreen_;
     windowMask_ = property->windowMask_;
     isShaped_ = property->isShaped_;
+    layoutCallback_ = property->layoutCallback_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1452,16 +1398,6 @@ void WindowSessionProperty::SetIsLayoutFullScreen(bool isLayoutFullScreen)
     isLayoutFullScreen_ = isLayoutFullScreen;
 }
 
-void WindowSessionProperty::SetRealParentId(int32_t realParentId)
-{
-    realParentId_ = realParentId;
-}
-
-int32_t WindowSessionProperty::GetRealParentId() const
-{
-    return realParentId_;
-}
-
 void WindowSessionProperty::SetExtensionFlag(bool isExtensionFlag)
 {
     isExtensionFlag_ = isExtensionFlag;
@@ -1470,16 +1406,6 @@ void WindowSessionProperty::SetExtensionFlag(bool isExtensionFlag)
 bool WindowSessionProperty::GetExtensionFlag() const
 {
     return isExtensionFlag_;
-}
-
-void WindowSessionProperty::SetIsUIExtensionAbilityProcess(bool isUIExtensionAbilityProcess)
-{
-    isUIExtensionAbilityProcess_ = isUIExtensionAbilityProcess;
-}
-
-bool WindowSessionProperty::GetIsUIExtensionAbilityProcess() const
-{
-    return isUIExtensionAbilityProcess_;
 }
 
 void WindowSessionProperty::SetIsUIExtensionSubWindowFlag(bool isUIExtensionSubWindowFlag)

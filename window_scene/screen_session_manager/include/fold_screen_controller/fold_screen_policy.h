@@ -45,7 +45,7 @@ public:
     FoldDisplayMode GetScreenDisplayMode();
     FoldStatus GetFoldStatus();
     void SetFoldStatus(FoldStatus foldStatus);
-    
+
     ScreenId screenId_ { SCREEN_ID_INVALID };
     ScreenProperty screenProperty_;
     mutable std::recursive_mutex displayModeMutex_;

@@ -36,10 +36,6 @@ public:
     MOCK_METHOD1(ClearMainSessions, WMError(const std::vector<int32_t>& persistentIds));
     MOCK_METHOD2(ClearMainSessions, WMError(const std::vector<int32_t>& persistentIds,
         std::vector<int32_t>& clearFailedIds));
-    MOCK_METHOD1(TerminateSessionByPersistentId, WMError(int32_t persistentId));
-    MOCK_METHOD(WMError, CloseTargetFloatWindow, (const std::string& bundleName));
-    MOCK_METHOD(WMError, CloseTargetPiPWindow, (const std::string& bundleName));
-    MOCK_METHOD1(GetCurrentPiPWindowInfo, WMError(std::string& bundleName));
 };
 }
 } // namespace OHOS

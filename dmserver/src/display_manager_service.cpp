@@ -33,8 +33,8 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerService"};
-const std::string SCREEN_CAPTURE_PERMISSION = "ohos.permission.CAPTURE_SCREEN";
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerService"};
+    const std::string SCREEN_CAPTURE_PERMISSION = "ohos.permission.CAPTURE_SCREEN";
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerService)
 const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false :
@@ -486,12 +486,6 @@ DisplayState DisplayManagerService::GetDisplayState(DisplayId displayId)
     return displayPowerController_->GetDisplayState(displayId);
 }
 
-bool DisplayManagerService::TryToCancelScreenOff()
-{
-    WLOGFE("[UL_POWER]DMS not support TryToCancelScreenOff");
-    return false;
-}
-
 void DisplayManagerService::NotifyDisplayEvent(DisplayEvent event)
 {
     if (!Permission::IsSystemServiceCalling()) {
@@ -816,8 +810,8 @@ std::vector<DisplayPhysicalResolution> DisplayManagerService::GetAllDisplayPhysi
         }
         DisplayPhysicalResolution defaultResolution;
         defaultResolution.foldDisplayMode_ = FoldDisplayMode::UNKNOWN;
-        defaultResolution.physicalWidth_ = static_cast<uint32_t>(displayInfo->GetWidth());
-        defaultResolution.physicalHeight_ = static_cast<uint32_t>(displayInfo->GetHeight());
+        defaultResolution.physicalWidth_ = displayInfo->GetWidth();
+        defaultResolution.physicalHeight_ = displayInfo->GetHeight();
         allDisplayPhysicalResolution_.emplace_back(defaultResolution);
     }
     return allDisplayPhysicalResolution_;

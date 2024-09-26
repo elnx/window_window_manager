@@ -46,8 +46,6 @@ public:
         TRANS_ID_WAKE_UP_END,
         TRANS_ID_SUSPEND_BEGIN,
         TRANS_ID_SUSPEND_END,
-        TRANS_ID_GET_INTERNAL_SCREEN_ID,
-        TRANS_ID_SET_SCREEN_POWER_BY_ID,
         TRANS_ID_SET_SPECIFIED_SCREEN_POWER,
         TRANS_ID_SET_SCREEN_POWER_FOR_ALL,
         TRANS_ID_GET_SCREEN_POWER,
@@ -55,7 +53,6 @@ public:
         TRANS_ID_GET_DISPLAY_STATE,
         TRANS_ID_GET_ALL_DISPLAYIDS,
         TRANS_ID_NOTIFY_DISPLAY_EVENT,
-        TRANS_ID_TRY_TO_CANCEL_SCREEN_OFF,
         TRANS_ID_SET_FREEZE_EVENT,
         TRANS_ID_SCREEN_BASE = 1000,
         TRANS_ID_CREATE_VIRTUAL_SCREEN = TRANS_ID_SCREEN_BASE,
@@ -73,8 +70,6 @@ public:
         TRANS_ID_GET_DENSITY_IN_CURRENT_RESOLUTION,
         TRANS_ID_SCREENGROUP_BASE = 1100,
         TRANS_ID_SCREEN_MAKE_MIRROR = TRANS_ID_SCREENGROUP_BASE,
-        TRANS_ID_MULTI_SCREEN_MODE_SWITCH,
-        TRANS_ID_SET_MULTI_SCREEN_POSITION,
         TRANS_ID_SCREEN_MAKE_EXPAND,
         TRANS_ID_REMOVE_VIRTUAL_SCREEN_FROM_SCREEN_GROUP,
         TRANS_ID_SCREEN_GAMUT_BASE = 1200,
@@ -109,7 +104,6 @@ public:
         TRANS_ID_SCENE_BOARD_SET_FOLD_DISPLAY_MODE,
         TRANS_ID_SET_FOLD_DISPLAY_MODE_FROM_JS,
         TRANS_ID_SCENE_BOARD_GET_FOLD_DISPLAY_MODE,
-        TRANS_ID_SCENE_BOARD_SET_DISPLAY_SCALE,
         TRANS_ID_SCENE_BOARD_IS_FOLDABLE,
         TRANS_ID_SCENE_BOARD_GET_FOLD_STATUS,
         TRANS_ID_SCENE_BOARD_GET_CURRENT_FOLD_CREASE_REGION,
@@ -146,7 +140,6 @@ public:
         TRANS_ID_RESET_ALL_FREEZE_STATUS,
         TRANS_ID_NOTIFY_DISPLAY_HOOK_INFO,
         TRANS_ID_GET_ALL_PHYSICAL_DISPLAY_RESOLUTION,
-        TRANS_ID_SET_VIRTUAL_SCREEN_STATUS,
         TRANS_ID_SET_VIRTUAL_SCREEN_SECURITY_EXEMPTION,
     };
 
@@ -156,7 +149,6 @@ public:
     virtual DMError HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow) = 0;
     virtual bool ConvertScreenIdToRsScreenId(ScreenId screenId, ScreenId& rsScreenId) { return false; };
     virtual void UpdateDisplayHookInfo(int32_t uid, bool enable, const DMHookInfo& hookInfo) {};
-
     virtual ScreenId CreateVirtualScreen(VirtualScreenOption option,
         const sptr<IRemoteObject>& displayManagerAgent) = 0;
     virtual DMError DestroyVirtualScreen(ScreenId screenId) = 0;
@@ -229,17 +221,11 @@ public:
     virtual bool WakeUpEnd() = 0;
     virtual bool SuspendBegin(PowerStateChangeReason reason) = 0;
     virtual bool SuspendEnd() = 0;
-    virtual ScreenId GetInternalScreenId() { return SCREEN_ID_INVALID; }
-    virtual bool SetScreenPowerById(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
-    {
-        return false;
-    }
     virtual bool SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason) = 0;
     virtual bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason) = 0;
     virtual ScreenPowerState GetScreenPower(ScreenId dmsScreenId) = 0;
     virtual bool SetDisplayState(DisplayState state) = 0;
     virtual DisplayState GetDisplayState(DisplayId displayId) = 0;
-    virtual bool TryToCancelScreenOff() = 0;
     virtual std::vector<DisplayId> GetAllDisplayIds() = 0;
     virtual sptr<CutoutInfo> GetCutoutInfo(DisplayId displayId) = 0;
     virtual void NotifyDisplayEvent(DisplayEvent event) = 0;
@@ -249,16 +235,6 @@ public:
     virtual DMError GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos) = 0;
     virtual DMError MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenIds,
         ScreenId& screenGroupId) = 0;
-    virtual DMError SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
-        MultiScreenMode screenMode)
-    {
-        return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-    virtual DMError SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
-        MultiScreenPositionOptions secondScreenOption)
-    {
-        return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
-    }
     virtual DMError MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoints,
         ScreenId& screenGroupId) = 0;
     virtual DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds) = 0;
@@ -289,8 +265,6 @@ public:
     virtual void SetFoldDisplayMode(const FoldDisplayMode) {}
 
     virtual DMError SetFoldDisplayModeFromJs(const FoldDisplayMode) { return DMError::DM_OK; }
-
-    virtual void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY) {}
 
     virtual void SetFoldStatusLocked(bool locked) {}
 
@@ -330,7 +304,6 @@ public:
     {
         return std::vector<DisplayPhysicalResolution> {};
     }
-    virtual bool SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus) { return false; }
     virtual DMError SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid,
         std::vector<uint64_t>& windowIdList)
     {

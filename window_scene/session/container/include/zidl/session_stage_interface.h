@@ -44,20 +44,6 @@ public:
         const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION }) = 0;
     virtual void UpdateDensity() = 0;
     virtual WSError UpdateOrientation() = 0;
-
-    /**
-     * @brief Update session viewport config.
-     *
-     * Called when viewport configuration parameters such as density or orientation changes, update to the UIExtension
-     * process.
-     *
-     * @param config Indicates the {@link SessionViewportConfig} viewport configuration parameters.
-     * @return Returns WSError::WS_OK if called success, otherwise failed .
-     */
-    virtual WSError UpdateSessionViewportConfig(const SessionViewportConfig& config)
-    {
-        return WSError::WS_OK;
-    };
     virtual WSError HandleBackEvent() = 0;
     virtual WSError MarkProcessed(int32_t eventId) = 0;
     virtual WSError UpdateFocus(bool isFocused) = 0;
@@ -116,22 +102,6 @@ public:
     virtual void NotifyDisplayMove(DisplayId from, DisplayId to) = 0;
     virtual WSError SwitchFreeMultiWindow(bool enable) = 0;
     virtual WSError GetUIContentRemoteObj(sptr<IRemoteObject>& uiContentRemoteObj) = 0;
-    virtual WSError CompatibleFullScreenRecover()
-    {
-        return WSError::WS_OK;
-    }
-    virtual WSError CompatibleFullScreenMinimize()
-    {
-        return WSError::WS_OK;
-    }
-    virtual WSError CompatibleFullScreenClose()
-    {
-        return WSError::WS_OK;
-    }
-    virtual WSError NotifyCompatibleModeEnableInPad(bool enable)
-    {
-        return WSError::WS_OK;
-    }
     virtual void SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio) = 0;
     virtual void NotifySessionFullScreen(bool fullScreen) {}
 
@@ -172,12 +142,6 @@ public:
     }
 
     virtual void NotifyKeyboardPanelInfoChange(const KeyboardPanelInfo& keyboardPanelInfo) {}
-
-    virtual WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info)
-    {
-        return WSError::WS_OK;
-    }
-    virtual WSError SetSplitButtonVisible(bool isVisible) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_INTERFACE_H

@@ -37,6 +37,7 @@ namespace OHOS::Rosen {
 class RSTransaction;
 constexpr int32_t ROTATE_ANIMATION_DURATION = 400;
 constexpr int32_t INVALID_SESSION_ID = 0;
+const std::string UI_TYPE_PC = "pc";
 
 enum class WSError : int32_t {
     WS_OK = 0,
@@ -86,7 +87,6 @@ enum class WSErrorCode : int32_t {
     WS_ERROR_NO_PERMISSION = 201,
     WS_ERROR_INVALID_PARAM = 401,
     WS_ERROR_DEVICE_NOT_SUPPORT = 801,
-    WS_ERROR_TIMEOUT = 901,
     WS_ERROR_NOT_REGISTER_SYNC_CALLBACK = 100011,
     WS_ERROR_TRANSFER_DATA_FAILED       = 100012,
     WS_ERROR_REPEAT_OPERATION = 1300001,
@@ -256,7 +256,7 @@ enum class FocusChangeReason {
      */
     SCB_START_APP,
     /**
-     * focus for setting focuable.
+     *focus for setting focuable.
      */
     FOCUSABLE,
     /**
@@ -264,30 +264,9 @@ enum class FocusChangeReason {
      */
     LAST_FOCUSED_APP,
     /**
-     * focus for zOrder pass through VOICE_INTERACTION.
-     */
-    VOICE_INTERACTION,
-    /**
      * focus change max.
      */
     MAX,
-};
-
-enum class SceneType : uint8_t {
-    DEFAULT = 0,
-    WINDOW_SCENE,
-    SYSTEM_WINDOW_SCENE,
-    TRANSFORM_SCENE,
-    PANEL_SCENE,
-    INPUT_SCENE,
-};
-
-struct SessionViewportConfig {
-    bool isDensityFollowHost_ = false;
-    float density_ = 1.0f; // Indicates the host's density, if following the host, use it, otherwise get it from DMS.
-    uint64_t displayId_ = 0;
-    int32_t orientation_ = 0;
-    uint32_t transform_ = 0;
 };
 
 struct SessionInfo {
@@ -296,22 +275,21 @@ struct SessionInfo {
     std::string abilityName_ = "";
     int32_t appIndex_ = 0;
     bool isSystem_ = false;
-    SceneType sceneType_ = SceneType::WINDOW_SCENE;
     uint32_t windowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
     sptr<IRemoteObject> callerToken_ = nullptr;
     sptr<IRemoteObject> rootToken_ = nullptr;
-    uint64_t screenId_ = -1;
+    uint64_t screenId_ = -1ULL; // -1ULL: SCREEN_ID_INVALID
     bool isPersistentRecover_ = false;
 
-    mutable std::shared_ptr<AAFwk::Want> want = nullptr; // want for ability start
-    std::shared_ptr<AAFwk::Want> closeAbilityWant = nullptr;
+    mutable std::shared_ptr<AAFwk::Want> want; // want for ability start
+    std::shared_ptr<AAFwk::Want> closeAbilityWant;
     std::shared_ptr<AAFwk::AbilityStartSetting> startSetting = nullptr;
     std::shared_ptr<AAFwk::ProcessOptions> processOptions = nullptr;
     mutable std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo = nullptr;
     int32_t resultCode = -1;
-    int32_t requestCode = -1;
-    int32_t errorCode = -1;
-    std::string errorReason = "";
+    int32_t requestCode;
+    int32_t errorCode;
+    std::string errorReason;
     int32_t persistentId_ = INVALID_SESSION_ID;
     int32_t callerPersistentId_ = INVALID_SESSION_ID;
     std::string callerBundleName_ = "";
@@ -322,40 +300,29 @@ struct SessionInfo {
     int32_t windowMode = 0;
     StartMethod startMethod = StartMethod::START_NORMAL;
     bool lockedState = false;
-    std::string time = "";
+    std::string time;
     ContinueState continueState = ContinueState::CONTINUESTATE_ACTIVE;
     int64_t uiAbilityId_ = 0;
-    int32_t ancoSceneState = 0;
+    int32_t ancoSceneState;
     bool isClearSession = false;
-    std::string sessionAffinity = "";
+    std::string sessionAffinity;
     int32_t collaboratorType_ = CollaboratorType::DEFAULT_TYPE;
     SessionState sessionState_ = SessionState::STATE_DISCONNECT;
     uint32_t requestOrientation_ = 0;
     bool isRotable_ = false;
+    bool isSystemInput_ = false;
+    bool isAsyncModalBinding_ = false;
     bool isSetPointerAreas_ = false;
     bool isCastSession_ = false;
     uint32_t windowInputType_ = 0;
     std::string continueSessionId_ = "";
     bool isCalledRightlyByCallerId_ = false;
+    uint32_t uiExtensionUsage_ = 0;
     bool fullScreenStart_ = false;
     bool isAtomicService_ = false;
     bool isBackTransition_ = false;
     bool needClearInNotShowRecent_ = false;
-
-    /*
-     * UIExtension
-     */
-    int32_t realParentId_ = INVALID_SESSION_ID;
-    uint32_t uiExtensionUsage_ = 0;
-    bool isAsyncModalBinding_ = false;
     uint32_t parentWindowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
-    SessionViewportConfig config_;
-
-    /*
-     * Multi instance
-     */
-    bool isNewAppInstance_ = false;
-    std::string appInstanceKey_;
 };
 
 enum class SessionFlag : uint32_t {
@@ -405,7 +372,6 @@ enum class SessionEvent : uint32_t {
     EVENT_SPLIT_PRIMARY,
     EVENT_SPLIT_SECONDARY,
     EVENT_DRAG_START,
-    EVENT_DRAG,
 };
 
 enum class BrokerStates: uint32_t {
@@ -480,20 +446,9 @@ struct WSRectT {
                GreatOrEqual(pointY, posY_) && LessOrEqual(pointY, posY_ + height_);
     }
 
-    inline bool IsOverlap(const WSRectT<T>& a) const
-    {
-        int32_t xStart = std::max(posX_, a.posX_);
-        int32_t xEnd = std::min(posX_ + static_cast<int32_t>(width_),
-            a.posX_ + static_cast<int32_t>(a.width_));
-        int32_t yStart = std::max(posY_, a.posY_);
-        int32_t yEnd = std::min(posY_ + static_cast<int32_t>(height_),
-            a.posY_ + static_cast<int32_t>(a.height_));
-        return yStart < yEnd && xStart < xEnd;
-    }
-
     inline bool IsInvalid() const
     {
-        return IsEmpty() || LessOrEqual(width_, 0) || LessOrEqual(height_, 0);
+        return IsEmpty() || NearZero(width_) || NearZero(height_);
     }
 
     inline std::string ToString() const
@@ -579,7 +534,7 @@ struct WindowImmersive {
 
 struct AppWindowSceneConfig {
     float floatCornerRadius_ = 0.0f;
-    std::string multiWindowUIType_ = "HandsetSmartWindow";
+    std::string uiType_ = "phone";
     bool backgroundScreenLock_ = false;
     std::string rotationMode_ = "windowRotation";
     WindowShadowConfig focusedShadow_;
@@ -610,8 +565,6 @@ struct RotateAnimationConfig {
 struct SessionEventParam {
     int32_t pointerX_ = 0;
     int32_t pointerY_ = 0;
-    int32_t sessionWidth_ = 0;
-    int32_t sessionHeight_ = 0;
 };
 
 /**
@@ -655,52 +608,6 @@ enum class SystemAnimatedSceneType : uint32_t {
     SCENE_ENTER_RECENTS, // Enter recents
     SCENE_EXIT_RECENTS, // Exit recent.
     SCENE_OTHERS, // 1.Default state 2.The state in which the animation ends
-};
-
-/**
- * @brief Session UI parameters
- */
-struct SessionUIParam {
-    bool interactive_ { true };
-    WSRect rect_;
-    float scaleX_ { 1.0f };
-    float scaleY_ { 1.0f };
-    float pivotX_ { 1.0f };
-    float pivotY_ { 1.0f };
-    float transX_ { 0.0f }; // global translateX
-    float transY_ { 0.0f }; // global translateY
-    uint32_t zOrder_ { 0 };
-    std::string sessionName_;
-    bool needSync_ { true };
-};
-
-enum class SessionUIDirtyFlag {
-    NONE = 0,
-    VISIBLE = 1,
-    INTERACTIVE = 1 << 1,
-    RECT = 1 << 2,
-    SCALE = 1 << 3,
-    TOUCH_HOT_AREA = 1 << 4,
-    Z_ORDER = 1 << 5,
-    AVOID_AREA = 1 << 6,
-};
-
-/**
- * @brief State for post-process focus
- */
-struct PostProcessFocusState {
-    bool enabled_ { false };
-    bool isFocused_ { false };
-    bool byForeground_ { true };
-    FocusChangeReason reason_ { FocusChangeReason::DEFAULT };
-
-    void Reset()
-    {
-        enabled_ = false;
-        isFocused_ = false;
-        byForeground_ = true;
-        reason_ = FocusChangeReason::DEFAULT;
-    }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H

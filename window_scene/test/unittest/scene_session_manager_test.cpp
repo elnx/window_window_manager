@@ -37,7 +37,7 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-const std::string EMPTY_DEVICE_ID = "";
+    const std::string EMPTY_DEVICE_ID = "";
 }
 class SceneSessionManagerTest : public testing::Test {
 public:
@@ -127,10 +127,8 @@ HWTEST_F(SceneSessionManagerTest, SetBrightness, Function | SmallTest | Level3)
     info.bundleName_ = "SetBrightness1";
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    float brightness = 0.5;
-    WSError result = ssm_->SetBrightness(sceneSession, brightness);
+    WSError result = ssm_->SetBrightness(sceneSession, 0.5);
     ASSERT_EQ(result, WSError::WS_OK);
-    ASSERT_NE(brightness, ssm_->GetDisplayBrightness());
 }
 
 /**
@@ -286,6 +284,9 @@ HWTEST_F(SceneSessionManagerTest, CheckIsRemote, Function | SmallTest | Level3)
 {
     std::string deviceId;
     bool result = ssm_->CheckIsRemote(deviceId);
+    EXPECT_FALSE(result);
+    deviceId.assign("deviceId");
+    result = ssm_->CheckIsRemote(deviceId);
     EXPECT_FALSE(result);
 }
 
@@ -479,14 +480,14 @@ HWTEST_F(SceneSessionManagerTest, UnlockSession, Function | SmallTest | Level3)
 }
 
 /**
- * @tc.name: GetImmersiveState
- * @tc.desc: test GetImmersiveState
+ * @tc.name: UpdateImmersiveState
+ * @tc.desc: test UpdateImmersiveState
  * @tc.type: FUNC
 */
-HWTEST_F(SceneSessionManagerTest, GetImmersiveState, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest, UpdateImmersiveState, Function | SmallTest | Level3)
 {
     int ret = 0;
-    ssm_->GetImmersiveState();
+    ssm_->UpdateImmersiveState();
     ASSERT_EQ(ret, 0);
 }
 
@@ -1300,7 +1301,7 @@ HWTEST_F(SceneSessionManagerTest, TestNotifyEnterRecentTask, Function | SmallTes
     GTEST_LOG_(INFO) << "SceneSessionManagerTest: TestNotifyEnterRecentTask start";
     sptr<SceneSessionManager> sceneSessionManager = new SceneSessionManager();
     ASSERT_NE(nullptr, sceneSessionManager);
-
+    
     ASSERT_EQ(sceneSessionManager->NotifyEnterRecentTask(true), WSError::WS_OK);
     ASSERT_EQ(sceneSessionManager->enterRecent_.load(), true);
 }
@@ -1433,7 +1434,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo02, Function | SmallTes
     property->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, property);
     ASSERT_NE(nullptr, sceneSession);
-    sceneSession->SetRSVisible(true);
+    sceneSession->SetVisible(true);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
 
     int32_t windowId = 0;
@@ -1468,7 +1469,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo03, Function | SmallTes
     property2->SetParentId(sceneSession->GetPersistentId());
     sptr<SceneSession> sceneSession2 = ssm_->CreateSceneSession(info2, property2);
     ASSERT_NE(nullptr, sceneSession2);
-    sceneSession2->SetRSVisible(true);
+    sceneSession2->SetVisible(true);
     ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
 
     int32_t windowId = 0;
@@ -1493,7 +1494,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo04, Function | SmallTes
     property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, property);
     ASSERT_NE(nullptr, sceneSession);
-    sceneSession->SetRSVisible(true);
+    sceneSession->SetVisible(true);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
 
     int32_t windowId = 0;
@@ -1518,7 +1519,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo05, Function | SmallTes
     property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, property);
     ASSERT_NE(nullptr, sceneSession);
-    sceneSession->SetRSVisible(true);
+    sceneSession->SetVisible(true);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     ssm_->sceneSessionMap_.insert({0, nullptr});
 
@@ -1526,7 +1527,7 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo05, Function | SmallTes
     std::vector<sptr<UnreliableWindowInfo>> infos;
     WMError result = ssm_->GetUnreliableWindowInfo(windowId, infos);
     EXPECT_EQ(WMError::WM_OK, result);
-    sceneSession->SetRSVisible(false);
+    sceneSession->SetVisible(false);
     result = ssm_->GetUnreliableWindowInfo(windowId, infos);
     EXPECT_EQ(WMError::WM_OK, result);
     EXPECT_EQ(0, infos.size());
@@ -1566,53 +1567,75 @@ HWTEST_F(SceneSessionManagerTest, GetUnreliableWindowInfo06, Function | SmallTes
 }
 
 /**
- * @tc.name: SkipSnapshotForAppProcess
- * @tc.desc: add or cancel snapshot skip for app process
+ * @tc.name: ClearMainSessions001
+ * @tc.desc: SceneSessionManager clear main session by persistentid.
  * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, SkipSnapshotForAppProcess, Function | SmallTest | Level3)
+*/
+HWTEST_F(SceneSessionManagerTest, ClearMainSessions001, Function | SmallTest | Level3)
 {
-    int32_t pid = 1000;
-    bool skip = true;
-    auto result = ssm_->SkipSnapshotForAppProcess(pid, skip);
-    ASSERT_EQ(result, WMError::WM_OK);
-    ASSERT_NE(ssm_->snapshotSkipPidSet_.find(pid), ssm_->snapshotSkipPidSet_.end());
-    skip = false;
-    result = ssm_->SkipSnapshotForAppProcess(pid, skip);
-    ASSERT_EQ(result, WMError::WM_OK);
-    ASSERT_EQ(ssm_->snapshotSkipPidSet_.find(pid), ssm_->snapshotSkipPidSet_.end());
-
     SessionInfo info;
-    sptr<SceneSession> sceneSession1 = ssm_->CreateSceneSession(info, nullptr);
-    sptr<SceneSession> sceneSession2 = ssm_->CreateSceneSession(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
-    ASSERT_NE(nullptr, sceneSession2);
-    sceneSession1->SetCallingPid(1000);
-    sceneSession2->SetCallingPid(1001);
-    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
-    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
-    ssm_->sceneSessionMap_.insert({-1, nullptr});
-    skip = true;
-    result = ssm_->SkipSnapshotForAppProcess(pid, skip);
-    ASSERT_EQ(result, WMError::WM_OK);
-    skip = false;
-    result = ssm_->SkipSnapshotForAppProcess(pid, skip);
-    ASSERT_EQ(result, WMError::WM_OK);
-    ssm_->sceneSessionMap_.erase(sceneSession1->GetPersistentId());
-    ssm_->sceneSessionMap_.erase(sceneSession2->GetPersistentId());
-    ssm_->sceneSessionMap_.erase(-1);
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test1";
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    std::vector<int32_t> clearFailedIds;
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    std::vector<int32_t> persistentIds = {sceneSession->GetPersistentId()};
+    auto result = ssm_->ClearMainSessions(persistentIds, clearFailedIds);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(clearFailedIds.size(), 0);
 }
 
 /**
- * @tc.name: RemoveProcessSnapshotSkip
- * @tc.desc: SceneSesionManager RemoveProcessSnapshotSkip
+ * @tc.name: ClearMainSessions002
+ * @tc.desc: SceneSessionManager clear main session by persistentid.
  * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, RemoveProcessSnapshotSkip, Function | SmallTest | Level3)
+*/
+HWTEST_F(SceneSessionManagerTest, ClearMainSessions002, Function | SmallTest | Level3)
 {
-    ssm_->snapshotSkipPidSet_.insert(1);
-    ssm_->RemoveProcessSnapshotSkip(1);
-    ASSERT_EQ(ssm_->snapshotSkipPidSet_.find(1), ssm_->snapshotSkipPidSet_.end());
+    SessionInfo info1;
+    info1.abilityName_ = "test1";
+    info1.bundleName_ = "test1";
+    info1.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
+    sptr<SceneSession> sceneSession1 = new (std::nothrow) SceneSession(info1, nullptr);
+    ASSERT_NE(nullptr, sceneSession1);
+    SessionInfo info2;
+    info2.abilityName_ = "test1";
+    info2.bundleName_ = "test1";
+    info2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_DIALOG);
+    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info2, nullptr);
+    ASSERT_NE(nullptr, sceneSession2);
+
+    std::vector<int32_t> clearFailedIds;
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+    std::vector<int32_t> persistentIds = {sceneSession1->GetPersistentId(), sceneSession2->GetPersistentId()};
+    auto result = ssm_->ClearMainSessions(persistentIds, clearFailedIds);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(clearFailedIds.size(), 1);
+}
+
+/**
+ * @tc.name: ClearMainSessions003
+ * @tc.desc: SceneSessionManager clear main session by persistentid.
+ * @tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerTest, ClearMainSessions003, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test1";
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    int32_t invalidPersistentId = -1;
+    std::vector<int32_t> clearFailedIds;
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    std::vector<int32_t> persistentIds = {sceneSession->GetPersistentId(), invalidPersistentId};
+    auto result = ssm_->ClearMainSessions(persistentIds, clearFailedIds);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(clearFailedIds.size(), 1);
 }
 
 /**
@@ -1698,175 +1721,6 @@ HWTEST_F(SceneSessionManagerTest, GetAppForceLandscapeConfig, Function | SmallTe
     AppForceLandscapeConfig config = ssm_->GetAppForceLandscapeConfig(bundleName);
     ASSERT_EQ(config.mode_, 0);
     ASSERT_EQ(config.homePage_, "");
-}
-
-/**
- * @tc.name: SetProcessWatermark
- * @tc.desc: add or cancel process watermark by pid
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, SetProcessWatermark, Function | SmallTest | Level3)
-{
-    auto result = ssm_->SetProcessWatermark(100, "", true);
-    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
-
-    int32_t pid = 1000;
-    std::string watermarkName = "SetProcessWatermarkName";
-    bool isEnabled = true;
-    result = ssm_->SetProcessWatermark(pid, watermarkName, isEnabled);
-    ASSERT_EQ(result, WMError::WM_OK);
-}
-
-/**
- * @tc.name: RemoveProcessWatermarkPid
- * @tc.desc: SceneSesionManager RemoveProcessWatermarkPid
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, RemoveProcessWatermarkPid, Function | SmallTest | Level3)
-{
-    ssm_->processWatermarkPidMap_.insert({1, "test"});
-    ssm_->RemoveProcessWatermarkPid(1);
-    ASSERT_EQ(ssm_->processWatermarkPidMap_.find(1), ssm_->processWatermarkPidMap_.end());
-}
-
-/**
- * @tc.name: SetSessionWatermarkForAppProcess
- * @tc.desc: SceneSesionManager SetSessionWatermarkForAppProcess
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, SetSessionWatermarkForAppProcess, Function | SmallTest | Level3)
-{
-    SessionInfo info;
-    sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, nullptr);
-    sceneSession->SetCallingPid(1);
-    ssm_->SetSessionWatermarkForAppProcess(sceneSession);
-
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
-    ssm_->SetSessionWatermarkForAppProcess(sceneSession);
-
-    ssm_->processWatermarkPidMap_.insert({1, "test"});
-    ssm_->SetSessionWatermarkForAppProcess(sceneSession);
-
-    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
-    ssm_->processWatermarkPidMap_.erase(1);
-}
-
-/**
- * @tc.name: CloseTargetFloatWindow
- * @tc.desc: SceneSesionManager CloseTargetFloatWindow
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, CloseTargetFloatWindow, Function | SmallTest | Level3)
-{
-    std::string bundleName = "testClose";
-    auto result = ssm_->CloseTargetFloatWindow(bundleName);
-    ASSERT_EQ(result, WMError::WM_OK);
-}
-
-/**
- * @tc.name: CloseTargetPiPWindow
- * @tc.desc: SceneSesionManager CloseTargetPiPWindow
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, CloseTargetPiPWindow, Function | SmallTest | Level3)
-{
-    std::string bundleName = "CloseTargetPiPWindow";
-    auto result = ssm_->CloseTargetPiPWindow(bundleName);
-    ASSERT_EQ(result, WMError::WM_OK);
-}
-
-/**
- * @tc.name: GetCurrentPiPWindowInfo01
- * @tc.desc: SceneSesionManager GetCurrentPiPWindowInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, GetCurrentPiPWindowInfo01, Function | SmallTest | Level3)
-{
-    std::string bundleName;
-    auto result = ssm_->GetCurrentPiPWindowInfo(bundleName);
-    ASSERT_EQ(result, WMError::WM_OK);
-    ASSERT_EQ("", bundleName);
-}
-
-/**
- * @tc.name: GetCurrentPiPWindowInfo02
- * @tc.desc: SceneSesionManager GetCurrentPiPWindowInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, GetCurrentPiPWindowInfo02, Function | SmallTest | Level3)
-{
-    SessionInfo info1;
-    info1.abilityName_ = "test1";
-    info1.bundleName_ = "test1";
-    info1.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_PIP);
-    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
-    SessionInfo info2;
-    info2.abilityName_ = "test2";
-    info2.bundleName_ = "test2";
-    info2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_DIALOG);
-    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
-    ASSERT_NE(nullptr, sceneSession2);
-
-    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
-    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
-    std::string bundleName;
-    auto result = ssm_->GetCurrentPiPWindowInfo(bundleName);
-    ASSERT_EQ(result, WMError::WM_OK);
-    ASSERT_EQ(info1.abilityName_, bundleName);
-}
-
-/**
- * @tc.name: SetSnapshotSkipByUserIdAndBundleNameList
- * @tc.desc: SetSnapshotSkipByUserIdAndBundleNameList
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, SetSnapshotSkipByUserIdAndBundleNameList, Function | SmallTest | Level3)
-{
-    ASSERT_NE(nullptr, ssm_);
-    std::string bundleName = "TestName";
-    auto ret = ssm_->SetSnapshotSkipByUserIdAndBundleNameList(100, {bundleName});
-    ASSERT_EQ(ret, WMError::WM_OK);
-}
-
-/**
- * @tc.name: GetRootMainWindowId
- * @tc.desc: SceneSesionManager GetRootMainWindowId
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, GetRootMainWindowId, Function | SmallTest | Level3)
-{
-    SessionInfo info1;
-    info1.abilityName_ = "test1";
-    info1.bundleName_ = "test1";
-    info1.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
-    SessionInfo info2;
-    info2.abilityName_ = "test2";
-    info2.bundleName_ = "test2";
-    info2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
-    sceneSession2->SetParentSession(sceneSession1);
-    ASSERT_NE(nullptr, sceneSession2);
-
-    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
-    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
-    int32_t hostWindowId = -1;
-    auto result = ssm_->GetRootMainWindowId(sceneSession2->GetPersistentId(), hostWindowId);
-    ASSERT_EQ(result, WMError::WM_OK);
-    ASSERT_EQ(hostWindowId, sceneSession1->GetPersistentId());
-}
-
-/**
- * @tc.name: ReleaseForegroundSessionScreenLock
- * @tc.desc: release screen lock of foreground session
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest, ReleaseForegroundSessionScreenLock, Function | SmallTest | Level3)
-{
-    auto result = ssm_->ReleaseForegroundSessionScreenLock();
-    ASSERT_EQ(result, WMError::WM_OK);
 }
 }
 } // namespace Rosen

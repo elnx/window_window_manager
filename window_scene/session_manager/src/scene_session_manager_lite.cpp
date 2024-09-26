@@ -15,49 +15,55 @@
 
 #include "session_manager/include/scene_session_manager.h"
 #include "session_manager/include/scene_session_manager_lite.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SceneSessionManagerLite" };
+std::recursive_mutex g_instanceMutex;
 } // namespace
 
 SceneSessionManagerLite& SceneSessionManagerLite::GetInstance()
 {
-    static sptr<SceneSessionManagerLite> instance(new SceneSessionManagerLite());
+    std::lock_guard<std::recursive_mutex> lock(g_instanceMutex);
+    static SceneSessionManagerLite* instance = nullptr;
+    if (instance == nullptr) {
+        instance = new SceneSessionManagerLite();
+    }
     return *instance;
 }
 
 WSError SceneSessionManagerLite::SetSessionContinueState(const sptr<IRemoteObject>& token,
     const ContinueState& continueState)
 {
-    WLOGFD("in");
+    WLOGFD("run SetSessionContinueState");
     return SceneSessionManager::GetInstance().SetSessionContinueState(token, continueState);
 }
 
 WSError SceneSessionManagerLite::SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label)
 {
-    WLOGFD("in");
+    WLOGFD("run SetSessionLabel");
     return SceneSessionManager::GetInstance().SetSessionLabel(token, label);
 }
 
 WSError SceneSessionManagerLite::SetSessionIcon(const sptr<IRemoteObject>& token,
     const std::shared_ptr<Media::PixelMap>& icon)
 {
-    WLOGFD("in");
+    WLOGFD("run SetSessionIcon");
     return SceneSessionManager::GetInstance().SetSessionIcon(token, icon);
 }
 
 WSError SceneSessionManagerLite::IsValidSessionIds(
     const std::vector<int32_t>& sessionIds, std::vector<bool>& results)
 {
-    WLOGFD("in");
+    WLOGFD("run IsValidSessionIds");
     return SceneSessionManager::GetInstance().IsValidSessionIds(sessionIds, results);
 }
 
 WSError SceneSessionManagerLite::GetSessionInfos(const std::string& deviceId, int32_t numMax,
     std::vector<SessionInfoBean>& sessionInfos)
 {
-    WLOGFD("in");
+    WLOGFD("run GetSessionInfos");
     return SceneSessionManager::GetInstance().GetSessionInfos(deviceId, numMax, sessionInfos);
 }
 
@@ -69,102 +75,101 @@ WSError SceneSessionManagerLite::GetMainWindowStatesByPid(int32_t pid, std::vect
 WSError SceneSessionManagerLite::GetSessionInfo(const std::string& deviceId,
     int32_t persistentId, SessionInfoBean& sessionInfo)
 {
-    WLOGFD("in");
+    WLOGFD("run GetSessionInfo");
     return SceneSessionManager::GetInstance().GetSessionInfo(deviceId, persistentId, sessionInfo);
 }
 
 WSError SceneSessionManagerLite::GetSessionInfoByContinueSessionId(
     const std::string& continueSessionId, SessionInfoBean& sessionInfo)
 {
-    TLOGD(WmsLogTag::WMS_MAIN, "continueSessionId: %{public}s", continueSessionId.c_str());
+    TLOGD(WmsLogTag::WMS_MAIN, "liteProxy -> continueSessionId: %{public}s", continueSessionId.c_str());
     return SceneSessionManager::GetInstance().GetSessionInfoByContinueSessionId(continueSessionId, sessionInfo);
 }
 
 WSError SceneSessionManagerLite::RegisterSessionListener(const sptr<ISessionListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("run RegisterSessionListener");
     return SceneSessionManager::GetInstance().RegisterSessionListener(listener);
 }
 
 WSError SceneSessionManagerLite::UnRegisterSessionListener(const sptr<ISessionListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("run UnRegisterSessionListener");
     return SceneSessionManager::GetInstance().UnRegisterSessionListener(listener);
 }
 
 WSError SceneSessionManagerLite::TerminateSessionNew(
     const sptr<AAFwk::SessionInfo> info, bool needStartCaller, bool isFromBroker)
 {
-    WLOGFD("in");
+    WLOGFD("run TerminateSessionNew");
     return SceneSessionManager::GetInstance().TerminateSessionNew(info, needStartCaller, isFromBroker);
 }
 
 WSError SceneSessionManagerLite::GetSessionSnapshot(const std::string& deviceId, int32_t persistentId,
     SessionSnapshot& snapshot, bool isLowResolution)
 {
-    WLOGFD("in");
+    WLOGFD("run GetSessionSnapshot");
     return SceneSessionManager::GetInstance().GetSessionSnapshot(deviceId, persistentId, snapshot, isLowResolution);
 }
 
 WSError SceneSessionManagerLite::PendingSessionToForeground(const sptr<IRemoteObject>& token)
 {
-    WLOGFD("in");
+    WLOGFD("run PendingSessionToForeground");
     return SceneSessionManager::GetInstance().PendingSessionToForeground(token);
 }
 
-WSError SceneSessionManagerLite::PendingSessionToBackgroundForDelegator(const sptr<IRemoteObject>& token,
-    bool shouldBackToCaller)
+WSError SceneSessionManagerLite::PendingSessionToBackgroundForDelegator(const sptr<IRemoteObject>& token)
 {
-    WLOGFD("in");
-    return SceneSessionManager::GetInstance().PendingSessionToBackgroundForDelegator(token, shouldBackToCaller);
+    WLOGFD("run PendingSessionToBackgroundForDelegator");
+    return SceneSessionManager::GetInstance().PendingSessionToBackgroundForDelegator(token);
 }
 
 WSError SceneSessionManagerLite::GetFocusSessionToken(sptr<IRemoteObject>& token)
 {
-    WLOGFD("in");
+    WLOGFD("run GetFocusSessionToken");
     return SceneSessionManager::GetInstance().GetFocusSessionToken(token);
 }
 
 WSError SceneSessionManagerLite::GetFocusSessionElement(AppExecFwk::ElementName& element)
 {
-    WLOGFD("in");
+    WLOGFD("run GetFocusSessionElement");
     return SceneSessionManager::GetInstance().GetFocusSessionElement(element);
 }
 
 WSError SceneSessionManagerLite::ClearSession(int32_t persistentId)
 {
-    WLOGFD("Id: %{public}d", persistentId);
+    WLOGFD("run ClearSession with persistentId: %{public}d", persistentId);
     return SceneSessionManager::GetInstance().ClearSession(persistentId);
 }
 
 WSError SceneSessionManagerLite::ClearAllSessions()
 {
-    WLOGFD("in");
+    WLOGFD("run ClearAllSessions");
     return SceneSessionManager::GetInstance().ClearAllSessions();
 }
 
 WSError SceneSessionManagerLite::LockSession(int32_t sessionId)
 {
-    WLOGFD("Id: %{public}d", sessionId);
+    WLOGFD("run LockSession with persistentId: %{public}d", sessionId);
     return SceneSessionManager::GetInstance().LockSession(sessionId);
 }
 
 WSError SceneSessionManagerLite::UnlockSession(int32_t sessionId)
 {
-    WLOGFD("Id: %{public}d", sessionId);
+    WLOGFD("run UnlockSession with persistentId: %{public}d", sessionId);
     return SceneSessionManager::GetInstance().UnlockSession(sessionId);
 }
 
 WSError SceneSessionManagerLite::MoveSessionsToForeground(const std::vector<int32_t>& sessionIds, int32_t topSessionId)
 {
-    WLOGFD("in");
+    WLOGFD("run MoveSessionsToForeground");
     return SceneSessionManager::GetInstance().MoveSessionsToForeground(sessionIds, topSessionId);
 }
 
 WSError SceneSessionManagerLite::MoveSessionsToBackground(const std::vector<int32_t>& sessionIds,
     std::vector<int32_t>& result)
 {
-    WLOGFD("in");
+    WLOGFD("run MoveSessionsToBackground");
     return SceneSessionManager::GetInstance().MoveSessionsToBackground(sessionIds, result);
 }
 
@@ -240,30 +245,5 @@ WSError SceneSessionManagerLite::UnregisterIAbilityManagerCollaborator(int32_t t
 WMError SceneSessionManagerLite::GetWindowStyleType(WindowStyleType& windowStyletype)
 {
     return SceneSessionManager::GetInstance().GetWindowStyleType(windowStyletype);
-}
-
-WMError SceneSessionManagerLite::TerminateSessionByPersistentId(int32_t persistentId)
-{
-    return SceneSessionManager::GetInstance().TerminateSessionByPersistentId(persistentId);
-}
-
-WMError SceneSessionManagerLite::CloseTargetFloatWindow(const std::string& bundleName)
-{
-    return SceneSessionManager::GetInstance().CloseTargetFloatWindow(bundleName);
-}
-
-WMError SceneSessionManagerLite::CloseTargetPiPWindow(const std::string& bundleName)
-{
-    return SceneSessionManager::GetInstance().CloseTargetPiPWindow(bundleName);
-}
-
-WMError SceneSessionManagerLite::GetCurrentPiPWindowInfo(std::string& bundleName)
-{
-    return SceneSessionManager::GetInstance().GetCurrentPiPWindowInfo(bundleName);
-}
-
-WMError SceneSessionManagerLite::GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId)
-{
-    return SceneSessionManager::GetInstance().GetRootMainWindowId(persistentId, hostWindowId);
 }
 } // namespace OHOS::Rosen

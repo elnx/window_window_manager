@@ -81,9 +81,9 @@ JsScreenSession::JsScreenSession(napi_env env, const sptr<ScreenSession>& screen
     screenScene_ = new(std::nothrow) ScreenScene(name);
     if (screenSession_) {
         SetScreenSceneDpiFunc func = [this](float density) {
-            WLOGI("Screen Scene Dpi change, new density = %{public}f", density);
+            TLOGI(WmsLogTag::DMS, "Screen Scene Dpi change, new density = %{public}f", density);
             if (!screenScene_ || !screenSession_) {
-                WLOGFE("[NAPI]screenScene or screenSession is nullptr");
+                TLOGE(WmsLogTag::DMS, "[NAPI]screenScene or screenSession is nullptr");
                 return;
             }
             auto screenBounds = screenSession_->GetScreenProperty().GetBounds();
@@ -111,28 +111,28 @@ napi_value JsScreenSession::LoadContent(napi_env env, napi_callback_info info)
 
 napi_value JsScreenSession::OnLoadContent(napi_env env, napi_callback_info info)
 {
-    WLOGD("[NAPI]JsScreenSession::OnLoadContent");
+    TLOGD(WmsLogTag::DMS, "[NAPI]JsScreenSession::OnLoadContent");
     size_t argc = 4;
-    napi_value argv[4] = {nullptr};
+    napi_value argv[4] = {nullptr}; // 4: params num
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 2) {  // 2: params num
-        WLOGFE("[NAPI]Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::DMS, "[NAPI]Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     std::string contentUrl;
-    napi_value context = argv[1];
-    napi_value storage = argc < 3 ? nullptr : argv[2];
-    if (!ConvertFromJsValue(env, argv[0], contentUrl)) {
-        WLOGFE("[NAPI]Failed to convert parameter to content url");
+    napi_value context = argv[1]; // 1: context param index
+    napi_value storage = argc < 3 ? nullptr : argv[2]; // 3: params num; 2: storage param index
+    if (!ConvertFromJsValue(env, argv[0], contentUrl)) { // 0: page path param index
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to content url");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
 
     if (context == nullptr) {
-        WLOGFE("[NAPI]Failed to get context object");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to get context object");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY)));
         return NapiGetUndefined(env);
     }
@@ -140,7 +140,7 @@ napi_value JsScreenSession::OnLoadContent(napi_env env, napi_callback_info info)
     napi_unwrap(env, context, &pointerResult);
     auto contextNativePointer = static_cast<std::weak_ptr<Context>*>(pointerResult);
     if (contextNativePointer == nullptr) {
-        WLOGFE("[NAPI]Failed to get context pointer from js object");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to get context pointer from js object");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY)));
         return NapiGetUndefined(env);
     }
@@ -160,11 +160,14 @@ napi_value JsScreenSession::ScheduleLoadContentTask(napi_env env, const std::str
     std::weak_ptr<Context> contextWeakPtr, std::shared_ptr<NativeReference> contentStorage)
 {
     if (screenScene_ == nullptr) {
-        WLOGFE("[NAPI]screenScene is nullptr");
+        TLOGE(WmsLogTag::DMS, "[NAPI]screenScene is nullptr");
         return NapiGetUndefined(env);
     }
     napi_value nativeStorage = contentStorage ? contentStorage->GetNapiValue() : nullptr;
     screenScene_->LoadContent(contentUrl, env, nativeStorage, contextWeakPtr.lock().get());
+    if (screenSession_) {
+        screenSession_->SetScreenSceneDpi(screenSession_->GetScreenProperty().GetVirtualPixelRatio());
+    }
     return NapiGetUndefined(env);
 }
 
@@ -199,29 +202,23 @@ napi_value JsScreenSession::OnSetScreenRotationLocked(napi_env env, napi_callbac
         return NapiGetUndefined(env);
     }
     screenSession_->SetScreenRotationLockedFromJs(isLocked);
-    napi_value lastParam = nullptr;
+    NapiAsyncTask::CompleteCallback complete =
+        [isLocked](napi_env env, NapiAsyncTask& task, int32_t status) {
+            auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+                SingletonContainer::Get<ScreenManager>().SetScreenRotationLockedFromJs(isLocked));
+            if (res == DmErrorCode::DM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+                WLOGFI("OnSetScreenRotationLocked success");
+            } else {
+                task.Reject(env, CreateJsError(env, static_cast<int32_t>(res),
+                                                  "JsScreenSession::OnSetScreenRotationLocked failed."));
+                WLOGFE("OnSetScreenRotationLocked failed");
+            }
+        };
     napi_value result = nullptr;
-    std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [isLocked, env, task = napiAsyncTask.get()]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenSession::OnSetScreenRotationLocked");
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(
-            SingletonContainer::Get<ScreenManager>().SetScreenRotationLockedFromJs(isLocked));
-        if (res == DmErrorCode::DM_OK) {
-            task->Resolve(env, NapiGetUndefined(env));
-            WLOGFI("OnSetScreenRotationLocked success");
-        } else {
-            task->Reject(env, CreateJsError(env, static_cast<int32_t>(res),
-                                                "JsScreenSession::OnSetScreenRotationLocked failed."));
-            WLOGFE("OnSetScreenRotationLocked failed");
-        }
-        delete task;
-    };
-    if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_immediate)) {
-        napiAsyncTask->Reject(env, CreateJsError(env,
-                static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_SCREEN), "Send event failed!"));
-    } else {
-        napiAsyncTask.release();
-    }
+    NapiAsyncTask::Schedule("JsScreenSession::OnSetScreenRotationLocked",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, nullptr, std::move(complete), &result));
+    WLOGFI("SetScreenRotationLocked %{public}u success.", static_cast<uint32_t>(isLocked));
     return result;
 }
 
@@ -328,40 +325,37 @@ void JsScreenSession::CallJsCallback(const std::string& callbackType)
 
     auto jsCallbackRef = mCallback_[callbackType];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
-    auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenSession::CallJsCallback");
-        if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
-            return;
-        }
-        auto method = jsCallbackRef->GetNapiValue();
-        if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
-            return;
-        }
-        if (callbackType == ON_CONNECTION_CALLBACK || callbackType == ON_DISCONNECTION_CALLBACK) {
-            auto screenSession = screenSessionWeak.promote();
-            if (screenSession == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+    auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
+        [jsCallbackRef, callbackType, screenSessionWeak](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (jsCallbackRef == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
                 return;
             }
-            napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(
-                env, screenSession->GetScreenProperty()) };
-            napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
-        } else {
-            napi_value argv[] = {};
-            napi_call_function(env, NapiGetUndefined(env), method, 0, argv, nullptr);
-        }
-        WLOGI("The js callback has been executed: %{public}s.", callbackType.c_str());
-    };
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("CallJsCallback: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("CallJsCallback: env is nullptr");
-    }
+            auto method = jsCallbackRef->GetNapiValue();
+            if (method == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+                return;
+            }
+            if (callbackType == ON_CONNECTION_CALLBACK || callbackType == ON_DISCONNECTION_CALLBACK) {
+                auto screenSession = screenSessionWeak.promote();
+                if (screenSession == nullptr) {
+                    WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+                    return;
+                }
+                napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(
+                    env, screenSession->GetScreenProperty()) };
+                napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
+            } else {
+                napi_value argv[] = {};
+                napi_call_function(env, NapiGetUndefined(env), method, 0, argv, nullptr);
+            }
+            WLOGI("The js callback has been executed: %{public}s.", callbackType.c_str());
+        });
+
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenSession::" + callbackType, env_,
+        std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 
 void JsScreenSession::OnConnect(ScreenId screenId)
@@ -384,7 +378,8 @@ void JsScreenSession::OnSensorRotationChange(float sensorRotation, ScreenId scre
 
     auto jsCallbackRef = mCallback_[callbackType];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
-    auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, sensorRotation, env = env_]() {
+    auto napiTask = [jsCallbackRef, callbackType, screenSessionWeak, sensorRotation, env = env_]() {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnSensorRotationChange");
         if (jsCallbackRef == nullptr) {
             WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
             return;
@@ -404,7 +399,7 @@ void JsScreenSession::OnSensorRotationChange(float sensorRotation, ScreenId scre
     };
 
     if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
+        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
             WLOGFE("OnSensorRotationChange: Failed to SendEvent.");
         }
@@ -424,33 +419,31 @@ void JsScreenSession::OnScreenOrientationChange(float screenOrientation, ScreenI
 
     auto jsCallbackRef = mCallback_[callbackType];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
-    auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, screenOrientation, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnScreenOrientationChange");
-        if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
-            return;
-        }
-        auto method = jsCallbackRef->GetNapiValue();
-        if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
-            return;
-        }
-        auto screenSession = screenSessionWeak.promote();
-        if (screenSession == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
-            return;
-        }
-        napi_value argv[] = { CreateJsValue(env, screenOrientation) };
-        napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
-    };
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnScreenConnected: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnScreenConnected: env is nullptr");
-    }
+    auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
+        [jsCallbackRef, callbackType, screenSessionWeak, screenOrientation](
+            napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (jsCallbackRef == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+                return;
+            }
+            auto method = jsCallbackRef->GetNapiValue();
+            if (method == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+                return;
+            }
+            auto screenSession = screenSessionWeak.promote();
+            if (screenSession == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+                return;
+            }
+            napi_value argv[] = { CreateJsValue(env, screenOrientation) };
+            napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
+        });
+
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenSession::" + callbackType, env_,
+        std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 
 void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason,
@@ -462,9 +455,10 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
         WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
         return;
     }
+
     auto jsCallbackRef = mCallback_[callbackType];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
-    auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, newProperty, reason, env = env_]() {
+    auto napiTask = [jsCallbackRef, callbackType, screenSessionWeak, newProperty, reason, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnPropertyChange");
         if (jsCallbackRef == nullptr) {
             WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
@@ -484,8 +478,9 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
         napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(env, newProperty), propertyChangeReason };
         napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
     };
+
     if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
+        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
             WLOGFE("OnPropertyChange: Failed to SendEvent.");
         }
@@ -496,42 +491,39 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
 
 void JsScreenSession::OnScreenDensityChange()
 {
-    const std::string callbackType = ON_SCREEN_DENSITY_CHANGE;
-    WLOGD("Call js callback: %{public}s.", callbackType.c_str());
-    if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
+    WLOGD("Call js callback: screenDensityChange.");
+    if (mCallback_.count(ON_SCREEN_DENSITY_CHANGE) == 0) {
+        WLOGFE("Callback screenDensityChange is unregistered!");
         return;
     }
 
-    auto jsCallbackRef = mCallback_[callbackType];
+    auto jsCallbackRef = mCallback_[ON_SCREEN_DENSITY_CHANGE];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
-    auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnScreenDensityChange");
-        if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
-            return;
-        }
-        auto method = jsCallbackRef->GetNapiValue();
-        if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
-            return;
-        }
-        auto screenSession = screenSessionWeak.promote();
-        if (screenSession == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
-            return;
-        }
-        napi_value argv[] = {};
-        napi_call_function(env, NapiGetUndefined(env), method, 0, argv, nullptr);
-    };
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnScreenDensityChange: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnScreenDensityChange: env is nullptr");
-    }
+    auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
+        [jsCallbackRef, screenSessionWeak](
+            napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (jsCallbackRef == nullptr) {
+                WLOGFE("Call js callback screenDensityChange failed, jsCallbackRef is null!");
+                return;
+            }
+            auto method = jsCallbackRef->GetNapiValue();
+            if (method == nullptr) {
+                WLOGFE("Call js callback screenDensityChange failed, method is null!");
+                return;
+            }
+            auto screenSession = screenSessionWeak.promote();
+            if (screenSession == nullptr) {
+                WLOGFE("Call js callback screenDensityChange failed, screenSession is null!");
+                return;
+            }
+            napi_value argv[] = {};
+            napi_call_function(env, NapiGetUndefined(env), method, 0, argv, nullptr);
+        });
+
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenSession::screenDensityChange", env_,
+        std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 
 void JsScreenSession::OnPowerStatusChange(DisplayPowerEvent event, EventStatus eventStatus,
@@ -543,9 +535,10 @@ void JsScreenSession::OnPowerStatusChange(DisplayPowerEvent event, EventStatus e
         WLOGFW("[UL_POWER]%{public}s is unregistered!", callbackType.c_str());
         return;
     }
+
     auto jsCallbackRef = mCallback_[callbackType];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
-    auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, event, eventStatus, reason, env = env_]() {
+    auto napiTask = [jsCallbackRef, callbackType, screenSessionWeak, event, eventStatus, reason, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnPowerStatusChange");
         if (jsCallbackRef == nullptr) {
             WLOGFE("[UL_POWER]%{public}s failed, jsCallbackRef is null!", callbackType.c_str());
@@ -567,8 +560,9 @@ void JsScreenSession::OnPowerStatusChange(DisplayPowerEvent event, EventStatus e
         napi_value argv[] = { displayPowerEvent, powerEventStatus, powerStateChangeReason };
         napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
     };
+
     if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
+        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
             WLOGFE("OnPowerStatusChange: Failed to SendEvent.");
         } else {
@@ -589,28 +583,25 @@ void JsScreenSession::OnScreenRotationLockedChange(bool isLocked, ScreenId scree
     }
 
     auto jsCallbackRef = mCallback_[callbackType];
-    auto asyncTask = [jsCallbackRef, callbackType, isLocked, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnScreenRotationLockedChange");
-        if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
-            return;
-        }
-        auto method = jsCallbackRef->GetNapiValue();
-        if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
-            return;
-        }
-        napi_value argv[] = { CreateJsValue(env, isLocked) };
-        napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
-    };
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnScreenRotationLockedChange: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnScreenRotationLockedChange: env is nullptr");
-    }
+    auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
+        [jsCallbackRef, callbackType, isLocked](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (jsCallbackRef == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+                return;
+            }
+            auto method = jsCallbackRef->GetNapiValue();
+            if (method == nullptr) {
+                WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+                return;
+            }
+            napi_value argv[] = { CreateJsValue(env, isLocked) };
+            napi_call_function(env, NapiGetUndefined(env), method, ArraySize(argv), argv, nullptr);
+        });
+
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenSession::" + callbackType, env_,
+        std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 
 void JsScreenSession::OnScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId)

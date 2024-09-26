@@ -112,7 +112,7 @@ void WindowAdapterLite::ReregisterWindowManagerLiteAgent()
     }
 }
 
-WMError WindowAdapterLite::CheckWindowId(int32_t windowId, int32_t& pid)
+WMError WindowAdapterLite::CheckWindowId(int32_t windowId, int32_t &pid)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
@@ -198,7 +198,7 @@ void WMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 void WindowAdapterLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
 {
     INIT_PROXY_CHECK_RETURN();
-    WLOGFD("use Foucus window info proxy");
+    WLOGFI("use Foucus window info proxy");
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_IF_NULL(wmsProxy);
@@ -284,40 +284,6 @@ sptr<IWindowManagerLite> WindowAdapterLite::GetWindowManagerServiceProxy() const
 {
     std::lock_guard<std::mutex> lock(mutex_);
     return windowManagerServiceProxy_;
-}
-
-WMError WindowAdapterLite::TerminateSessionByPersistentId(int32_t persistentId)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->TerminateSessionByPersistentId(persistentId);
-}
-
-WMError WindowAdapterLite::CloseTargetFloatWindow(const std::string& bundleName)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->CloseTargetFloatWindow(bundleName);
-}
-
-WMError WindowAdapterLite::CloseTargetPiPWindow(const std::string& bundleName)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->CloseTargetPiPWindow(bundleName);
-}
-
-WMError WindowAdapterLite::GetCurrentPiPWindowInfo(std::string& bundleName)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetCurrentPiPWindowInfo(bundleName);
 }
 
 } // namespace Rosen

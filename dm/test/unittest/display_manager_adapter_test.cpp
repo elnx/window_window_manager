@@ -583,11 +583,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetDisplayState, Function | SmallTest | Leve
 {
     DisplayState state = DisplayState{1};
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SetDisplayState(state);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_FALSE(ret);
-    }
+    ASSERT_FALSE(ret);
 }
 
 /**
@@ -718,11 +714,12 @@ HWTEST_F(DisplayManagerAdapterTest, RemoveVirtualScreenFromGroup, Function | Sma
  */
 HWTEST_F(DisplayManagerAdapterTest, SetScreenActiveMode, Function | SmallTest | Level2)
 {
-    VirtualScreenOption defaultOption = {"virtualScreen02", 480, 320, 2.0, nullptr, 0};
-    ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenActiveMode(id, 100);
-    ASSERT_EQ(err, DMError::DM_OK);
-    SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
+    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenActiveMode(0, 100);
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_EQ(err, DMError::DM_OK);
+    } else {
+        ASSERT_EQ(err, DMError::DM_OK);
+    }
 }
 
 /**
@@ -732,11 +729,12 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenActiveMode, Function | SmallTest | 
  */
 HWTEST_F(DisplayManagerAdapterTest, SetVirtualPixelRatio, Function | SmallTest | Level2)
 {
-    VirtualScreenOption defaultOption = {"virtualScreen03", 480, 320, 2.0, nullptr, 0};
-    ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualPixelRatio(id, 0);
-    ASSERT_EQ(err, DMError::DM_OK);
-    SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
+    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualPixelRatio(0, 0);
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_EQ(err, DMError::DM_OK);
+    } else {
+        ASSERT_EQ(err, DMError::DM_OK);
+    }
 }
 
 /**
@@ -746,15 +744,12 @@ HWTEST_F(DisplayManagerAdapterTest, SetVirtualPixelRatio, Function | SmallTest |
  */
 HWTEST_F(DisplayManagerAdapterTest, SetResolution, Function | SmallTest | Level2)
 {
-    VirtualScreenOption defaultOption = {"virtualScreen04", 480, 320, 2.0, nullptr, 0};
-    ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(id, 70, 100, 1);
+    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(0, 70, 100, 50);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
     } else {
-        ASSERT_EQ(err, DMError::DM_OK);
+        ASSERT_EQ(err, DMError::DM_ERROR_NULLPTR);
     }
-    SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
 }
 
 /**
@@ -814,24 +809,6 @@ HWTEST_F(DisplayManagerAdapterTest, GetAllDisplayPhysicalResolution, Function | 
     std::vector<DisplayPhysicalResolution> allSize =
         SingletonContainer::Get<DisplayManagerAdapter>().GetAllDisplayPhysicalResolution();
     ASSERT_TRUE(!allSize.empty());
-}
-
-/**
- * @tc.name: SetDisplayScale
- * @tc.desc: SetDisplayScale test
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayManagerAdapterTest, SetDisplayScale, Function | SmallTest | Level2)
-{
-    DisplayManagerAdapter& displayManagerAdapter = SingletonContainer::Get<DisplayManagerAdapter>();
-    const float scaleX = 1.0f;
-    const float scaleY = 1.0f;
-    const float pivotX = 0.5f;
-    const float pivotY = 0.5f;
-    sptr<DisplayInfo> displayInfo = displayManagerAdapter.GetDefaultDisplayInfo();
-    ASSERT_NE(displayInfo, nullptr);
-    ScreenId screenId = displayInfo->GetScreenId();
-    displayManagerAdapter.SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
 }
 }
 }

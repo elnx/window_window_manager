@@ -39,7 +39,7 @@ public:
         const sptr<IWindowManagerAgent>& windowManagerAgent) = 0;
     virtual WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) { return WMError::WM_OK; };
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo) = 0;
-    virtual WMError CheckWindowId(int32_t windowId, int32_t& pid) = 0;
+    virtual WMError CheckWindowId(int32_t windowId, int32_t &pid) = 0;
     virtual WMError GetWindowModeType(WindowModeType& windowModeType) { return WMError::WM_OK; }
     virtual WMError GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo) = 0;
     virtual WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) = 0;
@@ -47,11 +47,6 @@ public:
         std::vector<int32_t>& clearFailedIds) = 0;
     virtual WSError RaiseWindowToTop(int32_t persistentId) { return WSError::WS_OK; }
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType) = 0;
-    virtual WMError TerminateSessionByPersistentId(int32_t persistentId) = 0;
-    virtual WMError CloseTargetFloatWindow(const std::string& bundleName) = 0;
-    virtual WMError CloseTargetPiPWindow(const std::string& bundleName) = 0;
-    virtual WMError GetCurrentPiPWindowInfo(std::string& bundleName) = 0;
-    virtual WMError GetRootMainWindowId(const int32_t persistentId, int32_t& hostWindowId) = 0;
 };
 }
 }

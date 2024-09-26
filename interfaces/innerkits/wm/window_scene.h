@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,14 +16,14 @@
 #ifndef INTERFACES_INNERKITS_WINDOW_SCENE_H
 #define INTERFACES_INNERKITS_WINDOW_SCENE_H
 
-#include <mutex>
+#include <refbase.h>
+#include <iremote_object.h>
 
 #include "window.h"
 #include "window_option.h"
-#include "wm_common.h"
 
 namespace OHOS::AppExecFwk {
-class Configuration;
+    class Configuration;
 }
 
 namespace OHOS {
@@ -79,11 +79,10 @@ public:
 
     /**
      * Get shared pointer of main window.
-     * Locks mainWindowMutex_
      *
      * @return the shared pointer of window
      */
-    sptr<Window> GetMainWindow() const;
+    const sptr<Window>& GetMainWindow() const;
 
     /**
      * Get a set of sub window.
@@ -151,7 +150,7 @@ public:
      *
      * @return content info of main window
      */
-    std::string GetContentInfo(BackupAndRestoreType type = BackupAndRestoreType::CONTINUATION) const;
+    std::string GetContentInfo() const;
 
     /**
      * @brief Handle and notify memory.
@@ -163,18 +162,21 @@ public:
 
 public:
     static const DisplayId DEFAULT_DISPLAY_ID = 0;
+    static const std::string MAIN_WINDOW_ID;
 
 private:
-    void OnLastStrongRef(const void *) override;
+    /**
+     * @param context the context of a main window
+     * @return the name of main window
+     */
+    std::string GenerateMainWindowName(const std::shared_ptr<AbilityRuntime::Context>& context) const;
 
 private:
-    mutable std::mutex mainWindowMutex_;
     sptr<Window> mainWindow_ = nullptr;
-    // Above guarded by mainWindowMutex_
-
-    uint32_t mainWindowId_ = 0;
+    static inline std::atomic<uint32_t> count { 0 };
+    DisplayId displayId_ = DEFAULT_DISPLAY_ID;
+    std::shared_ptr<AbilityRuntime::Context> context_ = nullptr;
 };
-
 } // namespace Rosen
 } // namespace OHOS
 #endif // INTERFACES_INNERKITS_WINDOW_SCENE_H

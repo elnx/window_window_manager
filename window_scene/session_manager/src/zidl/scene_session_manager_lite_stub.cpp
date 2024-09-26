@@ -15,6 +15,7 @@
 
 #include "session_manager/include/zidl/scene_session_manager_lite_stub.h"
 
+#include <ipc_types.h>
 #include "marshalling_helper.h"
 #include "window_manager_hilog.h"
 
@@ -26,12 +27,12 @@ constexpr uint32_t MAX_TOPN_INFO_SIZE = 200;
 }
 
 int SceneSessionManagerLiteStub::OnRemoteRequest(uint32_t code,
-    MessageParcel& data, MessageParcel& reply, MessageOption& option)
+    MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
     WLOGFD("Scene session on remote request!, code: %{public}u", code);
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         WLOGFE("Failed to check interface token!");
-        return ERR_TRANSACTION_FAILED;
+        return ERR_INVALID_STATE;
     }
 
     return ProcessRemoteRequest(code, data, reply, option);
@@ -112,89 +113,56 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
             return HandleClearMainSessions(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_WINDOW_STYLE_TYPE):
             return HandleGetWindowStyleType(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_TERMINATE_SESSION_BY_PERSISTENT_ID):
-            return HandleTerminateSessionByPersistentId(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_CLOSE_TARGET_FLOAT_WINDOW):
-            return HandleCloseTargetFloatWindow(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_CLOSE_TARGET_PIP_WINDOW):
-            return HandleCloseTargetPiPWindow(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_CURRENT_PIP_WINDOW_INFO):
-            return HandleGetCurrentPiPWindowInfo(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_ROOT_MAIN_WINDOW_ID):
-            return HandleGetRootMainWindowId(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
 }
 
-int SceneSessionManagerLiteStub::HandleSetSessionLabel(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleSetSessionLabel(MessageParcel &data, MessageParcel &reply)
 {
-    TLOGD(WmsLogTag::WMS_LIFE, "In");
+    WLOGFD("run HandleSetSessionLabel!");
     sptr<IRemoteObject> token = data.ReadRemoteObject();
-    std::string label;
-    if (!data.ReadString(label)) {
-        TLOGD(WmsLogTag::WMS_LIFE, "Read label failed.");
-        return ERR_INVALID_DATA;
-    }
+    std::string label = data.ReadString();
     WSError errCode = SetSessionLabel(token, label);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleSetSessionIcon(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleSetSessionIcon(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleSetSessionIcon!");
     sptr<IRemoteObject> token = data.ReadRemoteObject();
     std::shared_ptr<Media::PixelMap> icon(data.ReadParcelable<Media::PixelMap>());
-    if (icon == nullptr) {
-        WLOGFE("icon is null");
-        return ERR_INVALID_DATA;
-    }
     WSError errCode = SetSessionIcon(token, icon);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleIsValidSessionIds(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleIsValidSessionIds(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleIsValidSessionIds!");
     std::vector<int32_t> sessionIds;
     data.ReadInt32Vector(&sessionIds);
     std::vector<bool> results;
-    WSError errCode = IsValidSessionIds(sessionIds, results);
     reply.WriteBoolVector(results);
-    reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandlePendingSessionToForeground(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandlePendingSessionToForeground(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandlePendingSessionToForeground!");
     sptr<IRemoteObject> token = data.ReadRemoteObject();
-    if (token == nullptr) {
-        WLOGFE("token is nullptr");
-        return ERR_INVALID_DATA;
-    }
-    WSError errCode = PendingSessionToForeground(token);
+    const WSError& errCode = PendingSessionToForeground(token);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandlePendingSessionToBackgroundForDelegator(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandlePendingSessionToBackgroundForDelegator(MessageParcel &data, MessageParcel &reply)
 {
-    TLOGD(WmsLogTag::WMS_LIFE, "run");
+    WLOGFD("run HandlePendingSessionToBackground!");
     sptr<IRemoteObject> token = data.ReadRemoteObject();
-    if (token == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "token is nullptr");
-        return ERR_INVALID_DATA;
-    }
-    bool shouldBackToCaller = true;
-    if (!data.ReadBool(shouldBackToCaller)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read shouldBackToCaller failed");
-        return ERR_INVALID_DATA;
-    }
-    WSError errCode = PendingSessionToBackgroundForDelegator(token, shouldBackToCaller);
+    const WSError& errCode = PendingSessionToBackgroundForDelegator(token);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
@@ -218,7 +186,7 @@ int SceneSessionManagerLiteStub::HandleUnRegisterSessionListener(MessageParcel& 
     WLOGFD("run HandleUnRegisterSessionListener!");
     sptr<ISessionListener> listener = iface_cast<ISessionListener>(data.ReadRemoteObject());
     if (listener == nullptr) {
-        reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_INVALID_PARAM));
+        reply.WriteInt32(static_cast<int32_t>(WSError::WS_OK));
         return ERR_NONE;
     }
     WSError errCode = UnRegisterSessionListener(listener);
@@ -310,32 +278,20 @@ int SceneSessionManagerLiteStub::HandleGetSessionInfoByContinueSessionId(Message
 
 int SceneSessionManagerLiteStub::HandleTerminateSessionNew(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_LIFE, "in");
+    WLOGFD("run HandleTerminateSessionNew");
     sptr<AAFwk::SessionInfo> abilitySessionInfo = data.ReadParcelable<AAFwk::SessionInfo>();
-    if (abilitySessionInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "abilitySessionInfo is null");
-        return ERR_INVALID_DATA;
-    }
-    bool needStartCaller = false;
-    if (!data.ReadBool(needStartCaller)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read needStartCaller failed.");
-        return ERR_INVALID_DATA;
-    }
-    bool isFromBroker = false;
-    if (!data.ReadBool(isFromBroker)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "Read isFromBroker failed.");
-        return ERR_INVALID_DATA;
-    }
-    WSError errCode = TerminateSessionNew(abilitySessionInfo, needStartCaller, isFromBroker);
+    bool needStartCaller = data.ReadBool();
+    bool isFromBroker = data.ReadBool();
+    const WSError& errCode = TerminateSessionNew(abilitySessionInfo, needStartCaller, isFromBroker);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleGetFocusSessionToken(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleGetFocusSessionToken(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleGetFocusSessionToken!");
     sptr<IRemoteObject> token = nullptr;
-    WSError errCode = GetFocusSessionToken(token);
+    const WSError& errCode = GetFocusSessionToken(token);
     reply.WriteRemoteObject(token);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
@@ -351,7 +307,7 @@ int SceneSessionManagerLiteStub::HandleGetFocusSessionElement(MessageParcel& dat
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleSetSessionContinueState(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleSetSessionContinueState(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("HandleSetSessionContinueState");
     sptr <IRemoteObject> token = data.ReadRemoteObject();
@@ -361,55 +317,55 @@ int SceneSessionManagerLiteStub::HandleSetSessionContinueState(MessageParcel& da
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleGetSessionSnapshot(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleGetSessionSnapshot(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleGetSessionSnapshot!");
     std::string deviceId = Str16ToStr8(data.ReadString16());
     int32_t persistentId = data.ReadInt32();
     bool isLowResolution = data.ReadBool();
     std::shared_ptr<SessionSnapshot> snapshot = std::make_shared<SessionSnapshot>();
-    WSError ret = GetSessionSnapshot(deviceId, persistentId, *snapshot, isLowResolution);
+    const WSError& ret = GetSessionSnapshot(deviceId, persistentId, *snapshot, isLowResolution);
     reply.WriteParcelable(snapshot.get());
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleClearSession(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleClearSession(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleClearSession!");
     int32_t persistentId = data.ReadInt32();
-    WSError ret = ClearSession(persistentId);
+    const WSError& ret = ClearSession(persistentId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleClearAllSessions(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleClearAllSessions(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleClearAllSessions!");
-    WSError ret = ClearAllSessions();
+    const WSError& ret = ClearAllSessions();
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleLockSession(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleLockSession(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleLockSession!");
     int32_t sessionId = data.ReadInt32();
-    WSError ret = LockSession(sessionId);
+    const WSError& ret = LockSession(sessionId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleUnlockSession(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleUnlockSession(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleUnlockSession!");
     int32_t sessionId = data.ReadInt32();
-    WSError ret = UnlockSession(sessionId);
+    const WSError& ret = UnlockSession(sessionId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleMoveSessionsToForeground(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleMoveSessionsToForeground(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleMoveSessionsToForeground!");
     std::vector<int32_t> sessionIds;
@@ -420,7 +376,7 @@ int SceneSessionManagerLiteStub::HandleMoveSessionsToForeground(MessageParcel& d
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleMoveSessionsToBackground(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleMoveSessionsToBackground(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFD("run HandleMoveSessionsToBackground!");
     std::vector<int32_t> sessionIds;
@@ -442,7 +398,7 @@ int SceneSessionManagerLiteStub::HandleGetFocusSessionInfo(MessageParcel& data, 
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleCheckWindowId(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleCheckWindowId(MessageParcel &data, MessageParcel &reply)
 {
     WLOGFI("run HandleCheckWindowId!");
     int32_t windowId = INVALID_WINDOW_ID;
@@ -464,7 +420,7 @@ int SceneSessionManagerLiteStub::HandleCheckWindowId(MessageParcel& data, Messag
 }
 
 
-int SceneSessionManagerLiteStub::HandleRegisterWindowManagerAgent(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleRegisterWindowManagerAgent(MessageParcel &data, MessageParcel &reply)
 {
     auto type = static_cast<WindowManagerAgentType>(data.ReadUint32());
     WLOGFI("run HandleRegisterWindowManagerAgent!, type=%{public}u", static_cast<uint32_t>(type));
@@ -476,7 +432,7 @@ int SceneSessionManagerLiteStub::HandleRegisterWindowManagerAgent(MessageParcel&
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleUnregisterWindowManagerAgent(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleUnregisterWindowManagerAgent(MessageParcel &data, MessageParcel &reply)
 {
     auto type = static_cast<WindowManagerAgentType>(data.ReadUint32());
     WLOGFI("run HandleUnregisterWindowManagerAgent!, type=%{public}u", static_cast<uint32_t>(type));
@@ -513,7 +469,7 @@ int SceneSessionManagerLiteStub::HandleGetWindowModeType(MessageParcel& data, Me
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleGetMainWinodowInfo(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleGetMainWinodowInfo(MessageParcel &data, MessageParcel &reply)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "run HandleGetMainWinodowInfo lite");
     int32_t topN = 0;
@@ -624,67 +580,6 @@ int SceneSessionManagerLiteStub::HandleGetWindowStyleType(MessageParcel& data, M
         return ERR_INVALID_DATA;
     }
     reply.WriteInt32(static_cast<int32_t>(errCode));
-    return ERR_NONE;
-}
-
-int SceneSessionManagerLiteStub::HandleTerminateSessionByPersistentId(MessageParcel& data, MessageParcel& reply)
-{
-    int32_t persistentId = data.ReadInt32();
-    WMError errCode = TerminateSessionByPersistentId(persistentId);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerLiteStub::HandleCloseTargetFloatWindow(MessageParcel& data, MessageParcel& reply)
-{
-    std::string bundleName = data.ReadString();
-    CloseTargetFloatWindow(bundleName);
-    return ERR_NONE;
-}
-
-int SceneSessionManagerLiteStub::HandleCloseTargetPiPWindow(MessageParcel& data, MessageParcel& reply)
-{
-    std::string bundleName = data.ReadString();
-    WMError errCode = CloseTargetPiPWindow(bundleName);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerLiteStub::HandleGetCurrentPiPWindowInfo(MessageParcel& data, MessageParcel& reply)
-{
-    std::string bundleName;
-    WMError errCode = GetCurrentPiPWindowInfo(bundleName);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteString(bundleName)) {
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
-}
-
-int SceneSessionManagerLiteStub::HandleGetRootMainWindowId(MessageParcel &data, MessageParcel &reply)
-{
-    TLOGI(WmsLogTag::WMS_MAIN, "call");
-    int32_t persistentId = INVALID_WINDOW_ID;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGI(WmsLogTag::WMS_MAIN, "Failed to readInt32 windowId");
-        return ERR_INVALID_DATA;
-    }
-    int32_t hostWindowId = INVALID_WINDOW_ID;
-    WMError errCode = GetRootMainWindowId(persistentId, hostWindowId);
-    if (errCode != WMError::WM_OK) {
-        TLOGI(WmsLogTag::WMS_MAIN, "Failed to GetRootMainWindowId(%{public}d)", hostWindowId);
-        return ERR_INVALID_DATA;
-    }
-    if (!reply.WriteInt32(hostWindowId)) {
-        TLOGI(WmsLogTag::WMS_MAIN, "Failed to WriteInt32 hostWindowId");
-        return ERR_INVALID_DATA;
-    }
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

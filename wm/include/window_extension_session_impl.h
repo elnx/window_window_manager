@@ -16,11 +16,10 @@
 #ifndef OHOS_ROSEN_WINDOW_EXTENSION_SESSION_IMPL_H
 #define OHOS_ROSEN_WINDOW_EXTENSION_SESSION_IMPL_H
 
-#include "window_session_impl.h"
+#include <list>
 
 #include "accessibility_element_info.h"
-
-#include <optional>
+#include "window_session_impl.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -49,8 +48,8 @@ public:
         const NotifyTransferComponentDataForResultFunc& func) override;
     void TriggerBindModalUIExtension() override;
     WMError SetPrivacyMode(bool isPrivacyMode) override;
-    WMError NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
-        BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability) override;
+    WMError NapiSetUIContent(const std::string& contentInfo, napi_env env,
+        napi_value storage, bool isdistributed, sptr<IRemoteObject> token, AppExecFwk::Ability* ability) override;
     void SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio) override {}
     WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION }) override;
@@ -91,16 +90,9 @@ public:
     WMError HideNonSecureWindows(bool shouldHide) override;
     WMError SetWaterMarkFlag(bool isEnable) override;
     Rect GetHostWindowRect(int32_t hostWindowId) override;
-    bool GetFreeMultiWindowModeEnabledState() override;
-    WSError SwitchFreeMultiWindow(bool enable) override;
     bool PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent) override;
-    void NotifyExtensionTimeout(int32_t errorCode) override;
-    int32_t GetRealParentId() const override;
     WindowType GetParentWindowType() const override;
     void NotifyModalUIExtensionMayBeCovered(bool byLoadContent) override;
-    WSError UpdateSessionViewportConfig(const SessionViewportConfig& config) override;
-    void NotifyExtensionEventAsync(uint32_t notifyEvent) override;
-    WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info) override;
 
 protected:
     NotifyTransferComponentDataFunc notifyTransferComponentDataFunc_;
@@ -116,12 +108,6 @@ private:
     WMError UpdateExtWindowFlags(const ExtensionWindowFlags& flags, const ExtensionWindowFlags& actions);
     void UpdateRectForRotation(const Rect& wmRect, const Rect& preRect, WindowSizeChangeReason wmReason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
-    void UpdateRectForOtherReason(const Rect &wmRect, WindowSizeChangeReason wmReason);
-    WMError GetSystemViewportConfig(SessionViewportConfig& config);
-    void UpdateSystemViewportConfig();
-    void UpdateExtensionDensity(SessionViewportConfig& config);
-    void NotifyDisplayInfoChange(const SessionViewportConfig& config);
-    WSError UpdateSessionViewportConfigInner(const SessionViewportConfig& config);
     void UpdateAccessibilityTreeInfo();
     void ArkUIFrameworkSupport();
     WMError CheckHideNonSecureWindowsPermission(bool shouldHide);
@@ -133,11 +119,12 @@ private:
     sptr<IOccupiedAreaChangeListener> occupiedAreaChangeListener_;
     std::optional<std::atomic<bool>> focusState_ = std::nullopt;
     std::optional<AccessibilityChildTreeInfo> accessibilityChildTreeInfo_ = std::nullopt;
+    static std::set<sptr<WindowSessionImpl>> windowExtensionSessionSet_;
+    static std::shared_mutex windowExtensionSessionMutex_;
     ExtensionWindowFlags extensionWindowFlags_ { 0 };
     bool modalUIExtensionMayBeCovered_ { false };
     bool modalUIExtensionSelfLoadContent_ { false };
-    float lastDensity_ { 0.0f };
-    int32_t lastOrientation_ { 0 };
+    int16_t rotationAnimationCount_ { 0 };
 };
 } // namespace Rosen
 } // namespace OHOS

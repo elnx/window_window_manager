@@ -253,7 +253,7 @@ HWTEST_F(KeyboardSessionTest, NotifyClientToUpdateRect, Function | SmallTest | L
     EXPECT_NE(keyboardSession, nullptr);
     sptr<SessionStageMocker> mockSessionStage = new (std::nothrow) SessionStageMocker();
     ASSERT_NE(mockSessionStage, nullptr);
-    keyboardSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    keyboardSession->isDirty_ = true;
     keyboardSession->sessionStage_ = mockSessionStage;
     auto ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionTest", nullptr);
     ASSERT_EQ(ret, WSError::WS_OK);
@@ -564,6 +564,100 @@ HWTEST_F(KeyboardSessionTest, GetFocusedSessionId, Function | SmallTest | Level1
     EXPECT_NE(keyboardSession, nullptr);
 
     ASSERT_EQ(INVALID_WINDOW_ID, keyboardSession->GetFocusedSessionId());
+}
+
+/**
+ * @tc.name: GetStatusBarHeight
+ * @tc.desc: GetStatusBarHeight
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest, GetStatusBarHeight, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "RelayoutKeyBoard";
+    info.bundleName_ = "RelayoutKeyBoard";
+    sptr<KeyboardSession> keyboardSession = new (std::nothrow) KeyboardSession(info, nullptr, nullptr);
+    EXPECT_NE(keyboardSession, nullptr);
+
+    int32_t statusBarHeight = keyboardSession->GetStatusBarHeight();
+    ASSERT_EQ(statusBarHeight, 0);
+
+    sptr<SceneSession::SpecificSessionCallback> specificCb =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCb, nullptr);
+    keyboardSession = new (std::nothrow) KeyboardSession(info, specificCb, nullptr);
+    EXPECT_NE(keyboardSession, nullptr);
+    statusBarHeight = keyboardSession->GetStatusBarHeight();
+    ASSERT_EQ(statusBarHeight, 0);
+
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, specificCb);
+    EXPECT_NE(sceneSession, nullptr);
+    WSRect rect({0, 0, 0, 0});
+    sceneSession->winRect_ = rect;
+    sceneSession->specificCallback_->onGetSceneSessionVectorByType_ =
+        [&](WindowType, uint64_t)->std::vector<sptr<SceneSession>>
+        {
+            std::vector<sptr<SceneSession>> vec;
+            vec.push_back(nullptr);
+            return vec;
+        };
+    EXPECT_NE(specificCb->onGetSceneSessionVectorByType_, nullptr);
+    statusBarHeight = keyboardSession->GetStatusBarHeight();
+    ASSERT_EQ(statusBarHeight, 0);
+
+    sptr<WindowSessionProperty> windowSessionProperty = new (std::nothrow) WindowSessionProperty();
+    EXPECT_NE(windowSessionProperty, nullptr);
+    sceneSession->property_ = windowSessionProperty;
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb=
+        new (std::nothrow) KeyboardSession::KeyboardSessionCallback;
+    EXPECT_NE(keyboardCb, nullptr);
+    keyboardSession = new (std::nothrow) KeyboardSession(info, specificCb, keyboardCb);
+    EXPECT_NE(keyboardSession, nullptr);
+    sceneSession->specificCallback_->onGetSceneSessionVectorByType_ =
+        [&](WindowType, uint64_t)->std::vector<sptr<SceneSession>>
+        {
+            std::vector<sptr<SceneSession>> vec;
+            vec.push_back(sceneSession);
+            return vec;
+        };
+    statusBarHeight = keyboardSession->GetStatusBarHeight();
+    ASSERT_EQ(statusBarHeight, 0);
+}
+
+/**
+ * @tc.name: GetStatusBarHeight
+ * @tc.desc: GetStatusBarHeight
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest, GetStatusBarHeight02, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "RelayoutKeyBoard";
+    info.bundleName_ = "RelayoutKeyBoard";
+    sptr<SceneSession::SpecificSessionCallback> specificCb =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCb, nullptr);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, specificCb);
+    EXPECT_NE(sceneSession, nullptr);
+    sptr<WindowSessionProperty> windowSessionProperty = new (std::nothrow) WindowSessionProperty();
+    EXPECT_NE(windowSessionProperty, nullptr);
+    sceneSession->property_ = windowSessionProperty;
+    WSRect rect3({0, 0, 0, 1});
+    sceneSession->winRect_ = rect3;
+    sceneSession->specificCallback_->onGetSceneSessionVectorByType_ =
+        [&](WindowType, uint64_t)->std::vector<sptr<SceneSession>>
+        {
+            std::vector<sptr<SceneSession>> vec;
+            vec.push_back(sceneSession);
+            return vec;
+        };
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
+        new (std::nothrow) KeyboardSession::KeyboardSessionCallback;
+    EXPECT_NE(keyboardCb, nullptr);
+    sptr<KeyboardSession> keyboardSession = new (std::nothrow) KeyboardSession(info, specificCb, keyboardCb);
+    EXPECT_NE(keyboardSession, nullptr);
+    int32_t statusBarHeight = keyboardSession->GetStatusBarHeight();
+    ASSERT_EQ(statusBarHeight, 1);
 }
 
 /**

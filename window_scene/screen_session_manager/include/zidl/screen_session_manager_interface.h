@@ -87,17 +87,11 @@ public:
     virtual bool WakeUpEnd() override { return false; }
     virtual bool SuspendBegin(PowerStateChangeReason reason) override { return false; }
     virtual bool SuspendEnd() override { return false; }
-    virtual ScreenId GetInternalScreenId() override { return SCREEN_ID_INVALID; }
-    virtual bool SetScreenPowerById(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason) override
-    {
-        return false;
-    }
     virtual bool SetSpecifiedScreenPower(ScreenId, ScreenPowerState, PowerStateChangeReason) override { return false; }
     virtual bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason) override { return false; }
     virtual ScreenPowerState GetScreenPower(ScreenId dmsScreenId) override { return ScreenPowerState::INVALID_STATE; }
     virtual bool SetDisplayState(DisplayState state) override { return false; }
     virtual DisplayState GetDisplayState(DisplayId displayId) override {return DisplayState::UNKNOWN; }
-    virtual bool TryToCancelScreenOff() override { return false; }
     virtual std::vector<DisplayId> GetAllDisplayIds() override { return std::vector<DisplayId>{}; }
     virtual sptr<CutoutInfo> GetCutoutInfo(DisplayId displayId) override { return nullptr; }
     virtual void NotifyDisplayEvent(DisplayEvent event) override {}
@@ -107,10 +101,6 @@ public:
     virtual DMError GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos) override { return DMError::DM_OK; }
     virtual DMError MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenIds,
         ScreenId& screenGroupId) override { return DMError::DM_OK; }
-    virtual DMError SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
-        MultiScreenMode screenMode) override { return DMError::DM_OK; }
-    virtual DMError SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
-        MultiScreenPositionOptions secondScreenOption) override { return DMError::DM_OK; }
     virtual DMError MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoints,
         ScreenId& screenGroupId) override { return DMError::DM_OK; }
     virtual DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds) override { return DMError::DM_OK; }
@@ -137,8 +127,6 @@ public:
     // Fold Screen
     void SetFoldDisplayMode(const FoldDisplayMode displayMode) override {}
     DMError SetFoldDisplayModeFromJs(const FoldDisplayMode displayMode) override { return DMError::DM_OK; }
-
-    void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY) override {}
 
     void SetFoldStatusLocked(bool locked) override {}
     DMError SetFoldStatusLockedFromJs(bool locked) override { return DMError::DM_OK; }
@@ -169,7 +157,7 @@ public:
     virtual void SetPrivacyStateByDisplayId(DisplayId id, bool hasPrivate) {}
     virtual void SetScreenPrivacyWindowList(DisplayId id, std::vector<std::string> privacyWindowList) {}
     virtual void NotifyFoldToExpandCompletion(bool foldToExpand) {}
-    virtual DeviceScreenConfig GetDeviceScreenConfig() { return {}; }
+
     DMError SetVirtualScreenRefreshRate(ScreenId screenId, uint32_t refreshInterval) override
     {
         return DMError::DM_OK;
@@ -182,6 +170,7 @@ public:
     {
         return DMError::DM_OK;
     }
+    virtual DeviceScreenConfig GetDeviceScreenConfig() { return {}; }
     virtual void SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList) override {}
     virtual void DisablePowerOffRenderControl(ScreenId screenId) override {}
 
@@ -189,7 +178,6 @@ public:
     {
         return std::vector<DisplayPhysicalResolution> {};
     }
-    virtual bool SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus) override { return false; }
     virtual DMError SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid,
         std::vector<uint64_t>& windowIdList) override
     {

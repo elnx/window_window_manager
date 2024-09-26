@@ -15,7 +15,6 @@
 
 #include "screen_session_manager_client.h"
 
-#include <hitrace_meter.h>
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
 #include <transaction/rs_transaction.h>
@@ -78,7 +77,8 @@ void ScreenSessionManagerClient::RegisterScreenConnectionListener(IScreenConnect
     WLOGFI("Success to register screen connection listener");
 }
 
-bool ScreenSessionManagerClient::CheckIfNeedConnectScreen(ScreenId screenId, ScreenId rsId, const std::string& name)
+
+bool ScreenSessionManagerClient::CheckIfNeedCennectScreen(ScreenId screenId, ScreenId rsId, const std::string& name)
 {
     if (rsId == SCREEN_ID_INVALID) {
         WLOGFE("rsId is invalid");
@@ -101,12 +101,12 @@ bool ScreenSessionManagerClient::CheckIfNeedConnectScreen(ScreenId screenId, Scr
 }
 
 void ScreenSessionManagerClient::OnScreenConnectionChanged(ScreenId screenId, ScreenEvent screenEvent,
-    ScreenId rsId, const std::string& name, bool isExtend)
+    ScreenId rsId, const std::string& name)
 {
     WLOGFI("screenId: %{public}" PRIu64 " screenEvent: %{public}d rsId: %{public}" PRIu64 " name: %{public}s",
         screenId, static_cast<int>(screenEvent), rsId, name.c_str());
     if (screenEvent == ScreenEvent::CONNECTED) {
-        if (!CheckIfNeedConnectScreen(screenId, rsId, name)) {
+        if (!CheckIfNeedCennectScreen(screenId, rsId, name)) {
             WLOGFE("There is no need to connect the screen");
             return;
         }
@@ -122,11 +122,9 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(ScreenId screenId, Sc
             std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
             screenSessionMap_.emplace(screenId, screenSession);
         }
-        screenSession->SetIsExtend(isExtend);
         if (screenConnectionListener_) {
             screenConnectionListener_->OnScreenConnected(screenSession);
-            WLOGFI("screenId: %{public}" PRIu64 " density: %{public}f ",
-                screenId, config.property.GetDensity());
+            WLOGFI("screenId: %{public}" PRIu64 " density: %{public}f ", screenId, config.property.GetDensity());
             screenSession->SetScreenSceneDpi(config.property.GetDensity());
         }
         screenSession->Connect();
@@ -147,16 +145,6 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(ScreenId screenId, Sc
             screenSessionMap_.erase(screenId);
         }
     }
-}
-void ScreenSessionManagerClient::OnScreenExtendChanged(ScreenId mainScreenId, ScreenId extendScreenId)
-{
-    auto screenSession = GetScreenSession(mainScreenId);
-    if (!screenSession) {
-        WLOGFE("screenSession is null");
-        return;
-    }
-    WLOGI("mainScreenId=%{public}" PRIu64" extendScreenId=%{public}" PRIu64, mainScreenId, extendScreenId);
-    screenSession->ScreenExtendChange(mainScreenId, extendScreenId);
 }
 
 sptr<ScreenSession> ScreenSessionManagerClient::GetScreenSession(ScreenId screenId) const
@@ -300,8 +288,7 @@ void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId,
     screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation, screenPropertyChangeType);
 
     // not need update property to input manager
-    if (screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_END ||
-        screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY) {
+    if (screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_END) {
         return;
     }
     auto screenSession = GetScreenSession(screenId);
@@ -413,7 +400,7 @@ void ScreenSessionManagerClient::NotifyFoldToExpandCompletion(bool foldToExpand)
 
 void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbPids, int32_t currentScbPid)
 {
-    if (screenSessionManager_ == nullptr) {
+    if (!screenSessionManager_) {
         WLOGFE("screenSessionManager_ is null");
         return;
     }
@@ -436,17 +423,6 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
             displayNode->SetScbNodePid(oldScbPids, currentScbPid);
             WLOGFW("transactionProxy is null");
         }
-        ScreenId screenId = iter.first;
-        sptr<ScreenSession> screenSession = iter.second;
-        if (screenSession == nullptr) {
-            WLOGFE("screenSession is null");
-            return;
-        }
-        ScreenProperty screenProperty = screenSession->GetScreenProperty();
-        RRect bounds = screenProperty.GetBounds();
-        float rotation = screenSession->ConvertRotationToFloat(screenSession->GetRotation());
-        screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation,
-            ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY);
     }
     WLOGFI("switch user callback end");
 }
@@ -512,11 +488,16 @@ ScreenId ScreenSessionManagerClient::GetDefaultScreenId()
 
 bool ScreenSessionManagerClient::IsFoldable()
 {
+    if (hasCheckFoldableStatus_) {
+        return isFoldable_;
+    }
     if (!screenSessionManager_) {
         WLOGFE("screenSessionManager_ is null");
         return false;
     }
-    return screenSessionManager_->IsFoldable();
+    isFoldable_ = screenSessionManager_->IsFoldable();
+    hasCheckFoldableStatus_ = true;
+    return isFoldable_;
 }
 
 void ScreenSessionManagerClient::SetVirtualPixelRatioSystem(ScreenId screenId, float virtualPixelRatio)
@@ -547,36 +528,5 @@ void ScreenSessionManagerClient::OnFoldStatusChangedReportUE(const std::vector<s
     if (displayChangeListener_) {
         displayChangeListener_->OnScreenFoldStatusChanged(screenFoldInfo);
     }
-}
-
-void ScreenSessionManagerClient::UpdateDisplayScale(ScreenId id, float scaleX, float scaleY, float pivotX, float pivotY,
-                                                    float translateX, float translateY)
-{
-    auto session = GetScreenSession(id);
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::DMS, "session is null");
-        return;
-    }
-    auto displayNode = session->GetDisplayNode();
-    if (displayNode == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayNode is null");
-        return;
-    }
-    TLOGD(WmsLogTag::DMS, "scale [%{public}f, %{public}f] translate [%{public}f, %{public}f]", scaleX, scaleY,
-          translateX, translateY);
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
-                      "ssmc:UpdateDisplayScale(ScreenId = %" PRIu64
-                      " scaleX=%f, scaleY=%f, pivotX=%f, pivotY=%f, translateX=%f, translateY=%f",
-                      id, scaleX, scaleY, pivotX, pivotY, translateX, translateY);
-    displayNode->SetScale(scaleX, scaleY);
-    displayNode->SetTranslateX(translateX);
-    displayNode->SetTranslateY(translateY);
-    auto transactionProxy = RSTransactionProxy::GetInstance();
-    if (transactionProxy != nullptr) {
-        transactionProxy->FlushImplicitTransaction();
-    } else {
-        TLOGE(WmsLogTag::DMS, "transactionProxy is nullptr");
-    }
-    session->SetScreenScale(scaleX, scaleY, pivotX, pivotY, translateX, translateY);
 }
 } // namespace OHOS::Rosen

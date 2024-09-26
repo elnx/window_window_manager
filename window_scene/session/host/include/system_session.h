@@ -36,7 +36,6 @@ public:
     WSError NotifyClientToUpdateRect(const std::string& updateReason,
         std::shared_ptr<RSTransaction> rsTransaction) override;
     void RectCheck(uint32_t curWidth, uint32_t curHeight) override;
-    bool IsVisibleForeground() const override;
     WSError SetDialogSessionBackGestureEnabled(bool isEnabled) override;
 
 protected:

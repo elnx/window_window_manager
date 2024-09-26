@@ -36,30 +36,30 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-const std::string EMPTY_DEVICE_ID = "";
-constexpr int WAIT_SLEEP_TIME = 1;
-using ConfigItem = WindowSceneConfig::ConfigItem;
-ConfigItem ReadConfig(const std::string& xmlStr)
-{
-    ConfigItem config;
-    xmlDocPtr docPtr = xmlParseMemory(xmlStr.c_str(), xmlStr.length() + 1);
-    if (docPtr == nullptr) {
-        return config;
-    }
+    const std::string EMPTY_DEVICE_ID = "";
+    constexpr int WAIT_SLEEP_TIME = 1;
+    using ConfigItem = WindowSceneConfig::ConfigItem;
+    ConfigItem ReadConfig(const std::string& xmlStr)
+    {
+        ConfigItem config;
+        xmlDocPtr docPtr = xmlParseMemory(xmlStr.c_str(), xmlStr.length() + 1);
+        if (docPtr == nullptr) {
+            return config;
+        }
 
-    xmlNodePtr rootPtr = xmlDocGetRootElement(docPtr);
-    if (rootPtr == nullptr || rootPtr->name == nullptr ||
-        xmlStrcmp(rootPtr->name, reinterpret_cast<const xmlChar*>("Configs"))) {
+        xmlNodePtr rootPtr = xmlDocGetRootElement(docPtr);
+        if (rootPtr == nullptr || rootPtr->name == nullptr ||
+            xmlStrcmp(rootPtr->name, reinterpret_cast<const xmlChar*>("Configs"))) {
+            xmlFreeDoc(docPtr);
+            return config;
+        }
+
+        std::map<std::string, ConfigItem> configMap;
+        config.SetValue(configMap);
+        WindowSceneConfig::ReadConfig(rootPtr, *config.mapValue_);
         xmlFreeDoc(docPtr);
         return config;
     }
-
-    std::map<std::string, ConfigItem> configMap;
-    config.SetValue(configMap);
-    WindowSceneConfig::ReadConfig(rootPtr, *config.mapValue_);
-    xmlFreeDoc(docPtr);
-    return config;
-}
 }
 class SceneSessionManagerTest2 : public testing::Test {
 public:
@@ -87,12 +87,10 @@ sptr<SceneSessionManager> SceneSessionManagerTest2::ssm_ = nullptr;
 
 bool SceneSessionManagerTest2::gestureNavigationEnabled_ = true;
 bool SceneSessionManagerTest2::statusBarEnabled_ = true;
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest2::callbackFunc_ = [](bool enable,
-    const std::string& bundleName) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest2::callbackFunc_ = [](bool enable) {
     gestureNavigationEnabled_ = enable;
 };
-ProcessStatusBarEnabledChangeFunc SceneSessionManagerTest2::statusBarEnabledCallbackFunc_ = [](bool enable,
-    const std::string& bundleName) {
+ProcessStatusBarEnabledChangeFunc SceneSessionManagerTest2::statusBarEnabledCallbackFunc_ = [](bool enable) {
     statusBarEnabled_ = enable;
 };
 
@@ -151,30 +149,30 @@ int32_t SceneSessionManagerTest2::GetTaskCount(sptr<SceneSession>& session)
 
 namespace {
 /**
- * @tc.name: SetGestureNavigationEnabled
+ * @tc.name: SetGestureNavigaionEnabled
  * @tc.desc: SceneSessionManager set gesture navigation enabled
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest2, SetGestureNavigationEnabled, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest2, SetGestureNavigaionEnabled, Function | SmallTest | Level3)
 {
     ASSERT_NE(callbackFunc_, nullptr);
 
-    WMError result00 = ssm_->SetGestureNavigationEnabled(true);
+    WMError result00 = ssm_->SetGestureNavigaionEnabled(true);
     ASSERT_EQ(result00, WMError::WM_OK);
 
     ssm_->SetGestureNavigationEnabledChangeListener(callbackFunc_);
-    WMError result01 = ssm_->SetGestureNavigationEnabled(true);
+    WMError result01 = ssm_->SetGestureNavigaionEnabled(true);
     ASSERT_EQ(result01, WMError::WM_OK);
     sleep(WAIT_SLEEP_TIME);
     ASSERT_EQ(gestureNavigationEnabled_, true);
 
-    WMError result02 = ssm_->SetGestureNavigationEnabled(false);
+    WMError result02 = ssm_->SetGestureNavigaionEnabled(false);
     ASSERT_EQ(result02, WMError::WM_OK);
     sleep(WAIT_SLEEP_TIME);
     ASSERT_EQ(gestureNavigationEnabled_, false);
 
     ssm_->SetGestureNavigationEnabledChangeListener(nullptr);
-    WMError result03 = ssm_->SetGestureNavigationEnabled(true);
+    WMError result03 = ssm_->SetGestureNavigaionEnabled(true);
     ASSERT_EQ(result03, WMError::WM_OK);
 }
 
@@ -188,22 +186,22 @@ HWTEST_F(SceneSessionManagerTest2, SetStatusBarEnabled, Function | SmallTest | L
     ASSERT_NE(statusBarEnabledCallbackFunc_, nullptr);
     ssm_->SetStatusBarEnabledChangeListener(nullptr);
 
-    WMError result00 = ssm_->SetGestureNavigationEnabled(true);
+    WMError result00 = ssm_->SetGestureNavigaionEnabled(true);
     ASSERT_EQ(result00, WMError::WM_OK);
 
     ssm_->SetStatusBarEnabledChangeListener(statusBarEnabledCallbackFunc_);
-    WMError result01 = ssm_->SetGestureNavigationEnabled(true);
+    WMError result01 = ssm_->SetGestureNavigaionEnabled(true);
     ASSERT_EQ(result01, WMError::WM_OK);
     sleep(WAIT_SLEEP_TIME);
     ASSERT_EQ(statusBarEnabled_, true);
 
-    WMError result02 = ssm_->SetGestureNavigationEnabled(false);
+    WMError result02 = ssm_->SetGestureNavigaionEnabled(false);
     ASSERT_EQ(result02, WMError::WM_OK);
     sleep(WAIT_SLEEP_TIME);
     ASSERT_EQ(statusBarEnabled_, false);
 
     ssm_->SetStatusBarEnabledChangeListener(nullptr);
-    ssm_->SetGestureNavigationEnabled(true);
+    ssm_->SetGestureNavigaionEnabled(true);
 }
 
 /**
@@ -789,6 +787,22 @@ HWTEST_F(SceneSessionManagerTest2, ConfigWindowSceneXml05, Function | SmallTest 
     ssm_->ConfigWindowSceneXml();
     ASSERT_EQ(ssm_->systemConfig_.maxFloatingWindowSize_,
         static_cast<uint32_t>(1));
+}
+
+/**
+ * @tc.name: ConfigWindowSceneXml06
+ * @tc.desc: call uiType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, ConfigWindowSceneXml06, Function | SmallTest | Level3)
+{
+    std::string xmlStr = "<?xml version='1.0' encoding=\"utf-8\"?>"
+        "<Configs>"
+        "<uiType>ut</uiType>"
+        "</Configs>";
+    WindowSceneConfig::config_ = ReadConfig(xmlStr);
+    ssm_->ConfigWindowSceneXml();
+    ASSERT_EQ(ssm_->appWindowSceneConfig_.uiType_, "ut");
 }
 
 /**

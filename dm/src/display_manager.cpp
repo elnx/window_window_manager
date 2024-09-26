@@ -29,13 +29,13 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManager"};
-const static uint32_t MAX_RETRY_NUM = 6;
-const static uint32_t RETRY_WAIT_MS = 500;
-const static uint32_t MAX_DISPLAY_SIZE = 32;
-const static uint32_t MAX_INTERVAL_US = 25000;
-std::atomic<bool> g_dmIsDestroyed = false;
-std::mutex snapBypickerMutex;
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManager"};
+    const static uint32_t MAX_RETRY_NUM = 6;
+    const static uint32_t RETRY_WAIT_MS = 500;
+    const static uint32_t MAX_DISPLAY_SIZE = 32;
+    const static uint32_t MAX_INTERVAL_US = 15000;
+    std::atomic<bool> g_dmIsDestroyed = false;
+    std::mutex snapBypickerMutex;
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManager)
 
@@ -59,7 +59,6 @@ public:
     FoldDisplayMode GetFoldDisplayMode();
     void SetFoldDisplayMode(const FoldDisplayMode);
     DMError SetFoldDisplayModeFromJs(const FoldDisplayMode);
-    void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY);
     void SetFoldStatusLocked(bool locked);
     DMError SetFoldStatusLockedFromJs(bool locked);
     sptr<FoldCreaseRegion> GetCurrentFoldCreaseRegion();
@@ -759,86 +758,8 @@ sptr<Display> DisplayManager::GetDefaultDisplay()
     return pImpl_->GetDefaultDisplay();
 }
 
-void DisplayManager::AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemoteObject>& abilityToken)
+sptr<Display> DisplayManager::GetDefaultDisplaySync()
 {
-    if (abilityToken == nullptr || displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("abilityToken is nullptr or display id invalid.");
-        return;
-    }
-    std::lock_guard<std::mutex> lock(displayOperateMutex_);
-    auto iter = std::find_if(displayIdList_.begin(), displayIdList_.end(),
-        [displayId, abilityToken](const auto &item) -> bool {
-            return item.first == abilityToken && item.second == displayId;
-    });
-    if (iter != displayIdList_.end()) {
-        WLOGFI("abilityToken and display has been added.");
-    } else {
-        displayIdList_.push_back(std::make_pair(abilityToken, displayId));
-    }
-    ShowDisplayIdList();
-}
-
-void DisplayManager::RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken)
-{
-    if (abilityToken == nullptr) {
-        WLOGFE("abilityToken is nullptr.");
-        return;
-    }
-    std::lock_guard<std::mutex> lock(displayOperateMutex_);
-    if (displayIdList_.empty()) {
-        WLOGFI("displayIdList_ is empty.");
-        return;
-    }
-    auto iter = std::find_if(displayIdList_.begin(), displayIdList_.end(),
-        [abilityToken](const auto &item) -> bool {
-            return item.first == abilityToken;
-    });
-    if (iter != displayIdList_.end()) {
-        displayIdList_.erase(iter);
-    }
-    ShowDisplayIdList();
-}
-
-DisplayId DisplayManager::GetCallingAbilityDisplayId()
-{
-    DisplayId displayId = DISPLAY_ID_INVALID;
-    std::lock_guard<std::mutex> lock(displayOperateMutex_);
-    if (displayIdList_.empty()) {
-        WLOGFI("displayIdList is empty.");
-        return displayId;
-    }
-    int displayCount = 0;
-    for (const auto &iter : displayIdList_) {
-        if (displayId == DISPLAY_ID_INVALID || displayId != iter.second) {
-            displayCount++;
-        }
-        displayId = iter.second;
-        if (displayCount > 1) {
-            break;
-        }
-    }
-    ShowDisplayIdList();
-    return displayCount == 1 ? displayId : DISPLAY_ID_INVALID;
-}
-
-void DisplayManager::ShowDisplayIdList()
-{
-    std::ostringstream oss;
-    oss << "current display id list:[";
-    for (const auto &iter : displayIdList_) {
-        oss << iter.second << ",";
-    }
-    WLOGFD("%{public}s", oss.str().c_str());
-}
-
-sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi)
-{
-    if (isFromNapi) {
-        DisplayId displayId = GetCallingAbilityDisplayId();
-        if (displayId != DISPLAY_ID_INVALID) {
-            return pImpl_->GetDisplayById(displayId);
-        }
-    }
     return pImpl_->GetDefaultDisplaySync();
 }
 
@@ -931,17 +852,6 @@ void DisplayManager::SetFoldDisplayMode(const FoldDisplayMode mode)
 DMError DisplayManager::SetFoldDisplayModeFromJs(const FoldDisplayMode mode)
 {
     return pImpl_->SetFoldDisplayModeFromJs(mode);
-}
-
-void DisplayManager::SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY)
-{
-    pImpl_->SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
-}
-
-void DisplayManager::Impl::SetDisplayScale(ScreenId screenId,
-    float scaleX, float scaleY, float pivotX, float pivotY)
-{
-    SingletonContainer::Get<DisplayManagerAdapter>().SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
 }
 
 void DisplayManager::Impl::SetFoldDisplayMode(const FoldDisplayMode mode)
@@ -1841,18 +1751,6 @@ bool DisplayManager::SuspendEnd()
     return SingletonContainer::Get<DisplayManagerAdapter>().SuspendEnd();
 }
 
-ScreenId DisplayManager::GetInternalScreenId()
-{
-    WLOGFD("[UL_POWER]GetInternalScreenId start");
-    return SingletonContainer::Get<DisplayManagerAdapter>().GetInternalScreenId();
-}
-
-bool DisplayManager::SetScreenPowerById(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
-{
-    WLOGFD("[UL_POWER]SetScreenPowerById start");
-    return SingletonContainer::Get<DisplayManagerAdapter>().SetScreenPowerById(screenId, state, reason);
-}
-
 bool DisplayManager::Impl::SetDisplayState(DisplayState state, DisplayStateCallback callback)
 {
     WLOGFD("[UL_POWER]state:%{public}u", state);
@@ -1893,12 +1791,6 @@ bool DisplayManager::SetDisplayState(DisplayState state, DisplayStateCallback ca
 DisplayState DisplayManager::GetDisplayState(DisplayId displayId)
 {
     return SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayState(displayId);
-}
-
-bool DisplayManager::TryToCancelScreenOff()
-{
-    WLOGFD("[UL_POWER]TryToCancelScreenOff start");
-    return SingletonContainer::Get<DisplayManagerAdapter>().TryToCancelScreenOff();
 }
 
 bool DisplayManager::SetScreenBrightness(uint64_t screenId, uint32_t level)
@@ -2002,23 +1894,8 @@ bool DisplayManager::Impl::ConvertScreenIdToRsScreenId(ScreenId screenId, Screen
     return res;
 }
 
-void DisplayManager::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
-{
-    SingletonContainer::Get<DisplayManagerAdapter>().SetVirtualScreenBlackList(screenId, windowIdList);
-}
-
-void DisplayManager::DisablePowerOffRenderControl(ScreenId screenId)
-{
-    SingletonContainer::Get<DisplayManagerAdapter>().DisablePowerOffRenderControl(screenId);
-}
-
 DMError DisplayManager::ProxyForFreeze(std::set<int32_t> pidList, bool isProxy)
 {
-    std::ostringstream oss;
-    for (auto pid : pidList) {
-        oss << pid << " ";
-    }
-    WLOGFI("pidList:%{public}s, isProxy: %{public}d", oss.str().c_str(), isProxy);
     return pImpl_->ProxyForFreeze(pidList, isProxy);
 }
 
@@ -2037,6 +1914,16 @@ DMError DisplayManager::Impl::ResetAllFreezeStatus()
     return SingletonContainer::Get<DisplayManagerAdapter>().ResetAllFreezeStatus();
 }
 
+void DisplayManager::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
+{
+    SingletonContainer::Get<DisplayManagerAdapter>().SetVirtualScreenBlackList(screenId, windowIdList);
+}
+
+void DisplayManager::DisablePowerOffRenderControl(ScreenId screenId)
+{
+    SingletonContainer::Get<DisplayManagerAdapter>().DisablePowerOffRenderControl(screenId);
+}
+
 DMError DisplayManager::SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid,
     std::vector<uint64_t>& windowIdList)
 {
@@ -2050,4 +1937,3 @@ DMError DisplayManager::Impl::SetVirtualScreenSecurityExemption(ScreenId screenI
         screenId, pid, windowIdList);
 }
 } // namespace OHOS::Rosen
-

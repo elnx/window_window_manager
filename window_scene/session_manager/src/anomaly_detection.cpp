@@ -14,10 +14,13 @@
  */
 
 #include "anomaly_detection.h"
-#include <hitrace_meter.h>
 
+#include "dfx_hisysevent.h"
+#include "interfaces/include/ws_common.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "window_helper.h"
+#include "screen_session_manager/include/screen_session_manager_client.h"
+#include "singleton_container.h"
 #include "perform_reporter.h"
 
 namespace OHOS {
@@ -28,11 +31,10 @@ constexpr OHOS::HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "
 
 void AnomalyDetection::SceneZOrderCheckProcess()
 {
-    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSessionManager::SceneZOrderCheckProcess");
     bool keyGuardFlag = false;
     uint32_t curZOrder = 0;
     auto func = [&curZOrder, &keyGuardFlag](sptr<SceneSession> session) {
-        if ((session == nullptr) || (!SceneSessionManager::GetInstance().IsSessionVisibleForeground(session))) {
+        if ((session == nullptr) || (!SceneSessionManager::GetInstance().IsSessionVisible(session))) {
             return false;
         }
         // check zorder = 0
@@ -97,7 +99,7 @@ void AnomalyDetection::FocusCheckProcess(int32_t focusedId, int32_t nextId)
             return false;
         }
         if (focusSessionFlag && session->GetBlockingFocus() && session->GetSystemTouchable() &&
-            SceneSessionManager::GetInstance().IsSessionVisibleForeground(session)) {
+            session->GetSystemFocusable() && SceneSessionManager::GetInstance().IsSessionVisible(session)) {
             TLOGE(WmsLogTag::WMS_FOCUS, "FocusCheck err: blockingFocus, sessionId:%{public}d",
                 session->GetPersistentId());
             ReportFocusException("check blockingFocus", focusedId, nextId, session);

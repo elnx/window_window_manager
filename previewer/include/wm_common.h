@@ -230,12 +230,6 @@ enum class SystemBarSettingFlag : uint32_t {
     ALL_SETTING = 0b11
 };
 
-inline SystemBarSettingFlag operator|(SystemBarSettingFlag lhs, SystemBarSettingFlag rhs)
-{
-    using T = std::underlying_type_t<SystemBarSettingFlag>;
-    return static_cast<SystemBarSettingFlag>(static_cast<T>(lhs) | static_cast<T>(rhs));
-}
-
 /**
  * @brief Enumerates flag of window.
  */
@@ -249,16 +243,6 @@ enum class WindowFlag : uint32_t {
     WINDOW_FLAG_HANDWRITING = 1 << 6,
     WINDOW_FLAG_IS_TOAST = 1 << 7,
     WINDOW_FLAG_END = 1 << 8,
-};
-
-/**
- * @brief Enumerates flag of multiWindowUIType.
- */
-enum class WindowUIType : uint8_t {
-    PHONE_WINDOW = 0,
-    PC_WINDOW,
-    PAD_WINDOW,
-    INVALID_WINDOW
 };
 
 /**
@@ -651,10 +635,10 @@ enum class WindowUpdateType : int32_t {
 };
 
 struct WindowLimits {
-    uint32_t maxWidth_ = INT32_MAX;
-    uint32_t maxHeight_ = INT32_MAX;
-    uint32_t minWidth_ = 1;
-    uint32_t minHeight_ = 1;
+    uint32_t maxWidth_ = UINT32_MAX;
+    uint32_t maxHeight_ = UINT32_MAX;
+    uint32_t minWidth_ = 0;
+    uint32_t minHeight_ = 0;
     float maxRatio_ = FLT_MAX;
     float minRatio_ = 0.0f;
     float vpRatio_ = 1.0f;
@@ -788,39 +772,6 @@ enum class MaximizePresentation {
     FOLLOW_APP_IMMERSIVE_SETTING = 0,   // follow app set imersiveStateEnable
     EXIT_IMMERSIVE = 1,        // imersiveStateEnable will be set as false
     ENTER_IMMERSIVE = 2,        // imersiveStateEnable will be set as true
-};
-
-
-enum class BackupAndRestoreType : int32_t {
-    NONE = 0,                       // no backup and restore
-    CONTINUATION = 1,               // distribute
-    APP_RECOVERY = 2,               // app recovery
-    RESOURCESCHEDULE_RECOVERY = 3,  // app is killed due to resource schedule
-};
-
-enum class ExtensionWindowAttribute : int32_t {
-    SYSTEM_WINDOW = 0,
-    SUB_WINDOW = 1,
-    UNKNOWN = 2
-};
-
-struct SystemWindowOptions {
-    int32_t windowType = -1;
-};
-
-struct SubWindowOptions {
-    std::string title;
-    bool decorEnabled = false;
-    bool isModal = false;
-    bool isTopmost = false;
-};
-
-struct ExtensionWindowConfig {
-    std::string windowName;
-    ExtensionWindowAttribute windowAttribute = ExtensionWindowAttribute::UNKNOWN;
-    Rect windowRect;
-    SubWindowOptions subWindowOptions;
-    SystemWindowOptions systemWindowOptions;
 };
 }
 }

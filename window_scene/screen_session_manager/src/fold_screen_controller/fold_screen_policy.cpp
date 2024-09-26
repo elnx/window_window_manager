@@ -17,22 +17,40 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-const uint32_t MODE_CHANGE_TIMEOUT_MS = 2000;
+namespace {
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "FoldScreenPolicy"};
+    const uint32_t MODE_CHANGE_TIMEOUT_MS = 2000;
+} // namespace
 FoldScreenPolicy::FoldScreenPolicy() = default;
 FoldScreenPolicy::~FoldScreenPolicy() = default;
 
 void FoldScreenPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode) {}
 
+FoldDisplayMode FoldScreenPolicy::GetScreenDisplayMode()
+{
+    return lastDisplayMode_;
+}
+
 void FoldScreenPolicy::LockDisplayStatus(bool locked)
 {
     lockDisplayStatus_ = locked;
 }
-void FoldScreenPolicy::SendSensorResult(FoldStatus foldStatus) {}
 
-ScreenId FoldScreenPolicy::GetCurrentScreenId()
+FoldStatus FoldScreenPolicy::GetFoldStatus()
 {
-    return screenId_;
+    return lastFoldStatus_;
 }
+
+void FoldScreenPolicy::SetFoldStatus(FoldStatus foldStatus)
+{
+    WLOGI("SetFoldStatus FoldStatus: %{public}d", foldStatus);
+    currentFoldStatus_ = foldStatus;
+    lastFoldStatus_ = foldStatus;
+}
+
+void FoldScreenPolicy::SendSensorResult(FoldStatus foldStatus) {}
+ScreenId FoldScreenPolicy::GetCurrentScreenId() { return screenId_; }
+
 sptr<FoldCreaseRegion> FoldScreenPolicy::GetCurrentFoldCreaseRegion()
 {
     return currentFoldCreaseRegion_;
@@ -45,35 +63,11 @@ void FoldScreenPolicy::SetOnBootAnimation(bool onBootAnimation)
 
 void FoldScreenPolicy::UpdateForPhyScreenPropertyChange() {}
 
-FoldDisplayMode FoldScreenPolicy::GetScreenDisplayMode()
-{
-    std::lock_guard<std::recursive_mutex> lock_mode(displayModeMutex_);
-    return lastDisplayMode_;
-}
-
-FoldStatus FoldScreenPolicy::GetFoldStatus()
-{
-    return lastFoldStatus_;
-}
-
-void FoldScreenPolicy::SetFoldStatus(FoldStatus foldStatus)
-{
-    TLOGI(WmsLogTag::DMS, "SetFoldStatus FoldStatus: %{public}d", foldStatus);
-    currentFoldStatus_ = foldStatus;
-    lastFoldStatus_ = foldStatus;
-}
-
 void FoldScreenPolicy::ClearState()
 {
     currentDisplayMode_ = FoldDisplayMode::UNKNOWN;
     currentFoldStatus_ = FoldStatus::UNKNOWN;
 }
-
-void FoldScreenPolicy::ExitCoordination() {};
-
-void FoldScreenPolicy::ChangeOnTentMode(FoldStatus currentState) {}
-
-void FoldScreenPolicy::ChangeOffTentMode() {}
 
 bool FoldScreenPolicy::GetModeChangeRunningStatus()
 {
@@ -110,6 +104,4 @@ int64_t FoldScreenPolicy::getFoldingElapsedMs()
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(endTimePoint_ - startTimePoint_).count();
     return static_cast<int64_t>(elapsed);
 }
-
-void FoldScreenPolicy::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) {};
 } // namespace OHOS::Rosen

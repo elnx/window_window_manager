@@ -46,6 +46,16 @@ SCBSystemSession::~SCBSystemSession()
     WLOGD("~SCBSystemSession, id: %{public}d", GetPersistentId());
 }
 
+void SCBSystemSession::RegisterBufferAvailableCallback(const SystemSessionBufferAvailableCallback& func)
+{
+    if (surfaceNode_) {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "Set buffer available callback");
+        surfaceNode_->SetBufferAvailableCallback(func);
+    } else {
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "surfaceNode_ is null");
+    }
+}
+
 WSError SCBSystemSession::ProcessPointDownSession(int32_t posX, int32_t posY)
 {
     const auto& id = GetPersistentId();
@@ -55,23 +65,18 @@ WSError SCBSystemSession::ProcessPointDownSession(int32_t posX, int32_t posY)
     return SceneSession::ProcessPointDownSession(posX, posY);
 }
 
-WSError SCBSystemSession::NotifyClientToUpdateRect(const std::string& updateReason,
-    std::shared_ptr<RSTransaction> rsTransaction)
+WSError SCBSystemSession::NotifyClientToUpdateRect(std::shared_ptr<RSTransaction> rsTransaction)
 {
-    auto task = [weakThis = wptr(this), rsTransaction, updateReason]() {
+    auto task = [weakThis = wptr(this), rsTransaction]() {
         auto session = weakThis.promote();
         if (!session) {
             WLOGFE("session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        WSError ret = session->NotifyClientToUpdateRectTask(updateReason, rsTransaction);
+        WSError ret = session->NotifyClientToUpdateRectTask(rsTransaction);
         if (session->specificCallback_ != nullptr && session->specificCallback_->onUpdateAvoidArea_ != nullptr &&
             session->specificCallback_->onClearDisplayStatusBarTemporarilyFlags_ != nullptr) {
-            if (Session::IsScbCoreEnabled()) {
-                session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
-            } else {
-                session->specificCallback_->onUpdateAvoidArea_(session->GetPersistentId());
-            }
+            session->specificCallback_->onUpdateAvoidArea_(session->GetPersistentId());
             session->specificCallback_->onClearDisplayStatusBarTemporarilyFlags_();
         }
         if (session->GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
@@ -79,10 +84,8 @@ WSError SCBSystemSession::NotifyClientToUpdateRect(const std::string& updateReas
             session->keyboardPanelRectUpdateCallback_();
         }
         // clear after use
-        if (session->reason_ != SizeChangeReason::DRAG) {
-            session->reason_ = SizeChangeReason::UNDEFINED;
-            session->dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
-        }
+        session->reason_ = SizeChangeReason::UNDEFINED;
+        session->isDirty_ = false;
         return ret;
     };
     PostTask(task, "NotifyClientToUpdateRect");
@@ -223,28 +226,5 @@ std::shared_ptr<RSSurfaceNode> SCBSystemSession::GetSurfaceNode()
         return nullptr;
     }
     return surfaceNode_;
-}
-
-bool SCBSystemSession::IsVisibleForeground() const
-{
-    return isVisible_;
-}
-
-void SCBSystemSession::NotifyClientToUpdateAvoidArea()
-{
-    SceneSession::NotifyClientToUpdateAvoidArea();
-    if (GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
-        keyboardPanelRectUpdateCallback_ && isKeyboardPanelEnabled_) {
-        keyboardPanelRectUpdateCallback_();
-    }
-}
-
-void SCBSystemSession::SyncScenePanelGlobalPosition(bool needSync)
-{
-    TLOGI(WmsLogTag::WMS_PIPELINE, "change isNeedSyncGlobalPos from %{public}d to %{public}d",
-        isNeedSyncGlobalPos_, needSync);
-    if (isNeedSyncGlobalPos_ != needSync) {
-        isNeedSyncGlobalPos_ = needSync;
-    }
 }
 } // namespace OHOS::Rosen

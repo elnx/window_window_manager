@@ -979,17 +979,6 @@ bool CheckCallingPermission(std::string permission)
     return true;
 }
 
-bool ParseSystemWindowTypeForApiWindowType(int32_t apiWindowType, WindowType& windowType)
-{
-    if (JS_TO_NATIVE_WINDOW_TYPE_MAP.count(static_cast<ApiWindowType>(apiWindowType)) != 0) {
-        windowType = JS_TO_NATIVE_WINDOW_TYPE_MAP.at(static_cast<ApiWindowType>(apiWindowType));
-        if (WindowHelper::IsSystemWindow(windowType)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool GetAPI7Ability(napi_env env, AppExecFwk::Ability* &ability)
 {
     napi_value global;
@@ -1036,23 +1025,22 @@ bool GetWindowMaskFromJsValue(napi_env env, napi_value jsObject, std::vector<std
     return true;
 }
 
-napi_value ExtensionWindowAttributeInit(napi_env env)
+std::unique_ptr<NapiAsyncTask> CreateAsyncTask(napi_env env, napi_value lastParam,
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback>&& execute,
+    std::unique_ptr<NapiAsyncTask::CompleteCallback>&& complete, napi_value* result)
 {
-    if (env == nullptr) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "env is nullptr");
-        return nullptr;
+    napi_valuetype type = napi_undefined;
+    napi_typeof(env, lastParam, &type);
+    if (lastParam == nullptr || type != napi_function) {
+        napi_deferred nativeDeferred = nullptr;
+        NAPI_CALL(env, napi_create_promise(env, &nativeDeferred, result));
+        return std::make_unique<NapiAsyncTask>(nativeDeferred, std::move(execute), std::move(complete));
+    } else {
+        napi_get_undefined(env, result);
+        napi_ref callbackRef = nullptr;
+        napi_create_reference(env, lastParam, 1, &callbackRef);
+        return std::make_unique<NapiAsyncTask>(callbackRef, std::move(execute), std::move(complete));
     }
-    napi_value objValue = nullptr;
-    napi_create_object(env, &objValue);
-    if (objValue == nullptr) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "Failed to create object");
-        return nullptr;
-    }
-    napi_set_named_property(env, objValue, "SYSTEM_WINDOW",
-        CreateJsValue(env, static_cast<int32_t>(ExtensionWindowAttribute::SYSTEM_WINDOW)));
-    napi_set_named_property(env, objValue, "SUB_WINDOW",
-        CreateJsValue(env, static_cast<int32_t>(ExtensionWindowAttribute::SUB_WINDOW)));
-    return objValue;
 }
 
 std::unique_ptr<NapiAsyncTask> CreateAsyncTask(napi_env env, napi_value lastParam,

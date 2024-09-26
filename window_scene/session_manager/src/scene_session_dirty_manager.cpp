@@ -15,11 +15,17 @@
 
 #include "scene_session_dirty_manager.h"
 
+#include <cinttypes>
+#include <memory>
+#include <sstream>
+#include <parameter.h>
 #include <parameters.h>
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "screen_session_manager/include/screen_session_manager_client.h"
+#include "session/host/include/scene_session.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "window_helper.h"
-#include "fold_screen_state_internel.h"
+#include "wm_common_inner.h"
+#include "transaction/rs_uiextension_data.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -37,9 +43,28 @@ constexpr int UPDATE_TASK_DURATION = 10;
 const std::string UPDATE_WINDOW_INFO_TASK = "UpdateWindowInfoTask";
 static int32_t g_screenRotationOffset = system::GetIntParameter<int32_t>("const.fold.screen_rotation.offset", 0);
 constexpr float ZORDER_UIEXTENSION_INDEX = 0.1;
+} //namespace
 
-void AdjustMMIRotationFromDisplayMode(MMI::Direction& rotation, MMI::DisplayMode displayMode)
+static bool operator==(const MMI::Rect left, const MMI::Rect right)
 {
+    return ((left.x == right.x) && (left.y == right.y) && (left.width == right.width) && (left.height == right.height));
+}
+
+MMI::Direction ConvertDegreeToMMIRotation(float degree, MMI::DisplayMode displayMode)
+{
+    MMI::Direction rotation = MMI::DIRECTION0;
+    if (NearEqual(degree, DIRECTION0)) {
+        rotation = MMI::DIRECTION0;
+    }
+    if (NearEqual(degree, DIRECTION90)) {
+        rotation = MMI::DIRECTION90;
+    }
+    if (NearEqual(degree, DIRECTION180)) {
+        rotation = MMI::DIRECTION180;
+    }
+    if (NearEqual(degree, DIRECTION270)) {
+        rotation = MMI::DIRECTION270;
+    }
     if (displayMode == MMI::DisplayMode::FULL && g_screenRotationOffset != 0) {
         switch (rotation) {
             case MMI::DIRECTION0:
@@ -58,54 +83,7 @@ void AdjustMMIRotationFromDisplayMode(MMI::Direction& rotation, MMI::DisplayMode
                 rotation = MMI::DIRECTION0;
                 break;
         }
-    } else if (displayMode == MMI::DisplayMode::MAIN && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
-        switch (rotation) {
-            case MMI::DIRECTION0:
-                rotation = MMI::DIRECTION270;
-                break;
-            case MMI::DIRECTION90:
-                rotation = MMI::DIRECTION0;
-                break;
-            case MMI::DIRECTION180:
-                rotation = MMI::DIRECTION90;
-                break;
-            case MMI::DIRECTION270:
-                rotation = MMI::DIRECTION180;
-                break;
-            default:
-                rotation = MMI::DIRECTION0;
-                break;
-        }
     }
-}
-} // namespace
-
-static bool operator==(const MMI::Rect left, const MMI::Rect right)
-{
-    return ((left.x == right.x) && (left.y == right.y) && (left.width == right.width) && (left.height == right.height));
-}
-
-static bool operator!=(const MMI::Rect& a, const WSRect& b)
-{
-    if (a.x != b.posX_ || a.y != b.posY_ || a.width != b.width_ || a.height != b.height_) {
-        return true;
-    }
-    return false;
-}
-
-MMI::Direction ConvertDegreeToMMIRotation(float degree, MMI::DisplayMode displayMode)
-{
-    MMI::Direction rotation = MMI::DIRECTION0;
-    if (NearEqual(degree, DIRECTION0)) {
-        rotation = MMI::DIRECTION0;
-    } else if (NearEqual(degree, DIRECTION90)) {
-        rotation = MMI::DIRECTION90;
-    } else if (NearEqual(degree, DIRECTION180)) {
-        rotation = MMI::DIRECTION180;
-    } else if (NearEqual(degree, DIRECTION270)) {
-        rotation = MMI::DIRECTION270;
-    }
-    AdjustMMIRotationFromDisplayMode(rotation, displayMode);
     return rotation;
 }
 
@@ -170,7 +148,7 @@ void SceneSessionDirtyManager::CalNotRotateTransform(const sptr<SceneSession>& s
     float width = screenProperty.GetBounds().rect_.GetWidth();
     float height = screenProperty.GetBounds().rect_.GetHeight();
     Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
-    Vector2f offset = sceneSession->GetSessionGlobalPosition(useUIExtension);
+    Vector2f offset = sceneSession->GetPosition(useUIExtension);
     float rotate = 0.0f;
     Vector2f translate = CalRotationToTranslate(displayRotation, width, height, offset, rotate);
     transform = transform.Translate(translate).Rotate(rotate).Scale(scale, sceneSession->GetPivotX(),
@@ -189,11 +167,9 @@ void SceneSessionDirtyManager::CalTransform(const sptr<SceneSession>& sceneSessi
     bool isRotate = sceneSession->GetSessionInfo().isRotable_;
     auto displayMode = Rosen::ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
     if (isRotate || !sceneSession->GetSessionInfo().isSystem_ ||
-        static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::FULL ||
-        (static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::MAIN &&
-        FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice())) {
+        static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::FULL) {
         Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
-        Vector2f translate = sceneSession->GetSessionGlobalPosition(useUIExtension);
+        Vector2f translate = sceneSession->GetPosition(useUIExtension);
         transform = transform.Translate(translate);
         transform = transform.Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY());
         transform = transform.Inverse();
@@ -211,13 +187,11 @@ void SceneSessionDirtyManager::UpdateDefaultHotAreas(sptr<SceneSession> sceneSes
         WLOGFE("sceneSession is nullptr");
         return;
     }
-    WSRect windowRect = sceneSession->GetSessionGlobalRect();
+    WSRect windowRect = sceneSession->GetSessionRect();
     uint32_t touchOffset = 0;
     uint32_t pointerOffset = 0;
-    bool isMidScene = sceneSession->GetIsMidScene();
-    bool isAppMainWindowOrPip = sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
-                                sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_PIP;
-    if (isAppMainWindowOrPip && !isMidScene) {
+    if ((sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) ||
+        (sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_PIP)) {
         float vpr = 1.5f; // 1.5: default vp
         auto sessionProperty = sceneSession->GetSessionProperty();
         if (sessionProperty != nullptr) {
@@ -256,7 +230,7 @@ void SceneSessionDirtyManager::UpdateHotAreas(sptr<SceneSession> sceneSession, s
         WLOGFE("sceneSession is nullptr");
         return;
     }
-    WSRect windowRect = sceneSession->GetSessionGlobalRect();
+    WSRect windowRect = sceneSession->GetSessionRect();
     const std::vector<Rect>& hotAreas = sceneSession->GetTouchHotAreas();
     for (auto area : hotAreas) {
         MMI::Rect rect;
@@ -307,7 +281,7 @@ static void AddDialogSessionMapItem(const sptr<SceneSession>& session,
         }
     }
     dialogMap[mainSession->GetPersistentId()] = session;
-    TLOGD(WmsLogTag::WMS_DIALOG, "Add dialog session, id: %{public}d, mainSessionId: %{public}d",
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Add dialog session, id: %{public}d, mainSessionId: %{public}d",
         session->GetPersistentId(), mainSession->GetPersistentId());
 }
 
@@ -368,8 +342,8 @@ void SceneSessionDirtyManager::NotifyWindowInfoChange(const sptr<SceneSession>& 
 void SceneSessionDirtyManager::ResetFlushWindowInfoTask()
 {
     sessionDirty_.store(true);
-    bool hasPostTask = false;
-    if (hasPostTask_.compare_exchange_strong(hasPostTask, true)) {
+    if (!hasPostTask_.load()) {
+        hasPostTask_.store(true);
         auto task = [this]() {
             hasPostTask_.store(false);
             if (!sessionDirty_.load() || flushWindowInfoCallback_ == nullptr) {
@@ -425,7 +399,7 @@ void SceneSessionDirtyManager::AddModalExtensionWindowInfo(std::vector<MMI::Wind
     windowInfoList.emplace_back(windowInfo);
 }
 
-auto SceneSessionDirtyManager::GetFullWindowInfoList(const std::vector<MMI::WindowInfo>& lastWindowInfoList) ->
+auto SceneSessionDirtyManager::GetFullWindowInfoList() ->
 std::pair<std::vector<MMI::WindowInfo>, std::vector<std::shared_ptr<Media::PixelMap>>>
 {
     std::vector<MMI::WindowInfo> windowInfoList;
@@ -443,7 +417,7 @@ std::pair<std::vector<MMI::WindowInfo>, std::vector<std::shared_ptr<Media::Pixel
             " windowId = %{public}d activeStatus = %{public}d", sceneSessionValue->GetWindowName().c_str(),
             sceneSessionValue->GetSessionInfo().bundleName_.c_str(), sceneSessionValue->GetWindowId(),
             sceneSessionValue->GetForegroundInteractiveStatus());
-        auto [windowInfo, pixelMap] = GetWindowInfo(sceneSessionValue, lastWindowInfoList, WindowAction::WINDOW_ADD);
+        auto [windowInfo, pixelMap] = GetWindowInfo(sceneSessionValue, WindowAction::WINDOW_ADD);
         auto iter = (sceneSessionValue->GetMainSessionId() == INVALID_SESSION_ID) ?
             dialogMap.find(sceneSessionValue->GetPersistentId()) :
             dialogMap.find(sceneSessionValue->GetMainSessionId());
@@ -459,8 +433,6 @@ std::pair<std::vector<MMI::WindowInfo>, std::vector<std::shared_ptr<Media::Pixel
             windowInfo.id, windowInfo.agentWindowId, windowInfo.zOrder);
         windowInfoList.emplace_back(windowInfo);
         pixelMapList.emplace_back(pixelMap);
-        // set the number of hot areas to the maximum number of hot areas when it exceeds the maximum number
-        // to avoid exceeding socket buff limits
         if (windowInfo.defaultHotAreas.size() > maxHotAreasNum) {
             maxHotAreasNum = windowInfo.defaultHotAreas.size();
         }
@@ -484,8 +456,6 @@ void SceneSessionDirtyManager::UpdatePointerAreas(sptr<SceneSession> sceneSessio
         return;
     }
     bool dragEnabled = sessionProperty->GetDragEnabled();
-    TLOGD(WmsLogTag::WMS_EVENT, "window %{public}s dragEnabled: %{public}d", sceneSession->GetWindowName().c_str(),
-        dragEnabled);
     if (dragEnabled) {
         float vpr = 1.5f; // 1.5: default vp
         auto displayId = sessionProperty->GetDisplayId();
@@ -502,9 +472,6 @@ void SceneSessionDirtyManager::UpdatePointerAreas(sptr<SceneSession> sceneSessio
             return;
         }
         auto limits = sessionProperty->GetWindowLimits();
-        TLOGD(WmsLogTag::WMS_EVENT, "%{public}s [minWidth,maxWidth,minHeight,maxHeight]: %{public}d,"
-            " %{public}d, %{public}d, %{public}d", sceneSession->GetWindowName().c_str(), limits.minWidth_,
-            limits.maxWidth_, limits.minHeight_, limits.maxHeight_);
         if (limits.minWidth_ == limits.maxWidth_ && limits.minHeight_ != limits.maxHeight_) {
             pointerChangeAreas = {POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx,
                 POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
@@ -519,8 +486,7 @@ void SceneSessionDirtyManager::UpdatePointerAreas(sptr<SceneSession> sceneSessio
                 pointerAreaFivePx, pointerAreaSixteenPx, pointerAreaFivePx};
         }
     } else {
-        TLOGD(WmsLogTag::WMS_EVENT, "sceneSession is: %{public}d dragEnabled is false",
-            sceneSession->GetPersistentId());
+        WLOGFD("UpdatePointerAreas sceneSession is: %{public}d dragEnabled is false", sceneSession->GetPersistentId());
     }
 }
 
@@ -549,27 +515,16 @@ void SceneSessionDirtyManager::UpdateWindowFlags(DisplayId displayId, const sptr
     windowInfo.flags = 0;
     auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(displayId);
     if (screenSession != nullptr) {
-        if (!screenSession->IsTouchEnabled() || !sceneSession->GetSystemTouchable() ||
-            !sceneSession->GetForegroundInteractiveStatus()) {
-            windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_UNTOUCHABLE;
+        if (!screenSession->IsTouchEnabled()) {
+            windowInfo.flags = MMI::WindowInfo::FLAG_BIT_UNTOUCHABLE;
+        } else {
+            windowInfo.flags = (!sceneSession->GetSystemTouchable() || !sceneSession->GetForegroundInteractiveStatus());
         }
     }
-}
-
-int FindLastWindowInfoIndex(const std::vector<MMI::WindowInfo>& lastWindowInfoList, int32_t windowId)
-{
-    int sizeOfLastWindowInfoList = static_cast<int>(lastWindowInfoList.size());
-    for (int i = 0; i < sizeOfLastWindowInfoList; i++) {
-        if (lastWindowInfoList[i].id == windowId) {
-            return i;
-        }
-    }
-    return -1;
 }
 
 std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyManager::GetWindowInfo(
-    const sptr<SceneSession>& sceneSession, const std::vector<MMI::WindowInfo>& lastWindowInfoList,
-    const SceneSessionDirtyManager::WindowAction& action) const
+    const sptr<SceneSession>& sceneSession, const SceneSessionDirtyManager::WindowAction& action) const
 {
     if (sceneSession == nullptr) {
         WLOGFE("sceneSession is nullptr");
@@ -581,24 +536,15 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
         return {};
     }
     Matrix3f transform;
-    WSRect windowRect = sceneSession->GetSessionGlobalRect();
+    WSRect windowRect = sceneSession->GetSessionRect();
     auto pid = sceneSession->GetCallingPid();
     auto uid = sceneSession->GetCallingUid();
     auto windowId = sceneSession->GetWindowId();
     auto displayId = windowSessionProperty->GetDisplayId();
-    bool rectChangeBySystem = sceneSession->GetRectChangeBySystem();
     CalTransform(sceneSession, transform);
     std::vector<float> transformData(transform.GetData(), transform.GetData() + TRANSFORM_DATA_LEN);
 
     auto agentWindowId = sceneSession->GetWindowId();
-    if (rectChangeBySystem) {
-        int lastWindowIdx = FindLastWindowInfoIndex(lastWindowInfoList, windowId);
-        if (lastWindowIdx != -1 && lastWindowInfoList[lastWindowIdx].area != windowRect) {
-            sceneSession -> SetRectChangeBySystem(false);
-        } else {
-            rectChangeBySystem = false;
-        }
-    }
     auto zOrder = sceneSession->GetZOrder();
     std::vector<int32_t> pointerChangeAreas(POINTER_CHANGE_AREA_COUNT, 0);
     auto windowMode = windowSessionProperty->GetWindowMode();
@@ -607,12 +553,9 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     bool isMainWindow = Rosen::WindowHelper::IsMainWindow(windowType);
     bool isDecorDialog = Rosen::WindowHelper::IsDialogWindow(windowType) && windowSessionProperty->IsDecorEnable();
     bool isDecorSubWindow = WindowHelper::IsSubWindow(windowType) && windowSessionProperty->IsDecorEnable();
-    bool isNoDialogSystemWindow = Rosen::WindowHelper::IsSystemWindow(windowType) &&
-        !(Rosen::WindowHelper::IsDialogWindow(windowType));
     if ((windowMode == Rosen::WindowMode::WINDOW_MODE_FLOATING &&
-        (isMainWindow || isDecorDialog || isDecorSubWindow || isNoDialogSystemWindow) &&
-        maxMode != Rosen::MaximizeMode::MODE_AVOID_SYSTEM_BAR) ||
-        (sceneSession->GetSessionInfo().isSetPointerAreas_)) {
+        (isMainWindow || isDecorDialog || isDecorSubWindow) &&
+        maxMode != Rosen::MaximizeMode::MODE_AVOID_SYSTEM_BAR) || (sceneSession->GetSessionInfo().isSetPointerAreas_)) {
             UpdatePointerAreas(sceneSession, pointerChangeAreas);
     }
     std::vector<MMI::Rect> touchHotAreas;
@@ -635,7 +578,6 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
         .pixelMap = pixelMap.get(),
         .windowInputType = static_cast<MMI::WindowInputType>(sceneSession->GetSessionInfo().windowInputType_),
         .windowType = static_cast<int32_t>(windowType),
-        .rectChangeBySystem = rectChangeBySystem,
     };
     UpdateWindowFlags(displayId, sceneSession, windowInfo);
     if (windowSessionProperty->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_HANDWRITING)) {
@@ -646,7 +588,7 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     return {windowInfo, pixelMap};
 }
 
-void SceneSessionDirtyManager::RegisterFlushWindowInfoCallback(FlushWindowInfoCallback&& callback)
+void SceneSessionDirtyManager::RegisterFlushWindowInfoCallback(const FlushWindowInfoCallback &&callback)
 {
     flushWindowInfoCallback_ = std::move(callback);
 }

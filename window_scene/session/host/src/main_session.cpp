@@ -31,13 +31,13 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "MainSe
 MainSession::MainSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
     : SceneSession(info, specificCallback)
 {
-    scenePersistence_ = sptr<ScenePersistence>::MakeSptr(info.bundleName_, GetPersistentId());
+    scenePersistence_ = new ScenePersistence(info.bundleName_, GetPersistentId());
     if (info.persistentId_ != 0 && info.persistentId_ != GetPersistentId()) {
         // persistentId changed due to id conflicts. Need to rename the old snapshot if exists
         scenePersistence_->RenameSnapshotFromOldPersistentId(info.persistentId_);
     }
-    moveDragController_ = sptr<MoveDragController>::MakeSptr(GetPersistentId());
-    if (specificCallback != nullptr &&
+    moveDragController_ = new (std::nothrow) MoveDragController(GetPersistentId());
+    if (moveDragController_  != nullptr && specificCallback != nullptr &&
         specificCallback->onWindowInputPidChangeCallback_ != nullptr) {
         moveDragController_->SetNotifyWindowPidChangeCallback(specificCallback->onWindowInputPidChangeCallback_);
     }
@@ -46,8 +46,10 @@ MainSession::MainSession(const SessionInfo& info, const sptr<SpecificSessionCall
     if (!key.empty()) {
         if (ScenePersistentStorage::HasKey(key, ScenePersistentStorageType::ASPECT_RATIO)) {
             ScenePersistentStorage::Get(key, aspectRatio_, ScenePersistentStorageType::ASPECT_RATIO);
-            WLOGFD("init aspectRatio, key %{public}s, value: %{public}f", key.c_str(), aspectRatio_);
-            moveDragController_->SetAspectRatio(aspectRatio_);
+            WLOGD("SceneSession init aspectRatio , key %{public}s, value: %{public}f", key.c_str(), aspectRatio_);
+            if (moveDragController_) {
+                moveDragController_->SetAspectRatio(aspectRatio_);
+            }
         }
     }
 
@@ -157,16 +159,16 @@ bool MainSession::CheckPointerEventDispatch(const std::shared_ptr<MMI::PointerEv
 
 WSError MainSession::SetTopmost(bool topmost)
 {
-    TLOGI(WmsLogTag::WMS_HIERARCHY, "SetTopmost id: %{public}d, topmost: %{public}d", GetPersistentId(), topmost);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "SetTopmost id: %{public}d, topmost: %{public}d", GetPersistentId(), topmost);
     auto task = [weakThis = wptr(this), topmost]() {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGE(WmsLogTag::WMS_HIERARCHY, "session is null");
+            TLOGE(WmsLogTag::WMS_LAYOUT, "session is null");
             return;
         }
         auto property = session->GetSessionProperty();
         if (property) {
-            TLOGI(WmsLogTag::WMS_HIERARCHY, "Notify session topmost change, id: %{public}d, topmost: %{public}u",
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Notify session topmost change, id: %{public}d, topmost: %{public}u",
                 session->GetPersistentId(), topmost);
             property->SetTopmost(topmost);
             if (session->sessionChangeCallback_ && session->sessionChangeCallback_->onSessionTopmostChange_) {
@@ -201,19 +203,5 @@ void MainSession::SetExitSplitOnBackground(bool isExitSplitOnBackground)
 bool MainSession::IsExitSplitOnBackground() const
 {
     return isExitSplitOnBackground_;
-}
-
-void MainSession::NotifyClientToUpdateInteractive(bool interactive)
-{
-    if (!sessionStage_) {
-        return;
-    }
-    const auto state = GetSessionState();
-    if ((state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) &&
-        (isClientInteractive_ != interactive)) {
-        WLOGFI("%{public}d", interactive);
-        sessionStage_->NotifyForegroundInteractiveStatus(interactive);
-        isClientInteractive_ = interactive;
-    }
 }
 } // namespace OHOS::Rosen

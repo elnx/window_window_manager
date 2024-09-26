@@ -28,7 +28,7 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenSessionManagerClientTest"};
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenSessionManagerClientTest"};
 }
 class DmPrivateWindowListener : public DisplayManager::IPrivateWindowListener {
 public:
@@ -123,7 +123,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged01, Function |
     ScreenEvent screenEvent = ScreenEvent::CONNECTED;
     ScreenId rsId = 0;
     std::string name;
-    screenSessionManagerClient_->OnScreenConnectionChanged(screenId, screenEvent, rsId, name, false);
+    screenSessionManagerClient_->OnScreenConnectionChanged(screenId, screenEvent, rsId, name);
     sptr<ScreenSession> screenSession = screenSessionManagerClient_->GetScreenSession(screenId);
     EXPECT_NE(screenSession, nullptr);
 }
@@ -141,17 +141,17 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged02, Function |
     ScreenEvent screenEvent = ScreenEvent::DISCONNECTED;
     ScreenId rsId = 0;
     std::string name;
-    screenSessionManagerClient_->OnScreenConnectionChanged(screenId, screenEvent, rsId, name, false);
+    screenSessionManagerClient_->OnScreenConnectionChanged(screenId, screenEvent, rsId, name);
     sptr<ScreenSession> screenSession = screenSessionManagerClient_->GetScreenSession(screenId);
     EXPECT_EQ(screenSession, nullptr);
 }
 
 /**
- * @tc.name: CheckIfNeedConnectScreen01
- * @tc.desc: CheckIfNeedConnectScreen test
+ * @tc.name: CheckIfNeedCennectScreen01
+ * @tc.desc: CheckIfNeedCennectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedCennectScreen01, Function | SmallTest | Level2)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -159,16 +159,16 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen01, Function | 
     ScreenId rsId = 0;
     std::string name = "HiCar";
     screenSessionManagerClient_->screenSessionManager_->GetScreenProperty(screenId).SetScreenType(ScreenType::VIRTUAL);
-    bool result = screenSessionManagerClient_->CheckIfNeedConnectScreen(screenId, rsId, name);
+    bool result = screenSessionManagerClient_->CheckIfNeedCennectScreen(screenId, rsId, name);
     EXPECT_EQ(result, true);
 }
 
 /**
- * @tc.name: CheckIfNeedConnectScreen02
- * @tc.desc: CheckIfNeedConnectScreen test
+ * @tc.name: CheckIfNeedCennectScreen02
+ * @tc.desc: CheckIfNeedCennectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedCennectScreen02, Function | SmallTest | Level2)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -176,16 +176,16 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen02, Function | 
     ScreenId rsId = SCREEN_ID_INVALID;
     std::string name;
     screenSessionManagerClient_->screenSessionManager_->GetScreenProperty(screenId).SetScreenType(ScreenType::VIRTUAL);
-    bool result = screenSessionManagerClient_->CheckIfNeedConnectScreen(screenId, rsId, name);
+    bool result = screenSessionManagerClient_->CheckIfNeedCennectScreen(screenId, rsId, name);
     EXPECT_EQ(result, false);
 }
 
 /**
- * @tc.name: CheckIfNeedConnectScreen03
- * @tc.desc: CheckIfNeedConnectScreen test
+ * @tc.name: CheckIfNeedCennectScreen0403
+ * @tc.desc: CheckIfNeedCennectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen03, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedCennectScreen03, Function | SmallTest | Level2)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -193,16 +193,16 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen03, Function | 
     ScreenId rsId = 0;
     std::string name;
     screenSessionManagerClient_->screenSessionManager_->GetScreenProperty(screenId).SetScreenType(ScreenType::REAL);
-    bool result = screenSessionManagerClient_->CheckIfNeedConnectScreen(screenId, rsId, name);
+    bool result = screenSessionManagerClient_->CheckIfNeedCennectScreen(screenId, rsId, name);
     EXPECT_EQ(result, true);
 }
 
 /**
- * @tc.name: CheckIfNeedConnectScreen04
- * @tc.desc: CheckIfNeedConnectScreen test
+ * @tc.name: CheckIfNeedCennectScreen04
+ * @tc.desc: CheckIfNeedCennectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen04, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedCennectScreen04, Function | SmallTest | Level2)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -210,16 +210,16 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen04, Function | 
     ScreenId rsId = 0;
     std::string name = "HiCar";
     screenSessionManagerClient_->screenSessionManager_->GetScreenProperty(screenId).SetScreenType(ScreenType::VIRTUAL);
-    bool result = screenSessionManagerClient_->CheckIfNeedConnectScreen(screenId, rsId, name);
+    bool result = screenSessionManagerClient_->CheckIfNeedCennectScreen(screenId, rsId, name);
     EXPECT_EQ(result, true);
 }
 
 /**
- * @tc.name: CheckIfNeedConnectScreen05
- * @tc.desc: CheckIfNeedConnectScreen test
+ * @tc.name: CheckIfNeedCennectScreen05
+ * @tc.desc: CheckIfNeedCennectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen05, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedCennectScreen05, Function | SmallTest | Level2)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -227,16 +227,16 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen05, Function | 
     ScreenId rsId = 0;
     std::string name = "SuperLauncher";
     screenSessionManagerClient_->screenSessionManager_->GetScreenProperty(screenId).SetScreenType(ScreenType::VIRTUAL);
-    bool result = screenSessionManagerClient_->CheckIfNeedConnectScreen(screenId, rsId, name);
+    bool result = screenSessionManagerClient_->CheckIfNeedCennectScreen(screenId, rsId, name);
     EXPECT_EQ(result, true);
 }
 
 /**
- * @tc.name: CheckIfNeedConnectScreen06
- * @tc.desc: CheckIfNeedConnectScreen test
+ * @tc.name: CheckIfNeedCennectScreen06
+ * @tc.desc: CheckIfNeedCennectScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen06, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedCennectScreen06, Function | SmallTest | Level2)
 {
     EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
 
@@ -244,7 +244,7 @@ HWTEST_F(ScreenSessionManagerClientTest, CheckIfNeedConnectScreen06, Function | 
     ScreenId rsId = 0;
     std::string name = "CastEngine";
     screenSessionManagerClient_->screenSessionManager_->GetScreenProperty(screenId).SetScreenType(ScreenType::VIRTUAL);
-    bool result = screenSessionManagerClient_->CheckIfNeedConnectScreen(screenId, rsId, name);
+    bool result = screenSessionManagerClient_->CheckIfNeedCennectScreen(screenId, rsId, name);
     EXPECT_EQ(result, true);
 }
 
@@ -968,44 +968,6 @@ HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE, Function |
 
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->OnFoldStatusChangedReportUE(screenFoldInfo);
-}
-
-/**
- * @tc.name: UpdateDisplayScale01
- * @tc.desc: UpdateDisplayScale test
- * @tc.type: FUNC
-*/
-HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale01, Function | SmallTest | Level2)
-{
-    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
-    const float scaleX = 1.0f;
-    const float scaleY = 1.0f;
-    const float pivotX = 0.5f;
-    const float pivotY = 0.5f;
-    const float translateX = 0.0f;
-    const float translateY = 0.0f;
-    ScreenId defaultScreenId = screenSessionManagerClient_->GetDefaultScreenId();
-    screenSessionManagerClient_->UpdateDisplayScale(defaultScreenId, scaleX, scaleY, pivotX, pivotY, translateX,
-                                                    translateY);
-}
-
-/**
- * @tc.name: UpdateDisplayScale02
- * @tc.desc: UpdateDisplayScale test
- * @tc.type: FUNC
-*/
-HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale02, Function | SmallTest | Level2)
-{
-    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
-    const float scaleX = 1.0f;
-    const float scaleY = 1.0f;
-    const float pivotX = 0.5f;
-    const float pivotY = 0.5f;
-    const float translateX = 0.0f;
-    const float translateY = 0.0f;
-    uint64_t fakeScreenId = 100;
-    screenSessionManagerClient_->UpdateDisplayScale(fakeScreenId, scaleX, scaleY, pivotX, pivotY, translateX,
-                                                    translateY);
 }
 
 /**

@@ -30,15 +30,14 @@ public:
     SessionStageStub() = default;
     ~SessionStageStub() = default;
 
-    int OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
-        MessageOption& option) override;
+    int OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply,
+        MessageOption &option) override;
 
 private:
     int HandleSetActive(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateRect(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateDensity(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateOrientation(MessageParcel& data, MessageParcel& reply);
-    int HandleUpdateSessionViewportConfig(MessageParcel& data, MessageParcel& reply);
     int HandleBackEventInner(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyDestroy(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateFocus(MessageParcel& date, MessageParcel& reply);
@@ -67,19 +66,8 @@ private:
     int HandleSwitchFreeMultiWindow(MessageParcel& data, MessageParcel& reply);
     int HandleGetUIContentRemoteObj(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardPanelInfoChange(MessageParcel& data, MessageParcel& reply);
-    int HandleCompatibleFullScreenRecover(MessageParcel& data, MessageParcel& reply);
-    int HandleCompatibleFullScreenMinimize(MessageParcel& data, MessageParcel& reply);
-    int HandleCompatibleFullScreenClose(MessageParcel& data, MessageParcel& reply);
-    int HandleNotifyCompatibleModeEnableInPad(MessageParcel& data, MessageParcel& reply);
     int HandleSetUniqueVirtualPixelRatio(MessageParcel& data, MessageParcel& reply);
     int HandleNotifySessionFullScreen(MessageParcel& data, MessageParcel& reply);
-    bool CalculateDataSize(const std::vector<std::string>& infos);
-    bool WriteSmallStringVector(
-        const std::vector<std::string>& infos, MessageParcel& reply);
-    bool WriteBigStringVector(
-        const std::vector<std::string>& infos, MessageParcel& reply);
-    int HandleNotifyDumpInfo(MessageParcel& data, MessageParcel& reply);
-    int HandleSetSplitButtonVisible(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_STUB_H

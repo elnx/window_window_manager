@@ -28,8 +28,6 @@
 #include "session/host/include/session.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_info.h"
-#include "session/screen/include/screen_session.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "wm_common.h"
 #include "window_manager_hilog.h"
 
@@ -132,7 +130,7 @@ HWTEST_F(WindowSessionTest3, NotifyContextTransparent, Function | SmallTest | Le
     session_->SetContextTransparentFunc(contextTransparentFunc);
     session_->NotifyContextTransparent();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
 }
 
 /**
@@ -288,7 +286,7 @@ HWTEST_F(WindowSessionTest3, HandleDialogBackground, Function | SmallTest | Leve
     session_->dialogVec_.push_back(session03);
     session_->HandleDialogBackground();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
 }
 
 /**
@@ -326,7 +324,7 @@ HWTEST_F(WindowSessionTest3, HandleDialogForeground, Function | SmallTest | Leve
     session_->dialogVec_.push_back(session03);
     session_->HandleDialogForeground();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
 }
 
 /**
@@ -450,7 +448,7 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfPointDown, Function | SmallTest | Lev
     session_->property_->SetFocusable(false);
     session_->PresentFocusIfPointDown();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
 }
 
 /**
@@ -481,7 +479,7 @@ HWTEST_F(WindowSessionTest3, HandlePointDownDialog, Function | SmallTest | Level
     session_->dialogVec_.push_back(dialogSession4);
     session_->HandlePointDownDialog();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
 }
 
 /**
@@ -710,16 +708,16 @@ HWTEST_F(WindowSessionTest3, Snapshot, Function | SmallTest | Level2)
     struct RSSurfaceNodeConfig config;
     session_->surfaceNode_ = RSSurfaceNode::Create(config);
     ASSERT_NE(session_->surfaceNode_, nullptr);
-    EXPECT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    EXPECT_EQ(nullptr, session_->Snapshot(0.0f));
 
     session_->bufferAvailable_ = true;
-    EXPECT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    EXPECT_EQ(nullptr, session_->Snapshot(0.0f));
 
     session_->surfaceNode_->bufferAvailable_ = true;
-    EXPECT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    EXPECT_EQ(nullptr, session_->Snapshot(0.0f));
 
     session_->surfaceNode_ = nullptr;
-    EXPECT_EQ(nullptr, session_->Snapshot(false, 0.0f));
+    EXPECT_EQ(nullptr, session_->Snapshot(0.0f));
 }
 
 /**
@@ -745,24 +743,6 @@ HWTEST_F(WindowSessionTest3, SetBufferAvailableChangeListener, Function | SmallT
 }
 
 /**
- * @tc.name: SetLeashWindowSurfaceNodeChangedListener
- * @tc.desc: SetLeashWindowSurfaceNodeChangedListener Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, SetLeashWindowSurfaceNodeChangedListener, Function | SmallTest | Level2)
-{
-    ASSERT_NE(session_, nullptr);
-    int resultValue = 0;
-    NotifyLeashWindowSurfaceNodeChangedFunc func = [&resultValue]() {
-        resultValue = 1;
-    };
-    session_->SetLeashWindowSurfaceNodeChangedListener(func);
-    session_->SetLeashWinSurfaceNode(nullptr);
-    EXPECT_EQ(resultValue, 1);
-    session_->SetLeashWindowSurfaceNodeChangedListener(nullptr);
-}
-
-/**
  * @tc.name: NotifySessionFocusableChange
  * @tc.desc: NotifySessionFocusableChange Test
  * @tc.type: FUNC
@@ -776,88 +756,7 @@ HWTEST_F(WindowSessionTest3, NotifySessionFocusableChange, Function | SmallTest 
     };
     session_->SetSessionFocusableChangeListener(func);
     session_->NotifySessionFocusableChange(true);
-
-    session_->sessionFocusableChangeFunc_ = nullptr;
-    session_->NotifySessionFocusableChange(true);
     EXPECT_EQ(resultValue, 1);
-}
-
-/**
- * @tc.name: GetStateFromManager
- * @tc.desc: GetStateFromManager Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, GetStateFromManager, Function | SmallTest | Level2)
-{
-    ManagerState key = ManagerState{0};
-    GetStateFromManagerFunc func = [](const ManagerState key) {
-        return true;
-    };
-    session_->getStateFromManagerFunc_ = func;
-    session_->GetStateFromManager(key);
-
-    session_->getStateFromManagerFunc_ = nullptr;
-    ASSERT_EQ(false, session_->GetStateFromManager(key));
-
-    // 覆盖default分支
-    key = ManagerState{-1};
-    ASSERT_EQ(false, session_->GetStateFromManager(key));
-}
-
-/**
- * @tc.name: NotifyUIRequestFocus
- * @tc.desc: NotifyUIRequestFocus Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, NotifyUIRequestFocus, Function | SmallTest | Level2)
-{
-    session_->requestFocusFunc_ = []() {};
-    session_->NotifyUIRequestFocus();
-
-    ASSERT_NE(session_, nullptr);
-}
-
-/**
- * @tc.name: SetCompatibleModeInPc
- * @tc.desc: SetCompatibleModeInPc Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, SetCompatibleModeInPc, Function | SmallTest | Level2)
-{
-    session_->property_ = nullptr;
-    auto enable = true;
-    auto isSupportDragInPcCompatibleMode = true;
-    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
-
-    session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
-
-    enable = false;
-    ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
-}
-
-/**
- * @tc.name: CompatibleFullScreen Recover&Minimize&Close
- * @tc.desc: CompatibleFullScreen Recover&Minimize&Close Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, CompatibleFullScreen, Function | SmallTest | Level2)
-{
-    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    EXPECT_NE(nullptr, mockSessionStage);
-    session_->sessionStage_ = mockSessionStage;
-
-    session_->sessionInfo_.isSystem_ = false;
-    session_->state_ = SessionState::STATE_CONNECT;
-    session_->CompatibleFullScreenRecover();
-    session_->CompatibleFullScreenMinimize();
-    session_->CompatibleFullScreenClose();
-    session_->state_ = SessionState::STATE_DISCONNECT;
-
-    session_->sessionInfo_.isSystem_ = true;
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->CompatibleFullScreenRecover());
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->CompatibleFullScreenMinimize());
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->CompatibleFullScreenClose());
 }
 
 /**
@@ -886,15 +785,12 @@ HWTEST_F(WindowSessionTest3, NotifyClick, Function | SmallTest | Level2)
 {
     ASSERT_NE(session_, nullptr);
     int resultValue = 0;
-    bool hasRequestFocus = true;
-    NotifyClickFunc func = [&resultValue, &hasRequestFocus](bool requestFocus) {
+    NotifyClickFunc func = [&resultValue]() {
         resultValue = 1;
-        hasRequestFocus = requestFocus;
     };
     session_->SetClickListener(func);
-    session_->NotifyClick(false);
+    session_->NotifyClick();
     EXPECT_EQ(resultValue, 1);
-    EXPECT_EQ(hasRequestFocus, false);
 }
 
 /**
@@ -960,22 +856,6 @@ HWTEST_F(WindowSessionTest3, NotifyFocusStatus, Function | SmallTest | Level2)
     EXPECT_NE(nullptr, mockSessionStage);
     session_->sessionStage_ = mockSessionStage;
     EXPECT_EQ(WSError::WS_OK, session_->NotifyFocusStatus(true));
-    session_->sessionStage_ = nullptr;
-    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, session_->NotifyFocusStatus(true));
-}
-
-/**
- * @tc.name: RequestFocus
- * @tc.desc: RequestFocus Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, RequestFocus, Function | SmallTest | Level2)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->state_ = SessionState::STATE_FOREGROUND;
-    session_->sessionInfo_.isSystem_ = false;
-    EXPECT_EQ(WSError::WS_OK, session_->RequestFocus(true));
-    EXPECT_EQ(WSError::WS_OK, session_->RequestFocus(false));
 }
 
 /**
@@ -1009,14 +889,6 @@ HWTEST_F(WindowSessionTest3, UpdateWindowMode, Function | SmallTest | Level2)
     session_->state_ = SessionState::STATE_CONNECT;
     result = session_->UpdateWindowMode(WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
     EXPECT_EQ(result, WSError::WS_OK);
-    
-    session_->state_ = SessionState::STATE_CONNECT;
-    result = session_->UpdateWindowMode(WindowMode::WINDOW_MODE_UNDEFINED);
-    EXPECT_EQ(result, WSError::WS_OK);
-
-    session_->sessionStage_ = nullptr;
-    result = session_->UpdateWindowMode(WindowMode::WINDOW_MODE_UNDEFINED);
-    EXPECT_EQ(result, WSError::WS_ERROR_NULLPTR);
 }
 
 /**
@@ -1053,61 +925,6 @@ HWTEST_F(WindowSessionTest3, RectCheckProcess, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: RectCheckProcess01
- * @tc.desc: RectCheckProcess01 Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, RectCheckProcess01, Function | SmallTest | Level2)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->state_ = SessionState::STATE_INACTIVE;
-    session_->isVisible_ = false;
-    session_->property_ = nullptr;
-    session_->RectCheckProcess();
-
-    session_->state_ = SessionState::STATE_ACTIVE;
-    session_->isVisible_ = true;
-    session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
-    session_->RectCheckProcess();
-
-    session_->property_->displayId_ = 0;
-    sptr<ScreenSession> screenSession = new ScreenSession(0, ScreenProperty(), 0);
-    ASSERT_NE(screenSession, nullptr);
-    ScreenProperty screenProperty = screenSession->GetScreenProperty();
-    ASSERT_NE(&screenProperty, nullptr);
-    screenSession->screenId_ = 0;
-    screenSession->SetVirtualPixelRatio(0.0f);
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
-    session_->RectCheckProcess();
-
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
-    screenSession->SetVirtualPixelRatio(1.0f);
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
-    session_->RectCheckProcess();
-
-    WSRect rect = {0, 0, 0, 0};
-    session_->winRect_ = rect;
-    session_->RectCheckProcess();
-
-    session_->winRect_.height_ = 200;
-    session_->RectCheckProcess();
-
-    session_->aspectRatio_ = 0.0f;
-    session_->RectCheckProcess();
-
-    session_->aspectRatio_ = 0.5f;
-    session_->RectCheckProcess();
-
-    session_->winRect_.width_ = 200;
-    session_->RectCheckProcess();
-
-    session_->aspectRatio_ = 1.0f;
-    session_->RectCheckProcess();
-
-    ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
-}
-
-/**
  * @tc.name: SetAcquireRotateAnimationConfigFunc
  * @tc.desc: SetAcquireRotateAnimationConfigFunc Test
  * @tc.type: FUNC
@@ -1141,91 +958,8 @@ HWTEST_F(WindowSessionTest3, SetIsPcAppInPad, Function | SmallTest | Level2)
     session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
     auto result = session_->SetIsPcAppInPad(isPcAppInPad);
     EXPECT_EQ(result, WSError::WS_OK);
-
-    session_->property_ = nullptr;
-    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, session_->SetIsPcAppInPad(isPcAppInPad));
 }
 
-/**
- * @tc.name: SetBufferAvailable
- * @tc.desc: SetBufferAvailable Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, SetBufferAvailable, Function | SmallTest | Level2)
-{
-    int resultValue = 0;
-    NotifyBufferAvailableChangeFunc func = [&resultValue](const bool isAvailable) {
-        resultValue = 1;
-    };
-    session_->SetBufferAvailableChangeListener(func);
-    session_->SetBufferAvailable(true);
-    ASSERT_EQ(session_->bufferAvailable_, true);
-}
-
-/**
- * @tc.name: NotifySessionInfoChange
- * @tc.desc: NotifySessionInfoChange Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, NotifySessionInfoChange, Function | SmallTest | Level2)
-{
-    int resultValue = 0;
-    NotifyBufferAvailableChangeFunc func = [&resultValue](const bool isAvailable) {
-        resultValue = 1;
-    };
-    session_->SetSessionInfoChangeNotifyManagerListener(func);
-    session_->NotifySessionInfoChange();
-    ASSERT_EQ(resultValue, 1);
-}
-
-/**
- * @tc.name: SetCompatibleModeEnableInPad
- * @tc.desc: SetCompatibleModeEnableInPad Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, SetCompatibleModeEnableInPad, Function | SmallTest | Level2)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->state_ = SessionState::STATE_FOREGROUND;
-    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    EXPECT_NE(nullptr, mockSessionStage);
-    session_->sessionStage_ = mockSessionStage;
-    session_->property_ = nullptr;
-    bool enable = true;
-    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, session_->SetCompatibleModeEnableInPad(enable));
-
-    session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeEnableInPad(enable));
-
-    enable = false;
-    ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeEnableInPad(enable));
-}
-
-/**
- * @tc.name: RectSizeCheckProcess01
- * @tc.desc: RectSizeCheckProcess Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, RectSizeCheckProcess01, Function | SmallTest | Level2)
-{
-    session_->SetSessionProperty(nullptr);
-    session_->RectSizeCheckProcess(1, 1, 2, 2, 0);
-    ASSERT_EQ(session_->property_, nullptr);
-}
-
-/**
- * @tc.name: GetSurfaceNodeForMoveDrag
- * @tc.desc: GetSurfaceNodeForMoveDrag Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, GetSurfaceNodeForMoveDrag, Function | SmallTest | Level2)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->leashWinSurfaceNode_ = nullptr;
-    session_->surfaceNode_ = nullptr;
-    std::shared_ptr<RSSurfaceNode> res = session_->GetSurfaceNodeForMoveDrag();
-    ASSERT_EQ(res, nullptr);
-}
 }
 } // namespace Rosen
 } // namespace OHOS

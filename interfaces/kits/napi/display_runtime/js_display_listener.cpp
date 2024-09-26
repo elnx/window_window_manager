@@ -21,15 +21,14 @@
 #include "js_runtime_utils.h"
 #include "window_manager_hilog.h"
 #include "js_display.h"
-
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "JsDisplayListener"};
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "JsDisplayListener"};
 }
 
-JsDisplayListener::JsDisplayListener(napi_env env) : env_(env), weakRef_(wptr<JsDisplayListener> (this))
+JsDisplayListener::JsDisplayListener(napi_env env) : env_(env)
 {
     WLOGFI("Constructor execution");
     napi_add_env_cleanup_hook(env_, CleanEnv, this);
@@ -131,25 +130,18 @@ void JsDisplayListener::OnCreate(DisplayId id)
         WLOGE("JsDisplayListener::OnCreate not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, id, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnCreate");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, id] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, static_cast<uint32_t>(id))};
+            CallJsMethod(EVENT_ADD, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id))};
-        thisListener->CallJsMethod(EVENT_ADD, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnCreate: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnCreate: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsDisplayListener::OnCreate", env_, std::make_unique<NapiAsyncTask>(
+        callback, std::move(execute), std::move(complete)));
 }
 
 void JsDisplayListener::OnDestroy(DisplayId id)
@@ -164,25 +156,18 @@ void JsDisplayListener::OnDestroy(DisplayId id)
         WLOGE("JsDisplayListener::OnDestroy not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, id, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnDestroy");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, id] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, static_cast<uint32_t>(id))};
+            CallJsMethod(EVENT_REMOVE, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id))};
-        thisListener->CallJsMethod(EVENT_REMOVE, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnDestroy: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnDestroy: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsDisplayListener::OnDestroy", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 void JsDisplayListener::OnChange(DisplayId id)
@@ -197,15 +182,11 @@ void JsDisplayListener::OnChange(DisplayId id)
         WLOGE("JsDisplayListener::OnChange not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, id, env = env_]() {
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    auto napiTask = [this, listener, id, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnChange");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
-        }
         napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id))};
-        thisListener->CallJsMethod(EVENT_CHANGE, argv, ArraySize(argv));
+        CallJsMethod(EVENT_CHANGE, argv, ArraySize(argv));
     };
 
     if (env_ != nullptr) {
@@ -230,25 +211,18 @@ void JsDisplayListener::OnPrivateWindow(bool hasPrivate)
         WLOGE("OnPrivateWindow not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, hasPrivate, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnPrivateWindow");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, hasPrivate] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, hasPrivate)};
+            CallJsMethod(EVENT_PRIVATE_MODE_CHANGE, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, hasPrivate)};
-        thisListener->CallJsMethod(EVENT_PRIVATE_MODE_CHANGE, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnPrivateWindow: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnPrivateWindow: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsDisplayListener::OnPrivateWindow", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 void JsDisplayListener::OnFoldStatusChanged(FoldStatus foldStatus)
@@ -263,15 +237,11 @@ void JsDisplayListener::OnFoldStatusChanged(FoldStatus foldStatus)
         WLOGE("OnFoldStatusChanged not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, foldStatus, env = env_] () {
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    auto napiTask = [this, listener, foldStatus, env = env_] () {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnFoldStatusChanged");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
-        }
         napi_value argv[] = {CreateJsValue(env, foldStatus)};
-        thisListener->CallJsMethod(EVENT_FOLD_STATUS_CHANGED, argv, ArraySize(argv));
+        CallJsMethod(EVENT_FOLD_STATUS_CHANGED, argv, ArraySize(argv));
     };
 
     if (env_ != nullptr) {
@@ -295,25 +265,18 @@ void JsDisplayListener::OnFoldAngleChanged(std::vector<float> foldAngles)
         WLOGE("OnFoldAngleChanged not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, foldAngles, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnFoldAngleChanged");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, foldAngles] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateNativeArray(env_, foldAngles)};
+            CallJsMethod(EVENT_FOLD_ANGLE_CHANGED, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateNativeArray(env, foldAngles)};
-        thisListener->CallJsMethod(EVENT_FOLD_ANGLE_CHANGED, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnFoldAngleChanged: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnFoldAngleChanged: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsDisplayListener::OnFoldAngleChanged", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 void JsDisplayListener::OnCaptureStatusChanged(bool isCapture)
@@ -327,25 +290,18 @@ void JsDisplayListener::OnCaptureStatusChanged(bool isCapture)
         WLOGE("OnCaptureStatusChanged not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, isCapture, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnCaptureStatusChanged");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, isCapture] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, isCapture)};
+            CallJsMethod(EVENT_CAPTURE_STATUS_CHANGED, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, isCapture)};
-        thisListener->CallJsMethod(EVENT_CAPTURE_STATUS_CHANGED, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnCaptureStatusChanged: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnCaptureStatusChanged: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsDisplayListener::OnCaptureStatusChanged", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 void JsDisplayListener::OnDisplayModeChanged(FoldDisplayMode displayMode)
@@ -360,15 +316,11 @@ void JsDisplayListener::OnDisplayModeChanged(FoldDisplayMode displayMode)
         WLOGE("OnDisplayModeChanged not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, displayMode, env = env_] () {
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    auto napiTask = [this, listener, displayMode, env = env_] () {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnDisplayModeChanged");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
-        }
         napi_value argv[] = {CreateJsValue(env, displayMode)};
-        thisListener->CallJsMethod(EVENT_DISPLAY_MODE_CHANGED, argv, ArraySize(argv));
+        CallJsMethod(EVENT_DISPLAY_MODE_CHANGED, argv, ArraySize(argv));
     };
 
     if (env_ != nullptr) {
@@ -393,25 +345,18 @@ void JsDisplayListener::OnAvailableAreaChanged(DMRect area)
         WLOGE("OnAvailableAreaChanged not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, area, env = env_]() {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnAvailableAreaChanged");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsDisplayListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, area] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsRectObject(env_, area)};
+            CallJsMethod(EVENT_AVAILABLE_AREA_CHANGED, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsRectObject(env, area)};
-        thisListener->CallJsMethod(EVENT_AVAILABLE_AREA_CHANGED, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnAvailableAreaChanged: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnAvailableAreaChanged: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsDisplayListener::OnAvailableAreaChanged", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 } // namespace Rosen
 } // namespace OHOS

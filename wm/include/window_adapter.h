@@ -47,7 +47,7 @@ public:
     virtual WMError RequestFocus(uint32_t windowId);
     virtual WMError GetAvoidAreaByType(uint32_t windowId, AvoidAreaType type, AvoidArea& avoidRect);
     virtual WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId);
-    virtual WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId);
+    virtual WMError GetParentMainWindowId(uint32_t windowId, uint32_t& mainWindowId);
     virtual void NotifyServerReadyToMoveOrDrag(uint32_t windowId, sptr<WindowProperty>& windowProperty,
         sptr<MoveDragProperty>& moveDragProperty);
     virtual void ProcessPointDown(uint32_t windowId, bool isPointDown = true);
@@ -65,7 +65,7 @@ public:
         const sptr<IWindowManagerAgent>& windowManagerAgent);
     virtual WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
         const sptr<IWindowManagerAgent>& windowManagerAgent);
-    virtual WMError CheckWindowId(int32_t windowId, int32_t& pid);
+    virtual WMError CheckWindowId(int32_t windowId, int32_t &pid);
 
     virtual WMError SetWindowAnimationController(const sptr<RSIWindowAnimationController>& controller);
     virtual WMError NotifyWindowTransition(sptr<WindowTransitionInfo> from, sptr<WindowTransitionInfo> to);
@@ -80,13 +80,13 @@ public:
     virtual void SetAnchorAndScale(int32_t x, int32_t y, float scale);
     virtual void SetAnchorOffset(int32_t deltaX, int32_t deltaY);
     virtual void OffWindowZoom();
-    virtual WMError RaiseToAppTop(uint32_t windowId);
+    virtual WmErrorCode RaiseToAppTop(uint32_t windowId);
     virtual std::shared_ptr<Media::PixelMap> GetSnapshot(int32_t windowId);
-    virtual WMError SetGestureNavigationEnabled(bool enable);
+    virtual WMError SetGestureNavigaionEnabled(bool enable);
     virtual void DispatchKeyEvent(uint32_t windowId, std::shared_ptr<MMI::KeyEvent> event);
     virtual void NotifyDumpInfoResult(const std::vector<std::string>& info);
-    virtual WMError DumpSessionAll(std::vector<std::string>& infos);
-    virtual WMError DumpSessionWithId(int32_t persistentId, std::vector<std::string>& infos);
+    virtual WMError DumpSessionAll(std::vector<std::string> &infos);
+    virtual WMError DumpSessionWithId(int32_t persistentId, std::vector<std::string> &infos);
     virtual WMError GetUIContentRemoteObj(int32_t persistentId, sptr<IRemoteObject>& uiContentRemoteObj);
     virtual WMError GetWindowAnimationTargets(std::vector<uint32_t> missionIds,
         std::vector<sptr<RSWindowAnimationTarget>>& targets);
@@ -129,17 +129,11 @@ public:
     virtual WMError UpdateExtWindowFlags(const sptr<IRemoteObject>& token, uint32_t extWindowFlags,
         uint32_t extWindowActions);
     virtual WMError GetHostWindowRect(int32_t hostWindowId, Rect& rect);
-    virtual WMError GetFreeMultiWindowEnableState(bool& enable);
     virtual WMError GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus);
     virtual WMError GetCallingWindowRect(int32_t persistentId, Rect& rect);
     virtual WMError GetWindowModeType(WindowModeType& windowModeType);
     virtual WMError GetWindowStyleType(WindowStyleType& windowStyleType);
-    virtual WMError SkipSnapshotForAppProcess(int32_t pid, bool skip);
-    virtual WMError SetProcessWatermark(int32_t pid, const std::string& watermarkName, bool isEnabled);
-    virtual WMError GetWindowIdsByCoordinate(DisplayId displayId, int32_t windowNumber,
-        int32_t x, int32_t y, std::vector<int32_t>& windowIds);
-    virtual WMError ReleaseForegroundSessionScreenLock();
-
+    
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;
     void ReregisterWindowManagerAgent();

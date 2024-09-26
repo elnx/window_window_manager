@@ -31,11 +31,9 @@
 
 namespace OHOS {
 namespace Rosen {
-using namespace AbilityRuntime;
 napi_value CreateJsWindowObject(napi_env env, sptr<Window>& window);
-napi_value CreateJsWindowArrayObject(napi_env env, const std::vector<sptr<Window>>& windows);
 std::shared_ptr<NativeReference> FindJsWindowObject(const std::string& windowName);
-void BindFunctions(napi_env env, napi_value object, const char* moduleName);
+void BindFunctions(napi_env env, napi_value object, const char *moduleName);
 napi_value NapiGetUndefined(napi_env env);
 napi_valuetype GetType(napi_env env, napi_value value);
 bool NapiIsCallable(napi_env env, napi_value value);
@@ -84,7 +82,6 @@ public:
     static napi_value IsShowing(napi_env env, napi_callback_info info);
     static napi_value IsWindowShowingSync(napi_env env, napi_callback_info info);
     static napi_value SetBackgroundColor(napi_env env, napi_callback_info info);
-    static napi_value SetWindowContainerColor(napi_env env, napi_callback_info info);
     static napi_value SetWindowBackgroundColorSync(napi_env env, napi_callback_info info);
     static napi_value SetBrightness(napi_env env, napi_callback_info info);
     static napi_value SetWindowBrightness(napi_env env, napi_callback_info info);
@@ -125,8 +122,6 @@ public:
     static napi_value DisableLandscapeMultiWindow(napi_env env, napi_callback_info info);
     static napi_value GetWindowStatus(napi_env env, napi_callback_info info);
     static napi_value IsFocused(napi_env env, napi_callback_info info);
-    static napi_value RequestFocus(napi_env env, napi_callback_info info);
-    static napi_value StartMoving(napi_env env, napi_callback_info info);
 
     // colorspace, gamut
     static napi_value IsSupportWideGamut(napi_env env, napi_callback_info info);
@@ -159,13 +154,11 @@ public:
     static napi_value SetWindowDecorHeight(napi_env env, napi_callback_info info);
     static napi_value GetWindowDecorHeight(napi_env env, napi_callback_info info);
     static napi_value GetTitleButtonRect(napi_env env, napi_callback_info info);
-    static napi_value SetTitleButtonVisible(napi_env env, napi_callback_info info);
-    static napi_value SetWindowTitleButtonVisible(napi_env env, napi_callback_info info);
     static napi_value SetWindowMask(napi_env env, napi_callback_info info);
+    static napi_value SetTitleButtonVisible(napi_env env, napi_callback_info info);
     static napi_value SetWindowGrayScale(napi_env env, napi_callback_info info);
     static napi_value SetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value GetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
-    static napi_value EnableDrag(napi_env env, napi_callback_info info);
 
     /**
      * Sub Window
@@ -181,7 +174,7 @@ private:
     bool CheckWindowMaskParams(napi_env env, napi_value jsObject);
     napi_value LoadContentScheduleOld(napi_env env, napi_callback_info info, bool isLoadedByName);
     napi_value LoadContentScheduleNew(napi_env env, napi_callback_info info, bool isLoadedByName);
-    napi_value HideWindowFunction(napi_env env, napi_callback_info info, WmErrorCode errCode);
+    napi_value HideWindowFunction(napi_env env, napi_callback_info info);
     napi_value OnShow(napi_env env, napi_callback_info info);
     napi_value OnShowWindow(napi_env env, napi_callback_info info);
     napi_value OnShowWithAnimation(napi_env env, napi_callback_info info);
@@ -237,13 +230,10 @@ private:
     napi_value OnGetWindowDecorHeight(napi_env env, napi_callback_info info);
     napi_value OnGetTitleButtonRect(napi_env env, napi_callback_info info);
     napi_value OnSetTitleButtonVisible(napi_env env, napi_callback_info info);
-    napi_value OnSetWindowTitleButtonVisible(napi_env env, napi_callback_info info);
-    napi_value OnSetWindowContainerColor(napi_env env, napi_callback_info info);
     napi_value OnSetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStatus(napi_env env, napi_callback_info info);
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
-    napi_value OnRequestFocus(napi_env env, napi_callback_info info);
 
     // colorspace, gamut
     napi_value OnIsSupportWideGamut(napi_env env, napi_callback_info info);
@@ -297,12 +287,10 @@ private:
     napi_value OnSetBlur(napi_env env, napi_callback_info info);
     napi_value OnSetBackdropBlur(napi_env env, napi_callback_info info);
     napi_value OnSetBackdropBlurStyle(napi_env env, napi_callback_info info);
+    napi_value OnSetHandwritingFlag(napi_env env, napi_callback_info info);
     napi_value OnSetWaterMarkFlag(napi_env env, napi_callback_info info);
     napi_value OnSetWindowMask(napi_env env, napi_callback_info info);
-    napi_value OnSetHandwritingFlag(napi_env env, napi_callback_info info);
     napi_value OnSetWindowGrayScale(napi_env env, napi_callback_info info);
-    napi_value OnEnableDrag(napi_env env, napi_callback_info info);
-    napi_value OnStartMoving(napi_env env, napi_callback_info info);
 
     /**
      * Sub Window
@@ -312,10 +300,6 @@ private:
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<JsWindowRegisterManager> registerManager_ = nullptr;
     std::shared_ptr<NativeReference> jsTransControllerObj_ = nullptr;
-
-    NapiAsyncTask::ExecuteCallback GetEnableDragExecuteCallback(bool enableDrag, const wptr<Window>& weakToken,
-        std::shared_ptr<WmErrorCode> &errCodePtr) const;
-    NapiAsyncTask::CompleteCallback GetEnableDragCompleteCallback(const std::shared_ptr<WmErrorCode>& errCodePtr) const;
 };
 }  // namespace Rosen
 }  // namespace OHOS

@@ -20,7 +20,6 @@
 #include <parcel.h>
 #include <iremote_object.h>
 
-#include "dm_common.h"
 #include "wm_common.h"
 #include "window_option.h"
 #include "occupied_area_change_info.h"
@@ -28,31 +27,31 @@
 typedef struct napi_env__* napi_env;
 typedef struct napi_value__* napi_value;
 namespace OHOS::MMI {
-class PointerEvent;
-class KeyEvent;
-class AxisEvent;
+    class PointerEvent;
+    class KeyEvent;
+    class AxisEvent;
 }
 namespace OHOS::AppExecFwk {
-class Configuration;
-class Ability;
+    class Configuration;
+    class Ability;
 }
 
 namespace OHOS::AbilityRuntime {
-class AbilityContext;
-class Context;
+    class AbilityContext;
+    class Context;
 }
 
 namespace OHOS::AAFwk {
-class Want;
-class WantParams;
+    class Want;
+    class WantParams;
 }
 
 namespace OHOS::Ace {
-class UIContent;
+    class UIContent;
 }
 
 namespace OHOS::Media {
-class PixelMap;
+    class PixelMap;
 }
 
 namespace OHOS::Accessibility {
@@ -462,36 +461,6 @@ public:
 };
 
 /**
- * @class IMainWindowCloseListener
- *
- * @brief IMainWindowCloseListener is used for preprocessing when the main window exits.
- */
-class IMainWindowCloseListener : virtual public RefBase {
-public:
-    /**
-     * @brief Notify caller when main window closed.
-     *
-     * @param terminateCloseProcess Whether need to terminate the main window close process.
-     */
-    virtual void OnMainWindowClose(bool& terminateCloseProcess) {}
-};
-
-/**
- * @class ISwitchFreeMultiWindowListener
- *
- * @brief ISwitchFreeMultiWindowListener is used to observe the free multi window state when it changed.
- */
-class ISwitchFreeMultiWindowListener : virtual public RefBase {
-public:
-    /**
-     * @brief Notify caller when free multi window state changed.
-     *
-     * @param enable Whether free multi window state enabled.
-     */
-    virtual void OnSwitchFreeMultiWindow(bool enable) {}
-};
-
-/**
  * @class IKeyboardPanelInfoChangeListener
  *
  * @brief IKeyboardPanelInfoChangeListener is used to observe the keyboard panel info.
@@ -661,7 +630,7 @@ public:
      *
      * @return displayId of window.
      */
-    virtual uint64_t GetDisplayId() const { return DISPLAY_ID_INVALID; }
+    virtual uint64_t GetDisplayId() const { return INVALID_DISPLAY_ID; }
     /**
      * @brief Get flag of window.
      *
@@ -1002,7 +971,7 @@ public:
      *
      * @return WM_OK means raise success, others means raise failed.
      */
-    virtual WMError RaiseToAppTop() { return WMError::WM_OK; }
+    virtual WmErrorCode RaiseToAppTop() { return WmErrorCode::WM_OK; }
     /**
      * @brief Set skip flag of snapshot.
      *
@@ -1075,12 +1044,6 @@ public:
      * @return WM_OK means request success, others means request failed.
      */
     virtual WMError RequestFocus() const { return WMError::WM_OK; }
-    /**
-     * @brief Request to get focus or lose focus.
-     *
-     * @return WM_OK means request success, others means request failed.
-     */
-    virtual WMError RequestFocusByClient(bool isFocused) const { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     /**
      * @brief Check current focus status.
      *
@@ -1351,8 +1314,8 @@ public:
      * @param ability
      * @return WMError
      */
-    virtual WMError NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
-        BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
+    virtual WMError NapiSetUIContent(const std::string& contentInfo, napi_env env,
+        napi_value storage, bool isDistributed = false, sptr<IRemoteObject> token = nullptr,
         AppExecFwk::Ability* ability = nullptr)
     {
         return WMError::WM_OK;
@@ -1391,19 +1354,7 @@ public:
      *
      * @return UI content info.
      */
-    virtual std::string GetContentInfo(BackupAndRestoreType type = BackupAndRestoreType::CONTINUATION)
-    {
-        return {};
-    }
-    /**
-     * @brief Set uiability restored router stack.
-     *
-     * @return WMError.
-     */
-    virtual WMError SetRestoredRouterStack(const std::string& routerStack)
-    {
-        return WMError::WM_OK;
-    }
+    virtual std::string GetContentInfo() { return std::string(); }
     /**
      * @brief Get ui content object.
      *
@@ -1540,18 +1491,6 @@ public:
      */
     virtual void StartMove() {}
     /**
-     * @brief get start move flag.
-     *
-     * @return true means window is moving. Otherwise is not moving
-     *
-     */
-    virtual bool GetStartMoveFlag() { return false; }
-    /**
-     * @brief start move system window. It is called by application.
-     *
-     */
-    virtual WmErrorCode StartMoveSystemWindow() { return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT; }
-    /**
      * @brief Set flag that need remove window input channel.
      *
      * @param needRemoveWindowInputChannel True means remove input channel, false means not remove.
@@ -1683,7 +1622,7 @@ public:
      *
      * @return WM_OK means raise success, others means raise failed.
      */
-    virtual WMError RaiseAboveTarget(int32_t subWindowId) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    virtual WmErrorCode RaiseAboveTarget(int32_t subWindowId) { return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Hide non-system floating windows.
@@ -1699,13 +1638,6 @@ public:
      * @return True means floating window of app type, false means the opposite.
      */
     virtual bool IsFloatingWindowAppType() const { return false; }
-
-    /**
-     * @brief Is pc window of app type or not.
-     *
-     * @return True means pc window of app type, false means the opposite.
-     */
-    virtual bool IsPcOrPadCapabilityEnabled() const { return false; }
 
     /**
      * @brief Register transfer component data callback.
@@ -1752,13 +1684,6 @@ public:
      * @param status pip control status.
      */
     virtual void UpdatePiPControlStatus(PiPControlType controlType, PiPControlStatus status) {}
-
-    /**
-     * @brief set auto start status for window.
-     *
-     * @param isAutoStart true means auto start pip window when background, otherwise means the opposite.
-     */
-    virtual void SetAutoStartPiP(bool isAutoStart) {}
 
     /**
      * @brief When get focused, keep the keyboard created by other windows, support system window and app subwindow.
@@ -1905,36 +1830,14 @@ public:
     virtual WMError SetDecorVisible(bool isVisible) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
-     * @brief Set window container color.
-     *
-     * @param activeColor Background active color.
-     * @param inactiveColor Background active color.
-     * @return Errorcode of window.
-     */
-    virtual WMError SetWindowContainerColor(const std::string& activeColor, const std::string& inactiveColor)
-    {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-
-    /**
-     * @brief Enable drag window.
-     *
-     * @param enableDrag The value true means to enable window dragging, and false means the opposite.
-     * @return Errorcode of window.
-     */
-    virtual WMError EnableDrag(bool enableDrag) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
-    /**
      * @brief Set whether to display the maximize, minimize, split buttons of main window.
      *
      * @param isMaximizeVisible Display maximize button if true, or hide maximize button if false.
      * @param isMinimizeVisible Display minimize button if true, or hide minimize button if false.
      * @param isSplitVisible Display split button if true, or hide split button if false.
-     * @param isCloseVisible Display close button if true, or hide close button if false.
      * @return Errorcode of window.
      */
-    virtual WMError SetTitleButtonVisible(bool isMaximizeVisible, bool isMinimizeVisible, bool isSplitVisible,
-        bool isCloseVisible)
+    virtual WMError SetTitleButtonVisible(bool isMaximizeVisible, bool isMinimizeVisible, bool isSplitVisible)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -2080,42 +1983,6 @@ public:
         const sptr<ISubWindowCloseListener>& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
-     * @brief Register main window close listener.
-     *
-     * @param listener IMainWindowCloseListener.
-     * @return WM_OK means register success, others means register failed.
-     */
-    virtual WMError RegisterMainWindowCloseListeners(
-        const sptr<IMainWindowCloseListener>& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
-    /**
-     * @brief Unregister main window close listener.
-     *
-     * @param listener IMainWindowCloseListener.
-     * @return WM_OK means unregister success, others means unregister failed.
-     */
-    virtual WMError UnregisterMainWindowCloseListeners(
-        const sptr<IMainWindowCloseListener>& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
-    /**
-     * @brief Register switch free multi-window listener.
-     *
-     * @param listener ISwitchFreeMultiWindowListener.
-     * @return WM_OK means register success, others means register failed.
-     */
-    virtual WMError RegisterSwitchFreeMultiWindowListener(
-        const sptr<ISwitchFreeMultiWindowListener>& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
- 
-    /**
-     * @brief Unregister switch free multi-window listener.
-     *
-     * @param listener ISwitchFreeMultiWindowListener.
-     * @return WM_OK means unregister success, others means unregister failed.
-     */
-    virtual WMError UnregisterSwitchFreeMultiWindowListener(
-        const sptr<ISwitchFreeMultiWindowListener>& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
-    /**
      * @brief Set Shaped Window Mask.
      *
      * @param windowMask Mask of the shaped window.
@@ -2253,48 +2120,12 @@ public:
     virtual bool GetImmersiveModeEnabledState() const { return true; }
 
     /**
-     * @brief Get the height of status bar.
-     *
-     * @return the height of status bar.
-     */
-    virtual uint32_t GetStatusBarHeight() { return 0; }
-
-    /**
-     * @brief Get whether the free multi-window mode is enabled or not.
-     *
-     * @return true means the free multi-window mode is enabled, and false means the opposite.
-     */
-    virtual bool GetFreeMultiWindowModeEnabledState() { return false; }
-    
-    /**
      * @brief Get the window status of current window.
      *
      * @param windowStatus
      * @return WMError.
      */
     virtual WMError GetWindowStatus(WindowStatus& windowStatus) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
-    /**
-     * @brief Set the ContinueState of window.
-     *
-     * @param continueState of the window.
-     * @return Errorcode of window.
-     */
-    virtual WMError SetContinueState(int32_t continueState) { return WMError::WM_DO_NOTHING; }
-
-    /**
-     * @brief Notify host that UIExtension timeout
-     *
-     * @param errorCode error code when UIExtension timeout
-     */
-    virtual void NotifyExtensionTimeout(int32_t errorCode) {}
-
-    /*
-     * @brief Get the real parent id of UIExtension
-     *
-     * @return Real parent id of UIExtension
-     */
-    virtual int32_t GetRealParentId() const { return static_cast<int32_t>(INVALID_WINDOW_ID); }
 
     /*
      * @brief Get the parent window type of UIExtension
@@ -2309,14 +2140,6 @@ public:
      * @param byLoadContent True when called by loading content, false when called by creating non topmost subwindow
      */
     virtual void NotifyModalUIExtensionMayBeCovered(bool byLoadContent) {}
-
-    /**
-     * @brief Notify extension asynchronously
-     *
-     * @param notifyEvent event type
-     * @return * void
-     */
-    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
 
     /**
      * @brief Get IsUIExtensionFlag of window.

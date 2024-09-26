@@ -37,8 +37,7 @@ public:
     MOCK_METHOD1(Background, WSError(bool isFromClient));
     MOCK_METHOD1(Disconnect, WSError(bool isFromClient));
 
-    MOCK_METHOD3(UpdateSessionRect, WSError(const WSRect& rect, const SizeChangeReason reason, bool isGlobal));
-    MOCK_METHOD1(UpdateClientRect, WSError(const WSRect& rect));
+    MOCK_METHOD3(UpdateSessionRect, WSError(const WSRect& rect, const SizeChangeReason& reason, bool isGlobal));
 
     MOCK_METHOD0(Recover, WSError(void));
     MOCK_METHOD0(Maximize, WSError(void));
@@ -52,10 +51,8 @@ public:
     MOCK_METHOD1(ResetAspectRatio, WSError(float ratio));
     MOCK_METHOD1(OnNeedAvoid, WSError(bool status));
     MOCK_METHOD1(SetGlobalMaximizeMode, WSError(MaximizeMode mode));
-    MOCK_METHOD1(NotifyExtensionTimeout, void(int32_t errorCode));
     MOCK_METHOD1(GetAppForceLandscapeConfig, WMError(AppForceLandscapeConfig& config));
     MOCK_METHOD1(SetDialogSessionBackGestureEnabled, WSError(bool isEnabled));
-    MOCK_METHOD1(SetActive, WSError(bool active));
 };
 } // namespace Rosen
 } // namespace OHOS

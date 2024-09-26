@@ -16,6 +16,7 @@
 #include "window_session_impl.h"
 
 #include <cstdlib>
+#include <optional>
 
 #include <common/rs_common_def.h>
 #include <filesystem>
@@ -31,6 +32,7 @@
 
 #include "anr_handler.h"
 #include "color_parser.h"
+#include "common/include/future_callback.h"
 #include "display_info.h"
 #include "display_manager.h"
 #include "hitrace_meter.h"
@@ -55,38 +57,9 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowSessionImpl"};
+constexpr int32_t FULL_CIRCLE_DEGREE = 360;
+constexpr int32_t ONE_FOURTH_FULL_CIRCLE_DEGREE = 90;
 constexpr int32_t FORCE_SPLIT_MODE = 5;
-
-Ace::ContentInfoType GetAceContentInfoType(BackupAndRestoreType type)
-{
-    auto contentInfoType = Ace::ContentInfoType::NONE;
-    switch (type) {
-        case BackupAndRestoreType::CONTINUATION:
-            contentInfoType = Ace::ContentInfoType::CONTINUATION;
-            break;
-        case BackupAndRestoreType::APP_RECOVERY:
-            contentInfoType = Ace::ContentInfoType::APP_RECOVERY;
-            break;
-        case BackupAndRestoreType::RESOURCESCHEDULE_RECOVERY:
-            contentInfoType = Ace::ContentInfoType::RESOURCESCHEDULE_RECOVERY;
-            break;
-        case BackupAndRestoreType::NONE:
-            [[fallthrough]];
-        default:
-            break;
-    }
-    return contentInfoType;
-}
-
-bool CheckIfNeedCommitRsTransaction(WindowSizeChangeReason wmReason)
-{
-    if (wmReason == WindowSizeChangeReason::FULL_TO_SPLIT ||
-        wmReason == WindowSizeChangeReason::FULL_TO_FLOATING || wmReason == WindowSizeChangeReason::RECOVER ||
-        wmReason == WindowSizeChangeReason::MAXIMIZE) {
-        return false;
-    }
-    return true;
-}
 }
 
 std::map<int32_t, std::vector<sptr<IWindowLifeCycle>>> WindowSessionImpl::lifecycleListeners_;
@@ -104,8 +77,6 @@ std::map<int32_t, std::vector<sptr<IWindowTitleButtonRectChangedListener>>>
     WindowSessionImpl::windowTitleButtonRectChangeListeners_;
 std::map<int32_t, std::vector<sptr<IWindowRectChangeListener>>> WindowSessionImpl::windowRectChangeListeners_;
 std::map<int32_t, sptr<ISubWindowCloseListener>> WindowSessionImpl::subWindowCloseListeners_;
-std::map<int32_t, sptr<IMainWindowCloseListener>> WindowSessionImpl::mainWindowCloseListeners_;
-std::map<int32_t, std::vector<sptr<ISwitchFreeMultiWindowListener>>> WindowSessionImpl::switchFreeMultiWindowListeners_;
 std::recursive_mutex WindowSessionImpl::lifeCycleListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::avoidAreaChangeListenerMutex_;
@@ -121,12 +92,8 @@ std::recursive_mutex WindowSessionImpl::windowTitleButtonRectChangeListenerMutex
 std::mutex WindowSessionImpl::displayMoveListenerMutex_;
 std::mutex WindowSessionImpl::windowRectChangeListenerMutex_;
 std::mutex WindowSessionImpl::subWindowCloseListenersMutex_;
-std::mutex WindowSessionImpl::mainWindowCloseListenersMutex_;
-std::mutex WindowSessionImpl::switchFreeMultiWindowListenerMutex_;
 std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>> WindowSessionImpl::windowSessionMap_;
 std::shared_mutex WindowSessionImpl::windowSessionMutex_;
-std::set<sptr<WindowSessionImpl>> WindowSessionImpl::windowExtensionSessionSet_;
-std::shared_mutex WindowSessionImpl::windowExtensionSessionMutex_;
 std::map<int32_t, std::vector<sptr<WindowSessionImpl>>> WindowSessionImpl::subWindowSessionMap_;
 std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::windowStatusChangeListeners_;
 bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
@@ -164,7 +131,7 @@ bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
             return;                                                            \
         }                                                                      \
     } while (false)
-
+ 
 #define CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, ret)              \
     do {                                                                       \
         if ((hostSession) == nullptr) {                                        \
@@ -172,11 +139,15 @@ bool WindowSessionImpl::isUIExtensionAbilityProcess_ = false;
             return ret;                                                        \
         }                                                                      \
     } while (false)
-
+ 
 WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option)
 {
-    WLOGFD("[WMSCom] Constructor");
-    property_ = sptr<WindowSessionProperty>::MakeSptr();
+    WLOGFD("[WMSCom]WindowSessionImpl");
+    property_ = new (std::nothrow) WindowSessionProperty();
+    if (property_ == nullptr) {
+        WLOGFE("[WMSCom]Property is null");
+        return;
+    }
     WindowType optionWindowType = option->GetWindowType();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = option->GetBundleName();
@@ -195,16 +166,16 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option)
     property_->SetCallingSessionId(option->GetCallingWindow());
     property_->SetExtensionFlag(option->GetExtensionTag());
     property_->SetTopmost(option->GetWindowTopmost());
-    property_->SetRealParentId(option->GetRealParentId());
     property_->SetParentWindowType(option->GetParentWindowType());
     property_->SetUIExtensionUsage(static_cast<UIExtensionUsage>(option->GetUIExtensionUsage()));
     property_->SetIsUIExtensionSubWindowFlag(option->GetIsUIExtensionSubWindowFlag());
-    layoutCallback_ = sptr<FutureCallback>::MakeSptr();
+    auto layoutCallback = sptr<FutureCallback>::MakeSptr();
+    property_->SetLayoutCallback(layoutCallback);
     isMainHandlerAvailable_ = option->GetMainHandlerAvailable();
     isIgnoreSafeArea_ = WindowHelper::IsSubWindow(optionWindowType);
     windowOption_ = option;
-    handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
     surfaceNode_ = CreateSurfaceNode(property_->GetWindowName(), optionWindowType);
+    handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
     if (surfaceNode_ != nullptr) {
         vsyncStation_ = std::make_shared<VsyncStation>(surfaceNode_->GetId());
         if (WindowHelper::IsSubWindow(GetType())) {
@@ -213,16 +184,12 @@ WindowSessionImpl::WindowSessionImpl(const sptr<WindowOption>& option)
     }
 }
 
-bool WindowSessionImpl::IsPcOrPadCapabilityEnabled() const
-{
-    return windowSystemConfig_.IsPcWindow() || IsFreeMultiWindowMode() ||
-           property_->GetIsPcAppInPad();
-}
-
 void WindowSessionImpl::MakeSubOrDialogWindowDragableAndMoveble()
 {
     TLOGI(WmsLogTag::WMS_LIFE, "Called %{public}d.", GetPersistentId());
-    if (IsPcOrPadCapabilityEnabled() && windowOption_ != nullptr) {
+    auto isPC = windowSystemConfig_.uiType_ == "pc";
+    bool isPcAppInPad = property_->GetIsPcAppInPad();
+    if ((isPC || IsFreeMultiWindowMode() || isPcAppInPad) && windowOption_ != nullptr) {
         if (WindowHelper::IsSubWindow(property_->GetWindowType())) {
             TLOGI(WmsLogTag::WMS_LIFE, "create subwindow, title: %{public}s, decorEnable: %{public}d",
                 windowOption_->GetSubWindowTitle().c_str(), windowOption_->GetSubWindowDecorEnable());
@@ -242,7 +209,7 @@ void WindowSessionImpl::MakeSubOrDialogWindowDragableAndMoveble()
     }
 }
 
-RSSurfaceNode::SharedPtr WindowSessionImpl::CreateSurfaceNode(const std::string& name, WindowType type)
+RSSurfaceNode::SharedPtr WindowSessionImpl::CreateSurfaceNode(std::string name, WindowType type)
 {
     struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
     rsSurfaceNodeConfig.SurfaceNodeName = name;
@@ -272,7 +239,7 @@ RSSurfaceNode::SharedPtr WindowSessionImpl::CreateSurfaceNode(const std::string&
 
 WindowSessionImpl::~WindowSessionImpl()
 {
-    WLOGFD("[WMSCom] id: %{public}d", GetPersistentId());
+    WLOGFD("[WMSCom]~WindowSessionImpl, id: %{public}d", GetPersistentId());
     Destroy(true, false);
 }
 
@@ -298,8 +265,7 @@ bool WindowSessionImpl::IsWindowSessionInvalid() const
     bool res = ((GetHostSession() == nullptr) || (GetPersistentId() == INVALID_SESSION_ID) ||
         (state_ == WindowState::STATE_DESTROYED));
     if (res) {
-        TLOGW(WmsLogTag::WMS_LIFE, "already destroyed or not created! id: %{public}d state_: %{public}u",
-            GetPersistentId(), state_);
+        WLOGW("[WMSCom]already destroyed or not created! id: %{public}d state_: %{public}u", GetPersistentId(), state_);
     }
     return res;
 }
@@ -313,7 +279,10 @@ bool WindowSessionImpl::IsMainHandlerAvailable() const
 
 int32_t WindowSessionImpl::GetPersistentId() const
 {
-    return property_->GetPersistentId();
+    if (property_) {
+        return property_->GetPersistentId();
+    }
+    return INVALID_SESSION_ID;
 }
 
 sptr<WindowSessionProperty> WindowSessionImpl::GetProperty() const
@@ -383,7 +352,7 @@ ColorSpace WindowSessionImpl::GetColorSpace()
 
 WMError WindowSessionImpl::WindowSessionCreateCheck()
 {
-    if (vsyncStation_ == nullptr || !vsyncStation_->IsVsyncReceiverCreated()) {
+    if (!property_ || vsyncStation_ == nullptr || !vsyncStation_->IsVsyncReceiverCreated()) {
         return WMError::WM_ERROR_NULLPTR;
     }
     const auto& name = property_->GetWindowName();
@@ -406,14 +375,14 @@ WMError WindowSessionImpl::WindowSessionCreateCheck()
         }
         uint32_t accessTokenId = static_cast<uint32_t>(IPCSkeleton::GetCallingTokenID());
         property_->SetAccessTokenId(accessTokenId);
-        TLOGI(WmsLogTag::DEFAULT, "Create camera float window, TokenId = %{private}u", accessTokenId);
+        WLOGI("Create camera float window, TokenId = %{public}u", accessTokenId);
     }
     return WMError::WM_OK;
 }
 
 void WindowSessionImpl::SetDefaultDisplayIdIfNeed()
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "in");
+    TLOGI(WmsLogTag::WMS_LIFE, "Called");
     auto displayId = property_->GetDisplayId();
     if (displayId == DISPLAY_ID_INVALID) {
         auto defaultDisplayId = SingletonContainer::IsDestroyed() ? DISPLAY_ID_INVALID :
@@ -424,15 +393,23 @@ void WindowSessionImpl::SetDefaultDisplayIdIfNeed()
     }
 }
 
+WMError WindowSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Context>& context,
+    const sptr<Rosen::ISession>& iSession, const std::string& identityToken)
+{
+    return WMError::WM_OK;
+}
+
 WMError WindowSessionImpl::Connect()
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "in");
+    TLOGI(WmsLogTag::WMS_LIFE, "Called");
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
     sptr<ISessionStage> iSessionStage(this);
-    auto windowEventChannel = sptr<WindowEventChannel>::MakeSptr(iSessionStage);
-    windowEventChannel->SetIsUIExtension(property_->GetWindowType() == WindowType::WINDOW_TYPE_UI_EXTENSION);
-    windowEventChannel->SetUIExtensionUsage(property_->GetUIExtensionUsage());
+    auto windowEventChannel = new (std::nothrow) WindowEventChannel(iSessionStage);
+    if (windowEventChannel && property_) {
+        windowEventChannel->SetIsUIExtension(property_->GetWindowType() == WindowType::WINDOW_TYPE_UI_EXTENSION);
+        windowEventChannel->SetUIExtensionUsage(property_->GetUIExtensionUsage());
+    }
     sptr<IWindowEventChannel> iWindowEventChannel(windowEventChannel);
     sptr<IRemoteObject> token = context_ ? context_->GetToken() : nullptr;
     if (token) {
@@ -459,7 +436,8 @@ void WindowSessionImpl::ConsumeKeyEvent(std::shared_ptr<MMI::KeyEvent>& keyEvent
 
 bool WindowSessionImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent)
 {
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         return uiContent->ProcessKeyEvent(keyEvent, true);
     }
     return false;
@@ -468,43 +446,6 @@ bool WindowSessionImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& 
 bool WindowSessionImpl::NotifyOnKeyPreImeEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent)
 {
     return PreNotifyKeyEvent(keyEvent);
-}
-
-void WindowSessionImpl::UpdateSubWindowStateAndNotify(int32_t parentPersistentId, const WindowState newState)
-{
-    auto iter = subWindowSessionMap_.find(parentPersistentId);
-    if (iter == subWindowSessionMap_.end()) {
-        TLOGD(WmsLogTag::WMS_SUB, "parent window: %{public}d has no child node", parentPersistentId);
-        return;
-    }
-    const auto& subWindows = iter->second;
-    if (subWindows.empty()) {
-        TLOGD(WmsLogTag::WMS_SUB, "parent window: %{public}d, its subWindowMap is empty", parentPersistentId);
-        return;
-    }
-
-    // when parent window hide and subwindow whose state is shown should hide and notify user
-    if (newState == WindowState::STATE_HIDDEN) {
-        for (auto subwindow : subWindows) {
-            if (subwindow != nullptr && subwindow->GetWindowState() == WindowState::STATE_SHOWN) {
-                subwindow->state_ = WindowState::STATE_HIDDEN;
-                subwindow->NotifyAfterBackground();
-                TLOGD(WmsLogTag::WMS_SUB, "Notify subWindow background, id:%{public}d", subwindow->GetPersistentId());
-                UpdateSubWindowStateAndNotify(subwindow->GetPersistentId(), newState);
-            }
-        }
-    // when parent window show and subwindow whose state is shown should show and notify user
-    } else if (newState == WindowState::STATE_SHOWN) {
-        for (auto subwindow : subWindows) {
-            if (subwindow != nullptr && subwindow->GetWindowState() == WindowState::STATE_HIDDEN &&
-                subwindow->GetRequestWindowState() == WindowState::STATE_SHOWN) {
-                subwindow->state_ = WindowState::STATE_SHOWN;
-                subwindow->NotifyAfterForeground();
-                TLOGD(WmsLogTag::WMS_SUB, "Notify subWindow foreground, id:%{public}d", subwindow->GetPersistentId());
-                UpdateSubWindowStateAndNotify(subwindow->GetPersistentId(), newState);
-            }
-        }
-    }
 }
 
 WMError WindowSessionImpl::Show(uint32_t reason, bool withAnimation)
@@ -516,7 +457,7 @@ WMError WindowSessionImpl::Show(uint32_t reason, bool withAnimation)
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (state_ == WindowState::STATE_SHOWN) {
-        TLOGD(WmsLogTag::WMS_LIFE, "alreay shown [name:%{public}s, id:%{public}d, type: %{public}u]",
+        TLOGD(WmsLogTag::WMS_LIFE, "window session is alreay shown [name:%{public}s, id:%{public}d, type: %{public}u]",
             property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType());
         NotifyAfterForeground(true, false);
         return WMError::WM_OK;
@@ -528,7 +469,6 @@ WMError WindowSessionImpl::Show(uint32_t reason, bool withAnimation)
     // delete after replace WSError with WMError
     WMError res = static_cast<WMError>(ret);
     if (res == WMError::WM_OK) {
-        UpdateSubWindowStateAndNotify(GetPersistentId(), WindowState::STATE_SHOWN);
         state_ = WindowState::STATE_SHOWN;
         requestState_ = WindowState::STATE_SHOWN;
         NotifyAfterForeground();
@@ -547,80 +487,30 @@ WMError WindowSessionImpl::Hide(uint32_t reason, bool withAnimation, bool isFrom
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (state_ == WindowState::STATE_HIDDEN || state_ == WindowState::STATE_CREATED) {
-        TLOGD(WmsLogTag::WMS_LIFE, "alreay hidden [name:%{public}s, id:%{public}d, type: %{public}u]",
+        TLOGD(WmsLogTag::WMS_LIFE, "window session is alreay hidden [name:%{public}s, id:%{public}d, type: %{public}u]",
             property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType());
         NotifyBackgroundFailed(WMError::WM_DO_NOTHING);
         return WMError::WM_OK;
     }
-    UpdateSubWindowStateAndNotify(GetPersistentId(), WindowState::STATE_HIDDEN);
     state_ = WindowState::STATE_HIDDEN;
     requestState_ = WindowState::STATE_HIDDEN;
     NotifyAfterBackground();
     return WMError::WM_OK;
 }
 
-void WindowSessionImpl::DestroySubWindow()
-{
-    int32_t parentPersistentId = property_->GetParentPersistentId();
-    const int32_t persistentId = GetPersistentId();
-    if (property_->GetExtensionFlag() == true) {
-        auto extensionWindow = FindExtensionWindowWithContext();
-        if (extensionWindow != nullptr) {
-            parentPersistentId = extensionWindow->GetPersistentId();
-        }
-    }
-    TLOGI(WmsLogTag::WMS_SUB, "Id: %{public}d, parentId: %{public}d", persistentId, parentPersistentId);
-    // remove from subWindowMap_ when destroy sub window
-    auto subIter = subWindowSessionMap_.find(parentPersistentId);
-    if (subIter != subWindowSessionMap_.end()) {
-        auto& subWindows = subIter->second;
-        for (auto iter = subWindows.begin(); iter != subWindows.end(); iter++) {
-            if ((*iter) == nullptr) {
-                continue;
-            }
-            if ((*iter)->GetPersistentId() == persistentId) {
-                TLOGD(WmsLogTag::WMS_SUB, "Destroy sub window, persistentId: %{public}d", persistentId);
-                subWindows.erase(iter);
-                break;
-            } else {
-                TLOGD(WmsLogTag::WMS_SUB, "Exists other sub window, persistentId: %{public}d", persistentId);
-            }
-        }
-    }
-    // remove from subWindowMap_ when destroy parent window
-    auto mainIter = subWindowSessionMap_.find(persistentId);
-    if (mainIter != subWindowSessionMap_.end()) {
-        auto& subWindows = mainIter->second;
-        for (auto iter = subWindows.begin(); iter != subWindows.end(); iter = subWindows.begin()) {
-            if ((*iter) == nullptr) {
-                TLOGW(WmsLogTag::WMS_SUB, "Destroy sub window which is nullptr");
-                subWindows.erase(iter);
-                continue;
-            }
-            bool isExtDestroyed = (*iter)->property_->GetExtensionFlag();
-            TLOGD(WmsLogTag::WMS_SUB, "Destroy sub window, persistentId: %{public}d, isExtDestroyed: %{public}d",
-                (*iter)->GetPersistentId(), isExtDestroyed);
-            auto ret = (*iter)->Destroy(isExtDestroyed);
-            if (ret != WMError::WM_OK) {
-                TLOGE(WmsLogTag::WMS_SUB, "Destroy failed. persistentId: %{public}d", (*iter)->GetPersistentId());
-                subWindows.erase(iter);
-            }
-        }
-        mainIter->second.clear();
-        subWindowSessionMap_.erase(mainIter);
-    }
-}
-
 WMError WindowSessionImpl::Destroy(bool needNotifyServer, bool needClearListener)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "id:%{public}d Destroy, state:%{public}u, needNotifyServer:%{public}d, "
-        "needClearListener:%{public}d", GetPersistentId(), state_, needNotifyServer, needClearListener);
+    TLOGI(WmsLogTag::WMS_LIFE, "Id: %{public}d Destroy, state_:%{public}u, needNotifyServer: %{public}d, "
+        "needClearListener: %{public}d", GetPersistentId(), state_, needNotifyServer, needClearListener);
     if (IsWindowSessionInvalid()) {
-        WLOGFW("session is invalid");
+        WLOGFW("[WMSLife]session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (auto hostSession = GetHostSession()) {
-        hostSession->Disconnect();
+    {
+        auto hostSession = GetHostSession();
+        if (hostSession != nullptr) {
+            hostSession->Disconnect();
+        }
     }
     NotifyBeforeDestroy(GetWindowName());
     {
@@ -628,7 +518,6 @@ WMError WindowSessionImpl::Destroy(bool needNotifyServer, bool needClearListener
         state_ = WindowState::STATE_DESTROYED;
         requestState_ = WindowState::STATE_DESTROYED;
     }
-    DestroySubWindow();
     {
         std::lock_guard<std::mutex> lock(hostSessionMutex_);
         hostSession_ = nullptr;
@@ -664,7 +553,6 @@ WSError WindowSessionImpl::SetActive(bool active)
     return WSError::WS_OK;
 }
 
-/** @note @window.layout */
 WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     const SceneAnimationConfig& config)
 {
@@ -676,24 +564,34 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
     if (preRect.width_ != wmRect.width_ || preRect.height_ != wmRect.height_) {
         windowSizeChanged_ = true;
     }
-    property_->SetRequestRect(wmRect);
+    if (reason == SizeChangeReason::DRAG_END) {
+        property_->SetRequestRect(wmRect);
+    }
 
     TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s, preRect:%{public}s, reason:%{public}u, hasRSTransaction:%{public}d"
         ",duration:%{public}d, [name:%{public}s, id:%{public}d]", rect.ToString().c_str(), preRect.ToString().c_str(),
         wmReason, config.rsTransaction_ != nullptr, config.animationDuration_,
         GetWindowName().c_str(), GetPersistentId());
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
-        "WindowSessionImpl::UpdateRect id: %d [%d, %d, %u, %u] reason: %u hasRSTransaction: %u", GetPersistentId(),
-        wmRect.posX_, wmRect.posY_, wmRect.width_, wmRect.height_, wmReason, config.rsTransaction_ != nullptr);
+        "WindowSessionImpl::UpdateRect%d [%d, %d, %u, %u] reason:%u",
+        GetPersistentId(), wmRect.posX_, wmRect.posY_, wmRect.width_, wmRect.height_, wmReason);
     if (handler_ != nullptr && wmReason == WindowSizeChangeReason::ROTATION) {
         postTaskDone_ = false;
         UpdateRectForRotation(wmRect, preRect, wmReason, config);
-    } else {
+    } else if (handler_ != nullptr) {
         UpdateRectForOtherReason(wmRect, preRect, wmReason, config.rsTransaction_);
+    } else {
+        if ((wmRect != preRect) || (wmReason != lastSizeChangeReason_) || !postTaskDone_) {
+            NotifySizeChange(wmRect, wmReason);
+            lastSizeChangeReason_ = wmReason;
+            postTaskDone_ = true;
+        }
+        UpdateViewportConfig(wmRect, wmReason, config.rsTransaction_);
     }
-
-    layoutCallback_->OnUpdateSessionRect(rect);
-
+    sptr<IFutureCallback> layoutCallback = property_->GetLayoutCallback();
+    if (layoutCallback) {
+        layoutCallback->OnUpdateSessionRect(rect);
+    }
     return WSError::WS_OK;
 }
 
@@ -722,7 +620,7 @@ void WindowSessionImpl::UpdateRectForRotation(const Rect& wmRect, const Rect& pr
                 return;
             }
             window->rotationAnimationCount_--;
-            if (window->rotationAnimationCount_ == 0) {
+            if (window->rotationAnimationCount_ == 0 && !window->isUiContentDestructing_) {
                 window->NotifyRotationAnimationEnd();
             }
         });
@@ -749,11 +647,6 @@ void WindowSessionImpl::UpdateRectForOtherReason(const Rect& wmRect, const Rect&
         lastSizeChangeReason_ = wmReason;
         postTaskDone_ = true;
     }
-    if (handler_ == nullptr) {
-        UpdateViewportConfig(wmRect, wmReason, rsTransaction);
-        UpdateFrameLayoutCallbackIfNeeded(wmReason);
-        return;
-    }
 
     auto task = [weak = wptr(this), wmReason, wmRect, preRect, rsTransaction] {
         auto window = weak.promote();
@@ -761,45 +654,24 @@ void WindowSessionImpl::UpdateRectForOtherReason(const Rect& wmRect, const Rect&
             TLOGE(WmsLogTag::WMS_LAYOUT, "window is null, updateViewPortConfig failed");
             return;
         }
-        bool ifNeedCommitRsTransaction = CheckIfNeedCommitRsTransaction(wmReason);
-        if (rsTransaction && ifNeedCommitRsTransaction) {
-            RSTransaction::FlushImplicitTransaction();
-            rsTransaction->Begin();
-        }
         window->UpdateViewportConfig(wmRect, wmReason, rsTransaction);
         window->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-        if (rsTransaction && ifNeedCommitRsTransaction) {
-            rsTransaction->Commit();
-        }
     };
     handler_->PostTask(task, "WMS_WindowSessionImpl_UpdateRectForOtherReason");
 }
 
 void WindowSessionImpl::NotifyRotationAnimationEnd()
 {
-    auto task = [weak = wptr(this)] {
-        auto window = weak.promote();
-        if (!window) {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "window is null");
-            return;
-        }
-        std::shared_ptr<Ace::UIContent> uiContent = window->GetUIContentSharedPtr();
-        if (uiContent == nullptr) {
-            WLOGFW("uiContent is null!");
-            return;
-        }
-        uiContent->NotifyRotationAnimationEnd();
-    };
-    if (handler_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "handler is null!");
-        task();
-    } else {
-        handler_->PostTask(task, "WMS_WindowSessionImpl_NotifyRotationAnimationEnd");
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent == nullptr) {
+        WLOGFW("uiContent is null!");
+        return;
     }
+    uiContent->NotifyRotationAnimationEnd();
 }
 
-void WindowSessionImpl::GetTitleButtonVisible(bool isPC, bool& hideMaximizeButton, bool& hideMinimizeButton,
-    bool& hideSplitButton, bool& hideCloseButton)
+void WindowSessionImpl::GetTitleButtonVisible(bool isPC, bool &hideMaximizeButton, bool &hideMinimizeButton,
+    bool &hideSplitButton)
 {
     if (!isPC) {
         return;
@@ -815,24 +687,20 @@ void WindowSessionImpl::GetTitleButtonVisible(bool isPC, bool& hideMaximizeButto
     if (hideSplitButton > !windowTitleVisibleFlags_.isSplitVisible) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "isSplitVisible param INVALID");
     }
-    hideSplitButton = hideSplitButton || (!windowTitleVisibleFlags_.isSplitVisible) || !isSplitButtonVisible_;
-    if (hideCloseButton > !windowTitleVisibleFlags_.isCloseVisible) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "isCloseVisible param INVALID");
-    }
-    hideCloseButton = hideCloseButton || (!windowTitleVisibleFlags_.isCloseVisible);
+    hideSplitButton = hideSplitButton || (!windowTitleVisibleFlags_.isSplitVisible);
 }
 
 void WindowSessionImpl::UpdateDensity()
 {
     auto preRect = GetRect();
     UpdateViewportConfig(preRect, WindowSizeChangeReason::UNDEFINED);
-    WLOGFI("[%{public}d, %{public}d, %{public}u, %{public}u]",
+    WLOGFI("WindowSessionImpl::UpdateDensity [%{public}d, %{public}d, %{public}u, %{public}u]",
         preRect.posX_, preRect.posY_, preRect.width_, preRect.height_);
 }
 
 void WindowSessionImpl::SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio)
 {
-    TLOGI(WmsLogTag::DEFAULT, "old {useUniqueDensity: %{public}d, virtualPixelRatio: %{public}f}, "
+    TLOGI(WmsLogTag::DEFAULT, "old {useUniqueDensity: %{public}d, virtualPixelRatio: %{public}f}, "\
         "new {useUniqueDensity: %{public}d, virtualPixelRatio: %{public}f}",
         useUniqueDensity_, virtualPixelRatio_, useUniqueDensity, virtualPixelRatio);
     bool oldUseUniqueDensity = useUniqueDensity_;
@@ -860,37 +728,6 @@ void WindowSessionImpl::CopyUniqueDensityParameter(sptr<WindowSessionImpl> paren
     }
 }
 
-sptr<WindowSessionImpl> WindowSessionImpl::FindMainWindowWithContext()
-{
-    if (context_ == nullptr) {
-        return nullptr;
-    }
-    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
-    for (const auto& winPair : windowSessionMap_) {
-        auto win = winPair.second.second;
-        if (win && win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
-            context_.get() == win->GetContext().get()) {
-            return win;
-        }
-    }
-    WLOGFW("Can not find main window, not app type");
-    return nullptr;
-}
-
-sptr<WindowSessionImpl> WindowSessionImpl::FindExtensionWindowWithContext()
-{
-    if (context_ == nullptr) {
-        return nullptr;
-    }
-    std::shared_lock<std::shared_mutex> lock(windowExtensionSessionMutex_);
-    for (const auto& window : windowExtensionSessionSet_) {
-        if (window && context_.get() == window->GetContext().get()) {
-            return window;
-        }
-    }
-    return nullptr;
-}
-
 void WindowSessionImpl::SetUniqueVirtualPixelRatioForSub(bool useUniqueDensity, float virtualPixelRatio)
 {
     if (subWindowSessionMap_.count(GetPersistentId()) == 0) {
@@ -903,7 +740,7 @@ void WindowSessionImpl::SetUniqueVirtualPixelRatioForSub(bool useUniqueDensity, 
 
 WSError WindowSessionImpl::UpdateOrientation()
 {
-    TLOGD(WmsLogTag::DMS, "wid: %{public}d", GetPersistentId());
+    TLOGD(WmsLogTag::DMS, "UpdateOrientation, wid: %{public}d", GetPersistentId());
     return WSError::WS_OK;
 }
 
@@ -915,7 +752,7 @@ WSError WindowSessionImpl::UpdateDisplayId(uint64_t displayId)
 
 WSError WindowSessionImpl::UpdateFocus(bool isFocused)
 {
-    TLOGI(WmsLogTag::WMS_FOCUS, "focus: %{public}u, id: %{public}d", isFocused, GetPersistentId());
+    TLOGI(WmsLogTag::WMS_FOCUS, "Report update focus: %{public}u, id: %{public}d", isFocused, GetPersistentId());
     isFocused_ = isFocused;
     if (isFocused) {
         HiSysEventWrite(
@@ -947,19 +784,6 @@ WMError WindowSessionImpl::RequestFocus() const
     return SingletonContainer::Get<WindowAdapter>().RequestFocusStatus(GetPersistentId(), true);
 }
 
-/** @note @window.focus */
-WMError WindowSessionImpl::RequestFocusByClient(bool isFocused) const
-{
-    if (IsWindowSessionInvalid()) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "session is invalid");
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-    auto hostSession = GetHostSession();
-    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
-    auto ret = hostSession->RequestFocus(isFocused);
-    return static_cast<WMError>(ret);
-}
-
 bool WindowSessionImpl::IsNotifyInteractiveDuplicative(bool interactive)
 {
     if (interactive == interactive_ && hasFirstNotifyInteractive_) {
@@ -974,19 +798,17 @@ bool WindowSessionImpl::IsNotifyInteractiveDuplicative(bool interactive)
 
 void WindowSessionImpl::NotifyForegroundInteractiveStatus(bool interactive)
 {
-    WLOGFI("%{public}d", interactive);
-    if (IsWindowSessionInvalid()) {
+    WLOGFI("NotifyForegroundInteractiveStatus %{public}d", interactive);
+    if (IsWindowSessionInvalid() || state_ != WindowState::STATE_SHOWN) {
         return;
     }
     if (IsNotifyInteractiveDuplicative(interactive)) {
         return;
     }
-    if (state_ == WindowState::STATE_SHOWN) {
-        if (interactive) {
-            NotifyAfterResumed();
-        } else {
-            NotifyAfterPaused();
-        }
+    if (interactive) {
+        NotifyAfterResumed();
+    } else {
+        NotifyAfterPaused();
     }
 }
 
@@ -1003,28 +825,17 @@ float WindowSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
     return displayInfo->GetVirtualPixelRatio();
 }
 
-/** @note @window.layout */
 void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason reason,
-    const std::shared_ptr<RSTransaction>& rsTransaction, const sptr<DisplayInfo>& info,
-    const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+    const std::shared_ptr<RSTransaction>& rsTransaction)
 {
-    sptr<DisplayInfo> displayInfo;
-    if (info == nullptr) {
-        auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
-        if (display == nullptr) {
-            WLOGFE("display is null!");
-            return;
-        }
-        displayInfo = display->GetDisplayInfo();
-    } else {
-        displayInfo = info;
-    }
-    if (displayInfo == nullptr) {
-        WLOGFE("displayInfo is null!");
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    if (display == nullptr) {
+        WLOGFE("display is null!");
         return;
     }
-    if (rect.width_ <= 0 || rect.height_ <= 0) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "window rect width: %{public}d, height: %{public}d", rect.width_, rect.height_);
+    auto displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        WLOGFE("displayInfo is null!");
         return;
     }
     auto rotation =  ONE_FOURTH_FULL_CIRCLE_DEGREE * static_cast<uint32_t>(displayInfo->GetRotation());
@@ -1033,33 +844,22 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
     float density = GetVirtualPixelRatio(displayInfo);
     int32_t orientation = static_cast<int32_t>(displayInfo->GetDisplayOrientation());
     virtualPixelRatio_ = density;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "config[%{public}u,%{public}u,%{public}u,%{public}f]",
-        rotation, deviceRotation, transformHint, virtualPixelRatio_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[rotation,deviceRotation,transformHint,virtualPixelRatio]:[%{public}u,"
+        "%{public}u,%{public}u,%{public}f]", rotation, deviceRotation, transformHint, virtualPixelRatio_);
     Ace::ViewportConfig config;
     config.SetSize(rect.width_, rect.height_);
     config.SetPosition(rect.posX_, rect.posY_);
     config.SetDensity(density);
     config.SetOrientation(orientation);
     config.SetTransformHint(transformHint);
-    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
-    if (uiContent == nullptr) {
-        WLOGFW("uiContent is null!");
-        return;
-    }
-    std::map<AvoidAreaType, AvoidArea> avoidAreasToUpdate;
-    if (reason == WindowSizeChangeReason::ROTATION) {
-        if (auto hostSession = GetHostSession()) {
-            hostSession->GetAllAvoidAreas(avoidAreasToUpdate);
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent == nullptr) {
+            WLOGFW("uiContent is null!");
+            return;
         }
-    } else {
-        avoidAreasToUpdate = avoidAreas;
+        uiContent->UpdateViewportConfig(config, reason, rsTransaction);
     }
-    for (const auto& [type, avoidArea] : avoidAreasToUpdate) {
-        TLOGD(WmsLogTag::WMS_IMMS, "avoid type %{public}u area %{public}s",
-            type, avoidArea.ToString().c_str());
-    }
-    uiContent->UpdateViewportConfig(config, reason, rsTransaction, avoidAreasToUpdate);
-
     if (WindowHelper::IsUIExtensionWindow(GetType())) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d reason:%{public}d windowRect:[%{public}d,%{public}d,"
             "%{public}u,%{public}u] displayOrientation:%{public}d",
@@ -1079,6 +879,7 @@ int32_t WindowSessionImpl::GetFloatingWindowParentId()
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
     for (const auto& winPair : windowSessionMap_) {
         if (winPair.second.second && WindowHelper::IsMainWindow(winPair.second.second->GetType()) &&
+            winPair.second.second->GetProperty() &&
             context_.get() == winPair.second.second->GetContext().get()) {
             WLOGFD("Find parent, [parentName: %{public}s, selfPersistentId: %{public}d]",
                 winPair.second.second->GetProperty()->GetWindowName().c_str(), GetPersistentId());
@@ -1099,13 +900,14 @@ void WindowSessionImpl::UpdateTitleButtonVisibility()
     if (uiContent == nullptr || !IsDecorEnable()) {
         return;
     }
-    auto isPC = windowSystemConfig_.IsPcWindow();
+    auto isPC = windowSystemConfig_.uiType_ == "pc";
+    bool isPcAppInPad = property_->GetIsPcAppInPad();
     WindowType windowType = GetType();
     bool isSubWindow = WindowHelper::IsSubWindow(windowType);
     bool isDialogWindow = WindowHelper::IsDialogWindow(windowType);
-    if (IsPcOrPadCapabilityEnabled() && (isSubWindow || isDialogWindow)) {
+    if ((isPC || IsFreeMultiWindowMode() || isPcAppInPad) && (isSubWindow || isDialogWindow)) {
         WLOGFD("hide other buttons except close");
-        uiContent->HideWindowTitleButton(true, true, true, false);
+        uiContent->HideWindowTitleButton(true, true, true);
         return;
     }
     auto modeSupportInfo = property_->GetModeSupportInfo();
@@ -1114,81 +916,64 @@ void WindowSessionImpl::UpdateTitleButtonVisibility()
     bool hideMaximizeButton = (!(modeSupportInfo & WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN) &&
         (GetMode() == WindowMode::WINDOW_MODE_FLOATING || WindowHelper::IsSplitWindowMode(GetMode()))) ||
         (!(modeSupportInfo & WindowModeSupport::WINDOW_MODE_SUPPORT_FLOATING) &&
-         GetMode() == WindowMode::WINDOW_MODE_FULLSCREEN);
+        GetMode() == WindowMode::WINDOW_MODE_FULLSCREEN);
     bool hideMinimizeButton = false;
-    bool hideCloseButton = false;
-    GetTitleButtonVisible(isPC, hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[hideSplit, hideMaximize, hideMinimizeButton, hideCloseButton]:"
-        "[%{public}d, %{public}d, %{public}d, %{public}d]",
-        hideSplitButton, hideMaximizeButton, hideMinimizeButton, hideCloseButton);
+    GetTitleButtonVisible(isPC, hideMaximizeButton, hideMinimizeButton, hideSplitButton);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[hideSplit, hideMaximize, hideMinimizeButton]: [%{public}d, %{public}d, %{public}d]",
+        hideSplitButton, hideMaximizeButton, hideMinimizeButton);
     if (property_->GetCompatibleModeInPc()) {
-        uiContent->HideWindowTitleButton(true, false, hideMinimizeButton, hideCloseButton);
+        uiContent->HideWindowTitleButton(hideSplitButton, true, hideMinimizeButton);
     } else {
-        uiContent->HideWindowTitleButton(hideSplitButton, hideMaximizeButton, hideMinimizeButton, hideCloseButton);
+        uiContent->HideWindowTitleButton(hideSplitButton, hideMaximizeButton, hideMinimizeButton);
     }
 }
 
 WMError WindowSessionImpl::NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
-    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
+    bool isdistributed, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
 {
     return SetUIContentInner(contentInfo, env, storage,
-        type == BackupAndRestoreType::NONE ? WindowSetUIContentType::DEFAULT : WindowSetUIContentType::RESTORE,
-        type, ability);
+        isdistributed ? WindowSetUIContentType::DISTRIBUTE : WindowSetUIContentType::DEFAULT, ability);
 }
 
 WMError WindowSessionImpl::SetUIContentByName(
     const std::string& contentInfo, napi_env env, napi_value storage, AppExecFwk::Ability* ability)
 {
-    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_NAME,
-        BackupAndRestoreType::NONE, ability);
+    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_NAME, ability);
 }
 
 WMError WindowSessionImpl::SetUIContentByAbc(
     const std::string& contentInfo, napi_env env, napi_value storage, AppExecFwk::Ability* ability)
 {
-    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_ABC,
-        BackupAndRestoreType::NONE, ability);
-}
-
-void WindowSessionImpl::DestroyExistUIContent()
-{
-    if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->Destroy();
-    }
+    return SetUIContentInner(contentInfo, env, storage, WindowSetUIContentType::BY_ABC, ability);
 }
 
 WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
-    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
-    OHOS::Ace::UIContentErrorCode& aceRet)
+    WindowSetUIContentType type, AppExecFwk::Ability* ability, OHOS::Ace::UIContentErrorCode& aceRet)
 {
-    DestroyExistUIContent();
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent) {
+            uiContent->Destroy();
+        }
+    }
     std::unique_ptr<Ace::UIContent> uiContent = ability != nullptr ? Ace::UIContent::Create(ability) :
         Ace::UIContent::Create(context_.get(), reinterpret_cast<NativeEngine*>(env));
     if (uiContent == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "uiContent nullptr id: %{public}d", GetPersistentId());
+        TLOGE(WmsLogTag::WMS_LIFE, "fail to NapiSetUIContent id: %{public}d", GetPersistentId());
         return WMError::WM_ERROR_NULLPTR;
     }
-    switch (setUIContentType) {
+    switch (type) {
         default:
-        case WindowSetUIContentType::DEFAULT: {
+        case WindowSetUIContentType::DEFAULT:
             if (isUIExtensionAbilityProcess_ && property_->GetExtensionFlag() == true) {
                 // subWindow created by UIExtensionAbility
                 uiContent->SetUIExtensionSubWindow(true);
                 uiContent->SetUIExtensionAbilityProcess(true);
-            } else {
-                auto routerStack = GetRestoredRouterStack();
-                auto type = GetAceContentInfoType(BackupAndRestoreType::RESOURCESCHEDULE_RECOVERY);
-                if (!routerStack.empty() &&
-                    uiContent->Restore(this, routerStack, storage, type) == Ace::UIContentErrorCode::NO_ERRORS) {
-                    TLOGI(WmsLogTag::WMS_LIFE, "Restore router stack succeed.");
-                    break;
-                }
             }
             aceRet = uiContent->Initialize(this, contentInfo, storage);
             break;
-        }
-        case WindowSetUIContentType::RESTORE:
-            aceRet = uiContent->Restore(this, contentInfo, storage, GetAceContentInfoType(restoreType));
+        case WindowSetUIContentType::DISTRIBUTE:
+            aceRet = uiContent->Restore(this, contentInfo, storage);
             break;
         case WindowSetUIContentType::BY_NAME:
             aceRet = uiContent->InitializeByName(this, contentInfo, storage);
@@ -1201,20 +986,22 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
     // make uiContent available after Initialize/Restore
     {
         std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+        isUiContentDestructing_ = true;
         uiContent_ = std::move(uiContent);
         RegisterFrameLayoutCallback();
-        WLOGFI("Initialized, isUIExtensionSubWindow:%{public}d, isUIExtensionAbilityProcess:%{public}d",
+        WLOGFI("UIContent Initialize, isUIExtensionSubWindow:%{public}d, isUIExtensionAbilityProcess:%{public}d",
             uiContent_->IsUIExtensionSubWindow(), uiContent_->IsUIExtensionAbilityProcess());
     }
+    isUiContentDestructing_ = false;
     return WMError::WM_OK;
 }
 
 void WindowSessionImpl::RegisterFrameLayoutCallback()
 {
-    if (!WindowHelper::IsMainWindow(GetType()) || windowSystemConfig_.IsPcWindow()) {
+    if (!WindowHelper::IsMainWindow(GetType()) || windowSystemConfig_.uiType_ == "pc") {
         return;
     }
-    uiContent_->SetLastestFrameLayoutFinishCallback([weakThis = wptr(this)]() {
+    uiContent_->SetLatestFrameLayoutFinishCallback([weakThis = wptr(this)]() {
         auto window = weakThis.promote();
         if (window == nullptr) {
             return;
@@ -1239,21 +1026,19 @@ void WindowSessionImpl::RegisterFrameLayoutCallback()
 }
 
 WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, napi_env env, napi_value storage,
-    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability)
+    WindowSetUIContentType type, AppExecFwk::Ability* ability)
 {
-    TLOGI(WmsLogTag::WMS_LIFE, "%{public}s state:%{public}u", contentInfo.c_str(), state_);
+    TLOGD(WmsLogTag::WMS_LIFE, "NapiSetUIContent: %{public}s state:%{public}u", contentInfo.c_str(), state_);
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_LIFE, "window is invalid! window state: %{public}d",
-            state_);
+        WLOGFE("[WMSLife]interrupt set uicontent because window is invalid! window state: %{public}d", state_);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     OHOS::Ace::UIContentErrorCode aceRet = OHOS::Ace::UIContentErrorCode::NO_ERRORS;
-    WMError initUIContentRet = InitUIContent(contentInfo, env, storage, setUIContentType, restoreType, ability, aceRet);
+    WMError initUIContentRet = InitUIContent(contentInfo, env, storage, type, ability, aceRet);
     if (initUIContentRet != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LIFE, "Init UIContent fail, ret:%{public}u", initUIContentRet);
         return initUIContentRet;
     }
-
     WindowType winType = GetType();
     bool isSubWindow = WindowHelper::IsSubWindow(winType);
     bool isDialogWindow = WindowHelper::IsDialogWindow(winType);
@@ -1291,8 +1076,11 @@ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, nap
     UpdateDecorEnable(true);
     if (state_ == WindowState::STATE_SHOWN) {
         // UIContent may be nullptr when show window, need to notify again when window is shown
-        if (auto uiContent = GetUIContentSharedPtr()) {
-            uiContent->Foreground();
+        {
+            std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+            if (uiContent != nullptr) {
+                uiContent->Foreground();
+            }
         }
         UpdateTitleButtonVisibility();
     }
@@ -1307,9 +1095,7 @@ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, nap
             contentInfo.c_str(), static_cast<uint16_t>(aceRet));
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-
-    NotifySetUIContentComplete();
-    TLOGD(WmsLogTag::WMS_LIFE, "end");
+    TLOGD(WmsLogTag::WMS_LIFE, "notify uiContent window size change end");
     return WMError::WM_OK;
 }
 
@@ -1344,21 +1130,23 @@ std::shared_ptr<std::vector<uint8_t>> WindowSessionImpl::GetAbcContent(const std
 
 void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
 {
-    if (auto uiContent = GetUIContentSharedPtr()) {
-        WindowMode mode = GetMode();
-        bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
-            mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
-            (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen());
-        WLOGFD("decorVisible:%{public}d", decorVisible);
-        if (windowSystemConfig_.freeMultiWindowSupport_) {
-            auto isSubWindow = WindowHelper::IsSubWindow(GetType());
-            decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
-                    (property_->GetIsPcAppInPad() && isSubWindow));
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent != nullptr) {
+            WindowMode mode = GetMode();
+            bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
+                mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
+                (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen());
+            WLOGFD("[WSLayout]Notify uiContent window mode change end,decorVisible:%{public}d", decorVisible);
+            if (windowSystemConfig_.freeMultiWindowSupport_) {
+                auto isSubWindow = WindowHelper::IsSubWindow(GetType());
+                decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
+                        (property_->GetIsPcAppInPad() && isSubWindow));
+            }
+            uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
+            return;
         }
-        uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
-        return;
     }
-
     std::lock_guard<std::recursive_mutex> lockListener(windowChangeListenerMutex_);
     auto windowChangeListeners = GetListeners<IWindowChangeListener>();
     for (auto& listener : windowChangeListeners) {
@@ -1374,23 +1162,25 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
         mode = GetMode();
     }
     if (needNotify) {
-        if (auto uiContent = GetUIContentSharedPtr()) {
-            bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
-                mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
-                (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen());
-            if (windowSystemConfig_.freeMultiWindowSupport_) {
-                auto isSubWindow = WindowHelper::IsSubWindow(GetType());
-                decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
-                        (property_->GetIsPcAppInPad() && isSubWindow));
+        {
+            std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+            if (uiContent != nullptr) {
+                bool decorVisible = mode == WindowMode::WINDOW_MODE_FLOATING ||
+                    mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
+                    (mode == WindowMode::WINDOW_MODE_FULLSCREEN && !property_->IsLayoutFullScreen());
+                if (windowSystemConfig_.freeMultiWindowSupport_) {
+                    auto isSubWindow = WindowHelper::IsSubWindow(GetType());
+                    decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
+                            (property_->GetIsPcAppInPad() && isSubWindow));
+                }
+                WLOGFD("[WSLayout]Notify uiContent window mode change end,decorVisible:%{public}d", decorVisible);
+                uiContent->UpdateDecorVisible(decorVisible, IsDecorEnable());
             }
-            WLOGFD("decorVisible:%{public}d", decorVisible);
-            uiContent->UpdateDecorVisible(decorVisible, IsDecorEnable());
         }
         NotifyModeChange(mode, IsDecorEnable());
     }
 }
 
-/** @note @window.layout */
 void WindowSessionImpl::NotifyModeChange(WindowMode mode, bool hasDeco)
 {
     {
@@ -1471,7 +1261,7 @@ bool WindowSessionImpl::GetFocusable() const
 
 WMError WindowSessionImpl::SetTouchable(bool isTouchable)
 {
-    WLOGFD("%{public}d", isTouchable);
+    WLOGFD("set touchable");
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -1479,11 +1269,11 @@ WMError WindowSessionImpl::SetTouchable(bool isTouchable)
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE);
 }
 
-/** @note @window.hierarchy */
 WMError WindowSessionImpl::SetTopmost(bool topmost)
 {
-    TLOGD(WmsLogTag::WMS_HIERARCHY, "%{public}d", topmost);
-    if (!windowSystemConfig_.IsPcWindow()) {
+    TLOGD(WmsLogTag::WMS_LAYOUT, "set topmost");
+    auto isPC = windowSystemConfig_.uiType_ == "pc";
+    if (!isPC) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     if (IsWindowSessionInvalid()) {
@@ -1493,7 +1283,6 @@ WMError WindowSessionImpl::SetTopmost(bool topmost)
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_TOPMOST);
 }
 
-/** @note @window.hierarchy */
 bool WindowSessionImpl::IsTopmost() const
 {
     return property_->IsTopmost();
@@ -1501,7 +1290,7 @@ bool WindowSessionImpl::IsTopmost() const
 
 WMError WindowSessionImpl::SetResizeByDragEnabled(bool dragEnabled)
 {
-    WLOGFD("%{public}d", dragEnabled);
+    WLOGFD("set dragEnabled");
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -1515,10 +1304,9 @@ WMError WindowSessionImpl::SetResizeByDragEnabled(bool dragEnabled)
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED);
 }
 
-/** @note @window.hierarchy */
 WMError WindowSessionImpl::SetRaiseByClickEnabled(bool raiseEnabled)
 {
-    WLOGFD("%{public}d", raiseEnabled);
+    WLOGFD("set raiseEnabled");
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -1529,7 +1317,7 @@ WMError WindowSessionImpl::SetRaiseByClickEnabled(bool raiseEnabled)
 
 WMError WindowSessionImpl::HideNonSystemFloatingWindows(bool shouldHide)
 {
-    WLOGFD("%{public}d", shouldHide);
+    WLOGFD("hide non-system floating windows");
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -1539,7 +1327,7 @@ WMError WindowSessionImpl::HideNonSystemFloatingWindows(bool shouldHide)
 
 WMError WindowSessionImpl::SetLandscapeMultiWindow(bool isLandscapeMultiWindow)
 {
-    TLOGI(WmsLogTag::WMS_MULTI_WINDOW, "isLandscapeMultiWindow:%{public}d",
+    TLOGI(WmsLogTag::WMS_MULTI_WINDOW, "SetLandscapeMultiWindow, isLandscapeMultiWindow:%{public}d",
         isLandscapeMultiWindow);
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "Session is invalid");
@@ -1553,7 +1341,7 @@ WMError WindowSessionImpl::SetLandscapeMultiWindow(bool isLandscapeMultiWindow)
 
 WMError WindowSessionImpl::SetSingleFrameComposerEnabled(bool enable)
 {
-    WLOGFD("enable %{public}d", enable);
+    WLOGFD("Set the enable flag of single frame composer.");
     if (IsWindowSessionInvalid()) {
         WLOGE("The window state is invalid ");
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -1571,7 +1359,7 @@ WMError WindowSessionImpl::SetSingleFrameComposerEnabled(bool enable)
 
 bool WindowSessionImpl::IsFloatingWindowAppType() const
 {
-    return property_->IsFloatingWindowAppType();
+    return property_ != nullptr && property_->IsFloatingWindowAppType();
 }
 
 bool WindowSessionImpl::GetTouchable() const
@@ -1581,9 +1369,9 @@ bool WindowSessionImpl::GetTouchable() const
 
 WMError WindowSessionImpl::SetWindowType(WindowType type)
 {
-    TLOGD(WmsLogTag::DEFAULT, "%{public}u type %{public}u", GetWindowId(), static_cast<uint32_t>(type));
+    TLOGD(WmsLogTag::DEFAULT, "SetWindowType %{public}u type %{public}u", GetWindowId(), static_cast<uint32_t>(type));
     if (type != WindowType::WINDOW_TYPE_SYSTEM_ALARM_WINDOW && !SessionPermission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::DEFAULT, "permission denied!");
+        TLOGE(WmsLogTag::DEFAULT, "set window type permission denied!");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
     if (IsWindowSessionInvalid()) {
@@ -1598,7 +1386,7 @@ WMError WindowSessionImpl::SetWindowType(WindowType type)
 WMError WindowSessionImpl::SetBrightness(float brightness)
 {
     if ((brightness < MINIMUM_BRIGHTNESS &&
-         std::fabs(brightness - UNDEFINED_BRIGHTNESS) >= std::numeric_limits<float>::min()) ||
+        std::fabs(brightness - UNDEFINED_BRIGHTNESS) >= std::numeric_limits<float>::min()) ||
         brightness > MAXIMUM_BRIGHTNESS) {
         TLOGE(WmsLogTag::DEFAULT, "invalid brightness value: %{public}f", brightness);
         return WMError::WM_ERROR_INVALID_PARAM;
@@ -1606,6 +1394,10 @@ WMError WindowSessionImpl::SetBrightness(float brightness)
     if (!WindowHelper::IsAppWindow(GetType())) {
         TLOGE(WmsLogTag::DEFAULT, "non app window does not support set brightness, type: %{public}u", GetType());
         return WMError::WM_ERROR_INVALID_TYPE;
+    }
+    if (!property_) {
+        TLOGE(WmsLogTag::DEFAULT, "window property is not existed");
+        return WMError::WM_ERROR_NULLPTR;
     }
     property_->SetBrightness(brightness);
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS);
@@ -1618,7 +1410,7 @@ float WindowSessionImpl::GetBrightness() const
 
 void WindowSessionImpl::SetRequestedOrientation(Orientation orientation)
 {
-    TLOGI(WmsLogTag::WMS_MAIN, "id:%{public}u lastReqOrientation:%{public}u target:%{public}u state:%{public}u",
+    TLOGI(WmsLogTag::WMS_MAIN, "id:%{public}u lastReqOrientation: %{public}u target:%{public}u state_:%{public}u",
         GetPersistentId(), property_->GetRequestedOrientation(), orientation, state_);
     bool isUserOrientation = IsUserOrientation(orientation);
     if (property_->GetRequestedOrientation() == orientation && !isUserOrientation) {
@@ -1630,34 +1422,22 @@ void WindowSessionImpl::SetRequestedOrientation(Orientation orientation)
 
 Orientation WindowSessionImpl::GetRequestedOrientation()
 {
+    if (!property_) {
+        WLOGFE("property_ is nullptr id: %{public}d", GetPersistentId());
+        return Orientation::UNSPECIFIED;
+    }
     return property_->GetRequestedOrientation();
 }
 
-std::string WindowSessionImpl::GetContentInfo(BackupAndRestoreType type)
+std::string WindowSessionImpl::GetContentInfo()
 {
-    WLOGFD("in");
-    if (type == BackupAndRestoreType::NONE) {
-        return "";
-    }
+    WLOGFD("GetContentInfo");
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
         WLOGFE("fail to GetContentInfo id: %{public}d", GetPersistentId());
         return "";
     }
-    return uiContent->GetContentInfo(GetAceContentInfoType(type));
-}
-
-WMError WindowSessionImpl::SetRestoredRouterStack(const std::string& routerStack)
-{
-    TLOGD(WmsLogTag::WMS_LIFE, "in");
-    restoredRouterStack_ = routerStack;
-    return WMError::WM_OK;
-}
-
-std::string WindowSessionImpl::GetRestoredRouterStack()
-{
-    TLOGD(WmsLogTag::WMS_LIFE, "in");
-    return std::move(restoredRouterStack_);
+    return uiContent->GetContentInfo();
 }
 
 Ace::UIContent* WindowSessionImpl::GetUIContent() const
@@ -1683,9 +1463,10 @@ Ace::UIContent* WindowSessionImpl::GetUIContentWithId(uint32_t winId) const
 
 void WindowSessionImpl::OnNewWant(const AAFwk::Want& want)
 {
-    WLOGFI("[name:%{public}s, id:%{public}d]",
+    WLOGFI("Window [name:%{public}s, id:%{public}d]",
         property_->GetWindowName().c_str(), GetPersistentId());
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         uiContent->OnNewWant(want);
     }
 }
@@ -1698,14 +1479,14 @@ WMError WindowSessionImpl::SetAPPWindowLabel(const std::string& label)
         return WMError::WM_ERROR_NULLPTR;
     }
     uiContent->SetAppWindowTitle(label);
-    WLOGFI("label: %{public}s", label.c_str());
+    WLOGI("Set app window label success, label : %{public}s", label.c_str());
     return WMError::WM_OK;
 }
 
 WMError WindowSessionImpl::SetAPPWindowIcon(const std::shared_ptr<Media::PixelMap>& icon)
 {
     if (icon == nullptr) {
-        WLOGFE("icon is empty");
+        WLOGFE("window icon is empty");
         return WMError::WM_ERROR_NULLPTR;
     }
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
@@ -1714,91 +1495,76 @@ WMError WindowSessionImpl::SetAPPWindowIcon(const std::shared_ptr<Media::PixelMa
         return WMError::WM_ERROR_NULLPTR;
     }
     uiContent->SetAppWindowIcon(icon);
-    WLOGFI("end");
+    WLOGI("Set app window icon success");
     return WMError::WM_OK;
 }
 
 WMError WindowSessionImpl::RegisterLifeCycleListener(const sptr<IWindowLifeCycle>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lockListener(lifeCycleListenerMutex_);
     return RegisterListener(lifecycleListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::RegisterDisplayMoveListener(sptr<IDisplayMoveListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::mutex> lockListener(displayMoveListenerMutex_);
     return RegisterListener(displayMoveListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::UnregisterDisplayMoveListener(sptr<IDisplayMoveListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start unregister");
     std::lock_guard<std::mutex> lockListener(displayMoveListenerMutex_);
     return UnregisterListener(displayMoveListeners_[GetPersistentId()], listener);
 }
 
-/**
- * Currently only supports system wiindows.
- */
-WMError WindowSessionImpl::EnableDrag(bool enableDrag)
-{
-    TLOGI(WmsLogTag::WMS_LAYOUT, "enableDrag: %{public}d", enableDrag);
-    property_->SetDragEnabled(enableDrag);
-    auto hostSession = GetHostSession();
-    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
-    WMError errorCode = hostSession->SetSystemWindowEnableDrag(enableDrag);
-    TLOGI(WmsLogTag::WMS_EVENT, "Id: %{public}d, errcode: %{public}d", GetPersistentId(),
-        static_cast<int>(errorCode));
-    return static_cast<WMError>(errorCode);
-}
-
 WMError WindowSessionImpl::RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lockListener(occupiedAreaChangeListenerMutex_);
     return RegisterListener(occupiedAreaChangeListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start unregister");
     std::lock_guard<std::recursive_mutex> lockListener(occupiedAreaChangeListenerMutex_);
     return UnregisterListener(occupiedAreaChangeListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::UnregisterLifeCycleListener(const sptr<IWindowLifeCycle>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start unregister");
     std::lock_guard<std::recursive_mutex> lockListener(lifeCycleListenerMutex_);
     return UnregisterListener(lifecycleListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::RegisterWindowChangeListener(const sptr<IWindowChangeListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lockListener(windowChangeListenerMutex_);
     return RegisterListener(windowChangeListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::UnregisterWindowChangeListener(const sptr<IWindowChangeListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lockListener(windowChangeListenerMutex_);
     return UnregisterListener(windowChangeListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::RegisterWindowStatusChangeListener(const sptr<IWindowStatusChangeListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lockListener(windowStatusChangeListenerMutex_);
     return RegisterListener(windowStatusChangeListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::UnregisterWindowStatusChangeListener(const sptr<IWindowStatusChangeListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lockListener(windowStatusChangeListenerMutex_);
     return UnregisterListener(windowStatusChangeListeners_[GetPersistentId()], listener);
 }
@@ -1807,18 +1573,19 @@ WMError WindowSessionImpl::SetDecorVisible(bool isVisible)
 {
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
-        WLOGFE("uicontent is null");
+        WLOGFE("uicontent is empty");
         return WMError::WM_ERROR_NULLPTR;
     }
     uiContent->SetContainerModalTitleVisible(isVisible, true);
-    WLOGFI("end");
+    WLOGI("Change the visibility of decor success");
     return WMError::WM_OK;
 }
 
 WMError WindowSessionImpl::SetSubWindowModal(bool isModal)
 {
-    if (!WindowHelper::IsSubWindow(GetType())) {
-        TLOGE(WmsLogTag::WMS_SUB, "called by invalid window type, type:%{public}d", GetType());
+    auto isSubWindow = WindowHelper::IsSubWindow(GetType());
+    if (!isSubWindow) {
+        TLOGE(WmsLogTag::WMS_DIALOG, "called by invalid window type, type:%{public}d", GetType());
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
@@ -1840,28 +1607,32 @@ WMError WindowSessionImpl::SetDecorHeight(int32_t decorHeight)
     }
     float vpr = GetVirtualPixelRatio(displayInfo);
     int32_t decorHeightWithPx = static_cast<int32_t>(decorHeight * vpr);
-    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
-    if (uiContent == nullptr) {
-        WLOGFE("uicontent is empty");
-        return WMError::WM_ERROR_NULLPTR;
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent == nullptr) {
+            WLOGFE("uicontent is empty");
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        uiContent->SetContainerModalTitleHeight(decorHeightWithPx);
     }
-    uiContent->SetContainerModalTitleHeight(decorHeightWithPx);
-
-    if (auto hostSession = GetHostSession()) {
+    auto hostSession = GetHostSession();
+    if (hostSession != nullptr) {
         hostSession->SetCustomDecorHeight(decorHeight);
     }
-    WLOGFI("end, height: %{public}d", decorHeight);
+    WLOGI("Set app window decor height success, height : %{public}d", decorHeight);
     return WMError::WM_OK;
 }
 
 WMError WindowSessionImpl::GetDecorHeight(int32_t& height)
 {
-    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
-    if (uiContent == nullptr) {
-        WLOGFE("uiContent is null, windowId: %{public}u", GetWindowId());
-        return WMError::WM_ERROR_NULLPTR;
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent == nullptr) {
+            WLOGFE("uiContent is nullptr, windowId: %{public}u", GetWindowId());
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        height = uiContent->GetContainerModalTitleHeight();
     }
-    height = uiContent->GetContainerModalTitleHeight();
     if (height == -1) {
         height = 0;
         WLOGFE("Get app window decor height failed");
@@ -1883,7 +1654,7 @@ WMError WindowSessionImpl::GetDecorHeight(int32_t& height)
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     height = static_cast<int32_t>(height / vpr);
-    WLOGFI("end, height: %{public}d", height);
+    WLOGI("Get app window decor height success, height : %{public}d", height);
     return WMError::WM_OK;
 }
 
@@ -1892,14 +1663,16 @@ WMError WindowSessionImpl::GetTitleButtonArea(TitleButtonRect& titleButtonRect)
     Rect decorRect;
     Rect titleButtonLeftRect;
     bool res = false;
-    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
-    if (uiContent == nullptr) {
-        WLOGFE("uicontent is empty");
-        return WMError::WM_ERROR_NULLPTR;
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent == nullptr) {
+            WLOGFE("uicontent is empty");
+            return WMError::WM_ERROR_NULLPTR;
+        }
+        res = uiContent->GetContainerModalButtonsRect(decorRect, titleButtonLeftRect);
     }
-    res = uiContent->GetContainerModalButtonsRect(decorRect, titleButtonLeftRect);
     if (!res) {
-        WLOGFE("GetContainerModalButtonsRect failed");
+        WLOGFE("get window title buttons area failed");
         titleButtonRect.IsUninitializedRect();
         return WMError::WM_OK;
     }
@@ -1915,7 +1688,7 @@ WMError WindowSessionImpl::GetTitleButtonArea(TitleButtonRect& titleButtonRect)
     }
     float vpr = GetVirtualPixelRatio(displayInfo);
     if (MathHelper::NearZero(vpr)) {
-        WLOGFE("failed, because of wrong vpr: %{public}f", vpr);
+        WLOGFE("get title buttons area failed, because of wrong vpr: %{public}f", vpr);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     titleButtonRect.posX_ = static_cast<int32_t>(decorRect.width_) -
@@ -1931,7 +1704,7 @@ WSError WindowSessionImpl::GetUIContentRemoteObj(sptr<IRemoteObject>& uiContentR
 {
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "uiContent is nullptr");
+        TLOGE(WmsLogTag::DEFAULT, "uiContent is nullptr. Failed to get uiContentRemoteObj");
         return WSError::WS_ERROR_NULLPTR;
     }
     uiContentRemoteObj = uiContent->GetRemoteObj();
@@ -1943,9 +1716,9 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
 {
     WMError ret = WMError::WM_OK;
     auto persistentId = GetPersistentId();
-    WLOGFD("Start, id:%{public}d", persistentId);
+    WLOGFD("Start register windowTitleButtonRectChange listener, id:%{public}d", persistentId);
     if (listener == nullptr) {
-        WLOGFE("listener is null");
+        WLOGFE("listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
 
@@ -1953,7 +1726,7 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
         std::lock_guard<std::recursive_mutex> lockListener(windowTitleButtonRectChangeListenerMutex_);
         ret = RegisterListener(windowTitleButtonRectChangeListeners_[persistentId], listener);
         if (ret != WMError::WM_OK) {
-            WLOGFE("register failed");
+            WLOGFE("register the listener of window title button rect change failed");
             return ret;
         }
     }
@@ -1969,10 +1742,11 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
     }
     float vpr = GetVirtualPixelRatio(displayInfo);
     if (MathHelper::NearZero(vpr)) {
-        WLOGFE("failed, because of wrong vpr: %{public}f", vpr);
+        WLOGFE("register title button rect change listener failed, because of wrong vpr: %{public}f", vpr);
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         uiContent->SubscribeContainerModalButtonsRectChange([vpr, this](Rect& decorRect, Rect& titleButtonLeftRect) {
             TitleButtonRect titleButtonRect;
             titleButtonRect.posX_ = static_cast<int32_t>(decorRect.width_) -
@@ -1992,7 +1766,7 @@ WMError WindowSessionImpl::UnregisterWindowTitleButtonRectChangeListener(
 {
     WMError ret = WMError::WM_OK;
     auto persistentId = GetPersistentId();
-    WLOGFD("Start, id:%{public}d", persistentId);
+    WLOGFD("Start unregister windowTitleButtonRectChange listener, id:%{public}d", persistentId);
     if (listener == nullptr) {
         WLOGFE("listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
@@ -2001,11 +1775,12 @@ WMError WindowSessionImpl::UnregisterWindowTitleButtonRectChangeListener(
         std::lock_guard<std::recursive_mutex> lockListener(windowTitleButtonRectChangeListenerMutex_);
         ret = UnregisterListener(windowTitleButtonRectChangeListeners_[persistentId], listener);
         if (ret != WMError::WM_OK) {
-            WLOGFE("failed");
+            WLOGFE("unregister the listener of window title button rect change failed");
             return ret;
         }
     }
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         uiContent->SubscribeContainerModalButtonsRectChange(nullptr);
     }
     return ret;
@@ -2086,7 +1861,7 @@ EnableIfSame<T, ISubWindowCloseListener, sptr<ISubWindowCloseListener>> WindowSe
 WMError WindowSessionImpl::RegisterSubWindowCloseListeners(const sptr<ISubWindowCloseListener>& listener)
 {
     if (listener == nullptr) {
-        WLOGFE("listener is null");
+        WLOGFE("listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
     if (!WindowHelper::IsSubWindow(GetType()) && !WindowHelper::IsSystemSubWindow(GetType())) {
@@ -2113,95 +1888,6 @@ WMError WindowSessionImpl::UnregisterSubWindowCloseListeners(const sptr<ISubWind
     return WMError::WM_OK;
 }
 
-template<typename T>
-EnableIfSame<T, IMainWindowCloseListener, sptr<IMainWindowCloseListener>> WindowSessionImpl::GetListeners()
-{
-    sptr<IMainWindowCloseListener> mainWindowCloseListener;
-    mainWindowCloseListener = mainWindowCloseListeners_[GetPersistentId()];
-    return mainWindowCloseListener;
-}
-
-WMError WindowSessionImpl::RegisterMainWindowCloseListeners(const sptr<IMainWindowCloseListener>& listener)
-{
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGE(WmsLogTag::DEFAULT, "window type is not supported");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-    if (!(windowSystemConfig_.IsPcWindow() || IsFreeMultiWindowMode())) {
-        TLOGE(WmsLogTag::DEFAULT, "The device is not supported");
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-    std::lock_guard<std::mutex> lockListener(mainWindowCloseListenersMutex_);
-    mainWindowCloseListeners_[GetPersistentId()] = listener;
-    return WMError::WM_OK;
-}
-
-WMError WindowSessionImpl::UnregisterMainWindowCloseListeners(const sptr<IMainWindowCloseListener>& listener)
-{
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    if (!(windowSystemConfig_.IsPcWindow() || IsFreeMultiWindowMode())) {
-        TLOGE(WmsLogTag::DEFAULT, "The device is not supported");
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-    if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGE(WmsLogTag::DEFAULT, "window type is not supported");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-    std::lock_guard<std::mutex> lockListener(mainWindowCloseListenersMutex_);
-    mainWindowCloseListeners_[GetPersistentId()] = nullptr;
-    return WMError::WM_OK;
-}
-
-template<typename T>
-EnableIfSame<T, ISwitchFreeMultiWindowListener,
-    std::vector<sptr<ISwitchFreeMultiWindowListener>>> WindowSessionImpl::GetListeners()
-{
-    std::vector<sptr<ISwitchFreeMultiWindowListener>> switchFreeMultiWindowListeners;
-    for (auto& listener : switchFreeMultiWindowListeners_[GetPersistentId()]) {
-        switchFreeMultiWindowListeners.push_back(listener);
-    }
-    return switchFreeMultiWindowListeners;
-}
-
-WMError WindowSessionImpl::RegisterSwitchFreeMultiWindowListener(const sptr<ISwitchFreeMultiWindowListener>& listener)
-{
-    if (listener == nullptr) {
-        WLOGFE("listener is nullptr");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    if (!WindowHelper::IsMainWindow(GetType()) && !WindowHelper::IsSubWindow(GetType()) &&
-        !WindowHelper::IsUIExtensionWindow(GetType())) {
-        WLOGFE("window type is not supported");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-    WLOGFD("Start register");
-    std::lock_guard<std::mutex> lockListener(switchFreeMultiWindowListenerMutex_);
-    return RegisterListener(switchFreeMultiWindowListeners_[GetPersistentId()], listener);
-}
-
-WMError WindowSessionImpl::UnregisterSwitchFreeMultiWindowListener(const sptr<ISwitchFreeMultiWindowListener>& listener)
-{
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    if (!WindowHelper::IsMainWindow(GetType()) && !WindowHelper::IsSubWindow(GetType()) &&
-        !WindowHelper::IsUIExtensionWindow(GetType())) {
-        WLOGFE("window type is not supported");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-    WLOGFD("Start unregister");
-    std::lock_guard<std::mutex> lockListener(switchFreeMultiWindowListenerMutex_);
-    return UnregisterListener(switchFreeMultiWindowListeners_[GetPersistentId()], listener);
-}
-
 void WindowSessionImpl::RecoverSessionListener()
 {
     auto persistentId = GetPersistentId();
@@ -2220,7 +1906,8 @@ void WindowSessionImpl::RecoverSessionListener()
     }
     if (windowRectChangeListeners_.find(persistentId) != windowRectChangeListeners_.end() &&
         !windowRectChangeListeners_[persistentId].empty()) {
-        if (auto hostSession = GetHostSession()) {
+        auto hostSession = GetHostSession();
+        if (hostSession != nullptr) {
             hostSession->UpdateRectChangeListenerRegistered(true);
         }
     }
@@ -2261,11 +1948,11 @@ template<typename T>
 WMError WindowSessionImpl::RegisterListener(std::vector<sptr<T>>& holder, const sptr<T>& listener)
 {
     if (listener == nullptr) {
-        WLOGFE("listener is null");
+        WLOGFE("listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
     if (std::find(holder.begin(), holder.end(), listener) != holder.end()) {
-        WLOGFE("already registered");
+        WLOGFE("Listener already registered");
         return WMError::WM_OK;
     }
     holder.emplace_back(listener);
@@ -2342,33 +2029,14 @@ void WindowSessionImpl::ClearListenersById(int32_t persistentId)
         ClearUselessListeners(windowTitleButtonRectChangeListeners_, persistentId);
     }
     {
-        std::lock_guard<std::recursive_mutex> lockListener(windowNoInteractionListenerMutex_);
-        ClearUselessListeners(windowNoInteractionListeners_, persistentId);
-    }
-    {
         std::lock_guard<std::mutex> lockListener(windowRectChangeListenerMutex_);
         ClearUselessListeners(windowRectChangeListeners_, persistentId);
     }
     {
         std::lock_guard<std::mutex> lockListener(subWindowCloseListenersMutex_);
-        ClearUselessListeners(subWindowCloseListeners_, persistentId);
+        subWindowCloseListeners_[GetPersistentId()] = nullptr;
     }
-    {
-        std::lock_guard<std::mutex> lockListener(mainWindowCloseListenersMutex_);
-        ClearUselessListeners(mainWindowCloseListeners_, persistentId);
-    }
-    {
-        std::lock_guard<std::recursive_mutex> lockListener(occupiedAreaChangeListenerMutex_);
-        ClearUselessListeners(occupiedAreaChangeListeners_, persistentId);
-    }
-    ClearSwitchFreeMultiWindowListenersById(persistentId);
-    TLOGI(WmsLogTag::WMS_LIFE, "Clear success, id: %{public}d.", GetPersistentId());
-}
-
-void WindowSessionImpl::ClearSwitchFreeMultiWindowListenersById(int32_t persistentId)
-{
-    std::lock_guard<std::mutex> lockListener(switchFreeMultiWindowListenerMutex_);
-    ClearUselessListeners(switchFreeMultiWindowListeners_, persistentId);
+    TLOGI(WmsLogTag::WMS_LIFE, "Clear successfully, id: %{public}d.", GetPersistentId());
 }
 
 void WindowSessionImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func)
@@ -2378,8 +2046,9 @@ void WindowSessionImpl::RegisterWindowDestroyedListener(const NotifyNativeWinDes
 
 void WindowSessionImpl::ClearVsyncStation()
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ != nullptr) {
-        vsyncStation_->Destroy();
+        vsyncStation_.reset();
     }
 }
 
@@ -2390,8 +2059,7 @@ void WindowSessionImpl::SetInputEventConsumer(const std::shared_ptr<IInputEventC
     inputEventConsumer_ = inputEventConsumer;
 }
 
-WMError WindowSessionImpl::SetTitleButtonVisible(bool isMaximizeVisible, bool isMinimizeVisible, bool isSplitVisible,
-    bool isCloseVisible)
+WMError WindowSessionImpl::SetTitleButtonVisible(bool isMaximizeVisible, bool isMinimizeVisible, bool isSplitVisible)
 {
     if (!WindowHelper::IsMainWindow(GetType())) {
         return WMError::WM_ERROR_INVALID_CALLING;
@@ -2399,55 +2067,13 @@ WMError WindowSessionImpl::SetTitleButtonVisible(bool isMaximizeVisible, bool is
     if (GetUIContentSharedPtr() == nullptr || !IsDecorEnable()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (!IsPcOrPadCapabilityEnabled()) {
+    auto isPC = windowSystemConfig_.uiType_ == "pc";
+    bool isPcAppInPad = property_->GetIsPcAppInPad();
+    if (!(isPC || IsFreeMultiWindowMode() || isPcAppInPad)) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
-    windowTitleVisibleFlags_ = { isMaximizeVisible, isMinimizeVisible, isSplitVisible, isCloseVisible};
+    windowTitleVisibleFlags_ = { isMaximizeVisible, isMinimizeVisible, isSplitVisible };
     UpdateTitleButtonVisibility();
-    return WMError::WM_OK;
-}
-
-WSError WindowSessionImpl::SetSplitButtonVisible(bool isVisible)
-{
-    TLOGI(WmsLogTag::WMS_LAYOUT, "isVisible: %{public}d", isVisible);
-    auto task = [weakThis = wptr(this), isVisible] {
-        auto window = weakThis.promote();
-        if (!window) {
-            return;
-        }
-        window->isSplitButtonVisible_ = isVisible;
-        window->UpdateTitleButtonVisibility();
-    };
-    handler_->PostTask(task, "WMS_WindowSessionImpl_SetSplitButtonVisible");
-    return WSError::WS_OK;
-}
-
-WMError WindowSessionImpl::SetWindowContainerColor(const std::string& activeColor, const std::string& inactiveColor)
-{
-    if (!WindowHelper::IsMainWindow(GetType())) {
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-    if (!IsDecorEnable()) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-    if (!(windowSystemConfig_.IsPcWindow() || windowSystemConfig_.IsPadWindow())) {
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-    uint32_t activeColorValue;
-    if (!ColorParser::Parse(activeColor, activeColorValue)) {
-        TLOGW(WmsLogTag::DEFAULT, "window: %{public}s, value: [%{public}s, %{public}u]",
-            GetWindowName().c_str(), activeColor.c_str(), activeColorValue);
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-    uint32_t inactiveColorValue;
-    if (!ColorParser::Parse(inactiveColor, inactiveColorValue)) {
-        TLOGW(WmsLogTag::DEFAULT, "window: %{public}s, value: [%{public}s, %{public}u]",
-            GetWindowName().c_str(), inactiveColor.c_str(), inactiveColorValue);
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-    if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SetWindowContainerColor(activeColorValue, inactiveColorValue);
-    }
     return WMError::WM_OK;
 }
 
@@ -2461,23 +2087,24 @@ void WindowSessionImpl::NotifyAfterForeground(bool needNotifyListeners, bool nee
     if (needNotifyUiContent) {
         CALL_UI_CONTENT(Foreground);
     }
-
-    if (vsyncStation_ != nullptr) {
-        TLOGD(WmsLogTag::WMS_MAIN, "enable FrameRateLinker, linkerId = %{public}" PRIu64,
-            vsyncStation_->GetFrameRateLinkerId());
-        vsyncStation_->SetFrameRateLinkerEnable(true);
-        if (WindowHelper::IsMainWindow(GetType())) {
-            TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: enable soloist linker");
-            vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(true);
-        }
-    } else {
-        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+    if (vsyncStation_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "SetFrameRateLinkerEnable true failed, vsyncStation is nullptr");
+        return;
+    }
+    TLOGD(WmsLogTag::WMS_MAIN, "SetFrameRateLinkerEnable: true, linkerId = %{public}" PRIu64,
+        vsyncStation_->GetFrameRateLinkerId());
+    vsyncStation_->SetFrameRateLinkerEnable(true);
+    if (WindowHelper::IsMainWindow(GetType())) {
+        TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: %{public}d, WindowType: %{public}d",
+            WindowHelper::IsMainWindow(GetType()), GetType());
+        vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(true);
     }
 }
 
 void WindowSessionImpl::NotifyAfterBackground(bool needNotifyListeners, bool needNotifyUiContent)
 {
-    if (needNotifyListeners) {
+    bool isPcAppInPad = property_->GetIsPcAppInPad();
+    if (needNotifyListeners && !isPcAppInPad) {
         std::lock_guard<std::recursive_mutex> lockListener(lifeCycleListenerMutex_);
         auto lifecycleListeners = GetListeners<IWindowLifeCycle>();
         CALL_LIFECYCLE_LISTENER(AfterBackground, lifecycleListeners);
@@ -2485,17 +2112,17 @@ void WindowSessionImpl::NotifyAfterBackground(bool needNotifyListeners, bool nee
     if (needNotifyUiContent) {
         CALL_UI_CONTENT(Background);
     }
-
-    if (vsyncStation_ != nullptr) {
-        TLOGD(WmsLogTag::WMS_MAIN, "disable FrameRateLinker, linkerId = %{public}" PRIu64,
-            vsyncStation_->GetFrameRateLinkerId());
-        vsyncStation_->SetFrameRateLinkerEnable(false);
-        if (WindowHelper::IsMainWindow(GetType())) {
-            TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: disable soloist linker");
-            vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(false);
-        }
-    } else {
-        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+    if (vsyncStation_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "SetFrameRateLinkerEnable false failed, vsyncStation is nullptr");
+        return;
+    }
+    TLOGD(WmsLogTag::WMS_MAIN, "SetFrameRateLinkerEnable: false, linkerId = %{public}" PRIu64,
+        vsyncStation_->GetFrameRateLinkerId());
+    vsyncStation_->SetFrameRateLinkerEnable(false);
+    if (WindowHelper::IsMainWindow(GetType())) {
+        TLOGD(WmsLogTag::WMS_MAIN, "IsMainWindow: %{public}d, WindowType: %{public}d",
+            WindowHelper::IsMainWindow(GetType()), GetType());
+        vsyncStation_->SetDisplaySoloistFrameRateLinkerEnable(false);
     }
 }
 
@@ -2503,6 +2130,7 @@ static void RequestInputMethodCloseKeyboard(bool isNeedKeyboard, bool keepKeyboa
 {
     if (!isNeedKeyboard && !keepKeyboardFlag) {
 #ifdef IMF_ENABLE
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Notify InputMethod framework close keyboard start.");
         if (MiscServices::InputMethodController::GetInstance()) {
             MiscServices::InputMethodController::GetInstance()->RequestHideInput();
             TLOGI(WmsLogTag::WMS_KEYBOARD, "Notify InputMethod framework close keyboard end.");
@@ -2524,17 +2152,21 @@ void WindowSessionImpl::NotifyUIContentFocusStatus()
             return;
         }
         bool isNeedKeyboard = false;
-        if (auto uiContent = window->GetUIContentSharedPtr()) {
-            // isNeedKeyboard is set by arkui and indicates whether the window needs a keyboard or not.
-            isNeedKeyboard = uiContent->NeedSoftKeyboard();
+        {
+            std::shared_ptr<Ace::UIContent> uiContent = window->GetUIContentSharedPtr();
+            if (uiContent != nullptr) {
+                // isNeedKeyboard is set by arkui and indicates whether the window needs a keyboard or not.
+                isNeedKeyboard = uiContent->NeedSoftKeyboard();
+            }
         }
         // whether keep the keyboard created by other windows, support system window and app subwindow.
-        bool keepKeyboardFlag = window->property_->GetKeepKeyboardFlag();
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, isNeedKeyboard: %{public}d, keepKeyboardFlag: %{public}d",
-            window->GetPersistentId(), isNeedKeyboard, keepKeyboardFlag);
+        bool keepKeyboardFlag = (window->property_) ? window->property_->GetKeepKeyboardFlag() : false;
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "isNeedKeyboard: %{public}d, keepKeyboardFlag: %{public}d",
+            isNeedKeyboard, keepKeyboardFlag);
         RequestInputMethodCloseKeyboard(isNeedKeyboard, keepKeyboardFlag);
     };
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         uiContent->SetOnWindowFocused(task);
     }
 }
@@ -2579,17 +2211,22 @@ void WindowSessionImpl::NotifyWindowAfterUnfocused()
 void WindowSessionImpl::NotifyBeforeDestroy(std::string windowName)
 {
     auto task = [this]() {
-        if (auto uiContent = GetUIContentSharedPtr()) {
-            uiContent->Destroy();
+        {
+            std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+            if (uiContent != nullptr) {
+                uiContent->Destroy();
+            }
         }
         {
             std::unique_lock<std::shared_mutex> lock(uiContentMutex_);
+            isUiContentDestructing_ = true;
             if (uiContent_ != nullptr) {
                 uiContent_ = nullptr;
                 TLOGD(WmsLogTag::WMS_LIFE, "NotifyBeforeDestroy: uiContent destroy success, persistentId:%{public}d",
                     GetPersistentId());
             }
         }
+        isUiContentDestructing_ = false;
     };
     if (handler_) {
         handler_->PostSyncTask(task, "wms:NotifyBeforeDestroy");
@@ -2655,7 +2292,7 @@ void WindowSessionImpl::NotifyAfterPaused()
 WSError WindowSessionImpl::MarkProcessed(int32_t eventId)
 {
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
+        WLOGFE("HostSession is invalid");
         return WSError::WS_DO_NOTHING;
     }
     auto hostSession = GetHostSession();
@@ -2668,7 +2305,7 @@ void WindowSessionImpl::RegisterDialogDeathRecipientListener(const sptr<IDialogD
     TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d register DialogDeathRecipientListener",
         GetWindowName().c_str(), GetPersistentId());
     if (listener == nullptr) {
-        WLOGFE("listener is null");
+        WLOGFE("listener is nullptr");
         return;
     }
     std::lock_guard<std::recursive_mutex> lockListener(dialogDeathRecipientListenerMutex_);
@@ -2677,7 +2314,7 @@ void WindowSessionImpl::RegisterDialogDeathRecipientListener(const sptr<IDialogD
 
 void WindowSessionImpl::UnregisterDialogDeathRecipientListener(const sptr<IDialogDeathRecipientListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d",
+    TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d unregister DialogDeathRecipientListener",
         GetWindowName().c_str(), GetPersistentId());
     std::lock_guard<std::recursive_mutex> lockListener(dialogDeathRecipientListenerMutex_);
     UnregisterListener(dialogDeathRecipientListeners_[GetPersistentId()], listener);
@@ -2685,7 +2322,7 @@ void WindowSessionImpl::UnregisterDialogDeathRecipientListener(const sptr<IDialo
 
 WMError WindowSessionImpl::RegisterDialogTargetTouchListener(const sptr<IDialogTargetTouchListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d",
+    TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d register DialogTargetTouchListener",
         GetWindowName().c_str(), GetPersistentId());
     if (listener == nullptr) {
         WLOGFE("listener is nullptr");
@@ -2697,7 +2334,7 @@ WMError WindowSessionImpl::RegisterDialogTargetTouchListener(const sptr<IDialogT
 
 WMError WindowSessionImpl::UnregisterDialogTargetTouchListener(const sptr<IDialogTargetTouchListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d",
+    TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d unregister DialogTargetTouchListener",
         GetWindowName().c_str(), GetPersistentId());
     std::lock_guard<std::recursive_mutex> lockListener(dialogTargetTouchListenerMutex_);
     return UnregisterListener(dialogTargetTouchListener_[GetPersistentId()], listener);
@@ -2705,14 +2342,14 @@ WMError WindowSessionImpl::UnregisterDialogTargetTouchListener(const sptr<IDialo
 
 WMError WindowSessionImpl::RegisterScreenshotListener(const sptr<IScreenshotListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start register ScreenshotListener");
     std::lock_guard<std::recursive_mutex> lockListener(screenshotListenerMutex_);
     return RegisterListener(screenshotListeners_[GetPersistentId()], listener);
 }
 
 WMError WindowSessionImpl::UnregisterScreenshotListener(const sptr<IScreenshotListener>& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start unregister ScreenshotListener");
     std::lock_guard<std::recursive_mutex> lockListener(screenshotListenerMutex_);
     return UnregisterListener(screenshotListeners_[GetPersistentId()], listener);
 }
@@ -2751,17 +2388,11 @@ EnableIfSame<T, IScreenshotListener, std::vector<sptr<IScreenshotListener>>> Win
 
 WSError WindowSessionImpl::NotifyDestroy()
 {
-    if (WindowHelper::IsDialogWindow(property_->GetWindowType())) {
-        std::lock_guard<std::recursive_mutex> lockListener(dialogDeathRecipientListenerMutex_);
-        auto dialogDeathRecipientListener = GetListeners<IDialogDeathRecipientListener>();
-        for (auto& listener : dialogDeathRecipientListener) {
-            if (listener != nullptr) {
-                listener->OnDialogDeathRecipient();
-            }
-        }
-    } else if (WindowHelper::IsSubWindow(property_->GetWindowType())) {
-        if (property_->GetExtensionFlag() == true && !isUIExtensionAbilityProcess_) {
-            Destroy();
+    std::lock_guard<std::recursive_mutex> lockListener(dialogDeathRecipientListenerMutex_);
+    auto dialogDeathRecipientListener = GetListeners<IDialogDeathRecipientListener>();
+    for (auto& listener : dialogDeathRecipientListener) {
+        if (listener != nullptr) {
+            listener->OnDialogDeathRecipient();
         }
     }
     return WSError::WS_OK;
@@ -2779,7 +2410,7 @@ EnableIfSame<T, IDisplayMoveListener, std::vector<sptr<IDisplayMoveListener>>> W
 
 void WindowSessionImpl::NotifyDisplayMove(DisplayId from, DisplayId to)
 {
-    WLOGFD("from %{public}" PRIu64 " to %{public}" PRIu64, from, to);
+    WLOGFD("Notify display move from %{public}" PRIu64 " to %{public}" PRIu64, from, to);
     std::lock_guard<std::mutex> lockListener(displayMoveListenerMutex_);
     auto displayMoveListeners = GetListeners<IDisplayMoveListener>();
     for (auto& listener : displayMoveListeners) {
@@ -2791,7 +2422,7 @@ void WindowSessionImpl::NotifyDisplayMove(DisplayId from, DisplayId to)
 
 WSError WindowSessionImpl::NotifyCloseExistPipWindow()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "WindowSessionImpl::NotifyCloseExistPipWindow");
     auto task = []() {
         PictureInPictureManager::DoClose(true, true);
     };
@@ -2802,7 +2433,8 @@ WSError WindowSessionImpl::NotifyCloseExistPipWindow()
 void WindowSessionImpl::NotifyTouchDialogTarget(int32_t posX, int32_t posY)
 {
     TLOGI(WmsLogTag::WMS_DIALOG, "window %{public}s id %{public}d", GetWindowName().c_str(), GetPersistentId());
-    if (auto hostSession = GetHostSession()) {
+    auto hostSession = GetHostSession();
+    if (hostSession != nullptr) {
         hostSession->ProcessPointDownSession(posX, posY);
     }
     std::lock_guard<std::recursive_mutex> lockListener(dialogTargetTouchListenerMutex_);
@@ -2825,7 +2457,6 @@ void WindowSessionImpl::NotifyScreenshot()
     }
 }
 
-/** @note @window.layout */
 void WindowSessionImpl::NotifySizeChange(Rect rect, WindowSizeChangeReason reason)
 {
     {
@@ -2850,7 +2481,7 @@ void WindowSessionImpl::NotifySizeChange(Rect rect, WindowSizeChangeReason reaso
 
 void WindowSessionImpl::NotifySubWindowClose(bool& terminateCloseProcess)
 {
-    WLOGFD("in");
+    WLOGFD("WindowSessionImpl::NotifySubWindowClose");
     std::lock_guard<std::mutex> lockListener(subWindowCloseListenersMutex_);
     auto subWindowCloseListeners = GetListeners<ISubWindowCloseListener>();
     if (subWindowCloseListeners != nullptr) {
@@ -2858,39 +2489,17 @@ void WindowSessionImpl::NotifySubWindowClose(bool& terminateCloseProcess)
     }
 }
 
-WMError WindowSessionImpl::NotifyMainWindowClose(bool& terminateCloseProcess)
-{
-    std::lock_guard<std::mutex> lockListener(mainWindowCloseListenersMutex_);
-    auto mainWindowCloseListener = GetListeners<IMainWindowCloseListener>();
-    if (mainWindowCloseListener != nullptr) {
-        mainWindowCloseListener->OnMainWindowClose(terminateCloseProcess);
-        return WMError::WM_OK;
-    }
-    return WMError::WM_ERROR_NULLPTR;
-}
-
-void WindowSessionImpl::NotifySwitchFreeMultiWindow(bool enable)
-{
-    std::lock_guard<std::mutex> lockListener(switchFreeMultiWindowListenerMutex_);
-    auto switchFreeMultiWindowListeners = GetListeners<ISwitchFreeMultiWindowListener>();
-    for (auto& listener : switchFreeMultiWindowListeners) {
-        if (listener != nullptr) {
-            listener->OnSwitchFreeMultiWindow(enable);
-        }
-    }
-}
-
 WMError WindowSessionImpl::RegisterAvoidAreaChangeListener(sptr<IAvoidAreaChangedListener>& listener)
 {
+    bool isUpdate = false;
+    WMError ret = WMError::WM_OK;
     auto persistentId = GetPersistentId();
-    TLOGI(WmsLogTag::WMS_IMMS, "Start, id:%{public}d", persistentId);
+    TLOGI(WmsLogTag::WMS_IMMS, "Start register avoidAreaChange listener, id:%{public}d", persistentId);
     if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "listener is null");
+        TLOGE(WmsLogTag::WMS_IMMS, "listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
 
-    WMError ret = WMError::WM_OK;
-    bool isUpdate = false;
     {
         std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
         ret = RegisterListener(avoidAreaChangeListeners_[persistentId], listener);
@@ -2909,15 +2518,15 @@ WMError WindowSessionImpl::RegisterAvoidAreaChangeListener(sptr<IAvoidAreaChange
 
 WMError WindowSessionImpl::UnregisterAvoidAreaChangeListener(sptr<IAvoidAreaChangedListener>& listener)
 {
+    bool isUpdate = false;
+    WMError ret = WMError::WM_OK;
     auto persistentId = GetPersistentId();
-    TLOGI(WmsLogTag::WMS_IMMS, "Start, id:%{public}d", persistentId);
+    TLOGI(WmsLogTag::WMS_IMMS, "Start unregister avoidAreaChange listener, id:%{public}d", persistentId);
     if (listener == nullptr) {
-        WLOGFE("listener is null");
+        WLOGFE("listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
 
-    WMError ret = WMError::WM_OK;
-    bool isUpdate = false;
     {
         std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
         ret = UnregisterListener(avoidAreaChangeListeners_[persistentId], listener);
@@ -2937,7 +2546,7 @@ WMError WindowSessionImpl::UnregisterAvoidAreaChangeListener(sptr<IAvoidAreaChan
 WMError WindowSessionImpl::RegisterExtensionAvoidAreaChangeListener(sptr<IAvoidAreaChangedListener>& listener)
 {
     auto persistentId = GetPersistentId();
-    WLOGFI("Start, id:%{public}d", persistentId);
+    WLOGI("Start register extension avoidAreaChange listener, id:%{public}d", persistentId);
     std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
     return RegisterListener(avoidAreaChangeListeners_[persistentId], listener);
 }
@@ -2945,7 +2554,7 @@ WMError WindowSessionImpl::RegisterExtensionAvoidAreaChangeListener(sptr<IAvoidA
 WMError WindowSessionImpl::UnregisterExtensionAvoidAreaChangeListener(sptr<IAvoidAreaChangedListener>& listener)
 {
     auto persistentId = GetPersistentId();
-    WLOGFI("Start, id:%{public}d", persistentId);
+    WLOGI("Start unregister extension avoidAreaChange listener, id:%{public}d", persistentId);
     std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
     return UnregisterListener(avoidAreaChangeListeners_[persistentId], listener);
 }
@@ -2964,8 +2573,11 @@ EnableIfSame<T, IAvoidAreaChangedListener,
 void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)
 {
     TLOGI(WmsLogTag::WMS_IMMS,
-          "window [%{public}d, %{public}s] type %{public}d area %{public}s",
-          GetPersistentId(), GetWindowName().c_str(), type, avoidArea->ToString().c_str());
+          "id: %{public}d, type: %{public}d, "
+          "top %{public}s, bottom %{public}s, left %{public}s, right %{public}s",
+          GetPersistentId(), type,
+          avoidArea->topRect_.ToString().c_str(), avoidArea->bottomRect_.ToString().c_str(),
+          avoidArea->leftRect_.ToString().c_str(), avoidArea->rightRect_.ToString().c_str());
     std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
     auto avoidAreaChangeListeners = GetListeners<IAvoidAreaChangedListener>();
     for (auto& listener : avoidAreaChangeListeners) {
@@ -2988,7 +2600,6 @@ WSErrorCode WindowSessionImpl::NotifyTransferComponentDataSync(const AAFwk::Want
 
 WSError WindowSessionImpl::UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)
 {
-    UpdateViewportConfig(GetRect(), WindowSizeChangeReason::UNDEFINED, nullptr, nullptr, {{type, *avoidArea}});
     NotifyAvoidAreaChange(avoidArea, type);
     return WSError::WS_OK;
 }
@@ -3019,10 +2630,10 @@ WMError WindowSessionImpl::RegisterTouchOutsideListener(const sptr<ITouchOutside
     bool isUpdate = false;
     WMError ret = WMError::WM_OK;
     auto persistentId = GetPersistentId();
-    TLOGI(WmsLogTag::WMS_EVENT, "Start, window: name=%{public}s, id=%{public}u",
+    TLOGI(WmsLogTag::WMS_EVENT, "Start register touchOutside listener, window: name=%{public}s, id=%{public}u",
         GetWindowName().c_str(), GetPersistentId());
     if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_EVENT, "listener is null");
+        TLOGE(WmsLogTag::WMS_EVENT, "listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
 
@@ -3030,7 +2641,7 @@ WMError WindowSessionImpl::RegisterTouchOutsideListener(const sptr<ITouchOutside
         std::lock_guard<std::recursive_mutex> lockListener(touchOutsideListenerMutex_);
         ret = RegisterListener(touchOutsideListeners_[persistentId], listener);
         if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_EVENT, "fail, ret:%{public}u", ret);
+            TLOGE(WmsLogTag::WMS_EVENT, "Register touchOutside listener fail, ret:%{public}u", ret);
             return ret;
         }
         if (touchOutsideListeners_[persistentId].size() == 1) {
@@ -3048,10 +2659,10 @@ WMError WindowSessionImpl::UnregisterTouchOutsideListener(const sptr<ITouchOutsi
     bool isUpdate = false;
     WMError ret = WMError::WM_OK;
     auto persistentId = GetPersistentId();
-    TLOGI(WmsLogTag::WMS_EVENT, "Start, window: name=%{public}s, id=%{public}u",
+    TLOGI(WmsLogTag::WMS_EVENT, "Start unregister touchOutside listener, window: name=%{public}s, id=%{public}u",
         GetWindowName().c_str(), GetPersistentId());
     if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_EVENT, "listener is null");
+        TLOGE(WmsLogTag::WMS_EVENT, "listener is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
 
@@ -3059,7 +2670,7 @@ WMError WindowSessionImpl::UnregisterTouchOutsideListener(const sptr<ITouchOutsi
         std::lock_guard<std::recursive_mutex> lockListener(touchOutsideListenerMutex_);
         ret = UnregisterListener(touchOutsideListeners_[persistentId], listener);
         if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_EVENT, "fail, ret:%{public}u", ret);
+            TLOGE(WmsLogTag::WMS_EVENT, "Unregister touchOutside listener fail, ret:%{public}u", ret);
             return ret;
         }
         if (touchOutsideListeners_[persistentId].empty()) {
@@ -3084,7 +2695,7 @@ EnableIfSame<T, ITouchOutsideListener, std::vector<sptr<ITouchOutsideListener>>>
 
 WSError WindowSessionImpl::NotifyTouchOutside()
 {
-    TLOGD(WmsLogTag::WMS_EVENT, "window: name=%{public}s, id=%{public}u",
+    TLOGI(WmsLogTag::WMS_EVENT, "Notify touch outside, window: name=%{public}s, id=%{public}u",
         GetWindowName().c_str(), GetPersistentId());
     std::lock_guard<std::recursive_mutex> lockListener(touchOutsideListenerMutex_);
     auto touchOutsideListeners = GetListeners<ITouchOutsideListener>();
@@ -3099,7 +2710,7 @@ WSError WindowSessionImpl::NotifyTouchOutside()
 WMError WindowSessionImpl::RegisterWindowVisibilityChangeListener(const IWindowVisibilityListenerSptr& listener)
 {
     auto persistentId = GetPersistentId();
-    WLOGFD("Start, persistentId=%{public}d.", persistentId);
+    WLOGFD("Start to register window visibility change listener, persistentId=%{public}d.", persistentId);
     WMError ret = WMError::WM_OK;
     bool isFirstRegister = false;
     {
@@ -3120,7 +2731,7 @@ WMError WindowSessionImpl::RegisterWindowVisibilityChangeListener(const IWindowV
 WMError WindowSessionImpl::UnregisterWindowVisibilityChangeListener(const IWindowVisibilityListenerSptr& listener)
 {
     auto persistentId = GetPersistentId();
-    WLOGFD("Start, persistentId=%{public}d.", persistentId);
+    WLOGFD("Start to unregister window visibility change listener, persistentId=%{public}d.", persistentId);
     WMError ret = WMError::WM_OK;
     bool isLastUnregister = false;
     {
@@ -3140,11 +2751,11 @@ WMError WindowSessionImpl::UnregisterWindowVisibilityChangeListener(const IWindo
 
 WMError WindowSessionImpl::RegisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start to register window no interaction listener.");
     std::lock_guard<std::recursive_mutex> lockListener(windowNoInteractionListenerMutex_);
     WMError ret = RegisterListener(windowNoInteractionListeners_[GetPersistentId()], listener);
     if (ret != WMError::WM_OK) {
-        WLOGFE("register failed.");
+        WLOGFE("register no interaction listener failed.");
     } else {
         SubmitNoInteractionMonitorTask(this->lastInteractionEventId_.load(), listener);
     }
@@ -3153,7 +2764,7 @@ WMError WindowSessionImpl::RegisterWindowNoInteractionListener(const IWindowNoIn
 
 WMError WindowSessionImpl::UnregisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener)
 {
-    WLOGFD("in");
+    WLOGFD("Start to unregister window no interaction listener.");
     std::lock_guard<std::recursive_mutex> lockListener(windowNoInteractionListenerMutex_);
     WMError ret = UnregisterListener(windowNoInteractionListeners_[GetPersistentId()], listener);
     if (windowNoInteractionListeners_[GetPersistentId()].empty()) {
@@ -3184,7 +2795,7 @@ EnableIfSame<T, IWindowNoInteractionListener, std::vector<IWindowNoInteractionLi
 
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)
 {
-    WLOGFD("window: name=%{public}s, id=%{public}u, isVisible:%{public}d",
+    WLOGFD("Notify window visibility Change, window: name=%{public}s, id=%{public}u, isVisible:%{public}d",
         GetWindowName().c_str(), GetPersistentId(), isVisible);
     std::lock_guard<std::recursive_mutex> lockListener(windowVisibilityChangeListenerMutex_);
     auto windowVisibilityListeners = GetListeners<IWindowVisibilityChangedListener>();
@@ -3199,10 +2810,10 @@ WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)
 WSError WindowSessionImpl::NotifyNoInteractionTimeout(const IWindowNoInteractionListenerSptr& listener)
 {
     if (listener == nullptr) {
-        WLOGFE("invalid listener");
+        WLOGFE("invalid listener: nullptr");
         return WSError::WS_ERROR_NULLPTR;
     }
-    WLOGFD("name=%{public}s, id=%{public}u, timeout=%{public}" PRId64,
+    WLOGFD("Notify window no interaction timeout, window: name=%{public}s, id=%{public}u, timeout=%{public}" PRId64,
         GetWindowName().c_str(), GetPersistentId(), listener->GetTimeout());
 
     listener->OnWindowNoInteractionCallback();
@@ -3225,7 +2836,7 @@ void WindowSessionImpl::NotifyPointerEvent(const std::shared_ptr<MMI::PointerEve
         WLOGFD("Transfer pointer event to inputEventConsumer");
         if (pointerEvent->GetPointerAction() != MMI::PointerEvent::POINTER_ACTION_MOVE) {
             TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW,
-                "Transfer to inputEventConsumer InputTracking id:%{public}d",
+                "Transfer pointer event to inputEventConsumer InputTracking id:%{public}d",
                 pointerEvent->GetId());
         }
         if (!(inputEventConsumer->OnInputEvent(pointerEvent))) {
@@ -3234,19 +2845,18 @@ void WindowSessionImpl::NotifyPointerEvent(const std::shared_ptr<MMI::PointerEve
         return;
     }
 
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         if (pointerEvent->GetPointerAction() != MMI::PointerEvent::POINTER_ACTION_MOVE) {
             TLOGI(WmsLogTag::WMS_EVENT, "Input id:%{public}d",
                 pointerEvent->GetId());
         }
-        if (!uiContent->ProcessPointerEvent(pointerEvent)) {
-            TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "UI content dose not consume");
+        if (!(uiContent->ProcessPointerEvent(pointerEvent))) {
+            TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "UI content dose not consume this pointer event");
             pointerEvent->MarkProcessed();
         }
     } else {
-        if (pointerEvent->GetPointerAction() != MMI::PointerEvent::POINTER_ACTION_MOVE) {
-            TLOGW(WmsLogTag::WMS_INPUT_KEY_FLOW, "pointerEvent not consumed, windowId:%{public}u", GetWindowId());
-        }
+        TLOGW(WmsLogTag::WMS_INPUT_KEY_FLOW, "pointerEvent is not consumed, windowId: %{public}u", GetWindowId());
         pointerEvent->MarkProcessed();
     }
 }
@@ -3290,7 +2900,7 @@ void WindowSessionImpl::DispatchKeyEventCallback(const std::shared_ptr<MMI::KeyE
     int32_t keyCode = keyEvent->GetKeyCode();
     int32_t keyAction = keyEvent->GetKeyAction();
     if (keyCode == MMI::KeyEvent::KEYCODE_BACK && keyAction == MMI::KeyEvent::KEY_ACTION_UP) {
-        WLOGFI("event consumed by back");
+        WLOGFI("input event is consumed by back, return");
         if (inputEventConsumer != nullptr) {
             WLOGFD("Transfer key event to inputEventConsumer");
             if (inputEventConsumer->OnInputEvent(keyEvent)) {
@@ -3313,7 +2923,8 @@ void WindowSessionImpl::DispatchKeyEventCallback(const std::shared_ptr<MMI::KeyE
         return;
     }
 
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent) {
         if (FilterKeyEvent(keyEvent)) return;
         isConsumed = uiContent->ProcessKeyEvent(keyEvent);
         if (!isConsumed && keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ESCAPE &&
@@ -3334,7 +2945,7 @@ void WindowSessionImpl::DispatchKeyEventCallback(const std::shared_ptr<MMI::KeyE
 
 WSError WindowSessionImpl::HandleBackEvent()
 {
-    TLOGI(WmsLogTag::WMS_EVENT, "in");
+    TLOGI(WmsLogTag::WMS_EVENT, "called");
     bool isConsumed = false;
     std::shared_ptr<IInputEventConsumer> inputEventConsumer;
     {
@@ -3352,7 +2963,8 @@ WSError WindowSessionImpl::HandleBackEvent()
         backKeyEvent->SetKeyAction(MMI::KeyEvent::KEY_ACTION_UP);
         isConsumed = inputEventConsumer->OnInputEvent(backKeyEvent);
     } else {
-        if (auto uiContent = GetUIContentSharedPtr()) {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent != nullptr) {
             WLOGFD("Transfer back event to uiContent");
             isConsumed = uiContent->ProcessBackPressed();
         } else {
@@ -3437,15 +3049,20 @@ bool WindowSessionImpl::IsKeyboardEvent(const std::shared_ptr<MMI::KeyEvent>& ke
     bool isKeyFN = (keyCode == MMI::KeyEvent::KEYCODE_FN);
     bool isKeyBack = (keyCode == MMI::KeyEvent::KEYCODE_BACK);
     bool isKeyboard = (keyCode >= MMI::KeyEvent::KEYCODE_0 && keyCode <= MMI::KeyEvent::KEYCODE_NUMPAD_RIGHT_PAREN);
-    bool isKeySound = (keyCode == MMI::KeyEvent::KEYCODE_SOUND);
-    TLOGD(WmsLogTag::WMS_EVENT, "isKeyFN:%{public}d, isKeyboard:%{public}d", isKeyFN, isKeyboard);
-    return (isKeyFN || isKeyboard || isKeyBack || isKeySound);
+    WLOGD("isKeyFN: %{public}d, isKeyboard: %{public}d", isKeyFN, isKeyboard);
+    return (isKeyFN || isKeyboard || isKeyBack);
 }
 
 void WindowSessionImpl::RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (state_ == WindowState::STATE_DESTROYED) {
+        WLOGFE("Receive vsync request failed, window is destroyed");
+        return;
+    }
+
     if (vsyncStation_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+        TLOGE(WmsLogTag::WMS_MAIN, "Receive vsync request failed, vsyncStation is nullptr");
         return;
     }
     vsyncStation_->RequestVsync(vsyncCallback);
@@ -3453,8 +3070,9 @@ void WindowSessionImpl::RequestVsync(const std::shared_ptr<VsyncCallback>& vsync
 
 int64_t WindowSessionImpl::GetVSyncPeriod()
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+        TLOGE(WmsLogTag::WMS_MAIN, "Get vsync period failed, vsyncStation is nullptr");
         return 0;
     }
     return vsyncStation_->GetVSyncPeriod();
@@ -3462,8 +3080,9 @@ int64_t WindowSessionImpl::GetVSyncPeriod()
 
 void WindowSessionImpl::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+        TLOGE(WmsLogTag::WMS_MAIN, "FlushFrameRate failed, vsyncStation is nullptr");
         return;
     }
     vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
@@ -3510,7 +3129,7 @@ WMError WindowSessionImpl::SetBackgroundColor(const std::string& color)
     }
     uint32_t colorValue;
     if (ColorParser::Parse(color, colorValue)) {
-        TLOGD(WmsLogTag::DEFAULT, "window: %{public}s, value: [%{public}s, %{public}u]",
+        TLOGD(WmsLogTag::DEFAULT, "SetBackgroundColor: window: %{public}s, value: [%{public}s, %{public}u]",
             GetWindowName().c_str(), color.c_str(), colorValue);
         return SetBackgroundColor(colorValue);
     }
@@ -3535,12 +3154,13 @@ WMError WindowSessionImpl::SetBackgroundColor(uint32_t color)
         auto& reportInstance = SingletonContainer::Get<WindowInfoReporter>();
         reportInstance.ReportZeroOpacityInfoImmediately(bundleName, abilityName);
     }
-
-    if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SetBackgroundColor(color);
-        return WMError::WM_OK;
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent != nullptr) {
+            uiContent->SetBackgroundColor(color);
+            return WMError::WM_OK;
+        }
     }
-
     if (aceAbilityHandler_ != nullptr) {
         aceAbilityHandler_->SetBackgroundColor(color);
         return WMError::WM_OK;
@@ -3577,10 +3197,13 @@ std::vector<sptr<Window>> WindowSessionImpl::GetSubWindow(int parentId)
 
 uint32_t WindowSessionImpl::GetBackgroundColor() const
 {
-    if (auto uiContent = GetUIContentSharedPtr()) {
-        return uiContent->GetBackgroundColor();
+    {
+        std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+        if (uiContent != nullptr) {
+            return uiContent->GetBackgroundColor();
+        }
     }
-    WLOGD("uiContent is null, windowId: %{public}u, use FA mode", GetWindowId());
+    WLOGD("uiContent is nullptr, windowId: %{public}u, use FA mode", GetWindowId());
     if (aceAbilityHandler_ != nullptr) {
         return aceAbilityHandler_->GetBackgroundColor();
     }
@@ -3596,10 +3219,13 @@ WMError WindowSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
 WMError WindowSessionImpl::SetWindowGravity(WindowGravity gravity, uint32_t percent)
 {
     auto sessionGravity = static_cast<SessionGravity>(gravity);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "%{public}u, percent: %{public}u", sessionGravity, percent);
-    property_->SetKeyboardSessionGravity(sessionGravity, percent);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Set window gravity: %{public}u, percent: %{public}u", sessionGravity, percent);
+    if (property_ != nullptr) {
+        property_->SetKeyboardSessionGravity(sessionGravity, percent);
+    }
 
-    if (auto hostSession = GetHostSession()) {
+    auto hostSession = GetHostSession();
+    if (hostSession != nullptr) {
         return static_cast<WMError>(hostSession->SetKeyboardSessionGravity(
             static_cast<SessionGravity>(gravity), percent));
     }
@@ -3626,9 +3252,9 @@ void WindowSessionImpl::NotifyOccupiedAreaChangeInfoInner(sptr<OccupiedAreaChang
                   WindowHelper::IsMainWindow(GetType())) ||
                  (WindowHelper::IsSubWindow(GetType()) && FindWindowById(GetParentId()) != nullptr &&
                   FindWindowById(GetParentId())->GetMode() == WindowMode::WINDOW_MODE_FLOATING)) &&
-                (windowSystemConfig_.IsPhoneWindow() ||
-                 (windowSystemConfig_.IsPadWindow() && !IsFreeMultiWindowMode()))) {
-                sptr<OccupiedAreaChangeInfo> occupiedAreaChangeInfo = sptr<OccupiedAreaChangeInfo>::MakeSptr();
+                (windowSystemConfig_.uiType_ == "phone" ||
+                 (windowSystemConfig_.uiType_ == "pad" && !IsFreeMultiWindowMode()))) {
+                sptr<OccupiedAreaChangeInfo> occupiedAreaChangeInfo = new OccupiedAreaChangeInfo();
                 listener->OnSizeChange(occupiedAreaChangeInfo);
                 continue;
             }
@@ -3640,11 +3266,11 @@ void WindowSessionImpl::NotifyOccupiedAreaChangeInfoInner(sptr<OccupiedAreaChang
 void WindowSessionImpl::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo> info,
                                                      const std::shared_ptr<RSTransaction>& rsTransaction)
 {
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "transaction: %{public}d, safeHeight: %{public}u"
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "hasRSTransaction: %{public}d, safeHeight: %{public}u"
         ", occupied rect: x %{public}u, y %{public}u, w %{public}u, h %{public}u", rsTransaction != nullptr,
         info->safeHeight_, info->rect_.posX_, info->rect_.posY_, info->rect_.width_, info->rect_.height_);
     if (handler_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "handler is nullptr");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "handler_ is nullptr, notify occupied area change info failed");
         return;
     }
     auto task = [weak = wptr(this), info, rsTransaction]() {
@@ -3672,7 +3298,7 @@ KeyboardAnimationConfig WindowSessionImpl::GetKeyboardAnimationConfig()
 
 void WindowSessionImpl::DumpSessionElementInfo(const std::vector<std::string>& params)
 {
-    WLOGFD("in");
+    WLOGFD("DumpSessionElementInfo");
 }
 
 WSError WindowSessionImpl::UpdateMaximizeMode(MaximizeMode mode)
@@ -3688,12 +3314,12 @@ WMError WindowSessionImpl::TransferAccessibilityEvent(const Accessibility::Acces
 
 void WindowSessionImpl::NotifySessionForeground(uint32_t reason, bool withAnimation)
 {
-    WLOGFD("in");
+    WLOGFD("NotifySessionForeground");
 }
 
 void WindowSessionImpl::NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits)
 {
-    WLOGFD("in");
+    WLOGFD("NotifySessionBackground");
 }
 
 WSError WindowSessionImpl::UpdateTitleInTargetPos(bool isShow, int32_t height)
@@ -3714,7 +3340,7 @@ WSError WindowSessionImpl::NotifyDialogStateChange(bool isForeground)
 void WindowSessionImpl::UpdatePiPRect(const Rect& rect, WindowSizeChangeReason reason)
 {
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
+        TLOGE(WmsLogTag::WMS_PIP, "HostSession is invalid");
         return;
     }
     auto hostSession = GetHostSession();
@@ -3733,17 +3359,6 @@ void WindowSessionImpl::UpdatePiPControlStatus(PiPControlType controlType, PiPCo
     CHECK_HOST_SESSION_RETURN_IF_NULL(hostSession);
     hostSession->UpdatePiPControlStatus(static_cast<WsPiPControlType>(controlType),
         static_cast<WsPiPControlStatus>(status));
-}
-
-void WindowSessionImpl::SetAutoStartPiP(bool isAutoStart)
-{
-    if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_PIP, "session is invalid");
-        return;
-    }
-    if (auto hostSession = GetHostSession()) {
-        hostSession->SetAutoStartPiP(isAutoStart);
-    }
 }
 
 WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)
@@ -3766,11 +3381,10 @@ WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)
     return windowStatus;
 }
 
-/** @note @window.layout */
 void WindowSessionImpl::NotifyWindowStatusChange(WindowMode mode)
 {
+    TLOGI(WmsLogTag::WMS_EVENT, "WindowMode: %{public}d", mode);
     auto windowStatus = GetWindowStatusInner(mode);
-    TLOGD(WmsLogTag::WMS_LAYOUT, "WindowMode: %{public}d, windowStatus: %{public}d", mode, windowStatus);
     std::lock_guard<std::recursive_mutex> lockListener(windowStatusChangeListenerMutex_);
     auto windowStatusChangeListeners = GetListeners<IWindowStatusChangeListener>();
     for (auto& listener : windowStatusChangeListeners) {
@@ -3782,8 +3396,9 @@ void WindowSessionImpl::NotifyWindowStatusChange(WindowMode mode)
 
 void WindowSessionImpl::NotifyTransformChange(const Transform& transform)
 {
-    WLOGFI("in");
-    if (auto uiContent = GetUIContentSharedPtr()) {
+    WLOGFI("NotifyWindowStatusChange");
+    std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
+    if (uiContent != nullptr) {
         uiContent->UpdateTransform(transform);
     }
 }
@@ -3835,22 +3450,9 @@ bool WindowSessionImpl::IsUserOrientation(Orientation orientation) const
     return false;
 }
 
-bool WindowSessionImpl::IsVerticalOrientation(Orientation orientation) const
-{
-    if (orientation == Orientation::VERTICAL ||
-        orientation == Orientation::REVERSE_VERTICAL ||
-        orientation == Orientation::SENSOR_VERTICAL ||
-        orientation == Orientation::AUTO_ROTATION_PORTRAIT_RESTRICTED ||
-        orientation == Orientation::USER_ROTATION_PORTRAIT ||
-        orientation == Orientation::USER_ROTATION_PORTRAIT_INVERTED) {
-        return true;
-    }
-    return false;
-}
-
 WMError WindowSessionImpl::GetCallingWindowWindowStatus(WindowStatus& windowStatus) const
 {
-    TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -3860,6 +3462,7 @@ WMError WindowSessionImpl::GetCallingWindowWindowStatus(WindowStatus& windowStat
 
 WMError WindowSessionImpl::GetCallingWindowRect(Rect& rect) const
 {
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Get CallingWindow Rect");
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -3869,8 +3472,9 @@ WMError WindowSessionImpl::GetCallingWindowRect(Rect& rect) const
 
 void WindowSessionImpl::SetUiDvsyncSwitch(bool dvsyncSwitch)
 {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (vsyncStation_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_MAIN, "vsyncStation is null");
+        TLOGE(WmsLogTag::WMS_MAIN, "vsyncStation is nullptr");
         return;
     }
     vsyncStation_->SetUiDvsyncSwitch(dvsyncSwitch);
@@ -3906,86 +3510,10 @@ void WindowSessionImpl::SetFrameLayoutCallbackEnable(bool enable)
 
 void WindowSessionImpl::UpdateFrameLayoutCallbackIfNeeded(WindowSizeChangeReason wmReason)
 {
-    bool isDragInPcmode = IsFreeMultiWindowMode() && (wmReason == WindowSizeChangeReason::DRAG_END);
     if (wmReason == WindowSizeChangeReason::FULL_TO_SPLIT || wmReason == WindowSizeChangeReason::SPLIT_TO_FULL ||
-        wmReason == WindowSizeChangeReason::FULL_TO_FLOATING || wmReason == WindowSizeChangeReason::FLOATING_TO_FULL ||
-        isDragInPcmode) {
+        wmReason == WindowSizeChangeReason::FULL_TO_FLOATING || wmReason == WindowSizeChangeReason::FLOATING_TO_FULL) {
         TLOGI(WmsLogTag::WMS_MULTI_WINDOW, "enable framelayoutfinish callback reason:%{public}u", wmReason);
         SetFrameLayoutCallbackEnable(true);
-    }
-}
-
-WMError WindowSessionImpl::SetContinueState(int32_t continueState)
-{
-    if (continueState > ContinueState::CONTINUESTATE_MAX || continueState < ContinueState::CONTINUESTATE_UNKNOWN) {
-        TLOGE(WmsLogTag::WMS_MAIN, "continueState is invalid: %{public}d", continueState);
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-    property_->EditSessionInfo().continueState = static_cast<ContinueState>(continueState);
-    return WMError::WM_OK;
-}
-
-void WindowSessionImpl::SetUIContentComplete()
-{
-    bool setUIContentCompleted = false;
-    if (setUIContentCompleted_.compare_exchange_strong(setUIContentCompleted, true)) {
-        TLOGI(WmsLogTag::WMS_LIFE, "Id=%{public}d", GetPersistentId());
-        handler_->RemoveTask(SET_UICONTENT_TIMEOUT_LISTENER_TASK_NAME + std::to_string(GetPersistentId()));
-    } else {
-        TLOGI(WmsLogTag::WMS_LIFE, "already SetUIContent");
-    }
-}
-
-void WindowSessionImpl::AddSetUIContentTimeoutCheck()
-{
-    auto task = [weakThis = wptr(this)] {
-        auto window = weakThis.promote();
-        if (window == nullptr) {
-            TLOGI(WmsLogTag::WMS_LIFE, "window is nullptr");
-            return;
-        }
-
-        if (window->setUIContentCompleted_.load()) {
-            TLOGI(WmsLogTag::WMS_LIFE, "already SetUIContent");
-            return;
-        }
-
-        TLOGI(WmsLogTag::WMS_LIFE, "SetUIContent timeout, persistentId=%{public}d", window->GetPersistentId());
-        std::ostringstream oss;
-        oss << "SetUIContent timeout uid: " << getuid();
-        oss << ", windowName: " << window->GetWindowName();
-        if (window->context_) {
-            oss << ", bundleName: " << window->context_->GetBundleName();
-        }
-        SingletonContainer::Get<WindowInfoReporter>().ReportWindowException(
-            static_cast<int32_t>(WindowDFXHelperType::WINDOW_TRANSPARENT_CHECK), getpid(), oss.str());
-
-        if (WindowHelper::IsUIExtensionWindow(window->GetType())) {
-            window->NotifyExtensionTimeout(TimeoutErrorCode::SET_UICONTENT_TIMEOUT);
-        }
-    };
-    handler_->PostTask(task, SET_UICONTENT_TIMEOUT_LISTENER_TASK_NAME + std::to_string(GetPersistentId()),
-        SET_UICONTENT_TIMEOUT_TIME_MS, AppExecFwk::EventQueue::Priority::HIGH);
-}
-
-void WindowSessionImpl::NotifySetUIContentComplete()
-{
-    if (WindowHelper::IsMainWindow(GetType())) { // main window
-        SetUIContentComplete();
-    } else if (WindowHelper::IsSubWindow(GetType()) ||
-               WindowHelper::IsSystemWindow(GetType())) { // sub window or system window
-        // created by UIExtension
-        auto extWindow = FindExtensionWindowWithContext();
-        if (extWindow != nullptr) {
-            extWindow->SetUIContentComplete();
-            return;
-        }
-
-        // created by main window
-        auto mainWindow = FindMainWindowWithContext();
-        if (mainWindow != nullptr) {
-            mainWindow->SetUIContentComplete();
-        }
     }
 }
 } // namespace Rosen

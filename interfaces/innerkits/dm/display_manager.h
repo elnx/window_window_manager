@@ -18,7 +18,6 @@
 
 #include <vector>
 #include <mutex>
-#include <ipc_skeleton.h>
 #include <pixel_map.h>
 #include <set>
 
@@ -180,7 +179,7 @@ public:
      *
      * @return Default display id.
      */
-    sptr<Display> GetDefaultDisplaySync(bool isFromNapi = false);
+    sptr<Display> GetDefaultDisplaySync();
 
     /**
      * @brief Get the display object by id.
@@ -277,23 +276,6 @@ public:
     bool SuspendEnd();
 
     /**
-     * @brief Get id of internal screen.
-     *
-     * @return Internal screen id.
-     */
-    ScreenId GetInternalScreenId();
-
-    /**
-     * @brief Set the screen power state by screen id.
-     *
-     * @param screenId Screen id.
-     * @param state Screen power state.
-     * @param reason Reason for power state change.
-     * @return True means set success, false means set failed.
-     */
-    bool SetScreenPowerById(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason);
-
-    /**
      * @brief Set the Display State object
      *
      * @param state State of display.
@@ -309,14 +291,6 @@ public:
      * @return State of display.
      */
     DisplayState GetDisplayState(DisplayId displayId);
-
-    /**
-     * @brief Try to cancel screenoff action before display power off.
-     *
-     * @return True means cancel screenoff action success.
-     * @return False means cancel screenoff action failed.
-     */
-    bool TryToCancelScreenOff();
 
     /**
      * @brief Set the brightness level of the target screen.
@@ -595,17 +569,6 @@ public:
     DMError SetFoldDisplayModeFromJs(const FoldDisplayMode mode);
 
     /**
-     * @brief Set display scale.
-     *
-     * @param screenId screenId used in DisplayManager.
-     * @param scaleX screen scale in x axis.
-     * @param scaleY screen scale in y axis.
-     * @param pivotX screen scale pivot in x axis.
-     * @param pivotY screen scale pivot in y axis.
-     */
-    void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY);
-
-    /**
      * @brief Locked fold status.
      *
      * @param mode locked fold status is locked.
@@ -638,21 +601,6 @@ public:
     bool ConvertScreenIdToRsScreenId(ScreenId screenId, ScreenId& rsScreenId);
 
     /**
-     * @brief Set virtual screen black list to RS.
-     *
-     * @param screenId ScreenId used in virtual screen.
-     * @param windowIdList The windowId list to shield on cast screen.
-    */
-    void SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList);
-
-    /**
-     * @brief When casting the screen, the display not be skipped after the physical screen is turned off.
-     *
-     * @param screenId ScreenId used in virtual screen.
-    */
-    void DisablePowerOffRenderControl(ScreenId screenId);
-
-    /**
      * @brief get to freeze status with specified pid list
      *
      * @param pidList Indicates the calling pid
@@ -669,6 +617,21 @@ public:
     DMError ResetAllFreezeStatus();
 
     /**
+     * @brief Set virtual screen black list to RS.
+     *
+     * @param screenId ScreenId used in virtual screen.
+     * @param windowIdList The windowId list to shield on cast screen.
+    */
+    void SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList);
+
+    /**
+     * @brief When casting the screen, the display not be skipped after the physical screen is turned off.
+     *
+     * @param screenId ScreenId used in virtual screen.
+    */
+    void DisablePowerOffRenderControl(ScreenId screenId);
+    
+    /**
      * @brief get all display physical resolution
      *
      * @return all physical resolution
@@ -684,30 +647,10 @@ public:
 
     constexpr static int32_t MAX_RESOLUTION_SIZE_SCREENSHOT = 3840; // max resolution, 4K
 
-    /**
-     * @brief Add displayId for current ability through Ability Management.
-     *
-     * @param displayId Identifier of the current display.
-     * @param abilityToken Token of the ability.
-     */
-    void AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemoteObject>& abilityToken);
-
-    /**
-     * @brief Removes the display identifier through the Ability Management.
-     *
-     * @param abilityToken Token of ability.
-     */
-    void RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken);
-
 private:
     DisplayManager();
     ~DisplayManager();
     void OnRemoteDied();
-
-    void ShowDisplayIdList();
-    std::mutex displayOperateMutex_;
-    DisplayId GetCallingAbilityDisplayId();
-    std::vector<std::pair<wptr<IRemoteObject>, DisplayId>> displayIdList_ {};
 
     class Impl;
     std::recursive_mutex mutex_;

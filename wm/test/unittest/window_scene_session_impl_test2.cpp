@@ -78,16 +78,18 @@ namespace {
  */
 HWTEST_F(WindowSceneSessionImplTest2, SetBackdropBlur, Function | SmallTest | Level3)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     window->property_->SetWindowName("SetBackdropBlur");
     window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
-    
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetBackdropBlur(-1.0));
-    ASSERT_EQ(WMError::WM_OK, window->SetBackdropBlur(1.0));
-    ASSERT_EQ(WMError::WM_OK, window->SetBackdropBlur(0.0));
-    window->surfaceNode_ = nullptr;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetBackdropBlur(1.0));
+
+    auto surfaceNode = window->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->CheckParmAndPermission());
+    } else {
+        ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetBackdropBlur(-1.0));
+        ASSERT_EQ(WMError::WM_OK, window->SetBackdropBlur(1.0));
+    }
 }
 
 /*
@@ -97,16 +99,19 @@ HWTEST_F(WindowSceneSessionImplTest2, SetBackdropBlur, Function | SmallTest | Le
  */
 HWTEST_F(WindowSceneSessionImplTest2, SetShadowColor, Function | SmallTest | Level3)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     window->property_->SetWindowName("SetShadowColor");
     window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
 
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetShadowColor("111ff22ee44"));
-    ASSERT_EQ(WMError::WM_OK, window->SetShadowColor("#ff22ee44"));
-    ASSERT_EQ(WMError::WM_OK, window->SetShadowColor("#000999"));
-    window->surfaceNode_ = nullptr;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetShadowColor("#ff22ee44"));
+    auto surfaceNode = window->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->CheckParmAndPermission());
+    } else {
+        ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetShadowColor("111ff22ee44"));
+        ASSERT_EQ(WMError::WM_OK, window->SetShadowColor("#ff22ee44"));
+        ASSERT_EQ(WMError::WM_OK, window->SetShadowColor("#000999"));
+    }
 }
 
 /*
@@ -116,14 +121,17 @@ HWTEST_F(WindowSceneSessionImplTest2, SetShadowColor, Function | SmallTest | Lev
  */
 HWTEST_F(WindowSceneSessionImplTest2, SetCornerRadius, Function | SmallTest | Level3)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     window->property_->SetWindowName("SetCornerRadius");
     window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
-    
-    ASSERT_EQ(WMError::WM_OK, window->SetCornerRadius(1.0));
-    window->surfaceNode_ = nullptr;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetCornerRadius(1.0));
+
+    auto surfaceNode = window->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetCornerRadius(1.0));
+    } else {
+        ASSERT_EQ(WMError::WM_OK, window->SetCornerRadius(1.0));
+    }
 }
 
 /*
@@ -133,16 +141,18 @@ HWTEST_F(WindowSceneSessionImplTest2, SetCornerRadius, Function | SmallTest | Le
  */
 HWTEST_F(WindowSceneSessionImplTest2, SetShadowRadius, Function | SmallTest | Level3)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     window->property_->SetWindowName("SetShadowRadius");
     window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
 
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetShadowRadius(-1.0));
-    ASSERT_EQ(WMError::WM_OK, window->SetShadowRadius(0.0));
-    ASSERT_EQ(WMError::WM_OK, window->SetShadowRadius(1.0));
-    window->surfaceNode_ = nullptr;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetShadowRadius(1.0));
+    auto surfaceNode = window->GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->CheckParmAndPermission());
+    } else {
+        ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetShadowRadius(-1.0));
+        ASSERT_EQ(WMError::WM_OK, window->SetShadowRadius(1.0));
+    }
 }
 
 /**
@@ -707,18 +717,11 @@ HWTEST_F(WindowSceneSessionImplTest2, DisableAppWindowDecor02, Function | SmallT
  */
 HWTEST_F(WindowSceneSessionImplTest2, RaiseAboveTarget01, Function | SmallTest | Level2)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
     option->SetWindowName("RaiseAboveTarget01");
-    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_NE(nullptr, windowSceneSessionImpl);
-
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    windowSceneSessionImpl->property_->SetPersistentId(6);
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    windowSceneSessionImpl->property_->SetParentPersistentId(0);
-    auto ret = windowSceneSessionImpl->RaiseAboveTarget(1);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARENT, ret);
+    sptr<WindowSceneSessionImpl> windowSceneSession = new (std::nothrow) WindowSceneSessionImpl(option);
+    ASSERT_NE(nullptr, windowSceneSession);
+    ASSERT_EQ(WmErrorCode::WM_ERROR_INVALID_PARENT, windowSceneSession->RaiseAboveTarget(0));
 }
 
 /**
@@ -1119,9 +1122,6 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio02, Function | SmallTe
     displayInfo->SetDefaultVirtualPixelRatio(defautDensity);
     displayInfo->SetVirtualPixelRatio(density);
     ASSERT_EQ(density, window->GetVirtualPixelRatio(displayInfo));
-
-    window->useUniqueDensity_ = true;
-    ASSERT_EQ(window->virtualPixelRatio_, window->GetVirtualPixelRatio(displayInfo));
 }
 
 /**
@@ -1161,7 +1161,7 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio03, Function | SmallTe
 
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(),
         std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
-    ASSERT_EQ(density, subWindow->GetVirtualPixelRatio(displayInfo));
+    ASSERT_EQ(defautDensity, subWindow->GetVirtualPixelRatio(displayInfo));
     WindowSceneSessionImpl::windowSessionMap_.erase(window->GetWindowName());
 }
 
@@ -1235,38 +1235,6 @@ HWTEST_F(WindowSceneSessionImplTest2, GetWindowLimits01, Function | SmallTest | 
     ASSERT_EQ(windowSizeLimits.maxHeight_, 1000);
     ASSERT_EQ(windowSizeLimits.minWidth_, 1000);
     ASSERT_EQ(windowSizeLimits.minHeight_, 1000);
-}
-
-/**
- * @tc.name: SetWindowLimits01
- * @tc.desc: SetWindowLimits
- * @tc.type: FUNC
-*/
-HWTEST_F(WindowSceneSessionImplTest2, SetWindowLimits01, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = new (std::nothrow) WindowOption();
-    option->SetWindowName("SetWindowLimits01");
-    option->SetDisplayId(0);
-
-    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
-    ASSERT_NE(nullptr, window);
-
-    window->property_->SetPersistentId(1);
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    window->state_ = WindowState::STATE_FROZEN;
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
-    ASSERT_NE(nullptr, session);
-    window->hostSession_ = session;
-
-    WindowLimits windowLimits = {2000, 2000, 2000, 2000, 0.0f, 0.0f};
-    if (WMError::WM_OK == window->SetWindowLimits(windowLimits)) {
-        WindowLimits windowSizeLimits = window->property_->GetWindowLimits();
-        ASSERT_EQ(windowSizeLimits.maxWidth_, 2000);
-        ASSERT_EQ(windowSizeLimits.maxHeight_, 2000);
-        ASSERT_EQ(windowSizeLimits.minWidth_, 2000);
-        ASSERT_EQ(windowSizeLimits.minHeight_, 2000);
-    }
 }
 
 /**
@@ -1382,9 +1350,6 @@ HWTEST_F(WindowSceneSessionImplTest2, SetGrayScale03, Function | SmallTest | Lev
     ASSERT_NE(nullptr, session);
     window->property_->SetPersistentId(1);
     window->hostSession_ = session;
-
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->SetGrayScale(0.5));
-
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
 
     std::vector<WindowType> types = { WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
@@ -1432,55 +1397,6 @@ HWTEST_F(WindowSceneSessionImplTest2, Maximize02, Function | SmallTest | Level2)
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->property_->SetModeSupportInfo(WindowModeSupport::WINDOW_MODE_SUPPORT_PIP);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Maximize(presentation));
-}
-
-/**
- * @tc.name: Maximize03
- * @tc.desc: test presentation
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest2, Maximize03, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = new (std::nothrow) WindowOption();
-    option->SetWindowName("Maximize03");
-    option->SetDisplayId(0);
-
-    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
-    ASSERT_NE(nullptr, window);
-
-    window->property_->SetWindowName("Maximize03");
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    window->property_->SetPersistentId(2);
-
-    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-    sptr session = new (std::nothrow) SessionMocker(sessionInfo);
-    ASSERT_NE(nullptr, session);
-    window->hostSession_ = session;
-
-    ASSERT_NE(nullptr, window);
-    // case1: only set maximize()
-    MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
-    auto ret = window->Maximize(presentation);
-    ASSERT_EQ(WMError::WM_OK, ret);
-    ASSERT_EQ(window->GetImmersiveModeEnabledState(), false);
-
-    // case2: maximize(EXIT_IMMERSIVE) and the immersive value will be set ad false
-    presentation = MaximizePresentation::EXIT_IMMERSIVE;
-    ret = window->Maximize(presentation);
-    ASSERT_EQ(WMError::WM_OK, ret);
-    ASSERT_EQ(window->GetImmersiveModeEnabledState(), false);
-    
-    // case3: maximize(FOLLOW_APP_IMMERSIVE_SETTING) and the immersive value will be set as client set
-    presentation = MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING;
-    ret = window->Maximize(presentation);
-    ASSERT_EQ(WMError::WM_OK, ret);
-    ASSERT_EQ(window->GetImmersiveModeEnabledState(), false);
-
-    // case4: maximize(ENTER_IMMERSIVE) and the immersive value will be set as true
-    presentation = MaximizePresentation::ENTER_IMMERSIVE;
-    ret = window->Maximize(presentation);
-    ASSERT_EQ(WMError::WM_OK, ret);
-    ASSERT_EQ(window->GetImmersiveModeEnabledState(), false);
 }
 
 /**
@@ -1605,16 +1521,14 @@ HWTEST_F(WindowSceneSessionImplTest2, GetTitleButtonVisible01, Function | SmallT
     window->property_->SetModeSupportInfo(modeSupportInfo);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     // show Maximize, Minimize, Split buttons.
-    window->windowTitleVisibleFlags_ = { false, false, false, false};
+    window->windowTitleVisibleFlags_ = { false, false, false };
     bool hideMaximizeButton = false;
     bool hideMinimizeButton = false;
     bool hideSplitButton = false;
-    bool hideCloseButton = false;
-    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
+    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton, hideSplitButton);
     ASSERT_EQ(hideMaximizeButton, true);
     ASSERT_EQ(hideMinimizeButton, true);
     ASSERT_EQ(hideSplitButton, true);
-    ASSERT_EQ(hideCloseButton, true);
 }
 
 /**
@@ -1633,16 +1547,14 @@ HWTEST_F(WindowSceneSessionImplTest2, GetTitleButtonVisible02, Function | SmallT
     window->property_->SetModeSupportInfo(modeSupportInfo);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     // show Maximize, Minimize, Split buttons.
-    window->windowTitleVisibleFlags_ = { true, true, true, true};
+    window->windowTitleVisibleFlags_ = { true, true, true };
     bool hideMaximizeButton = false;
     bool hideMinimizeButton = false;
     bool hideSplitButton = false;
-    bool hideCloseButton = false;
-    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
+    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton, hideSplitButton);
     ASSERT_EQ(hideMaximizeButton, false);
     ASSERT_EQ(hideMinimizeButton, false);
     ASSERT_EQ(hideSplitButton, false);
-    ASSERT_EQ(hideCloseButton, false);
 }
 
 /**
@@ -1661,16 +1573,14 @@ HWTEST_F(WindowSceneSessionImplTest2, GetTitleButtonVisible03, Function | SmallT
     window->property_->SetModeSupportInfo(modeSupportInfo);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     // show Maximize, Minimize, Split buttons.
-    window->windowTitleVisibleFlags_ = { false, false, false, false};
+    window->windowTitleVisibleFlags_ = { false, false, false };
     bool hideMaximizeButton = true;
     bool hideMinimizeButton = true;
     bool hideSplitButton = true;
-    bool hideCloseButton = true;
-    window->GetTitleButtonVisible(false, hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
+    window->GetTitleButtonVisible(false, hideMaximizeButton, hideMinimizeButton, hideSplitButton);
     ASSERT_EQ(hideMaximizeButton, true);
     ASSERT_EQ(hideMinimizeButton, true);
     ASSERT_EQ(hideSplitButton, true);
-    ASSERT_EQ(hideCloseButton, true);
 }
 
 /**
@@ -1686,7 +1596,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetTitleButtonVisible01, Function | SmallT
     sptr<WindowSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     ASSERT_NE(window, nullptr);
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    window->SetTitleButtonVisible(false, false, false, true);
+    window->SetTitleButtonVisible(false, false, false);
 }
 
 /**
@@ -1702,7 +1612,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetTitleButtonVisible02, Function | SmallT
     sptr<WindowSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     ASSERT_NE(window, nullptr);
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    WMError res = window->SetTitleButtonVisible(false, false, false, true);
+    WMError res = window->SetTitleButtonVisible(false, false, false);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
 }
 
@@ -1723,11 +1633,11 @@ HWTEST_F(WindowSceneSessionImplTest2, SetTitleButtonVisible03, Function | SmallT
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->windowSystemConfig_.freeMultiWindowSupport_ = true;
     window->windowSystemConfig_.isSystemDecorEnable_ = true;
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    WMError res = window->SetTitleButtonVisible(false, false, false, true);
+    window->windowSystemConfig_.uiType_ = "phone";
+    WMError res = window->SetTitleButtonVisible(false, false, false);
     ASSERT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
-    res = window->SetTitleButtonVisible(false, false, false, true);
+    window->windowSystemConfig_.uiType_ = "pc";
+    res = window->SetTitleButtonVisible(false, false, false);
     ASSERT_EQ(res, WMError::WM_OK);
 }
 

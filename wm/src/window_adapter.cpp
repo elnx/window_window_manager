@@ -157,7 +157,7 @@ WMError WindowAdapter::UnregisterWindowManagerAgent(WindowManagerAgentType type,
     return ret;
 }
 
-WMError WindowAdapter::CheckWindowId(int32_t windowId, int32_t& pid)
+WMError WindowAdapter::CheckWindowId(int32_t windowId, int32_t &pid)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
@@ -468,7 +468,7 @@ WMError WindowAdapter::GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId)
     return wmsProxy->GetTopWindowId(mainWinId, topWinId);
 }
 
-WMError WindowAdapter::GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId)
+WMError WindowAdapter::GetParentMainWindowId(uint32_t windowId, uint32_t& mainWindowId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
@@ -577,13 +577,12 @@ void WindowAdapter::OffWindowZoom()
     wmsProxy->OffWindowZoom();
 }
 
-/** @note @window.hierarchy */
-WMError WindowAdapter::RaiseToAppTop(uint32_t windowId)
+WmErrorCode WindowAdapter::RaiseToAppTop(uint32_t windowId)
 {
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    INIT_PROXY_CHECK_RETURN(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     return wmsProxy->RaiseToAppTop(windowId);
 }
 
@@ -596,13 +595,13 @@ std::shared_ptr<Media::PixelMap> WindowAdapter::GetSnapshot(int32_t windowId)
     return wmsProxy->GetSnapshot(windowId);
 }
 
-WMError WindowAdapter::SetGestureNavigationEnabled(bool enable)
+WMError WindowAdapter::SetGestureNavigaionEnabled(bool enable)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->SetGestureNavigationEnabled(enable);
+    return wmsProxy->SetGestureNavigaionEnabled(enable);
 }
 
 void WindowAdapter::DispatchKeyEvent(uint32_t windowId, std::shared_ptr<MMI::KeyEvent> event)
@@ -623,7 +622,7 @@ void WindowAdapter::NotifyDumpInfoResult(const std::vector<std::string>& info)
     wmsProxy->NotifyDumpInfoResult(info);
 }
 
-WMError WindowAdapter::DumpSessionAll(std::vector<std::string>& infos)
+WMError WindowAdapter::DumpSessionAll(std::vector<std::string> &infos)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
@@ -632,7 +631,7 @@ WMError WindowAdapter::DumpSessionAll(std::vector<std::string>& infos)
     return static_cast<WMError>(wmsProxy->DumpSessionAll(infos));
 }
 
-WMError WindowAdapter::DumpSessionWithId(int32_t persistentId, std::vector<std::string>& infos)
+WMError WindowAdapter::DumpSessionWithId(int32_t persistentId, std::vector<std::string> &infos)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
@@ -901,15 +900,6 @@ WMError WindowAdapter::GetHostWindowRect(int32_t hostWindowId, Rect& rect)
     return static_cast<WMError>(wmsProxy->GetHostWindowRect(hostWindowId, rect));
 }
 
-WMError WindowAdapter::GetFreeMultiWindowEnableState(bool& enable)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return static_cast<WMError>(wmsProxy->GetFreeMultiWindowEnableState(enable));
-}
-
 WMError WindowAdapter::GetCallingWindowWindowStatus(int32_t persistentId, WindowStatus& windowStatus)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
@@ -946,43 +936,11 @@ WMError WindowAdapter::GetWindowStyleType(WindowStyleType& windowStyleType)
     return wmsProxy->GetWindowStyleType(windowStyleType);
 }
 
-WMError WindowAdapter::GetWindowIdsByCoordinate(DisplayId displayId, int32_t windowNumber,
-    int32_t x, int32_t y, std::vector<int32_t>& windowIds)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->GetWindowIdsByCoordinate(displayId, windowNumber, x, y, windowIds);
-}
-
 sptr<IWindowManager> WindowAdapter::GetWindowManagerServiceProxy() const
 {
     std::lock_guard<std::mutex> lock(mutex_);
     return windowManagerServiceProxy_;
 }
 
-WMError WindowAdapter::SkipSnapshotForAppProcess(int32_t pid, bool skip)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return wmsProxy->SkipSnapshotForAppProcess(pid, skip);
-}
-
-WMError WindowAdapter::SetProcessWatermark(int32_t pid, const std::string& watermarkName, bool isEnabled)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->SetProcessWatermark(pid, watermarkName, isEnabled);
-}
-
-WMError WindowAdapter::ReleaseForegroundSessionScreenLock()
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return wmsProxy->ReleaseForegroundSessionScreenLock();
-}
 } // namespace Rosen
 } // namespace OHOS

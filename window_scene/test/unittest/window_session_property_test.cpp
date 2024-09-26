@@ -14,6 +14,7 @@
  */
 
 #include <gtest/gtest.h>
+#include "future_callback.h"
 #include "window_session_property.h"
 
 using namespace testing;
@@ -126,20 +127,6 @@ HWTEST_F(WindowSessionPropertyTest, SetRequestedOrientation, Function | SmallTes
 }
 
 /**
- * @tc.name: SetDefaultRequestedOrientation
- * @tc.desc: SetDefaultRequestedOrientation test
- * @tc.type: FUNC
-*/
-HWTEST_F(WindowSessionPropertyTest, SetDefaultRequestedOrientation, Function | SmallTest | Level2)
-{
-    Orientation orientation = Orientation::REVERSE_HORIZONTAL;
-    WindowSessionProperty *property = new WindowSessionProperty();
-    property->SetDefaultRequestedOrientation(orientation);
-    Orientation ret = property->GetDefaultRequestedOrientation();
-    ASSERT_EQ(ret, orientation);
-}
-
-/**
  * @tc.name: SetPrivacyMode
  * @tc.desc: SetPrivacyMode test
  * @tc.type: FUNC
@@ -171,10 +158,10 @@ HWTEST_F(WindowSessionPropertyTest, SetSystemPrivacyMode, Function | SmallTest |
 HWTEST_F(WindowSessionPropertyTest, SetBrightness, Function | SmallTest | Level2)
 {
     float brightness = 0.02;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
-    property->SetBrightness(brightness);
-    ASSERT_EQ(brightness, property->GetBrightness());
+    WindowSessionProperty windowSessionProperty;
+    windowSessionProperty.SetBrightness(brightness);
+    WindowSessionProperty *property = new WindowSessionProperty();
+    ASSERT_NE(property->GetBrightness(), 0);
 }
 
 /**
@@ -229,21 +216,6 @@ HWTEST_F(WindowSessionPropertyTest, SetAndGetPipTemplateInfo, Function | SmallTe
 }
 
 /**
- * @tc.name: SetAndGetRealParentId
- * @tc.desc: SetRealParentId and GetRealParentId test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionPropertyTest, SetAndGetRealParentId, Function | SmallTest | Level2)
-{
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    property->SetRealParentId(1919);
-    EXPECT_EQ(1919, property->GetRealParentId());
-    property->SetRealParentId(810);
-    EXPECT_EQ(810, property->GetRealParentId());
-}
-
-/**
  * @tc.name: SetAndGetUIExtensionUsage
  * @tc.desc: SetUIExtensionUsage and GetUIExtensionUsage test
  * @tc.type: FUNC
@@ -271,21 +243,6 @@ HWTEST_F(WindowSessionPropertyTest, SetParentWindowType, Function | SmallTest | 
     EXPECT_EQ(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, property->GetParentWindowType());
     property->SetParentWindowType(WindowType::WINDOW_TYPE_TOAST);
     EXPECT_EQ(WindowType::WINDOW_TYPE_TOAST, property->GetParentWindowType());
-}
-
-/**
- * @tc.name: SetAndGetIsUIExtensionAbilityProcess
- * @tc.desc: SetIsUIExtensionAbilityProcess and GetIsUIExtensionAbilityProcess test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionPropertyTest, SetAndGetIsUIExtensionAbilityProcess, Function | SmallTest | Level2)
-{
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    property->SetIsUIExtensionAbilityProcess(true);
-    EXPECT_EQ(true, property->GetIsUIExtensionAbilityProcess());
-    property->SetIsUIExtensionAbilityProcess(false);
-    EXPECT_EQ(false, property->GetIsUIExtensionAbilityProcess());
 }
 
 /**
@@ -438,24 +395,11 @@ HWTEST_F(WindowSessionPropertyTest, IsFloatingWindowAppType, Function | SmallTes
 */
 HWTEST_F(WindowSessionPropertyTest, SetTouchHotAreas, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(nullptr, property);
-    Rect rect { 4, 4, 4, 4 };
-    std::vector<Rect> vRect { rect };
-    property->SetPersistentId(0);
-    property->SetSessionPropertyChangeCallback(nullptr);
-    EXPECT_EQ(nullptr, property->touchHotAreasChangeCallback_);
-    property->SetTouchHotAreas(vRect);
-
-    auto func = [](){};
-    property->SetPersistentId(1);
-    property->SetSessionPropertyChangeCallback(func);
-    property->SetTouchHotAreas(vRect);
-    EXPECT_NE(nullptr, property->touchHotAreasChangeCallback_);
-
-    Rect rect1 { 5, 5, 5, 5 };
-    vRect.emplace_back(rect1);
-    property->SetTouchHotAreas(vRect);
+    std::vector<Rect> *rects = new std::vector<Rect>;
+    WindowSessionProperty windowSessionProperty;
+    windowSessionProperty.SetTouchHotAreas(*rects);
+    WindowSessionProperty *property = new WindowSessionProperty();
+    ASSERT_EQ(property->GetTokenState(), false);
 }
 
 /**
@@ -509,11 +453,9 @@ HWTEST_F(WindowSessionPropertyTest, UnmarshallingPiPTemplateInfo, Function | Sma
 {
     Parcel parcel = Parcel();
     WindowSessionProperty *property = new WindowSessionProperty();
-    EXPECT_NE(nullptr, property);
-    property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
-    EXPECT_EQ(WindowType::WINDOW_TYPE_PIP, property->GetWindowType());
-    property->UnmarshallingPiPTemplateInfo(parcel, property);
-    delete property;
+    WindowSessionProperty windowSessionProperty;
+    windowSessionProperty.UnmarshallingPiPTemplateInfo(parcel, property);
+    ASSERT_EQ(property->GetTokenState(), false);
 }
 
 /**
@@ -678,38 +620,13 @@ HWTEST_F(WindowSessionPropertyTest, SetIsLayoutFullScreen, Function | SmallTest 
  */
 HWTEST_F(WindowSessionPropertyTest, Read, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
-    ASSERT_NE(property, nullptr);
-    Parcel parcel = Parcel();
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_RECT);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_PRIVACY_MODE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_FLAGS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_TOPMOST);
-    property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
-    ASSERT_EQ(property->GetPersistentId(), INVALID_SESSION_ID);
+    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    if (property != nullptr) {
+        Parcel parcel = Parcel();
+        property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE);
+        ASSERT_EQ(property->GetPersistentId(), INVALID_SESSION_ID);
+        delete property;
+    }
 }
 
 /**
@@ -719,38 +636,21 @@ HWTEST_F(WindowSessionPropertyTest, Read, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, Write, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
-    ASSERT_NE(property, nullptr);
-    Parcel parcel = Parcel();
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_RECT);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_PRIVACY_MODE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_FLAGS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_TOPMOST);
-    property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
-    ASSERT_EQ(property->GetPersistentId(), INVALID_SESSION_ID);
+    WindowSessionProperty *oldProperty = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *newProperty = new (std::nothrow) WindowSessionProperty();
+    if ((oldProperty != nullptr) && (newProperty != nullptr)) {
+        int32_t persistentId = 2;
+        oldProperty->SetPersistentId(persistentId);
+        oldProperty->SetFocusable(true);
+        Parcel parcel = Parcel();
+        oldProperty->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
+
+        newProperty->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
+        ASSERT_EQ(newProperty->GetPersistentId(), persistentId);
+        ASSERT_EQ(newProperty->GetFocusable(), true);
+        delete oldProperty;
+        delete newProperty;
+    }
 }
 
 /**
@@ -790,23 +690,6 @@ HWTEST_F(WindowSessionPropertyTest, GetSessionInfo, Function | SmallTest | Level
     auto result = property->GetSessionInfo();
     ASSERT_EQ(property->GetRaiseEnabled(), true);
     delete property;
-}
-
-/**
- * @tc.name: EditSessionInfo
- * @tc.desc: EditSessionInfo
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionPropertyTest, EditSessionInfo, Function | SmallTest | Level2)
-{
-    std::string abilityName = "1234";
-    std::string abilityNameNew = "12345";
-    SessionInfo info;
-    info.abilityName_ = abilityName;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetSessionInfo(info);
-    property->EditSessionInfo().abilityName_ = abilityNameNew;
-    ASSERT_EQ(property->EditSessionInfo().abilityName_, abilityNameNew);
 }
 
 /**
@@ -941,14 +824,14 @@ HWTEST_F(WindowSessionPropertyTest, SetTurnScreenOn, Function | SmallTest | Leve
  */
 HWTEST_F(WindowSessionPropertyTest, SetKeepScreenOn, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
-    bool keepScreenOn = true;
+    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    if (property == nullptr) {
+        return;
+    }
+    bool keepScreenOn = false;
     property->SetKeepScreenOn(keepScreenOn);
-    ASSERT_EQ(keepScreenOn, property->IsKeepScreenOn());
-    keepScreenOn = false;
-    property->SetKeepScreenOn(keepScreenOn);
-    ASSERT_EQ(keepScreenOn, property->IsKeepScreenOn());
+    ASSERT_EQ(property->keepScreenOn_, keepScreenOn);
+    delete property;
 }
 
 /**
@@ -1082,35 +965,6 @@ HWTEST_F(WindowSessionPropertyTest, MarshallingPiPTemplateInfo, Function | Small
 }
 
 /**
- * @tc.name: MarshallingSessionInfo
- * @tc.desc: MarshallingSessionInfo test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionPropertyTest, MarshallingSessionInfo, Function | SmallTest | Level2)
-{
-    Parcel parcel;
-    SessionInfo info = { "testBundleName", "testModuleName", "testAbilityName" };
-    info.want = std::make_shared<AAFwk::Want>();
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    bool result = property->MarshallingSessionInfo(parcel);
-    ASSERT_EQ(result, true);
-}
-
-/**
- * @tc.name: UnMarshallingSessionInfo
- * @tc.desc: UnMarshallingSessionInfo test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionPropertyTest, UnMarshallingSessionInfo, Function | SmallTest | Level2)
-{
-    Parcel parcel;
-    WindowSessionProperty windowSessionProperty;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    windowSessionProperty.UnmarshallingWindowLimits(parcel, property);
-    ASSERT_EQ(property->GetTokenState(), false);
-}
-
-/**
  * @tc.name: SetIsPcAppInPad/GetIsPcAppInPad
  * @tc.desc: SetIsPcAppInPad/GetIsPcAppInPad
  * @tc.type: FUNC
@@ -1152,6 +1006,50 @@ HWTEST_F(WindowSessionPropertyTest, GetSubWindowLevel, Function | SmallTest | Le
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     EXPECT_NE(property, nullptr);;
     ASSERT_EQ(1, property->GetSubWindowLevel());
+}
+
+/**
+ * @tc.name: MarshallingFutureCallback
+ * @tc.desc: MarshallingFutureCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, MarshallingFutureCallback, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    MessageParcel parcel;
+    property->SetLayoutCallback(nullptr);
+    ASSERT_EQ(true, property->MarshallingFutureCallback(parcel));
+    auto layoutCallback = sptr<FutureCallback>::MakeSptr();
+    property->SetLayoutCallback(layoutCallback);
+    ASSERT_EQ(true, property->MarshallingFutureCallback(parcel));
+}
+
+/**
+ * @tc.name: UnmarshallingFutureCallback
+ * @tc.desc: UnmarshallingFutureCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, UnmarshallingFutureCallback, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    MessageParcel parcelFalse;
+    parcelFalse.WriteBool(false);
+    WindowSessionProperty windowSessionProperty;
+    windowSessionProperty.UnmarshallingFutureCallback(parcelFalse, property);
+    ASSERT_EQ(nullptr, property->GetLayoutCallback());
+
+    auto layoutCallback = sptr<FutureCallback>::MakeSptr();
+    ASSERT_NE(nullptr, layoutCallback);
+    MessageParcel parcelTrue;
+    parcelTrue.WriteBool(true);
+    windowSessionProperty.UnmarshallingFutureCallback(parcelTrue, property);
+    ASSERT_EQ(nullptr, property->GetLayoutCallback());
+
+    MessageParcel parcelTrueWithObject;
+    parcelTrueWithObject.WriteBool(true);
+    parcelTrueWithObject.WriteObject(layoutCallback->AsObject());
+    windowSessionProperty.UnmarshallingFutureCallback(parcelTrueWithObject, property);
+    ASSERT_NE(nullptr, property->GetLayoutCallback());
 }
 } // namespace
 } // namespace Rosen

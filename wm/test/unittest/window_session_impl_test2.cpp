@@ -111,30 +111,25 @@ HWTEST_F(WindowSessionImplTest2, GetTitleButtonVisible, Function | SmallTest | L
     bool isMaximizeVisible = false;
     bool isMinimizeVisible = false;
     bool isSplitVisible = false;
-    bool isCloseVisible = false;
-    window->GetTitleButtonVisible(isPC, isMaximizeVisible, isMinimizeVisible, isSplitVisible, isCloseVisible);
+    window->GetTitleButtonVisible(isPC, isMaximizeVisible, isMinimizeVisible, isSplitVisible);
     ASSERT_FALSE(isSplitVisible);
 
     isPC = true;
     window->windowTitleVisibleFlags_.isSplitVisible = false;
     window->windowTitleVisibleFlags_.isMaximizeVisible = false;
     window->windowTitleVisibleFlags_.isMinimizeVisible = false;
-    window->windowTitleVisibleFlags_.isCloseVisible = false;
-    window->GetTitleButtonVisible(isPC, isMaximizeVisible, isMinimizeVisible, isSplitVisible, isCloseVisible);
+    window->GetTitleButtonVisible(isPC, isMaximizeVisible, isMinimizeVisible, isSplitVisible);
     ASSERT_TRUE(isSplitVisible);
     ASSERT_TRUE(isMaximizeVisible);
     ASSERT_TRUE(isMinimizeVisible);
-    ASSERT_TRUE(isCloseVisible);
 
     window->windowTitleVisibleFlags_.isSplitVisible = true;
     window->windowTitleVisibleFlags_.isMaximizeVisible = true;
     window->windowTitleVisibleFlags_.isMinimizeVisible = true;
-    window->windowTitleVisibleFlags_.isCloseVisible = true;
-    window->GetTitleButtonVisible(isPC, isMaximizeVisible, isMinimizeVisible, isSplitVisible, isCloseVisible);
+    window->GetTitleButtonVisible(isPC, isMaximizeVisible, isMinimizeVisible, isSplitVisible);
     ASSERT_TRUE(isSplitVisible);
     ASSERT_TRUE(isMaximizeVisible);
     ASSERT_TRUE(isMinimizeVisible);
-    ASSERT_TRUE(isCloseVisible);
 }
 
 /**
@@ -763,15 +758,25 @@ HWTEST_F(WindowSessionImplTest2, WindowSessionCreateCheck, Function | SmallTest 
     ASSERT_NE(window, nullptr);
 
     int32_t nullWindowTestId = 1001;
+    int32_t nullPropertyId = 1002;
     int32_t displayId = 1003;
     int32_t cameraId = 1004;
-    
+
     window->windowSessionMap_.clear();
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
     window->windowSessionMap_.insert(
         std::make_pair<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>(
             "nullWindow",
             std::pair<int32_t, sptr<WindowSessionImpl>>(nullWindowTestId, nullptr)
+        )
+    );
+    auto nullPropertyWindow = GetTestWindowImpl("nullPropertyWindow");
+    ASSERT_NE(nullPropertyWindow, nullptr);
+    nullPropertyWindow->property_ = nullptr;
+    window->windowSessionMap_.insert(
+        std::make_pair<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>(
+            "nullPropertyWindow",
+            std::pair<int32_t, sptr<WindowSessionImpl>>(nullPropertyId, nullPropertyWindow)
         )
     );
 
@@ -798,6 +803,7 @@ HWTEST_F(WindowSessionImplTest2, WindowSessionCreateCheck, Function | SmallTest 
     );
     ASSERT_EQ(window->WindowSessionCreateCheck(), WMError::WM_ERROR_REPEAT_OPERATION);
     window->Destroy();
+    nullPropertyWindow->Destroy();
     displayWindow->Destroy();
     cameraWindow->Destroy();
 }
@@ -843,7 +849,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce, Function | SmallTest | 
 
     window->uiContent_ = nullptr;
     window->UpdateDecorEnableToAce(false);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+    window->Destroy();
 }
 
 /**
@@ -897,30 +903,26 @@ HWTEST_F(WindowSessionImplTest2, SetRequestedOrientation, Function | SmallTest |
     ASSERT_NE(window, nullptr);
     window->property_->SetRequestedOrientation(Orientation::BEGIN);
     window->SetRequestedOrientation(Orientation::END);
-    
+
     window->property_->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
     window->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
-    
+
     window->property_->SetRequestedOrientation(Orientation::BEGIN);
     window->SetRequestedOrientation(Orientation::BEGIN);
     window->Destroy();
 }
 
 /**
- * @tc.name: GetContentInfo
- * @tc.desc: GetContentInfo
+ * @tc.name: GetRequestedOrientation
+ * @tc.desc: GetRequestedOrientation
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetContentInfo, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetRequestedOrientation, Function | SmallTest | Level2)
 {
-    auto window = GetTestWindowImpl("GetContentInfo");
+    auto window = GetTestWindowImpl("GetRequestedOrientation");
     ASSERT_NE(window, nullptr);
-    
-    ASSERT_EQ(window->GetContentInfo(BackupAndRestoreType::CONTINUATION), "");
-    ASSERT_EQ(window->GetContentInfo(BackupAndRestoreType::APP_RECOVERY), "");
-    ASSERT_EQ(window->GetContentInfo(BackupAndRestoreType::NONE), "");
-    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    window->GetContentInfo(BackupAndRestoreType::NONE);
+    window->property_ = nullptr;
+    ASSERT_EQ(window->GetRequestedOrientation(), Orientation::UNSPECIFIED);
     window->Destroy();
 }
 
@@ -935,7 +937,7 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight, Function | SmallTest | Level2)
     ASSERT_NE(window, nullptr);
     int32_t height = -1;
     ASSERT_EQ(window->GetDecorHeight(height), WMError::WM_ERROR_NULLPTR);
-    
+
     auto uiContent = std::make_unique<Ace::UIContentMocker>();
     EXPECT_CALL(*uiContent, GetContainerModalTitleHeight()).WillRepeatedly(Return(-1));
     window->uiContent_ = std::move(uiContent);
@@ -1075,14 +1077,8 @@ HWTEST_F(WindowSessionImplTest2, GetVirtualPixelRatio, Function | SmallTest | Le
     auto window = GetTestWindowImpl("GetVirtualPixelRatio");
     ASSERT_NE(nullptr, window);
     sptr<DisplayInfo> displayInfo = new (std::nothrow) DisplayInfo();
-    float density = 2.0f;
-    displayInfo->SetVirtualPixelRatio(density);
     float vpr = window->GetVirtualPixelRatio(displayInfo);
-    ASSERT_EQ(density, vpr);
-
-    window->useUniqueDensity_ = true;
-    vpr = window->GetVirtualPixelRatio(displayInfo);
-    ASSERT_EQ(window->virtualPixelRatio_, vpr);
+    ASSERT_EQ(1.0, vpr);
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetVirtualPixelRatio end";
 }
 
@@ -1102,22 +1098,21 @@ HWTEST_F(WindowSessionImplTest2, InitUIContent, Function | SmallTest | Level2)
     WindowSetUIContentType type = WindowSetUIContentType::DEFAULT;
     AppExecFwk::Ability* ability = nullptr;
     OHOS::Ace::UIContentErrorCode aceRet;
-    BackupAndRestoreType restoreType = BackupAndRestoreType::NONE;
 
     window->uiContent_ = nullptr;
-    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, restoreType, ability, aceRet), WMError::WM_OK);
+    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, ability, aceRet), WMError::WM_OK);
 
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, restoreType, ability, aceRet), WMError::WM_OK);
+    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, ability, aceRet), WMError::WM_OK);
 
-    type = WindowSetUIContentType::RESTORE;
-    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, restoreType, ability, aceRet), WMError::WM_OK);
+    type = WindowSetUIContentType::DISTRIBUTE;
+    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, ability, aceRet), WMError::WM_OK);
 
     type = WindowSetUIContentType::BY_NAME;
-    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, restoreType, ability, aceRet), WMError::WM_OK);
+    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, ability, aceRet), WMError::WM_OK);
 
     type = WindowSetUIContentType::BY_ABC;
-    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, restoreType, ability, aceRet), WMError::WM_OK);
+    EXPECT_EQ(window->InitUIContent(contentInfo, env, storage, type, ability, aceRet), WMError::WM_OK);
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: InitUIContent end";
 }
 
@@ -1429,7 +1424,7 @@ HWTEST_F(WindowSessionImplTest2, RegisterSubWindowCloseListeners01, Function | S
     class MockISubWindowCloseListener : public ISubWindowCloseListener
     {
     public:
-        void OnSubWindowClose(bool& terminateCloseProcess) {}
+        void OnSubWindowClose(bool &terminateCloseProcess) {}
     };
     window_ = GetTestWindowImpl("RegisterSubWindowCloseListeners01");
     ASSERT_NE(window_, nullptr);
@@ -1525,17 +1520,13 @@ HWTEST_F(WindowSessionImplTest2, NotifySizeChange, Function | SmallTest | Level2
     ASSERT_NE(nullptr, session);
     EXPECT_EQ(WMError::WM_OK, window->Create(nullptr, session));
 
-    Rect rect;
     sptr<IWindowChangeListener> listener = new (std::nothrow) MockWindowChangeListener();
     ASSERT_NE(nullptr, listener);
     window->RegisterWindowChangeListener(listener);
-    window->NotifySizeChange(rect, WindowSizeChangeReason::PIP_RATIO_CHANGE);
 
     sptr<IWindowRectChangeListener> listener1 = new (std::nothrow) MockWindowRectChangeListener();
     ASSERT_NE(nullptr, listener1);
     window->RegisterWindowRectChangeListener(listener1);
-    window->NotifySizeChange(rect, WindowSizeChangeReason::PIP_RATIO_CHANGE);
-    window->Destroy(true);
 }
 
 /**
@@ -1745,25 +1736,6 @@ HWTEST_F(WindowSessionImplTest2, GetSubWindow, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: SetRestoredRouterStack_0200
- * @tc.desc: basic function test of set or get restored router stack.
- * @tc.type: FUNC
- * @tc.require: issue
- */
-HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0200, Function | SmallTest | Level3)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(option, nullptr);
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    ASSERT_NE(window, nullptr);
-    std::string routerStack = "stackInfo:{}";
-    EXPECT_EQ(window->SetRestoredRouterStack(routerStack), WMError::WM_OK);
-    std::string gettedStack = window->GetRestoredRouterStack();
-    EXPECT_EQ(gettedStack, routerStack);
-    EXPECT_TRUE(window->GetRestoredRouterStack().empty());
-}
-
-/**
  * @tc.name: SetUiDvsyncSwitch
  * @tc.desc: SetUiDvsyncSwitch
  * @tc.type: FUNC
@@ -1808,24 +1780,6 @@ HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchErr, Function | SmallTest | Le
     window->vsyncStation_ = nullptr;
     window->SetUiDvsyncSwitch(true);
     window->SetUiDvsyncSwitch(false);
-}
-
-/*
- * @tc.name: SetRestoredRouterStack_0100
- * @tc.desc: basic function test of set or get restored router stack.
- * @tc.type: FUNC
- * @tc.require: issue
- */
-HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0100, Function | SmallTest | Level3)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(option, nullptr);
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    ASSERT_NE(window, nullptr);
-    std::string routerStack = "stackInfo:{}";
-    EXPECT_EQ(window->SetRestoredRouterStack(routerStack), WMError::WM_OK);
-    EXPECT_EQ(window->NapiSetUIContent("info", nullptr, nullptr, BackupAndRestoreType::NONE, nullptr, nullptr),
-        WMError::WM_ERROR_INVALID_WINDOW);
 }
 }
 } // namespace Rosen

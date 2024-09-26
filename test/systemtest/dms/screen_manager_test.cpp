@@ -33,8 +33,8 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenManagerTest"};
-constexpr uint32_t COLOR_RED = 0xffff0000;
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenManagerTest"};
+    constexpr uint32_t COLOR_RED = 0xffff0000;
 }
 class ScreenGroupChangeListener;
 class ScreenManagerTest : public testing::Test {
@@ -494,27 +494,6 @@ HWTEST_F(ScreenManagerTest, ScreenManager06, Function | MediumTest | Level2)
     ASSERT_GT(utils.successCount_, 0);
     ASSERT_GT(maxWaitCount_, waitCount_);
     waitCount_ = 0;
-}
-
-/**
- * @tc.name: ScreenManager07
- * @tc.desc: Get and set screenMode
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenManagerTest, ScreenManager07, Function | MediumTest | Level2)
-{
-    sptr<Screen> screen = ScreenManager::GetInstance().GetScreenById(defaultScreenId_);
-    ASSERT_TRUE(screen);
-    auto modes = screen->GetSupportedModes();
-    auto defaultModeId = screen->GetModeId();
-    ASSERT_GT(modes.size(), 0);
-    for (uint32_t modeIdx = 0; modeIdx < modes.size(); modeIdx++) {
-        ASSERT_EQ(DMError::DM_OK, screen->SetScreenActiveMode(modeIdx));
-        sleep(TEST_SLEEP_S);
-        ASSERT_EQ(modeIdx, screen->GetModeId());
-        sleep(TEST_SLEEP_S);
-    }
-    ASSERT_EQ(DMError::DM_OK, screen->SetScreenActiveMode(defaultModeId));
 }
 
 /**
@@ -1226,7 +1205,6 @@ HWTEST_F(ScreenManagerTest, SetVirtualScreenRefreshRate02, Function | MediumTest
     } else {
         ASSERT_NE(DMError::DM_ERROR_INVALID_PARAM, res);
     }
-
     ScreenManager::GetInstance().DestroyVirtualScreen(virtualScreenId);
 }
 

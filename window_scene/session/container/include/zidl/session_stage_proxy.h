@@ -35,7 +35,6 @@ public:
         const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION }) override;
     void UpdateDensity() override;
     WSError UpdateOrientation() override;
-    WSError UpdateSessionViewportConfig(const SessionViewportConfig& config) override;
     WSError HandleBackEvent() override;
     WSError MarkProcessed(int32_t eventId) override;
     WSError UpdateFocus(bool isFocused) override;
@@ -67,20 +66,10 @@ public:
     WSError SwitchFreeMultiWindow(bool enable) override;
     WSError GetUIContentRemoteObj(sptr<IRemoteObject>& uiContentRemoteObj) override;
     void NotifyKeyboardPanelInfoChange(const KeyboardPanelInfo& keyboardPanelInfo) override;
-    WSError CompatibleFullScreenRecover() override;
-    WSError CompatibleFullScreenMinimize() override;
-    WSError CompatibleFullScreenClose() override;
-    WSError NotifyCompatibleModeEnableInPad(bool enable) override;
     void SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio) override;
     void NotifySessionFullScreen(bool fullScreen) override;
-    WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info) override;
-    WSError SetSplitButtonVisible(bool isVisible) override;
 
 private:
-    bool ReadSmallStringVectorFromParcel(
-        MessageParcel& reply, std::vector<std::string>& infos);
-    bool ReadBigStringVectorFromParcel(
-        MessageParcel& reply, std::vector<std::string>& infos);
     static inline BrokerDelegator<SessionStageProxy> delegator_;
 };
 } // namespace OHOS::Rosen

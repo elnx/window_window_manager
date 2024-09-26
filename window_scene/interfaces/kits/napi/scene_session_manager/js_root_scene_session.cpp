@@ -131,7 +131,7 @@ napi_value JsRootSceneSession::OnRegisterCallback(napi_env env, napi_callback_in
         std::unique_lock<std::shared_mutex> lock(jsCbMapMutex_);
         jsCbMap_[cbType] = callbackRef;
     }
-    WLOGFD("[NAPI] end, type = %{public}s", cbType.c_str());
+    WLOGFD("[NAPI]Register end, type = %{public}s", cbType.c_str());
     return NapiGetUndefined(env);
 }
 
@@ -286,7 +286,7 @@ void JsRootSceneSession::PendingSessionActivation(SessionInfo& info)
             info.callerPersistentId_ = GetRealCallerSessionId(sceneSession);
             VerifyCallerToken(info);
         } else {
-            info.callerPersistentId_ = INVALID_SESSION_ID;
+            info.callerPersistentId_ = 0;
         }
 
         auto focusedOnShow = info.want->GetBoolParam(AAFwk::Want::PARAM_RESV_WINDOW_FOCUSED, true);
@@ -323,11 +323,10 @@ void JsRootSceneSession::VerifyCallerToken(SessionInfo& info)
 {
     auto callerSession = SceneSessionManager::GetInstance().GetSceneSession(info.callerPersistentId_);
     if (callerSession != nullptr) {
-        bool isSceneBoardBundle = SessionPermission::IsSameAppAsCalling("", "");
         bool isCalledRightlyByCallerId = ((info.callerToken_ == callerSession->GetAbilityToken()) &&
-            isSceneBoardBundle);
+          info.bundleName_ == "");
         TLOGI(WmsLogTag::WMS_SCB,
-            "root isCalledRightlyByCallerId: %{public}d", isCalledRightlyByCallerId);
+            "root isCalledRightlyByCallerId result is: %{public}d", isCalledRightlyByCallerId);
         info.isCalledRightlyByCallerId_ = isCalledRightlyByCallerId;
     }
 }
@@ -335,25 +334,24 @@ void JsRootSceneSession::VerifyCallerToken(SessionInfo& info)
 sptr<SceneSession> JsRootSceneSession::GenSceneSession(SessionInfo& info)
 {
     sptr<SceneSession> sceneSession;
-    if (info.persistentId_ == INVALID_SESSION_ID) {
+    if (info.persistentId_ == 0) {
         auto result = SceneSessionManager::GetInstance().CheckIfReuseSession(info);
         if (result == BrokerStates::BROKER_NOT_START) {
             WLOGE("[NAPI] The BrokerStates is not opened");
             return nullptr;
         }
 
-        if (info.reuse || info.isAtomicService_) {
+        if (info.reuse) {
             if (SceneSessionManager::GetInstance().CheckCollaboratorType(info.collaboratorType_)) {
                 sceneSession = SceneSessionManager::GetInstance().FindSessionByAffinity(
                     info.sessionAffinity);
             } else {
-                ComparedSessionInfo compareSessionInfo = { info.bundleName_, info.moduleName_, info.abilityName_,
-                    info.appIndex_, info.appInstanceKey_, info.windowType_, info.isAtomicService_ };
-                sceneSession = SceneSessionManager::GetInstance().GetSceneSessionByName(compareSessionInfo);
+                sceneSession = SceneSessionManager::GetInstance().GetSceneSessionByName(
+                    info.bundleName_, info.moduleName_, info.abilityName_, info.appIndex_);
             }
         }
         if (sceneSession == nullptr) {
-            WLOGFI("return nullptr, RequestSceneSession");
+            WLOGFI("GetSceneSessionByName return nullptr, RequestSceneSession");
             sceneSession = SceneSessionManager::GetInstance().RequestSceneSession(info);
             if (sceneSession == nullptr) {
                 WLOGFE("RequestSceneSession return nullptr");
@@ -362,7 +360,6 @@ sptr<SceneSession> JsRootSceneSession::GenSceneSession(SessionInfo& info)
         }
         info.persistentId_ = sceneSession->GetPersistentId();
         sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
-        sceneSession->SetDefaultDisplayIdIfNeed();
     } else {
         sceneSession = SceneSessionManager::GetInstance().GetSceneSession(info.persistentId_);
         if (sceneSession == nullptr) {

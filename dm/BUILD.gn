@@ -21,7 +21,6 @@ config("libdm_private_config") {
     "${window_base_path}/interfaces/innerkits/wm",
     "${window_base_path}/window_scene",
     "${window_base_path}/window_scene/screen_session_manager/include",
-    "${window_base_path}/window_scene/screen_session_manager_client/include",
     "${window_base_path}/window_scene/session_manager/include",
     "${window_base_path}/window_scene/session_manager_service/include",
     "${window_base_path}/window_scene/interfaces/innerkits/include",
@@ -34,10 +33,6 @@ config("libdm_public_config") {
     "../interfaces/innerkits/dm",
     "../utils/include",
   ]
-}
-
-config("libdm_ndk_public_config") {
-  include_dirs = [ "../interfaces/kits/dmndk/dm" ]
 }
 
 config("for_libdm_public_config") {
@@ -59,7 +54,7 @@ ohos_static_library("libdm_static") {
   }
   sources = [
     "../dmserver/src/display_manager_proxy.cpp",
-    "../window_scene/screen_session_manager/src/zidl/screen_session_manager_proxy.cpp",
+    "../window_scene/session_manager/src/zidl/screen_session_manager_proxy.cpp",
     "src/display.cpp",
     "src/display_manager.cpp",
     "src/display_manager_adapter.cpp",
@@ -106,7 +101,7 @@ ohos_shared_library("libdm") {
   branch_protector_ret = "pac_ret"
   sources = [
     "../dmserver/src/display_manager_proxy.cpp",
-    "../window_scene/screen_session_manager/src/zidl/screen_session_manager_proxy.cpp",
+    "../window_scene/session_manager/src/zidl/screen_session_manager_proxy.cpp",
     "src/display.cpp",
     "src/display_manager.cpp",
     "src/display_manager_adapter.cpp",
@@ -147,11 +142,6 @@ ohos_shared_library("libdm") {
   innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"
-
-  defines = []
-  if (build_variant == "user") {
-    defines += [ "IS_RELEASE_VERSION" ]
-  }
 }
 
 group("test") {
@@ -171,8 +161,6 @@ ohos_shared_library("libdm_ndk") {
     cfi_vcall_icall_only = true
     debug = false
   }
-
-  public_configs = [ ":libdm_ndk_public_config" ]
 
   include_dirs = [
     "${window_base_path}/interfaces/kits/dmndk/dm",

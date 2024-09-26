@@ -31,33 +31,27 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_DISPLAY, "Sessi
 
 class SessionManagerServiceRecoverListener : public IRemoteStub<ISessionManagerServiceRecoverListener> {
 public:
-    SessionManagerServiceRecoverListener() = default;
+    explicit SessionManagerServiceRecoverListener() = default;
 
-    int32_t OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
+    virtual int32_t OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
         MessageOption& option) override
     {
         if (data.ReadInterfaceToken() != GetDescriptor()) {
             WLOGFE("InterfaceToken check failed");
-            return ERR_TRANSACTION_FAILED;
+            return -1;
         }
         auto msgId = static_cast<SessionManagerServiceRecoverMessage>(code);
         switch (msgId) {
             case SessionManagerServiceRecoverMessage::TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER: {
                 auto sessionManagerService = data.ReadRemoteObject();
-                // Even if sessionManagerService is null, the recovery process is still required.
                 OnSessionManagerServiceRecover(sessionManagerService);
                 break;
             }
             case SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED: {
-                int32_t userId = INVALID_USER_ID;
-                int32_t screenId = DEFAULT_SCREEN_ID;
-                bool isConnected = false;
-                if (!data.ReadInt32(userId) || !data.ReadInt32(screenId) || !data.ReadBool(isConnected)) {
-                    TLOGE(WmsLogTag::WMS_MULTI_USER, "Read data failed!");
-                    return ERR_TRANSACTION_FAILED;
-                }
+                int32_t userId = data.ReadInt32();
+                int32_t screenId = data.ReadInt32();
+                bool isConnected = data.ReadBool();
                 if (isConnected) {
-                    // Even if data.ReadRemoteObject() is null, the WMS connection still needs to be notified.
                     OnWMSConnectionChanged(userId, screenId, isConnected, data.ReadRemoteObject());
                 } else {
                     OnWMSConnectionChanged(userId, screenId, isConnected, nullptr);
@@ -68,7 +62,7 @@ public:
                 WLOGFW("unknown transaction code %{public}d", code);
                 return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
         }
-        return ERR_NONE;
+        return 0;
     }
 
     void OnSessionManagerServiceRecover(const sptr<IRemoteObject>& sessionManagerService) override
@@ -81,7 +75,7 @@ public:
     }
 
     void OnWMSConnectionChanged(
-        int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject>& sessionManagerService) override
+        int32_t userId, int32_t screenId, bool isConnected, const sptr<IRemoteObject> &sessionManagerService) override
     {
         auto sms = iface_cast<ISessionManagerService>(sessionManagerService);
         SessionManager::GetInstance().OnWMSConnectionChanged(userId, screenId, isConnected, sms);
@@ -92,7 +86,15 @@ WM_IMPLEMENT_SINGLE_INSTANCE(SessionManager)
 
 SessionManager::~SessionManager()
 {
-    WLOGFI("destroyed!");
+    WLOGFI("SessionManager destroy!");
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    destroyed_ = true;
+    if (mockSessionManagerServiceProxy_ != nullptr) {
+        std::string identity = IPCSkeleton::ResetCallingIdentity();
+        mockSessionManagerServiceProxy_->UnregisterSMSRecoverListener();
+        IPCSkeleton::SetCallingIdentity(identity);
+        mockSessionManagerServiceProxy_ = nullptr;
+    }
 }
 
 void SessionManager::OnWMSConnectionChangedCallback(
@@ -104,7 +106,7 @@ void SessionManager::OnWMSConnectionChangedCallback(
             screenId, isConnected);
         wmsConnectionChangedFunc_(userId, screenId, isConnected);
     } else {
-        TLOGD(WmsLogTag::WMS_MULTI_USER, "WMS CallbackFunc is null.");
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "WMS CallbackFunc is null.");
     }
 }
 
@@ -119,20 +121,17 @@ void SessionManager::OnWMSConnectionChanged(
         std::lock_guard<std::mutex> lock(wmsConnectionMutex_);
         lastUserId = currentWMSUserId_;
         lastScreenId = currentScreenId_;
+        isWMSConnected_ = isConnected;
         isCallbackRegistered = wmsConnectionChangedFunc_ != nullptr;
         if (isConnected) {
             currentWMSUserId_ = userId;
             currentScreenId_ = screenId;
         }
-        // isWMSConnected_ only represents the wms connection status of the active user
-        if (currentWMSUserId_ == userId) {
-            isWMSConnected_ = isConnected;
-        }
     }
     TLOGI(WmsLogTag::WMS_MULTI_USER,
         "curUserId=%{public}d, oldUserId=%{public}d, screenId=%{public}d, isConnected=%{public}d", userId, lastUserId,
         screenId, isConnected);
-    if (isConnected && lastUserId > INVALID_USER_ID && lastUserId != userId) {
+    if (isConnected && lastUserId > INVALID_UID && lastUserId != userId) {
         // Notify the user that the old wms has been disconnected.
         OnWMSConnectionChangedCallback(lastUserId, lastScreenId, false, isCallbackRegistered);
         OnUserSwitch(sessionManagerService);
@@ -143,11 +142,16 @@ void SessionManager::OnWMSConnectionChanged(
 
 void SessionManager::ClearSessionManagerProxy()
 {
-    WLOGFI("enter!");
+    WLOGFI("ClearSessionManagerProxy enter!");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (destroyed_) {
+        WLOGFE("Already destroyed");
+        return;
+    }
+
     if (sessionManagerServiceProxy_ != nullptr) {
         int refCount = sessionManagerServiceProxy_->GetSptrRefCount();
-        WLOGFI("sessionManagerServiceProxy GetSptrRefCount : %{public}d", refCount);
+        WLOGFI("sessionManagerServiceProxy_ GetSptrRefCount : %{public}d", refCount);
         sessionManagerServiceProxy_ = nullptr;
     }
     sceneSessionManagerProxy_ = nullptr;
@@ -175,7 +179,7 @@ void SessionManager::InitSessionManagerServiceProxy()
 
     sessionManagerServiceProxy_ = SessionManagerLite::GetInstance().GetSessionManagerServiceProxy();
     if (!sessionManagerServiceProxy_) {
-        WLOGFE("sessionManagerServiceProxy is nullptr");
+        WLOGFE("sessionManagerServiceProxy_ is nullptr");
     }
 }
 
@@ -203,7 +207,11 @@ WMError SessionManager::InitMockSMSProxy()
         return WMError::WM_OK;
     }
     if (!foundationDeath_) {
-        foundationDeath_ = sptr<FoundationDeathRecipient>::MakeSptr();
+        foundationDeath_ = new (std::nothrow) FoundationDeathRecipient();
+        if (!foundationDeath_) {
+            WLOGFE("Failed to create death Recipient ptr FoundationDeathRecipient");
+            return WMError::WM_ERROR_NO_MEM;
+        }
     }
     if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(foundationDeath_)) {
         WLOGFE("Failed to add death recipient");
@@ -219,24 +227,29 @@ __attribute__((no_sanitize("cfi"))) void SessionManager::InitSceneSessionManager
         return;
     }
     if (!sessionManagerServiceProxy_) {
-        WLOGFE("sessionManagerServiceProxy is nullptr");
+        WLOGFE("sessionManagerServiceProxy_ is nullptr");
         return;
     }
 
     sptr<IRemoteObject> remoteObject = sessionManagerServiceProxy_->GetSceneSessionManager();
     if (!remoteObject) {
-        WLOGFW("Get scene session manager proxy failed, null");
+        WLOGFW("Get scene session manager proxy failed, scene session manager service is null");
         return;
     }
     sceneSessionManagerProxy_ = iface_cast<ISceneSessionManager>(remoteObject);
     if (sceneSessionManagerProxy_) {
-        ssmDeath_ = sptr<SSMDeathRecipient>::MakeSptr();
+        ssmDeath_ = new (std::nothrow) SSMDeathRecipient();
+        if (!ssmDeath_) {
+            WLOGFE("Failed to create death Recipient ptr WMSDeathRecipient");
+            return;
+        }
         if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(ssmDeath_)) {
             WLOGFE("Failed to add death recipient");
             return;
         }
-    } else {
-        WLOGFW("Get scene session manager proxy failed, iface_cast null");
+    }
+    if (!sceneSessionManagerProxy_) {
+        WLOGFW("Get scene session manager proxy failed, nullptr");
     }
 }
 
@@ -244,12 +257,12 @@ void SessionManager::RegisterSMSRecoverListener()
 {
     if (!isRecoverListenerRegistered_) {
         if (!mockSessionManagerServiceProxy_) {
-            TLOGE(WmsLogTag::WMS_RECOVER, "mockSessionManagerServiceProxy is null");
+            TLOGE(WmsLogTag::WMS_RECOVER, "mockSessionManagerServiceProxy_ is null");
             return;
         }
         isRecoverListenerRegistered_ = true;
         TLOGI(WmsLogTag::WMS_RECOVER, "Register recover listener");
-        smsRecoverListener_ = sptr<SessionManagerServiceRecoverListener>::MakeSptr();
+        smsRecoverListener_ = new SessionManagerServiceRecoverListener();
         std::string identity = IPCSkeleton::ResetCallingIdentity();
         mockSessionManagerServiceProxy_->RegisterSMSRecoverListener(smsRecoverListener_);
         IPCSkeleton::SetCallingIdentity(identity);
@@ -279,7 +292,7 @@ void SessionManager::RecoverSessionManagerService(const sptr<ISessionManagerServ
     }
 }
 
-void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionManagerService)
+void SessionManager::OnUserSwitch(const sptr<ISessionManagerService> &sessionManagerService)
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "User switched");
     Clear();
@@ -289,12 +302,12 @@ void SessionManager::OnUserSwitch(const sptr<ISessionManagerService>& sessionMan
         sessionManagerServiceProxy_ = sessionManagerService;
         InitSceneSessionManagerProxy();
         if (!sceneSessionManagerProxy_) {
-            TLOGE(WmsLogTag::WMS_MULTI_USER, "sceneSessionManagerProxy is null");
+            TLOGE(WmsLogTag::WMS_MULTI_USER, "sceneSessionManagerProxy_ is null");
             return;
         }
     }
     if (userSwitchCallbackFunc_) {
-        TLOGI(WmsLogTag::WMS_MULTI_USER, "User switch callback");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "User switch callback.");
         userSwitchCallbackFunc_();
     }
 }
@@ -343,7 +356,7 @@ WMError SessionManager::RegisterWMSConnectionChangedListener(const WMSConnection
 
 void SessionManager::RegisterUserSwitchListener(const UserSwitchCallbackFunc& callbackFunc)
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "enter");
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "Register user switch listener enter");
     userSwitchCallbackFunc_ = callbackFunc;
 }
 
@@ -364,12 +377,32 @@ void SessionManager::OnFoundationDied()
 
 void FoundationDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
+    if (wptrDeath == nullptr) {
+        WLOGFE("FoundationDeathRecipient wptrDeath is null");
+        return;
+    }
+
+    sptr<IRemoteObject> object = wptrDeath.promote();
+    if (!object) {
+        WLOGFE("FoundationDeathRecipient object is null");
+        return;
+    }
     TLOGI(WmsLogTag::WMS_RECOVER, "Foundation died");
     SessionManager::GetInstance().OnFoundationDied();
 }
 
 void SSMDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
+    if (wptrDeath == nullptr) {
+        WLOGFE("SSMDeathRecipient wptrDeath is null");
+        return;
+    }
+
+    sptr<IRemoteObject> object = wptrDeath.promote();
+    if (!object) {
+        WLOGFE("SSMDeathRecipient object is null");
+        return;
+    }
     WLOGI("ssm OnRemoteDied");
     SessionManager::GetInstance().Clear();
     SessionManager::GetInstance().ClearSessionManagerProxy();

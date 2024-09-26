@@ -17,7 +17,6 @@
         "SystemCapability.Window.SessionManager"
       ],
       "features": [
-        "window_manager_use_sceneboard",
         "window_manager_feature_coverage",
         "window_manager_dayu210_resource_config",
         "window_manager_feature_subscribe_motion",
@@ -38,7 +37,6 @@
           "hisysevent",
           "ability_runtime",
           "napi",
-          "node",
           "common_event_service",
           "hilog",
           "access_token",
@@ -104,7 +102,6 @@
             "//foundation/window/window_manager/wm:libwm_lite",
             "//foundation/window/window_manager/wm:libwm_ndk",
             "//foundation/window/window_manager/utils:libwmutil",
-            "//foundation/window/window_manager/utils:libwmutil_base",
             "//foundation/window/window_manager/window_scene/common:window_scene_common"
           ],
           "service_group": [
@@ -190,15 +187,6 @@
           },
           {
             "type": "so",
-            "name": "//foundation/window/window_manager/dm:libdm_ndk",
-            "header": {
-              "header_files": [
-              ],
-              "header_base": "//foundation/window/window_manager/interfaces/kits/dmndk/dm"
-            }
-          },
-          {
-            "type": "so",
             "name": "//foundation/window/window_manager/dm_lite:libdm_lite",
             "header": {
               "header_files": [
@@ -269,7 +257,7 @@
           },
           {
             "type": "so",
-            "name": "//foundation/window/window_manager/window_scene/screen_session_manager:screen_session_manager",
+            "name": "//foundation/window/window_manager/window_scene/session_manager:screen_session_manager",
             "header": {
               "header_files": [
               ],
@@ -278,7 +266,7 @@
           },
           {
             "type": "so",
-            "name": "//foundation/window/window_manager/window_scene/screen_session_manager_client:screen_session_manager_client",
+            "name": "//foundation/window/window_manager/window_scene/screen_session_manager:screen_session_manager_client",
             "header": {
               "header_files": [
               ],

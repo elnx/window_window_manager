@@ -32,7 +32,6 @@ enum class ScreenPropertyChangeReason : uint32_t {
     SCREEN_DISCONNECT,
     FOLD_SCREEN_FOLDING,
     VIRTUAL_SCREEN_RESIZE,
-    RELATIVE_POSITION_CHANGE,
 };
 class ScreenProperty {
 public:
@@ -47,24 +46,6 @@ public:
 
     void SetPhyBounds(const RRect& phyBounds);
     RRect GetPhyBounds() const;
-
-    void SetScaleX(float scaleX);
-    float GetScaleX() const;
-
-    void SetScaleY(float scaleY);
-    float GetScaleY() const;
-
-    void SetPivotX(float pivotX);
-    float GetPivotX() const;
-
-    void SetPivotY(float pivotY);
-    float GetPivotY() const;
-
-    void SetTranslateX(float translateX);
-    float GetTranslateX() const;
-
-    void SetTranslateY(float translateY);
-    float GetTranslateY() const;
 
     float GetDensity();
     float GetDefaultDensity();
@@ -83,9 +64,6 @@ public:
 
     void SetRefreshRate(uint32_t refreshRate);
     uint32_t GetRefreshRate() const;
-
-    void SetPropertyChangeReason(std::string propertyChangeReason);
-    std::string GetPropertyChangeReason() const;
 
     void SetDefaultDeviceRotationOffset(uint32_t defaultRotationOffset);
     uint32_t GetDefaultDeviceRotationOffset() const;
@@ -108,8 +86,8 @@ public:
     DisplayOrientation GetDisplayOrientation() const;
     void CalcDefaultDisplayOrientation();
 
-    float GetXDpi() const;
-    float GetYDpi() const;
+    float GetXDpi();
+    float GetYDpi();
 
     void SetOffsetX(int32_t offsetX);
     int32_t GetOffsetX() const;
@@ -118,14 +96,6 @@ public:
     int32_t GetOffsetY() const;
 
     void SetOffset(int32_t offsetX, int32_t offsetY);
-
-    void SetStartX(uint32_t startX);
-    uint32_t GetStartX() const;
-
-    void SetStartY(uint32_t startY);
-    uint32_t GetStartY() const;
-
-    void SetStartPosition(uint32_t startX, uint32_t startY);
 
     void SetScreenType(ScreenType type);
     ScreenType GetScreenType() const;
@@ -151,13 +121,6 @@ private:
     RRect bounds_;
     RRect phyBounds_;
 
-    float scaleX_ { 1.0f };
-    float scaleY_ { 1.0f };
-    float pivotX_ { 0.5f };
-    float pivotY_ { 0.5f };
-    float translateX_ { 0.0f };
-    float translateY_ { 0.0f };
-
     uint32_t phyWidth_ { UINT32_MAX };
     uint32_t phyHeight_ { UINT32_MAX };
 
@@ -166,8 +129,6 @@ private:
 
     uint32_t refreshRate_ { 0 };
     uint32_t defaultDeviceRotationOffset_ { 0 };
-
-    std::string propertyChangeReason_ { "" };
 
     float virtualPixelRatio_ { 1.0f };
     float defaultDensity_ { 1.0f };
@@ -184,9 +145,6 @@ private:
 
     int32_t offsetX_ { 0 };
     int32_t offsetY_ { 0 };
-
-    uint32_t startX_ { 0 };
-    uint32_t startY_ { 0 };
 
     ScreenType type_ { ScreenType::REAL };
 

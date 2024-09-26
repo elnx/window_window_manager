@@ -12,46 +12,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include <hitrace_meter.h>
-
 #include "js_screen_listener.h"
 #include "js_runtime_utils.h"
 #include "window_manager_hilog.h"
 #include "js_screen.h"
-
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "JsScreenListener"};
+    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "JsScreenListener"};
 }
 inline uint32_t SCREEN_DISCONNECT_TYPE = 0;
 inline uint32_t SCREEN_CONNECT_TYPE = 1;
-
-JsScreenListener::JsScreenListener(napi_env env) : env_(env), weakRef_(wptr<JsScreenListener> (this))
-{
-    TLOGI(WmsLogTag::DMS, "Constructor execution");
-    napi_add_env_cleanup_hook(env_, CleanEnv, this);
-}
-
-JsScreenListener::~JsScreenListener()
-{
-    TLOGI(WmsLogTag::DMS, "Destructor execution");
-    napi_remove_env_cleanup_hook(env_, CleanEnv, this);
-    env_ = nullptr;
-}
-
-void JsScreenListener::CleanEnv(void* obj)
-{
-    JsScreenListener* thisObj = reinterpret_cast<JsScreenListener*>(obj);
-    if (!thisObj) {
-        TLOGE(WmsLogTag::DMS, "obj is nullptr");
-        return;
-    }
-    TLOGI(WmsLogTag::DMS, "env_ is invalid, set to nullptr");
-    thisObj->env_ = nullptr;
-}
 
 void JsScreenListener::AddCallback(const std::string& type, napi_value jsListenerObject)
 {
@@ -127,25 +99,18 @@ void JsScreenListener::OnConnect(ScreenId id)
         WLOGE("JsScreenListener::OnConnect not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, id, env = env_] () {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenListener::OnConnect");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsScreenListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, id] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, static_cast<uint32_t>(id))};
+            CallJsMethod(EVENT_CONNECT, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id))};
-        thisListener->CallJsMethod(EVENT_CONNECT, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnConnect: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnConnect: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenListener::OnConnect", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 void JsScreenListener::OnDisconnect(ScreenId id)
@@ -160,25 +125,18 @@ void JsScreenListener::OnDisconnect(ScreenId id)
         WLOGE("JsScreenListener::OnDisconnect not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, id, env = env_] () {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenListener::OnDisconnect");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsScreenListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, id] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, static_cast<uint32_t>(id))};
+            CallJsMethod(EVENT_DISCONNECT, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id))};
-        thisListener->CallJsMethod(EVENT_DISCONNECT, argv, ArraySize(argv));
-    };
-
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnDisconnect: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnDisconnect: env is nullptr");
-    }
+    );
+    
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenListener::OnDisconnect", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 void JsScreenListener::OnChange(ScreenId id)
@@ -193,25 +151,18 @@ void JsScreenListener::OnChange(ScreenId id)
         WLOGE("JsScreenListener::OnChange not this event, return");
         return;
     }
-    auto napiTask = [self = weakRef_, id, env = env_] () {
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenListener::OnChange");
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            WLOGFE("[NAPI]this listener or env is nullptr");
-            return;
+    sptr<JsScreenListener> listener = this; // Avoid this be destroyed when using.
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [this, listener, id] (napi_env env, NapiAsyncTask &task, int32_t status) {
+            napi_value argv[] = {CreateJsValue(env_, static_cast<uint32_t>(id))};
+            CallJsMethod(EVENT_CHANGE, argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, static_cast<uint32_t>(id))};
-        thisListener->CallJsMethod(EVENT_CHANGE, argv, ArraySize(argv));
-    };
+    );
 
-    if (env_ != nullptr) {
-        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
-        if (ret != napi_status::napi_ok) {
-            WLOGFE("OnChange: Failed to SendEvent.");
-        }
-    } else {
-        WLOGFE("OnChange: env is nullptr");
-    }
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsScreenListener::OnChange", env_, std::make_unique<NapiAsyncTask>(
+            callback, std::move(execute), std::move(complete)));
 }
 
 napi_value JsScreenListener::CreateScreenIdArray(napi_env env, const std::vector<ScreenId>& data)
