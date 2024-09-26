@@ -204,6 +204,18 @@ void DisplayManagerAgentController::NotifyPrivateWindowStateChanged(bool hasPriv
     }
 }
 
+void DisplayManagerAgentController::NotifyFoldPowerModeChanged(bool isPowerOn)
+{
+    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_POWER_MODE_LISTENER);
+    if (agents.empty()) {
+        return;
+    }
+    WLOGI("power status : %{public}u", isPowerOn);
+    for (auto& agent : agents) {
+        agent->NotifyFoldPowerModeChanged(isPowerOn);
+    }
+}
+
 void DisplayManagerAgentController::NotifyFoldStatusChanged(FoldStatus foldStatus)
 {
     auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER);

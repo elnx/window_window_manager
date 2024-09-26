@@ -115,6 +115,7 @@ public:
     void RegisterDisplayChangeListener(sptr<IDisplayChangeListener> listener);
     void RegisterWindowInfoQueriedListener(const sptr<IWindowInfoQueriedListener>& listener);
     void NotifyPrivateWindowStateChanged(bool hasPrivate);
+    void NotifyFoldPowerModeChanged(bool isPowerOn);
     std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution() override;
 
 private:

@@ -164,4 +164,9 @@ void DisplayManagerServiceInner::NotifyPrivateWindowStateChanged(bool hasPrivate
 {
     return DisplayManagerService::GetInstance().NotifyPrivateWindowStateChanged(hasPrivate);
 }
+
+void DisplayManagerServiceInner::NotifyFoldPowerModeChanged(bool isPowerOn)
+{
+    return DisplayManagerService::GetInstance().NotifyFoldPowerModeChanged(isPowerOn);
+}
 } // namespace OHOS::Rosen
