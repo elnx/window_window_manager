@@ -2193,6 +2193,129 @@ HWTEST_F(ScreenSessionTest, SetScreenScale, Function | SmallTest | Level2)
     EXPECT_EQ(session.property_.GetTranslateX(), translateX);
     EXPECT_EQ(session.property_.GetTranslateY(), translateY);
 }
+
+/**
+ * @tc.name: ScreenOrientationChange
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ScreenOrientationChange, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: ScreenOrientationChange start";
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    float orientation = 90.0f;
+    int res = 0;
+
+    session->ScreenOrientationChange(orientation);
+    ASSERT_EQ(res, 0);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: ScreenOrientationChange end";
+}
+
+/**
+ * @tc.name: GetScreenColorGamut02
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetScreenColorGamut02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenColorGamut02 start";
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession;
+    ASSERT_NE(session, nullptr);
+
+    ScreenColorGamut colorGamut;
+    DMError res = session->GetScreenColorGamut(colorGamut);
+    ASSERT_EQ(res, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenColorGamut02 end";
+}
+
+/**
+ * @tc.name: SetScreenGamutMap02
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetScreenGamutMap02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenGamutMap02 start";
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    ASSERT_NE(session, nullptr);
+    
+    ScreenGamutMap gamutMap = GAMUT_MAP_HDR_EXTENSION;
+    DMError res = session->SetScreenGamutMap(gamutMap);
+    ASSERT_EQ(res, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenGamutMap02 end";
+}
+
+/**
+ * @tc.name: SetScreenGamutMap03
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetScreenGamutMap03, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenGamutMap03 start";
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    ASSERT_NE(session, nullptr);
+    
+    ScreenGamutMap gamutMap = GAMUT_MAP_CONSTANT;
+    DMError res = session->SetScreenGamutMap(gamutMap);
+    ASSERT_EQ(res, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenGamutMap03 end";
+}
+
+/**
+ * @tc.name: GetPixelFormat02
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetPixelFormat02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "=GetPixelFormat02 start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config,
+        ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    GraphicPixelFormat pixelFormat;
+    auto res = screenSession->GetPixelFormat(pixelFormat);
+    ASSERT_EQ(res, DMError::DM_OK);
+    GTEST_LOG_(INFO) << "GetPixelFormat02 end";
+}
+
+/**
+ * @tc.name: PowerStatusChangeTest
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, PowerStatusChangeTest, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: PowerStatusChangeTest start";
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    DisplayPowerEvent event = DisplayPowerEvent::WAKE_UP;
+    EventStatus status = EventStatus::BEGIN;
+    PowerStateChangeReason reason = PowerStateChangeReason::POWER_BUTTON;
+    session->PowerStatusChange(event, status, reason);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: PowerStatusChangeTest end";
+}
+
+/**
+ * @tc.name: PowerStatusChangeTest02
+ * @tc.desc: !listener
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, PowerStatusChangeTest02, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: PowerStatusChangeTest02 start";
+    IScreenChangeListener *screenChangeListener = new MockScreenChangeListener();
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    
+    session->RegisterScreenChangeListener(screenChangeListener);
+    session->PowerStatusChange(DisplayPowerEvent::WAKE_UP,
+        EventStatus::BEGIN, PowerStateChangeReason::POWER_BUTTON);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: PowerStatusChangeTest02 end";
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

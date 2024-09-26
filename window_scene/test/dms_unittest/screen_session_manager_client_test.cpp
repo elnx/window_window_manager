@@ -1259,5 +1259,41 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty02, Functio
     sptr<ScreenSession> screenSession1 = screenSessionManagerClient_->GetScreenSession(screenId);
     EXPECT_NE(screenSession1, nullptr);
 }
+
+/**
+ * @tc.name: OnScreenConnectionChanged03
+ * @tc.desc: OnScreenConnectionChanged test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, OnScreenConnectionChanged03, Function | SmallTest | Level2)
+{
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
+    screenSessionManagerClient_->screenSessionManager_ = new ScreenSessionManagerProxy(iRemoteObjectMocker);
+    EXPECT_NE(screenSessionManagerClient_->screenSessionManager_, nullptr);
+
+    ScreenId screenId = 0;
+    ScreenEvent screenEvent = ScreenEvent::CONNECTED;
+    ScreenId rsId = -1;
+    std::string name = "ScreenName";
+    screenSessionManagerClient_->OnScreenConnectionChanged(screenId, screenEvent, rsId, name, false);
+    
+    sptr<ScreenSession> screenSession = screenSessionManagerClient_->GetScreenSession(screenId);
+    EXPECT_EQ(screenSession, nullptr);
+}
+
+/**
+ * @tc.name: OnFoldStatusChangedReportUE03
+ * @tc.desc: OnFoldStatusChangedReportUE test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE03, Function | SmallTest | Level2)
+{
+    std::vector<std::string> screenFoldInfo;
+
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->displayChangeListener_ = nullptr;
+    screenSessionManagerClient_->OnFoldStatusChangedReportUE(screenFoldInfo);
+}
 } // namespace Rosen
 } // namespace OHOS
