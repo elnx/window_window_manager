@@ -51,6 +51,7 @@ public:
     void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info);
     void NotifyDisplayModeChanged(FoldDisplayMode);
     void NotifyAvailableRectChanged(DMRect);
+    void NotifyFoldPowerModeChanged(bool isPowerOn);
 
 private:
     DisplayManagerAgentController() {}

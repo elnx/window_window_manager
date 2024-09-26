@@ -441,6 +441,30 @@ void DisplayManagerAgentProxy::NotifyCaptureStatusChanged(bool isCapture)
     }
 }
 
+void DisplayManagerAgentProxy::NotifyFoldPowerModeChanged(bool isPowerOn)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFW("NotifyFoldPowerModeChanged: remote is nullptr");
+        return;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteBool(isPowerOn)) {
+        WLOGFE("Write private info failed");
+        return;
+    }
+    if (remote->SendRequest(TRANS_ID_ON_FOLD_POWER_MODE, data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+    }
+}
+
 void DisplayManagerAgentProxy::NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info)
 {
     sptr<IRemoteObject> remote = Remote();

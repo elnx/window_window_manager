@@ -385,6 +385,24 @@ namespace {
         int res = stub_->ProcPrivateWindowList(data);
         EXPECT_EQ(res, 0);
     }
+
+    /**
+     * @tc.name: ProcFoldPowerMode
+     * @tc.desc: ProcFoldPowerMode test
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DisplayManagerAgentStubTest, ProcFoldPowerMode, Function | SmallTest | Level1)
+    {
+        MessageParcel data;
+        MessageParcel reply;
+        MessageOption option;
+
+        data.WriteInterfaceToken(DisplayManagerAgentStub::GetDescriptor());
+        bool isPowerOn = false;
+        data.WriteBool(isPowerOn);
+        int res = stub_->ProcFoldPowerMode(data);
+        EXPECT_EQ(res, 0);
+    }
 }
 } // namespace Rosen
 } // namespace OHOS
