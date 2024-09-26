@@ -38,6 +38,7 @@ ohos_executable("demo_mirror_screen_listener") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
+    "graphic_2d:render_service_base_src",
     "hilog:libhilog",
   ]
 
@@ -86,7 +87,9 @@ ohos_executable("demo_snapshot_virtual_screen") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
+    "graphic_2d:render_service_base_src",
     "graphic_2d:librender_service_client",
+    "graphic_2d:render_service_client_src",
     "hilog:libhilog",
   ]
 
@@ -107,6 +110,7 @@ ohos_executable("demo_system_sub_window") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
+    "graphic_2d:render_service_base_src",
     "hilog:libhilog",
   ]
 
@@ -141,6 +145,7 @@ ohos_executable("demo_water_mark_listener") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
+    "graphic_2d:render_service_base_src",
     "hilog:libhilog",
   ]
 
@@ -161,6 +166,7 @@ ohos_executable("demo_visible_window_num_listener") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
+    "graphic_2d:render_service_base_src",
     "hilog:libhilog",
   ]
 
@@ -189,6 +195,7 @@ ohos_executable("demo_session_manager") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
+    "graphic_2d:render_service_base_src",
     "hilog:libhilog",
     "ipc:ipc_core",
   ]
