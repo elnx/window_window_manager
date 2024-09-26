@@ -48,6 +48,8 @@ public:
     void OnUpdateFoldDisplayMode(FoldDisplayMode displayMode) override;
     void SetVirtualPixelRatioSystem(ScreenId screenId, float virtualPixelRatio) override;
     void OnFoldStatusChangedReportUE(const std::vector<std::string>& screenFoldInfo) override;
+    void OnSurfaceNodeIdChanaged(ScreenId virtualScreenId, const std::vector<uint64_t>& windowIdList,
+        bool isVirtualScreenEnd) override;
 
 private:
     static inline BrokerDelegator<ScreenSessionManagerClientProxy> delegator_;

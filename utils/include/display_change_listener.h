@@ -31,6 +31,8 @@ public:
     virtual void OnGetSurfaceNodeIdsFromMissionIds(std::vector<uint64_t>& missionIds,
         std::vector<uint64_t>& surfaceNodeIds) { return; }
     virtual void OnScreenFoldStatusChanged(const std::vector<std::string>& screenFoldInfo) { return; }
+    virtual void OnSurfaceNodeIdChanaged(ScreenId virtualScreenId, const std::vector<uint64_t>& windowIdList,
+        bool isVirtualScreenEnd) { return; }
 };
 }
 }

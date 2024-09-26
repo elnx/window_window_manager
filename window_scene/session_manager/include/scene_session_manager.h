@@ -132,6 +132,8 @@ public:
      * Fold Screen Status Change Report
      */
     void OnScreenFoldStatusChanged(const std::vector<std::string>& screenFoldInfo) override;
+    virtual void OnSurfaceNodeIdChanaged(ScreenId virtualScreenId, const std::vector<uint64_t>& windowIdList,
+        bool isVirtualScreenEnd) override;
 };
 
 class SceneSessionManager : public SceneSessionManagerStub {
@@ -339,6 +341,8 @@ public:
     WSRect GetAINavigationBarArea(uint64_t displayId);
     WMError GetSurfaceNodeIdsFromMissionIds(std::vector<uint64_t>& missionIds,
         std::vector<uint64_t>& surfaceNodeIds);
+    void OnSurfaceNodeIdChanaged(ScreenId virtualScreenId, const std::vector<uint64_t>& windowIdList,
+        bool isVirtualScreenEnd);
     WSError UpdateTitleInTargetPos(int32_t persistentId, bool isShow, int32_t height);
     void RegisterCreateSubSessionListener(int32_t persistentId, const NotifyCreateSubSessionFunc& func);
     void UnregisterCreateSubSessionListener(int32_t persistentId);

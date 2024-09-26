@@ -643,7 +643,7 @@ public:
      * @param screenId ScreenId used in virtual screen.
      * @param windowIdList The windowId list to shield on cast screen.
     */
-    void SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList);
+    void SetVirtualScreenBlackList(ScreenId screenId, const std::vector<uint64_t>& windowIdList);
 
     /**
      * @brief When casting the screen, the display not be skipped after the physical screen is turned off.

@@ -6998,6 +6998,42 @@ WMError SceneSessionManager::GetSurfaceNodeIdsFromMissionIds(std::vector<uint64_
     return taskScheduler_->PostSyncTask(task, "GetSurfaceNodeIdsFromMissionIds");
 }
 
+void DisplayChangeListener::OnSurfaceNodeIdChanaged(ScreenId virtualScreenId,
+    const std::vector<uint64_t>& windowIdList, bool isVirtualScreenEnd)
+{
+    SceneSessionManager::GetInstance().OnSurfaceNodeIdChanaged(virtualScreenId, windowIdList, isVirtualScreenEnd);
+}
+
+void SceneSessionManager::OnSurfaceNodeIdChanaged(ScreenId virtualScreenId,
+    const std::vector<uint64_t>& windowIdList, bool isVirtualScreenEnd)
+{
+    auto task = [this, virtualScreenId, windowIdList, isVirtualScreenEnd]() {
+        std::map<int32_t, sptr<SceneSession>> sceneSessionMapCopy;
+        {
+            std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+            sceneSessionMapCopy = sceneSessionMap_;
+        }
+        for (auto id : windowIdList) {
+            int32_t persistenId = static_cast<int32_t>(id);
+            auto iter = sceneSessionMapCopy.find(persistenId);
+            if (iter == sceneSessionMapCopy.end()) {
+                continue;
+            }
+            auto sceneSession = iter->second;
+            if (sceneSession == nullptr) {
+                continue;
+            }
+            TLOGI(WmsLogTag::DMS, "Set black list window listener, virtualScreenId: %{public}" PRIu64 ", id: %{public}d",
+                virtualScreenId, persistenId);
+            isVirtualScreenEnd? sceneSession->SetLeashWindowSurfaceNodeChangedListener(nullptr) :
+                sceneSession->SetLeashWindowSurfaceNodeChangedListener([this, virtualScreenId, windowIdList]() {
+                    Rosen::DisplayManager::GetInstance().SetVirtualScreenBlackList(virtualScreenId, windowIdList);
+                });
+        }
+    };
+    taskScheduler_->PostAsyncTask(task, "OnSurfaceNodeIdChanaged");
+}
+
 WMError SceneSessionManager::RegisterWindowManagerAgent(WindowManagerAgentType type,
     const sptr<IWindowManagerAgent>& windowManagerAgent)
 {
