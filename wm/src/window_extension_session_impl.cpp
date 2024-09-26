@@ -416,7 +416,7 @@ void WindowExtensionSessionImpl::NotifyKeyEvent(const std::shared_ptr<MMI::KeyEv
                 bool consumed) {
                 auto promoteThis = weakThis.promote();
                 if (promoteThis == nullptr) {
-                    TLOGNE("promoteThis is nullptr");
+                    TLOGNE(WmsLogTag::WMS_UIEXT, "promoteThis is nullptr");
                     return;
                 }
                 promoteThis->InputMethodKeyEventResultCallback(keyEvent, consumed, isConsumedPromise, isTimeout);
