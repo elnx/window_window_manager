@@ -53,7 +53,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WMS"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WMS"};
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(WindowManagerService)
 
@@ -142,7 +142,7 @@ void WindowManagerService::PostVoidSyncTask(Task task, const std::string& taskNa
     }
 }
 
-void WindowManagerService::OnAddSystemAbility(int32_t systemAbilityId, const std::string &deviceId)
+void WindowManagerService::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
     WLOGI("systemAbilityId: %{public}d, start", systemAbilityId);
     switch (systemAbilityId) {
@@ -289,6 +289,7 @@ bool WindowManagerService::Init()
         if (WindowManagerConfig::GetConfig().IsMap()) {
             WindowManagerConfig::DumpConfig(*WindowManagerConfig::GetConfig().mapValue_);
         }
+        LoadWindowParameter();
         ConfigureWindowManagerService();
         StartingWindow::SetAnimationConfig(WindowNodeContainer::GetAnimationConfigRef());
     }
@@ -315,6 +316,23 @@ int WindowManagerService::Dump(int fd, const std::vector<std::u16string>& args)
         return static_cast<int>(windowDumper_->Dump(fd, args));
     };
     return PostSyncTask(task, "Dump");
+}
+
+void WindowManagerService::LoadWindowParameter()
+{
+    const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
+    if (multiWindowUIType == "HandsetSmartWindow") {
+        systemConfig_.windowUIType_ = StartingWindow::windowUIType_ =
+            WindowNodeContainer::windowUIType_ = WindowUIType::PHONE_WINDOW;
+    } else if (multiWindowUIType == "FreeFormMultiWindow") {
+        systemConfig_.windowUIType_ = StartingWindow::windowUIType_ =
+            WindowNodeContainer::windowUIType_ = WindowUIType::PC_WINDOW;
+    } else if (multiWindowUIType == "TabletSmartWindow") {
+        systemConfig_.windowUIType_ = StartingWindow::windowUIType_ =
+            WindowNodeContainer::windowUIType_ = WindowUIType::PAD_WINDOW;
+    } else {
+        WLOGFE("unknown multiWindowUIType:%{public}s.", multiWindowUIType.c_str());
+    }
 }
 
 void WindowManagerService::ConfigureWindowManagerService()
@@ -423,12 +441,6 @@ void WindowManagerService::ConfigureWindowManagerService()
             numbers[0] == static_cast<int32_t>(MaximizeMode::MODE_FULL_FILL))) {
             maximizeMode_ = static_cast<MaximizeMode>(numbers[0]);
         }
-    }
-    item = config["uiType"];
-    if (item.IsString()) {
-        systemConfig_.uiType_ = item.stringValue_;
-        StartingWindow::uiType_ = item.stringValue_;
-        WindowNodeContainer::uiType_ = item.stringValue_;
     }
     item = config["supportTypeFloatWindow"].GetProp("enable");
     if (item.IsBool()) {
@@ -1421,11 +1433,12 @@ WMError WindowManagerService::GetVisibilityWindowInfo(std::vector<sptr<WindowVis
     return PostSyncTask(task, "GetVisibilityWindowInfo");
 }
 
-WmErrorCode WindowManagerService::RaiseToAppTop(uint32_t windowId)
+/** @note @window.hierarchy */
+WMError WindowManagerService::RaiseToAppTop(uint32_t windowId)
 {
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
         WLOGFE("window raise to app top permission denied!");
-        return WmErrorCode::WM_ERROR_NOT_SYSTEM_APP;
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
     auto task = [this, windowId]() {
         return windowController_->RaiseToAppTop(windowId);
@@ -1581,16 +1594,16 @@ void WindowManagerService::HasPrivateWindow(DisplayId displayId, bool& hasPrivat
     WLOGI("called %{public}u", hasPrivateWindow);
 }
 
-WMError WindowManagerService::SetGestureNavigaionEnabled(bool enable)
+WMError WindowManagerService::SetGestureNavigationEnabled(bool enable)
 {
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
         WLOGFE("permission denied!");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
     auto task = [this, enable]() {
-        return windowRoot_->SetGestureNavigaionEnabled(enable);
+        return windowRoot_->SetGestureNavigationEnabled(enable);
     };
-    return PostSyncTask(task, "SetGestureNavigaionEnabled");
+    return PostSyncTask(task, "SetGestureNavigationEnabled");
 }
 
 void WindowInfoQueriedListener::HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow)

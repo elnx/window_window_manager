@@ -31,12 +31,18 @@
 #include "pixel_map_napi.h"
 #include "permission.h"
 #include "singleton_container.h"
+
 namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowManager"};
-    const std::string PIP_WINDOW = "pip_window";
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowManager"};
+const std::string PIP_WINDOW = "pip_window";
+constexpr size_t ARGC_ONE = 1;
+constexpr size_t ARGC_TWO = 2;
+constexpr size_t ARGC_THREE = 3;
+constexpr size_t ARGC_FOUR = 4;
+constexpr int32_t INVALID_COORDINATE = -1;
 }
 
 JsWindowManager::JsWindowManager() : registerManager_(std::make_unique<JsWindowRegisterManager>())
@@ -107,6 +113,7 @@ napi_value JsWindowManager::GetTopWindow(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnGetTopWindow(env, info) : nullptr;
 }
 
+/** @note @window.hierarchy */
 napi_value JsWindowManager::GetLastWindow(napi_env env, napi_callback_info info)
 {
     JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
@@ -119,6 +126,7 @@ napi_value JsWindowManager::GetSnapshot(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnGetSnapshot(env, info) : nullptr;
 }
 
+/** @note @window.layout */
 napi_value JsWindowManager::SetWindowLayoutMode(napi_env env, napi_callback_info info)
 {
     JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
@@ -147,6 +155,12 @@ napi_value JsWindowManager::GetVisibleWindowInfo(napi_env env, napi_callback_inf
 {
     JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
     return (me != nullptr) ? me->OnGetVisibleWindowInfo(env, info) : nullptr;
+}
+
+napi_value JsWindowManager::GetWindowsByCoordinate(napi_env env, napi_callback_info info)
+{
+    JsWindowManager* me = CheckParamsAndGetThis<JsWindowManager>(env, info);
+    return (me != nullptr) ? me->OnGetWindowsByCoordinate(env, info) : nullptr;
 }
 
 static void GetNativeContext(napi_env env, napi_value nativeContext, void*& contextPtr, WMError& errCode)
@@ -891,7 +905,7 @@ static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value ca
             WLOGFE("%{public}s", lists->errMsg.c_str());
             return;
         }
-        if (lists->window == nullptr) {
+        if (lists->window == nullptr || lists->window->GetWindowState() == WindowState::STATE_DESTROYED) {
             if (newApi) {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                     "Get top window failed"));
@@ -964,6 +978,7 @@ napi_value JsWindowManager::OnGetLastWindow(napi_env env, napi_callback_info inf
     return GetTopWindowTask(contextPtr, env, nativeCallback, true);
 }
 
+/** @note @window.layout */
 napi_value JsWindowManager::OnSetWindowLayoutMode(napi_env env, napi_callback_info info)
 {
     WLOGFD("OnSetWindowLayoutMode");
@@ -1046,7 +1061,7 @@ napi_value JsWindowManager::OnSetGestureNavigationEnabled(napi_env env, napi_cal
     NapiAsyncTask::CompleteCallback complete =
         [gestureNavigationEnable](napi_env env, NapiAsyncTask& task, int32_t status) {
             WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
-                SingletonContainer::Get<WindowManager>().SetGestureNavigaionEnabled(gestureNavigationEnable));
+                SingletonContainer::Get<WindowManager>().SetGestureNavigationEnabled(gestureNavigationEnable));
             if (ret == WmErrorCode::WM_OK) {
                 task.Resolve(env, NapiGetUndefined(env));
                 WLOGD("SetGestureNavigationEnabled success");
@@ -1187,6 +1202,58 @@ napi_value JsWindowManager::OnGetVisibleWindowInfo(napi_env env, napi_callback_i
     return result;
 }
 
+napi_value JsWindowManager::OnGetWindowsByCoordinate(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < ARGC_ONE || argc > ARGC_FOUR) { // min param num 1, max param num 4
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    int64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
+    if (!ConvertFromJsValue(env, argv[0], displayId)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to convert parameter to displayId");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    if (displayId < 0 ||
+        SingletonContainer::Get<DisplayManager>().GetDisplayById(static_cast<uint64_t>(displayId)) == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "invalid displayId");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    int32_t windowNumber = 0;
+    if (argc > ARGC_ONE && !ConvertFromJsValue(env, argv[ARGC_ONE], windowNumber)) {
+        windowNumber = 0;
+    }
+    int32_t x = INVALID_COORDINATE;
+    if (argc > ARGC_TWO && !ConvertFromJsValue(env, argv[ARGC_TWO], x)) {
+        x = INVALID_COORDINATE;
+    }
+    int32_t y = INVALID_COORDINATE;
+    if (argc > ARGC_THREE && !ConvertFromJsValue(env, argv[ARGC_THREE], y)) {
+        y = INVALID_COORDINATE;
+    }
+    napi_value result = nullptr;
+    NapiAsyncTask::CompleteCallback complete =
+        [displayId, windowNumber, x, y](napi_env env, NapiAsyncTask& task, int32_t status) {
+            std::vector<int32_t> windowIds;
+            WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(SingletonContainer::Get<WindowManager>().
+                GetWindowIdsByCoordinate(static_cast<uint64_t>(displayId), windowNumber, x, y, windowIds));
+            if (ret == WmErrorCode::WM_OK) {
+                std::vector<sptr<Window>> windows(windowIds.size());
+                for (size_t i = 0; i < windowIds.size(); i++) {
+                    sptr<Window> window = Window::GetWindowWithId(windowIds[i]);
+                    windows[i] = window;
+                }
+                task.Resolve(env, CreateJsWindowArrayObject(env, windows));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, ret, "OnGetWindowsByCoordinate failed"));
+            }
+        };
+    NapiAsyncTask::Schedule("JsWindowManager::OnGetWindowsByCoordinate",
+        env, CreateAsyncTaskWithLastParam(env, nullptr, nullptr, std::move(complete), &result));
+    return result;
+}
+
 
 napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
 {
@@ -1232,6 +1299,7 @@ napi_value JsWindowManagerInit(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "setWaterMarkImage", moduleName, JsWindowManager::SetWaterMarkImage);
     BindNativeFunction(env, exportObj, "shiftAppWindowFocus", moduleName, JsWindowManager::ShiftAppWindowFocus);
     BindNativeFunction(env, exportObj, "getVisibleWindowInfo", moduleName, JsWindowManager::GetVisibleWindowInfo);
+    BindNativeFunction(env, exportObj, "getWindowsByCoordinate", moduleName, JsWindowManager::GetWindowsByCoordinate);
     return NapiGetUndefined(env);
 }
 }  // namespace Rosen

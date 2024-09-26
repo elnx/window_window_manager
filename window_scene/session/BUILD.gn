@@ -50,6 +50,7 @@ ohos_shared_library("scene_session") {
     "host/src/keyboard_session.cpp",
     "host/src/main_session.cpp",
     "host/src/move_drag_controller.cpp",
+    "host/src/multi_instance_manager.cpp",
     "host/src/root_scene_session.cpp",
     "host/src/scb_system_session.cpp",
     "host/src/scene_persistence.cpp",
@@ -72,7 +73,7 @@ ohos_shared_library("scene_session") {
     "${window_base_path}/window_scene/common:window_scene_common",
     "${window_base_path}/window_scene/intention_event/service:intention_event_anr_manager",
     "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-    "${window_base_path}/window_scene/screen_session_manager:screen_session_manager_client",
+    "${window_base_path}/window_scene/screen_session_manager_client:screen_session_manager_client",
     "${window_base_path}/window_scene/session:screen_session",
   ]
 
@@ -82,6 +83,8 @@ ohos_shared_library("scene_session") {
     "ability_base:want",
     "ability_runtime:ability_start_setting",
     "ability_runtime:process_options",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "ffrt:libffrt",
@@ -143,6 +146,10 @@ ohos_shared_library("scene_session") {
   innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"
+
+  if (build_variant == "user") {
+    defines += [ "IS_RELEASE_VERSION" ]
+  }
 }
 
 ohos_shared_library("screen_session") {
@@ -168,6 +175,7 @@ ohos_shared_library("screen_session") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_client",
+    "hicollie:libhicollie",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
     "hitrace:hitrace_meter",

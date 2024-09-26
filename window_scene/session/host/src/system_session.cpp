@@ -34,8 +34,8 @@ SystemSession::SystemSession(const SessionInfo& info, const sptr<SpecificSession
     : SceneSession(info, specificCallback)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "Create SystemSession");
-    moveDragController_ = new (std::nothrow) MoveDragController(GetPersistentId());
-    if (moveDragController_  != nullptr && specificCallback != nullptr &&
+    moveDragController_ = sptr<MoveDragController>::MakeSptr(GetPersistentId());
+    if (specificCallback != nullptr &&
         specificCallback->onWindowInputPidChangeCallback_ != nullptr) {
         moveDragController_->SetNotifyWindowPidChangeCallback(specificCallback_->onWindowInputPidChangeCallback_);
     }
@@ -101,6 +101,7 @@ WSError SystemSession::Show(sptr<WindowSessionProperty> property)
             session->NotifyIsCustomAnimationPlaying(true);
         }
         session->UpdateCameraWindowStatus(true);
+        session->UpdatePiPWindowStateChanged(true);
         auto ret = session->SceneSession::Foreground(property);
         return ret;
     };
@@ -139,42 +140,12 @@ WSError SystemSession::Hide()
             return WSError::WS_OK;
         }
         session->UpdateCameraWindowStatus(false);
+        session->UpdatePiPWindowStateChanged(false);
         ret = session->SceneSession::Background();
         return ret;
     };
     PostTask(task, "Hide");
     return WSError::WS_OK;
-}
-
-WSError SystemSession::Reconnect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
-    const std::shared_ptr<RSSurfaceNode>& surfaceNode, sptr<WindowSessionProperty> property, sptr<IRemoteObject> token,
-    int32_t pid, int32_t uid)
-{
-    return PostSyncTask([weakThis = wptr(this), sessionStage, eventChannel, surfaceNode, property, token, pid, uid]() {
-        auto session = weakThis.promote();
-        if (!session) {
-            WLOGFE("session is null");
-            return WSError::WS_ERROR_DESTROYED_OBJECT;
-        }
-        WSError ret = session->Session::Reconnect(sessionStage, eventChannel, surfaceNode, property, token, pid, uid);
-        if (ret != WSError::WS_OK) {
-            return ret;
-        }
-        WindowState windowState = property->GetWindowState();
-        WindowType type = property->GetWindowType();
-        if (windowState == WindowState::STATE_SHOWN) {
-            session->isActive_ = true;
-            if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
-                session->UpdateSessionState(SessionState::STATE_ACTIVE);
-            } else {
-                session->UpdateSessionState(SessionState::STATE_FOREGROUND);
-            }
-        } else {
-            session->isActive_ = false;
-            session->UpdateSessionState(SessionState::STATE_BACKGROUND);
-        }
-        return WSError::WS_OK;
-    });
 }
 
 WSError SystemSession::Disconnect(bool isFromClient)
@@ -188,6 +159,7 @@ WSError SystemSession::Disconnect(bool isFromClient)
         TLOGI(WmsLogTag::WMS_LIFE, "Disconnect session, id: %{public}d", session->GetPersistentId());
         session->SceneSession::Disconnect(isFromClient);
         session->UpdateCameraWindowStatus(false);
+        session->UpdatePiPWindowStateChanged(false);
         return WSError::WS_OK;
     };
     PostTask(task, "Disconnect");
@@ -206,9 +178,12 @@ WSError SystemSession::ProcessPointDownSession(int32_t posX, int32_t posY)
             return WSError::WS_OK;
         }
     }
-    auto sessionProperty = GetSessionProperty();
-    if (type == WindowType::WINDOW_TYPE_DIALOG && sessionProperty && sessionProperty->GetRaiseEnabled()) {
-        RaiseToAppTopForPointDown();
+    if (type == WindowType::WINDOW_TYPE_DIALOG) {
+        Session::ProcessClickModalSpecificWindowOutside(posX, posY);
+        auto sessionProperty = GetSessionProperty();
+        if (sessionProperty && sessionProperty->GetRaiseEnabled()) {
+            RaiseToAppTopForPointDown();
+        }
     }
     TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d, type: %{public}d", id, type);
     PresentFocusIfPointDown();
@@ -268,15 +243,16 @@ WSError SystemSession::ProcessBackEvent()
     return sessionStage_->HandleBackEvent();
 }
 
-WSError SystemSession::NotifyClientToUpdateRect(std::shared_ptr<RSTransaction> rsTransaction)
+WSError SystemSession::NotifyClientToUpdateRect(const std::string& updateReason,
+    std::shared_ptr<RSTransaction> rsTransaction)
 {
-    auto task = [weakThis = wptr(this), rsTransaction]() {
+    auto task = [weakThis = wptr(this), rsTransaction, updateReason]() {
         auto session = weakThis.promote();
         if (!session) {
             WLOGFE("session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        WSError ret = session->NotifyClientToUpdateRectTask(rsTransaction);
+        WSError ret = session->NotifyClientToUpdateRectTask(updateReason, rsTransaction);
         if (ret != WSError::WS_OK) {
             return ret;
         }
@@ -333,7 +309,7 @@ bool SystemSession::CheckPointerEventDispatch(const std::shared_ptr<MMI::Pointer
 {
     auto sessionState = GetSessionState();
     int32_t action = pointerEvent->GetPointerAction();
-    auto isPC = system::GetParameter("const.product.devicetype", "unknown") == "2in1";
+    auto isPC = systemConfig_.IsPcWindow();
     bool isDialog = WindowHelper::IsDialogWindow(GetWindowType());
     if (isPC && isDialog && sessionState != SessionState::STATE_FOREGROUND &&
         sessionState != SessionState::STATE_ACTIVE &&
@@ -379,5 +355,19 @@ WSError SystemSession::SetDialogSessionBackGestureEnabled(bool isEnabled)
         session->dialogSessionBackGestureEnabled_ = isEnabled;
         return WSError::WS_OK;
     });
+}
+
+void SystemSession::UpdatePiPWindowStateChanged(bool isForeground)
+{
+    if (specificCallback_ == nullptr || !specificCallback_->onPiPStateChange_) {
+        return;
+    }
+    if (GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
+        TLOGI(WmsLogTag::WMS_PIP, "pip state changed, bundleName:%{public}s, state:%{public}d",
+            GetSessionInfo().bundleName_.c_str(), isForeground);
+        specificCallback_->onPiPStateChange_(GetSessionInfo().bundleName_, isForeground);
+    } else {
+        TLOGD(WmsLogTag::WMS_PIP, "skip type");
+    }
 }
 } // namespace OHOS::Rosen

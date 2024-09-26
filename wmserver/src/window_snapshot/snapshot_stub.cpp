@@ -21,28 +21,32 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "SnapshotStub"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "SnapshotStub"};
 }
 
-int32_t SnapshotStub::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply,
-    MessageOption &option)
+int32_t SnapshotStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
+    MessageOption& option)
 {
     WLOGI("SnapshotStub::OnRemoteRequest code is %{public}u", code);
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         WLOGFE("InterfaceToken check failed!");
-        return -1;
+        return ERR_TRANSACTION_FAILED;
     }
     switch (code) {
         case TRANS_ID_GET_SNAPSHOT : {
-            AAFwk::Snapshot snapshot_;
             sptr<IRemoteObject> abilityObject = data.ReadRemoteObject();
-            int32_t ret = GetSnapshot(abilityObject, snapshot_);
-            if (snapshot_.GetPixelMap() == nullptr) {
+            if (abilityObject == nullptr) {
+                TLOGE(WmsLogTag::DEFAULT, "Read remote object error");
+                return ERR_INVALID_DATA;
+            }
+            AAFwk::Snapshot snapshot;
+            int32_t ret = GetSnapshot(abilityObject, snapshot);
+            if (snapshot.GetPixelMap() == nullptr) {
                 reply.WriteParcelable(nullptr);
                 reply.WriteInt32(static_cast<int32_t>(WMError::WM_ERROR_NULLPTR));
                 break;
             }
-            reply.WriteParcelable(snapshot_.GetPixelMap().get());
+            reply.WriteParcelable(snapshot.GetPixelMap().get());
             reply.WriteInt32(ret);
             break;
         }
@@ -50,7 +54,7 @@ int32_t SnapshotStub::OnRemoteRequest(uint32_t code, MessageParcel &data, Messag
             WLOGFW("unknown transaction code");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
-    return 0;
+    return ERR_NONE;
 }
 }
 }

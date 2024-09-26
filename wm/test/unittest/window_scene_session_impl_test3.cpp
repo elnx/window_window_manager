@@ -205,10 +205,29 @@ HWTEST_F(WindowSceneSessionImplTest3, Destroy, Function | SmallTest | Level2)
     option->SetWindowName("Destroy");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSessionImpl);
+}
 
-    windowSceneSessionImpl->property_ = nullptr;
-    auto ret = windowSceneSessionImpl->Destroy(true, true);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+/**
+ * @tc.name: GetFreeMultiWindowModeEnabledState
+ * @tc.desc: GetFreeMultiWindowModeEnabledState
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, GetFreeMultiWindowModeEnabledState, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("GetFreeMultiWindowModeEnabledState");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = true;
+
+    auto ret = windowSceneSessionImpl->GetFreeMultiWindowModeEnabledState();
+    ASSERT_EQ(ret, true);
+    windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    ret = windowSceneSessionImpl->GetFreeMultiWindowModeEnabledState();
+    ASSERT_EQ(ret, false);
 }
 
 /**
@@ -376,9 +395,6 @@ HWTEST_F(WindowSceneSessionImplTest3, NotifyPrepareClosePiPWindow, Function | Sm
 
     auto ret1 = windowSceneSessionImpl->KeepKeyboardOnFocus(true);
     EXPECT_EQ(WmErrorCode::WM_OK, ret1);
-    windowSceneSessionImpl->property_ = nullptr;
-    ret1 = windowSceneSessionImpl->KeepKeyboardOnFocus(true);
-    EXPECT_EQ(WmErrorCode::WM_ERROR_STATE_ABNORMALLY, ret1);
 }
 
 /**
@@ -481,9 +497,6 @@ HWTEST_F(WindowSceneSessionImplTest3, SetAspectRatio01, Function | SmallTest | L
     windowSceneSessionImpl->hostSession_ = nullptr;
     ret = windowSceneSessionImpl->SetAspectRatio(1.0f);
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-    windowSceneSessionImpl->property_ = nullptr;
-    ret = windowSceneSessionImpl->SetAspectRatio(1.0f);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 
 /**
@@ -531,7 +544,7 @@ HWTEST_F(WindowSceneSessionImplTest3, RaiseToAppTop, Function | SmallTest | Leve
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetParentPersistentId(0);
     auto ret = windowSceneSessionImpl->RaiseToAppTop();
-    EXPECT_EQ(WmErrorCode::WM_ERROR_INVALID_PARENT, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARENT, ret);
 
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetParentPersistentId(6);
@@ -540,7 +553,7 @@ HWTEST_F(WindowSceneSessionImplTest3, RaiseToAppTop, Function | SmallTest | Leve
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
     windowSceneSessionImpl->hostSession_ = nullptr;
     ret = windowSceneSessionImpl->RaiseToAppTop();
-    EXPECT_EQ(WmErrorCode::WM_ERROR_STATE_ABNORMALLY, ret);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 
 /**
@@ -583,9 +596,6 @@ HWTEST_F(WindowSceneSessionImplTest3, SetTouchHotAreas, Function | SmallTest | L
     rects.push_back(rect);
     auto ret = windowSceneSessionImpl->SetTouchHotAreas(rects);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    windowSceneSessionImpl->property_ = nullptr;
-    ret = windowSceneSessionImpl->SetTouchHotAreas(rects);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 
 /**
@@ -612,9 +622,6 @@ HWTEST_F(WindowSceneSessionImplTest3, GetWindowLimits, Function | SmallTest | Le
     auto ret = windowSceneSessionImpl->GetWindowLimits(windowLimits);
     EXPECT_EQ(WMError::WM_OK, ret);
 
-    windowSceneSessionImpl->property_ = nullptr;
-    ret = windowSceneSessionImpl->GetWindowLimits(windowLimits);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
     windowSceneSessionImpl->hostSession_ = nullptr;
     ret = windowSceneSessionImpl->GetWindowLimits(windowLimits);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
@@ -653,6 +660,29 @@ HWTEST_F(WindowSceneSessionImplTest3, SetWindowLimits, Function | SmallTest | Le
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     ret = windowSceneSessionImpl->MoveTo(0, 0);
     EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: SetWindowLimits01
+ * @tc.desc: SetWindowLimits
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, SetWindowLimits01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> subWindow = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, subWindow);
+    subWindow->SetWindowName("SetWindowLimits01");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(subWindow);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+    WindowLimits windowLimits = {1000, 1000, 1000, 1000, 0.0f, 0.0f};
+    windowSceneSessionImpl->SetWindowLimits(windowLimits);
+    windowSceneSessionImpl->property_->SetPersistentId(1004);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> subSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, subSession);
+    windowSceneSessionImpl->hostSession_ = subSession;
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_SUB_WINDOW_END);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_CALLING, windowSceneSessionImpl->SetWindowLimits(windowLimits));
 }
 
 /**
@@ -719,6 +749,34 @@ HWTEST_F(WindowSceneSessionImplTest3, UpdateFloatingWindowSizeBySizeLimits, Func
 }
 
 /**
+ * @tc.name: UpdateFloatingWindowSizeBySizeLimits01
+ * @tc.desc: UpdateFloatingWindowSizeBySizeLimits
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, UpdateFloatingWindowSizeBySizeLimits01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("UpdateFloatingWindowSizeBySizeLimits01");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    uint32_t maxWidth = 32;
+    WindowLimits windowLimits = {1, 1, 1, 1, 0.0f, 2.0f};
+    windowSceneSessionImpl->property_->SetWindowLimits(windowLimits);
+    windowSceneSessionImpl->UpdateFloatingWindowSizeBySizeLimits(maxWidth, maxWidth);
+    WindowLimits windowLimits1 = {1, 2, 2, 2, 0.0f, 0.0f};
+    windowSceneSessionImpl->property_->SetWindowLimits(windowLimits1);
+    windowSceneSessionImpl->UpdateFloatingWindowSizeBySizeLimits(maxWidth, maxWidth);
+    WindowLimits windowLimits2 = {1, 2, 2, 2, 0.0f, 2.0f};
+    windowSceneSessionImpl->property_->SetWindowLimits(windowLimits2);
+    windowSceneSessionImpl->UpdateFloatingWindowSizeBySizeLimits(maxWidth, maxWidth);
+}
+
+/**
  * @tc.name: IsDecorEnable
  * @tc.desc: IsDecorEnable
  * @tc.type: FUNC
@@ -741,41 +799,6 @@ HWTEST_F(WindowSceneSessionImplTest3, IsDecorEnable, Function | SmallTest | Leve
 }
 
 /**
- * @tc.name: SetDefaultDensityEnabled
- * @tc.desc: SetDefaultDensityEnabled
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest3, SetDefaultDensityEnabled, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
-    option->SetWindowName("SetDefaultDensityEnabled");
-    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_NE(nullptr, windowSceneSessionImpl);
-
-    windowSceneSessionImpl->hostSession_ = nullptr;
-    auto ret = windowSceneSessionImpl->SetDefaultDensityEnabled(true);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    ASSERT_NE(nullptr, session);
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    windowSceneSessionImpl->property_->SetPersistentId(1);
-    windowSceneSessionImpl->hostSession_ = session;
-    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
-    ret = windowSceneSessionImpl->SetDefaultDensityEnabled(true);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_CALLING, ret);
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    ret = windowSceneSessionImpl->SetDefaultDensityEnabled(false);
-    EXPECT_EQ(WMError::WM_OK, ret);
-    ret = windowSceneSessionImpl->SetDefaultDensityEnabled(true);
-    EXPECT_EQ(WMError::WM_OK, ret);
-}
-
-/**
  * @tc.name: RecoverAndReconnectSceneSession
  * @tc.desc: RecoverAndReconnectSceneSession
  * @tc.type: FUNC
@@ -791,9 +814,6 @@ HWTEST_F(WindowSceneSessionImplTest3, RecoverAndReconnectSceneSession, Function 
     auto ret = windowSceneSessionImpl->RecoverAndReconnectSceneSession();
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
     windowSceneSessionImpl->isFocused_ = true;
-    ret = windowSceneSessionImpl->RecoverAndReconnectSceneSession();
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-    windowSceneSessionImpl->property_ = nullptr;
     ret = windowSceneSessionImpl->RecoverAndReconnectSceneSession();
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
@@ -862,12 +882,18 @@ HWTEST_F(WindowSceneSessionImplTest3, Resize, Function | SmallTest | Level2)
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+
+    auto ret = windowSceneSessionImpl->Resize(0, 0);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+    ret = windowSceneSessionImpl->Resize(100, 100);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+
     windowSceneSessionImpl->property_->SetPersistentId(1);
     windowSceneSessionImpl->hostSession_ = session;
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
-    auto ret = windowSceneSessionImpl->Resize(100, 100);
+    ret = windowSceneSessionImpl->Resize(100, 100);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
@@ -879,6 +905,53 @@ HWTEST_F(WindowSceneSessionImplTest3, Resize, Function | SmallTest | Level2)
     windowSceneSessionImpl->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     ret = windowSceneSessionImpl->Resize(100, 100);
     EXPECT_EQ(WMError::WM_OK, ret);
+}
+/**
+ * @tc.name: Resize01
+ * @tc.desc: Resize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, Resize01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> subOption = new (std::nothrow) WindowOption();
+    ASSERT_NE(nullptr, subOption);
+    subOption->SetWindowName("Resize01SubWindow");
+    subOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> subWindow = new (std::nothrow) WindowSceneSessionImpl(subOption);
+    ASSERT_NE(nullptr, subWindow);
+    ASSERT_NE(nullptr, subWindow->property_);
+    subWindow->property_->SetPersistentId(1002);
+    SessionInfo subSessionInfo = {"CreateSubTestBundle", "CreateSubTestModule", "CreateSubTestAbility"};
+    sptr<SessionMocker> subSession = new (std::nothrow) SessionMocker(subSessionInfo);
+    ASSERT_NE(nullptr, subSession);
+    subWindow->hostSession_ = subSession;
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_OPERATION, subWindow->Resize(100, 100));
+    subWindow->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    subWindow->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("Resize01");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
+    ASSERT_NE(nullptr, window);
+    ASSERT_NE(nullptr, window->property_);
+    window->property_->SetPersistentId(1003);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    Rect request = {100, 100, 100, 100};
+    subWindow->property_->SetRequestRect(request);
+    subWindow->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    ASSERT_EQ(WMError::WM_OK, subWindow->Resize(100, 100));
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(),
+    std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
+    ASSERT_EQ(WMError::WM_OK, subWindow->Resize(100, 100));
+    ASSERT_EQ(WMError::WM_OK, subWindow->Resize(200, 200));
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
+    ASSERT_EQ(WMError::WM_OK, subWindow->Resize(100, 200));
+    ASSERT_EQ(WMError::WM_OK, subWindow->Resize(200, 200));
 }
 
 /**
@@ -1084,6 +1157,23 @@ HWTEST_F(WindowSceneSessionImplTest3, StartMove, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: GetStartMoveFlag
+ * @tc.desc: GetStartMoveFlag
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, GetStartMoveFlag, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("GetStartMoveFlag");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    bool isMoving = windowSceneSessionImpl->GetStartMoveFlag();
+    EXPECT_EQ(false, isMoving);
+}
+
+/**
  * @tc.name: DisableAppWindowDecor
  * @tc.desc: DisableAppWindowDecor
  * @tc.type: FUNC
@@ -1178,9 +1268,6 @@ HWTEST_F(WindowSceneSessionImplTest3, GetSystemBarProperties, Function | SmallTe
 
     auto ret = windowSceneSessionImpl->GetSystemBarProperties(properties);
     EXPECT_EQ(WMError::WM_OK, ret);
-    windowSceneSessionImpl->property_ = nullptr;
-    ret = windowSceneSessionImpl->GetSystemBarProperties(properties);
-    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1198,7 +1285,7 @@ HWTEST_F(WindowSceneSessionImplTest3, Hide, Function | SmallTest | Level2)
 
     windowSceneSessionImpl->hostSession_ = nullptr;
     auto ret = windowSceneSessionImpl->Hide(2, false, false);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
@@ -1213,9 +1300,6 @@ HWTEST_F(WindowSceneSessionImplTest3, Hide, Function | SmallTest | Level2)
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     ret = windowSceneSessionImpl->Hide(2, false, false);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    windowSceneSessionImpl->property_ = nullptr;
-    ret = windowSceneSessionImpl->Hide(2, false, false);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 
 /**
@@ -1286,11 +1370,34 @@ HWTEST_F(WindowSceneSessionImplTest3, Show, Function | SmallTest | Level2)
     EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
     ret = windowSceneSessionImpl->Maximize();
     EXPECT_EQ(WMError::WM_OK, ret);
-    windowSceneSessionImpl->property_ = nullptr;
-    ret = windowSceneSessionImpl->Show(2, true);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
     ret = windowSceneSessionImpl->Minimize();
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
+}
+
+/**
+ * @tc.name: Show
+ * @tc.desc: Show01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, Show01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("Show01");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    auto ret = windowSceneSessionImpl->Show(2, true);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -1441,7 +1548,6 @@ HWTEST_F(WindowSceneSessionImplTest3, Recover01, Function | SmallTest | Level2)
     option->SetWindowName("Recover");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSessionImpl);
-
     windowSceneSessionImpl->hostSession_ = nullptr;
     auto ret = windowSceneSessionImpl->Recover(1);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
@@ -1452,14 +1558,14 @@ HWTEST_F(WindowSceneSessionImplTest3, Recover01, Function | SmallTest | Level2)
     windowSceneSessionImpl->property_->SetPersistentId(1);
     windowSceneSessionImpl->hostSession_ = session;
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
-    windowSceneSessionImpl->windowSystemConfig_.uiType_ = "phone";
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
     ret = windowSceneSessionImpl->Recover(1);
     EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowEnable_ = true;
     ret = windowSceneSessionImpl->Recover(1);
     EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     windowSceneSessionImpl->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    windowSceneSessionImpl->windowSystemConfig_.uiType_ = "pc";
+    windowSceneSessionImpl->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
@@ -1517,6 +1623,56 @@ HWTEST_F(WindowSceneSessionImplTest3, FindParentSessionByParentId, Function | Sm
     windowSession->property_->SetExtensionFlag(true);
     EXPECT_FALSE(nullptr != windowSceneSessionImpl->FindParentSessionByParentId(1));
 }
+/**
+ * @tc.name: FindParentMainSession
+ * @tc.desc: FindParentMainSession001
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, FindParentMainSession001, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionImpl> parentSession;
+    sptr<WindowOption> toastSubWindowOption = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, toastSubWindowOption);
+    toastSubWindowOption->SetWindowName("toastSubWindow");
+    toastSubWindowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
+    toastSubWindowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> toastSubWindow;
+
+    sptr<WindowOption> mainWindowOption = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, mainWindowOption);
+    mainWindowOption->SetWindowName("mainWindow");
+    mainWindowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> mainWindow = sptr<WindowSceneSessionImpl>::MakeSptr(mainWindowOption);
+    toastSubWindowOption->SetParentId(mainWindow->GetPersistentId());
+    toastSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(toastSubWindowOption);
+    parentSession = toastSubWindow->FindParentMainSession(toastSubWindow->GetParentId(),
+        toastSubWindow->windowSessionMap_);
+    ASSERT_EQ(parentSession->GetPersistentId(), mainWindow->GetPersistentId());
+
+    sptr<WindowOption> subWindowOption = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, subWindowOption);
+    subWindowOption->SetWindowName("subWindow");
+    subWindowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindowOption->SetParentId(mainWindow->GetPersistentId());
+    sptr<WindowSceneSessionImpl> subWindow = sptr<WindowSceneSessionImpl>::MakeSptr(subWindowOption);
+    toastSubWindowOption->SetParentId(subWindow->GetPersistentId());
+    toastSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(toastSubWindowOption);
+    parentSession = toastSubWindow->FindParentMainSession(toastSubWindow->GetParentId(),
+        toastSubWindow->windowSessionMap_);
+    ASSERT_EQ(parentSession->GetPersistentId(), mainWindow->GetPersistentId());
+
+    sptr<WindowOption> dialogWindowOption = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, dialogWindowOption);
+    dialogWindowOption->SetWindowName("dialogWindow");
+    dialogWindowOption->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    dialogWindowOption->SetParentId(mainWindow->GetPersistentId());
+    sptr<WindowSceneSessionImpl> dialogWindow = sptr<WindowSceneSessionImpl>::MakeSptr(dialogWindowOption);
+    toastSubWindowOption->SetParentId(dialogWindow->GetPersistentId());
+    toastSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(toastSubWindowOption);
+    parentSession = toastSubWindow->FindParentMainSession(toastSubWindow->GetParentId(),
+        toastSubWindow->windowSessionMap_);
+    ASSERT_EQ(parentSession->GetPersistentId(), mainWindow->GetPersistentId());
+}
 
 /**
  * @tc.name: PreLayoutOnShow
@@ -1551,6 +1707,30 @@ HWTEST_F(WindowSceneSessionImplTest3, PreLayoutOnShow, Function | SmallTest | Le
     request = { 100, 100, 100, 0 };
     window->property_->SetRequestRect(request);
     window->PreLayoutOnShow(window->property_->GetWindowType());
+}
+
+/**
+ * @tc.name: InitSystemSessionDragEnable
+ * @tc.desc: InitSystemSessionDragEnable Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, InitSystemSessionDragEnable, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("InitSystemSessionDragEnable");
+    sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
+    ASSERT_NE(nullptr, window);
+    ASSERT_NE(nullptr, window->property_);
+    window->property_->SetPersistentId(1);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+
+    window->hostSession_ = session;
+    window->InitSystemSessionDragEnable();
 }
 }
 } // namespace Rosen

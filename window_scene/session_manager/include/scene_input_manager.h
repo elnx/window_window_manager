@@ -32,13 +32,13 @@ struct SecSurfaceInfo;
 class SceneInputManager : public std::enable_shared_from_this<SceneInputManager> {
 WM_DECLARE_SINGLE_INSTANCE_BASE(SceneInputManager)
 public:
+    void Init();
     void FlushDisplayInfoToMMI(const bool forceFlush = false);
     void FlushEmptyInfoToMMI();
     void NotifyWindowInfoChange(const sptr<SceneSession>& scenenSession, const WindowUpdateType& type);
     void NotifyWindowInfoChangeFromSession(const sptr<SceneSession>& sceneSession);
     void NotifyMMIWindowPidChange(const sptr<SceneSession>& sceneSession, const bool startMoving);
     void SetUserBackground(bool userBackground);
-    bool IsUserBackground();
     void SetCurrentUserId(int32_t userId);
     void UpdateSecSurfaceInfo(const std::map<uint64_t, std::vector<SecSurfaceInfo>>& secSurfaceInfoMap);
 
@@ -47,7 +47,6 @@ protected:
     virtual ~SceneInputManager() = default;
 
 private:
-    void Init();
     void UpdateFocusedSessionId(int32_t focusedSessionId);
     void FlushFullInfoToMMI(const std::vector<MMI::DisplayInfo>& displayInfos,
         const std::vector<MMI::WindowInfo>& windowInfoList);
@@ -55,6 +54,7 @@ private:
     void ConstructDisplayInfos(std::vector<MMI::DisplayInfo>& displayInfos);
     bool CheckNeedUpdate(const std::vector<MMI::DisplayInfo>& displayInfos,
         const std::vector<MMI::WindowInfo>& windowInfoList);
+    void PrintDisplayInfo(const std::vector<MMI::DisplayInfo>& displayInfos);
     void PrintWindowInfo(const std::vector<MMI::WindowInfo>& windowInfoList);
     void UpdateDisplayAndWindowInfo(const std::vector<MMI::DisplayInfo>& displayInfos,
         std::vector<MMI::WindowInfo> windowInfoList);
@@ -66,7 +66,7 @@ private:
     int32_t lastFocusId_ { -1 };
     int32_t currentUserId_ { -1 };
     int32_t focusedSessionId_ { -1 };
-    std::atomic<bool> isUserBackground_ = false;
+    std::atomic<bool> isUserBackground_ { false };
 };
 }//Rosen
 }//OHOS

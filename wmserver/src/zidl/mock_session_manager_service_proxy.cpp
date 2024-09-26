@@ -20,7 +20,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MockSessionManagerServiceProxy"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MockSessionManagerServiceProxy"};
 }
 
 sptr<IRemoteObject> MockSessionManagerServiceProxy::GetSessionManagerService()
@@ -32,7 +32,12 @@ sptr<IRemoteObject> MockSessionManagerServiceProxy::GetSessionManagerService()
         WLOGFE("WriteInterfaceToken failed");
         return nullptr;
     }
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("remote is null");
+        return nullptr;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_GET_SESSION_MANAGER_SERVICE),
         data, reply, option) != ERR_NONE) {
         WLOGFE("SendRequest failed");
@@ -52,7 +57,12 @@ sptr<IRemoteObject> MockSessionManagerServiceProxy::GetScreenSessionManagerLite(
         WLOGFE("WriteInterfaceToken failed");
         return nullptr;
     }
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("remote is null");
+        return nullptr;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_GET_SCREEN_SESSION_MANAGER),
         data, reply, option) != ERR_NONE) {
         return nullptr;
@@ -71,7 +81,12 @@ void MockSessionManagerServiceProxy::NotifySceneBoardAvailable()
         return;
     }
 
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_NOTIFY_SCENE_BOARD_AVAILABLE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
@@ -95,7 +110,12 @@ void MockSessionManagerServiceProxy::RegisterSMSRecoverListener(const sptr<IRemo
         return;
     }
 
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_REGISTER_SMS_RECOVER_LISTENER),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
@@ -112,7 +132,12 @@ void MockSessionManagerServiceProxy::UnregisterSMSRecoverListener()
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::WMS_RECOVER, "WriteInterfaceToken failed");
     }
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_UNREGISTER_SMS_RECOVER_LISTENER),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
@@ -136,7 +161,12 @@ void MockSessionManagerServiceProxy::RegisterSMSLiteRecoverListener(const sptr<I
         return;
     }
 
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_REGISTER_SMS_LITE_RECOVER_LISTENER),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
@@ -154,12 +184,84 @@ void MockSessionManagerServiceProxy::UnregisterSMSLiteRecoverListener()
         TLOGE(WmsLogTag::WMS_RECOVER, "WriteInterfaceToken failed");
         return;
     }
-    if (Remote()->SendRequest(static_cast<uint32_t>(
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
         MockSessionManagerServiceMessage::TRANS_ID_UNREGISTER_SMS_LITE_RECOVER_LISTENER),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
         return;
     }
+}
+
+int32_t MockSessionManagerServiceProxy::SetSnapshotSkipByUserIdAndBundleNameList(const int32_t userId,
+    const std::vector<std::string>& bundleNameList)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "WriteInterfaceToken failed");
+        return ERR_TRANSACTION_FAILED;
+    }
+    if (!data.WriteInt32(userId)) {
+        TLOGE(WmsLogTag::DEFAULT, "Write userId failed");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.WriteStringVector(bundleNameList)) {
+        TLOGE(WmsLogTag::DEFAULT, "Write bundleNameList failed");
+        return ERR_INVALID_DATA;
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return ERR_NULL_OBJECT;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
+        MockSessionManagerServiceMessage::TRANS_ID_SET_SNAPSHOT_SKIP_BY_USERID_AND_BUNDLENAMELIST),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
+        return ERR_TRANSACTION_FAILED;
+    }
+    return reply.ReadInt32();
+}
+
+int32_t MockSessionManagerServiceProxy::SetSnapshotSkipByMap(
+    const std::unordered_map<int32_t, std::vector<std::string>> &idBundlesMap)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "WriteInterfaceToken failed");
+        return ERR_TRANSACTION_FAILED;
+    }
+    data.WriteInt32(idBundlesMap.size());
+    for (auto it = idBundlesMap.begin(); it != idBundlesMap.end(); ++it) {
+        if (!data.WriteInt32(it->first)) {
+            TLOGE(WmsLogTag::DEFAULT, "Write [it->first] failed");
+            return ERR_INVALID_DATA;
+        }
+        if (!data.WriteStringVector(it->second)) {
+            TLOGE(WmsLogTag::DEFAULT, "Write [it->second] failed");
+            return ERR_INVALID_DATA;
+        }
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "remote is null");
+        return ERR_NULL_OBJECT;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(
+        MockSessionManagerServiceMessage::TRANS_ID_SET_SNAPSHOT_SKIP_BY_MAP),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_RECOVER, "SendRequest failed");
+        return ERR_TRANSACTION_FAILED;
+    }
+    return reply.ReadInt32();
 }
 
 } // namespace Rosen

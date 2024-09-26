@@ -22,7 +22,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerAgentStub"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerAgentStub"};
 }
 
 int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
@@ -31,13 +31,21 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
     WLOGFD("code is %{public}u", code);
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         WLOGFE("InterfaceToken check failed");
-        return -1;
+        return ERR_TRANSACTION_FAILED;
     }
     WindowManagerAgentMsg msgId = static_cast<WindowManagerAgentMsg>(code);
     switch (msgId) {
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_FOCUS: {
             sptr<FocusChangeInfo> info = data.ReadParcelable<FocusChangeInfo>();
-            bool focused = data.ReadBool();
+            if (info == nullptr) {
+                WLOGFE("FocusChangeInfo is null");
+                return ERR_INVALID_DATA;
+            }
+            bool focused = false;
+            if (!data.ReadBool(focused)) {
+                TLOGE(WmsLogTag::WMS_FOCUS, "read focused failed");
+                return ERR_INVALID_DATA;
+            }
             UpdateFocusChangeInfo(info, focused);
             break;
         }
@@ -47,7 +55,10 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             break;
         }
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_SYSTEM_BAR_PROPS: {
-            DisplayId displayId = data.ReadUint64();
+            DisplayId displayId = 0;
+            if (!data.ReadUint64(displayId)) {
+                return ERR_INVALID_DATA;
+            }
             SystemBarRegionTints tints;
             bool res = MarshallingHelper::UnmarshallingVectorObj<SystemBarRegionTint>(data, tints,
                 [](Parcel& parcel, SystemBarRegionTint& tint) {
@@ -75,7 +86,7 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             std::vector<sptr<AccessibilityWindowInfo>> infos;
             if (!MarshallingHelper::UnmarshallingVectorParcelableObj<AccessibilityWindowInfo>(data, infos)) {
                 WLOGFE("read accessibility window infos failed");
-                return -1;
+                return ERR_INVALID_DATA;
             }
             WindowUpdateType type = static_cast<WindowUpdateType>(data.ReadUint32());
             NotifyAccessibilityWindowInfo(infos, type);
@@ -145,11 +156,26 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             NotifyWindowStyleChange(type);
             break;
         }
+        case WindowManagerAgentMsg::TRANS_ID_NOTIFY_WINDOW_PID_VISIBILITY: {
+            sptr<WindowPidVisibilityInfo> info = data.ReadParcelable<WindowPidVisibilityInfo>();
+            if (info == nullptr) {
+                TLOGE(WmsLogTag::WMS_LIFE, "windowPidVisibilityInfo is null.");
+                return ERR_INVALID_DATA;
+            }
+            NotifyWindowPidVisibilityChanged(info);
+            break;
+        }
+        case WindowManagerAgentMsg::TRANS_ID_UPDATE_PIP_WINDOW_STATE_CHANGED: {
+            std::string bundleName = data.ReadString();
+            bool isForeground = data.ReadBool();
+            UpdatePiPWindowStateChanged(bundleName, isForeground);
+            break;
+        }
         default:
             WLOGFW("unknown transaction code %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
-    return 0;
+    return ERR_NONE;
 }
 } // namespace Rosen
 } // namespace OHOS

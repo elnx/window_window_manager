@@ -25,6 +25,7 @@
 #include <input_method_controller.h>
 #include <singleton.h>
 #include <singleton_container.h>
+#include <pwd.h>
 #include "common/include/session_permission.h"
 #include "parameters.h"
 #include "window_manager_hilog.h"
@@ -56,22 +57,6 @@ sptr<AppExecFwk::IBundleMgr> GetBundleManagerProxy()
     }
     return bundleManagerServiceProxy;
 }
-
-bool GetInputMethodBundleName(std::string &name)
-{
-    auto imc = MiscServices::InputMethodController::GetInstance();
-    if (!imc) {
-        WLOGFE("InputMethodController is nullptr");
-        return false;
-    }
-    auto imProp = imc->GetCurrentInputMethod();
-    if (!imProp) {
-        WLOGFE("CurrentInputMethod is nullptr");
-        return false;
-    }
-    name = imProp->name;
-    return true;
-}
 }
 
 bool SessionPermission::IsSystemServiceCalling(bool needPrintLog)
@@ -80,11 +65,11 @@ bool SessionPermission::IsSystemServiceCalling(bool needPrintLog)
     const auto flag = Security::AccessToken::AccessTokenKit::GetTokenTypeFlag(tokenId);
     if (flag == Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE ||
         flag == Security::AccessToken::ATokenTypeEnum::TOKEN_SHELL) {
-        WLOGFD("system service calling, tokenId:%{public}u, flag:%{public}u", tokenId, flag);
+        TLOGD(WmsLogTag::DEFAULT, "system service calling, tokenId:%{private}u, flag:%{public}u", tokenId, flag);
         return true;
     }
     if (needPrintLog) {
-        WLOGFE("Not system service calling, tokenId:%{public}u, flag:%{public}u", tokenId, flag);
+        TLOGE(WmsLogTag::DEFAULT, "Not system service calling, tokenId:%{private}u, flag:%{public}u", tokenId, flag);
     }
     return false;
 }
@@ -93,7 +78,7 @@ bool SessionPermission::IsSystemCalling()
 {
     const auto tokenId = IPCSkeleton::GetCallingTokenID();
     const auto flag = Security::AccessToken::AccessTokenKit::GetTokenTypeFlag(tokenId);
-    WLOGFD("tokenId:%{public}u, flag:%{public}u", tokenId, flag);
+    TLOGD(WmsLogTag::DEFAULT, "tokenId:%{private}u, flag:%{public}u", tokenId, flag);
     if (flag == Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE ||
         flag == Security::AccessToken::ATokenTypeEnum::TOKEN_SHELL) {
         return true;
@@ -108,40 +93,42 @@ bool SessionPermission::IsSACalling()
     const auto tokenId = IPCSkeleton::GetCallingTokenID();
     const auto flag = Security::AccessToken::AccessTokenKit::GetTokenTypeFlag(tokenId);
     if (flag == Security::AccessToken::ATokenTypeEnum::TOKEN_NATIVE) {
-        WLOGFW("SA called, tokenId:%{public}u, flag:%{public}u", tokenId, flag);
+        TLOGD(WmsLogTag::DEFAULT, "SA called, tokenId:%{private}u, flag:%{public}u", tokenId, flag);
         return true;
     }
-    WLOGFI("Not SA called, tokenId:%{public}u, flag:%{public}u", tokenId, flag);
+    TLOGI(WmsLogTag::DEFAULT, "Not SA called, tokenId:%{private}u, flag:%{public}u", tokenId, flag);
     return false;
 }
 
 bool SessionPermission::VerifyCallingPermission(const std::string& permissionName)
 {
     auto callerToken = IPCSkeleton::GetCallingTokenID();
-    WLOGFD("permission %{public}s, callingTokenID:%{public}u",
+    TLOGD(WmsLogTag::DEFAULT, "permission %{public}s, callingTokenID:%{private}u",
         permissionName.c_str(), callerToken);
     int32_t ret = Security::AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
     if (ret != Security::AccessToken::PermissionState::PERMISSION_GRANTED) {
-        WLOGFE("permission %{public}s: PERMISSION_DENIED, callingTokenID:%{public}u, ret:%{public}d",
+        TLOGE(WmsLogTag::DEFAULT,
+            "permission %{public}s: PERMISSION_DENIED, callingTokenID:%{private}u, ret:%{public}d",
             permissionName.c_str(), callerToken, ret);
         return false;
     }
-    WLOGFI("Verify AccessToken success. permission %{public}s, callingTokenID:%{public}u",
+    TLOGI(WmsLogTag::DEFAULT, "Verify AccessToken success. permission %{public}s, callingTokenID:%{private}u",
         permissionName.c_str(), callerToken);
     return true;
 }
 
 bool SessionPermission::VerifyPermissionByCallerToken(const uint32_t callerToken, const std::string& permissionName)
 {
-    WLOGFD("permission %{public}s, callingTokenID:%{public}u",
+    TLOGD(WmsLogTag::DEFAULT, "permission %{public}s, callingTokenID:%{private}u",
         permissionName.c_str(), callerToken);
     int32_t ret = Security::AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName);
     if (ret != Security::AccessToken::PermissionState::PERMISSION_GRANTED) {
-        WLOGFE("permission %{public}s: PERMISSION_DENIED, callingTokenID:%{public}u, ret:%{public}d",
+        TLOGE(WmsLogTag::DEFAULT,
+            "permission %{public}s: PERMISSION_DENIED, callingTokenID:%{private}u, ret:%{public}d",
             permissionName.c_str(), callerToken, ret);
         return false;
     }
-    WLOGFI("Verify AccessToken success. permission %{public}s, callingTokenID:%{public}u",
+    TLOGI(WmsLogTag::DEFAULT, "Verify AccessToken success. permission %{public}s, callingTokenID:%{private}u",
         permissionName.c_str(), callerToken);
     return true;
 }
@@ -177,7 +164,7 @@ bool SessionPermission::IsShellCall()
         WLOGFI("TokenType is Shell, verify success");
         return true;
     }
-    WLOGFI("Not Shell called. tokenId:%{public}u, type:%{public}u", callerToken, tokenType);
+    TLOGI(WmsLogTag::DEFAULT, "Not Shell called. tokenId:%{private}u, type:%{public}u", callerToken, tokenType);
     return false;
 }
 
@@ -195,40 +182,13 @@ bool SessionPermission::IsStartByHdcd()
 
 bool SessionPermission::IsStartedByInputMethod()
 {
-    auto bundleManagerServiceProxy_ = GetBundleManagerProxy();
-    if (!bundleManagerServiceProxy_) {
-        WLOGFE("failed to get BundleManagerServiceProxy");
+    auto imc = MiscServices::InputMethodController::GetInstance();
+    if (!imc) {
+        TLOGE(WmsLogTag::DEFAULT, "InputMethodController is nullptr");
         return false;
     }
-    std::string inputMethodBundleName;
-    if (!GetInputMethodBundleName(inputMethodBundleName)) {
-        WLOGFE("failed to get input method bundle name");
-        return false;
-    }
-
-    int uid = IPCSkeleton::GetCallingUid();
-    // reset ipc identity
-    std::string identity = IPCSkeleton::ResetCallingIdentity();
-    std::string bundleName;
-    bundleManagerServiceProxy_->GetNameForUid(uid, bundleName);
-    AppExecFwk::BundleInfo bundleInfo;
-    // 200000 use uid to caculate userId
-    int userId = uid / 200000;
-    bool result = bundleManagerServiceProxy_->GetBundleInfo(bundleName,
-        AppExecFwk::BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO, bundleInfo, userId);
-    // set ipc identity to raw
-    IPCSkeleton::SetCallingIdentity(identity);
-    if (!result) {
-        WLOGFE("failed to query extension ability info, bundleName:%{public}s, userId:%{public}d",
-               bundleName.c_str(), userId);
-        return false;
-    }
-
-    auto extensionInfo = std::find_if(bundleInfo.extensionInfos.begin(), bundleInfo.extensionInfos.end(),
-        [](AppExecFwk::ExtensionAbilityInfo extensionInfo) {
-            return (extensionInfo.type == AppExecFwk::ExtensionAbilityType::INPUTMETHOD);
-        });
-    return extensionInfo != bundleInfo.extensionInfos.end() && extensionInfo->bundleName == inputMethodBundleName;
+    int pid = IPCSkeleton::GetCallingPid();
+    return imc->IsCurrentImeByPid(pid);
 }
 
 bool SessionPermission::IsSameBundleNameAsCalling(const std::string& bundleName)
@@ -248,7 +208,7 @@ bool SessionPermission::IsSameBundleNameAsCalling(const std::string& bundleName)
     bundleManagerServiceProxy_->GetNameForUid(uid, callingBundleName);
     IPCSkeleton::SetCallingIdentity(identity);
     if (callingBundleName == bundleName) {
-        WLOGFI("verify bundle name success");
+        WLOGFD("verify bundle name success");
         return true;
     } else {
         WLOGFE("verify bundle name failed, calling bundle name %{public}s, but window bundle name %{public}s.",
@@ -368,5 +328,26 @@ bool SessionPermission::IsFoundationCall()
     return IPCSkeleton::GetCallingUid() == FOUNDATION_UID;
 }
 
+std::string SessionPermission::GetCallingBundleName()
+{
+    auto bundleManagerServiceProxy = GetBundleManagerProxy();
+    if (!bundleManagerServiceProxy) {
+        WLOGFE("failed to get BundleManagerServiceProxy");
+        return "";
+    }
+    int uid = IPCSkeleton::GetCallingUid();
+    // reset ipc identity
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    std::string callingBundleName;
+    bundleManagerServiceProxy->GetNameForUid(uid, callingBundleName);
+    // if bundlename is empty, fill in pw_name
+    if (callingBundleName.empty()) {
+        if (struct passwd* user = getpwuid(uid)) {
+            callingBundleName = user->pw_name;
+        }
+    }
+    IPCSkeleton::SetCallingIdentity(identity);
+    return callingBundleName;
+}
 } // namespace Rosen
 } // namespace OHOS

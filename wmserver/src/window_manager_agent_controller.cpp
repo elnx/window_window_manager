@@ -20,7 +20,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerAgentController"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerAgentController"};
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(WindowManagerAgentController)
 
@@ -106,6 +106,15 @@ void WindowManagerAgentController::NotifyGestureNavigationEnabledResult(bool ena
     for (auto& agent : wmAgentContainer_.GetAgentsByType(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED)) {
         agent->NotifyGestureNavigationEnabledResult(enable);
+    }
+}
+
+void WindowManagerAgentController::UpdatePiPWindowStateChanged(const std::string& bundleName, bool isForeground)
+{
+    TLOGD(WmsLogTag::WMS_PIP, "bundleName:%{public}s, state:%{public}d", bundleName.c_str(), isForeground);
+    for (auto& agent : wmAgentContainer_.GetAgentsByType(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_PIP)) {
+        agent->UpdatePiPWindowStateChanged(bundleName, isForeground);
     }
 }
 } // namespace Rosen

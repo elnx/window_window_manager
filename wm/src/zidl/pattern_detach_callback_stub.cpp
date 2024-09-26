@@ -26,12 +26,16 @@ int PatternDetachCallbackStub::OnRemoteRequest(uint32_t code, MessageParcel& dat
     TLOGD(WmsLogTag::WMS_LIFE, "OnRemoteRequest code is %{public}u", code);
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         TLOGE(WmsLogTag::WMS_LIFE, "InterfaceToken check failed");
-        return ERR_INVALID_STATE;
+        return ERR_TRANSACTION_FAILED;
     }
     PatternDetachCallbackMessage msgId = static_cast<PatternDetachCallbackMessage>(code);
     switch (msgId) {
         case PatternDetachCallbackMessage::TRANS_ID_PATTERN_ON_DETACH: {
-            auto persisitentId = data.ReadInt32();
+            int32_t persisitentId = -1;
+            if (!data.ReadInt32(persisitentId)) {
+                TLOGE(WmsLogTag::WMS_LIFE, "Read persisitentId failed.");
+                return ERR_INVALID_DATA;
+            }
             OnPatternDetach(persisitentId);
             break;
         }

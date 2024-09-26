@@ -61,10 +61,10 @@ group("unittest") {
     ":wm_window_stub_test",
     ":wm_window_test",
   ]
-  if (!scene_board_enabled) {
+  if (!window_manager_use_sceneboard) {
     deps += [ ":wm_window_proxy_test" ]
   }
-  if (scene_board_enabled) {
+  if (window_manager_use_sceneboard) {
     deps += [ ":wm_window_manager_lite_test" ]
   }
 }
@@ -536,7 +536,9 @@ ohos_unittest("wm_window_extension_session_impl_test") {
   deps = [ ":wm_unittest_common" ]
 
   external_deps = [
+    "ability_runtime:app_context",
     "c_utils:utils",
+    "eventhandler:libeventhandler",
     "hilog:libhilog",
   ]
 }
@@ -589,7 +591,10 @@ ohos_unittest("wm_picture_in_picture_manager_test") {
 
   sources = [ "picture_in_picture_manager_test.cpp" ]
 
-  deps = [ ":wm_unittest_common" ]
+  deps = [
+    ":wm_unittest_common",
+    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
+  ]
 
   external_deps = [
     "ace_engine:ace_xcomponent_controller",
@@ -669,6 +674,19 @@ ohos_unittest("wm_window_adapter_lite_test") {
   module_out_path = module_out_path
 
   sources = [ "window_adapter_lite_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("ws_window_prepare_terminate_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_prepare_terminate_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 

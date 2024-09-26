@@ -18,7 +18,6 @@
 #include "ipc_skeleton.h"
 
 #include "window_manager_hilog.h"
-#include "anr_manager.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -81,16 +80,22 @@ int32_t WindowEventChannelListener::OnRemoteRequest(uint32_t code, MessageParcel
 {
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         TLOGE(WmsLogTag::WMS_EVENT, "InterfaceToken check failed");
-        return ERR_INVALID_STATE;
+        return ERR_TRANSACTION_FAILED;
     }
 
     auto msgId = static_cast<WindowEventChannelListenerMessage>(code);
     switch (msgId) {
         case WindowEventChannelListenerMessage::TRANS_ID_ON_TRANSFER_KEY_EVENT_FOR_CONSUMED_ASYNC: {
-            int32_t keyEventId = data.ReadInt32();
-            bool isPreImeEvent = data.ReadBool();
-            bool isConsumed = data.ReadBool();
-            WSError retCode = static_cast<WSError>(data.ReadInt32());
+            int32_t keyEventId = 0;
+            bool isPreImeEvent = false;
+            bool isConsumed = false;
+            int32_t intRetCode = 0;
+            if (!data.ReadInt32(keyEventId) || !data.ReadBool(isPreImeEvent) || !data.ReadBool(isConsumed) ||
+                !data.ReadInt32(intRetCode)) {
+                TLOGE(WmsLogTag::WMS_EVENT, "Read keyEvent info failed");
+                return ERR_TRANSACTION_FAILED;
+            }
+            WSError retCode = static_cast<WSError>(intRetCode);
             OnTransferKeyEventForConsumed(keyEventId, isPreImeEvent, isConsumed, retCode);
             break;
         }
@@ -171,17 +176,8 @@ WSError ExtensionSession::ConnectInner(
                 return WSError::WS_ERROR_DESTROYED_OBJECT;
             }
 
-            session->channelListener_ = new WindowEventChannelListener();
-            if (session->channelListener_  == nullptr) {
-                TLOGE(WmsLogTag::WMS_UIEXT, "Failed to create death Recipient ptr.");
-                return WSError::WS_ERROR_NULLPTR;
-            }
-            session->channelDeath_ = new (std::nothrow) ChannelDeathRecipient(session->channelListener_);
-            if (session->channelDeath_ == nullptr) {
-                TLOGE(WmsLogTag::WMS_UIEXT, "Failed to create listener ptr.");
-                return WSError::WS_ERROR_NULLPTR;
-            }
-
+            session->channelListener_ = sptr<WindowEventChannelListener>::MakeSptr();
+            session->channelDeath_ = sptr<ChannelDeathRecipient>::MakeSptr(session->channelListener_);
             if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(session->channelDeath_)) {
                 TLOGE(WmsLogTag::WMS_UIEXT, "Failed to add death recipient");
                 return WSError::WS_ERROR_INTERNAL_ERROR;
@@ -272,6 +268,22 @@ WSError ExtensionSession::NotifyDensityFollowHost(bool isFollowHost, float densi
     return sessionStage_->NotifyDensityFollowHost(isFollowHost, densityValue);
 }
 
+WSError ExtensionSession::UpdateSessionViewportConfig(const SessionViewportConfig& config)
+{
+    if (!IsSessionValid()) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "session is invalid");
+        return WSError::WS_ERROR_INVALID_SESSION;
+    }
+    if (sessionStage_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "sessionStage_ is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    TLOGI(WmsLogTag::WMS_UIEXT, "winId: %{public}d, isDensityFollowHost_:%{public}d, "
+        "displayId:%{public}" PRIu64", density:%{public}f, orientation:%{public}d.",
+        GetPersistentId(), config.isDensityFollowHost_, config.displayId_, config.density_, config.orientation_);
+    return sessionStage_->UpdateSessionViewportConfig(config);
+}
+
 void ExtensionSession::TriggerBindModalUIExtension()
 {
     if (isFirstTriggerBindModal_ && extSessionEventCallback_ != nullptr &&
@@ -358,9 +370,8 @@ WSError ExtensionSession::TransferKeyEventAsync(const std::shared_ptr<MMI::KeyEv
 sptr<ExtensionSession::ExtensionSessionEventCallback> ExtensionSession::GetExtensionSessionEventCallback()
 {
     if (extSessionEventCallback_ == nullptr) {
-        extSessionEventCallback_ = new(std::nothrow) ExtensionSessionEventCallback();
+        extSessionEventCallback_ = sptr<ExtensionSessionEventCallback>::MakeSptr();
     }
-
     return extSessionEventCallback_;
 }
 
@@ -443,7 +454,27 @@ WSError ExtensionSession::Background(bool isFromClient)
     }
     UpdateSessionState(SessionState::STATE_BACKGROUND);
     NotifyBackground();
-    DelayedSingleton<ANRManager>::GetInstance()->OnBackground(persistentId_);
     return WSError::WS_OK;
+}
+
+void ExtensionSession::NotifyExtensionEventAsync(uint32_t notifyEvent)
+{
+    TLOGI(WmsLogTag::WMS_UIEXT, "Received extension event asynchronously, notifyEvent: %{public}d", notifyEvent);
+    if (extSessionEventCallback_ != nullptr && extSessionEventCallback_->notifyExtensionEventFunc_ != nullptr) {
+        extSessionEventCallback_->notifyExtensionEventFunc_(notifyEvent);
+    }
+}
+
+WSError ExtensionSession::NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info)
+{
+    TLOGI(WmsLogTag::WMS_UIEXT, "Notify dump, persistenId: %{public}d", GetPersistentId());
+    if (!IsSessionValid()) {
+        return WSError::WS_ERROR_INVALID_SESSION;
+    }
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "session stage is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return sessionStage_->NotifyDumpInfo(params, info);
 }
 } // namespace OHOS::Rosen

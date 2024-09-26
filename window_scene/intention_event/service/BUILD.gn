@@ -42,9 +42,6 @@ ohos_shared_library("intention_event_anr_manager") {
     "../dfx/src/dfx_hisysevent.cpp",
     "../framework/anr_handler/src/anr_handler.cpp",
     "../utils/src/util.cpp",
-    "anr_manager/src/anr_manager.cpp",
-    "event_stage/src/event_stage.cpp",
-    "timer_manager/src/timer_manager.cpp",
   ]
 
   public_configs = [ ":intention_event_public_config" ]
@@ -66,4 +63,9 @@ ohos_shared_library("intention_event_anr_manager") {
   }
   part_name = "window_manager"
   subsystem_name = "window"
+
+  defines = []
+  if (build_variant == "user") {
+    defines += [ "IS_RELEASE_VERSION" ]
+  }
 }

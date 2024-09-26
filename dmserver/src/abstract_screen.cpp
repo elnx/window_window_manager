@@ -23,8 +23,8 @@
 
 namespace OHOS::Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "AbstractScreenGroup"};
-    constexpr float MAX_ZORDER = 100000.0f;
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "AbstractScreenGroup"};
+constexpr float MAX_ZORDER = 100000.0f;
 }
 
 AbstractScreen::AbstractScreen(sptr<AbstractScreenController> screenController, const std::string& name, ScreenId dmsId,
@@ -132,7 +132,7 @@ DMError AbstractScreen::RemoveSurfaceNode(std::shared_ptr<RSSurfaceNode>& surfac
     if (rsDisplayNode_ == nullptr || surfaceNode == nullptr) {
         WLOGFE("Node is nullptr");
         return DMError::DM_ERROR_NULLPTR;
-    };
+    }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find_if(nativeSurfaceNodes_.begin(), nativeSurfaceNodes_.end(), [surfaceNode]
         (std::shared_ptr<RSSurfaceNode> node) {

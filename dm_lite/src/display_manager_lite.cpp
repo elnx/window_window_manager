@@ -26,7 +26,7 @@
 
 namespace OHOS::Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerLite"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerLite"};
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerLite)
 
@@ -38,30 +38,52 @@ public:
     sptr<DisplayLite> GetDefaultDisplay();
     FoldStatus GetFoldStatus();
     FoldDisplayMode GetFoldDisplayMode();
+    void SetFoldDisplayMode(const FoldDisplayMode);
     bool IsFoldable();
 
     DMError RegisterDisplayListener(sptr<IDisplayListener> listener);
     DMError UnregisterDisplayListener(sptr<IDisplayListener> listener);
     DMError RegisterFoldStatusListener(sptr<IFoldStatusListener> listener);
     DMError UnregisterFoldStatusListener(sptr<IFoldStatusListener> listener);
+    DMError RegisterDisplayModeListener(sptr<IDisplayModeListener> listener);
+    DMError UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener);
     void OnRemoteDied();
     sptr<DisplayLite> GetDisplayById(DisplayId displayId);
+    /*
+     * used by powermgr
+     */
+    bool SetDisplayState(DisplayState state, DisplayStateCallback callback);
 private:
     void NotifyDisplayCreate(sptr<DisplayInfo> info);
     void NotifyDisplayDestroy(DisplayId);
     void NotifyDisplayChange(sptr<DisplayInfo> displayInfo);
     bool UpdateDisplayInfoLocked(sptr<DisplayInfo>);
     void NotifyFoldStatusChanged(FoldStatus foldStatus);
+    void NotifyDisplayModeChanged(FoldDisplayMode displayMode);
+    /*
+     * used by powermgr
+     */
+    void NotifyDisplayStateChanged(DisplayId id, DisplayState state);
+    void ClearDisplayStateCallback();
     void Clear();
 
     std::map<DisplayId, sptr<DisplayLite>> displayMap_;
+    DisplayStateCallback displayStateCallback_;
     std::recursive_mutex& mutex_;
     std::set<sptr<IDisplayListener>> displayListeners_;
     std::set<sptr<IFoldStatusListener>> foldStatusListeners_;
+    std::set<sptr<IDisplayModeListener>> displayModeListeners_;
     class DisplayManagerListener;
     sptr<DisplayManagerListener> displayManagerListener_;
     class DisplayManagerFoldStatusAgent;
     sptr<DisplayManagerFoldStatusAgent> foldStatusListenerAgent_;
+    class DisplayManagerDisplayModeAgent;
+    sptr<DisplayManagerDisplayModeAgent> displayModeListenerAgent_;
+    /*
+     * used by powermgr
+     */
+    class DisplayManagerAgent;
+    sptr<DisplayManagerAgent> displayStateAgent_;
 };
 
 class DisplayManagerLite::Impl::DisplayManagerListener : public DisplayManagerAgentDefault {
@@ -124,12 +146,8 @@ public:
         }
         WLOGD("onDisplayChange: display %{public}" PRIu64", event %{public}u", displayInfo->GetDisplayId(), event);
         pImpl_->NotifyDisplayChange(displayInfo);
-        std::set<sptr<IDisplayListener>> displayListeners;
-        {
-            std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
-            displayListeners = pImpl_->displayListeners_;
-        }
-        for (auto listener : displayListeners) {
+        std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
+        for (auto listener : pImpl_->displayListeners_) {
             listener->OnChange(displayInfo->GetDisplayId());
         }
     };
@@ -152,6 +170,39 @@ private:
     sptr<Impl> pImpl_;
 };
 
+class DisplayManagerLite::Impl::DisplayManagerDisplayModeAgent : public DisplayManagerAgentDefault {
+public:
+    explicit DisplayManagerDisplayModeAgent(sptr<Impl> impl) : pImpl_(impl)
+    {
+    }
+    ~DisplayManagerDisplayModeAgent() = default;
+
+    virtual void NotifyDisplayModeChanged(FoldDisplayMode displayMode) override
+    {
+        pImpl_->NotifyDisplayModeChanged(displayMode);
+    }
+private:
+    sptr<Impl> pImpl_;
+};
+
+/*
+ * used by powermgr
+ */
+class DisplayManagerLite::Impl::DisplayManagerAgent : public DisplayManagerAgentDefault {
+public:
+    explicit DisplayManagerAgent(sptr<Impl> impl) : pImpl_(impl)
+    {
+    }
+    ~DisplayManagerAgent() = default;
+
+    virtual void NotifyDisplayStateChanged(DisplayId id, DisplayState state) override
+    {
+        pImpl_->NotifyDisplayStateChanged(id, state);
+    }
+private:
+    sptr<Impl> pImpl_;
+};
+
 void DisplayManagerLite::Impl::Clear()
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -164,6 +215,7 @@ void DisplayManagerLite::Impl::Clear()
     if (res != DMError::DM_OK) {
         WLOGFW("UnregisterDisplayManagerAgent DISPLAY_EVENT_LISTENER failed");
     }
+    ClearDisplayStateCallback();
 }
 
 DisplayManagerLite::Impl::~Impl()
@@ -240,7 +292,7 @@ DMError DisplayManagerLite::UnregisterDisplayListener(sptr<IDisplayListener> lis
 void DisplayManagerLite::Impl::NotifyDisplayCreate(sptr<DisplayInfo> info)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    UpdateDisplayInfoLocked(info);
+    static_cast<void>(UpdateDisplayInfoLocked(info));
 }
 
 void DisplayManagerLite::Impl::NotifyDisplayDestroy(DisplayId displayId)
@@ -253,7 +305,7 @@ void DisplayManagerLite::Impl::NotifyDisplayDestroy(DisplayId displayId)
 void DisplayManagerLite::Impl::NotifyDisplayChange(sptr<DisplayInfo> displayInfo)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    UpdateDisplayInfoLocked(displayInfo);
+    static_cast<void>(UpdateDisplayInfoLocked(displayInfo));
 }
 
 bool DisplayManagerLite::Impl::UpdateDisplayInfoLocked(sptr<DisplayInfo> displayInfo)
@@ -348,6 +400,75 @@ void DisplayManagerLite::Impl::NotifyFoldStatusChanged(FoldStatus foldStatus)
     }
 }
 
+DMError DisplayManagerLite::RegisterDisplayModeListener(sptr<IDisplayModeListener> listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("IDisplayModeListener listener is nullptr.");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return pImpl_->RegisterDisplayModeListener(listener);
+}
+
+DMError DisplayManagerLite::Impl::RegisterDisplayModeListener(sptr<IDisplayModeListener> listener)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    DMError ret = DMError::DM_OK;
+    if (displayModeListenerAgent_ == nullptr) {
+        displayModeListenerAgent_ = new DisplayManagerDisplayModeAgent(this);
+        ret = SingletonContainer::Get<DisplayManagerAdapterLite>().RegisterDisplayManagerAgent(
+            displayModeListenerAgent_,
+            DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER);
+    }
+    if (ret != DMError::DM_OK) {
+        WLOGFW("RegisterDisplayModeListener failed !");
+        displayModeListenerAgent_ = nullptr;
+    } else {
+        WLOGI("IDisplayModeListener register success");
+        displayModeListeners_.insert(listener);
+    }
+    return ret;
+}
+
+DMError DisplayManagerLite::UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("UnregisterDisplayModeListener listener is nullptr.");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return pImpl_->UnregisterDisplayModeListener(listener);
+}
+
+DMError DisplayManagerLite::Impl::UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    auto iter = std::find(displayModeListeners_.begin(), displayModeListeners_.end(), listener);
+    if (iter == displayModeListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    displayModeListeners_.erase(iter);
+    DMError ret = DMError::DM_OK;
+    if (displayModeListeners_.empty() && displayModeListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<DisplayManagerAdapterLite>().UnregisterDisplayManagerAgent(
+            displayModeListenerAgent_,
+            DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER);
+        displayModeListenerAgent_ = nullptr;
+    }
+    return ret;
+}
+
+void DisplayManagerLite::Impl::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
+{
+    std::set<sptr<IDisplayModeListener>> displayModeListeners;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        displayModeListeners = displayModeListeners_;
+    }
+    for (auto& listener : displayModeListeners) {
+        listener->OnDisplayModeChanged(displayMode);
+    }
+}
+
 FoldStatus DisplayManagerLite::GetFoldStatus()
 {
     return pImpl_->GetFoldStatus();
@@ -398,6 +519,16 @@ FoldDisplayMode DisplayManagerLite::Impl::GetFoldDisplayMode()
     return SingletonContainer::Get<DisplayManagerAdapterLite>().GetFoldDisplayMode();
 }
 
+void DisplayManagerLite::SetFoldDisplayMode(const FoldDisplayMode mode)
+{
+    return pImpl_->SetFoldDisplayMode(mode);
+}
+
+void DisplayManagerLite::Impl::SetFoldDisplayMode(const FoldDisplayMode mode)
+{
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().SetFoldDisplayMode(mode);
+}
+
 void DisplayManagerLite::Impl::OnRemoteDied()
 {
     WLOGFI("dms is died");
@@ -430,4 +561,132 @@ sptr<DisplayLite> DisplayManagerLite::GetDisplayById(DisplayId displayId)
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     return pImpl_->GetDisplayById(displayId);
 }
+
+/*
+ * used by powermgr
+ */
+bool DisplayManagerLite::WakeUpBegin(PowerStateChangeReason reason)
+{
+    WLOGFD("[UL_POWER]WakeUpBegin start, reason:%{public}u", reason);
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().WakeUpBegin(reason);
+}
+
+bool DisplayManagerLite::WakeUpEnd()
+{
+    WLOGFD("[UL_POWER]WakeUpEnd start");
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().WakeUpEnd();
+}
+
+bool DisplayManagerLite::SuspendBegin(PowerStateChangeReason reason)
+{
+    // dms->wms notify other windows to hide
+    WLOGFD("[UL_POWER]SuspendBegin start, reason:%{public}u", reason);
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().SuspendBegin(reason);
+}
+
+bool DisplayManagerLite::SuspendEnd()
+{
+    WLOGFD("[UL_POWER]SuspendEnd start");
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().SuspendEnd();
+}
+
+bool DisplayManagerLite::SetDisplayState(DisplayState state, DisplayStateCallback callback)
+{
+    return pImpl_->SetDisplayState(state, callback);
+}
+
+DisplayState DisplayManagerLite::GetDisplayState(DisplayId displayId)
+{
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().GetDisplayState(displayId);
+}
+
+bool DisplayManagerLite::Impl::SetDisplayState(DisplayState state, DisplayStateCallback callback)
+{
+    WLOGFD("[UL_POWER]state:%{public}u", state);
+    bool ret = true;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        if (displayStateCallback_ != nullptr || callback == nullptr) {
+            WLOGFI("[UL_POWER]previous callback not called or callback invalid");
+            if (displayStateCallback_ != nullptr) {
+                WLOGFI("[UL_POWER]previous callback not called, the displayStateCallback_ is not null");
+            }
+            if (callback == nullptr) {
+                WLOGFI("[UL_POWER]Invalid callback received");
+            }
+            return false;
+        }
+        displayStateCallback_ = callback;
+
+        if (displayStateAgent_ == nullptr) {
+            displayStateAgent_ = new DisplayManagerAgent(this);
+            ret = SingletonContainer::Get<DisplayManagerAdapterLite>().RegisterDisplayManagerAgent(
+                displayStateAgent_,
+                DisplayManagerAgentType::DISPLAY_STATE_LISTENER) == DMError::DM_OK;
+        }
+    }
+    ret = ret && SingletonContainer::Get<DisplayManagerAdapterLite>().SetDisplayState(state);
+    if (!ret) {
+        ClearDisplayStateCallback();
+    }
+    return ret;
+}
+
+void DisplayManagerLite::Impl::NotifyDisplayStateChanged(DisplayId id, DisplayState state)
+{
+    WLOGFD("state:%{public}u", state);
+    DisplayStateCallback displayStateCallback = nullptr;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        displayStateCallback = displayStateCallback_;
+    }
+    if (displayStateCallback) {
+        displayStateCallback(state);
+        ClearDisplayStateCallback();
+        return;
+    }
+    WLOGFW("callback_ target is not set!");
+}
+
+void DisplayManagerLite::Impl::ClearDisplayStateCallback()
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    WLOGFD("[UL_POWER]Clear displaystatecallback enter");
+    displayStateCallback_ = nullptr;
+    if (displayStateAgent_ != nullptr) {
+        WLOGFI("[UL_POWER]UnregisterDisplayManagerAgent enter and displayStateAgent_ is cleared");
+        SingletonContainer::Get<DisplayManagerAdapterLite>().UnregisterDisplayManagerAgent(displayStateAgent_,
+            DisplayManagerAgentType::DISPLAY_STATE_LISTENER);
+        displayStateAgent_ = nullptr;
+    }
+}
+
+bool DisplayManagerLite::SetScreenBrightness(uint64_t screenId, uint32_t level)
+{
+    WLOGFI("[UL_POWER]SetScreenBrightness screenId:%{public}" PRIu64", level:%{public}u,", screenId, level);
+    SingletonContainer::Get<DisplayManagerAdapterLite>().SetScreenBrightness(screenId, level);
+    return true;
+}
+
+uint32_t DisplayManagerLite::GetScreenBrightness(uint64_t screenId) const
+{
+    uint32_t level = SingletonContainer::Get<DisplayManagerAdapterLite>().GetScreenBrightness(screenId);
+    WLOGFI("GetScreenBrightness screenId:%{public}" PRIu64", level:%{public}u,", screenId, level);
+    return level;
+}
+
+DisplayId DisplayManagerLite::GetDefaultDisplayId()
+{
+    auto info = SingletonContainer::Get<DisplayManagerAdapterLite>().GetDefaultDisplayInfo();
+    if (info == nullptr) {
+        return DISPLAY_ID_INVALID;
+    }
+    return info->GetDisplayId();
+}
+
+std::vector<DisplayId> DisplayManagerLite::GetAllDisplayIds()
+{
+    return SingletonContainer::Get<DisplayManagerAdapterLite>().GetAllDisplayIds();
+}
+
 } // namespace OHOS::Rosen

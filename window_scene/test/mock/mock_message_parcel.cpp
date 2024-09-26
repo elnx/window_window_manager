@@ -23,10 +23,12 @@ bool g_setWriteInt32ErrorFlag = false;
 bool g_setWriteInt64ErrorFlag = false;
 bool g_setWriteUint32ErrorFlag = false;
 bool g_setWriteFloatErrorFlag = false;
+bool g_setWriteString16ErrorFlag = false;
 bool g_setWriteParcelableErrorFlag = false;
 bool g_setWriteInterfaceTokenErrorFlag = false;
 bool g_setReadInt32ErrorFlag = false;
 bool g_setReadInt64ErrorFlag = false;
+bool g_setReadStringVectorErrorFlag = false;
 #ifdef ENABLE_MOCK_WRITE_STRING
 const static std::string ERROR_FLAG = "error";
 #endif
@@ -45,10 +47,12 @@ void MockMessageParcel::ClearAllErrorFlag()
     g_setWriteInt64ErrorFlag = false;
     g_setWriteUint32ErrorFlag = false;
     g_setWriteFloatErrorFlag = false;
+    g_setWriteString16ErrorFlag = false;
     g_setWriteParcelableErrorFlag = false;
     g_setWriteInterfaceTokenErrorFlag = false;
     g_setReadInt32ErrorFlag = false;
     g_setReadInt64ErrorFlag = false;
+    g_setReadStringVectorErrorFlag = false;
 }
 
 void MockMessageParcel::SetWriteBoolErrorFlag(bool flag)
@@ -76,6 +80,11 @@ void MockMessageParcel::SetWriteFloatErrorFlag(bool flag)
     g_setWriteFloatErrorFlag = flag;
 }
 
+void MockMessageParcel::SetWriteString16ErrorFlag(bool flag)
+{
+    g_setWriteString16ErrorFlag = flag;
+}
+
 void MockMessageParcel::SetWriteParcelableErrorFlag(bool flag)
 {
     g_setWriteParcelableErrorFlag = flag;
@@ -94,6 +103,11 @@ void MockMessageParcel::SetReadInt32ErrorFlag(bool flag)
 void MockMessageParcel::SetReadInt64ErrorFlag(bool flag)
 {
     g_setReadInt64ErrorFlag = flag;
+}
+
+void MockMessageParcel::SetReadStringVectorErrorFlag(bool flag)
+{
+    g_setReadStringVectorErrorFlag = flag;
 }
 }
 
@@ -167,8 +181,14 @@ bool Parcel::WriteFloat(float value)
     return true;
 }
 
+bool Parcel::WriteString16(const std::u16string& value)
+{
+    (void)value;
+    return !g_setWriteString16ErrorFlag;
+}
+
 #ifdef ENABLE_MOCK_READ_INT32
-bool Parcel::ReadInt32(int32_t &value)
+bool Parcel::ReadInt32(int32_t& value)
 {
     if (g_setReadInt32ErrorFlag) {
         return false;
@@ -178,7 +198,7 @@ bool Parcel::ReadInt32(int32_t &value)
 #endif
 
 #ifdef ENABLE_MOCK_READ_INT64
-bool Parcel::ReadInt64(int64_t &value)
+bool Parcel::ReadInt64(int64_t& value)
 {
     if (g_setReadInt64ErrorFlag) {
         return false;
@@ -197,4 +217,12 @@ bool Parcel::WriteStringVector(const std::vector<std::string>& val)
     return true;
 }
 #endif
+
+bool Parcel::ReadStringVector(std::vector<std::string>* val)
+{
+    if (g_setReadStringVectorErrorFlag) {
+        return false;
+    }
+    return true;
+}
 } // namespace OHOS

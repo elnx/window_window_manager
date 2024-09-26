@@ -29,7 +29,6 @@
 #include "singleton.h"
 #include "singleton_container.h"
 
-#include "anr_manager.h"
 #include "intention_event_manager.h"
 #include "window_manager_hilog.h"
 
@@ -100,29 +99,6 @@ void RootScene::LoadContent(const std::string& contentUrl, napi_env env, napi_va
     uiContent_->Foreground();
     uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
     RegisterInputEventListener();
-    DelayedSingleton<ANRManager>::GetInstance()->Init();
-    DelayedSingleton<ANRManager>::GetInstance()->SetAnrObserver(([](int32_t pid) {
-        WLOGFD("Receive anr notice enter");
-        AppExecFwk::AppFaultDataBySA faultData;
-        faultData.faultType = AppExecFwk::FaultDataType::APP_FREEZE;
-        faultData.pid = pid;
-        faultData.errorObject.name = AppExecFwk::AppFreezeType::APP_INPUT_BLOCK;
-        faultData.errorObject.message = "User input does not respond normally, report by sceneBoard.";
-        faultData.errorObject.stack = "";
-        if (int32_t ret = DelayedSingleton<AppExecFwk::AppMgrClient>::GetInstance()->NotifyAppFaultBySA(faultData);
-            ret != 0) {
-            WLOGFE("NotifyAppFaultBySA failed, pid:%{public}d, errcode:%{public}d", pid, ret);
-        }
-        WLOGFD("Receive anr notice leave");
-    }));
-    DelayedSingleton<ANRManager>::GetInstance()->SetAppInfoGetter(
-        [](int32_t pid, std::string& bundleName, int32_t uid) {
-            int32_t ret = DelayedSingleton<AppExecFwk::AppMgrClient>::GetInstance()->GetBundleNameByPid(
-                pid, bundleName, uid);
-            if (ret != 0) {
-                WLOGFE("GetBundleNameByPid failed, pid:%{public}d, errcode:%{public}d", pid, ret);
-            }
-        });
 }
 
 void RootScene::SetDisplayOrientation(int32_t orientation)
@@ -147,7 +123,7 @@ void RootScene::UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason re
 void RootScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
     if (uiContent_) {
-        WLOGFD("notify root scene ace");
+        WLOGFD("in");
         uiContent_->UpdateConfiguration(configuration);
         if (configuration == nullptr) {
             return;
@@ -163,7 +139,7 @@ void RootScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configurat
 
 void RootScene::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
-    WLOGD("notify root scene ace for all");
+    WLOGFD("in");
     if (staticRootScene_) {
         staticRootScene_->UpdateConfiguration(configuration);
         if (configurationUpdatedCallback_) {
@@ -195,31 +171,16 @@ void RootScene::RegisterInputEventListener()
 
 void RootScene::RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "Receive vsync request failed, vsyncStation is nullptr");
-        return;
-    }
     vsyncStation_->RequestVsync(vsyncCallback);
 }
 
 int64_t RootScene::GetVSyncPeriod()
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "Get vsync period failed, vsyncStation is nullptr");
-        return 0;
-    }
     return vsyncStation_->GetVSyncPeriod();
 }
 
 void RootScene::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "vsyncStation is nullptr");
-        return;
-    }
     vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
 }
 
@@ -243,16 +204,11 @@ void RootScene::SetFrameLayoutFinishCallback(std::function<void()>&& callback)
     if (uiContent_) {
         uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "SetFrameLayoutFinishCallback end");
+    TLOGI(WmsLogTag::WMS_LAYOUT, "end");
 }
 
 void RootScene::SetUiDvsyncSwitch(bool dvsyncSwitch)
 {
-    std::lock_guard<std::mutex> lock(mutex_);
-    if (vsyncStation_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "set dvsync switch failed, vsyncStation is nullptr");
-        return;
-    }
     vsyncStation_->SetUiDvsyncSwitch(dvsyncSwitch);
 }
 

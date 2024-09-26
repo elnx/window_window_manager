@@ -46,6 +46,7 @@ class ChannelDeathRecipient : public IRemoteObject::DeathRecipient {
 public:
     explicit ChannelDeathRecipient(const sptr<WindowEventChannelListener>& listener): listener_(listener) {}
     virtual void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
+    
 private:
     sptr<WindowEventChannelListener> listener_ = nullptr;
 };
@@ -57,6 +58,8 @@ using NotifySyncOnFunc = std::function<void()>;
 using NotifyAsyncOnFunc = std::function<void()>;
 using NotifyGetAvoidAreaByTypeFunc = std::function<AvoidArea(AvoidAreaType type)>;
 using NotifyBindModalFunc = std::function<void()>;
+using NotifyExtensionEventFunc = std::function<void(uint32_t notifyEvent)>;
+
 class ExtensionSession : public Session {
 public:
     struct ExtensionSessionEventCallback : public RefBase {
@@ -67,6 +70,7 @@ public:
         NotifyAsyncOnFunc notifyAsyncOnFunc_;
         NotifyGetAvoidAreaByTypeFunc notifyGetAvoidAreaByTypeFunc_;
         NotifyBindModalFunc notifyBindModalFunc_;
+        NotifyExtensionEventFunc notifyExtensionEventFunc_;
     };
 
     explicit ExtensionSession(const SessionInfo& info);
@@ -99,6 +103,7 @@ public:
     void NotifySyncOn() override;
     void NotifyAsyncOn() override;
     WSError NotifyDensityFollowHost(bool isFollowHost, float densityValue = 1.0f);
+    WSError UpdateSessionViewportConfig(const SessionViewportConfig& config);
     void TriggerBindModalUIExtension() override;
     void RegisterExtensionSessionEventCallback(const sptr<ExtensionSessionEventCallback>& extSessionEventCallback);
     WSError TransferKeyEventForConsumed(const std::shared_ptr<MMI::KeyEvent>& keyEvent, bool& isConsumed,
@@ -106,6 +111,8 @@ public:
     WSError TransferKeyEventAsync(const std::shared_ptr<MMI::KeyEvent>& keyEvent, bool isPreImeEvent = false);
     sptr<ExtensionSessionEventCallback> GetExtensionSessionEventCallback();
     WSError Background(bool isFromClient = false) override;
+    void NotifyExtensionEventAsync(uint32_t notifyEvent) override;
+    WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info);
 
 private:
     sptr<ExtensionSessionEventCallback> extSessionEventCallback_ = nullptr;

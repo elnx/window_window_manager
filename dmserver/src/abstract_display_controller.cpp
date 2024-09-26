@@ -31,7 +31,7 @@
 
 namespace OHOS::Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "AbstractDisplayController"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "AbstractDisplayController"};
 }
 
 AbstractDisplayController::AbstractDisplayController(std::recursive_mutex& mutex, DisplayStateChangeListener listener)
@@ -288,6 +288,10 @@ void AbstractDisplayController::OnAbstractScreenChange(sptr<AbstractScreen> absS
 void AbstractDisplayController::ProcessDisplayRotationChange(sptr<AbstractScreen> absScreen,
     DisplayStateChangeType type)
 {
+    if (absScreen == nullptr) {
+        WLOGFE("absScreen is nullptr");
+        return;
+    }
     sptr<AbstractDisplay> abstractDisplay = GetAbstractDisplayByAbsScreen(absScreen);
     if (abstractDisplay == nullptr) {
         return;

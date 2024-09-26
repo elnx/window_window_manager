@@ -25,7 +25,7 @@ namespace OHOS {
 namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsListener"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsListener"};
 }
 
 JsWindowListener::~JsWindowListener()
@@ -119,7 +119,7 @@ void JsWindowListener::OnSystemBarPropertyChange(DisplayId displayId, const Syst
     // js callback should run in js thread
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
         [self = weakRef_, displayId, tints, eng = env_] (napi_env env,
-            NapiAsyncTask &task, int32_t status) {
+            NapiAsyncTask& task, int32_t status) {
             
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
@@ -149,42 +149,44 @@ void JsWindowListener::OnSystemBarPropertyChange(DisplayId displayId, const Syst
 
 void JsWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type)
 {
-    WLOGFD("[NAPI]OnAvoidAreaChanged");
+    WLOGFD("[NAPI]");
     // js callback should run in js thread
-    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_, avoidArea, type, eng = env_] (napi_env env,
-            NapiAsyncTask &task, int32_t status) {
-            auto thisListener = self.promote();
-            if (thisListener == nullptr || eng == nullptr) {
-                WLOGFE("[NAPI]this listener or eng is nullptr");
-                return;
-            }
-            napi_value avoidAreaValue = ConvertAvoidAreaToJsValue(env, avoidArea, type);
-            if (avoidAreaValue == nullptr) {
-                return;
-            }
-            if (thisListener->isDeprecatedInterface_) {
-                napi_value argv[] = { avoidAreaValue };
-                thisListener->CallJsMethod(SYSTEM_AVOID_AREA_CHANGE_CB.c_str(), argv, ArraySize(argv));
-            } else {
-                napi_value objValue = nullptr;
-                napi_create_object(env, &objValue);
-                if (objValue == nullptr) {
-                    WLOGFE("Failed to get object");
-                    return;
-                }
-                napi_set_named_property(env, objValue, "type", CreateJsValue(env, static_cast<uint32_t>(type)));
-                napi_set_named_property(env, objValue, "area", avoidAreaValue);
-                napi_value argv[] = { objValue };
-                thisListener->CallJsMethod(AVOID_AREA_CHANGE_CB.c_str(), argv, ArraySize(argv));
-            }
+    auto jsCallback = [self = weakRef_, avoidArea, type, env = env_] () {
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGNE(WmsLogTag::WMS_IMMS, "[NAPI]this listener or env is nullptr");
+            return;
         }
-    );
+        napi_value avoidAreaValue = ConvertAvoidAreaToJsValue(env, avoidArea, type);
+        if (avoidAreaValue == nullptr) {
+            return;
+        }
+        napi_handle_scope scope = nullptr;
+        napi_open_handle_scope(env, &scope);
+        if (thisListener->isDeprecatedInterface_) {
+            napi_value argv[] = { avoidAreaValue };
+            thisListener->CallJsMethod(SYSTEM_AVOID_AREA_CHANGE_CB.c_str(), argv, ArraySize(argv));
+        } else {
+            napi_value objValue = nullptr;
+            napi_create_object(env, &objValue);
+            if (objValue == nullptr) {
+                TLOGNE(WmsLogTag::WMS_IMMS, "Failed to get object");
+                return;
+            }
+            napi_set_named_property(env, objValue, "type", CreateJsValue(env, static_cast<uint32_t>(type)));
+            napi_set_named_property(env, objValue, "area", avoidAreaValue);
+            napi_value argv[] = { objValue };
+            thisListener->CallJsMethod(AVOID_AREA_CHANGE_CB.c_str(), argv, ArraySize(argv));
+        }
+        napi_close_handle_scope(env, scope);
+    };
 
-    napi_ref callback = nullptr;
-    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
-    NapiAsyncTask::Schedule("JsWindowListener::OnAvoidAreaChanged",
-        env_, std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
+    if (eventHandler_) {
+        eventHandler_->PostTask(jsCallback, "wms:JsWindowListener::OnAvoidAreaChanged", 0,
+            AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    } else {
+        WLOGFE("get main event handler failed!");
+    }
 }
 
 void JsWindowListener::LifeCycleCallBack(LifeCycleEventType eventType)
@@ -271,7 +273,7 @@ void JsWindowListener::OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
     // js callback should run in js thread
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
         [self = weakRef_, info, eng = env_] (napi_env env,
-            NapiAsyncTask &task, int32_t status) {
+            NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
                 WLOGFE("[NAPI]this listener or eng is nullptr");
@@ -292,7 +294,7 @@ void JsWindowListener::OnTouchOutside() const
 {
     WLOGI("CALLED");
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr) {
                 WLOGFE("[NAPI]this listener is nullptr");
@@ -312,7 +314,7 @@ void JsWindowListener::OnScreenshot()
 {
     WLOGI("CALLED");
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = wptr<JsWindowListener>(this)] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = wptr<JsWindowListener>(this)] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr) {
                 WLOGFE("[NAPI]this listener is nullptr");
@@ -331,7 +333,7 @@ void JsWindowListener::OnScreenshot()
 void JsWindowListener::OnDialogTargetTouch() const
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr) {
                 WLOGFE("[NAPI]this listener is nullptr");
@@ -350,7 +352,7 @@ void JsWindowListener::OnDialogTargetTouch() const
 void JsWindowListener::OnDialogDeathRecipient() const
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr) {
                 WLOGFE("[NAPI]this listener is nullptr");
@@ -369,7 +371,7 @@ void JsWindowListener::OnDialogDeathRecipient() const
 void JsWindowListener::OnGestureNavigationEnabledUpdate(bool enable)
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_, enable, eng = env_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_, enable, eng = env_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
                 WLOGFE("[NAPI]this listener or eng is nullptr");
@@ -389,7 +391,7 @@ void JsWindowListener::OnGestureNavigationEnabledUpdate(bool enable)
 void JsWindowListener::OnWaterMarkFlagUpdate(bool showWaterMark)
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_, showWaterMark, eng = env_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_, showWaterMark, eng = env_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
                 WLOGFE("[NAPI]this listener or eng is nullptr");
@@ -419,7 +421,7 @@ int64_t JsWindowListener::GetTimeout() const
 void JsWindowListener::OnWindowNoInteractionCallback()
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr) {
                 WLOGFE("[NAPI]this listener is nullptr");
@@ -441,7 +443,7 @@ void JsWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
     // js callback should run in js thread
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
         [self = weakRef_, windowstatus, eng = env_] (napi_env env,
-            NapiAsyncTask &task, int32_t status) {
+            NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
                 WLOGFE("[NAPI]this listener or eng is nullptr");
@@ -464,7 +466,7 @@ void JsWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
 void JsWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
-        [self = weakRef_, isVisible, eng = env_] (napi_env env, NapiAsyncTask &task, int32_t status) {
+        [self = weakRef_, isVisible, eng = env_] (napi_env env, NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
                 WLOGFE("This listener or eng is nullptr");
@@ -486,7 +488,7 @@ void JsWindowListener::OnWindowTitleButtonRectChanged(const TitleButtonRect& tit
     WLOGFD("[NAPI]OnWindowTitleButtonRectChanged");
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
         [self = weakRef_, titleButtonRect, eng = env_] (napi_env env,
-            NapiAsyncTask &task, int32_t status) {
+            NapiAsyncTask& task, int32_t status) {
             auto thisListener = self.promote();
             if (thisListener == nullptr || eng == nullptr) {
                 WLOGFE("[NAPI]this listener or eng is nullptr");
@@ -582,6 +584,33 @@ void JsWindowListener::OnSubWindowClose(bool& terminateCloseProcess)
         return;
     }
     eventHandler_->PostSyncTask(jsCallback, "wms:JsWindowRectListener::OnSubWindowClose",
+        AppExecFwk::EventQueue::Priority::IMMEDIATE);
+}
+
+void JsWindowListener::OnMainWindowClose(bool& terminateCloseProcess)
+{
+    auto jsCallback = [self = weakRef_, &terminateCloseProcess, env = env_]() mutable {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnMainWindowClose");
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "this listener or env is nullptr");
+            return;
+        }
+        napi_handle_scope scope = nullptr;
+        napi_open_handle_scope(env, &scope);
+        bool value = terminateCloseProcess;
+        napi_value returnValue = thisListener->CallJsMethod(WINDOW_STAGE_CLOSE_CB.c_str(), nullptr, 0);
+        if (napi_get_value_bool(env, returnValue, &value) == napi_ok) {
+            terminateCloseProcess = value;
+        }
+        napi_close_handle_scope(env, scope);
+    };
+
+    if (!eventHandler_) {
+        TLOGE(WmsLogTag::WMS_LIFE, "get main event handler failed!");
+        return;
+    }
+    eventHandler_->PostSyncTask(jsCallback, "wms:JsWindowListener::OnMainWindowClose",
         AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 } // namespace Rosen

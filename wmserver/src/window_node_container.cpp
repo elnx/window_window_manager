@@ -53,19 +53,19 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Container"};
-    constexpr int WINDOW_NAME_MAX_LENGTH = 10;
-    constexpr uint32_t MAX_BRIGHTNESS = 255;
-    constexpr uint32_t SPLIT_WINDOWS_CNT = 2;
-    constexpr uint32_t EXIT_SPLIT_POINTS_NUMBER = 2;
-    constexpr int UID_TRANSFROM_DIVISOR = 200000;
-    constexpr int UID_MIN = 100;
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Container"};
+constexpr int WINDOW_NAME_MAX_LENGTH = 10;
+constexpr uint32_t MAX_BRIGHTNESS = 255;
+constexpr uint32_t SPLIT_WINDOWS_CNT = 2;
+constexpr uint32_t EXIT_SPLIT_POINTS_NUMBER = 2;
+constexpr int UID_TRANSFROM_DIVISOR = 200000;
+constexpr int UID_MIN = 100;
 }
 AnimationConfig WindowNodeContainer::animationConfig_;
 bool WindowNodeContainer::isFloatWindowAboveFullWindow_ = false;
 uint32_t WindowNodeContainer::maxMainFloatingWindowNumber_ = 100;
 bool WindowNodeContainer::isAnimateTransactionEnabled_ = false;
-std::string WindowNodeContainer::uiType_ = "";
+WindowUIType WindowNodeContainer::windowUIType_ = WindowUIType::INVALID_WINDOW;
 
 WindowNodeContainer::WindowNodeContainer(const sptr<DisplayInfo>& displayInfo, ScreenId displayGroupId)
 {
@@ -775,8 +775,7 @@ void WindowNodeContainer::CloseInputMethodSyncTransaction()
 
 bool WindowNodeContainer::IsWindowFollowParent(WindowType type)
 {
-    auto isPhone = uiType_ == "phone";
-    if (!isPhone) {
+    if (windowUIType_ != WindowUIType::PHONE_WINDOW) {
         return false;
     }
     return WindowHelper::IsWindowFollowParent(type);
@@ -2155,7 +2154,7 @@ bool WindowNodeContainer::IsAppWindowsEmpty() const
 }
 
 WMError WindowNodeContainer::MinimizeAppNodeExceptOptions(MinimizeReason reason,
-    const std::vector<uint32_t> &exceptionalIds, const std::vector<WindowMode> &exceptionalModes)
+    const std::vector<uint32_t>& exceptionalIds, const std::vector<WindowMode>& exceptionalModes)
 {
     if (appWindowNode_->children_.empty()) {
         return WMError::WM_OK;

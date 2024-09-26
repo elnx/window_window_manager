@@ -23,7 +23,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenRotationController"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenRotationController"};
 }
 
 DisplayId ScreenRotationController::defaultDisplayId_ = 0;
@@ -44,6 +44,9 @@ void ScreenRotationController::Init()
     ProcessRotationMapping();
     currentDisplayRotation_ = GetCurrentDisplayRotation();
     defaultDisplayId_ = DisplayManagerServiceInner::GetInstance().GetDefaultDisplayId();
+    if (defaultDisplayId_  == DISPLAY_ID_INVALID) {
+        WLOGFE("defaultDisplayId_ is invalid");
+    }
     lastSensorDecidedRotation_ = currentDisplayRotation_;
     rotationLockedRotation_ = currentDisplayRotation_;
 }

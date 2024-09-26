@@ -19,7 +19,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowExtensionStub"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowExtensionStub"};
 }
 
 int WindowExtensionStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
@@ -27,14 +27,21 @@ int WindowExtensionStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
 {
     if (data.ReadInterfaceToken() != GetDescriptor()) {
         WLOGFE("InterfaceToken check failed");
-        return -1;
+        return ERR_TRANSACTION_FAILED;
     }
     WLOGFD("code is %{public}u", code);
     switch (code) {
         case TRANS_ID_SETBOUNDS: {
-            Rect rect {data.ReadInt32(), data.ReadInt32(),
-                data.ReadInt32(), data.ReadInt32()};
-            SetBounds(rect);
+            int32_t posX = 0;
+            int32_t posY = 0;
+            uint32_t width = 0;
+            uint32_t height = 0;
+            if (!data.ReadInt32(posX) || !data.ReadInt32(posY) ||
+                !data.ReadUint32(width) || !data.ReadUint32(height)) {
+                WLOGFE("Read rect info failed");
+                return ERR_TRANSACTION_FAILED;
+            }
+            SetBounds({ posX, posY, width, height });
             break;
         }
         case TRANS_ID_HIDE_WINDOW: {
@@ -63,7 +70,7 @@ int WindowExtensionStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
         }
     }
-    return 0;
+    return ERR_NONE;
 }
 } // namespace Rosen
 } // namespace OHOS

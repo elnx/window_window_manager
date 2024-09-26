@@ -17,18 +17,21 @@ import("../windowmanager_aafwk.gni")
 group("window_scene") {
   public_deps = [
     "intention_event:libintention_event",
+    "screen_session_manager:screen_session_manager",
     "session:scene_session",
     "session:screen_session",
     "session_manager:scene_session_manager",
-    "session_manager:screen_session_manager",
     "session_manager:session_manager",
   ]
-  if (scene_board_enabled) {
+  if (window_manager_use_sceneboard) {
     public_deps += [ "session_manager_service:session_manager_service" ]
   }
 }
 
 group("test") {
   testonly = true
-  deps = [ "test/unittest:unittest" ]
+  deps = [
+    "test/dms_unittest:unittest",
+    "test/unittest:unittest",
+  ]
 }
