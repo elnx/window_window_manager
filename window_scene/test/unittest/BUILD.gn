@@ -128,8 +128,8 @@ ohos_unittest("ws_scene_input_manager_test") {
     "eventhandler:libeventhandler",
     "graphic_2d:libcomposer",
     "graphic_2d:librender_service_base",
-    "graphic_2d:render_service_base_src",
     "graphic_2d:librender_service_client",
+    "graphic_2d:render_service_base_src",
     "graphic_2d:render_service_client_src",
     "graphic_2d:window_animation",
     "hilog:libhilog",
@@ -392,8 +392,8 @@ ohos_unittest("ws_screen_property_unittest") {
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_base",
-    "graphic_2d:render_service_base_src",
     "graphic_2d:librender_service_client",
+    "graphic_2d:render_service_base_src",
     "graphic_2d:render_service_client_src",
   ]
 }
