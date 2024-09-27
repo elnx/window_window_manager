@@ -2628,9 +2628,9 @@ void WindowImpl::ScheduleUpdateRectTask(const Rect& rectToAce, const Rect& lastO
     const std::shared_ptr<RSTransaction>& rsTransaction, const sptr<class Display>& display)
 {
     auto task = [weakThis = wptr(this), reason, rsTransaction, rectToAce, lastOriRect, display]() mutable {
-        auto promoteThis = weakThis.promote();
-        if (!promoteThis) {
-            TLOGNE(WmsLogTag::WMS_IMMS, "promoteThis is null");
+        auto window = weakThis.promote();
+        if (!window) {
+            TLOGNE(WmsLogTag::WMS_IMMS, "window is null");
             return;
         }
         if (rsTransaction) {
@@ -2711,9 +2711,9 @@ void WindowImpl::HandleBackKeyPressedEvent(const std::shared_ptr<MMI::KeyEvent>&
 void WindowImpl::PerformBack()
 {
     auto task = [weakThis = wptr(this)]() {
-        auto promoteThis = weakThis.promote();
-        if (!promoteThis) {
-            TLOGNE(WmsLogTag::WMS_IMMS, "promoteThis is null");
+        auto window = weakThis.promote();
+        if (!window) {
+            TLOGNE(WmsLogTag::WMS_IMMS, "window is null");
             return;
         }
         if (!WindowHelper::IsMainWindow(window->property_->GetWindowType())) {
