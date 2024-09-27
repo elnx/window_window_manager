@@ -207,6 +207,16 @@ void ScreenSessionManagerClient::OnSensorRotationChanged(ScreenId screenId, floa
     screenSession->SensorRotationChange(sensorRotation);
 }
 
+void ScreenSessionManagerClient::OnHoverStatusChanged(ScreenId screenId, int32_t hoverStatus)
+{
+    auto screenSession = GetScreenSession(screenId);
+    if (!screenSession) {
+        WLOGFE("screenSession is null");
+        return;
+    }
+    screenSession->HandleHoverStatusChange(hoverStatus);
+}
+
 void ScreenSessionManagerClient::OnScreenOrientationChanged(ScreenId screenId, float screenOrientation)
 {
     auto screenSession = GetScreenSession(screenId);
@@ -436,6 +446,17 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
             displayNode->SetScbNodePid(oldScbPids, currentScbPid);
             WLOGFW("transactionProxy is null");
         }
+        ScreenId screenId = iter.first;
+        sptr<ScreenSession> screenSession = iter.second;
+        if (screenSession == nullptr) {
+            WLOGFE("screenSession is null");
+            return;
+        }
+        ScreenProperty screenProperty = screenSession->GetScreenProperty();
+        RRect bounds = screenProperty.GetBounds();
+        float rotation = screenSession->ConvertRotationToFloat(screenSession->GetRotation());
+        screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation,
+            ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY);
     }
     WLOGFI("switch user callback end");
 }

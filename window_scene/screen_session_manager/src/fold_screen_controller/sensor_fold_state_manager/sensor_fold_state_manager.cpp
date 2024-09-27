@@ -34,6 +34,8 @@ void SensorFoldStateManager::HandleAngleChange(float angle, int hall, sptr<FoldS
 
 void SensorFoldStateManager::HandleHallChange(float angle, int hall, sptr<FoldScreenPolicy> foldScreenPolicy) {}
 
+void SensorFoldStateManager::HandleTentChange(bool isTent, sptr<FoldScreenPolicy> foldScreenPolicy) {}
+
 void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, float angle,
     sptr<FoldScreenPolicy> foldScreenPolicy)
 {
@@ -42,7 +44,7 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, float angl
         WLOGFW("fold state is UNKNOWN");
         return;
     }
-    if (mState_ == nextState) {
+    if (mState_ == nextState && !IsTentMode()) {
         WLOGFI("fold state doesn't change, foldState = %{public}d.", mState_);
         return;
     }
@@ -89,7 +91,10 @@ void SensorFoldStateManager::ClearState(sptr<FoldScreenPolicy> foldScreenPolicy)
     foldScreenPolicy->ClearState();
 }
 
-void SensorFoldStateManager::RegisterApplicationStateObserver() {}
+void SensorFoldStateManager::RegisterApplicationStateObserver()
+{
+    TLOGI(WmsLogTag::DMS, "current device is not supported");
+}
 
 
 void SensorFoldStateManager::NotifyReportFoldStatusToScb(FoldStatus currentStatus, FoldStatus nextStatus,
@@ -103,5 +108,15 @@ void SensorFoldStateManager::NotifyReportFoldStatusToScb(FoldStatus currentStatu
     std::vector<std::string> screenFoldInfo {std::to_string(static_cast<int32_t>(currentStatus)),
         std::to_string(static_cast<int32_t>(nextStatus)), std::to_string(duration), std::to_string(postureAngle)};
     ScreenSessionManager::GetInstance().ReportFoldStatusToScb(screenFoldInfo);
+}
+
+bool SensorFoldStateManager::IsTentMode()
+{
+    return isTentMode_;
+}
+
+void SensorFoldStateManager::SetTentMode(bool status)
+{
+    isTentMode_ = status;
 }
 } // namespace OHOS::Rosen
