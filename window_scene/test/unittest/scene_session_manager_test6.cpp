@@ -1497,6 +1497,7 @@ HWTEST_F(SceneSessionManagerTest6, SetRootSceneProcessBackEventFunc, Function | 
     RootSceneProcessBackEventFunc func = []() {};
     ssm_->SetRootSceneProcessBackEventFunc(func);
     ssm_->ProcessBackEvent();
+    ASSERT_NE(ssm_->rootSceneProcessBackEventFunc_, nullptr);
 }
 
 /**
