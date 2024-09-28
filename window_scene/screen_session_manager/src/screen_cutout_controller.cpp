@@ -254,7 +254,7 @@ RectF ScreenCutoutController::CalculateCurvedCompression(const ScreenProperty& s
     RectF finalRect = RectF(0, 0, 0, 0);
     sptr<DisplayInfo> displayInfo = ScreenSessionManager::GetInstance().GetDefaultDisplayInfo();
     uint32_t iCurvedSize = 0;
-    if (!displayInfo || iCurvedSize == 0) {
+    if (!displayInfo) {
         TLOGE(WmsLogTag::DMS, "display Info. invalid or curved area config value is zero");
         return finalRect;
     }
