@@ -170,13 +170,13 @@ HWTEST_F(MoveDragControllerTest, GetTargetRect, Function | SmallTest | Level1)
     uint32_t tmp = 0;
     int32_t pos = 0;
     moveDragController->InitMoveDragProperty();
-    WSRect res = moveDragController->GetTargetRect();
+    WSRect res = moveDragController->GetTargetRect(MoveDragController::TargetRectCoordinate::Global);
     ASSERT_EQ(tmp, res.height_);
     ASSERT_EQ(tmp, res.width_);
     ASSERT_EQ(pos, res.posX_);
     ASSERT_EQ(pos, res.posY_);
 
-    res = moveDragController->GetTargetRect(true);
+    res = moveDragController->GetTargetRect();
     ASSERT_EQ(tmp, res.height_);
     ASSERT_EQ(tmp, res.width_);
     ASSERT_EQ(pos, res.posX_);
@@ -1117,6 +1117,46 @@ HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, Function | SmallTest | Le
     std::pair<int32_t, int32_t> res = moveDragController->CalcUnifiedTranslate(pointerEvent);
     ASSERT_EQ(0, res.first);
     ASSERT_EQ(0, res.second);
+}
+
+/**
+ * @tc.name: GetSysWindowFlag
+ * @tc.desc: test function : GetSysWindowFlag
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, GetSysWindowFlag, Function | SmallTest | Level1)
+{
+    bool preSystemWindowFlag = MoveDragController->GetSystemWindowFlag();
+    MoveDragController->SetSystemWindowFlag(true);
+    ASSERT_EQ(true, MoveDragController->GetSystemWindowFlag());
+    MoveDragController->SetSystemWindowFlag(false);
+    ASSERT_EQ(false, MoveDragController->GetSystemWindowFlag());
+    MoveDragController->SetSystemWindowFlag(preSystemWindowFlag);
+}
+
+/**
+ * @tc.name: MoveDragInterrupt
+ * @tc.desc: test function : MoveDragInterrupt
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, MoveDragInterrupt, Function | SmallTest | Level1)
+{
+    MoveDragController->MoveDragInterrupt();
+    ASSERT_EQ(false, MoveDragController->GetStartDragFlag());
+    ASSERT_EQ(false, MoveDragController->GetStartMoveFlag());
+    ASSERT_EQ(false, MoveDragController->hasPointDown_);
+}
+
+/**
+ * @tc.name: ResetCrossMoveDragProperty
+ * @tc.desc: test function : ResetCrossMoveDragProperty
+ * @tc.type: FUNC
+ */
+HWTEST_F(MoveDragControllerTest, ResetCrossMoveDragProperty, Function | SmallTest | Level1)
+{
+    MoveDragController->ResetCrossMoveDragProperty();
+    ASSERT_EQ(false, MoveDragController->GetSystemWindowFlag());
+    ASSERT_EQ(false, MoveDragController->hasPointDown_);
 }
 }
 }

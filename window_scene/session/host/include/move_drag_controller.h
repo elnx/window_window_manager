@@ -40,21 +40,36 @@ using NotifyWindowDragHotAreaFunc = std::function<void(DisplayId displayId, uint
 using NotifyWindowPidChangeCallback = std::function<void(int32_t windowId, bool startMoving)>;
 
 const uint32_t WINDOW_HOT_AREA_TYPE_UNDEFINED = 0;
-
-class MoveDragController : public RefBase {
+/*
+ * Originally MoveDragController is derived from RefBase, but some functions need to be included from IScreenListener.
+ * IScreenListener is virtual derived from RefBase too.
+ * In order to avoid multiple inheritance, MoveDragController directly inherit from RefBase.
+ */
+class MoveDragController : public ScreenManager::IScreenListener {
 public:
     MoveDragController(int32_t persistentId);
     ~MoveDragController() = default;
+
+    /*
+     * Cross Display Move Drag
+     */
+    enum class TargetRectCoordinate {
+        RELATED_TO_START_DISPLAY,
+        RELATED_TO_END_DISPLAY,
+        GLOBAL
+    };
 
     void RegisterMoveDragCallback(const MoveDragCallback& callBack);
     void SetStartMoveFlag(bool flag);
     bool GetStartMoveFlag() const;
     bool GetStartDragFlag() const;
+    void SetSystemWindowFlag(bool flag);
+    bool GetSystemWindowFlag();
     bool HasPointDown();
     void SetMovable(bool movable);
     bool GetMovable() const;
     void SetNotifyWindowPidChangeCallback(const NotifyWindowPidChangeCallback& callback);
-    WSRect GetTargetRect(bool needGlobalRect = false) const;
+    WSRect GetTargetRect(enum TargetRectCoordinate coordinate = TargetRectCoordinate::RELATED_TO_START_DISPLAY) const;
     void InitMoveDragProperty();
     void SetOriginalValue(int32_t pointerId, int32_t pointerType,
         int32_t pointerPosX, int32_t pointerPosY, const WSRect& winRect);
@@ -82,6 +97,15 @@ public:
     std::set<uint64_t> GetNewAddedDisplayIdsDuringMoveDrag();
     void InitCrossDisplayProperty(DisplayId displayId, uint64_t parentNodeId);
     WSRect GetScreenRectById(DisplayId displayId);
+    void MoveDragInterrupt();
+    void ResetCrossMoveDragProperty();
+
+    /*
+     * Monitor screen connection status
+     */
+    void OnConnect(ScreenId) override;
+    void OnDisonnect(ScreenId) override;
+    void OnChange(ScreenId) override;
 
 private:
     struct MoveDragProperty {
@@ -207,6 +231,8 @@ private:
     /*
      * Cross Display Move Drag
      */
+    bool isSystemWindow_;
+    bool interruptFlag_ = false;
     DisplayId moveDragStartDisplayId_ = DISPLAY_ID_INVALID;
     DisplayId moveDragEndDisplayId_ = DISPLAY_ID_INVALID;
     uint64_t initParentNodeId_ = -1ULL;
