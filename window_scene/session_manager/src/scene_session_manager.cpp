@@ -3148,7 +3148,10 @@ WSError SceneSessionManager::ProcessBackEvent()
             focusedSessionId_, needBlockNotifyFocusStatusUntilForeground_);
         if (needBlockNotifyFocusStatusUntilForeground_) {
             WLOGFD("RequestSessionBack when start session");
-            session->RequestSessionBack(false);
+            if (session->GetSessionInfo().bundleName_ != "com.ohos.callui" &&
+                session->GetSessionInfo().bundleName_ != "com.huawei.hmos.meetimeservice") {
+                session->RequestSessionBack(false);
+            }
             return WSError::WS_OK;
         }
         if (session->GetSessionInfo().isSystem_ && rootSceneProcessBackEventFunc_) {
