@@ -65,11 +65,11 @@ ohos_static_library("wm_napi_util") {
     "bounds_checking_function:libsec_shared",
     "bundle_framework:appexecfwk_base",
     "c_utils:utils",
+    "ets_runtime:libark_jsruntime",
     "hilog:libhilog",
     "ipc:ipc_single",
     "napi:ace_napi",
     "node:node_header_notice",
-    "ets_runtime:libark_jsruntime",
   ]
 
   subsystem_name = "window"

@@ -84,7 +84,9 @@ ohos_static_library("libwmutil_static") {
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
+    "eventhandler:libeventhandler",
     "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
     "graphic_2d:librender_service_client",
     "graphic_surface:surface",
     "hilog:libhilog",
@@ -95,8 +97,6 @@ ohos_static_library("libwmutil_static") {
     "ipc:ipc_single",
     "preferences:native_preferences",
     "samgr:samgr_proxy",
-    "graphic_2d:libcomposer",
-    "eventhandler:libeventhandler",
   ]
 
   part_name = "window_manager"
@@ -186,7 +186,10 @@ ohos_shared_library("libwmutil") {
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
+    "eventhandler:libeventhandler",
     "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "graphic_surface:surface",
     "hicollie:libhicollie",
@@ -197,9 +200,6 @@ ohos_shared_library("libwmutil") {
     "input:libmmi-client",
     "ipc:ipc_single",
     "samgr:samgr_proxy",
-    "graphic_2d:libcomposer",
-    "eventhandler:libeventhandler",
-    "graphic_2d:librender_service_base",
   ]
   if (!(host_os == "linux" && host_cpu == "arm64")) {
     external_deps += [ "preferences:native_preferences" ]
