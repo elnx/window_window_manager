@@ -339,6 +339,21 @@ bool DisplayManagerAdapter::SuspendEnd()
     return displayManagerServiceProxy_->SuspendEnd();
 }
 
+ScreenId DisplayManagerAdapter::GetInternalScreenId()
+{
+    INIT_PROXY_CHECK_RETURN(false);
+
+    return displayManagerServiceProxy_->GetInternalScreenId();
+}
+
+bool DisplayManagerAdapter::SetScreenPowerById(ScreenId screenId, ScreenPowerState state,
+    PowerStateChangeReason reason)
+{
+    INIT_PROXY_CHECK_RETURN(false);
+    
+    return displayManagerServiceProxy_->SetScreenPowerById(screenId, state, reason);
+}
+
 bool DisplayManagerAdapter::SetDisplayState(DisplayState state)
 {
     INIT_PROXY_CHECK_RETURN(false);
@@ -826,6 +841,13 @@ bool ScreenManagerAdapter::SetVirtualScreenStatus(ScreenId screenId, VirtualScre
 {
     INIT_PROXY_CHECK_RETURN(false);
     return displayManagerServiceProxy_->SetVirtualScreenStatus(screenId, screenStatus);
+}
+
+DMError ScreenManagerAdapter::SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,
+    uint32_t& actualRefreshRate)
+{
+    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
+    return displayManagerServiceProxy_->SetVirtualScreenMaxRefreshRate(id, refreshRate, actualRefreshRate);
 }
 
 } // namespace OHOS::Rosen
