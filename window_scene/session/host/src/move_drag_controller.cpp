@@ -182,7 +182,7 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
         TLOGW(WmsLogTag::WMS_LAYOUT, "Screen session is null, return relative coordinates.");
         return moveDragProperty_.targetRect_;
     }
-    ScreenProperty screenProperty = screenSession->GetScreenproperty();
+    ScreenProperty screenProperty = screenSession->GetScreenProperty();
     int32_t currentDisplayOffsetX = screenProperty.GetStartX();
     int32_t currentDisplayOffsetY = screenProperty.GetStartY();
     return {
@@ -475,7 +475,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
         default:
             return false;
     }
-    if (!(GetSystemWindowFlag() && (pointerEvent->GetTargetDisplayId() != moveDragStartDisplayId_))) {
+    if (!(GetSystemWindowFlag() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
             CalcFixedAspectRatioTargetRect(
@@ -497,8 +497,8 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
 void MoveDragController::MoveDragInterrupt()
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "Screen anomaly, MoveDrag has been interrupted.");
-    SizeChangereason reason = SizeChangeReason::DRAG_END;
-    hasPointDown_ false;
+    SizeChangeReason reason = SizeChangeReason::DRAG_END;
+    hasPointDown_ = false;
     if (isStartDrag_) {
         isStartDrag_ = false;
         ResSchedReportData(OHOS::ResourceSchedule::ResType::RES_TYPE_RESIZE_WINDOW, false);
@@ -573,7 +573,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
         moveDragProperty_.originalRect_.posY_ = pointerDisplayY - pointerWindowY;
         return false;
     };
-    if (!(GetSystemWindowFlag() && (pointerEvent->GetTargetDisplayId() != moveDragStartDisplayId_))) {
+    if (!(GetSystemWindowFlag() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = {
             moveDragProperty_.originalRect_.posX_ + trans.first,

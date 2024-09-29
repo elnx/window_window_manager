@@ -2255,7 +2255,7 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
     bool isCompatibleModeInPc = property->GetCompatibleModeInPc();
     bool isSupportDragInPcCompatibleMode = property->GetIsSupportDragInPcCompatibleMode();
     WSRect rect;
-    WsRect globalRect;
+    WSRect globalRect;
     bool isGlobal = true;
     if (reason == SizeChangeReason::DRAG_END) {
         isGlobal = false;
