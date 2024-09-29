@@ -105,7 +105,7 @@ public:
      * Monitor screen connection status
      */
     void OnConnect(ScreenId) override;
-    void OnDisonnect(ScreenId) override;
+    void OnDisconnect(ScreenId) override;
     void OnChange(ScreenId) override;
 
 private:

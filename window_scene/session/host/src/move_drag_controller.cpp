@@ -160,9 +160,9 @@ bool MoveDragController::GetMovable() const
 
 WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
 {
-    Display relatedDisplayId;
+    DisplayId relatedDisplayId;
     switch (coordinate) {
-        case TargetRectCoordinate::GLOBAl:
+        case TargetRectCoordinate::GLOBAL:
             return {
                 moveDragProperty_.targetRect_.posX_ + originalDisplayOffsetX_,
                 moveDragProperty_.targetRect_.posY_ + originalDisplayOffsetY_,
@@ -177,7 +177,7 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
             return moveDragProperty_.targetRect_;
     }
     sptr<ScreenSession> screenSession =
-        ScreenSessionManagerClient::GetInstance().getScreenSessionById(relatedDisplayId);
+        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(relatedDisplayId);
     if (!screenSession) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Screen session is null, return relative coordinates.");
         return moveDragProperty_.targetRect_;
@@ -497,7 +497,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
 void MoveDragController::MoveDragInterrupt()
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "Screen anomaly, MoveDrag has been interrupted.");
-    SizeChangereason reason = SizeChangereason::DRAG_END;
+    SizeChangereason reason = SizeChangeReason::DRAG_END;
     hasPointDown_ false;
     if (isStartDrag_) {
         isStartDrag_ = false;
@@ -506,7 +506,7 @@ void MoveDragController::MoveDragInterrupt()
     };
     if (GetStartMoveFlag()) {
         SetStartMoveFlag(false);
-        ProcessWindowDragHotAreaFunc(windowDragHotAreaType != WINDOW_HOT_AREA_TYPE_UNDEFINED, reason);
+        ProcessWindowDragHotAreaFunc(windowDragHotAreaType_ != WINDOW_HOT_AREA_TYPE_UNDEFINED, reason);
     };
     moveDragEndDisplayId_ = moveDragStartDisplayId_;
     moveDragProperty_.targetRect_ = moveDragProperty_.originalRect_;
