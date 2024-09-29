@@ -192,6 +192,7 @@ ohos_shared_library("libdm_ndk") {
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"

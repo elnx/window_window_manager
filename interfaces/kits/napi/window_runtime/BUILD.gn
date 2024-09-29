@@ -154,6 +154,7 @@ ohos_shared_library("window_napi") {
     "image_framework:image",
     "ipc:ipc_core",
     "napi:ace_napi",
+    "graphic_2d:librender_service_base",
   ]
 
   relative_install_dir = "module"

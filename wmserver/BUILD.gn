@@ -239,6 +239,7 @@ if (window_manager_use_sceneboard) {
       "preferences:native_preferences",
       "safwk:system_ability_fwk",
       "samgr:samgr_proxy",
+      "graphic_2d:librender_service_base",
     ]
 
     if (defined(global_parts_info) &&
