@@ -2378,31 +2378,34 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal)
     }
     auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
     if (surfaceNode_ && leashWinSurfaceNode) {
+        leashWinSurfaceNode->SetGlobalPositionEnabled(isGlobal);
         leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode_->SetBounds(0, 0, rect.width_, rect.height_);
         surfaceNode_->SetFrame(0, 0, rect.width_, rect.height_);
     } else if (WindowHelper::IsPipWindow(GetWindowType()) && surfaceNode_) {
         TLOGD(WmsLogTag::WMS_PIP, "PipWindow setSurfaceBounds");
+        surfaceNode_->SetGlobalPositionEnabled(isGlobal);
         surfaceNode_->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode_->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     } else if (WindowHelper::IsSubWindow(GetWindowType()) && surfaceNode_) {
         WLOGFD("subwindow setSurfaceBounds");
+        surfaceNode_->SetGlobalPositionEnabled(isGlobal);
         surfaceNode_->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode_->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     } else if (WindowHelper::IsDialogWindow(GetWindowType()) && surfaceNode_) {
         TLOGD(WmsLogTag::WMS_DIALOG, "dialogWindow setSurfaceBounds");
+        surfaceNode_->SetGlobalPositionEnabled(isGlobal);
         surfaceNode_->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode_->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     } else if (WindowHelper::IsSystemWindow(GetWindowType()) && surfaceNode_) {
         TLOGD(WmsLogTag::WMS_SYSTEM, "systemwindow setSurfaceBounds");
+        surfaceNode_->SetGlobalPositionEnabled(isGlobal);
         surfaceNode_->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         surfaceNode_->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
     } else {
         WLOGE("SetSurfaceBounds surfaceNode is null!");
     }
-    auto moveSurfaceNode = GetSurfaceNodeForMoveDrag();
-    moveDragSurfacenode->SetGlobalPositionEnabled(isGlobal);
     if (rsTransaction) {
         RSTransaction::FlushImplicitTransaction();
         rsTransaction->Commit();
