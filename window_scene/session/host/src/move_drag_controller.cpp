@@ -80,7 +80,7 @@ void MoveDragController::SetSystemWindowFlag(bool flag)
     isSystemWindow_ = flag;
 }
 
-bool MoveDragController::GetSystemWindowFlag()
+bool MoveDragController::GetSystemWindowFlag() const
 {
     return isSystemWindow_;
 }
@@ -478,7 +478,8 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
     if (!(GetSystemWindowFlag() && (pointerEvent->GetTargetDisplayId() != moveDragStartDisplayId_))) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
-            CalcFixedAspectRatioTargetRect(type_, trans.first, trans.second, aspectRatio_, moveDragProperty_.originalRect_) :
+            CalcFixedAspectRatioTargetRect(
+            type_, trans.first, trans.second, aspectRatio_, moveDragProperty_.originalRect_) :
             CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
     }
     ProcessSessionRectChange(reason);
