@@ -468,21 +468,6 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
                 return WSError::WS_OK;
             }
             HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::StartMove");
-            session->moveDragController_->InitMoveDragProperty();
-            if (session->IsFullScreenMovable()) {
-                WSRect rect = session->moveDragController_->GetFullScreenToFloatingRect(session->winRect_,
-                    session->GetSessionRequestRect());
-                session->Session::UpdateRect(rect, SizeChangeReason::RECOVER, "OnSessionEvent", nullptr);
-                session->moveDragController_->SetStartMoveFlag(true);
-                session->moveDragController_->CalcFirstMoveTargetRect(rect, true);
-            } else {
-                session->moveDragController_->SetStartMoveFlag(true);
-                session->moveDragController_->CalcFirstMoveTargetRect(session->winRect_, false);
-            }
-            session->SetSessionEventParam({session->moveDragController_->GetOriginalPointerPosX(),
-                session->moveDragController_->GetOriginalPointerPosY()});
-        }
-        if (event == SessionEvent::EVENT_START_MOVE || event == SessionEvent::EVENT_DRAG_START) {
             auto movedSurfaceNode = session->GetSurfaceNodeForMoveDrag();
             if (!movedSurfaceNode || !movedSurfaceNode->GetParent()) {
                 return WSError::WS_ERROR_DESTROYED_OBJECT;
@@ -496,6 +481,19 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             session->moveDragController_->InitCrossDisplayProperty(displayId, parentId);
             auto windowType = sessionProperty->GetWindowType();
             session->moveDragController_->SetSystemWindowFlag(WindowHelper::IsSystemWindow(windowType));
+            session->moveDragController_->InitMoveDragProperty();
+            if (session->IsFullScreenMovable()) {
+                WSRect rect = session->moveDragController_->GetFullScreenToFloatingRect(session->winRect_,
+                    session->GetSessionRequestRect());
+                session->Session::UpdateRect(rect, SizeChangeReason::RECOVER, "OnSessionEvent", nullptr);
+                session->moveDragController_->SetStartMoveFlag(true);
+                session->moveDragController_->CalcFirstMoveTargetRect(rect, true);
+            } else {
+                session->moveDragController_->SetStartMoveFlag(true);
+                session->moveDragController_->CalcFirstMoveTargetRect(session->winRect_, false);
+            }
+            session->SetSessionEventParam({session->moveDragController_->GetOriginalPointerPosX(),
+                session->moveDragController_->GetOriginalPointerPosY()});
         }
         if (session->moveDragController_ && event == SessionEvent::EVENT_DRAG) {
             WSRect rect = session->moveDragController_->GetTargetRect();
@@ -2179,7 +2177,7 @@ bool SceneSession::FixRectByAspectRatio(WSRect& rect)
 }
 
 void SceneSession::HandleCompatibleModeMoveDrag(WSRect& rect, const SizeChangeReason reason,
-    bool isSupportDragInPcCompatibleMode, bool isGlobal)
+    bool isSupportDragInPcCompatibleMode, bool isGlobal, bool needFlush)
 {
     auto sessionProperty = GetSessionProperty();
     if (!sessionProperty) {
@@ -2202,14 +2200,14 @@ void SceneSession::HandleCompatibleModeMoveDrag(WSRect& rect, const SizeChangeRe
              rect.width_ == static_cast<int32_t>(windowLimits.minWidth_))) {
             rect.width_ = compatibleInPcPortraitWidth;
             rect.height_ = compatibleInPcPortraitHeight;
-            SetSurfaceBounds(rect, isGlobal);
+            SetSurfaceBounds(rect, isGlobal, needFlush);
             UpdateSizeChangeReason(reason);
             UpdateRect(rect, reason, "compatibleInPcPortrait");
         } else if (isSupportDragInPcCompatibleMode && windowWidth < windowHeight &&
             rect.width_ > compatibleInPcPortraitWidth + compatibleInPcDragLimit) {
             rect.width_ = compatibleInPcLandscapeWidth;
             rect.height_ = compatibleInPcLandscapeHeight;
-            SetSurfaceBounds(rect, isGlobal);
+            SetSurfaceBounds(rect, isGlobal, needFlush);
             UpdateSizeChangeReason(reason);
             UpdateRect(rect, reason, "compatibleInPcLandscape");
         } else {
@@ -2222,11 +2220,11 @@ void SceneSession::HandleCompatibleModeMoveDrag(WSRect& rect, const SizeChangeRe
             }
             rect.posX_ = windowRect.posX_;
             rect.posY_ = windowRect.posY_;
-            SetSurfaceBounds(rect, isGlobal);
+            SetSurfaceBounds(rect, isGlobal, needFlush);
             UpdateSizeChangeReason(reason);
         }
     } else {
-        SetSurfaceBounds(rect, isGlobal);
+        SetSurfaceBounds(rect, isGlobal, needFlush);
         UpdateSizeChangeReason(reason);
     }
 }
@@ -2254,11 +2252,28 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
     }
     bool isCompatibleModeInPc = property->GetCompatibleModeInPc();
     bool isSupportDragInPcCompatibleMode = property->GetIsSupportDragInPcCompatibleMode();
+    if (reason == SizeChangeReason::DRAG_START) {
+        auto movedSurfaceNode = GetSurfaceNodeForMoveDrag();
+        if (!movedSurfaceNode || !movedSurfaceNode->GetParent()) {
+            return;
+        }
+        uint64_t parentId = movedSurfaceNode->GetParent()->GetId();
+        auto sessionProperty = GetSessionProperty();
+        if (!sessionProperty) {
+            return;
+        }
+        DisplayId displayId = sessionProperty->GetDisplayId();
+        moveDragController_->InitCrossDisplayProperty(displayId, parentId);
+        auto windowType = sessionProperty->GetWindowType();
+        moveDragController_->SetSystemWindowFlag(WindowHelper::IsSystemWindow(windowType));
+    }
     WSRect rect;
     WSRect globalRect;
     bool isGlobal = true;
+    bool needFlush = true;
     if (reason == SizeChangeReason::DRAG_END) {
         isGlobal = false;
+        bool needFlush = false;
         WSRect rect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
         WSRect globalRect = moveDragController_->GetTargetRect(
@@ -2278,12 +2293,12 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
         "SceneSession::OnMoveDragCallback [%d, %d, %u, %u]", rect.posX_, rect.posY_, rect.width_, rect.height_);
     if (isCompatibleModeInPc && !IsFreeMultiWindowMode()) {
-        HandleCompatibleModeMoveDrag(globalRect, reason, isSupportDragInPcCompatibleMode, isGlobal);
+        HandleCompatibleModeMoveDrag(globalRect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
     } else if (reason == SizeChangeReason::DRAG && IsFreeMultiWindowMode()) {
         OnSessionEvent(SessionEvent::EVENT_DRAG);
         return;
     } else {
-        SetSurfaceBounds(globalRect, isGlobal);
+        SetSurfaceBounds(globalRect, isGlobal, needFlush);
         UpdateSizeChangeReason(reason);
         if (reason != SizeChangeReason::MOVE) {
             UpdateRect(rect, reason, "OnMoveDragCallback");
@@ -2371,10 +2386,10 @@ void SceneSession::UpdateWinRectForSystemBar(WSRect& rect)
         rect.posX_, rect.posY_, rect.width_, rect.height_);
 }
 
-void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal)
+void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush)
 {
     auto rsTransaction = RSTransactionProxy::GetInstance();
-    if (rsTransaction) {
+    if (rsTransaction && needFlush) {
         rsTransaction->Begin();
     }
     auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
@@ -2407,7 +2422,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect, bool isGlobal)
     } else {
         WLOGE("SetSurfaceBounds surfaceNode is null!");
     }
-    if (rsTransaction) {
+    if (rsTransaction && needFlush) {
         RSTransaction::FlushImplicitTransaction();
         rsTransaction->Commit();
     }
