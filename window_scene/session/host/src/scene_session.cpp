@@ -2274,13 +2274,13 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
     if (reason == SizeChangeReason::DRAG_END) {
         isGlobal = false;
         bool needFlush = false;
-        WSRect rect = moveDragController_->GetTargetRect(
+        rect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
-        WSRect globalRect = moveDragController_->GetTargetRect(
+        globalRect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
     } else {
-        WSRect rect = moveDragController_->GetTargetRect();
-        WSRect globalRect = moveDragController_->GetTargetRect(MoveDragController::TargetRectCoordinate::GLOBAL);
+        rect = moveDragController_->GetTargetRect();
+        globalRect = moveDragController_->GetTargetRect(MoveDragController::TargetRectCoordinate::GLOBAL);
     }
 
     TLOGD(WmsLogTag::WMS_LAYOUT, "Rect: [%{public}d, %{public}d, %{public}u, %{public}u], reason: %{public}d, "
