@@ -24,6 +24,7 @@
 #include "common/include/window_session_property.h"
 #include "property/rs_properties_def.h"
 #include "window.h"
+#include "screen_manager.h"
 #include "ws_common_inner.h"
 
 namespace OHOS::MMI {
@@ -64,7 +65,7 @@ public:
     bool GetStartMoveFlag() const;
     bool GetStartDragFlag() const;
     void SetSystemWindowFlag(bool flag);
-    bool GetSystemWindowFlag(); const
+    bool GetSystemWindowFlag() const;
     bool HasPointDown();
     void SetMovable(bool movable);
     bool GetMovable() const;

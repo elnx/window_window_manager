@@ -2259,7 +2259,8 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
     bool isGlobal = true;
     if (reason == SizeChangeReason::DRAG_END) {
         isGlobal = false;
-        WSRect rect = moveDragController_->GetTargetRect(MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
+        WSRect rect = moveDragController_->GetTargetRect(
+            MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
         WSRect globalRect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
     } else {

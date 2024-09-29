@@ -176,7 +176,7 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
         default:
             return moveDragProperty_.targetRect_;
     }
-    sptr<ScreenSession> screenSession = 
+    sptr<ScreenSession> screenSession =
         ScreenSessionManagerClient::GetInstance().getScreenSessionById(relatedDisplayId);
     if (!screenSession) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Screen session is null, return relative coordinates.");
@@ -479,8 +479,16 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
             CalcFixedAspectRatioTargetRect(
-            type_, trans.first, trans.second, aspectRatio_, moveDragProperty_.originalRect_) :
-            CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
+                type_, 
+                trans.first, 
+                trans.second, 
+                aspectRatio_, 
+                moveDragProperty_.originalRect_) :
+            CalcFreeformTargetRect(
+                type_, 
+                trans.first, 
+                trans.second, 
+                moveDragProperty_.originalRect_);
     }
     ProcessSessionRectChange(reason);
     return true;
@@ -489,7 +497,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
 void MoveDragController::MoveDragInterrupt()
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "Screen anomaly, MoveDrag has been interrupted.");
-    SizeChangereason reason = SizeChangereason::DRAG_END; 
+    SizeChangereason reason = SizeChangereason::DRAG_END;
     hasPointDown_ false;
     if (isStartDrag_) {
         isStartDrag_ = false;
