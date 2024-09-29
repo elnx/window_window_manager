@@ -679,7 +679,6 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenHDRFormat, Function | SmallTest
     TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenHDRFormat end");
     GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenHDRFormat end";
 }
-}
 
 /**
  * @tc.name: RegisterDisplayManagerAgent
