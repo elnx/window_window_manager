@@ -77,7 +77,7 @@ void MoveDragController::RegisterMoveDragCallback(const MoveDragCallback& callBa
 
 void MoveDragController::SetAsSystemWindow(bool isSystemWindow)
 {
-    isSystemWindow_ = flag;
+    isSystemWindow_ = isSystemWindow;
 }
 
 bool MoveDragController::IsSystemWindow() const
@@ -163,12 +163,11 @@ WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
     DisplayId relatedDisplayId = DISPLAY_ID_INVALID;
     switch (coordinate) {
         case TargetRectCoordinate::GLOBAL:
-            WSRect globalRect= {
+            return {
                 moveDragProperty_.targetRect_.posX_ + originalDisplayOffsetX_,
                 moveDragProperty_.targetRect_.posY_ + originalDisplayOffsetY_,
                 moveDragProperty_.targetRect_.width_,
                 moveDragProperty_.targetRect_.height_ };
-            return globalRect;
         case TargetRectCoordinate::RELATED_TO_START_DISPLAY:
             return moveDragProperty_.targetRect_;
         case TargetRectCoordinate::RELATED_TO_END_DISPLAY:
