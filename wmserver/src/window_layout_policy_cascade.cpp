@@ -435,7 +435,7 @@ void WindowLayoutPolicyCascade::UpdateLayoutRect(const sptr<WindowNode>& node)
     auto mode = node->GetWindowMode();
     Rect winRect = property->GetRequestRect();
     auto displayId = node->GetDisplayId();
-    WLOGFD("[Before CascadeLayout] windowId: %{public}u, mode: %{public}u, type: %{public}u requestRect: [%{public}d, "
+    WLOGFI("[Before CascadeLayout] windowId: %{public}u, mode: %{public}u, type: %{public}u requestRect: [%{public}d, "
         "%{public}d, %{public}u, %{public}u]", node->GetWindowId(), mode, node->GetWindowType(), winRect.posX_,
         winRect.posY_, winRect.width_, winRect.height_);
     switch (mode) {
@@ -449,10 +449,14 @@ void WindowLayoutPolicyCascade::UpdateLayoutRect(const sptr<WindowNode>& node)
             UpdateWindowSizeLimits(node);
             bool needAvoid = (node->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_NEED_AVOID));
             winRect = needAvoid ? limitRectMap_[displayId] : DisplayGroupInfo::GetInstance().GetDisplayRect(displayId);
+            WLOGFI("[In CascadeLayout] windowId: %{public}u, winRect: [%{public}d, %{public}d, "
+                "%{public}u, %{public}u], reason: %{public}u, needAvoid: %{public}u", node->GetWindowId(),
+                winRect.posX_, winRect.posY_, winRect.width_, winRect.height_,
+                node->GetWindowSizeChangeReason(), needAvoid);
             auto displayInfo = DisplayGroupInfo::GetInstance().GetDisplayInfo(displayId);
             if (displayInfo && WmsUtils::IsExpectedRotatableWindow(node->GetRequestedOrientation(),
                 displayInfo->GetDisplayOrientation(), node->GetWindowFlags())) {
-                WLOGFD("[FixOrientation] the window is expected rotatable, pre-calculated");
+                WLOGFI("[FixOrientation] the window is expected rotatable, pre-calculated");
                 winRect = {winRect.posX_, winRect.posY_, winRect.height_, winRect.width_};
             }
             if (property->GetMaximizeMode() == MaximizeMode::MODE_AVOID_SYSTEM_BAR) {
@@ -480,7 +484,7 @@ void WindowLayoutPolicyCascade::UpdateLayoutRect(const sptr<WindowNode>& node)
         default:
             WLOGFW("Layout invalid mode, winId: %{public}u, mode: %{public}u", node->GetWindowId(), mode);
     }
-    WLOGFD("[After CascadeLayout] windowId: %{public}u, isDecor: %{public}u, winRect: [%{public}d, %{public}d, "
+    WLOGFI("[After CascadeLayout] windowId: %{public}u, isDecor: %{public}u, winRect: [%{public}d, %{public}d, "
         "%{public}u, %{public}u], reason: %{public}u", node->GetWindowId(), node->GetDecoStatus(), winRect.posX_,
         winRect.posY_, winRect.width_, winRect.height_, node->GetWindowSizeChangeReason());
 
