@@ -199,7 +199,7 @@ void MoveDragController::InitMoveDragProperty()
 
 void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t initParentNodeId)
 {
-    DMError error = Rosen::ScreenManager::GetInstance().RegisterScreenListener(this);
+    DMError error = ScreenManager::GetInstance().RegisterScreenListener(this);
     if (error != DMError::DM_OK) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Register ScreenListener false.");
     }
@@ -225,7 +225,7 @@ void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t 
 void MoveDragController::ResetCrossMoveDragProperty()
 {
     moveDragProperty_ = { -1, -1, -1, -1, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } };
-    DMError error = Rosen::ScreenManager::GetInstance().UnregisterScreenListener(this);
+    DMError error = ScreenManager::GetInstance().UnregisterScreenListener(this);
     if (error != DMError::DM_OK) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Register ScreenListener false.");
     }
@@ -475,20 +475,12 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
         default:
             return false;
     }
-    if (!(IsSystemWindow() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
+    if (!(IsSystemWindow() && 
+        (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
-            CalcFixedAspectRatioTargetRect(
-                type_, 
-                trans.first, 
-                trans.second, 
-                aspectRatio_, 
-                moveDragProperty_.originalRect_) :
-            CalcFreeformTargetRect(
-                type_, 
-                trans.first, 
-                trans.second, 
-                moveDragProperty_.originalRect_);
+            CalcFixedAspectRatioTargetRect(type_, trans.first, trans.second, aspectRatio_, moveDragProperty_.originalRect_) :
+            CalcFreeformTargetRect(type_, trans.first, trans.second, moveDragProperty_.originalRect_);
     }
     ProcessSessionRectChange(reason);
     return true;
@@ -581,9 +573,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
             originalRect.width_,
             originalRect.height_};
     }
-    WLOGFD("move rect: [%{public}d, %{public}d, %{public}u, %{public}u]",
-        moveDragProperty_.targetRect_.posX_, moveDragProperty_.targetRect_.posY_,
-        moveDragProperty_.targetRect_.width_, moveDragProperty_.targetRect_.height_);
+    WLOGFD("move rect: %{public}s", moveDragProperty_.targetRect_.ToString());
     return true;
 }
 

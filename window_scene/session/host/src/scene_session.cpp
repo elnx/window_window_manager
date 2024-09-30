@@ -2273,7 +2273,7 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
     bool needFlush = true;
     if (reason == SizeChangeReason::DRAG_END) {
         isGlobal = false;
-        bool needFlush = false;
+        needFlush = false;
         rect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY);
         globalRect = moveDragController_->GetTargetRect(
@@ -2332,13 +2332,15 @@ void SceneSession::HandleMoveDragSurfaceNode(const SizeChangeReason reason)
     }
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::MOVE) {
         for (const auto displayId : moveDragController_->GetNewAddedDisplayIdsDuringMoveDrag()) {
-            auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-            if (screenSession == nullptr) {
-                TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
-                return;
+            if (displayId != GetMoveDragStartDisplayId()) {
+                auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+                if (screenSession == nullptr) {
+                    TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+                    return;
+                }
+                movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
+                screenSession->GetDisplayNode()->AddCrossParentChild(movedSurfaceNode, -1);
             }
-            movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-            screenSession->GetDisplayNode()->AddCrossParentChild(movedSurfaceNode, -1);
         }
     } else if (reason == SizeChangeReason::DRAG_END) {
         for (const auto displayId : moveDragController_->GetDisplayIdsDuringMoveDrag()) {
