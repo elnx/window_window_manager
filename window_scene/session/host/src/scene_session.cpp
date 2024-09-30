@@ -2332,7 +2332,7 @@ void SceneSession::HandleMoveDragSurfaceNode(const SizeChangeReason reason)
     }
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::MOVE) {
         for (const auto displayId : moveDragController_->GetNewAddedDisplayIdsDuringMoveDrag()) {
-            if (displayId == GetMoveDragStartDisplayId()) {
+            if (displayId == moveDragController_->GetMoveDragStartDisplayId()) {
                 continue;
             }
             auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
