@@ -170,7 +170,7 @@ HWTEST_F(MoveDragControllerTest, GetTargetRect, Function | SmallTest | Level1)
     uint32_t tmp = 0;
     int32_t pos = 0;
     moveDragController->InitMoveDragProperty();
-    WSRect res = moveDragController->GetTargetRect(MoveDragController::TargetRectCoordinate::Global);
+    WSRect res = moveDragController->GetTargetRect(MoveDragController::TargetRectCoordinate::GLOBAL);
     ASSERT_EQ(tmp, res.height_);
     ASSERT_EQ(tmp, res.width_);
     ASSERT_EQ(pos, res.posX_);
