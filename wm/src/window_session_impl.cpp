@@ -51,9 +51,11 @@
 #include "picture_in_picture_manager.h"
 #include "parameters.h"
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
 }
+#endif
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -2364,11 +2366,13 @@ WSError WindowSessionImpl::UpdateMaximizeMode(MaximizeMode mode)
     return WSError::WS_OK;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowSessionImpl::TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
     int64_t uiExtensionIdLevel)
 {
     return WMError::WM_OK;
 }
+#endif
 
 void WindowSessionImpl::NotifySessionForeground(uint32_t reason, bool withAnimation)
 {

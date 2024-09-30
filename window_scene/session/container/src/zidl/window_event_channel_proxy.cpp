@@ -24,13 +24,17 @@
 #include <pointer_event.h>
 #include <vector>
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_element_info_parcel.h"
+#endif
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowEventChannelProxy"};
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 constexpr int64_t MAX_COUNT = 210 * 9 * 9 * 100000000000;
+#endif
 }
 
 WSError WindowEventChannelProxy::TransferKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent)
@@ -172,6 +176,7 @@ WSError WindowEventChannelProxy::TransferFocusState(bool focusState)
     return static_cast<WSError>(ret);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError GetElementInfos(MessageParcel& reply, std::list<Accessibility::AccessibilityElementInfo>& infos)
 {
     int64_t count = 0;
@@ -328,6 +333,7 @@ WSError WindowEventChannelProxy::TransferFocusMoveSearch(int64_t elementId, int3
     }
     return GetElementInfo(reply, info);
 }
+#endif
 
 WSError WindowEventChannelProxy::TransferExecuteAction(int64_t elementId,
     const std::map<std::string, std::string>& actionArguments, int32_t action,

@@ -22,13 +22,17 @@
 #include "pointer_event.h"
 #include "key_event.h"
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info_parcel.h"
+#endif
 #include "session/host/include/zidl/session_ipc_interface_code.h"
 #include "window_manager_hilog.h"
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
 }
+#endif
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SessionStub" };
@@ -105,8 +109,10 @@ const std::map<uint32_t, SessionStubFunc> SessionStub::stubFuncMap_ {
         &SessionStub::HandleNotifyExtensionDied),
     std::make_pair(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_TRIGGER_BIND_MODAL_UI_EXTENSION),
         &SessionStub::HandleTriggerBindModalUIExtension),
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     std::make_pair(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_REPORT_ACCESSIBILITY_EVENT),
         &SessionStub::HandleTransferAccessibilityEvent),
+#endif
     std::make_pair(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_PIP_WINDOW_PREPARE_CLOSE),
         &SessionStub::HandleNotifyPiPWindowPrepareClose),
     std::make_pair(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_PIP_RECT),
@@ -503,6 +509,7 @@ int SessionStub::HandleTriggerBindModalUIExtension(MessageParcel& data, MessageP
     return ERR_NONE;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 int SessionStub::HandleTransferAccessibilityEvent(MessageParcel& data, MessageParcel& reply)
 {
     sptr<Accessibility::AccessibilityEventInfoParcel> infoPtr =
@@ -515,6 +522,7 @@ int SessionStub::HandleTransferAccessibilityEvent(MessageParcel& data, MessagePa
     NotifyTransferAccessibilityEvent(*infoPtr, uiExtensionIdLevel);
     return ERR_NONE;
 }
+#endif
 
 int SessionStub::HandleNotifyPiPWindowPrepareClose(MessageParcel& data, MessageParcel& reply)
 {

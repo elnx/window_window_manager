@@ -681,6 +681,7 @@ void SceneSessionManagerProxy::UnregisterSessionListener()
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError SceneSessionManagerProxy::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
     MessageOption option;
@@ -704,6 +705,7 @@ WMError SceneSessionManagerProxy::GetAccessibilityWindowInfo(std::vector<sptr<Ac
     }
     return static_cast<WMError>(reply.ReadUint32());
 }
+#endif
 
 WSError SceneSessionManagerProxy::PendingSessionToForeground(const sptr<IRemoteObject> &token)
 {

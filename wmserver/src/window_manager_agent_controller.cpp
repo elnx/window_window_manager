@@ -56,6 +56,7 @@ void WindowManagerAgentController::UpdateSystemBarRegionTints(DisplayId displayI
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void WindowManagerAgentController::NotifyAccessibilityWindowInfo(
     const std::vector<sptr<AccessibilityWindowInfo>>& infos, WindowUpdateType type)
 {
@@ -65,6 +66,7 @@ void WindowManagerAgentController::NotifyAccessibilityWindowInfo(
         agent->NotifyAccessibilityWindowInfo(infos, type);
     }
 }
+#endif
 
 void WindowManagerAgentController::UpdateWindowVisibilityInfo(
     const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos)

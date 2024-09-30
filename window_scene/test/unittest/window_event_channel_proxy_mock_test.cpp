@@ -24,9 +24,11 @@
 using namespace testing;
 using namespace testing::ext;
 using namespace std;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityElementInfo;
 }
+#endif
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -59,6 +61,7 @@ void WindowEventChannelProxyMockTest::TearDown()
 }
 
 namespace {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferSearchElementInfo
  * @tc.desc: test function : TransferSearchElementInfo
@@ -72,7 +75,7 @@ HWTEST_F(WindowEventChannelProxyMockTest, TransferSearchElementInfo, Function | 
     int32_t mode = 0;
     int64_t baseParent = 0;
     std::list<Accessibility::AccessibilityElementInfo> infos;
-    
+
     WSError res = windowEventChannelProxy_->TransferSearchElementInfo(elementId, mode, baseParent, infos);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     MockMessageParcel::ClearAllErrorFlag();
@@ -333,7 +336,7 @@ HWTEST_F(WindowEventChannelProxyMockTest, TransferFocusMoveSearch, Function | Sm
     int32_t direction = 0;
     int64_t baseParent = 0;
     Accessibility::AccessibilityElementInfo info;
-    
+
     WSError res = windowEventChannelProxy_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     MockMessageParcel::ClearAllErrorFlag();
@@ -352,7 +355,7 @@ HWTEST_F(WindowEventChannelProxyMockTest, TransferFocusMoveSearch1, Function | S
     int32_t direction = 0;
     int64_t baseParent = 0;
     Accessibility::AccessibilityElementInfo info;
-    
+
     WSError res = windowEventChannelProxy_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     WLOGI("TransferFocusMoveSearch1 end");
@@ -370,7 +373,7 @@ HWTEST_F(WindowEventChannelProxyMockTest, TransferFocusMoveSearch2, Function | S
     int32_t direction = -1;
     int64_t baseParent = 0;
     Accessibility::AccessibilityElementInfo info;
-    
+
     WSError res = windowEventChannelProxy_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     WLOGI("TransferFocusMoveSearch2 end");
@@ -388,11 +391,12 @@ HWTEST_F(WindowEventChannelProxyMockTest, TransferFocusMoveSearch3, Function | S
     int32_t direction = 0;
     int64_t baseParent = -1;
     Accessibility::AccessibilityElementInfo info;
-    
+
     WSError res = windowEventChannelProxy_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
     WLOGI("TransferFocusMoveSearch3 end");
 }
+#endif
 
 /**
  * @tc.name: TransferExecuteAction

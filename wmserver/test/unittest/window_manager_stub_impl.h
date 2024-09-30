@@ -88,10 +88,12 @@ WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,
 {
     return WMError::WM_OK;
 };
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
     return WMError::WM_OK;
 };
+#endif
 WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos)
 {
     return WMError::WM_OK;

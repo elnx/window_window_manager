@@ -311,8 +311,10 @@ void WindowController::NotifyAfterAddWindow(sptr<WindowNode>& node)
             iter->GetWindowToken()->NotifyForeground();
         }
     }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node->GetDisplayId(), nodes,
         WindowUpdateType::WINDOW_UPDATE_ADDED);
+#endif
 }
 
 WMError WindowController::AddWindowNode(sptr<WindowProperty>& property)
@@ -503,7 +505,9 @@ void WindowController::NotifyInputCallingWindowRectAndOccupiedAreaChange(const s
     }
 
     FlushWindowInfo(callingWindow->GetWindowId());
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(callingWindow, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     WLOGFD("Calling windowId: %{public}u, calling winRect: [%{public}d, %{public}d, %{public}u, %{public}u], "
         "occupiedArea: [%{public}d, %{public}d, %{public}u, %{public}u], safeHeight: %{public}u",
         callingWindow->GetWindowId(), rect.posX_, rect.posY_, rect.width_, rect.height_,
@@ -620,8 +624,10 @@ WMError WindowController::RemoveWindowNode(uint32_t windowId, bool fromAnimation
             }
         }
         displayZoomController_->ClearZoomTransform(nodes);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         accessibilityConnection_->NotifyAccessibilityWindowInfo(windowNode->GetDisplayId(), nodes,
             WindowUpdateType::WINDOW_UPDATE_REMOVED);
+#endif
         return res;
     };
     WMError res = WMError::WM_ERROR_NO_REMOTE_ANIMATION;
@@ -672,8 +678,10 @@ WMError WindowController::DestroyWindow(uint32_t windowId, bool onlySelf)
     for (auto& child : node->children_) {
         nodes.emplace_back(child);
     }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node->GetDisplayId(), nodes,
         WindowUpdateType::WINDOW_UPDATE_REMOVED);
+#endif
     node->stateMachine_.TransitionTo(WindowNodeState::DESTROYED);
     return res;
 }
@@ -729,7 +737,9 @@ WMError WindowController::ResizeRect(uint32_t windowId, const Rect& rect, Window
     if (res != WMError::WM_OK) {
         return res;
     }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     return WMError::WM_OK;
 }
 
@@ -751,8 +761,10 @@ WMError WindowController::RequestFocus(uint32_t windowId)
     }
     WMError res = windowRoot_->RequestFocus(windowId);
     FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(windowRoot_->GetWindowNode(windowId),
         WindowUpdateType::WINDOW_UPDATE_FOCUSED);
+#endif
     return res;
 }
 
@@ -769,7 +781,9 @@ WMError WindowController::SetWindowMode(uint32_t windowId, WindowMode dstMode)
         return ret;
     }
     FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     if (!node->stateMachine_.IsShowAnimationPlaying()) {
         if (WindowHelper::IsMainWindow(node->GetWindowType())) {
             MinimizeApp::ExecuteMinimizeAll();
@@ -871,7 +885,9 @@ void WindowController::ProcessDisplayChange(DisplayId defaultDisplayId, sptr<Dis
     auto displayId = displayInfo->GetDisplayId();
     displayZoomController_->UpdateAllWindowsZoomInfo(displayId);
     FlushWindowInfoWithDisplayId(displayId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(displayId, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     if (windowNodeContainer != nullptr) {
         windowNodeContainer->ProcessWindowAvoidAreaChangeWhenDisplayChange();
     }
@@ -1006,7 +1022,9 @@ WMError WindowController::SetWindowType(uint32_t windowId, WindowType type)
         return res;
     }
     FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     WLOGI("SetWindowType end");
     return res;
 }
@@ -1035,7 +1053,9 @@ WMError WindowController::SetWindowFlags(uint32_t windowId, uint32_t flags, bool
         return res;
     }
     FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     WLOGI("SetWindowFlags end");
     return res;
 }
@@ -1053,7 +1073,9 @@ WMError WindowController::SetSystemBarProperty(uint32_t windowId, WindowType typ
         return res;
     }
     FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     WLOGI("SetSystemBarProperty end");
     return res;
 }
@@ -1161,8 +1183,10 @@ WMError WindowController::ProcessPointDown(uint32_t windowId, bool isPointDown)
     windowRoot_->FocusFaultDetection();
     if (zOrderRes == WMError::WM_OK || focusRes == WMError::WM_OK) {
         FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         accessibilityConnection_->NotifyAccessibilityWindowInfo(windowRoot_->GetWindowNode(windowId),
             WindowUpdateType::WINDOW_UPDATE_FOCUSED);
+#endif
         WLOGI("ProcessPointDown end");
         return WMError::WM_OK;
     }
@@ -1188,7 +1212,9 @@ WMError WindowController::ProcessPointUp(uint32_t windowId)
             WMError res = windowRoot_->UpdateWindowNode(windowId, WindowUpdateReason::UPDATE_RECT);
             if (res == WMError::WM_OK) {
                 FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
                 accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
             }
         }
     }
@@ -1306,8 +1332,10 @@ void WindowController::UpdateFocusIfNeededWhenRaiseWindow(const sptr<WindowNode>
         windowRoot_->RequestActiveWindow(windowId);
         windowRoot_->FocusFaultDetection();
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         accessibilityConnection_->NotifyAccessibilityWindowInfo(windowRoot_->GetWindowNode(windowId),
             WindowUpdateType::WINDOW_UPDATE_FOCUSED);
+#endif
     }
 }
 
@@ -1406,7 +1434,9 @@ WMError WindowController::SetWindowLayoutMode(WindowLayoutMode mode)
         }
         displayZoomController_->UpdateAllWindowsZoomInfo(displayId);
         FlushWindowInfoWithDisplayId(displayId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         accessibilityConnection_->NotifyAccessibilityWindowInfo(displayId, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     }
     MinimizeApp::ExecuteMinimizeAll();
     return res;
@@ -1466,13 +1496,17 @@ WMError WindowController::UpdateProperty(sptr<WindowProperty>& property, Propert
             node->SetFocusable(property->GetFocusable());
             windowRoot_->UpdateFocusableProperty(windowId);
             FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
             accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
             break;
         }
         case PropertyChangeAction::ACTION_UPDATE_TOUCHABLE: {
             node->SetTouchable(property->GetTouchable());
             FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
             accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
             break;
         }
         case PropertyChangeAction::ACTION_UPDATE_CALLING_WINDOW: {
@@ -1662,11 +1696,13 @@ WMError WindowController::SetAspectRatio(uint32_t windowId, float ratio)
     return WMError::WM_OK;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowController::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) const
 {
     accessibilityConnection_->GetAccessibilityWindowInfo(infos);
     return WMError::WM_OK;
 }
+#endif
 
 WMError WindowController::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) const
 {
@@ -1715,7 +1751,9 @@ WMError WindowController::UpdateTouchHotAreas(const sptr<WindowNode>& node, cons
     node->SetTouchHotAreas(touchHotAreas);
     node->SetPointerHotAreas(pointerHotAreas);
     FlushWindowInfo(node->GetWindowId());
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(node, WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     return WMError::WM_OK;
 }
 
@@ -1726,8 +1764,10 @@ WMError WindowController::UpdateTransform(uint32_t windowId)
         return res;
     }
     FlushWindowInfo(windowId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     accessibilityConnection_->NotifyAccessibilityWindowInfo(windowRoot_->GetWindowNode(windowId),
         WindowUpdateType::WINDOW_UPDATE_PROPERTY);
+#endif
     return WMError::WM_OK;
 }
 

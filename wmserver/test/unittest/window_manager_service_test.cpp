@@ -767,6 +767,7 @@ HWTEST_F(WindowManagerServiceTest, SetWindowLayoutMode, Function | SmallTest | L
     ASSERT_EQ(WMError::WM_OK, res);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: GetAccessibilityWindowInfo
  * @tc.desc: GetAccessibilityWindowInfo test
@@ -778,6 +779,7 @@ HWTEST_F(WindowManagerServiceTest, GetAccessibilityWindowInfo, Function | SmallT
     WMError res = wms->GetAccessibilityWindowInfo(infos);
     ASSERT_EQ(WMError::WM_OK, res);
 }
+#endif
 
 /**
  * @tc.name: GetVisibilityWindowInfo

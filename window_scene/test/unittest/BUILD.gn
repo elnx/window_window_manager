@@ -240,10 +240,14 @@ ohos_unittest("ws_session_test") {
   external_deps = [
     "ability_base:session_info",
     "ability_base:want",
-    "accessibility:accessibility_common",
     "c_utils:utils",
     "hilog:libhilog",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    external_deps += [ "accessibility:accessibility_common" ]
+  }
 }
 
 ohos_unittest("ws_timer_manager_test") {
@@ -799,10 +803,13 @@ config("ws_unittest_common_public_config") {
 
     # for window_manager_hilog
     "${window_base_path}/utils/include",
-
-    "${accessibility_path}/interfaces/innerkits/common/include/",
-    "${accessibility_path}/common/interface/include/parcel/",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    include_dirs += [ "${accessibility_path}/interfaces/innerkits/common/include/",
+      "${accessibility_path}/common/interface/include/parcel/" ]
+  }
 }
 
 ohos_static_library("ws_unittest_common") {
@@ -840,13 +847,18 @@ ohos_static_library("ws_unittest_common") {
   external_deps = [
     "ability_base:configuration",
     "ability_base:want",
-    "accessibility:accessibility_common",
-    "accessibility:accessibility_interface",
     "c_utils:utils",
     "hilog:libhilog",
     "input:libmmi-client",
     "ipc:ipc_single",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    external_deps += [ "accessibility:accessibility_common",
+      "accessibility:accessibility_interface", ]
+  }
+
   defines = []
   if (defined(global_parts_info) && defined(global_parts_info.sensors_sensor)) {
     external_deps += [ "sensor:sensor_interface_native" ]

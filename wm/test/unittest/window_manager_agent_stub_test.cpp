@@ -124,10 +124,12 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest04, Function | SmallTest | L
 
     data.WriteInterfaceToken(WindowManagerAgentStub::GetDescriptor());
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     sptr<AccessibilityWindowInfo> info = new AccessibilityWindowInfo();
     std::vector<sptr<AccessibilityWindowInfo>> infos;
     infos.emplace_back(info);
     MarshallingHelper::MarshallingVectorParcelableObj<AccessibilityWindowInfo>(data, infos);
+#endif
 
     data.WriteUint32(static_cast<uint32_t>(WindowUpdateType::WINDOW_UPDATE_ADDED));
 

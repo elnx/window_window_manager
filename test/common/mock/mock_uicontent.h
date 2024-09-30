@@ -20,7 +20,9 @@
 #include "native_engine/native_value.h"
 #include "native_engine/native_engine.h"
 #include <gmock/gmock.h>
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_element_info.h"
+#endif
 namespace OHOS {
 namespace Ace {
 class UIContentMocker : public UIContent {
@@ -80,6 +82,7 @@ public:
     MOCK_METHOD1(SetParentToken, void(sptr<IRemoteObject> token));
     MOCK_METHOD0(GetParentToken, sptr<IRemoteObject>());
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     MOCK_METHOD4(
         SearchElementInfoByAccessibilityId, void(int64_t elementId,
         int32_t mode, int64_t baseParent, std::list<Accessibility::AccessibilityElementInfo>& output));
@@ -92,6 +95,8 @@ public:
     MOCK_METHOD4(
         FocusMoveSearch, void(int64_t elementId, int32_t direction, int64_t baseParent,
         Accessibility::AccessibilityElementInfo &output));
+#endif
+
     MOCK_METHOD1(GetAppPaintSize, void(OHOS::Rosen::Rect& drawableRect));
     MOCK_METHOD2(SetContainerModalTitleVisible, void(bool customTitleSettedShow, bool floatingTitleSettedShow));
     MOCK_METHOD1(SetContainerModalTitleHeight, void(int height));

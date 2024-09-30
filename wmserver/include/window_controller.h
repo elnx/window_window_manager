@@ -71,7 +71,9 @@ public:
     void MinimizeWindowsByLauncher(std::vector<uint32_t>& windowIds, bool isAnimated,
         sptr<RSIWindowAnimationFinishedCallback>& finishCallback);
     void OnScreenshot(DisplayId displayId);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     WMError GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) const;
+#endif
     WMError GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) const;
     void SetAnchorAndScale(int32_t x, int32_t y, float scale);
     void SetAnchorOffset(int32_t deltaX, int32_t deltaY);
@@ -124,7 +126,9 @@ private:
 
     sptr<WindowRoot> windowRoot_;
     sptr<InputWindowMonitor> inputWindowMonitor_;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     sptr<AccessibilityConnection> accessibilityConnection_;
+#endif
     sptr<DisplayZoomController> displayZoomController_;
     std::atomic<uint32_t> windowId_ { INVALID_WINDOW_ID };
     // Remove 'sysBarWinId_' after SystemUI resize 'systembar', systemBar only exist on default display currently

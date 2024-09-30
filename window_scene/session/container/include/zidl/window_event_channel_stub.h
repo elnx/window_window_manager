@@ -41,10 +41,12 @@ private:
     int HandleGetApplicationPid(MessageParcel& data, MessageParcel& reply);
     int HandleTransferFocusActiveEvent(MessageParcel& data, MessageParcel& reply);
     int HandleTransferFocusStateEvent(MessageParcel& data, MessageParcel& reply);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     int HandleTransferSearchElementInfo(MessageParcel& data, MessageParcel& reply);
     int HandleTransferSearchElementInfosByText(MessageParcel& data, MessageParcel& reply);
     int HandleTransferFindFocusedElementInfo(MessageParcel& data, MessageParcel& reply);
     int HandleTransferFocusMoveSearch(MessageParcel& data, MessageParcel& reply);
+#endif
     int HandleTransferExecuteAction(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen

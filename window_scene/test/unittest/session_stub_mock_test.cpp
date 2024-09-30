@@ -17,7 +17,9 @@
 #include "mock/mock_session_stub.h"
 #include "mock/mock_message_parcel.h"
 #include "session/host/include/zidl/session_stub.h"
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info_parcel.h"
+#endif
 #include "window_manager_hilog.h"
 using namespace testing;
 using namespace testing::ext;
@@ -28,9 +30,11 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SessionStubMockTest"};
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
 }
+#endif
 class SessionStubMockTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -62,6 +66,7 @@ void SessionStubMockTest::TearDown()
 }
 
 namespace {
+    #ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: HandleTransferAccessibilityEvent
  * @tc.desc: sessionStub HandleTransferAccessibilityEvent
@@ -107,6 +112,7 @@ HWTEST_F(SessionStubMockTest, HandleTransferAccessibilityEvent01, Function | Sma
     ASSERT_EQ(ERR_NONE, session_->HandleTransferAccessibilityEvent(data, reply));
     WLOGI("HandleTransferAccessibilityEvent01 end");
 }
+#endif
 }
 } // namespace Rosen
 } // namespace OHOS

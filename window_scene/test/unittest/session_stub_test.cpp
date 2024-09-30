@@ -20,7 +20,9 @@
 #include "mock/mock_session_stub.h"
 #include "session/host/include/zidl/session_stub.h"
 #include "ability_start_setting.h"
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info_parcel.h"
+#endif
 #include "session/host/include/zidl/session_ipc_interface_code.h"
 #include "want.h"
 using namespace testing;
@@ -32,9 +34,11 @@ namespace {
 const std::string UNDEFINED = "undefined";
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
 }
+#endif
 class SessionStubTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -190,6 +194,7 @@ HWTEST_F(SessionStubTest, HandleTriggerBindModalUIExtension001, Function | Small
     ASSERT_EQ(0, res);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: HandleTransferAccessibilityEvent002
  * @tc.desc: sessionStub sessionStubTest
@@ -205,6 +210,7 @@ HWTEST_F(SessionStubTest, HandleTransferAccessibilityEvent003, Function | SmallT
     auto res = session_->HandleTransferAccessibilityEvent(data, reply);
     ASSERT_EQ(5, res);
 }
+#endif
 
 /**
  * @tc.name: HandleNotifyPiPWindowPrepareClose003

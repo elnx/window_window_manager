@@ -16,7 +16,9 @@
 #include <gtest/gtest.h>
 
 #include <transaction/rs_transaction.h>
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info.h"
+#endif
 #include "window_manager_hilog.h"
 #include "window_impl.h"
 #include "native_engine.h"
@@ -25,7 +27,9 @@
 
 using namespace testing;
 using namespace testing::ext;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 using namespace OHOS::Accessibility;
+#endif
 using namespace std;
 namespace OHOS {
 namespace Rosen {
@@ -186,6 +190,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyFocusActiveEvent, Function | Smal
     ASSERT_EQ(WMError::WM_OK, windowExtensionSessionImpl.SetPrivacyMode(false));
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: NotifySearchElementInfoByAccessibilityId01
  * @tc.desc: NotifySearchElementInfoByAccessibilityId Test
@@ -333,6 +338,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyFocusMoveSearch02, Function | Sma
     ASSERT_EQ(WSError::WS_ERROR_NO_UI_CONTENT_ERROR,
         windowExtensionSessionImpl.NotifyFocusMoveSearch(elementId, direction, baseParent, info));
 }
+#endif
 
 /**
  * @tc.name: NotifyExecuteAction01
@@ -369,6 +375,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyExecuteAction02, Function | Small
         windowExtensionSessionImpl.NotifyExecuteAction(elementId, actionAguments, action, baseParent));
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferAccessibilityEvent
  * @tc.desc: TransferAccessibilityEvent Test
@@ -384,6 +391,7 @@ HWTEST_F(WindowExtensionSessionImplTest, TransferAccessibilityEvent, Function | 
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW,
         windowExtensionSessionImpl.TransferAccessibilityEvent(info, uiExtensionIdLevel));
 }
+#endif
 
 /**
  * @tc.name: RegisterAvoidAreaChangeListener

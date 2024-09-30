@@ -315,6 +315,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetGestureNavigationEnabled, Functio
     EXPECT_EQ(res, ERR_NONE);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: HandleGetAccessibilityWindowInfo
  * @tc.desc: test HandleGetAccessibilityWindowInfo
@@ -331,6 +332,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetAccessibilityWindowInfo, Function
     int res = stub_->HandleGetAccessibilityWindowInfo(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
+#endif
 
 /**
  * @tc.name: HandleSetSessionContinueState

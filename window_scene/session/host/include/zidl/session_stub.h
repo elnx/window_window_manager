@@ -72,7 +72,9 @@ private:
     int HandleNotifyAsyncOn(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyExtensionDied(MessageParcel& data, MessageParcel& reply);
     int HandleTriggerBindModalUIExtension(MessageParcel& data, MessageParcel& reply);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     int HandleTransferAccessibilityEvent(MessageParcel& data, MessageParcel& reply);
+#endif
     static const std::map<uint32_t, SessionStubFunc> stubFuncMap_;
 
     // PictureInPicture

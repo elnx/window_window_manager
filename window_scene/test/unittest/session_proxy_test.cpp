@@ -15,7 +15,9 @@
 #include "session_proxy.h"
 #include "iremote_object_mocker.h"
 #include <gtest/gtest.h>
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info.h"
+#endif
 // using namespace FRAME_TRACE;
 using namespace testing;
 using namespace testing::ext;
@@ -447,6 +449,7 @@ HWTEST_F(SessionProxyTest, UpdateWindowAnimationFlag, Function | SmallTest | Lev
     GTEST_LOG_(INFO) << "SessionProxyTest: UpdateWindowAnimationFlag end";
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferAccessibilityEvent
  * @tc.desc: normal function
@@ -464,6 +467,7 @@ HWTEST_F(SessionProxyTest, TransferAccessibilityEvent, Function | SmallTest | Le
 
     GTEST_LOG_(INFO) << "SessionProxyTest: TransferAccessibilityEvent end";
 }
+#endif
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

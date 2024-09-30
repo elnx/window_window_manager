@@ -1287,7 +1287,7 @@ WMError WindowManagerService::UpdateProperty(sptr<WindowProperty>& windowPropert
         return WMError::WM_ERROR_INVALID_OPERATION;
     }
 
-    if (action == PropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE && 
+    if (action == PropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE &&
         !Permission::CheckCallingPermission("ohos.permission.PRIVACY_WINDOW")) {
         WLOGFE("Set privacy mode permission denied!");
         return WMError::WM_ERROR_INVALID_PERMISSION;
@@ -1336,6 +1336,7 @@ WMError WindowManagerService::SetWindowGravity(uint32_t windowId, WindowGravity 
     return PostSyncTask(task, "SetWindowGravity");
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowManagerService::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
     if (!Permission::IsSystemServiceCalling()) {
@@ -1347,6 +1348,7 @@ WMError WindowManagerService::GetAccessibilityWindowInfo(std::vector<sptr<Access
     };
     return PostSyncTask(task, "GetAccessibilityWindowInfo");
 }
+#endif
 
 WMError WindowManagerService::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos)
 {

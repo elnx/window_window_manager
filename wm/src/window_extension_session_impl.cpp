@@ -298,6 +298,7 @@ WSError WindowExtensionSessionImpl::UpdateRect(const WSRect& rect, SizeChangeRea
     return WSError::WS_OK;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError WindowExtensionSessionImpl::NotifySearchElementInfoByAccessibilityId(int64_t elementId, int32_t mode,
     int64_t baseParent, std::list<Accessibility::AccessibilityElementInfo>& infos)
 {
@@ -341,6 +342,7 @@ WSError WindowExtensionSessionImpl::NotifyFocusMoveSearch(int64_t elementId, int
     uiContent_->FocusMoveSearch(elementId, direction, baseParent, info);
     return WSError::WS_OK;
 }
+#endif
 
 WSError WindowExtensionSessionImpl::NotifyExecuteAction(int64_t elementId,
     const std::map<std::string, std::string>& actionAguments, int32_t action,
@@ -358,6 +360,7 @@ WSError WindowExtensionSessionImpl::NotifyExecuteAction(int64_t elementId,
     return WSError::WS_OK;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowExtensionSessionImpl::TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
     int64_t uiExtensionIdLevel)
 {
@@ -367,6 +370,7 @@ WMError WindowExtensionSessionImpl::TransferAccessibilityEvent(const Accessibili
     }
     return static_cast<WMError>(hostSession_->TransferAccessibilityEvent(info, uiExtensionIdLevel));
 }
+#endif
 
 void WindowExtensionSessionImpl::NotifySessionForeground(uint32_t reason, bool withAnimation)
 {

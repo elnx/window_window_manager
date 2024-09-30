@@ -21,8 +21,10 @@
 #include <key_event.h>
 #include <pointer_event.h>
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_element_info.h"
 #include "accessibility_element_info_parcel.h"
+#endif
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
@@ -42,6 +44,7 @@ const std::map<uint32_t, WindowEventChannelStubFunc> WindowEventChannelStub::stu
         &WindowEventChannelStub::HandleTransferFocusStateEvent),
     std::make_pair(static_cast<uint32_t>(WindowEventInterfaceCode::TRANS_ID_TRANSFER_BACKPRESSED_EVENT),
         &WindowEventChannelStub::HandleTransferBackpressedEvent),
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     std::make_pair(static_cast<uint32_t>(WindowEventInterfaceCode::TRANS_ID_TRANSFER_SEARCH_ELEMENT_INFO),
         &WindowEventChannelStub::HandleTransferSearchElementInfo),
     std::make_pair(static_cast<uint32_t>(WindowEventInterfaceCode::TRANS_ID_TRANSFER_SEARCH_ELEMENT_INFO_BY_TEXT),
@@ -50,6 +53,7 @@ const std::map<uint32_t, WindowEventChannelStubFunc> WindowEventChannelStub::stu
         &WindowEventChannelStub::HandleTransferFindFocusedElementInfo),
     std::make_pair(static_cast<uint32_t>(WindowEventInterfaceCode::TRANS_ID_TRANSFER_FOCUS_MOVE_SEARCH),
         &WindowEventChannelStub::HandleTransferFocusMoveSearch),
+#endif
     std::make_pair(static_cast<uint32_t>(WindowEventInterfaceCode::TRANS_ID_TRANSFER_EXECUTE_ACTION),
         &WindowEventChannelStub::HandleTransferExecuteAction),
 };
@@ -136,6 +140,7 @@ int WindowEventChannelStub::HandleTransferFocusStateEvent(MessageParcel& data, M
     return ERR_NONE;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 int WindowEventChannelStub::HandleTransferSearchElementInfo(MessageParcel& data, MessageParcel& reply)
 {
     int64_t elementId = 0;
@@ -273,6 +278,7 @@ int WindowEventChannelStub::HandleTransferFocusMoveSearch(MessageParcel& data, M
     }
     return ERR_NONE;
 }
+#endif
 
 int WindowEventChannelStub::HandleTransferExecuteAction(MessageParcel& data, MessageParcel& reply)
 {

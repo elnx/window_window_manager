@@ -161,6 +161,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel &data, M
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         case WindowManagerMessage::TRANS_ID_GET_ACCESSIBILITY_WINDOW_INFO_ID: {
             std::vector<sptr<AccessibilityWindowInfo>> infos;
             WMError errCode = GetAccessibilityWindowInfo(infos);
@@ -171,6 +172,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel &data, M
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
         }
+#endif
         case WindowManagerMessage::TRANS_ID_GET_VISIBILITY_WINDOW_INFO_ID: {
             std::vector<sptr<WindowVisibilityInfo>> infos;
             WMError errCode = GetVisibilityWindowInfo(infos);
