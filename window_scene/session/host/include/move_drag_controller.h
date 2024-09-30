@@ -41,11 +41,7 @@ using NotifyWindowDragHotAreaFunc = std::function<void(DisplayId displayId, uint
 using NotifyWindowPidChangeCallback = std::function<void(int32_t windowId, bool startMoving)>;
 
 const uint32_t WINDOW_HOT_AREA_TYPE_UNDEFINED = 0;
-/*
- * Originally MoveDragController is derived from RefBase, but some functions need to be included from IScreenListener.
- * IScreenListener is virtual derived from RefBase too.
- * In order to avoid multiple inheritance, MoveDragController directly inherit from RefBase.
- */
+
 class MoveDragController : public ScreenManager::IScreenListener {
 public:
     MoveDragController(int32_t persistentId);
@@ -64,13 +60,13 @@ public:
     void SetStartMoveFlag(bool flag);
     bool GetStartMoveFlag() const;
     bool GetStartDragFlag() const;
-    void SetSystemWindowFlag(bool flag);
-    bool GetSystemWindowFlag() const;
+    void SetAsSystemWindow(bool flag);
+    bool IsSystemWindow() const;
     bool HasPointDown();
     void SetMovable(bool movable);
     bool GetMovable() const;
     void SetNotifyWindowPidChangeCallback(const NotifyWindowPidChangeCallback& callback);
-    WSRect GetTargetRect(enum TargetRectCoordinate coordinate = TargetRectCoordinate::RELATED_TO_START_DISPLAY) const;
+    WSRect GetTargetRect(TargetRectCoordinate coordinate = TargetRectCoordinate::RELATED_TO_START_DISPLAY) const;
     void InitMoveDragProperty();
     void SetOriginalValue(int32_t pointerId, int32_t pointerType,
         int32_t pointerPosX, int32_t pointerPosY, const WSRect& winRect);

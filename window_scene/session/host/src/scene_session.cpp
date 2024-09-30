@@ -480,7 +480,7 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             DisplayId displayId = sessionProperty->GetDisplayId();
             session->moveDragController_->InitCrossDisplayProperty(displayId, parentId);
             auto windowType = sessionProperty->GetWindowType();
-            session->moveDragController_->SetSystemWindowFlag(WindowHelper::IsSystemWindow(windowType));
+            session->moveDragController_->SetAsSystemWindow(WindowHelper::IsSystemWindow(windowType));
             session->moveDragController_->InitMoveDragProperty();
             if (session->IsFullScreenMovable()) {
                 WSRect rect = session->moveDragController_->GetFullScreenToFloatingRect(session->winRect_,
@@ -2265,7 +2265,7 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
         DisplayId displayId = sessionProperty->GetDisplayId();
         moveDragController_->InitCrossDisplayProperty(displayId, parentId);
         auto windowType = sessionProperty->GetWindowType();
-        moveDragController_->SetSystemWindowFlag(WindowHelper::IsSystemWindow(windowType));
+        moveDragController_->SetAsSystemWindow(WindowHelper::IsSystemWindow(windowType));
     }
     WSRect rect;
     WSRect globalRect;
@@ -2310,7 +2310,7 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason reason)
             SetOriPosYBeforeRaisedByKeyboard(0);
         }
         if (moveDragController_->GetMoveDragEndDisplayId() == moveDragController_->GetMoveDragStartDisplayId() ||
-            moveDragController_->GetSystemWindowFlag()) {
+            moveDragController_->IsSystemWindow()) {
             NotifySessionRectChange(rect, reason);
         } else {
             NotifySessionRectChange(rect, reason, moveDragController_->GetMoveDragEndDisplayId());

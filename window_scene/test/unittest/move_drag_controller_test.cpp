@@ -1126,12 +1126,12 @@ HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, Function | SmallTest | Le
  */
 HWTEST_F(MoveDragControllerTest, GetSysWindowFlag, Function | SmallTest | Level1)
 {
-    bool preSystemWindowFlag = MoveDragController->GetSystemWindowFlag();
-    MoveDragController->SetSystemWindowFlag(true);
-    ASSERT_EQ(true, MoveDragController->GetSystemWindowFlag());
-    MoveDragController->SetSystemWindowFlag(false);
-    ASSERT_EQ(false, MoveDragController->GetSystemWindowFlag());
-    MoveDragController->SetSystemWindowFlag(preSystemWindowFlag);
+    bool preSystemWindowFlag = MoveDragController->IsSystemWindow();
+    MoveDragController->SetAsSystemWindow(true);
+    ASSERT_EQ(true, MoveDragController->IsSystemWindow());
+    MoveDragController->SetAsSystemWindow(false);
+    ASSERT_EQ(false, MoveDragController->IsSystemWindow());
+    MoveDragController->SetAsSystemWindow(preSystemWindowFlag);
 }
 
 /**
@@ -1155,7 +1155,7 @@ HWTEST_F(MoveDragControllerTest, MoveDragInterrupt, Function | SmallTest | Level
 HWTEST_F(MoveDragControllerTest, ResetCrossMoveDragProperty, Function | SmallTest | Level1)
 {
     MoveDragController->ResetCrossMoveDragProperty();
-    ASSERT_EQ(false, MoveDragController->GetSystemWindowFlag());
+    ASSERT_EQ(false, MoveDragController->IsSystemWindow());
     ASSERT_EQ(false, MoveDragController->hasPointDown_);
 }
 }

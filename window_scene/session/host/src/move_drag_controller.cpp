@@ -75,12 +75,12 @@ void MoveDragController::RegisterMoveDragCallback(const MoveDragCallback& callBa
     moveDragCallback_ = callBack;
 }
 
-void MoveDragController::SetSystemWindowFlag(bool flag)
+void MoveDragController::SetAsSystemWindow(bool flag)
 {
     isSystemWindow_ = flag;
 }
 
-bool MoveDragController::GetSystemWindowFlag() const
+bool MoveDragController::IsSystemWindow() const
 {
     return isSystemWindow_;
 }
@@ -475,7 +475,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
         default:
             return false;
     }
-    if (!(GetSystemWindowFlag() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
+    if (!(IsSystemWindow() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = MathHelper::GreatNotEqual(aspectRatio_, NEAR_ZERO) ?
             CalcFixedAspectRatioTargetRect(
@@ -573,7 +573,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
         moveDragProperty_.originalRect_.posY_ = pointerDisplayY - pointerWindowY;
         return false;
     };
-    if (!(GetSystemWindowFlag() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
+    if (!(IsSystemWindow() && (static_cast<uint64_t>(pointerEvent->GetTargetDisplayId()) != moveDragStartDisplayId_))) {
         std::pair<int32_t, int32_t> trans = CalcUnifiedTranslate(pointerEvent);
         moveDragProperty_.targetRect_ = {
             moveDragProperty_.originalRect_.posX_ + trans.first,
