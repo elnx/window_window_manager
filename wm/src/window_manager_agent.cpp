@@ -30,11 +30,13 @@ void WindowManagerAgent::UpdateSystemBarRegionTints(DisplayId displayId, const S
     SingletonContainer::Get<WindowManager>().UpdateSystemBarRegionTints(displayId, tints);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void WindowManagerAgent::NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
     WindowUpdateType type)
 {
     SingletonContainer::Get<WindowManager>().NotifyAccessibilityWindowInfo(infos, type);
 }
+#endif
 
 void WindowManagerAgent::UpdateWindowVisibilityInfo(const std::vector<sptr<WindowVisibilityInfo>>& visibilityInfos)
 {

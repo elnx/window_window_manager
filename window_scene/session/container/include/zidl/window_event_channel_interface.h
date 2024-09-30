@@ -27,9 +27,11 @@ namespace OHOS::MMI {
     class KeyEvent;
     class AxisEvent;
 } // namespace OHOS::MMI
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
     class AccessibilityElementInfo;
 }
+#endif
 namespace OHOS::Rosen {
 class IWindowEventChannel : public IRemoteBroker {
 public:
@@ -43,6 +45,7 @@ public:
     virtual WSError TransferKeyEventForConsumed(const std::shared_ptr<MMI::KeyEvent>& keyEvent, bool& isConsumed) = 0;
     virtual WSError TransferFocusActiveEvent(bool isFocusActive) = 0;
     virtual WSError TransferFocusState(bool focusState) = 0;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     virtual WSError TransferSearchElementInfo(int64_t elementId, int32_t mode, int64_t baseParent,
         std::list<Accessibility::AccessibilityElementInfo>& infos) = 0;
     virtual WSError TransferSearchElementInfosByText(int64_t elementId, const std::string& text, int64_t baseParent,
@@ -51,6 +54,7 @@ public:
         Accessibility::AccessibilityElementInfo& info) = 0;
     virtual WSError TransferFocusMoveSearch(int64_t elementId, int32_t direction, int64_t baseParent,
         Accessibility::AccessibilityElementInfo& info) = 0;
+#endif
     virtual WSError TransferExecuteAction(int64_t elementId, const std::map<std::string, std::string>& actionArguments,
         int32_t action, int64_t baseParent) = 0;
 };

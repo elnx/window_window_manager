@@ -24,7 +24,9 @@
 
 using namespace testing;
 using namespace testing::ext;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 using namespace OHOS::Accessibility;
+#endif
 using namespace std;
 
 namespace OHOS::Rosen {
@@ -64,6 +66,7 @@ void WindowEventChannelTest::TearDown()
 {
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError WindowEventChannelTest::TransferSearchElementInfo(bool isChannelNull)
 {
     int64_t elementId = 0;
@@ -112,6 +115,7 @@ WSError WindowEventChannelTest::TransferFocusMoveSearch(bool isChannelNull)
     }
     return windowEventChannel_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
 }
+#endif
 
 WSError WindowEventChannelTest::TransferExecuteAction(bool isChannelNull)
 {

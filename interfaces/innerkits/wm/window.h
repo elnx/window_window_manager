@@ -54,9 +54,12 @@ namespace OHOS::Media {
     class PixelMap;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
 }
+#endif
+
 namespace OHOS {
 namespace Rosen {
 using NotifyNativeWinDestroyFunc = std::function<void(std::string windowName)>;
@@ -1465,6 +1468,7 @@ public:
      */
     virtual void RegisterTransferComponentDataForResultListener(const NotifyTransferComponentDataForResultFunc& func) {}
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     /**
      * @brief Transfer accessibility event data
      *
@@ -1472,6 +1476,7 @@ public:
     */
     virtual WMError TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel) { return WMError::WM_OK; };
+#endif
 
     /**
      * @brief Notify prepare to close window

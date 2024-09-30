@@ -337,6 +337,7 @@ void Session::NotifyExtensionDied()
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void Session::NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
     int64_t uiExtensionIdLevel)
 {
@@ -348,6 +349,7 @@ void Session::NotifyTransferAccessibilityEvent(const Accessibility::Accessibilit
         }
     }
 }
+#endif
 
 float Session::GetAspectRatio() const
 {
@@ -1627,7 +1629,7 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
         pointerAction == MMI::PointerEvent::POINTER_ACTION_PULL_OUT_WINDOW) {
         WLOGFD("Action:%{public}s, eventId:%{public}d, report without timer",
             pointerEvent->DumpPointerAction(), pointerEvent->GetId());
-    } 
+    }
     return WSError::WS_OK;
 }
 
@@ -2335,6 +2337,7 @@ WSRectF Session::GetBounds()
     return bounds_;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError Session::TransferSearchElementInfo(int64_t elementId, int32_t mode, int64_t baseParent,
     std::list<Accessibility::AccessibilityElementInfo>& infos)
 {
@@ -2374,6 +2377,7 @@ WSError Session::TransferFocusMoveSearch(int64_t elementId, int32_t direction, i
     }
     return windowEventChannel_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
 }
+#endif
 
 WSError Session::TransferExecuteAction(int64_t elementId, const std::map<std::string, std::string>& actionArguments,
     int32_t action, int64_t baseParent)

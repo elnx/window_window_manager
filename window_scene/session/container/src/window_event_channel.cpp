@@ -212,6 +212,7 @@ WSError WindowEventChannel::TransferFocusState(bool focusState)
     return WSError::WS_OK;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError WindowEventChannel::TransferSearchElementInfo(int64_t elementId, int32_t mode, int64_t baseParent,
     std::list<Accessibility::AccessibilityElementInfo>& infos)
 {
@@ -251,6 +252,7 @@ WSError WindowEventChannel::TransferFocusMoveSearch(int64_t elementId, int32_t d
     }
     return sessionStage_->NotifyFocusMoveSearch(elementId, direction, baseParent, info);
 }
+#endif
 
 WSError WindowEventChannel::TransferExecuteAction(int64_t elementId,
     const std::map<std::string, std::string>& actionArguments, int32_t action,

@@ -525,6 +525,7 @@ __attribute__((no_sanitize("cfi"))) WMError WindowManagerProxy::GetTopWindowId(
     return static_cast<WMError>(ret);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowManagerProxy::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
     MessageParcel data;
@@ -544,6 +545,7 @@ WMError WindowManagerProxy::GetAccessibilityWindowInfo(std::vector<sptr<Accessib
     }
     return static_cast<WMError>(reply.ReadInt32());
 }
+#endif
 
 WMError WindowManagerProxy::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos)
 {

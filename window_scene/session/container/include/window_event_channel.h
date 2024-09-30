@@ -20,7 +20,9 @@
 #include <list>
 #include <map>
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_element_info.h"
+#endif
 
 #include "interfaces/include/ws_common.h"
 #include "session/container/include/zidl/session_stage_interface.h"
@@ -42,6 +44,7 @@ public:
     WSError TransferKeyEventForConsumed(const std::shared_ptr<MMI::KeyEvent>& keyEvent, bool& isConsumed) override;
     WSError TransferFocusActiveEvent(bool isFocusActive) override;
     WSError TransferFocusState(bool focusState) override;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     WSError TransferSearchElementInfo(int64_t elementId, int32_t mode, int64_t baseParent,
         std::list<Accessibility::AccessibilityElementInfo>& infos) override;
     WSError TransferSearchElementInfosByText(int64_t elementId, const std::string& text, int64_t baseParent,
@@ -50,6 +53,7 @@ public:
         Accessibility::AccessibilityElementInfo& info) override;
     WSError TransferFocusMoveSearch(int64_t elementId, int32_t direction, int64_t baseParent,
         Accessibility::AccessibilityElementInfo& info) override;
+#endif
     WSError TransferExecuteAction(int64_t elementId, const std::map<std::string, std::string>& actionArguments,
         int32_t action, int64_t baseParent) override;
 

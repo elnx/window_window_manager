@@ -15,7 +15,9 @@
 
 #include <gtest/gtest.h>
 #include "ability_context_impl.h"
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info.h"
+#endif
 #include "mock_session.h"
 #include "window_session_impl.h"
 #include "mock_uicontent.h"
@@ -1504,7 +1506,7 @@ HWTEST_F(WindowSessionImplTest, GetFocusable, Function | SmallTest | Level2)
     GTEST_LOG_(INFO) << "WindowSessionImplTest: GetFocusabletest01 end";
 }
 
-
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferAccessibilityEvent
  * @tc.desc: TransferAccessibilityEvent
@@ -1522,6 +1524,7 @@ HWTEST_F(WindowSessionImplTest, TransferAccessibilityEvent, Function | SmallTest
     ASSERT_EQ(WMError::WM_OK, window->TransferAccessibilityEvent(info, uiExtensionIdLevel));
     GTEST_LOG_(INFO) << "WindowSessionImplTest: TransferAccessibilityEvent end";
 }
+#endif
 
 /**
  * @tc.name: SetSingleFrameComposerEnabled01

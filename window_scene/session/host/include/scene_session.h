@@ -189,7 +189,9 @@ public:
     bool IsDirtyWindow();
     void NotifyUILostFocus() override;
     void SetSystemTouchable(bool touchable) override;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     bool IsVisibleForAccessibility() const;
+#endif
 
     WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
     WSError OnShowWhenLocked(bool showWhenLocked);
@@ -244,7 +246,9 @@ protected:
     sptr<MoveDragController> moveDragController_ = nullptr;
 
 private:
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     void NotifyAccessibilityVisibilityChange();
+#endif
     void CalculateAvoidAreaRect(WSRect& rect, WSRect& avoidRect, AvoidArea& avoidArea) const;
     void GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea);
     void GetCutoutAvoidArea(WSRect& rect, AvoidArea& avoidArea);
@@ -283,7 +287,9 @@ private:
     PiPRectInfo pipRectInfo_;
     SizeChangeReason reason_ = SizeChangeReason::UNDEFINED;
     std::atomic_bool isStartMoving_ { false };
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     std::atomic_bool isVisibleForAccessibility_ { true };
+#endif
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

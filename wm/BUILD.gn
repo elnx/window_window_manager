@@ -47,8 +47,12 @@ ohos_static_library("libwm_static") {
     "../window_scene/intention_event/service/anr_manager/include",
     "../window_scene/intention_event/framework/anr_handler/include",
     "${window_base_path}/window_scene/intention_event/include",
-    "${accessibility_path}/interfaces/innerkits/common/include/",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    include_dirs += [ "${accessibility_path}/interfaces/innerkits/common/include/" ]
+  }
 
   sources = [
     "../wmserver/src/zidl/window_manager_proxy.cpp",
@@ -62,7 +66,6 @@ ohos_static_library("libwm_static") {
     "src/static_call.cpp",
     "src/vsync_station.cpp",
     "src/window.cpp",
-    "src/window_accessibility_controller.cpp",
     "src/window_adapter.cpp",
     "src/window_agent.cpp",
     "src/window_extension_session_impl.cpp",
@@ -80,6 +83,11 @@ ohos_static_library("libwm_static") {
     "src/zidl/window_manager_agent_stub.cpp",
     "src/zidl/window_stub.cpp",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    sources += [ "src/window_accessibility_controller.cpp" ]
+  }
 
   configs = [
     ":libwm_private_config",
@@ -171,6 +179,11 @@ ohos_static_library("libwm_static") {
 
   part_name = "window_manager"
   subsystem_name = "window"
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    defines += [ "POWERMGR_WINDOW_MANAGER_ENABLE" ]
+  }
 }
 
 ## Build libwm.so
@@ -186,8 +199,12 @@ ohos_shared_library("libwm") {
     "../window_scene/intention_event/service/anr_manager/include",
     "../window_scene/intention_event/framework/anr_handler/include",
     "${window_base_path}/window_scene/intention_event/include",
-    "${accessibility_path}/interfaces/innerkits/common/include/",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    include_dirs += [ "${accessibility_path}/interfaces/innerkits/common/include/" ]
+  }
 
   sources = [
     "../wmserver/src/zidl/window_manager_proxy.cpp",
@@ -201,7 +218,6 @@ ohos_shared_library("libwm") {
     "src/static_call.cpp",
     "src/vsync_station.cpp",
     "src/window.cpp",
-    "src/window_accessibility_controller.cpp",
     "src/window_adapter.cpp",
     "src/window_agent.cpp",
     "src/window_extension_session_impl.cpp",
@@ -219,6 +235,11 @@ ohos_shared_library("libwm") {
     "src/zidl/window_manager_agent_stub.cpp",
     "src/zidl/window_stub.cpp",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    sources += [ "src/window_accessibility_controller.cpp" ]
+  }
 
   configs = [
     ":libwm_private_config",

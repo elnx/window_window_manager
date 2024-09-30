@@ -50,6 +50,7 @@ public:
     };
 };
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 class TestWindowUpdateListener : public IWindowUpdateListener {
 public:
     void OnWindowUpdate(const std::vector<sptr<AccessibilityWindowInfo>>& infos, WindowUpdateType type) override
@@ -57,6 +58,7 @@ public:
         WLOGI("TestWindowUpdateListener");
     };
 };
+#endif
 
 class TestWaterMarkFlagChangeListener : public IWaterMarkFlagChangedListener {
 public:
@@ -127,6 +129,7 @@ HWTEST_F(WindowManagerTest, ToggleShownStateForAllAppWindows, Function | SmallTe
     ASSERT_EQ(WMError::WM_OK, WindowManager::GetInstance().ToggleShownStateForAllAppWindows());
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: Create01
  * @tc.desc: Create window with no WindowName and no abilityToken
@@ -142,6 +145,7 @@ HWTEST_F(WindowManagerTest, GetAccessibilityWindowInfo01, Function | SmallTest |
     EXPECT_CALL(m->Mock(), GetAccessibilityWindowInfo(_)).Times(1).WillOnce(Return(WMError::WM_ERROR_INVALID_WINDOW));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, WindowManager::GetInstance().GetAccessibilityWindowInfo(infos));
 }
+#endif
 
 /**
  * @tc.name: RegisterCameraFloatWindowChangedListener01

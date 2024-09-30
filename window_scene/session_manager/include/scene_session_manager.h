@@ -61,7 +61,9 @@ namespace AncoConsts {
 }
 
 class SceneSession;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 class AccessibilityWindowInfo;
+#endif
 using NotifyCreateSystemSessionFunc = std::function<void(const sptr<SceneSession>& session)>;
 using NotifyCreateSubSessionFunc = std::function<void(const sptr<SceneSession>& session)>;
 using NotifyRecoverSceneSessionFunc =
@@ -227,7 +229,9 @@ public:
     void OnOutsideDownEvent(int32_t x, int32_t y);
     void NotifySessionTouchOutside(int32_t persistentId);
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     WMError GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) override;
+#endif
     WSError SetWindowFlags(const sptr<SceneSession>& sceneSession, const sptr<WindowSessionProperty>& property);
 
     void NotifyOccupiedAreaChangeInfo(const sptr<SceneSession> sceneSession,
@@ -390,8 +394,10 @@ private:
         bool add);
     void NotifyWindowInfoChange(int32_t persistentId, WindowUpdateType type);
     void NotifyWindowInfoChangeFromSession(int32_t persistentid);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     bool FillWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos,
         const sptr<SceneSession>& sceneSession);
+#endif
     std::vector<std::pair<uint64_t, WindowVisibilityState>> GetWindowVisibilityChangeInfo(
         std::vector<std::pair<uint64_t, WindowVisibilityState>>& currVisibleData);
     std::vector<std::pair<uint64_t, bool>> GetWindowDrawingContentChangeInfo(

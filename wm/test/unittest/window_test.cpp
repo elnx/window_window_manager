@@ -20,7 +20,9 @@
 #include "singleton_mocker.h"
 #include "scene_board_judgement.h"
 #include "key_event.h"
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info.h"
+#endif
 
 using namespace testing;
 using namespace testing::ext;
@@ -220,7 +222,7 @@ HWTEST_F(WindowTest, GetMode, Function | SmallTest | Level2)
     ASSERT_NE(nullptr, window);
     ASSERT_EQ(WindowMode::WINDOW_MODE_UNDEFINED, window->GetMode());
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
-    
+
     auto window_ = new (std::nothrow)Window();
     ASSERT_NE(nullptr, window_);
     ASSERT_EQ(WindowMode::WINDOW_MODE_UNDEFINED, window_->GetMode());
@@ -2213,6 +2215,7 @@ HWTEST_F(WindowTest, UnregisterWindowVisibilityChangeListener, Function | SmallT
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferAccessibilityEvent
  * @tc.desc: get
@@ -2226,6 +2229,7 @@ HWTEST_F(WindowTest, TransferAccessibilityEvent, Function | SmallTest | Level2)
     int64_t uiExtensionIdLevel = 0;
     ASSERT_EQ(WMError::WM_OK, window->TransferAccessibilityEvent(info, uiExtensionIdLevel));
 }
+#endif
 
 /**
  * @tc.name: SetSingleFrameComposerEnabled

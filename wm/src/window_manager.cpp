@@ -52,7 +52,9 @@ public:
     void NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo);
     void NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo);
     void NotifySystemBarChanged(DisplayId displayId, const SystemBarRegionTints& tints);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     void NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos, WindowUpdateType type);
+#endif
     void NotifyWindowVisibilityInfoChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos);
     void NotifyWindowDrawingContentInfoChanged(const std::vector<sptr<WindowDrawingContentInfo>>&
         windowDrawingContentInfos);
@@ -157,6 +159,7 @@ void WindowManager::Impl::NotifySystemBarChanged(DisplayId displayId, const Syst
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void WindowManager::Impl::NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
     WindowUpdateType type)
 {
@@ -183,6 +186,7 @@ void WindowManager::Impl::NotifyAccessibilityWindowInfo(const std::vector<sptr<A
         listener->OnWindowUpdate(infos, type);
     }
 }
+#endif
 
 void WindowManager::Impl::NotifyWindowVisibilityInfoChanged(
     const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos)
@@ -757,11 +761,13 @@ void WindowManager::UpdateSystemBarRegionTints(DisplayId displayId,
     pImpl_->NotifySystemBarChanged(displayId, tints);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void WindowManager::NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
     WindowUpdateType type) const
 {
     pImpl_->NotifyAccessibilityWindowInfo(infos, type);
 }
+#endif
 
 void WindowManager::UpdateWindowVisibilityInfo(
     const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos) const
@@ -775,6 +781,7 @@ void WindowManager::UpdateWindowDrawingContentInfo(
     pImpl_->NotifyWindowDrawingContentInfoChanged(windowDrawingContentInfos);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowManager::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) const
 {
     WMError ret = SingletonContainer::Get<WindowAdapter>().GetAccessibilityWindowInfo(infos);
@@ -783,6 +790,7 @@ WMError WindowManager::GetAccessibilityWindowInfo(std::vector<sptr<Accessibility
     }
     return ret;
 }
+#endif
 
 WMError WindowManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos) const
 {

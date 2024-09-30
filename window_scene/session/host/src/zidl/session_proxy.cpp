@@ -20,7 +20,9 @@
 #include <message_option.h>
 #include <ui/rs_surface_node.h>
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info_parcel.h"
+#endif
 #include "want.h"
 #include "key_event.h"
 #include "pointer_event.h"
@@ -852,6 +854,7 @@ WSError SessionProxy::UpdateWindowAnimationFlag(bool needDefaultAnimationFlag)
     return static_cast<WSError>(ret);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError SessionProxy::TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
     int64_t uiExtensionIdLevel)
 {
@@ -878,6 +881,7 @@ WSError SessionProxy::TransferAccessibilityEvent(const Accessibility::Accessibil
     }
     return WSError::WS_OK;
 }
+#endif
 
 void SessionProxy::NotifyPiPWindowPrepareClose()
 {

@@ -54,9 +54,12 @@ config("session_manager_public_config") {
 
     "${window_base_path}/wm/include",
     "${window_base_path}/wm/include/zidl",
-
-    "${accessibility_path}/interfaces/innerkits/common/include/",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    include_dirs += [ "${accessibility_path}/interfaces/innerkits/common/include/" ]
+  }
 }
 
 ohos_shared_library("scene_session_manager") {

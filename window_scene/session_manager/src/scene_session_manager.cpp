@@ -5334,6 +5334,7 @@ void SceneSessionManager::InitPersistentStorage()
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError SceneSessionManager::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
     WLOGFI("GetAccessibilityWindowInfo Called.");
@@ -5362,6 +5363,7 @@ WMError SceneSessionManager::GetAccessibilityWindowInfo(std::vector<sptr<Accessi
     };
     return taskScheduler_->PostSyncTask(task, "GetAccessibilityWindowInfo");
 }
+#endif
 
 void SceneSessionManager::NotifyWindowInfoChange(int32_t persistentId, WindowUpdateType type)
 {
@@ -5373,11 +5375,16 @@ void SceneSessionManager::NotifyWindowInfoChange(int32_t persistentId, WindowUpd
     }
     wptr<SceneSession> weakSceneSession(sceneSession);
     auto task = [this, weakSceneSession, type]() {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         std::vector<sptr<AccessibilityWindowInfo>> infos;
+#endif
         auto scnSession = weakSceneSession.promote();
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         if (FillWindowInfo(infos, scnSession)) {
             SessionManagerAgentController::GetInstance().NotifyAccessibilityWindowInfo(infos, type);
+#endif
         }
+#endif
         if (WindowChangedFunc_ != nullptr && scnSession != nullptr &&
             scnSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
             WindowChangedFunc_(scnSession->GetPersistentId(), type);
@@ -5395,6 +5402,7 @@ void SceneSessionManager::NotifyWindowInfoChange(int32_t persistentId, WindowUpd
     taskScheduler_->PostAsyncTask(notifySceneInputTask);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 bool SceneSessionManager::FillWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos,
     const sptr<SceneSession>& sceneSession)
 {
@@ -5437,6 +5445,7 @@ bool SceneSessionManager::FillWindowInfo(std::vector<sptr<AccessibilityWindowInf
     WLOGFD("wid = %{public}d, inWid = %{public}d, uiNId = %{public}d", info->wid_, info->innerWid_, info->uiNodeId_);
     return true;
 }
+#endif
 
 std::string SceneSessionManager::GetSessionSnapshotFilePath(int32_t persistentId)
 {

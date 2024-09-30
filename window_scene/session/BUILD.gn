@@ -31,11 +31,16 @@ config("session_public_config") {
 
     # for mouse style
     "${multimodalinput_path}/input/util/common/include",
-
-    #for element
-    "${accessibility_path}/common/interface/include/parcel",
-    "${accessibility_path}/interfaces/innerkits/common/include",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    include_dirs += [
+      # for element
+      "${accessibility_path}/common/interface/include/parcel",
+      "${accessibility_path}/interfaces/innerkits/common/include",
+    ]
+  }
 }
 
 ohos_shared_library("scene_session") {
@@ -83,7 +88,6 @@ ohos_shared_library("scene_session") {
     "ability_base:session_info",
     "ability_base:want",
     "ability_runtime:ability_start_setting",
-    "accessibility:accessibility_interface",
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "graphic_2d:librender_service_client",
@@ -101,7 +105,8 @@ ohos_shared_library("scene_session") {
 
   if (defined(global_parts_info) &&
       defined(global_parts_info.barrierfree_accessibility)) {
-    external_deps += [ "accessibility:accessibility_common" ]
+    external_deps += [ "accessibility:accessibility_common",
+      "accessibility:accessibility_interface" ]
   }
 
   if (defined(global_parts_info) &&
@@ -131,6 +136,11 @@ ohos_shared_library("scene_session") {
   innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    defines += [ "POWERMGR_WINDOW_MANAGER_ENABLE" ]
+  }
 }
 
 ohos_shared_library("screen_session") {
@@ -160,4 +170,9 @@ ohos_shared_library("screen_session") {
   innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    defines = [ "POWERMGR_WINDOW_MANAGER_ENABLE" ]
+  }
 }

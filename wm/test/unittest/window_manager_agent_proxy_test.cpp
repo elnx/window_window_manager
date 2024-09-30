@@ -96,6 +96,7 @@ HWTEST_F(WindowManagerAgentProxyTest, UpdateSystemBarRegionTints, Function | Sma
     ASSERT_EQ(resultValue, 1);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: NotifyAccessibilityWindowInfo
  * @tc.desc: test InterfaceToken check failed
@@ -119,6 +120,7 @@ HWTEST_F(WindowManagerAgentProxyTest, NotifyAccessibilityWindowInfo, Function | 
     func();
     ASSERT_EQ(resultValue, 1);
 }
+#endif
 
 /**
  * @tc.name: UpdateWindowVisibilityInfo

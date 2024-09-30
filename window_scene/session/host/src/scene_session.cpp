@@ -1532,7 +1532,9 @@ void SceneSession::UpdateNativeVisibility(bool visible)
     } else {
         specificCallback_->onWindowInfoUpdate_(GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_REMOVED);
     }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     NotifyAccessibilityVisibilityChange();
+#endif
     specificCallback_->onUpdateAvoidArea_(GetPersistentId());
     // update private state
     if (!GetSessionProperty()) {
@@ -1820,27 +1822,36 @@ sptr<IRemoteObject> SceneSession::GetSelfToken() const
 void SceneSession::SetSessionState(SessionState state)
 {
     Session::SetSessionState(state);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     NotifyAccessibilityVisibilityChange();
+#endif
 }
 
 void SceneSession::UpdateSessionState(SessionState state)
 {
     Session::UpdateSessionState(state);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     NotifyAccessibilityVisibilityChange();
+#endif
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 bool SceneSession::IsVisibleForAccessibility() const
 {
     return GetSystemTouchable() && GetForegroundInteractiveStatus() &&
         (IsVisible() || state_ == SessionState::STATE_ACTIVE || state_ == SessionState::STATE_FOREGROUND);
 }
+#endif
 
 void SceneSession::SetForegroundInteractiveStatus(bool interactive)
 {
     Session::SetForegroundInteractiveStatus(interactive);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     NotifyAccessibilityVisibilityChange();
+#endif
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void SceneSession::NotifyAccessibilityVisibilityChange()
 {
     bool isVisibleForAccessibilityNew = IsVisibleForAccessibility();
@@ -1860,11 +1871,14 @@ void SceneSession::NotifyAccessibilityVisibilityChange()
         WLOGFD("specificCallback_->onWindowInfoUpdate_ not exist, persistent id: %{public}d", GetPersistentId());
     }
 }
+#endif
 
 void SceneSession::SetSystemTouchable(bool touchable)
 {
     Session::SetSystemTouchable(touchable);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     NotifyAccessibilityVisibilityChange();
+#endif
 }
 
 WSError SceneSession::PendingSessionActivation(const sptr<AAFwk::SessionInfo> abilitySessionInfo)

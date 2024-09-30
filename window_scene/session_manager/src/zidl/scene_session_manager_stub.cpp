@@ -69,8 +69,10 @@ const std::map<uint32_t, SceneSessionManagerStubFunc> SceneSessionManagerStub::s
         &SceneSessionManagerStub::HandleCheckWindowId),
     std::make_pair(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_GESTURE_NAVIGATION_ENABLED),
         &SceneSessionManagerStub::HandleSetGestureNavigationEnabled),
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     std::make_pair(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_WINDOW_INFO),
         &SceneSessionManagerStub::HandleGetAccessibilityWindowInfo),
+#endif
 
     std::make_pair(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REGISTER_SESSION_LISTENER),
         &SceneSessionManagerStub::HandleRegisterSessionListener),
@@ -541,6 +543,7 @@ int SceneSessionManagerStub::HandleSetGestureNavigationEnabled(MessageParcel &da
     return ERR_NONE;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 int SceneSessionManagerStub::HandleGetAccessibilityWindowInfo(MessageParcel &data, MessageParcel &reply)
 {
     std::vector<sptr<AccessibilityWindowInfo>> infos;
@@ -552,6 +555,7 @@ int SceneSessionManagerStub::HandleGetAccessibilityWindowInfo(MessageParcel &dat
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
+#endif
 
 int SceneSessionManagerStub::HandleSetSessionContinueState(MessageParcel &data, MessageParcel &reply)
 {

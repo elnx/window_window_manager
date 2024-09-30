@@ -23,9 +23,11 @@
 #include "common/include/window_session_property.h"
 #include "session/container/include/zidl/session_stage_interface.h"
 #include "session/container/include/zidl/window_event_channel_interface.h"
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;
 }
+#endif
 namespace OHOS::Rosen {
 class RSSurfaceNode;
 class ISession : public IRemoteBroker {
@@ -69,18 +71,22 @@ public:
     // extension session
     virtual WSError TransferAbilityResult(uint32_t resultCode, const AAFwk::Want& want) { return WSError::WS_OK; }
     virtual WSError TransferExtensionData(const AAFwk::WantParams& wantParams) { return WSError::WS_OK; }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     virtual WSError TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel)
     {
         return WSError::WS_OK;
     }
+#endif
     virtual void NotifyRemoteReady() {}
     virtual void NotifyExtensionDied() {}
     virtual void TriggerBindModalUIExtension() {}
     virtual void NotifySyncOn() {}
     virtual void NotifyAsyncOn() {}
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     virtual void NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel) {}
+#endif
 
     // PictureInPicture
     virtual void NotifyPiPWindowPrepareClose() {}

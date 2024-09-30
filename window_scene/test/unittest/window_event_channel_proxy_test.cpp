@@ -28,9 +28,11 @@
 using namespace testing;
 using namespace testing::ext;
 using namespace std;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 namespace OHOS::Accessibility {
 class AccessibilityElementInfo;
 }
+#endif
 namespace OHOS {
 namespace Rosen {
 class WindowEventChannelProxyTest : public testing::Test {
@@ -140,6 +142,7 @@ HWTEST_F(WindowEventChannelProxyTest, TransferFocusState, Function | SmallTest |
     ASSERT_EQ(WSError::WS_OK, res);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferFindFocusedElementInfo
  * @tc.desc: test function : TransferFindFocusedElementInfo
@@ -171,6 +174,7 @@ HWTEST_F(WindowEventChannelProxyTest, TransferFocusMoveSearch, Function | SmallT
     WSError res = windowEventChannelProxy_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
     ASSERT_EQ(WSError::WS_OK, res);
 }
+#endif
 
 /**
  * @tc.name: TransferExecuteAction

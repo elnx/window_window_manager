@@ -137,12 +137,14 @@ sptr<ExtensionSession::ExtensionSessionEventCallback> ExtensionSession::GetExten
     return extSessionEventCallback_;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError ExtensionSession::TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
     int64_t uiExtensionIdLevel)
 {
     NotifyTransferAccessibilityEvent(info, uiExtensionIdLevel);
     return WSError::WS_OK;
 }
+#endif
 
 WSError ExtensionSession::UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)
 {

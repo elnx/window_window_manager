@@ -87,6 +87,7 @@ void WindowManagerAgentProxy::UpdateSystemBarRegionTints(DisplayId displayId, co
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void WindowManagerAgentProxy::NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos,
     WindowUpdateType type)
 {
@@ -112,6 +113,7 @@ void WindowManagerAgentProxy::NotifyAccessibilityWindowInfo(const std::vector<sp
         WLOGFE("SendRequest failed");
     }
 }
+#endif
 
 void WindowManagerAgentProxy::UpdateWindowVisibilityInfo(
     const std::vector<sptr<WindowVisibilityInfo>>& visibilityInfos)

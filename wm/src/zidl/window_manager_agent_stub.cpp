@@ -66,6 +66,7 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             UpdateSystemBarRegionTints(displayId, tints);
             break;
         }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_WINDOW_STATUS: {
             std::vector<sptr<AccessibilityWindowInfo>> infos;
             if (!MarshallingHelper::UnmarshallingVectorParcelableObj<AccessibilityWindowInfo>(data, infos)) {
@@ -76,6 +77,7 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             NotifyAccessibilityWindowInfo(infos, type);
             break;
         }
+#endif
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_WINDOW_VISIBILITY: {
             std::vector<sptr<WindowVisibilityInfo>> infos;
             if (!MarshallingHelper::UnmarshallingVectorParcelableObj<WindowVisibilityInfo>(data, infos)) {

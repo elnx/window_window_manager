@@ -80,7 +80,9 @@ void AccessibilityConnection::NotifyAccessibilityWindowInfo(const std::vector<sp
         WLOGFE("infos is empty");
         return;
     }
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     WindowManagerAgentController::GetInstance().NotifyAccessibilityWindowInfo(infos, type);
+#endif
 }
 
 void AccessibilityConnection::FillAccessibilityWindowInfo(const std::vector<sptr<WindowNode>>& nodes,

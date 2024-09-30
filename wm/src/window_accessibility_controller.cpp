@@ -12,7 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "window_accessibility_controller.h"
 #include "window_adapter.h"
 
@@ -37,3 +37,4 @@ void WindowAccessibilityController::OffWindowZoom()
     SingletonContainer::Get<WindowAdapter>().OffWindowZoom();
 }
 } // namespace OHOS::Rosen
+#endif

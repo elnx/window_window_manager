@@ -46,6 +46,7 @@ public:
     WSError TransferKeyEventForConsumed(const std::shared_ptr<MMI::KeyEvent>& keyEvent, bool& isConsumed) override;
     WSError TransferFocusState(bool focusState) override;
     WSError TransferBackpressedEventForConsumed(bool& isConsumed) override;
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     WSError TransferSearchElementInfo(int64_t elementId, int32_t mode, int64_t baseParent,
         std::list<Accessibility::AccessibilityElementInfo>& infos) override;
     WSError TransferSearchElementInfosByText(int64_t elementId, const std::string& text, int64_t baseParent,
@@ -54,6 +55,7 @@ public:
         Accessibility::AccessibilityElementInfo& info) override;
     WSError TransferFocusMoveSearch(int64_t elementId, int32_t direction, int64_t baseParent,
         Accessibility::AccessibilityElementInfo& info) override;
+#endif
     WSError TransferExecuteAction(int64_t elementId, const std::map<std::string, std::string>& actionArguments,
         int32_t action, int64_t baseParent) override;
 
@@ -94,6 +96,7 @@ WSError TestWindowEventChannel::TransferBackpressedEventForConsumed(bool& isCons
     return WSError::WS_OK;
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError TestWindowEventChannel::TransferSearchElementInfo(int64_t elementId, int32_t mode, int64_t baseParent,
     std::list<Accessibility::AccessibilityElementInfo>& infos)
 {
@@ -117,6 +120,7 @@ WSError TestWindowEventChannel::TransferFocusMoveSearch(int64_t elementId, int32
 {
     return WSError::WS_OK;
 }
+#endif
 
 WSError TestWindowEventChannel::TransferExecuteAction(int64_t elementId,
     const std::map<std::string, std::string>& actionArguments, int32_t action, int64_t baseParent)
@@ -173,7 +177,7 @@ RSSurfaceNode::SharedPtr WindowSessionTest::CreateRSSurfaceNode()
     return surfaceNode;
 }
 
-
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WSError WindowSessionTest::TransferSearchElementInfo(bool isChannelNull)
 {
     int64_t elementId = 0;
@@ -229,6 +233,7 @@ WSError WindowSessionTest::TransferFocusMoveSearch(bool isChannelNull)
         return session_->TransferFocusMoveSearch(elementId, direction, baseParent, info);
     }
 }
+#endif
 
 WSError WindowSessionTest::TransferExecuteAction(bool isChannelNull)
 {

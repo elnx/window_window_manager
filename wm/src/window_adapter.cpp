@@ -126,11 +126,13 @@ WMError WindowAdapter::CheckWindowId(int32_t windowId, int32_t &pid)
     return windowManagerServiceProxy_->CheckWindowId(windowId, pid);
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 WMError WindowAdapter::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     return windowManagerServiceProxy_->GetAccessibilityWindowInfo(infos);
 }
+#endif
 
 WMError WindowAdapter::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos)
 {

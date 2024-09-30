@@ -76,9 +76,13 @@ config("libmockwms_config") {
 
     "${window_base_path}/wm/include",
     "${window_base_path}/wm/include/zidl",
-
-    "${accessibility_path}/interfaces/innerkits/common/include/",
   ]
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    include_dirs +=
+      [ "${accessibility_path}/interfaces/innerkits/common/include/" ]
+  }
 }
 
 ohos_shared_library("sms") {
@@ -152,7 +156,6 @@ if (scene_board_enabled) {
     sources = [
       "../wm/src/zidl/window_manager_agent_proxy.cpp",
       "../wm/src/zidl/window_proxy.cpp",
-      "src/accessibility_connection.cpp",
       "src/avoid_area_controller.cpp",
       "src/display_group_controller.cpp",
       "src/display_group_info.cpp",
@@ -189,6 +192,11 @@ if (scene_board_enabled) {
       "src/window_zorder_policy.cpp",
       "src/zidl/window_manager_stub.cpp",
     ]
+
+    if (defined(global_parts_info) &&
+        defined(global_parts_info.barrierfree_accessibility)) {
+    sources += [ "src/accessibility_connection.cpp" ]
+  }
 
     configs = [
       ":libwms_config",

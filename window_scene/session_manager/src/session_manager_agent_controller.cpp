@@ -58,6 +58,7 @@ void SessionManagerAgentController::UpdateFocusChangeInfo(const sptr<FocusChange
     }
 }
 
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 void SessionManagerAgentController::NotifyAccessibilityWindowInfo(
     const std::vector<sptr<AccessibilityWindowInfo>>& infos, WindowUpdateType type)
 {
@@ -68,6 +69,7 @@ void SessionManagerAgentController::NotifyAccessibilityWindowInfo(
         }
     }
 }
+#endif
 
 void SessionManagerAgentController::NotifyWaterMarkFlagChangedResult(bool hasWaterMark)
 {

@@ -55,8 +55,10 @@ public:
     WSError TransferComponentData(const AAFwk::WantParams& wantParams);
     WSErrorCode TransferComponentDataSync(const AAFwk::WantParams& wantParams,
                                           AAFwk::WantParams& reWantParams);
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     WSError TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel) override;
+#endif
     void NotifyRemoteReady() override;
     void NotifySyncOn() override;
     void NotifyAsyncOn() override;

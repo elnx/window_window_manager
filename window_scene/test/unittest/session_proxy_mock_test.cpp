@@ -15,7 +15,9 @@
 #include "session_proxy.h"
 
 #include <gtest/gtest.h>
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 #include "accessibility_event_info.h"
+#endif
 #include "iremote_object_mocker.h"
 #include "mock_message_parcel.h"
 #include "window_manager_hilog.h"
@@ -32,6 +34,7 @@ class SessionProxyMockTest : public testing::Test {
     ~SessionProxyMockTest() {}
 };
 namespace {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
 /**
  * @tc.name: TransferAccessibilityEvent01
  * @tc.desc: normal function
@@ -94,6 +97,7 @@ HWTEST_F(SessionProxyMockTest, TransferAccessibilityEvent03, Function | SmallTes
     MockMessageParcel::ClearAllErrorFlag();
     WLOGI("TransferAccessibilityEvent03 end");
 }
+#endif
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
