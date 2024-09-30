@@ -229,7 +229,7 @@ private:
      * Cross Display Move Drag
      */
     bool isSystemWindow_;
-    bool isInterrupted_ = false;
+    bool moveDragIsInterrupted_ = false;
     DisplayId moveDragStartDisplayId_ = DISPLAY_ID_INVALID;
     DisplayId moveDragEndDisplayId_ = DISPLAY_ID_INVALID;
     uint64_t initParentNodeId_ = -1ULL;
