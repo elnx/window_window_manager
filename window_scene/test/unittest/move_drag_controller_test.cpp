@@ -1126,12 +1126,12 @@ HWTEST_F(MoveDragControllerTest, CalcUnifiedTranslate, Function | SmallTest | Le
  */
 HWTEST_F(MoveDragControllerTest, GetSysWindowFlag, Function | SmallTest | Level1)
 {
-    bool preSystemWindowFlag = MoveDragController->IsSystemWindow();
-    MoveDragController->SetAsSystemWindow(true);
-    ASSERT_EQ(true, MoveDragController->IsSystemWindow());
-    MoveDragController->SetAsSystemWindow(false);
-    ASSERT_EQ(false, MoveDragController->IsSystemWindow());
-    MoveDragController->SetAsSystemWindow(preSystemWindowFlag);
+    bool preSystemWindowFlag = moveDragController->IsSystemWindow();
+    moveDragController->SetAsSystemWindow(true);
+    ASSERT_EQ(true, moveDragController->IsSystemWindow());
+    moveDragController->SetAsSystemWindow(false);
+    ASSERT_EQ(false, moveDragController->IsSystemWindow());
+    moveDragController->SetAsSystemWindow(preSystemWindowFlag);
 }
 
 /**
@@ -1141,10 +1141,10 @@ HWTEST_F(MoveDragControllerTest, GetSysWindowFlag, Function | SmallTest | Level1
  */
 HWTEST_F(MoveDragControllerTest, MoveDragInterrupt, Function | SmallTest | Level1)
 {
-    MoveDragController->MoveDragInterrupt();
-    ASSERT_EQ(false, MoveDragController->GetStartDragFlag());
-    ASSERT_EQ(false, MoveDragController->GetStartMoveFlag());
-    ASSERT_EQ(false, MoveDragController->hasPointDown_);
+    moveDragController->MoveDragInterrupt();
+    ASSERT_EQ(false, moveDragController->GetStartDragFlag());
+    ASSERT_EQ(false, moveDragController->GetStartMoveFlag());
+    ASSERT_EQ(false, moveDragController->hasPointDown_);
 }
 
 /**
@@ -1154,9 +1154,9 @@ HWTEST_F(MoveDragControllerTest, MoveDragInterrupt, Function | SmallTest | Level
  */
 HWTEST_F(MoveDragControllerTest, ResetCrossMoveDragProperty, Function | SmallTest | Level1)
 {
-    MoveDragController->ResetCrossMoveDragProperty();
-    ASSERT_EQ(false, MoveDragController->IsSystemWindow());
-    ASSERT_EQ(false, MoveDragController->hasPointDown_);
+    moveDragController->ResetCrossMoveDragProperty();
+    ASSERT_EQ(false, moveDragController->IsSystemWindow());
+    ASSERT_EQ(false, moveDragController->hasPointDown_);
 }
 }
 }
