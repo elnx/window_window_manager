@@ -2332,15 +2332,16 @@ void SceneSession::HandleMoveDragSurfaceNode(const SizeChangeReason reason)
     }
     if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::MOVE) {
         for (const auto displayId : moveDragController_->GetNewAddedDisplayIdsDuringMoveDrag()) {
-            if (displayId != GetMoveDragStartDisplayId()) {
-                auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
-                if (screenSession == nullptr) {
-                    TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
-                    return;
-                }
-                movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-                screenSession->GetDisplayNode()->AddCrossParentChild(movedSurfaceNode, -1);
+            if (displayId == GetMoveDragStartDisplayId()) {
+                continue;
             }
+            auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+            if (screenSession == nullptr) {
+                TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+                continue;
+            }
+            movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
+            screenSession->GetDisplayNode()->AddCrossParentChild(movedSurfaceNode, -1);
         }
     } else if (reason == SizeChangeReason::DRAG_END) {
         for (const auto displayId : moveDragController_->GetDisplayIdsDuringMoveDrag()) {

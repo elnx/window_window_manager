@@ -573,7 +573,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
             originalRect.width_,
             originalRect.height_};
     }
-    WLOGFD("move rect: %{public}s", moveDragProperty_.targetRect_.ToString());
+    WLOGFD("move rect: %{public}s", moveDragProperty_.targetRect_.ToString().c_str());
     return true;
 }
 
