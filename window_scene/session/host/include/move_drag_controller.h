@@ -60,7 +60,7 @@ public:
     void SetStartMoveFlag(bool flag);
     bool GetStartMoveFlag() const;
     bool GetStartDragFlag() const;
-    void SetAsSystemWindow(bool flag);
+    void SetAsSystemWindow(bool isSystemWindow);
     bool IsSystemWindow() const;
     bool HasPointDown();
     void SetMovable(bool movable);

@@ -75,7 +75,7 @@ void MoveDragController::RegisterMoveDragCallback(const MoveDragCallback& callBa
     moveDragCallback_ = callBack;
 }
 
-void MoveDragController::SetAsSystemWindow(bool flag)
+void MoveDragController::SetAsSystemWindow(bool isSystemWindow)
 {
     isSystemWindow_ = flag;
 }
