@@ -53,21 +53,21 @@ void MoveDragController::OnConnect(ScreenId id)
 {
     TLOGW(WmsLogTag::WMS_LAYOUT, "Moving or dragging is interrupt due to new screen %{public}" PRIu64
         " connection.", id);
-    interruptFlag_ = true;
+    isInterrupted_ = true;
 }
 
 void MoveDragController::OnDisconnect(ScreenId id)
 {
     TLOGW(WmsLogTag::WMS_LAYOUT, "Moving or dragging is interrupt due to screen %{public}" PRIu64
         " disconnection.", id);
-    interruptFlag_ = true;
+    isInterrupted_ = true;
 }
 
 void MoveDragController::OnChange(ScreenId id)
 {
     TLOGW(WmsLogTag::WMS_LAYOUT, "Moving or dragging is interrupt due to screen %{public}" PRIu64
         " change.", id);
-    interruptFlag_ = true;
+    isInterrupted_ = true;
 }
 
 void MoveDragController::RegisterMoveDragCallback(const MoveDragCallback& callBack)
@@ -239,7 +239,7 @@ void MoveDragController::ResetCrossMoveDragProperty()
     originalDisplayOffsetX_ = 0;
     originalDisplayOffsetY_ = 0;
     isSystemWindow_ = false;
-    interruptFlag_ = false;
+    isInterrupted_ = false;
 }
 
 void MoveDragController::SetOriginalValue(int32_t pointerId, int32_t pointerType,
@@ -331,7 +331,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     bool ret = true;
     switch (action) {
         case MMI::PointerEvent::POINTER_ACTION_MOVE: {
-            if (interruptFlag_) {
+            if (isInterrupted_) {
                 MoveDragInterrupt();
                 return true;
             }
@@ -349,7 +349,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
             if (!hasPointDown_) {
                 return true;
             }
-            if (interruptFlag_) {
+            if (isInterrupted_) {
                 MoveDragInterrupt();
                 return true;
             }
@@ -441,7 +441,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
             break;
         }
         case MMI::PointerEvent::POINTER_ACTION_MOVE: {
-            if (interruptFlag_) {
+            if (isInterrupted_) {
                 MoveDragInterrupt();
                 return true;
             }
@@ -454,7 +454,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
             if (!hasPointDown_) {
                 return true;
             }
-            if (interruptFlag_) {
+            if (isInterrupted_) {
                 MoveDragInterrupt();
                 return true;
             }

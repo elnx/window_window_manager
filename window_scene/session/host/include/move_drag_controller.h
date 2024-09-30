@@ -100,9 +100,9 @@ public:
     /*
      * Monitor screen connection status
      */
-    void OnConnect(ScreenId) override;
-    void OnDisconnect(ScreenId) override;
-    void OnChange(ScreenId) override;
+    void OnConnect(ScreenId screenId) override;
+    void OnDisconnect(ScreenId screenId) override;
+    void OnChange(ScreenId screenId) override;
 
 private:
     struct MoveDragProperty {
@@ -229,7 +229,7 @@ private:
      * Cross Display Move Drag
      */
     bool isSystemWindow_;
-    bool interruptFlag_ = false;
+    bool isInterrupted_ = false;
     DisplayId moveDragStartDisplayId_ = DISPLAY_ID_INVALID;
     DisplayId moveDragEndDisplayId_ = DISPLAY_ID_INVALID;
     uint64_t initParentNodeId_ = -1ULL;
