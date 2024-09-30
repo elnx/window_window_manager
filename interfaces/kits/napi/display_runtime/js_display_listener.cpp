@@ -348,6 +348,39 @@ void JsDisplayListener::OnCaptureStatusChanged(bool isCapture)
     }
 }
 
+void JsDisplayListener::OnFoldPowerMode(bool isPowerOn)
+{
+    std::lock_guard<std::mutex> lock(mtx_);
+    WLOGI("OnFoldPowerMode is called, private status: %{public}u", static_cast<uint32_t>(isPowerOn));
+    if (jsCallBack_.empty()) {
+        WLOGFE("OnFoldPowerMode not register!");
+        return;
+    }
+    if (jsCallBack_.find(EVENT_FOLD_POWER_MODE_CHANGED) == jsCallBack_.end()) {
+        WLOGE("OnFoldPowerMode not this event, return");
+        return;
+    }
+    auto napiTask = [self = weakRef_, isPowerOn, env = env_]() {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsDisplayListener::OnFoldPowerMode");
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            WLOGFE("[NAPI]this listener or env is nullptr");
+            return;
+        }
+        napi_value argv[] = {CreateJsValue(env, isPowerOn)};
+        thisListener->CallJsMethod(EVENT_FOLD_POWER_MODE_CHANGED, argv, ArraySize(argv));
+    };
+
+    if (env_ != nullptr) {
+        napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
+        if (ret != napi_status::napi_ok) {
+            WLOGFE("OnFoldPowerMode: Failed to SendEvent.");
+        }
+    } else {
+        WLOGFE("OnFoldPowerMode: env is nullptr");
+    }
+}
+
 void JsDisplayListener::OnDisplayModeChanged(FoldDisplayMode displayMode)
 {
     std::lock_guard<std::mutex> lock(mtx_);

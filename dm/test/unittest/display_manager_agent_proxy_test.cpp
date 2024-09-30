@@ -127,6 +127,26 @@ HWTEST_F(DisplayManagerAgentProxyTest, NotifyCaptureStatusChanged, Function | Sm
 }
 
 /**
+ * @tc.name: NotifyFoldPowerModeChanged
+ * @tc.desc: NotifyFoldPowerModeChanged
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerAgentProxyTest, NotifyFoldPowerModeChanged, Function | SmallTest | Level1)
+{
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<DisplayManagerAgentProxy> displayManagerAgentProxy = new DisplayManagerAgentProxy(impl);
+
+    int resultValue = 0;
+    std::function<void()> func = [&]()
+    {
+        displayManagerAgentProxy->NotifyFoldPowerModeChanged(false);
+        resultValue = 1;
+    };
+    func();
+    ASSERT_EQ(resultValue, 1);
+}
+
+/**
  * @tc.name: NotifyDisplayChangeInfoChanged
  * @tc.desc: NotifyDisplayChangeInfoChanged
  * @tc.type: FUNC

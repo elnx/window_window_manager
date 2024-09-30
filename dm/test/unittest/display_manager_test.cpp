@@ -949,6 +949,84 @@ HWTEST_F(DisplayManagerTest, UnregisterCaptureStatusListener03, Function | Small
     listener.clear();
 }
 
+/**
+ * @tc.name: RegisterFoldPowerModeListener01
+ * @tc.desc: RegisterFoldPowerModeListener01 fun
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, RegisterFoldPowerModeListener01, Function | SmallTest | Level1)
+{
+    sptr<DisplayManager::IFoldPowerModeListener> listener = nullptr;
+    auto ret = DisplayManager::GetInstance().RegisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+    listener = new DisplayManager::IFoldPowerModeListener();
+    ret = DisplayManager::GetInstance().RegisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->RegisterFoldPowerModeListener(listener));
+    listener.clear();
+}
+
+/**
+ * @tc.name: RegisterFoldPowerModeListener02
+ * @tc.desc: RegisterFoldPowerModeListener02 fun
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, RegisterFoldPowerModeListener02, Function | SmallTest | Level1)
+{
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    EXPECT_CALL(m->Mock(), RegisterDisplayManagerAgent(_, _)).Times(1).WillOnce(Return(DMError::DM_ERROR_IPC_FAILED));
+    DisplayManager::GetInstance().pImpl_->captureStatusListenerAgent_ = nullptr;
+    sptr<DisplayManager::IFoldPowerModeListener> listener = new DisplayManager::IFoldPowerModeListener();
+    auto ret = DisplayManager::GetInstance().RegisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_ERROR_IPC_FAILED);
+    listener.clear();
+}
+
+/**
+ * @tc.name: UnregisterFoldPowerModeListener01
+ * @tc.desc: UnregisterFoldPowerModeListener01 fun
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, UnregisterFoldPowerModeListener01, Function | SmallTest | Level1)
+{
+    sptr<DisplayManager::IFoldPowerModeListener> listener;
+    auto ret = DisplayManager::GetInstance().UnregisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_ERROR_NULLPTR);
+    listener = new DisplayManager::IFoldPowerModeListener();
+    ret = DisplayManager::GetInstance().UnregisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DisplayManager::GetInstance().pImpl_->UnregisterFoldPowerModeListener(listener));
+    listener.clear();
+}
+
+/**
+ * @tc.name: UnregisterFoldPowerModeListener02
+ * @tc.desc: UnregisterFoldPowerModeListener02 fun
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, UnregisterFoldPowerModeListener02, Function | SmallTest | Level1)
+{
+    ASSERT_FALSE(DisplayManager::GetInstance().pImpl_->foldPowerModeListeners_.empty());
+    sptr<DisplayManager::IFoldPowerModeListener> listener = new DisplayManager::IFoldPowerModeListener();
+    DisplayManager::GetInstance().RegisterFoldPowerModeListener(listener);
+    auto ret = DisplayManager::GetInstance().UnregisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_OK);
+    listener.clear();
+}
+
+/**
+ * @tc.name: UnregisterFoldPowerModeListener03
+ * @tc.desc: UnregisterFoldPowerModeListener03 fun
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, UnregisterFoldPowerModeListener03, Function | SmallTest | Level1)
+{
+    ASSERT_FALSE(DisplayManager::GetInstance().pImpl_->foldPowerModeListeners_.empty());
+    DisplayManager::GetInstance().pImpl_->foldPowerModeListeners_.clear();
+    sptr<DisplayManager::IFoldPowerModeListener> listener = new DisplayManager::IFoldPowerModeListener();
+    DisplayManager::GetInstance().RegisterFoldPowerModeListener(listener);
+    auto ret = DisplayManager::GetInstance().UnregisterFoldPowerModeListener(listener);
+    ASSERT_EQ(ret, DMError::DM_OK);
+    listener.clear();
+}
 
 /**
  * @tc.name: RegisterDisplayUpdateListener01
