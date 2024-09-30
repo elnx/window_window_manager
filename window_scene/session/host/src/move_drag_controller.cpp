@@ -160,14 +160,15 @@ bool MoveDragController::GetMovable() const
 
 WSRect MoveDragController::GetTargetRect(TargetRectCoordinate coordinate) const
 {
-    DisplayId relatedDisplayId;
+    DisplayId relatedDisplayId = DISPLAY_ID_INVALID;
     switch (coordinate) {
         case TargetRectCoordinate::GLOBAL:
-            return {
+            WSRect globalRect= {
                 moveDragProperty_.targetRect_.posX_ + originalDisplayOffsetX_,
                 moveDragProperty_.targetRect_.posY_ + originalDisplayOffsetY_,
                 moveDragProperty_.targetRect_.width_,
                 moveDragProperty_.targetRect_.height_ };
+            return globalRect;
         case TargetRectCoordinate::RELATED_TO_START_DISPLAY:
             return moveDragProperty_.targetRect_;
         case TargetRectCoordinate::RELATED_TO_END_DISPLAY:
