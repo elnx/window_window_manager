@@ -115,22 +115,35 @@ HWTEST_F(WindowSceneSessionImplTest4, RegisterSessionRecoverListener, Function |
     option->SetWindowName("RegisterSessionRecoverListener");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSessionImpl);
-
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    int32_t persistentId = windowSceneSessionImpl->property_->GetPersistentId();
+    WindowAdapter& windowAdapter = SingletonContainer::Get<WindowAdapter>();
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     windowSceneSessionImpl->RegisterSessionRecoverListener(true);
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 0);
+
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetCollaboratorType(CollaboratorType::RESERVE_TYPE);
     windowSceneSessionImpl->RegisterSessionRecoverListener(true);
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 0);
+
     windowSceneSessionImpl->property_->SetCollaboratorType(CollaboratorType::DEFAULT_TYPE);
     windowSceneSessionImpl->RegisterSessionRecoverListener(true);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 1);
+    windowAdapter.UnregisterSessionRecoverCallbackFunc(persistentId);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 0);
+
     windowSceneSessionImpl->state_ = WindowState::STATE_DESTROYED;
     windowSceneSessionImpl->RegisterSessionRecoverListener(true);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 1);
+    windowAdapter.UnregisterSessionRecoverCallbackFunc(persistentId);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 0);
+
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
     windowSceneSessionImpl->RegisterSessionRecoverListener(true);
+    ASSERT_EQ(windowAdapter.sessionRecoverCallbackFuncMap_.size(), 1);
+    windowAdapter.UnregisterSessionRecoverCallbackFunc(persistentId);
+    EXPECT_EQ(CollaboratorType::DEFAULT_TYPE, windowSceneSessionImpl->property_->GetCollaboratorType());
 }
 
 /**
@@ -206,8 +219,8 @@ HWTEST_F(WindowSceneSessionImplTest4, GetSystemSizeLimits01, Function | SmallTes
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     limits = windowSceneSessionImpl->GetSystemSizeLimits(displayWidth, displayHeight, displayVpr);
-    EXPECT_EQ(limits.minWidth_, MIN_FLOATING_WIDTH);
-    EXPECT_EQ(limits.minHeight_, MIN_FLOATING_HEIGHT);
+    EXPECT_EQ(limits.minWidth_, static_cast<uint32_t>(MIN_FLOATING_WIDTH * displayVpr));
+    EXPECT_EQ(limits.minHeight_, static_cast<uint32_t>(MIN_FLOATING_HEIGHT * displayVpr));
 }
 
 /**
@@ -472,6 +485,229 @@ HWTEST_F(WindowSceneSessionImplTest4, ConsumePointerEventInner, Function | Small
     windowSceneSessionImpl->ConsumePointerEventInner(pointerEvent, pointerItem);
     pointerEvent->SetPointerAction(2);
     windowSceneSessionImpl->ConsumePointerEventInner(pointerEvent, pointerItem);
+}
+
+/**
+ * @tc.name: HandleEventForCompatibleMode
+ * @tc.desc: HandleEventForCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, HandleEventForCompatibleMode, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleEventForCompatibleMode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerEvent->SetPointerAction(2);
+    windowSceneSessionImpl->HandleEventForCompatibleMode(pointerEvent, pointerItem);
+    pointerEvent->SetPointerAction(3);
+    windowSceneSessionImpl->HandleEventForCompatibleMode(pointerEvent, pointerItem);
+    pointerEvent->SetPointerAction(4);
+    windowSceneSessionImpl->HandleEventForCompatibleMode(pointerEvent, pointerItem);
+}
+
+/**
+ * @tc.name: HandleDownForCompatibleMode
+ * @tc.desc: HandleDownForCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, HandleDownForCompatibleMode, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleDownForCompatibleMode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerEvent->SetPointerAction(2);
+    windowSceneSessionImpl->HandleDownForCompatibleMode(pointerEvent, pointerItem);
+}
+
+/**
+ * @tc.name: HandleMoveForCompatibleMode
+ * @tc.desc: HandleMoveForCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, HandleMoveForCompatibleMode, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleMoveForCompatibleMode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerEvent->SetPointerAction(3);
+    windowSceneSessionImpl->HandleMoveForCompatibleMode(pointerEvent, pointerItem);
+}
+
+/**
+ * @tc.name: HandleUpForCompatibleMode
+ * @tc.desc: HandleUpForCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, HandleUpForCompatibleMode, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleUpForCompatibleMode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerEvent->SetPointerAction(4);
+    windowSceneSessionImpl->HandleUpForCompatibleMode(pointerEvent, pointerItem);
+}
+
+/**
+ * @tc.name: ConvertPointForCompatibleMode
+ * @tc.desc: ConvertPointForCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, ConvertPointForCompatibleMode, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("ConvertPointForCompatibleMode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    int32_t transferX = 800;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerEvent->SetPointerAction(2);
+    windowSceneSessionImpl->ConvertPointForCompatibleMode(pointerEvent, pointerItem, transferX);
+    pointerEvent->SetPointerAction(3);
+    windowSceneSessionImpl->ConvertPointForCompatibleMode(pointerEvent, pointerItem, transferX);
+    pointerEvent->SetPointerAction(4);
+    windowSceneSessionImpl->ConvertPointForCompatibleMode(pointerEvent, pointerItem, transferX);
+}
+
+/**
+ * @tc.name: IsInMappingRegionForCompatibleMode
+ * @tc.desc: IsInMappingRegionForCompatibleMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, IsInMappingRegionForCompatibleMode, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("IsInMappingRegionForCompatibleMode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->property_->SetWindowRect({ 880, 0, 800, 1600 });
+    int32_t displayX = 400;
+    int32_t displayY = 400;
+    bool ret = windowSceneSessionImpl->IsInMappingRegionForCompatibleMode(displayX, displayY);
+    EXPECT_EQ(true, ret);
+    displayX = 1000;
+    displayY = 1000;
+    ret = windowSceneSessionImpl->IsInMappingRegionForCompatibleMode(displayX, displayY);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.name: CheckTouchSlop
+ * @tc.desc: CheckTouchSlop
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, CheckTouchSlop, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("CheckTouchSlop");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    int32_t pointerId = 0;
+    int32_t displayX = 400;
+    int32_t displayY = 400;
+    int32_t threshold = 50;
+    bool ret = windowSceneSessionImpl->CheckTouchSlop(pointerId, displayX, displayY, threshold);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.name: IgnoreClickEvent
+ * @tc.desc: IgnoreClickEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, IgnoreClickEvent, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("IgnoreClickEvent");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    windowSceneSessionImpl->hostSession_ = session;
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(nullptr, pointerEvent);
+    pointerEvent->SetPointerAction(3);
+    windowSceneSessionImpl->IgnoreClickEvent(pointerEvent);
+    pointerEvent->SetPointerAction(4);
+    windowSceneSessionImpl->IgnoreClickEvent(pointerEvent);
 }
 
 /**
@@ -1136,6 +1372,117 @@ HWTEST_F(WindowSceneSessionImplTest4, MoveAndResizeKeyboard02, Function | SmallT
     ASSERT_EQ(result, WMError::WM_OK);
 }
 
+static sptr<WindowSceneSessionImpl> CreateWindow(std::string windowName, WindowType type, int32_t id)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName(windowName);
+    option->SetWindowType(type);
+    auto window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(id);
+    return window;
+}
+
+/**
+ * @tc.name: GetParentMainWindowId
+ * @tc.desc: GetParentMainWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, GetParentMainWindowId001, Function | SmallTest | Level2)
+{
+    using SessionPair = std::pair<uint64_t, sptr<WindowSessionImpl>>;
+    // toastSubWindow is function caller
+    sptr<WindowSceneSessionImpl> toastWindow = CreateWindow("toastWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 99);
+    toastWindow->property_->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
+    toastWindow->windowSessionMap_["toastWindow"] = SessionPair(toastWindow->GetPersistentId(), toastWindow);
+    int32_t res = 0;
+    res = toastWindow->GetParentMainWindowId(0);
+    ASSERT_EQ(res, 0);
+
+    sptr<WindowSceneSessionImpl> mainWindow = CreateWindow("mainWindow", WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, 100);
+    ASSERT_NE(mainWindow, nullptr);
+    toastWindow->windowSessionMap_["mainWindow"] = SessionPair(mainWindow->GetPersistentId(), mainWindow);
+    toastWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    res = toastWindow->GetParentMainWindowId(toastWindow->GetPersistentId());
+    ASSERT_EQ(res, mainWindow->GetPersistentId());
+    res = 0;
+
+    sptr<WindowSceneSessionImpl> subWindow = CreateWindow("subWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 101);
+    ASSERT_NE(subWindow, nullptr);
+    subWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    toastWindow->property_->SetParentPersistentId(subWindow->GetPersistentId());
+    toastWindow->windowSessionMap_["subWindow"] = SessionPair(subWindow->GetPersistentId(), subWindow);
+    res = toastWindow->GetParentMainWindowId(toastWindow->GetPersistentId());
+    ASSERT_EQ(res, mainWindow->GetPersistentId());
+    res = 0;
+    
+    sptr<WindowSceneSessionImpl> dialogWindow = CreateWindow("dialogWindow", WindowType::WINDOW_TYPE_DIALOG, 102);
+    ASSERT_NE(dialogWindow, nullptr);
+    dialogWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    toastWindow->property_->SetParentPersistentId(dialogWindow->GetPersistentId());
+    toastWindow->windowSessionMap_["dialogWindow"] = SessionPair(dialogWindow->GetPersistentId(), dialogWindow);
+    res = toastWindow->GetParentMainWindowId(toastWindow->GetPersistentId());
+    ASSERT_EQ(res, mainWindow->GetPersistentId());
+    res = 0;
+
+    sptr<WindowSceneSessionImpl> pipWindow = CreateWindow("dialogWindow", WindowType::WINDOW_TYPE_PIP, 103);
+    ASSERT_NE(pipWindow, nullptr);
+    pipWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    toastWindow->property_->SetParentPersistentId(pipWindow->GetPersistentId());
+    toastWindow->windowSessionMap_.insert(std::make_pair("dialogWindow",
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(pipWindow->GetPersistentId(), pipWindow)));
+    res = toastWindow->GetParentMainWindowId(toastWindow->GetPersistentId());
+    ASSERT_EQ(res, 0);
+}
+
+/**
+ * @tc.name: FindParentMainSession001
+ * @tc.desc: FindParentMainSession001
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest4, FindParentMainSession001, Function | SmallTest | Level2)
+{
+    using SessionPair = std::pair<uint64_t, sptr<WindowSessionImpl>>;
+    // toastSubWindow is function caller
+    sptr<WindowSceneSessionImpl> toastWindow = CreateWindow("toastWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 99);
+    toastWindow->property_->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
+    ASSERT_NE(toastWindow, nullptr);
+    toastWindow->windowSessionMap_["toastWindow"] = SessionPair(toastWindow->GetPersistentId(), toastWindow);
+    sptr<WindowSessionImpl> result = nullptr;
+
+    result = toastWindow->FindParentMainSession(0, toastWindow->windowSessionMap_);
+    ASSERT_EQ(result, nullptr);
+
+    // mainWindow need to be found
+    sptr<WindowSessionImpl> mainWindow = CreateWindow("mainWindow", WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, 100);
+    ASSERT_NE(mainWindow, nullptr);
+    toastWindow->windowSessionMap_["mainWindow"] = SessionPair(mainWindow->GetPersistentId(), mainWindow);
+    toastWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    result = toastWindow->FindParentMainSession(toastWindow->GetParentId(), toastWindow->windowSessionMap_);
+    ASSERT_EQ(result, mainWindow);
+    result = nullptr;
+
+    sptr<WindowSessionImpl> subWindow = CreateWindow("subWindow", WindowType::WINDOW_TYPE_APP_SUB_WINDOW, 101);
+    ASSERT_NE(subWindow, nullptr);
+    subWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    toastWindow->property_->SetParentPersistentId(subWindow->GetPersistentId());
+    toastWindow->windowSessionMap_["subWindow"] = SessionPair(subWindow->GetPersistentId(), subWindow);
+    result = toastWindow->FindParentMainSession(toastWindow->GetParentId(), toastWindow->windowSessionMap_);
+    ASSERT_EQ(result, mainWindow);
+    result = nullptr;
+
+    sptr<WindowSessionImpl> floatWindow = CreateWindow("floatWindow", WindowType::WINDOW_TYPE_FLOAT, 105);
+    ASSERT_NE(subWindow, nullptr);
+    toastWindow->property_->SetParentPersistentId(floatWindow->GetPersistentId());
+    floatWindow->property_->SetParentPersistentId(0);
+    toastWindow->windowSessionMap_["floatWindow"] = SessionPair(floatWindow->GetPersistentId(), floatWindow);
+    result = toastWindow->FindParentMainSession(toastWindow->GetParentId(), toastWindow->windowSessionMap_);
+    ASSERT_EQ(result, floatWindow);
+    result = nullptr;
+
+    floatWindow->property_->SetParentPersistentId(mainWindow->GetPersistentId());
+    result = toastWindow->FindParentMainSession(toastWindow->GetParentId(), toastWindow->windowSessionMap_);
+    ASSERT_EQ(result, mainWindow);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
