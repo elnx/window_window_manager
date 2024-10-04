@@ -219,6 +219,9 @@ WSError SceneSession::Foreground(sptr<WindowSessionProperty> property, bool isFr
             TLOGW(WmsLogTag::WMS_LIFE, "failed: screen is locked, session %{public}d show without ShowWhenLocked flag",
                 GetPersistentId());
             return WSError::WS_ERROR_INVALID_SESSION;
+        } else {
+            TLOGW(WmsLogTag::WMS_LIFE, "screen is locked, session %{public}d show without ShowWhenLocked flag",
+                GetPersistentId());
         }
     }
 
