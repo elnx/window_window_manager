@@ -132,8 +132,10 @@ void DisplayManagerServiceInner::RegisterDisplayChangeListener(sptr<IDisplayChan
 DMError DisplayManagerServiceInner::SetOrientationFromWindow(DisplayId displayId, Orientation orientation,
     bool withAnimation)
 {
+    WLOGFE("[ZKTEST] SetOrientationFromWindow. displayId: %{public}" PRIu64", orientation:%{public}d, withAnimation: %{public}d", displayId, orientation, withAnimation);
     auto displayInfo = GetDisplayById(displayId);
     if (displayInfo == nullptr) {
+        WLOGFE("[ZKTEST] SetOrientationFromWindow. displayInfo nullptr");
         return DMError::DM_ERROR_NULLPTR;
     }
     return DisplayManagerService::GetInstance().
@@ -142,8 +144,10 @@ DMError DisplayManagerServiceInner::SetOrientationFromWindow(DisplayId displayId
 
 bool DisplayManagerServiceInner::SetRotationFromWindow(DisplayId displayId, Rotation targetRotation, bool withAnimation)
 {
+    WLOGFE("[ZKTEST] SetOrientationFromWindow. displayId: %{public}" PRIu64", targetRotation:%{public}d, withAnimation: %{public}d", displayId, targetRotation, withAnimation);
     auto displayInfo = GetDisplayById(displayId);
     if (displayInfo == nullptr) {
+        WLOGFE("[ZKTEST] SetOrientationFromWindow. displayInfo nullptr");
         return false;
     }
     return DisplayManagerService::GetInstance().

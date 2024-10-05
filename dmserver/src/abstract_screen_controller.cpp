@@ -734,14 +734,16 @@ void AbstractScreenController::SetBuildInDefaultOrientation(Orientation orientat
 DMError AbstractScreenController::SetOrientation(ScreenId screenId, Orientation newOrientation,
     bool isFromWindow, bool withAnimation)
 {
+    WLOGFE("[ZKTEST] SetOrientation enter. screenId: %{public}" PRIu64", newOrientation:%{public}d, isFromWindow: %{public}d, withAnimation: %{public}d",
+        screenId, newOrientation, isFromWindow, withAnimation);
     WLOGD("set orientation. screen %{public}" PRIu64" orientation %{public}u", screenId, newOrientation);
     auto screen = GetAbstractScreen(screenId);
     if (screen == nullptr) {
-        WLOGFE("fail to set orientation, cannot find screen %{public}" PRIu64"", screenId);
+        WLOGFE("[ZKTEST] fail to set orientation, cannot find screen %{public}" PRIu64"", screenId);
         return DMError::DM_ERROR_NULLPTR;
     }
     if (screen->isScreenGroup_) {
-        WLOGE("cannot set orientation to the combination. screen: %{public}" PRIu64"", screenId);
+        WLOGE("[ZKTEST] cannot set orientation to the combination. screen: %{public}" PRIu64"", screenId);
         return DMError::DM_ERROR_NULLPTR;
     }
     if (isFromWindow) {
@@ -752,8 +754,10 @@ DMError AbstractScreenController::SetOrientation(ScreenId screenId, Orientation 
     } else {
         screen->screenRequestedOrientation_ = newOrientation;
     }
+    WLOGFE("[ZKTEST] SetOrientation 1. newOrientation:%{public}d, withAnimation: %{public}d",
+        newOrientation, withAnimation);
     if (screen->orientation_ == newOrientation) {
-        WLOGFD("skip setting orientation. screen %{public}" PRIu64" orientation %{public}u", screenId, newOrientation);
+        WLOGFE("[ZKTEST] skip setting orientation. screen %{public}" PRIu64" orientation %{public}u", screenId, newOrientation);
         return DMError::DM_OK;
     }
     if (isFromWindow) {
@@ -764,7 +768,7 @@ DMError AbstractScreenController::SetOrientation(ScreenId screenId, Orientation 
         screen->rotation_ = rotationAfter;
     }
     if (!screen->SetOrientation(newOrientation)) {
-        WLOGE("fail to set rotation, screen %{public}" PRIu64"", screenId);
+        WLOGE("[ZKTEST] fail to set rotation, screen %{public}" PRIu64"", screenId);
         return DMError::DM_ERROR_NULLPTR;
     }
 
@@ -783,7 +787,7 @@ DMError AbstractScreenController::SetOrientation(ScreenId screenId, Orientation 
     if (screenGroup) {
         UpdateScreenGroupLayout(screenGroup);
     }
-
+    WLOGE("[ZKTEST] SetOrientation end");
     return DMError::DM_OK;
 }
 
@@ -920,18 +924,18 @@ void AbstractScreenController::CloseRotationSyncTransaction()
 bool AbstractScreenController::SetRotation(ScreenId screenId, Rotation rotationAfter,
     bool isFromWindow, bool withAnimation)
 {
-    WLOGFI("Enter SetRotation, screenId: %{public}" PRIu64 ", rotation: %{public}u, isFromWindow: %{public}u,"
+    WLOGFE("[ZKTEST] Enter SetRotation, screenId: %{public}" PRIu64 ", rotation: %{public}u, isFromWindow: %{public}u,"
         "animation: %{public}u", screenId, rotationAfter, isFromWindow, withAnimation);
     auto screen = GetAbstractScreen(screenId);
     if (screen == nullptr) {
-        WLOGFE("SetRotation error, cannot get screen with screenId: %{public}" PRIu64, screenId);
+        WLOGFE("[ZKTEST] SetRotation error, cannot get screen with screenId: %{public}" PRIu64, screenId);
         return false;
     }
     if (rotationAfter == screen->rotation_) {
-        WLOGFD("rotation not changed. screen %{public}" PRIu64" rotation %{public}u", screenId, rotationAfter);
+        WLOGFE("[ZKTEST] rotation not changed. screen %{public}" PRIu64" rotation %{public}u", screenId, rotationAfter);
         return false;
     }
-    WLOGFD("set orientation. rotation %{public}u", rotationAfter);
+    WLOGFE("[ZKTEST] set orientation. rotation %{public}u", rotationAfter);
     OpenRotationSyncTransaction();
     SetScreenRotateAnimation(screen, screenId, rotationAfter, withAnimation);
     screen->rotation_ = rotationAfter;
