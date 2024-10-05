@@ -89,6 +89,7 @@ int SessionStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParc
 int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
     MessageOption& option)
 {
+    WLOGFE("maoliang SessionStub GetStatusBarHeight");
     switch (code) {
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONNECT):
             return HandleConnect(data, reply);
@@ -1079,6 +1080,7 @@ int SessionStub::HandleGetAppForceLandscapeConfig(MessageParcel& data, MessagePa
 
 int SessionStub::HandleGetStatusBarHeight(MessageParcel& data, MessageParcel& reply)
 {
+    WLOGFE("maoliang SessionStub HandleGetStatusBarHeight GetStatusBarHeight");
     int32_t height = GetStatusBarHeight();
     TLOGD(WmsLogTag::WMS_IMMS, "StatusBarVectorHeight is %{public}d", height);
     reply.WriteInt32(height);

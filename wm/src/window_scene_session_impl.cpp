@@ -3931,6 +3931,7 @@ bool WindowSceneSessionImpl::GetImmersiveModeEnabledState() const
 
 uint32_t WindowSceneSessionImpl::GetStatusBarHeight()
 {
+    WLOGFE("maoliang WindowSceneSessionImpl GetStatusBarHeight");
     uint32_t height = 0;
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, height);

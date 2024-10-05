@@ -1822,6 +1822,7 @@ WMError SessionProxy::GetAppForceLandscapeConfig(AppForceLandscapeConfig& config
 
 int32_t SessionProxy::GetStatusBarHeight()
 {
+    WLOGFE("maoliang SessionProxy GetStatusBarHeight");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);

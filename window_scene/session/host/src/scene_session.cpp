@@ -4723,6 +4723,7 @@ void SceneSession::SetPrivacyModeChangeNotifyFunc(const NotifyPrivacyModeChangeF
 
 int32_t SceneSession::GetStatusBarHeight()
 {
+    WLOGFE("maoliang SceneSession GetStatusBarHeight");
     int32_t height = 0;
     if (specificCallback_ == nullptr || specificCallback_->onGetSceneSessionVectorByType_ == nullptr ||
         GetSessionProperty() == nullptr) {
