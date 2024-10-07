@@ -86,6 +86,7 @@ ohos_shared_library("window_native_kit") {
     "ace_engine:ace_uicontent",
     "bundle_framework:appexecfwk_base",
     "c_utils:utils",
+    "ets_runtime:libark_jsruntime",
     "eventhandler:libeventhandler",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
@@ -114,6 +115,7 @@ ohos_shared_library("window_napi") {
     cfi_vcall_icall_only = true
     debug = false
   }
+  defines = [ "SUPPORT_SCREEN" ]
   sources = [
     "window_manager_napi/js_window_manager.cpp",
     "window_manager_napi/window_manager_module.cpp",
@@ -135,14 +137,23 @@ ohos_shared_library("window_napi") {
 
   external_deps = [
     "ability_runtime:ability_context_native",
+    "ability_runtime:ability_manager",
     "ability_runtime:abilitykit_native",
     "ability_runtime:runtime",
+    "ability_runtime:wantagent_innerkits",
+    "bundle_framework:appexecfwk_base",
     "c_utils:utils",
     "common_event_service:cesfwk_innerkits",
+    "ets_runtime:libark_jsruntime",
+    "eventhandler:libeventhandler",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "image_framework:image",
+    "ipc:ipc_core",
     "napi:ace_napi",
   ]
 
@@ -177,10 +188,14 @@ ohos_shared_library("windowstage_kit") {
   ]
 
   external_deps = [
+    "ability_runtime:ability_manager",
     "ability_runtime:runtime",
     "c_utils:utils",
+    "ets_runtime:libark_jsruntime",
     "hilog:libhilog",
+    "ipc:ipc_core",
     "napi:ace_napi",
+    "preferences:native_preferences",
   ]
 
   innerapi_tags = [ "platformsdk" ]
