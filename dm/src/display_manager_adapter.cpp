@@ -116,7 +116,7 @@ DMError ScreenManagerAdapter::GetPixelFormat(ScreenId screenId, GraphicPixelForm
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    WLOGFI("ScreenManagerAdapter::GetPixelFormat");
+    WLOGFI("aa ScreenManagerAdapter::GetPixelFormat");
     return displayManagerServiceProxy_->GetPixelFormat(screenId, pixelFormat);
 }
 
