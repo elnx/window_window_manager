@@ -22,7 +22,7 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "MockSessionManagerServiceStub"};
-constexpr int32_t MAX_USER_SIZE = 5;
+constexpr int32_t MAX_USER_SIZE = 1000;
 }
 
 int32_t MockSessionManagerServiceStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
