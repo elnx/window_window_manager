@@ -3801,16 +3801,25 @@ WSError SceneSessionManager::SetBrightness(const sptr<SceneSession>& sceneSessio
     if (GetDisplayBrightness() != brightness &&
         GetFocusedSessionId() == sceneSession->GetPersistentId()) {
         bool setBrightnessRet = false;
+        auto sessionProperty = sceneSession->GetSessionProperty();
+        if (sessionProperty == nullptr) {
+            TLOGE(WmsLogTag:DEFAULT, "session property null: %{public}d", sceneSession->GetPersistentId());
+            return WSError:WS_ERROR_INVALID_SESSION;
+        }
+        DisplayId displayId = sessionProperty->GetDisplayId();
+        TLOGD(WmsLogTag:DEFAULT, "set brightness, displayId: %{public}d",
+            static_cast<uint32_t>(displayId));
         if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) < std::numeric_limits<float>::min()) {
-            auto task = []() {
-                DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
+            auto task = [displayId]() {
+                DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness(
+                    static_cast<uint32_t>(displayId));
             };
             setBrightnessRet = eventHandler_->PostTask(task, "DisplayPowerMgr:RestoreBrightness", 0);
             SetDisplayBrightness(UNDEFINED_BRIGHTNESS); // UNDEFINED_BRIGHTNESS means system default brightness
         } else {
-            auto task = [brightness]() {
+            auto task = [brightness, displayId]() {
                 DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
-                    static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
+                    static_cast<uint32_t>(brightness * MAX_BRIGHTNESS), static_cast<uint32_t>(displayId));
             };
             setBrightnessRet = eventHandler_->PostTask(task, "DisplayPowerMgr:OverrideBrightness", 0);
             SetDisplayBrightness(brightness);
@@ -3840,18 +3849,24 @@ WSError SceneSessionManager::UpdateBrightness(int32_t persistentId)
     }
     auto brightness = sceneSession->GetBrightness();
     WLOGFI("Brightness: [%{public}f, %{public}f]", GetDisplayBrightness(), brightness);
+    auto sessionProperty = sceneSession->GetSessionProperty();
+    if (sessionProperty == nullptr) {
+        TLOGE(WmsLogTag:DEFAULT, "session property null: %{public}d", sceneSession->GetPersistentId());
+        return WSError:WS_ERROR_INVALID_SESSION;
+    }
+    DisplayId displayId = sessionProperty->GetDisplayId();
     if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) < std::numeric_limits<float>::min()) {
         if (GetDisplayBrightness() != brightness) {
-            WLOGI("adjust brightness with default value");
-            DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
+            WLOGI("adjust brightness with default value, displayId: %{public}d", static_cast<uint32_t>(displayId));
+            DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness(static_cast<uint32_t>(displayId));
             SetDisplayBrightness(UNDEFINED_BRIGHTNESS); // UNDEFINED_BRIGHTNESS means system default brightness
         }
         brightnessSessionId_ = INVALID_WINDOW_ID;
     } else {
         if (GetDisplayBrightness() != brightness) {
-            WLOGI("adjust brightness with value");
+            WLOGI("adjust brightness with value, displayId: %{public}d", static_cast<uint32_t>(displayId));
             DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
-                static_cast<uint32_t>(brightness * MAX_BRIGHTNESS));
+                static_cast<uint32_t>(brightness * MAX_BRIGHTNESS), static_cast<uint32_t>(displayId));
             SetDisplayBrightness(brightness);
         }
         brightnessSessionId_ = sceneSession->GetPersistentId();
@@ -5501,6 +5516,27 @@ void SceneSessionManager::UpdatePrivateStateAndNotifyForAllScreens()
 
         ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayId,
             !privacyBundleList.empty() || specialExtWindowHasPrivacyMode_.load());
+    }
+}
+
+void SceneSessionManager::UpdatePrivateStateAndNotifyForOneScreen(DisplayId displayId)
+{
+    std::unordered_set<std::string> privacyBundleList;
+    GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
+    if (!JudgeNeedNotifyPrivacyInfo(displayId, privacyBundleList)) {
+        return;
+    }
+
+    std::vector<std::string> bundleListForNotify(privacyBundleList.begin(), privacyBundleList.end());
+    ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayId,
+        !bundleListForNotify.empty() || specialExtWindowHasPrivacyMode_.load());
+    ScreenSessionManagerClient::GetInstance().SetScreenPrivacyWindowList(displayId, bundleListForNotify);
+    if (!bundleListForNotify.empty()) {
+        TLOGI(WmsLogTag::WMS_MAIN, "first privacy window bundle name: %{public}s.", bundleListForNotify[0].c_str());
+    }
+    for (const auto& bundle : bundleListForNotify) {
+        TLOGD(WmsLogTag::WMS_MAIN, "notify dms privacy bundle, display = %{public}" PRIu64 ", bundle = %{public}s.",
+              displayId, bundle.c_str());
     }
 }
 
@@ -8941,11 +8977,14 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
         WLOGFE("Property is null, synchronous screenId failed");
         return WSError::WS_ERROR_NULLPTR;
     }
+    UpdatePrivateStateAndNotifyForOneScreen(sessionProperty->GetDisplayId());
     sessionProperty->SetDisplayId(screenId);
     WLOGFD("Session move display %{public}" PRIu64 " from %{public}" PRIu64, screenId, fromScreenId);
     NotifySessionUpdate(scnSession->GetSessionInfo(), ActionType::MOVE_DISPLAY, fromScreenId);
     scnSession->NotifyDisplayMove(fromScreenId, screenId);
     scnSession->UpdateDensity();
+    UpdatePrivateStateAndNotifyForOneScreen(sessionProperty->GetDisplayId());
+    UpdateBrightness(persistendId);
     return WSError::WS_OK;
 }
 
