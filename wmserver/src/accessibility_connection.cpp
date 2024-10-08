@@ -27,6 +27,7 @@ namespace {
 
 void AccessibilityConnection::NotifyAccessibilityWindowInfo(const sptr<WindowNode>& node, WindowUpdateType type)
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     if (node == nullptr) {
         WLOGFE("window node is null");
         return;
@@ -40,11 +41,13 @@ void AccessibilityConnection::NotifyAccessibilityWindowInfo(const sptr<WindowNod
     nodes.emplace_back(node);
     UpdateFocusChangeEvent(container);
     NotifyAccessibilityWindowInfo(nodes, container->GetFocusWindow(), type);
+#endif
 }
 
 void AccessibilityConnection::NotifyAccessibilityWindowInfo(DisplayId displayId,
     const std::vector<sptr<WindowNode>>& nodes, WindowUpdateType type)
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     if (nodes.empty()) {
         WLOGFE("nodes is empty");
         return;
@@ -56,10 +59,12 @@ void AccessibilityConnection::NotifyAccessibilityWindowInfo(DisplayId displayId,
     }
     UpdateFocusChangeEvent(container);
     NotifyAccessibilityWindowInfo(nodes, container->GetFocusWindow(), type);
+#endif
 }
 
 void AccessibilityConnection::NotifyAccessibilityWindowInfo(DisplayId displayId, WindowUpdateType type)
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     auto container = windowRoot_->GetOrCreateWindowNodeContainer(displayId);
     if (container == nullptr) {
         WLOGFE("container is null");
@@ -69,11 +74,13 @@ void AccessibilityConnection::NotifyAccessibilityWindowInfo(DisplayId displayId,
     container->TraverseContainer(nodes);
     UpdateFocusChangeEvent(container);
     NotifyAccessibilityWindowInfo(nodes, container->GetFocusWindow(), type);
+#endif
 }
 
 void AccessibilityConnection::NotifyAccessibilityWindowInfo(const std::vector<sptr<WindowNode>>& nodes,
     uint32_t focusedWindow, WindowUpdateType type) const
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     std::vector<sptr<AccessibilityWindowInfo>> infos;
     FillAccessibilityWindowInfo(nodes, focusedWindow, infos);
     if (infos.empty()) {
@@ -81,11 +88,13 @@ void AccessibilityConnection::NotifyAccessibilityWindowInfo(const std::vector<sp
         return;
     }
     WindowManagerAgentController::GetInstance().NotifyAccessibilityWindowInfo(infos, type);
+#endif
 }
 
 void AccessibilityConnection::FillAccessibilityWindowInfo(const std::vector<sptr<WindowNode>>& nodes,
     uint32_t focusedWindow, std::vector<sptr<AccessibilityWindowInfo>>& infos) const
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     for (auto& node : nodes) {
         sptr<AccessibilityWindowInfo> info = new (std::nothrow) AccessibilityWindowInfo();
         if (info == nullptr) {
@@ -109,10 +118,12 @@ void AccessibilityConnection::FillAccessibilityWindowInfo(const std::vector<sptr
         }
         infos.emplace_back(info);
     }
+#endif
 }
 
 void AccessibilityConnection::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) const
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     std::map<ScreenId, sptr<WindowNodeContainer>> windowNodeContainers;
     std::vector<DisplayId> displayIds = DisplayManagerServiceInner::GetInstance().GetAllDisplayIds();
     for (DisplayId displayId : displayIds) {
@@ -125,10 +136,12 @@ void AccessibilityConnection::GetAccessibilityWindowInfo(std::vector<sptr<Access
             FillAccessibilityWindowInfo(nodes, container->GetFocusWindow(), infos);
         }
     }
+#endif
 }
 
 void AccessibilityConnection::UpdateFocusChangeEvent(const sptr<WindowNodeContainer>& container)
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     if (container == nullptr) {
         WLOGFE("container is null");
         return;
@@ -158,5 +171,6 @@ void AccessibilityConnection::UpdateFocusChangeEvent(const sptr<WindowNodeContai
         WLOGFD("notify accessibility window info: focus change, focusWindowId: %{public}u", focusWindowId);
         NotifyAccessibilityWindowInfo(focusNodes, focusWindowId, WindowUpdateType::WINDOW_UPDATE_FOCUSED);
     }
+#endif
 }
 }
