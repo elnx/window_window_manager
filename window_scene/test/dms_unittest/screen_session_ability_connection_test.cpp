@@ -559,6 +559,214 @@ HWTEST_F(ScreenSessionAbilityConnectionTest, EraseErrCode, Function | SmallTest 
     abilityConnectionStub.clear();
     abilityConnectionStub = nullptr;
 }
+
+/**
+ * @tc.name: OnAbilityConnectDone01
+ * @tc.desc: OnAbilityConnectDone01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityConnectDone01, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
+        new (std::nothrow) ScreenSessionAbilityConnectionStub());
+    ASSERT_NE(abilityConnectionStub, nullptr);
+    const AppExecFwk::ElementName element;
+    const sptr<IRemoteObject> remoteObject = nullptr;
+    abilityConnectionStub->OnAbilityConnectDone(element, remoteObject, ERR_INVALID_DATA);
+
+    abilityConnectionStub->OnAbilityConnectDone(element, remoteObject, ERR_OK);
+
+    abilityConnectionStub.clear();
+    abilityConnectionStub = nullptr;
+}
+
+/**
+ * @tc.name: OnAbilityDisconnectDone01
+ * @tc.desc: OnAbilityDisconnectDone01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnAbilityDisconnectDone01, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
+        new (std::nothrow) ScreenSessionAbilityConnectionStub());
+    ASSERT_NE(abilityConnectionStub, nullptr);
+    const AppExecFwk::ElementName element;
+    abilityConnectionStub->OnAbilityDisconnectDone(element, ERR_INVALID_DATA);
+
+    abilityConnectionStub->OnAbilityDisconnectDone(element, ERR_OK);
+
+    abilityConnectionStub.clear();
+    abilityConnectionStub = nullptr;
+}
+
+/**
+ * @tc.name: SendMessageSync01
+ * @tc.desc: SendMessageSync01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageSync01, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
+        new (std::nothrow) ScreenSessionAbilityConnectionStub());
+    ASSERT_NE(abilityConnectionStub, nullptr);
+
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t expection;
+    expection = abilityConnectionStub->SendMessageSync(0, data, reply);
+    EXPECT_EQ(expection, -1);
+
+    abilityConnectionStub.clear();
+    abilityConnectionStub = nullptr;
+}
+
+/**
+ * @tc.name: SendMessageSyncBlock
+ * @tc.desc: SendMessageSyncBlock func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageSyncBlock, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionAbilityConnectionStub> abilityConnectionStub(
+        new (std::nothrow) ScreenSessionAbilityConnectionStub());
+    ASSERT_NE(abilityConnectionStub, nullptr);
+
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t expection;
+    expection = abilityConnectionStub->SendMessageSyncBlock(0, data, reply);
+    EXPECT_EQ(expection, -1);
+
+    abilityConnectionStub.clear();
+    abilityConnectionStub = nullptr;
+}
+
+/**
+ * @tc.name: OnRemoteDied01
+ * @tc.desc: OnRemoteDied01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, OnRemoteDied01, Function | SmallTest | Level1)
+{
+    std::function<void()> func = [&]()
+    {
+    };
+    sptr<ScreenSessionAbilityDeathRecipient> abilityDeathRecipient(
+        new (std::nothrow) ScreenSessionAbilityDeathRecipient(func));
+    ASSERT_NE(abilityDeathRecipient, nullptr);
+
+    const wptr<IRemoteObject> remoteObject;
+    abilityDeathRecipient->OnRemoteDied(remoteObject);
+
+    abilityDeathRecipient.clear();
+    abilityDeathRecipient = nullptr;
+}
+
+/**
+ * @tc.name: ScreenSessionDisconnectExtension01
+ * @tc.desc: ScreenSessionDisconnectExtension01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, ScreenSessionDisconnectExtension01, Function | SmallTest | Level1)
+{
+    std::unique_ptr<ScreenSessionAbilityConnection> abilityConnection =
+        std::make_unique<ScreenSessionAbilityConnection>();
+    ASSERT_NE(abilityConnection, nullptr);
+
+    abilityConnection->ScreenSessionDisconnectExtension();
+    abilityConnection = nullptr;
+}
+
+/**
+ * @tc.name: SendMessage01
+ * @tc.desc: SendMessage01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessage01, Function | SmallTest | Level1)
+{
+    std::unique_ptr<ScreenSessionAbilityConnection> abilityConnection =
+        std::make_unique<ScreenSessionAbilityConnection>();
+    ASSERT_NE(abilityConnection, nullptr);
+
+    MessageParcel data;
+    MessageParcel reply;
+    abilityConnection->SendMessage(0, data, reply);
+
+    abilityConnection = nullptr;
+}
+
+/**
+ * @tc.name: SendMessageBlock01
+ * @tc.desc: SendMessageBlock01 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock01, Function | SmallTest | Level1)
+{
+    std::unique_ptr<ScreenSessionAbilityConnection> abilityConnection =
+        std::make_unique<ScreenSessionAbilityConnection>();
+    ASSERT_NE(abilityConnection, nullptr);
+
+    MessageParcel data;
+    MessageParcel reply;
+    abilityConnection->SendMessageBlock(0, data, reply);
+
+    abilityConnection = nullptr;
+}
+
+/**
+ * @tc.name: SendMessageBlock02
+ * @tc.desc: SendMessageBlock02 func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, SendMessageBlock02, Function | SmallTest | Level1)
+{
+    std::unique_ptr<ScreenSessionAbilityConnection> abilityConnection =
+        std::make_unique<ScreenSessionAbilityConnection>();
+    ASSERT_NE(abilityConnection, nullptr);
+
+    MessageParcel data;
+    MessageParcel reply;
+    abilityConnection->SendMessageBlock(0, data, reply);
+
+    abilityConnection = nullptr;
+}
+
+/**
+ * @tc.name: IsConnected
+ * @tc.desc: IsConnected func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnected, Function | SmallTest | Level1)
+{
+    std::unique_ptr<ScreenSessionAbilityConnection> abilityConnection =
+        std::make_unique<ScreenSessionAbilityConnection>();
+    ASSERT_NE(abilityConnection, nullptr);
+
+    bool expection;
+    expection = abilityConnection->IsConnected();
+    EXPECT_EQ(expection, false);
+
+    abilityConnection = nullptr;
+}
+
+/**
+ * @tc.name: IsConnectedSync
+ * @tc.desc: IsConnectedSync func test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionAbilityConnectionTest, IsConnectedSync, Function | SmallTest | Level1)
+{
+    std::unique_ptr<ScreenSessionAbilityConnection> abilityConnection =
+        std::make_unique<ScreenSessionAbilityConnection>();
+    ASSERT_NE(abilityConnection, nullptr);
+
+    bool expection;
+    expection = abilityConnection->IsConnectedSync();
+    EXPECT_EQ(expection, false);
+
+    abilityConnection = nullptr;
+}
+
 }
 } // namespace Rosen
 } // namespace OHOS

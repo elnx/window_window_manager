@@ -270,5 +270,18 @@ HWTEST_F(ScreenSessionManagerClientProxyTest, SetVirtualPixelRatioSystem, Functi
     ASSERT_TRUE(screenSessionManagerClientProxy_ != nullptr);
     screenSessionManagerClientProxy_->SetVirtualPixelRatioSystem(screenId, virtualPixelRatio);
 }
+
+/**
+ * @tc.name: OnFoldStatusChangedReportUE
+ * @tc.desc: OnFoldStatusChangedReportUE test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientProxyTest, OnFoldStatusChangedReportUE, Function | SmallTest | Level2)
+{
+    const std::vector<std::string> screenFoldInfo;
+
+    ASSERT_TRUE(screenSessionManagerClientProxy_ != nullptr);
+    screenSessionManagerClientProxy_->OnFoldStatusChangedReportUE(screenFoldInfo);
+}
 } // namespace Rosen
 } // namespace OHOS

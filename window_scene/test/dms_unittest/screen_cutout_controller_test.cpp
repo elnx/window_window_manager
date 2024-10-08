@@ -78,6 +78,22 @@ namespace {
     }
 
     /**
+     * @tc.name: CreateWaterfallRect01
+     * @tc.desc: CreateWaterfallRect01 func
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenCutoutControllerTest, CreateWaterfallRect01, Function | SmallTest | Level3)
+    {
+        DMRect emptyRect = {0, 0, 0, 0};
+        sptr<ScreenCutoutController> controller = new ScreenCutoutController();
+
+        DMRect result = controller->CreateWaterfallRect(0, 0, 0, 1);
+        ASSERT_EQ(result, emptyRect);
+        result = controller->CreateWaterfallRect(0, 0, 1, 0);
+        ASSERT_EQ(result, emptyRect);
+    }
+
+    /**
      * @tc.name: GetScreenCutoutInfo01
      * @tc.desc: GetScreenCutoutInfo func
      * @tc.type: FUNC
@@ -292,6 +308,24 @@ namespace {
     }
 
     /**
+     * @tc.name: CalcWaterfallRectsByRotation01
+     * @tc.desc: ScreenCutoutController calc waterfall rects by rotation
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenCutoutControllerTest, CalcWaterfallRectsByRotation01, Function | SmallTest | Level3)
+    {
+        sptr<ScreenCutoutController> controller = new ScreenCutoutController();
+        Rotation rotation;
+        uint32_t displayHeight = 1024;
+        uint32_t displayWidth = 512;
+        std::vector<uint32_t> realNumVec = {16, 32, 8, 8};
+        uint32_t rotion = 10;
+        rotation = static_cast<Rotation>(rotion);
+        ASSERT_TRUE(controller != nullptr);
+        controller->CalcWaterfallRectsByRotation(rotation, displayHeight, displayWidth, realNumVec);
+    }
+
+    /**
      * @tc.name: CalculateCurvedCompression
      * @tc.desc: ScreenCutoutController calculate curved compression
      * @tc.type: FUNC
@@ -370,6 +404,18 @@ namespace {
     {
         sptr<ScreenCutoutController> controller = new ScreenCutoutController();
         ASSERT_EQ(0, controller->GetOffsetY());
+    }
+
+    /**
+     * @tc.name: GetOffsetY01
+     * @tc.desc: GetOffsetY01 func
+     * @tc.type: FUNC
+     */
+    HWTEST_F(ScreenCutoutControllerTest, GetOffsetY01, Function | SmallTest | Level3)
+    {
+        sptr<ScreenCutoutController> controller = new ScreenCutoutController();
+        controller->offsetY_ = 1;
+        ASSERT_EQ(1, controller->GetOffsetY());
     }
 }
 } // namespace Rosen

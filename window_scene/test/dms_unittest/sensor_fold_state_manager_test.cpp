@@ -81,6 +81,53 @@ HWTEST_F(SensorFoldStateManagerTest, HandleSensorChange, Function | SmallTest | 
 }
 
 /**
+ * @tc.name: FoldScreenPolicy01
+ * @tc.desc: FoldScreenPolicy01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SensorFoldStateManagerTest, FoldScreenPolicy01, Function | SmallTest | Level3)
+{
+    sptr<FoldScreenPolicy> foldScreenPolicy = new (std::nothrow) FoldScreenPolicy();
+    ASSERT_NE(foldScreenPolicy, nullptr);
+
+    ASSERT_EQ(foldScreenPolicy->GetScreenDisplayMode(), FoldDisplayMode::UNKNOWN);
+
+    foldScreenPolicy->SetFoldStatus(FoldStatus::FOLDED);
+    ASSERT_EQ(foldScreenPolicy->GetFoldStatus(), FoldStatus::FOLDED);
+    ASSERT_EQ(foldScreenPolicy->currentFoldStatus_, FoldStatus::FOLDED);
+}
+
+/**
+ * @tc.name: FoldScreenPolicy02
+ * @tc.desc: FoldScreenPolicy02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SensorFoldStateManagerTest, FoldScreenPolicy02, Function | SmallTest | Level3)
+{
+    sptr<FoldScreenPolicy> foldScreenPolicy = new (std::nothrow) FoldScreenPolicy();
+    ASSERT_NE(foldScreenPolicy, nullptr);
+    
+    foldScreenPolicy->ClearState();
+    ASSERT_EQ(foldScreenPolicy->currentFoldStatus_, FoldStatus::UNKNOWN);
+    ASSERT_EQ(foldScreenPolicy->GetScreenDisplayMode(), FoldDisplayMode::UNKNOWN);
+}
+
+/**
+ * @tc.name: FoldScreenPolicy03
+ * @tc.desc: FoldScreenPolicy03
+ * @tc.type: FUNC
+ */
+HWTEST_F(SensorFoldStateManagerTest, FoldScreenPolicy03, Function | SmallTest | Level3)
+{
+    sptr<FoldScreenPolicy> foldScreenPolicy = new (std::nothrow) FoldScreenPolicy();
+    ASSERT_NE(foldScreenPolicy, nullptr);
+
+    ASSERT_EQ(foldScreenPolicy->GetLastCacheDisplayMode(), FoldDisplayMode::UNKNOWN);
+    foldScreenPolicy->SetLastCacheDisplayMode(FoldDisplayMode::FULL);
+    ASSERT_EQ(foldScreenPolicy->GetLastCacheDisplayMode(), FoldDisplayMode::FULL);
+}
+
+/**
  * @tc.name: ReportNotifyFoldStatusChange
  * @tc.desc: ReportNotifyFoldStatusChange
  * @tc.type: FUNC
