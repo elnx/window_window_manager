@@ -2600,44 +2600,24 @@ std::string SceneSession::GetWindowNameAllType() const
 
 WSError SceneSession::SetTurnScreenOn(bool turnScreenOn)
 {
-    auto property = GetSessionProperty();
-    if (!property) {
-        WLOGFE("SetKeepScreenOn property is null");
-        return WSError::WS_ERROR_NULLPTR;
-    }
-    property->SetTurnScreenOn(turnScreenOn);
+    GetSessionProperty()->SetTurnScreenOn(turnScreenOn);
     return WSError::WS_OK;
 }
 
 bool SceneSession::IsTurnScreenOn() const
 {
-    auto property = GetSessionProperty();
-    if (!property) {
-        WLOGFE("SetKeepScreenOn property is null");
-        return false;
-    }
-    return property->IsTurnScreenOn();
+    return GetSessionProperty()->IsTurnScreenOn();
 }
 
 WSError SceneSession::SetKeepScreenOn(bool keepScreenOn)
 {
-    auto property = GetSessionProperty();
-    if (!property) {
-        WLOGFE("SetKeepScreenOn property is null");
-        return WSError::WS_ERROR_NULLPTR;
-    }
-    property->SetKeepScreenOn(keepScreenOn);
+    GetSessionProperty()->SetKeepScreenOn(keepScreenOn);
     return WSError::WS_OK;
 }
 
 bool SceneSession::IsKeepScreenOn() const
 {
-    auto property = GetSessionProperty();
-    if (!property) {
-        WLOGFE("IsKeepScreenOn property is null");
-        return false;
-    }
-    return property->IsKeepScreenOn();
+    return GetSessionProperty()->IsKeepScreenOn();
 }
 
 std::string SceneSession::GetSessionSnapshotFilePath() const
