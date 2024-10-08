@@ -314,9 +314,6 @@ void JsRootSceneSession::PendingSessionActivation(SessionInfo& info)
         PendingSessionActivationInner(sessionInfo);
     };
     sceneSession->PostLifeCycleTask(task, "PendingSessionActivation", LifeCycleTaskType::START);
-    if (info.fullScreenStart_) {
-        sceneSession->NotifySessionFullScreen(true);
-    }
 }
 
 void JsRootSceneSession::VerifyCallerToken(SessionInfo& info)
