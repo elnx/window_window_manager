@@ -1893,7 +1893,7 @@ WMError WindowSceneSessionImpl::SetTitleAndDockHoverShown(
 bool WindowSceneSessionImpl::IsLayoutFullScreen() const
 {
     if (IsWindowSessionInvalid()) {
-        return WMError::false;
+        return false;
     }
     WindowType winType = property_->GetWindowType();
     if (WindowHelper::IsMainWindow(winType)) {
