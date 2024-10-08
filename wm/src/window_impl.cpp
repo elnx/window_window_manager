@@ -1816,7 +1816,7 @@ WMError WindowImpl::SetKeepScreenOn(bool keepScreenOn)
     return WMError::WM_OK;
 }
 
-bool WindowImpl::IsKeepScreenOn() const
+ bool WindowImpl::IsKeepScreenOn() const
 {
     if (!IsWindowValid()) {
         return false;
@@ -1838,6 +1838,9 @@ WMError WindowImpl::SetTurnScreenOn(bool turnScreenOn)
 
 bool WindowImpl::IsTurnScreenOn() const
 {
+    if (!IsWindowValid()) {
+        return false;
+    }
     return property_->IsTurnScreenOn();
 }
 
