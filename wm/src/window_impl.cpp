@@ -4006,7 +4006,7 @@ bool WindowImpl::IsLayoutFullScreen() const
 bool WindowImpl::IsFullScreen() const
 {
     if (!IsWindowValid()) {
-        return;
+        return false;
     }
     auto statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
     auto naviProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_BAR);
