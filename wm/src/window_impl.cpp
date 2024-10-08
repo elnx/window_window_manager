@@ -1816,7 +1816,7 @@ WMError WindowImpl::SetKeepScreenOn(bool keepScreenOn)
     return WMError::WM_OK;
 }
 
- bool WindowImpl::IsKeepScreenOn() const
+bool WindowImpl::IsKeepScreenOn() const
 {
     if (!IsWindowValid()) {
         return false;
