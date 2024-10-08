@@ -31,34 +31,19 @@ static const bool IS_ENG_MODE = static_cast<bool>(GetIntParameter(ENG_PARAMETER,
 
 int main(int argc, char *argv[])
 {
-    CmdArgments cmdArgments;
-
-    if (!SetResolutionUtils::ProcessArgs(argc, argv, cmdArgments)) {
-        return 0;
-    }
-
-    if (!IS_ENG_MODE) {
-        std::cout << "current mode is not debuggable, just return." << std::endl;
-        return 0;
-    }
-
-    if (!cmdArgments.isWidthSet || !cmdArgments.isHeightSet || !cmdArgments.isDpiSet) {
-        std::cout << "Error! Must set width, height and dpi." << std::endl;
-        return 0;
-    }
-    std::cout << "width: " << cmdArgments.width << " height: " << cmdArgments.height <<
-        " dpi: " << cmdArgments.dpi << std::endl;
 
     std::vector<sptr<Rosen::Screen>> screens;
     Rosen::ScreenManager::GetInstance().GetAllScreens(screens);
     if (screens.size() == 0) {
         return 0;
     }
-    DMError ret = screens[0]->SetResolution(cmdArgments.width, cmdArgments.height, cmdArgments.dpi);
-    if (ret != DMError::DM_OK) {
-        std::cout<< "Error! SetResolution failed!" << std::endl;
-        return 0;
+    Rotation r =screens[0]->GetRotation();
+    if(r == Rotation::ROTATION_0 || r==Rotation::ROTATION_180){
+        screens[0]->SetOrientation(Orientation::HORIZONTAL);
+    }else{
+        screens[0]->SetOrientation(Orientation::VERTICAL);
     }
+
     std::cout<< "SetResolution successful!" << std::endl;
     return 0;
 }
