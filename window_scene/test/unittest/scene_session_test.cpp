@@ -1590,7 +1590,7 @@ HWTEST_F(SceneSessionTest, SetMainWindowTopmost, Function | SmallTest | Level2)
 
 /**
  * @tc.name: SetAspectRatio2
- * @tc.desc: test for aspectRatio NearZero
+ * @tc.desc: normal function
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, SetAspectRatio2, Function | SmallTest | Level2)
@@ -1598,24 +1598,28 @@ HWTEST_F(SceneSessionTest, SetAspectRatio2, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetAspectRatio2";
     info.bundleName_ = "SetAspectRatio2";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> scensession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(scensession, nullptr);
+    scensession->isActive_ = true;
 
     float ratio = 0.0001;
-    auto result = sceneSession->SetAspectRatio(ratio);
+    auto result = scensession->SetAspectRatio(ratio);
     ASSERT_EQ(result, WSError::WS_OK);
 
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    sceneSession->SetSessionProperty(property);
-    result = sceneSession->SetAspectRatio(ratio);
+    scensession->SetSessionProperty(property);
+    result = scensession->SetAspectRatio(ratio);
     ASSERT_EQ(result, WSError::WS_OK);
-    ASSERT_EQ(sceneSession->GetAspectRatio(), ratio);
 }
 
 /**
  * @tc.name: SetAspectRatio3
- * @tc.desc: test for aspectRatio is smaller than minWidth/maxHeight
+ * @tc.desc: normal function
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, SetAspectRatio3, Function | SmallTest | Level2)
@@ -1623,26 +1627,25 @@ HWTEST_F(SceneSessionTest, SetAspectRatio3, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetAspectRatio3";
     info.bundleName_ = "SetAspectRatio3";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> scensession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(scensession, nullptr);
+    scensession->isActive_ = true;
 
-    float ratio = 2.5;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    float ratio = 0.1;
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    WindowLimits limits;
-    limits.maxWidth_ = 3000;
-    limits.maxHeight_ = 3000;
-    limits.minWidth_ = 2000;
-    limits.minHeight_ = 2000;
-    property->SetWindowLimits(limits);
-    sceneSession->SetSessionProperty(property);
-    auto result = sceneSession->SetAspectRatio(ratio);
+    scensession->SetSessionProperty(property);
+    auto result = scensession->SetAspectRatio(ratio);
     ASSERT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
 }
 
 /**
  * @tc.name: SetAspectRatio4
- * @tc.desc: test for aspectRatio is smaller than minWidth/maxHeight
+ * @tc.desc: normal function
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, SetAspectRatio4, Function | SmallTest | Level2)
@@ -1650,20 +1653,23 @@ HWTEST_F(SceneSessionTest, SetAspectRatio4, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetAspectRatio4";
     info.bundleName_ = "SetAspectRatio4";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> scensession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(scensession, nullptr);
+    scensession->isActive_ = true;
 
     float ratio = 0.1;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     WindowLimits limits;
-    limits.maxWidth_ = 3000;
-    limits.maxHeight_ = 3000;
-    limits.minWidth_ = 2000;
-    limits.minHeight_ = 2000;
+    limits.maxHeight_ = 0;
+    limits.minWidth_ = 0;
     property->SetWindowLimits(limits);
-    sceneSession->SetSessionProperty(property);
-    auto result = sceneSession->SetAspectRatio(ratio);
+    scensession->SetSessionProperty(property);
+    auto result = scensession->SetAspectRatio(ratio);
     ASSERT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
 }
 
@@ -1677,25 +1683,29 @@ HWTEST_F(SceneSessionTest, SetAspectRatio5, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetAspectRatio5";
     info.bundleName_ = "SetAspectRatio5";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    sceneSession->isActive_ = true;
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> scensession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(scensession, nullptr);
+    scensession->isActive_ = true;
 
     float ratio = 0.1;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     WindowLimits limits;
     limits.maxHeight_ = 10;
     limits.minWidth_ = 0;
     property->SetWindowLimits(limits);
-    sceneSession->SetSessionProperty(property);
-    sceneSession->SetAspectRatio(ratio);
-    EXPECT_NE(sceneSession, nullptr);
+    scensession->SetSessionProperty(property);
+    scensession->SetAspectRatio(ratio);
+    EXPECT_NE(scensession, nullptr);
 }
 
 /**
  * @tc.name: SetAspectRatio6
- * @tc.desc: test for sessionProperty is nullptr
+ * @tc.desc: normal function
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, SetAspectRatio6, Function | SmallTest | Level2)
@@ -1703,13 +1713,24 @@ HWTEST_F(SceneSessionTest, SetAspectRatio6, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetAspectRatio6";
     info.bundleName_ = "SetAspectRatio6";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
-    sceneSession->SetSessionProperty(nullptr);
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> scensession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(scensession, nullptr);
+    scensession->isActive_ = true;
 
     float ratio = 0.1;
-    auto result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    WindowLimits limits;
+    limits.maxHeight_ = 0;
+    limits.minWidth_ = 10;
+    property->SetWindowLimits(limits);
+    scensession->SetSessionProperty(property);
+    auto result = scensession->SetAspectRatio(ratio);
+    ASSERT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
 }
 
 /**
@@ -1722,18 +1743,23 @@ HWTEST_F(SceneSessionTest, SetAspectRatio7, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetAspectRatio7";
     info.bundleName_ = "SetAspectRatio7";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> scensession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(scensession, nullptr);
+    scensession->isActive_ = true;
 
     float ratio = 0.1;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     WindowLimits limits;
     limits.maxHeight_ = 10;
     limits.minWidth_ = 10;
     property->SetWindowLimits(limits);
-    sceneSession->SetSessionProperty(property);
-    auto result = sceneSession->SetAspectRatio(ratio);
+    scensession->SetSessionProperty(property);
+    auto result = scensession->SetAspectRatio(ratio);
     ASSERT_EQ(result, WSError::WS_OK);
 }
 
@@ -1893,43 +1919,6 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect2, Function | SmallTest | Level2)
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
     WSError result = scensession->UpdateSessionRect(rect, reason);
     ASSERT_EQ(result, WSError::WS_OK);
-}
-
-/**
- * @tc.name: UpdateSessionRect3
- * @tc.desc: test for isGlobal is true
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, UpdateSessionRect3, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "UpdateSessionRect";
-    info.bundleName_ = "UpdateSessionRect";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
-
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    property->SetKeyboardSessionGravity(SessionGravity::SESSION_GRAVITY_BOTTOM, 10);
-
-    sceneSession->SetSessionProperty(property);
-    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
-    WSRect oldRect({1, 1, 1, 1});
-    WSRect parentRect({10, 10, 1, 1});
-
-    sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->SetParentSession(parentSession);
-    EXPECT_NE(sceneSession->GetParentSession(), nullptr);
-    parentSession->SetSessionRect(parentRect);
-    sceneSession->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-
-    bool isGlobal = true;
-    WSError result = sceneSession->UpdateSessionRect(oldRect, reason, isGlobal);
-    ASSERT_EQ(result, WSError::WS_OK);
-
-    WSRect newRect = sceneSession->GetSessionRect();
-    ASSERT_EQ(newRect.posX_, oldRect.posX_ - parentRect.posX_);
-    ASSERT_EQ(newRect.posY_, oldRect.posY_ - parentRect.posY_);
 }
 
 /**

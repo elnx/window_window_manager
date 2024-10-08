@@ -418,6 +418,15 @@ struct DisplayPhysicalResolution {
 };
 
 /**
+ * @brief scrollable param
+ */
+struct ScrollableParam {
+    FoldDisplayMode foldDisplayMode_;
+    std::string velocityScale_;
+    std::string friction_;
+};
+
+/**
  * @brief displayRect
  */
 struct DMRect {

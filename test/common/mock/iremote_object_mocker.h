@@ -120,11 +120,6 @@ public:
         return 0;
     }
 
-    void SetRequestResult(int result)
-    {
-        sendRequestResult_ = result;
-    }
-
     int sendRequestResult_ = 0;
     int count_ = 0;
 };

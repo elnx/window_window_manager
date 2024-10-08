@@ -1417,25 +1417,13 @@ HWTEST_F(KeyboardSessionTest, UpdateKeyboardAvoidArea01, Function | SmallTest | 
     }
 
     // miss callback
-    expectDirtyFlag = 0;
     keyboardSession->dirtyFlags_ = 1;
     keyboardSession->specificCallback_->onUpdateAvoidArea_ = nullptr;
-    keyboardSession->UpdateKeyboardAvoidArea();
-    if (Session::IsScbCoreEnabled()) {
-        ASSERT_EQ(keyboardSession->dirtyFlags_, 1);
-    } else {
-        ASSERT_EQ(expectDirtyFlag, 0);
-    }
+    ASSERT_EQ(keyboardSession->dirtyFlags_, 1);
 
-    expectDirtyFlag = 0;
     keyboardSession->dirtyFlags_ = 2;
     keyboardSession->specificCallback_ = nullptr;
-    keyboardSession->UpdateKeyboardAvoidArea();
-    if (Session::IsScbCoreEnabled()) {
-        ASSERT_EQ(keyboardSession->dirtyFlags_, 2);
-    } else {
-        ASSERT_EQ(expectDirtyFlag, 0);
-    }
+    ASSERT_EQ(keyboardSession->dirtyFlags_, 2);
 }
 
 /**

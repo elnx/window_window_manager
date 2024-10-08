@@ -997,23 +997,6 @@ WSError WindowSessionImpl::UpdateWindowMode(WindowMode mode)
     return WSError::WS_OK;
 }
 
-float WindowSessionImpl::GetVirtualPixelRatio()
-{
-    float vpr = 1.0f;
-    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
-    if (display == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "display is null!");
-        return vpr;
-    }
-
-    sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is null!");
-        return vpr;
-    }
-    return GetVirtualPixelRatio(displayInfo);
-}
-
 float WindowSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
 {
     if (useUniqueDensity_) {
@@ -1885,15 +1868,6 @@ WMError WindowSessionImpl::SetSubWindowModal(bool isModal, ModalityType modality
     modalRet = isModal && modalityType == ModalityType::APPLICATION_MODALITY ?
         AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL) :
         RemoveWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
-    auto hostSession = GetHostSession();
-    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
-    SubWindowModalType subWindowModalType = SubWindowModalType::TYPE_NORMAL;
-    if (isModal) {
-        subWindowModalType = modalityType == ModalityType::WINDOW_MODALITY ?
-            SubWindowModalType::TYPE_WINDOW_MODALITY :
-            SubWindowModalType::TYPE_APPLICATION_MODALITY;
-    }
-    hostSession->OnSessionModalTypeChange(subWindowModalType);
     return modalRet;
 }
 

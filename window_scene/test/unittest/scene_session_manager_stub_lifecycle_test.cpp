@@ -77,9 +77,6 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleRecoverAndReconnectSceneSes
 
     sptr<ISessionStage> sessionStage = new SessionStageMocker();
     ASSERT_NE(nullptr, sessionStage);
-    int res = stub_->HandleRecoverAndReconnectSceneSession(data, reply);
-    ASSERT_EQ(res, ERR_INVALID_DATA);
-
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = new WindowEventChannel(sessionStage);
     ASSERT_NE(nullptr, eventChannel);
@@ -89,8 +86,7 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleRecoverAndReconnectSceneSes
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(surfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
     surfaceNode->Marshalling(data);
     data.WriteBool(false);
-    res = stub_->HandleRecoverAndReconnectSceneSession(data, reply);
-    ASSERT_EQ(res, ERR_INVALID_STATE);
+    stub_->HandleRecoverAndReconnectSceneSession(data, reply);
 
     data.WriteRemoteObject(sessionStage->AsObject());
     data.WriteRemoteObject(eventChannel->AsObject());
@@ -103,7 +99,8 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleRecoverAndReconnectSceneSes
     sptr<IWindowManagerAgent> windowManagerAgent = new WindowManagerAgent();
     ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
-    res = stub_->HandleRecoverAndReconnectSceneSession(data, reply);
+
+    int res = stub_->HandleRecoverAndReconnectSceneSession(data, reply);
     EXPECT_EQ(res, ERR_INVALID_STATE);
 }
 

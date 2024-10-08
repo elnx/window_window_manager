@@ -217,6 +217,7 @@ void DualDisplayFoldPolicy::TriggerScreenDisplayModeUpdate(FoldDisplayMode displ
         TLOGE(WmsLogTag::DMS, "TriggerScreenDisplayModeUpdate default screenSession is null");
         return;
     }
+    ScreenSessionManager::GetInstance().SwitchScrollParam(displayMode);
     switch (displayMode) {
         case FoldDisplayMode::SUB: {
             ChangeScreenDisplayModeInner(screenSession, SCREEN_ID_MAIN, SCREEN_ID_SUB);
