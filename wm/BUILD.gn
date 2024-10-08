@@ -169,6 +169,11 @@ ohos_static_library("libwm_static") {
     defines += [ "IMF_ENABLE" ]
   }
 
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    defines += [ "POWERMGR_WINDOW_MANAGER_ENABLE" ]
+  }
+
   part_name = "window_manager"
   subsystem_name = "window"
 }
@@ -305,6 +310,12 @@ ohos_shared_library("libwm") {
   innerapi_tags = [ "platformsdk" ]
   part_name = "window_manager"
   subsystem_name = "window"
+
+  if (defined(global_parts_info) &&
+      defined(global_parts_info.barrierfree_accessibility)) {
+    defines += [ "POWERMGR_WINDOW_MANAGER_ENABLE" ]
+  }
+
 }
 
 ## Build libwm_lite.so

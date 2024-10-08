@@ -24,16 +24,22 @@ WindowAccessibilityController::WindowAccessibilityController()
 
 void WindowAccessibilityController::SetAnchorAndScale(int32_t x, int32_t y, float scale)
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     SingletonContainer::Get<WindowAdapter>().SetAnchorAndScale(x, y, scale);
+#endif
 }
 
 void WindowAccessibilityController::SetAnchorOffset(int32_t deltaX, int32_t deltaY)
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     SingletonContainer::Get<WindowAdapter>().SetAnchorOffset(deltaX, deltaY);
+#endif
 }
 
 void WindowAccessibilityController::OffWindowZoom()
 {
+#ifdef POWERMGR_WINDOW_MANAGER_ENABLE
     SingletonContainer::Get<WindowAdapter>().OffWindowZoom();
+#endif
 }
 } // namespace OHOS::Rosen
