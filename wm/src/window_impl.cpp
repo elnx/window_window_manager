@@ -2174,6 +2174,9 @@ WMError WindowImpl::SetImmersiveModeEnabledState(bool enable)
 
 bool WindowImpl::GetImmersiveModeEnabledState() const
 {
+    if (!IsWindowValid()) {
+        return false;
+    }
     return enableImmersiveMode_;
 }
 
