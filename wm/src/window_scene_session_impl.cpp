@@ -1892,6 +1892,9 @@ WMError WindowSceneSessionImpl::SetTitleAndDockHoverShown(
 
 bool WindowSceneSessionImpl::IsLayoutFullScreen() const
 {
+    if (IsWindowSessionInvalid()) {
+        return WMError::false;
+    }
     WindowType winType = property_->GetWindowType();
     if (WindowHelper::IsMainWindow(winType)) {
         return (GetMode() == WindowMode::WINDOW_MODE_FULLSCREEN && isIgnoreSafeArea_);
@@ -1904,9 +1907,6 @@ bool WindowSceneSessionImpl::IsLayoutFullScreen() const
 
 SystemBarProperty WindowSceneSessionImpl::GetSystemBarPropertyByType(WindowType type) const
 {
-    if (IsWindowSessionInvalid()) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
     auto curProperties = property_->GetSystemBarProperty();
     return curProperties[type];
 }
@@ -2544,6 +2544,9 @@ WindowMode WindowSceneSessionImpl::GetMode() const
 
 bool WindowSceneSessionImpl::IsTransparent() const
 {
+    if (IsWindowSessionInvalid()) {
+        return false;
+    }
     WSColorParam backgroundColor;
     backgroundColor.value = GetBackgroundColor();
     WLOGFD("color: %{public}u, alpha: %{public}u", backgroundColor.value, backgroundColor.argb.alpha);
