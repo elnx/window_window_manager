@@ -35,6 +35,7 @@ namespace OHOS::Rosen {
 namespace {
 constexpr uint32_t NO_WATERFALL_DISPLAY_COMPRESSION_SIZE = 0;
 constexpr uint32_t DISPLAY_PHYSICAL_SIZE = 2;
+constexpr uint32_t SCROLLABLE_PARAM_SIZE = 2;
 enum XmlNodeElement {
     DPI = 0,
     SUB_DPI,
@@ -56,7 +57,8 @@ enum XmlNodeElement {
     EXTERNAL_SCREEN_DEFAULT_MODE,
     CAST_BUNDLE_NAME,
     CAST_ABILITY_NAME,
-    PHYSICAL_DISPLAY_RESOLUTION
+    PHYSICAL_DISPLAY_RESOLUTION,
+    SCROLLABLE_PARAM
 };
 }
 
@@ -66,6 +68,7 @@ std::map<std::string, std::string> ScreenSceneConfig::stringConfig_;
 std::map<std::string, std::vector<std::string>> ScreenSceneConfig::stringListConfig_;
 std::map<uint64_t, std::vector<DMRect>> ScreenSceneConfig::cutoutBoundaryRectMap_;
 std::vector<DisplayPhysicalResolution> ScreenSceneConfig::displayPhysicalResolution_;
+std::vector<ScrollableParam> ScreenSceneConfig::scrollableParam_;
 std::vector<DMRect> ScreenSceneConfig::subCutoutBoundaryRect_;
 bool ScreenSceneConfig::isWaterfallDisplay_ = false;
 bool ScreenSceneConfig::isScreenCompressionEnableInLandscape_ = false;
@@ -91,7 +94,8 @@ std::map<int32_t, std::string> ScreenSceneConfig::xmlNodeMap_ = {
     {EXTERNAL_SCREEN_DEFAULT_MODE, "externalScreenDefaultMode"},
     {CAST_BUNDLE_NAME, "castBundleName"},
     {CAST_ABILITY_NAME, "castAbilityName"},
-    {PHYSICAL_DISPLAY_RESOLUTION, "physicalDisplayResolution"}
+    {PHYSICAL_DISPLAY_RESOLUTION, "physicalDisplayResolution"},
+    {SCROLLABLE_PARAM, "scrollableParam"}
 };
 
 
@@ -198,6 +202,8 @@ void ScreenSceneConfig::ParseNodeConfig(const xmlNodePtr& currNode)
         ReadStringListConfigInfo(currNode, nodeName);
     } else if (xmlNodeMap_[PHYSICAL_DISPLAY_RESOLUTION] == nodeName) {
         ReadPhysicalDisplayConfigInfo(currNode);
+    } else if (xmlNodeMap_[SCROLLABLE_PARAM] == nodeName) {
+        ReadScrollableParam(currNode);
     } else {
         TLOGI(WmsLogTag::DMS, "xml config node name is not match, nodeName:%{public}s", nodeName.c_str());
     }
@@ -289,6 +295,54 @@ std::vector<DisplayPhysicalResolution> ScreenSceneConfig::GetAllDisplayPhysicalC
     return displayPhysicalResolution_;
 }
 
+void ScreenSceneConfig::ReadScrollableParam(const xmlNodePtr& currNode)
+{
+    xmlChar* displayMode = xmlGetProp(currNode, reinterpret_cast<const xmlChar*>("displayMode"));
+    if (displayMode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[SsConfig] read xml node error: nodeName:(%{public}s)", currNode->name);
+        return;
+    }
+    xmlChar* displayModeContext = xmlNodeGetContent(currNode);
+    if (displayModeContext == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[SsConfig] read xml nodeName:(%{public}s) context null", currNode->name);
+        xmlFree(displayMode);
+        return;
+    }
+    std::string scrollableParamStr = reinterpret_cast<const char*>(displayModeContext);
+    if (scrollableParamStr.empty()) {
+        xmlFree(displayModeContext);
+        xmlFree(displayMode);
+        return;
+    }
+    auto scrollableParamArray = Split(scrollableParamStr, ":");
+    if (scrollableParamArray.size() != SCROLLABLE_PARAM_SIZE) {
+        xmlFree(displayModeContext);
+        xmlFree(displayMode);
+        return;
+    }
+    ScrollableParam scrollableParam;
+    if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_FULL"))) {
+        scrollableParam.foldDisplayMode_ = FoldDisplayMode::FULL;
+    } else if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_MAIN"))) {
+        scrollableParam.foldDisplayMode_ = FoldDisplayMode::MAIN;
+    } else if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_SUB"))) {
+        scrollableParam.foldDisplayMode_ = FoldDisplayMode::SUB;
+    } else if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_COORDINATION"))) {
+        scrollableParam.foldDisplayMode_ = FoldDisplayMode::COORDINATION;
+    } else {
+        scrollableParam.foldDisplayMode_ = FoldDisplayMode::UNKNOWN;
+    }
+    scrollableParam.velocityScale_ = scrollableParamArray[0];
+    scrollableParam.friction_ = scrollableParamArray[1];
+    scrollableParam_.emplace_back(scrollableParam);
+    xmlFree(displayModeContext);
+    xmlFree(displayMode);
+}
+
+std::vector<ScrollableParam> ScreenSceneConfig::GetAllScrollableParam()
+{
+    return scrollableParam_;
+}
 void ScreenSceneConfig::ReadEnableConfigInfo(const xmlNodePtr& currNode)
 {
     xmlChar* enable = xmlGetProp(currNode, reinterpret_cast<const xmlChar*>("enable"));

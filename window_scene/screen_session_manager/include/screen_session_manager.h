@@ -44,6 +44,9 @@ DECLARE_SYSTEM_ABILITY(ScreenSessionManager)
 WM_DECLARE_SINGLE_INSTANCE_BASE(ScreenSessionManager)
 
 public:
+    std::map<FoldDisplayMode, std::string> scrollFrictionParam;
+    std::map<FoldDisplayMode, std::string> scrollVelocityScaleParam;
+
     sptr<ScreenSession> GetScreenSession(ScreenId screenId) const;
     sptr<ScreenSession> GetDefaultScreenSession();
     std::vector<ScreenId> GetAllScreenIds();
@@ -291,6 +294,7 @@ public:
     void NotifyCastWhenScreenConnectChange(bool isConnected);
     void MultiScreenModeChange(const std::string& mainScreenId, const std::string& secondaryScreenId,
         const std::string& secondaryScreenMode);
+    void SwitchScrollParam(FoldDisplayMode displayMode);
     void OnScreenChange(ScreenId screenId, ScreenEvent screenEvent);
     void SetCoordinationFlag(bool isCoordinationFlag);
     DMError SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,
@@ -314,6 +318,7 @@ private:
     void OnStart() override;
     void Init();
     void LoadScreenSceneXml();
+    void LoadScrollableParam();
     void ConfigureScreenScene();
     void ConfigureDpi();
     void ConfigureCastParams();

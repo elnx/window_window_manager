@@ -5626,6 +5626,14 @@ void ScreenSessionManager::MultiScreenModeChange(ScreenId mainScreenId, ScreenId
     }
 }
 
+void ScreenSessionManager::SwitchScrollParam(FoldDisplayMode displayMode)
+{
+    system::SetParameter("persist.scrollable.velocityScale", scrollVelocityScaleParam.count(displayMode) != 0 ?
+        ScreenSessionManager::scrollVelocityScaleParam[displayMode] : "0");
+    system::SetParameter("persist.scrollable.friction", scrollFrictionParam.count(displayMode) != 0 ?
+        ScreenSessionManager::scrollFrictionParam[displayMode] : "0");
+}
+
 void ScreenSessionManager::MultiScreenModeChange(const std::string& firstScreenIdStr,
     const std::string& secondaryScreenIdStr, const std::string& secondaryChandeMode)
 {
