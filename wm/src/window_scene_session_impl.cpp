@@ -2019,7 +2019,6 @@ WMError WindowSceneSessionImpl::SetFullScreen(bool status)
         "winId:%{public}u %{public}s status:%{public}d",
         GetWindowId(), GetWindowName().c_str(), static_cast<int32_t>(status));
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (WindowHelper::IsSystemWindow(GetType())) {
@@ -2985,7 +2984,6 @@ WMError WindowSceneSessionImpl::SetBackdropBlurStyle(WindowBlurStyle blurStyle)
 WMError WindowSceneSessionImpl::SetPrivacyMode(bool isPrivacyMode)
 {
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::DEFAULT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     WLOGFD("id : %{public}u, %{public}u", GetWindowId(), isPrivacyMode);
@@ -2996,7 +2994,6 @@ WMError WindowSceneSessionImpl::SetPrivacyMode(bool isPrivacyMode)
 bool WindowSceneSessionImpl::IsPrivacyMode() const
 {
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::DEFAULT, "session is invalid");
         return false;
     }
     return property_->GetPrivacyMode();

@@ -778,7 +778,6 @@ bool WindowImpl::IsSupportWideGamut()
 void WindowImpl::SetColorSpace(ColorSpace colorSpace)
 {
     if (!IsWindowValid() || surfaceNode_ == nullptr) {
-        WLOGFE("invalid window");
         return;
     }
     auto surfaceGamut = GetSurfaceGamutFromColorSpace(colorSpace);
@@ -788,7 +787,6 @@ void WindowImpl::SetColorSpace(ColorSpace colorSpace)
 ColorSpace WindowImpl::GetColorSpace()
 {
     if (!IsWindowValid() || surfaceNode_ == nullptr) {
-        WLOGFE("invalid window");
         return ColorSpace::COLOR_SPACE_DEFAULT;;
     }
     auto surfaceGamut = surfaceNode_->GetColorSpace();
@@ -798,7 +796,6 @@ ColorSpace WindowImpl::GetColorSpace()
 std::shared_ptr<Media::PixelMap> WindowImpl::Snapshot()
 {
     if (!IsWindowValid()) {
-        WLOGFE("invalid window");
         return nullptr;
     }
     std::shared_ptr<SurfaceCaptureFuture> callback = std::make_shared<SurfaceCaptureFuture>();
@@ -2037,7 +2034,6 @@ void WindowImpl::SetSystemPrivacyMode(bool isSystemPrivacyMode)
 WMError WindowImpl::SetSnapshotSkip(bool isSkip)
 {
     if (!IsWindowValid()) {
-        WLOGFE("invalid window");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
@@ -4010,7 +4006,6 @@ bool WindowImpl::IsLayoutFullScreen() const
 bool WindowImpl::IsFullScreen() const
 {
     if (!IsWindowValid()) {
-        TLOGE(WmsLogTag::DEFAULT, "window is invalid");
         return;
     }
     auto statusProperty = GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
