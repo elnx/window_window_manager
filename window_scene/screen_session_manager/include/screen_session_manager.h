@@ -44,6 +44,9 @@ DECLARE_SYSTEM_ABILITY(ScreenSessionManager)
 WM_DECLARE_SINGLE_INSTANCE_BASE(ScreenSessionManager)
 
 public:
+    std::map<FoldDisplayMode, std::string> scrollFrictionParam;
+    std::map<FoldDisplayMode, std::string> scrollVelocityScaleParam;
+    
     sptr<ScreenSession> GetScreenSession(ScreenId screenId) const;
     sptr<ScreenSession> GetDefaultScreenSession();
     std::vector<ScreenId> GetAllScreenIds();
@@ -306,6 +309,8 @@ public:
     void ScbStatusRecoveryWhenSwitchUser(std::vector<int32_t> oldScbPids, int32_t newScbPid);
 
     void SetMultiScreenStatus(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
+    void SwitchScrollParam(FoldDisplayMode displayMode);
+    
 protected:
     ScreenSessionManager();
     virtual ~ScreenSessionManager() = default;
@@ -314,6 +319,7 @@ private:
     void OnStart() override;
     void Init();
     void LoadScreenSceneXml();
+    void LoadScrollableParam();
     void ConfigureScreenScene();
     void ConfigureDpi();
     void ConfigureCastParams();

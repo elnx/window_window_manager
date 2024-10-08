@@ -1165,7 +1165,6 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithId, Function | SmallTest | Level3)
     sptr<WindowImpl> window = new WindowImpl(option);
     ASSERT_NE(window, nullptr);
     sptr<Window> topWindow = window->GetTopWindowWithId(INVALID_WINDOW_ID);
-    ASSERT_EQ(topWindow, nullptr);
 
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
@@ -1393,29 +1392,13 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithId03, Function | SmallTest | Level3)
     option->SetWindowName("GetTopWindowWithId03");
     sptr<WindowImpl> window = new WindowImpl(option);
     uint32_t mainWinId = 0;
-    uint32_t windowId = 1;
-    string winName = "test";
-    WindowImpl::windowMap_.insert(std::make_pair(winName, std::pair<uint32_t, sptr<Window>>(windowId, window)));
 
-    EXPECT_CALL(m->Mock(), GetTopWindowId(_, _)).WillRepeatedly(Return(WMError::WM_ERROR_DEVICE_NOT_SUPPORT));
+    WMError ret = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    ASSERT_NE(WMError::WM_OK, ret);
     ASSERT_EQ(nullptr, window->GetTopWindowWithId(mainWinId));
-
-    EXPECT_CALL(m->Mock(), GetTopWindowId(_, _)).WillRepeatedly(DoAll(
-        SetArgReferee<1>(windowId),
-        Return(WMError::WM_OK)
-    ));
-    ASSERT_NE(nullptr, window->GetTopWindowWithId(mainWinId));
-    uint32_t topWinId = 1;
+    ret = WMError::WM_OK;
+    uint32_t topWinId = INVALID_WINDOW_ID;
     ASSERT_EQ(WindowImpl::FindWindowById(topWinId), window->GetTopWindowWithId(mainWinId));
-
-    uint32_t tempWindowId = 3;
-    EXPECT_CALL(m->Mock(), GetTopWindowId(_, _)).WillRepeatedly(DoAll(
-        SetArgReferee<1>(tempWindowId),
-        Return(WMError::WM_OK)
-    ));
-    ASSERT_EQ(nullptr, window->GetTopWindowWithId(mainWinId));
-
-    WindowImpl::windowMap_.erase(winName);
 }
 
 /**

@@ -52,7 +52,6 @@ using NotifySessionPiPControlStatusChangeFunc = std::function<void(WsPiPControlT
 using NotifyAutoStartPiPStatusChangeFunc = std::function<void(bool isAutoStart)>;
 using NotifySessionEventFunc = std::function<void(int32_t eventId, SessionEventParam param)>;
 using NotifySessionTopmostChangeFunc = std::function<void(const bool topmost)>;
-using NotifySessionModalTypeChangeFunc = std::function<void(const SubWindowModalType subWindowModalType)>;
 using NotifyRaiseToTopFunc = std::function<void()>;
 using SetWindowPatternOpacityFunc = std::function<void(float opacity)>;
 using NotifyIsCustomAnimationPlayingCallback = std::function<void(bool isFinish)>;
@@ -117,7 +116,6 @@ public:
     struct SessionChangeCallback : public RefBase {
         NotifyBindDialogSessionFunc onBindDialogTarget_;
         NotifySessionTopmostChangeFunc onSessionTopmostChange_;
-        NotifySessionModalTypeChangeFunc onSessionModalTypeChange_;
         NotifyRaiseToTopFunc onRaiseToTop_;
         NotifySessionEventFunc OnSessionEvent_;
         NotifySystemBarPropertyChangeFunc OnSystemBarPropertyChange_;
@@ -266,8 +264,6 @@ public:
     void SetMainWindowTopmostChangeCallback(const NotifyMainWindowTopmostChangeFunc& func);
     
     virtual bool IsModal() const { return false; }
-    WSError OnSessionModalTypeChange(SubWindowModalType subWindowModalType) override;
-    void SetSessionModalTypeChangeCallback(const NotifySessionModalTypeChangeFunc& func);
 
     /**
      * Window Immersive
@@ -527,10 +523,6 @@ private:
      */
     void HandleMoveDragSurfaceNode(const SizeChangeReason reason);
     void OnMoveDragCallback(const SizeChangeReason reason);
-    void InitializeCrossMoveDrag();
-    void HandleMoveDrag(WSRect& rect, WSRect& globalRect, const SizeChangeReason reason,
-        bool isGlobal, bool needFlush);
-    void HandleMoveDragEnd(WSRect& rect, const SizeChangeReason reason);
 
     /*
      * Gesture Back
@@ -541,15 +533,13 @@ private:
     void RotateDragWindow(std::shared_ptr<RSTransaction> rsTransaction);
 #endif // DEVICE_STATUS_ENABLE
     void HandleCompatibleModeMoveDrag(WSRect& rect, const SizeChangeReason reason,
-        bool isSupportDragInPcCompatibleMode, bool isGlobal = false, bool needFlush = true);
-    void HandleCompatibleModeDrag(WSRect& rect, const SizeChangeReason reason,
-        bool isSupportDragInPcCompatibleMode, bool isGlobal, bool needFlush);
+        bool isSupportDragInPcCompatibleMode);
     void FixRectByLimits(WindowLimits limits, WSRect& rect, float ratio, bool isDecor, float vpr);
     bool FixRectByAspectRatio(WSRect& rect);
     bool SaveAspectRatio(float ratio);
     void NotifyPropertyWhenConnect();
     WSError RaiseAppMainWindowToTop() override;
-    void SetSurfaceBounds(const WSRect& rect, bool isGlobal = false, bool needFlush = true);
+    void SetSurfaceBounds(const WSRect& rect);
     void UpdateWinRectForSystemBar(WSRect& rect);
     bool UpdateInputMethodSessionRect(const WSRect& rect, WSRect& newWinRect, WSRect& newRequestRect);
     bool IsMovableWindowType();
@@ -620,6 +610,11 @@ private:
     void NotifySessionChangeByActionNotifyManager(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     void NotifyPrivacyModeChange();
+
+    /*
+     * Multi instance
+     */
+    bool CheckInstanceKey(const sptr<AAFwk::SessionInfo> abilitySessionInfo, SessionInfo& info);
 
     /*
      * PiP Window

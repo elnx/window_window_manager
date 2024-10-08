@@ -14,9 +14,12 @@
  */
 
 #include <gtest/gtest.h>
+#include <parameter.h>
+#include <parameters.h>
 
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "display_manager_agent_default.h"
+#include "dm_common.h"
 #include "iconsumer_surface.h"
 #include "connection/screen_cast_connection.h"
 #include "screen_scene_config.h"
@@ -426,110 +429,6 @@ HWTEST_F(ScreenSessionManagerTest, SuspendBegin, Function | SmallTest | Level3)
 
     reason = PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_FAIL_SCREEN_OFF;
     ASSERT_EQ(true, ssm_->SuspendBegin(reason));
-
-    EXPECT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(screenId));
-    EXPECT_EQ(DMError::DM_OK, ssm_->UnregisterDisplayManagerAgent(displayManagerAgent, type));
-}
-
-/**
- * @tc.name: GetInternalScreenId
- * @tc.desc: GetInternalScreenId test
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, GetInternalScreenId, Function | SmallTest | Level3)
-{
-    ASSERT_EQ(SCREEN_ID_INVALID, ssm_->GetInternalScreenId());
-
-    ScreenSessionConfig config;
-    sptr<ScreenSession> session = new ScreenSession(config,
-        ScreenSessionReason::CREATE_SESSION_FOR_REAL);
-    session->SetIsInternal(true);
-    ScreenId id = 0;
-    ssm_->screenSessionMap_.insert(std::make_pair(id, session));
-    ASSERT_EQ(0, ssm_->GetInternalScreenId());
-
-    ssm_->screenSessionMap_.erase(0);
-}
-
-/**
- * @tc.name: SetScreenPowerById01
- * @tc.desc: SetScreenPowerById test POWER_ON
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, SetScreenPowerById01, Function | SmallTest | Level3)
-{
-    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
-    EXPECT_NE(displayManagerAgent, nullptr);
-
-    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER;
-    EXPECT_EQ(DMError::DM_OK, ssm_->RegisterDisplayManagerAgent(displayManagerAgent, type));
-
-    VirtualScreenOption virtualOption;
-    virtualOption.name_ = "createVirtualOption";
-    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
-    if (screenId != VIRTUAL_SCREEN_ID) {
-        ASSERT_TRUE(screenId != VIRTUAL_SCREEN_ID);
-    }
-
-    PowerStateChangeReason reason = PowerStateChangeReason::STATE_CHANGE_REASON_POWER_KEY;
-    ScreenPowerState state = ScreenPowerState::POWER_ON;
-    ASSERT_EQ(true, ssm_->SetScreenPowerById(screenId, state, reason));
-
-    EXPECT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(screenId));
-    EXPECT_EQ(DMError::DM_OK, ssm_->UnregisterDisplayManagerAgent(displayManagerAgent, type));
-}
-
-/**
- * @tc.name: SetScreenPowerById02
- * @tc.desc: SetScreenPowerById test POWER_OFF
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, SetScreenPowerById02, Function | SmallTest | Level3)
-{
-    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
-    EXPECT_NE(displayManagerAgent, nullptr);
-
-    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER;
-    EXPECT_EQ(DMError::DM_OK, ssm_->RegisterDisplayManagerAgent(displayManagerAgent, type));
-
-    VirtualScreenOption virtualOption;
-    virtualOption.name_ = "createVirtualOption";
-    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
-    if (screenId != VIRTUAL_SCREEN_ID) {
-        ASSERT_TRUE(screenId != VIRTUAL_SCREEN_ID);
-    }
-
-    PowerStateChangeReason reason = PowerStateChangeReason::STATE_CHANGE_REASON_POWER_KEY;
-    ScreenPowerState state = ScreenPowerState::POWER_OFF;
-    ASSERT_EQ(true, ssm_->SetScreenPowerById(screenId, state, reason));
-
-    EXPECT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(screenId));
-    EXPECT_EQ(DMError::DM_OK, ssm_->UnregisterDisplayManagerAgent(displayManagerAgent, type));
-}
-
-/**
- * @tc.name: SetScreenPowerById03
- * @tc.desc: SetScreenPowerById test INVALID_STATE
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionManagerTest, SetScreenPowerById03, Function | SmallTest | Level3)
-{
-    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
-    EXPECT_NE(displayManagerAgent, nullptr);
-
-    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER;
-    EXPECT_EQ(DMError::DM_OK, ssm_->RegisterDisplayManagerAgent(displayManagerAgent, type));
-
-    VirtualScreenOption virtualOption;
-    virtualOption.name_ = "createVirtualOption";
-    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
-    if (screenId != VIRTUAL_SCREEN_ID) {
-        ASSERT_TRUE(screenId != VIRTUAL_SCREEN_ID);
-    }
-
-    PowerStateChangeReason reason = PowerStateChangeReason::STATE_CHANGE_REASON_POWER_KEY;
-    ScreenPowerState state = ScreenPowerState::INVALID_STATE;
-    ASSERT_EQ(false, ssm_->SetScreenPowerById(screenId, state, reason));
 
     EXPECT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(screenId));
     EXPECT_EQ(DMError::DM_OK, ssm_->UnregisterDisplayManagerAgent(displayManagerAgent, type));
@@ -1388,6 +1287,18 @@ HWTEST_F(ScreenSessionManagerTest, LoadScreenSceneXml, Function | SmallTest | Le
     auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
     ssm_->LoadScreenSceneXml();
     ASSERT_EQ(ssm_->SetScreenActiveMode(screenId, 0), DMError::DM_OK);
+}
+
+/**
+ * @tc.name: LoadScrollableParam
+ * @tc.desc: LoadScrollableParam virtual screen
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, LoadScrollableParam, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ssm_->LoadScreenSceneXml();
 }
 
 /**
@@ -2513,6 +2424,101 @@ HWTEST_F(ScreenSessionManagerTest, ReportFoldStatusToScb, Function | SmallTest |
     std::vector<std::string> screenFoldInfo {std::to_string(static_cast<int32_t>(currentStatus)),
         std::to_string(static_cast<int32_t>(nextStatus)), std::to_string(duration), std::to_string(postureAngle)};
     ssm->ReportFoldStatusToScb(screenFoldInfo);
+}
+
+/**
+ * @tc.name: SwitchScrollParam01
+ * @tc.desc: SwitchScrollParam test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SwitchScrollParam01, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ssm->scrollVelocityScaleParam = {
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::UNKNOWN, "1.0"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::MAIN, "1.1"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::FULL, "1.2"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::SUB, "1.3")
+    };
+    ssm->scrollFrictionParam = {
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::UNKNOWN, "1.0"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::MAIN, "2.0"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::FULL, "3.0"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::SUB, "4.0"),
+    };
+    std::string ret1, ret2;
+    vector<FoldDisplayMode> displayModeAll = {
+        FoldDisplayMode::UNKNOWN, FoldDisplayMode::MAIN, FoldDisplayMode::FULL, FoldDisplayMode::SUB};
+    for (FoldDisplayMode displayMode : displayModeAll) {
+        ssm->SwitchScrollParam(displayMode);
+        ret1 = system::GetParameter("persist.scrollable.velocityScale", "0");
+        ret2 = system::GetParameter("persist.scrollable.friction", "0");
+        EXPECT_EQ(ret1, ssm->scrollVelocityScaleParam[displayMode]);
+        EXPECT_EQ(ret2, ssm->scrollFrictionParam[displayMode]);
+    }
+}
+
+/**
+ * @tc.name: SwitchScrollParam02
+ * @tc.desc: SwitchScrollParam test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SwitchScrollParam02, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ssm->scrollVelocityScaleParam = {
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::UNKNOWN, "1.0"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::MAIN, "1.1"),
+    };
+    ssm->scrollFrictionParam = {
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::FULL, "3.0"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::SUB, "4.0"),
+    };
+    std::string ret1, ret2;
+    vector<FoldDisplayMode> displayModeAll = {
+        FoldDisplayMode::UNKNOWN, FoldDisplayMode::MAIN, FoldDisplayMode::FULL, FoldDisplayMode::SUB};
+    for (FoldDisplayMode displayMode : displayModeAll) {
+        ssm->SwitchScrollParam(displayMode);
+        if (ssm->scrollVelocityScaleParam.count(displayMode) != 0) {
+            ret1 = system::GetParameter("persist.scrollable.velocityScale", "0");
+            EXPECT_EQ(ret1, ssm->scrollVelocityScaleParam[displayMode]);
+        }
+        if (ssm->scrollFrictionParam.count(displayMode) != 0) {
+            ret2 = system::GetParameter("persist.scrollable.friction", "0");
+            EXPECT_EQ(ret2, ssm->scrollFrictionParam[displayMode]);
+        }
+    }
+}
+
+/**
+ * @tc.name: SwitchScrollParam03
+ * @tc.desc: SwitchScrollParam test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SwitchScrollParam03, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    ssm->scrollVelocityScaleParam = {
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::UNKNOWN, "aa"),
+        pair<FoldDisplayMode, std::string>(FoldDisplayMode::MAIN, "!!"),
+    };
+    std::string ret1, ret2;
+    vector<FoldDisplayMode> displayModeAll = {
+        FoldDisplayMode::UNKNOWN, FoldDisplayMode::MAIN, FoldDisplayMode::FULL, FoldDisplayMode::SUB};
+    for (FoldDisplayMode displayMode : displayModeAll) {
+        ssm->SwitchScrollParam(displayMode);
+        if (ssm->scrollVelocityScaleParam.count(displayMode) != 0) {
+            ret1 = system::GetParameter("persist.scrollable.velocityScale", "0");
+            EXPECT_EQ(ret1, ssm->scrollVelocityScaleParam[displayMode]);
+        }
+        if (ssm->scrollFrictionParam.count(displayMode) != 0) {
+            ret2 = system::GetParameter("persist.scrollable.friction", "0");
+            EXPECT_EQ(ret2, ssm->scrollFrictionParam[displayMode]);
+        }
+    }
 }
 
 /**

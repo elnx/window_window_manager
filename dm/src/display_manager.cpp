@@ -771,11 +771,11 @@ void DisplayManager::AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemote
             return item.first == abilityToken && item.second == displayId;
     });
     if (iter != displayIdList_.end()) {
-        WLOGFI("abilityToken and display[%{public}" PRIu64"] has been added.", displayId);
+        WLOGFI("abilityToken and display has been added.");
     } else {
         displayIdList_.push_back(std::make_pair(abilityToken, displayId));
     }
-    ShowDisplayIdList(true);
+    ShowDisplayIdList();
 }
 
 void DisplayManager::RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken)
@@ -796,7 +796,7 @@ void DisplayManager::RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityTo
     if (iter != displayIdList_.end()) {
         displayIdList_.erase(iter);
     }
-    ShowDisplayIdList(true);
+    ShowDisplayIdList();
 }
 
 DisplayId DisplayManager::GetCallingAbilityDisplayId()
@@ -817,37 +817,26 @@ DisplayId DisplayManager::GetCallingAbilityDisplayId()
             break;
         }
     }
-    ShowDisplayIdList(false);
+    ShowDisplayIdList();
     return displayCount == 1 ? displayId : DISPLAY_ID_INVALID;
 }
 
-void DisplayManager::ShowDisplayIdList(bool isShowLog)
+void DisplayManager::ShowDisplayIdList()
 {
     std::ostringstream oss;
     oss << "current display id list:[";
     for (const auto &iter : displayIdList_) {
         oss << iter.second << ",";
     }
-    if (isShowLog) {
-        WLOGFD("%{public}s]", oss.str().c_str());
-    } else {
-        WLOGFI("%{public}s]", oss.str().c_str());
-    }
+    WLOGFD("%{public}s", oss.str().c_str());
 }
 
 sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi)
 {
     if (isFromNapi) {
-        sptr<Display> display = nullptr;
         DisplayId displayId = GetCallingAbilityDisplayId();
         if (displayId != DISPLAY_ID_INVALID) {
-            WLOGFI("displayId:%{public}" PRIu64, displayId);
-            display = pImpl_->GetDisplayById(displayId);
-        }
-        if (display != nullptr) {
-            return display;
-        } else {
-            WLOGFI("get displayId:%{public}" PRIu64" info nullptr.", displayId);
+            return pImpl_->GetDisplayById(displayId);
         }
     }
     return pImpl_->GetDefaultDisplaySync();
