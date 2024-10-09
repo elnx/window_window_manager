@@ -143,6 +143,7 @@ ScreenSessionManager::ScreenSessionManager()
         HandleFoldScreenPowerInit();
     }
     WatchParameter(BOOTEVENT_BOOT_COMPLETED.c_str(), BootFinishedCallback, this);
+    LoadScrollableParam();
 }
 
 void ScreenSessionManager::HandleFoldScreenPowerInit()
@@ -352,6 +353,15 @@ void ScreenSessionManager::LoadScreenSceneXml()
     if (ScreenSceneConfig::LoadConfigXml()) {
         ScreenSceneConfig::DumpConfig();
         ConfigureScreenScene();
+    }
+}
+
+void ScreenSessionManager::LoadScrollableParam()
+{
+    std::vector<ScrollableParam> scrollableParam = ScreenSceneConfig::GetAllScrollableParam();
+    for (const auto &scrollParamItem : scrollableParam) {
+        scrollVelocityScaleParam.insert({scrollParamItem.foldDisplayMode_, scrollParamItem.velocityScale_});
+        scrollFrictionParam.insert({scrollParamItem.foldDisplayMode_, scrollParamItem.friction_});
     }
 }
 
