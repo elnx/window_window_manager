@@ -26,7 +26,8 @@ namespace OHOS::Rosen {
 class SingleDisplayFoldPolicy : public FoldScreenPolicy {
 public:
     SingleDisplayFoldPolicy(std::recursive_mutex& displayInfoMutex,
-        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler);
+        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler,
+        std::shared_ptr<TaskScheduler> taskScheduler = nullptr);
     ~SingleDisplayFoldPolicy() = default;
     void ChangeScreenDisplayMode(FoldDisplayMode displayMode) override;
     void SendSensorResult(FoldStatus foldStatus) override;
@@ -51,6 +52,7 @@ private:
     void SetdisplayModeChangeStatus(bool status) override;
     std::recursive_mutex& displayInfoMutex_;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
+    std::shared_ptr<TaskScheduler> taskScheduler;
 };
 } // namespace OHOS::Rosen
 #endif //OHOS_ROSEN_WINDOW_SCENE_SINGLE_DISPLAY_FOLD_POLICY_H

@@ -27,8 +27,9 @@
 
 namespace OHOS::Rosen {
 FoldScreenController::FoldScreenController(std::recursive_mutex& displayInfoMutex,
-    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler)
-    : displayInfoMutex_(displayInfoMutex), screenPowerTaskScheduler_(screenPowerTaskScheduler)
+    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler, std::shared_ptr<TaskScheduler> taskScheduler)
+    : displayInfoMutex_(displayInfoMutex), screenPowerTaskScheduler_(screenPowerTaskScheduler),
+    taskScheduler_(taskScheduler)
 {
     if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
         foldScreenPolicy_ = GetFoldScreenPolicy(DisplayDeviceType::DOUBLE_DISPLAY_DEVICE);
@@ -64,7 +65,7 @@ sptr<FoldScreenPolicy> FoldScreenController::GetFoldScreenPolicy(DisplayDeviceTy
     sptr<FoldScreenPolicy> tempPolicy = nullptr;
     switch (productType) {
         case DisplayDeviceType::SINGLE_DISPLAY_DEVICE: {
-            tempPolicy = new SingleDisplayFoldPolicy(displayInfoMutex_, screenPowerTaskScheduler_);
+            tempPolicy = new SingleDisplayFoldPolicy(displayInfoMutex_, screenPowerTaskScheduler_, taskScheduler_);
             break;
         }
         case DisplayDeviceType::DOUBLE_DISPLAY_DEVICE: {
