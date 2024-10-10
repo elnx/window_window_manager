@@ -14,8 +14,6 @@
  */
 
 #include <gtest/gtest.h>
-#include <parameter.h>
-#include <parameters.h>
 
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "display_manager_agent_default.h"
