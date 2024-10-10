@@ -153,6 +153,10 @@ ohos_shared_library("scene_session") {
   if (build_variant == "user") {
     defines += [ "IS_RELEASE_VERSION" ]
   }
+
+  if (ability_runtime_pixelMap) {
+    defines += [ "SUPPORT_PIXELMAP" ]
+  }
 }
 
 ohos_shared_library("screen_session") {
