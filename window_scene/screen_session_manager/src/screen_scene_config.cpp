@@ -68,7 +68,7 @@ std::map<std::string, std::string> ScreenSceneConfig::stringConfig_;
 std::map<std::string, std::vector<std::string>> ScreenSceneConfig::stringListConfig_;
 std::map<uint64_t, std::vector<DMRect>> ScreenSceneConfig::cutoutBoundaryRectMap_;
 std::vector<DisplayPhysicalResolution> ScreenSceneConfig::displayPhysicalResolution_;
-std::vector<ScrollableParam> ScreenSceneConfig::scrollableParam_;
+std::map<FoldDisplayMode, ScrollableParam> ScreenSceneConfig::scrollableParams_;
 std::vector<DMRect> ScreenSceneConfig::subCutoutBoundaryRect_;
 bool ScreenSceneConfig::isWaterfallDisplay_ = false;
 bool ScreenSceneConfig::isScreenCompressionEnableInLandscape_ = false;
@@ -297,52 +297,54 @@ std::vector<DisplayPhysicalResolution> ScreenSceneConfig::GetAllDisplayPhysicalC
 
 void ScreenSceneConfig::ReadScrollableParam(const xmlNodePtr& currNode)
 {
-    xmlChar* displayMode = xmlGetProp(currNode, reinterpret_cast<const xmlChar*>("displayMode"));
-    if (displayMode == nullptr) {
+    xmlChar* displayModeXml = xmlGetProp(currNode, reinterpret_cast<const xmlChar*>("displayMode"));
+    if (displayModeXml == nullptr) {
         TLOGE(WmsLogTag::DMS, "[SsConfig] read xml node error: nodeName:(%{public}s)", currNode->name);
         return;
     }
     xmlChar* displayModeContext = xmlNodeGetContent(currNode);
     if (displayModeContext == nullptr) {
         TLOGE(WmsLogTag::DMS, "[SsConfig] read xml nodeName:(%{public}s) context null", currNode->name);
-        xmlFree(displayMode);
+        xmlFree(displayModeXml);
         return;
     }
     std::string scrollableParamStr = reinterpret_cast<const char*>(displayModeContext);
     if (scrollableParamStr.empty()) {
         xmlFree(displayModeContext);
-        xmlFree(displayMode);
+        xmlFree(displayModeXml);
         return;
     }
     auto scrollableParamArray = Split(scrollableParamStr, ":");
     if (scrollableParamArray.size() != SCROLLABLE_PARAM_SIZE) {
         xmlFree(displayModeContext);
-        xmlFree(displayMode);
+        xmlFree(displayModeXml);
         return;
     }
     ScrollableParam scrollableParam;
-    if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_FULL"))) {
-        scrollableParam.foldDisplayMode_ = FoldDisplayMode::FULL;
-    } else if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_MAIN"))) {
-        scrollableParam.foldDisplayMode_ = FoldDisplayMode::MAIN;
-    } else if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_SUB"))) {
-        scrollableParam.foldDisplayMode_ = FoldDisplayMode::SUB;
-    } else if (!xmlStrcmp(displayMode, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_COORDINATION"))) {
-        scrollableParam.foldDisplayMode_ = FoldDisplayMode::COORDINATION;
+    FoldDisplayMode foldDisplayMode;
+    if (!xmlStrcmp(displayModeXml, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_FULL"))) {
+        foldDisplayMode = FoldDisplayMode::FULL;
+    } else if (!xmlStrcmp(displayModeXml, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_MAIN"))) {
+        foldDisplayMode = FoldDisplayMode::MAIN;
+    } else if (!xmlStrcmp(displayModeXml, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_SUB"))) {
+        foldDisplayMode = FoldDisplayMode::SUB;
+    } else if (!xmlStrcmp(displayModeXml, reinterpret_cast<const xmlChar*>("FOLD_DISPLAY_MODE_COORDINATION"))) {
+        foldDisplayMode = FoldDisplayMode::COORDINATION;
     } else {
-        scrollableParam.foldDisplayMode_ = FoldDisplayMode::UNKNOWN;
+        foldDisplayMode = FoldDisplayMode::UNKNOWN;
     }
     scrollableParam.velocityScale_ = scrollableParamArray[0];
     scrollableParam.friction_ = scrollableParamArray[1];
-    scrollableParam_.emplace_back(scrollableParam);
+    scrollableParams_[foldDisplayMode] = scrollableParam;
     xmlFree(displayModeContext);
-    xmlFree(displayMode);
+    xmlFree(displayModeXml);
 }
 
-std::vector<ScrollableParam> ScreenSceneConfig::GetAllScrollableParam()
+std::map<FoldDisplayMode, ScrollableParam> ScreenSceneConfig::GetAllScrollableParam()
 {
-    return scrollableParam_;
+    return scrollableParams_;
 }
+
 void ScreenSceneConfig::ReadEnableConfigInfo(const xmlNodePtr& currNode)
 {
     xmlChar* enable = xmlGetProp(currNode, reinterpret_cast<const xmlChar*>("enable"));

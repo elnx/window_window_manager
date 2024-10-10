@@ -143,7 +143,6 @@ ScreenSessionManager::ScreenSessionManager()
         HandleFoldScreenPowerInit();
     }
     WatchParameter(BOOTEVENT_BOOT_COMPLETED.c_str(), BootFinishedCallback, this);
-    LoadScrollableParam();
 }
 
 void ScreenSessionManager::HandleFoldScreenPowerInit()
@@ -353,15 +352,6 @@ void ScreenSessionManager::LoadScreenSceneXml()
     if (ScreenSceneConfig::LoadConfigXml()) {
         ScreenSceneConfig::DumpConfig();
         ConfigureScreenScene();
-    }
-}
-
-void ScreenSessionManager::LoadScrollableParam()
-{
-    std::vector<ScrollableParam> scrollableParam = ScreenSceneConfig::GetAllScrollableParam();
-    for (const auto &scrollParamItem : scrollableParam) {
-        scrollVelocityScaleParam.insert({scrollParamItem.foldDisplayMode_, scrollParamItem.velocityScale_});
-        scrollFrictionParam.insert({scrollParamItem.foldDisplayMode_, scrollParamItem.friction_});
     }
 }
 
@@ -5638,11 +5628,12 @@ void ScreenSessionManager::MultiScreenModeChange(ScreenId mainScreenId, ScreenId
 
 void ScreenSessionManager::SwitchScrollParam(FoldDisplayMode displayMode)
 {
-    system::SetParameter("persist.scrollable.velocityScale", scrollVelocityScaleParam.count(displayMode) != 0 ?
-        ScreenSessionManager::scrollVelocityScaleParam[displayMode] : "0");
-    system::SetParameter("persist.scrollable.friction", scrollFrictionParam.count(displayMode) != 0 ?
-        ScreenSessionManager::scrollFrictionParam[displayMode] : "0");
-}
+    std::map<FoldDisplayMode, ScrollableParam> scrollableParams = ScreenSceneConfig::GetAllScrollableParam();
+    std::string srollVelocityScale = scrollableParams.count(displayMode) != 0 ?
+        scrollableParams[displayMode].velocityScale_ : "0";
+    std::string srollFriction = scrollableParams.count(displayMode) != 0 ? scrollableParams[displayMode].friction_ : "0";
+    system::SetParameter("persist.scrollable.velocityScale", srollVelocityScale);
+    system::SetParameter("persist.scrollable.friction", srollFriction);
 
 void ScreenSessionManager::MultiScreenModeChange(const std::string& firstScreenIdStr,
     const std::string& secondaryScreenIdStr, const std::string& secondaryChandeMode)

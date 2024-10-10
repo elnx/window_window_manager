@@ -44,9 +44,6 @@ DECLARE_SYSTEM_ABILITY(ScreenSessionManager)
 WM_DECLARE_SINGLE_INSTANCE_BASE(ScreenSessionManager)
 
 public:
-    std::map<FoldDisplayMode, std::string> scrollFrictionParam;
-    std::map<FoldDisplayMode, std::string> scrollVelocityScaleParam;
-
     sptr<ScreenSession> GetScreenSession(ScreenId screenId) const;
     sptr<ScreenSession> GetDefaultScreenSession();
     std::vector<ScreenId> GetAllScreenIds();
@@ -318,7 +315,6 @@ private:
     void OnStart() override;
     void Init();
     void LoadScreenSceneXml();
-    void LoadScrollableParam();
     void ConfigureScreenScene();
     void ConfigureDpi();
     void ConfigureCastParams();
