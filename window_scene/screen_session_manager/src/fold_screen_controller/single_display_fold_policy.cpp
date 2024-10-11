@@ -41,8 +41,9 @@ const std::string MAIN_TP_OFF = "1,1";
 } // namespace
 
 SingleDisplayFoldPolicy::SingleDisplayFoldPolicy(std::recursive_mutex& displayInfoMutex,
-    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler)
-    : displayInfoMutex_(displayInfoMutex), screenPowerTaskScheduler_(screenPowerTaskScheduler)
+    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler, std::shared_ptr<TaskScheduler> taskScheduler)
+    : displayInfoMutex_(displayInfoMutex), screenPowerTaskScheduler_(screenPowerTaskScheduler),
+    taskScheduler_(taskScheduler)
 {
     TLOGI(WmsLogTag::DMS, "SingleDisplayFoldPolicy created");
 
@@ -75,12 +76,20 @@ void SingleDisplayFoldPolicy::SetdisplayModeChangeStatus(bool status)
         displayModeChangeRunning_ = false;
         endTimePoint_ = std::chrono::steady_clock::now();
         if (lastCachedisplayMode_.load() != GetScreenDisplayMode()) {
-            TLOGI(WmsLogTag::DMS, "start change displaymode to lastest mode");
-            ChangeScreenDisplayMode(lastCachedisplayMode_.load());
+            auto updateDisplayModeTask = [=] {
+                TLOGI(WmsLogTag::DMS, "start change displaymode to lastest mode");
+                ChangeScreenDisplayMode(lastCachedisplayMode_.load());
+            };
+            if (taskScheduler_ == nullptr) {
+                TLOGE(WmsLogTag::DMS, "taskScheduler_ is null");
+                return;
+            }
+            taskScheduler_->PostAsyncTask(updateDisplayModeTask, "updateDisplayModeTask");
         }
     }
 }
 
+// this function is not allowed to run on thread OS_ScreenSessionManager_ScreenPower(screenPowerTaskScheduler_)
 void SingleDisplayFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode)
 {
     SetLastCacheDisplayMode(displayMode);

@@ -34,7 +34,8 @@ enum class DisplayDeviceType :uint32_t {
 class FoldScreenController : public RefBase {
 public:
     FoldScreenController(std::recursive_mutex& displayInfoMutex,
-        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler);
+        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler,
+        std::shared_ptr<TaskScheduler> taskScheduler = nullptr);
     virtual ~FoldScreenController();
 
     void BootAnimationFinishPowerInit();
@@ -65,6 +66,7 @@ private:
     sptr<SensorFoldStateManager> sensorFoldStateManager_;
     std::recursive_mutex& displayInfoMutex_;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
+    std::shared_ptr<TaskScheduler> taskScheduler_;
 };
 } // namespace OHOS::Rosen
 #endif //OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_CONTROLLER_H
