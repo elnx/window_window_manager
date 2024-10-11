@@ -52,7 +52,7 @@ private:
     void SetdisplayModeChangeStatus(bool status) override;
     std::recursive_mutex& displayInfoMutex_;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
-    std::shared_ptr<TaskScheduler> taskScheduler;
+    std::shared_ptr<TaskScheduler> taskScheduler_;
 };
 } // namespace OHOS::Rosen
 #endif //OHOS_ROSEN_WINDOW_SCENE_SINGLE_DISPLAY_FOLD_POLICY_H
