@@ -3584,9 +3584,6 @@ WMError SceneSessionManager::GetTopWindowId(uint32_t mainWinId, uint32_t& topWin
         postNow = !(mainSession->GetUIStateDirty());
     }
     auto mainEventRunner = AppExecFwk::EventRunner::GetMainEventRunner();
-    if (mainEventRunner == nullptr) {
-        return WMError::WM_ERROR_NULLPTR;
-    }
     if (postNow || (mainEventRunner && mainEventRunner->IsCurrentRunnerThread()) ||
         taskScheduler_->GetEventHandler()->GetEventRunner()->IsCurrentRunnerThread()) {
         return taskScheduler_->PostSyncTask(task, "GetTopWindowId");
