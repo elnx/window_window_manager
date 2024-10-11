@@ -35,7 +35,7 @@ class FoldScreenController : public RefBase {
 public:
     FoldScreenController(std::recursive_mutex& displayInfoMutex,
         std::shared_ptr<TaskScheduler> screenPowerTaskScheduler,
-        std::shared_ptr<TaskScheduler> taskScheduler);
+        std::shared_ptr<TaskScheduler> taskScheduler = nullptr);
     virtual ~FoldScreenController();
 
     void BootAnimationFinishPowerInit();
