@@ -953,7 +953,7 @@ void SceneSession::SetAutoStartPiPStatusChangeCallback(const NotifyAutoStartPiPS
     auto task = [weakThis = wptr(this), func] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_PIP, "session is null");
+            TLOGE(WmsLogTag::WMS_PIP, "session is null");
             return;
         }
         session->autoStartPiPStatusChangeFunc_ = func;
@@ -3843,7 +3843,7 @@ WSError SceneSession::SetAutoStartPiP(bool isAutoStart)
     auto task = [weakThis = wptr(this), isAutoStart] {
         auto session = weakThis.promote();
         if (!session || session->isTerminating_) {
-            TLOGNE(WmsLogTag::WMS_PIP, "session is null or is terminating");
+            TLOGE(WmsLogTag::WMS_PIP, "session is null or is terminating");
             return;
         }
         if (session->autoStartPiPStatusChangeFunc_) {

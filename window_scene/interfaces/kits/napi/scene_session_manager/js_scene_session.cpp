@@ -853,7 +853,7 @@ void JsSceneSession::ProcessAutoStartPiPStatusChangeRegister()
     NotifyAutoStartPiPStatusChangeFunc func = [weakThis = wptr(this)](bool isAutoStart) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_PIP, "jsSceneSession is null");
+            TLOGE(WmsLogTag::WMS_PIP, "jsSceneSession is null");
             return;
         }
         jsSceneSession->OnAutoStartPiPStatusChange(isAutoStart);
@@ -2356,12 +2356,12 @@ void JsSceneSession::OnAutoStartPiPStatusChange(bool isAutoStart)
     auto task = [weakThis = wptr(this), persistentId = persistentId_, isAutoStart, env = env_] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_PIP, "jsSceneSession id:%{public}d has been destroyed", persistentId);
+            TLOGE(WmsLogTag::WMS_PIP, "jsSceneSession id:%{public}d has been destroyed", persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_AUTO_START_PIP_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_PIP, "[NAPI]jsCallBack is nullptr");
+            TLOGE(WmsLogTag::WMS_PIP, "[NAPI]jsCallBack is nullptr");
             return;
         }
         napi_value isAutoStartValue = CreateJsValue(env, isAutoStart);
