@@ -43,7 +43,6 @@ namespace {
     constexpr uint32_t PIP_LOW_PRIORITY = 0;
     constexpr uint32_t PIP_HIGH_PRIORITY = 1;
     const std::string PIP_CONTENT_PATH = "/system/etc/window/resources/pip_content.abc";
-
     const std::string DESTROY_TIMEOUT_TASK = "PipDestroyTimeout";
     const int DEFAULT_ASPECT_RATIO[] = {16, 9};
 }
@@ -807,49 +806,6 @@ bool PictureInPictureController::IsPullPiPAndHandleNavigation()
     return false;
 }
 
-ErrCode PictureInPictureController::getSettingsAutoStartStatus(const std::string& key, std::string& value)
-{
-    if (remoteObj_ == nullptr) {
-        auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-        if (systemAbilityManager == nullptr) {
-            TLOGE(WmsLogTag::WMS_PIP, "failed to get registry");
-            return ERR_NO_INIT;
-        }
-        remoteObj_ = systemAbilityManager->GetSystemAbility(WINDOW_MANAGER_SERVICE_ID);
-    }
-    auto helper = DataShare::DataShareHelper::Creator(remoteObj_, setting_url_proxy_, SETTINGS_DATA_EXT_URI);
-    if (helper == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "create helper is nullptr");
-        return ERR_NO_INIT;
-    }
-    std::vector<std::string> columns = {SETTING_COLUMN_VALUE};
-    DataShare::DataSharePredicates predicates;
-    predicates.EqualTo(SETTING_COLUMN_KEYWORD, key);
-    Uri uri(setting_url_proxy_ + "&key=" + key);
-    auto resultSet = helper->Query(uri, predicates, columns);
-    if (resultSet == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "Query return nullptr");
-        return ERR_INVALID_OPERATION;
-    }
-    int32_t count;
-    resultSet->GetRowCount(count);
-    if (count == 0) {
-        TLOGE(WmsLogTag::WMS_PIP, "not found value, key=%{public}s, count=%{public}d", key.c_str(), count);
-        resultSet->Close();
-        return ERR_NAME_NOT_FOUND;
-    }
-    const int32_t INDEX = 0;
-    resultSet->GoToRow(INDEX);
-    int32_t ret = resultSet->GetString(INDEX, value);
-    if (ret != NativeRdb::E_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "resultSet->GetString return not ok, ret=%{public}d", ret);
-        resultSet->Close();
-        return ERR_INVALID_VALUE;
-    }
-    resultSet->Close();
-    return ERR_OK;
-}
-
 std::string PictureInPictureController::GetPiPNavigationId()
 {
     return (pipOption_ != nullptr && !IsTypeNodeEnabled()) ? pipOption_->GetNavigationId() : "";
@@ -863,55 +819,6 @@ napi_ref PictureInPictureController::GetCustomNodeController()
 napi_ref PictureInPictureController::GetTypeNode() const
 {
     return pipOption_ == nullptr ? nullptr : pipOption_->GetTypeNodeRef();
-}
-
-PictureInPictureController::PiPMainWindowListenerImpl::PiPMainWindowListenerImpl(const sptr<Window> window)
-{
-    mode_ = window ? window->GetMode() : WindowMode::WINDOW_MODE_UNDEFINED;
-    handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
-}
-
-void PictureInPictureController::PiPMainWindowListenerImpl::OnModeChange(WindowMode mode, bool hasDeco)
-{
-    TLOGI(WmsLogTag::WMS_PIP, "called");
-    if (mode == WindowMode::WINDOW_MODE_FULLSCREEN &&
-        (mode_ == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode_ == WindowMode::WINDOW_MODE_SPLIT_SECONDARY)) {
-        isValid_ = false;
-        DelayReset();
-    } else {
-        isValid_ = true;
-    }
-    mode_ = mode;
-}
-
-void PictureInPictureController::PiPMainWindowListenerImpl::DelayReset()
-{
-    TLOGI(WmsLogTag::WMS_PIP, "called");
-    if (handler_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_PIP, "task is not append to queue");
-        isValid_ = true;
-        return;
-    }
-    auto delayTask = [weakThis = wptr(this)]() {
-        auto listener = weakThis.promote();
-        if (!listener) {
-            TLOGE(WmsLogTag::WMS_PIP, "listener is nullptr");
-            return;
-        }
-        listener->isValid_ = true;
-        TLOGI(WmsLogTag::WMS_PIP, "reset to valid");
-    };
-    handler_->PostTask(delayTask, "wms:PiPMainWindowListenerImpl_DelayReset", DELAY_RESET);
-}
-
-WindowMode PictureInPictureController::PiPMainWindowListenerImpl::GetMode()
-{
-    return mode_;
-}
-
-bool PictureInPictureController::PiPMainWindowListenerImpl::IsValid()
-{
-    return isValid_;
 }
 } // namespace Rosen
 } // namespace OHOS

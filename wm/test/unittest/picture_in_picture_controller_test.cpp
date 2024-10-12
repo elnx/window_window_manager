@@ -509,68 +509,6 @@ HWTEST_F(PictureInPictureControllerTest, IsContentSizeChanged, Function | SmallT
 }
 
 /**
- * @tc.name: getSettingsAutoStartStatus
- * @tc.desc: getSettingsAutoStartStatus
- * @tc.type: FUNC
- */
-HWTEST_F(PictureInPictureControllerTest, getSettingsAutoStartStatus01, Function | SmallTest | Level2)
-{
-    std::string key = "auto_start_pip_status";
-    std::string value;
-    sptr<MockWindow> mw = new MockWindow();
-    ASSERT_NE(nullptr, mw);
-    sptr<PipOption> option = new PipOption();
-    sptr<PictureInPictureController> pipControl = new PictureInPictureController(option, mw, 100, nullptr);
-    PictureInPictureController::remoteObj_ = nullptr;
-    ASSERT_EQ(ERR_NAME_NOT_FOUND, pipControl->getSettingsAutoStartStatus(key, value));
-}
-
-/**
- * @tc.name: getSettingsAutoStartStatus
- * @tc.desc: getSettingsAutoStartStatus
- * @tc.type: FUNC
- */
-HWTEST_F(PictureInPictureControllerTest, getSettingsAutoStartStatus02, Function | SmallTest | Level2)
-{
-    std::string key = " ";
-    std::string value;
-    sptr<MockWindow> mw = new MockWindow();
-    ASSERT_NE(nullptr, mw);
-    sptr<PipOption> option = new PipOption();
-    sptr<PictureInPictureController> pipControl = new PictureInPictureController(option, mw, 100, nullptr);
-    ASSERT_EQ(ERR_NAME_NOT_FOUND,  pipControl->getSettingsAutoStartStatus(key, value));
-}
-
-/**
- * @tc.name: getSettingsAutoStartStatus
- * @tc.desc: getSettingsAutoStartStatus
- * @tc.type: FUNC
- */
-HWTEST_F(PictureInPictureControllerTest, getSettingsAutoStartStatus03, Function | SmallTest | Level2)
-{
-    std::string key = "auto_start_pip_status";
-    std::string value;
-    sptr<MockWindow> mw = new MockWindow();
-    ASSERT_NE(nullptr, mw);
-    sptr<PipOption> option = new PipOption();
-    sptr<PictureInPictureController> pipControl = new PictureInPictureController(option, mw, 100, nullptr);
-
-    auto helper = DataShare::DataShareHelper::Creator(PictureInPictureController::remoteObj_, SETTING_URI_PROXY,
-        SETTINGS_DATA_EXT_URI);
-    std::vector<std::string> columns = {SETTING_COLUMN_VALUE};
-    DataShare::DataSharePredicates predicates;
-    predicates.EqualTo(SETTING_COLUMN_KEYWORD, key);
-    Uri uri(SETTING_URI_PROXY + "&key=" + key);
-    auto resultSet = helper->Query(uri, predicates, columns);
-    int32_t count;
-    resultSet->GetRowCount(count);
-    int32_t INDEX = 0;
-    int32_t ret = resultSet->GetString(INDEX, value);
-    ASSERT_NE(NativeRdb::E_OK,  ret);
-    pipControl->getSettingsAutoStartStatus(key, value);
-}
-
-/**
  * @tc.name: DoActionEvent
  * @tc.desc: DoActionEvent
  * @tc.type: FUNC
@@ -946,48 +884,6 @@ HWTEST_F(PictureInPictureControllerTest, StopPictureInPictureInner, Function | S
     pipControl->window_ = window;
     ASSERT_EQ(WMError::WM_OK, pipControl->StopPictureInPictureInner(StopPipType::NULL_STOP, true));
     ASSERT_EQ(WMError::WM_OK, pipControl->StopPictureInPictureInner(StopPipType::NULL_STOP, false));
-}
-
-/**
- * @tc.name: OnModeChange
- * @tc.desc: OnModeChange
- * @tc.type: FUNC
- */
-HWTEST_F(PictureInPictureControllerTest, OnModeChange, Function | SmallTest | Level2)
-{
-    auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
-
-    auto pipMainWinListener = sptr<PictureInPictureController::PiPMainWindowListenerImpl>::MakeSptr(mw);
-    WindowMode mode = WindowMode::WINDOW_MODE_FULLSCREEN;
-    pipMainWinListener->mode_ = WindowMode::WINDOW_MODE_SPLIT_PRIMARY;
-    pipMainWinListener->OnModeChange(mode, true);
-    pipMainWinListener->mode_ = WindowMode::WINDOW_MODE_SPLIT_SECONDARY;
-    pipMainWinListener->OnModeChange(mode, true);
-    pipMainWinListener->mode_ = WindowMode::WINDOW_MODE_FLOATING;
-    pipMainWinListener->OnModeChange(mode, true);
-    mode = WindowMode::WINDOW_MODE_UNDEFINED;
-    pipMainWinListener->mode_ = WindowMode::WINDOW_MODE_SPLIT_PRIMARY;
-    pipMainWinListener->OnModeChange(mode, true);
-    pipMainWinListener->mode_ = WindowMode::WINDOW_MODE_SPLIT_SECONDARY;
-    pipMainWinListener->OnModeChange(mode, true);
-    pipMainWinListener->mode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
-    pipMainWinListener->OnModeChange(mode, true);
-}
-
-/**
- * @tc.name: DelayReset
- * @tc.desc: DelayReset
- * @tc.type: FUNC
- */
-HWTEST_F(PictureInPictureControllerTest, DelayReset, Function | SmallTest | Level2)
-{
-    auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
-
-    auto pipMainWinListener = sptr<PictureInPictureController::PiPMainWindowListenerImpl>::MakeSptr(mw);
-    pipMainWinListener->handler_ = nullptr;
-    pipMainWinListener->DelayReset();
 }
 }
 }
