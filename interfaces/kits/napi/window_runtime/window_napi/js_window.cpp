@@ -21,7 +21,6 @@
 #else
 #include "mock/js_transition_controller.h"
 #endif
-
 #include "js_err_utils.h"
 #include "js_window_utils.h"
 #include "window.h"
@@ -52,6 +51,46 @@ constexpr size_t FOUR_PARAMS_SIZE = 4;
 constexpr double MIN_GRAY_SCALE = 0.0;
 constexpr double MAX_GRAY_SCALE = 1.0;
 constexpr uint32_t DEFAULT_WINDOW_MAX_WIDTH = 3840;
+
+NapiAsyncTask::ExecuteCallback JsWindow::GetEnableDragExecuteCallback(bool enableDrag, const wptr<Window>& weakToken,
+    std::shared_ptr<WmErrorCode> &errCodePtr) const
+{
+    NapiAsyncTask::ExecuteCallback execute =
+        [weakToken, enableDrag, errCodePtr]() {
+            if (errCodePtr == nullptr) {
+                return;
+            }
+            auto window = weakToken.promote();
+            if (window == nullptr) {
+                *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+                return;
+            }
+            *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(window->EnableDrag(enableDrag));
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] set enable drag end",
+                window->GetWindowId(), window->GetWindowName().c_str());
+        };
+    return execute;
+}
+
+NapiAsyncTask::CompleteCallback JsWindow::GetEnableDragCompleteCallback(
+    const std::shared_ptr<WmErrorCode>& errCodePtr) const
+{
+    NapiAsyncTask::CompleteCallback complete =
+        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr) {
+                task.Reject(env,
+                    JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "Set Enable Drag failed."));
+                return;
+            }
+            TLOGI(WmsLogTag::WMS_LAYOUT, "call enabledrag ret: %{public}u", *errCodePtr);
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "Set Enable Drag failed."));
+            }
+        };
+    return complete;
+}
 }
 
 static thread_local std::map<std::string, std::shared_ptr<NativeReference>> g_jsWindowMap;
@@ -5988,46 +6027,6 @@ napi_value JsWindow::OnEnableDrag(napi_env env, napi_callback_info info)
     NapiAsyncTask::Schedule("JsWindow::OnEnableDrag",
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
-}
-
-NapiAsyncTask::ExecuteCallback JsWindow::GetEnableDragExecuteCallback(bool enableDrag, const wptr<Window>& weakToken,
-    std::shared_ptr<WmErrorCode> &errCodePtr) const
-{
-    NapiAsyncTask::ExecuteCallback execute =
-        [weakToken, enableDrag, errCodePtr]() {
-            if (errCodePtr == nullptr) {
-                return;
-            }
-            auto window = weakToken.promote();
-            if (window == nullptr) {
-                *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
-                return;
-            }
-            *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(window->EnableDrag(enableDrag));
-            TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] set enable drag end",
-                window->GetWindowId(), window->GetWindowName().c_str());
-        };
-    return execute;
-}
-
-NapiAsyncTask::CompleteCallback JsWindow::GetEnableDragCompleteCallback(
-    const std::shared_ptr<WmErrorCode>& errCodePtr) const
-{
-    NapiAsyncTask::CompleteCallback complete =
-        [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
-            if (errCodePtr == nullptr) {
-                task.Reject(env,
-                    JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "Set Enable Drag failed."));
-                return;
-            }
-            TLOGI(WmsLogTag::WMS_LAYOUT, "call enabledrag ret: %{public}u", *errCodePtr);
-            if (*errCodePtr == WmErrorCode::WM_OK) {
-                task.Resolve(env, NapiGetUndefined(env));
-            } else {
-                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "Set Enable Drag failed."));
-            }
-        };
-    return complete;
 }
 
 /** @note @window.layout */
