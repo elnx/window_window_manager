@@ -792,6 +792,8 @@ HWTEST_F(WindowStubTest, OnRemoteRequest36, Function | SmallTest | Level2)
     int res = windowStub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 5);
 }
+
+
 }
 }
 }
