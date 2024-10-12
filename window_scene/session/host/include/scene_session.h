@@ -414,7 +414,11 @@ public:
     /*
      * Window Decor
      */
-    int32_t GetCustomDecorHeight() override { return customDecorHeight_; }
+    int32_t GetCustomDecorHeight()
+    {
+        std::lock_guard<std::mutex> guard(decorHeightMutex_);
+        return customDecorHeight_;
+    }
     void SetCustomDecorHeight(int32_t height) override;
 
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
@@ -657,6 +661,7 @@ private:
     std::shared_mutex combinedExtWindowFlagsMutex_;
     ExtensionWindowFlags combinedExtWindowFlags_ { 0 };
     std::map<int32_t, ExtensionWindowFlags> extWindowFlagsMap_;
+    static std::mutex enterSessionMutex_;
     int32_t customDecorHeight_ = 0;
     ForceHideState forceHideState_ { ForceHideState::NOT_HIDDEN };
     std::string clientIdentityToken_ = { "" };

@@ -79,6 +79,7 @@ bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 MaximizeMode SceneSession::maximizeMode_ = MaximizeMode::MODE_RECOVER;
 wptr<SceneSession> SceneSession::enterSession_ = nullptr;
 std::mutex SceneSession::enterSessionMutex_;
+std::mutex SceneSession::decorHeightMutex_;
 std::shared_mutex SceneSession::windowDragHotAreaMutex_;
 std::map<uint64_t, std::map<uint32_t, WSRect>> SceneSession::windowDragHotAreaMap_;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
@@ -5099,6 +5100,7 @@ void SceneSession::SetCustomDecorHeight(int32_t height)
     if (height < MIN_DECOR_HEIGHT || height > MAX_DECOR_HEIGHT) {
         return;
     }
+    std::lock_guard<std::mutex> guard(decorHeightMutex_);
     customDecorHeight_ = height;
 }
 
