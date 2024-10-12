@@ -36,24 +36,15 @@
 
 namespace OHOS {
 namespace Rosen {
-    sptr<IRemoteObject> PictureInPictureController::remoteObj_;
-    std::string setting_url_proxy_;
 namespace {
-    constexpr int32_t DELAY_RESET = 100;
     constexpr int32_t PIP_DESTROY_TIMEOUT = 600;
     constexpr int32_t PIP_SUCCESS = 1;
     constexpr int32_t FAILED = 0;
     constexpr uint32_t PIP_LOW_PRIORITY = 0;
     constexpr uint32_t PIP_HIGH_PRIORITY = 1;
     const std::string PIP_CONTENT_PATH = "/system/etc/window/resources/pip_content.abc";
-    const std::string KEY = "auto_start_pip_status";
-    const std::string SETTING_COLUMN_KEYWORD = "KEYWORD";
-    const std::string SETTING_COLUMN_VALUE = "VALUE";
+
     const std::string DESTROY_TIMEOUT_TASK = "PipDestroyTimeout";
-    constexpr const char *SETTINGS_URL_PROXY_HEAD = "datashare:///com.ohos.settingsdata/"
-        "entry/settingsdata/USER_SETTINGSDATA_";
-    constexpr const char *SETTINGS_URL_PROXY_TAIL = "?Proxy=true";
-    constexpr const char *SETTINGS_DATA_EXT_URI = "datashare:///com.ohos.settingsdata.DataAbility";
     const int DEFAULT_ASPECT_RATIO[] = {16, 9};
 }
 
@@ -77,27 +68,11 @@ PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption
 {
     this->handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
     curState_ = PiPWindowState::STATE_UNDEFINED;
-    int32_t clientUserId = GetUserIdByUid(getuid());
-    TLOGI(WmsLogTag::WMS_PIP, "clientUserId = %{public}d", clientUserId);
-    setting_url_proxy_ = SETTINGS_URL_PROXY_HEAD + std::to_string(clientUserId) + SETTINGS_URL_PROXY_TAIL;
-    auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    if (systemAbilityManager == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "GetSystemAbilityManager return nullptr");
-        return;
-    }
-    auto remoteObj = systemAbilityManager->GetSystemAbility(WINDOW_MANAGER_SERVICE_ID);
-    if (remoteObj == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "GetSystemAbility return nullptr, systemAbilityId=%{public}d",
-            WINDOW_MANAGER_SERVICE_ID);
-        return;
-    }
-    remoteObj_ = remoteObj;
 }
 
 PictureInPictureController::~PictureInPictureController()
 {
     PictureInPictureManager::DetachAutoStartController(handleId_, weakRef_);
-    remoteObj_ = nullptr;
 }
 
 WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType startType)
@@ -445,6 +420,10 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
 {
     TLOGI(WmsLogTag::WMS_PIP, "enable: %{public}u, mainWindow: %{public}u", enable, mainWindowId_);
     isAutoStartEnabled_ = enable;
+    if (mainWindow_ == nullptr) {
+        return;
+    }
+    mainWindow_->SetAutoStartPiP(enable);
     if (isAutoStartEnabled_) {
         // cache navigation here as we cannot get containerId while BG
         if (!IsPullPiPAndHandleNavigation()) {
@@ -463,7 +442,7 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
             return;
         }
         std::string navId = pipOption_->GetNavigationId();
-        if (navId != "" && mainWindow_) {
+        if (!navId.empty()) {
             auto navController = NavigationController::GetNavigationController(mainWindow_->GetUIContent(), navId);
             if (navController) {
                 navController->DeletePIPMode(handleId_);
@@ -546,37 +525,6 @@ void PictureInPictureController::WindowLifeCycleListener::AfterDestroyed()
 {
     TLOGI(WmsLogTag::WMS_PIP, "stop picture_in_picture when attached window destroy");
     PictureInPictureManager::DoClose(true, true);
-}
-
-void PictureInPictureController::PipMainWindowLifeCycleImpl::AfterBackground()
-{
-    std::string value = "true";
-    ErrCode ret = getSettingsAutoStartStatus(KEY, value);
-    TLOGI(WmsLogTag::WMS_PIP, "getSettingsAutoStartStatus, value=%{public}s", value.c_str());
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "get setting auto pip failed, ret=%{public}d", ret);
-    }
-    if (value == "false") {
-        return;
-    }
-    if (windowListener_ != nullptr) {
-        auto curMode = windowListener_->GetMode();
-        if (curMode == WindowMode::WINDOW_MODE_FLOATING) {
-            TLOGI(WmsLogTag::WMS_PIP, "floating not process");
-            return;
-        }
-        if (!windowListener_->IsValid()) {
-            TLOGI(WmsLogTag::WMS_PIP, "split close not process");
-            return;
-        }
-    }
-    PictureInPictureManager::AutoStartPipWindow(navigationId_);
-    TLOGI(WmsLogTag::WMS_PIP, "called success");
-}
-
-void PictureInPictureController::PipMainWindowLifeCycleImpl::BackgroundFailed(int32_t type)
-{
-    TLOGD(WmsLogTag::WMS_PIP, "PipMainWindowLifeCycleImpl BackgroundFailed");
 }
 
 void PictureInPictureController::DoActionEvent(const std::string& actionName, int32_t status)
