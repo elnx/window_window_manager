@@ -104,6 +104,7 @@ static const constexpr char* SETTING_DPI_KEY_EXTEND {"user_set_dpi_value_extend"
 const std::string SCREEN_EXTEND = "extend";
 const std::string SCREEN_MIRROR = "mirror";
 const std::string SCREEN_UNKNOWN = "unknown";
+constexpr float PHYSICAL_MASS = 1.6f;
 
 // based on the bundle_util
 inline int32_t GetUserIdByCallingUid()
@@ -1271,6 +1272,27 @@ void ScreenSessionManager::CreateScreenProperty(ScreenId screenId, ScreenPropert
     property.SetPhyBounds(screenBounds);
     property.SetBounds(screenBounds);
     property.SetAvailableArea({0, 0, screenMode.GetScreenWidth(), screenMode.GetScreenHeight()});
+    property.SetRefreshRate(screenRefreshRate);
+    property.SetDefaultDeviceRotationOffset(defaultDeviceRotationOffset_);
+
+    if (foldScreenController_ != nullptr && screenId == 0
+        && (g_screenRotationOffSet == ROTATION_90 || g_screenRotationOffSet == ROTATION_270)) {
+        screenBounds = RRect({ 0, 0, screenMode.GetScreenHeight(), screenMode.GetScreenWidth() }, 0.0f, 0.0f);
+        property.SetBounds(screenBounds);
+    }
+    property.CalcDefaultDisplayOrientation();
+}
+
+void ScreenSessionManager::SetAllDensity(ScreenId screenId, sptr<ScreenSession> session, ScreenProperty& property)
+{
+    if (session->GetScreenProperty().GetScreenType() == ScreenType::REAL && !session->isInternal_) {
+        float extendDensity = CalcDefaultExtendScreenDensity(property);
+        TLOGI(WmsLogTag::DMS, "extendDensity = %{public}f", extendDensity);
+        property.SetVirtualPixelRatio(extendDensity);
+        property.SetDefaultDensity(extendDensity);
+        property.SetDensityInCurResolution(extendDensity);
+        return;
+    }
     if (isDensityDpiLoad_) {
         if (screenId == SCREEN_ID_MAIN) {
             TLOGI(WmsLogTag::DMS, "subDensityDpi_ = %{public}f", subDensityDpi_);
@@ -1284,17 +1306,26 @@ void ScreenSessionManager::CreateScreenProperty(ScreenId screenId, ScreenPropert
             property.SetDensityInCurResolution(densityDpi_);
         }
     } else {
-        property.UpdateVirtualPixelRatio(screenBounds);
+        property.UpdateVirtualPixelRatio(property.GetBounds());
     }
-    property.SetRefreshRate(screenRefreshRate);
-    property.SetDefaultDeviceRotationOffset(defaultDeviceRotationOffset_);
+}
 
-    if (foldScreenController_ != nullptr && screenId == 0
-        && (g_screenRotationOffSet == ROTATION_90 || g_screenRotationOffSet == ROTATION_270)) {
-        screenBounds = RRect({ 0, 0, screenMode.GetScreenHeight(), screenMode.GetScreenWidth() }, 0.0f, 0.0f);
-        property.SetBounds(screenBounds);
+float ScreenSessionManager::CalcDefaultExtendScreenDensity(const ScreenProperty& property)
+{
+    int32_t phyWith = property.GetPhyWidth();
+    int32_t phyHeight = property.GetPhyHeight();
+    float phyDiagonal = std::sqrt(static_cast<float>(phyWith * phyWith + phyHeight * phyHeight));
+    TLOGI(WmsLogTag::DMS, "phyDiagonal:%{public}f", phyDiagonal);
+    if (!phyDiagonal) {
+        return densityDpi_;
     }
-    property.CalcDefaultDisplayOrientation();
+    RRect phyBounds = property.GetPhyBounds();
+    int32_t width = phyBounds.rect_.GetWidth();
+    int32_t height = phyBounds.rect_.GetHeight();
+    float PPI = std::sqrt(static_cast<float>(width * width + height * height)) * INCH_TO_MM / phyDiagonal;
+    float density = PPI * PHYSICAL_MASS / BASELINE_DENSITY;
+    TLOGI(WmsLogTag::DMS, "PPI:%{public}f", PPI);
+    return density;
 }
 
 sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId screenId)
@@ -1352,6 +1383,7 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     screenEventTracker_.RecordEvent("create screen session success.");
     SetHdrFormats(screenId, session);
     SetColorSpaces(screenId, session);
+    SetAllDensity(screenId, session, property, );
     RegisterRefreshRateChangeListener();
     TLOGI(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
     return session;
