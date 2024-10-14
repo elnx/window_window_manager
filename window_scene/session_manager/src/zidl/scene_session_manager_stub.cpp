@@ -406,7 +406,7 @@ int SceneSessionManagerStub::HandlePendingSessionToBackgroundForDelegator(Messag
     TLOGD(WmsLogTag::WMS_LIFE, "run");
     sptr<IRemoteObject> token = data.ReadRemoteObject();
     if (token == nullptr) {
-        WLOGFE("token is nullptr");
+        TLOGE(WmsLogTag::WMS_LIFE, "token is nullptr");
         return ERR_INVALID_DATA;
     }
     bool shouldBackToCaller = true;
