@@ -569,12 +569,6 @@ WMError WindowManagerLite::UnregisterCameraWindowChangedListener(const sptr<ICam
     return ret;
 }
 
-WMError WindowManagerLite::GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo)
-{
-    TLOGI(WmsLogTag::WMS_MAIN, "Get main window info lite");
-    return SingletonContainer::Get<WindowAdapterLite>().GetMainWindowInfos(topNum, topNInfo);
-}
-
 WMError WindowManagerLite::GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) const
 {
     if (!infos.empty()) {
@@ -610,6 +604,12 @@ WMError WindowManagerLite::RaiseWindowToTop(int32_t persistentId)
         TLOGE(WmsLogTag::WMS_SYSTEM, "raise window to top failed.");
     }
     return ret;
+}
+
+WMError WindowManagerLite::GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "Get main window info lite");
+    return SingletonContainer::Get<WindowAdapterLite>().GetMainWindowInfos(topNum, topNInfo);
 }
 
 WMError WindowManagerLite::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
