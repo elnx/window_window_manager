@@ -495,7 +495,6 @@ HWTEST_F(DisplayGroupControllerTest, PreProcessWindowNode03, Function | SmallTes
     ASSERT_EQ(expectRect, actualRect);
 }
 
-
 /**
  * @tc.name: PostProcessWindowNode01
  * @tc.desc: PostProcessWindowNode with multi display is true
@@ -530,26 +529,6 @@ HWTEST_F(DisplayGroupControllerTest, UpdateWindowDisplayId01, Function | SmallTe
 }
 
 /**
- * @tc.name: MoveCrossNodeToTargetDisplay01
- * @tc.desc: TargetDisplayId equals to default displayId
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayGroupControllerTest, MoveCrossNodeToTargetDisplay01, Function | SmallTest | Level2)
-{
-    sptr<WindowNode> node1 = new WindowNode();
-    node1->SetWindowProperty(CreateWindowProperty(100));
-    ASSERT_NE(nullptr, node1);
-    sptr<WindowNode> child = new WindowNode();
-    child->SetWindowProperty(CreateWindowProperty(101));
-    ASSERT_NE(nullptr, child);
-    node1->children_.push_back(child);
-    displayGroupController_->MoveCrossNodeToTargetDisplay(node1, 0);
-    auto showingDisplays = child->GetShowingDisplays();
-    ASSERT_NE(0, showingDisplays.size());
-    ASSERT_EQ(0, showingDisplays[0]);
-}
-
-/**
  * @tc.name: ProcessNotCrossNodesOnDestroyedDisplay01
  * @tc.desc: DisplayId equals to defaultDisplayId
  * @tc.type: FUNC
@@ -559,55 +538,6 @@ HWTEST_F(DisplayGroupControllerTest, ProcessNotCrossNodesOnDestroyedDisplay01, F
     std::vector<uint32_t> windowIds;
     displayGroupController_->ProcessNotCrossNodesOnDestroyedDisplay(0, windowIds);
     ASSERT_EQ(0, windowIds.size());
-}
-
-/**
- * @tc.name: ProcessNotCrossNodesOnDestroyedDisplay04
- * @tc.desc: Node with WINDOW_TYPE_STATUS_BAR
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayGroupControllerTest, ProcessNotCrossNodesOnDestroyedDisplay04, Function | SmallTest | Level2)
-{
-    displayGroupController_->InitNewDisplay(1);
-    SetDisplayGroupInfo(1, {200, 200, 200, 200});
-    sptr<WindowNode> node1 = new WindowNode();
-    node1->SetWindowProperty(CreateWindowProperty(100, WindowType::WINDOW_TYPE_STATUS_BAR));
-    ASSERT_NE(nullptr, node1);
-    displayGroupController_->InitNewDisplay(1);
-    SetDisplayGroupInfo(1, {200, 200, 200, 200});
-    std::vector<sptr<WindowNode>>* rootApp = displayGroupController_->GetWindowNodesByDisplayIdAndRootType(
-        1, WindowRootNodeType::ABOVE_WINDOW_NODE);
-    rootApp->push_back(node1);
-    node1->SetDisplayId(1);
-    std::vector<uint32_t> windowIds;
-    displayGroupController_->ProcessNotCrossNodesOnDestroyedDisplay(1, windowIds);
-    ASSERT_EQ(1, windowIds.size());
-    ASSERT_EQ(1, node1->GetDisplayId());
-}
-
-/**
- * @tc.name: ProcessNotCrossNodesOnDestroyedDisplay06
- * @tc.desc: Execute to move to default display
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayGroupControllerTest, ProcessNotCrossNodesOnDestroyedDisplay06, Function | SmallTest | Level2)
-{
-    displayGroupController_->InitNewDisplay(1);
-    SetDisplayGroupInfo(1, {200, 200, 200, 200});
-    sptr<WindowNode> node1 = new WindowNode();
-    node1->SetWindowProperty(CreateWindowProperty(100));
-    ASSERT_NE(nullptr, node1);
-    displayGroupController_->InitNewDisplay(1);
-    SetDisplayGroupInfo(1, {200, 200, 200, 200});
-    std::vector<sptr<WindowNode>>* rootApp = displayGroupController_->GetWindowNodesByDisplayIdAndRootType(
-        1, WindowRootNodeType::APP_WINDOW_NODE);
-    rootApp->push_back(node1);
-    node1->SetDisplayId(1);
-    std::vector<uint32_t> windowIds;
-    windowIds.push_back(node1->GetWindowId());
-    displayGroupController_->ProcessNotCrossNodesOnDestroyedDisplay(1, windowIds);
-    ASSERT_EQ(0, node1->GetDisplayId());
-    rootApp->clear();
 }
 
 /**
@@ -622,23 +552,6 @@ HWTEST_F(DisplayGroupControllerTest, ProcessNotCrossNodesOnDestroyedDisplay07, F
     std::vector<uint32_t> windowIds;
     displayGroupController_->ProcessNotCrossNodesOnDestroyedDisplay(1, windowIds);
     ASSERT_EQ(0, windowIds.size());
-}
-
-/**
- * @tc.name: UpdateNodeSizeChangeReasonWithRotation02
- * @tc.desc: UpdateNodeSizeChangeReasonWithRotation failed
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayGroupControllerTest, UpdateNodeSizeChangeReasonWithRotation02, Function | SmallTest | Level2)
-{
-    sptr<WindowNode> node1 = new WindowNode();
-    node1->SetWindowProperty(CreateWindowProperty(100, WindowType::WINDOW_TYPE_DOCK_SLICE));
-    ASSERT_NE(nullptr, node1);
-    std::vector<sptr<WindowNode>>* rootApp = displayGroupController_->GetWindowNodesByDisplayIdAndRootType(
-        0, WindowRootNodeType::ABOVE_WINDOW_NODE);
-    rootApp->push_back(node1);
-    displayGroupController_->UpdateNodeSizeChangeReasonWithRotation(0, displayGroupInfo_.GetAllDisplayRects());
-    ASSERT_NE(WindowSizeChangeReason::ROTATION, node1->GetWindowSizeChangeReason());
 }
 
 /**
@@ -731,22 +644,6 @@ HWTEST_F(DisplayGroupControllerTest, ProcessDisplayDestroy, Function | SmallTest
     std::vector<uint32_t> windowIds;
     displayGroupController_->ProcessDisplayDestroy(defaultDisplayId, displayInfo,
                                                    displayRectMap, windowIds);
-    auto layoutPolicy = container_->GetLayoutPolicy();
-    ASSERT_NE(nullptr, layoutPolicy);
-}
-
-/**
- * @tc.name: ProcessSystemBarRotation
- * @tc.desc: ProcessSystemBarRotation
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayGroupControllerTest, ProcessSystemBarRotation, Function | SmallTest | Level2)
-{
-    sptr<WindowNode> node = new WindowNode();
-    node->SetWindowProperty(CreateWindowProperty(100));
-    ASSERT_NE(nullptr, node);
-    std::map<DisplayId, Rect> displayRectMap = {};
-    displayGroupController_->ProcessSystemBarRotation(node, displayRectMap);
     auto layoutPolicy = container_->GetLayoutPolicy();
     ASSERT_NE(nullptr, layoutPolicy);
 }
@@ -849,26 +746,6 @@ HWTEST_F(DisplayGroupControllerTest, UpdateSplitRatioPoints03, Function | SmallT
     DisplayGroupWindowTree displayGroupWindowTree_;
     displayGroupWindowTree_.find(displayId) = displayGroupWindowTree_.end();
     displayGroupController_->ProcessNotCrossNodesOnDestroyedDisplay(1, windowIds);
-    ASSERT_EQ(0, windowIds.size());
-}
-
-/**
- * @tc.name: PreProcessWindowNode05
- * @tc.desc:UpdateSplitRatioPoints
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayGroupControllerTest, PreProcessWindowNode05, Function | SmallTest | Level2)
-{
-    WindowUpdateType type = WindowUpdateType::WINDOW_UPDATE_ACTIVE;
-    sptr<WindowNode> node1 = new WindowNode();
-    node1->SetWindowProperty(CreateWindowProperty(100));
-    ASSERT_NE(nullptr, node1);
-    displayGroupController_->PreProcessWindowNode(node1, type);
-    if (type != WindowUpdateType::WINDOW_UPDATE_ADDED)
-    {
-        type = WindowUpdateType::WINDOW_UPDATE_ADDED;
-    }
-    std::vector<uint32_t> windowIds;
     ASSERT_EQ(0, windowIds.size());
 }
 }

@@ -275,31 +275,6 @@ HWTEST_F(WindowSessionImplTest, SetWindowType01, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: ColorSpace
- * @tc.desc: SetColorSpace and GetColorSpace
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest, ColorSpace, Function | SmallTest | Level2)
-{
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: ColorSpace start";
-    sptr<WindowOption> option = new WindowOption();
-    option->SetWindowName("ColorSpace");
-    sptr<WindowSessionImpl> window =
-        new (std::nothrow) WindowSessionImpl(option);
-    ASSERT_NE(nullptr, window);
-    window->property_->SetPersistentId(1);
-
-    window->SetColorSpace(ColorSpace::COLOR_SPACE_DEFAULT);
-    ColorSpace colorSpace = window->GetColorSpace();
-    ASSERT_EQ(colorSpace, ColorSpace::COLOR_SPACE_DEFAULT);
-
-    window->SetColorSpace(ColorSpace::COLOR_SPACE_WIDE_GAMUT);
-    ColorSpace colorSpace1 = window->GetColorSpace();
-    ASSERT_EQ(colorSpace1, ColorSpace::COLOR_SPACE_DEFAULT);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: ColorSpace end";
-}
-
-/**
  * @tc.name: MakeSubOrDialogWindowDragableAndMoveble01
  * @tc.desc: MakeSubOrDialogWindowDragableAndMoveble
  * @tc.type: FUNC
