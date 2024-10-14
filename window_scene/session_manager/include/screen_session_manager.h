@@ -90,6 +90,7 @@ public:
     ScreenPowerState GetScreenPower(ScreenId screenId) override;
     void NotifyDisplayEvent(DisplayEvent event) override;
     void HandlerSensor(ScreenPowerStatus status, PowerStateChangeReason reason);
+    bool TryToCancelScreenOff() override;
 
     void RegisterDisplayChangeListener(sptr<IDisplayChangeListener> listener);
     bool NotifyDisplayPowerEvent(DisplayPowerEvent event, EventStatus status, PowerStateChangeReason reason);

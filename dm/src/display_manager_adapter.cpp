@@ -354,6 +354,13 @@ DisplayState DisplayManagerAdapter::GetDisplayState(DisplayId displayId)
     return displayManagerServiceProxy_->GetDisplayState(displayId);
 }
 
+bool DisplayManagerAdapter::TryToCanceScreenOff()
+{
+    INIT_PROXY_CHECK_RETURN(false);
+
+    return displayManagerServiceProxy_->TryToCanceScreenOff();
+}
+
 void DisplayManagerAdapter::NotifyDisplayEvent(DisplayEvent event)
 {
     INIT_PROXY_CHECK_RETURN();
