@@ -474,6 +474,20 @@ void Session::SetSessionState(SessionState state)
     SetMainSessionUIStateDirty(true);
 }
 
+SessionState Session::GetSessionBeforeHiddenState() const
+{
+    return beforeHiddinState_;
+}
+
+void Session::SetSessionBeforeHiddenState(SessionState beforeHiddinState)
+{
+    if (beforeHiddinState < SessionState::STATE_DISCONNECT || beforeHiddinState > SessionState::STATE_END) {
+        WLOGFD("Invalid session state: %{public}u", beforeHiddinState);
+        return;
+    }
+    beforeHiddinState_ = beforeHiddinState;
+}
+
 void Session::UpdateSessionState(SessionState state)
 {
     // Remove unexecuted detection tasks when the window state changes to background or destroyed.
@@ -1149,6 +1163,7 @@ void Session::HandleDialogBackground()
         }
         TLOGI(WmsLogTag::WMS_DIALOG, "Background dialog, id: %{public}d, dialogId: %{public}d",
             GetPersistentId(), dialog->GetPersistentId());
+        dialog->SetSessionBeforeHiddenState(dialog->GetSessionState());
         dialog->SetSessionState(SessionState::STATE_BACKGROUND);
         if (!dialog->sessionStage_) {
             TLOGE(WmsLogTag::WMS_DIALOG, "dialog session stage is nullptr");
@@ -1174,7 +1189,7 @@ void Session::HandleDialogForeground()
         }
         TLOGI(WmsLogTag::WMS_DIALOG, "Foreground dialog, id: %{public}d, dialogId: %{public}d",
             GetPersistentId(), dialog->GetPersistentId());
-        dialog->SetSessionState(SessionState::STATE_ACTIVE);
+        dialog->SetSessionState(dialog->GetSessionBeforeHiddenState());
         if (!dialog->sessionStage_) {
             TLOGE(WmsLogTag::WMS_DIALOG, "dialog session stage is nullptr");
             return;

@@ -3711,20 +3711,19 @@ WSError WindowSceneSessionImpl::NotifyDialogStateChange(bool isForeground)
         if (state_ == WindowState::STATE_SHOWN) {
             return WSError::WS_OK;
         }
-        if (state_ == WindowState::STATE_HIDDEN) {
-            state_ = WindowState::STATE_SHOWN;
-            requestState_ = WindowState::STATE_SHOWN;
+        state_ = beforeMainWindowHiddenState_;
+        requestState_ = beforeMainWindowHiddenState_;
+        if (state_ == WindowState::STATE_SHOWN) {
             NotifyAfterForeground();
         }
     } else {
+        beforeMainWindowHiddenState_ = state_;
         if (state_ == WindowState::STATE_HIDDEN) {
             return WSError::WS_OK;
         }
-        if (state_ == WindowState::STATE_SHOWN) {
-            state_ = WindowState::STATE_HIDDEN;
-            requestState_ = WindowState::STATE_HIDDEN;
-            NotifyAfterBackground();
-        }
+        state_ = WindowState::STATE_HIDDEN;
+        requestState_ = WindowState::STATE_HIDDEN;
+        NotifyAfterBackground();
     }
     TLOGI(WmsLogTag::WMS_DIALOG, "success [name:%{public}s, id:%{public}d, type:%{public}u],"
         " state:%{public}u, requestState:%{public}u", property_->GetWindowName().c_str(), property_->GetPersistentId(),
