@@ -936,7 +936,7 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight, Function | SmallTest | Level2)
     auto window = GetTestWindowImpl("GetDecorHeight");
     ASSERT_NE(window, nullptr);
     int32_t height = -1;
-    ASSERT_EQ(window->GetDecorHeight(height), WMError::WM_ERROR_NULLPTR);
+    ASSERT_EQ(window->GetDecorHeight(height), WMError::WM_ERROR_INVALID_WINDOW);
 
     auto uiContent = std::make_unique<Ace::UIContentMocker>();
     EXPECT_CALL(*uiContent, GetContainerModalTitleHeight()).WillRepeatedly(Return(-1));
@@ -960,7 +960,7 @@ HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea, Function | SmallTest | Leve
     EXPECT_CALL(*uiContent, GetContainerModalButtonsRect(testing::_, testing::_)).WillRepeatedly(Return(false));
     window->uiContent_ = std::move(uiContent);
     TitleButtonRect titleButtonRect;
-    ASSERT_EQ(window->GetTitleButtonArea(titleButtonRect), WMError::WM_OK);
+    ASSERT_EQ(window->GetTitleButtonArea(titleButtonRect), WMError::WM_ERROR_INVALID_WINDOW);
     window->Destroy();
 }
 

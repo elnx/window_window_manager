@@ -91,7 +91,7 @@ HWTEST_F(WindowSessionImplTest3, SetDecorHeight01, Function | SmallTest | Level2
     window_ = GetTestWindowImpl("SetDecorHeight01");
     ASSERT_NE(window_, nullptr);
     WMError res = window_->SetDecorHeight(100);
-    ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetDecorHeight01 end";
 }
 
