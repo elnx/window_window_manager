@@ -7716,7 +7716,7 @@ void SceneSessionManager::InitWithRenderServiceAdded()
 
 WMError SceneSessionManager::SetSystemAnimatedScenes(SystemAnimatedSceneType sceneType)
 {
-    if (sceneType > SystemAnimatedSceneType::SCENE_OTHERS) {
+    if (sceneType > SystemAnimatedSceneType::SCENE_EXIT_RECENTS) {
         WLOGFE("The input scene type is valid, scene type is %{public}d", sceneType);
         return WMError::WM_ERROR_INVALID_PARAM;
     }
