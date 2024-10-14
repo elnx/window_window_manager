@@ -611,6 +611,11 @@ private:
     void NotifyMMIWindowPidChange(int32_t windowId, bool startMoving);
 
     /**
+     * Multi screen
+     */
+    bool IsSceneSessionInHiCarScreen(const sptr<SceneSession>& sceneSession);
+
+    /**
      * Window Immersive
      */
     bool UpdateSessionAvoidAreaIfNeed(const int32_t& persistentId,
