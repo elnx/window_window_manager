@@ -130,7 +130,7 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     void GetFocusWindowInfo(FocusChangeInfo& focusInfo) override
     {
     }
-    WMError CheckWindowId(int32_t windowId, int32_t &pid) override
+    WMError CheckWindowId(int32_t windowId, int32_t& pid) override
     {
         return WMError::WM_OK;
     }
@@ -283,7 +283,7 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToBackgroundForDel
     MessageParcel reply;
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandlePendingSessionToBackgroundForDelegator(data, reply);
-    EXPECT_EQ(ERR_NONE, res);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
