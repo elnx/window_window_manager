@@ -274,7 +274,8 @@ void SceneSessionManager::Init()
     RegisterAppListener();
     openDebugTrace = std::atoi((system::GetParameter("persist.sys.graphic.openDebugTrace", "0")).c_str()) != 0;
     isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
-    
+    SceneInputManager::GetInstance().Init();
+
     // MMI window state error check
     int32_t retCode = MMI::InputManager::GetInstance()->
         RegisterWindowStateErrorCallback([this](int32_t pid, int32_t persistentId) {
