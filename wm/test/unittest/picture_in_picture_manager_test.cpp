@@ -206,7 +206,6 @@ HWTEST_F(PictureInPictureManagerTest, DetachAutoStartController, Function | Smal
     ASSERT_EQ(mainWindow, pipController->window_);
     PictureInPictureManager::DetachAutoStartController(0, pipController1);
     ASSERT_EQ(result, 1);
-    PictureInPictureManager::DetachAutoStartController(0, pipController1);
 }
 
 /**

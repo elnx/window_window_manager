@@ -41,6 +41,7 @@ public:
     MOCK_METHOD2(Show, WMError(uint32_t reason, bool withAnimation));
     MOCK_METHOD0(Destroy, WMError());
     MOCK_METHOD0(NotifyPrepareClosePiPWindow, WMError());
+    MOCK_METHOD1(SetAutoStartPiP, void(bool isAutoStart));
     MOCK_CONST_METHOD0(GetWindowState, WindowState());
 };
 
@@ -388,28 +389,32 @@ HWTEST_F(PictureInPictureControllerTest, SetAutoStartEnabled, Function | SmallTe
     sptr<PictureInPictureController> pipControl =
         new (std::nothrow) PictureInPictureController(option, mw, 100, nullptr);
 
-    pipControl->isAutoStartEnabled_ = enable;
-    ASSERT_EQ(true, pipControl->isAutoStartEnabled_);
-    pipControl->SetAutoStartEnabled(enable);
-    pipControl->pipOption_->SetNavigationId("navId");
     pipControl->mainWindow_ = nullptr;
     pipControl->SetAutoStartEnabled(enable);
-
     pipControl->mainWindow_ = mw;
+    pipControl->isAutoStartEnabled_ = enable;
+    ASSERT_EQ(true, pipControl->isAutoStartEnabled_);
+    pipControl->pipOption_->SetTypeNodeEnabled(true);
+    ASSERT_EQ(true, pipControl->IsTypeNodeEnabled());
+    EXPECT_CALL(*(mw), SetAutoStartPiP(_)).WillRepeatedly(Return());
+    pipControl->SetAutoStartEnabled(enable);
     enable = false;
     pipControl->isAutoStartEnabled_ = enable;
     ASSERT_EQ(false, pipControl->isAutoStartEnabled_);
-    pipControl->pipOption_->SetTypeNodeEnabled(false);
-    pipControl->SetAutoStartEnabled(enable);
     pipControl->pipOption_->SetTypeNodeEnabled(true);
+    ASSERT_EQ(true, pipControl->IsTypeNodeEnabled());
+    EXPECT_CALL(*(mw), SetAutoStartPiP(_)).WillRepeatedly(Return());
+    pipControl->SetAutoStartEnabled(enable);
+    pipControl->pipOption_->SetTypeNodeEnabled(false);
+    ASSERT_EQ(false, pipControl->IsTypeNodeEnabled());
+    EXPECT_CALL(*(mw), SetAutoStartPiP(_)).WillRepeatedly(Return());
     pipControl->SetAutoStartEnabled(enable);
     pipControl->pipOption_ = nullptr;
+    EXPECT_CALL(*(mw), SetAutoStartPiP(_)).WillRepeatedly(Return());
     pipControl->SetAutoStartEnabled(enable);
     pipControl->pipOption_ = option;
-
     pipControl->pipOption_->SetNavigationId("");
-    pipControl->SetAutoStartEnabled(enable);
-    pipControl->pipOption_->SetNavigationId("navId");
+    ASSERT_EQ("", pipControl->pipOption_->GetNavigationId());
     pipControl->SetAutoStartEnabled(enable);
 }
 
@@ -663,10 +668,10 @@ HWTEST_F(PictureInPictureControllerTest, UpdateWinRectByComponent, Function | Sm
     pipControl->windowRect_.width_ = 0;
     pipControl->windowRect_.height_ = 10;
     pipControl->UpdateWinRectByComponent();
-    pipControl->windowRect_.width_ = 0;
-    pipControl->UpdateWinRectByComponent();
     pipControl->windowRect_.width_ = 10;
     pipControl->windowRect_.height_ = 0;
+    pipControl->UpdateWinRectByComponent();
+    pipControl->windowRect_.width_ = 0;
     pipControl->UpdateWinRectByComponent();
     pipControl->windowRect_.width_ = 10;
     pipControl->windowRect_.height_ = 10;
@@ -750,7 +755,7 @@ HWTEST_F(PictureInPictureControllerTest, ResetExtController, Function | SmallTes
     pipControl->ResetExtController();
     pipControl->pipXComponentController_ = xComponentController;
     EXPECT_CALL(*(xComponentController1), ResetExtController(_)).Times(1)
-            .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_NO_ERROR));
+            .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_TYPE_ERROR));
     pipControl->ResetExtController();
     EXPECT_CALL(*(xComponentController1), ResetExtController(_)).Times(1)
         .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_NO_ERROR));
