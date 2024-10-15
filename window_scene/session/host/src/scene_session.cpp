@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+
 #include "session/host/include/scene_session.h"
 #include <parameters.h>
 
