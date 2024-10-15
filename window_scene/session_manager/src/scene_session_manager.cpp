@@ -3812,7 +3812,7 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
 
 bool SceneSessionManager::IsSceneSessionInHiCarScreen(const sptr<SceneSession>& sceneSession)
 {
-    if (sessionSession == nullptr) {
+    if (sceneSession == nullptr) {
         TLOGW(WmsLogTag::DEFAULT, "sceneSession is null");
         return false;
     }
