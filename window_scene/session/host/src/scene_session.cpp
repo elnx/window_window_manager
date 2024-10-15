@@ -808,7 +808,7 @@ WSError SceneSession::NotifyClientToUpdateRect(const std::string& updateReason,
 }
 
 bool SceneSession::GetScreenWidthAndHeightFromServer(const sptr<WindowSessionProperty>& sessionProperty,
-    uint32_t &screenWidth, uint32_t &screenHeight)
+    uint32_t& screenWidth, uint32_t& screenHeight)
 {
     if (isScreenAngleMismatch_) {
         screenWidth = targetScreenWidth_;

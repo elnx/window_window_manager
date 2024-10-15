@@ -663,8 +663,8 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
 {
     uint32_t screenWidth = 0;
     uint32_t screenHeight = 0;
-    auto newWinRect = winRect_;
-    auto newRequestRect = GetSessionRequestRect();
+    WSRect newWinRect = winRect_;
+    WSRect newRequestRect = GetSessionRequestRect();
     bool ret = (isShow) ? GetScreenWidthAndHeightFromServer(sessionProperty, screenWidth, screenHeight) :
         GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight);
     if (!ret) {
@@ -684,10 +684,9 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
         newRequestRect= newWinRect;
     } else if (rect.width_ > 0 && rect.height_ > 0) {
         newWinRect = rect;
-        newRequestRect = rect;
+        newRequestRect = newWinRect;
     }
     SetSessionRequestRect(newRequestRect);
-    NotifySessionRectChange(newRequestRect, SizeChangeReason::UNDEFINED);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, gravity: %{public}d, rect: %{public}s, newRequestRect: %{public}s"
         ", isLandscape: %{public}d, screenWidth: %{public}d, screenHeight: %{public}d", GetPersistentId(), gravity,
         rect.ToString().c_str(), newRequestRect.ToString().c_str(), isLandscape, screenWidth, screenHeight);
