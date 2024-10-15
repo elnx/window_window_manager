@@ -679,8 +679,8 @@ HWTEST_F(PictureInPictureControllerTest, UpdateWinRectByComponent, Function | Sm
 }
 
 /**
- * @tc.name: RegisterPiPLifecycle
- * @tc.desc: RegisterPiPLifecycle/UnregisterPiPLifecycle
+ * @tc.name: RegisterListener
+ * @tc.desc: RegisterListener/RegisterListener
  * @tc.type: FUNC
  */
 HWTEST_F(PictureInPictureControllerTest, RegisterListener, Function | SmallTest | Level2)
