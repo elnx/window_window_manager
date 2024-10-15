@@ -3821,7 +3821,7 @@ bool SceneSessionManager::IsSceneSessionInHiCarScreen(const sptr<SceneSession>& 
         TLOGW(WmsLogTag::DEFAULT, "sessionProperty is null");
         return false;
     }
-    auto displayId = sessionProperty.GetDisplayId();
+    auto displayId = sessionProperty->GetDisplayId();
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(displayId);
     if (display == nullptr) {
         TLOGW(WmsLogTag::DEFAULT, "display is null");
