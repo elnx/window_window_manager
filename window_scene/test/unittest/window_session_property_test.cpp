@@ -231,6 +231,21 @@ HWTEST_F(WindowSessionPropertyTest, SetAndGetUIExtensionUsage, Function | SmallT
 }
 
 /**
+ * @tc.name: SetParentWindowType
+ * @tc.desc: SetParentWindowType and GetParentWindowType test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetParentWindowType, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    property->SetParentWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    EXPECT_EQ(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, property->GetParentWindowType());
+    property->SetParentWindowType(WindowType::WINDOW_TYPE_TOAST);
+    EXPECT_EQ(WindowType::WINDOW_TYPE_TOAST, property->GetParentWindowType());
+}
+
+/**
  * @tc.name: AddWindowFlag
  * @tc.desc: AddWindowFlag test
  * @tc.type: FUNC
@@ -243,7 +258,6 @@ HWTEST_F(WindowSessionPropertyTest, AddWindowFlag, Function | SmallTest | Level2
     WindowSessionProperty *property = new WindowSessionProperty();
     ASSERT_EQ(property->GetWindowFlags(), false);
 }
-
 
 /**
  * @tc.name: IsTurnScreenOn
@@ -679,6 +693,23 @@ HWTEST_F(WindowSessionPropertyTest, GetSessionInfo, Function | SmallTest | Level
 }
 
 /**
+ * @tc.name: EditSessionInfo
+ * @tc.desc: EditSessionInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, EditSessionInfo, Function | SmallTest | Level2)
+{
+    std::string abilityName = "1234";
+    std::string abilityNameNew = "12345";
+    SessionInfo info;
+    info.abilityName_ = abilityName;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetSessionInfo(info);
+    property->EditSessionInfo().abilityName_ = abilityNameNew;
+    ASSERT_EQ(property->EditSessionInfo().abilityName_, abilityNameNew);
+}
+
+/**
  * @tc.name: GetWindowRect
  * @tc.desc: GetWindowRect
  * @tc.type: FUNC
@@ -948,6 +979,35 @@ HWTEST_F(WindowSessionPropertyTest, MarshallingPiPTemplateInfo, Function | Small
     bool result = property->MarshallingPiPTemplateInfo(parcel);
     ASSERT_EQ(result, false);
     delete property;
+}
+
+/**
+ * @tc.name: MarshallingSessionInfo
+ * @tc.desc: MarshallingSessionInfo test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, MarshallingSessionInfo, Function | SmallTest | Level2)
+{
+    Parcel parcel;
+    SessionInfo info = { "testBundleName", "testModuleName", "testAbilityName" };
+    info.want = std::make_shared<AAFwk::Want>();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    bool result = property->MarshallingSessionInfo(parcel);
+    ASSERT_EQ(result, true);
+}
+
+/**
+ * @tc.name: UnMarshallingSessionInfo
+ * @tc.desc: UnMarshallingSessionInfo test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, UnMarshallingSessionInfo, Function | SmallTest | Level2)
+{
+    Parcel parcel;
+    WindowSessionProperty windowSessionProperty;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    windowSessionProperty.UnmarshallingWindowLimits(parcel, property);
+    ASSERT_EQ(property->GetTokenState(), false);
 }
 
 /**

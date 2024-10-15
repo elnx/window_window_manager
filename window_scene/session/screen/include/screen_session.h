@@ -76,6 +76,7 @@ enum class ScreenSessionReason : int32_t {
     CREATE_SESSION_FOR_VIRTUAL,
     CREATE_SESSION_FOR_MIRROR,
     CREATE_SESSION_FOR_REAL,
+    CREATE_SESSION_WITHOUT_DISPLAY_NODE,
     INVALID,
 };
 
@@ -178,7 +179,7 @@ public:
     VirtualScreenFlag GetVirtualScreenFlag();
     void SetVirtualScreenFlag(VirtualScreenFlag screenFlag);
 
-    std::string name_ { "UNKNOW" };
+    std::string name_ { "UNKNOWN" };
     ScreenId screenId_ {};
     ScreenId rsId_ {};
     ScreenId defaultScreenId_ = SCREEN_ID_INVALID;

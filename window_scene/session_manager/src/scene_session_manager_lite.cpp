@@ -118,10 +118,11 @@ WSError SceneSessionManagerLite::PendingSessionToForeground(const sptr<IRemoteOb
     return SceneSessionManager::GetInstance().PendingSessionToForeground(token);
 }
 
-WSError SceneSessionManagerLite::PendingSessionToBackgroundForDelegator(const sptr<IRemoteObject>& token)
+WSError SceneSessionManagerLite::PendingSessionToBackgroundForDelegator(const sptr<IRemoteObject>& token,
+    bool shouldBackToCaller)
 {
     WLOGFD("run PendingSessionToBackgroundForDelegator");
-    return SceneSessionManager::GetInstance().PendingSessionToBackgroundForDelegator(token);
+    return SceneSessionManager::GetInstance().PendingSessionToBackgroundForDelegator(token, shouldBackToCaller);
 }
 
 WSError SceneSessionManagerLite::GetFocusSessionToken(sptr<IRemoteObject>& token)
@@ -210,6 +211,11 @@ WMError SceneSessionManagerLite::GetWindowModeType(WindowModeType& windowModeTyp
     return SceneSessionManager::GetInstance().GetWindowModeType(windowModeType);
 }
 
+WSError SceneSessionManagerLite::RaiseWindowToTop(int32_t persistentId)
+{
+    return SceneSessionManager::GetInstance().RaiseWindowToTop(persistentId);
+}
+
 WMError SceneSessionManagerLite::GetMainWindowInfos(int32_t topNum, std::vector<MainWindowInfo>& topNInfo)
 {
     return SceneSessionManager::GetInstance().GetMainWindowInfos(topNum, topNInfo);
@@ -224,11 +230,6 @@ WMError SceneSessionManagerLite::ClearMainSessions(const std::vector<int32_t>& p
     std::vector<int32_t>& clearFailedIds)
 {
     return SceneSessionManager::GetInstance().ClearMainSessions(persistentIds, clearFailedIds);
-}
-
-WSError SceneSessionManagerLite::RaiseWindowToTop(int32_t persistentId)
-{
-    return SceneSessionManager::GetInstance().RaiseWindowToTop(persistentId);
 }
 
 WSError SceneSessionManagerLite::RegisterIAbilityManagerCollaborator(int32_t type,

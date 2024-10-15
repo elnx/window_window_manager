@@ -33,7 +33,7 @@ namespace OHOS {
 namespace Rosen {
 napi_value CreateJsWindowObject(napi_env env, sptr<Window>& window);
 std::shared_ptr<NativeReference> FindJsWindowObject(const std::string& windowName);
-void BindFunctions(napi_env env, napi_value object, const char *moduleName);
+void BindFunctions(napi_env env, napi_value object, const char* moduleName);
 napi_value NapiGetUndefined(napi_env env);
 napi_valuetype GetType(napi_env env, napi_value value);
 bool NapiIsCallable(napi_env env, napi_value value);
@@ -122,6 +122,7 @@ public:
     static napi_value DisableLandscapeMultiWindow(napi_env env, napi_callback_info info);
     static napi_value GetWindowStatus(napi_env env, napi_callback_info info);
     static napi_value IsFocused(napi_env env, napi_callback_info info);
+    static napi_value RequestFocus(napi_env env, napi_callback_info info);
 
     // colorspace, gamut
     static napi_value IsSupportWideGamut(napi_env env, napi_callback_info info);
@@ -174,7 +175,7 @@ private:
     bool CheckWindowMaskParams(napi_env env, napi_value jsObject);
     napi_value LoadContentScheduleOld(napi_env env, napi_callback_info info, bool isLoadedByName);
     napi_value LoadContentScheduleNew(napi_env env, napi_callback_info info, bool isLoadedByName);
-    napi_value HideWindowFunction(napi_env env, napi_callback_info info);
+    napi_value HideWindowFunction(napi_env env, napi_callback_info info, WmErrorCode errCode);
     napi_value OnShow(napi_env env, napi_callback_info info);
     napi_value OnShowWindow(napi_env env, napi_callback_info info);
     napi_value OnShowWithAnimation(napi_env env, napi_callback_info info);
@@ -234,6 +235,7 @@ private:
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStatus(napi_env env, napi_callback_info info);
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
+    napi_value OnRequestFocus(napi_env env, napi_callback_info info);
 
     // colorspace, gamut
     napi_value OnIsSupportWideGamut(napi_env env, napi_callback_info info);

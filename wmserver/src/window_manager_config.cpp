@@ -21,7 +21,7 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerConfig"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowManagerConfig"};
 }
 
 WindowManagerConfig::ConfigItem WindowManagerConfig::config_;
@@ -40,6 +40,8 @@ const std::map<std::string, WindowManagerConfig::ValueType> WindowManagerConfig:
     { "defaultMaximizeMode",                          WindowManagerConfig::ValueType::INTS },
     { "windowAnimation",                              WindowManagerConfig::ValueType::MAP },
     { "keyboardAnimation",                            WindowManagerConfig::ValueType::MAP },
+    { "animationIn",                                  WindowManagerConfig::ValueType::MAP },
+    { "animationOut",                                 WindowManagerConfig::ValueType::MAP },
     { "timing",                                       WindowManagerConfig::ValueType::MAP },
     { "windowEffect",                                 WindowManagerConfig::ValueType::MAP },
     { "appWindows",                                   WindowManagerConfig::ValueType::MAP },

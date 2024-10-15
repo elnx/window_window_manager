@@ -204,4 +204,18 @@ bool MainSession::IsExitSplitOnBackground() const
 {
     return isExitSplitOnBackground_;
 }
+
+void MainSession::NotifyClientToUpdateInteractive(bool interactive)
+{
+    if (!sessionStage_) {
+        return;
+    }
+    const auto state = GetSessionState();
+    if ((state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) &&
+        (isClientInteractive_ != interactive)) {
+        WLOGFI("%{public}d", interactive);
+        sessionStage_->NotifyForegroundInteractiveStatus(interactive);
+        isClientInteractive_ = interactive;
+    }
+}
 } // namespace OHOS::Rosen
