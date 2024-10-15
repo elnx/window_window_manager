@@ -34,8 +34,12 @@ struct AbilityInfo;
 }
 
 namespace OHOS::Rosen {
+class RSTransaction;
+constexpr int32_t ROTATE_ANIMATION_DURATION = 400;
 constexpr int32_t INVALID_SESSION_ID = 0;
+const std::string UI_TYPE_PHONE = "phone";
 const std::string UI_TYPE_PC = "pc";
+const std::string UI_TYPE_PAD = "pad";
 
 enum class WSError : int32_t {
     WS_OK = 0,
@@ -267,12 +271,22 @@ enum class FocusChangeReason {
     MAX,
 };
 
+enum class SceneType : uint8_t {
+    DEFAULT = 0,
+    WINDOW_SCENE,
+    SYSTEM_WINDOW_SCENE,
+    TRANSFORM_SCENE,
+    PANEL_SCENE,
+    INPUT_SCENE,
+};
+
 struct SessionInfo {
     std::string bundleName_ = "";
     std::string moduleName_ = "";
     std::string abilityName_ = "";
     int32_t appIndex_ = 0;
     bool isSystem_ = false;
+    SceneType sceneType_ = SceneType::WINDOW_SCENE;
     uint32_t windowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
     sptr<IRemoteObject> callerToken_ = nullptr;
     sptr<IRemoteObject> rootToken_ = nullptr;
@@ -308,7 +322,6 @@ struct SessionInfo {
     SessionState sessionState_ = SessionState::STATE_DISCONNECT;
     uint32_t requestOrientation_ = 0;
     bool isRotable_ = false;
-    bool isSystemInput_ = false;
     bool isAsyncModalBinding_ = false;
     bool isSetPointerAreas_ = false;
     bool isCastSession_ = false;
@@ -319,6 +332,8 @@ struct SessionInfo {
     bool fullScreenStart_ = false;
     bool isAtomicService_ = false;
     bool isBackTransition_ = false;
+    bool needClearInNotShowRecent_ = false;
+    uint32_t parentWindowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
 };
 
 enum class SessionFlag : uint32_t {
@@ -444,7 +459,7 @@ struct WSRectT {
 
     inline bool IsInvalid() const
     {
-        return IsEmpty() || NearZero(width_) || NearZero(height_);
+        return IsEmpty() || LessOrEqual(width_, 0) || LessOrEqual(height_, 0);
     }
 
     inline std::string ToString() const
@@ -530,7 +545,7 @@ struct WindowImmersive {
 
 struct AppWindowSceneConfig {
     float floatCornerRadius_ = 0.0f;
-    std::string uiType_ = "phone";
+    std::string uiType_ = UI_TYPE_PHONE;
     bool backgroundScreenLock_ = false;
     std::string rotationMode_ = "windowRotation";
     WindowShadowConfig focusedShadow_;
@@ -547,6 +562,16 @@ struct DeviceScreenConfig {
     std::string rotationPolicy_ = "11"; // default use phone policy
     bool isRightPowerButton_ = true;
 };
+
+struct SceneAnimationConfig {
+    std::shared_ptr<RSTransaction> rsTransaction_ = nullptr;
+    int32_t animationDuration_ = ROTATE_ANIMATION_DURATION;
+};
+
+struct RotateAnimationConfig {
+    int32_t duration_ = ROTATE_ANIMATION_DURATION;
+};
+
 
 struct SessionEventParam {
     int32_t pointerX_ = 0;
@@ -594,6 +619,50 @@ enum class SystemAnimatedSceneType : uint32_t {
     SCENE_ENTER_RECENTS, // Enter recents
     SCENE_EXIT_RECENTS, // Exit recent.
     SCENE_OTHERS, // 1.Default state 2.The state in which the animation ends
+};
+
+/**
+ * @brief Session UI parameters
+ */
+struct SessionUIParam {
+    bool interactive_ { true };
+    WSRect rect_;
+    float scaleX_ { 1.0f };
+    float scaleY_ { 1.0f };
+    float pivotX_ { 1.0f };
+    float pivotY_ { 1.0f };
+    float transX_ { 0.0f }; // global translateX
+    float transY_ { 0.0f }; // global translateY
+    uint32_t zOrder_ { 0 };
+    std::string sessionName_;
+    bool needSync_ { true };
+};
+
+enum class SessionUIDirtyFlag {
+    NONE = 0,
+    VISIBLE = 1,
+    INTERACTIVE = 1 << 1,
+    RECT = 1 << 2,
+    SCALE = 1 << 3,
+    TOUCH_HOT_AREA = 1 << 4,
+    Z_ORDER = 1 << 5,
+    AVOID_AREA = 1 << 6,
+};
+
+/**
+ * @brief State for post-process focus
+ */
+struct PostProcessFocusState {
+    bool enabled_ { false };
+    bool isFocused_ { false };
+    FocusChangeReason reason_ { FocusChangeReason::DEFAULT };
+
+    void Reset()
+    {
+        enabled_ = false;
+        isFocused_ = false;
+        reason_ = FocusChangeReason::DEFAULT;
+    }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H

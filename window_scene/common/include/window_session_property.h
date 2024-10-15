@@ -102,6 +102,7 @@ public:
     bool GetIsNeedUpdateWindowMode() const;
     const std::string& GetWindowName() const;
     const SessionInfo& GetSessionInfo() const;
+    SessionInfo& EditSessionInfo();
     sptr<IFutureCallback> GetLayoutCallback() const;
     Rect GetWindowRect() const;
     Rect GetRequestRect() const;
@@ -167,6 +168,8 @@ public:
     static WindowSessionProperty* Unmarshalling(Parcel& parcel);
     bool MarshallingWindowMask(Parcel& parcel) const;
     static void UnmarshallingWindowMask(Parcel& parcel, WindowSessionProperty* property);
+    bool MarshallingSessionInfo(Parcel& parcel) const;
+    static bool UnmarshallingSessionInfo(Parcel& parcel, WindowSessionProperty* property);
     bool MarshallingFutureCallback(Parcel& parcel) const;
     static void UnmarshallingFutureCallback(Parcel& parcel, WindowSessionProperty* property);
 
@@ -188,6 +191,10 @@ public:
     void Read(Parcel& parcel, WSPropertyChangeAction action);
     void SetFullScreenStart(bool fullScreenStart);
     bool GetFullScreenStart() const;
+    void SetParentWindowType(WindowType parentWindowType);
+    WindowType GetParentWindowType() const;
+    void SetIsUIExtensionSubWindowFlag(bool isUIExtensionSubWindowFlag);
+    bool GetIsUIExtensionSubWindowFlag() const;
 
     /**
      * Sub Window
@@ -326,6 +333,8 @@ private:
      */
     uint32_t subWindowLevel_ = 1;
     bool isPcAppInPad_ = false;
+    bool isUIExtensionSubWindowFlag_ = false;
+    WindowType parentWindowType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
 };
 
 struct FreeMultiWindowConfig : public Parcelable {
@@ -395,7 +404,8 @@ struct SystemSessionConfig : public Parcelable {
     uint32_t decorModeSupportInfo_ = WindowModeSupport::WINDOW_MODE_SUPPORT_ALL;
     bool isStretchable_ = false;
     WindowMode defaultWindowMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
-    KeyboardAnimationConfig keyboardAnimationConfig_;
+    KeyboardAnimationCurve animationIn_;
+    KeyboardAnimationCurve animationOut_;
     // 1920: default max window size
     uint32_t maxFloatingWindowSize_ = 1920;
     // 320: default minWidth main window size
@@ -421,7 +431,7 @@ struct SystemSessionConfig : public Parcelable {
         }
 
         if (!parcel.WriteUint32(static_cast<uint32_t>(defaultWindowMode_)) ||
-            !parcel.WriteParcelable(&keyboardAnimationConfig_) ||
+            !parcel.WriteParcelable(&animationIn_) || !parcel.WriteParcelable(&animationOut_) ||
             !parcel.WriteUint32(maxFloatingWindowSize_)) {
             return false;
         }
@@ -434,11 +444,11 @@ struct SystemSessionConfig : public Parcelable {
         if (!parcel.WriteBool(backgroundswitch)) {
             return false;
         }
-        
+
         if (!parcel.WriteBool(freeMultiWindowEnable_)) {
             return false;
         }
-        
+
         if (!parcel.WriteBool(freeMultiWindowSupport_)) {
             return false;
         }
@@ -464,12 +474,18 @@ struct SystemSessionConfig : public Parcelable {
         config->isStretchable_ = parcel.ReadBool();
         config->decorModeSupportInfo_ = parcel.ReadUint32();
         config->defaultWindowMode_ = static_cast<WindowMode>(parcel.ReadUint32());
-        sptr<KeyboardAnimationConfig> keyboardConfig = parcel.ReadParcelable<KeyboardAnimationConfig>();
-        if (keyboardConfig == nullptr) {
+        sptr<KeyboardAnimationCurve> animationIn = parcel.ReadParcelable<KeyboardAnimationCurve>();
+        if (animationIn == nullptr) {
             delete config;
             return nullptr;
         }
-        config->keyboardAnimationConfig_ = *keyboardConfig;
+        config->animationIn_ = *animationIn;
+        sptr<KeyboardAnimationCurve> animationOut = parcel.ReadParcelable<KeyboardAnimationCurve>();
+        if (animationOut == nullptr) {
+            delete config;
+            return nullptr;
+        }
+        config->animationOut_ = *animationOut;
         config->maxFloatingWindowSize_ = parcel.ReadUint32();
         config->miniWidthOfMainWindow_ = parcel.ReadUint32();
         config->miniHeightOfMainWindow_ = parcel.ReadUint32();

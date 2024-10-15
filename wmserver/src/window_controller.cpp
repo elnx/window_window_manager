@@ -47,9 +47,9 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Controller"};
-    constexpr uint32_t TOUCH_HOT_AREA_MAX_NUM = 50;
-    constexpr float MASKING_SURFACE_NODE_Z_ORDER = 9999;
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Controller"};
+constexpr uint32_t TOUCH_HOT_AREA_MAX_NUM = 50;
+constexpr float MASKING_SURFACE_NODE_Z_ORDER = 9999;
 }
 
 uint32_t WindowController::GenWindowId()
@@ -478,10 +478,11 @@ void WindowController::NotifyInputCallingWindowRectAndOccupiedAreaChange(const s
                 }
             }
         };
-        const auto& keyboardAnimationConfig = WindowNodeContainer::GetAnimationConfigRef().keyboardAnimationConfig_;
-        auto timingProtocol = WindowHelper::IsEmptyRect(occupiedArea) ? keyboardAnimationConfig.durationOut_ :
-            keyboardAnimationConfig.durationIn_;
-        RSNode::Animate(timingProtocol, keyboardAnimationConfig.curve_, setBoundsFun);
+
+        const AnimationConfig::KeyboardAnimation& animation = WindowHelper::IsEmptyRect(occupiedArea) ?
+            WindowNodeContainer::GetAnimationConfigRef().keyboardAnimationOut_ :
+            WindowNodeContainer::GetAnimationConfigRef().keyboardAnimationIn_;
+        RSNode::Animate(animation.duration_, animation.curve_, setBoundsFun);
     }
 
     // if keyboard will occupy calling, notify calling window the occupied area and safe height
@@ -1262,6 +1263,8 @@ void WindowController::RecoverDefaultMouseStyle(uint32_t windowId)
     };
     WindowInnerManager::GetInstance().PostTask(task, "RecoverDefaultMouseStyle");
 }
+
+/** @note @window.hierarchy */
 WmErrorCode WindowController::RaiseToAppTop(uint32_t windowId)
 {
     auto node = windowRoot_->GetWindowNode(windowId);

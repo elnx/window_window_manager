@@ -130,7 +130,7 @@ HWTEST_F(WindowSessionTest3, NotifyContextTransparent, Function | SmallTest | Le
     session_->SetContextTransparentFunc(contextTransparentFunc);
     session_->NotifyContextTransparent();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
 }
 
 /**
@@ -286,7 +286,7 @@ HWTEST_F(WindowSessionTest3, HandleDialogBackground, Function | SmallTest | Leve
     session_->dialogVec_.push_back(session03);
     session_->HandleDialogBackground();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
 }
 
 /**
@@ -324,7 +324,7 @@ HWTEST_F(WindowSessionTest3, HandleDialogForeground, Function | SmallTest | Leve
     session_->dialogVec_.push_back(session03);
     session_->HandleDialogForeground();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
 }
 
 /**
@@ -448,7 +448,7 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfPointDown, Function | SmallTest | Lev
     session_->property_->SetFocusable(false);
     session_->PresentFocusIfPointDown();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
 }
 
 /**
@@ -479,7 +479,7 @@ HWTEST_F(WindowSessionTest3, HandlePointDownDialog, Function | SmallTest | Level
     session_->dialogVec_.push_back(dialogSession4);
     session_->HandlePointDownDialog();
     session_->SetPendingSessionToBackgroundForDelegatorListener(nullptr);
-    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator());
+    EXPECT_EQ(WSError::WS_OK, session_->PendingSessionToBackgroundForDelegator(true));
 }
 
 /**
@@ -859,6 +859,20 @@ HWTEST_F(WindowSessionTest3, NotifyFocusStatus, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: RequestFocus
+ * @tc.desc: RequestFocus Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, RequestFocus, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->state_ = SessionState::STATE_FOREGROUND;
+    session_->sessionInfo_.isSystem_ = false;
+    EXPECT_EQ(WSError::WS_OK, session_->RequestFocus(true));
+    EXPECT_EQ(WSError::WS_OK, session_->RequestFocus(false));
+}
+
+/**
  * @tc.name: UpdateWindowMode
  * @tc.desc: UpdateWindowMode Test
  * @tc.type: FUNC
@@ -922,6 +936,28 @@ HWTEST_F(WindowSessionTest3, RectCheckProcess, Function | SmallTest | Level2)
     session_->property_ = nullptr;
     session_->RectCheckProcess();
     EXPECT_EQ(true, session_->CheckPointerEventDispatch(nullptr));
+}
+
+/**
+ * @tc.name: SetAcquireRotateAnimationConfigFunc
+ * @tc.desc: SetAcquireRotateAnimationConfigFunc Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, SetAcquireRotateAnimationConfigFunc, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->SetAcquireRotateAnimationConfigFunc(nullptr);
+    ASSERT_EQ(session_->acquireRotateAnimationConfigFunc_, nullptr);
+    int32_t duration = session_->GetRotateAnimationDuration();
+    ASSERT_EQ(duration, ROTATE_ANIMATION_DURATION);
+
+    AcquireRotateAnimationConfigFunc func = [](RotateAnimationConfig& config) {
+        config.duration_ = 800;
+    };
+    session_->SetAcquireRotateAnimationConfigFunc(func);
+    ASSERT_NE(session_->acquireRotateAnimationConfigFunc_, nullptr);
+    duration = session_->GetRotateAnimationDuration();
+    ASSERT_EQ(duration, 800);
 }
 
 /**

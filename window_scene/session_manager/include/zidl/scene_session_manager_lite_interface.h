@@ -68,10 +68,10 @@ public:
         TRANS_ID_CHECK_WINDOW_ID,
         TRANS_ID_GET_VISIBILITY_WINDOW_INFO_ID,
         TRANS_ID_GET_WINDOW_MODE_TYPE,
+        TRANS_ID_RAISE_WINDOW_TO_TOP,
         TRANS_ID_GET_TOPN_MAIN_WINDOW_INFO,
         TRANS_ID_GET_ALL_MAIN_WINDOW_INFO,
         TRANS_ID_CLEAR_MAIN_SESSIONS,
-        TRANS_ID_RAISE_WINDOW_TO_TOP,
         TRANS_ID_REGISTER_COLLABORATOR,
         TRANS_ID_UNREGISTER_COLLABORATOR,
         TRANS_ID_GET_WINDOW_STYLE_TYPE,
@@ -82,7 +82,8 @@ public:
     virtual WSError SetSessionIcon(const sptr<IRemoteObject>& token, const std::shared_ptr<Media::PixelMap>& icon) = 0;
     virtual WSError IsValidSessionIds(const std::vector<int32_t>& sessionIds, std::vector<bool>& results) = 0;
     virtual WSError PendingSessionToForeground(const sptr<IRemoteObject>& token) = 0;
-    virtual WSError PendingSessionToBackgroundForDelegator(const sptr<IRemoteObject>& token) = 0;
+    virtual WSError PendingSessionToBackgroundForDelegator(const sptr<IRemoteObject>& token,
+        bool shouldBackToCaller = true) = 0;
     virtual WSError GetFocusSessionToken(sptr<IRemoteObject>& token) = 0;
     virtual WSError GetFocusSessionElement(AppExecFwk::ElementName& element) = 0;
     virtual WSError RegisterSessionListener(const sptr<ISessionListener>& listener) = 0;

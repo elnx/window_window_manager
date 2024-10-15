@@ -44,6 +44,7 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
         "[DPNODE]Config name: %{public}s, defaultId: %{public}" PRIu64", mirrorNodeId: %{public}" PRIu64"",
         name_.c_str(), defaultScreenId_, config.mirrorNodeId);
     Rosen::RSDisplayNodeConfig rsConfig;
+    bool isNeedCreateDisplayNode = true;
     switch (reason) {
         case ScreenSessionReason::CREATE_SESSION_FOR_CLIENT: {
             TLOGI(WmsLogTag::DMS, "create screen session for client. noting to do.");
@@ -64,12 +65,19 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
             rsConfig.screenId = screenId_;
             break;
         }
+        case ScreenSessionReason::CREATE_SESSION_WITHOUT_DISPLAY_NODE: {
+            TLOGI(WmsLogTag::DMS, "screen session no need create displayNode.");
+            isNeedCreateDisplayNode = false;
+            break;
+        }
         default : {
             TLOGE(WmsLogTag::DMS, "INVALID invalid screen session config.");
             break;
         }
     }
-    CreateDisplayNode(rsConfig);
+    if (isNeedCreateDisplayNode) {
+        CreateDisplayNode(rsConfig);
+    }
 }
 
 void ScreenSession::CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config)
@@ -410,7 +418,9 @@ void ScreenSession::SensorRotationChange(Rotation sensorRotation)
 
 void ScreenSession::SensorRotationChange(float sensorRotation)
 {
-    currentSensorRotation_ = sensorRotation;
+    if (sensorRotation >= 0.0f) {
+        currentSensorRotation_ = sensorRotation;
+    }
     for (auto& listener : screenChangeListenerList_) {
         listener->OnSensorRotationChange(sensorRotation, screenId_);
     }
@@ -533,6 +543,8 @@ void ScreenSession::ReportNotifyModeChange(DisplayOrientation displayOrientation
 
 void ScreenSession::UpdateRotationAfterBoot(bool foldToExpand)
 {
+    TLOGI(WmsLogTag::DMS, "foldToExpand: %{public}d, Rotation: %{public}f",
+        static_cast<int32_t>(foldToExpand), currentSensorRotation_);
     if (foldToExpand) {
         SensorRotationChange(currentSensorRotation_);
     }
@@ -1081,20 +1093,20 @@ bool ScreenSessionGroup::GetRSDisplayNodeConfig(sptr<ScreenSession>& screenSessi
             break;
         case ScreenCombination::SCREEN_MIRROR: {
             if (GetChildCount() == 0 || mirrorScreenId_ == screenSession->screenId_) {
-                WLOGI("AddChild, SCREEN_MIRROR, config is not mirror");
+                WLOGI("SCREEN_MIRROR, config is not mirror");
                 break;
             }
             if (defaultScreenSession == nullptr) {
-                WLOGFE("AddChild fail, defaultScreenSession is nullptr");
+                WLOGFE("defaultScreenSession is nullptr");
                 break;
             }
             std::shared_ptr<RSDisplayNode> displayNode = defaultScreenSession->GetDisplayNode();
             if (displayNode == nullptr) {
-                WLOGFE("AddChild fail, displayNode is nullptr, cannot get DisplayNode");
+                WLOGFE("displayNode is nullptr, cannot get DisplayNode");
                 break;
             }
             NodeId nodeId = displayNode->GetId();
-            WLOGI("AddChild, mirrorScreenId_:%{public}" PRIu64", rsId_:%{public}" PRIu64", nodeId:%{public}" PRIu64"",
+            WLOGI("mirrorScreenId_:%{public}" PRIu64", rsId_:%{public}" PRIu64", nodeId:%{public}" PRIu64"",
                 mirrorScreenId_, screenSession->rsId_, nodeId);
             config = {screenSession->rsId_, true, nodeId};
             break;
@@ -1153,15 +1165,15 @@ bool ScreenSessionGroup::RemoveChild(sptr<ScreenSession>& smsScreen)
     ScreenId screenId = smsScreen->screenId_;
     smsScreen->lastGroupSmsId_ = smsScreen->groupSmsId_;
     smsScreen->groupSmsId_ = SCREEN_ID_INVALID;
-    if (smsScreen->GetDisplayNode() != nullptr) {
-        smsScreen->GetDisplayNode()->SetDisplayOffset(0, 0);
-        smsScreen->GetDisplayNode()->RemoveFromTree();
-        auto transactionProxy = RSTransactionProxy::GetInstance();
-        if (transactionProxy != nullptr) {
-            transactionProxy->FlushImplicitTransaction();
-        }
+    std::shared_ptr<RSDisplayNode> displayNode = smsScreen->GetDisplayNode();
+    if (displayNode != nullptr) {
+        displayNode->SetDisplayOffset(0, 0);
+        displayNode->RemoveFromTree();
         smsScreen->ReleaseDisplayNode();
     }
+    displayNode = nullptr;
+    // attention: make sure reference count 0
+    RSTransaction::FlushImplicitTransaction();
     return screenSessionMap_.erase(screenId);
 }
 

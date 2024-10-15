@@ -140,6 +140,7 @@ enum class SubWindowModalType : uint32_t {
     TYPE_NORMAL,
     TYPE_DIALOG,
     TYPE_WINDOW_MODALITY,
+    TYPE_TOAST,
     TYPE_APPLICATION_MODALITY,
 };
 
@@ -315,7 +316,8 @@ enum class WindowFlag : uint32_t {
     WINDOW_FLAG_WATER_MARK = 1 << 4,
     WINDOW_FLAG_IS_MODAL = 1 << 5,
     WINDOW_FLAG_HANDWRITING = 1 << 6,
-    WINDOW_FLAG_END = 1 << 7,
+    WINDOW_FLAG_IS_TOAST = 1 << 7,
+    WINDOW_FLAG_END = 1 << 8,
 };
 
 /**
@@ -449,7 +451,7 @@ struct PointInfo {
  * @brief topN main window info.
  */
 struct MainWindowInfo : public Parcelable {
-    virtual bool Marshalling(Parcel &parcel) const override
+    virtual bool Marshalling(Parcel& parcel) const override
     {
         if (!parcel.WriteInt32(pid_)) {
             return false;
@@ -543,7 +545,6 @@ namespace {
     constexpr int32_t SYSTEM_USERID = 0;
     constexpr int32_t BASE_USER_RANGE = 200000;
     constexpr int32_t DEFAULT_SCREEN_ID = 0;
-    constexpr uint64_t INVALID_DISPLAY_ID = -1ULL;
 }
 
 inline int32_t GetUserIdByUid(int32_t uid)
@@ -884,6 +885,28 @@ public:
         delete avoidArea;
         return nullptr;
     }
+
+    std::string ToString() const
+    {
+        std::stringstream ss;
+        if (isEmptyAvoidArea()) {
+            ss << "empty";
+            return ss.str();
+        }
+        if (!topRect_.IsUninitializedRect()) {
+            ss << "top " << topRect_.ToString() << " ";
+        }
+        if (!bottomRect_.IsUninitializedRect()) {
+            ss << "bottom " << bottomRect_.ToString() << " ";
+        }
+        if (!leftRect_.IsUninitializedRect()) {
+            ss << "left " << leftRect_.ToString() << " ";
+        }
+        if (!rightRect_.IsUninitializedRect()) {
+            ss << "right " << rightRect_.ToString() << " ";
+        }
+        return ss.str();
+    }
 };
 
 /**
@@ -1080,12 +1103,14 @@ struct TitleButtonRect {
 /*
  * Config of keyboard animation
  */
-class KeyboardAnimationConfig : public Parcelable {
+class KeyboardAnimationCurve : public Parcelable {
 public:
-    std::string curveType_ = "";
-    std::vector<float> curveParams_ = {};
-    uint32_t durationIn_ = 0;
-    uint32_t durationOut_ = 0;
+    KeyboardAnimationCurve() = default;
+    KeyboardAnimationCurve(const std::string& curveType, const std::vector<float>& curveParams, uint32_t duration)
+        : curveType_(curveType), duration_(duration)
+    {
+        curveParams_.assign(curveParams.begin(), curveParams.end());
+    }
 
     virtual bool Marshalling(Parcel& parcel) const override
     {
@@ -1109,26 +1134,48 @@ public:
             }
         }
 
-        if (!parcel.WriteUint32(durationIn_) || !parcel.WriteUint32(durationOut_)) {
+        if (!parcel.WriteUint32(duration_)) {
             return false;
         }
         return true;
     }
 
-    static KeyboardAnimationConfig* Unmarshalling(Parcel& parcel)
+    static KeyboardAnimationCurve* Unmarshalling(Parcel& parcel)
     {
-        KeyboardAnimationConfig* config = new KeyboardAnimationConfig;
-        config->curveType_ = parcel.ReadString();
-        auto paramSize = parcel.ReadUint32();
-        if (paramSize == 4) { // 4: param size
+        KeyboardAnimationCurve* config = new KeyboardAnimationCurve;
+        uint32_t paramSize = 0;
+        if (!parcel.ReadString(config->curveType_) || !parcel.ReadUint32(paramSize)) {
+            delete config;
+            return nullptr;
+        }
+
+        if (paramSize == 4) { // 4: paramSize
             for (uint32_t i = 0; i < paramSize; i++) {
-                config->curveParams_.push_back(parcel.ReadFloat());
+                float param = 0.0f;
+                if (!parcel.ReadFloat(param)) {
+                    delete config;
+                    return nullptr;
+                } else {
+                    config->curveParams_.push_back(param);
+                }
             }
         }
-        config->durationIn_ = parcel.ReadUint32();
-        config->durationOut_ = parcel.ReadUint32();
+
+        if (!parcel.ReadUint32(config->duration_)) {
+            delete config;
+            return nullptr;
+        }
         return config;
     }
+
+    std::string curveType_ = "";
+    std::vector<float> curveParams_ = {};
+    uint32_t duration_ = 0;
+};
+
+struct KeyboardAnimationConfig {
+    KeyboardAnimationCurve curveIn;
+    KeyboardAnimationCurve curveOut;
 };
 
 enum class CaseType {

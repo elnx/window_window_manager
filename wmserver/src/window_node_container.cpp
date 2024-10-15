@@ -53,13 +53,13 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Container"};
-    constexpr int WINDOW_NAME_MAX_LENGTH = 10;
-    constexpr uint32_t MAX_BRIGHTNESS = 255;
-    constexpr uint32_t SPLIT_WINDOWS_CNT = 2;
-    constexpr uint32_t EXIT_SPLIT_POINTS_NUMBER = 2;
-    constexpr int UID_TRANSFROM_DIVISOR = 200000;
-    constexpr int UID_MIN = 100;
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "Container"};
+constexpr int WINDOW_NAME_MAX_LENGTH = 10;
+constexpr uint32_t MAX_BRIGHTNESS = 255;
+constexpr uint32_t SPLIT_WINDOWS_CNT = 2;
+constexpr uint32_t EXIT_SPLIT_POINTS_NUMBER = 2;
+constexpr int UID_TRANSFROM_DIVISOR = 200000;
+constexpr int UID_MIN = 100;
 }
 AnimationConfig WindowNodeContainer::animationConfig_;
 bool WindowNodeContainer::isFloatWindowAboveFullWindow_ = false;
@@ -775,7 +775,7 @@ void WindowNodeContainer::CloseInputMethodSyncTransaction()
 
 bool WindowNodeContainer::IsWindowFollowParent(WindowType type)
 {
-    auto isPhone = uiType_ == "phone";
+    auto isPhone = uiType_ == UI_TYPE_PHONE;
     if (!isPhone) {
         return false;
     }
@@ -840,9 +840,9 @@ bool WindowNodeContainer::AddNodeOnRSTree(sptr<WindowNode>& node, DisplayId disp
     } else if (node->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT &&
         windowGravity != WindowGravity::WINDOW_GRAVITY_FLOAT &&
         !animationPlayed) { // add keyboard with animation
-        auto timingProtocol = animationConfig_.keyboardAnimationConfig_.durationIn_;
+        auto timingProtocol = animationConfig_.keyboardAnimationIn_.duration_;
         OpenInputMethodSyncTransaction();
-        RSNode::Animate(timingProtocol, animationConfig_.keyboardAnimationConfig_.curve_, updateRSTreeFunc);
+        RSNode::Animate(timingProtocol, animationConfig_.keyboardAnimationIn_.curve_, updateRSTreeFunc);
         CloseInputMethodSyncTransaction();
     } else {
         WLOGFD("add node without animation");
@@ -912,8 +912,8 @@ bool WindowNodeContainer::RemoveNodeFromRSTree(sptr<WindowNode>& node, DisplayId
         windowGravity != WindowGravity::WINDOW_GRAVITY_FLOAT && !animationPlayed) {
         // remove keyboard with animation
         OpenInputMethodSyncTransaction();
-        auto timingProtocol = animationConfig_.keyboardAnimationConfig_.durationOut_;
-        RSNode::Animate(timingProtocol, animationConfig_.keyboardAnimationConfig_.curve_, updateRSTreeFunc);
+        auto timingProtocol = animationConfig_.keyboardAnimationOut_.duration_;
+        RSNode::Animate(timingProtocol, animationConfig_.keyboardAnimationOut_.curve_, updateRSTreeFunc);
         CloseInputMethodSyncTransaction();
     } else {
         updateRSTreeFunc();

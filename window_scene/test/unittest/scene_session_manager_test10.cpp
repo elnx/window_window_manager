@@ -84,6 +84,51 @@ void SceneSessionManagerTest10::TearDown()
 
 namespace {
 /**
+ * @tc.name: UpdateRotateAnimationConfig
+ * @tc.desc: UpdateRotateAnimationConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, UpdateRotateAnimationConfig, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    RotateAnimationConfig config = { 400 };
+    ssm_->UpdateRotateAnimationConfig(config);
+    usleep(WAIT_SYNC_IN_NS);
+    ASSERT_EQ(ssm_->rotateAnimationConfig_.duration_, 400);
+
+    config.duration_ = 600;
+    ssm_->UpdateRotateAnimationConfig(config);
+    usleep(WAIT_SYNC_IN_NS);
+    ASSERT_EQ(ssm_->rotateAnimationConfig_.duration_, 600);
+}
+
+/**
+ * @tc.name: RegisterAcquireRotateAnimationConfigFunc
+ * @tc.desc: RegisterAcquireRotateAnimationConfigFunc
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, RegisterAcquireRotateAnimationConfigFunc, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "bundleName";
+    sessionInfo.persistentId_ = 1;
+    sessionInfo.isSystem_ = false;
+    sessionInfo.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    ASSERT_NE(sessionInfo.abilityInfo, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->scenePersistence_ = sptr<ScenePersistence>::MakeSptr("bundleName", 1);
+    ASSERT_NE(sceneSession->scenePersistence_, nullptr);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ssm_->RegisterAcquireRotateAnimationConfigFunc(sceneSession);
+    WSRect rect({1, 1, 1, 1});
+    SizeChangeReason reason = SizeChangeReason::ROTATION;
+    WSError result = sceneSession->UpdateRect(rect, reason);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
  * @tc.name: CheckLastFocusedAppSessionFocus
  * @tc.desc: CheckLastFocusedAppSessionFocus
  * @tc.type: FUNC
@@ -98,14 +143,14 @@ HWTEST_F(SceneSessionManagerTest10, CheckLastFocusedAppSessionFocus, Function | 
     info1.windowType_ = 1;
     sptr<SceneSession> focusedSession = new (std::nothrow) SceneSession(info1, nullptr);
     ASSERT_NE(focusedSession, nullptr);
-    
+
     SessionInfo info2;
     info2.abilityName_ = "nextSession";
     info2.bundleName_ = "nextSession";
     info2.windowType_ = 1;
     sptr<SceneSession> nextSession = new (std::nothrow) SceneSession(info2, nullptr);
     ASSERT_NE(nextSession, nullptr);
-    
+
     ssm_->lastFocusedAppSessionId_ = nextSession->GetPersistentId();
     ASSERT_EQ(false, ssm_->CheckLastFocusedAppSessionFocus(focusedSession, nextSession));
 
@@ -116,6 +161,26 @@ HWTEST_F(SceneSessionManagerTest10, CheckLastFocusedAppSessionFocus, Function | 
     nextSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_PRIMARY);
     ssm_->CheckLastFocusedAppSessionFocus(focusedSession, nextSession);
     ASSERT_EQ(0, ssm_->lastFocusedAppSessionId_);
+}
+
+/**
+ * @tc.name: NotifyVisibleChange
+ * @tc.desc: test NotifyVisibleChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, NotifyVisibleChange, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+
+    ASSERT_FALSE(ssm_->NotifyVisibleChange(sceneSession->GetPersistentId()));
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ASSERT_TRUE(ssm_->NotifyVisibleChange(sceneSession->GetPersistentId()));
+
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
 }
 }  // namespace
 }

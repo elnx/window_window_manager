@@ -77,7 +77,8 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest3::ssm_ = nullptr;
 
 bool SceneSessionManagerTest3::gestureNavigationEnabled_ = true;
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest3::callbackFunc_ = [](bool enable) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest3::callbackFunc_ = [](bool enable,
+    const std::string& bundleName) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -85,7 +86,7 @@ void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
 {
 }
 
-void ProcessStatusBarEnabledChangeFuncTest(bool enable)
+void ProcessStatusBarEnabledChangeFuncTest(bool enable, const std::string& bundleName)
 {
 }
 
@@ -224,7 +225,9 @@ HWTEST_F(SceneSessionManagerTest3, ConfigKeyboardAnimation, Function | SmallTest
     animationConfig.SetValue({{"timing", itemCurve}, {"timing", itemDurationIn}, {"timing", itemDurationOut}});
     int ret = 0;
     ssm_->ConfigKeyboardAnimation(animationConfig);
-    ssm_->ConfigDefaultKeyboardAnimation();
+    KeyboardSceneAnimationConfig animationIn;
+    KeyboardSceneAnimationConfig animationOut;
+    ssm_->ConfigDefaultKeyboardAnimation(animationIn, animationOut);
     ASSERT_EQ(ret, 0);
 }
 
@@ -502,17 +505,22 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSessionByName, Function | SmallTest |
     std::string moduleName1 = "test2";
     std::string abilityName1 = "test3";
     int32_t appIndex1 = 10;
-    ASSERT_EQ(ssm_->GetSceneSessionByName(bundleName1, moduleName1, abilityName1, appIndex1), nullptr);
+    ComparedSessionInfo compareSessionInfo = { bundleName1, moduleName1, abilityName1, appIndex1 };
+    ASSERT_EQ(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     std::string bundleName2 = "test11";
     std::string moduleName2 = "test22";
     std::string abilityName2 = "test33";
     int32_t appIndex2 = 100;
-    ASSERT_EQ(ssm_->GetSceneSessionByName(bundleName1, moduleName1, abilityName1, appIndex1), nullptr);
-    ASSERT_EQ(ssm_->GetSceneSessionByName(bundleName1, moduleName2, abilityName2, appIndex2), nullptr);
-    ASSERT_EQ(ssm_->GetSceneSessionByName(bundleName2, moduleName1, abilityName2, appIndex2), nullptr);
-    ASSERT_EQ(ssm_->GetSceneSessionByName(bundleName2, moduleName2, abilityName1, appIndex2), nullptr);
-    ASSERT_EQ(ssm_->GetSceneSessionByName(bundleName2, moduleName2, abilityName2, appIndex1), nullptr);
+    ASSERT_EQ(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
+    compareSessionInfo = { bundleName1, moduleName2, abilityName2, appIndex2 };
+    ASSERT_EQ(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
+    compareSessionInfo = { bundleName2, moduleName1, abilityName2, appIndex2 };
+    ASSERT_EQ(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
+    compareSessionInfo = { bundleName2, moduleName2, abilityName1, appIndex2 };
+    ASSERT_EQ(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
+    compareSessionInfo = { bundleName2, moduleName2, abilityName2, appIndex1 };
+    ASSERT_EQ(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
     ssm_->sceneSessionMap_.erase(1);
 }
 
@@ -1406,10 +1414,10 @@ HWTEST_F(SceneSessionManagerTest3, RegisterSessionExceptionFunc, Function | Smal
     sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ssm_->RegisterSessionExceptionFunc(sceneSession);
-    bool result01 = ssm_->IsSessionVisible(sceneSession);
+    bool result01 = ssm_->IsSessionVisibleForeground(sceneSession);
     EXPECT_FALSE(result01);
     sceneSession->UpdateNativeVisibility(true);
-    bool result02 = ssm_->IsSessionVisible(sceneSession);
+    bool result02 = ssm_->IsSessionVisibleForeground(sceneSession);
     if (Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
         EXPECT_FALSE(result02);
     } else {
