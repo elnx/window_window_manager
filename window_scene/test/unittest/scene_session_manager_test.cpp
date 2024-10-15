@@ -1651,15 +1651,46 @@ HWTEST_F(SceneSessionManagerTest, CloseTargetFloatWindow, Function | SmallTest |
 }
 
 /**
- * @tc.name: CloseTargetPiPWindow
+ * @tc.name: CloseTargetPiPWindow01
+ * @tc.desc: SceneSesionManager CloseTargetPiPWindow no pip window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, CloseTargetPiPWindow01, Function | SmallTest | Level3)
+{
+    std::string bundleName = "test1";
+    auto result = ssm_->CloseTargetPiPWindow(bundleName);
+    ASSERT_EQ(result, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: CloseTargetPiPWindow02
  * @tc.desc: SceneSesionManager CloseTargetPiPWindow
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, CloseTargetPiPWindow, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest, CloseTargetPiPWindow02, Function | SmallTest | Level3)
 {
-    std::string bundleName = "CloseTargetPiPWindow";
+    SessionInfo info1;
+    info1.abilityName_ = "test1";
+    info1.bundleName_ = "test1";
+    info1.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_PIP);
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    ASSERT_NE(nullptr, sceneSession1);
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    std::string bundleName = "test1";
     auto result = ssm_->CloseTargetPiPWindow(bundleName);
     ASSERT_EQ(result, WMError::WM_OK);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: UpdatePiPWindowStateChanged
+ * @tc.desc: SceneSesionManager UpdatePiPWindowStateChanged
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, UpdatePiPWindowStateChanged, Function | SmallTest | Level3)
+{
+    std::string bundleName = "test";
+    ssm_->UpdatePiPWindowStateChanged(bundleName, true);
 }
 
 /**
