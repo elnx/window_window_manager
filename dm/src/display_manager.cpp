@@ -1894,6 +1894,12 @@ DisplayState DisplayManager::GetDisplayState(DisplayId displayId)
     return SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayState(displayId);
 }
 
+bool DisplayManager::TryToCanceScreenOff()
+{
+    WLOGFD("[UL_POWER]TryToCanceScreenOff start");
+    return SingletonContainer::Get<DisplayManagerAdapter>().TryToCanceScreenOff();
+}
+
 bool DisplayManager::SetScreenBrightness(uint64_t screenId, uint32_t level)
 {
     WLOGFI("[UL_POWER]ScreenId:%{public}" PRIu64", level:%{public}u,", screenId, level);
