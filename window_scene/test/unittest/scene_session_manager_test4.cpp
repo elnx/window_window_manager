@@ -57,7 +57,8 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest4::ssm_ = nullptr;
 bool SceneSessionManagerTest4::gestureNavigationEnabled_ = true;
 
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest4::callbackFunc_ = [](bool enable) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest4::callbackFunc_ = [](bool enable,
+    const std::string& bundleName) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -217,7 +218,8 @@ HWTEST_F(SceneSessionManagerTest4, GetSceneSessionByName01, Function | SmallTest
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
-    ASSERT_NE(ssm_->GetSceneSessionByName(bundleName, moduleName, abilityName, appIndex), nullptr);
+    ComparedSessionInfo compareSessionInfo = { bundleName, moduleName, abilityName, appIndex };
+    ASSERT_NE(ssm_->GetSceneSessionByName(compareSessionInfo), nullptr);
 }
 
 /**
@@ -498,7 +500,7 @@ HWTEST_F(SceneSessionManagerTest4, CacVisibleWindowNum, Function | SmallTest | L
     ASSERT_NE(sceneSession04, nullptr);
     ASSERT_NE(sceneSession01->property_, nullptr);
     sceneSession01->property_->type_ = WindowType::WINDOW_TYPE_WALLPAPER;
-    sceneSession01->SetVisible(true);
+    sceneSession01->SetRSVisible(true);
     sceneSession02->state_ = SessionState::STATE_BACKGROUND;
     ASSERT_NE(sceneSession03->property_, nullptr);
     sceneSession03->property_->type_ = WindowType::APP_MAIN_WINDOW_END;
@@ -546,11 +548,11 @@ HWTEST_F(SceneSessionManagerTest4, GetAppMainSceneSession, Function | SmallTest 
 }
 
 /**
- * @tc.name: UpdateImmersiveState02
- * @tc.desc: UpdateImmersiveState
+ * @tc.name: GetImmersiveState02
+ * @tc.desc: GetImmersiveState
  * @tc.type: FUNC
 */
-HWTEST_F(SceneSessionManagerTest4, UpdateImmersiveState02, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest4, GetImmersiveState02, Function | SmallTest | Level3)
 {
     ASSERT_NE(nullptr, ssm_);
 
@@ -564,24 +566,24 @@ HWTEST_F(SceneSessionManagerTest4, UpdateImmersiveState02, Function | SmallTest 
     ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession02));
 
     sceneSession02->property_ = nullptr;
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
     sceneSession02->property_ = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(sceneSession02->property_, nullptr);
     sceneSession02->property_->type_ = WindowType::APP_MAIN_WINDOW_END;
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
     sceneSession02->property_->type_ = WindowType::APP_MAIN_WINDOW_BASE;
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
     sceneSession02->state_ = SessionState::STATE_ACTIVE;
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
     sceneSession02->state_ = SessionState::STATE_FOREGROUND;
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
     sceneSession02->property_->SetWindowMode(WindowMode::WINDOW_MODE_UNDEFINED);
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
     sceneSession02->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sceneSession02->property_->sysBarPropMap_[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ = false;
-    EXPECT_EQ(true, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(true, ssm_->GetImmersiveState());
     sceneSession02->property_->sysBarPropMap_[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ = true;
-    EXPECT_EQ(false, ssm_->UpdateImmersiveState());
+    EXPECT_EQ(false, ssm_->GetImmersiveState());
 }
 
 /**

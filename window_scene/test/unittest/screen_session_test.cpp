@@ -1723,7 +1723,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test012, Function | SmallTest | Level
 HWTEST_F(ScreenSessionTest, GetName, Function | SmallTest | Level2)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetName start";
-    std::string name { "UNKNOW" };
+    std::string name { "UNKNOWN" };
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
     ASSERT_EQ(name, session->GetName());
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetName end";
@@ -1737,7 +1737,7 @@ HWTEST_F(ScreenSessionTest, GetName, Function | SmallTest | Level2)
 HWTEST_F(ScreenSessionTest, SetName, Function | SmallTest | Level2)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetName start";
-    std::string name { "UNKNOW" };
+    std::string name { "UNKNOWN" };
     int ret = 0;
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
     session->SetName(name);
@@ -1899,6 +1899,29 @@ HWTEST_F(ScreenSessionTest, FillScreenInfo, Function | SmallTest | Level2)
     session->FillScreenInfo(info);
     EXPECT_NE(nullptr, info);
     GTEST_LOG_(INFO) << "ScreenSessionTest: FillScreenInfo end";
+}
+
+/**
+ * @tc.name: SetScreenScale
+ * @tc.desc: SetScreenScale test
+ * @tc.type: FUNC
+*/
+HWTEST_F(ScreenSessionTest, SetScreenScale, Function | SmallTest | Level2)
+{
+    ScreenSession session;
+    float scaleX = 1.0f;
+    float scaleY = 1.0f;
+    float pivotX = 0.5f;
+    float pivotY = 0.5f;
+    float translateX = 0.0f;
+    float translateY = 0.0f;
+    session.SetScreenScale(scaleX, scaleY, pivotX, pivotY, translateX, translateY);
+    EXPECT_EQ(session.property_.GetScaleX(), scaleX);
+    EXPECT_EQ(session.property_.GetScaleY(), scaleY);
+    EXPECT_EQ(session.property_.GetPivotX(), pivotX);
+    EXPECT_EQ(session.property_.GetPivotY(), pivotY);
+    EXPECT_EQ(session.property_.GetTranslateX(), translateX);
+    EXPECT_EQ(session.property_.GetTranslateY(), translateY);
 }
 } // namespace
 } // namespace Rosen

@@ -221,7 +221,7 @@ public:
 };
 
 template<class T>
-size_t GetObject(T &object, const uint8_t *data, size_t size)
+size_t GetObject(T& object, const uint8_t* data, size_t size)
 {
     size_t objectSize = sizeof(object);
     if (objectSize > size) {
@@ -231,7 +231,7 @@ size_t GetObject(T &object, const uint8_t *data, size_t size)
 }
 
 /* 调用该接口后, 需要释放内存 */
-char *CopyDataToString(const uint8_t *data, size_t size)
+char *CopyDataToString(const uint8_t* data, size_t size)
 {
     if (size > DATA_MAX_SIZE) {
         return nullptr;
@@ -690,7 +690,10 @@ void CheckWindowImplFunctionsPart7(sptr<WindowImpl> window, const uint8_t* data,
     AvoidAreaType avoidAreaType = AvoidAreaType::TYPE_SYSTEM;
     AvoidArea avoidArea;
     startPos += GetObject<AvoidAreaType>(avoidAreaType, data + startPos, size - startPos);
-    startPos += GetObject<AvoidArea>(avoidArea, data + startPos, size - startPos);
+    startPos += GetObject<OHOS::Rosen::Rect>(avoidArea.topRect_, data + startPos, size - startPos);
+    startPos += GetObject<OHOS::Rosen::Rect>(avoidArea.leftRect_, data + startPos, size - startPos);
+    startPos += GetObject<OHOS::Rosen::Rect>(avoidArea.rightRect_, data + startPos, size - startPos);
+    startPos += GetObject<OHOS::Rosen::Rect>(avoidArea.bottomRect_, data + startPos, size - startPos);
     window->GetAvoidAreaByType(avoidAreaType, avoidArea);
     WindowGravity gravity = WindowGravity::WINDOW_GRAVITY_FLOAT;
     uint32_t invalidGravityPercent = 0;

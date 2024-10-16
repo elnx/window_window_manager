@@ -16,6 +16,7 @@
 #include <gtest/gtest.h>
 #include <regex>
 #include <bundle_mgr_interface.h>
+#include <bundle_mgr_proxy.h>
 #include <bundlemgr/launcher_service.h>
 #include "iremote_object_mocker.h"
 #include "interfaces/include/ws_common.h"
@@ -59,7 +60,8 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest5::ssm_ = nullptr;
 bool SceneSessionManagerTest5::gestureNavigationEnabled_ = true;
 
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest5::callbackFunc_ = [](bool enable) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest5::callbackFunc_ = [](bool enable,
+    const std::string& bundleName) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -339,23 +341,6 @@ HWTEST_F(SceneSessionManagerTest5, UpdateBrightness, Function | SmallTest | Leve
     FocusChangeInfo focusInfo;
     ssm_->GetCurrentUserId();
     ssm_->GetFocusWindowInfo(focusInfo);
-}
-
-/**
- * @tc.name: UpdateSecSurfaceInfo
- * @tc.desc: UpdateSecSurfaceInfo
- * @tc.type: FUNC
-*/
-HWTEST_F(SceneSessionManagerTest5, UpdateSecSurfaceInfo, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    std::map<NodeId, std::vector<SecSurfaceInfo>> callbackData;
-    std::shared_ptr<RSUIExtensionData> secExtData = std::make_shared<RSUIExtensionData>(callbackData);
-    ssm_->currentUserId_ = 101;
-    ssm_->UpdateSecSurfaceInfo(secExtData, 100);
-
-    ssm_->currentUserId_ = 100;
-    ssm_->UpdateSecSurfaceInfo(secExtData, 100);
 }
 
 /**
@@ -798,6 +783,74 @@ HWTEST_F(SceneSessionManagerTest5, NotifyMMIWindowPidChange, Function | SmallTes
     sceneSession = ssm_->CreateSceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+}
+
+/**
+ * @tc.name: GetBatchAbilityInfos01
+ * @tc.desc: GetBatchAbilityInfos01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, GetBatchAbilityInfos01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto bundleMgr = ssm_->bundleMgr_;
+    ssm_->bundleMgr_ = nullptr;
+    int32_t userId = 100;
+    std::vector<std::string> bundleNames = { "test1", "test2" };
+    auto scbAbilityInfos = std::make_shared<std::vector<SCBAbilityInfo>>();
+    WSError ret = ssm_->GetBatchAbilityInfos(bundleNames, userId, *scbAbilityInfos);
+    ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
+}
+ 
+/**
+ * @tc.name: GetBatchAbilityInfos02
+ * @tc.desc: GetBatchAbilityInfos02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, GetBatchAbilityInfos02, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ssm_->bundleMgr_ = sptr<AppExecFwk::BundleMgrProxy>::MakeSptr(iRemoteObjectMocker);
+    int32_t userId = 100;
+    std::vector<std::string> bundleNames = {};
+    auto scbAbilityInfos = std::make_shared<std::vector<SCBAbilityInfo>>();
+    WSError ret = ssm_->GetBatchAbilityInfos(bundleNames, userId, *scbAbilityInfos);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
+}
+ 
+/**
+ * @tc.name: GetBatchAbilityInfos03
+ * @tc.desc: GetBatchAbilityInfos03
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, GetBatchAbilityInfos03, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ssm_->bundleMgr_ = sptr<AppExecFwk::BundleMgrProxy>::MakeSptr(iRemoteObjectMocker);
+    int32_t userId = 100;
+    std::vector<std::string> bundleNames = { "" };
+    auto scbAbilityInfos = std::make_shared<std::vector<SCBAbilityInfo>>();
+    WSError ret = ssm_->GetBatchAbilityInfos(bundleNames, userId, *scbAbilityInfos);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
+}
+ 
+/**
+ * @tc.name: GetBatchAbilityInfos04
+ * @tc.desc: GetBatchAbilityInfos04
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, GetBatchAbilityInfos04, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ssm_->bundleMgr_ = sptr<AppExecFwk::BundleMgrProxy>::MakeSptr(iRemoteObjectMocker);
+    int32_t userId = 100;
+    std::vector<std::string> bundleNames = { "test1", "test2" };
+    auto scbAbilityInfos = std::make_shared<std::vector<SCBAbilityInfo>>();
+    WSError ret = ssm_->GetBatchAbilityInfos(bundleNames, userId, *scbAbilityInfos);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
 }
 }
 } // namespace Rosen

@@ -18,6 +18,7 @@
 
 #include <vector>
 #include <mutex>
+#include <ipc_skeleton.h>
 #include <pixel_map.h>
 #include <set>
 
@@ -179,7 +180,7 @@ public:
      *
      * @return Default display id.
      */
-    sptr<Display> GetDefaultDisplaySync();
+    sptr<Display> GetDefaultDisplaySync(bool isFromNapi = false);
 
     /**
      * @brief Get the display object by id.
@@ -569,6 +570,17 @@ public:
     DMError SetFoldDisplayModeFromJs(const FoldDisplayMode mode);
 
     /**
+     * @brief Set display scale.
+     *
+     * @param screenId screenId used in DisplayManager.
+     * @param scaleX screen scale in x axis.
+     * @param scaleY screen scale in y axis.
+     * @param pivotX screen scale pivot in x axis.
+     * @param pivotY screen scale pivot in y axis.
+     */
+    void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY);
+
+    /**
      * @brief Locked fold status.
      *
      * @param mode locked fold status is locked.
@@ -647,10 +659,30 @@ public:
 
     constexpr static int32_t MAX_RESOLUTION_SIZE_SCREENSHOT = 3840; // max resolution, 4K
 
+    /**
+     * @brief Add displayId for current ability through Ability Management.
+     *
+     * @param displayId Identifier of the current display.
+     * @param abilityToken Token of the ability.
+     */
+    void AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemoteObject>& abilityToken);
+
+    /**
+     * @brief Removes the display identifier through the Ability Management.
+     *
+     * @param abilityToken Token of ability.
+     */
+    void RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken);
+
 private:
     DisplayManager();
     ~DisplayManager();
     void OnRemoteDied();
+
+    void ShowDisplayIdList(bool isShowLog = false);
+    std::mutex displayOperateMutex_;
+    DisplayId GetCallingAbilityDisplayId();
+    std::vector<std::pair<wptr<IRemoteObject>, DisplayId>> displayIdList_ {};
 
     class Impl;
     std::recursive_mutex mutex_;
