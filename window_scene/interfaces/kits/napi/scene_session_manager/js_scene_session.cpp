@@ -343,10 +343,10 @@ JsSceneSession::JsSceneSession(napi_env env, const sptr<SceneSession>& session)
 
 JsSceneSession::~JsSceneSession()
 {
-    WLOGD("~JsSceneSession");
+    TLOGI(WmsLogTag::WMS_LIFE, "destroyed, id:%{public}d", persistentId_);
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        WLOGFD("session is nullptr, id:%{public}d", persistentId_);
+        TLOGI(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
     session->UnregisterSessionChangeListeners();
@@ -1037,12 +1037,12 @@ void JsSceneSession::ProcessPendingSessionToForegroundRegister()
 
 void JsSceneSession::ProcessPendingSessionToBackgroundForDelegatorRegister()
 {
-    TLOGD(WmsLogTag::WMS_LIFE, "begin");
+    TLOGD(WmsLogTag::WMS_LIFE, "in");
     NotifyPendingSessionToBackgroundForDelegatorFunc func = [weakThis = wptr(this)](const SessionInfo& info,
         bool shouldBackToCaller) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGE(WmsLogTag::WMS_LIFE, "jsSceneSession is null");
+            TLOGNE(WmsLogTag::WMS_LIFE, "jsSceneSession is null");
             return;
         }
         jsSceneSession->PendingSessionToBackgroundForDelegator(info, shouldBackToCaller);
