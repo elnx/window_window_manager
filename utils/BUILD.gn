@@ -85,6 +85,7 @@ ohos_static_library("libwmutil_static") {
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "graphic_2d:2d_graphics",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "graphic_surface:surface",
     "hilog:libhilog",
@@ -95,7 +96,6 @@ ohos_static_library("libwmutil_static") {
     "ipc:ipc_single",
     "preferences:native_preferences",
     "samgr:samgr_proxy",
-    "graphic_2d:librender_service_base",
   ]
 
   part_name = "window_manager"
