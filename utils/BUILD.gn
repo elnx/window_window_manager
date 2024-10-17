@@ -95,6 +95,7 @@ ohos_static_library("libwmutil_static") {
     "ipc:ipc_single",
     "preferences:native_preferences",
     "samgr:samgr_proxy",
+    "graphic_2d:librender_service_base",
   ]
 
   part_name = "window_manager"

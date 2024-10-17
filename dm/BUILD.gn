@@ -142,6 +142,7 @@ ohos_shared_library("libdm") {
     "image_framework:image_native",
     "ipc:ipc_single",
     "samgr:samgr_proxy",
+    "graphic_2d:librender_service_base",
   ]
 
   innerapi_tags = [ "platformsdk" ]
@@ -187,6 +188,7 @@ ohos_shared_library("libdm_ndk") {
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"

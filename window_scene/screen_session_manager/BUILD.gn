@@ -136,6 +136,8 @@ ohos_shared_library("screen_session_manager") {
     "libxml2:libxml2",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
+    "bundle_framework:appexecfwk_base",
+    "graphic_2d:librender_service_base",    
   ]
 
   defines = []

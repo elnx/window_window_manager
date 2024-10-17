@@ -32,9 +32,9 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "Intent
 constexpr int32_t TRANSPARENT_FINGER_ID = 10000;
 std::shared_ptr<MMI::PointerEvent> g_lastMouseEvent = nullptr;
 int32_t g_lastLeaveWindowId = -1;
-constexpr int32_t DELAY_TIME = 15;
-constexpr unsigned int FREQUENT_CLICK_TIME_LIMIT = 3;
-constexpr int FREQUENT_CLICK_COUNT_LIMIT = 8;
+[[maybe_unused]] constexpr int32_t DELAY_TIME = 15;
+[[maybe_unused]] constexpr unsigned int FREQUENT_CLICK_TIME_LIMIT = 3;
+[[maybe_unused]] constexpr int FREQUENT_CLICK_COUNT_LIMIT = 8;
 static const bool IS_BETA = OHOS::system::GetParameter("const.logsystem.versiontype", "").find("beta") !=
     std::string::npos;
 
@@ -99,7 +99,7 @@ bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
     TLOGI(WmsLogTag::WMS_EVENT, "SetWindowInputEventConsumer success");
     if (IS_BETA) {
         // Xcollie's SetTimerCounter task is set with the params to record count and time of the input down event
-        int id = HiviewDFX::XCollie::GetInstance().SetTimerCount("FREQUENT_CLICK_WARNING", FREQUENT_CLICK_TIME_LIMIT,
+        [[maybe_unused]] int id = HiviewDFX::XCollie::GetInstance().SetTimerCount("FREQUENT_CLICK_WARNING", FREQUENT_CLICK_TIME_LIMIT,
             FREQUENT_CLICK_COUNT_LIMIT);
     }
     return true;
