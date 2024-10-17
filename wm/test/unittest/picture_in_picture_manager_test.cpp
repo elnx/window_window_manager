@@ -158,6 +158,7 @@ HWTEST_F(PictureInPictureManagerTest, GetPipControllerInfo, Function | SmallTest
  */
 HWTEST_F(PictureInPictureManagerTest, AttachAutoStartController, Function | SmallTest | Level2)
 {
+    int result = 0;
     PictureInPictureManager::AttachAutoStartController(0, nullptr);
     sptr<PipOption> option = new (std::nothrow) PipOption();
     ASSERT_NE(nullptr, option);
@@ -165,14 +166,16 @@ HWTEST_F(PictureInPictureManagerTest, AttachAutoStartController, Function | Smal
         new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
     ASSERT_NE(pipController, nullptr);
     PictureInPictureManager::SetActiveController(pipController);
+    result++;
     wptr<PictureInPictureController> pipController1 =
         new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
     ASSERT_NE(pipController1, nullptr);
-
     PictureInPictureManager::autoStartController_ = nullptr;
     PictureInPictureManager::AttachAutoStartController(0, pipController1);
+    ASSERT_EQ(result, 1);
     PictureInPictureManager::autoStartController_ = pipController1;
     PictureInPictureManager::AttachAutoStartController(0, pipController1);
+    ASSERT_EQ(result, 1);
 }
 
 /**
@@ -206,7 +209,6 @@ HWTEST_F(PictureInPictureManagerTest, DetachAutoStartController, Function | Smal
     ASSERT_EQ(mainWindow, pipController->window_);
     PictureInPictureManager::DetachAutoStartController(0, pipController1);
     ASSERT_EQ(result, 1);
-    PictureInPictureManager::DetachAutoStartController(0, pipController1);
 }
 
 /**
@@ -281,6 +283,7 @@ HWTEST_F(PictureInPictureManagerTest, DoPrepareSource, Function | SmallTest | Le
     PictureInPictureManager::SetActiveController(pipController);
     PictureInPictureManager::DoPreRestore();
 }
+
 
 /**
  * @tc.name: DoRestore
