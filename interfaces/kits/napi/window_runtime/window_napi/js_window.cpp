@@ -557,6 +557,13 @@ napi_value JsWindow::SetResizeByDragEnabled(napi_env env, napi_callback_info inf
     return (me != nullptr) ? me->OnSetResizeByDragEnabled(env, info) : nullptr;
 }
 
+napi_value JsWindow::SetResizeByDragEnabledOpened(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "[NAPI] call");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnSetResizeByDragEnabledOpened(env, info) : nullptr;
+}
+
 /** @note @window.hierarchy */
 napi_value JsWindow::SetRaiseByClickEnabled(napi_env env, napi_callback_info info)
 {
@@ -4161,6 +4168,61 @@ napi_value JsWindow::OnSetResizeByDragEnabled(napi_env env, napi_callback_info i
     return result;
 }
 
+napi_value JsWindow::OnSetResizeByDragEnabledOpened(
+    napi_env env, napi_callback_info info)
+{
+    WMError errCode = WMError::WM_OK;
+    size_t argc = 4; // 4: arg number
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1 || argc > 2) { // 2: maximum params num
+        TLOGE(WmsLogTag::WMS_LIFE, "Argc is invalid: %{public}zu", argc);
+        errCode = WMError::WM_ERROR_INVALID_PARAM;
+    }
+    bool dragEnabled = true;
+    if (errCode == WMError::WM_OK) {
+        if (!ConvertFromJsValue(env, argv[INDEX_ZERO], dragEnabled)) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to dragEnabled");
+            errCode = WMError::WM_ERROR_INVALID_PARAM;
+        }
+    }
+
+    wptr<Window> weakToken(windowToken_);
+    NapiAsyncTask::CompleteCallback complete =
+        [weakToken, dragEnabled, errCode](napi_env env, NapiAsyncTask& task, int32_t status) {
+            auto weakWindow = weakToken.promote();
+            WmErrorCode wmErrorCode;
+            if (weakWindow == nullptr) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr");
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return;
+            }
+            if (errCode != WMError::WM_OK) {
+                wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(errCode);
+                task.Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode, "Invalidate params."));
+                return;
+            }
+            if (!WindowHelper::IsMainWindow(weakToken->GetType())) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "OnSetResizeByDragEnabledOpened fail, not main window");
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+                return ;
+            }
+            WMError ret = weakWindow->SetResizeByDragEnabledOpened(dragEnabled);
+            if (ret == WMError::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(ret);
+                task.Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode, "set dragEnabled failed"));
+            }
+        };
+
+    napi_value lastParam = (argc <= 1) ? nullptr : (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsWindow::SetResizeByDragEnabledOpened",
+        env, CreateAsyncTaskWithLastParam(env, lastParam, nullptr, std::move(complete), &result));
+    return result;
+}
+
 napi_value JsWindow::OnSetRaiseByClickEnabled(napi_env env, napi_callback_info info)
 {
     WMError errCode = WMError::WM_OK;
@@ -7003,6 +7065,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "minimize", moduleName, JsWindow::Minimize);
     BindNativeFunction(env, object, "maximize", moduleName, JsWindow::Maximize);
     BindNativeFunction(env, object, "setResizeByDragEnabled", moduleName, JsWindow::SetResizeByDragEnabled);
+    BindNativeFunction(env, object, "setResizeByDragEnabledOpened", moduleName, JsWindow::SetResizeByDragEnabledOpened);
     BindNativeFunction(env, object, "setRaiseByClickEnabled", moduleName, JsWindow::SetRaiseByClickEnabled);
     BindNativeFunction(env, object, "raiseAboveTarget", moduleName, JsWindow::RaiseAboveTarget);
     BindNativeFunction(env, object, "hideNonSystemFloatingWindows", moduleName,

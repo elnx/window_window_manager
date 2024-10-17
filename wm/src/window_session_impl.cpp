@@ -1538,6 +1538,27 @@ WMError WindowSessionImpl::SetResizeByDragEnabled(bool dragEnabled)
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED);
 }
 
+WMError WindowSessionImpl::SetResizeByDragEnabledOpened(bool dragEnabled)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "%{public}d", dragEnabled);
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+
+    if (WindowHelper::IsMainWindow(GetType())) {
+        property_->SetDragEnabled(dragEnabled);
+    } else {
+        TLOGE(WmsLogTag::WMS_LIFE, "This is not main window.");
+        return WMError::WM_ERROR_INVALID_TYPE;
+    }
+    
+    if (!(windowSystemConfig_.IsPcWindow() || IsFreeMultiWindowMode())) {
+        TLOGE(WmsLogTag::WMS_LIFE, "This is not PC or FreeMultiWindowMode,The device is not supported");
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED_OPENED);
+}
+
 /** @note @window.hierarchy */
 WMError WindowSessionImpl::SetRaiseByClickEnabled(bool raiseEnabled)
 {
