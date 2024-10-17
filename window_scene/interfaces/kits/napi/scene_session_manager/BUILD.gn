@@ -59,8 +59,12 @@ ohos_shared_library("scenesessionmanager_napi") {
     "ace_engine:ace_uicontent",
     "bundle_framework:appexecfwk_base",
     "c_utils:utils",
+    "ets_runtime:libark_jsruntime",
     "eventhandler:libeventhandler",
     "ffrt:libffrt",
+    "graphic_2d:2d_graphics",
+    "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
@@ -68,7 +72,10 @@ ohos_shared_library("scenesessionmanager_napi") {
     "image_framework:image_native",
     "input:libmmi-client",
     "ipc:ipc_single",
+    "libxml2:libxml2",
     "napi:ace_napi",
+    "preferences:native_preferences",
+    "samgr:samgr_proxy",
   ]
 
   defines = []

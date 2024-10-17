@@ -45,7 +45,9 @@ ohos_shared_library("libintention_event") {
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "ffrt:libffrt",
+    "graphic_2d:2d_graphics",
     "graphic_2d:libcomposer",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "graphic_2d:window_animation",
     "hicollie:libhicollie",
@@ -54,6 +56,8 @@ ohos_shared_library("libintention_event") {
     "hitrace:hitrace_meter",
     "init:libbegetutil",
     "input:libmmi-client",
+    "ipc:ipc_core",
+    "libxml2:libxml2",
   ]
 
   defines = []

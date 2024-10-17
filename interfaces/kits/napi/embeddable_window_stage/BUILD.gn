@@ -52,7 +52,10 @@ ohos_shared_library("embeddablewindowstage") {
     ":embeddable_window_stage_js",
   ]
 
-  external_deps = [ "napi:ace_napi" ]
+  external_deps = [
+    "ets_runtime:libark_jsruntime",
+    "napi:ace_napi",
+  ]
 
   relative_install_dir = "module/application"
   part_name = "window_manager"
@@ -99,7 +102,9 @@ ohos_shared_library("embeddablewindowstage_kit") {
     "ability_runtime:runtime",
     "ace_engine:ace_uicontent",
     "c_utils:utils",
+    "ets_runtime:libark_jsruntime",
     "hilog:libhilog",
+    "ipc:ipc_core",
     "napi:ace_napi",
   ]
 
