@@ -15,10 +15,6 @@
 
 #include "zidl/screen_session_manager_proxy.h"
 
-#include "common/rs_rect.h"
-#include "dm_common.h"
-#include "transaction/rs_marshalling_helper.h"
-
 #include "marshalling_helper.h"
 
 namespace OHOS::Rosen {
@@ -901,6 +897,30 @@ ScreenPowerState OHOS::Rosen::ScreenSessionManagerProxy::GetScreenPower(ScreenId
         return ScreenPowerState::INVALID_STATE;
     }
     return static_cast<ScreenPowerState>(reply.ReadUint32());
+}
+
+bool OHOS::Rosen::ScreenSessionManagerProxy::TryToCancelScreenOff()
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFE("[UL_POWER]TryToCancelScreenOff remote is nullptr");
+        return false;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("[UL_POWER]TryToCancelScreenOff: WriteInterfaceToken failed");
+        return false;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_TRY_TO_CANCEL_SCREEN_OFF),
+        data, reply, option) != ERR_NONE) {
+        WLOGFW("[UL_POWER]TryToCancelScreenOff: SendRequest failed");
+        return false;
+    }
+    return reply.ReadBool();
 }
 
 ScreenId ScreenSessionManagerProxy::CreateVirtualScreen(VirtualScreenOption virtualOption,
@@ -1904,6 +1924,32 @@ DMError ScreenSessionManagerProxy::SetFoldDisplayModeFromJs(const FoldDisplayMod
 
     DMError ret = static_cast<DMError>(reply.ReadInt32());
     return ret;
+}
+
+void ScreenSessionManagerProxy::SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX,
+    float pivotY)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFW("remote is null");
+        return;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken Failed");
+        return;
+    }
+    if (!(data.WriteUint64(static_cast<uint64_t>(screenId)) && data.WriteFloat(scaleX) && data.WriteFloat(scaleY) &&
+        data.WriteFloat(pivotX) && data.WriteFloat(pivotY))) {
+        WLOGFE("Write screen scale info failed");
+        return;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCENE_BOARD_SET_DISPLAY_SCALE),
+                            data, reply, option) != ERR_NONE) {
+        WLOGFE("Send TRANS_ID_SCENE_BOARD_SET_DISPLAY_SCALE request failed");
+    }
 }
 
 void ScreenSessionManagerProxy::SetFoldStatusLocked(bool locked)

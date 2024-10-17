@@ -16,11 +16,8 @@
 
 #include "ability_manager_errors.h"
 #include "distributed_parcel_helper.h"
-#include "ipc_skeleton.h"
 #include "iservice_registry.h"
-#include "string_ex.h"
 #include "system_ability_definition.h"
-#include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -127,7 +124,7 @@ bool DistributedClient::ReadMissionInfosFromParcel(Parcel& parcel,
     return true;
 }
 
-int32_t DistributedClient::SetMissionContinueState(int32_t missionId, const AAFwk::ContinueState &state)
+int32_t DistributedClient::SetMissionContinueState(int32_t missionId, const AAFwk::ContinueState& state)
 {
     WLOGFI("SetMissionContinueState called. Mission id: %{public}d, state: %{public}d", missionId, state);
     sptr<IRemoteObject> remote = GetDmsProxy();
