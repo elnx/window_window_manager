@@ -106,6 +106,10 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode disp
             TLOGW(WmsLogTag::DMS, "ChangeScreenDisplayMode already in displayMode %{public}d", displayMode);
             return;
         }
+        if (displayMode == FoldDisplayMode::COORDINATION && currentDisplayMode_ != FoldDisplayMode::FULL) {
+            TLOGW(WmsLogTag::DMS, "change display mode coor fail,current mode is %{public}d", currentDisplayMode_);
+            return;
+        }
     }
     ReportFoldDisplayModeChange(displayMode);
     ScreenSessionManager::GetInstance().SwitchScrollParam(displayMode);
