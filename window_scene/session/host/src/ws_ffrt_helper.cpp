@@ -20,6 +20,7 @@
 #include <unordered_map>
 
 #include <unistd.h>
+#include <securec.h>
 
 #include "c/executor_task.h"
 #include "ffrt.h"
