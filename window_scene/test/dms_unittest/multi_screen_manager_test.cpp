@@ -16,6 +16,8 @@
 #include <gtest/gtest.h>
 
 #include "multi_screen_manager.h"
+#include "screen_session_manager/include/screen_session_manager.h"
+#include "display_manager_agent_default.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -27,6 +29,7 @@ constexpr uint32_t SLEEP_TIME_IN_US = 100000; // 100ms
 }
 class MultiScreenManagerTest : public testing::Test {
 public:
+    ScreenId testScreenId = 2000;
     static void SetUpTestCase();
     static void TearDownTestCase();
     void SetUp() override;
@@ -57,14 +60,46 @@ namespace {
  * @tc.desc: FilterPhysicalAndVirtualScreen func
  * @tc.type: FUNC
  */
-HWTEST_F(MultiScreenManagerTest, FilterPhysicalAndVirtualScreen, Function | SmallTest | Level1)
+HWTEST_F(MultiScreenManagerTest, FilterPhysicalAndVirtualScreen01, Function | SmallTest | Level1)
 {
-    std::vector<ScreenId> allScreenIds = {1, 2, 3};
+    ScreenId testScreenId1 = testScreenId++;
+    ScreenId testScreenId2 = testScreenId++;
+    std::vector<ScreenId> allScreenIds = {0, testScreenId1, testScreenId2};
     std::vector<ScreenId> physicalScreenIds;
     std::vector<ScreenId> virtualScreenIds;
     MultiScreenManager::GetInstance().FilterPhysicalAndVirtualScreen(allScreenIds,
         physicalScreenIds, virtualScreenIds);
     EXPECT_EQ(virtualScreenIds.size(), 0);
+}
+
+/**
+ * @tc.name: FilterPhysicalAndVirtualScreen
+ * @tc.desc: FilterPhysicalAndVirtualScreen func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, FilterPhysicalAndVirtualScreen02, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+
+    (ScreenSessionManager::GetInstance().GetScreenSession(screenId1))->SetMirrorScreenType(
+        MirrorScreenType::PHYSICAL_MIRROR);
+    std::vector<ScreenId> allScreenIds = {0, screenId, screenId1};
+    std::vector<ScreenId> physicalScreenIds;
+    std::vector<ScreenId> virtualScreenIds;
+    MultiScreenManager::GetInstance().FilterPhysicalAndVirtualScreen(allScreenIds,
+        physicalScreenIds, virtualScreenIds);
+    EXPECT_EQ(virtualScreenIds.at(1), screenId);
+    EXPECT_EQ(physicalScreenIds.at(1), screenId1);
 }
 
 /**
@@ -93,7 +128,8 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch02, Function | SmallTe
     ScreenId screenGroupId;
     sptr<ScreenSession> session = new ScreenSession();
     ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
-    auto ret = MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(mainScreenId, ScreenIds, screenGroupId);
+    auto ret = MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(
+        mainScreenId, ScreenIds, screenGroupId);
     EXPECT_EQ(ret, DMError::DM_OK);
 }
 
@@ -528,7 +564,18 @@ HWTEST_F(MultiScreenManagerTest, MirrorSwitch01, Function | SmallTest | Level1)
  */
 HWTEST_F(MultiScreenManagerTest, MirrorSwitch02, Function | SmallTest | Level1)
 {
-    std::vector<ScreenId> screenIds = {2, 3};
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    std::vector<ScreenId> screenIds = {screenId, screenId1};
     ScreenId screenGroupId = 0;
     DMError ret = MultiScreenManager::GetInstance().MirrorSwitch(1, screenIds, screenGroupId);
     EXPECT_EQ(ret, DMError::DM_OK);
@@ -558,6 +605,345 @@ HWTEST_F(MultiScreenManagerTest, MirrorSwitch04, Function | SmallTest | Level1)
     ScreenId screenGroupId = 0;
     DMError ret = MultiScreenManager::GetInstance().MirrorSwitch(1, screenIds, screenGroupId);
     EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: MultiScreenModeChange
+ * @tc.desc: firstSession == nullptr,secondarySession == nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, MultiScreenModeChange01, Function | SmallTest | Level1)
+{
+    sptr<ScreenSession> firstSession = nullptr;
+    sptr<ScreenSession> secondarySession = nullptr;
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "mirror");
+
+    secondarySession = new ScreenSession();
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "mirror");
+
+    firstSession = new ScreenSession();
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "mirror");
+    EXPECT_NE(secondarySession, nullptr);
+}
+
+/**
+ * @tc.name: MultiScreenModeChange
+ * @tc.desc: firstSession == nullptr,secondarySession == nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, MultiScreenModeChange02, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+
+    firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "unknown");
+
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "extend");
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "mirror");
+
+    firstSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "unknown");
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "extend");
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "mirror");
+
+    firstSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "unknown");
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "extend");
+    MultiScreenManager::GetInstance().MultiScreenModeChange(firstSession, secondarySession, "mirror");
+}
+
+/**
+ * @tc.name: DoFirstMainChange
+ * @tc.desc: param error
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMainChange01, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "unknown");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+}
+
+/**
+ * @tc.name: DoFirstMainChange
+ * @tc.desc: main change extend, need to change 
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMainChange02, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    secondarySession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "extend");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_EXTEND);
+}
+
+/**
+ * @tc.name: DoFirstMainChange
+ * @tc.desc: main change extend, no need to change 
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMainChange03, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    secondarySession->SetScreenCombination(ScreenCombination::SCREEN_ALONE);
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "extend");
+    ASSERT_NE(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_EXTEND);
+}
+
+/**
+ * @tc.name: DoFirstMainChange
+ * @tc.desc: main change mirror, need to change 
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMainChange04, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    secondarySession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "mirror");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_MIRROR);
+}
+
+/**
+ * @tc.name: DoFirstMainChange
+ * @tc.desc: main change mirror, no need to change 
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMainChange05, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    secondarySession->SetScreenCombination(ScreenCombination::SCREEN_ALONE);
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "mirror");
+    ASSERT_NE(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_MIRROR);
+}
+
+/**
+ * @tc.name: DoFirstMirrorChange
+ * @tc.desc: param error 
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange01, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
+
+    MultiScreenManager::GetInstance().DoFirstMirrorChange(firstSession, secondarySession, "unknown");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+}
+
+/**
+ * @tc.name: DoFirstMirrorChange
+ * @tc.desc: mirror change extend, need to change,displaynode is nullptr?
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange02, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "extend");
+    ASSERT_NE(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_EXTEND);
+}
+
+/**
+ * @tc.name: DoFirstMirrorChange
+ * @tc.desc: mirror change mirror
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange03, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+
+    MultiScreenManager::GetInstance().DoFirstMainChange(firstSession, secondarySession, "mirror");
+    ASSERT_NE(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_MIRROR);
+}
+
+/**
+ * @tc.name: DoFirstExtendChange
+ * @tc.desc: param error 
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstExtendChange01, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+    ScreenCombination secondaryCombination = secondarySession->GetScreenCombination();
+
+    MultiScreenManager::GetInstance().DoFirstExtendChange(firstSession, secondarySession, "unknown");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), secondaryCombination);
+}
+
+/**
+ * @tc.name: DoFirstExtendChange
+ * @tc.desc: extend change extend
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstExtendChange02, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+
+    MultiScreenManager::GetInstance().DoFirstExtendChange(firstSession, secondarySession, "extend");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_EXTEND);
+}
+
+/**
+ * @tc.name: DoFirstExtendChange
+ * @tc.desc: extend change mirror
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, DoFirstExtendChange03, Function | SmallTest | Level1)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    auto firstSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    auto screenId1 = ScreenSessionManager::GetInstance().CreateVirtualScreen(
+        virtualOption1, displayManagerAgent1->AsObject());
+    auto secondarySession = ScreenSessionManager::GetInstance().GetScreenSession(screenId1);
+
+    MultiScreenManager::GetInstance().DoFirstExtendChange(firstSession, secondarySession, "nirror");
+    ASSERT_EQ(secondarySession->GetScreenCombination(), ScreenCombination::SCREEN_MIRROR);
 }
 }
 } // namespace Rosen
