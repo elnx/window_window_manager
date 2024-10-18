@@ -254,7 +254,7 @@ HWTEST_F(SceneSessionManagerTest10, ProcessFocusZOrderChange, Function | SmallTe
     ssm_->sceneSessionMap_.emplace(1, sceneSession);
     ssm_->focusedSessionId_ = 1;
     ssm_->ProcessFocusZOrderChange(97);
-    
+
     sceneSession->lastZOrder_ = 2203;
     sceneSession->zOrder_ = 101;
     ssm_->ProcessFocusZOrderChange(97);
