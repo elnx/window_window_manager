@@ -1568,7 +1568,7 @@ WSError Session::Clear(bool needStartCaller)
             TLOGND(WmsLogTag::WMS_LIFE, "session is null");
             return;
         }
-        session->isTerminating_ = true;
+        session->isTerminating = true;
         SessionInfo info = session->GetSessionInfo();
         if (session->terminateSessionFuncNew_) {
             session->terminateSessionFuncNew_(info, needStartCaller, false);
