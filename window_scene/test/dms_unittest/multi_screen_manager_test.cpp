@@ -559,6 +559,246 @@ HWTEST_F(MultiScreenManagerTest, MirrorSwitch04, Function | SmallTest | Level1)
     DMError ret = MultiScreenManager::GetInstance().MirrorSwitch(1, screenIds, screenGroupId);
     EXPECT_EQ(ret, DMError::DM_OK);
 }
+
+/**
+ * @tc.name: SetMultiScreenStatus
+ * @tc.desc: SetMultiScreenStatus func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, SetMultiScreenStatus, Function | SmallTest | Level1)
+{
+    ScreenId mainScreenId = 0;
+    std::string status = "mirror";
+    MultiScreenManager::GetInstance().SetMultiScreenStatus(mainScreenId, status);
+    ScreenId realId = MultiScreenManager::GetInstance().multiScreenStatus_.first;
+    std::string realStatus = MultiScreenManager::GetInstance().multiScreenStatus_.second;
+    EXPECT_EQ(realId, mainScreenId);
+    EXPECT_EQ(realStatus, status);
+}
+
+/**
+ * @tc.name: InternalScreenOnChange01
+ * @tc.desc: InternalScreenOnChange01 func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange01, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    
+    ScreenSessionConfig internalConfig;
+    sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    internalSession->SetIsInternal(true);
+    internalSession->SetIsExtend(true);
+    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    ScreenId internalId = 0;
+    ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
+
+    ScreenSessionConfig externalConfig;
+    sptr<ScreenSession> externalSession = new ScreenSession(externalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
+    externalSession->SetIsInternal(false);
+    externalSession->SetIsExtend(false);
+    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    ScreenId externalId = 11;
+    ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
+
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        TLOGE(WmsLogTag::DMS, "scbClient null");
+        return;
+    }
+
+    ScreenId mainScreenId = 0;
+    std::string status = "mirror";
+    MultiScreenManager::GetInstance().SetMultiScreenStatus(mainScreenId, status);
+    MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
+
+    EXPECT_EQ(false, internalSession->GetIsExtend());
+    EXPECT_EQ(true, externalSession->GetIsExtend());
+    ssm->screenSessionMap_.erase(0);
+    ssm->screenSessionMap_.erase(11);
+}
+
+/**
+ * @tc.name: InternalScreenOnChange02
+ * @tc.desc: InternalScreenOnChange02 func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange02, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    
+    ScreenSessionConfig internalConfig;
+    sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    internalSession->SetIsInternal(true);
+    internalSession->SetIsExtend(true);
+    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    ScreenId internalId = 0;
+    ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
+
+    ScreenSessionConfig externalConfig;
+    sptr<ScreenSession> externalSession = new ScreenSession(externalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
+    externalSession->SetIsInternal(false);
+    externalSession->SetIsExtend(false);
+    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    ScreenId externalId = 11;
+    ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
+
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        TLOGE(WmsLogTag::DMS, "scbClient null");
+        return;
+    }
+
+    ScreenId mainScreenId = 11;
+    std::string status = "mirror";
+    MultiScreenManager::GetInstance().SetMultiScreenStatus(mainScreenId, status);
+    MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
+
+    EXPECT_EQ(true, internalSession->GetIsExtend());
+    EXPECT_EQ(false, externalSession->GetIsExtend());
+    ssm->screenSessionMap_.erase(0);
+    ssm->screenSessionMap_.erase(11);
+}
+
+/**
+ * @tc.name: InternalScreenOnChange03
+ * @tc.desc: InternalScreenOnChange03 func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange03, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    
+    ScreenSessionConfig internalConfig;
+    sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    internalSession->SetIsInternal(true);
+    internalSession->SetIsExtend(true);
+    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    ScreenId internalId = 0;
+    ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
+
+    ScreenSessionConfig externalConfig;
+    sptr<ScreenSession> externalSession = new ScreenSession(externalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
+    externalSession->SetIsInternal(false);
+    externalSession->SetIsExtend(false);
+    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    ScreenId externalId = 11;
+    ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
+
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        TLOGE(WmsLogTag::DMS, "scbClient null");
+        return;
+    }
+
+    ScreenId mainScreenId = 0;
+    std::string status = "extend";
+    MultiScreenManager::GetInstance().SetMultiScreenStatus(mainScreenId, status);
+    MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
+
+    EXPECT_EQ(false, internalSession->GetIsExtend());
+    EXPECT_EQ(true, externalSession->GetIsExtend());
+    ssm->screenSessionMap_.erase(0);
+    ssm->screenSessionMap_.erase(11);
+}
+
+/**
+ * @tc.name: InternalScreenOnChange04
+ * @tc.desc: InternalScreenOnChange04 func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange04, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    
+    ScreenSessionConfig internalConfig;
+    sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    internalSession->SetIsInternal(true);
+    internalSession->SetIsExtend(true);
+    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    ScreenId internalId = 0;
+    ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
+
+    ScreenSessionConfig externalConfig;
+    sptr<ScreenSession> externalSession = new ScreenSession(externalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
+    externalSession->SetIsInternal(false);
+    externalSession->SetIsExtend(false);
+    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    ScreenId externalId = 11;
+    ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
+
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        TLOGE(WmsLogTag::DMS, "scbClient null");
+        return;
+    }
+
+    ScreenId mainScreenId = 11;
+    std::string status = "extend";
+    MultiScreenManager::GetInstance().SetMultiScreenStatus(mainScreenId, status);
+    MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
+
+    EXPECT_EQ(true, internalSession->GetIsExtend());
+    EXPECT_EQ(false, externalSession->GetIsExtend());
+    ssm->screenSessionMap_.erase(0);
+    ssm->screenSessionMap_.erase(11);
+}
+
+/**
+ * @tc.name: InternalScreenOnChange05
+ * @tc.desc: InternalScreenOnChange05 func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange05, Function | SmallTest | Level1)
+{
+    sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
+    
+    ScreenSessionConfig internalConfig;
+    sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+    internalSession->SetIsInternal(true);
+    internalSession->SetIsExtend(true);
+    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    ScreenId internalId = 0;
+    ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
+
+    ScreenSessionConfig externalConfig;
+    sptr<ScreenSession> externalSession = new ScreenSession(externalConfig,
+        ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
+    externalSession->SetIsInternal(false);
+    externalSession->SetIsExtend(false);
+    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    ScreenId externalId = 11;
+    ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
+
+    sptr<IScreenSessionManagerClient> scbClient = ScreenSessionManager::GetInstance().GetClientProxy();
+    if (scbClient == nullptr) {
+        TLOGE(WmsLogTag::DMS, "scbClient null");
+        return;
+    }
+
+    ScreenId mainScreenId = SCREEN_ID_INVALID;
+    std::string status = "unknown";
+    MultiScreenManager::GetInstance().SetMultiScreenStatus(mainScreenId, status);
+    MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
+
+    ScreenId realId = MultiScreenManager::GetInstance().multiScreenStatus_.first;
+    std::string realStatus = MultiScreenManager::GetInstance().multiScreenStatus_.second;
+    EXPECT_EQ(realId, 11);
+    EXPECT_EQ(realStatus, "mirror");
+    EXPECT_EQ(true, internalSession->GetIsExtend());
+    EXPECT_EQ(false, externalSession->GetIsExtend());
+    ssm->screenSessionMap_.erase(0);
+    ssm->screenSessionMap_.erase(11);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
