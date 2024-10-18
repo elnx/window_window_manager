@@ -22,6 +22,7 @@ config("session_public_config") {
     "${window_base_path}/window_scene/intention_event/utils/include",
     "${window_base_path}/interfaces/innerkits/dm",
     "${window_base_path}/wm/include/zidl",
+    "${window_base_path}/wm/include",
 
     # for window_manager_hilog
     "${window_base_path}/utils/include",

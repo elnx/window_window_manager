@@ -89,6 +89,7 @@ SceneSession::SceneSession(const SessionInfo& info, const sptr<SpecificSessionCa
     GeneratePersistentId(false, info.persistentId_);
     specificCallback_ = specificCallback;
     SetCollaboratorType(info.collaboratorType_);
+    vsyncCallback_ = std::make_shared<OHOS::Rosen::VsyncCallback>();
     TLOGI(WmsLogTag::WMS_LIFE, "Create session, id: %{public}d", GetPersistentId());
 }
 
@@ -778,6 +779,10 @@ WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
         if (!session) {
             WLOGFE("session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        if (session->reason == SizeChangeReason::DRAG) {
+            TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}u, skip drag", session->GetPersistentId());
+            return WSError::WS_OK;
         }
         if (session->winRect_ == rect && session->reason_ != SizeChangeReason::DRAG_END &&
             (session->GetWindowType() != WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
@@ -2368,7 +2373,19 @@ void SceneSession::HandleMoveDrag(WSRect& rect, WSRect& globalRect, const SizeCh
     SetSurfaceBounds(globalRect, isGlobal, needFlush);
     UpdateSizeChangeReason(reason);
     if (reason != SizeChangeReason::MOVE) {
-        UpdateRect(rect, reason, "OnMoveDragCallback");
+        UpdateRectForDrag(rect);
+        vsyncCallback_->onCallback = [weakThis = wptr(this)](int64_t _, int64_t __) {
+            auto session = weakThis.promote();
+            if (session == nullptr) {
+                WLOGFE("session is null");
+                return;
+            }
+            if (session->IsDirtyDragWindow()) {
+                session->dirtyFlags_ &= ~static_cast<unit32_t>(SessionUIDirtyFlag::DRAG_RECT);
+                TLOGI(WmsLogTag::WMS_LAYOUT, "OnMoveDragCallback id:%{public}u,", session->GetPersistentId());
+                session->NotifyClientToUpdateRect("OnMoveDragCallback"，nullptr);
+            }
+        };
     }
 }
 
@@ -2468,6 +2485,12 @@ void SceneSession::HandleMoveDragSurfaceNode(const SizeChangeReason reason)
                 movedSurfaceNode, moveDragController_->GetInitParentNodeId());
         }
     }
+}
+
+void SceneSession::UpdateRectForDrag(WSRect& rect)
+{
+    winRect_ = rect;
+    dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
 }
 
 void SceneSession::UpdateWinRectForSystemBar(WSRect& rect)
@@ -4420,6 +4443,11 @@ WSError SceneSession::UpdateSizeChangeReason(SizeChangeReason reason)
 bool SceneSession::IsDirtyWindow()
 {
     return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+}
+
+bool SceneSeesion::IsDirtyDragWindow()
+{
+    return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
 }
 
 void SceneSession::NotifyUILostFocus()
