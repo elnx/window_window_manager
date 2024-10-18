@@ -88,7 +88,7 @@ private:
 WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>())
 {
     static bool firstInit = [] {
-        ffrt_worker_num_attr qosConfig;
+        ffrt_worker_num_param qosConfig;
         if (memset_s(&qosConfig, sizeof(qosConfig), -1, sizeof(qosConfig)) ==EOK) {
             qosConfig.effectLen = 1;
             qosConfig.qosConfigArray[0].qos = ffrt_qos_user_interactive;
