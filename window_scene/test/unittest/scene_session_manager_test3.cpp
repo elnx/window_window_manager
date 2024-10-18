@@ -23,7 +23,6 @@
 #include "session/host/include/scene_session.h"
 #include "session/host/include/main_session.h"
 #include "window_manager_agent.h"
-#include "scene_board_judgement.h"
 #include "session_manager.h"
 #include "zidl/window_manager_agent_interface.h"
 #include "mock/mock_session_stage.h"
@@ -113,6 +112,7 @@ void SceneSessionManagerTest3::SetUp()
 void SceneSessionManagerTest3::TearDown()
 {
     ssm_->sceneSessionMap_.clear();
+    usleep(WAIT_SYNC_IN_NS);
 }
 
 namespace {
@@ -1418,11 +1418,7 @@ HWTEST_F(SceneSessionManagerTest3, RegisterSessionExceptionFunc, Function | Smal
     EXPECT_FALSE(result01);
     sceneSession->UpdateNativeVisibility(true);
     bool result02 = ssm_->IsSessionVisibleForeground(sceneSession);
-    if (Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
-        EXPECT_FALSE(result02);
-    } else {
-        EXPECT_TRUE(result02);
-    }
+    EXPECT_FALSE(result02);
 }
 
 /**
@@ -1839,6 +1835,7 @@ HWTEST_F(SceneSessionManagerTest3, ConfigSubWindowSizeLimits02, Function | Small
     mainFloat02.SetValue({{"miniHeight", mainFloat02}});
     ssm_->ConfigSubWindowSizeLimits(mainFloat02);
 }
+
 }
 } // namespace Rosen
 } // namespace OHOS
