@@ -584,13 +584,13 @@ HWTEST_F(MultiScreenManagerTest, SetMultiScreenStatus, Function | SmallTest | Le
 HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange01, Function | SmallTest | Level1)
 {
     sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    
+
     ScreenSessionConfig internalConfig;
     sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
         ScreenSessionReason::CREATE_SESSION_FOR_REAL);
     internalSession->SetIsInternal(true);
     internalSession->SetIsExtend(true);
-    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    internalSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     ScreenId internalId = 0;
     ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
 
@@ -599,7 +599,7 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange01, Function | SmallTest 
         ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
     externalSession->SetIsInternal(false);
     externalSession->SetIsExtend(false);
-    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    externalSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     ScreenId externalId = 11;
     ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
 
@@ -628,13 +628,13 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange01, Function | SmallTest 
 HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange02, Function | SmallTest | Level1)
 {
     sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    
+
     ScreenSessionConfig internalConfig;
     sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
         ScreenSessionReason::CREATE_SESSION_FOR_REAL);
     internalSession->SetIsInternal(true);
     internalSession->SetIsExtend(true);
-    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    internalSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     ScreenId internalId = 0;
     ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
 
@@ -643,7 +643,7 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange02, Function | SmallTest 
         ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
     externalSession->SetIsInternal(false);
     externalSession->SetIsExtend(false);
-    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    externalSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     ScreenId externalId = 11;
     ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
 
@@ -672,13 +672,13 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange02, Function | SmallTest 
 HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange03, Function | SmallTest | Level1)
 {
     sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    
+
     ScreenSessionConfig internalConfig;
     sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
         ScreenSessionReason::CREATE_SESSION_FOR_REAL);
     internalSession->SetIsInternal(true);
     internalSession->SetIsExtend(true);
-    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    internalSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     ScreenId internalId = 0;
     ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
 
@@ -687,7 +687,7 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange03, Function | SmallTest 
         ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
     externalSession->SetIsInternal(false);
     externalSession->SetIsExtend(false);
-    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    externalSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     ScreenId externalId = 11;
     ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
 
@@ -716,13 +716,13 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange03, Function | SmallTest 
 HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange04, Function | SmallTest | Level1)
 {
     sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    
+
     ScreenSessionConfig internalConfig;
     sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
         ScreenSessionReason::CREATE_SESSION_FOR_REAL);
     internalSession->SetIsInternal(true);
     internalSession->SetIsExtend(true);
-    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    internalSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     ScreenId internalId = 0;
     ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
 
@@ -731,7 +731,7 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange04, Function | SmallTest 
         ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
     externalSession->SetIsInternal(false);
     externalSession->SetIsExtend(false);
-    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    externalSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     ScreenId externalId = 11;
     ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
 
@@ -760,13 +760,13 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange04, Function | SmallTest 
 HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange05, Function | SmallTest | Level1)
 {
     sptr<ScreenSessionManager> ssm = new ScreenSessionManager();
-    
+
     ScreenSessionConfig internalConfig;
     sptr<ScreenSession> internalSession = new ScreenSession(internalConfig,
         ScreenSessionReason::CREATE_SESSION_FOR_REAL);
     internalSession->SetIsInternal(true);
     internalSession->SetIsExtend(true);
-    internalSession->SetScreenCombination(SetScreenCombination::SCREEN_MIRROR);
+    internalSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     ScreenId internalId = 0;
     ssm->screenSessionMap_.insert(std::make_pair(internalId, internalSession));
 
@@ -775,7 +775,7 @@ HWTEST_F(MultiScreenManagerTest, InternalScreenOnChange05, Function | SmallTest 
         ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
     externalSession->SetIsInternal(false);
     externalSession->SetIsExtend(false);
-    externalSession->SetScreenCombination(SetScreenCombination::SCREEN_MAIN);
+    externalSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     ScreenId externalId = 11;
     ssm->screenSessionMap_.insert(std::make_pair(externalId, externalSession));
 
