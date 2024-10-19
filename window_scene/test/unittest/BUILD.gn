@@ -20,21 +20,22 @@ group("unittest") {
 
   deps = [
     ":ws_anomaly_detection_test",
+    ":ws_anr_handler_test",
     ":ws_dfx_hisysevent_test",
     ":ws_distributed_client_test",
-    ":ws_event_stage_test",
     ":ws_extension_session_manager_test",
     ":ws_extension_session_test",
     ":ws_ffrt_helper_test",
-    ":ws_future_callback_proxy_test",
-    ":ws_future_callback_stub_test",
+    ":ws_hidumper_controller_test",
     ":ws_intention_event_manager_test",
     ":ws_keyboard_session_test",
     ":ws_main_session_lifecycle_test",
     ":ws_main_session_test",
     ":ws_move_drag_controller_test",
+    ":ws_multi_instance_manager_test",
     ":ws_root_scene_session_test",
     ":ws_scb_system_session_test",
+    ":ws_scene_board_judgement_test",
     ":ws_scene_input_manager_test",
     ":ws_scene_persistence_test",
     ":ws_scene_persistent_storage_test",
@@ -52,6 +53,8 @@ group("unittest") {
     ":ws_scene_session_manager_stub_test",
     ":ws_scene_session_manager_supplement_test",
     ":ws_scene_session_manager_test",
+    ":ws_scene_session_manager_test10",
+    ":ws_scene_session_manager_test11",
     ":ws_scene_session_manager_test2",
     ":ws_scene_session_manager_test3",
     ":ws_scene_session_manager_test4",
@@ -84,7 +87,6 @@ group("unittest") {
     ":ws_system_session_lifecycle_test",
     ":ws_system_session_test",
     ":ws_task_scheduler_test",
-    ":ws_timer_manager_test",
     ":ws_window_event_channel_proxy_mock_test",
     ":ws_window_event_channel_proxy_test",
     ":ws_window_event_channel_stub_mock_test",
@@ -248,6 +250,7 @@ ohos_unittest("ws_task_scheduler_test") {
 
   external_deps = [
     "c_utils:utils",
+    "eventhandler:libeventhandler",
     "hilog:libhilog",
   ]
 }
@@ -276,21 +279,6 @@ ohos_unittest("ws_session_listener_controller_test") {
     "ability_runtime:ability_manager",
     "c_utils:utils",
     "image_framework:image_native",
-  ]
-}
-
-ohos_unittest("ws_event_stage_test") {
-  module_out_path = module_out_path
-
-  sources = [ "event_stage_test.cpp" ]
-
-  deps = [ ":ws_unittest_common" ]
-
-  external_deps = [
-    "ability_base:session_info",
-    "ability_base:want",
-    "c_utils:utils",
-    "hilog:libhilog",
   ]
 }
 
@@ -412,21 +400,17 @@ ohos_unittest("ws_session_lifecycle_test") {
   ]
 }
 
-ohos_unittest("ws_timer_manager_test") {
+ohos_unittest("ws_scene_board_judgement_test") {
   module_out_path = module_out_path
 
-  sources = [ "timer_manager_test.cpp" ]
+  include_dirs =
+      [ "${window_base_path}/window_scene/interfaces/innerkits/include" ]
+
+  sources = [ "scene_board_judgement_test.cpp" ]
 
   deps = [
     ":ws_unittest_common",
-    "${window_base_path}/window_scene/intention_event/service:intention_event_anr_manager",
-  ]
-
-  external_deps = [
-    "ability_base:session_info",
-    "ability_base:want",
-    "c_utils:utils",
-    "hilog:libhilog",
+    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
   ]
 }
 
@@ -599,10 +583,7 @@ ohos_unittest("ws_scene_session_manager_test3") {
 
   sources = [ "scene_session_manager_test3.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_base:configuration",
@@ -613,6 +594,27 @@ ohos_unittest("ws_scene_session_manager_test3") {
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "eventhandler:libeventhandler",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("ws_scene_session_manager_supplement_test") {
+  module_out_path = module_out_path
+
+  sources = [
+    "scene_session_manager_supplement_test.cpp",
+  ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = [
+    "ability_base:configuration",
+    "ability_base:session_info",
+    "ability_runtime:ability_context_native",
+    "ability_runtime:mission_info",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+    "c_utils:utils",
     "hilog:libhilog",
   ]
 }
@@ -639,10 +641,19 @@ ohos_unittest("ws_scene_session_manager_test4") {
 
 ohos_unittest("ws_scene_session_manager_test5") {
   module_out_path = module_out_path
-
+  include_dirs = [ "${window_base_path}/test/common/utils/include/" ]
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+  }
   sources = [ "scene_session_manager_test5.cpp" ]
 
-  deps = [ ":ws_unittest_common" ]
+  deps = [
+    ":ws_unittest_common",
+    "${window_base_path}/test/common/utils:libtestutil",
+  ]
 
   external_deps = [
     "ability_base:configuration",
@@ -740,6 +751,46 @@ ohos_unittest("ws_scene_session_manager_test9") {
   ]
 }
 
+ohos_unittest("ws_scene_session_manager_test10") {
+  module_out_path = module_out_path
+
+  sources = [ "scene_session_manager_test10.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = [
+    "ability_base:configuration",
+    "ability_base:session_info",
+    "ability_runtime:ability_context_native",
+    "ability_runtime:mission_info",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+    "c_utils:utils",
+    "eventhandler:libeventhandler",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("ws_scene_session_manager_test11") {
+  module_out_path = module_out_path
+
+  sources = [ "scene_session_manager_test11.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = [
+    "ability_base:configuration",
+    "ability_base:session_info",
+    "ability_runtime:ability_context_native",
+    "ability_runtime:mission_info",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+    "c_utils:utils",
+    "eventhandler:libeventhandler",
+    "hilog:libhilog",
+  ]
+}
+
 ohos_unittest("ws_scene_session_manager_proxy_test") {
   module_out_path = module_out_path
 
@@ -788,8 +839,10 @@ ohos_unittest("ws_session_manager_test") {
 ohos_unittest("ws_session_manager_lite_test") {
   module_out_path = module_out_path
 
-  include_dirs =
-      [ "${window_base_path}/window_scene/session_manager/include/zidl" ]
+  include_dirs = [
+    "${window_base_path}/window_scene/screen_session_manager/include/zidl",
+    "${window_base_path}/window_scene/session_manager/include/zidl",
+  ]
 
   sources = [
     "${window_base_path}/window_scene/session_manager/src/session_manager_lite.cpp",
@@ -819,27 +872,6 @@ ohos_unittest("ws_scene_session_manager_stub_test") {
 
   external_deps = [
     "ability_runtime:app_manager",
-    "c_utils:utils",
-    "hilog:libhilog",
-  ]
-}
-
-ohos_unittest("ws_scene_session_manager_supplement_test") {
-  module_out_path = module_out_path
-
-  sources = [
-    "scene_session_manager_supplement_test.cpp",
-  ]
-
-  deps = [ ":ws_unittest_common" ]
-
-  external_deps = [
-    "ability_base:configuration",
-    "ability_base:session_info",
-    "ability_runtime:ability_context_native",
-    "ability_runtime:mission_info",
-    "bundle_framework:appexecfwk_base",
-    "bundle_framework:appexecfwk_core",
     "c_utils:utils",
     "hilog:libhilog",
   ]
@@ -963,12 +995,32 @@ ohos_unittest("ws_move_drag_controller_test") {
   ]
 }
 
+ohos_unittest("ws_multi_instance_manager_test") {
+  module_out_path = module_out_path
+
+  sources = [ "multi_instance_manager_test.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = [
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
 ohos_unittest("ws_session_proxy_test") {
   module_out_path = module_out_path
 
-  include_dirs =
-      [ "${window_base_path}/window_scene/session/host/include/zidl" ]
-  sources = [ "session_proxy_test.cpp" ]
+  include_dirs = [
+    "${window_base_path}/window_scene/session/host/include/zidl",
+    "${window_base_path}/window_scene/test/mock",
+  ]
+  sources = [
+    "${window_base_path}/window_scene/test/mock/mock_message_parcel.cpp",
+    "session_proxy_test.cpp",
+  ]
 
   deps = [
     ":ws_unittest_common",
@@ -1046,7 +1098,12 @@ ohos_unittest("ws_scene_session_converter_test") {
 ohos_unittest("ws_session_stage_proxy_test") {
   module_out_path = module_out_path
 
-  sources = [ "session_stage_proxy_test.cpp" ]
+  sources = [
+    "../mock/mock_message_parcel.cpp",
+    "session_stage_proxy_test.cpp",
+  ]
+
+  include_dirs = [ "${window_base_path}/window_scene/test/mock" ]
 
   deps = [ ":ws_unittest_common" ]
 
@@ -1154,27 +1211,15 @@ ohos_unittest("ws_window_event_channel_stub_mock_test") {
   ]
 }
 
-ohos_unittest("ws_future_callback_proxy_test") {
+ohos_unittest("ws_hidumper_controller_test") {
   module_out_path = module_out_path
 
-  sources = [ "future_callback_proxy_test.cpp" ]
+  sources = [ "hidumper_controller_test.cpp" ]
 
   deps = [ ":ws_unittest_common" ]
 
   external_deps = [
-    "c_utils:utils",
-    "hilog:libhilog",
-  ]
-}
-
-ohos_unittest("ws_future_callback_stub_test") {
-  module_out_path = module_out_path
-
-  sources = [ "future_callback_stub_test.cpp" ]
-
-  deps = [ ":ws_unittest_common" ]
-
-  external_deps = [
+    "ability_runtime:app_manager",
     "c_utils:utils",
     "hilog:libhilog",
   ]
@@ -1326,6 +1371,7 @@ config("ws_unittest_common_public_config") {
     "${window_base_path}/dmserver/include",
     "${window_base_path}/interfaces/innerkits/dm",
     "${window_base_path}/interfaces/innerkits/wm",
+    "${window_base_path}/window_scene/screen_session_manager_client/include",
     "${window_base_path}/window_scene/screen_session_manager/include",
     "${window_base_path}/window_scene/session_manager/include",
     "${window_base_path}/window_scene/session_manager_service/include",
@@ -1382,11 +1428,11 @@ ohos_static_library("ws_unittest_common") {
     "${window_base_path}/utils:libwmutil_base",
     "${window_base_path}/window_scene/common:window_scene_common",
     "${window_base_path}/window_scene/intention_event/service:intention_event_anr_manager",
-    "${window_base_path}/window_scene/screen_session_manager:screen_session_manager_client",
+    "${window_base_path}/window_scene/screen_session_manager:screen_session_manager",
+    "${window_base_path}/window_scene/screen_session_manager_client:screen_session_manager_client",
     "${window_base_path}/window_scene/session:scene_session",
     "${window_base_path}/window_scene/session:screen_session",
     "${window_base_path}/window_scene/session_manager:scene_session_manager",
-    "${window_base_path}/window_scene/session_manager:screen_session_manager",
     "${window_base_path}/window_scene/session_manager:session_manager",
     "${window_base_path}/window_scene/session_manager:session_manager_lite",
     "${window_base_path}/wm:libwm",
@@ -1404,7 +1450,6 @@ ohos_static_library("ws_unittest_common") {
 
   external_deps = [
     "ability_base:configuration",
-    "ability_base:want",
     "accessibility:accessibility_common",
     "accessibility:accessibility_interface",
     "c_utils:utils",
@@ -1413,6 +1458,10 @@ ohos_static_library("ws_unittest_common") {
     "ipc:ipc_single",
   ]
 
+  public_external_deps = [
+    "ability_base:session_info",
+    "ability_base:want",
+  ]
   defines = []
   if (defined(global_parts_info) && defined(global_parts_info.sensors_sensor)) {
     external_deps += [ "sensor:sensor_interface_native" ]
@@ -1421,5 +1470,19 @@ ohos_static_library("ws_unittest_common") {
 
   part_name = "window_manager"
   subsystem_name = "window"
+}
+
+ohos_unittest("ws_anr_handler_test") {
+  module_out_path = module_out_path
+
+  sources = [ "anr_handler_test.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "eventhandler:libeventhandler",
+    "ipc:ipc_single",
+  ]
 }
 ## Build ws_unittest_common.a }}}
