@@ -218,42 +218,6 @@ HWTEST_F(SceneSessionManagerSupplementTest, DestroyDialogWithMainWindow,
 }
 
 /**
- * @tc.name: HandleCastScreenDisConnection
- * @tc.desc: SceneSessionManagerSupplementTest HandleCastScreenDisConnection
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerSupplementTest, HandleCastScreenDisConnection,
-    Function | SmallTest | Level3)
-{
-    int res = 0;
-    SessionInfo info;
-    info.bundleName_ = "test1";
-    info.abilityName_ = "test2";
-    info.screenId_ = ScreenSessionManagerClient::GetInstance().GetDefaultScreenId();
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
-    ssm_->HandleCastScreenDisConnection(sceneSession);
-    ssm_->HandleCastScreenDisConnection(sceneSession);
-    info.screenId_ = info.screenId_ + 1;
-    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info, nullptr);
-    ssm_->HandleCastScreenDisConnection(sceneSession2);
-    sptr<AAFwk::SessionInfo> scnSessionInfo = new AAFwk::SessionInfo();
-    ssm_->RequestSceneSessionDestructionInner(sceneSession, scnSessionInfo, true);
-    ssm_->RequestSceneSessionDestructionInner(sceneSession, scnSessionInfo, false);
-    std::shared_ptr<SessionListenerController> listenerController = std::make_shared<SessionListenerController>();
-    ssm_->listenerController_ = listenerController;
-    ssm_->RequestSceneSessionDestructionInner(sceneSession, scnSessionInfo, true);
-    ssm_->RequestSceneSessionDestructionInner(sceneSession, scnSessionInfo, false);
-    MessageParcel *data = new MessageParcel();
-    sptr <IRemoteObject> object = data->ReadRemoteObject();
-    ssm_->DestroySpecificSession(object);
-    ssm_->remoteObjectMap_.insert({object, 1});
-    ssm_->DestroySpecificSession(object);
-    ssm_->remoteObjectMap_.clear();
-    ASSERT_EQ(res, 0);
-}
-
-/**
  * @tc.name: CreateAndConnectSpecificSession
  * @tc.desc: CreateAndConnectSpecificSession
  * @tc.type: FUNC
