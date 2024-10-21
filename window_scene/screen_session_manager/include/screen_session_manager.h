@@ -340,7 +340,12 @@ private:
     void AddVirtualScreenDeathRecipient(const sptr<IRemoteObject>& displayManagerAgent, ScreenId smsScreenId);
     void SendCastEvent(const bool &isPlugIn);
     void PhyMirrorConnectWakeupScreen();
-    void HandleScreenEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
+    bool IsScreenRestored(ScreenId currentScreenId, int32_t currentWidth, int32_t currentHeight);
+    bool GetMainAndSecondaryScreen(ScreenId& mainScreenId, ScreenId& secondaryScreenId,
+        MultiScreenMode& screenMode);
+    bool GetMainAndSecondaryOption(screenId mainScreenId, int32_t secondaryScreenId,
+        MultiScreenPositionOptions& mainScreenOption, MultiScreenPositionOptions& secondaryScreenOption);
+    void HandleScreenConnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void HandleScreenDisconnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void MultiScreenModeChange(ScreenId mainScreenId, ScreenId secondaryScreenId, const std::string& operateType);
     void SetClientInner();

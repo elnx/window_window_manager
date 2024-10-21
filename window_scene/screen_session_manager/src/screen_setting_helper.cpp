@@ -24,6 +24,7 @@ sptr<SettingObserver> ScreenSettingHelper::dpiObserver_;
 sptr<SettingObserver> ScreenSettingHelper::extendDpiObserver_;
 sptr<SettingObserver> ScreenSettingHelper::castObserver_;
 sptr<SettingObserver> ScreenSettingHelper::rotationObserver_;
+constexpr int32_t PARAM_NUM_TEN = 10;
 
 void ScreenSettingHelper::RegisterSettingDpiObserver(SettingObserver::UpdateFunc func)
 {
@@ -224,6 +225,175 @@ bool ScreenSettingHelper::GetSettingRotationScreenID(int32_t& screenId, const st
         return false;
     }
     TLOGE(WmsLogTag::DMS, "current rotation screen id:%{public}d", screenId);
+    return true;
+}
+
+void ScreenSettingHelper::RemoveInvalidChar(std::string& dataStr, const std::string& value)
+{
+    for (char character : value) {
+        if (!std::isdigit(character) && character != ' ' && character != ',' && character != '.') {
+            continue;
+        }
+        dataStr += character;
+    }
+    TLOGI(WmsLogTag::DMS, "process done, dataset: %{public}s", dataStr.c_str());
+}
+
+bool ScreenSettingHelper::SplitString(std::vector<std::string>& values, const std::string& value)
+{
+    TLOGI(WmsLogTag::DMS, "input value: %{public}s", value.c_str());
+    std::string dataStr;
+    RemoveInvalidChar(dataStr, value);
+    int32_t strLength = data.size();
+    int32_t beginIdx = 0;
+    std::string currentValue;
+    for (int32_t currentIdx = 0; currentIdx < strLength; currentIdx++) {
+        if (dataStr[currentIdx] != ',') {
+            continue;
+        }
+        currentValue = dataStr.substr(beginIdx, currentIdx - beginIdx);
+        if (currentValue.size() > 0) {
+            values.push_back(currentValue);
+            TLOGI(WmsLogTag::DMS, "resolving current value success, currentValue: %{public}s",
+                character.c_str());
+        }
+        beginIdx = currentIdx + 1;
+    }
+    currentValue = dataStr.substr(beginIdx, currentIdx - beginIdx);
+    if (currentValue.size() > 0) {
+        values.push_back(currentValue);
+        TLOGI(WmsLogTag::DMS, "resolving current value success, currentValue: %{public}s",
+            character.c_str());
+    }
+
+    if (values.size() == 0) {
+        TLOGE(WmsLogTag::DMS, "resolving values failed");
+        return false;
+    }
+    return true;
+}
+
+int32_t ScreenSettingHelper::GetDataFromString(std::vector<uint64_t>& datas, const std::string& value)
+{
+    TLOGI(WmsLogTag::DMS, "begin to resolve string, valueL %{public}s", value.c_str());
+    int32_t strLength = value.size();
+    int32_t beginIdx = 0;
+    for (int32_t currentIdx = 0; currentIdx < strLength; currentIdx++) {
+        if (value[currentIdx] != ' ') {
+            continue;
+        }
+        std::string dataStr = value.substr(beginIdx, currentIdx - beginIdx);
+        if (dataStr.size() > 0) {
+            uint64_t data = static_cast<uint64_t>(strtoll(dataStr.c_str(), nullptr, PARAM_NUM_TEN));
+            datas.push_back(data);
+            TLOGI(WmsLogTag::DMS, "resolving data success, data: %{public}d", static_cast<uint32_t>(data));
+        }
+        beginIdx = currentIdx + 1;
+    }
+    std::string dataStr = value.substr(beginIdx, currentIdx - beginIdx);
+    if (dataStr.size() > 0) {
+        uint64_t data = static_cast<uint64_t>(strtoll(dataStr.c_str(), nullptr, PARAM_NUM_TEN));
+        datas.push_back(data);
+        TLOGI(WmsLogTag::DMS, "resolving data success, data: %{public}d", static_cast<uint32_t>(data));
+    }
+    return datas.size();
+}
+
+bool ScreenSettingHelper::GetSettingRecoveryResolution(uint64& screenId, int32_t& width, int32_t height,
+    const std::string& key)
+{
+    std::string value;
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.GetStringValue(key, value);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "get setting recovery resolution failed, ret=%{public}d", ret);
+        return false;
+    }
+
+    std::string dataStr;
+    RemoveInvalidChar(dataStr, value);
+    std::vector<uint64_t> datas;
+    int32_t dataSize = GetDataFromString(datas, dataStr);
+    if (dataSize != 3) {
+        TLOGE(WmsLogTag::DMS, "get data failed");
+        return false;
+    }
+    screenId = datas[0];
+    width = static_cast<int_32>(datas[1]);
+    height = static_cast<int_32>(datas[2]);
+    TLOGI(WmsLogTag::DMS, "get data success, screenId: %{public}d, width: %{public}d, height: %{public}d",
+        static_cast<uint_32>(screenId), width, height);
+    return true;
+}
+
+bool ScreenSettingHelper::GetSettingScreenModeString(std::vector<std::string>& screenModes, const std::string& key)
+{
+    std::string value;
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.GetStringValue(key, value);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "get setting recovery resolution failed, ret=%{public}d", ret);
+        return false;
+    }
+
+    bool ret1 = SplitString(screenModes, value);
+    if (!ret1) {
+        TLOGE(WmsLogTag::DMS, "resolving screen mode failed");
+        return false;
+    }
+    return true;
+}
+
+bool ScreenSettingHelper::GetSettingScreenMode(uint64& screenId, int32_t& mode, const std::string& screenMode)
+{
+    TLOGI(WmsLogTag::DMS, "input screen mode: %{public}s", screenMode.c_str());
+    std::vector<uint64_t> datas;
+    int32_t dataSize = GetDataFromString(datas, dataStr);
+    if (dataSize != 2) {
+        TLOGE(WmsLogTag::DMS, "get data failed");
+        return false;
+    }
+    screenId = datas[0];
+    mode = static_cast<int_32>(datas[1]);
+    TLOGI(WmsLogTag::DMS, "get data success, screenId: %{public}d, mode: %{public}d",
+        static_cast<uint_32>(screenId), mode);
+    return true;
+}
+
+bool ScreenSettingHelper::GetSettingRelativePositionString(std::vector<std::string>& relativePositions,
+    const std::string& key)
+{
+    std::string value;
+    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
+    ErrCode ret = settingProvider.GetStringValue(key, value);
+    if (ret != ERR_OK) {
+        TLOGE(WmsLogTag::DMS, "get setting relative position failed, ret=%{public}d", ret);
+        return false;
+    }
+
+    bool ret1 = SplitString(relativePositions, value);
+    if (!ret1) {
+        TLOGE(WmsLogTag::DMS, "resolving relative position failed");
+        return false;
+    }
+    return true;
+}
+
+bool ScreenSettingHelper::GetSettingRelativePosition(uint64& screenId, uint32_t& startX, uint32_t startY,
+    const std::string& relativePosition)
+{
+    TLOGI(WmsLogTag::DMS, "input relative position: %{public}s", relativePosition.c_str());
+    std::vector<uint64_t> datas;
+    int32_t dataSize = GetDataFromString(datas, dataStr);
+    if (dataSize != 3) {
+        TLOGE(WmsLogTag::DMS, "get data failed");
+        return false;
+    }
+    screenId = datas[0];
+    startX = static_cast<uint_32>(datas[1]);
+    startY = static_cast<uint_32>(datas[2]);
+    TLOGI(WmsLogTag::DMS, "get data success, screenId: %{public}d, startX: %{public}d, startY: %{public}d",
+        static_cast<uint_32>(screenId), startX, startY);
     return true;
 }
 } // namespace Rosen
