@@ -93,7 +93,7 @@ WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>())
             qosConfig.effectLen = 1;
             qosConfig.qosConfigArray[0].qos = ffrt_qos_user_interactive;
             qosConfig.qosConfigArray[0].hardLimit = FFRT_USER_INTERACTIVE_MAX_THREAD_NUM;
-            bool ret = ffrt_set_qos_worker_num(&qosConfig);
+            int ret = ffrt_set_qos_worker_num(&qosConfig);
             WLOGI("FFRT user interactive qos max thread number = %{public}d, retcode = %{public}d",
                 FFRT_USER_INTERACTIVE_MAX_THREAD_NUM, ret);
         }
