@@ -597,6 +597,8 @@ private:
     WSError RequestSceneSessionActivationInner(sptr<SceneSession>& scnSession, bool isNewActive);
     WSError SetBrightness(const sptr<SceneSession>& sceneSession, float brightness);
     WSError UpdateBrightness(int32_t persistentId);
+    void UpdateMainScreenBrightness();
+    void DealWithDisplayBrightness(float brightness, int32_t persistentId);
     void SetDisplayBrightness(float brightness);
     float GetDisplayBrightness() const;
     void HandleSpecificSystemBarProperty(WindowType type, const sptr<WindowSessionProperty>& property,
