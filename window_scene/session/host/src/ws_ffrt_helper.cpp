@@ -30,7 +30,6 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr int32_t FFRT_USER_INTERACTIVE_MAX_THREAD_NUM = 5;
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WSFFRTHelper"};
 const std::unordered_map<TaskQos, ffrt::qos> FFRT_QOS_MAP = {
     { TaskQos::INHERIT, ffrt_qos_inherit },
@@ -100,6 +99,7 @@ WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>())
         return true;
     }();
 }
+WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>()) {}
 
 WSFFRTHelper::~WSFFRTHelper() = default;
 
