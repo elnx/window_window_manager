@@ -340,7 +340,19 @@ private:
     void AddVirtualScreenDeathRecipient(const sptr<IRemoteObject>& displayManagerAgent, ScreenId smsScreenId);
     void SendCastEvent(const bool &isPlugIn);
     void PhyMirrorConnectWakeupScreen();
-    void HandleScreenEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
+    bool IsScreenRestored(ScreenId currentScreenId, int32_t currentWidth, int32_t currentHeight);
+    bool IsSessionCurrentInUse(ScreenId screenId);
+    bool ProcessMainAndSecondaryScreen(ScreenId& mainScreenId, ScreenId& secondaryScreenId,
+        MultiScreenMode& screenMode, std::vector<ScreenId>& screenIds, std::vector<uint32_t>& modes);
+    bool GetMainAndSecondaryScreen(ScreenId& mainScreenId, ScreenId& secondaryScreenId,
+        MultiScreenMode& screenMode);
+    bool ProcessMainAndSecondaryOption(ScreenId mainScreenId, ScreenId secondaryScreenId,
+        MultiScreenPositionOptions& mainScreenOption, MultiScreenPositionOptions& secondaryScreenOption,
+        std::vector<ScreenId>& screenIds, std::vector<uint32_t>& startXs, std::vector<uint32_t>& startYs);
+    bool GetMainAndSecondaryOption(ScreenId mainScreenId, ScreenId secondaryScreenId,
+        MultiScreenPositionOptions& mainScreenOption, MultiScreenPositionOptions& secondaryScreenOption);
+    void RecoverMultiScreenModeFromData(ScreenId screenId, sptr<ScreenSession> screenSession);
+    void HandleScreenConnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void HandleScreenDisconnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void MultiScreenModeChange(ScreenId mainScreenId, ScreenId secondaryScreenId, const std::string& operateType);
     void SetClientInner();
