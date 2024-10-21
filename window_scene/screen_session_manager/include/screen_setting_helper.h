@@ -40,6 +40,18 @@ public:
     static void SetSettingRotationScreenId(int32_t screenId);
     static bool GetSettingRotation(int32_t& rotation, const std::string& key = SETTING_ROTATION_KEY);
     static bool GetSettingRotationScreenID(int32_t& screenId, const std::string& key = SETTING_ROTATION_SCREEN_ID_KEY);
+    static void RemoveInvalidChar(std::string& dataStr, const std::string& value);
+    static bool SplitString(std::vector<std::string>& values, const std::string& value);
+    static int32_t GetDataFromString(std::vector<uint64_t>& datas, const std::string& value);
+    static bool GetSettingRecoveryResolution(uint64_t& screenId, int32_t& width, int32_t height,
+        const std::string& key = SETTING_RECOVERY_RESOLUTION_KEY);
+    static bool GetSettingScreenModeString(std::vector<std::string>& screenModes,
+        const std::string& key = SETTING_SCREEN_MODE_KEY);
+    static bool GetSettingScreenMode(uint64_t& screenId, int32_t& mode, const std::string& screenMode);
+    static bool GetSettingRelativePositionString(std::vector<std::string>& relativePositions,
+        const std::string& key = SETTING_RELATIVE_POSITION_KEY);
+    static bool GetSettingRelativePosition(uint64_t& screenId, int32_t& startX, int32_t startY,
+        const std::string& relativePosition);
 
 private:
     static const constexpr char* SETTING_DPI_KEY {"user_set_dpi_value"};
@@ -47,6 +59,9 @@ private:
     static const constexpr char* SETTING_CAST_KEY {"huaweicast.data.privacy_projection_state"};
     static const constexpr char* SETTING_ROTATION_KEY {"screen_rotation_value"};
     static const constexpr char* SETTING_ROTATION_SCREEN_ID_KEY {"screen_rotation_screen_id_value"};
+    static const constexpr char* SETTING_RECOVETY_RESOLUTION_KEY {"use_set_recovery_resolution"};
+    static const constexpr char* SETTING_SCREEN_MODE_KEY {"user_set_last_screen_mode"};
+    static const constexpr char* SETTING_RELATIVE_POSITION_KEY {"user_set_relative_position"};
     static sptr<SettingObserver> dpiObserver_;
     static sptr<SettingObserver> extendDpiObserver_;
     static sptr<SettingObserver> castObserver_;
