@@ -441,9 +441,17 @@ int SessionStub::HandleRestoreMainWindow(MessageParcel& data, MessageParcel& rep
 
 int SessionStub::HandleTitleAndDockHoverShowChange(MessageParcel& data, MessageParcel& reply)
 {
-    bool isTitleHoverShown = data.ReadBool();
-    bool isDockHoverShown = data.ReadBool();
-    TLOGD(WmsLogTag::WMS_IMMS, "isTitleHoverShown, isDockHoverShown: %{public}d, %{public}d",
+    bool isTitleHoverShown = true;
+    if (!data.ReadBool(isTitleHoverShown)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isTitleHoverShown failed.");
+        return ERR_INVALID_DATA;
+    }
+    bool isDockHoverShown = true;
+    if (!data.ReadBool(isDockHoverShown)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isDockHoverShown failed.");
+        return ERR_INVALID_DATA;
+    }
+    TLOGD(WmsLogTag::WMS_IMMS, "isTitleHoverShown: %{public}d, isDockHoverShown: %{public}d",
         isTitleHoverShown, isDockHoverShown);
     WSError errCode = OnTitleAndDockHoverShowChange(isTitleHoverShown, isDockHoverShown);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
@@ -592,6 +600,10 @@ int SessionStub::HandlePendingSessionActivation(MessageParcel& data, MessageParc
     }
     if (!data.ReadString(abilitySessionInfo->instanceKey)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Read instanceKey failed.");
+        return ERR_INVALID_DATA;
+    }
+    if (!data.ReadBool(abilitySessionInfo->isFromIcon)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read isFromIcon failed.");
         return ERR_INVALID_DATA;
     }
     bool hasStartWindowOption = false;
