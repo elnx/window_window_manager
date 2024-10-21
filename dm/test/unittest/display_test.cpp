@@ -19,7 +19,6 @@
 #include "mock_display_manager_adapter.h"
 #include "singleton_mocker.h"
 #include "display_cutout_controller.h"
-#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -187,11 +186,7 @@ HWTEST_F(DisplayTest, HasImmersiveWindow, Function | SmallTest | Level1)
 {
     bool immersive = false;
     DMError ret = defaultDisplay_->HasImmersiveWindow(immersive);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    } else {
-        ASSERT_NE(ret, DMError::DM_OK);
-    }
+    ASSERT_EQ(ret, DMError::DM_OK);
 }
 
 /**
@@ -202,11 +197,7 @@ HWTEST_F(DisplayTest, HasImmersiveWindow, Function | SmallTest | Level1)
 HWTEST_F(DisplayTest, GetPhysicalWidth, Function | SmallTest | Level1)
 {
     auto physicalwidth = defaultDisplay_->GetPhysicalWidth();
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_NE(physicalwidth, 0);
-    } else {
-        ASSERT_EQ(physicalwidth, 0);
-    }
+    ASSERT_NE(physicalwidth, 0);
 }
 
 /**
@@ -217,11 +208,7 @@ HWTEST_F(DisplayTest, GetPhysicalWidth, Function | SmallTest | Level1)
 HWTEST_F(DisplayTest, GetPhysicalHeight, Function | SmallTest | Level1)
 {
     auto physicalheight = defaultDisplay_->GetPhysicalHeight();
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_NE(physicalheight, 0);
-    } else {
-        ASSERT_EQ(physicalheight, 0);
-    }
+    ASSERT_NE(physicalheight, 0);
 }
 
 /**
