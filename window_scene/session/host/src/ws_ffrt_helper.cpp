@@ -20,6 +20,7 @@
 #include <unordered_map>
 
 #include <unistd.h>
+#include <securec.h>
 
 #include "c/executor_task.h"
 #include "ffrt.h"
@@ -83,6 +84,21 @@ private:
     std::shared_mutex mutex_;
 };
 
+WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>())
+{
+    static bool firstInit = [] {
+        ffrt_worker_num_param qosConfig;
+        if (memset_s(&qosConfig, sizeof(qosConfig), -1, sizeof(qosConfig)) == EOK) {
+            qosConfig.effectLen = 1;
+            qosConfig.qosConfigArray[0].qos = ffrt_qos_user_interactive;
+            qosConfig.qosConfigArray[0].hardLimit = FFRT_USER_INTERACTIVE_MAX_THREAD_NUM;
+            int ret = ffrt_set_qos_worker_num(&qosConfig);
+            WLOGI("FFRT user interactive qos max thread number = %{public}d, retcode = %{public}d",
+                FFRT_USER_INTERACTIVE_MAX_THREAD_NUM, ret);
+        }
+        return true;
+    }();
+}
 WSFFRTHelper::WSFFRTHelper() : taskHandleMap_(std::make_unique<TaskHandleMap>()) {}
 
 WSFFRTHelper::~WSFFRTHelper() = default;
