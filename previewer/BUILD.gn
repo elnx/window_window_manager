@@ -139,6 +139,7 @@ if (!ispreview) {
     ]
 
     external_deps = [
+      "ability_runtime:ability_manager",
       "ace_engine:ace_uicontent",
       "hilog:libhilog",
       "napi:ace_napi",
