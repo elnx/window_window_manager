@@ -111,7 +111,7 @@ void InitSceneSession(sptr<SceneSession> &sceneSession, int32_t pid, int windowI
             return;
     };
     sceneSession->SetVisibilityChangedDetectFunc(visibility);
-    sceneSession->SetCallingPid(pid);
+    sceneSession->callingPid_ = pid;
     int32_t uid = 1315;
     sceneSession->SetCallingUid(uid);
 }
@@ -139,11 +139,21 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutHotArea, Function | 
     std::vector<MMI::Rect> touchHotAreas;
     std::vector<MMI::Rect> pointerHotAreas;
     manager_->UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
-    bool touchHotResult = touchHotAreas[0].x == 0 && touchHotAreas[0].y == 0 &&
-                          touchHotAreas[0].width == 1270 && touchHotAreas[0].height == 2700;
+    float vpr = 1.5f;
+    uint32_t touchOffset = static_cast<uint32_t>(HOTZONE_TOUCH * vpr);
+    uint32_t targetTouchCoordinate = -touchOffset;
+    uint32_t targetTouchArea = static_cast<uint32_t>(1270 + 2 * touchOffset);
+    bool touchHotResult = touchHotAreas[0].x == targetTouchCoordinate &&
+                          touchHotAreas[0].y == targetTouchCoordinate &&
+                          touchHotAreas[0].width == targetTouchArea && touchHotAreas[0].height == targetTouchArea;
     ASSERT_EQ(touchHotResult, true);
-    bool pointerHotResult = pointerHotAreas[0].x == 0 && pointerHotAreas[0].y == 0 &&
-                          pointerHotAreas[0].width == 1270 && pointerHotAreas[0].height == 2700;
+    uint32_t pointerOffset = static_cast<uint32_t>(HOTZONE_POINTER * vpr);
+    uint32_t targetPointerCoordinate = -pointerOffset;
+    uint32_t targetPointerArea = static_cast<uint32_t>(1270 + 2 * pointerOffset);
+    bool pointerHotResult = pointerHotAreas[0].x == targetPointerCoordinate &&
+                            pointerHotAreas[0].y == targetPointerCoordinate &&
+                            pointerHotAreas[0].width == targetPointerArea &&
+                            pointerHotAreas[0].height == targetPointerArea;
     ASSERT_EQ(pointerHotResult, true);
 }
 
@@ -171,7 +181,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithHotArea, Function | Sma
     rects.emplace_back(rect);
     // set touchHotArea and pointerHotArea info
     windowSessionProperty->SetTouchHotAreas(rects);
-    sceneSession->InitSessionPropertyWhenConnect(windowSessionProperty);
+    sceneSession->property_ = windowSessionProperty;
     WSRect windowRect = {0, 0, 1270, 2700};
     sceneSession->SetSessionRect(windowRect);
     std::vector<MMI::Rect> touchHotAreas;

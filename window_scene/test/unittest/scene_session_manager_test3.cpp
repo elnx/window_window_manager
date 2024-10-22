@@ -476,9 +476,7 @@ HWTEST_F(SceneSessionManagerTest3, GetSceneSession002, Function | SmallTest | Le
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
+    ASSERT_EQ(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({65535, sceneSession});
     int32_t persistentId = 65535;
     ASSERT_NE(ssm_->GetSceneSession(persistentId), nullptr);
