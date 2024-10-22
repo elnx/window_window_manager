@@ -236,6 +236,15 @@ WSError SceneSession::Foreground(
     return ForegroundTask(property);
 }
 
+void SceneSession::SetRequestVsyncFunc(const RequestVsyncFunc& func)
+{
+    if (func == nullptr) {
+        TLOGI(WmsLogTag::DEFAULT, "func is nullptr");
+        return;
+    }
+    requestVsyncFunc_ = func;
+}
+
 WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property)
 {
     auto task = [weakThis = wptr(this), property]() {
@@ -2368,7 +2377,10 @@ void SceneSession::HandleMoveDrag(WSRect& rect, WSRect& globalRect, const SizeCh
     SetSurfaceBounds(globalRect, isGlobal, needFlush);
     UpdateSizeChangeReason(reason);
     if (reason != SizeChangeReason::MOVE) {
-        UpdateRect(rect, reason, "OnMoveDragCallback");
+        UpdateRectForDrag(rect);
+        std::shared_ptr<VsyncCallback> callback;
+        requestVsyncFunc_(callback);
+        vsyncStation_->RequestVsync(callback);
     }
 }
 
@@ -2468,6 +2480,12 @@ void SceneSession::HandleMoveDragSurfaceNode(const SizeChangeReason reason)
                 movedSurfaceNode, moveDragController_->GetInitParentNodeId());
         }
     }
+}
+
+void SceneSession::UpdateRectForDrag(WSRect& rect)
+{
+    winRect_ = rect;
+    dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
 }
 
 void SceneSession::UpdateWinRectForSystemBar(WSRect& rect)
@@ -4420,6 +4438,11 @@ WSError SceneSession::UpdateSizeChangeReason(SizeChangeReason reason)
 bool SceneSession::IsDirtyWindow()
 {
     return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+}
+
+bool SceneSession::IsDirtyDragWindow()
+{
+    return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
 }
 
 void SceneSession::NotifyUILostFocus()
