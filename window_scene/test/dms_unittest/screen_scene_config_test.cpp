@@ -448,8 +448,8 @@ HWTEST_F(ScreenSceneConfigTest, SetCutoutSvgPath, Function | SmallTest | Level3)
 {
     uint64_t displayId = 0;
     ScreenSceneConfig::SetCutoutSvgPath(displayId, "oo");
-    auto result_ = ScreenSceneConfig::GetCutoutBoundaryRect(displayId);
-    ASSERT_NE(0, result_.size());
+    auto result = ScreenSceneConfig::GetCutoutBoundaryRect(displayId);
+    ASSERT_NE(0, result.size());
 }
 
 /**

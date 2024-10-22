@@ -26,14 +26,14 @@ using DisplayId = uint64_t;
 using ScreenId = uint64_t;
 
 namespace {
-    constexpr DisplayId DISPLAY_ID_INVALID = -1ULL;
-    constexpr ScreenId SCREEN_ID_INVALID = -1ULL;
-    constexpr ScreenId ERROR_ID_NOT_SYSTEM_APP = -202ULL;
-    constexpr int DOT_PER_INCH = 160;
-    const static std::string DEFAULT_SCREEN_NAME = "buildIn";
-    constexpr int DOT_PER_INCH_MAXIMUM_VALUE = 640;
-    constexpr int DOT_PER_INCH_MINIMUM_VALUE = 80;
-    constexpr uint32_t BASELINE_DENSITY = 160;
+constexpr DisplayId DISPLAY_ID_INVALID = -1ULL;
+constexpr ScreenId SCREEN_ID_INVALID = -1ULL;
+constexpr ScreenId ERROR_ID_NOT_SYSTEM_APP = -202ULL;
+constexpr int DOT_PER_INCH = 160;
+const static std::string DEFAULT_SCREEN_NAME = "buildIn";
+constexpr int DOT_PER_INCH_MAXIMUM_VALUE = 1000;
+constexpr int DOT_PER_INCH_MINIMUM_VALUE = 80;
+constexpr uint32_t BASELINE_DENSITY = 160;
 }
 
 /**
@@ -108,6 +108,8 @@ enum class ScreenPropertyChangeType : uint32_t {
     ROTATION_BEGIN,
     /* Screen disconnection. */
     ROTATION_END,
+    /* Only update screen rotation property info to DMS. */
+    ROTATION_UPDATE_PROPERTY_ONLY,
 };
 
 /**
@@ -207,6 +209,7 @@ enum class DisplayPowerEvent : uint32_t {
     DESKTOP_READY,
     DOZE,
     DOZE_SUSPEND,
+    DISPLAY_OFF_CANCELED,
 };
 
 /**
@@ -325,6 +328,7 @@ enum class DisplayStateChangeType : uint32_t {
     UNFREEZE,
     VIRTUAL_PIXEL_RATIO_CHANGE,
     DISPLAY_COMPRESS,
+    UPDATE_SCALE,
     UNKNOWN,
 };
 

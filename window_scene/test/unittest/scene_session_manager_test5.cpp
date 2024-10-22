@@ -60,7 +60,8 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest5::ssm_ = nullptr;
 bool SceneSessionManagerTest5::gestureNavigationEnabled_ = true;
 
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest5::callbackFunc_ = [](bool enable) {
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest5::callbackFunc_ = [](bool enable,
+    const std::string& bundleName) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -340,23 +341,6 @@ HWTEST_F(SceneSessionManagerTest5, UpdateBrightness, Function | SmallTest | Leve
     FocusChangeInfo focusInfo;
     ssm_->GetCurrentUserId();
     ssm_->GetFocusWindowInfo(focusInfo);
-}
-
-/**
- * @tc.name: UpdateSecSurfaceInfo
- * @tc.desc: UpdateSecSurfaceInfo
- * @tc.type: FUNC
-*/
-HWTEST_F(SceneSessionManagerTest5, UpdateSecSurfaceInfo, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    std::map<NodeId, std::vector<SecSurfaceInfo>> callbackData;
-    std::shared_ptr<RSUIExtensionData> secExtData = std::make_shared<RSUIExtensionData>(callbackData);
-    ssm_->currentUserId_ = 101;
-    ssm_->UpdateSecSurfaceInfo(secExtData, 100);
-
-    ssm_->currentUserId_ = 100;
-    ssm_->UpdateSecSurfaceInfo(secExtData, 100);
 }
 
 /**
