@@ -348,10 +348,10 @@ ohos_unittest("wm_window_scene_session_impl_test") {
   ]
 }
 
-ohos_unittest("wm_window_scene_session_impl_test2") {
+ohos_unittest("wm_window_scene_session_impl_two_test") {
   module_out_path = module_out_path
 
-  sources = [ "window_scene_session_impl_test2.cpp" ]
+  sources = [ "window_scene_session_impl_two_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
