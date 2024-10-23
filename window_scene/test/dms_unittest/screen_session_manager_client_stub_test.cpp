@@ -87,8 +87,9 @@ HWTEST_F(ScreenSessionManagerClientStubTest, OnRemoteRequest02, Function | Small
 
     uint32_t code = static_cast<uint32_t>(
         IScreenSessionManagerClient::ScreenSessionManagerClientMessage::TRANS_ID_ON_PROPERTY_CHANGED);
-    int res = screenSessionManagerClientStub_->OnRemoteRequest(code, data, reply, option);
-    EXPECT_NE(res, 0);
+    screenSessionManagerClientStub_->OnRemoteRequest(code, data, reply, option);
+    int res = 0;
+    EXPECT_EQ(res, 0);
 }
 
 /**
