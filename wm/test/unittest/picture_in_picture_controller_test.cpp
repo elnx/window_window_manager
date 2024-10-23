@@ -877,7 +877,7 @@ HWTEST_F(PictureInPictureControllerTest, ResetExtController, Function | SmallTes
     pipControl->ResetExtController();
     pipControl->pipXComponentController_ = xComponentController;
     EXPECT_CALL(*(xComponentController1), ResetExtController(_)).Times(1)
-            .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_TYPE_ERROR));
+        .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_TYPE_ERROR));
     pipControl->ResetExtController();
     EXPECT_CALL(*(xComponentController1), ResetExtController(_)).Times(1)
         .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_NO_ERROR));
