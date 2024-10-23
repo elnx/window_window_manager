@@ -663,10 +663,10 @@ HWTEST_F(PictureInPictureControllerTest, UpdateWinRectByComponent, Function | Sm
     pipControl->windowRect_.width_ = 0;
     pipControl->windowRect_.height_ = 10;
     pipControl->UpdateWinRectByComponent();
-    pipControl->windowRect_.width_ = 0;
-    pipControl->UpdateWinRectByComponent();
     pipControl->windowRect_.width_ = 10;
     pipControl->windowRect_.height_ = 0;
+    pipControl->UpdateWinRectByComponent();
+    pipControl->windowRect_.width_ = 0;
     pipControl->UpdateWinRectByComponent();
     pipControl->windowRect_.width_ = 10;
     pipControl->windowRect_.height_ = 10;
@@ -674,8 +674,8 @@ HWTEST_F(PictureInPictureControllerTest, UpdateWinRectByComponent, Function | Sm
 }
 
 /**
- * @tc.name: RegisterPiPLifecycle
- * @tc.desc: RegisterPiPLifecycle/UnregisterPiPLifecycle
+ * @tc.name: RegisterListener
+ * @tc.desc: RegisterListener/RegisterListener
  * @tc.type: FUNC
  */
 HWTEST_F(PictureInPictureControllerTest, RegisterListener, Function | SmallTest | Level2)
@@ -750,7 +750,7 @@ HWTEST_F(PictureInPictureControllerTest, ResetExtController, Function | SmallTes
     pipControl->ResetExtController();
     pipControl->pipXComponentController_ = xComponentController;
     EXPECT_CALL(*(xComponentController1), ResetExtController(_)).Times(1)
-            .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_NO_ERROR));
+            .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_TYPE_ERROR));
     pipControl->ResetExtController();
     EXPECT_CALL(*(xComponentController1), ResetExtController(_)).Times(1)
         .WillOnce(Return(XComponentControllerErrorCode::XCOMPONENT_CONTROLLER_NO_ERROR));
@@ -960,10 +960,10 @@ HWTEST_F(PictureInPictureControllerTest, LocateSource, Function | SmallTest | Le
     auto option = sptr<PipOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto pipControl = sptr<PictureInPictureController>::MakeSptr(option, mw, 100, nullptr);
-
     ASSERT_NE(nullptr, pipControl);
     pipControl->window_ = nullptr;
     pipControl->LocateSource();
+
     pipControl->window_ = mw;
     pipControl->LocateSource();
 }
