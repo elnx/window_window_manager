@@ -302,9 +302,9 @@ HWTEST_F(PictureInPictureManagerTest, DoPrepareSource, Function | SmallTest | Le
     auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     ASSERT_NE(pipController, nullptr);
     PictureInPictureManager::activeController_ = nullptr;
-    PictureInPictureManager::DoPrepareSource();
+    PictureInPictureManager::DoPreRestore();
     PictureInPictureManager::SetActiveController(pipController);
-    PictureInPictureManager::DoPrepareSource();
+    PictureInPictureManager::DoPreRestore();
 }
 
 /**
