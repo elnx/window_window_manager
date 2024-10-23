@@ -1103,7 +1103,7 @@ struct TitleButtonRect {
 
     bool IsUninitializedRect() const
     {
-        return (posX_ == 0 && posY_ == 0 && width_ == 0 && height_ == 0);
+        return (width_ == 0 && height_ == 0);
     }
 
     bool IsInsideOf(const TitleButtonRect& a) const
