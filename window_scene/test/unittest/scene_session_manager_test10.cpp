@@ -584,6 +584,39 @@ HWTEST_F(SceneSessionManagerTest10, NotifyVisibleChange, Function | SmallTest | 
 
     ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
 }
+
+/**
+ * @tc.name: SetVsyncCallback
+ * @tc.desc: test SetVsyncCallback01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, SetVsyncCallback01, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetVsyncCallback01";
+    info.bundleName_ = "SetVsyncCallback01";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->SetVsyncCallback();
+    ASSERT_NE(nullptr,sceneSession);
+}
+
+/**
+ * @tc.name: RegisterRequestVsyncFunc
+ * @tc.desc: test RegisterRequestVsyncFunc01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, RegisterRequestVsyncFunc01, Function | SmallTest | Level3)
+{
+    ssm_->RegisterRequestVsyncFunc(nullptr);
+    SessionInfo info;
+    info.abilityName_ = "RegisterRequestVsyncFunc01";
+    info.bundleName_ = "RegisterRequestVsyncFunc01";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->RegisterRequestVsyncFunc(sceneSession);
+    ASSERT_NE(nullptr, sceneSession->requestVsyncFunc_);
+}
 }  // namespace
 }
 }
