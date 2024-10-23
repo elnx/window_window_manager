@@ -298,6 +298,12 @@ void SceneSessionManager::Init()
         MultiInstanceManager::GetInstance().Init(bundleMgr_, taskScheduler_);
         MultiInstanceManager::GetInstance().SetCurrentUserId(currentUserId_);
     }
+    SetVsyncCallback();
+}
+
+std::shared_ptr<VsyncCallback> SceneSessionManager::GetVsyncCallback()
+{
+    return vsyncCallback_;
 }
 
 void SceneSessionManager::InitScheduleUtils()
@@ -345,6 +351,28 @@ void SceneSessionManager::InitScheduleUtils()
     };
     taskScheduler_->PostAsyncTask(task, "changeQosTask");
 #endif
+}
+
+void SceneSessionManager::SetVsyncCallback()
+{
+    vsyncCallback_ = std::make_shared<OHOS::Rosen::VsyncCallback>();
+    if (vsyncCallback_ == nullptr) {
+        TLOGNE(WmsLogTag::WMS_LAYOUT, "vsyncCallback is nullptr");
+        return;
+    }
+    vsyncCallback_->onCallback = [this](int64_t _, int64_t __) {
+        for (auto item = sceneSessionMap_.begin(); item != sceneSessionMap_.end(); ++item) {
+            auto sceneSession = item->second;
+            if (sceneSession == nullptr) {
+                continue;
+            }
+            if (sceneSession->IsDirtyDragWindow()) {
+                sceneSession->ResetDragDirtyFlags();
+                TLOGNI(WmsLogTag::WMS_LAYOUT, "OnMoveDragCallback id:%{public}u", sceneSession->GetPersistentId());
+                sceneSession->NotifyClientToUpdateRect("OnMoveDragCallback",nullptr);
+            }
+        }
+    };
 }
 
 void SceneSessionManager::RegisterAppListener()
@@ -1696,6 +1724,7 @@ void SceneSessionManager::PerformRegisterInRequestSceneSession(sptr<SceneSession
     RegisterGetStateFromManagerFunc(sceneSession);
     RegisterSessionChangeByActionNotifyManagerFunc(sceneSession);
     RegisterAcquireRotateAnimationConfigFunc(sceneSession);
+    RegisterRequestVsyncFunc(sceneSession);
 }
 
 void SceneSessionManager::UpdateSceneSessionWant(const SessionInfo& sessionInfo)
@@ -4118,6 +4147,18 @@ void SceneSessionManager::RegisterSessionSnapshotFunc(const sptr<SceneSession>& 
     sceneSession->SetSessionSnapshotListener(sessionSnapshotFunc);
     WLOGFD("success, id: %{public}d", sceneSession->GetPersistentId());
 }
+
+void SceneSessionManager::RegisterRequestVsyncFunc(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "session is nullptr");
+        return;
+    }
+    RequestVsyncFunc requestVsyncFunc = [this](std::shared_ptr<VsyncCallback>& callback) {
+        callback = GetVsyncCallback();
+    };
+    sceneSession->SetRequestVsyncFunc(requestVsyncFunc);
+};
 
 void SceneSessionManager::RegisterAcquireRotateAnimationConfigFunc(const sptr<SceneSession>& sceneSession)
 {

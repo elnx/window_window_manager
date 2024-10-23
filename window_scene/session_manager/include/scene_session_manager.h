@@ -483,6 +483,9 @@ public:
      */
     WMError ReleaseForegroundSessionScreenLock() override;
 
+    std::shared_ptr<VsyncCallback> vsyncCallback_ = nullptr;
+    std::shared_ptr<VsyncCallback> GetVsyncCallback();
+
 protected:
     SceneSessionManager();
     virtual ~SceneSessionManager();
@@ -516,6 +519,8 @@ private:
     void ConfigSnapshotScale();
     void ConfigFreeMultiWindow();
     void LoadFreeMultiWindowConfig(bool enable);
+    void SetVsyncCallback();
+    void RegisterRequestVsyncFunc(const sptr<SceneSession>& sceneSession);
 
     std::tuple<std::string, std::vector<float>> CreateCurve(const WindowSceneConfig::ConfigItem& curveConfig);
     void LoadKeyboardAnimation(const WindowSceneConfig::ConfigItem& item, KeyboardSceneAnimationConfig& config);
