@@ -231,8 +231,17 @@ int SceneSessionManagerLiteStub::HandleUnRegisterSessionListener(MessageParcel& 
 int SceneSessionManagerLiteStub::HandleGetSessionInfos(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleGetSessionInfos!");
-    std::string deviceId = Str16ToStr8(data.ReadString16());
-    int numMax = data.ReadInt32();
+    std::string deviceId;
+    if (!data.ReadString16(deviceId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read deviceId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
+    deviceId = Str16ToStr8(deviceId);
+    int numMax = 0;
+    if (!data.ReadInt32(numMax)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read numMax fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     std::vector<SessionInfoBean> missionInfos;
     WSError errCode = GetSessionInfos(deviceId, numMax, missionInfos);
     reply.WriteInt32(missionInfos.size());
@@ -277,8 +286,17 @@ int SceneSessionManagerLiteStub::HandleGetSessionInfo(MessageParcel& data, Messa
 {
     WLOGFD("run HandleGetSessionInfo!");
     SessionInfoBean info;
-    std::string deviceId = Str16ToStr8(data.ReadString16());
-    int32_t persistentId = data.ReadInt32();
+    std::string deviceId;
+    if (!data.ReadString16(deviceId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read deviceId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
+    deviceId = Str16ToStr8(deviceId);
+    int persistentId = 0;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read persistentId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     WSError errCode = GetSessionInfo(deviceId, persistentId, info);
     if (!reply.WriteParcelable(&info)) {
         WLOGFE("GetSessionInfo error");
@@ -357,7 +375,12 @@ int SceneSessionManagerLiteStub::HandleSetSessionContinueState(MessageParcel& da
 {
     WLOGFD("HandleSetSessionContinueState");
     sptr <IRemoteObject> token = data.ReadRemoteObject();
-    auto continueState = static_cast<ContinueState>(data.ReadInt32());
+    int32_t continueStateValue = 0;
+    if (!data.ReadInt32(continueStateValue)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read continueState fail");
+        return ERR_TRANSACTION_FAILED;
+    }
+    auto continueState = static_cast<ContinueState>(continueStateValue);
     const WSError &ret = SetSessionContinueState(token, continueState);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
@@ -379,7 +402,11 @@ int SceneSessionManagerLiteStub::HandleGetSessionSnapshot(MessageParcel& data, M
 int SceneSessionManagerLiteStub::HandleClearSession(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleClearSession!");
-    int32_t persistentId = data.ReadInt32();
+    int persistentId = 0;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read persistentId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     WSError ret = ClearSession(persistentId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
@@ -396,7 +423,11 @@ int SceneSessionManagerLiteStub::HandleClearAllSessions(MessageParcel& data, Mes
 int SceneSessionManagerLiteStub::HandleLockSession(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleLockSession!");
-    int32_t sessionId = data.ReadInt32();
+    int sessionId = 0;
+    if (!data.ReadInt32(sessionId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read sessionId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     WSError ret = LockSession(sessionId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
@@ -405,7 +436,11 @@ int SceneSessionManagerLiteStub::HandleLockSession(MessageParcel& data, MessageP
 int SceneSessionManagerLiteStub::HandleUnlockSession(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("run HandleUnlockSession!");
-    int32_t sessionId = data.ReadInt32();
+    int sessionId = 0;
+    if (!data.ReadInt32(sessionId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read sessionId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     WSError ret = UnlockSession(sessionId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
@@ -416,7 +451,11 @@ int SceneSessionManagerLiteStub::HandleMoveSessionsToForeground(MessageParcel& d
     WLOGFD("run HandleMoveSessionsToForeground!");
     std::vector<int32_t> sessionIds;
     data.ReadInt32Vector(&sessionIds);
-    int32_t topSessionId = data.ReadInt32();
+    int topSessionId = 0;
+    if (!data.ReadInt32(topSessionId)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read topSessionId fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     const WSError &ret = MoveSessionsToForeground(sessionIds, topSessionId);
     reply.WriteUint32(static_cast<uint32_t>(ret));
     return ERR_NONE;
@@ -594,7 +633,11 @@ int SceneSessionManagerLiteStub::HandleRaiseWindowToTop(MessageParcel& data, Mes
 int SceneSessionManagerLiteStub::HandleRegisterCollaborator(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_MAIN, "called.");
-    int32_t type = data.ReadInt32();
+    int type = 0;
+    if (!data.ReadInt32(type)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Read type fail");
+        return ERR_TRANSACTION_FAILED;
+    }
     sptr<IRemoteObject> collaboratorObject = data.ReadRemoteObject();
     if (collaboratorObject == nullptr) {
         TLOGE(WmsLogTag::WMS_MAIN, "collaboratorObject is null.");
