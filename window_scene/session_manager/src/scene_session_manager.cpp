@@ -88,6 +88,7 @@ const std::string SCENE_BOARD_BUNDLE_NAME = "com.ohos.sceneboard";
 const std::string SCENE_BOARD_APP_IDENTIFIER = "";
 const std::string SCENE_SESSION_MANAGER_THREAD = "OS_SceneSessionManager";
 const std::string WINDOW_INFO_REPORT_THREAD = "OS_WindowInfoReportThread";
+const std::string HICAR_DISPLAY_NAME = "HiCar";
 constexpr const char* PREPARE_TERMINATE_ENABLE_PARAMETER = "persist.sys.prepare_terminate";
 constexpr const char* KEY_SESSION_ID = "com.ohos.param.sessionId";
 constexpr uint32_t MAX_BRIGHTNESS = 255;
@@ -3810,7 +3811,8 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
         if (scnSession->keepScreenLock_ == nullptr) {
             return;
         }
-        bool shouldLock = requireLock && IsSessionVisibleForeground(scnSession);
+        bool shouldLock = requireLock && IsSessionVisibleForeground(scnSession) &&
+            !IsSceneSessionInHiCarScreen(scnSession);
         WLOGI("keep screen on: [%{public}s, %{public}d]", scnSession->GetWindowName().c_str(), shouldLock);
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:HandleKeepScreenOn");
         ErrCode res;
@@ -3831,6 +3833,32 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
 #else
     WLOGFD("Can not found the sub system of PowerMgr");
 #endif
+}
+
+bool SceneSessionManager::IsSceneSessionInHiCarScreen(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGW(WmsLogTag::DEFAULT, "sceneSession is null");
+        return false;
+    }
+    auto sessionProperty = sceneSession->GetSessionProperty();
+    if (sessionProperty == nullptr) {
+        TLOGW(WmsLogTag::DEFAULT, "sessionProperty is null");
+        return false;
+    }
+    auto displayId = sessionProperty->GetDisplayId();
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(displayId);
+    if (display == nullptr) {
+        TLOGW(WmsLogTag::DEFAULT, "display is null");
+        return false;
+    }
+    std::string displayName = display->GetName();
+    TLOGI(WmsLogTag::DEFAULT, "display name: %{public}s", displayName.c_str());
+    if (HICAR_DISPLAY_NAME == displayName) {
+        TLOGI(WmsLogTag::DEFAULT, "is in HiCar screen");
+        return true;
+    }
+    return false;
 }
 
 bool SceneSessionManager::NotifyVisibleChange(int32_t persistentId)
