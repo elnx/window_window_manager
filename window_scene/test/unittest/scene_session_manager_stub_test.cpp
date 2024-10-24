@@ -868,11 +868,16 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdNotifyDumpInfoResult, Function | Sm
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
+    int res;
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    res = stub_->HandleNotifyDumpInfoResult(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
     uint32_t vectorSize = 128;
     data.WriteUint32(vectorSize);
-    stub_->HandleNotifyDumpInfoResult(data, reply);
+    res = stub_->HandleNotifyDumpInfoResult(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 
     std::vector<std::string> info = {"-a", "-b123", "-c3456789", ""};
     vectorSize = static_cast<uint32_t>(info.size());
@@ -890,7 +895,7 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdNotifyDumpInfoResult, Function | Sm
     uint32_t code =
         static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_NOTIFY_DUMP_INFO_RESULT);
 
-    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, ERR_TRANSACTION_FAILED);
 }
 
@@ -1357,11 +1362,54 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfos, Function | SmallTes
 }
 
 /**
- * @tc.name: HandleGetSessionInfo
+ * @tc.name: HandleGetSessionInfos2
+ * @tc.desc: test HandleGetSessionInfos
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfos2, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    const std::string deviceId = "testDeviceId";
+    const int numMax = 5;
+    data.WriteString(deviceId);
+    data.WriteInt32(numMax);
+
+    std::vector<SessionInfoBean> sessionInfos;
+    SessionInfoBean sessionInfo;
+    sessionInfos.push_back(sessionInfo);
+
+    int result = stub_->HandleGetSessionInfos(data, reply);
+
+    ASSERT_EQ(result, ERR_NONE);
+    ASSERT_EQ(reply.ReadInt32(), static_cast<int32_t>(WSError::WS_OK));
+}
+
+/**
+ * @tc.name: HandleGetSessionInfos3
+ * @tc.desc: test HandleGetSessionInfos
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfos3, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    data.WriteString("testDeviceId");
+    data.WriteInt32(0);
+
+    int result = stub_->HandleGetSessionInfos(data, reply);
+
+    ASSERT_EQ(result, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: HandleGetSessionInfos4
  * @tc.desc: test HandleGetSessionInfo
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfo, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfos4, Function | SmallTest | Level2)
 {
     if (stub_ == nullptr) {
         return;
@@ -1376,6 +1424,20 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfo, Function | SmallTest
 
     int res = stub_->HandleGetSessionInfo(data, reply);
     EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleGetSessionInfo3
+ * @tc.desc: test HandleGetSessionInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfo3, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteString("TestDeviceId");
+    int result = stub_->HandleGetSessionInfo(data, reply);
+    EXPECT_EQ(result, ERR_INVALID_DATA);
 }
 
 /**
@@ -1401,11 +1463,14 @@ HWTEST_F(SceneSessionManagerStubTest, HandleDumpSessionWithId, Function | SmallT
 {
     MessageParcel data;
     MessageParcel reply;
+    int res;
+
+    res = stub_->HandleDumpSessionWithId(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 
     int32_t x = 1;
     data.WriteInt32(x);
-
-    int res = stub_->HandleDumpSessionWithId(data, reply);
+    res = stub_->HandleDumpSessionWithId(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 
@@ -1650,10 +1715,16 @@ HWTEST_F(SceneSessionManagerStubTest, HandleNotifyDumpInfoResult, Function | Sma
 
     MessageParcel data;
     MessageParcel reply;
+    int res;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    res = stub_->HandleNotifyDumpInfoResult(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 
     uint32_t vectorSize = 128;
     data.WriteUint32(vectorSize);
-    stub_->HandleNotifyDumpInfoResult(data, reply);
+    res = stub_->HandleNotifyDumpInfoResult(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 
     std::vector<std::string> info = {"-a", "-b123", "-c3456789", ""};
     vectorSize = static_cast<uint32_t>(info.size());
@@ -1668,8 +1739,32 @@ HWTEST_F(SceneSessionManagerStubTest, HandleNotifyDumpInfoResult, Function | Sma
         }
     }
 
-    int res = stub_->HandleNotifyDumpInfoResult(data, reply);
+    res = stub_->HandleNotifyDumpInfoResult(data, reply);
     EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleRegisterCollaborator
+ * @tc.desc: test HandleRegisterCollaborator
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleRegisterCollaborator, Function | SmallTest | Level2)
+{
+    if (stub_ == nullptr) {
+        return;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    int res;
+
+    res = stub_->HandleRegisterCollaborator(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    int32_t type = CollaboratorType::RESERVE_TYPE;
+    data.WriteInt32(type);
+    res = stub_->HandleRegisterCollaborator(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 }
 
 /**
@@ -1685,11 +1780,14 @@ HWTEST_F(SceneSessionManagerStubTest, HandleUnregisterCollaborator, Function | S
 
     MessageParcel data;
     MessageParcel reply;
+    int res;
+
+    res = stub_->HandleUnregisterCollaborator(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 
     int32_t type = CollaboratorType::RESERVE_TYPE;
     data.WriteInt32(type);
-
-    int res = stub_->HandleUnregisterCollaborator(data, reply);
+    res = stub_->HandleUnregisterCollaborator(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 
@@ -1750,15 +1848,23 @@ HWTEST_F(SceneSessionManagerStubTest, HandleNotifyWindowExtensionVisibilityChang
 
     MessageParcel data;
     MessageParcel reply;
+    int res;
+    res = stub_->HandleNotifyWindowExtensionVisibilityChange(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
 
     int32_t pid = 65535;
     data.WriteInt32(pid);
+    res = stub_->HandleNotifyWindowExtensionVisibilityChange(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
     int32_t uid = 12345;
     data.WriteInt32(uid);
+    res = stub_->HandleNotifyWindowExtensionVisibilityChange(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
     bool visible = true;
     data.WriteBool(visible);
-
-    int res = stub_->HandleNotifyWindowExtensionVisibilityChange(data, reply);
+    res = stub_->HandleNotifyWindowExtensionVisibilityChange(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 
@@ -1817,16 +1923,24 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddExtensionWindowStageToSCB, Functi
 
     MessageParcel data;
     MessageParcel reply;
+    int res;
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
     ASSERT_NE(sessionStage, nullptr);
+
+    res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     ASSERT_NE(token, nullptr);
-    data.WriteRemoteObject(token);
-    data.WriteUint64(12345);
 
-    int res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
+    data.WriteRemoteObject(token);
+    res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+
+    data.WriteUint64(12345);
+    res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 
@@ -1926,8 +2040,11 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetUIContentRemoteObj, Function | Sm
 {
     MessageParcel data;
     MessageParcel reply;
+    int res;
+    res = stub_->HandleGetUIContentRemoteObj(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
     data.WriteInt32(1);
-    int res = stub_->HandleGetUIContentRemoteObj(data, reply);
+    res = stub_->HandleGetUIContentRemoteObj(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 
@@ -2004,9 +2121,10 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetSessionInfoByContinueSessionId, F
     MessageParcel data;
     MessageParcel reply;
 
-    data.WriteString("test_01");
-
     int res = stub_->HandleGetSessionInfoByContinueSessionId(data, reply);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+    data.WriteString("test_01");
+    res = stub_->HandleGetSessionInfoByContinueSessionId(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 
@@ -2123,6 +2241,28 @@ HWTEST_F(SceneSessionManagerStubTest, HandleIsPcOrPadFreeMultiWindowMode, Functi
     MessageParcel reply;
     int res = stub_->HandleIsPcOrPadFreeMultiWindowMode(data, reply);
     EXPECT_EQ(res, ERR_NONE);
+}
+
+HWTEST_F(SceneSessionManagerStubTest, HandleSetSessionLabel_ValidInput_Success, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+
+    sptr<IRemoteObject> token = nullptr;
+    data.WriteRemoteObject(token);
+
+    std::string label = "TestLabel";
+    data.WriteString(label);
+
+    // 调用待测试的函数
+    int result = stub_->HandleSetSessionLabel(data, reply);
+
+    // 验证结果是否为0，即成功
+    EXPECT_EQ(result, 0);
+
+    // 校验reply的内容
+    int32_t errorCode = reply.ReadInt32();
+    EXPECT_EQ(errorCode, 0); // 期望没有错误
 }
 }
 }
