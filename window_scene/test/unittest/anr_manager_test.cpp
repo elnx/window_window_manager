@@ -25,7 +25,7 @@ constexpr int32_t MAX_ANR_TIMER_COUNT { 64 };
 class AnrManagerTest : public testing ::Test {
 public:
     static void SetUpTestCase(void) {}
-    static void TearDownTestCase(void) {} 
+    static void TearDownTestCase(void) {}
 };
 
 namespace {
