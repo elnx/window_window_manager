@@ -395,6 +395,29 @@ HWTEST_F(MainSessionTest, OnRestoreMainWindow, Function | SmallTest | Level2)
     EXPECT_EQ(WSError::WS_OK, session->OnRestoreMainWindow());
 }
 
+/**
+ * @tc.name: OnRestoreMainWindow
+ * @tc.desc: OnRestoreMainWindow function01
+ * @tc.type: FUNC
+ */
+HWTEST_F(MainSessionTest, OnEnableWindowStateMemory, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "OnEnableWindowStateMemory";
+    info.bundleName_ = "OnEnableWindowStateMemory";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(session, nullptr);
+    EXPECT_EQ(WSError::WS_OK, session->OnEnableWindowStateMemory(true));
+
+    session->onEnableWindowStateMemoryFunc_ = nullptr;
+    EXPECT_EQ(WSError::WS_OK, session->OnEnableWindowStateMemory(true));
+
+    NotifyEnableWindowStateMemoryFunc func = [](bool enable) {
+        return;
+    };
+    session->onEnableWindowStateMemoryFunc_ = func;
+    EXPECT_EQ(WSError::WS_OK, session->OnEnableWindowStateMemory(true));
+}
 }
 }
 }

@@ -791,6 +791,27 @@ HWTEST_F(SceneSessionTest3, CompatibleFullScreenClose, Function | SmallTest | Le
     sceneSession->SetSessionState(SessionState::STATE_CONNECT);
     ASSERT_EQ(WSError::WS_OK, sceneSession->CompatibleFullScreenClose());
 }
+
+/**
+ * @tc.name: SetEnableWindowStateMemoryCallback
+ * @tc.desc: SetEnableWindowStateMemoryCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, SetEnableWindowStateMemoryCallback, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetEnableWindowStateMemoryCallback";
+    info.bundleName_ = "SetEnableWindowStateMemoryCallback";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->property_ = windowSessionProperty;
+
+    NotifyEnableWindowStateMemoryFunc func1 = [](bool enable) {
+        return;
+    };
+    sceneSession->SetEnableWindowStateMemoryCallback(func1);
+    ASSERT_NE(nullptr, sceneSession->onEnableWindowStateMemoryFunc_);
+}
 }
 }
 }

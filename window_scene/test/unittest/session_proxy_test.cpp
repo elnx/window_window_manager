@@ -627,6 +627,23 @@ HWTEST_F(SessionProxyTest, NotifyAsyncOn, Function | SmallTest | Level2)
     sProxy->NotifyAsyncOn();
     MockMessageParcel::ClearAllErrorFlag();
 }
+
+/**
+ * @tc.name: OnEnableWindowStateMemory
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, OnEnableWindowStateMemory, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "SessionProxyTest: OnEnableWindowStateMemory start";
+    auto iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sProxy, nullptr);
+    WSError res = sProxy->OnEnableWindowStateMemory(true);
+    ASSERT_EQ(res, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "SessionProxyTest: OnEnableWindowStateMemory end";
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

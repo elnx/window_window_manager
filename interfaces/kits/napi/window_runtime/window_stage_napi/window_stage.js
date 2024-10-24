@@ -73,6 +73,10 @@ class WindowStage {
   setDefaultDensityEnabled(enabled) {
     return this.__window_stage__.setDefaultDensityEnabled(enabled);
   }
+
+  enableWindowStateMemory(enabled) {
+    return this.__window_stage__.enableWindowStateMemory(enabled);
+  }
 }
 
 export default WindowStage;
