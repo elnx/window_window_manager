@@ -167,4 +167,4 @@ HWTEST_F(AnrManagerTest, ExecuteAnrObserver, Function | SmallTest | Level1)
 }
 }
 }
-}//namespace OHOS
+} // namespace OHOS
