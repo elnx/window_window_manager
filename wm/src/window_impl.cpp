@@ -950,6 +950,7 @@ WMError WindowImpl::UpdateSystemBarProperty(bool status)
 
 WMError WindowImpl::SetLayoutFullScreen(bool status)
 {
+    HITRACE_METER(HITRACE_TAG_WINDOW_MANAGER);
     WLOGI("Window %{public}u status: %{public}u", property_->GetWindowId(), status);
     if (!IsWindowValid() ||
         !WindowHelper::IsWindowModeSupported(GetModeSupportInfo(), WindowMode::WINDOW_MODE_FULLSCREEN)) {
@@ -997,6 +998,7 @@ WMError WindowImpl::SetLayoutFullScreen(bool status)
 
 WMError WindowImpl::SetFullScreen(bool status)
 {
+    HITRACE_METER(HITRACE_TAG_WINDOW_MANAGER);
     WLOGI("Window %{public}u status: %{public}d", property_->GetWindowId(), status);
     if (!IsWindowValid() ||
         !WindowHelper::IsWindowModeSupported(GetModeSupportInfo(), WindowMode::WINDOW_MODE_FULLSCREEN)) {
@@ -2698,6 +2700,7 @@ void WindowImpl::UpdateRect(const struct Rect& rect, bool decoStatus, WindowSize
         WLOGFW("invalid window state");
         return;
     }
+    HITRACE_METER(HITRACE_TAG_WINDOW_MANAGER);
     auto display = SingletonContainer::IsDestroyed() ? nullptr :
         SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
     if (display == nullptr) {
@@ -2754,6 +2757,7 @@ void WindowImpl::ScheduleUpdateRectTask(const Rect& rectToAce, const Rect& lastO
             window->NotifySizeChange(rectToAce, reason, rsTransaction);
             window->lastSizeChangeReason_ = reason;
         }
+        HITRACE_METER(HITRACE_TAG_WINDOW_MANAGER);
         window->UpdateViewportConfig(rectToAce, display, reason, rsTransaction);
         RSNode::CloseImplicitAnimation();
         if (rsTransaction) {
