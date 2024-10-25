@@ -784,11 +784,11 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSnapshotByWindowId, Function | SmallTe
 {
     sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
     ASSERT_NE(iRemoteObjectMocker, nullptr);
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy = new SceneSessionManagerProxy(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy_ = new SceneSessionManagerProxy(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerProxy_, nullptr);
     int32_t windowId = -1;
     std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
-    WMError ret = sceneSessionManagerProxy->GetSnapshotByWindowId(windowId, pixelMap);
+    WMError ret = sceneSessionManagerProxy_->GetSnapshotByWindowId(windowId, pixelMap);
     ASSERT_EQ(WMError::WM_OK, ret);
 }
 
@@ -801,11 +801,11 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSessionSnapshotById, Function | SmallT
 {
     sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
     ASSERT_NE(iRemoteObjectMocker, nullptr);
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy = new SceneSessionManagerProxy(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy_ = new SceneSessionManagerProxy(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerProxy_, nullptr);
     int32_t windowId = -1;
     SessionSnapshot snapshot;
-    WMError ret = sceneSessionManagerProxy->GetSessionSnapshotById(windowId, snapshot);
+    WMError ret = sceneSessionManagerProxy_->GetSessionSnapshotById(windowId, snapshot);
     ASSERT_EQ(WMError::WM_OK, ret);
 }
 
@@ -852,12 +852,11 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSessionDumpInfo, Function | SmallTest 
 HWTEST_F(sceneSessionManagerProxyTest, LockSession, Function | SmallTest | Level2)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy_ =
-        new (std::nothrow) SceneSessionManagerProxy(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy_, nullptr);
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy = new SceneSessionManagerProxy(iRemoteObjectMocker);
 
-    ASSERT_EQ(WSError::WS_OK, sceneSessionManagerProxy_->LockSession(0));
-    sceneSessionManagerProxy_ = nullptr;
+    ASSERT_EQ(WSError::WS_OK, sceneSessionManagerProxy->LockSession(0));
+    sceneSessionManagerProxy = nullptr;
 }
 
 /**
