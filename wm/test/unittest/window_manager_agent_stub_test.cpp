@@ -94,7 +94,7 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest02, Function | SmallTest | L
 
 /**
  * @tc.name: OnRemoteRequest03
- * @tc.desc: test TRANS_ID_UPDATE_FOCUS failed
+ * @tc.desc: test TRANS_ID_UPDATE_FOCUS success
  * @tc.type: FUNC
  */
 HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest03, Function | SmallTest | Level2)
@@ -392,7 +392,7 @@ HWTEST_F(WindowManagerAgentStubTest, OnRemoteRequest18, Function | SmallTest | L
     uint32_t code = static_cast<uint32_t>(12);
     ASSERT_NE(stub_, nullptr);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(res, static_cast<int>(ERR_NONE));
+    EXPECT_EQ(res, static_cast<int>(IPC_STUB_UNKNOW_TRANS_ERR));
 }
 
 /**
