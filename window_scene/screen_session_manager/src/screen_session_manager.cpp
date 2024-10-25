@@ -94,7 +94,6 @@ constexpr int32_t CAST_WIRED_PROJECTION_STOP = 1007;
 constexpr int32_t RES_FAILURE_FOR_PRIVACY_WINDOW = -2;
 constexpr int32_t REMOVE_DISPLAY_MODE = 0;
 constexpr int32_t INVALID_DPI = 0;
-constexpr int32_t IRREGULAR_REFRESH_RATE_SKIP_THRETHOLD = 10;
 constexpr uint32_t SCREEN_MAIN_IN_DATA = 0;
 constexpr uint32_t SCREEN_MIRROR_IN_DATA = 1;
 constexpr uint32_t SCREEN_EXTEND_IN_DATA = 2;
@@ -3379,11 +3378,13 @@ DMError ScreenSessionManager::SetVirtualScreenRefreshRate(ScreenId screenId, uin
         TLOGE(WmsLogTag::DMS, "rsInterface error: %{public}d", res);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
-    // when skipFrameInterval > 10 means the skipFrameInterval is the virtual screen refresh rate
-    if (refreshInterval > IRREGULAR_REFRESH_RATE_SKIP_THRETHOLD) {
-        screenSession->UpdateRefreshRate(refreshInterval);
+    int32_t defaultRefreshRate = defaultScreenSession->GetRefreshRate();
+    uint32_t remainder = defaultRefreshRate % refreshInterval;
+    if (remainder == 0) {
+        screenSession->UpdateRefreshRate(defaultRefreshRate / refreshInterval);
     } else {
-        screenSession->UpdateRefreshRate(defaultScreenSession->GetRefreshRate() / refreshInterval);
+        // when remainder != 0  means the refreshInterval is the virtual screen refresh rate
+        screenSession->UpdateRefreshRate(refreshInterval);
     }
     TLOGI(WmsLogTag::DMS, "refreshInterval is %{public}d", refreshInterval);
     return DMError::DM_OK;
