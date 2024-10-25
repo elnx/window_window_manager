@@ -272,7 +272,7 @@ void ScreenSessionManager::FixPowerStatus()
         TLOGI(WmsLogTag::DMS, "Fix Screen Power State");
     }
 }
-
+22222
 void ScreenSessionManager::Init()
 {
     if (system::GetParameter("soc.boot.mode", "") != "rescue") {
