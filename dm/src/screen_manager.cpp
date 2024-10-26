@@ -487,6 +487,11 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
     return ret;
 }
 
+DMError ScreenManager::MakeMirrorWithRegion(ScreenId mainScreenId, ScreenId mirrorScreenId, DMRect mainScreenRegion, ScreenId& screenGroupId)
+{
+
+}
+
 DMError ScreenManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
     MultiScreenMode screenMode)
 {
