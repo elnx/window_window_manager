@@ -2627,6 +2627,7 @@ HWTEST_F(WindowTest, Test04, Function | SmallTest | Level2)
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
+
 /**
  * @tc.name: Test05
  * @tc.desc: Test05
