@@ -531,17 +531,17 @@ HWTEST_F(SceneSessionManagerTest5, RegisterSessionSnapshotFunc, Function | Small
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
-    ssm_->RegisterSessionSnapshotFunc(scensession);
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->RegisterSessionSnapshotFunc(sceneSession);
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
-    ssm_->RegisterSessionSnapshotFunc(scensession);
+    ssm_->RegisterSessionSnapshotFunc(sceneSession);
     info.isSystem_ = false;
-    ssm_->RegisterSessionSnapshotFunc(scensession);
+    ssm_->RegisterSessionSnapshotFunc(sceneSession);
     std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo;
-    ssm_->RegisterSessionSnapshotFunc(scensession);
+    ssm_->RegisterSessionSnapshotFunc(sceneSession);
 }
 
 /**
@@ -554,12 +554,12 @@ HWTEST_F(SceneSessionManagerTest5, RequestAllAppSessionUnfocus, Function | Small
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
-    scensession = new (std::nothrow) SceneSession(info, nullptr);
-    ASSERT_NE(scensession, nullptr);
-    ssm_->HandleHideNonSystemFloatingWindows(property, scensession);
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->HandleHideNonSystemFloatingWindows(property, sceneSession);
     ssm_->RequestAllAppSessionUnfocus();
 }
 
@@ -621,7 +621,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestSessionFocus, Function | SmallTest | L
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
     property->SetFocusable(false);
@@ -782,8 +782,8 @@ HWTEST_F(SceneSessionManagerTest5, SetShiftFocusListener, Function | SmallTest |
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
     FocusChangeReason reason = FocusChangeReason::SPLIT_SCREEN;
-    sptr<SceneSession> scensession = nullptr;
-    ssm_->ShiftFocus(scensession, reason);
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->ShiftFocus(sceneSession, reason);
     info.isSystem_ = true;
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
@@ -812,9 +812,9 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocusStatus, Function | SmallTest | Lev
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
-    ssm_->UpdateFocusStatus(scensession, false);
-    ssm_->UpdateFocusStatus(scensession, true);
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->UpdateFocusStatus(sceneSession, false);
+    ssm_->UpdateFocusStatus(sceneSession, true);
 
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
@@ -832,7 +832,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestSessionUnfocus, Function | SmallTest |
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
@@ -867,7 +867,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestFocusSpecificCheck, Function | SmallTe
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
@@ -892,8 +892,8 @@ HWTEST_F(SceneSessionManagerTest5, NotifyFocusStatus, Function | SmallTest | Lev
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
-    ssm_->NotifyFocusStatus(scensession, true);
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->NotifyFocusStatus(sceneSession, true);
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
     ssm_->NotifyFocusStatus(sceneSession, false);
@@ -911,21 +911,21 @@ HWTEST_F(SceneSessionManagerTest5, NotifyFocusStatusByMission, Function | SmallT
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<SceneSession> currSession = nullptr;
-    ssm_->NotifyFocusStatusByMission(scensession, currSession);
-    ASSERT_EQ(false, ssm_->MissionChanged(scensession, currSession));
-    scensession = new (std::nothrow) SceneSession(info, nullptr);
-    ASSERT_NE(scensession, nullptr);
-    ssm_->NotifyFocusStatusByMission(scensession, currSession);
-    ssm_->MissionChanged(scensession, currSession);
+    ssm_->NotifyFocusStatusByMission(sceneSession, currSession);
+    ASSERT_EQ(false, ssm_->MissionChanged(sceneSession, currSession));
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->NotifyFocusStatusByMission(sceneSession, currSession);
+    ssm_->MissionChanged(sceneSession, currSession);
     currSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(currSession, nullptr);
-    ssm_->NotifyFocusStatusByMission(scensession, currSession);
-    ssm_->MissionChanged(scensession, currSession);
+    ssm_->NotifyFocusStatusByMission(sceneSession, currSession);
+    ssm_->MissionChanged(sceneSession, currSession);
     info.isSystem_ = true;
-    ssm_->NotifyFocusStatusByMission(scensession, currSession);
-    ssm_->MissionChanged(scensession, currSession);
+    ssm_->NotifyFocusStatusByMission(sceneSession, currSession);
+    ssm_->MissionChanged(sceneSession, currSession);
 }
 
 /**
@@ -938,7 +938,7 @@ HWTEST_F(SceneSessionManagerTest5, UpdateFocus, Function | SmallTest | Level3)
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
     ASSERT_NE(property, nullptr);
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
@@ -957,7 +957,7 @@ HWTEST_F(SceneSessionManagerTest5, RequestSessionFocusImmediately, Function | Sm
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     WSError ret = ssm_->RequestSessionFocusImmediately(0);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
     ssm_->RequestFocusBasicCheck(0);
@@ -1001,7 +1001,7 @@ HWTEST_F(SceneSessionManagerTest5, CheckFocusIsDownThroughBlockingType, Function
     SessionInfo info2;
     info2.abilityName_ = "test2";
     info2.bundleName_ = "test2";
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
     sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info2, nullptr);
@@ -1561,13 +1561,13 @@ HWTEST_F(SceneSessionManagerTest5, ProcessDialogRequestFocusImmdediately02, Func
 HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionByCall02, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
-    sptr<SceneSession> scensession = nullptr;
+    sptr<SceneSession> sceneSession = nullptr;
     ssm_->RequestSceneSessionByCall(nullptr);
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
-    scensession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ssm_->RequestSceneSessionByCall(scensession);
+    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ssm_->RequestSceneSessionByCall(sceneSession);
 }
 
 /**
@@ -1679,7 +1679,7 @@ HWTEST_F(SceneSessionManagerTest5, FindMainWindowWithToken02, Function | SmallTe
     targetToken = new (std::nothrow) IRemoteObjectMocker();
     ASSERT_NE(targetToken, nullptr);
     ssm_->FindMainWindowWithToken(targetToken);
-    sptr<SceneSession> scensession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ssm_->FindMainWindowWithToken(targetToken);
 }
 
