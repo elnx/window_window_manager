@@ -6830,7 +6830,7 @@ WMError SceneSessionManager::GetSessionSnapshotById(int32_t persistentId, Sessio
         snapshot.topAbility.SetBundleName(sessionInfo.bundleName_.c_str());
         snapshot.topAbility.SetModuleName(sessionInfo.moduleName_.c_str());
         snapshot.topAbility.SetAbilityName(sessionInfo.abilityName_.c_str());
-        auto oriSnapshot = sceneSession->Snapshot(false, sceneSession->GetFloatingScale(), false);
+        auto oriSnapshot = sceneSession->Snapshot();
         if (oriSnapshot != nullptr) {
             snapshot.snapshot = oriSnapshot;
             return WMError::WM_OK;
@@ -7195,7 +7195,7 @@ void SceneSessionManager::InitPersistentStorage()
 
 WMError SceneSessionManager::GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos)
 {
-    WLOGFD("Called.");
+    TLOGI(WmsLogTag::DEFAULT, "Called.");
     if (!SessionPermission::IsSystemServiceCalling()) {
         WLOGFE("Only support for system service.");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
@@ -7219,6 +7219,8 @@ WMError SceneSessionManager::GetAccessibilityWindowInfo(std::vector<sptr<Accessi
             if (isVisibleForAccessibility) {
                 FillWindowInfo(infos, iter->second);
             }
+            TLOGNI(WmsLogTag::DEFAULT, "id=%{public}d, name=%{public}s",
+                   iter->first, sceneSession->GetWindowName().c_str());
         }
         return WMError::WM_OK;
     };
