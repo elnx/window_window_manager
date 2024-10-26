@@ -668,6 +668,32 @@ HWTEST_F(SceneSessionManagerSupplementTest, IsSessionVisible, Function | SmallTe
     ASSERT_EQ(ret, 0);
 }
 
+/**
+ * @tc.name: DestroyAndDisconnectSpecificSessionInner
+ * @tc.desc: DestroyAndDisconnectSpecificSessionInner
+ * @tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerSupplementTest, DestroyAndDisconnectSpecificSessionInner, Function | SmallTest | Level3)
+{
+    int ret = 0;
+    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    SessionInfo info;
+    info.bundleName_ = "test1";
+    info.abilityName_ = "test2";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    uint32_t uid = 0;
+    ssm_->GetTopWindowId(1, uid);
+    ssm_->sceneSessionMap_.insert({1, sceneSession});
+    ssm_->GetTopWindowId(1, uid);
+    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sceneSession->SetSessionProperty(property);
+    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    property->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    ASSERT_EQ(ret, 0);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
