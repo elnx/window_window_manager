@@ -168,7 +168,6 @@ if (window_manager_use_sceneboard) {
       "src/input_window_monitor.cpp",
       "src/memory_guard.cpp",
       "src/minimize_app.cpp",
-      "src/remote_animation.cpp",
       "src/starting_window.cpp",
       "src/utils/window_manager_service_utils.cpp",
       "src/window_common_event.cpp",
