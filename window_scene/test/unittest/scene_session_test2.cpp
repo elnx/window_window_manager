@@ -125,12 +125,12 @@ HWTEST_F(SceneSessionTest2, BindDialogSessionTarget, Function | SmallTest | Leve
     property->SetKeyboardSessionGravity(SessionGravity::SESSION_GRAVITY_BOTTOM, p);
     sceneSession->SetSessionProperty(property);
 
-    sptr<SceneSession> sceneSession = nullptr;
-    WSError result = sceneSession->BindDialogSessionTarget(sceneSession);
+    sptr<SceneSession> sceneSession1 = nullptr;
+    WSError result = sceneSession->BindDialogSessionTarget(sceneSession1);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
-    sptr<SceneSession> sceneSession1 = sceneSession;
-    result = sceneSession->BindDialogSessionTarget(sceneSession1);
+    sptr<SceneSession> sceneSession2 = sceneSession;
+    result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 }
 
