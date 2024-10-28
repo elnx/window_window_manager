@@ -121,7 +121,7 @@ public:
      * @param screenGroupId Screen group id.
      * @return DM_OK means make mirror success, others means make mirror failed.
      */
-    DMError MakeMirrorWithRegion(ScreenId mainScreenId, ScreenId mirrorScreenId, DMRect mainScreenRegion, ScreenId& screenGroupId);
+    DMError MakeMirror(ScreenId mainScreenId, ScreenId mirrorScreenId, DMRect mainScreenRegion, ScreenId& screenGroupId);
      /**
      * @brief Make screens as mirror-screen
      *

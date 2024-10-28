@@ -460,32 +460,32 @@ napi_value OnMakeMirrorWithRegion(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_THREE) {
-        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Invalid args count, need 2 args at least!");
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Invalid args count, need 3 args at least!");
     }
 
     int64_t mainScreenId;
     if (!ConvertFromJsValue(env, argv[INDEX_ZERO], mainScreenId)) {
-        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to int");
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to mainScreenId");
     }
 
-    int64_t screenId;
-    if (!ConvertFromJsValue(env, argv[INDEX_ONE], screenId)) {
-        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to ScreenId");
+    int64_t mirrorScreenId;
+    if (!ConvertFromJsValue(env, argv[INDEX_ONE], mirrorScreenId)) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to mirrorScreenId");
     }
 
-    DMRect rect;
-    if (GetRectFromJs(env, argv[INDEX_TWO], rect) == -1) {
-        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to Rect");
+    DMRect mainScreenRegion;
+    if (GetRectFromJs(env, argv[INDEX_TWO], mainScreenRegion) == -1) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to mainScreenRegion");
     }
     
     napi_value lastParam = nullptr;
     napi_value result = nullptr;
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [mainScreenId, screenIds, env, task = napiAsyncTask.get()]() {
+    auto asyncTask = [mainScreenId, mirrorScreenId, mainScreenRegion, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnMakeMirrorWithRegion");
         ScreenId screenGroupId = INVALID_SCREEN_ID;
         DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
-            SingletonContainer::Get<ScreenManager>().MakeMirror(mainScreenId, screenIds, screenGroupId));
+            SingletonContainer::Get<ScreenManager>().MakeMirror(mainScreenId, mirrorScreenId, mainScreenRegion, screenGroupId));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsValue(env, static_cast<uint32_t>(screenGroupId)));
         } else {

@@ -96,6 +96,9 @@ void ScreenSession::CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config)
                 property_.GetBounds().rect_.width_, property_.GetBounds().rect_.height_);
             displayNode_->SetBounds(property_.GetBounds().rect_.left_, property_.GetBounds().rect_.top_,
                 property_.GetBounds().rect_.width_, property_.GetBounds().rect_.height_);
+            if (config.isMirrored) {
+                EnableMirrorScreenRegion();
+            }
         } else {
             TLOGE(WmsLogTag::DMS, "Failed to create displayNode, displayNode is null!");
         }
@@ -207,6 +210,37 @@ void ScreenSession::UnregisterScreenChangeListener(IScreenChangeListener* screen
         std::remove_if(screenChangeListenerList_.begin(), screenChangeListenerList_.end(),
             [screenChangeListener](IScreenChangeListener* listener) { return screenChangeListener == listener; }),
         screenChangeListenerList_.end());
+}
+
+
+void ScreenSession::SetMirrorScreenRegion(ScreenId screenId, DMRect screenRegion)
+{
+    mirrorScreenRegion_ = std::make_pair(screenId, screenRegion);
+}
+
+std::pair<ScreenId, DMRect> ScreenSession::GetMirrorScreenRegion()
+{
+   return mirrorScreenRegion_; 
+}
+
+void ScreenSession::EnableMirrorScreenRegion()
+{
+    auto mainScreenRsId = mirrorScreenInfo_.first;
+    auto& rect = mirrorScreenInfo_.second;
+    if (mainScreenRsId == INVALID_SCREEN_ID || rect == DMRect::NONE())
+    {
+        return;
+    }
+    
+    auto ret = RSInterfaces::GetInstance().SetMirrorScreenVisibleRect(mainScreenRsId, rsId_,
+                                                        { rect.posX_, rect.posY_, rect.width_, rect.height_ });
+    if (ret != StatusCode::SUCCESS) {
+        WLOGE("ScreenSession::EnableMirrorScreenRegion fail! rsId %{public}" PRIu64", ret:%{public}d, mainRsId %{public}" PRIu64
+        ", x:%{public}d y:%{public}d w:%{public}u h:%{public}u", rsId_, ret, mainScreenRsId, rect.posX_, rect.posY_, rect.width_, rect.height_);
+    } else {
+        WLOGE("ScreenSession::EnableMirrorScreenRegion success! rsId %{public}" PRIu64", ret:%{public}d, mainRsId %{public}" PRIu64
+        ", x:%{public}d y:%{public}d w:%{public}u h:%{public}u", rsId_, ret, mainScreenRsId, rect.posX_, rect.posY_, rect.width_, rect.height_);
+    }
 }
 
 sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
@@ -1194,6 +1228,9 @@ void ScreenSession::InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startP
         screenId_, width, height);
     displayNode_->SetFrame(0, 0, static_cast<float>(width), static_cast<float>(height));
     displayNode_->SetBounds(0, 0, static_cast<float>(width), static_cast<float>(height));
+    if (config.isMirrored) {
+        EnableMirrorScreenRegion();
+    }
     auto transactionProxy = RSTransactionProxy::GetInstance();
     if (transactionProxy != nullptr) {
         transactionProxy->FlushImplicitTransaction();
