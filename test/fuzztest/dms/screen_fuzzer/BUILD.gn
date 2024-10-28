@@ -35,10 +35,11 @@ ohos_fuzztest("ScreenFuzzTest") {
 
   sources = [ "screen_fuzzer.cpp" ]
   deps = [
+    "${graphic_base_path}/graphic_2d/rosen/modules/render_service_base:librender_service_base",
+    "${graphic_base_path}/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "${window_base_path}/dm:libdm",
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/utils:libwmutil_base",
-    "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
   ]
   external_deps = [
     "c_utils:utils",

@@ -86,7 +86,10 @@ if (!ispreview) {
 
     external_deps = [
       "ace_engine:ace_uicontent",
+      "graphic_2d:librender_service_base",
       "graphic_2d:librender_service_client",
+      "graphic_2d:render_service_base_src",
+      "graphic_2d:render_service_client_src",
       "hilog:libhilog",
     ]
 
