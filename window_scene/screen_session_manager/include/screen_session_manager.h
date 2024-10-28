@@ -236,6 +236,7 @@ public:
     void NotifyFoldAngleChanged(std::vector<float> foldAngles);
     int NotifyFoldStatusChanged(const std::string& statusParam);
     void NotifyDisplayModeChanged(FoldDisplayMode displayMode);
+    void NotifyScreenMagneticStateChanged(bool isMagneticState);
     void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info) override;
     void OnTentModeChanged(bool isTentMode);
     void RegisterSettingDpiObserver();

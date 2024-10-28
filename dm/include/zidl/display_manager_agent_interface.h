@@ -36,6 +36,7 @@ enum class DisplayManagerAgentType : uint32_t {
     DISPLAY_UPDATE_LISTENER,
     AVAILABLE_AREA_CHANGED_LISTENER,
     DISPLAY_MODE_CHANGED_LISTENER,
+    SCREEN_MAGNETIC_STATE_CHANGED_LISTENER,
     FOLD_ANGLE_CHANGED_LISTENER,
     CAPTURE_STATUS_CHANGED_LISTENER,
     PRIVATE_WINDOW_LIST_LISTENER,
@@ -63,6 +64,7 @@ public:
         TRANS_ID_ON_DISPLAY_CHANGE_INFO_CHANGED,
         TRANS_ID_ON_AVAILABLE_AREA_CHANGED,
         TRANS_ID_ON_DISPLAY_MODE_CHANGED,
+        TRANS_ID_ON_SCREEN_MAGNETIC_STATE_CHANGED,
         TRANS_ID_ON_FOLD_ANGLE_CHANGED,
         TRANS_ID_ON_CAPTURE_STATUS_CHANGED,
         TRANS_ID_ON_PRIVATE_WINDOW_LIST,
@@ -85,6 +87,7 @@ public:
     virtual void NotifyCaptureStatusChanged(bool isCapture) = 0;
     virtual void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info) = 0;
     virtual void NotifyDisplayModeChanged(FoldDisplayMode) = 0;
+    virtual void NotifyScreenMagneticStateChanged(bool isMagneticState) = 0;
     virtual void NotifyAvailableAreaChanged(DMRect) = 0;
 };
 } // namespace Rosen

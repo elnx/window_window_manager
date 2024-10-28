@@ -82,6 +82,9 @@ int32_t DisplayManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& d
         case TRANS_ID_ON_DISPLAY_MODE_CHANGED: {
             return ProcDisplayModechanged(data);
         }
+        case TRANS_ID_ON_DISPLAY_MODE_CHANGED: {
+            return ProcScreenMagneticStatechanged(data);
+        }
         case TRANS_ID_ON_AVAILABLE_AREA_CHANGED: {
             return ProcAvailableAreaChanged(data);
         }
@@ -268,6 +271,13 @@ int32_t DisplayManagerAgentStub::ProcDisplayModechanged(MessageParcel& data)
         return -1;
     }
     NotifyDisplayModeChanged(static_cast<FoldDisplayMode>(displayMode));
+    return 0;
+}
+
+int32_t DisplayManagerAgentStub::ProcScreenMagneticStatechanged(MessageParcel& data)
+{
+    bool isMagneticState = data.ReadBool();
+    NotifyScreenMagneticStateChanged(isMagneticState);
     return 0;
 }
 
