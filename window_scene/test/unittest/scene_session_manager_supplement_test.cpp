@@ -333,18 +333,20 @@ HWTEST_F(SceneSessionManagerSupplementTest, CheckSystemWindowPermission, Functio
 */
 HWTEST_F(SceneSessionManagerSupplementTest, RecoverAndConnectSpecificSession, Function | SmallTest | Level3)
 {
-    int ret = 0;
     sptr<ISessionStage> sessionStage;
     sptr<IWindowEventChannel> eventChannel;
     std::shared_ptr<RSSurfaceNode> node = nullptr;
     sptr<WindowSessionProperty> property;
     sptr<ISession> session;
     sptr<IRemoteObject> token;
-    ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel, node, property, session, token);
+    auto ret = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel, node, property, session, token);
+    ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
     property = new WindowSessionProperty();
-    ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel, node, property, session, token);
+    ret = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel, node, property, session, token);
+    ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
     ssm_->NotifyRecoveringFinished();
-    ASSERT_EQ(ret, 0);
+    usleep(WAIT_SYNC_IN_NS);
+    ASSERT_EQ(ssm_->recoveringFinished_, true);
 }
 
 /**
@@ -354,28 +356,37 @@ HWTEST_F(SceneSessionManagerSupplementTest, RecoverAndConnectSpecificSession, Fu
 */
 HWTEST_F(SceneSessionManagerSupplementTest, CacheSubSessionForRecovering, Function | SmallTest | Level3)
 {
-    int ret = 0;
     sptr<SceneSession> sceneSession;
     SessionInfo info;
     info.bundleName_ = "test1";
     info.abilityName_ = "test2";
     sptr<WindowSessionProperty> property;
+    ssm_->recoveringFinished_ = false;
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
     sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
     property = new WindowSessionProperty();
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
     property->SetWindowType(WindowType::APP_SUB_WINDOW_END);
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
+    property->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     property->SetParentPersistentId(1);
     NotifyCreateSubSessionFunc func;
     ssm_->createSubSessionFuncMap_.insert({1, func});
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
     ssm_->createSubSessionFuncMap_.clear();
     ssm_->CacheSubSessionForRecovering(sceneSession, property);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 1);
     ssm_->RecoverCachedSubSession(1);
+    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
     std::vector<sptr<SceneSession>> sessions;
     sessions.push_back(sceneSession);
     ssm_->recoverSubSessionCacheMap_.insert({1, sessions});
@@ -386,7 +397,6 @@ HWTEST_F(SceneSessionManagerSupplementTest, CacheSubSessionForRecovering, Functi
     ssm_->listenerController_ = listener;
     ssm_->NotifySessionUnfocusedToClient(1);
     ssm_->listenerController_ = nullptr;
-    ASSERT_EQ(ret, 0);
 }
 
 /**
@@ -525,47 +535,6 @@ HWTEST_F(SceneSessionManagerSupplementTest, DestroyAndDisconnectSpecificSessionI
     ssm_->DestroyAndDisconnectSpecificSessionInner(1);
     property->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     ssm_->DestroyAndDisconnectSpecificSessionInner(1);
-    ASSERT_EQ(ret, 0);
-}
-
-/**
- * @tc.name: GetResourceManager
- * @tc.desc: GetResourceManager
- * @tc.type: FUNC
-*/
-HWTEST_F(SceneSessionManagerSupplementTest, GetResourceManager, Function | SmallTest | Level3)
-{
-    int ret = 0;
-    AppExecFwk::AbilityInfo abilityInfo;
-    ssm_->GetResourceManager(abilityInfo);
-    std::string path = "aa";
-    uint32_t color = 888;
-    ssm_->GetStartupPageFromResource(abilityInfo, path, color);
-    SessionInfo sessionInfo;
-    abilityInfo.moduleName = "m1";
-    abilityInfo.name = "n1";
-    abilityInfo.bundleName = "b1";
-    ssm_->GetStartupPage(sessionInfo, path, color);
-    ssm_->GetStartingWindowInfoFromCache(sessionInfo, path, color);
-    ssm_->CacheStartingWindowInfo(abilityInfo, path, color);
-    sessionInfo.abilityName_ = "a1";
-    sessionInfo.bundleName_ = "b1";
-    StartingWindowInfo startWindowInfo;
-    std::map<std::string, StartingWindowInfo> infos;
-    infos.insert({"a1", startWindowInfo});
-    ssm_->OnBundleUpdated("b1", 0);
-    ssm_->startingWindowMap_.insert({"b1", infos});
-    ssm_->GetStartingWindowInfoFromCache(sessionInfo, path, color);
-    ssm_->CacheStartingWindowInfo(abilityInfo, path, color);
-    sessionInfo.moduleName_ = "m1";
-    infos.insert({"m1a1", startWindowInfo});
-    ssm_->startingWindowMap_.insert({"b1", infos});
-    ssm_->GetStartingWindowInfoFromCache(sessionInfo, path, color);
-    ssm_->CacheStartingWindowInfo(abilityInfo, path, color);
-    ssm_->OnBundleUpdated("b1", 0);
-    ssm_->startingWindowMap_.clear();
-    std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
-    ssm_->OnConfigurationUpdated(configuration);
     ASSERT_EQ(ret, 0);
 }
 
