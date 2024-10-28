@@ -287,6 +287,14 @@ public:
     WSError SetSplitButtonVisible(bool isVisible) override;
     WSError SetEnableDragBySystem(bool enableDrag) override;
 
+    /*
+     * FreeMultiWindow
+     */
+    void SetFreeMultiWindowMode(bool enable)
+    {
+        windowSystemConfig_.freeMultiWindowEnable_ = enable;
+    }
+
 protected:
     WMError Connect();
     bool IsWindowSessionInvalid() const;
@@ -371,6 +379,7 @@ protected:
     bool useUniqueDensity_ { false };
     float virtualPixelRatio_ { 1.0f };
     bool escKeyEventTriggered_ = false;
+    std::atomic_bool isDragTaskUpdateDone_ = true;
     // Check whether the UIExtensionAbility process is started
     static bool isUIExtensionAbilityProcess_;
     virtual WMError SetKeyEventFilter(KeyEventFilterFunc filter) override;

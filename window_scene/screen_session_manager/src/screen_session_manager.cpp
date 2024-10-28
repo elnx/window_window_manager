@@ -61,6 +61,7 @@ namespace {
 const std::string SCREEN_SESSION_MANAGER_THREAD = "OS_ScreenSessionManager";
 const std::string SCREEN_SESSION_MANAGER_SCREEN_POWER_THREAD = "OS_ScreenSessionManager_ScreenPower";
 const std::string SCREEN_CAPTURE_PERMISSION = "ohos.permission.CAPTURE_SCREEN";
+const std::string CUSTOM_SCREEN_CAPTURE_PERMISSION = "ohos.permission.CUSTOM_CAPTURE_SCREEN";
 const std::string BOOTEVENT_BOOT_COMPLETED = "bootevent.boot.completed";
 const int32_t CV_WAIT_SCREENON_MS = 300;
 const int32_t CV_WAIT_SCREENOFF_MS = 1500;
@@ -87,6 +88,7 @@ static const int32_t AUTO_ROTATE_OFF = 0;
 static const int NOTIFY_EVENT_FOR_DUAL_FAILED = 0;
 static const int NOTIFY_EVENT_FOR_DUAL_SUCESS = 1;
 static const int NO_NEED_NOTIFY_EVENT_FOR_DUAL = 2;
+static bool g_isPcDevice = false;
 const unsigned int XCOLLIE_TIMEOUT_10S = 10;
 const unsigned int XCOLLIE_TIMEOUT_5S = 5;
 constexpr int32_t CAST_WIRED_PROJECTION_START = 1005;
@@ -98,6 +100,10 @@ constexpr int32_t IRREGULAR_REFRESH_RATE_SKIP_THRETHOLD = 10;
 constexpr uint32_t SCREEN_MAIN_IN_DATA = 0;
 constexpr uint32_t SCREEN_MIRROR_IN_DATA = 1;
 constexpr uint32_t SCREEN_EXTEND_IN_DATA = 2;
+constexpr uint32_t NUMBER_OF_PHYSICAL_SCREEN = 2;
+constexpr bool ADD_VOTE = true;
+constexpr bool REMOVE_VOTE = false;
+constexpr uint32_t OLED_60_HZ = 60;
 
 const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotate_policy", 0);
 constexpr int32_t FOLDABLE_DEVICE { 2 };
@@ -222,11 +228,13 @@ void ScreenSessionManager::FoldScreenPowerInit()
         std::string fullTpChange = "0";
         std::string mainTpChange = "1";
 #endif
-        if (rsInterface_.GetActiveScreenId() == SCREEN_ID_FULL) {
+        if (!foldScreenController_) {
+            TLOGE(WmsLogTag::DMS, "foldScreenController_ is nullptr");
+            return;
+        }
+        ScreenId currentScreenId = foldScreenController_->GetCurrentScreenId();
+        if (currentScreenId == SCREEN_ID_FULL) {
             TLOGI(WmsLogTag::DMS, "ScreenSessionManager Fold Screen Power Full animation Init 1.");
-#ifdef TP_FEATURE_ENABLE
-            rsInterface_.SetTpFeatureConfig(tpType, mainTpChange.c_str());
-#endif
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF_FAKE);
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
             std::this_thread::sleep_for(std::chrono::milliseconds(timeStamp));
@@ -239,11 +247,8 @@ void ScreenSessionManager::FoldScreenPowerInit()
                 foldScreenController_->AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, REMOVE_DISPLAY_MODE);
             }
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_ON);
-        } else if (rsInterface_.GetActiveScreenId() == SCREEN_ID_MAIN) {
+        } else if (currentScreenId == SCREEN_ID_MAIN) {
             TLOGI(WmsLogTag::DMS, "ScreenSessionManager Fold Screen Power Main animation Init 3.");
-#ifdef TP_FEATURE_ENABLE
-            rsInterface_.SetTpFeatureConfig(tpType, fullTpChange.c_str());
-#endif
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF_FAKE);
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_ON);
             std::this_thread::sleep_for(std::chrono::milliseconds(timeStamp));
@@ -297,6 +302,10 @@ void ScreenSessionManager::Init()
         std::string defaultDisplayCutoutPath = static_cast<std::string>(stringConfig["defaultDisplayCutoutPath"]);
         TLOGD(WmsLogTag::DMS, "defaultDisplayCutoutPath = %{public}s.", defaultDisplayCutoutPath.c_str());
         ScreenSceneConfig::SetCutoutSvgPath(GetDefaultScreenId(), defaultDisplayCutoutPath);
+    }
+
+    if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "none") {
+        g_isPcDevice = true;
     }
 
     RegisterScreenChangeListener();
@@ -838,6 +847,9 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         screenSessionMap_.erase(screenId);
     }
+    if (g_isPcDevice) {
+        SetMultiScreenFrameControl();
+    }
     if (!(screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) {
         std::lock_guard<std::recursive_mutex> lock_phy(phyScreenPropMapMutex_);
         phyScreenPropMap_.erase(screenId);
@@ -858,6 +870,40 @@ void ScreenSessionManager::OnHgmRefreshRateChange(uint32_t refreshRate)
         TLOGE(WmsLogTag::DMS, "Get default screen session failed.");
     }
     return;
+}
+
+bool ScreenSessionManager::IsPhysicalScreenAndInUse(sptr<ScreenSession> screenSession) const
+{
+    if (!screenSession) {
+        return false;
+    }
+    if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
+        screenSession->GetIsCurrentInUse()) {
+        return true;
+    }
+    return false;
+}
+
+void ScreenSessionManager::SetMultiScreenFrameControl(void)
+{
+    uint32_t count = 0;
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        for (auto sessionIt : screenSessionMap_) {
+            if (IsPhysicalScreenAndInUse(sessionIt.second)) {
+                count++;
+            }
+        }
+    }
+    if (count >= NUMBER_OF_PHYSICAL_SCREEN) {
+        TLOGI(WmsLogTag::DMS, "MultiScreen control frame rate to 60");
+        EventInfo event = { "VOTER_MUTIPHSICALSCREEN", ADD_VOTE, OLED_60_HZ, OLED_60_HZ };
+        rsInterface_.NotifyRefreshRateEvent(event);
+    } else {
+        TLOGI(WmsLogTag::DMS, "Disabling frame rate control");
+        EventInfo event = { "VOTER_MUTIPHSICALSCREEN", REMOVE_VOTE };
+        rsInterface_.NotifyRefreshRateEvent(event);
+    }
 }
 
 sptr<ScreenSession> ScreenSessionManager::GetScreenSession(ScreenId screenId) const
@@ -1505,17 +1551,8 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         phyScreenPropMap_[screenId] = property;
     }
 
-    if (foldScreenController_ != nullptr) {
-        // sensor may earlier than screen connect, when physical screen property changed, update
-        foldScreenController_->UpdateForPhyScreenPropertyChange();
-        /* folder screen outer screenId is 5 */
-        if (screenId == SCREEN_ID_MAIN) {
-            SetPostureAndHallSensorEnabled();
-            ScreenSensorConnector::SubscribeTentSensor();
-            if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() && isCoordinationFlag_ == false) {
-                return nullptr;
-            }
-        }
+    if (HandleFoldScreenSessionCreate(screenId) == false) {
+        return nullptr;
     }
 
     sptr<ScreenSession> session = GetScreenSessionInner(screenId, property);
@@ -1530,6 +1567,9 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         screenSessionMap_[screenId] = session;
     }
+    if (g_isPcDevice) {
+        SetMultiScreenFrameControl();
+    }
     screenEventTracker_.RecordEvent("create screen session success.");
     SetHdrFormats(screenId, session);
     SetColorSpaces(screenId, session);
@@ -1538,6 +1578,24 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     TLOGI(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
     return session;
 }
+
+bool ScreenSessionManager::HandleFoldScreenSessionCreate(ScreenId screenId)
+{
+    if (foldScreenController_ != nullptr) {
+        // sensor may earlier than screen connect, when physical screen property changed, update
+        foldScreenController_->UpdateForPhyScreenPropertyChange();
+        /* folder screen outer screenId is 5 */
+        if (screenId == SCREEN_ID_MAIN) {
+            SetPostureAndHallSensorEnabled();
+            ScreenSensorConnector::SubscribeTentSensor();
+            if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() && isCoordinationFlag_ == false) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 
 void ScreenSessionManager::SetHdrFormats(ScreenId screenId, sptr<ScreenSession>& session)
 {
@@ -5988,5 +6046,63 @@ DMError ScreenSessionManager::SetVirtualScreenMaxRefreshRate(ScreenId id, uint32
     }
     screenSession->UpdateRefreshRate(actualRefreshRate);
     return DMError::DM_OK;
+}
+
+void ScreenSessionManager::OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName)
+{
+    if (!clientProxy_) {
+        TLOGI(WmsLogTag::DMS, "clientProxy_ is null");
+        return;
+    }
+    clientProxy_->ScreenCaptureNotify(mainScreenId, uid, clientName);
+}
+
+std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenCapture(const CaptureOption& captureOption,
+    DmErrorCode* errorCode)
+{
+    TLOGI(WmsLogTag::DMS, "enter!");
+    if (errorCode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "param is null.");
+        return nullptr;
+    }
+    if (system::GetBoolParameter("persist.edm.disallow_screenshot", false)) {
+        TLOGW(WmsLogTag::DMS, "capture disabled by edm!");
+        *errorCode = DmErrorCode::DM_ERROR_NO_PERMISSION;
+        return nullptr;
+    }
+    if (!ScreenSceneConfig::IsSupportCapture()) {
+        TLOGW(WmsLogTag::DMS, "device not support capture.");
+        *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
+        return nullptr;
+    }
+    if (!Permission::CheckCallingPermission(CUSTOM_SCREEN_CAPTURE_PERMISSION) && !SessionPermission::IsShellCall()) {
+        TLOGE(WmsLogTag::DMS, "Permission Denied! clientName: %{public}s, pid: %{public}d.",
+            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingRealPid());
+        *errorCode = DmErrorCode::DM_ERROR_NO_PERMISSION;
+        return nullptr;
+    }
+    if (captureOption.displayId_ == DISPLAY_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "display id invalid.");
+        *errorCode = DmErrorCode::DM_ERROR_INVALID_PARAM;
+        return nullptr;
+    }
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetScreenCapture(%" PRIu64")", captureOption.displayId_);
+    auto res = GetScreenSnapshot(captureOption.displayId_);
+    if (res == nullptr) {
+        TLOGE(WmsLogTag::DMS, "get capture null.");
+        *errorCode = DmErrorCode::DM_ERROR_SYSTEM_INNORMAL;
+        return nullptr;
+    }
+    NotifyScreenshot(captureOption.displayId_);
+    if (SessionPermission::IsBetaVersion()) {
+        CheckAndSendHiSysEvent("GET_DISPLAY_SNAPSHOT", "hmos.screenshot");
+    }
+    *errorCode = DmErrorCode::DM_OK;
+    isScreenShot_ = true;
+    /* notify scb to do toast */
+    OnScreenCaptureNotify(GetDefaultScreenId(), IPCSkeleton::GetCallingUid(), SysCapUtil::GetClientName());
+    /* notify application capture happend */
+    NotifyCaptureStatusChanged();
+    return res;
 }
 } // namespace OHOS::Rosen
