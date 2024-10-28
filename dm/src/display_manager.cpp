@@ -85,7 +85,7 @@ public:
     DMError RegisterDisplayModeListener(sptr<IDisplayModeListener> listener);
     DMError UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener);
     DMError RegisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener);
-    DMError UnregisterDisplayModeListener(sptr<IScreenMagneticStateListener> listener);
+    DMError UnregisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener);
     DMError RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener);
     DMError UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener);
     sptr<Display> GetDisplayByScreenId(ScreenId screenId);
