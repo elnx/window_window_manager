@@ -261,19 +261,19 @@ HWTEST_F(SceneSessionTest3, BindDialogSessionTarget1, Function | SmallTest | Lev
     property->SetKeyboardSessionGravity(SessionGravity::SESSION_GRAVITY_BOTTOM, p);
     sceneSession->SetSessionProperty(property);
 
-    sptr<SceneSession> sceneSession = nullptr;
-    WSError result = sceneSession->BindDialogSessionTarget(sceneSession);
+    sptr<SceneSession> sceneSession1 = nullptr;
+    WSError result = sceneSession->BindDialogSessionTarget(sceneSession1);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     sceneSession->sessionChangeCallback_ = nullptr;
-    sptr<SceneSession> sceneSession1 = sceneSession;
-    result = sceneSession->BindDialogSessionTarget(sceneSession1);
+    sptr<SceneSession> sceneSession2 = sceneSession;
+    result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 
-    sceneSession1->sessionChangeCallback_ = new (std::nothrow) MainSession::SessionChangeCallback();
-    EXPECT_NE(sceneSession1->sessionChangeCallback_, nullptr);
-    sceneSession1->sessionChangeCallback_->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
-    result = sceneSession->BindDialogSessionTarget(sceneSession1);
+    sceneSession2->sessionChangeCallback_ = new (std::nothrow) MainSession::SessionChangeCallback();
+    EXPECT_NE(sceneSession2->sessionChangeCallback_, nullptr);
+    sceneSession2->sessionChangeCallback_->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
+    result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 }
 
