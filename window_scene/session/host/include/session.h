@@ -31,6 +31,7 @@
 #include "occupied_area_change_info.h"
 #include "window_visibility_info.h"
 #include "pattern_detach_callback_interface.h"
+#include "vsync_station.h"
 
 namespace OHOS::MMI {
 class PointerEvent;
@@ -47,6 +48,7 @@ namespace OHOS::Rosen {
 class RSSurfaceNode;
 class RSTransaction;
 class RSSyncTransactionController;
+class Session;
 using NotifySessionRectChangeFunc = std::function<void(const WSRect& rect,
     const SizeChangeReason reason, const DisplayId displayId)>;
 using NotifyPendingSessionActivationFunc = std::function<void(SessionInfo& info)>;
@@ -87,6 +89,7 @@ using NotifyFrameLayoutFinishFunc = std::function<void()>;
 using VisibilityChangedDetectFunc = std::function<void(const int32_t pid, const bool isVisible,
     const bool newIsVisible)>;
 using AcquireRotateAnimationConfigFunc = std::function<void(RotateAnimationConfig& config)>;
+using RequestVsyncFunc = std::function<void(std::shared_ptr<VsyncCallback>& callback)>;
 
 class ILifecycleListener {
 public:
@@ -355,7 +358,7 @@ public:
     bool GetFocusable() const;
     void SetFocusedOnShow(bool focusedOnShow); // Used when creating ability
     bool IsFocusedOnShow() const;
-    WSError SetFocusableOnShow(bool isFocusableOnShow) override; // Used when showing window
+    WSError SetFocusableOnShow(bool isFocusableOnShow); // Used when showing window
     bool IsFocusableOnShow() const;
     virtual void SetSystemFocusable(bool systemFocusable); // Used by SCB
     bool GetSystemFocusable() const;
@@ -495,6 +498,7 @@ public:
     void SetMainSessionUIStateDirty(bool dirty);
     bool GetUIStateDirty() const;
     void ResetDirtyFlags();
+    void ResetDragDirtyFlags();
     static bool IsScbCoreEnabled();
     static void SetScbCoreEnabled(bool enabled);
     bool IsVisible() const;
@@ -622,6 +626,8 @@ protected:
      */
     AcquireRotateAnimationConfigFunc acquireRotateAnimationConfigFunc_;
 
+    RequestVsyncFunc requestNextVsyncFunc_;
+
     SystemSessionConfig systemConfig_;
     bool needSnapshot_ = false;
     float snapshotScale_ = 0.5;
@@ -688,6 +694,8 @@ private:
      */
     void InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& property);
     void InitSystemSessionDragEnable(const sptr<WindowSessionProperty>& property);
+
+    void UpdateGravityWhenUpdateWindowMode(WindowMode mode);
 
     template<typename T1, typename T2, typename Ret>
     using EnableIfSame = typename std::enable_if<std::is_same_v<T1, T2>, Ret>::type;

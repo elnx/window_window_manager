@@ -51,6 +51,7 @@ public:
     virtual void OnScreenRotationLockedChange(bool isLocked, ScreenId screenId) = 0;
     virtual void OnScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId) = 0;
     virtual void OnHoverStatusChange(int32_t hoverStatus, ScreenId extendScreenId) = 0;
+    virtual void OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) = 0;
 };
 
 enum class MirrorScreenType : int32_t {
@@ -241,6 +242,7 @@ public:
     void SetStartPosition(uint32_t startX, uint32_t startY);
     void SetMirrorScreenRegion(ScreenId screenId, DMRect screenRegion);
     std::pair<ScreenId, DMRect> GetMirrorScreenRegion();
+    void ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName);
 
 private:
     ScreenProperty property_;
