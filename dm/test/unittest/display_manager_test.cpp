@@ -692,7 +692,7 @@ HWTEST_F(DisplayManagerTest, ImplRegisterScreenMagneticStateListener, Function |
     screenMagneticStateListenerAgent.clear();
 }
 
-/** 
+/**
  * @tc.name: UnregisterScreenMagneticStateListener
  * @tc.desc: UnregisterScreenMagneticStateListener fun
  * @tc.type: FUNC
