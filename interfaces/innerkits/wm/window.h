@@ -1707,6 +1707,15 @@ public:
      * @return Errorcode of window.
      */
     virtual WMError SetResizeByDragEnabled(bool dragEnabled) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief After the app main window is minimized, if the Ability is not in the backgroud state,
+     * you can restore app main window.
+     *
+     * @return WMError
+     */
+    virtual WMError SetResizeByDragEnabledOpened(bool dragEnabled) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
     /**
      * @brief Set the raise enabled flag of a window.
      *

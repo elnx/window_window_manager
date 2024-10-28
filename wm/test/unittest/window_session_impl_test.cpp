@@ -269,6 +269,35 @@ HWTEST_F(WindowSessionImplTest, SetResizeByDragEnabled03, Function | SmallTest |
 }
 
 /**
+ * @tc.name: SetResizeByDragEnabledOpened
+ * @tc.desc: SetResizeByDragEnabled and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetResizeByDragEnabledOpened, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetResizeByDragEnabledOpened");
+    sptr<WindowSessionImpl> window = new(std::nothrow) WindowSessionImpl(option);
+    ASSERT_NE(nullptr, window);
+    WMError retCode = window->SetResizeByDragEnabledOpened(true);
+    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_CREATED;
+    ASSERT_FALSE(window->IsWindowSessionInvalid());
+    retCode = window->SetResizeByDragEnabledOpened(false);
+    ASSERT_EQ(retCode, WMError::WM_OK);
+
+    window->property_->type_ = WindowType::APP_SUB_WINDOW_BASE;
+    ASSERT_FALSE(WindowHelper::IsMainWindow(window->GetType()));
+    retCode = window->SetResizeByDragEnabledOpened(true);
+    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_TYPE);
+}
+
+/**
  * @tc.name: SetWindowType01
  * @tc.desc: SetWindowType
  * @tc.type: FUNC

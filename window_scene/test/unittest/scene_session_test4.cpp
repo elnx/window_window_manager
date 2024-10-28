@@ -179,6 +179,27 @@ HWTEST_F(SceneSessionTest4, HandleActionUpdateDragenabled, Function | SmallTest 
 }
 
 /**
+ * @tc.name: HandleActionUpdateDragenabledOpened
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest4, HandleActionUpdateDragenabledOpened, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_ASPECT_RATIO;
+    OHOS::Rosen::Session session(info);
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+
+    sceneSession->HandleActionUpdateDragenabledOpened(property, action);
+
+    session.property_ = new WindowSessionProperty();
+    sceneSession->HandleActionUpdateDragenabledOpened(property, action);
+}
+
+/**
  * @tc.name: HandleActionUpdateRaiseenabled
  * @tc.desc: normal function
  * @tc.type: FUNC

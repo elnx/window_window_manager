@@ -103,6 +103,7 @@ public:
     bool IsMainWindowTopmost() const override;
 
     WMError SetResizeByDragEnabled(bool dragEnabled) override;
+    WMError SetResizeByDragEnabledOpened(bool dragEnabled) override;
     WMError SetRaiseByClickEnabled(bool raiseEnabled) override;
     WMError HideNonSystemFloatingWindows(bool shouldHide) override;
     WMError SetSingleFrameComposerEnabled(bool enable) override;
