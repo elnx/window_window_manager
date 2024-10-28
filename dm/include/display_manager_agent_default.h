@@ -45,6 +45,7 @@ public:
     void NotifyCaptureStatusChanged(bool isCapture) override {};
     void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info) override {};
     void NotifyDisplayModeChanged(FoldDisplayMode displayMode) override {};
+    void NotifyScreenMagneticStateChanged(bool isMagneticState) override {};
     void NotifyAvailableAreaChanged(DMRect area) override {};
 };
 }

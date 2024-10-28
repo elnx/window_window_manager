@@ -45,6 +45,7 @@ public:
     virtual void NotifyCaptureStatusChanged(bool isCapture) override;
     virtual void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info) override;
     virtual void NotifyDisplayModeChanged(FoldDisplayMode) override;
+    virtual void NotifyScreenMagneticStateChanged(bool isMagneticState) override;
     virtual void NotifyAvailableAreaChanged(DMRect) override;
 private:
     static inline BrokerDelegator<DisplayManagerAgentProxy> delegator_;

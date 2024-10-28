@@ -46,6 +46,7 @@ private:
     int32_t ProcFoldStatusChanged(MessageParcel& data);
     int32_t ProcDisplayChangeInfoChanged(MessageParcel& data);
     int32_t ProcDisplayModechanged(MessageParcel& data);
+    int32_t ProcScreenMagneticStatechanged(MessageParcel& data);
     int32_t ProcAvailableAreaChanged(MessageParcel& data);
     int32_t ProcFoldAngleChanged(MessageParcel& data);
     int32_t ProcCaptureStatusChanged(MessageParcel& data);
