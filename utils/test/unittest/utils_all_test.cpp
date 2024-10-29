@@ -23,6 +23,7 @@
 #include "singleton_container.h"
 #include "perform_reporter.h"
 #include "surface_reader_handler_impl.h"
+#include "sys_cap_util.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -192,18 +193,27 @@ HWTEST_F(UtilsAllTest, SRHOnImageAvailable, Function | SmallTest | Level2)
     ASSERT_EQ(true, surfaceReaderHandlerImpl->flag_);
 }
 /**
- * @tc.name: SRHGetPixelMap01
- * @tc.desc: test SurfaceReaderHandlerImpl::GetPixelMap
+ * tc.name: SRHOnImageAvailable01
+ * @tc.desc: test SurfaceReaderHandlerImpl::OnImageAvailable
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SRHGetPixelMap, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SRHResetFlag, Function | SmallTest | Level2)
 {
     sptr<SurfaceReaderHandlerImpl> surfaceReaderHandlerImpl = new (std::nothrow)SurfaceReaderHandlerImpl();
     surfaceReaderHandlerImpl->flag_ = false;
-    surfaceReaderHandlerImpl->GetPixelMap();
+    surfaceReaderHandlerImpl->ResetFlag();
     ASSERT_EQ(false, surfaceReaderHandlerImpl->flag_);
     surfaceReaderHandlerImpl->flag_ = true;
-    surfaceReaderHandlerImpl->GetPixelMap();
+    surfaceReaderHandlerImpl->ResetFlag();
+}
+/**
+ * @tc.name: SysCapUtilGetClientName
+ * @tc.desc: test SysCapUtil::GetClientName
+ * @tc.type: FUNC
+ */
+HWTEST_F(UtilsAllTest, SysCapUtilGetClientName, Function | SmallTest | Level2)
+{
+    ASSERT_EQ("unknown", SysCapUtil::GetClientName());
 }
 }
 } // namespace Rosen
