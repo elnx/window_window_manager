@@ -82,7 +82,7 @@ int32_t DisplayManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& d
         case TRANS_ID_ON_DISPLAY_MODE_CHANGED: {
             return ProcDisplayModechanged(data);
         }
-        case TRANS_ID_ON_DISPLAY_MODE_CHANGED: {
+        case TRANS_ID_ON_SCREEN_MAGNETIC_STATE_CHANGED: {
             return ProcScreenMagneticStatechanged(data);
         }
         case TRANS_ID_ON_AVAILABLE_AREA_CHANGED: {
