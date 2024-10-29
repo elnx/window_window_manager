@@ -43,13 +43,13 @@ group("systemtest") {
     ":wms_window_rotation_test",
     ":wms_window_split_immersive_test",
     ":wms_window_split_test",
+    ":wms_window_status_change_test",
     ":wms_window_subwindow_test",
     ":wms_window_system_toast_window_test",
     ":wms_window_systemsubwindow_test",
     ":wms_window_touch_outside_test",
     ":wms_window_visibility_info_test",
     ":wms_window_water_mark_test",
-    ":wms_window_status_change_test",
   ]
   if (!window_manager_use_sceneboard) {
     deps += [ ":wms_window_move_drag_test" ]

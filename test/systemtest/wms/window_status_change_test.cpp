@@ -66,7 +66,7 @@ void WindowStatusChangeTest::TearDown()
 {
     while (!activeWindows_.empty())
     {
-        ASSERT_EQ(WMError::WE_OK, activeWindows_.back()->Destroy() );
+        ASSERT_EQ(WMError::WE_OK, activeWindows_.back()->Destroy());
         activeWindows_.pop_back();
     }
 }
@@ -97,7 +97,7 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | L
     //maximize_method1:
     ASSERT_EQ(WindowMode::WINDOW_MODE_FULLSCREEN, testWindow->GetMode());
     //maximize_method2:
-    ASSERT_EQ(true, testWindow->GetImmersiveModeEnabledState() );
+    ASSERT_EQ(true, testWindow->GetImmersiveModeEnabledState());
     //maximize_method3:
     WindowStatus windowStatus;
     ASSERT_EQ(MError::WM_OK, testWindow->GetWindowStatus(windowStatus));
@@ -109,7 +109,7 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | L
 
     ASSERT_EQ(WMError::WM_OK, testWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_NE(WindowState::STATE_SHOWN, testWindow->GetWindowState() );
+    ASSERT_NE(WindowState::STATE_SHOWN, testWindow->GetWindowState());
 }
 
     /**
