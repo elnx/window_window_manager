@@ -64,7 +64,7 @@ void WindowStatusChangeTest::SetUp()
 
 void WindowStatusChangeTest::TearDown()
 {
-    while(!activeWindows_.empty())
+    while (!activeWindows_.empty())
     {
         ASSERT_EQ( WMError::WE_OK, activeWindows_.back()->Destroy() );
         activeWindows_.pop_back();
@@ -88,26 +88,26 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | L
     }
     activeWindows_.push_back(testWindow);
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Show() );
+    ASSERT_EQ(WMError::WM_OK, testWindow->Show());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
+    ASSERT_EQ(WindowState::STATE_SHOWN, testWindow->GetWindowState());
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Maximize() );
+    ASSERT_EQ(WMError::WM_OK, testWindow->Maximize());
     sleep(TEST_SLEEP_S);
     //maximize_method1:
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FULLSCREEN, testWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FULLSCREEN, testWindow->GetMode());
     //maximize_method2:
     ASSERT_EQ( true, testWindow->GetImmersiveModeEnabledState() );
     //maximize_method3:
     WindowStatus windowStatus;
-    ASSERT_EQ( WMError::WM_OK, testWindow->GetWindowStatus(windowStatus) );
-    ASSERT_EQ( WindowStatus::WINDOW_STATUS_MAXIMIZE, windowStatus);
+    ASSERT_EQ( MError::WM_OK, testWindow->GetWindowStatus(windowStatus));
+    ASSERT_EQ(WindowStatus::WINDOW_STATUS_MAXIMIZE, windowStatus);
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Recover() );
+    ASSERT_EQ(WMError::WM_OK, testWindow->Recover());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Minimize() );
+    ASSERT_EQ(WMError::WM_OK, testWindow->Minimize());
     sleep(TEST_SLEEP_S);
     ASSERT_NE( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
 }
@@ -128,21 +128,21 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus02, Function | MediumTest | L
     }
     activeWindow_.push_back(testWindow);
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Show() );
+    ASSERT_EQ(WMError::WM_OK, testWindow->Show());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
+    ASSERT_EQ(WindowState::STATE_SHOWN, testWindow->GetWindowState());
 
-    ASSERT_EQ( WMError::WM_ERROR_INVALID_PARAM, testWindow->Maximize() );
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, testWindow->Maximize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Recover() );
+    ASSERT_EQ(WMError::WM_OK, testWindow->Recover());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_OK, testWindow->Minimize());
+    ASSERT_EQ(WMError::WM_OK, testWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
+    ASSERT_EQ(WindowState::STATE_SHOWN, testWindow->GetWindowState());
 }
 
     /**
@@ -160,7 +160,7 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus03, Function | MediumTest | L
         return;
     }
     activeWindow_.push_back(mainWindow);
-    ASSERT_EQ( WMError::WM_OK, mainWindow->Show() );
+    ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
     sleep(TEST_SLEEP_S);
     ASSERT_EQ( WindowState::STATE_SHOWN, mainWindow->GetWindowState() );
 
@@ -172,36 +172,36 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus03, Function | MediumTest | L
         return;
     }
     activeWindow_.push_back(subWindow);
-    ASSERT_EQ( WMError::WM_OK, subWindow->Show() );
+    ASSERT_EQ(WMError::WM_OK, subWindow->Show());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowState::STATE_SHOWN, subWindow->GetWindowState() );
+    ASSERT_EQ(WindowState::STATE_SHOWN, subWindow->GetWindowState());
 
-    ASSERT_EQ( WMError::WM_OK, mainWindow->Maximize() );
+    ASSERT_EQ(WMError::WM_OK, mainWindow->Maximize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FULLSCREEN, mainWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FULLSCREEN, mainWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_ERROR_INVALID_PARAM, subWindow->Maximize() );
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, subWindow->Maximize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_OK, mainWindow->Recover() );
+    ASSERT_EQ(WMError::WM_OK, mainWindow->Recover());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, mainWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, mainWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_OK, subWindow->Recover());
+    ASSERT_EQ(WMError::WM_OK, subWindow->Recover());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode() );
+    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode());
 
-    ASSERT_EQ( WMError::WM_OK, mainWindow->Minimize());
+    ASSERT_EQ(WMError::WM_OK, mainWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_NE( WindowState::STATE_SHOWN, mainWindow->GetWindowState() );
+    ASSERT_NE(WindowState::STATE_SHOWN, mainWindow->GetWindowState());
 
-    ASSERT_EQ( WMError::WM_OK, subWindow->Minimize());
+    ASSERT_EQ(WMError::WM_OK, subWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ( WindowState::STATE_SHOWN, subWindow->GetWindowState() );
+    ASSERT_EQ(WindowState::STATE_SHOWN, subWindow->GetWindowState());
 }
 
 }
 
 }//namespace Rosen
-}//namespace OHOSs
+}//namespace OHOS
