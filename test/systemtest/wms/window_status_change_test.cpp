@@ -24,12 +24,13 @@ namespace OHOS {
 namespace Rosen {
 using Utils = WindowTestUtils;
 
-class WindowStatusChangeTest : public testing::Test{
+class WindowStatusChangeTest : public testing::Test
+{
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
-    virtual void SetUp() override;
-    virtual void TearDown() override;
+    void SetUp() override;
+    void TearDown() override;
 
     std::vector<sptr<Window>> activeWindows_;
     Utils::TestWindowInfo windowInfo_;
@@ -38,14 +39,12 @@ private:
     static constexpr uint32_t TEST_SLEEP_S = 1; // test sleep time
 };
 
-void WindowStatusChangeTest::SetUpTestCase()
-{
-
+void WindowStatusChangeTest::SetUpTestCase() {
+    // Setup code here
 }
 
-void WindowStatusChangeTest::TearDownTestCase()
-{
-
+void WindowStatusChangeTest::TearDownTestCase() {
+    // Teardown code here
 }
 
 void WindowStatusChangeTest::SetUp()
@@ -65,143 +64,144 @@ void WindowStatusChangeTest::SetUp()
 
 void WindowStatusChangeTest::TearDown()
 {
-    while(!activeWindows_.empty()){
-        ASSERT_EQ(WMError::WE_OK,activeWindows_.back()->Destroy());
+    while(!activeWindows_.empty())
+    {
+        ASSERT_EQ( WMError::WE_OK, activeWindows_.back()->Destroy() );
         activeWindows_.pop_back();
     }
 }
 
-namespace{
-/**
- * @tc.name: ChangeWindowStatus01
- * @tc.desc: one FLOATING MainWindow, maximize recover minimize
- * @tc.type: FUNC
- */
+namespace {
+    /**
+     * @tc.name: ChangeWindowStatus01
+     * @tc.desc: one FLOATING MainWindow, maximize recover minimize
+     * @tc.type: FUNC
+     */
 HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | Level3)
 {
     windowInfo_.name = "Window1";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& testWindow = Utils::CreateTestWindow(windowInfo_);
-    if(testWindow == nullptr){
+    if (testWindow == nullptr){
         return;
     }
     activeWindows_.push_back(testWindow);
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Show());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Show() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowState::STATE_SHOWN, testWindow->GetWindowState());
+    ASSERT_EQ( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Maximize());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Maximize() );
     sleep(TEST_SLEEP_S);
     //maximize_method1:
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FULLSCREEN, testWindow->GetMode());
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FULLSCREEN, testWindow->GetMode() );
     //maximize_method2:
-    ASSERT_EQ(true, testWindow->GetImmersiveModeEnabledState());    
+    ASSERT_EQ( true, testWindow->GetImmersiveModeEnabledState() );
     //maximize_method3:
     WindowStatus windowStatus;
-    ASSERT_EQ(WMError::WM_OK, testWindow->GetWindowStatus(windowStatus));
-    ASSERT_EQ(WindowStatus::WINDOW_STATUS_MAXIMIZE, windowStatus);
+    ASSERT_EQ( WMError::WM_OK, testWindow->GetWindowStatus(windowStatus) );
+    ASSERT_EQ( WindowStatus::WINDOW_STATUS_MAXIMIZE, windowStatus);
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Recover());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Recover() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode());
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Minimize());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Minimize() );
     sleep(TEST_SLEEP_S);
-    ASSERT_NE(WindowState::STATE_SHOWN, testWindow->GetWindowState());
+    ASSERT_NE( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
 }
 
-/**
- * @tc.name: ChangeWindowStatus02
- * @tc.desc: one FLOATING SubWindow, maximize recover minimize
- * @tc.type: FUNC
- */
+    /**
+     * @tc.name: ChangeWindowStatus02
+     * @tc.desc: one FLOATING SubWindow, maximize recover minimize
+     * @tc.type: FUNC
+     */
 HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus02, Function | MediumTest | Level3)
 {
     windowInfo_.name = "Window2";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& testWindow = Utils::CreateTestWindow(windowInfo_);
-    if(testWindow == nullptr){
+    if (testWindow == nullptr){
         return;
     }
     activeWindow_.push_back(testWindow);
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Show());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Show() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowState::STATE_SHOWN, testWindow->GetWindowState());
+    ASSERT_EQ( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
 
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, testWindow->Maximize());
+    ASSERT_EQ( WMError::WM_ERROR_INVALID_PARAM, testWindow->Maximize() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode());
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Recover());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Recover() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode());
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, testWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_OK, testWindow->Minimize());
+    ASSERT_EQ( WMError::WM_OK, testWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowState::STATE_SHOWN, testWindow->GetWindowState());
+    ASSERT_EQ( WindowState::STATE_SHOWN, testWindow->GetWindowState() );
 }
 
-/**
- * @tc.name: ChangeWindowStatus03
- * @tc.desc: two Window, maximize recover minimize
- * @tc.type: FUNC
- */
+    /**
+     * @tc.name: ChangeWindowStatus03
+     * @tc.desc: two Window, maximize recover minimize
+     * @tc.type: FUNC
+     */
 HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus03, Function | MediumTest | Level3)
 {
     windowInfo_.name = "Window3.Main";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& mainWindow = Utils::CreateTestWindow(windowInfo_);
-    if(mainWindow == nullptr){
+    if (mainWindow == nullptr){
         return;
     }
     activeWindow_.push_back(mainWindow);
-    ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
+    ASSERT_EQ( WMError::WM_OK, mainWindow->Show() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowState::STATE_SHOWN, mainWindow->GetWindowState());
+    ASSERT_EQ( WindowState::STATE_SHOWN, mainWindow->GetWindowState() );
 
     windowInfo_.name = "Window3.sub";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& subWindow = Utils::CreateTestWindow(windowInfo_);
-    if(subWindow == nullptr){
+    if (subWindow == nullptr){
         return;
     }
     activeWindow_.push_back(subWindow);
-    ASSERT_EQ(WMError::WM_OK, subWindow->Show());
+    ASSERT_EQ( WMError::WM_OK, subWindow->Show() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowState::STATE_SHOWN, subWindow->GetWindowState());
+    ASSERT_EQ( WindowState::STATE_SHOWN, subWindow->GetWindowState() );
 
-    ASSERT_EQ(WMError::WM_OK, mainWindow->Maximize());
+    ASSERT_EQ( WMError::WM_OK, mainWindow->Maximize() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FULLSCREEN, mainWindow->GetMode()));
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FULLSCREEN, mainWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, subWindow->Maximize());
+    ASSERT_EQ( WMError::WM_ERROR_INVALID_PARAM, subWindow->Maximize() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode()));
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_OK, mainWindow->Recover());
+    ASSERT_EQ( WMError::WM_OK, mainWindow->Recover() );
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, mainWindow->GetMode()));
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, mainWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_OK, subWindow->Recover());
+    ASSERT_EQ( WMError::WM_OK, subWindow->Recover());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode()));
+    ASSERT_EQ( WindowMode::WINDOW_MODE_FLOATING, subWindow->GetMode() );
 
-    ASSERT_EQ(WMError::WM_OK, mainWindow->Minimize());
+    ASSERT_EQ( WMError::WM_OK, mainWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_NE(WindowState::STATE_SHOWN, mainWindow->GetWindowState());
+    ASSERT_NE( WindowState::STATE_SHOWN, mainWindow->GetWindowState() );
 
-    ASSERT_EQ(WMError::WM_OK, subWindow->Minimize());
+    ASSERT_EQ( WMError::WM_OK, subWindow->Minimize());
     sleep(TEST_SLEEP_S);
-    ASSERT_EQ(WindowState::STATE_SHOWN, subWindow->GetWindowState());
+    ASSERT_EQ( WindowState::STATE_SHOWN, subWindow->GetWindowState() );
 }
 
+}
 
-}
-}
-}
+}//namespace Rosen
+}//namespace OHOSs
