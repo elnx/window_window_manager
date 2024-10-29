@@ -45,7 +45,7 @@ public:
     static sptr<ScreenSessionManager> ssm_;
 
     ScreenId DEFAULT_SCREEN_ID {0};
-    ScreenId VIRTUAL_SCREEN_ID {2};
+    ScreenId VIRTUAL_SCREEN_ID {2000};
     ScreenId VIRTUAL_SCREEN_RS_ID {100};
 };
 
@@ -993,10 +993,6 @@ HWTEST_F(ScreenSessionManagerTest, VirtualScreen, Function | SmallTest | Level3)
     VirtualScreenOption virtualOption;
     virtualOption.name_ = "testVirtualOption";
     auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
-    if (screenId != VIRTUAL_SCREEN_ID) {
-        ASSERT_TRUE(screenId != VIRTUAL_SCREEN_ID);
-    }
-
     std::vector<ScreenId> mirrorScreenIds;
     ScreenId mainScreenId(DEFAULT_SCREEN_ID);
     ScreenId screenGroupId{1};
@@ -1008,12 +1004,14 @@ HWTEST_F(ScreenSessionManagerTest, VirtualScreen, Function | SmallTest | Level3)
     ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, result1);
     sptr<IConsumerSurface> surface = OHOS::IConsumerSurface::Create();
     auto result2 = ssm_->SetVirtualScreenSurface(VIRTUAL_SCREEN_ID, surface->GetProducer());
-    if (DMError::DM_ERROR_RENDER_SERVICE_FAILED == result2) {
-        ASSERT_EQ(DMError::DM_ERROR_RENDER_SERVICE_FAILED, result2);
-    }
-    if (DMError::DM_OK != result2) {
-        ASSERT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(VIRTUAL_SCREEN_ID));
-    }
+    ASSERT_EQ(result2, DMError::DMError::DM_ERROR_INVALID_PARAM);
+    ASSERT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(VIRTUAL_SCREEN_ID));
+
+    auto result3 = ssm_->SetVirtualScreenSurface(screenId, surface->GetProducer());
+    ASSERT_EQ(result3, DMError::DM_OK);
+    ASSERT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(screenId));
+
+
 }
 
 /**
