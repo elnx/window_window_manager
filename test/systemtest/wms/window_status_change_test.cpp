@@ -100,7 +100,7 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | L
     ASSERT_EQ( true, testWindow->GetImmersiveModeEnabledState() );
     //maximize_method3:
     WindowStatus windowStatus;
-    ASSERT_EQ( MError::WM_OK, testWindow->GetWindowStatus(windowStatus));
+    ASSERT_EQ(MError::WM_OK, testWindow->GetWindowStatus(windowStatus));
     ASSERT_EQ(WindowStatus::WINDOW_STATUS_MAXIMIZE, windowStatus);
 
     ASSERT_EQ(WMError::WM_OK, testWindow->Recover());
@@ -203,5 +203,5 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus03, Function | MediumTest | L
 
 }
 
-}//namespace Rosen
-}//namespace OHOS
+} // namespace Rosen
+} // namespace OHOS
