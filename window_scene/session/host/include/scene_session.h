@@ -90,6 +90,7 @@ using NotifyMainWindowTopmostChangeFunc = std::function<void(bool isTopmost)>;
 using NotifyPrivacyModeChangeFunc = std::function<void(uint32_t isPrivacyMode)>;
 using UpdateGestureBackEnabledCallback = std::function<void(int32_t persistentId)>;
 using NotifyVisibleChangeFunc = std::function<void(int32_t persistentId)>;
+using NotifyEnableWindowStateMemoryFunc = std::function<void(bool enable)>;
 
 class SceneSession : public Session {
 public:
@@ -220,6 +221,12 @@ public:
     void SetScale(float scaleX, float scaleY, float pivotX, float pivotY) override;
     void SetFloatingScale(float floatingScale) override;
     WSError RaiseAboveTarget(int32_t subWindowId) override;
+
+    /*
+     * Window Lifecycle: main
+     */
+    NotifyEnableWindowStateMemoryFunc onEnableWindowStateMemoryFunc_;
+    void SetEnableWindowStateMemoryCallback(const NotifyEnableWindowStateMemoryFunc& func);
 
     /*
      * PiP Window

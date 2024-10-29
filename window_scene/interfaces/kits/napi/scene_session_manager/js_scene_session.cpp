@@ -74,6 +74,7 @@ const std::string TITLE_DOCK_HOVER_SHOW_CB = "titleAndDockHoverShowChange";
 const std::string NEXT_FRAME_LAYOUT_FINISH_CB = "nextFrameLayoutFinish";
 const std::string PRIVACY_MODE_CHANGE_CB = "privacyModeChange";
 const std::string SESSION_MAIN_WINDOW_TOP_MOST_CHANGE_CB = "sessionMainWindowTopmostChange";
+const std::string ENABLE_WINDOW_STATE_MEMORY_CB = "enableWindowStateMemory";
 constexpr int ARG_COUNT_3 = 3;
 constexpr int ARG_COUNT_4 = 4;
 constexpr int ARG_INDEX_0 = 0;
@@ -135,6 +136,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {RESTORE_MAIN_WINDOW_CB,                ListenerFuncType::RESTORE_MAIN_WINDOW_CB},
     {PRIVACY_MODE_CHANGE_CB,           ListenerFuncType::PRIVACY_MODE_CHANGE_CB},
     {SESSION_MAIN_WINDOW_TOP_MOST_CHANGE_CB, ListenerFuncType::SESSION_MAIN_WINDOW_TOP_MOST_CHANGE_CB},
+    {ENABLE_WINDOW_STATE_MEMORY_CB,         ListenerFuncType::ENABLE_WINDOW_STATE_MEMORY_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -2246,6 +2248,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::PRIVACY_MODE_CHANGE_CB):
             ProcessPrivacyModeChangeRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::ENABLE_WINDOW_STATE_MEMORY_CB):
+            ProcessEnableWindowStateMemoryRegister();
             break;
         default:
             break;
@@ -4902,6 +4907,46 @@ napi_value JsSceneSession::OnUnSyncScenePanelGlobalPosition(napi_env env, napi_c
     }
     session->SyncScenePanelGlobalPosition(false);
     return NapiGetUndefined(env);
+}
+
+void JsSceneSession::ProcessEnableWindowStateMemoryRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    NotifyEnableWindowStateMemoryFunc func = [weakThis = wptr(this)](bool enable) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "jsSceneSession is null");
+            return ;
+        }
+        jsSceneSession->OnEnableWindowStateMemory(enable);
+    };
+    session->SetEnableWindowStateMemoryCallback(func);
+    TLOGI(WmsLogTag::WMS_MAIN, "success");
+}
+
+void JsSceneSession::OnEnableWindowStateMemory(bool enable)
+{
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, enable, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "jsSceneSession id:%{public}d has been destroyed",
+                persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(ENABLE_WINDOW_STATE_MEMORY_CB);
+        if (!jsCallBack) {
+            TLOGE(WmsLogTag::WMS_MAIN, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value paramsObj = CreateJsValue(env, enable);
+        napi_value argv[] = {paramsObj};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, __func__);
 }
 
 } // namespace OHOS::Rosen

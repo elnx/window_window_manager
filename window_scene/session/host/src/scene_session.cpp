@@ -5128,6 +5128,7 @@ void SceneSession::UnregisterSessionChangeListeners()
             session->sessionChangeCallback_->onLayoutFullScreenChangeFunc_ = nullptr;
             session->sessionChangeCallback_->onRestoreMainWindowFunc_ = nullptr;
         }
+        session->onEnableWindowStateMemoryFunc_ = nullptr;
         session->Session::UnregisterSessionChangeListeners();
     };
     PostTask(task, "UnregisterSessionChangeListeners");
@@ -5199,4 +5200,20 @@ bool SceneSession::CheckPidIfMatched()
     }
     return true;
 }
+
+void SceneSession::SetEnableWindowStateMemoryCallback(const NotifyEnableWindowStateMemoryFunc& func)
+{
+    auto task = [weakThis = wptr(this), func] {
+        auto session = weakThis.promote();
+        if (!session || !func) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "session or onEnableWindowStateMemoryFunc is null");
+            return ;
+        }
+        session->onEnableWindowStateMemoryFunc_ = func;
+        TLOGNI(WmsLogTag::WMS_MAIN, "EnableWindowStateMemory id: %{public}d",
+            session->GetPersistentId());
+    };
+    PostTask(task, __func__);
+}
+
 } // namespace OHOS::Rosen

@@ -282,6 +282,14 @@ public:
      */
     virtual WSError OnSessionModalTypeChange(SubWindowModalType subWindowModalType) { return WSError::WS_OK; }
 
+    /**
+     * @brief Callback for recovering a window by window memory state.
+     *
+     * @param enable If true, enable window state memory, else disable.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnEnableWindowStateMemory(bool enable) { return WSError::WS_OK; }
+
     /*
      *  Gesture Back
      */
