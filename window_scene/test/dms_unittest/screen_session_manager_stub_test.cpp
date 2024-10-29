@@ -67,6 +67,8 @@ namespace {
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest01, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest01 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest01 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -82,6 +84,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest01, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest01 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest01 end";
 }
 
 /**
@@ -91,6 +95,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest01, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest02, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest02 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest02 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -106,6 +112,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest02, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, -1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest02 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest02 end";
 }
 
 /**
@@ -115,6 +123,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest02, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest03, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest03 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest03 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -130,6 +140,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest03, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, -1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest03 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest03 end";
 }
 
 /**
@@ -139,6 +151,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest03, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest04, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest04 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest04 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -154,6 +168,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest04, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest04 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest04 end";
 }
 
 /**
@@ -163,6 +179,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest04, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest05, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest05 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest05 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -178,6 +196,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest05, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest05 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest05 end";
 }
 
 /**
@@ -187,6 +207,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest05, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest06, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest06 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest06 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -202,6 +224,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest06, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest06 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest06 end";
 }
 
 /**
@@ -211,6 +235,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest06, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest07, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest07 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest07 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -226,6 +252,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest07, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest07 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest07 end";
 }
 
 /**
@@ -235,6 +263,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest07, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest08, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest08 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest08 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -250,6 +280,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest08, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest08 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest08 end";
 }
 
 /**
@@ -259,6 +291,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest08, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest09, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest09 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest09 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -274,6 +308,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest09, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest09 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest09 end";
 }
 
 /**
@@ -283,6 +319,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest09, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest10, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest10 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest10 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -298,6 +336,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest10, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest10 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest10 end";
 }
 
 /**
@@ -307,6 +347,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest10, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest11, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest11 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest11 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -322,6 +364,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest11, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest11 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest11 end";
 }
 
 /**
@@ -331,6 +375,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest11, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest12, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest12 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest12 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -346,6 +392,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest12, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, -1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest12 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest12 end";
 }
 
 /**
@@ -355,6 +403,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest12, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest13, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest13 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest13 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -370,6 +420,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest13, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest13 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest13 end";
 }
 
 /**
@@ -379,6 +431,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest13, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest14, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest14 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest14 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -394,6 +448,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest14, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest14 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest14 end";
 }
 
 /**
@@ -403,6 +459,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest14, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest15, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest15 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest15 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -418,6 +476,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest15, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest15 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest15 end";
 }
 
 /**
@@ -427,6 +487,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest15, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest16, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest16 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest16 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -442,6 +504,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest16, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest16 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest16 end";
 }
 
 /**
@@ -451,6 +515,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest16, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest17, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest17 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest17 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -466,6 +532,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest17, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest17 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest17 end";
 }
 
 /**
@@ -475,6 +543,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest17, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest18, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest18 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest18 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -490,6 +560,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest18, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest18 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest18 end";
 }
 
 /**
@@ -499,6 +571,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest18, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest19, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest19 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest19 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -514,6 +588,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest19, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest19 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest19 end";
 }
 
 /**
@@ -523,6 +599,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest19, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest20, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest20 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest20 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -538,6 +616,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest20, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest20 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest20 end";
 }
 
 /**
@@ -547,6 +627,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest20, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest21, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest21 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest21 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -562,6 +644,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest21, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest21 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest21 end";
 }
 
 /**
@@ -571,6 +655,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest21, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest22, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest22 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest22 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -586,6 +672,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest22, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest22 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest22 end";
 }
 
 /**
@@ -595,6 +683,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest22, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest23, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest23 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest23 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -610,6 +700,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest23, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest23 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest23 end";
 }
 
 /**
@@ -619,6 +711,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest23, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest24, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest24 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest24 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -634,6 +728,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest24, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest24 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest24 end";
 }
 
 /**
@@ -643,6 +739,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest24, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest25, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest25 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest25 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -658,6 +756,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest25, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest25 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest25 end";
 }
 
 /**
@@ -667,6 +767,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest25, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest26, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest26 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest26 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -682,6 +784,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest26, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest26 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest26 end";
 }
 
 /**
@@ -691,6 +795,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest26, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest27, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest27 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest27 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -706,6 +812,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest27, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest27 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest27 end";
 }
 
 /**
@@ -715,6 +823,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest27, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest28, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest28 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest28 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -730,6 +840,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest28, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest28 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest28 end";
 }
 
 /**
@@ -739,6 +851,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest28, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest29, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest29 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest29 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -754,6 +868,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest29, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest29 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest29 end";
 }
 
 /**
@@ -763,6 +879,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest29, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest30, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest30 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest30 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -778,6 +896,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest30, Function | SmallTest |
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest30 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest30 end";
 }
 
 /**
@@ -787,6 +907,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest30, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest32, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest32 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest32 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -797,6 +919,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest32, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_DISABLE_MIRROR);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest32 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest32 end";
 }
 
 /**
@@ -806,6 +930,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest32, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest33, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest33 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest33 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -816,6 +942,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest33, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_CLIENT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest33 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest33 end";
 }
 
 /**
@@ -825,6 +953,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest33, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest34, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest34 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest34 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -835,6 +965,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest34, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_SCREEN_PROPERTY);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest34 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest34 end";
 }
 
 /**
@@ -844,6 +976,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest34, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest35, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest35 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest35 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -854,6 +988,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest35, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_DISPLAY_NODE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest35 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest35 end";
 }
 
 /**
@@ -863,6 +999,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest35, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest36, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest36 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest36 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -876,6 +1014,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest36, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_ROTATION_PROPERTY);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest36 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest36 end";
 }
 
 /**
@@ -885,6 +1025,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest36, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest37, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest37 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest37 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -894,6 +1036,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest37, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_CURVED_SCREEN_COMPRESSION_AREA);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest37 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest37 end";
 }
 
 /**
@@ -903,6 +1047,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest37, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest38, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest38 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest38 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -913,6 +1059,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest38, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_PHY_SCREEN_PROPERTY);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest38 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest38 end";
 }
 
 /**
@@ -922,6 +1070,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest38, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest39, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest39 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest39 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -932,6 +1082,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest39, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_STATE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest39 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest39 end";
 }
 
 /**
@@ -941,6 +1093,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest39, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest40, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest40 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest40 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -951,6 +1105,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest40, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_COLOR_SPACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest40 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest40 end";
 }
 
 /**
@@ -960,6 +1116,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest40, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest41, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest41 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest41 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -970,6 +1128,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest41, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_SUPPORTED_COLOR_SPACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest41 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest41 end";
 }
 
 /**
@@ -979,6 +1139,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest41, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest42, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest42 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest42 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -989,6 +1151,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest42, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_HDR_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest42 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest42 end";
 }
 
 /**
@@ -998,6 +1162,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest42, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest43, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest43 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest43 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1008,6 +1174,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest43, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_HDR_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest43 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest43 end";
 }
 
 /**
@@ -1017,6 +1185,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest43, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest44, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest44 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest44 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1027,6 +1197,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest44, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_SUPPORTED_HDR_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest44 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest44 end";
 }
 
 /**
@@ -1036,6 +1208,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest44, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest45, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest45 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest45 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1046,6 +1220,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest45, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_PIXEL_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest45 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest45 end";
 }
 
 /**
@@ -1055,6 +1231,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest45, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest46, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest46 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest46 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1065,6 +1243,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest46, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_PIXEL_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest46 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest46 end";
 }
 
 /**
@@ -1074,6 +1254,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest46, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest47, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest47 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest47 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1084,6 +1266,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest47, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_TRANSFORM);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest47 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest47 end";
 }
 
 /**
@@ -1093,6 +1277,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest47, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest48, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest48 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest48 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1103,6 +1289,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest48, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_GAMUT_MAP);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest48 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest48 end";
 }
 
 /**
@@ -1112,6 +1300,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest48, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest49, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest49 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest49 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1122,6 +1312,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest49, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_GAMUT_MAP);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest49 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest49 end";
 }
 
 /**
@@ -1131,6 +1323,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest49, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest050, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest050 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest050 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1141,6 +1335,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest050, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_GAMUT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest050 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest050 end";
 }
 
 /**
@@ -1150,6 +1346,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest050, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest051, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest051 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest051 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1160,6 +1358,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest051, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_COLOR_GAMUT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest051 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest051 end";
 }
 
 /**
@@ -1169,6 +1369,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest051, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest052, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest052 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest052 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1179,6 +1381,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest052, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_DENSITY_IN_CURRENT_RESOLUTION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest052 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest052 end";
 }
 
 /**
@@ -1188,6 +1392,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest052, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest053, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest053 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest053 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1198,6 +1404,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest053, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SET_RESOLUTION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest053 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest053 end";
 }
 
 /**
@@ -1207,6 +1415,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest053, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest054, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest054 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest054 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1217,6 +1427,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest054, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_SPACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest054 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest054 end";
 }
 
 /**
@@ -1226,6 +1438,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest054, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest055, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest055 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest055 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1236,6 +1450,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest055, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_CANVAS_ROTATION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest055 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest055 end";
 }
 
 /**
@@ -1245,6 +1461,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest055, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest056, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest056 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest056 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1255,6 +1473,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest056, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_SCREEN_POWER);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, -1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest056 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest056 end";
 }
 
 /**
@@ -1264,6 +1484,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest056, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest057, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest057 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest057 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1273,6 +1495,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest057, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_DEVICE_SCREEN_CONFIG);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest057 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest057 end";
 }
 
 /**
@@ -1282,6 +1506,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest057, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest58, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest58 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest58 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1294,6 +1520,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest58, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SCREENID_PRIVACY_STATE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest58 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest58 end";
 }
 
 /**
@@ -1303,6 +1531,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest58, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest59, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest59 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest59 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1316,6 +1546,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest59, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_WINDOW_LIST);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest59 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest59 end";
 }
 
 /**
@@ -1325,6 +1557,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest59, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest60, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest60 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest60 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1335,6 +1569,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest60, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SCREEN_OFF_DELAY_TIME);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest60 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest60 end";
 }
 
 /**
@@ -1344,6 +1580,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest60, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest61, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest61 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest61 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1357,6 +1595,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest61, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_BLACK_LIST);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest61 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest61 end";
 }
 
 /**
@@ -1366,6 +1606,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest61, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest62, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest62 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest62 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1381,6 +1623,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest62, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_NOTIFY_DISPLAY_HOOK_INFO);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest62 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest62 end";
 }
 
 /**
@@ -1390,6 +1634,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest62, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest63, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest63 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest63 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1400,6 +1646,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest63, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_RESET_ALL_FREEZE_STATUS);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest63 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest63 end";
 }
 
 /**
@@ -1409,6 +1657,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest63, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest64, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest64 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest64 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1425,6 +1675,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest64, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_PROXY_FOR_FREEZE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest64 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest64 end";
 }
 
 /**
@@ -1434,6 +1686,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest64, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest65, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest65 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest65 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1445,6 +1699,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest65, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_DISABLE_POWEROFF_RENDER_CONTROL);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest65 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest65 end";
 }
 
 
@@ -1455,6 +1711,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest65, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest66, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest66 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest66 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1465,6 +1723,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest66, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SWITCH_USER);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest66 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest66 end";
 }
 
 /**
@@ -1474,6 +1734,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest66, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest67, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest67 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest67 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1486,6 +1748,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest67, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_REFRESH_RATE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest67 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest67 end";
 }
 
 /**
@@ -1495,6 +1759,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest67, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest68, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest68 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest68 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1507,6 +1773,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest68, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_FLAG);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest68 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest68 end";
 }
 
 /**
@@ -1516,6 +1784,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest68, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest69, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest69 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest69 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1527,6 +1797,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest69, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_VIRTUAL_SCREEN_FLAG);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest69 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest69 end";
 }
 
 /**
@@ -1536,6 +1808,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest69, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest70, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest70 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest70 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1547,6 +1821,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest70, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_NOTIFY_FOLD_TO_EXPAND_COMPLETION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest70 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest70 end";
 }
 
 /**
@@ -1556,6 +1832,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest70, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest71, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest71 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest71 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1567,6 +1845,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest71, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_AVAILABLE_AREA);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest71 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest71 end";
 }
 
 /**
@@ -1576,6 +1856,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest71, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest72, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest72 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest72 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1591,6 +1873,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest72, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_UPDATE_AVAILABLE_AREA);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest72 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest72 end";
 }
 
 /**
@@ -1600,6 +1884,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest72, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest73, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest73 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest73 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1613,6 +1899,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest73, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_RESIZE_VIRTUAL_SCREEN);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest73 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest73 end";
 }
 
 /**
@@ -1622,6 +1910,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest73, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest74, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest74 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest74 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1643,6 +1933,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest74, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_NOTIFY_DISPLAY_CHANGE_INFO);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest74 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest74 end";
 }
 
 /**
@@ -1652,6 +1944,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest74, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest75, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest75 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest75 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1665,6 +1959,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest75, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_MAKE_UNIQUE_SCREEN);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest75 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest75 end";
 }
 
 /**
@@ -1674,6 +1970,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest75, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest76, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest76 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest76 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1684,6 +1982,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest76, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_GET_CURRENT_FOLD_CREASE_REGION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest76 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest76 end";
 }
 
 /**
@@ -1693,6 +1993,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest76, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest77, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest77 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest77 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1703,6 +2005,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest77, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_GET_FOLD_STATUS);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest77 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest77 end";
 }
 
 /**
@@ -1712,6 +2016,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest77, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest78, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest78 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest78 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1722,6 +2028,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest78, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_IS_FOLDABLE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest78 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest78 end";
 }
 
 /**
@@ -1731,6 +2039,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest78, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest79, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest79 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest79 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1741,6 +2051,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest79, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_GET_FOLD_DISPLAY_MODE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest79 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest79 end";
 }
 
 /**
@@ -1750,6 +2062,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest79, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest80, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest80 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest80 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1760,6 +2074,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest80, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_LOCK_FOLD_DISPLAY_STATUS);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest80 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest80 end";
 }
 
 /**
@@ -1769,6 +2085,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest80, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest81, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest81 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest81 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1779,6 +2097,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest81, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_SET_FOLD_DISPLAY_MODE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest81 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest81 end";
 }
 
 /**
@@ -1788,6 +2108,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest81, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest82, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest82 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest82 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1798,6 +2120,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest82, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_DEVICE_IS_CAPTURE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest82 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest82 end";
 }
 
 /**
@@ -1807,6 +2131,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest82, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest83, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest83 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest83 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1817,6 +2143,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest83, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_DUMP_SPECIAL_SCREEN);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest83 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest83 end";
 }
 
 /**
@@ -1826,6 +2154,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest83, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest84, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest84 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest84 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1836,6 +2166,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest84, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_DUMP_ALL_SCREEN);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest84 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest84 end";
 }
 
 /**
@@ -1845,6 +2177,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest84, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest85, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest85 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest85 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1856,6 +2190,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest85, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_HAS_IMMERSIVE_WINDOW);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest85 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest85 end";
 }
 
 /**
@@ -1865,6 +2201,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest85, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest86, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest86 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest86 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1876,6 +2214,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest86, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_CONVERT_SCREENID_TO_RSSCREENID);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest86 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest86 end";
 }
 
 /**
@@ -1885,6 +2225,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest86, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest87, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest87 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest87 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1896,6 +2238,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest87, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_HAS_PRIVATE_WINDOW);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest87 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest87 end";
 }
 
 /**
@@ -1905,6 +2249,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest87, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest88, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest88 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest88 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1916,6 +2262,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest88, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest88 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest88 end";
 }
 
 /**
@@ -1925,6 +2273,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest88, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest89, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest89 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest89 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1935,6 +2285,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest89, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_IS_SCREEN_ROTATION_LOCKED);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest89 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest89 end";
 }
 
 /**
@@ -1944,6 +2296,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest89, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest90, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest90 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest90 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1955,6 +2309,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest90, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SCREEN_ROTATION_LOCKED_FROM_JS);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest90 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest90 end";
 }
 
 /**
@@ -1964,6 +2320,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest90, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest91, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest91 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest91 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1975,6 +2333,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest91, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SCREEN_ROTATION_LOCKED);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest91 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest91 end";
 }
 
 /**
@@ -1984,6 +2344,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest91, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest92, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest92 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest92 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -1996,6 +2358,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest92, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_ORIENTATION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest92 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest92 end";
 }
 
 /**
@@ -2005,6 +2369,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest92, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest93, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest93 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest93 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2017,6 +2383,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest93, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_PIXEL_RATIO_SYSTEM);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest93 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest93 end";
 }
 
 /**
@@ -2026,6 +2394,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest93, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest94, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest94 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest94 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2036,6 +2406,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest94, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_GET_SNAPSHOT_BY_PICKER);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest94 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest94 end";
 }
 
 /**
@@ -2045,6 +2417,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest94, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest95, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest95 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest95 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2057,6 +2431,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest95, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_SCALE_MODE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest95 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest95 end";
 }
 
 /**
@@ -2066,6 +2442,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest95, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest96, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest96 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest96 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2076,6 +2454,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest96, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_SURFACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest96 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest96 end";
 }
 
 /**
@@ -2085,6 +2465,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest96, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest97, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest97 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest97 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2098,6 +2480,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest97, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_SET_SPECIFIED_SCREEN_POWER);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest97 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest97 end";
 }
 
 /**
@@ -2107,6 +2491,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest97, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest98, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest98 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest98 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2122,6 +2508,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest98, Function | SmallTest |
         DisplayManagerMessage::TRANS_ID_PROXY_FOR_FREEZE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest98 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest98 end";
 }
 
 /**
@@ -2131,6 +2519,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest98, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest99, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest99 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest99 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2140,6 +2530,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest99, Function | SmallTest |
     uint32_t code = static_cast<uint32_t>(3500);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_NE(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest99 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest99 end";
 }
 
 /**
@@ -2149,6 +2541,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest99, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest100, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest100 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest100 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2162,6 +2556,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest100, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_BLACK_LIST);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest100 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest100 end";
 }
 
 /**
@@ -2171,6 +2567,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest100, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest101, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest101 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest101 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2183,6 +2581,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest101, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_NOTIFY_DISPLAY_CHANGE_INFO);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest101 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest101 end";
 }
 
 /**
@@ -2192,6 +2592,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest101, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest102, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest102 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest102 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2202,6 +2604,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest102, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_PHY_SCREEN_PROPERTY);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest102 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest102 end";
 }
 
 /**
@@ -2211,6 +2615,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest102, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest103, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest103 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest103 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2221,6 +2627,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest103, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_DISPLAY_NODE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest103 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest103 end";
 }
 
 /**
@@ -2230,6 +2638,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest103, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest104, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest104 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest104 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2240,6 +2650,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest104, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_SCREEN_PROPERTY);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest104 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest104 end";
 }
 
 /**
@@ -2249,6 +2661,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest104, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest105, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest105 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest105 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2266,6 +2680,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest105, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_MAKE_UNIQUE_SCREEN);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest105 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest105 end";
 }
 
 /**
@@ -2275,6 +2691,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest105, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest106, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest106 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest106 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2289,6 +2707,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest106, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCENE_BOARD_MAKE_UNIQUE_SCREEN);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest106 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest106 end";
 }
 
 /**
@@ -2298,6 +2718,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest106, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest107, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest107 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest107 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2308,6 +2730,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest107, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_COLOR_SPACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest107 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest107 end";
 }
 
 /**
@@ -2317,6 +2741,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest107, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest108, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest108 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest108 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2327,6 +2753,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest108, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_SUPPORTED_COLOR_SPACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest108 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest108 end";
 }
 
 /**
@@ -2336,6 +2764,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest108, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest109, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest109 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest109 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2346,6 +2776,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest109, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_HDR_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest109 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest109 end";
 }
 
 /**
@@ -2355,6 +2787,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest109, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest110, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest110 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest110 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2365,6 +2799,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest110, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_SUPPORTED_HDR_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest110 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest110 end";
 }
 
 /**
@@ -2374,6 +2810,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest110, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest111, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest111 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest111 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2384,6 +2822,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest111, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_PIXEL_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest111 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest111 end";
 }
 
 /**
@@ -2393,6 +2833,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest111, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest112, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest112 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest112 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2403,6 +2845,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest112, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_GAMUT_MAP);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest112 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest112 end";
 }
 
 /**
@@ -2412,6 +2856,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest112, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest113, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest113 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest113 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2422,6 +2868,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest113, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_GET_COLOR_GAMUT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest113 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest113 end";
 }
 
 /**
@@ -2431,6 +2879,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest113, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest114, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest114 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest114 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2440,6 +2890,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest114, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_ALL_PHYSICAL_DISPLAY_RESOLUTION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest114 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest114 end";
 }
 
 /**
@@ -2449,6 +2901,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest114, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest115, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest115 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest115 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2462,6 +2916,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest115, Function | SmallTest 
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest115 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest115 end";
 }
 
 /**
@@ -2471,6 +2927,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest115, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest116, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest116 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest116 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2483,6 +2941,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest116, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_CANVAS_ROTATION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest116 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest116 end";
 }
 
 /**
@@ -2492,6 +2952,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest116, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest117, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest117 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest117 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2509,6 +2971,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest117, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SET_RESOLUTION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest117 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest117 end";
 }
 
 /**
@@ -2518,6 +2982,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest117, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest118, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest118 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest118 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2529,6 +2995,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest118, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_GET_DENSITY_IN_CURRENT_RESOLUTION);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest118 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest118 end";
 }
 
 /**
@@ -2538,6 +3006,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest118, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest119, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest119 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest119 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2551,6 +3021,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest119, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_GAMUT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest119 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest119 end";
 }
 
 /**
@@ -2560,6 +3032,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest119, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest120, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest120 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest120 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2573,6 +3047,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest120, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_GAMUT_MAP);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest120 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest120 end";
 }
 
 /**
@@ -2582,6 +3058,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest120, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest121, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest121 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest121 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2593,6 +3071,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest121, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_TRANSFORM);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest121 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest121 end";
 }
 
 /**
@@ -2602,6 +3082,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest121, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest122, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest122 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest122 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2615,6 +3097,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest122, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_PIXEL_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest122 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest122 end";
 }
 
 /**
@@ -2624,6 +3108,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest122, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest123, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest123 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest123 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2637,6 +3123,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest123, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_HDR_FORMAT);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest123 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest123 end";
 }
 
 /**
@@ -2646,6 +3134,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest123, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest124, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest124 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest124 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2659,6 +3149,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest124, Function | SmallTest 
         DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_SPACE);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest124 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest124 end";
 }
 
 /**
@@ -2668,6 +3160,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest124, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest125, Function | SmallTest | Level2)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest125 start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest125 start");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -2873,6 +3367,8 @@ HWTEST_F(ScreenSessionManagerStubTest, OnRemoteRequest134, Function | SmallTest 
     uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_PRIMARY_DISPLAY_INFO);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerStubTest: OnRemoteRequest125 end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerStubTest: OnRemoteRequest125 end";
 }
 }
 }

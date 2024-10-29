@@ -64,6 +64,8 @@ namespace {
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetPrivacyStateByDisplayId, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetPrivacyStateByDisplayId start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetPrivacyStateByDisplayId start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     DisplayId id = 0;
     bool hasPrivate = false;
@@ -79,6 +81,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetPrivacyStateByDisplayId, Function | S
     };
     func();
     ASSERT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetPrivacyStateByDisplayId end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetPrivacyStateByDisplayId end";
 }
 
 /**
@@ -88,6 +92,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetPrivacyStateByDisplayId, Function | S
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyWindowList, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenPrivacyWindowList start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenPrivacyWindowList start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     DisplayId id = 0;
     std::vector<std::string> privacyWindowList{"win0", "win1"};
@@ -103,6 +109,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyWindowList, Function | S
     };
     func();
     ASSERT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenPrivacyWindowList end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenPrivacyWindowList end";
 }
 
 /**
@@ -112,6 +120,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyWindowList, Function | S
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenBlackList, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualScreenBlackList start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualScreenBlackList start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     std::vector<uint64_t> windowIdList{10, 20, 30};
@@ -127,6 +137,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenBlackList, Function | Sm
     };
     func();
     ASSERT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualScreenBlackList end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualScreenBlackList end";
 }
 
 /**
@@ -136,6 +148,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenBlackList, Function | Sm
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayPhysicalResolution, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAllDisplayPhysicalResolution start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAllDisplayPhysicalResolution start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -151,6 +165,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayPhysicalResolution, Functio
     } else {
         ASSERT_FALSE(!allSize.empty());
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAllDisplayPhysicalResolution end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAllDisplayPhysicalResolution end";
 }
 
 /**
@@ -160,6 +176,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayPhysicalResolution, Functio
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDefaultDisplayInfo, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDefaultDisplayInfo start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDefaultDisplayInfo start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -177,6 +195,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDefaultDisplayInfo, Function | SmallT
     } else {
         ASSERT_EQ(res, expectation);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDefaultDisplayInfo end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDefaultDisplayInfo end";
 }
 
 /**
@@ -186,6 +206,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDefaultDisplayInfo, Function | SmallT
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenActiveMode, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenActiveMode start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenActiveMode start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     uint32_t modeId = 1;
@@ -205,6 +227,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenActiveMode, Function | SmallTes
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenActiveMode end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenActiveMode end";
 }
 
 /**
@@ -214,6 +238,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenActiveMode, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualPixelRatio, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualPixelRatio start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualPixelRatio start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     float virtualPixelRatio = 1.0;
@@ -233,6 +259,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualPixelRatio, Function | SmallTe
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualPixelRatio end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualPixelRatio end";
 }
 
 /**
@@ -242,6 +270,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualPixelRatio, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualPixelRatioSystem, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualPixelRatioSystem start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualPixelRatioSystem start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     float virtualPixelRatio = 1.0;
@@ -261,6 +291,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualPixelRatioSystem, Function | S
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualPixelRatioSystem end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualPixelRatioSystem end";
 }
 
 /**
@@ -270,6 +302,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualPixelRatioSystem, Function | S
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetResolution, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetResolution start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetResolution start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     uint32_t width = 1024;
@@ -291,6 +325,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetResolution, Function | SmallTest | Le
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetResolution end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetResolution end";
 }
 
 /**
@@ -300,6 +336,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetResolution, Function | SmallTest | Le
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDensityInCurResolution, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDensityInCurResolution start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDensityInCurResolution start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     float virtualPixelRatio = 1.0;
@@ -319,6 +357,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDensityInCurResolution, Function | Sm
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDensityInCurResolution end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDensityInCurResolution end";
 }
 
 /**
@@ -328,6 +368,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDensityInCurResolution, Function | Sm
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenColorGamut, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenColorGamut start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenColorGamut start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     ScreenColorGamut colorGamut {0};
@@ -347,6 +389,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenColorGamut, Function | SmallTes
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenColorGamut end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenColorGamut end";
 }
 
 /**
@@ -356,6 +400,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenColorGamut, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorGamut, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenColorGamut start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenColorGamut start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     uint32_t colorGamut = 0;
@@ -375,6 +421,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorGamut, Function | SmallTes
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenColorGamut end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenColorGamut end";
 }
 
 /**
@@ -384,6 +432,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorGamut, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenGamutMap, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenGamutMap start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenGamutMap start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     ScreenGamutMap colorGamut;
@@ -403,6 +453,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenGamutMap, Function | SmallTest 
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenGamutMap end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenGamutMap end";
 }
 
 /**
@@ -412,6 +464,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenGamutMap, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenGamutMap, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenGamutMap start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenGamutMap start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     ScreenGamutMap colorGamut {0};
@@ -431,6 +485,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenGamutMap, Function | SmallTest 
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenGamutMap end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenGamutMap end";
 }
 
 /**
@@ -440,6 +496,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenGamutMap, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorTransform, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenColorTransform start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenColorTransform start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
 
@@ -458,6 +516,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorTransform, Function | Smal
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenColorTransform end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenColorTransform end";
 }
 
 /**
@@ -467,6 +527,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorTransform, Function | Smal
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetPixelFormat, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetPixelFormat start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetPixelFormat start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     GraphicPixelFormat pixelFormat = GraphicPixelFormat {GRAPHIC_PIXEL_FMT_CLUT8};
@@ -486,6 +548,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetPixelFormat, Function | SmallTest | L
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetPixelFormat end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetPixelFormat end";
 }
 
 /**
@@ -495,6 +559,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetPixelFormat, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetPixelFormat, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetPixelFormat start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetPixelFormat start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     GraphicPixelFormat pixelFormat = GraphicPixelFormat {GRAPHIC_PIXEL_FMT_CLUT8};
@@ -514,6 +580,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetPixelFormat, Function | SmallTest | L
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetPixelFormat end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetPixelFormat end";
 }
 
 /**
@@ -523,6 +591,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetPixelFormat, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetSupportedHDRFormats, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetSupportedHDRFormats start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetSupportedHDRFormats start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     vector<ScreenHDRFormat> hdrFormats;
@@ -542,6 +612,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetSupportedHDRFormats, Function | Small
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetSupportedHDRFormats end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetSupportedHDRFormats end";
 }
 
 /**
@@ -551,6 +623,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetSupportedHDRFormats, Function | Small
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenHDRFormat, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenHDRFormat start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenHDRFormat start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     ScreenHDRFormat hdrFormatS {0};
@@ -570,6 +644,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenHDRFormat, Function | SmallTest
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenHDRFormat end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenHDRFormat end";
 }
 
 /**
@@ -579,6 +655,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenHDRFormat, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenHDRFormat, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenHDRFormat start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenHDRFormat start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     ScreenId id = 1001;
     ScreenHDRFormat hdrFormatS {0};
@@ -598,6 +676,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenHDRFormat, Function | SmallTest
     } else {
         ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenHDRFormat end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenHDRFormat end";
 }
 
 /**
@@ -607,6 +687,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenHDRFormat, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, RegisterDisplayManagerAgent, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: RegisterDisplayManagerAgent start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: RegisterDisplayManagerAgent start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -620,6 +702,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, RegisterDisplayManagerAgent, Function | 
     displayManagerAgent = nullptr;
     EXPECT_EQ(DMError::DM_ERROR_INVALID_PARAM,
               screenSessionManagerProxy->RegisterDisplayManagerAgent(displayManagerAgent, type));
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: RegisterDisplayManagerAgent end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: RegisterDisplayManagerAgent end";
 }
 
 /**
@@ -629,6 +713,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, RegisterDisplayManagerAgent, Function | 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, UnregisterDisplayManagerAgent, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: UnregisterDisplayManagerAgent start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: UnregisterDisplayManagerAgent start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -642,6 +728,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, UnregisterDisplayManagerAgent, Function 
     displayManagerAgent = nullptr;
     EXPECT_EQ(DMError::DM_ERROR_INVALID_PARAM,
               screenSessionManagerProxy->UnregisterDisplayManagerAgent(displayManagerAgent, type));
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: UnregisterDisplayManagerAgent end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: UnregisterDisplayManagerAgent end";
 }
 
 /**
@@ -651,6 +739,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, UnregisterDisplayManagerAgent, Function 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, WakeUpBegin, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: WakeUpBegin start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: WakeUpBegin start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -662,6 +752,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, WakeUpBegin, Function | SmallTest | Leve
     } else {
         EXPECT_NE(expectation, screenSessionManagerProxy->WakeUpBegin(reason));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: WakeUpBegin end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: WakeUpBegin end";
 }
 
 /**
@@ -671,6 +763,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, WakeUpBegin, Function | SmallTest | Leve
  */
 HWTEST_F(ScreenSessionManagerProxyTest, WakeUpEnd, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: WakeUpEnd start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: WakeUpEnd start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -681,6 +775,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, WakeUpEnd, Function | SmallTest | Level1
     } else {
         EXPECT_NE(expectation, screenSessionManagerProxy->WakeUpEnd());
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: WakeUpEnd end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: WakeUpEnd end";
 }
 
 /**
@@ -690,6 +786,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, WakeUpEnd, Function | SmallTest | Level1
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SuspendEnd, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SuspendEnd start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SuspendEnd start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -700,6 +798,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SuspendEnd, Function | SmallTest | Level
     } else {
         EXPECT_NE(expectation, screenSessionManagerProxy->SuspendEnd());
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SuspendEnd end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SuspendEnd end";
 }
 
 /**
@@ -709,6 +809,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SuspendEnd, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetDisplayState, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetDisplayState start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetDisplayState start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -717,6 +819,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetDisplayState, Function | SmallTest | 
     screenSessionManagerProxy->SetDisplayState(state);
     int resultValue = 0;
     ASSERT_EQ(resultValue, 0);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetDisplayState end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetDisplayState end";
 }
 
 /**
@@ -726,6 +830,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetDisplayState, Function | SmallTest | 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetSpecifiedScreenPower, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetSpecifiedScreenPower start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetSpecifiedScreenPower start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -739,6 +845,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetSpecifiedScreenPower, Function | Smal
     } else {
         EXPECT_NE(expectation, screenSessionManagerProxy->SetSpecifiedScreenPower(id, state, reason));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetSpecifiedScreenPower end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetSpecifiedScreenPower end";
 }
 
 /**
@@ -748,6 +856,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetSpecifiedScreenPower, Function | Smal
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPowerForAll, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenPowerForAll start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenPowerForAll start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -760,6 +870,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPowerForAll, Function | SmallTe
     } else {
         EXPECT_NE(expectation, screenSessionManagerProxy->SetScreenPowerForAll(state, reason));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenPowerForAll end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenPowerForAll end";
 }
 
 /**
@@ -769,6 +881,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPowerForAll, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayState, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayState start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayState start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -779,6 +893,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayState, Function | SmallTest | 
     } else {
         EXPECT_EQ(DisplayState::UNKNOWN, screenSessionManagerProxy->GetDisplayState(displayId));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayState end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayState end";
 }
 
 /**
@@ -788,6 +904,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayState, Function | SmallTest | 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, NotifyDisplayEvent, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: NotifyDisplayEvent start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: NotifyDisplayEvent start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -801,6 +919,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyDisplayEvent, Function | SmallTest
     };
     func();
     ASSERT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: NotifyDisplayEvent end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: NotifyDisplayEvent end";
 }
 
 /**
@@ -810,6 +930,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyDisplayEvent, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenPower, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenPower start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenPower start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -820,6 +942,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenPower, Function | SmallTest | L
     } else {
         EXPECT_EQ(ScreenPowerState::INVALID_STATE, screenSessionManagerProxy->GetScreenPower(dmsScreenId));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenPower end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenPower end";
 }
 
 /**
@@ -829,6 +953,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenPower, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualMirrorScreenCanvasRotation, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenCanvasRotation start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenCanvasRotation start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -842,6 +968,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualMirrorScreenCanvasRotation, Fu
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
             screenSessionManagerProxy->SetVirtualMirrorScreenCanvasRotation(ScreenId, canvasRotation));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenCanvasRotation end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenCanvasRotation end";
 }
 
 /**
@@ -851,6 +979,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualMirrorScreenCanvasRotation, Fu
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualMirrorScreenScaleMode, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenScaleMode start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenScaleMode start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -864,6 +994,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualMirrorScreenScaleMode, Functio
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->SetVirtualMirrorScreenScaleMode(ScreenId, scaleMode));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenScaleMode end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualMirrorScreenScaleMode end";
 }
 
 /**
@@ -873,6 +1005,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualMirrorScreenScaleMode, Functio
  */
 HWTEST_F(ScreenSessionManagerProxyTest, ResizeVirtualScreen, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: ResizeVirtualScreen start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: ResizeVirtualScreen start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -882,6 +1016,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, ResizeVirtualScreen, Function | SmallTes
     uint32_t height = 1024;
     EXPECT_NE(DMError::DM_ERROR_IPC_FAILED,
               screenSessionManagerProxy->ResizeVirtualScreen(ScreenId, width, height));
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: ResizeVirtualScreen end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: ResizeVirtualScreen end";
 }
 
 /**
@@ -891,6 +1027,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, ResizeVirtualScreen, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, DestroyVirtualScreen, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DestroyVirtualScreen start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DestroyVirtualScreen start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -903,6 +1041,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DestroyVirtualScreen, Function | SmallTe
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->DestroyVirtualScreen(ScreenId));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DestroyVirtualScreen end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DestroyVirtualScreen end";
 }
 
 /**
@@ -912,6 +1052,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DestroyVirtualScreen, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerProxyTest, MakeMirror, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: MakeMirror start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: MakeMirror start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -926,6 +1068,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, MakeMirror, Function | SmallTest | Level
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->MakeMirror(Id, mirrorScreenIds, screenGroupId));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: MakeMirror end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: MakeMirror end";
 }
 
 /**
@@ -935,6 +1079,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, MakeMirror, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, StopMirror, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: StopMirror start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: StopMirror start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -947,6 +1093,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, StopMirror, Function | SmallTest | Level
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->StopMirror(mirrorScreenIds));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: StopMirror end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: StopMirror end";
 }
 
 /**
@@ -956,6 +1104,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, StopMirror, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, DisableMirror, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DisableMirror start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DisableMirror start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -968,6 +1118,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DisableMirror, Function | SmallTest | Le
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->DisableMirror(disableOrNot));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DisableMirror end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DisableMirror end";
 }
 
 /**
@@ -977,6 +1129,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DisableMirror, Function | SmallTest | Le
  */
 HWTEST_F(ScreenSessionManagerProxyTest, MakeExpand, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: MakeExpand start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: MakeExpand start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -991,6 +1145,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, MakeExpand, Function | SmallTest | Level
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->MakeExpand(screenId, startPoint, screenGroupId));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: MakeExpand end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: MakeExpand end";
 }
 
 /**
@@ -1000,6 +1156,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, MakeExpand, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, StopExpand, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: StopExpand start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: StopExpand start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1012,6 +1170,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, StopExpand, Function | SmallTest | Level
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->StopExpand(expandScreenIds));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: StopExpand end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: StopExpand end";
 }
 
 /**
@@ -1021,6 +1181,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, StopExpand, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenGroupInfoById, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenGroupInfoById start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenGroupInfoById start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1035,6 +1197,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenGroupInfoById, Function | Small
     };
     func();
     ASSERT_EQ(res, expectation);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenGroupInfoById end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenGroupInfoById end";
 }
 
 /**
@@ -1044,6 +1208,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenGroupInfoById, Function | Small
  */
 HWTEST_F(ScreenSessionManagerProxyTest, RemoveVirtualScreenFromGroup, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: RemoveVirtualScreenFromGroup start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: RemoveVirtualScreenFromGroup start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1058,6 +1224,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, RemoveVirtualScreenFromGroup, Function |
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: RemoveVirtualScreenFromGroup end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: RemoveVirtualScreenFromGroup end";
 }
 
 /**
@@ -1067,6 +1235,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, RemoveVirtualScreenFromGroup, Function |
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDisplaySnapshot, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplaySnapshot start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplaySnapshot start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1086,6 +1256,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplaySnapshot, Function | SmallTest
     } else {
         ASSERT_EQ(res, expectation);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplaySnapshot end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplaySnapshot end";
 }
 
 /**
@@ -1095,6 +1267,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplaySnapshot, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoById, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayInfoById start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayInfoById start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1113,6 +1287,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoById, Function | SmallTest
     } else {
         ASSERT_EQ(res, expectation);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayInfoById end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayInfoById end";
 }
 
 /**
@@ -1122,6 +1298,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoById, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoByScreen, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayInfoByScreen start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayInfoByScreen start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1140,6 +1318,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoByScreen, Function | Small
     } else {
         ASSERT_EQ(res, expectation);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayInfoByScreen end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayInfoByScreen end";
 }
 
 /**
@@ -1149,6 +1329,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayInfoByScreen, Function | Small
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayIds, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAllDisplayIds start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAllDisplayIds start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1162,6 +1344,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayIds, Function | SmallTest |
     };
     func();
     ASSERT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAllDisplayIds end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAllDisplayIds end";
 }
 
 /**
@@ -1171,6 +1355,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAllDisplayIds, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenInfoById, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenInfoById start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenInfoById start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1189,6 +1375,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenInfoById, Function | SmallTest 
     } else {
         ASSERT_EQ(res, expectation);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenInfoById end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenInfoById end";
 }
 
 /**
@@ -1198,6 +1386,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenInfoById, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetAllScreenInfos, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAllScreenInfos start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAllScreenInfos start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1210,6 +1400,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAllScreenInfos, Function | SmallTest 
         ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->GetAllScreenInfos(screenInfos));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAllScreenInfos end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAllScreenInfos end";
 }
 
 /**
@@ -1219,6 +1411,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAllScreenInfos, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenSupportedColorGamuts, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenSupportedColorGamuts start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenSupportedColorGamuts start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1232,6 +1426,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenSupportedColorGamuts, Function 
         ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->GetScreenSupportedColorGamuts(screenId, colorGamuts));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenSupportedColorGamuts end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenSupportedColorGamuts end";
 }
 
 /**
@@ -1241,6 +1437,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenSupportedColorGamuts, Function 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetOrientation, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetOrientation start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetOrientation start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1254,6 +1452,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetOrientation, Function | SmallTest | L
         ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->SetOrientation(screenId, orientation));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetOrientation end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetOrientation end";
 }
 
 /**
@@ -1263,6 +1463,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetOrientation, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenRotationLocked, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenRotationLocked start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenRotationLocked start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1275,6 +1477,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenRotationLocked, Function | Smal
         ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->SetScreenRotationLocked(isLocked));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenRotationLocked end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenRotationLocked end";
 }
 
 /**
@@ -1284,6 +1488,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenRotationLocked, Function | Smal
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenRotationLockedFromJs, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenRotationLockedFromJs start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenRotationLockedFromJs start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1296,6 +1502,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenRotationLockedFromJs, Function 
         ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->SetScreenRotationLockedFromJs(isLocked));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenRotationLockedFromJs end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenRotationLockedFromJs end";
 }
 
 /**
@@ -1390,6 +1598,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenMaxRefreshRate, Function
  */
 HWTEST_F(ScreenSessionManagerProxyTest, IsScreenRotationLocked, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: IsScreenRotationLocked start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: IsScreenRotationLocked start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1402,6 +1612,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsScreenRotationLocked, Function | Small
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->IsScreenRotationLocked(isLocked));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: IsScreenRotationLocked end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: IsScreenRotationLocked end";
 }
 
 /**
@@ -1411,6 +1623,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsScreenRotationLocked, Function | Small
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetCutoutInfo, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetCutoutInfo start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetCutoutInfo start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1429,6 +1643,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetCutoutInfo, Function | SmallTest | Le
     } else {
         ASSERT_EQ(res, expectation);
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetCutoutInfo end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetCutoutInfo end";
 }
 
 /**
@@ -1438,6 +1654,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetCutoutInfo, Function | SmallTest | Le
  */
 HWTEST_F(ScreenSessionManagerProxyTest, HasImmersiveWindow, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: HasImmersiveWindow start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: HasImmersiveWindow start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1450,6 +1668,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, HasImmersiveWindow, Function | SmallTest
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->HasImmersiveWindow(0u, immersive));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: HasImmersiveWindow end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: HasImmersiveWindow end";
 }
 
 /**
@@ -1459,6 +1679,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, HasImmersiveWindow, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, ConvertScreenIdToRsScreenId, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: ConvertScreenIdToRsScreenId start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: ConvertScreenIdToRsScreenId start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1473,6 +1695,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, ConvertScreenIdToRsScreenId, Function | 
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: ConvertScreenIdToRsScreenId end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: ConvertScreenIdToRsScreenId end";
 }
 
 /**
@@ -1482,6 +1706,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, ConvertScreenIdToRsScreenId, Function | 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, HasPrivateWindow, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: HasPrivateWindow start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: HasPrivateWindow start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1495,6 +1721,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, HasPrivateWindow, Function | SmallTest |
         EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
                 screenSessionManagerProxy->HasPrivateWindow(displayId, hasPrivateWindow));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: HasPrivateWindow end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: HasPrivateWindow end";
 }
 
 /**
@@ -1504,6 +1732,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, HasPrivateWindow, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerProxyTest, DumpAllScreensInfo, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DumpAllScreensInfo start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DumpAllScreensInfo start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1517,6 +1747,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DumpAllScreensInfo, Function | SmallTest
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DumpAllScreensInfo end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DumpAllScreensInfo end";
 }
 
 /**
@@ -1526,6 +1758,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DumpAllScreensInfo, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, DumpSpecialScreenInfo, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DumpSpecialScreenInfo start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DumpSpecialScreenInfo start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1540,6 +1774,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DumpSpecialScreenInfo, Function | SmallT
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: DumpSpecialScreenInfo end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: DumpSpecialScreenInfo end";
 }
 
 /**
@@ -1549,6 +1785,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, DumpSpecialScreenInfo, Function | SmallT
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetFoldDisplayMode, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetFoldDisplayMode start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetFoldDisplayMode start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1562,6 +1800,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetFoldDisplayMode, Function | SmallTest
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetFoldDisplayMode end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetFoldDisplayMode end";
 }
 
 /**
@@ -1571,6 +1811,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetFoldDisplayMode, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetFoldStatusLocked, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetFoldStatusLocked start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetFoldStatusLocked start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1584,6 +1826,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetFoldStatusLocked, Function | SmallTes
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetFoldStatusLocked end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetFoldStatusLocked end";
 }
 
 /**
@@ -1593,12 +1837,16 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetFoldStatusLocked, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetFoldDisplayMode, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetFoldDisplayMode start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetFoldDisplayMode start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
 
     EXPECT_EQ(FoldDisplayMode::UNKNOWN,
               screenSessionManagerProxy->GetFoldDisplayMode());
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetFoldDisplayMode end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetFoldDisplayMode end";
 }
 
 /**
@@ -1608,6 +1856,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetFoldDisplayMode, Function | SmallTest
  */
 HWTEST_F(ScreenSessionManagerProxyTest, IsFoldable, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: IsFoldable start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: IsFoldable start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1620,6 +1870,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsFoldable, Function | SmallTest | Level
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: IsFoldable end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: IsFoldable end";
 }
 
 /**
@@ -1629,6 +1881,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsFoldable, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, IsCaptured, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: IsCaptured start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: IsCaptured start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1641,6 +1895,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsCaptured, Function | SmallTest | Level
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: IsCaptured end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: IsCaptured end";
 }
 
 /**
@@ -1650,11 +1906,15 @@ HWTEST_F(ScreenSessionManagerProxyTest, IsCaptured, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetFoldStatus, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetFoldStatus start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetFoldStatus start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
     ASSERT_NE(screenSessionManagerProxy, nullptr);
     screenSessionManagerProxy->GetFoldStatus();
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetFoldStatus end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetFoldStatus end";
 }
 
 /**
@@ -1664,6 +1924,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetFoldStatus, Function | SmallTest | Le
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetCurrentFoldCreaseRegion, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetCurrentFoldCreaseRegion start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetCurrentFoldCreaseRegion start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
 
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
@@ -1671,6 +1933,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetCurrentFoldCreaseRegion, Function | S
     ASSERT_NE(screenSessionManagerProxy, nullptr);
     
     screenSessionManagerProxy->GetCurrentFoldCreaseRegion();
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetCurrentFoldCreaseRegion end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetCurrentFoldCreaseRegion end";
 }
 
 /**
@@ -1680,6 +1944,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetCurrentFoldCreaseRegion, Function | S
  */
 HWTEST_F(ScreenSessionManagerProxyTest, MakeUniqueScreen, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: MakeUniqueScreen start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: MakeUniqueScreen start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1692,6 +1958,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, MakeUniqueScreen, Function | SmallTest |
         EXPECT_EQ(DMError::DM_ERROR_NULLPTR,
             screenSessionManagerProxy->MakeUniqueScreen(screenIds));
     }
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: MakeUniqueScreen end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: MakeUniqueScreen end";
 }
 
 /**
@@ -1701,6 +1969,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, MakeUniqueScreen, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetClient, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetClient start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetClient start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1714,6 +1984,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetClient, Function | SmallTest | Level1
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetClient end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetClient end";
 }
 
 /**
@@ -1723,6 +1995,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetClient, Function | SmallTest | Level1
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SwitchUser, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SwitchUser start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SwitchUser start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1735,6 +2009,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SwitchUser, Function | SmallTest | Level
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SwitchUser end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SwitchUser end";
 }
 
 /**
@@ -1744,6 +2020,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SwitchUser, Function | SmallTest | Level
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenProperty, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenProperty start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenProperty start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1757,6 +2035,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenProperty, Function | SmallTest 
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenProperty end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenProperty end";
 }
 
 /**
@@ -1766,6 +2046,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenProperty, Function | SmallTest 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayNode, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayNode start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayNode start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1779,6 +2061,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayNode, Function | SmallTest | L
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDisplayNode end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDisplayNode end";
 }
 
 /**
@@ -1788,6 +2072,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayNode, Function | SmallTest | L
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetCurvedCompressionArea, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetCurvedCompressionArea start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetCurvedCompressionArea start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1800,6 +2086,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetCurvedCompressionArea, Function | Sma
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetCurvedCompressionArea end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetCurvedCompressionArea end";
 }
 
 /**
@@ -1809,6 +2097,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetCurvedCompressionArea, Function | Sma
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyState, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenPrivacyState start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenPrivacyState start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1822,6 +2112,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyState, Function | SmallT
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenPrivacyState end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenPrivacyState end";
 }
 
 /**
@@ -1831,6 +2123,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPrivacyState, Function | SmallT
  */
 HWTEST_F(ScreenSessionManagerProxyTest, UpdateAvailableArea, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: UpdateAvailableArea start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: UpdateAvailableArea start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1849,6 +2143,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, UpdateAvailableArea, Function | SmallTes
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: UpdateAvailableArea end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: UpdateAvailableArea end";
 }
 
 /**
@@ -1858,6 +2154,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, UpdateAvailableArea, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenOffDelayTime, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenOffDelayTime start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenOffDelayTime start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1871,6 +2169,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenOffDelayTime, Function | SmallT
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenOffDelayTime end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenOffDelayTime end";
 }
 
 /**
@@ -1880,6 +2180,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenOffDelayTime, Function | SmallT
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetAvailableArea, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAvailableArea start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAvailableArea start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1898,6 +2200,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAvailableArea, Function | SmallTest |
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetAvailableArea end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetAvailableArea end";
 }
 
 /**
@@ -1907,6 +2211,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetAvailableArea, Function | SmallTest |
  */
 HWTEST_F(ScreenSessionManagerProxyTest, NotifyFoldToExpandCompletion, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: NotifyFoldToExpandCompletion start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: NotifyFoldToExpandCompletion start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1920,6 +2226,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyFoldToExpandCompletion, Function |
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: NotifyFoldToExpandCompletion end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: NotifyFoldToExpandCompletion end";
 }
 
 /**
@@ -1929,6 +2237,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, NotifyFoldToExpandCompletion, Function |
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetVirtualScreenFlag, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetVirtualScreenFlag start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetVirtualScreenFlag start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1942,6 +2252,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetVirtualScreenFlag, Function | SmallTe
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetVirtualScreenFlag end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetVirtualScreenFlag end";
 }
 
 /**
@@ -1951,6 +2263,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetVirtualScreenFlag, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenFlag, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualScreenFlag start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualScreenFlag start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1965,6 +2279,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenFlag, Function | SmallTe
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualScreenFlag end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualScreenFlag end";
 }
 
 /**
@@ -1974,6 +2290,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenFlag, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetDeviceScreenConfig, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDeviceScreenConfig start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDeviceScreenConfig start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -1986,6 +2304,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDeviceScreenConfig, Function | SmallT
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetDeviceScreenConfig end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetDeviceScreenConfig end";
 }
 
 /**
@@ -1995,6 +2315,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDeviceScreenConfig, Function | SmallT
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenRefreshRate, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualScreenRefreshRate start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualScreenRefreshRate start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -2009,6 +2331,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenRefreshRate, Function | 
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetVirtualScreenRefreshRate end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetVirtualScreenRefreshRate end";
 }
 
 /**
@@ -2018,6 +2342,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenRefreshRate, Function | 
  */
 HWTEST_F(ScreenSessionManagerProxyTest, ResetAllFreezeStatus, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: ResetAllFreezeStatus start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: ResetAllFreezeStatus start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -2030,6 +2356,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, ResetAllFreezeStatus, Function | SmallTe
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: ResetAllFreezeStatus end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: ResetAllFreezeStatus end";
 }
 
 /**
@@ -2039,6 +2367,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, ResetAllFreezeStatus, Function | SmallTe
  */
 HWTEST_F(ScreenSessionManagerProxyTest, UpdateDisplayHookInfo, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: UpdateDisplayHookInfo start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: UpdateDisplayHookInfo start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -2057,6 +2387,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, UpdateDisplayHookInfo, Function | SmallT
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: UpdateDisplayHookInfo end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: UpdateDisplayHookInfo end";
 }
 
 /**
@@ -2066,6 +2398,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, UpdateDisplayHookInfo, Function | SmallT
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetSupportedColorSpaces, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetSupportedColorSpaces start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetSupportedColorSpaces start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -2080,6 +2414,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetSupportedColorSpaces, Function | Smal
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetSupportedColorSpaces end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetSupportedColorSpaces end";
 }
 
 /**
@@ -2089,6 +2425,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetSupportedColorSpaces, Function | Smal
  */
 HWTEST_F(ScreenSessionManagerProxyTest, GetScreenColorSpace, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenColorSpace start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenColorSpace start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -2103,6 +2441,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenColorSpace, Function | SmallTes
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: GetScreenColorSpace end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: GetScreenColorSpace end";
 }
 
 /**
@@ -2112,6 +2452,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetScreenColorSpace, Function | SmallTes
  */
 HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorSpace, Function | SmallTest | Level1)
 {
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenColorSpace start";
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenColorSpace start");
     SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
     sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
     sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
@@ -2125,6 +2467,8 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorSpace, Function | SmallTes
     };
     func();
     EXPECT_EQ(resultValue, 1);
+    TLOGI(WmsLogTag::DMS, "ScreenSessionManagerProxyTest: SetScreenColorSpace end");
+    GTEST_LOG_(INFO) << "ScreenSessionManagerProxyTest: SetScreenColorSpace end";
 }
 
 /**
