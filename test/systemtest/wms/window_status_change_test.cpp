@@ -18,7 +18,7 @@
 #include "window_test_utils.h"
 
 using namespace testing;
-using namespace testing::est;
+using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
@@ -66,7 +66,7 @@ void WindowStatusChangeTest::TearDown()
 {
     while (!activeWindows_.empty())
     {
-        ASSERT_EQ(WMError::WE_OK, activeWindows_.back()->Destroy());
+        ASSERT_EQ(WMError::WM_OK, activeWindows_.back()->Destroy());
         activeWindows_.pop_back();
     }
 }
@@ -81,7 +81,7 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | L
 {
     windowInfo_.name = "Window1";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
-    WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
+    windowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& testWindow = Utils::CreateTestWindow(windowInfo_);
     if (testWindow == nullptr) {
         return;
@@ -100,7 +100,7 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus01, Function | MediumTest | L
     ASSERT_EQ(true, testWindow->GetImmersiveModeEnabledState());
     //maximize_method3:
     WindowStatus windowStatus;
-    ASSERT_EQ(MError::WM_OK, testWindow->GetWindowStatus(windowStatus));
+    ASSERT_EQ(WMError::WM_OK, testWindow->GetWindowStatus(windowStatus));
     ASSERT_EQ(WindowStatus::WINDOW_STATUS_MAXIMIZE, windowStatus);
 
     ASSERT_EQ(WMError::WM_OK, testWindow->Recover());
@@ -121,12 +121,12 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus02, Function | MediumTest | L
 {
     windowInfo_.name = "Window2";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
-    WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
+    windowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& testWindow = Utils::CreateTestWindow(windowInfo_);
     if (testWindow == nullptr) {
         return;
     }
-    activeWindow_.push_back(testWindow);
+    activeWindows_.push_back(testWindow);
 
     ASSERT_EQ(WMError::WM_OK, testWindow->Show());
     sleep(TEST_SLEEP_S);
@@ -154,24 +154,24 @@ HWTEST_F(WindowStatusChangeTest, ChangeWindowStatus03, Function | MediumTest | L
 {
     windowInfo_.name = "Window3.Main";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
-    WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
+    windowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& mainWindow = Utils::CreateTestWindow(windowInfo_);
     if (mainWindow == nullptr) {
         return;
     }
-    activeWindow_.push_back(mainWindow);
+    activeWindows_.push_back(mainWindow);
     ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
     sleep(TEST_SLEEP_S);
     ASSERT_EQ(WindowState::STATE_SHOWN, mainWindow->GetWindowState());
 
     windowInfo_.name = "Window3.sub";
     windowInfo_.type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
-    WindowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
+    windowInfo_.mode = WindowMode::WINDOW_MODE_FLOATING;
     const sptr<Window>& subWindow = Utils::CreateTestWindow(windowInfo_);
     if (subWindow == nullptr) {
         return;
     }
-    activeWindow_.push_back(subWindow);
+    activeWindows_.push_back(subWindow);
     ASSERT_EQ(WMError::WM_OK, subWindow->Show());
     sleep(TEST_SLEEP_S);
     ASSERT_EQ(WindowState::STATE_SHOWN, subWindow->GetWindowState());
