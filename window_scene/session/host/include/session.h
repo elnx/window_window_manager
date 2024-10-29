@@ -31,6 +31,7 @@
 #include "occupied_area_change_info.h"
 #include "window_visibility_info.h"
 #include "pattern_detach_callback_interface.h"
+#include "vsync_station.h"
 
 namespace OHOS::MMI {
 class PointerEvent;
@@ -47,6 +48,7 @@ namespace OHOS::Rosen {
 class RSSurfaceNode;
 class RSTransaction;
 class RSSyncTransactionController;
+class Session;
 using NotifySessionRectChangeFunc = std::function<void(const WSRect& rect,
     const SizeChangeReason reason, const DisplayId displayId)>;
 using NotifyPendingSessionActivationFunc = std::function<void(SessionInfo& info)>;
@@ -87,6 +89,7 @@ using NotifyFrameLayoutFinishFunc = std::function<void()>;
 using VisibilityChangedDetectFunc = std::function<void(const int32_t pid, const bool isVisible,
     const bool newIsVisible)>;
 using AcquireRotateAnimationConfigFunc = std::function<void(RotateAnimationConfig& config)>;
+using RequestVsyncFunc = std::function<void(std::shared_ptr<VsyncCallback>& callback)>;
 
 class ILifecycleListener {
 public:
@@ -195,6 +198,7 @@ public:
     void SetSessionInfoTime(const std::string& time);
     void SetSessionInfoAbilityInfo(const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
     void SetSessionInfoWant(const std::shared_ptr<AAFwk::Want>& want);
+    void SetSessionInfoProcessOptions(const std::shared_ptr<AAFwk::ProcessOptions>& processOptions);
     void ResetSessionInfoResultCode();
     void SetSessionInfoPersistentId(int32_t persistentId);
     void SetSessionInfoCallerPersistentId(int32_t callerPersistentId);
@@ -352,11 +356,11 @@ public:
     bool GetBlockingFocus() const;
     WSError SetFocusable(bool isFocusable);
     bool GetFocusable() const;
-    void SetFocusedOnShow(bool focusedOnShow);
+    void SetFocusedOnShow(bool focusedOnShow); // Used when creating ability
     bool IsFocusedOnShow() const;
-    WSError SetFocusableOnShow(bool isFocusableOnShow) override;
+    WSError SetFocusableOnShow(bool isFocusableOnShow); // Used when showing window
     bool IsFocusableOnShow() const;
-    virtual void SetSystemFocusable(bool systemFocusable);
+    virtual void SetSystemFocusable(bool systemFocusable); // Used by SCB
     bool GetSystemFocusable() const;
     bool CheckFocusable() const;
     bool IsFocused() const;
@@ -428,7 +432,6 @@ public:
     void NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits);
     void HandlePointDownDialog();
     bool CheckDialogOnForeground();
-    void ResetSnapshot();
     std::shared_ptr<Media::PixelMap> GetSnapshotPixelMap(const float oriScale = 1.0f, const float newScale = 1.0f);
     virtual std::vector<Rect> GetTouchHotAreas() const
     {
@@ -486,10 +489,7 @@ public:
     std::string GetWindowDetectTaskName() const;
     void RemoveWindowDetectTask();
     WSError SwitchFreeMultiWindow(bool enable);
-    virtual int32_t GetCustomDecorHeight()
-    {
-        return 0;
-    };
+
     virtual bool CheckGetAvoidAreaAvailable(AvoidAreaType type) { return true; }
 
     virtual bool IsVisibleForeground() const;
@@ -498,6 +498,7 @@ public:
     void SetMainSessionUIStateDirty(bool dirty);
     bool GetUIStateDirty() const;
     void ResetDirtyFlags();
+    void ResetDragDirtyFlags();
     static bool IsScbCoreEnabled();
     static void SetScbCoreEnabled(bool enabled);
     bool IsVisible() const;
@@ -564,6 +565,7 @@ protected:
     SessionInfo sessionInfo_;
     std::recursive_mutex sessionInfoMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
+    mutable std::mutex snapshotMutex_;
     std::shared_ptr<Media::PixelMap> snapshot_;
     sptr<ISessionStage> sessionStage_;
     std::mutex lifeCycleTaskQueueMutex_;
@@ -623,6 +625,8 @@ protected:
      * Window Rotate Animation
      */
     AcquireRotateAnimationConfigFunc acquireRotateAnimationConfigFunc_;
+
+    RequestVsyncFunc requestNextVsyncFunc_;
 
     SystemSessionConfig systemConfig_;
     bool needSnapshot_ = false;
@@ -691,6 +695,8 @@ private:
     void InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& property);
     void InitSystemSessionDragEnable(const sptr<WindowSessionProperty>& property);
 
+    void UpdateGravityWhenUpdateWindowMode(WindowMode mode);
+
     template<typename T1, typename T2, typename Ret>
     using EnableIfSame = typename std::enable_if<std::is_same_v<T1, T2>, Ret>::type;
     template<typename T>
@@ -722,7 +728,7 @@ private:
     mutable std::shared_mutex uiLostFocusMutex_;
     bool focusedOnShow_ = true;
     std::atomic_bool systemFocusable_ = true;
-    std::atomic_bool focusableOnShow_ = true; // if false, ignore request focus when session onAttach
+    bool focusableOnShow_ = true; // if false, ignore request focus when session onAttach
 
     bool showRecent_ = false;
     bool bufferAvailable_ = false;

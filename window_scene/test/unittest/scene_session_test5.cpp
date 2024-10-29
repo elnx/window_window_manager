@@ -363,6 +363,33 @@ HWTEST_F(SceneSessionTest5, TransferPointerEvent01, Function | SmallTest | Level
     session->ClearDialogVector();
 }
 
+
+/**
+ * @tc.name: SetSurfaceBounds01
+ * @tc.desc: SetSurfaceBounds function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, SetSurfaceBounds01, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSurfaceBounds01";
+    info.bundleName_ = "SetSurfaceBounds01";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_FLOAT);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    session->surfaceNode_ = surfaceNode;
+    WSRect preRect = { 20, 20, 800, 800 };
+    WSRect rect = { 30, 30, 900, 900 };
+    session->SetSessionRect(preRect);
+
+    session->property_->SetDragEnabled(true);
+    session->SetSurfaceBounds(rect);
+    session->property_->SetDragEnabled(false);
+    session->SetSurfaceBounds(rect);
+    EXPECT_EQ(preRect, session->GetSessionRect());
+}
+
 /**
  * @tc.name: OnLayoutFullScreenChange
  * @tc.desc: OnLayoutFullScreenChange function
@@ -478,6 +505,43 @@ HWTEST_F(SceneSessionTest5, SetSessionRectChangeCallback02, Function | SmallTest
 }
 
 /**
+ * @tc.name: SetSessionRectChangeCallback03
+ * @tc.desc: SetSessionRectChangeCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, SetSessionRectChangeCallback03, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSessionRectChangeCallback03";
+    info.bundleName_ = "SetSessionRectChangeCallback03";
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session->SetSessionProperty(property);
+    WSRect rec = { 1, 1, 1, 1 };
+    NotifySessionRectChangeFunc func = [](const WSRect& rect, const SizeChangeReason reason, DisplayId displayId) {
+        return;
+    };
+    session->SetSessionRequestRect(rec);
+    session->SetSessionRectChangeCallback(nullptr);
+
+    rec.width_ = 0;
+    session->SetSessionRequestRect(rec);
+    session->SetSessionRectChangeCallback(nullptr);
+
+    rec.height_ = 0;
+    rec.width_ = 1;
+    session->SetSessionRequestRect(rec);
+    session->SetSessionRectChangeCallback(nullptr);
+
+    rec.height_ = 0;
+    rec.width_ = 0;
+    session->SetSessionRequestRect(rec);
+    session->SetSessionRectChangeCallback(nullptr);
+    EXPECT_EQ(WindowType::APP_MAIN_WINDOW_BASE, session->GetWindowType());
+}
+
+/**
  * @tc.name: NotifyClientToUpdateRect
  * @tc.desc: NotifyClientToUpdateRect function01
  * @tc.type: FUNC
@@ -563,6 +627,47 @@ HWTEST_F(SceneSessionTest5, CheckAspectRatioValid, Function | SmallTest | Level2
     session->SetSessionProperty(property);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, session->SetAspectRatio(0.1f));
     EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, session->SetAspectRatio(10.0f));
+}
+
+/**
+ * @tc.name: CheckAspectRatioValid02
+ * @tc.desc: CheckAspectRatioValid
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, CheckAspectRatioValid02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "CheckAspectRatioValid02";
+    info.bundleName_ = "CheckAspectRatioValid02";
+    info.isSystem_ = false;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->SetSessionProperty(property);
+
+    WindowLimits windowLimits;
+    ASSERT_NE(sceneSession->GetSessionProperty(), nullptr);
+    sceneSession->GetSessionProperty()->SetWindowLimits(windowLimits);
+
+    SystemSessionConfig systemConfig;
+    systemConfig.isSystemDecorEnable_ = false;
+    sceneSession->SetSystemConfig(systemConfig);
+    EXPECT_EQ(false, sceneSession->IsDecorEnable());
+
+    windowLimits.minWidth_ = 0;
+    windowLimits.minHeight_ = 0;
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(0.0f));
+
+    windowLimits.minWidth_ = 1;
+    windowLimits.minHeight_ = 2;
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(0.0f));
+
+    windowLimits.minWidth_ = 2;
+    windowLimits.minHeight_ = 1;
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(0.0f));
+
+    windowLimits.minWidth_ = 1;
+    windowLimits.minHeight_ = 2;
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(1.0f));
 }
 
 /**
@@ -1032,7 +1137,22 @@ HWTEST_F(SceneSessionTest5, SetSystemWindowEnableDrag, Function | SmallTest | Le
     info.bundleName_ = "SetSystemWindowEnableDrag";
     info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_DESKTOP);
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    auto ret = session->SetSystemWindowEnableDrag(true);
+    auto ret = session->SetWindowEnableDragBySystem(true);
+    EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: SetWindowEnableDragBySystem
+ * @tc.desc: SetWindowEnableDragBySystem function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, SetWindowEnableDragBySystem, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetWindowEnableDrag";
+    info.bundleName_ = "SetWindowEnableDrag";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto ret = session->SetWindowEnableDragBySystem(true);
     EXPECT_EQ(WMError::WM_OK, ret);
 }
 
@@ -1405,6 +1525,33 @@ HWTEST_F(SceneSessionTest5, UpdateClientRect01, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: ResetSizeChangeReasonIfDirty
+ * @tc.desc: ResetSizeChangeReasonIfDirty
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, ResetSizeChangeReasonIfDirty, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "ResetSizeChangeReasonIfDirty";
+    info.bundleName_ = "ResetSizeChangeReasonIfDirty";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    session->UpdateSizeChangeReason(SizeChangeReason::DRAG);
+    session->ResetDirtyFlags();
+    session->ResetSizeChangeReasonIfDirty();
+    EXPECT_EQ(session->GetSizeChangeReason(), SizeChangeReason::DRAG);
+
+    session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    session->ResetSizeChangeReasonIfDirty();
+    EXPECT_EQ(session->GetSizeChangeReason(), SizeChangeReason::DRAG);
+
+    session->UpdateSizeChangeReason(SizeChangeReason::MOVE);
+    session->ResetSizeChangeReasonIfDirty();
+    EXPECT_EQ(session->GetSizeChangeReason(), SizeChangeReason::UNDEFINED);
+}
+
+/**
  * @tc.name: UpdateRect01
  * @tc.desc: UpdateRect
  * @tc.type: FUNC
@@ -1470,8 +1617,34 @@ HWTEST_F(SceneSessionTest5, SetNotifyVisibleChangeFunc, Function | SmallTest | L
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
 
-    session->SetNotifyVisibleChangeFunc([](int32_t persistentId){});
+    session->SetNotifyVisibleChangeFunc([](int32_t persistentId) {});
     EXPECT_NE(session->notifyVisibleChangeFunc_, nullptr);
+}
+/**
+ * @tc.name: SetRequestNextVsyncFunc
+ * @tc.desc: SetRequestNextVsyncFunc01 Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, SetRequestNextVsyncFunc01, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test1";
+    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(session, nullptr);
+
+    RequestVsyncFunc requestVsyncFunc;
+    session->SetRequestNextVsyncFunc(requestVsyncFunc);
+    ASSERT_EQ(nullptr, session->requestNextVsyncFunc_);
+
+    RequestVsyncFunc requestVsyncFunc1 = [](std::shared_ptr<VsyncCallback>& callback) {
+        SessionInfo info1;
+        info1.abilityName_ = "test2";
+        info1.bundleName_ = "test2";
+    };
+    session->SetRequestNextVsyncFunc(requestVsyncFunc1);
+    EXPECT_NE(session->notifyVisibleChangeFunc_, nullptr);
+    ASSERT_NE(nullptr, session->requestNextVsyncFunc_);
 }
 }
 }

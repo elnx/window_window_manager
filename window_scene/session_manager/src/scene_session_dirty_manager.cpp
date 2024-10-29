@@ -338,6 +338,11 @@ static void AddCallingPidMapItem(const sptr<SceneSession>& session,
     auto sessionCallingPid = session->GetCallingPid();
     auto iter = callingPidMap.find(sessionCallingPid);
     if (iter == callingPidMap.end()) {
+        SubWindowModalType modalType = session->GetSubWindowModalType();
+        if (modalType == SubWindowModalType::TYPE_DIALOG ||
+            modalType == SubWindowModalType::TYPE_WINDOW_MODALITY) {
+            return;
+        }
         callingPidMap.emplace(std::make_pair(sessionCallingPid, session));
         UpdateCallingPidMapItem(session, callingPidMap);
         TLOGD(WmsLogTag::WMS_DIALOG,
@@ -387,6 +392,7 @@ std::map<int32_t, sptr<SceneSession>> SceneSessionDirtyManager::GetDialogSession
         if (modalType == SubWindowModalType::TYPE_DIALOG ||
             modalType == SubWindowModalType::TYPE_WINDOW_MODALITY) {
             AddDialogSessionMapItem(session, dialogMap);
+            AddCallingPidMapItem(session, callingPidMap);
         } else if (modalType == SubWindowModalType::TYPE_APPLICATION_MODALITY) {
             AddDialogSessionMapItem(session, dialogMap);
             hasModalApplication = true;
@@ -673,11 +679,11 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     WindowType windowType = windowSessionProperty->GetWindowType();
     bool isMainWindow = Rosen::WindowHelper::IsMainWindow(windowType);
     bool isDecorDialog = Rosen::WindowHelper::IsDialogWindow(windowType) && windowSessionProperty->IsDecorEnable();
+    bool isNoDialogAndDragEnabledSystemWindow = Rosen::WindowHelper::IsSystemWindow(windowType) &&
+        !(Rosen::WindowHelper::IsDialogWindow(windowType)) && windowSessionProperty->GetDragEnabled();
     bool isDecorSubWindow = WindowHelper::IsSubWindow(windowType) && windowSessionProperty->IsDecorEnable();
-    bool isNoDialogSystemWindow = Rosen::WindowHelper::IsSystemWindow(windowType) &&
-        !(Rosen::WindowHelper::IsDialogWindow(windowType));
     if ((windowMode == Rosen::WindowMode::WINDOW_MODE_FLOATING &&
-        (isMainWindow || isDecorDialog || isDecorSubWindow || isNoDialogSystemWindow) &&
+        (isMainWindow || isDecorDialog || isDecorSubWindow || isNoDialogAndDragEnabledSystemWindow) &&
         maxMode != Rosen::MaximizeMode::MODE_AVOID_SYSTEM_BAR) ||
         (sceneSession->GetSessionInfo().isSetPointerAreas_)) {
             UpdatePointerAreas(sceneSession, pointerChangeAreas);
