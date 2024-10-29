@@ -587,11 +587,11 @@ HWTEST_F(SceneSessionManagerTest10, NotifyVisibleChange, Function | SmallTest | 
 }
 
 /**
- * @tc.name: IsInSecondaryScreen
- * @tc.desc: test IsInSecondaryScreen
+ * @tc.name: IsInDefaultScreen
+ * @tc.desc: test IsInDefaultScreen
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest10, IsInSecondaryScreen, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest10, IsInDefaultScreen, Function | SmallTest | Level3)
 {
     SessionInfo info;
     info.abilityName_ = "test";
@@ -603,12 +603,12 @@ HWTEST_F(SceneSessionManagerTest10, IsInSecondaryScreen, Function | SmallTest | 
     DisplayId displayId = ScreenSessionManagerClient::GetInstance().GetDefaultScreenId();
     property->SetDisplayId(displayId);
     sceneSession->SetSessionProperty(property);
-    ASSERT_EQ(ssm_->IsInSecondaryScreen(sceneSession), false);
+    ASSERT_EQ(ssm_->IsInDefaultScreen(sceneSession), true);
 
     displayId = 5;
     property->SetDisplayId(displayId);
     sceneSession->SetSessionProperty(property);
-    ASSERT_EQ(ssm_->IsInSecondaryScreen(sceneSession), true);
+    ASSERT_EQ(ssm_->IsInDefaultScreen(sceneSession), false);
 }
 }  // namespace
 }
