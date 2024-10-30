@@ -214,11 +214,16 @@ void RootScene::SetUiDvsyncSwitch(bool dvsyncSwitch)
 
 WMError RootScene::GetSessionRectByType(AvoidAreaType type, WSRect& rect)
 {
-    if (getSessionRectCallback_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "getSessionRectCallback is nullptr");
+    return WMError::WM_OK;
+}
+
+WMError RootScene::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea)
+{
+    if (getAvoidAreaCallback_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "getAvoidAreaCallback is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
-    rect = getSessionRectCallback_(type);
+    avoidArea = getAvoidAreaCallback_(type);
     return WMError::WM_OK;
 }
 } // namespace Rosen

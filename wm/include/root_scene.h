@@ -35,7 +35,7 @@ class UIContent;
 
 namespace OHOS {
 namespace Rosen {
-using GetSessionRectCallback = std::function<WSRect(AvoidAreaType)>;
+using GetAvoidAreaCallback = std::function<AvoidArea(AvoidAreaType)>;
 
 class RootScene : public Window {
 public:
@@ -57,9 +57,9 @@ public:
         const std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)>& callback);
     void SetFrameLayoutFinishCallback(std::function<void()>&& callback);
 
-    void SetGetSessionRectCallback(GetSessionRectCallback&& callback)
+    void SetGetAvoidAreaCallback(GetAvoidAreaCallback&& callback)
     {
-        getSessionRectCallback_ = std::move(callback);
+        getAvoidAreaCallback_ = std::move(callback);
     }
 
     void SetDisplayDensity(float density)
@@ -102,6 +102,7 @@ public:
     void SetUiDvsyncSwitch(bool dvsyncSwitch) override;
 
     WMError GetSessionRectByType(AvoidAreaType type, WSRect& rect);
+    WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea) override;
 
     static sptr<RootScene> staticRootScene_;
 
@@ -120,7 +121,7 @@ private:
     std::function<void()> frameLayoutFinishCb_ = nullptr;
     std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
 
-    GetSessionRectCallback getSessionRectCallback_ = nullptr;
+    GetAvoidAreaCallback getAvoidAreaCallback_ = nullptr;
 };
 } // namespace Rosen
 } // namespace OHOS

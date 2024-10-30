@@ -1190,38 +1190,33 @@ sptr<RootSceneSession> SceneSessionManager::GetRootSceneSession()
     return taskScheduler_->PostSyncTask(task, "GetRootSceneSession");
 }
 
-WSRect SceneSessionManager::GetRootSessionAvoidSessionRect(AvoidAreaType type)
+AvoidArea SceneSessionManager::GetRootSessionAvoidArea(AvoidAreaType type)
 {
-    sptr<RootSceneSession> rootSession = GetRootSceneSession();
-    if (rootSession == nullptr || rootSession->GetSessionProperty() == nullptr) {
-        return {};
-    }
-    DisplayId displayId = rootSession->GetSessionProperty()->GetDisplayId();
-    std::vector<sptr<SceneSession>> sessionVector;
-    switch (type) {
-        case AvoidAreaType::TYPE_SYSTEM: {
-            sessionVector = GetSceneSessionVectorByType(WindowType::WINDOW_TYPE_STATUS_BAR, displayId);
-            break;
-        }
-        case AvoidAreaType::TYPE_KEYBOARD: {
-            sessionVector = GetSceneSessionVectorByType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL, displayId);
-            break;
-        }
-        default: {
-            TLOGD(WmsLogTag::WMS_IMMS, "unsupported type %{public}u", type);
+    auto task = [this, type]() -> AvoidArea {
+        sptr<RootSceneSession> rootSession = GetRootSceneSession();
+        if (rootSession == nullptr || rootSession->GetSessionProperty() == nullptr) {
             return {};
         }
-    }
-
-    for (auto& session : sessionVector) {
-        if (!session->IsVisible()) {
-            continue;
-        }
-        const WSRect rect = session->GetSessionRect();
-        TLOGI(WmsLogTag::WMS_IMMS, "type: %{public}u, rect: %{public}s", type, rect.ToString().c_str());
-        return rect;
-    }
-    return {};
+        DisplayId displayId = rootSession->GetSessionProperty()->GetDisplayId();
+        std::vector<sptr<SceneSession>> sessionVector;
+        AvoidArea avoidArea = {};
+        switch (type) {
+            case AvoidAreaType::TYPE_SYSTEM: {
+                sessionVector = GetSceneSessionVectorByType(WindowType::WINDOW_TYPE_STATUS_BAR, displayId);
+                for (auto session : sessionVector) {
+                    avoidArea.topRect_ = SessionHelper::TransferToRect(session->GetSessionRect());
+                }
+                TLOGNI(WmsLogTag::WMS_IMMS, "type: %{public}u, avoidArea: %{public}s",
+                    type, avoidArea.ToString().c_str());
+                break;
+            }
+            default: {
+                TLOGNI(WmsLogTag::WMS_IMMS, "unsupported type %{public}u", type);
+            }
+        };
+        return avoidArea;
+    };
+    return taskScheduler_->PostSyncTask(task, "GetRootSessionAvoidArea");
 }
 
 sptr<SceneSession> SceneSessionManager::GetSceneSession(int32_t persistentId)
