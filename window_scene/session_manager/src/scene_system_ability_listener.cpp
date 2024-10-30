@@ -24,6 +24,11 @@
 
 namespace OHOS {
 namespace Rosen {
+void SceneSystemAbilityListener::ReportDataAdapter(uint32_t resType, int64_t value,
+    const std::unordered_map<std::string, std::string>& mapPayload)
+{
+    OHOS::ResourceSchedule::ResSchedClient::GetInstance().ReportData(resType, value, mapPayload);
+}
 void SceneSystemAbilityListener::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
 #ifdef RES_SCHED_ENABLE
@@ -35,7 +40,7 @@ void SceneSystemAbilityListener::OnAddSystemAbility(int32_t systemAbilityId, con
             { "bundleName", info_.scbBundleName_ },
         };
         uint32_t type = OHOS::ResourceSchedule::ResType::RES_TYPE_REPORT_SCENE_BOARD;
-        OHOS::ResourceSchedule::ResSchedClient::GetInstance().ReportData(type, 0, payload);
+        ReportDataAdapter(type, 0, payload);
         constexpr int32_t userInteraction = 2;
         payload = {
             { "pid", info_.scbPid_ },
@@ -47,7 +52,7 @@ void SceneSystemAbilityListener::OnAddSystemAbility(int32_t systemAbilityId, con
             { "threadName", info_.ssmThreadName_ }
         };
         type = ResourceSchedule::ResType::RES_TYPE_KEY_PERF_SCENE;
-        OHOS::ResourceSchedule::ResSchedClient::GetInstance().ReportData(type, userInteraction, payload);
+        ReportDataAdapter(type, userInteraction, payload);
         TLOGI(WmsLogTag::WMS_MAIN, "set RES_TYPE_KEY_PERF_SCENE success");
     }
 #endif
