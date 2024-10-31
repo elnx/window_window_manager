@@ -417,8 +417,8 @@ int SessionStub::HandleSessionEvent(MessageParcel& data, MessageParcel& reply)
 
 int SessionStub::HandleSystemSessionEvent(MessageParcel& data, MessageParcel& reply)
 {
-    uint32_t eventId = data.ReadUint32();
-    WLOGFD("HandleSystemSessionEvent eventId: %{public}d", eventId);
+    int32_t eventId = data.ReadInt32();
+    WLOGFD("eventId: %{public}d", eventId);
     WSError errCode = OnSystemSessionEvent(static_cast<SessionEvent>(eventId));
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
