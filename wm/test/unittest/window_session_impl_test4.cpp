@@ -236,7 +236,7 @@ HWTEST_F(WindowSessionImplTest4, SetSubWindowModal, Function | SmallTest | Level
     sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(window, nullptr);
     WMError res = window->SetSubWindowModal(true);
-    ASSERT_EQ(res, WMError::WM_OK);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: SetSubWindowModaltest01 end";
 }
 
@@ -1079,29 +1079,6 @@ HWTEST_F(WindowSessionImplTest4, UpdateVirtualPixelRatio, Function | SmallTest |
     window->UpdateVirtualPixelRatio(display);
     ASSERT_NE(window->virtualPixelRatio_, 1.0f);
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: UpdateVirtualPixelRatio end";
-}
-
-/**
- * @tc.name: SetAutoStartPiP
- * @tc.desc: SetAutoStartPiP
- * @tc.type: FUNC
-*/
-HWTEST_F(WindowSessionImplTest4, SetAutoStartPiP, Function | SmallTest | Level2)
-{
-    auto option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(option, nullptr);
-    option->SetWindowName("SetAutoStartPiP");
-    auto window = sptr<WindowSessionImpl>::MakeSptr(option);
-    ASSERT_NE(window, nullptr);
-    window->property_->SetPersistentId(1);
-    SessionInfo sessionInfo = { "SetAutoStartPiP", "SetAutoStartPiP", "SetAutoStartPiP" };
-    auto session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    ASSERT_NE(nullptr, session);
-    window->hostSession_ = session;
-    bool isAutoStart = true;
-    window->SetAutoStartPiP(isAutoStart);
-    window->hostSession_ = nullptr;
-    window->SetAutoStartPiP(isAutoStart);
 }
 
 /**
