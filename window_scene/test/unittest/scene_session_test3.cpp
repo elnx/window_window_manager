@@ -270,11 +270,28 @@ HWTEST_F(SceneSessionTest3, BindDialogSessionTarget1, Function | SmallTest | Lev
     result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 
-    sceneSession2->sessionChangeCallback_ = new (std::nothrow) MainSession::SessionChangeCallback();
-    EXPECT_NE(sceneSession2->sessionChangeCallback_, nullptr);
-    sceneSession2->sessionChangeCallback_->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
-    result = sceneSession->BindDialogSessionTarget(sceneSession2);
+    sceneSession1->sessionChangeCallback_ = new (std::nothrow) MainSession::SessionChangeCallback();
+    EXPECT_NE(sceneSession1->sessionChangeCallback_, nullptr);
+    sceneSession1->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
+    result = scensession->BindDialogSessionTarget(sceneSession1);
     ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: RegisterBindDialogSessionCallback1
+ * @tc.desc: test RegisterBindDialogSessionCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, RegisterBindDialogSessionCallback1, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "RegisterBindDialogSessionCallback1";
+    info.bundleName_ = "RegisterBindDialogSessionCallback1";
+    sptr<SceneSession> sceneSession = new SceneSession(info, nullptr);
+    sceneSession->onBindDialogTarget_ = nullptr;
+    NotifyBindDialogSessionFunc func = [](const sptr<SceneSession>& sceneSession) {};
+    sceneSession->RegisterBindDialogSessionCallback(std::move(func));
+    ASSERT_NE(sceneSession->onBindDialogTarget_, nullptr);
 }
 
 /**
