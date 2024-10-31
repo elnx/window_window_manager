@@ -216,7 +216,7 @@ HWTEST_F(WindowMultiAbilityTest, MultiAbilityWindow2, Function | MediumTest | Le
  */
 HWTEST_F(WindowMultiAbilityTest, MultiAbilityWindow03, Function | MediumTest | Level3)
 {
-sptr<WindowScene> scene1 = Utils::CreateWindowScene();
+    sptr<WindowScene> scene1 = Utils::CreateWindowScene();
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(WMError::WM_OK, scene1->GoForeground());
     } else {
