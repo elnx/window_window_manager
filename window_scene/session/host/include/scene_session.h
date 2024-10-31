@@ -775,6 +775,7 @@ private:
      * Window Animation
      */
     NotifyIsCustomAnimationPlayingCallback onIsCustomAnimationPlaying_;
+    
     /**
      * Window Immersive
      */
