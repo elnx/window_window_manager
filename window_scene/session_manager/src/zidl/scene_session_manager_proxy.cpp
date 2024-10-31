@@ -21,6 +21,7 @@
 #include <ui/rs_surface_node.h>
 
 #include "marshalling_helper.h"
+#include "permission.h"
 #include "window_manager.h"
 #include "window_manager_hilog.h"
 
@@ -1847,6 +1848,26 @@ WMError SceneSessionManagerProxy::GetCallingWindowRect(int32_t persistentId, Rec
         rect.height_ = reply.ReadUint32();
     }
     return ret;
+}
+
+WMError SceneSessionManagerProxy::MinimizeAllAppWindows(DisplayId displayId)
+{
+    if (!Permission::IsSystemCallingOrStartByHdcd(true)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Not system app, no right, displayId %{public}" PRIu64, displayId);
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
+    TLOGE(WmsLogTag::WMS_LIFE, "Not support minimize, displayId %{public}" PRIu64, displayId);
+    return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+}
+
+WMError SceneSessionManagerProxy::ToggleShownStateForAllAppWindows()
+{
+    if (!Permission::IsSystemCallingOrStartByHdcd(true)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Not system app, no right");
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
+    TLOGE(WmsLogTag::WMS_LIFE, "Not support call toggleShownState");
+    return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
 }
 
 WMError SceneSessionManagerProxy::GetWindowModeType(WindowModeType& windowModeType)
