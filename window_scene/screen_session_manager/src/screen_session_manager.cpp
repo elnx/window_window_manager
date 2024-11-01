@@ -3289,7 +3289,7 @@ DMError ScreenSessionManager::MakeMirror(ScreenId mainScreenId, ScreenId mirrorS
 {
     std::vector<ScreenId> screenIds;
     screenIds.emplace_back(mirrorScreenId);
-    return DoMakeMirror(mainScreenId, mirrorScreenIds, mainScreenRegion, screenGroupId);
+    return DoMakeMirror(mainScreenId, screenIds, mainScreenRegion, screenGroupId);
 }
 
 void ScreenSessionManager::RegisterCastObserver(std::vector<ScreenId>& mirrorScreenIds)
@@ -4023,7 +4023,7 @@ void ScreenSessionManager::ChangeScreenGroup(sptr<ScreenSessionGroup> group, con
             }
             //镜像模式且镜像区域变化，需要重新创建镜像
             TLOGI(WmsLogTag::DMS, "Screen: %{public}" PRIu64", apply new region, x:%{public}d y:%{public}d w:%{public}u h:%{public}u",
-                screeId, mainScreenRegion.posX_, mainScreenRegion.posY_, mainScreenRegion.width_, mainScreenRegion.height_);
+                screenId, mainScreenRegion.posX_, mainScreenRegion.posY_, mainScreenRegion.width_, mainScreenRegion.height_);
         }
         if (CheckScreenInScreenGroup(screen)) {
             NotifyDisplayDestroy(screenId);
@@ -4033,14 +4033,14 @@ void ScreenSessionManager::ChangeScreenGroup(sptr<ScreenSessionGroup> group, con
         removeChildResMap[screenId] = originGroup != nullptr;
         addScreens.emplace_back(screenId);
         if (combination == ScreenCombination::SCREEN_MIRROR) {
-            auto mirrorScreenId = group.mirrorScreenId_;
+            auto mirrorScreenId = group->mirrorScreenId_;
             ScreenId rsScreenId = SCREEN_ID_INVALID;
             if (!ConvertScreenIdToRsScreenId(screenId, rsScreenId)) {
                 TLOGE(WmsLogTag::DMS, "Screen: %{public}" PRIu64" convert to rs id failed", mirrorScreenId);
             } else {
                 screen->SetMirrorScreenRegion(rsScreenId, mainScreenRegion);
                 TLOGI(WmsLogTag::DMS, "Screen: %{public}" PRIu64" mirror to %{public}" PRIu64" with region, x:%{public}d y:%{public}d w:%{public}u h:%{public}u",
-                    screeId, mirrorScreenId, mainScreenRegion.posX_, mainScreenRegion.posY_, mainScreenRegion.width_, mainScreenRegion.height_);
+                    screenId, mirrorScreenId, mainScreenRegion.posX_, mainScreenRegion.posY_, mainScreenRegion.width_, mainScreenRegion.height_);
             }
         }
     }

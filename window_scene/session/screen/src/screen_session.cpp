@@ -225,8 +225,8 @@ std::pair<ScreenId, DMRect> ScreenSession::GetMirrorScreenRegion()
 
 void ScreenSession::EnableMirrorScreenRegion()
 {
-    auto mainScreenRsId = mirrorScreenInfo_.first;
-    auto& rect = mirrorScreenInfo_.second;
+    auto mainScreenRsId = mirrorScreenRegion_.first;
+    auto& rect = mirrorScreenRegion_.second;
     if (mainScreenRsId == INVALID_SCREEN_ID || rect == DMRect::NONE())
     {
         return;
