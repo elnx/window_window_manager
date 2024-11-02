@@ -228,7 +228,10 @@ void WindowSceneSessionImpl::AddSubWindowMapForExtensionWindow()
     // update subWindowSessionMap_
     auto extensionWindow = FindExtensionWindowWithContext();
     if (extensionWindow != nullptr) {
-        subWindowSessionMap_[extensionWindow->GetPersistentId()].push_back(this);
+        {
+            std::lock_guard<std::recursive_mutex> lock(subWindowSessionMutex_);
+            subWindowSessionMap_[extensionWindow->GetPersistentId()].push_back(this);
+        }
     } else {
         TLOGE(WmsLogTag::WMS_SUB, "name: %{public}s not found parent extension window",
             property_->GetWindowName().c_str());
@@ -303,6 +306,10 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
         SingletonContainer::Get<WindowAdapter>().CreateAndConnectSpecificSession(iSessionStage, eventChannel,
             surfaceNode_, property_, persistentId, session, windowSystemConfig_, token);
         // update subWindowSessionMap_
+        {
+            std::lock_guard<std::recursive_mutex> lock(subWindowSessionMutex_);
+            subWindowSessionMap_[extensionWindow->GetPersistentId()].push_back(this);
+        }
         subWindowSessionMap_[parentSession->GetPersistentId()].push_back(this);
     } else if (isUiExtSubWindow || isUiExtSubWindowToast) {
         property_->SetParentPersistentId(property_->GetParentId());
@@ -2494,11 +2501,14 @@ void WindowSceneSessionImpl::UpdateConfiguration(const std::shared_ptr<AppExecFw
         uiContent->UpdateConfiguration(configuration);
     }
     UpdateDefaultStatusBarColor();
-    if (subWindowSessionMap_.count(GetPersistentId()) == 0) {
-        return;
-    }
-    for (auto& subWindowSession : subWindowSessionMap_.at(GetPersistentId())) {
-        subWindowSession->UpdateConfiguration(configuration);
+    {
+        std::lock_guard<std::recursive_mutex> lock(subWindowSessionMutex_);
+        if (subWindowSessionMap_.count(GetPersistentId()) == 0) {
+            return;
+        }
+        for (auto& subWindowSession : subWindowSessionMap_.at(GetPersistentId())) {
+            subWindowSession->UpdateConfiguration(configuration);
+        }
     }
 }
 
