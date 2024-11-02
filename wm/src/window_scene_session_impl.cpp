@@ -308,9 +308,8 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
         // update subWindowSessionMap_
         {
             std::lock_guard<std::recursive_mutex> lock(subWindowSessionMutex_);
-            subWindowSessionMap_[extensionWindow->GetPersistentId()].push_back(this);
+            subWindowSessionMap_[parentSession->GetPersistentId()].push_back(this);
         }
-        subWindowSessionMap_[parentSession->GetPersistentId()].push_back(this);
     } else if (isUiExtSubWindow || isUiExtSubWindowToast) {
         property_->SetParentPersistentId(property_->GetParentId());
         property_->SetIsUIExtensionAbilityProcess(isUIExtensionAbilityProcess_);
