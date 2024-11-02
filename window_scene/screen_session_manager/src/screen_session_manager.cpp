@@ -105,6 +105,7 @@ constexpr uint32_t NUMBER_OF_PHYSICAL_SCREEN = 2;
 constexpr bool ADD_VOTE = true;
 constexpr bool REMOVE_VOTE = false;
 constexpr uint32_t OLED_60_HZ = 60;
+constexpr uint32_t EXTEND_DPI_PARAM = 160;
 
 const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotate_policy", 0);
 constexpr int32_t FOLDABLE_DEVICE { 2 };
@@ -1508,6 +1509,7 @@ void ScreenSessionManager::InitExtendScreenDensity(sptr<ScreenSession> session, 
     }
     float extendDensity = CalcDefaultExtendScreenDensity(property);
     TLOGI(WmsLogTag::DMS, "extendDensity = %{public}f", extendDensity);
+    extendDefaultDpi_ = static_cast<uint32_t>(extendDensity * EXTEND_DPI_PARAM);
     session->SetVirtualPixelRatio(extendDensity);
     session->SetDefaultDensity(extendDensity);
     session->SetDensityInCurResolution(extendDensity);
@@ -2352,7 +2354,11 @@ void ScreenSessionManager::SetDpiFromSettingData(bool isInternal)
     }
     if (!ret) {
         TLOGW(WmsLogTag::DMS, "get setting dpi failed,use default dpi");
-        settingDpi = defaultDpi;
+        if (isInternal) {
+            settingDpi = defaultDpi;
+        } else {
+            settingDpi = extendDefaultDpi_;
+        }
     } else {
         TLOGI(WmsLogTag::DMS, "get setting dpi success,settingDpi: %{public}u", settingDpi);
     }
