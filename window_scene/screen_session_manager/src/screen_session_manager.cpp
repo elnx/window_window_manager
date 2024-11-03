@@ -102,6 +102,7 @@ constexpr uint32_t SCREEN_MAIN_IN_DATA = 0;
 constexpr uint32_t SCREEN_MIRROR_IN_DATA = 1;
 constexpr uint32_t SCREEN_EXTEND_IN_DATA = 2;
 constexpr uint32_t NUMBER_OF_PHYSICAL_SCREEN = 2;
+constexpr uint32_t HALF_SCREEN_PARAM = 2;
 constexpr bool ADD_VOTE = true;
 constexpr bool REMOVE_VOTE = false;
 constexpr uint32_t OLED_60_HZ = 60;
@@ -1451,6 +1452,9 @@ sptr<ScreenSession> ScreenSessionManager::GetScreenSessionInner(ScreenId screenI
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     screenSession->SetIsInternal(true);
     screenSession->SetIsCurrentInUse(true);
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        InitFakeScreenSession(screenSession);
+    }
     return screenSession;
 }
 
@@ -5893,6 +5897,39 @@ bool ScreenSessionManager::SetVirtualScreenStatus(ScreenId screenId, VirtualScre
     }
 
     return rsInterface_.SetVirtualScreenStatus(rsScreenId, screenStatus);
+}
+
+sptr<ScreenSession> ScreenSessionManager::GetOrCreateFakeScreenSession(sptr<ScreenSession> screenSession)
+{
+    sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
+    if (fakeScreenSession != nullptr) {
+        TLOGI(WmsLogTag::DMS, "fake screen session has exist");
+        return fakeScreenSession;
+    }
+    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+    fakeScreenSession = new ScreenSession(SCREEN_ID_FAKE, screenProperty, SCREEN_ID_INVALID);
+    return fakeScreenSession;
+}
+
+void ScreenSessionManager::InitFakeScreenSession(sptr<ScreenSession> screenSession)
+{
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null");
+        return;
+    }
+    sptr<ScreenSession> fakeScreenSession = GetOrCreateFakeScreenSession(screenSession);
+    if (fakeScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "get or create fake screen session failed");
+        return;
+    }
+    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+    uint32_t screenWidth = screenProperty.GetBounds().rect_.GetWidth();
+    uint32_t screenHeight = screenProperty.GetBounds().rect_.GetHeight();
+    screenSession->UpdatePropertyByFakeBounds(screenWidth / HALF_SCREEN_PARAM,
+        screenHeight / HALF_SCREEN_PARAM);
+    screenSession->UpdatePropertyByFakeInUse(true);
+    screenSession->SetFakeScreenSession(fakeScreenSession);
+    screenSession->SetIsFakeInUse(true);
 }
 
 DMError ScreenSessionManager::SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid,
