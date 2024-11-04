@@ -6726,6 +6726,52 @@ __attribute__((no_sanitize("cfi"))) WSError SceneSessionManager::GetBatchAbility
     return GetAbilityInfosFromBundleInfo(bundleInfos, scbAbilityInfos);
 }
 
+WSError SceneSessionManager::GetAbilityInfo(const std::string& bundleName, const std::string& moduleName,
+    const std::string& abilityName, std::vector<SCBAbilityInfo>& scbAbilityInfos)
+{
+    if (bundleMgr_ == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "bundleMgr_ is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    auto flag = (AppExecFwk::AbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION |
+        AppExecFwk::AbilityInfoFlag::GET_ABILITY_INFO_WITH_PERMISSION |
+        AppExecFwk::AbilityInfoFlag::GET_ABILITY_INFO_WITH_METADATA |
+        static_cast<int32_t>(AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY) |
+        static_cast<int32_t>(AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION) |
+        static_cast<int32_t>(AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE));
+    AppExecFwk::BundleInfo bundleInfo;
+    int32_t ret = static_cast<int32_t>(bundleMgr_->GetBundleInfoV9(bundleName, flag, bundleInfo, userId));
+    if (ret) {
+        TLOGE(WmsLogTag::DEFAULT, "Query ability info from BMS failed!");
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    auto hapModulesList = bundleInfo.hapModuleInfos;
+    if (hapModulesList.empty()) {
+        TLOGD(WmsLogTag::DEFAULT, "hapModulesList is empty");
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    auto sdkVersion = bundleInfo.targetVersion % 100; // %100 to get the real version
+    for (auto hapModule: hapModulesList) {
+        if (hapModule.moduleName != moduleName) {
+            continue;
+        }
+        auto abilityInfoList = hapModule.abilityInfos;
+        for (auto abilityInfo : abilityInfoList) {
+            if (abilityInfo.name != abilityName) {
+                continue;
+            }
+            SCBAbilityInfo scbAbilityInfo;
+            scbAbilityInfo.abilityInfo_ = abilityInfo;
+            scbAbilityInfo.sdkVersion_ = sdkVersion;
+            scbAbilityInfo.codePath_ = bundleInfo.applicationInfo.codePath;
+            GetOrientationFromResourceManager(scbAbilityInfo.abilityInfo_);
+            scbAbilityInfos.push_back(scbAbilityInfo);
+            break;
+        }
+    }
+    return WSError::WS_OK;
+}
+
 WSError SceneSessionManager::GetAbilityInfosFromBundleInfo(std::vector<AppExecFwk::BundleInfo>& bundleInfos,
     std::vector<SCBAbilityInfo>& scbAbilityInfos)
 {
