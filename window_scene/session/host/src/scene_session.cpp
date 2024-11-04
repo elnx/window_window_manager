@@ -5067,6 +5067,7 @@ void SceneSession::UnregisterSessionChangeListeners()
             session->sessionChangeCallback_->onLayoutFullScreenChangeFunc_ = nullptr;
             session->sessionChangeCallback_->onRestoreMainWindowFunc_ = nullptr;
         }
+        session->onSetWindowRectAutoSaveFunc_ = nullptr;
         session->Session::UnregisterSessionChangeListeners();
     };
     PostTask(task, "UnregisterSessionChangeListeners");
@@ -5137,5 +5138,20 @@ bool SceneSession::CheckPidIfMatched()
         return false;
     }
     return true;
+}
+
+void SceneSession::SetWindowRectAutoSaveCallback(const NotifySetWindowRectAutoSaveFunc& func)
+{
+    auto task = [weakThis = wptr(this), func] {
+        auto session = weakThis.promote();
+        if (!session || !func) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "session or onSetWindowRectAutoSaveFunc is null");
+            return ;
+        }
+        session->onSetWindowRectAutoSaveFunc_ = func;
+        TLOGNI(WmsLogTag::WMS_MAIN, "SetWindowRectAutoSaveCallback id: %{public}d",
+            session->GetPersistentId());
+    };
+    PostTask(task, __func__);
 }
 } // namespace OHOS::Rosen

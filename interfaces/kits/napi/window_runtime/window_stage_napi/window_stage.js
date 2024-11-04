@@ -73,6 +73,10 @@ class WindowStage {
   setDefaultDensityEnabled(enabled) {
     return this.__window_stage__.setDefaultDensityEnabled(enabled);
   }
+
+  setWindowRectAutoSave(enabled) {
+    return this.__window_stage__.setWindowRectAutoSave(enabled);
+  }
 }
 
 export default WindowStage;
