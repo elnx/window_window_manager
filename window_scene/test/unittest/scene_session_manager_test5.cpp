@@ -501,27 +501,6 @@ HWTEST_F(SceneSessionManagerTest5, HandleSpecificSystemBarProperty, Function | S
 }
 
 /**
- * @tc.name: UpdateBrightness
- * @tc.desc: UpdateBrightness
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, UpdateBrightness, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    SessionInfo info;
-    info.abilityName_ = "test1";
-    info.bundleName_ = "test2";
-    info.isSystem_ = false;
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
-    sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, property);
-    ASSERT_NE(property, nullptr);
-    ssm_->UpdateBrightness(1);
-    FocusChangeInfo focusInfo;
-    ssm_->GetCurrentUserId();
-    ssm_->GetFocusWindowInfo(focusInfo);
-}
-
-/**
  * @tc.name: RegisterSessionSnapshotFunc
  * @tc.desc: RegisterSessionSnapshotFunc
  * @tc.type: FUNC

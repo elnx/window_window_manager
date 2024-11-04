@@ -921,7 +921,7 @@ HWTEST_F(WindowSessionImplTest, SetTouchable, Function | SmallTest | Level2)
 
 /**
  * @tc.name: SetBrightness01
- * @tc.desc: SetBrightness
+ * @tc.desc: SetBrightness failed.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest, SetBrightness01, Function | SmallTest | Level2)
@@ -946,18 +946,11 @@ HWTEST_F(WindowSessionImplTest, SetBrightness01, Function | SmallTest | Level2)
     res = window->SetBrightness(brightness);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
 
-    brightness = 0.5f;
-    window->hostSession_ = session;
-    ASSERT_FALSE(window->IsWindowSessionInvalid());
-    res = window->SetBrightness(brightness);
-    ASSERT_EQ(res, WMError::WM_OK);
-    ASSERT_EQ(WMError::WM_OK, window->Destroy());
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness01 end";
 }
 
 /**
  * @tc.name: SetBrightness02
- * @tc.desc: SetBrightness
+ * @tc.desc: SetBrightness successed
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest, SetBrightness02, Function | SmallTest | Level2)
@@ -965,6 +958,45 @@ HWTEST_F(WindowSessionImplTest, SetBrightness02, Function | SmallTest | Level2)
     GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness02 start";
     sptr<WindowOption> option = new WindowOption();
     option->SetWindowName("SetBrightness02");
+    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule",
+                               "CreateTestAbility"};
+    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    ASSERT_NE(nullptr, window->property_);
+    window->property_->SetPersistentId(1);
+
+    float brightness = 0.5f;
+    window->hostSession_ = session;
+    ASSERT_FALSE(window->IsWindowSessionInvalid());
+    WMError res = window->SetBrightness(brightness);
+    ASSERT_EQ(res, WMError::WM_OK);
+    brightness = -1.0f;
+    res = window->SetBrightness(brightness);
+    ASSERT_EQ(res, WMError::WM_OK);
+    brightness = 0;
+    res = window->SetBrightness(brightness);
+    ASSERT_EQ(res, WMError::WM_OK);
+    brightness = 1.0f;
+    res = window->SetBrightness(brightness);
+    ASSERT_EQ(res, WMError::WM_OK);
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness02 end";
+}
+
+/**
+ * @tc.name: SetBrightness03
+ * @tc.desc: SetBrightness in differnt WindowType
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetBrightness03, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness03 start";
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("SetBrightness03");
     sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
 
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule",
@@ -984,7 +1016,7 @@ HWTEST_F(WindowSessionImplTest, SetBrightness02, Function | SmallTest | Level2)
     res = window->SetBrightness(brightness);
     ASSERT_EQ(res, WMError::WM_OK);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness02 end";
+    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness03 end";
 }
 
 /**
