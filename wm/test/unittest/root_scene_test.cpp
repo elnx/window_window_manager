@@ -228,9 +228,9 @@ HWTEST_F(RootSceneTest, SetUiDvsyncSwitchErr, Function | SmallTest | Level3)
 HWTEST_F(RootSceneTest, GetSessionRectByTypeErr, Function | SmallTest | Level3)
 {
     RootScene rootScene;
-    AvoidArea type = AvoidAreaType::TYPE_SYSTEM_GESTURE;
+    AvoidAreaType type = AvoidAreaType::TYPE_SYSTEM_GESTURE;
     WSRect rect = WSRectT<int32_t>{0, 0, 0, 0};
-    WMError ret = rootScene.GetSessionRectByType(type, rect);
+    auto ret = rootScene.GetSessionRectByType(type, rect);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
 }
 }
