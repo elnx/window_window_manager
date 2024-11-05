@@ -133,11 +133,11 @@ HWTEST_F(SceneSessionManagerTest, SetBrightness, Function | SmallTest | Level3)
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_NE(brightness, ssm_->GetDisplayBrightness());
     brightness = -1.0f;
-    WSError result = ssm_->SetBrightness(sceneSession, brightness);
+    result = ssm_->SetBrightness(sceneSession, brightness);
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_NE(brightness, ssm_->GetDisplayBrightness());
     brightness = 1.0f;
-    WSError result = ssm_->SetBrightness(sceneSession, brightness);
+    result = ssm_->SetBrightness(sceneSession, brightness);
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_NE(brightness, ssm_->GetDisplayBrightness());
 }
