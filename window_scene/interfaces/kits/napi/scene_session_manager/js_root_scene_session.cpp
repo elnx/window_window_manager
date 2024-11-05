@@ -118,8 +118,13 @@ napi_value JsRootSceneSession::OnRegisterCallback(napi_env env, napi_callback_in
         return NapiGetUndefined(env);
     }
 
-    NotifyPendingSessionActivationFunc func = [this](SessionInfo& info) {
-        this->PendingSessionActivation(info);
+    NotifyPendingSessionActivationFunc func = [weakThis = wptr(this)](SessionInfo& info) {
+        auto rootSceneSession = weakThis.promote();
+        if (rootSceneSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "rootSceneSession is null.");
+            return;
+        }
+        rootSceneSession->PendingSessionActivation(info);
     };
     rootSceneSession_->SetPendingSessionActivationEventListener(func);
     std::shared_ptr<NativeReference> callbackRef;
