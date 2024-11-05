@@ -469,6 +469,14 @@ bool WindowSessionImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& 
     return false;
 }
 
+uint32_t WindowSessionImpl::GetStatusBarHeight()
+{
+    uint32_t height = 0;
+    auto hostSession = GetHostSession();
+    WLOGI("maoliang WindowSessionImpl::GetStatusBarHeight 777");
+    return height;
+}
+
 bool WindowSessionImpl::NotifyOnKeyPreImeEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent)
 {
     return PreNotifyKeyEvent(keyEvent);
