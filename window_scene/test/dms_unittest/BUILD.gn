@@ -95,6 +95,20 @@ ohos_unittest("ws_single_display_fold_policy_test") {
   ]
 }
 
+ohos_unittest("ws_single_display_pocket_fold_policy_test") {
+  module_out_path = module_out_path
+
+  sources = [ "single_display_pocket_fold_policy_test.cpp" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = [
+    "ability_runtime:app_manager",
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
 ohos_unittest("ws_sensor_fold_state_manager_test") {
   module_out_path = module_out_path
 
@@ -145,10 +159,7 @@ ohos_unittest("ws_fold_screen_sensor_manager_test") {
 
   sources = [ "fold_screen_sensor_manager_test.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -236,7 +247,6 @@ ohos_unittest("ws_screen_session_test") {
 
   deps = [
     ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
     "${window_base_path}/window_scene/session:screen_session",
   ]
 
@@ -251,7 +261,6 @@ ohos_unittest("ws_screen_session_ability_connection_test") {
 
   deps = [
     ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
     "${window_base_path}/window_scene/session:screen_session",
   ]
 
@@ -317,10 +326,7 @@ ohos_unittest("ws_screen_scene_config_test") {
 
   sources = [ "screen_scene_config_test.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "c_utils:utils",
@@ -352,10 +358,7 @@ ohos_unittest("ws_screen_session_manager_client_test") {
 
   sources = [ "screen_session_manager_client_test.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 }
 
 ohos_unittest("ws_screen_session_manager_lite_proxy_test") {
@@ -386,10 +389,7 @@ ohos_unittest("ws_screen_session_manager_stub_test") {
 
   sources = [ "screen_session_manager_stub_test.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -403,10 +403,7 @@ ohos_unittest("ws_screen_session_manager_proxy_test") {
 
   sources = [ "screen_session_manager_proxy_test.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
     "ability_runtime:app_manager",
@@ -420,12 +417,10 @@ ohos_unittest("ws_screen_session_manager_test") {
 
   sources = [ "screen_session_manager_test.cpp" ]
 
-  deps = [
-    ":ws_unittest_common",
-    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
-  ]
+  deps = [ ":ws_unittest_common" ]
 
   external_deps = [
+    "ability_runtime:ability_context_native",
     "ability_runtime:app_manager",
     "ability_runtime:runtime",
     "c_utils:utils",
