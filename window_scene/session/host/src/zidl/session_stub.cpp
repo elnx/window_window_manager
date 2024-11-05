@@ -471,7 +471,7 @@ int SessionStub::HandleUpdateSessionRect(MessageParcel& data, MessageParcel& rep
         posX, posY, width, height);
     const SizeChangeReason& reason = static_cast<SizeChangeReason>(data.ReadUint32());
     bool isGlobal = data.ReadBool();
-    WSError errCode = UpdateSessionRect(rect, reason);
+    WSError errCode = UpdateSessionRect(rect, reason, isGlobal);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
