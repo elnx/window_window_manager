@@ -2142,6 +2142,31 @@ HWTEST_F(WindowSessionImplTest4, ClearListenersById_switchFreeMultiWindowListene
 
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: ClearListenersById_switchFreeMultiWindowListeners end";
 }
+
+/**
+ * @tc.name: IsVerticalOrientation
+ * @tc.desc: IsVerticalOrientation test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, IsVerticalOrientation, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("IsVerticalOrientation");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    ASSERT_TRUE(window->IsVerticalOrientation(Orientation::VERTICAL));
+    ASSERT_TRUE(window->IsVerticalOrientation(Orientation::REVERSE_VERTICAL));
+    ASSERT_TRUE(window->IsVerticalOrientation(Orientation::SENSOR_VERTICAL));
+    ASSERT_TRUE(window->IsVerticalOrientation(Orientation::AUTO_ROTATION_PORTRAIT_RESTRICTED));
+    ASSERT_TRUE(window->IsVerticalOrientation(Orientation::USER_ROTATION_PORTRAIT));
+    ASSERT_TRUE(window->IsVerticalOrientation(Orientation::USER_ROTATION_PORTRAIT_INVERTED));
+    ASSERT_FALSE(window->IsVerticalOrientation(Orientation::UNSPECIFIED));
+}
 }
 } // namespace Rosen
 } // namespace OHOS
