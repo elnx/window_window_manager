@@ -42,6 +42,80 @@ public:
     MOCK_METHOD2(GetThemeById, RState(uint32_t id, std::map<std::string, std::string>& outValue));
     MOCK_METHOD2(GetThemeByName, RState(const char* name, std::map<std::string, std::string>& outValue));
     MOCK_METHOD2(UpdateResConfig, RState(ResConfig& resConfig, bool isUpdateTheme));
+    MOCK_METHOD2(GetBooleanById, RState(uint32_t id, bool& outValue));
+    MOCK_METHOD2(GetBooleanByName, RState(const char* name, bool& outValue));
+    MOCK_METHOD2(GetIntegerById, RState(uint32_t id, int& outValue));
+    MOCK_METHOD2(GetIntegerByName, RState(const char* name, int& outValue));
+    MOCK_METHOD2(GetFloatById, RState(uint32_t id, float& outValue));
+    MOCK_METHOD3(GetFloatById, RState(uint32_t id, float& outValue, std::string& unit));
+    MOCK_METHOD2(GetFloatByName, RState(const char* name, float& outValue));
+    MOCK_METHOD3(GetFloatByName, RState(const char* name, float& outValue, std::string& unit));
+    MOCK_METHOD2(GetIntArrayById, RState(uint32_t id, std::vector<int>& outValue));
+    MOCK_METHOD2(GetIntArrayByName, RState(const char* name, std::vector<int>& outValue));
+    MOCK_METHOD2(GetColorByName, RState(const char* name, uint32_t& outValue));
+    MOCK_METHOD2(GetProfileById, RState(uint32_t id, std::string& outValue));
+    MOCK_METHOD2(GetProfileByName, RState(const char* name, std::string& outValue));
+    MOCK_METHOD3(GetMediaByName, RState(const char* name, std::string& outValue, uint32_t density));
+    MOCK_METHOD2(GetRawFilePathByName, RState(const std::string& name, std::string& outValue));
+    MOCK_METHOD2(GetRawFileDescriptor, RState(const std::string& name, RawFileDescriptor& descriptor));
+    MOCK_METHOD1(CloseRawFileDescriptor, RState(const std::string& name));
+    MOCK_METHOD4(GetMediaDataById, RState(uint32_t id, size_t& len, std::unique_ptr<uint8_t[]>& outValue,
+        uint32_t density));
+    MOCK_METHOD4(GetMediaDataByName, RState(const char* name, size_t& len, std::unique_ptr<uint8_t[]>& outValue,
+        uint32_t density));
+    MOCK_METHOD3(GetMediaBase64DataById, RState(uint32_t id, std::string& outValue, uint32_t density));
+    MOCK_METHOD3(GetMediaBase64DataByName, RState(const char* name, std::string& outValue, uint32_t density));
+    MOCK_METHOD3(GetProfileDataById, RState(uint32_t id, size_t& len, std::unique_ptr<uint8_t[]>& outValue));
+    MOCK_METHOD3(GetProfileDataByName, RState(const char* name, size_t& len, std::unique_ptr<uint8_t[]>& outValue));
+    MOCK_METHOD3(GetRawFileFromHap, RState(const std::string& rawFileName, size_t& len,
+        std::unique_ptr<uint8_t[]>& outValue));
+    MOCK_METHOD2(GetRawFileDescriptorFromHap, RState(const std::string& rawFileName, RawFileDescriptor& descriptor));
+    MOCK_METHOD1(IsLoadHap, RState(std::string& hapPath));
+    MOCK_METHOD2(GetRawFileList, RState(const std::string& rawDirPath, std::vector<std::string>& rawfileList));
+    MOCK_METHOD5(GetDrawableInfoById, RState(uint32_t id, std::string& type, size_t& len,
+        std::unique_ptr<uint8_t[]>& outValue, uint32_t density));
+    MOCK_METHOD5(GetDrawableInfoByName, RState(const char* name, std::string& type, size_t& len,
+        std::unique_ptr<uint8_t[]>& outValue, uint32_t density));
+    MOCK_METHOD2(AddResource, bool(const std::string& path, const std::vector<std::string>& overlayPaths));
+    MOCK_METHOD2(RemoveResource, bool(const std::string& path, const std::vector<std::string>& overlayPaths));
+    MOCK_METHOD3(GetStringFormatById, RState(uint32_t id, std::string& outValue,
+        std::vector<std::tuple<NapiValueType, std::string>>& jsParams));
+    MOCK_METHOD3(GetStringFormatByName, RState(const char* name, std::string& outValue,
+        std::vector<std::tuple<NapiValueType, std::string>>& jsParams));
+    MOCK_METHOD0(GetResourceLimitKeys, uint32_t());
+    MOCK_METHOD1(AddAppOverlay, bool(const std::string& path));
+    MOCK_METHOD1(RemoveAppOverlay, bool(const std::string& path));
+    MOCK_METHOD2(GetRawFdNdkFromHap, RState(const std::string& rawFileName, RawFileDescriptor& descriptor));
+    MOCK_METHOD2(GetResId, RState(const std::string& resTypeName, uint32_t& resId));
+    MOCK_METHOD2(GetLocales, void(std::vector<std::string>& outValue, bool includeSystem));
+    MOCK_METHOD5(GetDrawableInfoById, RState(uint32_t id, std::tuple<std::string, size_t, std::string>& drawableInfo,
+        std::unique_ptr<uint8_t[]>& outValue, uint32_t iconType, uint32_t density));
+    MOCK_METHOD5(GetDrawableInfoByName, RState(const char* name,
+        std::tuple<std::string, size_t, std::string>& drawableInfo, std::unique_ptr<uint8_t[]>& outValue,
+        uint32_t iconType, uint32_t density));
+    MOCK_METHOD2(GetSymbolById, RState(uint32_t id, uint32_t& outValue));
+    MOCK_METHOD2(GetSymbolByName, RState(const char* name, uint32_t& outValue));
+    MOCK_METHOD5(GetThemeIcons, RState(uint32_t resId, std::pair<std::unique_ptr<uint8_t[]>, size_t>& foregroundInfo,
+        std::pair<std::unique_ptr<uint8_t[]>, size_t>& backgroundInfo, uint32_t density,
+        const std::string& abilityName));
+    MOCK_METHOD0(GetThemeMask, std::string());
+    MOCK_METHOD1(HasIconInTheme, bool(const std::string& bundleName));
+    MOCK_METHOD4(GetOtherIconsInfo, RState(const std::string & iconName, std::unique_ptr<uint8_t[]>& outValue,
+        size_t& len, bool isGlobalMask));
+    MOCK_METHOD2(IsRawDirFromHap, RState(const std::string& pathName, bool& outValue));
+    MOCK_METHOD1(GetOverrideResourceManager,
+        std::shared_ptr<ResourceManager>(std::shared_ptr<ResConfig> overrideResConfig));
+    MOCK_METHOD1(UpdateOverrideResConfig, RState(ResConfig& resConfig));
+    MOCK_METHOD1(GetOverrideResConfig, void(ResConfig& resConfig));
+    MOCK_METHOD3(GetDynamicIcon, RState(const std::string& resName,
+        std::pair<std::unique_ptr<uint8_t[]>, size_t>& iconInfo, uint32_t density));
+    MOCK_METHOD3(GetStringFormatById, RState(std::string& outValue, uint32_t id, va_list args));
+    MOCK_METHOD3(GetStringFormatByName, RState(std::string& outValue, const char* name, va_list args));
+    MOCK_METHOD4(GetFormatPluralStringById, RState(std::string& outValue, uint32_t id, int quantity,
+        std::vector<std::tuple<ResourceManager::NapiValueType, std::string>>& jsParams));
+    MOCK_METHOD4(GetFormatPluralStringByName, RState(std::string& outValue, const char* name, int quantity,
+        std::vector<std::tuple<ResourceManager::NapiValueType, std::string>>& jsParams));
+    MOCK_METHOD2(AddPatchResource, bool(const char* path, const char* patchPath));
     RState GetStringFormatById(std::string& outValue, uint32_t id, ...) { return RState::ERROR; };
     RState GetStringFormatByName(std::string& outValue, const char* name, ...) { return RState::ERROR; };
     RState GetPluralStringByIdFormat(std::string& outValue, uint32_t id, int quantity, ...) { return RState::ERROR; };
@@ -49,144 +123,6 @@ public:
     {
         return RState::ERROR;
     };
-    RState GetBooleanById(uint32_t id, bool& outValue) { return RState::ERROR; };
-    RState GetBooleanByName(const char* name, bool& outValue) { return RState::ERROR; };
-    RState GetIntegerById(uint32_t id, int& outValue) { return RState::ERROR; };
-    RState GetIntegerByName(const char* name, int& outValue) { return RState::ERROR; };
-    RState GetFloatById(uint32_t id, float& outValue) { return RState::ERROR; };
-    RState GetFloatById(uint32_t id, float& outValue, std::string& unit) { return RState::ERROR; };
-    RState GetFloatByName(const char* name, float& outValue) { return RState::ERROR; };
-    RState GetFloatByName(const char* name, float& outValue, std::string& unit) { return RState::ERROR; };
-    RState GetIntArrayById(uint32_t id, std::vector<int>& outValue) { return RState::ERROR; };
-    RState GetIntArrayByName(const char* name, std::vector<int>& outValue) { return RState::ERROR; };
-    RState GetColorByName(const char* name, uint32_t& outValue) { return RState::ERROR; };
-    RState GetProfileById(uint32_t id, std::string& outValue) { return RState::ERROR; };
-    RState GetProfileByName(const char* name, std::string& outValue) { return RState::ERROR; };
-    RState GetMediaByName(const char* name, std::string& outValue, uint32_t density) { return RState::ERROR; };
-    RState GetRawFilePathByName(const std::string& name, std::string& outValue) { return RState::ERROR; };
-    RState GetRawFileDescriptor(const std::string& name, RawFileDescriptor& descriptor) { return RState::ERROR; };
-    RState CloseRawFileDescriptor(const std::string& name) { return RState::ERROR; };
-    RState GetMediaDataById(uint32_t id, size_t& len, std::unique_ptr<uint8_t[]>& outValue, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetMediaDataByName(const char* name, size_t& len, std::unique_ptr<uint8_t[]>& outValue, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetMediaBase64DataById(uint32_t id, std::string& outValue, uint32_t density) { return RState::ERROR; };
-    RState GetMediaBase64DataByName(const char* name, std::string& outValue, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetProfileDataById(uint32_t id, size_t& len, std::unique_ptr<uint8_t[]>& outValue) { return RState::ERROR; };
-    RState GetProfileDataByName(const char* name, size_t& len, std::unique_ptr<uint8_t[]>& outValue)
-    {
-        return RState::ERROR;
-    };
-    RState GetRawFileFromHap(const std::string& rawFileName, size_t& len, std::unique_ptr<uint8_t[]>& outValue)
-    {
-        return RState::ERROR;
-    };
-    RState GetRawFileDescriptorFromHap(const std::string& rawFileName, RawFileDescriptor& descriptor)
-    {
-        return RState::ERROR;
-    };
-    RState IsLoadHap(std::string& hapPath) { return RState::ERROR; };
-    RState GetRawFileList(const std::string& rawDirPath, std::vector<std::string>& rawfileList)
-    {
-        return RState::ERROR;
-    };
-    RState GetDrawableInfoById(uint32_t id, std::string& type, size_t& len,
-        std::unique_ptr<uint8_t[]>& outValue, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetDrawableInfoByName(const char* name, std::string& type, size_t& len,
-        std::unique_ptr<uint8_t[]>& outValue, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    bool AddResource(const std::string& path, const std::vector<std::string>& overlayPaths)
-    {
-        return true;
-    };
-    bool RemoveResource(const std::string& path, const std::vector<std::string>& overlayPaths)
-    {
-        return true;
-    };
-    RState GetStringFormatById(uint32_t id, std::string& outValue,
-        std::vector<std::tuple<NapiValueType, std::string>>& jsParams)
-    {
-        return RState::ERROR;
-    };
-    RState GetStringFormatByName(const char* name, std::string& outValue,
-        std::vector<std::tuple<NapiValueType, std::string>>& jsParams)
-    {
-        return RState::ERROR;
-    };
-    uint32_t GetResourceLimitKeys() { return 0; };
-    bool AddAppOverlay(const std::string& path) { return true; };
-    bool RemoveAppOverlay(const std::string& path) { return true; };
-    RState GetRawFdNdkFromHap(const std::string& rawFileName, RawFileDescriptor& descriptor)
-    {
-        return RState::ERROR;
-    };
-    RState GetResId(const std::string& resTypeName, uint32_t& resId) { return RState::ERROR; };
-    void GetLocales(std::vector<std::string>& outValue, bool includeSystem = false) {};
-    RState GetDrawableInfoById(uint32_t id, std::tuple<std::string, size_t, std::string>& drawableInfo,
-        std::unique_ptr<uint8_t[]>& outValue, uint32_t iconType, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetDrawableInfoByName(const char* name, std::tuple<std::string, size_t, std::string>& drawableInfo,
-        std::unique_ptr<uint8_t[]>& outValue, uint32_t iconType, uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetSymbolById(uint32_t id, uint32_t& outValue) { return RState::ERROR; };
-    RState GetSymbolByName(const char* name, uint32_t& outValue) { return RState::ERROR; };
-    RState GetThemeIcons(uint32_t resId, std::pair<std::unique_ptr<uint8_t[]>, size_t>& foregroundInfo,
-        std::pair<std::unique_ptr<uint8_t[]>, size_t>& backgroundInfo, uint32_t density,
-        const std::string& abilityName)
-    {
-        return RState::ERROR;
-    };
-    std::string GetThemeMask() { return ""; };
-    bool HasIconInTheme(const std::string& bundleName) { return true; };
-    RState GetOtherIconsInfo(const std::string & iconName, std::unique_ptr<uint8_t[]>& outValue,
-        size_t& len, bool isGlobalMask)
-    {
-        return RState::ERROR;
-    };
-    RState IsRawDirFromHap(const std::string& pathName, bool& outValue)
-    {
-        return RState::ERROR;
-    };
-    std::shared_ptr<ResourceManager> GetOverrideResourceManager(std::shared_ptr<ResConfig> overrideResConfig)
-    {
-        return std::shared_ptr<ResourceManager>();
-    };
-    RState UpdateOverrideResConfig(ResConfig& resConfig) { return RState::ERROR; };
-    void GetOverrideResConfig(ResConfig& resConfig) {};
-    RState GetDynamicIcon(const std::string& resName, std::pair<std::unique_ptr<uint8_t[]>, size_t>& iconInfo,
-        uint32_t density)
-    {
-        return RState::ERROR;
-    };
-    RState GetStringFormatById(std::string& outValue, uint32_t id, va_list args) { return RState::ERROR; };
-    RState GetStringFormatByName(std::string& outValue, const char* name, va_list args) { return RState::ERROR; };
-    RState GetFormatPluralStringById(std::string& outValue, uint32_t id, int quantity,
-        std::vector<std::tuple<ResourceManager::NapiValueType, std::string>>& jsParams)
-    {
-        return RState::ERROR;
-    };
-    RState GetFormatPluralStringByName(std::string& outValue, const char* name, int quantity,
-        std::vector<std::tuple<ResourceManager::NapiValueType, std::string>>& jsParams)
-    {
-        return RState::ERROR;
-    };
-    bool AddPatchResource(const char* path, const char* patchPath) { return true; };
 };
 } // namespace Resource
 } // namespace Global
