@@ -66,7 +66,7 @@ namespace {
  */
 HWTEST_F(FoldScreenSensorManagerTest, RegisterPostureCallback, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.RegisterPostureCallback();
     ASSERT_NE(mgr.postureUser.callback, nullptr);
 }
@@ -78,7 +78,7 @@ HWTEST_F(FoldScreenSensorManagerTest, RegisterPostureCallback, Function | SmallT
  */
 HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.UnRegisterPostureCallback();
     ASSERT_EQ(mgr.postureUser.callback, nullptr);
 }
@@ -90,7 +90,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterPostureCallback, Function | Smal
  */
 HWTEST_F(FoldScreenSensorManagerTest, RegisterHallCallback, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.RegisterHallCallback();
     ASSERT_NE(mgr.hallUser.callback, nullptr);
 }
@@ -102,7 +102,7 @@ HWTEST_F(FoldScreenSensorManagerTest, RegisterHallCallback, Function | SmallTest
  */
 HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.UnRegisterHallCallback();
     ASSERT_EQ(mgr.hallUser.callback, nullptr);
 }
@@ -114,7 +114,7 @@ HWTEST_F(FoldScreenSensorManagerTest, UnRegisterHallCallback, Function | SmallTe
  */
 HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.HandlePostureData(nullptr);
     EXPECT_EQ(mgr.globalAngle, -1.0F);
 
@@ -141,7 +141,7 @@ HWTEST_F(FoldScreenSensorManagerTest, HandlePostureData, Function | SmallTest | 
  */
 HWTEST_F(FoldScreenSensorManagerTest, NotifyFoldAngleChanged, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     float foldAngle = 0.0F;
     mgr.NotifyFoldAngleChanged(foldAngle);
     EXPECT_TRUE(ScreenSessionManager::GetInstance().lastFoldAngles_.empty());
@@ -159,7 +159,7 @@ HWTEST_F(FoldScreenSensorManagerTest, NotifyFoldAngleChanged, Function | SmallTe
  */
 HWTEST_F(FoldScreenSensorManagerTest, HandleHallData, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.HandleHallData(nullptr);
     EXPECT_EQ(mgr.globalHall, USHRT_MAX);
 
@@ -192,7 +192,7 @@ HWTEST_F(FoldScreenSensorManagerTest, HandleHallData, Function | SmallTest | Lev
  */
 HWTEST_F(FoldScreenSensorManagerTest, TriggerDisplaySwitch, Function | SmallTest | Level3)
 {
-    FoldScreenSensorManager mgr = FoldScreenSensorManager();
+    FoldScreenSensorManager mgr;
     mgr.SetSensorFoldStateManager(new SensorFoldStateManager());
     mgr.registerPosture_ = false;
     mgr.TriggerDisplaySwitch();

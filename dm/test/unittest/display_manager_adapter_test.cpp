@@ -430,7 +430,6 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenColorSpace, Function | SmallTest | 
     }
     SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
 }
-}
 
 /**
  * @tc.name: DestroyVirtualScreen
