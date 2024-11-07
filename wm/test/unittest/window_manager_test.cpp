@@ -1322,6 +1322,8 @@ HWTEST_F(WindowManagerTest, NotifyDisplayInfoChange02, Function | SmallTest | Le
  */
 HWTEST_F(WindowManagerTest, NotifyWMSDisconnected01, Function | SmallTest | Level2)
 {
+    WMError ret = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
+    ASSERT_NE(WMError::WM_OK, ret);
     WindowManager::GetInstance().pImpl_->NotifyWMSDisconnected(1, 2);
 }
 
