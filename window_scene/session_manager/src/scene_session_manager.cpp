@@ -2393,9 +2393,9 @@ bool SceneSessionManager::CheckPiPPriority(const PiPTemplateInfo& pipTemplateInf
         if (session && session->GetWindowMode() == WindowMode::WINDOW_MODE_PIP &&
             pipTemplateInfo.priority < session->GetPiPTemplateInfo().priority &&
             IsSessionVisibleForeground(session)) {
-            if (session->sessionStartPiPFailChangeFunc_) {
-                TLOGE(WmsLogTag::WMS_PIP, "start pip fail Change because of low priority");
-                session->sessionStartPiPFailChangeFunc_();
+            if (session->sessionStartPiPFailedChangeFunc_) {
+                TLOGE(WmsLogTag::WMS_PIP, "start pip failed Change because of low priority");
+                session->sessionStartPiPFailedChangeFunc_();
             }
             TLOGE(WmsLogTag::WMS_PIP, "create pip window failed, reason: low priority.");
             return false;

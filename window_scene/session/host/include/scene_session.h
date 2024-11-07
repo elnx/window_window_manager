@@ -51,7 +51,7 @@ using RecoveryCallback = std::function<void(int32_t persistentId, Rect rect)>;
 using NotifyBindDialogSessionFunc = std::function<void(const sptr<SceneSession>& session)>;
 using NotifySessionPiPControlStatusChangeFunc = std::function<void(WsPiPControlType controlType,
     WsPiPControlStatus status)>;
-using NotifySessionStartPiPFailChangeFunc = std::function<void()>;
+using NotifySessionStartPiPFailedChangeFunc = std::function<void()>;
 using NotifyAutoStartPiPStatusChangeFunc = std::function<void(bool isAutoStart)>;
 using NotifySessionEventFunc = std::function<void(int32_t eventId, SessionEventParam param)>;
 using NotifySessionTopmostChangeFunc = std::function<void(const bool topmost)>;
@@ -221,7 +221,7 @@ public:
     WSError SetAutoStartPiP(bool isAutoStart) override;
     void NotifyPiPWindowPrepareClose() override;
     void SetSessionPiPControlStatusChangeCallback(const NotifySessionPiPControlStatusChangeFunc& func);
-    void SetSessionStartPiPFailChangeCallback(const NotifySessionStartPiPFailChangeFunc& func);
+    void SetSessionStartPiPFailedChangeCallback(const NotifySessionStartPiPFailedChangeFunc& func);
     void SetAutoStartPiPStatusChangeCallback(const NotifyAutoStartPiPStatusChangeFunc& func);
     WSError SetPipActionEvent(const std::string& action, int32_t status);
     WSError SetPiPControlEvent(WsPiPControlType controlType, WsPiPControlStatus status);
@@ -434,7 +434,7 @@ public:
     /*
      * pip window
      */
-    NotifySessionStartPiPFailChangeFunc sessionStartPiPFailChangeFunc_;
+    NotifySessionStartPiPFailedChangeFunc sessionStartPiPFailedChangeFunc_;
 
 protected:
     void NotifySessionRectChange(const WSRect& rect, const SizeChangeReason& reason = SizeChangeReason::UNDEFINED);

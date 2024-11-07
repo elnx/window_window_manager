@@ -32,7 +32,7 @@ const std::string BUFFER_AVAILABLE_CHANGE_CB = "bufferAvailableChange";
 const std::string SESSION_EVENT_CB = "sessionEvent";
 const std::string SESSION_RECT_CHANGE_CB = "sessionRectChange";
 const std::string SESSION_PIP_CONTROL_STATUS_CHANGE_CB = "sessionPiPControlStatusChange";
-const std::string SESSION_START_PIP_FAIL_CHANGE_CB = "sessionStartPiPFailChange";
+const std::string SESSION_START_PIP_FAILED_CHANGE_CB = "sessionStartPiPFailedChange";
 const std::string SESSION_AUTO_START_PIP_CB = "autoStartPiP";
 const std::string CREATE_SUB_SESSION_CB = "createSpecificSession";
 const std::string BIND_DIALOG_TARGET_CB = "bindDialogTarget";
@@ -87,7 +87,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {SESSION_EVENT_CB,                      ListenerFuncType::SESSION_EVENT_CB},
     {SESSION_RECT_CHANGE_CB,                ListenerFuncType::SESSION_RECT_CHANGE_CB},
     {SESSION_PIP_CONTROL_STATUS_CHANGE_CB,  ListenerFuncType::SESSION_PIP_CONTROL_STATUS_CHANGE_CB},
-    {SESSION_START_PIP_FAIL_CHANGE_CB,      ListenerFuncType::SESSION_START_PIP_FAIL_CHANGE_CB},
+    {SESSION_START_PIP_FAILED_CHANGE_CB,    ListenerFuncType::SESSION_START_PIP_FAILED_CHANGE_CB},
     {SESSION_AUTO_START_PIP_CB,             ListenerFuncType::SESSION_AUTO_START_PIP_CB},
     {CREATE_SUB_SESSION_CB,                 ListenerFuncType::CREATE_SUB_SESSION_CB},
     {BIND_DIALOG_TARGET_CB,                 ListenerFuncType::BIND_DIALOG_TARGET_CB},
@@ -861,22 +861,22 @@ void JsSceneSession::ProcessSessionPiPControlStatusChangeRegister()
     TLOGI(WmsLogTag::WMS_PIP, "success");
 }
 
-void JsSceneSession::ProcessSessionStartPiPFailRegister()
+void JsSceneSession::ProcessSessionStartPiPFailedRegister()
 {
-    NotifySessionStartPiPFailChangeFunc func = [weakThis = wptr(this)]() {
+    NotifySessionStartPiPFailedChangeFunc func = [weakThis = wptr(this)]() {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGE(WmsLogTag::WMS_LIFE, "ProcessSessionStartPiPFailRegister jsSceneSession is null");
+            TLOGE(WmsLogTag::WMS_LIFE, "ProcessSessionStartPiPFailedRegister jsSceneSession is null");
             return;
         }
-        jsSceneSession->OnSessionStartPiPFailChange();
+        jsSceneSession->OnSessionStartPiPFailedChange();
     };
     auto session = weakSession_.promote();
     if (session == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    session->SetSessionStartPiPFailChangeCallback(func);
+    session->SetSessionStartPiPFailedChangeCallback(func);
     TLOGI(WmsLogTag::WMS_PIP, "success");
 }
 
@@ -1920,7 +1920,7 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             ProcessSessionPiPControlStatusChangeRegister();
             break;
         case static_cast<uint32_t>(ListenerFuncType::SESSION_START_PIP_FAIL_CHANGE_CB):
-            ProcessSessionStartPiPFailRegister();
+            ProcessSessionStartPiPFailedRegister();
             break;
         case static_cast<uint32_t>(ListenerFuncType::SESSION_AUTO_START_PIP_CB):
             ProcessAutoStartPiPStatusChangeRegister();
@@ -2547,12 +2547,12 @@ void JsSceneSession::OnSessionPiPControlStatusChange(WsPiPControlType controlTyp
     taskScheduler_->PostMainThreadTask(task, __func__);
 }
 
-void JsSceneSession::OnSessionStartPiPFailChange()
+void JsSceneSession::OnSessionStartPiPFailedChange()
 {
     auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGE(WmsLogTag::WMS_LIFE, "OnSessionStartPiPFailChange jsSceneSession id:%{public}d has been"
+            TLOGE(WmsLogTag::WMS_LIFE, "OnSessionStartPiPFailedChange jsSceneSession id:%{public}d has been"
                                        " destroyed", persistentId);
             return;
         }
