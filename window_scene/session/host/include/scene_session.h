@@ -226,6 +226,7 @@ public:
     WSError SetAutoStartPiP(bool isAutoStart, uint32_t priority) override;
     void NotifyPiPWindowPrepareClose() override;
     void SetSessionPiPControlStatusChangeCallback(const NotifySessionPiPControlStatusChangeFunc& func);
+    void SetSessionStartPiPFailedChangeCallback(const NotifySessionStartPiPFailedChangeFunc& func);
     void SetAutoStartPiPStatusChangeCallback(const NotifyAutoStartPiPStatusChangeFunc& func);
     WSError SetPipActionEvent(const std::string& action, int32_t status);
     WSError SetPiPControlEvent(WsPiPControlType controlType, WsPiPControlStatus status);
@@ -514,6 +515,11 @@ public:
      */
     void SetTitleAndDockHoverShowChangeCallback(NotifyTitleAndDockHoverShowChangeFunc&& func);
     void SetRestoreMainWindowCallback(NotifyRestoreMainWindowFunc&& func);
+
+    /*
+     * pip window
+     */
+    NotifySessionStartPiPFailedChangeFunc sessionStartPiPFailedChangeFunc_;
 
 protected:
     void NotifySessionRectChange(const WSRect& rect,
