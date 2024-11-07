@@ -431,6 +431,11 @@ public:
 
     void SetPrivacyModeChangeNotifyFunc(const NotifyPrivacyModeChangeFunc& func);
 
+    /*
+     * pip window
+     */
+    NotifySessionStartPiPFailChangeFunc sessionStartPiPFailChangeFunc_;
+
 protected:
     void NotifySessionRectChange(const WSRect& rect, const SizeChangeReason& reason = SizeChangeReason::UNDEFINED);
     void NotifyIsCustomAnimationPlaying(bool isPlaying);
@@ -563,7 +568,6 @@ private:
      * PiP Window
      */
     NotifySessionPiPControlStatusChangeFunc sessionPiPControlStatusChangeFunc_;
-    NotifySessionStartPiPFailChangeFunc sessionStartPiPFailChangeFunc_;
     NotifyAutoStartPiPStatusChangeFunc autoStartPiPStatusChangeFunc_;
     PiPTemplateInfo pipTemplateInfo_ = {0, 0, {}};
 

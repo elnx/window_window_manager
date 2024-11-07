@@ -866,7 +866,7 @@ void JsSceneSession::ProcessSessionStartPiPFailRegister()
     NotifySessionStartPiPFailChangeFunc func = [weakThis = wptr(this)]() {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGE(WmsLogTag::WMS_LIFE, "ProcessSessionPiPControlStatusChangeRegister jsSceneSession is null");
+            TLOGE(WmsLogTag::WMS_LIFE, "ProcessSessionStartPiPFailRegister jsSceneSession is null");
             return;
         }
         jsSceneSession->OnSessionStartPiPFailChange();
@@ -1920,7 +1920,7 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             ProcessSessionPiPControlStatusChangeRegister();
             break;
         case static_cast<uint32_t>(ListenerFuncType::SESSION_START_PIP_FAIL_CHANGE_CB):
-            ProcessSessionPiPControlStatusChangeRegister();
+            ProcessSessionStartPiPFailRegister();
             break;
         case static_cast<uint32_t>(ListenerFuncType::SESSION_AUTO_START_PIP_CB):
             ProcessAutoStartPiPStatusChangeRegister();
@@ -2556,12 +2556,13 @@ void JsSceneSession::OnSessionStartPiPFailChange()
                                        " destroyed", persistentId);
             return;
         }
-        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_PIP_CONTROL_STATUS_CHANGE_CB);
+        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_START_PIP_FAIL_CHANGE_CB);
         if (!jsCallBack) {
             TLOGE(WmsLogTag::WMS_PIP, "[NAPI]jsCallBack is nullptr");
             return;
         }
-        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), nullptr);
+        napi_value argv[] = {};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), 0, argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, __func__);
 }
