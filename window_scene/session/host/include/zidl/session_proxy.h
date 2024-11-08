@@ -88,6 +88,7 @@ public:
     WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) override;
     WSError NotifyFrameLayoutFinishFromApp(bool notifyListener, const WSRect& rect) override;
     WSError SetDialogSessionBackGestureEnabled(bool isEnabled) override;
+    void NotifyExtensionEventAsync(uint32_t notifyEvent) override;
     WSError RequestFocus(bool isFocused) override;
 
 private:

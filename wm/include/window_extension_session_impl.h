@@ -102,6 +102,7 @@ public:
     int32_t GetRealParentId() const override;
     WindowType GetParentWindowType() const override;
     void NotifyModalUIExtensionMayBeCovered(bool byLoadContent) override;
+    void NotifyExtensionEventAsync(uint32_t notifyEvent) override;
 
 protected:
     NotifyTransferComponentDataFunc notifyTransferComponentDataFunc_;
