@@ -26,7 +26,7 @@ public:
 
     WSError Show(sptr<WindowSessionProperty> property) override;
     WSError Hide() override;
-    WSError Disconnect(bool isFromClient = false) override;
+    WSError Disconnect(bool isFromClient = false, const std::string& identityToken = "") override;
     int32_t GetMissionId() const override;
     WSError ProcessPointDownSession(int32_t posX, int32_t posY) override;
 
@@ -47,6 +47,7 @@ protected:
 private:
     void UpdateCameraWindowStatus(bool isShowing);
     bool NeedSystemPermission(WindowType type);
+    void UpdatePiPWindowStateChanged(bool isForeground);
 
     bool dialogSessionBackGestureEnabled_ = false;
 };

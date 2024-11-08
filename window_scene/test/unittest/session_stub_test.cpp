@@ -102,12 +102,22 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest01, Function | SmallTest | Lev
     auto res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_WINDOW_ANIMATION_FLAG), data, reply, option);
     ASSERT_EQ(ERR_NONE, res);
+
+    data.WriteBool(false);
+    data.WriteBool(true);
+    data.WriteString("");
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_FOREGROUND), data, reply, option);
     ASSERT_EQ(ERR_NONE, res);
+
+    data.WriteBool(true);
+    data.WriteString("");
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_BACKGROUND), data, reply, option);
     ASSERT_EQ(ERR_NONE, res);
+
+    data.WriteBool(true);
+    data.WriteString("");
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_DISCONNECT), data, reply, option);
     ASSERT_EQ(ERR_NONE, res);
@@ -187,7 +197,7 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest02, Function | SmallTest | Lev
     ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_EXTENSION_TIMEOUT), data, reply, option);
-    ASSERT_EQ(ERR_INVALID_VALUE, res);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -448,17 +458,23 @@ HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfig, Function | SmallTest
 }
 
 /**
- * @tc.name: HandleSetDialogSessionBackGestureEnabled01
+ * @tc.name: HandleUpdateClientRect01
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC
- * @tc.require: #I6JLSI
  */
-HWTEST_F(SessionStubTest, HandleSetDialogSessionBackGestureEnabled01, Function | SmallTest | Level2)
+HWTEST_F(SessionStubTest, HandleUpdateClientRect01, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
-    data.WriteBool(true);
-    auto res = session_->HandleSetDialogSessionBackGestureEnabled(data, reply);
+    ASSERT_NE(session_, nullptr);
+    auto res = session_->HandleUpdateClientRect(data, reply);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
+
+    data.WriteInt32(100);
+    data.WriteInt32(100);
+    data.WriteUint32(800);
+    data.WriteUint32(800);
+    res = session_->HandleUpdateClientRect(data, reply);
     ASSERT_EQ(ERR_NONE, res);
 }
 

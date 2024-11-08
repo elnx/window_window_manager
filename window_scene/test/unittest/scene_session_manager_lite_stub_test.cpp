@@ -153,7 +153,7 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     {
         return WSError::WS_OK;
     }
-    
+
     WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) override
     {
         MainWindowInfo mainWindowInfo;
@@ -176,6 +176,19 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     }
     WMError GetAccessibilityWindowInfo(std::vector<sptr<AccessibilityWindowInfo>>& infos) override
     {
+        return WMError::WM_OK;
+    }
+    WMError CloseTargetFloatWindow(const std::string& bundleName) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError CloseTargetPiPWindow(const std::string& bundleName) override
+    {
+        return WMError::WM_OK;
+    }
+    WMError GetCurrentPiPWindowInfo(std::string& bundleName) override
+    {
+        bundleName = "test";
         return WMError::WM_OK;
     }
     sptr<IRemoteObject> AsObject() override
@@ -228,7 +241,7 @@ HWTEST_F(SceneSessionManagerLiteStubTest, OnRemoteRequest, Function | SmallTest 
     data.WriteInterfaceToken(u"OpenHarmeny");
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(ERR_INVALID_STATE, res);
+    EXPECT_EQ(ERR_TRANSACTION_FAILED, res);
     data.WriteInterfaceToken(SceneSessionManagerLiteStub::GetDescriptor());
     res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::OnRemoteRequest(1000, data, reply, option);
@@ -250,7 +263,7 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleSetSessionIcon, Function | Small
     MessageParcel reply;
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandleSetSessionIcon(data, reply);
-    EXPECT_EQ(ERR_NONE, res);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -278,7 +291,7 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandlePendingSessionToForeground, Func
     MessageParcel reply;
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandlePendingSessionToForeground(data, reply);
-    EXPECT_EQ(ERR_NONE, res);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -390,7 +403,7 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleTerminateSessionNew, Function | 
     MessageParcel reply;
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandleTerminateSessionNew(data, reply);
-    EXPECT_EQ(ERR_NONE, res);
+    EXPECT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -694,6 +707,49 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleTerminateSessionByPersistentId, 
     data.WriteInt32(persistentId);
     auto res = sceneSessionManagerLiteStub_->
         SceneSessionManagerLiteStub::HandleTerminateSessionByPersistentId(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleCloseTargetFloatWindow
+ * @tc.desc: test function : HandleCloseTargetFloatWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleCloseTargetFloatWindow, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteString("test");
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleCloseTargetFloatWindow(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleCloseTargetPiPWindow
+ * @tc.desc: test function : HandleCloseTargetPiPWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleCloseTargetPiPWindow, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleCloseTargetPiPWindow(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleGetCurrentPiPWindowInfo
+ * @tc.desc: test function : HandleGetCurrentPiPWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetCurrentPiPWindowInfo, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleGetCurrentPiPWindowInfo(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 }

@@ -896,6 +896,7 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo)
     }
     napi_set_named_property(env, objValue, "errorReason",
         CreateJsValue(env, sessionInfo.errorReason));
+    napi_set_named_property(env, objValue, "isFromIcon", CreateJsValue(env, sessionInfo.isFromIcon_));
     SetJsSessionInfoByWant(env, sessionInfo, objValue);
     return objValue;
 }
@@ -954,6 +955,8 @@ void SetJsSessionInfoByWant(napi_env env, const SessionInfo& sessionInfo, napi_v
         auto params = sessionInfo.want->GetParams();
         napi_set_named_property(env, objValue, "fileManagerMode",
             CreateJsValue(env, params.GetStringParam("fileManagerMode")));
+        napi_set_named_property(env, objValue, "floatingDisplayMode",
+            CreateJsValue(env, params.GetIntParam("floatingDisplayMode", INVALID_VAL)));
         auto executeParams = params.GetWantParams("ohos.insightIntent.executeParam.param");
         napi_set_named_property(env, objValue, "extraFormIdentity",
             CreateJsValue(env, executeParams.GetStringParam("ohos.extra.param.key.form_identity")));

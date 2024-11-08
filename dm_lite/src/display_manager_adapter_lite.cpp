@@ -176,6 +176,10 @@ void DMSDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
     }
     WLOGFI("dms OnRemoteDied");
     adapter_.Clear();
+    if (SingletonContainer::IsDestroyed()) {
+        WLOGFE("SingletonContainer is destroyed");
+        return;
+    }
     SingletonContainer::Get<DisplayManagerLite>().OnRemoteDied();
     return;
 }
@@ -184,8 +188,8 @@ BaseAdapterLite::~BaseAdapterLite()
 {
     WLOGFI("BaseAdapterLite destroy");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    displayManagerServiceProxy_ = nullptr;
     Clear();
+    displayManagerServiceProxy_ = nullptr;
 }
 
 void BaseAdapterLite::Clear()

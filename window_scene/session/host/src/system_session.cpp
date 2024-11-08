@@ -104,6 +104,7 @@ WSError SystemSession::Show(sptr<WindowSessionProperty> property)
             session->NotifyIsCustomAnimationPlaying(true);
         }
         session->UpdateCameraWindowStatus(true);
+        session->UpdatePiPWindowStateChanged(true);
         auto ret = session->SceneSession::Foreground(property);
         return ret;
     };
@@ -145,6 +146,7 @@ WSError SystemSession::Hide()
             return WSError::WS_OK;
         }
         session->UpdateCameraWindowStatus(false);
+        session->UpdatePiPWindowStateChanged(false);
         ret = session->SceneSession::Background();
         return ret;
     };
@@ -152,7 +154,7 @@ WSError SystemSession::Hide()
     return WSError::WS_OK;
 }
 
-WSError SystemSession::Disconnect(bool isFromClient)
+WSError SystemSession::Disconnect(bool isFromClient, const std::string& identityToken)
 {
     auto task = [weakThis = wptr(this), isFromClient]() {
         auto session = weakThis.promote();
@@ -163,6 +165,7 @@ WSError SystemSession::Disconnect(bool isFromClient)
         TLOGI(WmsLogTag::WMS_LIFE, "Disconnect session, id: %{public}d", session->GetPersistentId());
         session->SceneSession::Disconnect(isFromClient);
         session->UpdateCameraWindowStatus(false);
+        session->UpdatePiPWindowStateChanged(false);
         return WSError::WS_OK;
     };
     PostTask(task, "Disconnect");
@@ -368,5 +371,19 @@ bool SystemSession::IsVisibleForeground() const
         return parentSession_->IsVisibleForeground() && Session::IsVisibleForeground();
     }
     return Session::IsVisibleForeground();
+}
+
+void SystemSession::UpdatePiPWindowStateChanged(bool isForeground)
+{
+    if (specificCallback_ == nullptr || !specificCallback_->onPiPStateChange_) {
+        return;
+    }
+    if (GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
+        TLOGI(WmsLogTag::WMS_PIP, "pip state changed, bundleName:%{public}s, state:%{public}d",
+            GetSessionInfo().bundleName_.c_str(), isForeground);
+        specificCallback_->onPiPStateChange_(GetSessionInfo().bundleName_, isForeground);
+    } else {
+        TLOGD(WmsLogTag::WMS_PIP, "skip type");
+    }
 }
 } // namespace OHOS::Rosen

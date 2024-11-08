@@ -49,17 +49,23 @@ group("unittest") {
     ":wm_window_option_test",
     ":wm_window_scene_effect_test",
     ":wm_window_scene_session_impl_test",
-    ":wm_window_scene_session_impl_test2",
     ":wm_window_scene_session_impl_test3",
     ":wm_window_scene_session_impl_test4",
     ":wm_window_scene_test",
-    ":wm_window_test",
+    ":wm_window_session_impl_test",
+    ":wm_window_session_impl_test4",
   ]
   if (!window_manager_use_sceneboard) {
     deps += [ ":wm_window_proxy_test" ]
   }
   if (window_manager_use_sceneboard) {
-    deps += [ ":wm_window_manager_lite_test" ]
+    deps += [
+      ":wm_window_manager_lite_test",
+      ":wm_window_scene_session_impl_test2",
+      ":wm_window_session_impl_two_test",
+      ":wm_window_stub_test",
+      ":wm_window_test",
+    ]
   }
 }
 
@@ -211,6 +217,48 @@ ohos_unittest("wm_vsync_station_test") {
   ]
 }
 
+ohos_unittest("wm_window_session_impl_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_session_impl_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+    "init:libbegetutil",
+  ]
+}
+
+ohos_unittest("wm_window_session_impl_two_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_session_impl_two_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+    "init:libbegetutil",
+  ]
+}
+
+ohos_unittest("wm_window_session_impl_test4") {
+  module_out_path = module_out_path
+
+  sources = [ "window_session_impl_test4.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+    "init:libbegetutil",
+  ]
+}
+
 ohos_unittest("wm_window_effect_test") {
   module_out_path = module_out_path
 
@@ -325,6 +373,19 @@ ohos_unittest("wm_window_proxy_test") {
   module_out_path = module_out_path
 
   sources = [ "window_proxy_test.cpp" ]
+
+  deps = [ ":wm_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("wm_window_stub_test") {
+  module_out_path = module_out_path
+
+  sources = [ "window_stub_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
 
@@ -478,11 +539,8 @@ ohos_unittest("wm_picture_in_picture_controller_test") {
   deps = [ ":wm_unittest_common" ]
 
   external_deps = [
-    "ability_base:zuri",
     "ace_engine:ace_xcomponent_controller",
     "c_utils:utils",
-    "data_share:datashare_common",
-    "data_share:datashare_consumer",
     "hilog:libhilog",
   ]
 }
