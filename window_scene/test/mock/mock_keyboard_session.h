@@ -45,7 +45,7 @@ public:
         : SceneSession(info, specificCallback) {}
     ~KSSceneSessionMocker() {}
 
-    WSError UpdateSessionRect(const WSRect& rect, const SizeChangeReason reason, bool isGlobal = false,
+    WSError UpdateSessionRect(const WSRect& rect, const SizeChangeReason& reason, bool isGlobal = false,
         bool isFromMoveToGlobal = false) override
     {
         updateRectCallback_(rect, reason);
