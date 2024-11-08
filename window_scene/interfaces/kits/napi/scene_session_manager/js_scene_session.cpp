@@ -1111,13 +1111,13 @@ void JsSceneSession::OnSessionStartPiPFailed()
     auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGE(WmsLogTag::WMS_LIFE, "OnSessionStartPiPFailed jsSceneSession id:%{public}d has been"
+            TLOGNE(WmsLogTag::WMS_LIFE, "OnSessionStartPiPFailed jsSceneSession id:%{public}d has been"
                                        " destroyed", persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_START_PIP_FAILED_CB);
         if (!jsCallBack) {
-            TLOGE(WmsLogTag::WMS_PIP, "[NAPI]jsCallBack is nullptr");
+            TLOGNE(WmsLogTag::WMS_PIP, "[NAPI]jsCallBack is nullptr");
             return;
         }
         napi_value argv[] = {};
