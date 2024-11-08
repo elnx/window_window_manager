@@ -127,6 +127,22 @@ HWTEST_F(ScreenSessionTest, ScreenSession05, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: create ScreenSession
+ * @tc.desc: without displaynode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ScreenSession06, Function | SmallTest | Level2)
+{
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_WITHOUT_DISPLAY_NODE);
+    EXPECT_EQ(screenSession->GetDisplayNode(), nullptr);
+}
+
+/**
  * @tc.name: CreateDisplayNode
  * @tc.desc: normal function
  * @tc.type: FUNC
