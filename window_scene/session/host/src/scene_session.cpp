@@ -1179,7 +1179,7 @@ void SceneSession::SetSessionPiPControlStatusChangeCallback(const NotifySessionP
     PostTask(task, __func__);
 }
 
-void SceneSession::SetSessionStartPiPFailedChangeCallback(const NotifySessionStartPiPFailedChangeFunc& func)
+void SceneSession::SetSessionStartPiPFailedCallback(const NotifySessionStartPiPFailedFunc& func)
 {
     auto task = [weakThis = wptr(this), func]() {
         auto session = weakThis.promote();
@@ -1187,7 +1187,7 @@ void SceneSession::SetSessionStartPiPFailedChangeCallback(const NotifySessionSta
             TLOGE(WmsLogTag::WMS_PIP, "session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        session->sessionStartPiPFailedChangeFunc_ = func;
+        session->sessionStartPiPFailedFunc_ = func;
         return WSError::WS_OK;
     };
     PostTask(task, __func__);
