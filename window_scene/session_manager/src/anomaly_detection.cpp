@@ -16,12 +16,8 @@
 #include "anomaly_detection.h"
 #include <hitrace_meter.h>
 
-#include "dfx_hisysevent.h"
-#include "interfaces/include/ws_common.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "window_helper.h"
-#include "screen_session_manager/include/screen_session_manager_client.h"
-#include "singleton_container.h"
 #include "perform_reporter.h"
 
 namespace OHOS {
@@ -91,24 +87,6 @@ void AnomalyDetection::FocusCheckProcess(int32_t focusedId, int32_t nextId)
             focusedId, nextId);
         ReportFocusException("invalid id", focusedId, nextId, nullptr);
     }
-    bool focusSessionFlag = false;
-    auto func = [&focusSessionFlag, focusedId, nextId](sptr<SceneSession> session) {
-        if (session == nullptr) {
-            return false;
-        }
-        if (session->IsFocused()) {
-            focusSessionFlag = true;
-            return false;
-        }
-        if (focusSessionFlag && session->GetBlockingFocus() && session->GetSystemTouchable() &&
-            session->GetSystemFocusable() && SceneSessionManager::GetInstance().IsSessionVisibleForeground(session)) {
-            TLOGE(WmsLogTag::WMS_FOCUS, "FocusCheck err: blockingFocus, sessionId:%{public}d",
-                session->GetPersistentId());
-            ReportFocusException("check blockingFocus", focusedId, nextId, session);
-        }
-        return false;
-    };
-    SceneSessionManager::GetInstance().TraverseSessionTree(func, false);
 }
 
 void AnomalyDetection::ReportZOrderException(const std::string& errorReason, sptr<SceneSession> session)

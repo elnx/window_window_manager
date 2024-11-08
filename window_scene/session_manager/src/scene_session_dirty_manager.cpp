@@ -15,17 +15,11 @@
 
 #include "scene_session_dirty_manager.h"
 
-#include <cinttypes>
-#include <memory>
-#include <sstream>
-#include <parameter.h>
 #include <parameters.h>
 #include "screen_session_manager/include/screen_session_manager_client.h"
-#include "session/host/include/scene_session.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "window_helper.h"
-#include "wm_common_inner.h"
-#include "transaction/rs_uiextension_data.h"
+#include "fold_screen_state_internel.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -65,7 +59,8 @@ MMI::Direction ConvertDegreeToMMIRotation(float degree, MMI::DisplayMode display
     if (NearEqual(degree, DIRECTION270)) {
         rotation = MMI::DIRECTION270;
     }
-    if (displayMode == MMI::DisplayMode::FULL && g_screenRotationOffset != 0) {
+    if ((displayMode == MMI::DisplayMode::FULL && g_screenRotationOffset != 0) ||
+        (displayMode == MMI::DisplayMode::MAIN && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice())) {
         switch (rotation) {
             case MMI::DIRECTION0:
                 rotation = MMI::DIRECTION90;
@@ -148,7 +143,7 @@ void SceneSessionDirtyManager::CalNotRotateTransform(const sptr<SceneSession>& s
     float width = screenProperty.GetBounds().rect_.GetWidth();
     float height = screenProperty.GetBounds().rect_.GetHeight();
     Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
-    Vector2f offset = sceneSession->GetPosition(useUIExtension);
+    Vector2f offset = sceneSession->GetSessionGlobalPosition(useUIExtension);
     float rotate = 0.0f;
     Vector2f translate = CalRotationToTranslate(displayRotation, width, height, offset, rotate);
     transform = transform.Translate(translate).Rotate(rotate).Scale(scale, sceneSession->GetPivotX(),
@@ -167,9 +162,11 @@ void SceneSessionDirtyManager::CalTransform(const sptr<SceneSession>& sceneSessi
     bool isRotate = sceneSession->GetSessionInfo().isRotable_;
     auto displayMode = Rosen::ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
     if (isRotate || !sceneSession->GetSessionInfo().isSystem_ ||
-        static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::FULL) {
+        static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::FULL ||
+        (static_cast<MMI::DisplayMode>(displayMode) == MMI::DisplayMode::MAIN &&
+         FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice())) {
         Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
-        Vector2f translate = sceneSession->GetPosition(useUIExtension);
+        Vector2f translate = sceneSession->GetSessionGlobalPosition(useUIExtension);
         transform = transform.Translate(translate);
         transform = transform.Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY());
         transform = transform.Inverse();
@@ -187,7 +184,7 @@ void SceneSessionDirtyManager::UpdateDefaultHotAreas(sptr<SceneSession> sceneSes
         WLOGFE("sceneSession is nullptr");
         return;
     }
-    WSRect windowRect = sceneSession->GetSessionRect();
+    WSRect windowRect = sceneSession->GetSessionGlobalRect();
     uint32_t touchOffset = 0;
     uint32_t pointerOffset = 0;
     if ((sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) ||
@@ -230,7 +227,7 @@ void SceneSessionDirtyManager::UpdateHotAreas(sptr<SceneSession> sceneSession, s
         WLOGFE("sceneSession is nullptr");
         return;
     }
-    WSRect windowRect = sceneSession->GetSessionRect();
+    WSRect windowRect = sceneSession->GetSessionGlobalRect();
     const std::vector<Rect>& hotAreas = sceneSession->GetTouchHotAreas();
     for (auto area : hotAreas) {
         MMI::Rect rect;
@@ -281,7 +278,7 @@ static void AddDialogSessionMapItem(const sptr<SceneSession>& session,
         }
     }
     dialogMap[mainSession->GetPersistentId()] = session;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Add dialog session, id: %{public}d, mainSessionId: %{public}d",
+    TLOGD(WmsLogTag::WMS_DIALOG, "Add dialog session, id: %{public}d, mainSessionId: %{public}d",
         session->GetPersistentId(), mainSession->GetPersistentId());
 }
 
@@ -342,8 +339,8 @@ void SceneSessionDirtyManager::NotifyWindowInfoChange(const sptr<SceneSession>& 
 void SceneSessionDirtyManager::ResetFlushWindowInfoTask()
 {
     sessionDirty_.store(true);
-    if (!hasPostTask_.load()) {
-        hasPostTask_.store(true);
+    bool hasPostTask = false;
+    if (hasPostTask_.compare_exchange_strong(hasPostTask, true)) {
         auto task = [this]() {
             hasPostTask_.store(false);
             if (!sessionDirty_.load() || flushWindowInfoCallback_ == nullptr) {
@@ -433,6 +430,8 @@ std::pair<std::vector<MMI::WindowInfo>, std::vector<std::shared_ptr<Media::Pixel
             windowInfo.id, windowInfo.agentWindowId, windowInfo.zOrder);
         windowInfoList.emplace_back(windowInfo);
         pixelMapList.emplace_back(pixelMap);
+        // set the number of hot areas to the maximum number of hot areas when it exceeds the maximum number
+        // to avoid exceeding socket buff limits
         if (windowInfo.defaultHotAreas.size() > maxHotAreasNum) {
             maxHotAreasNum = windowInfo.defaultHotAreas.size();
         }
@@ -515,10 +514,9 @@ void SceneSessionDirtyManager::UpdateWindowFlags(DisplayId displayId, const sptr
     windowInfo.flags = 0;
     auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(displayId);
     if (screenSession != nullptr) {
-        if (!screenSession->IsTouchEnabled()) {
-            windowInfo.flags = MMI::WindowInfo::FLAG_BIT_UNTOUCHABLE;
-        } else {
-            windowInfo.flags = (!sceneSession->GetSystemTouchable() || !sceneSession->GetForegroundInteractiveStatus());
+        if (!screenSession->IsTouchEnabled() || !sceneSession->GetSystemTouchable() ||
+            !sceneSession->GetForegroundInteractiveStatus()) {
+            windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_UNTOUCHABLE;
         }
     }
 }
@@ -536,7 +534,7 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
         return {};
     }
     Matrix3f transform;
-    WSRect windowRect = sceneSession->GetSessionRect();
+    WSRect windowRect = sceneSession->GetSessionGlobalRect();
     auto pid = sceneSession->GetCallingPid();
     auto uid = sceneSession->GetCallingUid();
     auto windowId = sceneSession->GetWindowId();

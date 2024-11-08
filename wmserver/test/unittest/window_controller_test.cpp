@@ -569,10 +569,10 @@ HWTEST_F(WindowControllerTest, RaiseToAppTop, Function | SmallTest | Level3)
     windowNode->SetDisplayId(DISPLAY_ID_INVALID);
 
     uint32_t windowId = windowNode->GetWindowId();
-    ASSERT_EQ(WmErrorCode::WM_ERROR_STATE_ABNORMALLY, windowController_->RaiseToAppTop(windowId));
+    ASSERT_EQ(WMError::WM_DO_NOTHING, windowController_->RaiseToAppTop(windowId));
 
     windowRoot_->windowNodeMap_.insert(std::make_pair(windowNode->GetWindowId(), windowNode));
-    ASSERT_EQ(WmErrorCode::WM_ERROR_INVALID_PARENT, windowController_->RaiseToAppTop(windowId));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARENT, windowController_->RaiseToAppTop(windowId));
 
     sptr<WindowNode> parentWindow = new (std::nothrow)WindowNode();
     parentWindow->property_->windowId_ = 90;
@@ -580,7 +580,7 @@ HWTEST_F(WindowControllerTest, RaiseToAppTop, Function | SmallTest | Level3)
     windowRoot_->windowNodeMap_.insert(std::make_pair(parentWindow->GetWindowId(), parentWindow));
 
     windowNode->parent_ = parentWindow;
-    ASSERT_EQ(WmErrorCode::WM_ERROR_STAGE_ABNORMALLY, windowController_->RaiseToAppTop(windowId));
+    ASSERT_EQ(WMError::WM_DO_NOTHING, windowController_->RaiseToAppTop(windowId));
 
     windowRoot_->windowNodeMap_.clear();
 }
@@ -1023,9 +1023,9 @@ HWTEST_F(WindowControllerTest, ChangeMouseStyle2, Function | SmallTest | Level3)
     sptr<MoveDragProperty> moveDragProperty;
     WMError res = windowController_->ChangeMouseStyle(windowId, moveDragProperty);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(WMError::WM_ERROR_INVALID_OPERATION, res);
-    } else {
         ASSERT_EQ(WMError::WM_OK, res);
+    } else {
+        ASSERT_EQ(WMError::WM_ERROR_INVALID_OPERATION, res);
     }
 }
 
@@ -1057,8 +1057,6 @@ HWTEST_F(WindowControllerTest, ChangeMouseStyle3, Function | SmallTest | Level3)
     moveDragProperty->dragType_ = DragType::DRAG_UNDEFINED;
     WMError res = windowController_->ChangeMouseStyle(windowId, moveDragProperty);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(WMError::WM_ERROR_INVALID_OPERATION, res);
-    } else {
         ASSERT_EQ(WMError::WM_ERROR_INVALID_OPERATION, res);
     }
 }

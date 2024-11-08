@@ -738,7 +738,7 @@ HWTEST_F(WindowTest, RaiseToAppTop, Function | SmallTest | Level2)
     sptr<Window> window = new Window();
     ASSERT_NE(nullptr, window);
     auto ret = window->RaiseToAppTop();
-    ASSERT_EQ(WmErrorCode::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_OK, ret);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
@@ -2202,7 +2202,7 @@ HWTEST_F(WindowTest, RaiseAboveTarget, Function | SmallTest | Level2)
 {
     sptr<Window> window = new Window();
     ASSERT_NE(nullptr, window);
-    ASSERT_EQ(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT, window->RaiseAboveTarget(2));
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, window->RaiseAboveTarget(2));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
@@ -2401,7 +2401,22 @@ HWTEST_F(WindowTest, GetTopWindowWithContext, Function | SmallTest | Level2)
     sptr<Window> window = new Window();
     ASSERT_NE(nullptr, window);
     std::shared_ptr<AbilityRuntime::Context> context = nullptr;
-    window->GetTopWindowWithContext(context);
+    auto ret = window->GetTopWindowWithContext(context);
+    ASSERT_EQ(nullptr, ret);
+}
+
+/**
+ * @tc.name: GetTopWindowWithId
+ * @tc.desc: get
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, GetTopWindowWithId, Function | SmallTest | Level2)
+{
+    sptr<Window> window = new Window();
+    ASSERT_NE(nullptr, window);
+    std::shared_ptr<AbilityRuntime::Context> context = nullptr;
+    auto ret = window->GetTopWindowWithContext(context);
+    ASSERT_EQ(nullptr, ret);
 }
 
 /**
@@ -2667,6 +2682,20 @@ HWTEST_F(WindowTest, GetWindowStatus, Function | SmallTest | Level2)
     auto ret = window->GetWindowStatus(windowStatus);
     ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
+ * @tc.name: IsPcOrPadCapabilityEnabled
+ * @tc.desc: IsPcOrPadCapabilityEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, IsPcOrPadCapabilityEnabled, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    ASSERT_NE(window, nullptr);
+    auto ret = window->IsPcOrPadCapabilityEnabled();
+    EXPECT_EQ(false, ret);
+    EXPECT_EQ(WMError::WM_OK, window->Destroy());
 }
 }
 } // namespace Rosen

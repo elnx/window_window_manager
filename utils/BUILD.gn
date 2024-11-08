@@ -147,8 +147,10 @@ ohos_shared_library("libwmutil_base") {
 
 ## Build libwmutil.so
 ohos_shared_library("libwmutil") {
+  branch_protector_ret = "pac_ret"
   sources = [
     "src/dms_reporter.cpp",
+    "src/dms_xcollie.cpp",
     "src/js_err_utils.cpp",
     "src/perform_reporter.cpp",
     "src/permission.cpp",
@@ -186,6 +188,7 @@ ohos_shared_library("libwmutil") {
     "graphic_2d:2d_graphics",
     "graphic_2d:librender_service_client",
     "graphic_surface:surface",
+    "hicollie:libhicollie",
     "hilog:libhilog",
     "hisysevent:libhisysevent",
     "hitrace:hitrace_meter",

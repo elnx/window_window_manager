@@ -520,47 +520,6 @@ HWTEST_F(sceneSessionManagerProxyTest, RegisterWindowManagerAgent01, Function | 
 }
 
 /**
- * @tc.name: UpdateModalExtensionRect
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(sceneSessionManagerProxyTest, UpdateModalExtensionRect, Function | SmallTest | Level2)
-{
-    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(iRemoteObjectMocker, nullptr);
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
-        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
-
-    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(token, nullptr);
-    Rect rect { 1, 2, 3, 4 };
-    sceneSessionManagerProxy->UpdateModalExtensionRect(token, rect);
-    sceneSessionManagerProxy->UpdateModalExtensionRect(nullptr, rect);
-    sceneSessionManagerProxy = nullptr;
-}
-
-/**
- * @tc.name: ProcessModalExtensionPointDown
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(sceneSessionManagerProxyTest, ProcessModalExtensionPointDown, Function | SmallTest | Level2)
-{
-    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(iRemoteObjectMocker, nullptr);
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
-        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
-
-    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(token, nullptr);
-    sceneSessionManagerProxy->ProcessModalExtensionPointDown(token, 0, 0);
-    sceneSessionManagerProxy->ProcessModalExtensionPointDown(nullptr, 0, 0);
-    sceneSessionManagerProxy = nullptr;
-}
-
-/**
  * @tc.name: AddExtensionWindowStageToSCB
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -825,11 +784,11 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSnapshotByWindowId, Function | SmallTe
 {
     sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
     ASSERT_NE(iRemoteObjectMocker, nullptr);
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy = new SceneSessionManagerProxy(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy_ = new SceneSessionManagerProxy(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerProxy_, nullptr);
     int32_t windowId = -1;
     std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
-    WMError ret = sceneSessionManagerProxy->GetSnapshotByWindowId(windowId, pixelMap);
+    WMError ret = sceneSessionManagerProxy_->GetSnapshotByWindowId(windowId, pixelMap);
     ASSERT_EQ(WMError::WM_OK, ret);
 }
 
@@ -842,11 +801,11 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSessionSnapshotById, Function | SmallT
 {
     sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
     ASSERT_NE(iRemoteObjectMocker, nullptr);
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy = new SceneSessionManagerProxy(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy_ = new SceneSessionManagerProxy(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerProxy_, nullptr);
     int32_t windowId = -1;
     SessionSnapshot snapshot;
-    WMError ret = sceneSessionManagerProxy->GetSessionSnapshotById(windowId, snapshot);
+    WMError ret = sceneSessionManagerProxy_->GetSessionSnapshotById(windowId, snapshot);
     ASSERT_EQ(WMError::WM_OK, ret);
 }
 
@@ -979,6 +938,47 @@ HWTEST_F(sceneSessionManagerProxyTest, GetTopWindowId, Function | SmallTest | Le
     uint32_t topWinId = 1;
     ASSERT_EQ(WMError::WM_OK, sceneSessionManagerProxy_->GetTopWindowId(0, topWinId));
     sceneSessionManagerProxy_ = nullptr;
+}
+
+/**
+ * @tc.name: UpdateModalExtensionRect
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, UpdateModalExtensionRect, Function | SmallTest | Level2)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
+        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerProxy, nullptr);
+
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(token, nullptr);
+    Rect rect { 1, 2, 3, 4 };
+    sceneSessionManagerProxy->UpdateModalExtensionRect(token, rect);
+    sceneSessionManagerProxy->UpdateModalExtensionRect(nullptr, rect);
+    sceneSessionManagerProxy = nullptr;
+}
+
+/**
+ * @tc.name: ProcessModalExtensionPointDown
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, ProcessModalExtensionPointDown, Function | SmallTest | Level2)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
+        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sceneSessionManagerProxy, nullptr);
+
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(token, nullptr);
+    sceneSessionManagerProxy->ProcessModalExtensionPointDown(token, 0, 0);
+    sceneSessionManagerProxy->ProcessModalExtensionPointDown(nullptr, 0, 0);
+    sceneSessionManagerProxy = nullptr;
 }
 
 /**
