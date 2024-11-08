@@ -508,8 +508,9 @@ void ScreenSession::SensorRotationChange(Rotation sensorRotation)
 void ScreenSession::SensorRotationChange(float sensorRotation)
 {
     if (sensorRotation >= 0.0f) {
-        currentSensorRotation_ = sensorRotation;
+        currentValidSensorRotation_ = sensorRotation;
     }
+    currentSensorRotation_ = sensorRotation;
     for (auto& listener : screenChangeListenerList_) {
         listener->OnSensorRotationChange(sensorRotation, screenId_);
     }
@@ -708,6 +709,12 @@ void ScreenSession::UpdateRotationAfterBoot(bool foldToExpand)
     if (foldToExpand) {
         SensorRotationChange(currentSensorRotation_);
     }
+}
+
+void ScreenSession::UpdateValidRotationToScb()
+{
+    TLOGI(WmsLogTag::DMS, "Rotation: %{public}f", currentValidSensorRotation_);
+    SensorRotationChange(currentValidSensorRotation_);
 }
 
 sptr<SupportedScreenModes> ScreenSession::GetActiveScreenMode() const
@@ -1424,6 +1431,10 @@ void ScreenSession::Resize(uint32_t width, uint32_t height)
         UpdatePropertyByActiveMode();
         {
             std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
+            if (displayNode_ == nullptr) {
+                WLOGFE("displayNode_ is null, resize failed");
+                return;
+            }
             displayNode_->SetFrame(0, 0, static_cast<float>(width), static_cast<float>(height));
             displayNode_->SetBounds(0, 0, static_cast<float>(width), static_cast<float>(height));
         }

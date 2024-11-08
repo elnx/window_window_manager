@@ -53,7 +53,6 @@ napi_value JsScreenSessionManager::Init(napi_env env, napi_value exportObj)
         TLOGE(WmsLogTag::DMS, "Failed to init, env or exportObj is null!");
         return nullptr;
     }
-
     sptr<JsScreenSessionManager> jsScreenSessionManager = new (std::nothrow) JsScreenSessionManager(env);
     if (jsScreenSessionManager == nullptr) {
         TLOGE(WmsLogTag::DMS, "Failed to create, jsScreenSessionManager is null");
