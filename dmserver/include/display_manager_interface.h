@@ -244,6 +244,13 @@ public:
     {
         return nullptr;
     }
+
+    virtual std::shared_ptr<Media::PixelMap> GetDisplaySnapshot_V2(const CaptureOption& captureOption,
+        DmErrorCode* errorCode = nullptr)
+    {
+        *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
+        return nullptr;
+    }
 };
 } // namespace OHOS::Rosen
 
