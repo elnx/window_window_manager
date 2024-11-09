@@ -745,7 +745,7 @@ bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
     }
     ret = ScreenSettingHelper::GetSettingRelativePositionMap(relativePosition);
     if (!ret) {
-        TLOGE(WmsLogTag::DMS, "get relative position mode map failed");
+        TLOGE(WmsLogTag::DMS, "get relative position map failed");
         return false;
     }
     for (auto& [screenId, mode] : screenMode) {
@@ -755,9 +755,7 @@ bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
             continue;
         }
         if (mode == SCREEN_MAIN_IN_DATA) {
-            mainScreenOption.screenId_ = screenId;
-            mainScreenOption.startX_ = relativePosition[screenId].first;
-            mainScreenOption.startY_ = relativePosition[screenId].second;
+            mainScreenOption = {screenId, relativePosition[screenId].first, relativePosition[screenId].second};
         } else {
             if (mode == SCREEN_MIRROR_IN_DATA) {
                 multiScreenMode = MultiScreenMode::SCREEN_MIRROR;
@@ -767,9 +765,7 @@ bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
                 TLOGE(WmsLogTag::DMS, "screen mode error!");
                 continue;
             }
-            secondaryScreenOption.screenId_ = screenId;
-            secondaryScreenOption.startX_ = relativePosition[screenId].first;
-            secondaryScreenOption.startY_ = relativePosition[screenId].second;
+            secondaryScreenOption = {screenId, relativePosition[screenId].first, relativePosition[screenId].second};
         }
     }
     if (mainScreenOption.screenId_ == secondaryScreenOption.screenId_ ||
@@ -783,8 +779,8 @@ bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
 
 void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> screenSession)
 {
-    bool ret = IsScreenRestored(screenSession);
-    if (!ret) {
+    bool isRestored = IsScreenRestored(screenSession);
+    if (!isRestored) {
         TLOGE(WmsLogTag::DMS, "no restored screen found");
         return;
     }
@@ -793,17 +789,63 @@ void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> sc
     MultiScreenPositionOptions secondaryScreenOption;
     mainScreenOption.screenId_ = SCREEN_ID_INVALID;
     secondaryScreenOption.screenId_ = SCREEN_ID_INVALID;
-    ret = GetMultiScreenInfo(multiScreenMode, mainScreenOption, secondaryScreenOption);
-    if (!ret) {
+    bool getInfo = GetMultiScreenInfo(multiScreenMode, mainScreenOption, secondaryScreenOption);
+    if (!getInfo) {
         TLOGE(WmsLogTag::DMS, "get main and secondary option failed");
         return;
     }
-    TLOGI(WmsLogTag::DMS, "check pass, get multiScreenMod: %{public}d", static_cast<int32_t>(multiScreenMode));
-    TLOGI(WmsLogTag::DMS,
-        "mID:%{public}" PRIu64", X:%{public}u, Y:%{public}u,sID:%{public}" PRIu64", X:%{public}u, Y:%{public}u",
-        mainScreenOption.screenId_, mainScreenOption.startX_, mainScreenOption.startY_,
-        secondaryScreenOption.screenId_, secondaryScreenOption.startX_, secondaryScreenOption.startY_);
+    TLOGI(WmsLogTag::DMS, "get multiScreenMod: %{public}d", static_cast<int32_t>(multiScreenMode));
     SetMultiScreenMode(mainScreenOption.screenId_, secondaryScreenOption.screenId_, multiScreenMode);
+    SetMultiScreenRelativePosition(mainScreenOption, secondaryScreenOption);
+    SetDpiFromSettingData(false);
+}
+
+void ScreenSessionManager::SetMultiScreenModeWhenCoverClose(sptr<ScreenSession> screenSession)
+{
+    ScreenId internalScreenId = GetInternalScreenId();
+    if (internalScreenId == SCREEN_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "screen id error");
+        return;
+    }
+    auto internalScreenSession = GetScreenSession(internalScreenId);
+    if (internalScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "internal screen session is null");
+        return;
+    }
+    if (internalScreenSession->GetScreenCombination() != ScreenCombination::SCREEN_MAIN) {
+        TLOGE(WmsLogTag::DMS, "internal screen session is not main");
+        return;
+    }
+    ScreenId screenId = screenSession->GetScreenId();
+    SetMultiScreenMode(screenId, internalScreenId, MultiScreenMode::SCREEN_MIRROR);
+    TLOGI(WmsLogTag::DMS, "Input session screenId = %{public}" PRIu64 "", screenId);
+
+    bool isRestored = IsScreenRestored(screenSession);
+    if (!isRestored) {
+        TLOGE(WmsLogTag::DMS, "screen session not restored");
+        return;
+    }
+    std::map<ScreenId, std::pair<uint32_t, uint32_t>> relativePosition;
+    bool findMap = ScreenSettingHelper::GetSettingRelativePositionMap(relativePosition);
+    if (!findMap) {
+        TLOGE(WmsLogTag::DMS, "get relative position map failed");
+        return;
+    }
+    if (relativePosition.find(internalScreenId) == relativePosition.end() ||
+        relativePosition.find(screenId) == relativePosition.end()) {
+        TLOGE(WmsLogTag::DMS, "relative position not found");
+        return;
+    }
+    MultiScreenPositionOptions mainScreenOption = {
+        internalScreenId,
+        relativePosition[internalScreenId].first,
+        relativePosition[internalScreenId].second
+    };
+    MultiScreenPositionOptions secondaryScreenOption = {
+        screenId,
+        relativePosition[screenId].first,
+        relativePosition[screenId].second
+    };
     SetMultiScreenRelativePosition(mainScreenOption, secondaryScreenOption);
     SetDpiFromSettingData(false);
 }
@@ -831,7 +873,11 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
             screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
     }
     if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "none") {
-        RecoverMultiScreenInfoFromData(screenSession);
+        if (isCoverOpen_) {
+            RecoverMultiScreenInfoFromData(screenSession);
+        } else {
+            SetMultiScreenModeWhenCoverClose(screenSession);
+        }
     }
     if (phyMirrorEnable) {
         NotifyScreenConnected(screenSession->ConvertToScreenInfo());
@@ -1823,12 +1869,14 @@ bool ScreenSessionManager::SetScreenPowerById(ScreenId screenId, ScreenPowerStat
     switch (state) {
         case ScreenPowerState::POWER_ON: {
             status = ScreenPowerStatus::POWER_STATUS_ON;
+            isCoverOpen_ = true;
             MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
             TLOGI(WmsLogTag::DMS, "[UL_POWER]Set ScreenPowerStatus: POWER_STATUS_ON");
             break;
         }
         case ScreenPowerState::POWER_OFF: {
             status = ScreenPowerStatus::POWER_STATUS_OFF;
+            isCoverOpen_ = false;
             MultiScreenManager::GetInstance().InternalScreenOffChange(internalSession, externalSession);
             TLOGI(WmsLogTag::DMS, "[UL_POWER]Set ScreenPowerStatus: POWER_STATUS_OFF");
             break;
