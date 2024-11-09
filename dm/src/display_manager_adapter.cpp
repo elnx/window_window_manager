@@ -875,3 +875,11 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetPrimaryDisplayInfo()
     return displayManagerServiceProxy_->GetPrimaryDisplayInfo();
 }
 } // namespace OHOS::Rosen
+
+std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetDisplaySnapshotWithOption(const CaptureOption& captureOption,
+    DmErrorCode* errorCode)
+{
+    INIT_PROXY_CHECK_RETURN(nullptr);
+    return displayManagerServiceProxy_->GetDisplaySnapshotWithOption(captureOption, errorCode);
+}
+} // namespace OHOS::Rosen
