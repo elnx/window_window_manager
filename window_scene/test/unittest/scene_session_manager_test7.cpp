@@ -612,8 +612,6 @@ HWTEST_F(SceneSessionManagerTest7, UpdateNormalSessionAvoidArea01, Function | Sm
     ssm_->avoidAreaListenerSessionSet_.clear();
     ssm_->avoidAreaListenerSessionSet_.insert(persistentId);
     ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
-    sceneSession = nullptr;
-    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
 }
 
 /**

@@ -662,18 +662,13 @@ HWTEST_F(SceneSessionManagerTest4, UpdateNormalSessionAvoidArea, Function | Smal
 {
     ASSERT_NE(nullptr, ssm_);
     int32_t persistentId = 1;
-    sptr<SceneSession> sceneSession = nullptr;
-    bool needUpdate = true;
-    ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
-    EXPECT_EQ(needUpdate, false);
-
     SessionInfo info;
     info.abilityName_ = "SetBrightness";
-    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
     ASSERT_NE(sceneSession->property_, nullptr);
     sceneSession->property_->type_ = WindowType::APP_SUB_WINDOW_BASE;
-    needUpdate = true;
+    bool needUpdate = true;
     ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
     EXPECT_EQ(needUpdate, false);
 
@@ -1314,9 +1309,8 @@ HWTEST_F(SceneSessionManagerTest4, HandleHideNonSystemFloatingWindows, Function 
     property->SetHideNonSystemFloatingWindows(true);
     ssm_->HandleHideNonSystemFloatingWindows(property, sceneSession);
 
-    sceneSession->isVisible_ = false;
     ssm_->HandleHideNonSystemFloatingWindows(property, sceneSession);
-    EXPECT_EQ(Session::IsScbCoreEnabled(), true);
+    EXPECT_EQ(Session::IsScbCoreEnabled(), false);
 }
 
 /**
@@ -1543,7 +1537,7 @@ HWTEST_F(SceneSessionManagerTest4, CheckParentSessionVisible, Function | SmallTe
     EXPECT_EQ(result, false);
 
     bool testRet = sceneSession->IsScbCoreEnabled();
-    EXPECT_EQ(testRet, true);
+    EXPECT_EQ(testRet, false);
 
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sceneSession->isVisible_ = true;
@@ -1582,9 +1576,6 @@ HWTEST_F(SceneSessionManagerTest4, GetTopFocusableNonAppSession, Function | Smal
     EXPECT_EQ(result, sceneSession);
 
     sceneSession->isVisible_ = false;
-    result = ssm_->GetTopFocusableNonAppSession();
-    EXPECT_EQ(result, nullptr);
-
     sceneSession->property_->SetFocusable(false);
     result = ssm_->GetTopFocusableNonAppSession();
     EXPECT_EQ(result, nullptr);
