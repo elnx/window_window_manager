@@ -152,7 +152,7 @@ static napi_value GetCurrentFoldCreaseRegion(napi_env env, napi_callback_info in
 }
 
 private:
-std::map<std::string, std::map<std::unique_ptr<NativeReference>, sptr<JsDisplayListener>>> jsCbMap_;
+std::map<std::string, std::map<napi_ref, sptr<JsDisplayListener>>> jsCbMap_;
 std::mutex mtx_;
 
 napi_value OnGetDefaultDisplay(napi_env env, napi_callback_info info)
@@ -422,10 +422,8 @@ DMError RegisterDisplayListenerWithType(napi_env env, const std::string& type, n
         WLOGFE("RegisterDisplayListenerWithType callback already registered!");
         return DMError::DM_OK;
     }
-    std::unique_ptr<NativeReference> callbackRef;
     napi_ref result = nullptr;
     napi_create_reference(env, value, 1, &result);
-    callbackRef.reset(reinterpret_cast<NativeReference*>(result));
     sptr<JsDisplayListener> displayListener = new(std::nothrow) JsDisplayListener(env);
     DMError ret = DMError::DM_OK;
     if (displayListener == nullptr) {
@@ -455,7 +453,7 @@ DMError RegisterDisplayListenerWithType(napi_env env, const std::string& type, n
         return ret;
     }
     displayListener->AddCallback(type, value);
-    jsCbMap_[type][std::move(callbackRef)] = displayListener;
+    jsCbMap_[type][std::move(result)] = displayListener;
     return DMError::DM_OK;
 }
 
@@ -468,7 +466,9 @@ bool IfCallbackRegistered(napi_env env, const std::string& type, napi_value jsLi
 
     for (auto& iter : jsCbMap_[type]) {
         bool isEquals = false;
-        napi_strict_equals(env, jsListenerObject, iter.first->GetNapiValue(), &isEquals);
+        napi_value callback = nullptr;
+        napi_get_reference_value(env, iter.first, &callback);
+        napi_strict_equals(env, jsListenerObject, callback, &isEquals);
         if (isEquals) {
             WLOGFE("IfCallbackRegistered callback already registered!");
             return true;
@@ -477,7 +477,7 @@ bool IfCallbackRegistered(napi_env env, const std::string& type, napi_value jsLi
     return false;
 }
 
-DMError UnregisterAllDisplayListenerWithType(const std::string& type)
+DMError UnregisterAllDisplayListenerWithType(napi_env env, const std::string& type)
 {
     if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
         WLOGI("UnregisterAllDisplayListenerWithType methodName %{public}s not registered!",
@@ -511,6 +511,7 @@ DMError UnregisterAllDisplayListenerWithType(const std::string& type)
         } else {
             ret = DMError::DM_ERROR_INVALID_PARAM;
         }
+        napi_delete_reference(env, it->first);
         jsCbMap_[type].erase(it++);
         WLOGFI("unregister display listener with type %{public}s  ret: %{public}u", type.c_str(), ret);
     }
@@ -527,7 +528,9 @@ DMError UnRegisterDisplayListenerWithType(napi_env env, const std::string& type,
     DMError ret = DMError::DM_OK;
     for (auto it = jsCbMap_[type].begin(); it != jsCbMap_[type].end();) {
         bool isEquals = false;
-        napi_strict_equals(env, value, it->first->GetNapiValue(), &isEquals);
+         napi_value callback = nullptr;
+        napi_get_reference_value(env, it->first, &callback);
+        napi_strict_equals(env, value, callback, &isEquals);
         if (isEquals) {
             it->second->RemoveCallback(env, type, value);
             if (type == EVENT_ADD || type == EVENT_REMOVE || type == EVENT_CHANGE) {
@@ -554,6 +557,7 @@ DMError UnRegisterDisplayListenerWithType(napi_env env, const std::string& type,
             } else {
                 ret = DMError::DM_ERROR_INVALID_PARAM;
             }
+            napi_delete_reference(env, it->first);
             jsCbMap_[type].erase(it++);
             WLOGFI("unregister display listener with type %{public}s  ret: %{public}u", type.c_str(), ret);
             break;
@@ -643,11 +647,11 @@ napi_value OnUnregisterDisplayManagerCallback(napi_env env, napi_callback_info i
     std::lock_guard<std::mutex> lock(mtx_);
     DmErrorCode ret;
     if (argc == ARGC_ONE) {
-        ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(cbType));
+        ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(env, cbType));
     } else {
         napi_value value = argv[INDEX_ONE];
         if ((value == nullptr) || (!NapiIsCallable(env, value))) {
-            ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(cbType));
+            ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(env, cbType));
         } else {
             ret = DM_JS_TO_ERROR_CODE_MAP.at(UnRegisterDisplayListenerWithType(env, cbType, value));
         }
