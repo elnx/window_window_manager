@@ -39,12 +39,18 @@ public:
     virtual void OnScreenDisconnected(const sptr<ScreenSession>& screenSession) = 0;
 };
 
+class IScreenBoundsChangeForKeyboardListener : public RefBase {
+public:
+    virtual void OnScreenBoundsChangeForKeyboard(ScreenId screenId, const RRect& bounds) { return; }
+};
+
 class ScreenSessionManagerClient : public ScreenSessionManagerClientStub {
 WM_DECLARE_SINGLE_INSTANCE_BASE(ScreenSessionManagerClient)
 
 public:
     void RegisterScreenConnectionListener(IScreenConnectionListener* listener);
     void RegisterDisplayChangeListener(const sptr<IDisplayChangeListener>& listener);
+    void RegisterScreenBoundsChangeForKeyboardListener(const sptr<IScreenBoundsChangeForKeyboardListener>& listener);
 
     sptr<ScreenSession> GetScreenSession(ScreenId screenId) const;
     std::map<ScreenId, ScreenProperty> GetAllScreensProperties() const;
@@ -85,6 +91,7 @@ public:
 
     void UpdateDisplayScale(ScreenId id, float scaleX, float scaleY, float pivotX, float pivotY, float translateX,
                             float translateY);
+    void UpdateScreenInfoForKeyboard(ScreenId id, const RRect& bounds);
 protected:
     ScreenSessionManagerClient() = default;
     virtual ~ScreenSessionManagerClient() = default;
@@ -116,6 +123,7 @@ private:
 
     IScreenConnectionListener* screenConnectionListener_;
     sptr<IDisplayChangeListener> displayChangeListener_;
+    sptr<IScreenBoundsChangeForKeyboardListener> screenBoundsChangeForKeyboardListener_ = nullptr;
     FoldDisplayMode displayMode_ = FoldDisplayMode::UNKNOWN;
 };
 } // namespace OHOS::Rosen

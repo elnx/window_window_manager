@@ -1449,20 +1449,27 @@ HWTEST_F(KeyboardSessionTest, MoveAndResizeKeyboard01, Function | SmallTest | Le
     param.LandscapeKeyboardRect_ = { 100, 100, 100, 200 };
     param.PortraitKeyboardRect_ = { 200, 200, 200, 100 };
 
-    keyboardSession->isScreenAngleMismatch_ = true;
-    keyboardSession->targetScreenWidth_ = 300;
-    keyboardSession->targetScreenHeight_ = 400;
+    auto screenProperty = keyboardSession->GetSessionProperty();
+    auto displayId = 0;
+    if (screenProperty != nullptr) {
+        displayId = sessionProperty->GetDisplayId();
+    }
+    ASSERT_EQ(keyboardSession->screenBoundsMap_.empty(), false);
+    result = keyboardSession->screenBoundsMap_.find(displayId) != keyboardSession->screenBoundsMap_.end();
+    ASSERT_EQ(result, true);
+    keyboardSession->screenBoundsMap_[displayId].width_ = 300;
+    keyboardSession->screenBoundsMap_[displayId].height_ = 400;
 
     // branch SESSION_GRAVITY_BOTTOM
     param.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
     Rect expectRect = { 0, 300, 300, 100 };
-    keyboardSession->MoveAndResizeKeyboard(param, nullptr, false);
+    keyboardSession->MoveAndResizeKeyboard(param, screenProperty);
     ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
 
     //branch SESSION_GRAVITY_DEFAULT
     param.gravity_ = WindowGravity::WINDOW_GRAVITY_DEFAULT;
     expectRect = { 200, 300, 200, 100 };
-    keyboardSession->MoveAndResizeKeyboard(param, nullptr, true);
+    keyboardSession->MoveAndResizeKeyboard(param, screenProperty);
     ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
 }
 
@@ -1481,26 +1488,23 @@ HWTEST_F(KeyboardSessionTest, MoveAndResizeKeyboard02, Function | SmallTest | Le
     param.LandscapeKeyboardRect_ = { 100, 100, 100, 200 };
     param.PortraitKeyboardRect_ = { 200, 200, 200, 100 };
 
-    keyboardSession->isScreenAngleMismatch_ = true;
-    keyboardSession->targetScreenWidth_ = 300;
-    keyboardSession->targetScreenHeight_ = 400;
     param.gravity_ = WindowGravity::WINDOW_GRAVITY_FLOAT;
 
     // branch else
     Rect expectRect = param.PortraitKeyboardRect_;
-    keyboardSession->MoveAndResizeKeyboard(param, nullptr, true);
+    keyboardSession->MoveAndResizeKeyboard(param, nullptr);
     ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
     
     param.PortraitKeyboardRect_ = { 200, 200, 200, 0 };
     auto requestRect = keyboardSession->GetSessionRequestRect();
     expectRect = { requestRect.posX_, requestRect.posY_, requestRect.width_, requestRect.height_ };
-    keyboardSession->MoveAndResizeKeyboard(param, nullptr, true);
+    keyboardSession->MoveAndResizeKeyboard(param, nullptr);
     ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
 
     param.PortraitKeyboardRect_ = { 200, 200, 0, 0 };
     requestRect = keyboardSession->GetSessionRequestRect();
     expectRect = { requestRect.posX_, requestRect.posY_, requestRect.width_, requestRect.height_ };
-    keyboardSession->MoveAndResizeKeyboard(param, nullptr, true);
+    keyboardSession->MoveAndResizeKeyboard(param, nullptr);
     ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
 }
 
@@ -1556,6 +1560,56 @@ HWTEST_F(KeyboardSessionTest, OnCallingSessionUpdated01, Function | SmallTest | 
     ASSERT_EQ(keyboardSession->GetKeyboardGravity(), SessionGravity::SESSION_GRAVITY_FLOAT);
     keyboardSession->OnCallingSessionUpdated();
     ASSERT_EQ(keyboardSession->state_, SessionState::STATE_FOREGROUND);
+}
+
+/**
+ * @tc.name: HandleScreenBoundsChange01
+ * @tc.desc: test function : HandleScreenBoundsChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest, HandleScreenBoundsChange01, Function | SmallTest | Level1)
+{
+    auto keyboardSession = GetKeyboardSession("HandleScreenBoundsChange01",
+        "HandleScreenBoundsChange01");
+    ASSERT_NE(keyboardSession, nullptr);
+
+    RRect bounds = {{0, 0, 0, 0}, 0.0f, 0.0f};
+    keyboardSession->HandleScreenBoundsChange(0, bounds);
+    bool result = keyboardSession->screenBoundsMap_.find(0) == keyboardSession->screenBoundsMap_.end();
+    ASSERT_EQ(result, false);
+
+    keyboardSession->HandleScreenBoundsChange(1, bounds);
+    result = keyboardSession->screenBoundsMap_.find(1) == keyboardSession->screenBoundsMap_.end();
+    ASSERT_EQ(result, false);
+}
+
+/**
+ * @tc.name: GetScreenWidthAndHeight01
+ * @tc.desc: test function : GetScreenWidthAndHeight
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest, GetScreenWidthAndHeight01, Function | SmallTest | Level1)
+{
+    auto keyboardSession = GetKeyboardSession("GetScreenWidthAndHeight01",
+        "GetScreenWidthAndHeight01");
+    ASSERT_NE(keyboardSession, nullptr);
+
+    uint32_t screenWidth = 0;
+    uint32_t screenHeight = 0;
+    bool result = keyboardSession->GetScreenWidthAndHeight(nullptr, screenWidth, screenHeight);
+    ASSERT_EQ(result, true);
+
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
+    EXPECT_NE(property, nullptr);
+
+    ASSERT_EQ(keyboardSession->screenBoundsMap_.empty(), false);
+    result = keyboardSession->screenBoundsMap_.find(0) != keyboardSession->screenBoundsMap_.end();
+    ASSERT_EQ(result, true);
+
+    keyboardSession->screenBoundsMap_[0].width_ = 1080;
+    keyboardSession->screenBoundsMap_[0].height_ = 2070;
+    result = keyboardSession->GetScreenWidthAndHeight(property, screenWidth, screenHeight);
+    ASSERT_EQ(result, true);
 }
 }  // namespace
 }  // namespace Rosen

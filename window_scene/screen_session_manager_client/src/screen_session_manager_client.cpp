@@ -243,6 +243,12 @@ void ScreenSessionManagerClient::RegisterDisplayChangeListener(const sptr<IDispl
     displayChangeListener_ = listener;
 }
 
+void ScreenSessionManagerClient::RegisterScreenBoundsChangeForKeyboardListener(
+    const sptr<IScreenBoundsChangeForKeyboardListener>& listener)
+{
+    screenBoundsChangeForKeyboardListener_ = listener;
+}
+
 void ScreenSessionManagerClient::RegisterSwitchingToAnotherUserFunction(std::function<void()>&& func)
 {
     switchingToAnotherUserFunc_ = func;
@@ -301,6 +307,13 @@ FoldDisplayMode ScreenSessionManagerClient::GetFoldDisplayMode() const
     return displayMode_;
 }
 
+void ScreenSessionManagerClient::UpdateScreenInfoForKeyboard(ScreenId screenId, const RRect& bounds)
+{
+    if (screenBoundsChangeForKeyboardListener_ != nullptr) {
+        screenBoundsChangeForKeyboardListener_->OnScreenBoundsChangeForKeyboard(screenId, bounds);
+    }
+}
+
 void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId, const RRect& bounds, float rotation,
     ScreenPropertyChangeType screenPropertyChangeType)
 {
@@ -309,15 +322,16 @@ void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId,
         return;
     }
     screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation, screenPropertyChangeType);
+    auto screenSession = GetScreenSession(screenId);
+    if (!screenSession) {
+        WLOGFE("screenSession is null");
+        return;
+    }
+    UpdateScreenInfoForKeyboard(screenId, bounds);
 
     // not need update property to input manager
     if (screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_END ||
         screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY) {
-        return;
-    }
-    auto screenSession = GetScreenSession(screenId);
-    if (!screenSession) {
-        WLOGFE("screenSession is null");
         return;
     }
     auto foldDisplayMode = screenSessionManager_->GetFoldDisplayMode();

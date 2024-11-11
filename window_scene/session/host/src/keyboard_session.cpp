@@ -14,18 +14,38 @@
  */
 
 #include "session/host/include/keyboard_session.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session_helper.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-
+std::shared_mutex KeyboardSession::screenBoundsMutex_;
 KeyboardSession::KeyboardSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback,
     const sptr<KeyboardSessionCallback>& keyboardCallback)
     : SystemSession(info, specificCallback)
 {
     keyboardCallback_ = keyboardCallback;
+    struct ScreenBounds bounds = {0, 0};
+    ScreenId screenId = 0;
+    auto sessionProperty = GetSessionProperty();
+    if (sessionProperty) {
+        screenId = sessionProperty->GetDisplayId();
+    }
+    screenBoundsMap_.insert(std::make_pair(screenId, bounds));
+
+    screenBoundsListener_ = sptr<ScreenBoundsChangeForKeyboardListener>::MakeSptr(
+        ScreenBoundsChangeForKeyboardListener([weakThis = wptr(this)](ScreenId screenId, const RRect& bounds) {
+            auto session = weakThis.promote();
+            if (!session) {
+                TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard session is null, set screen bounds failed");
+                return;
+            }
+            session->HandleScreenBoundsChange(screenId, bounds);
+        }));
+    if (screenBoundsListener_ != nullptr) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "RegisterScreenBoundsChangeForKeyboardListener success");
+        ScreenSessionManagerClient::GetInstance().RegisterScreenBoundsChangeForKeyboardListener(screenBoundsListener_);
+    }
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Create KeyboardSession");
 }
 
@@ -78,7 +98,7 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         session->UseFocusIdIfCallingSessionIdInvalid();
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Show keyboard session, id: %{public}d, calling session id: %{public}d",
             session->GetPersistentId(), session->GetCallingSessionId());
-        session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property, true);
+        session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property);
         session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         return session->SceneSession::Foreground(property);
     };
@@ -283,7 +303,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
             return WSError::WS_ERROR_NULLPTR;
         }
         sessionProperty->SetKeyboardLayoutParams(params);
-        session->MoveAndResizeKeyboard(params, sessionProperty, false);
+        session->MoveAndResizeKeyboard(params, sessionProperty);
         session->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_));
         session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         TLOGI(WmsLogTag::WMS_KEYBOARD, "adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
@@ -490,7 +510,7 @@ void KeyboardSession::UpdateCallingSessionIdAndPosition(uint32_t callingSessionI
         TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curSessionId, callingSessionId);
         RestoreCallingSession();
 
-        MoveAndResizeKeyboard(sessionProperty->GetKeyboardLayoutParams(), sessionProperty, true);
+        MoveAndResizeKeyboard(sessionProperty->GetKeyboardLayoutParams(), sessionProperty);
         NotifySessionRectChange(GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
 
         sessionProperty->SetCallingSessionId(callingSessionId);
@@ -516,7 +536,7 @@ void KeyboardSession::RelayoutKeyBoard()
     if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT) {
         return;
     }
-    if (!GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight)) {
+    if (!GetScreenWidthAndHeight(sessionProperty, screenWidth, screenHeight)) {
         return;
     }
 
@@ -614,16 +634,15 @@ std::string KeyboardSession::GetSessionScreenName()
 }
 
 void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
-    const sptr<WindowSessionProperty>& sessionProperty, bool isShow)
+    const sptr<WindowSessionProperty>& sessionProperty)
 {
     uint32_t screenWidth = 0;
     uint32_t screenHeight = 0;
     WSRect newWinRect = winRect_;
     WSRect newRequestRect = GetSessionRequestRect();
-    bool ret = (isShow) ? GetScreenWidthAndHeightFromServer(sessionProperty, screenWidth, screenHeight) :
-        GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight);
+    bool ret = GetScreenWidthAndHeight(sessionProperty, screenWidth, screenHeight);
     if (!ret) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "getScreenWidthAndHeight failed, isShow: %{public}d", isShow);
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "getScreenWidthAndHeight failed");
         return;
     }
     bool isLandscape = screenWidth > screenHeight ? true : false;
@@ -650,5 +669,68 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
 bool KeyboardSession::IsVisibleForeground() const
 {
     return isVisible_;
+}
+
+void KeyboardSession::HandleScreenBoundsChange(ScreenId screenId, const RRect& bounds)
+{
+    uint32_t screenWidth = bounds.rect_.width_;
+    uint32_t screenHeight = bounds.rect_.height_;
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenId: %{public}lu, width: %{public}u, height: %{public}u", screenId, screenWidth, screenHeight);
+    auto task = [weakThis = wptr(this), screenId, screenWidth, screenHeight]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        struct ScreenBounds screenBounds = {screenWidth, screenHeight};
+        std::shared_lock<std::shared_mutex> lock(screenBoundsMutex_);
+        auto iter = session->screenBoundsMap_.find(screenId);
+        if (iter != session->screenBoundsMap_.end()) {
+            session->screenBoundsMap_[screenId] = screenBounds;
+        } else {
+            session->screenBoundsMap_.insert(std::make_pair(screenId, screenBounds));
+        }
+        return WSError::WS_OK;
+    };
+    PostSyncTask(task, "HandleScreenBoundsChange");
+}
+
+bool KeyboardSession::GetScreenWidthAndHeight(const sptr<WindowSessionProperty>& sessionProperty,
+    uint32_t& screenWidth, uint32_t& screenHeight)
+{
+    if (sessionProperty == nullptr) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "sessionProperty or screenSession is nullptr, use defaultDisplayInfo");
+        auto defaultDisplayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
+        if (defaultDisplayInfo != nullptr) {
+            screenWidth = static_cast<uint32_t>(defaultDisplayInfo->GetWidth());
+            screenHeight = static_cast<uint32_t>(defaultDisplayInfo->GetHeight());
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "displayInfo width: %{public}u, height: %{public}d", screenWidth, screenHeight);
+            return true;
+        }
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "defaultDisplayInfo is null, get screenWidthAndHeight failed");
+        return false;
+    }
+
+    ScreenId screenId = sessionProperty->GetDisplayId();
+    std::unique_lock<std::shared_mutex> lock(screenBoundsMutex_);
+    if (screenBoundsMap_.find(screenId) != screenBoundsMap_.end() && screenBoundsMap_[screenId].width_ != 0 &&
+        screenBoundsMap_[screenId].height_ != 0) {
+        screenWidth = screenBoundsMap_[screenId].width_;
+        screenHeight = screenBoundsMap_[screenId].height_;
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "screen bounds width: %{public}u, height: %{public}d", screenWidth, screenHeight);
+        return true;
+    } else {
+        const auto& screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(screenId);
+        if (screenSession != nullptr) {
+            screenWidth = screenSession->GetScreenProperty().GetBounds().rect_.width_;
+            screenHeight = screenSession->GetScreenProperty().GetBounds().rect_.height_;
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "screen session width: %{public}u, height: %{public}d", screenWidth, screenHeight);
+            return true;
+        }
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "screen session is null, get screenWidthAndHeight failed");
+        return false;
+    }
+
+    return false;
 }
 } // namespace OHOS::Rosen
