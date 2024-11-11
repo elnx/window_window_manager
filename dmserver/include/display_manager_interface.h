@@ -143,6 +143,7 @@ public:
         TRANS_ID_NOTIFY_DISPLAY_HOOK_INFO,
         TRANS_ID_GET_ALL_PHYSICAL_DISPLAY_RESOLUTION,
         TRANS_ID_SET_VIRTUAL_SCREEN_SECURITY_EXEMPTION,
+        TRANS_ID_SET_VIRTUAL_SCREEN_MAX_REFRESHRATE,
     };
 
     virtual sptr<DisplayInfo> GetDefaultDisplayInfo() = 0;
@@ -313,6 +314,11 @@ public:
         std::vector<uint64_t>& windowIdList)
     {
         return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    virtual DMError SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,
+        uint32_t& actualRefreshRate)
+    {
+        return DMError::DM_OK;
     }
 };
 } // namespace OHOS::Rosen
