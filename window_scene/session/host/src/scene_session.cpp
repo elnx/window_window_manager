@@ -1768,7 +1768,7 @@ bool SceneSession::CheckGetAvoidAreaAvailable(AvoidAreaType type)
         }
     }
     if (WindowHelper::IsSystemWindow(winType) && GetSessionProperty()->IsSystemAvoidAreaEnabled()) {
-        return systemConfig_.IsPhoneWindow() || systemConfig.IsPadWindow();
+        return systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow();
     }
     TLOGI(WmsLogTag::WMS_IMMS, "Window [%{public}u, %{public}s] type %{public}u "
         "avoidAreaType %{public}u windowMode %{public}u, return default avoid area.",
@@ -5389,11 +5389,11 @@ bool SceneSession::PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) con
 }
 
 void SceneSession::NotifyClientToUpdateAvoidArea()
-{   
+{
     if (specificCallback_ == nullptr) {
         return;
     }
-    TLOGI(WmsLogTag::WMI_IMMS, "id: %{public}u, updateAvoidArea", GetPersistentId());
+    TLOGI(WmsLogTag::WMS_IMMS, "id: %{public}u, updateAvoidArea", GetPersistentId());
     if (specificCallback_->onUpdateAvoidArea_) {
         specificCallback_->onUpdateAvoidArea_(GetPersistentId());
     }
