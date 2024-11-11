@@ -1582,6 +1582,22 @@ bool WindowSessionImpl::IsTopmost() const
     return property_->IsTopmost();
 }
 
+WMError WindowSessionImpl::SetSystemAvoidAreaEnabled(bool enable)
+{
+    if (property_ == nullptr) {
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    property_->SetSystemAvoidAreaEnabled(enable);
+    TLOGI(WmsLogTag::WMS_IMMS, "winId: %{public}u, set system avoid area enabled: %{public}u",
+        GetPersistentId(), enable);
+    return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_AVOID_AREA_ENABLED);
+}
+
+bool WindowSessionImpl::IsSystemAvoidAreaEnabled()
+{
+    return property_->IsSystemAvoidAreaEnabled();
+}
+
 /** @note @window.hierarchy */
 WMError WindowSessionImpl::SetMainWindowTopmost(bool isTopmost)
 {

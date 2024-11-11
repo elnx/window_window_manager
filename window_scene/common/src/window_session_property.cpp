@@ -81,6 +81,8 @@ const std::map<uint32_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateTopmost),
     std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO),
         &WindowSessionProperty::WriteActionUpdateModeSupportInfo),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_AVOID_AREA_ENABLED),
+        &WindowSessionProperty::WriteActionUpdateSystemAvoidAreaEnabled),
     std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST),
         &WindowSessionProperty::WriteActionUpdateMainWindowTopmost),
 };
@@ -140,6 +142,8 @@ const std::map<uint32_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateTopmost),
     std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO),
         &WindowSessionProperty::ReadActionUpdateModeSupportInfo),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_AVOID_AREA_ENABLED),
+        &WindowSessionProperty::ReadActionUpdateSystemAvoidAreaEnabled),
     std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST),
         &WindowSessionProperty::ReadActionUpdateMainWindowTopmost),
 };
@@ -384,6 +388,16 @@ void WindowSessionProperty::SetTopmost(bool topmost)
 bool WindowSessionProperty::IsTopmost() const
 {
     return topmost_;
+}
+
+void WindowSessionProperty::SetSystemAvoidAreaENabled(bool enable)
+{
+    isSystemAvoidAreaEnabled_ = enable;
+}
+
+bool WindowSessionProperty::IsSystemAvoidAreaEnabled() const
+{
+    return isSystemAvoidAreaEnabled_;
 }
 
 void WindowSessionProperty::SetMainWindowTopmost(bool isTopmost)
@@ -1054,7 +1068,9 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteInt32(compatibleInPcLandscapeWidth_) && parcel.WriteInt32(compatibleInPcLandscapeHeight_) &&
         parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
-        parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_) &&
+        parcel.WriteBool(isPcAppInPad_) &&
+        parcel.WriteBool(isSystemAvoidAreaEnabled_) &&
+        parcel.WriteBool(compatibleModeEnableInPad_) &&
         parcel.WriteString(appInstanceKey_);
 }
 
@@ -1130,6 +1146,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsAppSupportPhoneInPc(parcel.ReadBool());
     property->SetIsSupportDragInPcCompatibleMode(parcel.ReadBool());
     property->SetIsPcAppInPad(parcel.ReadBool());
+    property->SetSystemAvoidAreaEnabled(parcel.ReadBool());
     property->SetCompatibleModeEnableInPad(parcel.ReadBool());
     property->SetAppInstanceKey(parcel.ReadString());
     return property;
@@ -1183,6 +1200,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     windowMask_ = property->windowMask_;
     isShaped_ = property->isShaped_;
     appInstanceKey_ = property->appInstanceKey_;
+    isSystemAvoidAreaEnabled_ = property->isSystemAvoidAreaEnabled_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1306,6 +1324,11 @@ bool WindowSessionProperty::WriteActionUpdateWindowMask(Parcel& parcel)
 bool WindowSessionProperty::WriteActionUpdateTopmost(Parcel& parcel)
 {
     return parcel.WriteBool(topmost_);
+}
+
+bool WindowSessionProperty::WriteActionUpdateSystemAvoidAreaEnabled(Parcel& parcel)
+{
+    return parcel.WriteBool(isSystemAvoidAreaEnabled_);
 }
 
 bool WindowSessionProperty::WriteActionUpdateMainWindowTopmost(Parcel& parcel)
@@ -1442,6 +1465,11 @@ void WindowSessionProperty::ReadActionUpdateWindowMask(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateTopmost(Parcel& parcel)
 {
     SetTopmost(parcel.ReadBool());
+}
+
+void WindowSessionProperty::ReadActionUpdateSystemAvoidAreaEnabled(Parcel& parcel)
+{
+    SetSystemAvoidAreaEnabled(parcel.ReadBool());
 }
 
 void WindowSessionProperty::ReadActionUpdateMainWindowTopmost(Parcel& parcel)
