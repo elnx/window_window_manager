@@ -1068,10 +1068,9 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteInt32(compatibleInPcLandscapeWidth_) && parcel.WriteInt32(compatibleInPcLandscapeHeight_) &&
         parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
-        parcel.WriteBool(isPcAppInPad_) &&
-        parcel.WriteBool(isSystemAvoidAreaEnabled_) &&
-        parcel.WriteBool(compatibleModeEnableInPad_) &&
+        parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_) &&
         parcel.WriteString(appInstanceKey_);
+        parcel.WriteBool(isSystemAvoidAreaEnabled_) &&
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1146,9 +1145,9 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsAppSupportPhoneInPc(parcel.ReadBool());
     property->SetIsSupportDragInPcCompatibleMode(parcel.ReadBool());
     property->SetIsPcAppInPad(parcel.ReadBool());
-    property->SetSystemAvoidAreaEnabled(parcel.ReadBool());
     property->SetCompatibleModeEnableInPad(parcel.ReadBool());
     property->SetAppInstanceKey(parcel.ReadString());
+    property->SetSystemAvoidAreaEnabled(parcel.ReadBool());
     return property;
 }
 
@@ -1326,11 +1325,6 @@ bool WindowSessionProperty::WriteActionUpdateTopmost(Parcel& parcel)
     return parcel.WriteBool(topmost_);
 }
 
-bool WindowSessionProperty::WriteActionUpdateSystemAvoidAreaEnabled(Parcel& parcel)
-{
-    return parcel.WriteBool(isSystemAvoidAreaEnabled_);
-}
-
 bool WindowSessionProperty::WriteActionUpdateMainWindowTopmost(Parcel& parcel)
 {
     return MarshallingMainWindowTopmost(parcel);
@@ -1339,6 +1333,11 @@ bool WindowSessionProperty::WriteActionUpdateMainWindowTopmost(Parcel& parcel)
 bool WindowSessionProperty::WriteActionUpdateModeSupportInfo(Parcel& parcel)
 {
     return parcel.WriteUint32(modeSupportInfo_);
+}
+
+bool WindowSessionProperty::WriteActionUpdateSystemAvoidAreaEnabled(Parcel& parcel)
+{
+    return parcel.WriteBool(isSystemAvoidAreaEnabled_);
 }
 
 void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)

@@ -1594,7 +1594,10 @@ WMError WindowSessionImpl::SetSystemAvoidAreaEnabled(bool enable)
 }
 
 bool WindowSessionImpl::IsSystemAvoidAreaEnabled()
-{
+{   
+    if (IsWindowSessionInvalid()) {
+        return false;
+    }
     return property_->IsSystemAvoidAreaEnabled();
 }
 

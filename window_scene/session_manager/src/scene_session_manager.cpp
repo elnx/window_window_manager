@@ -8236,8 +8236,7 @@ void SceneSessionManager::UpdateAvoidSessionAvoidArea(WindowType type, bool& nee
     for (auto& persistentId : avoidAreaListenerSessionSet_) {
         auto sceneSession = GetSceneSession(persistentId);
         if (sceneSession == nullptr || !IsSessionVisibleForeground(sceneSession)) {
-            TLOGI(WmsLogTag::WMS_IMMS, "updateAvoidSessionAvoidArea, winId: %{public}u, session invisible",
-                persistentId);
+            TLOGI(WmsLogTag::WMS_IMMS, "winId: %{public}u, session invisible", persistentId);
             continue;
         }
         AvoidArea avoidArea = sceneSession->GetAvoidAreaByType(static_cast<AvoidAreaType>(avoidType));
