@@ -1760,6 +1760,9 @@ bool SceneSession::CheckGetAvoidAreaAvailable(AvoidAreaType type)
             return parentSession->CheckGetAvoidAreaAvailable(type);
         }
     }
+    if (WindowHelper::IsSystemSubWindow(winType) && IsSystemAvoidAreaEnabled()) {
+        return GetParentSession() != nullptr && GetParentSession()->CheckGetAvoidAreaAvailable(type);
+    }
     if (WindowHelper::IsMainWindow(winType)) {
         if (mode == WindowMode::WINDOW_MODE_FLOATING && type != AvoidAreaType::TYPE_SYSTEM) {
             return false;
