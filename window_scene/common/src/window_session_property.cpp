@@ -1069,8 +1069,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
         parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_) &&
-        parcel.WriteString(appInstanceKey_);
-        parcel.WriteBool(isSystemAvoidAreaEnabled_) &&
+        parcel.WriteString(appInstanceKey_) &&
+        parcel.WriteBool(isSystemAvoidAreaEnabled_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
