@@ -390,7 +390,7 @@ bool WindowSessionProperty::IsTopmost() const
     return topmost_;
 }
 
-void WindowSessionProperty::SetSystemAvoidAreaENabled(bool enable)
+void WindowSessionProperty::SetSystemAvoidAreaEnabled(bool enable)
 {
     isSystemAvoidAreaEnabled_ = enable;
 }

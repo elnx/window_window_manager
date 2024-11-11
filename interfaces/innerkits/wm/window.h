@@ -824,7 +824,7 @@ public:
     virtual WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea) { return WMError::WM_OK; }
     /**
      * @brief Set whether the system window can obtain avoid area
-     * 
+     *
      * @param enable true then system window can obtain avoid area, false then all avoid area area empty
      * @return WMError
      */
