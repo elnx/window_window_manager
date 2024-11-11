@@ -831,7 +831,7 @@ public:
     virtual WMError SetSystemAvoidAreaEnabled(bool enable) { return WMError::WM_OK; }
     /**
      * @brief Get the System Avoid Area Enabled object
-     * 
+     *
      * @param enable
      * @return true
      * @return false
