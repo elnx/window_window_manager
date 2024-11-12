@@ -94,7 +94,7 @@ public:
     virtual void NotifyAsyncOn() {}
     virtual void NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel) {}
-    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {};
+    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
 
     /**
      * @brief Close pip window while stopPip is called.
