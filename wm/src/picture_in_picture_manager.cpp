@@ -15,9 +15,12 @@
 
 #include "picture_in_picture_manager.h"
 
+#include <refbase.h>
 #include "picture_in_picture_controller.h"
+#include "window.h"
 #include "window_manager_hilog.h"
 #include "window_scene_session_impl.h"
+#include "wm_common.h"
 #include "scene_board_judgement.h"
 
 namespace OHOS {
@@ -46,6 +49,8 @@ sptr<PictureInPictureController> PictureInPictureManager::activeController_ = nu
 wptr<PictureInPictureController> PictureInPictureManager::autoStartController_ = nullptr;
 std::map<int32_t, wptr<PictureInPictureController>> PictureInPictureManager::autoStartControllerMap_ = {};
 std::map<int32_t, sptr<PictureInPictureController>> PictureInPictureManager::windowToControllerMap_ = {};
+std::shared_mutex PictureInPictureManager::controllerMapMutex_;
+std::mutex PictureInPictureManager::mutex_;
 std::shared_ptr<NativeReference> PictureInPictureManager::innerCallbackRef_ = nullptr;
 
 PictureInPictureManager::PictureInPictureManager()
@@ -63,28 +68,32 @@ bool PictureInPictureManager::IsSupportPiP()
 
 bool PictureInPictureManager::ShouldAbortPipStart()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     return activeController_ != nullptr && activeController_->GetControllerState() == PiPWindowState::STATE_STARTING;
 }
 
 void PictureInPictureManager::PutPipControllerInfo(int32_t windowId, sptr<PictureInPictureController> pipController)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "windowId %{public}u", windowId);
+    TLOGD(WmsLogTag::WMS_PIP, "PutPipControllerInfo called, windowId %{public}u", windowId);
+    std::unique_lock<std::shared_mutex> lock(controllerMapMutex_);
     windowToControllerMap_.insert(std::make_pair(windowId, pipController));
 }
 
 void PictureInPictureManager::RemovePipControllerInfo(int32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "windowId %{public}u", windowId);
+    TLOGD(WmsLogTag::WMS_PIP, "called, windowId %{public}u", windowId);
+    std::unique_lock<std::shared_mutex> lock(controllerMapMutex_);
     windowToControllerMap_.erase(windowId);
 }
 
 sptr<PictureInPictureController> PictureInPictureManager::GetPipControllerInfo(int32_t windowId)
 {
+    std::shared_lock<std::shared_mutex> lock(controllerMapMutex_);
     if (windowToControllerMap_.empty() || windowToControllerMap_.find(windowId) == windowToControllerMap_.end()) {
-        TLOGE(WmsLogTag::WMS_PIP, "error, windowId: %{public}d not registered!", windowId);
+        TLOGE(WmsLogTag::WMS_PIP, "GetPipControllerInfo error, %{public}d not registered!", windowId);
         return nullptr;
     }
-    TLOGI(WmsLogTag::WMS_PIP, "windowId: %{public}d", windowId);
+    TLOGI(WmsLogTag::WMS_PIP, "windowId:%{public}d", windowId);
     return windowToControllerMap_[windowId];
 }
 
@@ -95,23 +104,25 @@ bool PictureInPictureManager::HasActiveController()
 
 bool PictureInPictureManager::IsActiveController(wptr<PictureInPictureController> pipController)
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return false;
     }
     bool res = pipController.GetRefPtr() == activeController_.GetRefPtr();
-    TLOGD(WmsLogTag::WMS_PIP, "res: %{public}u", res);
+    TLOGD(WmsLogTag::WMS_PIP, "IsActiveController %{public}u", res);
     return res;
 }
 
 void PictureInPictureManager::SetActiveController(sptr<PictureInPictureController> pipController)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "in");
+    TLOGD(WmsLogTag::WMS_PIP, "called");
+    std::lock_guard<std::mutex> lock(mutex_);
     activeController_ = pipController;
 }
 
 void PictureInPictureManager::RemoveActiveController(wptr<PictureInPictureController> pipController)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "in");
+    TLOGD(WmsLogTag::WMS_PIP, "called");
     if (HasActiveController() && pipController.GetRefPtr() == activeController_.GetRefPtr()) {
         activeController_ = nullptr;
     }
@@ -120,7 +131,7 @@ void PictureInPictureManager::RemoveActiveController(wptr<PictureInPictureContro
 void PictureInPictureManager::AttachAutoStartController(int32_t handleId,
     wptr<PictureInPictureController> pipController)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "handleId: %{public}u", handleId);
+    TLOGD(WmsLogTag::WMS_PIP, "AttachAutoStartController, %{public}u", handleId);
     if (pipController == nullptr) {
         return;
     }
@@ -131,22 +142,23 @@ void PictureInPictureManager::AttachAutoStartController(int32_t handleId,
 void PictureInPictureManager::DetachAutoStartController(int32_t handleId,
     wptr<PictureInPictureController> pipController)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "handleId: %{public}u", handleId);
+    TLOGD(WmsLogTag::WMS_PIP, "Detach active pipController, %{public}u", handleId);
+    autoStartControllerMap_.erase(handleId);
     if (autoStartController_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_PIP, "detach failed as none autoStartController exist");
         return;
     }
-    if (pipController != nullptr && pipController.GetRefPtr() != autoStartController_.GetRefPtr()) {
-        TLOGW(WmsLogTag::WMS_PIP, "not same pip controller");
+    if (pipController != nullptr &&
+        pipController.GetRefPtr() != autoStartController_.GetRefPtr()) {
+        TLOGE(WmsLogTag::WMS_PIP, "not same pip controller or no active pip controller");
         return;
     }
     autoStartController_ = nullptr;
-    autoStartControllerMap_.erase(handleId);
 }
 
 bool PictureInPictureManager::IsAttachedToSameWindow(uint32_t windowId)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "windowId: %{public}u", windowId);
+    TLOGD(WmsLogTag::WMS_PIP, "called %{public}u", windowId);
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return false;
     }
@@ -155,6 +167,7 @@ bool PictureInPictureManager::IsAttachedToSameWindow(uint32_t windowId)
 
 sptr<Window> PictureInPictureManager::GetCurrentWindow()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return nullptr;
     }
@@ -163,7 +176,8 @@ sptr<Window> PictureInPictureManager::GetCurrentWindow()
 
 void PictureInPictureManager::DoPreRestore()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return;
     }
@@ -172,7 +186,8 @@ void PictureInPictureManager::DoPreRestore()
 
 void PictureInPictureManager::DoRestore()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return;
     }
@@ -182,6 +197,7 @@ void PictureInPictureManager::DoRestore()
 void PictureInPictureManager::DoPrepareSource()
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return;
     }
@@ -190,7 +206,8 @@ void PictureInPictureManager::DoPrepareSource()
 
 void PictureInPictureManager::DoLocateSource()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return;
     }
@@ -199,7 +216,8 @@ void PictureInPictureManager::DoLocateSource()
 
 void PictureInPictureManager::DoClose(bool destroyWindow, bool byPriority)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "destroyWindow:%{public}d, byPriority:%{public}d", destroyWindow, byPriority);
+    std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return;
     }
@@ -214,13 +232,13 @@ void PictureInPictureManager::DoClose(bool destroyWindow, bool byPriority)
 
 void PictureInPictureManager::DoActionClose()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
     DoClose(true, false);
 }
 
 void PictureInPictureManager::DoDestroy()
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGI(WmsLogTag::WMS_PIP, "called");
     if (!HasActiveController()) {
         return;
     }
@@ -229,12 +247,13 @@ void PictureInPictureManager::DoDestroy()
 
 void PictureInPictureManager::DoActionEvent(const std::string& actionName, int32_t status)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGD(WmsLogTag::WMS_PIP, "called");
     auto func = PIP_ACTION_MAP.find(actionName);
     if (func == PIP_ACTION_MAP.end()) {
         TLOGI(WmsLogTag::WMS_PIP, "through pass");
-        if (HasActiveController()) {
-            activeController_->DoActionEvent(actionName, status);
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (auto controller = GetActiveController()) {
+            controller->DoActionEvent(actionName, status);
         }
         return;
     }
@@ -244,17 +263,17 @@ void PictureInPictureManager::DoActionEvent(const std::string& actionName, int32
 void PictureInPictureManager::DoControlEvent(PiPControlType controlType, PiPControlStatus status)
 {
     TLOGI(WmsLogTag::WMS_PIP, "controlType:%{public}u, enabled:%{public}d", controlType, status);
-    if (!HasActiveController()) {
-        return;
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (auto controller = GetActiveController()) {
+        controller->DoControlEvent(controlType, status);
     }
-    activeController_->DoControlEvent(controlType, status);
 }
 
 void PictureInPictureManager::AutoStartPipWindow()
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
     if (autoStartController_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "autoStartController is null");
+        TLOGE(WmsLogTag::WMS_PIP, "autoStartController_ is null");
         return;
     }
     if (autoStartController_->GetPiPNavigationId().empty() || autoStartController_->IsTypeNodeEnabled()) {
@@ -275,7 +294,7 @@ void PictureInPictureManager::AutoStartPipWindow()
             int handleId = navController->GetTopHandle();
             if (autoStartControllerMap_.empty() ||
                 autoStartControllerMap_.find(handleId) == autoStartControllerMap_.end()) {
-                TLOGE(WmsLogTag::WMS_PIP, "GetNavController info error, %{public}d not registered", handleId);
+                TLOGE(WmsLogTag::WMS_PIP, "GetNAvController info error, %{public}d not registered", handleId);
                 return;
             }
             auto pipController = autoStartControllerMap_[handleId];
