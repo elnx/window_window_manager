@@ -5426,58 +5426,6 @@ std::string SceneSessionManager::GetAllSessionFocusInfo()
     return os.str();
 }
 
-WSError SceneSessionManager::UpdateFocus(int32_t persistentId, bool isFocused)
-{
-    auto task = [this, persistentId, isFocused]() {
-        // notify session and client
-        auto sceneSession = GetSceneSession(persistentId);
-        if (sceneSession == nullptr) {
-            WLOGFE("UpdateFocus could not find window, persistentId:%{public}d", persistentId);
-            return WSError::WS_ERROR_INVALID_WINDOW;
-        }
-        WLOGFI("UpdateFocus, name: %{public}s, id: %{public}d, isFocused: %{public}u",
-            sceneSession->GetWindowName().c_str(), persistentId, static_cast<uint32_t>(isFocused));
-        // focusId change
-        if (isFocused) {
-            SetFocusedSessionId(persistentId);
-            UpdateBrightness(focusedSessionId_);
-            FocusIDChange(persistentId, sceneSession);
-        } else if (persistentId == GetFocusedSessionId()) {
-            SetFocusedSessionId(INVALID_SESSION_ID);
-        }
-        // notify window manager
-        sptr<FocusChangeInfo> focusChangeInfo = sptr<FocusChangeInfo>::MakeSptr(
-            sceneSession->GetWindowId(),
-            static_cast<DisplayId>(0),
-            sceneSession->GetCallingPid(),
-            sceneSession->GetCallingUid(),
-            sceneSession->GetWindowType(),
-            sceneSession->GetAbilityToken()
-        );
-        SessionManagerAgentController::GetInstance().UpdateFocusChangeInfo(focusChangeInfo, isFocused);
-        WSError res = WSError::WS_OK;
-        res = sceneSession->UpdateFocus(isFocused);
-        if (res != WSError::WS_OK) {
-            return res;
-        }
-        WLOGI("UpdateFocus, id: %{public}d, system: %{public}d", sceneSession->GetPersistentId(),
-               sceneSession->GetSessionInfo().isSystem_);
-        if (!sceneSession->GetSessionInfo().isSystem_) {
-            if (isFocused) {
-                WLOGD("NotifyFocused, id: %{public}d", sceneSession->GetPersistentId());
-                listenerController_->NotifySessionFocused(sceneSession->GetPersistentId());
-            } else {
-                WLOGD("NotifyUnfocused, id: %{public}d", sceneSession->GetPersistentId());
-                listenerController_->NotifySessionUnfocused(sceneSession->GetPersistentId());
-            }
-        }
-        return WSError::WS_OK;
-    };
-
-    taskScheduler_->PostAsyncTask(task, "UpdateFocus" + std::to_string(persistentId));
-    return WSError::WS_OK;
-}
-
 WSError SceneSessionManager::UpdateWindowMode(int32_t persistentId, int32_t windowMode)
 {
     WLOGFD("id: %{public}d, mode: %{public}d", persistentId, windowMode);

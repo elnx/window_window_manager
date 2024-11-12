@@ -309,22 +309,22 @@ HWTEST_F(SceneSessionManagerTest9, UpdateFocus04, Function | SmallTest | Level3)
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     ssm_->focusedSessionId_ = 0;
     sceneSession->UpdateFocus(false);
-    ssm_->UpdateFocus(1, false);
+    ssm_->UpdateFocusStatus(sceneSession, false);
 
     ssm_->listenerController_ = nullptr;
-    ssm_->UpdateFocus(1, true);
+    ssm_->UpdateFocusStatus(sceneSession, true);
 
     std::shared_ptr<SessionListenerController> listenerController = std::make_shared<SessionListenerController>();
     ssm_->listenerController_ = listenerController;
-    ssm_->UpdateFocus(1, true);
+    ssm_->UpdateFocusStatus(1sceneSession, true);
 
     sessionInfo.isSystem_ = false;
     ssm_->focusedSessionId_ = 1;
     sceneSession->UpdateFocus(true);
-    ssm_->UpdateFocus(1, false);
+    ssm_->UpdateFocusStatus(sceneSession, false);
 
     sceneSession->UpdateFocus(false);
-    ssm_->UpdateFocus(1, true);
+    ssm_->UpdateFocusStatus(sceneSession, true);
 }
 
 /**
