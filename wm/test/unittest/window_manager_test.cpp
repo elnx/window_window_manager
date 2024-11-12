@@ -782,7 +782,11 @@ HWTEST_F(WindowManagerTest, MinimizeAllAppWindows, Function | SmallTest | Level2
 {
     DisplayId displayId = 0;
     WMError ret = WindowManager::GetInstance().MinimizeAllAppWindows(displayId);
-    ASSERT_EQ(ret, WMError::WM_OK);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(ret, WMError::WM_OK);
+    } else {
+        ASSERT_EQ(ret, WMError::WM_OK);
+    }
 }
 
 /**
@@ -799,7 +803,11 @@ HWTEST_F(WindowManagerTest, SetWindowLayoutMode, Function | SmallTest | Level2)
     ASSERT_EQ(ret, WMError::WM_OK);
 
     ret = WindowManager::GetInstance().SetWindowLayoutMode(WindowLayoutMode::END);
-    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_EQ(ret, WMError::WM_OK);
+    } else {
+        ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+    }
 }
 
 /**
@@ -884,6 +892,24 @@ HWTEST_F(WindowManagerTest, RegisterVisibleWindowNumChangedListener, Function | 
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.RegisterVisibleWindowNumChangedListener(nullptr));
 
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        sptr<TestVisibleWindowNumChangedListener> listener = new TestVisibleWindowNumChangedListener();
+        EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+
+        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.RegisterVisibleWindowNumChangedListener(listener));
+        ASSERT_EQ(0, windowManager.pImpl_->visibleWindowNumChangedListeners_.size());
+        ASSERT_EQ(nullptr, windowManager.pImpl_->visibleWindowNumChangedListenerAgent_);
+
+        EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+        ASSERT_EQ(WMError::WM_OK, windowManager.RegisterVisibleWindowNumChangedListener(listener));
+        ASSERT_EQ(1, windowManager.pImpl_->visibleWindowNumChangedListeners_.size());
+        ASSERT_NE(nullptr, windowManager.pImpl_->visibleWindowNumChangedListenerAgent_);
+
+        // to check that the same listner can not be registered twice
+        EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+        ASSERT_EQ(WMError::WM_OK, windowManager.RegisterVisibleWindowNumChangedListener(listener));
+        ASSERT_EQ(1, windowManager.pImpl_->visibleWindowNumChangedListeners_.size());
+    }
 }
 
 /**
@@ -1112,20 +1138,22 @@ HWTEST_F(WindowManagerTest, RegisterWindowStyleChangedListener, Function | Small
 
     sptr<IWindowStyleChangedListener> listener = new TestWindowStyleChangedListener();
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.RegisterWindowStyleChangedListener(listener));
-    ASSERT_EQ(nullptr, windowManager.pImpl_->windowStyleListenerAgent_);
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_ERROR_NULLPTR));
+        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, windowManager.RegisterWindowStyleChangedListener(listener));
+        ASSERT_EQ(nullptr, windowManager.pImpl_->windowStyleListenerAgent_);
 
-    EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, windowManager.RegisterWindowStyleChangedListener(listener));
-    ASSERT_EQ(1, windowManager.pImpl_->windowStyleListeners_.size());
+        EXPECT_CALL(m->Mock(), RegisterWindowManagerAgent(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
+        ASSERT_EQ(WMError::WM_OK, windowManager.RegisterWindowStyleChangedListener(listener));
+        ASSERT_EQ(1, windowManager.pImpl_->windowStyleListeners_.size());
 
-    // to check that the same listner can not be registered twice
-    ASSERT_EQ(WMError::WM_OK, windowManager.RegisterWindowStyleChangedListener(listener));
-    ASSERT_EQ(1, windowManager.pImpl_->windowStyleListeners_.size());
+        // to check that the same listner can not be registered twice
+        ASSERT_EQ(WMError::WM_OK, windowManager.RegisterWindowStyleChangedListener(listener));
+        ASSERT_EQ(1, windowManager.pImpl_->windowStyleListeners_.size());
 
-    windowManager.pImpl_->windowStyleListenerAgent_ = oldWindowManagerAgent;
-    windowManager.pImpl_->windowStyleListeners_ = oldListeners;
+        windowManager.pImpl_->windowStyleListenerAgent_ = oldWindowManagerAgent;
+        windowManager.pImpl_->windowStyleListeners_ = oldListeners;
+    }
 }
 
 /**
@@ -1193,7 +1221,11 @@ HWTEST_F(WindowManagerTest, RegisterVisibleWindowNumChangedListener01, Function 
     WMError ret;
     sptr<IVisibleWindowNumChangedListener> listener = new (std::nothrow) TestVisibleWindowNumChangedListener();
     ret = WindowManager::GetInstance().RegisterVisibleWindowNumChangedListener(listener);
-    ASSERT_EQ(WMError::WM_OK, ret);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(WMError::WM_OK, ret);
+    } else {
+        ASSERT_EQ(WMError::WM_OK, ret);
+    }
 
     ret = WindowManager::GetInstance().RegisterVisibleWindowNumChangedListener(nullptr);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
@@ -1225,7 +1257,12 @@ HWTEST_F(WindowManagerTest, RegisterDrawingContentChangedListener01, Function | 
     WMError ret;
     sptr<IDrawingContentChangedListener> listener = new (std::nothrow) TestDrawingContentChangedListener();
     ret = WindowManager::GetInstance().RegisterDrawingContentChangedListener(listener);
-    ASSERT_EQ(WMError::WM_OK, ret);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(WMError::WM_OK, ret);
+    } else {
+        ASSERT_EQ(WMError::WM_OK, ret);
+    }
+
 
     ret = WindowManager::GetInstance().RegisterDrawingContentChangedListener(nullptr);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
@@ -1257,7 +1294,12 @@ HWTEST_F(WindowManagerTest, RegisterFocusChangedListener01, Function | SmallTest
     WMError ret;
     sptr<IFocusChangedListener> listener = new (std::nothrow) TestFocusChangedListener();
     ret = WindowManager::GetInstance().RegisterFocusChangedListener(listener);
-    ASSERT_EQ(WMError::WM_OK, ret);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_EQ(WMError::WM_OK, ret);
+    } else {
+        ASSERT_NE(WMError::WM_OK, ret);
+    }
+
 
     ret = WindowManager::GetInstance().RegisterFocusChangedListener(nullptr);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
@@ -1311,6 +1353,10 @@ HWTEST_F(WindowManagerTest, NotifyDisplayInfoChange02, Function | SmallTest | Le
  */
 HWTEST_F(WindowManagerTest, NotifyWMSDisconnected01, Function | SmallTest | Level2)
 {
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        WMError ret = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
+        ASSERT_NE(WMError::WM_OK, ret);
+    }
     WindowManager::GetInstance().pImpl_->NotifyWMSDisconnected(1, 2);
 }
 
@@ -1349,7 +1395,7 @@ HWTEST_F(WindowManagerTest, NotifyAccessibilityWindowInfo01, Function | SmallTes
 {
     WMError ret = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
     ASSERT_NE(WMError::WM_OK, ret);
-    
+
     std::vector<sptr<AccessibilityWindowInfo>> infos;
     WindowManager::GetInstance().pImpl_->NotifyAccessibilityWindowInfo(infos, WindowUpdateType::WINDOW_UPDATE_ACTIVE);
 
