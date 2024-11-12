@@ -434,7 +434,8 @@ bool DisplayManagerService::SuspendEnd()
         EventStatus::END);
 }
 
-bool DisplayManagerService::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
+bool DisplayManagerService::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state,
+    PowerStateChangeReason reason)
 {
     WLOGFE("[UL_POWER]DMS not support SetSpecifiedScreenPower: screen:%{public}" PRIu64 ", state:%{public}u",
         screenId, state);
@@ -490,6 +491,23 @@ bool DisplayManagerService::TryToCancelScreenOff()
 {
     WLOGFE("[UL_POWER]DMS not support TryToCancelScreenOff");
     return false;
+}
+
+bool DisplayManagerService::SetScreenBrightness(uint64_t screenId, uint32_t level)
+{
+    if (!Permission::IsSystemServiceCalling()) {
+        TLOGE(WmsLogTag::DMS, "set screen brightness permission denied!");
+        return false;
+    }
+    RSInterfaces::GetInstance().SetScreenBacklight(screenId, level);
+    return true;
+}
+
+uint32_t DisplayManagerService::GetScreenBrightness(uint64_t screenId)
+{
+    uint32_t level = static_cast<uint32_t>(RSInterfaces::GetInstance().GetScreenBacklight(screenId));
+    TLOGI(WmsLogTag::DMS, "GetScreenBrightness screenId:%{public}" PRIu64", level:%{public}u,", screenId, level);
+    return level;
 }
 
 void DisplayManagerService::NotifyDisplayEvent(DisplayEvent event)
@@ -816,8 +834,8 @@ std::vector<DisplayPhysicalResolution> DisplayManagerService::GetAllDisplayPhysi
         }
         DisplayPhysicalResolution defaultResolution;
         defaultResolution.foldDisplayMode_ = FoldDisplayMode::UNKNOWN;
-        defaultResolution.physicalWidth_ = displayInfo->GetWidth();
-        defaultResolution.physicalHeight_ = displayInfo->GetHeight();
+        defaultResolution.physicalWidth_ = static_cast<uint32_t>(displayInfo->GetWidth());
+        defaultResolution.physicalHeight_ = static_cast<uint32_t>(displayInfo->GetHeight());
         allDisplayPhysicalResolution_.emplace_back(defaultResolution);
     }
     return allDisplayPhysicalResolution_;

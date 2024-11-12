@@ -168,11 +168,11 @@ HWTEST_F(WindowSessionImplTest, Show01, Function | SmallTest | Level2)
     sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
-    EXPECT_CALL(*(session), Foreground(_, _)).WillOnce(Return(WSError::WS_OK));
+    EXPECT_CALL(*(session), Foreground(_, _, _)).WillOnce(Return(WSError::WS_OK));
     ASSERT_EQ(WMError::WM_OK, window->Show());
     ASSERT_EQ(WMError::WM_OK, window->Show());
     window->state_ = WindowState::STATE_CREATED;
-    EXPECT_CALL(*(session), Foreground(_, _)).WillOnce(Return(WSError::WS_ERROR_INVALID_SESSION));
+    EXPECT_CALL(*(session), Foreground(_, _, _)).WillOnce(Return(WSError::WS_ERROR_INVALID_SESSION));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_SESSION, window->Show());
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
@@ -386,11 +386,6 @@ HWTEST_F(WindowSessionImplTest, WindowSessionCreateCheck01, Function | SmallTest
 
     WMError res = window1->WindowSessionCreateCheck();
     ASSERT_EQ(res, WMError::WM_OK);
-
-    window1->property_ = nullptr;
-    WMError res1 = window1->WindowSessionCreateCheck();
-    ASSERT_EQ(res1, WMError::WM_ERROR_NULLPTR);
-
     GTEST_LOG_(INFO) << "WindowSessionImplTest: WindowSessionCreateCheck01 end";
 }
 
@@ -612,6 +607,33 @@ HWTEST_F(WindowSessionImplTest, UpdateViewportConfig, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.name: UpdateViewportConfig01
+ * @tc.desc: UpdateViewportConfig
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, UpdateViewportConfig01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    option->SetWindowName("UpdateViewportConfig01");
+    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
+    Rect rectW;
+    rectW.posX_ = 0;
+    rectW.posY_ = 0;
+    rectW.height_ = 0;
+    rectW.width_ = 0;
+    WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    window->UpdateViewportConfig(rectW, reason, nullptr, displayInfo);
+    rectW.width_ = 10;
+    rectW.height_ = 0;
+    window->UpdateViewportConfig(rectW, reason, nullptr, displayInfo);
+    rectW.width_ = 10;
+    rectW.height_ = 10;
+    window->UpdateViewportConfig(rectW, reason, nullptr, displayInfo);
+    ASSERT_NE(window, nullptr);
+}
+
+/**
  * @tc.name: CreateWindowAndDestroy01
  * @tc.desc: GetPersistentId
  * @tc.type: FUNC
@@ -626,10 +648,6 @@ HWTEST_F(WindowSessionImplTest, GetPersistentId01, Function | SmallTest | Level2
     window->property_->SetPersistentId(1);
     const int32_t res2 = window->GetPersistentId();
     ASSERT_EQ(res2, 1);
-
-    window->property_ = nullptr;
-    const int32_t res1 = window->GetPersistentId();
-    ASSERT_EQ(res1, INVALID_SESSION_ID);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: GetPersistentId end";
 }
 
@@ -855,14 +873,14 @@ HWTEST_F(WindowSessionImplTest, SetBrightness01, Function | SmallTest | Level2)
 
     float brightness = -1.0; // brightness < 0
     WMError res = window->SetBrightness(brightness);
-    ASSERT_EQ(res, WMError::WM_OK);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     brightness = 2.0; // brightness > 1
     res = window->SetBrightness(brightness);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
 
     brightness = 0.5;
     res = window->SetBrightness(brightness);
-    ASSERT_EQ(res, WMError::WM_OK);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
     GTEST_LOG_(INFO) << "WindowSessionImplTest: SetBrightness01 end";
 }
@@ -2018,37 +2036,6 @@ HWTEST_F(WindowSessionImplTest, FindExtensionWindowWithContext01, Function | Sma
     WindowSessionImpl::windowExtensionSessionSet_.insert(windowSession);
     ASSERT_TRUE(nullptr != windowSession->FindExtensionWindowWithContext());
     windowSession->Destroy(true);
-}
-
-/**
- * @tc.name: SetUiDvsyncSwitchSucc
- * @tc.desc: SetUiDvsyncSwitch Test Succ
- * @tc.type: FUNC
-*/
-HWTEST_F(WindowSessionImplTest, SetUiDvsyncSwitchSucc, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = new (std::nothrow) WindowOption();
-    option->SetWindowName("SetUiDvsyncSwitchSucc");
-    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
-    ASSERT_NE(window, nullptr);
-    window->SetUiDvsyncSwitch(true);
-    window->SetUiDvsyncSwitch(false);
-}
-
-/**
- * @tc.name: SetUiDvsyncSwitchErr
- * @tc.desc: SetUiDvsyncSwitch Test Err
- * @tc.type: FUNC
-*/
-HWTEST_F(WindowSessionImplTest, SetUiDvsyncSwitchErr, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = new (std::nothrow) WindowOption();
-    option->SetWindowName("SetUiDvsyncSwitchErr");
-    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
-    ASSERT_NE(window, nullptr);
-    window->vsyncStation_ = nullptr;
-    window->SetUiDvsyncSwitch(true);
-    window->SetUiDvsyncSwitch(false);
 }
 
 /**

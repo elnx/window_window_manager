@@ -33,11 +33,14 @@ public:
         sptr<WindowSessionProperty> property, int32_t& persistentId, sptr<ISession>& session,
         sptr<IRemoteObject> token));
 
-    MOCK_METHOD2(Foreground, WSError(sptr<WindowSessionProperty> property, bool isFromClient));
-    MOCK_METHOD1(Background, WSError(bool isFromClient));
-    MOCK_METHOD1(Disconnect, WSError(bool isFromClient));
+    MOCK_METHOD3(
+        Foreground, WSError(sptr<WindowSessionProperty> property, bool isFromClient, const std::string& identityToken));
+    MOCK_METHOD2(Background, WSError(bool isFromClient, const std::string& identityToken));
+    MOCK_METHOD2(Disconnect, WSError(bool isFromClient, const std::string& identityToken));
 
-    MOCK_METHOD3(UpdateSessionRect, WSError(const WSRect& rect, const SizeChangeReason& reason, bool isGlobal));
+    MOCK_METHOD4(UpdateSessionRect, WSError(const WSRect& rect, const SizeChangeReason reason,
+        bool isGlobal, bool isFromMoveToGlobal));
+    MOCK_METHOD1(UpdateClientRect, WSError(const WSRect& rect));
 
     MOCK_METHOD0(Recover, WSError(void));
     MOCK_METHOD0(Maximize, WSError(void));

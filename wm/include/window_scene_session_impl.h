@@ -67,6 +67,8 @@ public:
     WindowMode GetMode() const override;
     WMError MoveTo(int32_t x, int32_t y, bool isMoveToGlobal = false) override;
     WMError MoveToAsync(int32_t x, int32_t y) override;
+    WMError MoveWindowToGlobal(int32_t x, int32_t y) override;
+    WMError GetGlobalScaledRect(Rect& globalScaledRect) override;
     WMError Resize(uint32_t width, uint32_t height) override;
     WMError ResizeAsync(uint32_t width, uint32_t height) override;
     WMError RaiseToAppTop() override;
@@ -160,6 +162,7 @@ public:
     WSError UpdateOrientation() override;
     WSError UpdateDisplayId(uint64_t displayId) override;
     WMError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
+    bool IsPcOrPadCapabilityEnabled() const override;
 
     WSError SwitchFreeMultiWindow(bool enable) override;
     virtual bool GetFreeMultiWindowModeEnabledState() override;
@@ -170,6 +173,12 @@ public:
     WMError GetWindowStatus(WindowStatus& windowStatus) override;
     bool GetIsUIExtensionFlag() const override;
     bool GetIsUIExtensionSubWindowFlag() const override;
+
+    /*
+     * Gesture Back
+     */
+    WMError SetGestureBackEnabled(bool enable) override;
+    WMError GetGestureBackEnabled(bool& enable) override;
 
 protected:
     WMError CreateAndConnectSpecificSession();
@@ -246,10 +255,16 @@ private:
     bool enableImmersiveMode_ = false;
     void PreLayoutOnShow(WindowType type, const sptr<DisplayInfo>& info = nullptr);
 
+    /*
+     * Gesture Back
+     */
+    bool gestureBackEnabled_ = true;
+
     /**
      * Sub Window
      */
     void AddSubWindowMapForExtensionWindow();
+    WMError GetParentSessionAndVerify(bool isToast, sptr<WindowSessionImpl>& parentSession);
 
     WMError RegisterKeyboardPanelInfoChangeListener(const sptr<IKeyboardPanelInfoChangeListener>& listener) override;
     WMError UnregisterKeyboardPanelInfoChangeListener(const sptr<IKeyboardPanelInfoChangeListener>& listener) override;

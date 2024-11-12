@@ -23,7 +23,6 @@
 #include "session/host/include/scene_session.h"
 #include "session/host/include/main_session.h"
 #include "window_manager_agent.h"
-#include "scene_board_judgement.h"
 #include "session_manager.h"
 #include "zidl/window_manager_agent_interface.h"
 #include "mock/mock_session_stage.h"
@@ -78,7 +77,7 @@ sptr<SceneSessionManager> SceneSessionManagerTest3::ssm_ = nullptr;
 
 bool SceneSessionManagerTest3::gestureNavigationEnabled_ = true;
 ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest3::callbackFunc_ = [](bool enable,
-    const std::string& bundleName) {
+    const std::string& bundleName, GestureBackType type) {
     gestureNavigationEnabled_ = enable;
 };
 
@@ -1419,11 +1418,7 @@ HWTEST_F(SceneSessionManagerTest3, RegisterSessionExceptionFunc, Function | Smal
     EXPECT_FALSE(result01);
     sceneSession->UpdateNativeVisibility(true);
     bool result02 = ssm_->IsSessionVisibleForeground(sceneSession);
-    if (Rosen::SceneBoardJudgement::IsSceneBoardEnabled()) {
-        EXPECT_FALSE(result02);
-    } else {
-        EXPECT_TRUE(result02);
-    }
+    EXPECT_TRUE(result02);
 }
 
 /**

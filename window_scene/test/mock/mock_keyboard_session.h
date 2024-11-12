@@ -38,20 +38,21 @@ public:
     sptr<SceneSession> callingSession_;
 };
 
-using UpdateSessionRectCallBack = std::function<void(const WSRect& rect, const SizeChangeReason reason)>;
+using UpdateSessionRectCallBack = std::function<void(const WSRect& rect, const SizeChangeReason& reason)>;
 class KSSceneSessionMocker : public SceneSession {
 public:
     KSSceneSessionMocker(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
         : SceneSession(info, specificCallback) {}
     ~KSSceneSessionMocker() {}
 
-    WSError UpdateSessionRect(const WSRect& rect, const SizeChangeReason& reason, bool isGlobal = false) override
+    WSError UpdateSessionRect(const WSRect& rect, const SizeChangeReason reason, bool isGlobal = false,
+        bool isFromMoveToGlobal = false) override
     {
         updateRectCallback_(rect, reason);
         return WSError::WS_OK;
     };
 
-    UpdateSessionRectCallBack updateRectCallback_ = [](const WSRect& rect, const SizeChangeReason reason) {};
+    UpdateSessionRectCallBack updateRectCallback_ = [](const WSRect& rect, const SizeChangeReason& reason) {};
 };
 } // namespace Rosen
 } // namespace OHOS

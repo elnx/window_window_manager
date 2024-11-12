@@ -492,7 +492,7 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
     napi_get_named_property(env, jsObject, "rotation", &jsRotation);
     napi_value jsEnableHookRotation = nullptr;
     napi_get_named_property(env, jsObject, "enableHookRotation", &jsEnableHookRotation);
-    
+
     uint32_t width = 0;
     if (!ConvertFromJsValue(env, jsWidth, width)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to width");
@@ -896,6 +896,7 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo)
     }
     napi_set_named_property(env, objValue, "errorReason",
         CreateJsValue(env, sessionInfo.errorReason));
+    napi_set_named_property(env, objValue, "isFromIcon", CreateJsValue(env, sessionInfo.isFromIcon_));
     SetJsSessionInfoByWant(env, sessionInfo, objValue);
     return objValue;
 }
@@ -954,6 +955,8 @@ void SetJsSessionInfoByWant(napi_env env, const SessionInfo& sessionInfo, napi_v
         auto params = sessionInfo.want->GetParams();
         napi_set_named_property(env, objValue, "fileManagerMode",
             CreateJsValue(env, params.GetStringParam("fileManagerMode")));
+        napi_set_named_property(env, objValue, "floatingDisplayMode",
+            CreateJsValue(env, params.GetIntParam("floatingDisplayMode", INVALID_VAL)));
         auto executeParams = params.GetWantParams("ohos.insightIntent.executeParam.param");
         napi_set_named_property(env, objValue, "extraFormIdentity",
             CreateJsValue(env, executeParams.GetStringParam("ohos.extra.param.key.form_identity")));
@@ -1409,6 +1412,7 @@ napi_value SessionTypeInit(napi_env env)
     SetTypeProperty(objValue, env, "TYPE_HANDWRITE", JsSessionType::TYPE_HANDWRITE);
     SetTypeProperty(objValue, env, "TYPE_KEYBOARD_PANEL", JsSessionType::TYPE_KEYBOARD_PANEL);
     SetTypeProperty(objValue, env, "TYPE_DIVIDER", JsSessionType::TYPE_DIVIDER);
+    SetTypeProperty(objValue, env, "TYPE_TRANSPARENT_VIEW", JsSessionType::TYPE_TRANSPARENT_VIEW);
     return objValue;
 }
 
@@ -1470,6 +1474,7 @@ MainThreadScheduler::MainThreadScheduler(napi_env env)
     : env_(env)
 {
     GetMainEventHandler();
+    envChecker_ = std::make_shared<int>(0);
 }
 
 inline void MainThreadScheduler::GetMainEventHandler()
@@ -1487,8 +1492,12 @@ inline void MainThreadScheduler::GetMainEventHandler()
 void MainThreadScheduler::PostMainThreadTask(Task&& localTask, std::string traceInfo, int64_t delayTime)
 {
     GetMainEventHandler();
-    auto task = [env = env_, localTask, traceInfo] () {
+    auto task = [env = env_, localTask, traceInfo, envChecker = std::weak_ptr<int>(envChecker_)]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SCBCb:%s", traceInfo.c_str());
+        if (envChecker.expired()) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "post task expired because of invalid scheduler");
+            return;
+        }
         napi_handle_scope scope = nullptr;
         napi_open_handle_scope(env, &scope);
         localTask();

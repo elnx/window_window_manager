@@ -101,37 +101,47 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest01, Function | SmallTest | Lev
     data.WriteBool(true);
     auto res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_WINDOW_ANIMATION_FLAG), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
+
+    data.WriteBool(false);
+    data.WriteBool(true);
+    data.WriteString("");
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_FOREGROUND), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
+
+    data.WriteBool(true);
+    data.WriteString("");
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_BACKGROUND), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
+
+    data.WriteBool(true);
+    data.WriteString("");
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_DISCONNECT), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     sptr<IRemoteObjectMocker> iRemoteObjectMocker = new IRemoteObjectMocker();
     EXPECT_NE(data.WriteRemoteObject(iRemoteObjectMocker), false);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONNECT), data, reply, option);
-    ASSERT_EQ(5, res);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
     ASSERT_EQ(data.WriteUint32(1), true);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SESSION_EVENT), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     AAFwk::Want options;
     EXPECT_NE(data.WriteString("HandleSessionException"), false);
     EXPECT_NE(data.WriteParcelable(&options), false);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_TERMINATE), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_SESSION_RECT), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RAISE_TO_APP_TOP), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
 }
 
 /**
@@ -148,46 +158,46 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest02, Function | SmallTest | Lev
     data.WriteBool(true);
     auto res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_WINDOW_ANIMATION_FLAG), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_RAISE_APP_MAIN_WINDOW), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_BACKPRESSED), data, reply, option);
-    ASSERT_EQ(5, res);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_MARK_PROCESSED), data, reply, option);
-    ASSERT_EQ(5, res);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_MAXIMIZE_MODE), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_MAXIMIZE_MODE), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NEED_AVOID), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_AVOID_AREA), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_ASPECT_RATIO), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_CUSTOM_ANIMATION), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_TRANSFER_ABILITY_RESULT), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_INVALID_VALUE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_TRANSFER_EXTENSION_DATA), data, reply, option);
-    ASSERT_EQ(22, res);
+    ASSERT_EQ(ERR_INVALID_VALUE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_EXTENSION_DIED), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_NONE, res);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_EXTENSION_TIMEOUT), data, reply, option);
-    ASSERT_EQ(0, res);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -213,9 +223,7 @@ HWTEST_F(SessionStubTest, sessionStubTest02, Function | SmallTest | Level2)
     res = session_->HandleRaiseAppMainWindowToTop(data, reply);
     ASSERT_EQ(ERR_NONE, res);
     res = session_->HandleBackPressed(data, reply);
-    if (!data.ReadBool()) {
-        ASSERT_EQ(ERR_INVALID_DATA, res);
-    }
+    ASSERT_EQ(ERR_INVALID_DATA, res);
     res = session_->HandleMarkProcessed(data, reply);
     ASSERT_EQ(ERR_NONE, res);
     res = session_->HandleSetGlobalMaximizeMode(data, reply);
@@ -335,7 +343,11 @@ HWTEST_F(SessionStubTest, HandleSetAutoStartPiP, Function | SmallTest | Level2)
     MessageParcel reply;
     ASSERT_EQ(ERR_INVALID_DATA, session_->HandleSetAutoStartPiP(data, reply));
     bool isAutoStartValid = true;
-    data.WriteInt32(isAutoStartValid);
+    uint32_t priority = 0;
+    data.WriteInt32(10);
+    ASSERT_EQ(ERR_INVALID_DATA, session_->HandleSetAutoStartPiP(data, reply));
+    data.WriteBool(isAutoStartValid);
+    data.WriteUint32(priority);
     ASSERT_EQ(ERR_NONE, session_->HandleSetAutoStartPiP(data, reply));
 }
 
@@ -418,17 +430,18 @@ HWTEST_F(SessionStubTest, HandleNotifyAsyncOn013, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: HandleNotifyExtensionTimeout014
- * @tc.desc: sessionStub sessionStubTest
+ * @tc.name: HandleRequestFocus
+ * @tc.desc: sessionStub HandleRequestFocusTest
  * @tc.type: FUNC
- * @tc.require: #I6JLSI
+ * @tc.require: #IAPLFA
  */
-HWTEST_F(SessionStubTest, HandleNotifyExtensionTimeout014, Function | SmallTest | Level2)
+HWTEST_F(SessionStubTest, HandleRequestFocus, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
-    data.WriteBool(true);
-    auto res = session_->HandleNotifyExtensionTimeout(data, reply);
+    data.WriteBool(false);
+    ASSERT_NE(session_, nullptr);
+    auto res = session_->HandleRequestFocus(data, reply);
     ASSERT_EQ(ERR_NONE, res);
 }
 
@@ -448,34 +461,24 @@ HWTEST_F(SessionStubTest, HandleGetAppForceLandscapeConfig, Function | SmallTest
 }
 
 /**
- * @tc.name: HandleSetDialogSessionBackGestureEnabled01
+ * @tc.name: HandleUpdateClientRect01
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC
- * @tc.require: #I6JLSI
  */
-HWTEST_F(SessionStubTest, HandleSetDialogSessionBackGestureEnabled01, Function | SmallTest | Level2)
+HWTEST_F(SessionStubTest, HandleUpdateClientRect01, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
-    data.WriteBool(true);
-    auto res = session_->HandleSetDialogSessionBackGestureEnabled(data, reply);
-    ASSERT_EQ(ERR_NONE, res);
-}
-
-/**
- * @tc.name: HandleRequestFocus
- * @tc.desc: sessionStub HandleRequestFocusTest
- * @tc.type: FUNC
- * @tc.require: #IAPLFA
- */
-HWTEST_F(SessionStubTest, HandleRequestFocus, Function | SmallTest | Level2)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteBool(false);
     ASSERT_NE(session_, nullptr);
-    auto res = session_->HandleRequestFocus(data, reply);
-    ASSERT_EQ(0, res);
+    auto res = session_->HandleUpdateClientRect(data, reply);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
+
+    data.WriteInt32(100);
+    data.WriteInt32(100);
+    data.WriteUint32(800);
+    data.WriteUint32(800);
+    res = session_->HandleUpdateClientRect(data, reply);
+    ASSERT_EQ(ERR_NONE, res);
 }
 }
 } // namespace Rosen

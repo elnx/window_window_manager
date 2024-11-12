@@ -84,6 +84,7 @@ enum class WindowType : uint32_t {
     WINDOW_TYPE_SCENE_BOARD,
     WINDOW_TYPE_KEYBOARD_PANEL,
     WINDOW_TYPE_SCB_DEFAULT,
+    WINDOW_TYPE_TRANSPARENT_VIEW,
     ABOVE_APP_SYSTEM_WINDOW_END,
 
     SYSTEM_SUB_WINDOW_BASE = 2500,
@@ -435,6 +436,15 @@ enum class WindowSetUIContentType: uint32_t {
 enum class WindowStyleType : uint8_t {
     WINDOW_STYLE_DEFAULT = 0,
     WINDOW_STYLE_FREE_MULTI_WINDOW = 1,
+};
+
+/**
+ * @brief Disable Gesture Back Type
+ */
+enum class GestureBackType : uint8_t {
+    GESTURE_SIDE = 0,
+    GESTURE_SWIPE_UP = 1,
+    GESTURE_ALL = 2,
 };
 
 /**

@@ -657,6 +657,19 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, napi_env e
     return WMError::WM_OK;
 }
 
+float WindowImpl::GetVirtualPixelRatio()
+{
+    float vpr = 1.0f; // This is an abnormal value, which is used to identify abnormal scenarios.
+    auto display = SingletonContainer::IsDestroyed() ? nullptr :
+        SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "get display failed displayId:%{public}" PRIu64 ", window id:%{public}u",
+            property_->GetDisplayId(), property_->GetWindowId());
+        return vpr;
+    }
+    return display->GetVirtualPixelRatio();
+}
+
 std::shared_ptr<std::vector<uint8_t>> WindowImpl::GetAbcContent(const std::string& abcPath)
 {
     std::filesystem::path abcFile { abcPath };
@@ -1011,6 +1024,11 @@ WMError WindowImpl::SetAspectRatio(float ratio)
 
 WMError WindowImpl::ResetAspectRatio()
 {
+    if (!IsWindowValid()) {
+        TLOGE(WmsLogTag::DEFAULT, "Window is invalid");
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
+
     WLOGFI("windowId: %{public}u", GetWindowId());
     if (!WindowHelper::IsMainWindow(GetType())) {
         WLOGFE("Invalid operation, windowId: %{public}u", GetWindowId());
@@ -1256,7 +1274,7 @@ void WindowImpl::SetDefaultDisplayIdIfNeed()
     if (displayId == DISPLAY_ID_INVALID) {
         auto defaultDisplayId = SingletonContainer::IsDestroyed() ? DISPLAY_ID_INVALID :
             SingletonContainer::Get<DisplayManager>().GetDefaultDisplayId();
-        defaultDisplayId = (defaultDisplayId == DISPLAY_ID_INVALID)? 0 : defaultDisplayId;
+        defaultDisplayId = (defaultDisplayId == DISPLAY_ID_INVALID) ? 0 : defaultDisplayId;
         property_->SetDisplayId(defaultDisplayId);
         TLOGI(WmsLogTag::WMS_LIFE, "Reset displayId: %{public}" PRIu64, defaultDisplayId);
     }
@@ -1358,6 +1376,10 @@ std::shared_ptr<AppExecFwk::AbilityInfo> WindowImpl::GetOriginalAbilityInfo() co
 
 WMError WindowImpl::BindDialogTarget(sptr<IRemoteObject> targetToken)
 {
+    if (!IsWindowValid()) {
+        TLOGE(WmsLogTag::WMS_DIALOG, "window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
     uint32_t windowId = property_->GetWindowId();
     WMError ret = SingletonContainer::Get<WindowAdapter>().BindDialogTarget(windowId, targetToken);
     if (ret != WMError::WM_OK) {
@@ -2016,6 +2038,11 @@ WMError WindowImpl::SetSnapshotSkip(bool isSkip)
 /** @note @window.hierarchy */
 WMError WindowImpl::RaiseToAppTop()
 {
+    if (!IsWindowValid()) {
+        TLOGE(WmsLogTag::DEFAULT, "Window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+
     auto parentId = property_->GetParentId();
     if (parentId == INVALID_WINDOW_ID) {
         WLOGFE("Only the children of the main window can be raised!");
@@ -2362,10 +2389,6 @@ WMError WindowImpl::UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAre
 
 WMError WindowImpl::RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener)
 {
-    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
-        WLOGFE("register touch outside listener permission denied!");
-        return WMError::WM_ERROR_NOT_SYSTEM_APP;
-    }
     WLOGFD("Start register");
     std::lock_guard<std::recursive_mutex> lock(globalMutex_);
     return RegisterListener(touchOutsideListeners_[GetWindowId()], listener);
@@ -2373,10 +2396,6 @@ WMError WindowImpl::RegisterTouchOutsideListener(const sptr<ITouchOutsideListene
 
 WMError WindowImpl::UnregisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener)
 {
-    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
-        WLOGFE("register touch outside listener permission denied!");
-        return WMError::WM_ERROR_NOT_SYSTEM_APP;
-    }
     WLOGFD("Start unregister");
     std::lock_guard<std::recursive_mutex> lock(globalMutex_);
     return UnregisterListener(touchOutsideListeners_[GetWindowId()], listener);
@@ -3307,6 +3326,11 @@ int64_t WindowImpl::GetVSyncPeriod()
 
 void WindowImpl::UpdateFocusStatus(bool focused)
 {
+    if (!IsWindowValid()) {
+        TLOGE(WmsLogTag::DEFAULT, "Window is invalid");
+        return;
+    }
+
     WLOGFD("IsFocused: %{public}d, id: %{public}u", focused, property_->GetWindowId());
     isFocused_ = focused;
     if (focused) {
@@ -3329,6 +3353,11 @@ void WindowImpl::UpdateFocusStatus(bool focused)
 
 bool WindowImpl::IsFocused() const
 {
+    if (!IsWindowValid()) {
+        TLOGE(WmsLogTag::DEFAULT, "Window is invalid");
+        return false;
+    }
+
     return isFocused_;
 }
 

@@ -376,6 +376,22 @@ public:
 };
 
 /**
+ * @class IPiPStateChangedListener
+ *
+ * @brief Listener to observe PiP State changed.
+ */
+class IPiPStateChangedListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when PiP State changed.
+     *
+     * @param bundleName the name of the bundle in PiP state changed.
+     * @param isForeground the state of the bundle in PiP State.
+     */
+    virtual void OnPiPStateChanged(const std::string& bundleName, bool isForeground) = 0;
+};
+
+/**
  * @class WindowManager
  *
  * @brief WindowManager used to manage window.
@@ -739,6 +755,16 @@ public:
      * @return WM_OK means release success, others means failed.
      */
     WMError ReleaseForegroundSessionScreenLock();
+
+    /**
+     * @brief Get displayId by windowId.
+     *
+     * @param windowIds list of window ids that need to get screen ids
+     * @param windowDisplayIdMap map of windows and displayIds
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
+        std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
 
 private:
     WindowManager();

@@ -15,13 +15,8 @@
 
 #include "session/host/include/main_session.h"
 
-#include <ui/rs_surface_node.h>
-
-#include "key_event.h"
-#include "pointer_event.h"
 #include "session_helper.h"
 #include "session/host/include/scene_persistent_storage.h"
-#include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -211,8 +206,7 @@ void MainSession::NotifyClientToUpdateInteractive(bool interactive)
         return;
     }
     const auto state = GetSessionState();
-    if ((state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) &&
-        isClientInteractive_ != interactive) {
+    if (state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) {
         WLOGFI("%{public}d", interactive);
         sessionStage_->NotifyForegroundInteractiveStatus(interactive);
         isClientInteractive_ = interactive;

@@ -779,13 +779,13 @@ HWTEST_F(WindowSessionTest3, SetCompatibleModeInPc, Function | SmallTest | Level
     session_->property_ = nullptr;
     auto enable = true;
     auto isSupportDragInPcCompatibleMode = true;
-    ASSERT_NE(WSError::WS_ERROR_NULLPTR, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
+    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
 
     session_->property_ = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(WSError::WS_OK, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
+    ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
 
     enable = false;
-    ASSERT_NE(WSError::WS_OK, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
+    ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeInPc(enable, isSupportDragInPcCompatibleMode));
 }
 
 /**
@@ -1075,6 +1075,23 @@ HWTEST_F(WindowSessionTest3, SetCompatibleModeEnableInPad, Function | SmallTest 
 
     enable = false;
     ASSERT_EQ(WSError::WS_OK, session_->SetCompatibleModeEnableInPad(enable));
+}
+
+/**
+ * @tc.name: SetStartingBeforeVisible
+ * @tc.desc: test SetStartingBeforeVisible
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, SetStartingBeforeVisible, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->SetStartingBeforeVisible(true);
+    ASSERT_EQ(true, session_->isStartingBeforeVisible_);
+    ASSERT_EQ(true, session_->GetStartingBeforeVisible());
+
+    session_->SetStartingBeforeVisible(false);
+    ASSERT_EQ(false, session_->isStartingBeforeVisible_);
+    ASSERT_EQ(false, session_->GetStartingBeforeVisible());
 }
 }
 } // namespace Rosen

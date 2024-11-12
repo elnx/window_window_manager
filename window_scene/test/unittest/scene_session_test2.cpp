@@ -1140,7 +1140,7 @@ HWTEST_F(SceneSessionTest2, NotifyForceHideChange, Function | SmallTest | Level2
     auto func = [scensession](bool hide) {
         scensession->SetPrivacyMode(hide);
     };
-    scensession->sessionChangeCallback_->OnForceHideChange_ = func;
+    scensession->onForceHideChangeFunc_ = func;
     EXPECT_NE(nullptr, &func);
     scensession->NotifyForceHideChange(true);
 
@@ -1704,7 +1704,7 @@ HWTEST_F(SceneSessionTest2, TransferPointerEvent03, Function | SmallTest | Level
     EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     sceneSession->SetSessionProperty(property);
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_TYPE, sceneSession->SetPipActionEvent("pointerEvent", 0));
+    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, sceneSession->SetPipActionEvent("pointerEvent", 0));
 
     sceneSession->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
@@ -1764,7 +1764,6 @@ HWTEST_F(SceneSessionTest2, OnMoveDragCallback01, Function | SmallTest | Level2)
     sceneSession->SetSystemSceneOcclusionAlpha(alpha);
     sceneSession->IsNeedDefaultAnimation();
     bool isPlaying = true;
-    sceneSession->sessionChangeCallback_ = new SceneSession::SessionChangeCallback();
     sceneSession->NotifyIsCustomAnimationPlaying(isPlaying);
 
     sptr<AAFwk::SessionInfo> abilitySessionInfo = nullptr;
