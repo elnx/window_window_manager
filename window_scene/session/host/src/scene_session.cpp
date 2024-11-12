@@ -1601,8 +1601,8 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     if (sessionProperty == nullptr ||
         (sessionProperty->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_NEED_AVOID) &&
         WindowHelper::IsAppWindow(GetWindowType()))) {
-        TLOGI(WmsLogTag::WMS_IMMS, "window type %{public}u, id: %{public}d, updateAvoidArea, window flag: %{public}d", 
-            static_cast<uint32_t>(GetWindowType()), GetPersistentId()， sessionProperty->GetWindowFlags());
+        TLOGI(WmsLogTag::WMS_IMMS, "window type %{public}u, id: %{public}d, updateAvoidArea, window flag: %{public}d",
+            static_cast<uint32_t>(GetWindowType()), GetPersistentId(), sessionProperty->GetWindowFlags());
         return;
     }
     DisplayId displayId = sessionProperty->GetDisplayId();
