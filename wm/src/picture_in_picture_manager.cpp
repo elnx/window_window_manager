@@ -216,7 +216,7 @@ void PictureInPictureManager::DoLocateSource()
 
 void PictureInPictureManager::DoClose(bool destroyWindow, bool byPriority)
 {
-    TLOGD(WmsLogTag::WMS_PIP, "called");
+    TLOGI(WmsLogTag::WMS_PIP, "destroyWindow:%{public}d, byPriority:%{public}d", destroyWindow, byPriority);
     std::lock_guard<std::mutex> lock(mutex_);
     if (!HasActiveController()) {
         return;
@@ -252,8 +252,8 @@ void PictureInPictureManager::DoActionEvent(const std::string& actionName, int32
     if (func == PIP_ACTION_MAP.end()) {
         TLOGI(WmsLogTag::WMS_PIP, "through pass");
         std::lock_guard<std::mutex> lock(mutex_);
-        if (HasActiveController()) {
-            activeController_->DoActionEvent(actionName, status);
+        if (auto controller = GetActiveController()) {
+            controller->DoActionEvent(actionName, status);
         }
         return;
     }
@@ -264,10 +264,9 @@ void PictureInPictureManager::DoControlEvent(PiPControlType controlType, PiPCont
 {
     TLOGI(WmsLogTag::WMS_PIP, "controlType:%{public}u, enabled:%{public}d", controlType, status);
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!HasActiveController()) {
-        return;
+    if (auto controller = GetActiveController()) {
+        controller->DoControlEvent(controlType, status);
     }
-    activeController_->DoControlEvent(controlType, status);
 }
 
 void PictureInPictureManager::AutoStartPipWindow()
