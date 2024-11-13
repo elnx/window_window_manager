@@ -99,8 +99,8 @@ public:
     void SetIsAppSupportPhoneInPc(bool isSupportPhone);
     void SetIsSupportDragInPcCompatibleMode(bool isSupportDragInPcCompatibleMode);
     void SetIsPcAppInPad(bool isPcAppInPad);
-    void SetSystemAvoidAreaEnabled(bool enable);
     void SetCompatibleModeEnableInPad(bool enable);
+    void SetSystemAvoidAreaEnabled(bool enable);
 
     bool GetIsNeedUpdateWindowMode() const;
     const std::string& GetWindowName() const;
@@ -159,8 +159,8 @@ public:
     bool GetIsAppSupportPhoneInPc() const;
     bool GetIsPcAppInPad() const;
     bool GetIsSupportDragInPcCompatibleMode() const;
-    bool IsSystemAvoidAreaEnabled() const;
     bool GetCompatibleModeEnableInPad() const;
+    bool IsSystemAvoidAreaEnabled() const;
 
     bool MarshallingWindowLimits(Parcel& parcel) const;
     static void UnmarshallingWindowLimits(Parcel& parcel, WindowSessionProperty* property);
