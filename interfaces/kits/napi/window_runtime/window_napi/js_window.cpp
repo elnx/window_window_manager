@@ -1478,7 +1478,7 @@ napi_value JsWindow::OnMoveWindowToAsync(napi_env env, napi_callback_info info)
     size_t argc = 4; // 4: number of arg
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc < 2) { // 2:minimum param num
+    if (argc < 2) { // 2: minimum param num
         WLOGFE("Argc is invalid: %{public}zu", argc);
         errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
@@ -3796,12 +3796,10 @@ napi_value JsWindow::OnSetWakeUpScreen(napi_env env, napi_callback_info info)
     } else {
         napi_get_value_bool(env, nativeVal, &wakeUp);
     }
-
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetTurnScreenOn(wakeUp));
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret);
     }
-    
     WLOGI("Window [%{public}u, %{public}s] set wake up screen %{public}d end",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), wakeUp);
     return NapiGetUndefined(env);
@@ -5171,10 +5169,6 @@ WmErrorCode JsWindow::CreateTransitionController(napi_env env)
     }
     napi_value objValue = nullptr;
     napi_create_object(env, &objValue);
-    if (objValue == nullptr) {
-        WLOGFE("Failed to convert to TransitionController Object");
-        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
-    }
     auto name = GetWindowName();
     std::shared_ptr<NativeReference> jsWindowObj = FindJsWindowObject(name);
     if (jsWindowObj == nullptr || jsWindowObj->GetNapiValue() == nullptr) {
@@ -5182,16 +5176,15 @@ WmErrorCode JsWindow::CreateTransitionController(napi_env env)
     }
     sptr<JsTransitionController> nativeController = new JsTransitionController(
         env, jsWindowObj, windowToken_);
-    auto nativeControllerVal = new wptr<JsTransitionController>(nativeController);
-    auto finalizer = [](napi_env, void* data, void*) {
-        WLOGFI("Finalizer for wptr JsTransitionController called");
-        delete static_cast<wptr<JsTransitionController>*>(data);
-    };
-    if (napi_wrap(env, objValue, nativeControllerVal, finalizer, nullptr, nullptr) != napi_ok) {
-        finalizer(env, nativeControllerVal, nullptr);
-        WLOGFE("Failed to wrap TransitionController Object");
+    if (objValue == nullptr) {
+        WLOGFE("Failed to convert to TransitionController Object");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
-    };
+    }
+    napi_wrap(env, objValue, new wptr<JsTransitionController>(nativeController),
+        [](napi_env, void* data, void*) {
+            WLOGFE("Finalizer for wptr form native Transition Controller is called");
+            delete static_cast<wptr<JsTransitionController>*>(data);
+        }, nullptr, nullptr);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->RegisterAnimationTransitionController(nativeController));
     napi_ref result = nullptr;
     napi_create_reference(env, objValue, 1, &result);
@@ -6453,6 +6446,49 @@ napi_value JsWindow::OnRequestFocus(napi_env env, napi_callback_info info)
     return result;
 }
 
+static bool ParseSubWindowOptions(napi_env env, napi_value jsObject, const sptr<WindowOption>& WindowOption)
+{
+    if (jsObject == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "jsObject is null");
+        return true;
+    }
+
+    std::string title;
+    if (ParseJsValue(jsObject, env, "title", title)) {
+        WindowOption->SetSubWindowTitle(title);
+    } else {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to title");
+        return false;
+    }
+
+    bool decorEnabled;
+    if (ParseJsValue(jsObject, env, "decorEnabled", decorEnabled)) {
+        WindowOption->SetSubWindowDecorEnable(decorEnabled);
+    } else {
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to decorEnabled");
+        return false;
+    }
+
+    bool isModal = false;
+    if (ParseJsValue(jsObject, env, "isModal", isModal)) {
+        TLOGD(WmsLogTag::WMS_SUB, "isModal:%{public}d", isModal);
+        if (isModal) {
+            WindowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
+        }
+    }
+
+    bool isTopmost = false;
+    if (ParseJsValue(jsObject, env, "isTopmost", isTopmost)) {
+        if (!isModal && isTopmost) {
+            TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow is topmost");
+            return false;
+        }
+        WindowOption->SetWindowTopmost(isTopmost);
+    }
+
+    return true;
+}
+
 napi_value JsWindow::OnSetGestureBackEnabled(napi_env env, napi_callback_info info)
 {
     size_t argc = FOUR_PARAMS_SIZE;
@@ -6495,7 +6531,7 @@ napi_value JsWindow::OnSetGestureBackEnabled(napi_env env, napi_callback_info in
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
 }
- 
+
 napi_value JsWindow::OnGetGestureBackEnabled(napi_env env, napi_callback_info info)
 {
     if (windowToken_ == nullptr) {
@@ -6518,49 +6554,6 @@ napi_value JsWindow::OnGetGestureBackEnabled(napi_env env, napi_callback_info in
     TLOGI(WmsLogTag::WMS_IMMS, "window [%{public}u, %{public}s], enable = %{public}u",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), enable);
     return CreateJsValue(env, enable);
-}
-
-static bool ParseSubWindowOptions(napi_env env, napi_value jsObject, const sptr<WindowOption>& WindowOption)
-{
-    if (jsObject == nullptr) {
-        TLOGE(WmsLogTag::WMS_SUB, "jsObject is null");
-        return true;
-    }
-
-    std::string title;
-    if (ParseJsValue(jsObject, env, "title", title)) {
-        WindowOption->SetSubWindowTitle(title);
-    } else {
-        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to title");
-        return false;
-    }
-
-    bool decorEnabled;
-    if (ParseJsValue(jsObject, env, "decorEnabled", decorEnabled)) {
-        WindowOption->SetSubWindowDecorEnable(decorEnabled);
-    } else {
-        TLOGE(WmsLogTag::WMS_SUB, "Failed to convert parameter to decorEnabled");
-        return false;
-    }
-
-    bool isModal = false;
-    if (ParseJsValue(jsObject, env, "isModal", isModal)) {
-        TLOGD(WmsLogTag::WMS_SUB, "isModal:%{public}d", isModal);
-        if (isModal) {
-            WindowOption->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
-        }
-    }
-
-    bool isTopmost = false;
-    if (ParseJsValue(jsObject, env, "isTopmost", isTopmost)) {
-        if (!isModal && isTopmost) {
-            TLOGE(WmsLogTag::WMS_SUB, "Normal subwindow is topmost");
-            return false;
-        }
-        WindowOption->SetWindowTopmost(isTopmost);
-    }
-
-    return true;
 }
 
 static void CreateNewSubWindowTask(const sptr<Window>& windowToken, const std::string& windowName,
