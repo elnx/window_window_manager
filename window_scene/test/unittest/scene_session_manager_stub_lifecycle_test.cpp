@@ -342,6 +342,16 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleGetVisibilityWindowInfo, Fu
     int res = stub_->HandleGetVisibilityWindowInfo(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
+
+/**
+ * @tc.name: 
+ * @tc.desc: test 
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubLifecycleTest, , Function | SmallTest | Level2)
+{
+
+}
 }
 }
 }

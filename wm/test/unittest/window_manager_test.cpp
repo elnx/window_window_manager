@@ -1399,6 +1399,16 @@ HWTEST_F(WindowManagerTest, GetDisplayIdByWindowId, Function | SmallTest | Level
     auto ret = WindowManager::GetInstance().GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
     ASSERT_EQ(WMError::WM_OK, ret);
 }
+
+/**
+ * @tc.name: 
+ * @tc.desc: check 
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerTest, , Function | SmallTest | Level2)
+{
+
+}
 }
 } // namespace Rosen
 } // namespace OHOS
