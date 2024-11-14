@@ -9915,45 +9915,49 @@ bool SceneSessionManager::GetExtensionWindowIds(const sptr<IRemoteObject>& token
     return true;
 }
 
+void SceneSessionManager::DestroyExtensionSessionInner(const sptr<IRemoteObject>& remoteExtSession)
+{
+    auto iter = remoteExtSessionMap_.find(remoteExtSession);
+    if (iter == remoteExtSessionMap_.end()) {
+        TLOGI(WmsLogTag::WMS_UIEXT, "Invalid remoteExtSession or already destroyed");
+        return;
+    }
+    int32_t persistentId = INVALID_SESSION_ID;
+    int32_t parentId = INVALID_SESSION_ID;
+    if (!GetExtensionWindowIds(iter->second, persistentId, parentId)) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Get UIExtension window ids by token failed");
+        return;
+    }
+
+    TLOGI(WmsLogTag::WMS_UIEXT, "persistentId=%{public}d, parentId=%{public}d", persistentId, parentId);
+    auto sceneSession = GetSceneSession(parentId);
+    if (sceneSession != nullptr) {
+        auto oldFlags = sceneSession->GetCombinedExtWindowFlags();
+        sceneSession->RemoveExtWindowFlags(persistentId);
+        if (oldFlags.hideNonSecureWindowsFlag) {
+            HandleSecureSessionShouldHide(sceneSession);
+        }
+        if (oldFlags.waterMarkFlag) {
+            CheckAndNotifyWaterMarkChangedResult();
+        }
+        if (oldFlags.privacyModeFlag) {
+            UpdatePrivateStateAndNotify(parentId);
+        }
+        sceneSession->RemoveModalUIExtension(persistentId);
+        sceneSession->RemoveUIExtSurfaceNodeId(persistentId);
+    } else {
+        ExtensionWindowFlags actions;
+        actions.SetAllActive();
+        HandleSpecialExtWindowFlagsChange(persistentId, ExtensionWindowFlags(), actions);
+    }
+    extSessionInfoMap_.erase(iter->second);
+    remoteExtSessionMap_.erase(iter);
+}
+
 void SceneSessionManager::DestroyExtensionSession(const sptr<IRemoteObject>& remoteExtSession)
 {
     auto task = [this, remoteExtSession]() {
-        auto iter = remoteExtSessionMap_.find(remoteExtSession);
-        if (iter == remoteExtSessionMap_.end()) {
-            TLOGI(WmsLogTag::WMS_UIEXT, "Invalid remoteExtSession or already destroyed");
-            return;
-        }
-        int32_t persistentId = INVALID_SESSION_ID;
-        int32_t parentId = INVALID_SESSION_ID;
-        if (!GetExtensionWindowIds(iter->second, persistentId, parentId)) {
-            TLOGE(WmsLogTag::WMS_UIEXT, "Get UIExtension window ids by token failed");
-            return;
-        }
-
-        TLOGI(WmsLogTag::WMS_UIEXT, "DestroyExtensionSession: persistentId=%{public}d, parentId=%{public}d",
-            persistentId, parentId);
-        auto sceneSession = GetSceneSession(parentId);
-        if (sceneSession != nullptr) {
-            auto oldFlags = sceneSession->GetCombinedExtWindowFlags();
-            sceneSession->RemoveExtWindowFlags(persistentId);
-            if (oldFlags.hideNonSecureWindowsFlag) {
-                HandleSecureSessionShouldHide(sceneSession);
-            }
-            if (oldFlags.waterMarkFlag) {
-                CheckAndNotifyWaterMarkChangedResult();
-            }
-            if (oldFlags.privacyModeFlag) {
-                UpdatePrivateStateAndNotify(parentId);
-            }
-            sceneSession->RemoveModalUIExtension(persistentId);
-            sceneSession->RemoveUIExtSurfaceNodeId(persistentId);
-        } else {
-            ExtensionWindowFlags actions;
-            actions.SetAllActive();
-            HandleSpecialExtWindowFlagsChange(persistentId, ExtensionWindowFlags(), actions);
-        }
-        extSessionInfoMap_.erase(iter->second);
-        remoteExtSessionMap_.erase(iter);
+        DestroyExtensionSessionInner(remoteExtSession);
     };
     taskScheduler_->PostAsyncTask(task, "DestroyExtensionSession");
 }
@@ -10072,22 +10076,22 @@ void SceneSessionManager::RemoveExtensionWindowStageFromSCB(const sptr<ISessionS
     auto task = [this, sessionStage, token]() {
         if (sessionStage == nullptr || token == nullptr) {
             TLOGE(WmsLogTag::WMS_UIEXT, "input is nullptr");
-            return;
+            return WSError::WS_ERROR_NULLPTR;
         }
         auto remoteExtSession = sessionStage->AsObject();
         if (remoteExtSession == nullptr) {
             TLOGE(WmsLogTag::WMS_UIEXT, "sessionStage object is nullptr");
-            return;
+            return WSError::WS_ERROR_NULLPTR;
         }
         auto iter = remoteExtSessionMap_.find(remoteExtSession);
         if (iter->second != token) {
             TLOGE(WmsLogTag::WMS_UIEXT, "token not match");
-            return;
+            return WSError::WS_ERROR_INVALID_OPERATION;
         }
-
-        DestroyExtensionSession(remoteExtSession);
+        DestroyExtensionSessionInner(remoteExtSession);
+        return WSError::WS_OK;
     };
-    taskScheduler_->PostAsyncTask(task, "RemoveExtensionWindowStageFromSCB");
+    taskScheduler_->PostSyncTask(task, "RemoveExtensionWindowStageFromSCB");
 }
 
 void SceneSessionManager::CalculateCombinedExtWindowFlags()
