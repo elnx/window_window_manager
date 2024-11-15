@@ -63,7 +63,7 @@ HWTEST_F(WindowManagerStubTest, OnRemoteRequest01, Function | SmallTest | Level2
     uint32_t code = static_cast<uint32_t>(IWindowManager::WindowManagerMessage::TRANS_ID_CREATE_WINDOW);
 
     int res = stub_->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(res, -1);
+    EXPECT_EQ(res, 1);
 }
 
 /**

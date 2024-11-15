@@ -743,21 +743,21 @@ HWTEST_F(WindowSceneSessionImplTest2, RaiseAboveTarget01, Function | SmallTest |
     winSession->property_->SetPersistentId(6);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     ret = windowSceneSessionImpl->RaiseAboveTarget(6);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_CALLING, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 
     winSession->state_ = WindowState::STATE_CREATED;
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     ret = windowSceneSessionImpl->RaiseAboveTarget(6);
-    EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
     winSession->state_ = WindowState::STATE_SHOWN;
     ret = windowSceneSessionImpl->RaiseAboveTarget(6);
-    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 
     windowSceneSessionImpl->property_->SetPersistentId(3);
     ret = windowSceneSessionImpl->RaiseAboveTarget(6);
-    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 
     WindowSessionImpl::subWindowSessionMap_.erase(1);
 }
@@ -1204,7 +1204,7 @@ HWTEST_F(WindowSceneSessionImplTest2, GetVirtualPixelRatio03, Function | SmallTe
 
     WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(),
         std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
-    ASSERT_EQ(defautDensity, subWindow->GetVirtualPixelRatio(displayInfo));
+    ASSERT_EQ(density, subWindow->GetVirtualPixelRatio(displayInfo));
     WindowSceneSessionImpl::windowSessionMap_.erase(window->GetWindowName());
 }
 

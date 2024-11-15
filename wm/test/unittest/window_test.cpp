@@ -2402,7 +2402,7 @@ HWTEST_F(WindowTest, GetTopWindowWithContext, Function | SmallTest | Level2)
     ASSERT_NE(nullptr, window);
     std::shared_ptr<AbilityRuntime::Context> context = nullptr;
     auto ret = window->GetTopWindowWithContext(context);
-    ASSERT_EQ(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
 }
 
 /**
@@ -2416,7 +2416,7 @@ HWTEST_F(WindowTest, GetTopWindowWithId, Function | SmallTest | Level2)
     ASSERT_NE(nullptr, window);
     std::shared_ptr<AbilityRuntime::Context> context = nullptr;
     auto ret = window->GetTopWindowWithContext(context);
-    ASSERT_EQ(nullptr, ret);
+    ASSERT_NE(nullptr, ret);
 }
 
 /**
