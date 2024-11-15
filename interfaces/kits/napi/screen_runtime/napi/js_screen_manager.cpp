@@ -166,7 +166,8 @@ napi_value OnGetAllScreens(napi_env env, napi_callback_info info)
     auto asyncTask = [this, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnGetAllScreens");
         std::vector<sptr<Screen>> screens;
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(SingletonContainer::Get<ScreenManager>().GetAllScreens(screens));
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        auto res = dmJsToErrorCode->GetErrorCode(SingletonContainer::Get<ScreenManager>().GetAllScreens(screens));
         if (res != DmErrorCode::DM_OK) {
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(res),
                 "JsScreenManager::OnGetAllScreens failed."));
@@ -236,7 +237,8 @@ DmErrorCode RegisterScreenListenerWithType(napi_env env, const std::string& type
         return DmErrorCode::DM_ERROR_INVALID_SCREEN;
     }
     if (type == EVENT_CONNECT || type == EVENT_DISCONNECT || type == EVENT_CHANGE) {
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().RegisterScreenListener(screenListener));
         if (ret != DmErrorCode::DM_OK) {
             return ret;
@@ -283,6 +285,7 @@ DmErrorCode UnRegisterScreenListenerWithType(napi_env env, const std::string& ty
         WLOGFE("JsScreenManager::UnRegisterScreenListenerWithType value is nullptr");
         return DmErrorCode::DM_ERROR_INVALID_SCREEN;
     }
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
     DmErrorCode ret = DmErrorCode::DM_OK;
     for (auto it = jsCbMap_[type].begin(); it != jsCbMap_[type].end();) {
         bool isEquals = false;
@@ -291,7 +294,7 @@ DmErrorCode UnRegisterScreenListenerWithType(napi_env env, const std::string& ty
             it->second->RemoveCallback(env, type, value);
             if (type == EVENT_CONNECT || type == EVENT_DISCONNECT || type == EVENT_CHANGE) {
                 sptr<ScreenManager::IScreenListener> thisListener(it->second);
-                ret = DM_JS_TO_ERROR_CODE_MAP.at(
+                ret = dmJsToErrorCode->GetErrorCode(
                     SingletonContainer::Get<ScreenManager>().UnregisterScreenListener(thisListener));
             }
             jsCbMap_[type].erase(it++);
@@ -431,8 +434,7 @@ napi_value OnMakeMirror(napi_env env, napi_callback_info info)
         screenIds.emplace_back(static_cast<ScreenId>(screenId));
     }
     napi_value lastParam = nullptr;
-    if (argc >= ARGC_THREE && argv[ARGC_THREE - 1] != nullptr &&
-        GetType(env, argv[ARGC_THREE - 1]) == napi_function) {
+    if (argc >= ARGC_THREE && argv[ARGC_THREE - 1] != nullptr && GetType(env, argv[ARGC_THREE - 1]) == napi_function) {
         lastParam = argv[ARGC_THREE - 1];
     }
     napi_value result = nullptr;
@@ -440,7 +442,8 @@ napi_value OnMakeMirror(napi_env env, napi_callback_info info)
     auto asyncTask = [mainScreenId, screenIds, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnMakeMirror");
         ScreenId screenGroupId = INVALID_SCREEN_ID;
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().MakeMirror(mainScreenId, screenIds, screenGroupId));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsValue(env, static_cast<uint32_t>(screenGroupId)));
@@ -526,7 +529,8 @@ napi_value OnSetMultiScreenMode(napi_env env, napi_callback_info info)
     auto asyncTask = [mainScreenId, secondaryScreenId, env, screenMode,
         task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnSetMultiScreenMode");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().SetMultiScreenMode(mainScreenId, secondaryScreenId,
                 screenMode));
         if (ret == DmErrorCode::DM_OK) {
@@ -563,7 +567,8 @@ napi_value OnSetMultiScreenRelativePosition(napi_env env, napi_callback_info inf
     auto asyncTask = [mainScreenOptions, secondScreenOption, env,
         task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnSetMultiScreenRelativePosition");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().SetMultiScreenRelativePosition(mainScreenOptions,
                 secondScreenOption));
         if (ret == DmErrorCode::DM_OK) {
@@ -585,13 +590,11 @@ napi_value OnMakeExpand(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
-        WLOGFE("Invalid args count, need one arg at least!");
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Invalid args count, need one arg at least!");
     }
 
     napi_value array = argv[0];
     if (array == nullptr) {
-        WLOGFE("Failed to get options, options is nullptr");
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to get options, options is nullptr");
     }
     uint32_t size = 0;
@@ -603,7 +606,6 @@ napi_value OnMakeExpand(napi_env env, napi_callback_info info)
         ExpandOption expandOption;
         int32_t res = GetExpandOptionFromJs(env, object, expandOption);
         if (res == -1) {
-            WLOGE("expandoption param %{public}d error!", i);
             return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "expandoption param error!");
         }
         options.emplace_back(expandOption);
@@ -617,7 +619,8 @@ napi_value OnMakeExpand(napi_env env, napi_callback_info info)
     auto asyncTask = [options, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnMakeExpand");
         ScreenId screenGroupId = INVALID_SCREEN_ID;
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().MakeExpand(options, screenGroupId));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsValue(env, static_cast<uint32_t>(screenGroupId)));
@@ -640,7 +643,6 @@ napi_value OnStopMirror(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
-        WLOGFE("Invalid args count, need one arg at least!");
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Invalid args count, need one arg at least!");
     }
 
@@ -672,7 +674,8 @@ napi_value OnStopMirror(napi_env env, napi_callback_info info)
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [screenIds, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnStopMirror");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().StopMirror(screenIds));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
@@ -693,7 +696,6 @@ napi_value OnStopExpand(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
-        WLOGFE("Invalid args count, need one arg at least!");
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Invalid args count, need one arg at least!");
     }
 
@@ -724,7 +726,8 @@ napi_value OnStopExpand(napi_env env, napi_callback_info info)
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [screenIds, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnStopExpand");
-        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        DmErrorCode ret = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().StopExpand(screenIds));
         if (ret == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
@@ -973,7 +976,8 @@ napi_value OnDestroyVirtualScreen(napi_env env, napi_callback_info info)
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [screenId, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnDestroyVirtualScreen");
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        auto res = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().DestroyVirtualScreen(screenId));
         if (res != DmErrorCode::DM_OK) {
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(res),
@@ -1018,15 +1022,15 @@ napi_value OnSetVirtualScreenSurface(napi_env env, napi_callback_info info)
         return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, errMsg);
     }
     napi_value lastParam = nullptr;
-    if (argc >= ARGC_THREE && argv[ARGC_THREE - 1] != nullptr &&
-        GetType(env, argv[ARGC_THREE - 1]) == napi_function) {
+    if (argc >= ARGC_THREE && argv[ARGC_THREE - 1] != nullptr && GetType(env, argv[ARGC_THREE - 1]) == napi_function) {
         lastParam = argv[ARGC_THREE - 1];
     }
     napi_value result = nullptr;
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [screenId, surface, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnSetVirtualScreenSurface");
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        auto res = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().SetVirtualScreenSurface(screenId, surface));
         if (res != DmErrorCode::DM_OK) {
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(res),
@@ -1057,7 +1061,8 @@ napi_value OnIsScreenRotationLocked(napi_env env, napi_callback_info info)
     auto asyncTask = [env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnIsScreenRotationLocked");
         bool isLocked = false;
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        auto res = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().IsScreenRotationLocked(isLocked));
         if (res == DmErrorCode::DM_OK) {
             task->Resolve(env, CreateJsValue(env, isLocked));
@@ -1108,7 +1113,8 @@ napi_value OnSetScreenRotationLocked(napi_env env, napi_callback_info info)
     std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [isLocked, env, task = napiAsyncTask.get()]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsScreenManager::OnSetScreenRotationLocked");
-        auto res = DM_JS_TO_ERROR_CODE_MAP.at(
+        auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+        auto res = dmJsToErrorCode->GetErrorCode(
             SingletonContainer::Get<ScreenManager>().SetScreenRotationLocked(isLocked));
         if (res == DmErrorCode::DM_OK) {
             task->Resolve(env, NapiGetUndefined(env));

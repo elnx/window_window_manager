@@ -156,7 +156,8 @@ RetStruct CJDisplayManager::HasPrivateWindow(uint32_t displayId)
         return ret;
     }
     *hasPrivateWindow = false;
-    DmErrorCode errorCode = DM_JS_TO_ERROR_CODE_MAP.at(
+    auto dmJsToErrorCode = std::make_shared<DMJsToErrorCode>();
+    DmErrorCode errorCode = dmJsToErrorCode->GetErrorCode(
         SingletonContainer::Get<DisplayManager>().HasPrivateWindow(displayId_, *hasPrivateWindow));
     TLOGI(WmsLogTag::DMS,
         "[DisplayManager] Display id = %{public}" PRIu64", hasPrivateWindow = %{public}u err = %{public}d",
