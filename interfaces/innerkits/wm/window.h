@@ -381,7 +381,7 @@ public:
  * @class IWindowVisibilityChangedListener
  *
  * @brief Listener to observe one window visibility changed.
-*/
+ */
 class IWindowVisibilityChangedListener : virtual public RefBase {
 public:
     virtual void OnWindowVisibilityChangedCallback(const bool isVisible) {};
@@ -392,7 +392,7 @@ using IWindowVisibilityListenerSptr = sptr<IWindowVisibilityChangedListener>;
  * @class IWindowNoInteractionListenerSptr
  *
  * @brief Listener to observe no interaction event for a long time of window.
-*/
+ */
 class IWindowNoInteractionListener : virtual public RefBase {
 public:
     /**
@@ -754,7 +754,7 @@ public:
      * @param isTopmost whether main window is topmost
      * @return WMError
      */
-    virtual WMError SetMainWindowTopmost(bool isTopmost) { return WMError::WM_OK; }
+    virtual WMError SetMainWindowTopmost(bool isTopmost) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     /**
      * @brief Get whether main window is topmost
      *
@@ -883,6 +883,12 @@ public:
      */
     virtual WMError NotifyDrawingCompleted() { return WMError::WM_OK; }
     /**
+     * @brief notify window remove starting window.
+     *
+     * @return WMError
+     */
+    virtual WMError NotifyRemoveStartingWindow() { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    /**
      * @brief move the window to (x, y)
      *
      * @param x
@@ -898,6 +904,21 @@ public:
      * @return WMError
      */
     virtual WMError MoveToAsync(int32_t x, int32_t y) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    /**
+     * @brief move the window to global (x, y)
+     *
+     * @param x
+     * @param y
+     * @return WMError
+     */
+    virtual WMError MoveWindowToGlobal(int32_t x, int32_t y) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    /**
+     * @brief Get window global scaled rect.
+     *
+     * @param Rect
+     * @return WMError
+     */
+    virtual WMError GetGlobalScaledRect(Rect& globalScaledRect) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     /**
      * @brief resize the window instance (w,h)
      *
@@ -1586,7 +1607,7 @@ public:
      * @brief start move system window. It is called by application.
      *
      */
-    virtual WmErrorCode StartMoveSystemWindow() { return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    virtual WmErrorCode StartMoveWindow() { return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT; }
     /**
      * @brief Set flag that need remove window input channel.
      *
@@ -1744,6 +1765,13 @@ public:
     virtual bool IsPcOrPadCapabilityEnabled() const { return false; }
 
     /**
+     * @brief Is pc window or pad free multi-window.
+     *
+     * @return True means pc window or pad free multi-window, false means the opposite.
+     */
+    virtual bool IsPcOrPadFreeMultiWindowMode() const { return false; }
+
+    /**
      * @brief Register transfer component data callback.
      *
      * @param func Function to notify transfer component data.
@@ -1761,7 +1789,7 @@ public:
      * @brief Transfer accessibility event data
      *
      * @param func Function to notify transfer component data.
-    */
+     */
     virtual WMError TransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel) { return WMError::WM_OK; };
 
@@ -1793,15 +1821,16 @@ public:
      * @brief set auto start status for window.
      *
      * @param isAutoStart true means auto start pip window when background, otherwise means the opposite.
+     * @param priority 1 means height priority, 0 means low priority.
      */
-    virtual void SetAutoStartPiP(bool isAutoStart) {}
+    virtual void SetAutoStartPiP(bool isAutoStart, uint32_t priority) {}
 
     /**
      * @brief When get focused, keep the keyboard created by other windows, support system window and app subwindow.
      *
      * @param keepKeyboardFlag true means the keyboard should be preserved, otherwise means the opposite.
      * @return WM_OK means set keep keyboard flag success, others means failed.
-    */
+     */
     virtual WmErrorCode KeepKeyboardOnFocus(bool keepKeyboardFlag)
     {
         return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1941,6 +1970,14 @@ public:
     virtual WMError SetDecorVisible(bool isVisible) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Enable or disable move window by title bar.
+     *
+     * @param enable The value true means to enable window moving, and false means the opposite.
+     * @return Errorcode of window.
+     */
+    virtual WMError SetWindowTitleMoveEnabled(bool enable) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
      * @brief Set window container color.
      *
      * @param activeColor Background active color.
@@ -1995,7 +2032,7 @@ public:
      *
      * @param titleButtonRect.
      * @return WMError.
-    */
+     */
     virtual WMError GetTitleButtonArea(TitleButtonRect& titleButtonRect)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
@@ -2045,7 +2082,7 @@ public:
      *
      * @return Value of PixelRatio obtained from displayInfo.
      */
-    virtual float GetVirtualPixelRatio() { return 0.0f; }
+    virtual float GetVirtualPixelRatio() { return 1.0f; }
 
     /**
      * @brief Hide None Secure Windows.
@@ -2070,6 +2107,17 @@ public:
     }
 
     /**
+     * @brief Hide the display content when snapshot.
+     *
+     * @param needHide bool.
+     * @return WMError
+     */
+    virtual WMError HidePrivacyContentForHost(bool needHide)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Set the modality of window.
      *
      * @param isModal bool.
@@ -2088,6 +2136,14 @@ public:
      * @return WMError
      */
     virtual WMError Recover(uint32_t reason) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Set to automatically save the window rect.
+     *
+     * @param enabled Enable the window rect auto-save if true, otherwise means the opposite.
+     * @return WM_OK means set success, others means failed.
+     */
+    virtual WMError SetWindowRectAutoSave(bool enabled) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Get the rect of host window.
@@ -2215,7 +2271,7 @@ public:
      * @brief clear keyEvent filter.
      *
      * @return WMError
-    */
+     */
     virtual WMError ClearKeyEventFilter() { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;}
 
     /**
@@ -2239,6 +2295,14 @@ public:
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+
+    /**
+     * @brief Flush layout size.
+     *
+     * @param width The width after layout
+     * @param height The height after layout
+     */
+    virtual void FlushLayoutSize(int32_t width, int32_t height) {}
 
     /**
      * @brief get callingWindow windowStatus.
@@ -2333,14 +2397,14 @@ public:
      */
     virtual void NotifyExtensionTimeout(int32_t errorCode) {}
 
-    /*
+    /**
      * @brief Get the real parent id of UIExtension
      *
      * @return Real parent id of UIExtension
      */
     virtual int32_t GetRealParentId() const { return static_cast<int32_t>(INVALID_WINDOW_ID); }
 
-    /*
+    /**
      * @brief Get the parent window type of UIExtension
      *
      * @return Parent window type of UIExtension
@@ -2363,18 +2427,18 @@ public:
     virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
 
     /**
-     * @brief Get IsUIExtensionFlag of window.
+     * @brief Get whether this window is the first level sub window of UIExtension.
      *
-     * @return true - is UIExtension window, flase - is not UIEXtension window.
+     * @return true - is the first sub window of UIExtension, false - is not the first sub window of UIExtension
      */
-    virtual bool GetIsUIExtensionFlag() const { return false; }
+    virtual bool GetIsUIExtFirstSubWindow() const { return false; }
 
     /**
-     * @brief Get IsUIExtensionSubWindowFlag of window.
+     * @brief Get whether this window is a sub window of any level of UIExtension.
      *
      * @return true - is UIExtension sub window, false - is not UIExtension sub window.
      */
-    virtual bool GetIsUIExtensionSubWindowFlag() const { return false; }
+    virtual bool GetIsUIExtAnySubWindow() const { return false; }
 
     /**
      * @brief Set whether to enable gesture back.
@@ -2384,11 +2448,11 @@ public:
     virtual WMError SetGestureBackEnabled(bool enable) { return WMError::WM_OK; }
 
     /**
-     * @brief Get whether the gesture back is enabled or not.
-     *
-     * @return the value true means to enable gesture back, and false means the opposite.
+     * @brief Get whether to enable gesture back.
+     * @param enable the value true means to enable gesture back, and false means the opposite.
+     * @return WM_OK means get success, others means get failed.
      */
-    virtual bool GetGestureBackEnabled() const { return true; }
+    virtual WMError GetGestureBackEnabled(bool& enable) { return WMError::WM_OK; }
 };
 }
 }

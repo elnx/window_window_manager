@@ -103,8 +103,7 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             uint32_t windowId = data.ReadUint32();
             uint32_t avoidAreaTypeId = 0;
             if (!data.ReadUint32(avoidAreaTypeId) ||
-                avoidAreaTypeId < static_cast<uint32_t>(AvoidAreaType::TYPE_SYSTEM) ||
-                avoidAreaTypeId > static_cast<uint32_t>(AvoidAreaType::TYPE_NAVIGATION_INDICATOR)) {
+                avoidAreaTypeId >= static_cast<uint32_t>(AvoidAreaType::TYPE_END)) {
                 return ERR_INVALID_DATA;
             }
             auto avoidAreaType = static_cast<AvoidAreaType>(avoidAreaTypeId);
@@ -343,7 +342,10 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_UPDATE_AVOIDAREA_LISTENER: {
-            uint32_t windowId = data.ReadUint32();
+            uint32_t windowId = 0;
+            if (!data.ReadUint32(windowId)) {
+                return ERR_INVALID_DATA;
+            }
             bool haveAvoidAreaListener = false;
             if (!data.ReadBool(haveAvoidAreaListener)) {
                 return ERR_INVALID_DATA;
@@ -366,7 +368,11 @@ int32_t WindowManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, M
             break;
         }
         case WindowManagerMessage::TRANS_ID_BIND_DIALOG_TARGET: {
-            uint32_t windowId = data.ReadUint32();
+            uint32_t windowId = 0;
+            if (!data.ReadUint32(windowId)) {
+                TLOGE(WmsLogTag::DEFAULT, "Failed to readInt32 windowId");
+                return ERR_INVALID_DATA;
+            }
             sptr<IRemoteObject> targetToken = data.ReadRemoteObject();
             if (targetToken == nullptr) {
                 TLOGE(WmsLogTag::WMS_DIALOG, "Read targetToken object failed!");

@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 #include <regex>
+#include <application_context.h>
 #include <bundle_mgr_interface.h>
 #include <bundlemgr/launcher_service.h>
 
@@ -628,6 +629,27 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSessionWindowVisibilityListener02, Func
     int32_t persistentId = 1;
     auto result = ssm_->UpdateSessionWindowVisibilityListener(persistentId, true);
     EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PERMISSION);
+}
+
+/**
+ * @tc.name: UpdateDarkColorModeToRS
+ * @tc.desc: UpdateDarkColorModeToRS
+ * @tc.type: FUNC
+ * @tc.require: issueIB1N43
+ */
+HWTEST_F(SceneSessionManagerTest4, UpdateDarkColorModeToRS, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    AbilityRuntime::ApplicationContext::applicationContext_ =
+        std::make_shared<AbilityRuntime::ApplicationContext>();
+    ASSERT_NE(nullptr, AbilityRuntime::ApplicationContext::applicationContext_);
+    AbilityRuntime::ApplicationContext::applicationContext_->contextImpl_ =
+        std::make_shared<AbilityRuntime::ContextImpl>();
+    ASSERT_NE(nullptr, AbilityRuntime::ApplicationContext::applicationContext_->contextImpl_);
+    AbilityRuntime::ApplicationContext::applicationContext_->contextImpl_->config_ =
+        std::make_shared<AppExecFwk::Configuration>();
+    ASSERT_NE(nullptr, AbilityRuntime::ApplicationContext::applicationContext_->GetConfiguration());
+    ssm_->UpdateDarkColorModeToRS();
 }
 
 /**
@@ -1251,22 +1273,6 @@ HWTEST_F(SceneSessionManagerTest4, GetSessionSnapshotPixelMap, Function | SmallT
 }
 
 /**
- * @tc.name: GetStartupPageFromResource
- * @tc.desc: GetStartupPageFromResource
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest4, GetStartupPageFromResource, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    AppExecFwk::AbilityInfo abilityInfo;
-    EXPECT_EQ(ssm_->GetResourceManager(abilityInfo), nullptr);
-    std::string path = "testPath";
-    uint32_t bgColor = 0;
-    bool result = ssm_->GetStartupPageFromResource(abilityInfo, path, bgColor);
-    EXPECT_EQ(result, false);
-}
-
-/**
  * @tc.name: HandleHideNonSystemFloatingWindows
  * @tc.desc: HandleHideNonSystemFloatingWindows
  * @tc.type: FUNC
@@ -1488,11 +1494,11 @@ HWTEST_F(SceneSessionManagerTest4, GetSessionDumpInfo, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: CheckParentSessionVisible
- * @tc.desc: CheckParentSessionVisible
+ * @tc.name: IsParentSessionVisible
+ * @tc.desc: IsParentSessionVisible
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest4, CheckParentSessionVisible, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest4, IsParentSessionVisible, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
     SessionInfo sessionInfo;
@@ -1504,7 +1510,7 @@ HWTEST_F(SceneSessionManagerTest4, CheckParentSessionVisible, Function | SmallTe
     sceneSession->property_->SetParentPersistentId(1);
     sceneSession->isVisible_ = false;
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
-    bool result = ssm_->CheckParentSessionVisible(sceneSession);
+    bool result = ssm_->IsParentSessionVisible(sceneSession);
     EXPECT_EQ(result, false);
 
     bool testRet = sceneSession->IsScbCoreEnabled();
@@ -1513,16 +1519,16 @@ HWTEST_F(SceneSessionManagerTest4, CheckParentSessionVisible, Function | SmallTe
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sceneSession->isVisible_ = true;
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
-    result = ssm_->CheckParentSessionVisible(sceneSession);
+    result = ssm_->IsParentSessionVisible(sceneSession);
     EXPECT_EQ(result, true);
 
     sceneSession->property_->SetParentPersistentId(2);
     sceneSession->SetSessionState(SessionState::STATE_DISCONNECT);
-    result = ssm_->CheckParentSessionVisible(sceneSession);
+    result = ssm_->IsParentSessionVisible(sceneSession);
     EXPECT_EQ(result, true);
 
     sceneSession->property_->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
-    result = ssm_->CheckParentSessionVisible(sceneSession);
+    result = ssm_->IsParentSessionVisible(sceneSession);
     EXPECT_EQ(result, true);
 }
 

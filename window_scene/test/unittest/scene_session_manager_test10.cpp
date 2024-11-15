@@ -21,6 +21,7 @@
 #include "session_info.h"
 #include "session/host/include/scene_session.h"
 #include "session_manager.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -113,20 +114,20 @@ HWTEST_F(SceneSessionManagerTest10, RequestSceneSessionDestructionInner, Functio
 
     SessionInfo info;
     sptr<SceneSession::SpecificSessionCallback> specificCallback = nullptr;
-    sptr<SceneSession> scnSession = new SceneSession(info, specificCallback);
-    sptr<AAFwk::SessionInfo> scnSessionInfo = new AAFwk::SessionInfo();
+    sptr<SceneSession> sceneSession = new SceneSession(info, specificCallback);
+    sptr<AAFwk::SessionInfo> sceneSessionInfo = new AAFwk::SessionInfo();
     bool needRemoveSession = true;
     bool isForceClean = true;
 
     SessionInfo sessionInfo;
     sessionInfo.collaboratorType_ = CollaboratorType::RESERVE_TYPE;
-    ssm_->RequestSceneSessionDestructionInner(scnSession, scnSessionInfo, needRemoveSession, isForceClean);
+    ssm_->RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, needRemoveSession, isForceClean);
 
     needRemoveSession = false;
     isForceClean = false;
     sessionInfo.collaboratorType_ = CollaboratorType::DEFAULT_TYPE;
     sessionInfo.want = std::make_shared<AAFwk::Want>();
-    ssm_->RequestSceneSessionDestructionInner(scnSession, scnSessionInfo, needRemoveSession, isForceClean);
+    ssm_->RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, needRemoveSession, isForceClean);
 }
 
 /**
@@ -518,11 +519,11 @@ HWTEST_F(SceneSessionManagerTest10, GetMainParentSceneSession001, Function | Sma
     SessionInfo info;
     info.abilityName_ = "GetMainParentSceneSession001";
     info.bundleName_ = "GetMainParentSceneSession001";
-    sptr<SceneSession> scensession = nullptr;
-    scensession = new (std::nothrow) SceneSession(info, nullptr);
-    ASSERT_NE(scensession, nullptr);
+    sptr<SceneSession> sceneSession = nullptr;
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
 
-    ssm_->sceneSessionMap_[999] = scensession;
+    ssm_->sceneSessionMap_[999] = sceneSession;
     ret = ssm_->GetMainParentSceneSession(999, ssm_->sceneSessionMap_);
     ASSERT_NE(ret, nullptr);
 }
@@ -546,21 +547,21 @@ HWTEST_F(SceneSessionManagerTest10, GetParentMainWindowId001, Function | SmallTe
     SessionInfo info;
     info.abilityName_ = "test";
     info.bundleName_ = "test";
-    sptr<SceneSession> scensession = nullptr;
-    scensession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = nullptr;
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
 
-    ASSERT_NE(scensession, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
     windowId = 200;
-    scensession->persistentId_ = windowId;
-    ssm_->sceneSessionMap_[windowId] = scensession;
+    sceneSession->persistentId_ = windowId;
+    ssm_->sceneSessionMap_[windowId] = sceneSession;
     ret = ssm_->GetParentMainWindowId(windowId, mainWindowId);
     ASSERT_EQ(ret, WMError::WM_OK);
 
-    scensession->property_->type_ = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
+    sceneSession->property_->type_ = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
     ret = ssm_->GetParentMainWindowId(windowId, mainWindowId);
     ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
 
-    scensession->property_->type_ = WindowType::WINDOW_TYPE_DIALOG;
+    sceneSession->property_->type_ = WindowType::WINDOW_TYPE_DIALOG;
     ret = ssm_->GetParentMainWindowId(windowId, mainWindowId);
     ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
 }
@@ -583,6 +584,180 @@ HWTEST_F(SceneSessionManagerTest10, NotifyVisibleChange, Function | SmallTest | 
     ASSERT_TRUE(ssm_->NotifyVisibleChange(sceneSession->GetPersistentId()));
 
     ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+}
+
+/**
+ * @tc.name: IsInDefaultScreen
+ * @tc.desc: test IsInDefaultScreen
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, IsInDefaultScreen, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    DisplayId displayId = ScreenSessionManagerClient::GetInstance().GetDefaultScreenId();
+    property->SetDisplayId(displayId);
+    sceneSession->SetSessionProperty(property);
+    ASSERT_EQ(ssm_->IsInDefaultScreen(sceneSession), true);
+
+    displayId = 5;
+    property->SetDisplayId(displayId);
+    sceneSession->SetSessionProperty(property);
+    ASSERT_EQ(ssm_->IsInDefaultScreen(sceneSession), false);
+}
+
+/**
+ * @tc.name: RegisterRequestVsyncFunc
+ * @tc.desc: test RegisterRequestVsyncFunc01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, RegisterRequestVsyncFunc01, Function | SmallTest | Level3)
+{
+    ssm_->RegisterRequestVsyncFunc(nullptr);
+    SessionInfo info;
+    info.abilityName_ = "RegisterRequestVsyncFunc01";
+    info.bundleName_ = "RegisterRequestVsyncFunc01";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->RegisterRequestVsyncFunc(sceneSession);
+    ASSERT_NE(nullptr, sceneSession->requestNextVsyncFunc_);
+}
+
+/**
+ * @tc.name: EraseSceneSessionAndMarkDirtyLockFree
+ * @tc.desc: test function : EraseSceneSessionAndMarkDirtyLockFree
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, EraseSceneSessionAndMarkDirtyLockFree, Function | SmallTest | Level1)
+{
+    // init
+    ssm_->sceneSessionMap_.clear();
+    ssm_->sessionMapDirty_ = 0;
+
+    SessionInfo info;
+    info.abilityName_ = "EraseSceneSessionAndMarkDirtyLockFree";
+    info.bundleName_ = "EraseSceneSessionAndMarkDirtyLockFree";
+    sptr<SceneSession> sceneSession;
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    const int32_t validId = 100;
+    const int32_t invalidId = 101;
+    ssm_->sceneSessionMap_.insert({validId, sceneSession});
+    // erase id not exist
+    ssm_->EraseSceneSessionAndMarkDirtyLockFree(invalidId);
+    ASSERT_EQ(ssm_->sessionMapDirty_, 0);
+    ASSERT_NE(ssm_->sceneSessionMap_.find(validId), ssm_->sceneSessionMap_.end());
+    // erase invisible session
+    sceneSession->isVisible_ = false;
+    ssm_->EraseSceneSessionAndMarkDirtyLockFree(validId);
+    ASSERT_EQ(ssm_->sessionMapDirty_, 0);
+    ASSERT_EQ(ssm_->sceneSessionMap_.find(validId), ssm_->sceneSessionMap_.end());
+    // erase visible session
+    ssm_->sceneSessionMap_.insert({validId, sceneSession});
+    sceneSession->isVisible_ = true;
+    ssm_->EraseSceneSessionAndMarkDirtyLockFree(validId);
+    ASSERT_EQ(ssm_->sessionMapDirty_, static_cast<uint32_t>(SessionUIDirtyFlag::VISIBLE));
+    ASSERT_EQ(ssm_->sceneSessionMap_.find(validId), ssm_->sceneSessionMap_.end());
+}
+
+/**
+ * @tc.name: UpdateAvoidAreaByType
+ * @tc.desc: test UpdateAvoidAreaByType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, UpdateAvoidAreaByType, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    sceneSession->isVisible_ = true;
+    sceneSession->state_ = SessionState::STATE_ACTIVE;
+    ssm_->UpdateAvoidAreaByType(sceneSession->GetPersistentId(), AvoidAreaType::TYPE_NAVIGATION_INDICATOR);
+    EXPECT_EQ(ssm_->lastUpdatedAvoidArea_.find(sceneSession->GetPersistentId()), ssm_->lastUpdatedAvoidArea_.end());
+    ssm_->avoidAreaListenerSessionSet_.insert(sceneSession->GetPersistentId());
+    ssm_->UpdateAvoidAreaByType(sceneSession->GetPersistentId(), AvoidAreaType::TYPE_NAVIGATION_INDICATOR);
+    EXPECT_EQ(ssm_->lastUpdatedAvoidArea_.find(sceneSession->GetPersistentId()), ssm_->lastUpdatedAvoidArea_.end());
+    ssm_->avoidAreaListenerSessionSet_.erase(sceneSession->GetPersistentId());
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+}
+
+/**
+ * @tc.name: NotifyStatusBarShowStatus
+ * @tc.desc: test NotifyStatusBarShowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, NotifyStatusBarShowStatus, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    sceneSession->isStatusBarVisible_ = true;
+    EXPECT_EQ(WSError::WS_OK, ssm_->NotifyStatusBarShowStatus(sceneSession->GetPersistentId(), false));
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+}
+
+/**
+ * @tc.name: ProcessUpdateLastFocusedAppId
+ * @tc.desc: test ProcessUpdateLastFocusedAppId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, ProcessUpdateLastFocusedAppId, Function | SmallTest | Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    std::vector<uint32_t> zOrderList;
+    ssm_->lastFocusedAppSessionId_ = INVALID_SESSION_ID;
+    ssm_->ProcessUpdateLastFocusedAppId(zOrderList);
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "lastFocusedAppSession";
+    sessionInfo.abilityName_ = "lastFocusedAppSession";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ssm_->sceneSessionMap_.emplace(1, sceneSession);
+    ssm_->lastFocusedAppSessionId_ = 1;
+    sceneSession->zOrder_ = 101;
+
+    ssm_->ProcessUpdateLastFocusedAppId(zOrderList);
+    ASSERT_EQ(1, ssm_->lastFocusedAppSessionId_);
+
+    zOrderList.push_back(103);
+    ssm_->ProcessUpdateLastFocusedAppId(zOrderList);
+    ASSERT_EQ(INVALID_SESSION_ID, ssm_->lastFocusedAppSessionId_);
+}
+
+/**
+ * @tc.name: IsNeedSkipWindowModeTypeCheck
+ * @tc.desc: IsNeedSkipWindowModeTypeCheck
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, IsNeedSkipWindowModeTypeCheck, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "IsNeedSkipWindowModeTypeCheck";
+    sessionInfo.abilityName_ = "IsNeedSkipWindowModeTypeCheck";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession->property_);
+    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sceneSession->SetRSVisible(false);
+    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    ASSERT_TRUE(ssm_->IsNeedSkipWindowModeTypeCheck(sceneSession, false));
+    sceneSession->SetRSVisible(true);
+    DisplayId displayId = 1001;
+    sceneSession->property_->SetDisplayId(displayId);
+    ASSERT_TRUE(ssm_->IsNeedSkipWindowModeTypeCheck(sceneSession, true));
+    ASSERT_FALSE(ssm_->IsNeedSkipWindowModeTypeCheck(sceneSession, false));
 }
 }  // namespace
 }

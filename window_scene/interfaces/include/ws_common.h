@@ -303,6 +303,7 @@ struct SessionInfo {
     sptr<IRemoteObject> rootToken_ = nullptr;
     uint64_t screenId_ = -1;
     bool isPersistentRecover_ = false;
+    bool isFromIcon_ = false;
 
     mutable std::shared_ptr<AAFwk::Want> want = nullptr; // want for ability start
     std::shared_ptr<AAFwk::Want> closeAbilityWant = nullptr;
@@ -343,8 +344,11 @@ struct SessionInfo {
     bool isAtomicService_ = false;
     bool isBackTransition_ = false;
     bool needClearInNotShowRecent_ = false;
+    bool isPcOrPadEnableActivation_ = false;
+    bool canStartAbilityFromBackground_ = false;
+    bool isFoundationCall_ = false;
 
-    /*
+    /**
      * UIExtension
      */
     int32_t realParentId_ = INVALID_SESSION_ID;
@@ -353,7 +357,7 @@ struct SessionInfo {
     uint32_t parentWindowType_ = 1; // WINDOW_TYPE_APP_MAIN_WINDOW
     SessionViewportConfig config_;
 
-    /*
+    /**
      * Multi instance
      */
     bool isNewAppInstance_ = false;
@@ -596,6 +600,7 @@ struct AppWindowSceneConfig {
 
 struct DeviceScreenConfig {
     std::string rotationPolicy_ = "11"; // default use phone policy
+    std::string defaultRotationPolicy_ = "1"; // default unspecified policy
     bool isRightPowerButton_ = true;
 };
 
@@ -684,6 +689,8 @@ enum class SessionUIDirtyFlag {
     TOUCH_HOT_AREA = 1 << 4,
     Z_ORDER = 1 << 5,
     AVOID_AREA = 1 << 6,
+    DRAG_RECT = 1 << 7,
+    GLOBAL_RECT = 1 << 8,
 };
 
 /**

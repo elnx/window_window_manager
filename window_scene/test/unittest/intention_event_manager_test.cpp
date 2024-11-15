@@ -137,6 +137,7 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent0, Function | MediumTest | Level
     property->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
     sceneSession1->SetSessionProperty(property);
     inputEventListener_->OnInputEvent(pointerEvent);
+    EXPECT_EQ(200010, pointerEvent->GetPointerId());
 }
 
 /**
@@ -181,7 +182,9 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent1, Function | MediumTest | Level
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(2, sceneSession1));
     SceneSessionManager::GetInstance().SetFocusedSessionId(2);
     EXPECT_EQ(2, SceneSessionManager::GetInstance().GetFocusedSessionId());
+    auto focusedSceneSession = SceneSessionManager::GetInstance().GetSceneSession(2);
     inputEventListener_->OnInputEvent(keyEvent);
+    EXPECT_NE(nullptr, focusedSceneSession);
 }
 
 /**
@@ -214,7 +217,9 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent2, Function | MediumTest | Level
     sceneSession->SetNotifySystemSessionKeyEventFunc(nullptr);
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_FN);
     EXPECT_EQ(MMI::KeyEvent::KEYCODE_FN, keyEvent->GetKeyCode());
+    auto focusedSceneSession = SceneSessionManager::GetInstance().GetSceneSession(1);
     inputEventListener_->OnInputEvent(keyEvent);
+    EXPECT_NE(nullptr, focusedSceneSession);
 }
 
 /**
@@ -246,7 +251,9 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent3, Function | MediumTest | Level
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_UNKNOWN);
     EXPECT_EQ(MMI::KeyEvent::KEYCODE_UNKNOWN, keyEvent->GetKeyCode());
     inputEventListener->OnInputEvent(keyEvent);
+    auto focusedSceneSession = SceneSessionManager::GetInstance().GetSceneSession(1);
     inputEventListener_->OnInputEvent(keyEvent);
+    EXPECT_NE(nullptr, focusedSceneSession);
 }
 
 /**
@@ -328,31 +335,6 @@ HWTEST_F(IntentionEventManagerTest, CheckPointerEvent, Function | MediumTest | L
     pointerEvent->SetDispatchTimes(10);
     EXPECT_EQ(10, pointerEvent->GetDispatchTimes());
     EXPECT_EQ(true, inputEventListener_->CheckPointerEvent(pointerEvent));
-}
-
-/**
- * @tc.name: UpdateLastMouseEvent
- * @tc.desc: UpdateLastMouseEvent Test
- * @tc.type: FUNC
- */
-HWTEST_F(IntentionEventManagerTest, UpdateLastMouseEvent, Function | MediumTest | Level2)
-{
-    std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
-    inputEventListener_->UpdateLastMouseEvent(pointerEvent);
-    pointerEvent = MMI::PointerEvent::Create();
-    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UP);
-    EXPECT_EQ(MMI::PointerEvent::SOURCE_TYPE_MOUSE, pointerEvent->GetSourceType());
-    EXPECT_NE(MMI::PointerEvent::POINTER_ACTION_LEAVE_WINDOW, pointerEvent->GetPointerAction());
-    inputEventListener_->UpdateLastMouseEvent(pointerEvent);
-
-    pointerEvent->SetSourceType(MMI::PointerEvent::POINTER_ACTION_DOWN);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_LEAVE_WINDOW);
-    inputEventListener_->UpdateLastMouseEvent(pointerEvent);
-
-    pointerEvent->SetSourceType(MMI::PointerEvent::SOURCE_TYPE_MOUSE);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_LEAVE_WINDOW);
-    inputEventListener_->UpdateLastMouseEvent(pointerEvent);
 }
 
 /**
