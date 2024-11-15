@@ -929,25 +929,6 @@ HWTEST_F(SceneSessionManagerTest5, NotifyFocusStatusByMission, Function | SmallT
 }
 
 /**
- * @tc.name: UpdateFocus
- * @tc.desc: UpdateFocus
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, UpdateFocus, Function | SmallTest | Level3)
-{
-    SessionInfo info;
-    info.abilityName_ = "test1";
-    info.bundleName_ = "test2";
-    sptr<SceneSession> sceneSession = nullptr;
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
-    ASSERT_NE(property, nullptr);
-    sptr<SceneSession> sceneSession1 = new (std::nothrow) SceneSession(info, nullptr);
-    ASSERT_NE(sceneSession1, nullptr);
-    ssm_->UpdateFocus(1, true);
-    ssm_->UpdateFocus(0, false);
-}
-
-/**
  * @tc.name: RequestSessionFocusImmediately
  * @tc.desc: RequestSessionFocusImmediately
  * @tc.type: FUNC
