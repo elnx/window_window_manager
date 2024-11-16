@@ -615,16 +615,4 @@ void ScreenSessionManagerClient::OnSuperFoldStatusChanged(ScreenId screenId, Sup
         static_cast<uint32_t>(superFoldStatus));
     screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
 }
-
-void ScreenSessionManagerClient::OnGrlFoldStatusChanged(ScreenId screenId, GrlFoldStatus grlFoldStatus)
-{
-    auto screenSession = GetScreenSession(screenId);
-    if (!screenSession) {
-        WLOGFE("screenSession is null");
-        return;
-    }
-    WLOGI("screenId=%{public}" PRIu64 " grlFoldStatus=%{public}d", screenId,
-        static_cast<uint32_t>(grlFoldStatus));
-    screenSession->GrlFoldStatusChange(screenId, grlFoldStatus);
-}
 } // namespace OHOS::Rosen

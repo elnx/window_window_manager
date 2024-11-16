@@ -29,7 +29,6 @@ static const  std::string SINGLE_DISPLAY = "1";
 static const std::string DUAL_DISPLAY = "2";
 static const std::string SINGLE_POCKET_DISPLAY = "4";
 static const std::string SUPER_FOLD_DISPLAY = "5";
-static const std::string GRL_FOLD_DISPLAY = "6";
 static const std::string DEFAULT_OFFSET = "0";
 }
 class FoldScreenStateInternel {
@@ -85,18 +84,6 @@ public:
             return false;
         }
         return foldTypes[0] == SUPER_FOLD_DISPLAY;
-    }
-
-    static bool IsGrlFoldDisplayDevice()
-    {
-        if (!IsValidFoldType(g_foldScreenType)) {
-            return false;
-        }
-        std::vector<std::string> foldTypes = StringSplit(g_foldScreenType, ',');
-        if (foldTypes.empty()) {
-            return false;
-        }
-        return foldTypes[0] == GRL_FOLD_DISPLAY;
     }
 
     static std::vector<std::string> StringSplit(const std::string& str, char delim)

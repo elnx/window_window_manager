@@ -1599,16 +1599,6 @@ void ScreenSession::SuperFoldStatusChange(ScreenId screenId, SuperFoldStatus sup
     }
 }
 
-void ScreenSession::GrlFoldStatusChange(ScreenId screenId, GrlFoldStatus grlFoldStatus)
-{
-    for (auto& listener : screenChangeListenerList_) {
-        if (!listener) {
-            continue;
-        }
-        listener->OnGrlFoldStatusChange(screenId, grlFoldStatus);
-    }
-}
-
 void ScreenSession::SetIsPhysicalMirrorSwitch(bool isPhysicalMirrorSwitch)
 {
     isPhysicalMirrorSwitch_ = isPhysicalMirrorSwitch;

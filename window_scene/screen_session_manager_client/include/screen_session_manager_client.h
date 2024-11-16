@@ -104,7 +104,6 @@ private:
     void OnScreenRotationLockedChanged(ScreenId screenId, bool isLocked) override;
     void OnScreenExtendChanged(ScreenId mainScreenId, ScreenId extendScreenId) override;
     void OnSuperFoldStatusChanged(ScreenId screenId, SuperFoldStatus superFoldStatus) override;
-    void OnGrlFoldStatusChanged(ScreenId screenId, GrlFoldStatus grlFoldStatus) override;
 
     void SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId) override;
     void ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) override;

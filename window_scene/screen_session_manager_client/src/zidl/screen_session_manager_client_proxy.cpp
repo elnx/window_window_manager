@@ -632,34 +632,4 @@ void ScreenSessionManagerClientProxy::OnSuperFoldStatusChanged(ScreenId screenId
         return;
     }
 }
-
-void ScreenSessionManagerClientProxy::OnGrlFoldStatusChanged(ScreenId screenId, GrlFoldStatus grlFoldStatus)
-{
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGE("remote is nullptr");
-        return;
-    }
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option(MessageOption::TF_SYNC);
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFE("Write screenId failed");
-        return;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(grlFoldStatus))) {
-        WLOGFE("Write grlFoldStatus failed");
-        return;
-    }
-    if (remote->SendRequest(
-        static_cast<uint32_t>(ScreenSessionManagerClientMessage::TRANS_ID_ON_GRL_FOLD_STATUS_CHANGED),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return;
-    }
-}
 } // namespace OHOS::Rosen
