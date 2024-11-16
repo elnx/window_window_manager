@@ -99,6 +99,8 @@ public:
      */
     WMError SetTopmost(bool topmost) override;
     bool IsTopmost() const override;
+    WMError SetSystemAvoidAreaEnabled(bool enable) override;
+    bool IsSystemAvoidAreaEnabled() override;
     WMError SetMainWindowTopmost(bool isTopmost) override;
     bool IsMainWindowTopmost() const override;
     WMError SetSubWindowModal(bool isModal, ModalityType modalityType = ModalityType::WINDOW_MODALITY) override;

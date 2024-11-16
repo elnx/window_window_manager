@@ -83,6 +83,8 @@ const std::map<uint32_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateModeSupportInfo),
     std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST),
         &WindowSessionProperty::WriteActionUpdateMainWindowTopmost),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_AVOID_AREA_ENABLED),
+        &WindowSessionProperty::WriteActionUpdateSystemAvoidAreaEnabled),
 };
 
 const std::map<uint32_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncMap_ {
@@ -142,6 +144,8 @@ const std::map<uint32_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateModeSupportInfo),
     std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST),
         &WindowSessionProperty::ReadActionUpdateMainWindowTopmost),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_AVOID_AREA_ENABLED),
+        &WindowSessionProperty::ReadActionUpdateSystemAvoidAreaEnabled),
 };
 
 WindowSessionProperty::WindowSessionProperty(const sptr<WindowSessionProperty>& property)
@@ -384,6 +388,16 @@ void WindowSessionProperty::SetTopmost(bool topmost)
 bool WindowSessionProperty::IsTopmost() const
 {
     return topmost_;
+}
+
+void WindowSessionProperty::SetSystemAvoidAreaEnabled(bool enable)
+{
+    isSystemAvoidAreaEnabled_ = enable;
+}
+
+bool WindowSessionProperty::IsSystemAvoidAreaEnabled() const
+{
+    return isSystemAvoidAreaEnabled_;
 }
 
 void WindowSessionProperty::SetMainWindowTopmost(bool isTopmost)
@@ -1055,7 +1069,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
         parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_) &&
-        parcel.WriteString(appInstanceKey_);
+        parcel.WriteString(appInstanceKey_) &&
+        parcel.WriteBool(isSystemAvoidAreaEnabled_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1132,6 +1147,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetIsPcAppInPad(parcel.ReadBool());
     property->SetCompatibleModeEnableInPad(parcel.ReadBool());
     property->SetAppInstanceKey(parcel.ReadString());
+    property->SetSystemAvoidAreaEnabled(parcel.ReadBool());
     return property;
 }
 
@@ -1183,6 +1199,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     windowMask_ = property->windowMask_;
     isShaped_ = property->isShaped_;
     appInstanceKey_ = property->appInstanceKey_;
+    isSystemAvoidAreaEnabled_ = property->isSystemAvoidAreaEnabled_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1318,6 +1335,11 @@ bool WindowSessionProperty::WriteActionUpdateModeSupportInfo(Parcel& parcel)
     return parcel.WriteUint32(modeSupportInfo_);
 }
 
+bool WindowSessionProperty::WriteActionUpdateSystemAvoidAreaEnabled(Parcel& parcel)
+{
+    return parcel.WriteBool(isSystemAvoidAreaEnabled_);
+}
+
 void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
 {
     const auto funcIter = readFuncMap_.find(static_cast<uint32_t>(action));
@@ -1442,6 +1464,11 @@ void WindowSessionProperty::ReadActionUpdateWindowMask(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateTopmost(Parcel& parcel)
 {
     SetTopmost(parcel.ReadBool());
+}
+
+void WindowSessionProperty::ReadActionUpdateSystemAvoidAreaEnabled(Parcel& parcel)
+{
+    SetSystemAvoidAreaEnabled(parcel.ReadBool());
 }
 
 void WindowSessionProperty::ReadActionUpdateMainWindowTopmost(Parcel& parcel)

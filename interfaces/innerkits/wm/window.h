@@ -823,6 +823,21 @@ public:
      */
     virtual WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea) { return WMError::WM_OK; }
     /**
+     * @brief Set whether the system window can obtain avoid area
+     *
+     * @param enable true then system window can obtain avoid area, false then all avoid area area empty
+     * @return WMError
+     */
+    virtual WMError SetSystemAvoidAreaEnabled(bool enable) { return WMError::WM_OK; }
+    /**
+     * @brief Get the System Avoid Area Enabled object
+     *
+     * @param enable
+     * @return true
+     * @return false
+     */
+    virtual bool IsSystemAvoidAreaEnabled() { return false; }
+    /**
      * @brief Set this window layout full screen, with hide status bar and nav bar above on this window
      *
      * @param status
