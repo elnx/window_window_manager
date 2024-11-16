@@ -63,6 +63,7 @@ private:
     void OnHoverStatusChange(int32_t hoverStatus, ScreenId screenId) override;
     void OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) override;
     void OnSuperFoldStatusChange(ScreenId screenId, SuperFoldStatus superFoldStatus) override;
+    void OnGrlFoldStatusChange(ScreenId screenId, GrlFoldStatus grlFoldStatus) override;
 
     napi_env env_;
     sptr<ScreenSession> screenSession_;

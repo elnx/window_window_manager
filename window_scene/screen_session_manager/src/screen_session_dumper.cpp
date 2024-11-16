@@ -60,6 +60,8 @@ const std::string ARG_SET_HOVER_STATUS = "-hoverstatus";
 const std::string ARG_SET_SUPER_FOLD_STATUS = "-supertrans";
 const std::string ARG_SET_POSTURE_HALL = "-posture";
 const std::string ARG_SET_POSTURE_HALL_STATUS = "-registerhall"; // 关闭开合sensor报值
+const std::string ARG_SET_GRL_FOLD_STATUS = "-grl";
+const char GRL_DUMPER_VALUE_BOUNDARY[] = "123";
 }
 
 static std::string GetProcessNameByPid(int32_t pid)
@@ -205,6 +207,8 @@ void ScreenSessionDumper::ExcuteInjectCmd2()
         SetHallAndPostureValue(params_[0]);
     } else if (params_[0].find(ARG_SET_POSTURE_HALL_STATUS) != std::string::npos) {
         SetHallAndPostureStatus(params_[0]);
+    } else if (params_[0].find(ARG_SET_GRL_FOLD_STATUS) != std::string::npos) {
+        SetGrlFoldStatusChange(params_[0]);
     }
 }
 
@@ -822,5 +826,42 @@ void ScreenSessionDumper::SetSuperFoldStatusChange(std::string input)
     }
 }
 
+void ScreenSessionDumper::SetGrlFoldStatusChange(std::string input)
+{
+    // 1: 显示A屏，A与B折叠，F态
+    // 2：显示BC屏，M态
+    // 3：显示A屏，A与B不折叠，N态
+    // 4：显示ABC屏，G态
+    TLOGI(WmsLogTag::DMS, "grl input: %{public}s", input.c_str());
+    size_t commaPos = input.find_last_of(',');
+    if ((commaPos != std::string::npos) && (input.substr(0, commaPos) == ARG_SET_GRL_FOLD_STATUS)) {
+        std::string valueStr = input.substr(commaPos + 1, 1);
+        if (valueStr.empty()) {
+            return;
+        }
+        char ch = valueStr[0];
+        if (!std::isdigit(ch)) {
+            return;
+        }
+        const char *end = GRL_DUMPER_VALUE_BOUNDARY + sizeof(GRL_DUMPER_VALUE_BOUNDARY);
+        const char *result = std::find(GRL_DUMPER_VALUE_BOUNDARY, end, ch);
+        if (result == end) {
+            TLOGE(WmsLogTag::DMS, "grl input boundary beyond %{public}s", GRL_DUMPER_VALUE_BOUNDARY);
+            return;
+        }
+        int32_t value = std::stoi(&ch);
+        TLOGI(WmsLogTag::DMS, "value: %{public}d", value);
+
+        FoldDisplayMode mode = FoldDisplayMode::UNKNOWN;
+        if (value == 1) {
+            mode = FoldDisplayMode::FULL;
+        } else if (value == 2) {
+            mode = FoldDisplayMode::MAIN;
+        } else if (value == 3) {
+            mode = FoldDisplayMode::SUB;
+        }
+        GrlFoldStateManager::GetInstance().HandleDisPlayModeChange(mode);
+    }
+}
 } // Rosen
 } // OHOS

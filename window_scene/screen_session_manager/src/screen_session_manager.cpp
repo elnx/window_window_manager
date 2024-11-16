@@ -59,6 +59,8 @@
 #include "screen_sensor_plugin.h"
 #include "fold_screen_controller/super_fold_sensor_manager.h"
 #include "fold_screen_controller/super_fold_state_manager.h"
+#include "fold_screen_controller/grl_fold_sensor_manager.h"
+#include "fold_screen_controller/grl_fold_state_manager.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -6468,5 +6470,16 @@ void ScreenSessionManager::OnSuperFoldStatusChange(ScreenId screenId, SuperFoldS
         return;
     }
     clientProxy_->OnSuperFoldStatusChanged(screenId, superFoldStatus);
+}
+
+void ScreenSessionManager::OnGrlFoldStatusChange(ScreenId screenId, GrlFoldStatus grlFoldStatus)
+{
+    TLOGI(WmsLogTag::DMS, "screenId: %{public}" PRIu64 ", grlFoldStatus: %{public}d", screenId,
+        static_cast<uint32_t>(grlFoldStatus));
+    if (!clientProxy_) {
+        TLOGI(WmsLogTag::DMS, "clientProxy_ is null");
+        return;
+    }
+    clientProxy_->OnGrlFoldStatusChanged(screenId, grlFoldStatus);
 }
 } // namespace OHOS::Rosen

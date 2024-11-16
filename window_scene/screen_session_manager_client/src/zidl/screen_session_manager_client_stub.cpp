@@ -329,4 +329,14 @@ int ScreenSessionManagerClientStub::HandleOnSuperFoldStatusChanged(MessageParcel
     OnSuperFoldStatusChanged(screenId, superFoldStatus);
     return ERR_NONE;
 }
+
+int ScreenSessionManagerClientStub::HandleOnGrlFoldStatusChanged(MessageParcel& data, MessageParcel& reply)
+{
+    auto screenId = static_cast<ScreenId>(data.ReadUint64());
+    auto grlFoldStatus = static_cast<GrlFoldStatus>(data.ReadUint32());
+    WLOGI("grl fold status screenId=%{public}" PRIu64", grlFoldStatus=%{public}d.",
+        screenId, static_cast<uint32_t>(grlFoldStatus));
+    OnGrlFoldStatusChanged(screenId, grlFoldStatus);
+    return ERR_NONE;
+}
 } // namespace OHOS::Rosen

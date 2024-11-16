@@ -822,4 +822,8 @@ void JsScreenSession::OnSuperFoldStatusChange(ScreenId screenId, SuperFoldStatus
         WLOGFE("OnSuperFoldStatusChange: env is nullptr");
     }
 }
+
+void JsScreenSession::OnGrlFoldStatusChange(ScreenId screenId, GrlFoldStatus grlFoldStatus)
+{
+}
 } // namespace OHOS::Rosen

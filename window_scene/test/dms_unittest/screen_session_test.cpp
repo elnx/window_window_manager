@@ -37,6 +37,7 @@ public:
     void OnHoverStatusChange(int32_t hoverStatus, ScreenId screenId) override {}
     void OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) override {}
     void OnSuperFoldStatusChange(ScreenId screenId, SuperFoldStatus superFoldStatus) override {}
+    void OnGrlFoldStatusChange(ScreenId screenId, GrlFoldStatus superFoldStatus) override {}
 };
 class ScreenSessionTest : public testing::Test {
   public:
@@ -484,6 +485,28 @@ HWTEST_F(ScreenSessionTest, SuperFoldStatusChange, Function | SmallTest | Level2
     superFoldStatus = SuperFoldStatus::HALF_FOLDED;
     screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
     GTEST_LOG_(INFO) << "SuperFoldStatusChange end";
+}
+
+/**
+ * @tc.name: GrlFoldStatusChange
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SuperFoldStatusChange, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "GrlFoldStatusChange start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    ScreenId screenId = 0;
+    GrlFoldStatus superFoldStatus = GrlFoldStatus::UNKNOWN;
+    screenSession->GrlFoldStatusChange(screenId, superFoldStatus);
+    superFoldStatus = GrlFoldStatus::EXPANDED;
+    GTEST_LOG_(INFO) << "GrlFoldStatusChange end";
 }
 
 /**

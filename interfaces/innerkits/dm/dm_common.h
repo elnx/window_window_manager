@@ -389,6 +389,27 @@ enum class SuperFoldStatus : uint32_t {
 };
 
 /**
+ * @brief Enumerates the grl fold state change events.
+ */
+enum class GrlFoldStatusChangeEvents : uint32_t {
+    UNDEFINED = 0,
+    ANGLE_CHANGE_EXPANDED,
+    ANGLE_CHANGE_HALF_FOLDED,
+    ANGLE_CHANGE_FOLDED,
+    INVALID,
+};
+
+/**
+ * @brief Enumerates the grl fold state.
+ */
+enum class GrlFoldStatus : uint32_t {
+    UNKNOWN,
+    FOLDED,
+    HALF_FOLDED,
+    EXPANDED,
+};
+
+/**
  * @brief Enumerates the fold display mode.
  */
 enum class FoldDisplayMode: uint32_t {

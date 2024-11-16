@@ -75,6 +75,7 @@ private:
     int SetFoldStatusLocked();
     void SetHallAndPostureValue(std::string input);
     void SetHallAndPostureStatus(std::string input);
+    void SetGrlFoldStatusChange(std::string input);
 
 private:
     int fd_;
