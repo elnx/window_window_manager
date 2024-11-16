@@ -52,6 +52,10 @@ public:
     {
         callback_ = callback;
     }
+    class IScreenBoundsChangeForKeyboardListener : public RefBase {
+    public:
+        virtual void OnScreenBoundsChangeForKeyboard(ScreenId screenId, const RRect& bounds) { return; }
+    };
 private:
     std::function<void(std::vector<std::string>)> callback_;
 };
@@ -82,6 +86,19 @@ HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenConnectionListener, Funct
     IScreenConnectionListener* listener = nullptr;
     screenSessionManagerClient_->RegisterScreenConnectionListener(listener);
     EXPECT_EQ(screenSessionManagerClient_->screenConnectionListener_, nullptr);
+}
+
+/**
+ * @tc.name: RegisterScreenBoundsChangeForKeyboardListener
+ * @tc.desc: RegisterScreenBoundsChangeForKeyboardListener test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, RegisterScreenBoundsChangeForKeyboardListener, Function | SmallTest | Level2)
+{
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    IScreenBoundsChangeForKeyboardListener* listener = sptr<IScreenBoundsChangeForKeyboardListener>::MakeSptr();
+    screenSessionManagerClient_->RegisterScreenBoundsChangeForKeyboardListener(listener);
+    EXPECT_NE(screenSessionManagerClient_->screenBoundsChangeForKeyboardListener_, nullptr);
 }
 
 /**
@@ -397,6 +414,20 @@ HWTEST_F(ScreenSessionManagerClientTest, GetFoldDisplayMode02, Function | SmallT
     }
     EXPECT_EQ(FoldStatus::UNKNOWN, screenSessionManagerClient_->GetFoldStatus());
     EXPECT_EQ(0, screenSessionManagerClient_->GetCurvedCompressionArea());
+}
+
+/**
+ * @tc.name: UpdateScreenInfoForKeyboard
+ * @tc.desc: UpdateScreenInfoForKeyboard test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenInfoForKeyboard, Function | SmallTest | Level2)
+{
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->screenBoundsChangeForKeyboardListener_ =
+      sptr<IScreenBoundsChangeForKeyboardListener>::MakeSptr(); 
+    RRect bounds = {{0, 0, 0, 0}, 0.0f, 0.0f};
+    screenSessionManagerClient_->UpdateScreenInfoForKeyboard(0, bounds);
 }
 
 /**
