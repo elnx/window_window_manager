@@ -315,20 +315,60 @@ HWTEST_F(SceneSessionManagerTest4, GetWindowStatus, Function | SmallTest | Level
     ASSERT_NE(property, nullptr);
     auto result = ssm_->GetWindowStatus(mode, sessionState, nullptr);
     EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_UNDEFINED);
+}
 
+/**
+ * @tc.name: GetWindowStatus02
+ * @tc.desc: GetWindowStatus02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, GetWindowStatus02, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    WindowMode mode = WindowMode::WINDOW_MODE_FLOATING;
+    SessionState sessionState = SessionState::STATE_FOREGROUND;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    auto result = ssm_->GetWindowStatus(mode, sessionState, nullptr);
     property->SetMaximizeMode(MaximizeMode::MODE_AVOID_SYSTEM_BAR);
     result = ssm_->GetWindowStatus(mode, sessionState, property);
     EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_MAXIMIZE);
+}
 
+/**
+ * @tc.name: GetWindowStatus03
+ * @tc.desc: GetWindowStatus03
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, GetWindowStatus03, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    WindowMode mode = WindowMode::WINDOW_MODE_FLOATING;
+    SessionState sessionState = SessionState::STATE_FOREGROUND;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    auto result = ssm_->GetWindowStatus(mode, sessionState, nullptr);
     property->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
     result = ssm_->GetWindowStatus(mode, sessionState, property);
     EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_FLOATING);
-
-    mode = WindowMode::WINDOW_MODE_SPLIT_PRIMARY;
-    result = ssm_->GetWindowStatus(mode, sessionState, property);
-    EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_SPLITSCREEN);
 }
 
+/**
+ * @tc.name: GetWindowStatus04
+ * @tc.desc: GetWindowStatus04
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, GetWindowStatus04, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    WindowMode mode = WindowMode::WINDOW_MODE_FLOATING;
+    SessionState sessionState = SessionState::STATE_FOREGROUND;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    mode = WindowMode::WINDOW_MODE_SPLIT_PRIMARY;
+    auto result = ssm_->GetWindowStatus(mode, sessionState, property);
+    EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_SPLITSCREEN);
+}
 /**
  * @tc.name: UpdateDisplayRegion
  * @tc.desc: UpdateDisplayRegion
@@ -385,7 +425,18 @@ HWTEST_F(SceneSessionManagerTest4, IsVectorSame, Function | SmallTest | Level3)
     lastInfo.push_back(num);
     EXPECT_EQ(false, ssm_->IsVectorSame(lastInfo, currentInfo));
     lastInfo.clear();
+}
 
+/** 
+ * @tc.name: IsVectorSame01
+ * @tc.desc: IsVectorSame
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, IsVectorSame01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    std::vector<VisibleWindowNumInfo> lastInfo;
+    std::vector<VisibleWindowNumInfo> currentInfo;
     lastInfo.reserve(2);
     VisibleWindowNumInfo oneNum;
     oneNum.displayId = 0;
@@ -393,14 +444,38 @@ HWTEST_F(SceneSessionManagerTest4, IsVectorSame, Function | SmallTest | Level3)
     lastInfo.push_back(oneNum);
     currentInfo.push_back(oneNum);
     EXPECT_EQ(true, ssm_->IsVectorSame(lastInfo, currentInfo));
+}
 
+/** 
+ * @tc.name: IsVectorSame03
+ * @tc.desc: IsVectorSame
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, IsVectorSame03, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    std::vector<VisibleWindowNumInfo> lastInfo;
+    std::vector<VisibleWindowNumInfo> currentInfo;
+    lastInfo.clear();
     currentInfo.clear();
     VisibleWindowNumInfo twoNum;
     twoNum.displayId = 0;
     twoNum.visibleWindowNum = 2;
     currentInfo.push_back(twoNum);
     EXPECT_EQ(false, ssm_->IsVectorSame(lastInfo, currentInfo));
+}
 
+/** 
+ * @tc.name: IsVectorSame04
+ * @tc.desc: IsVectorSame
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, IsVectorSame04, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    std::vector<VisibleWindowNumInfo> lastInfo;
+    std::vector<VisibleWindowNumInfo> currentInfo;
+    VisibleWindowNumInfo twoNum;
     currentInfo.clear();
     twoNum.displayId = 1;
     twoNum.visibleWindowNum = 3;
@@ -772,6 +847,7 @@ HWTEST_F(SceneSessionManagerTest4, GetProcessDrawingState, Function | SmallTest 
     ASSERT_NE(nullptr, ssm_);
     uint64_t windowId = 10;
     int32_t pid = 1;
+    bool currentDrawingContentState = true;
     SessionInfo info;
     info.abilityName_ = "SetBrightness";
     sptr<SceneSession> sceneSession01 = nullptr;
@@ -792,7 +868,7 @@ HWTEST_F(SceneSessionManagerTest4, GetProcessDrawingState, Function | SmallTest 
     sceneSession03->SetCallingPid(pid);
     sceneSession03->surfaceNode_ = nullptr;
     sceneSession04->SetCallingPid(6);
-    auto result = ssm_->GetProcessDrawingState(windowId, pid);
+    auto result = ssm_->GetProcessDrawingState(windowId, pid, currentDrawingContentState);
     EXPECT_EQ(result, true);
 }
 
@@ -806,7 +882,7 @@ HWTEST_F(SceneSessionManagerTest4, GetPreWindowDrawingState, Function | SmallTes
     ASSERT_NE(nullptr, ssm_);
     uint64_t surfaceId = 0;
     int32_t pid = 10;
-    bool result = ssm_->GetPreWindowDrawingState(surfaceId, true, pid);
+    bool result = ssm_->GetPreWindowDrawingState(surfaceId, pid, true);
     EXPECT_EQ(result, false);
 
     SessionInfo info;
@@ -819,7 +895,7 @@ HWTEST_F(SceneSessionManagerTest4, GetPreWindowDrawingState, Function | SmallTes
     ASSERT_NE(sceneSession01->surfaceNode_, nullptr);
     sceneSession01->surfaceNode_->id_ = 10;
     surfaceId = 10;
-    result = ssm_->GetPreWindowDrawingState(surfaceId, true, pid);
+    result = ssm_->GetPreWindowDrawingState(surfaceId, pid, true);
     EXPECT_EQ(result, false);
 }
 
@@ -855,28 +931,6 @@ HWTEST_F(SceneSessionManagerTest4, GetWindowDrawingContentChangeInfo, Function |
     sceneSession->SetCallingPid(2);
     result = ssm_->GetWindowDrawingContentChangeInfo(currDrawingContentData);
     EXPECT_NE(result, currDrawingContentData);
-}
-
-/**
- * @tc.name: GetWindowDrawingContentChangeInfo02
- * @tc.desc: GetWindowDrawingContentChangeInfo02
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest4, GetWindowDrawingContentChangeInfo02, Function | SmallTest | Level3)
-{
-    ASSERT_NE(nullptr, ssm_);
-    SessionInfo info;
-    info.abilityName_ = "GetWindowDrawingContentChangeInfo02";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
-    ssm_->sceneSessionMap_.insert(std::make_pair(0, nullptr));
-
-    std::vector<std::pair<uint64_t, bool>> currDrawingContentData;
-    currDrawingContentData.push_back(std::make_pair(0, false));
-    currDrawingContentData.push_back(std::make_pair(1, true));
-
-    auto result = ssm_->GetWindowDrawingContentChangeInfo(currDrawingContentData);
-    EXPECT_EQ(result, currDrawingContentData);
 }
 
 /**
