@@ -74,8 +74,7 @@
           "bounds_checking_function",
           "device_status"
         ],
-        "third_party": [
-        ]
+        "third_party": []
       },
       "build": {
         "group_type": {
