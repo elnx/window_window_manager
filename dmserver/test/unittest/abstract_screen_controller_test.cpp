@@ -236,6 +236,13 @@ HWTEST_F(AbstractScreenControllerTest, ProcessScreenConnected01, Function | Smal
     absController_->ProcessScreenConnected(id);
     ASSERT_EQ(true, absController_->screenIdManager_.HasRsScreenId(id));
 }
+
+HWTEST_F(AbstractScreenControllerTest, HasDmsScreenId, Function | SmallTest | Level3)
+{
+    ScreenId id = 0;
+    bool ret = absController_->screenIdManager_.HasDmsScreenId(id);
+    ASSERT_EQ(true, ret);
+}
 /**
  * @tc.name: OnRsScreenConnectionChange
  * @tc.desc: OnRsScreenConnectionChange test
@@ -393,6 +400,15 @@ HWTEST_F(AbstractScreenControllerTest, RegisterAbstractScreenCallback, Function 
     absController_->RegisterAbstractScreenCallback(cb);
     ASSERT_EQ(6, absController_->dmsScreenMap_.size());
 }
+
+HWTEST_F(AbstractScreenControllerTest, RegisterAbstractScreenCallback01, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreenController::AbstractScreenCallback> cb = new AbstractScreenController::AbstractScreenCallback();
+    absController_->RegisterAbstractScreenCallback(cb);
+    sptr<AbstractScreenController::AbstractScreenCallback> cb1 = nullptr;
+    absController_->RegisterAbstractScreenCallback(cb1);
+    ASSERT_EQ(6, absController_->dmsScreenMap_.size());
+}
 /**
  * @tc.name: AddToGroupLocked
  * @tc.desc: AddToGroupLocked test
@@ -414,6 +430,13 @@ HWTEST_F(AbstractScreenControllerTest, RemoveFromGroupLocked01, Function | Small
     screen->groupDmsId_ = 0;
     ASSERT_EQ(nullptr, absController_->RemoveFromGroupLocked(screen));
 }
+
+HWTEST_F(AbstractScreenControllerTest, RemoveFromGroupLocked02, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = nullptr;
+    ASSERT_EQ(nullptr, absController_->RemoveFromGroupLocked(screen));
+}
+
 /**
  * @tc.name: RemoveChildFromGroup
  * @tc.desc: RemoveChildFromGroup test
@@ -609,6 +632,13 @@ HWTEST_F(AbstractScreenControllerTest, SetScreenActiveMode02, Function | SmallTe
 {
     absController_->screenIdManager_.dms2RsScreenIdMap_.erase(1);
     ASSERT_TRUE(DMError::DM_OK != absController_->SetScreenActiveMode(1, 0));
+}
+
+HWTEST_F(AbstractScreenControllerTest, SetScreenActiveMode03, Function | SmallTest | Level3)
+{
+    absController_->screenIdManager_.dms2RsScreenIdMap_.insert(std::make_pair(1, 1));
+    ASSERT_TRUE(DMError::DM_OK == absController_->SetScreenActiveMode(1, 1));
+    ASSERT_TRUE(DMError::DM_OK == absController_->SetScreenActiveMode(1, 0));
 }
 /**
  * @tc.name: ProcessScreenModeChanged
@@ -933,6 +963,15 @@ HWTEST_F(AbstractScreenControllerTest, RegisterRsScreenConnectionChangeListener,
     ASSERT_EQ(true, absController_->OnRemoteDied(agent));
     agent.clear();
 }
+
+HWTEST_F(AbstractScreenControllerTest, RegisterRsScreenConnectionChangeListener01, Function | SmallTest | Level3)
+{
+    sptr<IRemoteObject> agent = new IRemoteObjectMocker();
+    absController_->Init();
+    ASSERT_EQ(true, absController_->OnRemoteDied(agent));
+    agent.clear();
+    absController_->RegisterRsScreenConnectionChangeListener();
+}
 /**
  * @tc.name: RemoveSurfaceNodeFromScreen
  * @tc.desc: RemoveSurfaceNodeFromScreen test
@@ -944,6 +983,18 @@ HWTEST_F(AbstractScreenControllerTest, RemoveSurfaceNodeFromScreen, Function | S
     std::shared_ptr<RSSurfaceNode> surfaceNode = nullptr;
     ASSERT_EQ(DMError::DM_ERROR_NULLPTR, absController_->RemoveSurfaceNodeFromScreen(dmsScreenId, surfaceNode));
     ASSERT_EQ(nullptr, absController_->GetAbstractScreen(dmsScreenId));
+}
+
+HWTEST_F(AbstractScreenControllerTest, RemoveSurfaceNodeFromScreen01, Function | SmallTest | Level3)
+{
+    ScreenId dmsScreenId = 7;
+    ScreenId rsId = 7;
+    struct RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    sptr<AbstractScreen> absScreen = new AbstractScreen(absController_, "AbstractScreenController", dmsScreenId, rsId);
+    absController_->dmsScreenMap_.insert(std::make_pair(dmsScreenId, absScreen));
+    std::shared_ptr<RSSurfaceNode> surfaceNode = std::make_shared<RSSurfaceNode>(rsSurfaceNodeConfig, true, 0);
+    DMError ret = absController_->RemoveSurfaceNodeFromScreen(dmsScreenId, surfaceNode);
+    ASSERT_NE(ret, DMError::DM_ERROR_NULLPTR);
 }
 /**
  * @tc.name: ProcessDefaultScreenReconnected
@@ -978,6 +1029,19 @@ HWTEST_F(AbstractScreenControllerTest, ProcessDefaultScreenReconnected02, Functi
     rsScreenId = 1;
     absController_->defaultRsScreenId_ = 1;
     absController_->ProcessDefaultScreenReconnected(rsScreenId);
+}
+
+HWTEST_F(AbstractScreenControllerTest, ProcessDefaultScreenReconnected03, Function | SmallTest | Level3)
+{
+    ScreenId dmsId = 6;
+    ScreenId rsId = 6;
+    sptr<AbstractScreenGroup> absScreenGroup = new AbstractScreenGroup(absController_,
+        dmsId, rsId, "AbstractScreenController", ScreenCombination::SCREEN_ALONE);
+    screenGroupVec.emplace_back(absScreenGroup);
+    absController_->dmsScreenGroupMap_.insert(std::make_pair(rsId, absScreenGroup));
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(rsId));
+    absController_->defaultRsScreenId_ = 6;
+    absController_->ProcessDefaultScreenReconnected(rsId);
 }
 
 /**
@@ -1238,6 +1302,40 @@ HWTEST_F(AbstractScreenControllerTest, MakeMirror06, Function | SmallTest | Leve
     absController_->abstractScreenCallback_ = new AbstractScreenController::AbstractScreenCallback;
     ASSERT_TRUE(DMError::DM_OK != absController_->MakeMirror(2, screens));
     ASSERT_EQ(DMError::DM_OK, absController_->StopScreens(screens, ScreenCombination::SCREEN_MIRROR));
+}
+
+HWTEST_F(AbstractScreenControllerTest, ConvertToScreenId, Function | SmallTest | Level3)
+{
+    ScreenId dmsScreenId = 8;
+    ScreenId rsScreenId = 8;
+    ScreenId ret1 = absController_->ConvertToRsScreenId(rsScreenId);
+    ASSERT_EQ(ret1, -1);
+    ScreenId ret2 = absController_->ConvertToDmsScreenId(dmsScreenId);
+    ASSERT_EQ(ret2, -1);
+}
+
+HWTEST_F(AbstractScreenControllerTest, RemoveDefaultScreenFromGroupLocked, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = nullptr;
+    absController_->RemoveDefaultScreenFromGroupLocked(screen);
+    
+    ScreenId dmsId1 = 8;
+    ScreenId rsId1 = 8;
+    std::string name1 = "AbstractScreenController";
+    sptr<AbstractScreen> screen1 = new AbstractScreen(absController_, name1, dmsId1, rsId1);
+    screen1->groupDmsId_ = 1;
+    absController_->RemoveDefaultScreenFromGroupLocked(screen1);
+}
+
+HWTEST_F(AbstractScreenControllerTest, AddAsFirstScreenLocked, Function | SmallTest | Level3)
+{
+    ScreenId dmsId1 = 8;
+    ScreenId rsId1 = 8;
+    std::string name1 = "AbstractScreenController";
+    sptr<AbstractScreen> screen1 = new AbstractScreen(absController_, name1, dmsId1, rsId1);
+    absController_->isExpandCombination_ = true;
+    sptr<AbstractScreenGroup> abstractScreenGroup = absController_->AddAsFirstScreenLocked(screen1);
+    ASSERT_NE(abstractScreenGroup, nullptr);
 }
 }
 } // namespace Rosen

@@ -118,7 +118,31 @@ HWTEST_F(DisplayCutoutControllerTest, CalcBuiltInDisplayWaterfallRects, Function
     ASSERT_TRUE(controller->waterfallDisplayAreaRects_.isUninitialized());
 }
 
+HWTEST_F(DisplayCutoutControllerTest, CalcBuiltInDisplayWaterfallRects01, Function | SmallTest | Level1)
+{
+    sptr<DisplayCutoutController> controller = new DisplayCutoutController();
+    std::vector<int> curvedScreenBoundary;
+    controller->SetIsWaterfallDisplay(false);
+    controller->SetCurvedScreenBoundary(curvedScreenBoundary);
+    controller->CalcBuiltInDisplayWaterfallRects();
+}
 
+HWTEST_F(DisplayCutoutControllerTest, CalcBuiltInDisplayWaterfallRects02, Function | SmallTest | Level1)
+{
+    sptr<DisplayCutoutController> controller = new DisplayCutoutController();
+    controller->SetIsWaterfallDisplay(true);
+    std::vector<int> curvedScreenBoundary;
+    controller->SetCurvedScreenBoundary(curvedScreenBoundary);
+    controller->CalcBuiltInDisplayWaterfallRects();
+    ASSERT_TRUE(controller->waterfallDisplayAreaRects_.isUninitialized());
+    curvedScreenBoundary.emplace_back(10000);
+    curvedScreenBoundary.emplace_back(10000);
+    curvedScreenBoundary.emplace_back(10000);
+    curvedScreenBoundary.emplace_back(10000);
+    controller->SetCurvedScreenBoundary(curvedScreenBoundary);
+    controller->CalcBuiltInDisplayWaterfallRects();
+    ASSERT_TRUE(controller->waterfallDisplayAreaRects_.isUninitialized());
+}
 /**
  * @tc.name: CalcBuiltInDisplayWaterfallRectsByRotation
  * @tc.desc: CalcBuiltInDisplayWaterfallRectsByRotation
@@ -210,6 +234,24 @@ HWTEST_F(DisplayCutoutControllerTest, CheckBoundingRectsBoundary04, Function | S
 }
 
 /**
+ * @tc.name: CheckBoundingRectsBoundary05
+ * @tc.desc: CheckBoundingRectsBoundary
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayCutoutControllerTest, CheckBoundingRectsBoundary05, Function | SmallTest | Level1)
+{
+    sptr<DisplayCutoutController> controller = new DisplayCutoutController();
+    DisplayId displayId = DisplayManagerServiceInner::GetInstance().GetDefaultDisplayId();
+    std::vector<DMRect> boundingRects;
+    DMRect rect1 = {0, 0, 0, 0};
+    DMRect rect2 = {-1, -1, 100000, 100000};
+    boundingRects.push_back(rect1);
+    boundingRects.push_back(rect2);
+    controller->CheckBoundingRectsBoundary(displayId, boundingRects);
+    ASSERT_FALSE(boundingRects.empty());
+}
+
+/**
  * @tc.name: CalcCutoutBoundingRect
  * @tc.desc: CalcCutoutBoundingRect success
  * @tc.type: FUNC
@@ -221,6 +263,24 @@ HWTEST_F(DisplayCutoutControllerTest, CalcCutoutBoundingRect, Function | SmallTe
     DMRect rect = controller->CalcCutoutBoundingRect(svgPath);
     DMRect emptyRect = {0, 0, 0, 0};
     ASSERT_NE(rect, emptyRect);
+}
+
+HWTEST_F(DisplayCutoutControllerTest, CalcCutoutBoundingRect01, Function | SmallTest | Level1)
+{
+    sptr<DisplayCutoutController> controller = new DisplayCutoutController();
+    std::string svgPath = "M0 0 H 10 V 10 H 0 Z";
+    DMRect rect = controller->CalcCutoutBoundingRect(svgPath);
+    DMRect emptyRect = {0, 0, 0, 0};
+    ASSERT_EQ(rect, emptyRect);
+}
+
+HWTEST_F(DisplayCutoutControllerTest, CalcCutoutBoundingRect02, Function | SmallTest | Level1)
+{
+    sptr<DisplayCutoutController> controller = new DisplayCutoutController();
+    std::string svgPath = "M0 0 H 0 V 0 H 0 Z";
+    DMRect rect = controller->CalcCutoutBoundingRect(svgPath);
+    DMRect emptyRect = {0, 0, 0, 0};
+    ASSERT_EQ(rect, emptyRect);
 }
 
 /**

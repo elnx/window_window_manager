@@ -229,6 +229,19 @@ HWTEST_F(AbstractDisplayControllerTest, ProcessDisplayRotationChange01, Function
     absDisplayController_->ProcessDisplayRotationChange(absScreen_, DisplayStateChangeType::UPDATE_ROTATION);
 }
 
+HWTEST_F(AbstractDisplayControllerTest, ProcessDisplayRotationChange02, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> absScreen = new AbstractScreen(absScreenController_, name_, 1, 1);
+    auto display = absDisplayController_->GetAbstractDisplayByAbsScreen(absScreen_);
+    EXPECT_NE(nullptr, display);
+    display->rotation_ = absScreen_->rotation_;
+    display->rotation_ = Rotation::ROTATION_270;
+    EXPECT_EQ(true, display->RequestRotation(absScreen_->rotation_));
+    absDisplayController_->ProcessDisplayRotationChange(absScreen_, DisplayStateChangeType::UPDATE_ROTATION);
+
+    display->rotation_ = Rotation::ROTATION_90;
+    absDisplayController_->ProcessDisplayRotationChange(absScreen_, DisplayStateChangeType::UPDATE_ROTATION);
+}
 /**
  * @tc.name: ProcessDisplayCompression01
  * @tc.desc: ProcessDisplayCompression01
@@ -273,6 +286,32 @@ HWTEST_F(AbstractDisplayControllerTest, ProcessDisplayCompression01, Function | 
     DisplayCutoutController::SetWaterfallAreaCompressionSizeWhenHorizontal(testSizeOrigin);
 }
 
+HWTEST_F(AbstractDisplayControllerTest, ProcessDisplayCompression02, Function | SmallTest | Level3)
+{
+    bool isWaterfallDisplayOrigin = DisplayCutoutController::IsWaterfallDisplay();
+    bool isCompressionEnableOrigin =
+        DisplayCutoutController::IsWaterfallAreaCompressionEnableWhenHorizontal();
+    uint32_t testSizeOrigin = DisplayCutoutController::GetWaterfallAreaCompressionSizeWhenHorizontal();
+    DisplayCutoutController::SetIsWaterfallDisplay(true);
+    DisplayCutoutController::SetWaterfallAreaCompressionEnableWhenHorzontal(true);
+    EXPECT_EQ(true, DisplayCutoutController::IsWaterfallAreaCompressionEnableWhenHorizontal());
+    DisplayCutoutController::SetWaterfallAreaCompressionSizeWhenHorizontal(20); // 20 is test size
+    uint32_t sizeInVp = DisplayCutoutController::GetWaterfallAreaCompressionSizeWhenHorizontal();
+    EXPECT_EQ(20, sizeInVp);
+
+    sptr<AbstractScreen> absScreen = nullptr;
+    absDisplayController_->ProcessDisplayCompression(absScreen);
+
+    auto mode = absScreen_->GetActiveScreenMode();
+    EXPECT_NE(nullptr, mode);
+    mode->height_ = 1;
+    mode->width_ = 1;
+    absDisplayController_->ProcessDisplayCompression(absScreen_);
+
+    DisplayCutoutController::SetIsWaterfallDisplay(isWaterfallDisplayOrigin);
+    DisplayCutoutController::SetWaterfallAreaCompressionEnableWhenHorzontal(isCompressionEnableOrigin);
+    DisplayCutoutController::SetWaterfallAreaCompressionSizeWhenHorizontal(testSizeOrigin);
+}
 /**
  * @tc.name: GetAbstractDisplayByAbsScreen01
  * @tc.desc: GetAbstractDisplayByAbsScreen01
@@ -576,6 +615,18 @@ HWTEST_F(AbstractDisplayControllerTest, GetScreenSnapshot03, Function | SmallTes
     ScreenId screenId = 1;
     auto ret = absDisplayController_->GetScreenSnapshot(screenId);
     ASSERT_EQ(nullptr, ret);
+}
+
+HWTEST_F(AbstractDisplayControllerTest, GetDefaultScreenId01, Function | SmallTest | Level3)
+{
+    ScreenId screenId = absDisplayController_->GetDefaultScreenId();
+    ASSERT_NE(screenId, DISPLAY_ID_INVALID);
+}
+
+HWTEST_F(AbstractDisplayControllerTest, GetScreenActiveMode01, Function | SmallTest | Level3)
+{
+    ScreenId screenId = 1;
+    auto screenMode = absDisplayController_->GetScreenActiveMode(screenId);
 }
 }
 } // namespace Rosen

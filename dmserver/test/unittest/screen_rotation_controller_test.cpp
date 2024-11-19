@@ -93,6 +93,14 @@ HWTEST_F(ScreenRotationControllerTest, ScreenRotationLocked, Function | SmallTes
     ASSERT_EQ(true, ScreenRotationController::IsScreenRotationLocked());
 }
 
+HWTEST_F(ScreenRotationControllerTest, ScreenRotationLocked01, Function | SmallTest | Level3)
+{
+    ScreenRotationController::lastSensorRotationConverted_ = DeviceRotation::INVALID;
+    ScreenRotationController::SetScreenRotationLocked(false);
+    ASSERT_EQ(false, ScreenRotationController::IsScreenRotationLocked());
+    ScreenRotationController::lastSensorRotationConverted_ = DeviceRotation::ROTATION_LANDSCAPE_INVERTED;
+    ScreenRotationController::SetScreenRotationLocked(false);
+}
 /**
  * @tc.name: DefaultDeviceRotationOffset
  * @tc.desc: Set default device rotation offset
@@ -515,6 +523,16 @@ HWTEST_F(ScreenRotationControllerTest, ConvertRotationToDisplayOrientation, Func
     ScreenRotationController::displayToDisplayOrientationMap_.clear();
     ASSERT_TRUE(ScreenRotationController::displayToDisplayOrientationMap_.empty());
     ScreenRotationController::ConvertRotationToDisplayOrientation(rotation);
+}
+
+HWTEST_F(ScreenRotationControllerTest, GetCurrentDisplayRotation, Function | SmallTest | Level3)
+{
+    ScreenRotationController::defaultDeviceRotation_ = 0;
+    Rotation rotation1 = ScreenRotationController::GetCurrentDisplayRotation();
+    ASSERT_EQ(rotation1, Rotation::ROTATION_0);
+    ScreenRotationController::defaultDeviceRotation_ = 1;
+    Rotation rotation2 = ScreenRotationController::GetCurrentDisplayRotation();
+    ASSERT_EQ(rotation2, Rotation::ROTATION_90);
 }
 
 #ifdef SENSOR_ENABLE

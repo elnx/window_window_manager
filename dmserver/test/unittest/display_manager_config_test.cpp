@@ -104,6 +104,23 @@ HWTEST_F(DisplayManagerConfigTest, ReadIntNumbersConfigInfo, Function | SmallTes
     xmlFreeNode(invalidNode);
 }
 
+HWTEST_F(DisplayManagerConfigTest, ReadIntNumbersConfigInfo01, Function | SmallTest | Level1)
+{
+    DisplayManagerConfig::enableConfig_.clear();
+
+    const char* xmlContent1 = "1 2 4 4";
+    xmlNodePtr invalidNode1 = xmlNewNode(NULL, BAD_CAST"TestNode");
+    xmlNodeSetContent(invalidNode1, BAD_CAST xmlContent1);
+    DisplayManagerConfig::ReadIntNumbersConfigInfo(invalidNode1);
+
+    const char* xmlContent2 = "";
+    xmlNodePtr invalidNode2 = xmlNewNode(NULL, BAD_CAST"TestNode");
+    xmlNodeSetContent(invalidNode2, BAD_CAST xmlContent2);
+    DisplayManagerConfig::ReadIntNumbersConfigInfo(invalidNode2);
+
+    xmlFreeNode(invalidNode1);
+    xmlFreeNode(invalidNode2);
+}
 /**
  * @tc.name: IsNumber
  * @tc.desc: test function : IsNumber
@@ -178,6 +195,43 @@ HWTEST_F(DisplayManagerConfigTest, ReadEnableConfigInfo, Function | SmallTest | 
     xmlFreeDoc(docPtr);
 }
 
+HWTEST_F(DisplayManagerConfigTest, ReadEnableConfigInfo1, Function | SmallTest | Level1)
+{
+    DisplayManagerConfig::enableConfig_.clear();
+
+    auto configFilePath = DisplayManagerConfig::GetConfigPath("etc/window/resources/display_manager_config.xml");
+    xmlDocPtr docPtr = xmlReadFile(configFilePath.c_str(), nullptr, XML_PARSE_NOBLANKS);
+    if (docPtr == nullptr) {
+        return;
+    }
+    xmlNodePtr curNode = xmlNewNode(nullptr, BAD_CAST "node");
+    xmlNewProp(curNode, BAD_CAST "enable", BAD_CAST "true");
+    DisplayManagerConfig::ReadEnableConfigInfo(curNode);
+    ASSERT_TRUE(DisplayManagerConfig::enableConfig_["node"]);
+    xmlFreeNode(curNode);
+
+    DisplayManagerConfig::DumpConfig();
+    xmlFreeDoc(docPtr);
+}
+
+HWTEST_F(DisplayManagerConfigTest, ReadEnableConfigInfo2, Function | SmallTest | Level1)
+{
+    DisplayManagerConfig::enableConfig_.clear();
+
+    auto configFilePath = DisplayManagerConfig::GetConfigPath("etc/window/resources/display_manager_config.xml");
+    xmlDocPtr docPtr = xmlReadFile(configFilePath.c_str(), nullptr, XML_PARSE_NOBLANKS);
+    if (docPtr == nullptr) {
+        return;
+    }
+    xmlNodePtr curNode = xmlNewNode(nullptr, BAD_CAST "node");
+    xmlNewProp(curNode, BAD_CAST "enable", BAD_CAST "false");
+    DisplayManagerConfig::ReadEnableConfigInfo(curNode);
+    ASSERT_FALSE(DisplayManagerConfig::enableConfig_["node"]);
+    xmlFreeNode(curNode);
+
+    DisplayManagerConfig::DumpConfig();
+    xmlFreeDoc(docPtr);
+}
 /**
  * @tc.name: ReadStringConfigInfo
  * @tc.desc: test function : ReadStringConfigInfo
@@ -224,6 +278,28 @@ HWTEST_F(DisplayManagerConfigTest, ReadStringConfigInfo, Function | SmallTest | 
     xmlFreeDoc(docPtr);
 }
 
+HWTEST_F(DisplayManagerConfigTest, ReadStringConfigInfo1, Function | SmallTest | Level1)
+{
+    xmlNodePtr curNode = xmlNewNode(nullptr, BAD_CAST "testNode");
+    DisplayManagerConfig::ReadStringConfigInfo(curNode);
+    xmlFreeNode(curNode);
+}
+
+HWTEST_F(DisplayManagerConfigTest, IsValidMode, Function | SmallTest | Level1)
+{
+    bool ret;
+    xmlNode curNode;
+    curNode.type = XML_COMMENT_NODE;
+    ret = DisplayManagerConfig::IsValidNode(curNode);
+    ASSERT_EQ(ret, false);
+}
+
+HWTEST_F(DisplayManagerConfigTest, DumpConfig, Function | SmallTest | Level1)
+{
+    DisplayManagerConfig::enableConfig_["config1"] = true;
+    DisplayManagerConfig::enableConfig_["config2"] = false;
+    DisplayManagerConfig::DumpConfig();
+}
 }
 } // namespace Rosen
 } // namespace OHOS

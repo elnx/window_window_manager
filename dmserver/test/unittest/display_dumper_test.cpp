@@ -333,6 +333,29 @@ HWTEST_F(DisplayDumperTest, DumpAllScreenInfo01, Function | SmallTest | Level1)
     ASSERT_NE(dumpInfo.size(), 0);
 }
 
+HWTEST_F(DisplayDumperTest, DumpAllScreenInfo02, Function | SmallTest | Level1)
+{
+    sptr<DisplayDumper> displayDumper;
+    displayDumper = new DisplayDumper(DisplayManagerService::GetInstance().abstractDisplayController_,
+        DisplayManagerService::GetInstance().abstractScreenController_,
+        DisplayManagerService::GetInstance().mutex_);
+    std::string name = "testDisplay";
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    info->width_ = 100;
+    info->height_ = 200;
+    sptr<AbstractScreen> absScreen = new AbstractScreen(DisplayManagerService::GetInstance().abstractScreenController_,
+        name, 0, 0);
+    absScreen->isScreenGroup_ = true;
+    absScreen->activeIdx_ = 0;
+    absScreen->modes_.clear();
+    absScreen->modes_ = { { info } };
+    absScreen->groupDmsId_ = SCREEN_ID_INVALID;
+    displayDumper->abstractScreenController_->dmsScreenMap_.insert(std::make_pair(1, absScreen));
+    std::string dumpInfo;
+    displayDumper->DumpAllScreenInfo(dumpInfo);
+    ASSERT_NE(dumpInfo.size(), 0);
+}
+
 /**
  * @tc.name: DumpScreenInfo01
  * @tc.desc: DumpScreenInfo
@@ -505,6 +528,81 @@ HWTEST_F(DisplayDumperTest, ShowIllegalArgsInfo, Function | SmallTest | Level1)
     displayDumper->ShowIllegalArgsInfo(dumpInfo, errCode);
 
     EXPECT_NE(displayDumper, nullptr);
+}
+
+HWTEST_F(DisplayDumperTest, DumpSpecifiedScreenInfo, Function | SmallTest | Level1)
+{
+    sptr<DisplayDumper> displayDumper;
+    std::string name = "testDisplay";
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    sptr<AbstractScreen> absScreen = new AbstractScreen(DisplayManagerService::GetInstance().abstractScreenController_,
+        name, 0, 0);
+    displayDumper = new DisplayDumper(DisplayManagerService::GetInstance().abstractDisplayController_,
+        DisplayManagerService::GetInstance().abstractScreenController_,
+        DisplayManagerService::GetInstance().mutex_);
+    std::string dumpInfo;
+    ScreenId dmsId = 1;
+    info->width_ = 100;
+    info->height_ = 200;
+    absScreen->isScreenGroup_ = true;
+    absScreen->activeIdx_ = 0;
+    absScreen->modes_.clear();
+    absScreen->modes_ = { { info } };
+    absScreen->groupDmsId_ = SCREEN_ID_INVALID;
+
+    displayDumper->abstractScreenController_->dmsScreenMap_.insert(std::make_pair(dmsId, absScreen));
+    DMError ret = displayDumper->DumpSpecifiedScreenInfo(dmsId, dumpInfo);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+HWTEST_F(DisplayDumperTest, DumpAllDisplayInfo, Function | SmallTest | Level1)
+{
+    sptr<DisplayDumper> displayDumper;
+    std::string name = "testDisplay";
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    sptr<AbstractScreen> absScreen = new AbstractScreen(DisplayManagerService::GetInstance().abstractScreenController_,
+        name, 0, 0);
+    displayDumper = new DisplayDumper(DisplayManagerService::GetInstance().abstractDisplayController_,
+        DisplayManagerService::GetInstance().abstractScreenController_,
+        DisplayManagerService::GetInstance().mutex_);
+    std::string dumpInfo;
+    ScreenId dmsId = 1;
+    info->width_ = 100;
+    info->height_ = 200;
+    absScreen->isScreenGroup_ = true;
+    absScreen->activeIdx_ = 0;
+    absScreen->modes_.clear();
+    absScreen->modes_ = { { info } };
+    absScreen->groupDmsId_ = SCREEN_ID_INVALID;
+
+    displayDumper->abstractScreenController_->dmsScreenMap_.insert(std::make_pair(dmsId, absScreen));
+    DMError ret = displayDumper->DumpAllDisplayInfo(dumpInfo);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+HWTEST_F(DisplayDumperTest, DumpSpecifiedDisplayInfo, Function | SmallTest | Level1)
+{
+    sptr<DisplayDumper> displayDumper;
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    std::string name = "testDisplay";
+    sptr<AbstractScreen> absScreen = new AbstractScreen(DisplayManagerService::GetInstance().abstractScreenController_,
+        name, 0, 0);
+    displayDumper = new DisplayDumper(DisplayManagerService::GetInstance().abstractDisplayController_,
+        DisplayManagerService::GetInstance().abstractScreenController_,
+        DisplayManagerService::GetInstance().mutex_);
+    std::string dumpInfo;
+    ScreenId dmsId = 1;
+    info->width_ = 100;
+    info->height_ = 200;
+    absScreen->isScreenGroup_ = true;
+    absScreen->activeIdx_ = 0;
+    absScreen->modes_.clear();
+    absScreen->modes_ = { { info } };
+    absScreen->groupDmsId_ = SCREEN_ID_INVALID;
+
+    displayDumper->abstractScreenController_->dmsScreenMap_.insert(std::make_pair(dmsId, absScreen));
+    DMError ret = displayDumper->DumpSpecifiedDisplayInfo(dmsId, dumpInfo);
+    EXPECT_EQ(ret, DMError::DM_OK);
 }
 }
 }

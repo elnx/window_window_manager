@@ -158,6 +158,18 @@ HWTEST_F(DisplayManagerServiceTest, DisplayChange, Function | SmallTest | Level3
     dms_->NotifyScreenshot(0);
 }
 
+HWTEST_F(DisplayManagerServiceTest, DisplayChange01, Function | SmallTest | Level3)
+{
+    std::map<DisplayId, sptr<DisplayInfo>> displayInfoMap;
+    sptr<DisplayInfo> displayInfo = new DisplayInfo();
+
+    sptr<DisplayChangeListenerTest> displayChangeListener = new DisplayChangeListenerTest();
+    ASSERT_NE(nullptr, displayChangeListener);
+    dms_->RegisterDisplayChangeListener(displayChangeListener);
+    dms_->NotifyDisplayStateChange(0, nullptr, displayInfoMap, DisplayStateChangeType::SIZE_CHANGE);
+    dms_->NotifyScreenshot(0);
+}
+
 /**
  * @tc.name: HasPrivateWindow
  * @tc.desc: DMS has private window
@@ -174,6 +186,23 @@ HWTEST_F(DisplayManagerServiceTest, HasPrivateWindow, Function | SmallTest | Lev
 
     dms_->RegisterWindowInfoQueriedListener(nullptr);
     ASSERT_EQ(DMError::DM_ERROR_NULLPTR, dms_->HasPrivateWindow(1, hasPrivateWindow));
+}
+
+HWTEST_F(DisplayManagerServiceTest, HasPrivateWindow01, Function | SmallTest | Level3)
+{
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    std::string name = "AbstractScreenController";
+    sptr<AbstractScreen> absScreen = new AbstractScreen(dms_->abstractScreenController_, name, 0, 0);
+    sptr<AbstractDisplay> absDisplay = new AbstractDisplay(0, info, absScreen);
+
+    dms_->abstractDisplayController_->abstractDisplayMap_.clear();
+    dms_->abstractDisplayController_->abstractDisplayMap_ = {
+        {1, absDisplay}
+    };
+
+    sptr<IWindowInfoQueriedListener> iWindowInfoQueriedListener = nullptr;
+    dms_->RegisterWindowInfoQueriedListener(iWindowInfoQueriedListener);
+    EXPECT_EQ(nullptr, iWindowInfoQueriedListener);
 }
 
 /**
@@ -224,6 +253,19 @@ HWTEST_F(DisplayManagerServiceTest, GetDisplayInfo, Function | SmallTest | Level
     dms_->abstractDisplayController_->abstractDisplayMap_.clear();
 }
 
+HWTEST_F(DisplayManagerServiceTest, GetDisplayInfo01, Function | SmallTest | Level2)
+{
+    // build abstractDisplayController_ env
+    sptr<AbstractScreenGroup> screenGroup = new AbstractScreenGroup(
+        dms_->abstractScreenController_, 0, 0, "AbstractScreenController", ScreenCombination::SCREEN_ALONE);
+    dms_->abstractDisplayController_->abstractDisplayMap_.clear();
+    dms_->abstractScreenController_->dmsScreenGroupMap_.clear();
+    dms_->abstractScreenController_->dmsScreenGroupMap_= {
+        {0, screenGroup}
+    };
+    ASSERT_NE(nullptr, dms_->GetScreenGroupInfoById(0));
+}
+
 /**
  * @tc.name: VirtualScreen
  * @tc.desc: DMS virtual screen
@@ -242,6 +284,34 @@ HWTEST_F(DisplayManagerServiceTest, VirtualScreen, Function | SmallTest | Level3
 
     DMError result = dms_->DestroyVirtualScreen(10086);
     EXPECT_EQ(result, DMError::DM_ERROR_INVALID_CALLING);
+}
+
+HWTEST_F(DisplayManagerServiceTest, CreateVirtualScreen, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    sptr<IRemoteObject> displayManagerAgent = nullptr;
+    ASSERT_EQ(-1, dms_->CreateVirtualScreen(option, displayManagerAgent));
+}
+
+HWTEST_F(DisplayManagerServiceTest, DestroyVirtualScreen, Function | SmallTest | Level3)
+{
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    sptr<AbstractScreen> absScreen = new AbstractScreen(
+        dms_->abstractScreenController_, "AbstractScreenController", 0, 0);
+    sptr<AbstractDisplay> absDisplay = new AbstractDisplay(0, info, absScreen);
+
+    dms_->abstractDisplayController_->abstractDisplayMap_.clear();
+    dms_->abstractDisplayController_->abstractDisplayMap_ = {
+        {1, absDisplay}
+    };
+    const std::string defaultName_ = "DestroyVirtualScreen";
+    VirtualScreenOption option = {defaultName_, 480, 320, 2.0, nullptr, 0};
+    sptr<IRemoteObject> displayManagerAgent = nullptr;
+    ScreenId screenId = dms_->CreateVirtualScreen(option, displayManagerAgent);
+    ASSERT_NE(-1, screenId);
+
+    DMError ret = dms_->DestroyVirtualScreen(1);
+    ASSERT_EQ(DMError::DM_OK, ret);
 }
 
 /**
@@ -309,6 +379,18 @@ HWTEST_F(DisplayManagerServiceTest, RegisterDisplayManagerAgent, Function | Smal
     ASSERT_EQ(DMError::DM_ERROR_NULLPTR, dms_->UnregisterDisplayManagerAgent(nullptr, type));
 }
 
+HWTEST_F(DisplayManagerServiceTest, RegisterDisplayManagerAgent01, Function | SmallTest | Level3)
+{
+    DisplayManagerAgentType type = DisplayManagerAgentType::DISPLAY_STATE_LISTENER;
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent, nullptr);
+    ASSERT_EQ(DMError::DM_ERROR_NULLPTR, dms_->RegisterDisplayManagerAgent(nullptr, type));
+    ASSERT_EQ(DMError::DM_ERROR_NULLPTR, dms_->UnregisterDisplayManagerAgent(nullptr, type));
+
+    ASSERT_EQ(DMError::DM_OK, dms_->RegisterDisplayManagerAgent(displayManagerAgent, type));
+    ASSERT_EQ(DMError::DM_OK, dms_->UnregisterDisplayManagerAgent(displayManagerAgent, type));
+}
+
 /**
  * @tc.name: ScreenPower
  * @tc.desc: DMS screen power
@@ -349,6 +431,23 @@ HWTEST_F(DisplayManagerServiceTest, RsDisplayNode, Function | SmallTest | Level3
     dms_->UpdateRSTree(0, 0, surfaceNode, true, false);
 }
 
+HWTEST_F(DisplayManagerServiceTest, UpdateRSTree, Function | SmallTest | Level3)
+{
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    DisplayId displayId = 1;
+    std::string name = "AbstractScreenController";
+    
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    sptr<AbstractScreen> absScreen = new AbstractScreen(dms_->abstractScreenController_, name, 0, 0);
+    sptr<AbstractDisplay> absDisplay = new AbstractDisplay(0, info, absScreen);
+
+    dms_->abstractDisplayController_->abstractDisplayMap_.clear();
+    dms_->abstractDisplayController_->abstractDisplayMap_ = {
+        {displayId, absDisplay}
+    };
+    dms_->UpdateRSTree(displayId, displayId, surfaceNode, true, false);
+}
 /**
  * @tc.name: MirrorAndExpand
  * @tc.desc: DMS mirror
@@ -587,6 +686,24 @@ HWTEST_F(DisplayManagerServiceTest, GetDisplaySnapshot, Function | SmallTest | L
     ASSERT_EQ(nullptr, ret);
 }
 
+HWTEST_F(DisplayManagerServiceTest, GetDisplaySnapshot01, Function | SmallTest | Level3)
+{
+    DisplayId displayId = 1;
+    DmErrorCode* errorCode = nullptr;
+    std::string name = "AbstractScreenController";
+    sptr<SupportedScreenModes> info = new SupportedScreenModes();
+    sptr<AbstractScreen> absScreen = new AbstractScreen(dms_->abstractScreenController_, name, 0, 0);
+    sptr<AbstractDisplay> absDisplay = new AbstractDisplay(0, info, absScreen);
+
+    dms_->abstractDisplayController_->abstractDisplayMap_.clear();
+    dms_->abstractDisplayController_->abstractDisplayMap_ = {
+        {displayId, absDisplay}
+    };
+
+    auto ret = dms_->GetDisplaySnapshot(displayId, errorCode);
+    ASSERT_NE(nullptr, ret);
+}
+
 /**
  * @tc.name: AddSurfaceNodeToDisplay
  * @tc.desc: DMS AddSurfaceNodeToDisplay
@@ -652,6 +769,29 @@ HWTEST_F(DisplayManagerServiceTest, StopExpand, Function | SmallTest | Level3)
     std::vector<ScreenId> expandScreenIds{0, 1, 2, 3, 4, 5};
     auto ret = dms_->StopExpand(expandScreenIds);
     ASSERT_EQ(ret, DMError::DM_OK);
+}
+
+HWTEST_F(DisplayManagerServiceTest, InitAndOnStart, Function | SmallTest | Level3)
+{
+    dms_->OnStart();
+    auto ret = dms_->Init();
+    ASSERT_EQ(ret, true);
+    dms_->OnStart();
+}
+
+HWTEST_F(DisplayManagerServiceTest, SetSpecifiedScreenPower, Function | SmallTest | Level3)
+{
+    ScreenId screenId = 0;
+    ScreenPowerState powerState = ScreenPowerState::POWER_ON;
+    PowerStateChangeReason powerChangeState = PowerStateChangeReason::STATE_CHANGE_REASON_TIMEOUT;
+    auto ret = dms_->SetSpecifiedScreenPower(screenId, powerState, powerChangeState);
+    ASSERT_EQ(ret, false);
+}
+
+HWTEST_F(DisplayManagerServiceTest, GetAllDisplayPhysicalResolution, Function | SmallTest | Level3)
+{
+    std::vector<DisplayPhysicalResolution> physicalResolution = dms_->GetAllDisplayPhysicalResolution();
+    ASSERT_EQ(physicalResolution.empty(), true);
 }
 }
 } // namespace Rosen

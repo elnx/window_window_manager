@@ -96,6 +96,22 @@ HWTEST_F(DisplayManagerAgentControllerTest, OnScreenConnect, Function | SmallTes
         GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER).size();
     ASSERT_EQ(result, 1);
 }
+
+HWTEST_F(DisplayManagerAgentControllerTest, OnScreenDisconnect, Function | SmallTest | Level3)
+{
+    DisplayManagerAgentController displayManagerAgentController;
+    sptr<ScreenInfo> screenInfo = nullptr;
+    screenInfo = new ScreenInfo();
+    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+    ScreenId screenId = 1;
+    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+    setIDisplay.insert(idma_);
+    displayManagerAgentController.dmAgentContainer_.agentMap_.insert(
+        {DisplayManagerAgentType::SCREEN_EVENT_LISTENER, setIDisplay});
+    displayManagerAgentController.OnScreenConnect(screenInfo);
+
+    displayManagerAgentController.OnScreenDisconnect(screenId);
+}
 /**
  * @tc.name: OnScreenChange
  * @tc.desc: OnScreenChange test
@@ -314,6 +330,51 @@ HWTEST_F(DisplayManagerAgentControllerTest, NotifyDisplayModeChanged, Function |
     int result = displayManagerAgentController.dmAgentContainer_.
         GetAgentsByType(DisplayManagerAgentType::SCREEN_EVENT_LISTENER).size();
     ASSERT_EQ(result, 0);
+}
+
+HWTEST_F(DisplayManagerAgentControllerTest, RegisterDisplayManagerAgent, Function | SmallTest | Level3)
+{
+    sptr<IDisplayManagerAgent> displayMangerAgent = nullptr;
+    DisplayManagerAgentType type = DisplayManagerAgentType::SCREEN_EVENT_LISTENER;
+    DisplayManagerAgentController displayManagerAgentController;
+    DMError ret;
+    ret = displayManagerAgentController.RegisterDisplayManagerAgent(displayMangerAgent, type);
+    ASSERT_EQ(ret, static_cast<DMError>(false));
+}
+
+HWTEST_F(DisplayManagerAgentControllerTest, UnregisterDisplayManagerAgent, Function | SmallTest | Level3)
+{
+    sptr<IDisplayManagerAgent> displayMangerAgent = nullptr;
+    DisplayManagerAgentType type = DisplayManagerAgentType::SCREEN_EVENT_LISTENER;
+    DisplayManagerAgentController displayManagerAgentController;
+    DMError ret;
+    ret = displayManagerAgentController.UnregisterDisplayManagerAgent(displayMangerAgent, type);
+    ASSERT_EQ(ret, static_cast<DMError>(false));
+}
+
+HWTEST_F(DisplayManagerAgentControllerTest, NotifyDisplayPowerEvent, Function | SmallTest | Level3)
+{
+    bool ret;
+    DisplayManagerAgentController displayManagerAgentController;
+    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+    setIDisplay.insert(idma_);
+    displayManagerAgentController.dmAgentContainer_.agentMap_.insert(
+        {DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER, setIDisplay});
+    ret = displayManagerAgentController.NotifyDisplayPowerEvent(DisplayPowerEvent::WAKE_UP, EventStatus::BEGIN);
+    ASSERT_EQ(ret, true);
+}
+
+HWTEST_F(DisplayManagerAgentControllerTest, NotifyDisplayChangeInfoChanged, Function | SmallTest | Level3)
+{
+    sptr<DisplayChangeInfo> info = new DisplayChangeInfo();
+    DisplayManagerAgentController displayManagerAgentController;
+    sptr<IDisplayManagerAgent> idma_ = new DisplayManagerAgentDefault();
+    std::set<sptr<IDisplayManagerAgent>> setIDisplay;
+    setIDisplay.insert(idma_);
+    displayManagerAgentController.dmAgentContainer_.agentMap_.insert(
+        {DisplayManagerAgentType::DISPLAY_UPDATE_LISTENER, setIDisplay});
+    displayManagerAgentController.NotifyDisplayChangeInfoChanged(info);
 }
 }
 } // namespace Rosen
