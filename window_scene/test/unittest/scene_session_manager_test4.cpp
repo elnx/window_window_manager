@@ -427,7 +427,7 @@ HWTEST_F(SceneSessionManagerTest4, IsVectorSame, Function | SmallTest | Level3)
     lastInfo.clear();
 }
 
-/** 
+/**
  * @tc.name: IsVectorSame01
  * @tc.desc: IsVectorSame
  * @tc.type: FUNC
