@@ -182,6 +182,26 @@ int32_t CJWindowStageImpl::SetShowOnLockScreen(bool showOnLockScreen)
     return static_cast<int32_t>(ret);
 }
 
+int32_t CJWindowStageImpl::SetDefaultDensityEnabled(bool enabled)
+{
+    auto weakScene = windowScene_.lock();
+    if (weakScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "[WindowStage] WindowScene is null or window is null");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    auto window = weakScene->GetMainWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_DIALOG, "[WindowStage] Window is null");
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    WmErrorCode ret =  WM_JS_TO_ERROR_CODE_MAP.at(window->SetDefaultDensityEnabled(enabled));
+    TLOGI(WmsLogTag::WMS_HIERARCHY,
+        "[WindowStage] Window [%{public}u, %{public}s] SetDefaultDensityEnabled %{public}u, ret = %{public}u",
+        window->GetWindowId(), window->GetWindowName().c_str(), enabled, ret);
+    return static_cast<int32_t>(ret);
+}
+
 std::shared_ptr<CJWindowStageImpl> CJWindowStageImpl::CreateCJWindowStage(
     std::shared_ptr<WindowScene> windowScene)
 {
