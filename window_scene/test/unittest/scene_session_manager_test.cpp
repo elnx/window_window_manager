@@ -291,7 +291,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionInfos01, Function | SmallTest | Leve
     EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PERMISSION);
 }
 
-/** 
+/**
  * @tc.name: GetSessionInfos02
  * @tc.desc: SceneSesionManager02 get session infos
  * @tc.type: FUNC
