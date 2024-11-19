@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "screen_session.h"
 #include <gtest/gtest.h>
 #include "screen_session_manager/include/screen_session_manager.h"
@@ -35,6 +36,8 @@ public:
     void OnScreenRotationLockedChange(bool isLocked, ScreenId screenId) override {}
     void OnScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId) override {}
     void OnHoverStatusChange(int32_t hoverStatus, ScreenId screenId) override {}
+    void OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) override {}
+    void OnSuperFoldStatusChange(ScreenId screenId, SuperFoldStatus superFoldStatus) override {}
 };
 class ScreenSessionTest : public testing::Test {
   public:
@@ -381,6 +384,47 @@ HWTEST_F(ScreenSessionTest, GetVirtualScreenFlag, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: SetPhysicalRotation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetPhysicalRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "SetPhysicalRotation start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    int rotation = 0;
+    FoldStatus foldStatus = FoldStatus::UNKNOWN;
+    screenSession->SetPhysicalRotation(rotation, foldStatus);
+    GTEST_LOG_(INFO) << "SetPhysicalRotation end";
+}
+
+/**
+ * @tc.name: SetScreenComponentRotation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetScreenComponentRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "SetScreenComponentRotation start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    int rotation = 0;
+    screenSession->SetScreenComponentRotation(rotation);
+    GTEST_LOG_(INFO) << "SetScreenComponentRotation end";
+}
+
+/**
  * @tc.name: UpdateToInputManager
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -456,6 +500,35 @@ HWTEST_F(ScreenSessionTest, ReportNotifyModeChange, Function | SmallTest | Level
 }
 
 /**
+ * @tc.name: SuperFoldStatusChange
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SuperFoldStatusChange, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "SuperFoldStatusChange start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    ScreenId screenId = 0;
+    SuperFoldStatus superFoldStatus = SuperFoldStatus::UNKNOWN;
+    screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
+    superFoldStatus = SuperFoldStatus::EXPANDED;
+    screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
+    superFoldStatus = SuperFoldStatus::FOLDED;
+    screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
+    superFoldStatus = SuperFoldStatus::KEYBOARD;
+    screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
+    superFoldStatus = SuperFoldStatus::HALF_FOLDED;
+    screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
+    GTEST_LOG_(INFO) << "SuperFoldStatusChange end";
+}
+
+/**
  * @tc.name: UpdateRotationAfterBoot01
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -493,6 +566,25 @@ HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot02, Function | SmallTest | Le
     bool foldToExpand = false;
     screenSession->UpdateRotationAfterBoot(foldToExpand);
     GTEST_LOG_(INFO) << "UpdateRotationAfterBoot end";
+}
+
+/**
+ * @tc.name: UpdateValidRotationToScb
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateValidRotationToScb, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "UpdateValidRotationToScb start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    screenSession->UpdateValidRotationToScb();
+    GTEST_LOG_(INFO) << "UpdateValidRotationToScb end";
 }
 
 /**
@@ -1593,6 +1685,7 @@ HWTEST_F(ScreenSessionTest, SetUpdateToInputManagerCallback, Function | SmallTes
 
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetUpdateToInputManagerCallbackend";
 }
+
 /**
  * @tc.name: SetScreenRotationLocked
  * @tc.desc: normal function
@@ -2192,7 +2285,7 @@ HWTEST_F(ScreenSessionTest, PowerStatusChange, Function | SmallTest | Level2)
  * @tc.name: SetScreenScale
  * @tc.desc: SetScreenScale test
  * @tc.type: FUNC
-*/
+ */
 HWTEST_F(ScreenSessionTest, SetScreenScale, Function | SmallTest | Level2)
 {
     ScreenSession session;
@@ -2259,6 +2352,21 @@ HWTEST_F(ScreenSessionTest, HandleHoverStatusChange01, Function | SmallTest | Le
     session->RegisterScreenChangeListener(screenChangeListener);
     int32_t hoverStatus = 0;
     session->HandleHoverStatusChange(hoverStatus);
+}
+
+/**
+ * @tc.name: ScreenCaptureNotify
+ * @tc.desc: ScreenCaptureNotify test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ScreenCaptureNotify, Function | SmallTest | Level2)
+{
+    sptr<ScreenSession> session = new ScreenSession();
+    ASSERT_NE(session, nullptr);
+    ScreenId screenId = 0;
+    int32_t uid = 0;
+    std::string clientName = "test";
+    session->ScreenCaptureNotify(screenId, uid, clientName);
 }
 } // namespace
 } // namespace Rosen

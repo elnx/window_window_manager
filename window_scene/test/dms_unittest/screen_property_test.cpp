@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "screen_property.h"
 #include <gtest/gtest.h>
 
@@ -257,6 +258,72 @@ HWTEST_F(ScreenPropertyTest, GetRotation, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: SetPhysicalRotation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetPhysicalRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetPhysicalRotation start";
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    float rotation = 2.0f;
+    property->SetPhysicalRotation(rotation);
+    ASSERT_EQ(property->physicalRotation_, rotation);
+    delete property;
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetPhysicalRotation end";
+}
+
+/**
+ * @tc.name: GetPhysicalRotation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, GetPhysicalRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: GetPhysicalRotation start";
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    float rotation = property->GetPhysicalRotation();
+    ASSERT_EQ(property->physicalRotation_, rotation);
+    delete property;
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: GetPhysicalRotation end";
+}
+
+/**
+ * @tc.name: SetScreenComponentRotation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetScreenComponentRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetScreenComponentRotation start";
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    float rotation = 2.0f;
+    property->SetScreenComponentRotation(rotation);
+    ASSERT_EQ(property->screenComponentRotation_, rotation);
+    delete property;
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: SetScreenComponentRotation end";
+}
+
+/**
+ * @tc.name: GetScreenComponentRotation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, GetScreenComponentRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: GetScreenComponentRotation start";
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    float rotation = property->GetScreenComponentRotation();
+    ASSERT_EQ(property->screenComponentRotation_, rotation);
+    delete property;
+    GTEST_LOG_(INFO) << "ScreenPropertyTest: GetScreenComponentRotation end";
+}
+
+/**
  * @tc.name: GetBounds
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -387,6 +454,92 @@ HWTEST_F(ScreenPropertyTest, SetDensityInCurResolution, Function | SmallTest | L
     ASSERT_EQ(property->densityInCurResolution_, densityInCurResolution);
     delete property;
     GTEST_LOG_(INFO) << "ScreenPropertyTest: SetDensityInCurResolution end";
+}
+
+/**
+ * @tc.name: GetPropertyChangeReason
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, GetPropertyChangeReason, Function | SmallTest | Level2)
+{
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    std::string propertyChangeReason = "a";
+    std::string propertyChangeReason_copy = property->GetPropertyChangeReason();
+    property->SetPropertyChangeReason(propertyChangeReason);
+    ASSERT_EQ(propertyChangeReason, property->GetPropertyChangeReason());
+    property->SetPropertyChangeReason(propertyChangeReason_copy);
+}
+
+/**
+ * @tc.name: CalcDefaultDisplayOrientation
+ * @tc.desc: bounds_.rect_.width_ > bounds_.rect_.height_
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, CalcDefaultDisplayOrientation, Function | SmallTest | Level2)
+{
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    RRect bounds_temp = property->GetBounds();
+    RRect bounds;
+    bounds.rect_.width_ = 2772;
+    bounds.rect_.height_ = 1344;
+    property->SetBounds(bounds);
+    property->CalcDefaultDisplayOrientation();
+    ASSERT_EQ(DisplayOrientation::LANDSCAPE, property->GetDisplayOrientation());
+    property->SetBounds(bounds_temp);
+}
+
+/**
+ * @tc.name: SetStartX
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetStartX, Function | SmallTest | Level2)
+{
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    uint32_t ret = 100;
+    uint32_t ret_copy = property->GetStartX();
+    property->SetStartX(ret);
+    ASSERT_EQ(ret, property->GetStartX());
+    property->SetStartX(ret_copy);
+}
+
+/**
+ * @tc.name: SetStartY
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetStartY, Function | SmallTest | Level2)
+{
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    uint32_t ret = 100;
+    uint32_t ret_copy = property->GetStartY();
+    property->SetStartY(ret);
+    ASSERT_EQ(ret, property->GetStartY());
+    property->SetStartY(ret_copy);
+}
+
+/**
+ * @tc.name: SetStartPosition
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenPropertyTest, SetStartPosition, Function | SmallTest | Level2)
+{
+    ScreenProperty* property = new(std::nothrow) ScreenProperty();
+    ASSERT_NE(property, nullptr);
+    uint32_t ret_x = 100;
+    uint32_t ret_y = 200;
+    uint32_t retx_copy = property->GetStartX();
+    uint32_t rety_copy = property->GetStartY();
+    property->SetStartPosition(ret_x, ret_y);
+    ASSERT_EQ(100, property->GetStartX());
+    ASSERT_EQ(200, property->GetStartY());
+    property->SetStartPosition(retx_copy, rety_copy);
 }
 } // namespace
 } // namespace Rosen

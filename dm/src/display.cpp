@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "display.h"
 
 #include <cstdint>
@@ -38,7 +39,21 @@ public:
     }
     ~Impl() = default;
     DEFINE_VAR_FUNC_GET_SET(std::string, Name, name);
-    DEFINE_VAR_FUNC_GET_SET_WITH_LOCK(sptr<DisplayInfo>, DisplayInfo, displayInfo);
+    sptr<DisplayInfo> GetDisplayInfo()
+    {
+        std::lock_guard<std::mutex> lock(displayInfoMutex_);
+        return displayInfo_;
+    }
+
+    void SetDisplayInfo(sptr<DisplayInfo> value)
+    {
+        std::lock_guard<std::mutex> lock(displayInfoMutex_);
+        displayInfo_ = value;
+    }
+
+private:
+    sptr<DisplayInfo> displayInfo_;
+    std::mutex displayInfoMutex_;
 };
 
 Display::Display(const std::string& name, sptr<DisplayInfo> info)

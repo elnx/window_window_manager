@@ -16,7 +16,6 @@
 #include "session/host/include/scb_system_session.h"
 
 #include <hisysevent.h>
-#include "key_event.h"
 #include "pointer_event.h"
 #include <ui/rs_surface_node.h>
 #include "window_manager_hilog.h"
@@ -77,11 +76,6 @@ WSError SCBSystemSession::NotifyClientToUpdateRect(const std::string& updateReas
         if (session->GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
             session->keyboardPanelRectUpdateCallback_ && session->isKeyboardPanelEnabled_) {
             session->keyboardPanelRectUpdateCallback_();
-        }
-        // clear after use
-        if (session->reason_ != SizeChangeReason::DRAG) {
-            session->reason_ = SizeChangeReason::UNDEFINED;
-            session->dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
         }
         return ret;
     };

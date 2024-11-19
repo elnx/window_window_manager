@@ -22,6 +22,10 @@
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "window_manager_hilog.h"
 
+#ifdef POWER_MANAGER_ENABLE
+#include <power_mgr_client.h>
+#endif
+
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "SensorFoldStateManager"};
@@ -44,15 +48,16 @@ void SensorFoldStateManager::HandleSensorChange(FoldStatus nextState, float angl
         WLOGFW("fold state is UNKNOWN");
         return;
     }
-    if (mState_ == nextState && !IsTentMode()) {
-        WLOGFI("fold state doesn't change, foldState = %{public}d.", mState_);
+    if (mState_ == nextState) {
+        WLOGFD("fold state doesn't change, foldState = %{public}d.", mState_);
         return;
     }
     WLOGFI("current state: %{public}d, next state: %{public}d.", mState_, nextState);
     ReportNotifyFoldStatusChange(static_cast<int32_t>(mState_), static_cast<int32_t>(nextState), angle);
+    PowerMgr::PowerMgrClient::GetInstance().RefreshActivity();
 
     NotifyReportFoldStatusToScb(mState_, nextState, angle);
-    
+
     mState_ = nextState;
     if (foldScreenPolicy != nullptr) {
         foldScreenPolicy->SetFoldStatus(mState_);
