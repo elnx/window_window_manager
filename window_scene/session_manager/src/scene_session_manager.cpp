@@ -3965,18 +3965,19 @@ void SceneSessionManager::HandleTurnScreenOn(const sptr<SceneSession>& sceneSess
 void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSession, bool requireLock)
 {
 #ifdef POWER_MANAGER_ENABLE
-    auto curScreenId = sceneSession->GetSessionInfo().screenId_;
-    auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(curScreenId);
-    TLOGI("DRF_WU [screenId, displayId, SourceMode]: %{public}" PRIu64 ", %{public}" PRIu64 ", %{public}d", curScreenId,
-        sceneSession->GetSessionProperty()->GetDisplayId(), screenSession->GetSourceMode());
-    if (screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_UNIQUE) {
-        return
-    }
     wptr<SceneSession> weakSceneSession(sceneSession);
     auto task = [this, weakSceneSession, requireLock]() {
         auto sceneSession = weakSceneSession.promote();
         if (sceneSession == nullptr) {
             WLOGFE("session is invalid");
+            return;
+        }
+        auto curScreenId = sceneSession->GetSessionInfo().screenId_;
+        auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(curScreenId);
+        TLOGI(WmsLogTag::DEFAULT,
+              "DRF_WU [screenId, displayId, SourceMode]: %{public}" PRIu64 ", %{public}" PRIu64 ", %{public}d",
+              curScreenId, sceneSession->GetSessionProperty()->GetDisplayId(), screenSession->GetSourceMode());
+        if (screenSession->GetSourceMode() == ScreenSourceMode::SCREEN_UNIQUE) {
             return;
         }
         if (requireLock && sceneSession->keepScreenLock_ == nullptr) {
@@ -9401,7 +9402,8 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
     NotifySessionUpdate(sceneSession->GetSessionInfo(), ActionType::MOVE_DISPLAY, fromScreenId);
     sceneSession->NotifyDisplayMove(fromScreenId, screenId);
     sceneSession->UpdateDensity();
-    TLOGI("DRF_WU Session move to display %{public}" PRIu64 " from %{public}" PRIu64, screenId, fromScreenId);
+    TLOGI(WmsLogTag::DEFAULT, "DRF_WU Session move to display %{public}" PRIu64 " from %{public}" PRIu64,
+        screenId, fromScreenId);
     HandleKeepScreenOn(sceneSession, sceneSession->IsKeepScreenOn());
     return WSError::WS_OK;
 }
