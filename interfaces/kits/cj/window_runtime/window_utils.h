@@ -21,6 +21,7 @@
 #include <map>
 #include <string>
 #include "wm_common.h"
+#include <iomanip>
 
 #define FFI_EXPORT __attribute__((visibility("default")))
 
@@ -32,7 +33,14 @@ struct SystemBarPropertyFlag {
         backgroundColorFlag(false), contentColorFlag(false) {}
 };
 
+enum class SpecificSystemBar : uint32_t{
+    STATUS = 0,
+    NAVIGATION = 1,
+    NAVIGATION_INDICATOR = 2
+};
+
 constexpr int32_t RGB_LENGTH = 6;
+constexpr int32_t RGBA_LENGTH = 8;
 
 extern "C" {
 struct RetStruct {
@@ -79,6 +87,12 @@ struct CJBarProperties {
     const char* navigationBarColor;
     bool isNavigationBarLightIcon;
     const char* navigationBarContentColor;
+};
+
+struct CSubWindowOptions{
+    std::string title;
+    bool decorEnabled;
+    bool isModal;
 };
 }
 
