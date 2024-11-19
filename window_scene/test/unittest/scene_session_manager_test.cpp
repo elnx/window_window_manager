@@ -176,7 +176,7 @@ HWTEST_F(SceneSessionManagerTest, GerPrivacyBundleListTwoWindow, Function | Smal
     ssm_->GetSceneSessionPrivacyModeBundles(1, privacyBundleList);
     EXPECT_EQ(privacyBundleList.size(), 1);
 }
- 
+
 /**
  * @tc.name: SetWindowFlags01
  * @tc.desc: SceneSesionManager01 set window flags
@@ -230,6 +230,7 @@ HWTEST_F(SceneSessionManagerTest, SetWindowFlags03, Function | SmallTest | Level
     WSError result03 = ssm_->SetWindowFlags(sceneSession, property);
     ASSERT_EQ(result03, WSError::WS_OK);
 }
+
 /**
  * @tc.name: NotifyWaterMarkFlagChangedResult
  * @tc.desc: SceneSesionManager notify water mark flag changed result
@@ -309,6 +310,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionInfos02, Function | SmallTest | Leve
     int result01 = ssm_->GetRemoteSessionInfo(deviceId, persistentId, sessionInfo);
     ASSERT_NE(result01, ERR_OK);
 }
+
 /**
  * @tc.name: GetMainWindowStatesByPid
  * @tc.desc: SceneSesionManager get main window states
@@ -359,6 +361,7 @@ HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId01, Function | SmallTest | Le
     std::string result(ssm_->AnonymizeDeviceId(deviceId));
     EXPECT_EQ(result, EMPTY_DEVICE_ID);
 }
+
 /**
  * @tc.name: AnonymizeDeviceId02
  * @tc.desc: SceneSesionManager02 anonymize deviceId
@@ -371,6 +374,7 @@ HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId02, Function | SmallTest | Le
     std::string result01 = "100964******";
     ASSERT_EQ(ssm_->AnonymizeDeviceId(deviceId), result01);
 }
+
 /**
  * @tc.name: TerminateSessionNew01
  * @tc.desc: SceneSesionManager01 terminate session new
@@ -383,6 +387,7 @@ HWTEST_F(SceneSessionManagerTest, TerminateSessionNew01, Function | SmallTest | 
     WSError result01 = ssm_->TerminateSessionNew(info, needStartCaller);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, result01);
 }
+
 /**
  * @tc.name: TerminateSessionNew02
  * @tc.desc: SceneSesionManager02 terminate session new
@@ -395,6 +400,7 @@ HWTEST_F(SceneSessionManagerTest, TerminateSessionNew, Function | SmallTest | Le
     WSError result02 = ssm_->TerminateSessionNew(info, needStartCaller);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, result02);
 }
+
 /**
  * @tc.name: RegisterSessionListener01
  * @tc.desc: SceneSesionManager register session listener
@@ -422,6 +428,7 @@ HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags01, Funct
     sptr<SceneSession> sceneSession = ssm_->RequestSceneSession(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
 }
+
 /**
  * @tc.name: ClearDisplayStatusBarTemporarilyFlags02
  * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags02
@@ -437,6 +444,7 @@ HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags02, Funct
     sceneSession->SetIsDisplayStatusBarTemporarily(true);
     ASSERT_EQ(true, sceneSession->GetIsDisplayStatusBarTemporarily());
 }
+
 /**
  * @tc.name: ClearDisplayStatusBarTemporarilyFlags03
  * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags03
@@ -453,6 +461,7 @@ HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags03, Funct
     ssm_->ClearDisplayStatusBarTemporarilyFlags();
     ASSERT_EQ(true, sceneSession->GetIsDisplayStatusBarTemporarily());
 }
+
 /**
  * @tc.name: RequestSceneSessionByCall01
  * @tc.desc: SceneSesionManager request scene session by call
@@ -464,6 +473,7 @@ HWTEST_F(SceneSessionManagerTest, RequestSceneSessionByCall01, Function | SmallT
     WSError result01 = ssm_->RequestSceneSessionByCall(nullptr);
     EXPECT_EQ(result01, WSError::WS_OK);
 }
+
 /**
  * @tc.name: RequestSceneSessionByCall02
  * @tc.desc: SceneSesionManager request scene session by call
@@ -478,6 +488,7 @@ HWTEST_F(SceneSessionManagerTest, RequestSceneSessionByCall02, Function | SmallT
     WSError result02 = ssm_->RequestSceneSessionByCall(sceneSession);
     ASSERT_EQ(result02, WSError::WS_OK);
 }
+
 /**
  * @tc.name: StartAbilityBySpecified
  * @tc.desc: SceneSesionManager start ability by specified
@@ -558,6 +569,7 @@ HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken03, Function | SmallTes
     WSError result03 = ssm_->BindDialogSessionTarget(persistentId, targetToken);
     EXPECT_EQ(result03, WSError::WS_ERROR_INVALID_PARAM);
 }
+
 /**
  * @tc.name: UpdateParentSessionForDialog001
  * @tc.desc: SceneSesionManager update parent session for dialog
