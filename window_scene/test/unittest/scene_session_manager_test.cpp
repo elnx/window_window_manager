@@ -299,7 +299,6 @@ HWTEST_F(SceneSessionManagerTest, GetSessionInfos01, Function | SmallTest | Leve
 HWTEST_F(SceneSessionManagerTest, GetSessionInfos02, Function | SmallTest | Level3)
 {
     std::string deviceId = "1245";
-    int32_t numMax = 1024;
     AAFwk::MissionInfo infoFrist;
     infoFrist.label = "fristBundleName";
     AAFwk::MissionInfo infoSecond;
@@ -522,7 +521,6 @@ HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken01, Function | SmallTes
 HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken02, Function | SmallTest | Level3)
 {
     sptr<IRemoteObject> targetToken = new(std::nothrow) IRemoteObjectMocker();
-    uint64_t persistentId = 1423;
     SessionInfo info;
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
