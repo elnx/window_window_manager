@@ -847,7 +847,6 @@ HWTEST_F(SceneSessionManagerTest4, GetProcessDrawingState, Function | SmallTest 
     ASSERT_NE(nullptr, ssm_);
     uint64_t windowId = 10;
     int32_t pid = 1;
-    bool currentDrawingContentState = true;
     SessionInfo info;
     info.abilityName_ = "SetBrightness";
     sptr<SceneSession> sceneSession01 = nullptr;
