@@ -465,7 +465,7 @@ HWTEST_F(SceneSessionManagerTest4, IsVectorSame03, Function | SmallTest | Level3
     EXPECT_EQ(false, ssm_->IsVectorSame(lastInfo, currentInfo));
 }
 
-/** 
+/**
  * @tc.name: IsVectorSame04
  * @tc.desc: IsVectorSame
  * @tc.type: FUNC
