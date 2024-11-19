@@ -369,6 +369,7 @@ HWTEST_F(SceneSessionManagerTest4, GetWindowStatus04, Function | SmallTest | Lev
     auto result = ssm_->GetWindowStatus(mode, sessionState, property);
     EXPECT_EQ(result, WindowStatus::WINDOW_STATUS_SPLITSCREEN);
 }
+
 /**
  * @tc.name: UpdateDisplayRegion
  * @tc.desc: UpdateDisplayRegion
