@@ -24,17 +24,22 @@ namespace OHOS {
 namespace Rosen {
 class CJWindowStageImpl : public OHOS::FFI::FFIData {
 public:
-    explicit CJWindowStageImpl(const std::shared_ptr<WindowScene>& windowScene): windowScene_(windowScene) {}
-    int32_t GetMainWindow(int64_t& windowId);
-    int32_t CreateSubWindow(std::string name, int64_t& windowId);
-    RetStruct GetSubWindow();
-    int32_t OnLoadContent(const std::string& contexUrl, const std::string& storageJson, bool isLoadedByName);
-    int32_t DisableWindowDecor();
-    int32_t SetShowOnLockScreen(bool showOnLockScreen);
-    static std::shared_ptr<CJWindowStageImpl> CreateCJWindowStage(std::shared_ptr<WindowScene> windowScene);
+  explicit CJWindowStageImpl(const std::shared_ptr<WindowScene> &windowScene)
+      : windowScene_(windowScene) {}
+  int32_t GetMainWindow(int64_t &windowId);
+  int32_t CreateSubWindow(std::string name, int64_t &windowId);
+  RetStruct GetSubWindow();
+  int32_t OnLoadContent(const std::string &contexUrl,
+                        const std::string &storageJson, bool isLoadedByName);
+  int32_t DisableWindowDecor();
+  int32_t SetShowOnLockScreen(bool showOnLockScreen);
+  static std::shared_ptr<CJWindowStageImpl>
+  CreateCJWindowStage(std::shared_ptr<WindowScene> windowScene);
+  int32_t SetDefaultDensityEnabled(bool enabled);
+
 private:
-    std::weak_ptr<Rosen::WindowScene> windowScene_;
+  std::weak_ptr<Rosen::WindowScene> windowScene_;
 };
-}
-}
+} // namespace Rosen
+} // namespace OHOS
 #endif // WINDOW_STAGE_IMPL_H
