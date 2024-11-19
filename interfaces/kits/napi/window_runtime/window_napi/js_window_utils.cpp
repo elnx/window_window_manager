@@ -615,9 +615,9 @@ bool GetSystemBarStatus(napi_env env, napi_callback_info info, bool statusBarEna
             TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to SystemBarName");
             return false;
         }
-        if (name.compare("status") == 0) {
+        if (name.compare("status") == INDEX_ZERO) {
             statusBarEnable = true;
-        } else if (name.compare("navigation") == 0) {
+        } else if (name.compare("navigation") == INDEX_ZERO) {
             naviBarEnable = true;
         }
     }
