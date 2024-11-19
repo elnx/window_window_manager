@@ -868,7 +868,7 @@ HWTEST_F(SceneSessionManagerTest4, GetProcessDrawingState, Function | SmallTest 
     sceneSession03->SetCallingPid(pid);
     sceneSession03->surfaceNode_ = nullptr;
     sceneSession04->SetCallingPid(6);
-    auto result = ssm_->GetProcessDrawingState(windowId, pid, currentDrawingContentState);
+    auto result = ssm_->GetProcessDrawingState(windowId, pid);
     EXPECT_EQ(result, true);
 }
 
