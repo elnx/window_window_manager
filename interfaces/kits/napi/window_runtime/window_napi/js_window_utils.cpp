@@ -622,7 +622,7 @@ bool GetSystemBarStatus(napi_env env, napi_callback_info info, bool statusBarEna
         }
     }
     return true;
-} 
+}
 
 void SetSystemBarStatus(sptr<Window>& window, bool statusBarEnable, bool navBarEnable,
                         std::map<WindowType, SystemBarProperty>& systemBarProperties,
