@@ -179,7 +179,7 @@ HWTEST_F(SceneSessionManagerTest, GerPrivacyBundleListTwoWindow, Function | Smal
 
 /**
  * @tc.name: SetWindowFlags01
- * @tc.desc: SceneSesionManager01 set window flags
+ * @tc.desc: SceneSesionManager set window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetWindowFlags01, Function | SmallTest | Level3)
@@ -196,8 +196,7 @@ HWTEST_F(SceneSessionManagerTest, SetWindowFlags01, Function | SmallTest | Level
 
 /**
  * @tc.name: SetWindowFlags02
- * @tc.desc: SceneSesionManager02
-  set window flags
+ * @tc.desc: SceneSesionManager set window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetWindowFlags02, Function | SmallTest | Level3)
@@ -214,8 +213,7 @@ HWTEST_F(SceneSessionManagerTest, SetWindowFlags02, Function | SmallTest | Level
 
 /**
  * @tc.name: SetWindowFlags03
- * @tc.desc: SceneSesionManager03
-  set window flags
+ * @tc.desc: SceneSesionManager set window flags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, SetWindowFlags03, Function | SmallTest | Level3)
@@ -352,7 +350,7 @@ HWTEST_F(SceneSessionManagerTest, CheckIsRemote02, Function | SmallTest | Level3
 
 /**
  * @tc.name: AnonymizeDeviceId01
- * @tc.desc: SceneSesionManager01 anonymize deviceId
+ * @tc.desc: SceneSesionManager anonymize deviceId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId01, Function | SmallTest | Level3)
@@ -364,7 +362,7 @@ HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId01, Function | SmallTest | Le
 
 /**
  * @tc.name: AnonymizeDeviceId02
- * @tc.desc: SceneSesionManager02 anonymize deviceId
+ * @tc.desc: SceneSesionManager anonymize deviceId
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId02, Function | SmallTest | Level3)
@@ -377,7 +375,7 @@ HWTEST_F(SceneSessionManagerTest, AnonymizeDeviceId02, Function | SmallTest | Le
 
 /**
  * @tc.name: TerminateSessionNew01
- * @tc.desc: SceneSesionManager01 terminate session new
+ * @tc.desc: SceneSesionManager terminate session new
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, TerminateSessionNew01, Function | SmallTest | Level3)
@@ -390,7 +388,7 @@ HWTEST_F(SceneSessionManagerTest, TerminateSessionNew01, Function | SmallTest | 
 
 /**
  * @tc.name: TerminateSessionNew02
- * @tc.desc: SceneSesionManager02 terminate session new
+ * @tc.desc: SceneSesionManager terminate session new
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, TerminateSessionNew, Function | SmallTest | Level3)
@@ -416,7 +414,7 @@ HWTEST_F(SceneSessionManagerTest, RegisterSessionListener01, Function | SmallTes
 
 /**
  * @tc.name: ClearDisplayStatusBarTemporarilyFlags01
- * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags01
+ * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags01, Function | SmallTest | Level3)
@@ -431,7 +429,7 @@ HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags01, Funct
 
 /**
  * @tc.name: ClearDisplayStatusBarTemporarilyFlags02
- * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags02
+ * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags02, Function | SmallTest | Level3)
@@ -447,7 +445,7 @@ HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags02, Funct
 
 /**
  * @tc.name: ClearDisplayStatusBarTemporarilyFlags03
- * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags03
+ * @tc.desc: check ClearDisplayStatusBarTemporarilyFlags
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, ClearDisplayStatusBarTemporarilyFlags03, Function | SmallTest | Level3)
