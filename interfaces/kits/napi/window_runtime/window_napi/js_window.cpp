@@ -2880,6 +2880,10 @@ napi_value JsWindow::OnSetSystemBarEnable(napi_env env, napi_callback_info info)
         lastParam = argv[INDEX_ZERO];
     } else if (argc > INDEX_ONE && GetType(env, argv[INDEX_ONE]) == napi_function) {
         lastParam = argv[INDEX_ONE];
+    if (argc > INDEX_ZERO && GetType(env, argv[INDEX_ZERO]) == napi_function) {
+        lastParam = argv[INDEX_ZERO];
+    } else if (argc > INDEX_ONE && GetType(env, argv[INDEX_ONE]) == napi_function) {
+        lastParam = argv[INDEX_ONE];
     }
     napi_value result = nullptr;
     NapiAsyncTask::Schedule("JsWindow::OnSetSystemBarEnable",

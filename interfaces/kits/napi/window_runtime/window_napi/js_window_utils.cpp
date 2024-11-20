@@ -30,6 +30,8 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsUtils"};
 constexpr size_t INDEX_ZERO = 0;
 constexpr size_t FOUR_PARAMS_SIZE = 4;
+constexpr size_t INDEX_ZERO = 0;
+constexpr size_t FOUR_PARAMS_SIZE = 4;
 constexpr int32_t MAX_TOUCHABLE_AREAS = 10;
 }
 
@@ -592,7 +594,7 @@ napi_value CreateJsSystemBarRegionTintArrayObject(napi_env env, const SystemBarR
     return objValue;
 }
 
-bool GetSystemBarStatus(napi_env env, napi_callback_info info, bool statusBarEnable, bool naviBarEnable)
+bool GetSystemBarStatus(napi_env env, napi_callback_info info, bool& statusBarEnable, bool& naviBarEnable)
 {
     uint32_t size = INDEX_ZERO;
     size_t argc = FOUR_PARAMS_SIZE;
