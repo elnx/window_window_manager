@@ -32,9 +32,6 @@ struct SystemBarPropertyFlag {
         backgroundColorFlag(false), contentColorFlag(false) {}
 };
 
-
-
-
 constexpr int32_t RGB_LENGTH = 6;
 
 extern "C" {
