@@ -64,6 +64,19 @@ struct CWindowProperties {
     uint32_t id;
 };
 
+struct CSubWindowOptions {
+    std::string title;
+    bool decorEnabled;
+    bool isModal;
+};
+
+enum class SpecificSystemBar {
+    STATUS = 0,
+    NAVIGATION = 1,
+    NAVIGATION_INDICATOR = 2
+};
+}
+
 struct WindowRotate {
     double x;
     double y;
@@ -80,7 +93,7 @@ struct CJBarProperties {
     bool isNavigationBarLightIcon;
     const char* navigationBarContentColor;
 };
-}
+
 
 namespace OHOS {
 namespace Rosen {
