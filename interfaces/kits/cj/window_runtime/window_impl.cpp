@@ -1243,7 +1243,7 @@ int32_t CJWindowImpl::SetImmersiveModeEnabledState(bool enabled)
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetImmersiveModeEnabledState(enabled));
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_DIALOG, "Set Immersive Mode failed, window [%{public}u, %{public}s]", 
+        TLOGE(WmsLogTag::WMS_DIALOG, "Set Immersive Mode failed, window [%{public}u, %{public}s]",
             windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
     return static_cast<int32_t>(ret);
@@ -1573,18 +1573,16 @@ int32_t CJWindowImpl::Maximize(int32_t presentation)
 
     if (!WindowHelper::IsSubWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_DIALOG, "subwindow hide");
-
-        return Hide();
+        Hide();
+        return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-
+    
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
         windowToken_->Maximize(MAXIMIZE_PRESENTATION[presentation]));
-
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG, "maximize window failed, window [%{public}u, %{public}s] ",
             windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
-
     return static_cast<int32_t>(ret);
 }
 

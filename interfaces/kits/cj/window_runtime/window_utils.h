@@ -32,11 +32,7 @@ struct SystemBarPropertyFlag {
         backgroundColorFlag(false), contentColorFlag(false) {}
 };
 
-enum class SpecificSystemBar {
-    STATUS = 0,
-    NAVIGATION = 1,
-    NAVIGATION_INDICATOR = 2
-};
+
 
 
 constexpr int32_t RGB_LENGTH = 6;
@@ -75,6 +71,12 @@ struct CSubWindowOptions {
     std::string title;
     bool decorEnabled;
     bool isModal;
+};
+
+enum class SpecificSystemBar {
+    STATUS = 0,
+    NAVIGATION = 1,
+    NAVIGATION_INDICATOR = 2
 };
 }
 
