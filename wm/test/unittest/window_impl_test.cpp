@@ -308,7 +308,6 @@ HWTEST_F(WindowImplTest, FindWindow05, Function | SmallTest | Level2)
     ASSERT_EQ(nullptr, WindowImpl::Find("FindWindow05"));
 }
 
-
 /**
  * @tc.name: RequestVsyncSucc
  * @tc.desc: RequestVsync Test Succ
@@ -326,7 +325,6 @@ HWTEST_F(WindowImplTest, RequestVsyncSucc, Function | SmallTest | Level2)
     window->RequestVsync(vsyncCallback);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
-
 
 /**
  * @tc.name: RequestVsyncErr
@@ -1153,7 +1151,6 @@ HWTEST_F(WindowImplTest, SetTurnScreenOn01, Function | SmallTest | Level3)
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
-
 /**
  * @tc.name: SetTurnScreenOn02
  * @tc.desc: create window with show, test SetTurnScreenOn
@@ -1331,7 +1328,7 @@ HWTEST_F(WindowImplTest, SetBrightness03, Function | SmallTest | Level3)
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
-/*
+/**
  * @tc.name: RequestVsync
  * @tc.desc: RequestVsync test
  * @tc.type: FUNC
@@ -1363,7 +1360,7 @@ HWTEST_F(WindowImplTest, RequestVsync, Function | SmallTest | Level3)
     window->RequestVsync(callback);
 }
 
-/*
+/**
  * @tc.name: Create3
  * @tc.desc: Create3 WindowCreateCheck
  * @tc.type: FUNC

@@ -182,6 +182,7 @@ HWTEST_F(WindowSessionTest3, SetFocusableOnShow, Function | SmallTest | Level2)
     ASSERT_EQ(session_->IsFocusableOnShow(), true);
     bool focusableOnShow = false;
     session_->SetFocusableOnShow(focusableOnShow);
+    usleep(10000); // sleep 10ms
     ASSERT_EQ(session_->IsFocusableOnShow(), focusableOnShow);
 }
 
@@ -852,30 +853,6 @@ HWTEST_F(WindowSessionTest3, SetCompatibleModeInPc, Function | SmallTest | Level
 }
 
 /**
- * @tc.name: CompatibleFullScreen Recover&Minimize&Close
- * @tc.desc: CompatibleFullScreen Recover&Minimize&Close Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, CompatibleFullScreen, Function | SmallTest | Level2)
-{
-    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    EXPECT_NE(nullptr, mockSessionStage);
-    session_->sessionStage_ = mockSessionStage;
-
-    session_->sessionInfo_.isSystem_ = false;
-    session_->state_ = SessionState::STATE_CONNECT;
-    session_->CompatibleFullScreenRecover();
-    session_->CompatibleFullScreenMinimize();
-    session_->CompatibleFullScreenClose();
-    session_->state_ = SessionState::STATE_DISCONNECT;
-
-    session_->sessionInfo_.isSystem_ = true;
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->CompatibleFullScreenRecover());
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->CompatibleFullScreenMinimize());
-    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, session_->CompatibleFullScreenClose());
-}
-
-/**
  * @tc.name: NotifySessionTouchableChange
  * @tc.desc: NotifySessionTouchableChange Test
  * @tc.type: FUNC
@@ -902,14 +879,17 @@ HWTEST_F(WindowSessionTest3, NotifyClick, Function | SmallTest | Level2)
     ASSERT_NE(session_, nullptr);
     int resultValue = 0;
     bool hasRequestFocus = true;
-    NotifyClickFunc func = [&resultValue, &hasRequestFocus](bool requestFocus) {
+    bool hasIsClick = true;
+    NotifyClickFunc func = [&resultValue, &hasRequestFocus, &hasIsClick](bool requestFocus, bool isClick) {
         resultValue = 1;
         hasRequestFocus = requestFocus;
+        hasIsClick = isClick;
     };
     session_->SetClickListener(func);
-    session_->NotifyClick(false);
+    session_->NotifyClick(false, false);
     EXPECT_EQ(resultValue, 1);
     EXPECT_EQ(hasRequestFocus, false);
+    EXPECT_EQ(hasIsClick, false);
 }
 
 /**
@@ -1217,18 +1197,6 @@ HWTEST_F(WindowSessionTest3, SetCompatibleModeEnableInPad, Function | SmallTest 
 }
 
 /**
- * @tc.name: RectSizeCheckProcess01
- * @tc.desc: RectSizeCheckProcess Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest3, RectSizeCheckProcess01, Function | SmallTest | Level2)
-{
-    session_->SetSessionProperty(nullptr);
-    session_->RectSizeCheckProcess(1, 1, 2, 2, 0);
-    ASSERT_EQ(session_->property_, nullptr);
-}
-
-/**
  * @tc.name: GetSurfaceNodeForMoveDrag
  * @tc.desc: GetSurfaceNodeForMoveDrag Test
  * @tc.type: FUNC
@@ -1240,6 +1208,69 @@ HWTEST_F(WindowSessionTest3, GetSurfaceNodeForMoveDrag, Function | SmallTest | L
     session_->surfaceNode_ = nullptr;
     std::shared_ptr<RSSurfaceNode> res = session_->GetSurfaceNodeForMoveDrag();
     ASSERT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: CompatibleFullScreenRecover
+ * @tc.desc: CompatibleFullScreenRecover Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, CompatibleFullScreenRecover, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(nullptr, mockSessionStage);
+    session_->sessionStage_ = mockSessionStage;
+    session_->sessionInfo_.isSystem_ = true;
+    auto result = session_->CompatibleFullScreenRecover();
+    ASSERT_EQ(result, WSError::WS_ERROR_INVALID_SESSION);
+
+    session_->sessionInfo_.isSystem_ = false;
+    session_->SetSessionState(SessionState::STATE_FOREGROUND);
+    result = session_->CompatibleFullScreenRecover();
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: CompatibleFullScreenMinimize
+ * @tc.desc: CompatibleFullScreenMinimize Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, CompatibleFullScreenMinimize, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(nullptr, mockSessionStage);
+    session_->sessionStage_ = mockSessionStage;
+    session_->sessionInfo_.isSystem_ = true;
+    auto result = session_->CompatibleFullScreenMinimize();
+    ASSERT_EQ(result, WSError::WS_ERROR_INVALID_SESSION);
+
+    session_->sessionInfo_.isSystem_ = false;
+    session_->SetSessionState(SessionState::STATE_FOREGROUND);
+    result = session_->CompatibleFullScreenMinimize();
+    ASSERT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: CompatibleFullScreenClose
+ * @tc.desc: CompatibleFullScreenClose Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, CompatibleFullScreenClose, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(nullptr, mockSessionStage);
+    session_->sessionStage_ = mockSessionStage;
+    session_->sessionInfo_.isSystem_ = true;
+    auto result = session_->CompatibleFullScreenClose();
+    ASSERT_EQ(result, WSError::WS_ERROR_INVALID_SESSION);
+
+    session_->sessionInfo_.isSystem_ = false;
+    session_->SetSessionState(SessionState::STATE_FOREGROUND);
+    result = session_->CompatibleFullScreenClose();
+    ASSERT_EQ(result, WSError::WS_OK);
 }
 
 /**
@@ -1266,7 +1297,7 @@ HWTEST_F(WindowSessionTest3, GetSnapshotPixelMap, Function | SmallTest | Level2)
 HWTEST_F(WindowSessionTest3, ResetDirtyFlags, Function | SmallTest | Level2)
 {
     session_->isVisible_ = false;
-    session_->dirtyFlags_ = 64;
+    session_->dirtyFlags_ = 96;
     session_->ResetDirtyFlags();
     EXPECT_EQ(64, session_->dirtyFlags_);
 
@@ -1308,6 +1339,23 @@ HWTEST_F(WindowSessionTest3, SetMainSessionUIStateDirty, Function | SmallTest | 
     session_->SetParentSession(sessionUIState);
     session_->SetMainSessionUIStateDirty(true);
     EXPECT_EQ(true, sessionUIState->GetUIStateDirty());
+}
+
+/**
+ * @tc.name: SetStartingBeforeVisible
+ * @tc.desc: test SetStartingBeforeVisible
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, SetStartingBeforeVisible, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->SetStartingBeforeVisible(true);
+    ASSERT_EQ(true, session_->isStartingBeforeVisible_);
+    ASSERT_EQ(true, session_->GetStartingBeforeVisible());
+
+    session_->SetStartingBeforeVisible(false);
+    ASSERT_EQ(false, session_->isStartingBeforeVisible_);
+    ASSERT_EQ(false, session_->GetStartingBeforeVisible());
 }
 }
 } // namespace Rosen

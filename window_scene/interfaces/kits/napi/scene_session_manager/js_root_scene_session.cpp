@@ -118,10 +118,9 @@ napi_value JsRootSceneSession::OnRegisterCallback(napi_env env, napi_callback_in
         return NapiGetUndefined(env);
     }
 
-    NotifyPendingSessionActivationFunc func = [this](SessionInfo& info) {
+    rootSceneSession_->SetPendingSessionActivationEventListener([this](SessionInfo& info) {
         this->PendingSessionActivation(info);
-    };
-    rootSceneSession_->SetPendingSessionActivationEventListener(func);
+    });
     std::shared_ptr<NativeReference> callbackRef;
     napi_ref result = nullptr;
     napi_create_reference(env, value, 1, &result);
@@ -323,9 +322,12 @@ void JsRootSceneSession::VerifyCallerToken(SessionInfo& info)
 {
     auto callerSession = SceneSessionManager::GetInstance().GetSceneSession(info.callerPersistentId_);
     if (callerSession != nullptr) {
+        info.isCalledRightlyByCallerId_ = (info.callerToken_ == callerSession->GetAbilityToken()) &&
+            SessionPermission::VerifyPermissionByBundleName(info.bundleName_,
+                                                            "ohos.permission.CALLED_TRANSITION_ON_LOCK_SCREEN",
+                                                            SceneSessionManager::GetInstance().GetCurrentUserId());
         TLOGI(WmsLogTag::WMS_SCB,
-            "root isCalledRightlyByCallerId: %{public}d", false);
-        info.isCalledRightlyByCallerId_ = false;
+            "root isCalledRightlyByCallerId result is: %{public}d", info.isCalledRightlyByCallerId_);
     }
 }
 

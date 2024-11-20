@@ -53,6 +53,9 @@ public:
 
     void SetDisplayOrientation(int32_t orientation);
 
+    uint64_t GetDisplayId() const override;
+    void SetDisplayId(DisplayId displayId);
+
     WindowState GetWindowState() const override
     {
         return WindowState::STATE_SHOWN;
@@ -73,18 +76,15 @@ public:
         return 1; // 1 for root and screen
     }
 
-    Ace::UIContent* GetUIContent() const override
-    {
-        return uiContent_.get();
-    }
-
+    Ace::UIContent* GetUIContent() const override;
     WMError Destroy() override;
 
 private:
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     std::unique_ptr<Ace::UIContent> uiContent_;
     float density_ = 1.0f;
     int32_t orientation_;
+    uint64_t displayId_;
     WindowType type_ = WindowType::WINDOW_TYPE_SCENE_BOARD;
     std::string name_;
     std::function<void()> frameLayoutFinishCb_ = nullptr;

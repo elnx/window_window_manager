@@ -40,7 +40,6 @@ ohos_shared_library("intention_event_anr_manager") {
   }
   sources = [
     "../dfx/src/dfx_hisysevent.cpp",
-    "../framework/anr_handler/src/anr_handler.cpp",
     "../utils/src/util.cpp",
   ]
 
@@ -48,6 +47,7 @@ ohos_shared_library("intention_event_anr_manager") {
   public_external_deps = [ "accessibility:accessibility_common" ]
   external_deps = [
     "ability_base:want",
+    "bundle_framework:appexecfwk_base",
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "hicollie:libhicollie",

@@ -32,6 +32,13 @@ struct SystemBarPropertyFlag {
         backgroundColorFlag(false), contentColorFlag(false) {}
 };
 
+enum class SpecificSystemBar : uint32_t {
+    STATUS = 0,
+    NAVIGATION = 1,
+    NAVIGATION_INDICATOR = 2
+};
+
+
 constexpr int32_t RGB_LENGTH = 6;
 
 extern "C" {
@@ -64,6 +71,13 @@ struct CWindowProperties {
     uint32_t id;
 };
 
+struct CSubWindowOptions {
+  std::string title;
+  bool decorEnabled;
+  bool isModal;
+};
+}
+
 struct WindowRotate {
     double x;
     double y;
@@ -80,7 +94,7 @@ struct CJBarProperties {
     bool isNavigationBarLightIcon;
     const char* navigationBarContentColor;
 };
-}
+
 
 namespace OHOS {
 namespace Rosen {

@@ -69,14 +69,12 @@ ohos_static_library("libwm_static") {
     "src/root_scene.cpp",
     "src/screen_scene.cpp",
     "src/static_call.cpp",
-    "src/vsync_station.cpp",
     "src/window.cpp",
     "src/window_accessibility_controller.cpp",
     "src/window_adapter.cpp",
     "src/window_agent.cpp",
     "src/window_display_change_adapter.cpp",
     "src/window_extension_session_impl.cpp",
-    "src/window_frame_trace_impl.cpp",
     "src/window_impl.cpp",
     "src/window_input_channel.cpp",
     "src/window_manager.cpp",
@@ -121,6 +119,7 @@ ohos_static_library("libwm_static") {
     "ace_engine:ace_uicontent",
     "ace_engine:ace_xcomponent_controller",
     "bundle_framework:appexecfwk_core",
+    "bundle_framework:libappexecfwk_common",
     "c_utils:utils",
     "eventhandler:libeventhandler",
     "graphic_2d:librender_service_client",
@@ -206,14 +205,12 @@ ohos_shared_library("libwm") {
     "src/root_scene.cpp",
     "src/screen_scene.cpp",
     "src/static_call.cpp",
-    "src/vsync_station.cpp",
     "src/window.cpp",
     "src/window_accessibility_controller.cpp",
     "src/window_adapter.cpp",
     "src/window_agent.cpp",
     "src/window_display_change_adapter.cpp",
     "src/window_extension_session_impl.cpp",
-    "src/window_frame_trace_impl.cpp",
     "src/window_impl.cpp",
     "src/window_input_channel.cpp",
     "src/window_manager.cpp",
@@ -251,7 +248,6 @@ ohos_shared_library("libwm") {
   external_deps = [
     "ability_base:configuration",
     "ability_base:want",
-    "ability_base:zuri",
     "ability_runtime:ability_context_native",
     "ability_runtime:ability_manager",
     "ability_runtime:app_context",
@@ -260,10 +256,10 @@ ohos_shared_library("libwm") {
     "ace_engine:ace_uicontent",
     "ace_engine:ace_xcomponent_controller",
     "bundle_framework:appexecfwk_core",
+    "bundle_framework:libappexecfwk_common",
     "c_utils:utils",
-    "data_share:datashare_common",
-    "data_share:datashare_consumer",
     "eventhandler:libeventhandler",
+    "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
     "graphic_2d:window_animation",
     "hilog:libhilog",
@@ -422,7 +418,11 @@ ohos_shared_library("libwm_ndk") {
 
   sources = [ "src/oh_window_event_filter.cpp" ]
 
-  deps = [ ":libwm" ]
+  deps = [
+    ":libwm",
+    "${window_base_path}/utils:libwmutil_base",
+  ]
+
   innerapi_tags = [ "ndk" ]
 
   external_deps = [
@@ -430,6 +430,7 @@ ohos_shared_library("libwm_ndk") {
     "hilog:libhilog",
     "input:libmmi-client",
     "input:oh_input_manager",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"

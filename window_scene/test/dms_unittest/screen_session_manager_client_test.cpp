@@ -415,11 +415,14 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty, Function 
     RRect bounds;
     bounds.rect_.width_ = 1344;
     bounds.rect_.height_ = 2772;
-    float rotation = 90;
     float scaleX = 1.0;
     float scaleY = 1.0;
+    ScreenDirectionInfo directionInfo;
+    directionInfo.notifyRotation_ = 90;
+    directionInfo.screenRotation_ = 90;
+    directionInfo.rotation_ = 90;
     ScreenPropertyChangeType screenPropertyChangeType = ScreenPropertyChangeType::ROTATION_BEGIN;
-    screenSessionManagerClient_->UpdateScreenRotationProperty(screenId, bounds, rotation,
+    screenSessionManagerClient_->UpdateScreenRotationProperty(screenId, bounds, directionInfo,
         screenPropertyChangeType);
     screenSessionManagerClient_->SetDisplayNodeScreenId(screenId, displayNodeScreenId);
     screenSessionManagerClient_->GetPhyScreenProperty(screenId);
@@ -445,9 +448,12 @@ HWTEST_F(ScreenSessionManagerClientTest, GetScreenSnapshot, Function | SmallTest
     RRect bounds;
     bounds.rect_.width_ = 1344;
     bounds.rect_.height_ = 2772;
-    float rotation = 90;
+    ScreenDirectionInfo directionInfo;
+    directionInfo.notifyRotation_ = 90;
+    directionInfo.screenRotation_ = 90;
+    directionInfo.rotation_ = 90;
     ScreenPropertyChangeType screenPropertyChangeType = ScreenPropertyChangeType::ROTATION_BEGIN;
-    screenSessionManagerClient_->UpdateScreenRotationProperty(screenId, bounds, rotation,
+    screenSessionManagerClient_->UpdateScreenRotationProperty(screenId, bounds, directionInfo,
         screenPropertyChangeType);
     screenSessionManagerClient_->SetDisplayNodeScreenId(screenId, displayNodeScreenId);
     std::shared_ptr<Media::PixelMap> res = screenSessionManagerClient_->GetScreenSnapshot(screenId, scaleX, scaleY);
@@ -634,6 +640,20 @@ HWTEST_F(ScreenSessionManagerClientTest, OnScreenRotationLockedChanged02, Functi
 }
 
 /**
+ * @tc.name: OnSuperFoldStatusChanged
+ * @tc.desc: OnSuperFoldStatusChanged test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, OnSuperFoldStatusChanged, Function | SmallTest | Level2)
+{
+    ScreenId screenId = 0;
+    SuperFoldStatus superFoldStatus = SuperFoldStatus::UNKNOWN;
+
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->OnSuperFoldStatusChanged(screenId, superFoldStatus);
+}
+
+/**
  * @tc.name: RegisterDisplayChangeListener
  * @tc.desc: RegisterDisplayChangeListener test
  * @tc.type: FUNC
@@ -690,9 +710,10 @@ HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChange
 {
     std::vector<uint64_t> missionIds = {0, 1};
     std::vector<uint64_t> surfaceNodeIds;
+    bool isBlackList = false;
 
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
-    screenSessionManagerClient_->OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds);
+    screenSessionManagerClient_->OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds, isBlackList);
 }
 
 /**
@@ -704,10 +725,11 @@ HWTEST_F(ScreenSessionManagerClientTest, OnGetSurfaceNodeIdsFromMissionIdsChange
 {
     std::vector<uint64_t> missionIds = {0, 1};
     std::vector<uint64_t> surfaceNodeIds;
+    bool isBlackList = false;
 
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
     screenSessionManagerClient_->displayChangeListener_ = nullptr;
-    screenSessionManagerClient_->OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds);
+    screenSessionManagerClient_->OnGetSurfaceNodeIdsFromMissionIdsChanged(missionIds, surfaceNodeIds, isBlackList);
 }
 
 /**
@@ -997,7 +1019,7 @@ HWTEST_F(ScreenSessionManagerClientTest, OnFoldStatusChangedReportUE, Function |
  * @tc.name: UpdateDisplayScale01
  * @tc.desc: UpdateDisplayScale test
  * @tc.type: FUNC
-*/
+ */
 HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale01, Function | SmallTest | Level2)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1016,7 +1038,7 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale01, Function | SmallT
  * @tc.name: UpdateDisplayScale02
  * @tc.desc: UpdateDisplayScale test
  * @tc.type: FUNC
-*/
+ */
 HWTEST_F(ScreenSessionManagerClientTest, UpdateDisplayScale02, Function | SmallTest | Level2)
 {
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
@@ -1268,11 +1290,14 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty02, Functio
     RRect bounds;
     bounds.rect_.width_ = 1344;
     bounds.rect_.height_ = 2772;
-    float rotation = 90;
     float scaleX = 1.0;
     float scaleY = 1.0;
+    ScreenDirectionInfo directionInfo;
+    directionInfo.notifyRotation_ = 90;
+    directionInfo.screenRotation_ = 90;
+    directionInfo.rotation_ = 90;
     ScreenPropertyChangeType screenPropertyChangeType = ScreenPropertyChangeType::ROTATION_BEGIN;
-    screenSessionManagerClient_->UpdateScreenRotationProperty(screenId, bounds, rotation,
+    screenSessionManagerClient_->UpdateScreenRotationProperty(screenId, bounds, directionInfo,
         screenPropertyChangeType);
     screenSessionManagerClient_->SetDisplayNodeScreenId(screenId, displayNodeScreenId);
     screenSessionManagerClient_->GetPhyScreenProperty(screenId);
@@ -1281,6 +1306,20 @@ HWTEST_F(ScreenSessionManagerClientTest, UpdateScreenRotationProperty02, Functio
     screenSessionManagerClient_->GetScreenSnapshot(screenId, scaleX, scaleY);
     sptr<ScreenSession> screenSession1 = screenSessionManagerClient_->GetScreenSession(screenId);
     EXPECT_NE(screenSession1, nullptr);
+}
+
+/**
+ * @tc.name: ScreenCaptureNotify
+ * @tc.desc: ScreenCaptureNotify test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, ScreenCaptureNotify, Function | SmallTest | Level2)
+{
+    ScreenId screenId = 0;
+    int32_t uid = 0;
+    std::string clientName = "test";
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->ScreenCaptureNotify(screenId, uid, clientName);
 }
 } // namespace Rosen
 } // namespace OHOS

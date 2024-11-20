@@ -16,8 +16,6 @@
 #ifndef OHOS_PICTURE_IN_PICTURE_MANAGER_H
 #define OHOS_PICTURE_IN_PICTURE_MANAGER_H
 
-#include <refbase.h>
-#include <shared_mutex>
 #include "picture_in_picture_controller.h"
 #include "window.h"
 #include "wm_common.h"
@@ -56,7 +54,10 @@ public:
     static void AutoStartPipWindow();
     static void DoDestroy();
     static std::shared_ptr<NativeReference> innerCallbackRef_;
+
 private:
+    static sptr<PictureInPictureController> GetActiveController() { return activeController_; }
+    
     // controller in use
     static sptr<PictureInPictureController> activeController_;
     static wptr<PictureInPictureController> autoStartController_;
@@ -64,8 +65,6 @@ private:
     static std::map<int32_t, wptr<PictureInPictureController>> autoStartControllerMap_;
 
     static std::map<int32_t, sptr<PictureInPictureController>> windowToControllerMap_;
-    static std::shared_mutex controllerMapMutex_;
-    static std::mutex mutex_;
 };
 } // namespace Rosen
 } // namespace OHOS
