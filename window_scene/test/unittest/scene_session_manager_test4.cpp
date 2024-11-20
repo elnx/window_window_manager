@@ -319,7 +319,7 @@ HWTEST_F(SceneSessionManagerTest4, GetWindowStatus, Function | SmallTest | Level
 
 /**
  * @tc.name: GetWindowStatus02
- * @tc.desc: GetWindowStatus02
+ * @tc.desc: GetWindowStatus
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest4, GetWindowStatus02, Function | SmallTest | Level3)
