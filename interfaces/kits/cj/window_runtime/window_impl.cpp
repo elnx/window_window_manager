@@ -1243,7 +1243,7 @@ int32_t CJWindowImpl::SetImmersiveModeEnabledState(bool enabled)
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetImmersiveModeEnabledState(enabled));
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_DIALOG,"Set Immersive Mode failed, window [%{public}u, %{public}s]", 
+        TLOGE(WmsLogTag::WMS_DIALOG, "Set Immersive Mode failed, window [%{public}u, %{public}s]", 
             windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
     return static_cast<int32_t>(ret);

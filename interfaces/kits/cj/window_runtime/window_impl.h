@@ -47,10 +47,10 @@ struct CBarProperties {
 };
 
 struct CTitleButtonRect {
-      int32_t right;
-      int32_t top;
-      uint32_t width;
-      uint32_t height;
+    int32_t right;
+    int32_t top;
+    uint32_t width;
+    uint32_t height;
 };
 
 struct CWindowLimits {

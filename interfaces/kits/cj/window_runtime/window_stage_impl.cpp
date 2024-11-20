@@ -210,7 +210,7 @@ int32_t CJWindowStageImpl::SetDefaultDensityEnabled(bool enabled)
                       TLOGI(WmsLogTag::WMS_HIERARCHY, "[WindowStage] Window [%{public}u, %{public}s] "
                             "SetDefaultDensityEnabled %{public}u, ret = %{public}u",
                                 window->GetWindowId(), window->GetWindowName().c_str(), enabled, ret);
-                      return static_cast<int32_t>(ret);
+    return static_cast<int32_t>(ret);
 }
 
 extern "C" {

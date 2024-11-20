@@ -32,7 +32,7 @@ struct SystemBarPropertyFlag {
         backgroundColorFlag(false), contentColorFlag(false) {}
 };
 
-enum Class SpecificSystemBar : g_uint32_t {
+enum class SpecificSystemBar {
     STATUS = 0,
     NAVIGATION = 1,
     NAVIGATION_INDICATOR = 2
