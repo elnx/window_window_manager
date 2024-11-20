@@ -1574,7 +1574,6 @@ int32_t CJWindowImpl::Maximize(int32_t presentation)
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
                       windowToken_->Maximize(MAXIMIZE_PRESENTATION[presentation]));
-
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG, "maximize window failed, window [%{public}u, %{public}s] ",
               windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
