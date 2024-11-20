@@ -34,6 +34,7 @@ const static uint32_t MAX_RETRY_NUM = 6;
 const static uint32_t RETRY_WAIT_MS = 500;
 const static uint32_t MAX_DISPLAY_SIZE = 32;
 const static uint32_t MAX_INTERVAL_US = 25000;
+const static DisplayId DISPLAY_ID_MAIN = 0;
 std::atomic<bool> g_dmIsDestroyed = false;
 std::mutex snapBypickerMutex;
 }
@@ -888,8 +889,10 @@ sptr<Display> DisplayManager::GetDefaultDisplaySync(bool isFromNapi)
     if (isFromNapi) {
         sptr<Display> display = nullptr;
         DisplayId displayId = GetCallingAbilityDisplayId();
-        if (displayId != DISPLAY_ID_INVALID) {
+        if (displayId != DISPLAY_ID_MAIN) {
             WLOGFD("displayId:%{public}" PRIu64, displayId);
+        }
+        if (displayId != DISPLAY_ID_INVALID) {
             display = pImpl_->GetDisplayById(displayId);
         }
         if (display != nullptr) {
