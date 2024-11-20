@@ -1101,6 +1101,32 @@ HWTEST_F(SceneSessionManagerTest3, NotifySwitchingUser, Function | SmallTest | L
 }
 
 /**
+ * @tc.name: NotifySwitchingUser1
+ * @tc.desc: notify switching user on PC
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, NotifySwitchingUser1, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->systemConfig_.backgroundswitch = true;
+    SessionInfo info;
+    info.abilityName_ = "IsNeedChangeLifeCycleOnUserSwitch3";
+    info.bundleName_ = "IsNeedChangeLifeCycleOnUserSwitch3";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    sceneSession->SetSessionProperty(property);
+    sceneSession->SetCallingPid(45678);
+    property->SetIsAppSupportPhoneInPc(false);
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sceneSession->SetSessionState(SessionState::STATE_BACKGROUND);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), nullptr });
+    ssm_->NotifySwitchingUser(false);
+}
+
+/**
  * @tc.name: GetSessionInfoByContinueSessionId
  * @tc.desc: SceneSesionManager GetSessionInfoByContinueSessionId
  * @tc.type: FUNC
@@ -1226,6 +1252,31 @@ HWTEST_F(SceneSessionManagerTest3, QueryAbilityInfoFromBMS, Function | SmallTest
 }
 
 /**
+ * @tc.name: NotifyStartAbility
+ * @tc.desc: SceneSesionManager NotifyStartAbility
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest3, NotifyStartAbility, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.moduleName_ = "SceneSessionManagerTest";
+    sessionInfo.bundleName_ = "SceneSessionManagerTest3";
+    sessionInfo.abilityName_ = "NotifyStartAbility";
+    sptr<AAFwk::IAbilityManagerCollaborator> collaborator =
+        iface_cast<AAFwk::IAbilityManagerCollaborator>(nullptr);
+    ssm_->collaboratorMap_.clear();
+    ssm_->collaboratorMap_.insert(std::make_pair(1, collaborator));
+    int32_t collaboratorType = 1;
+    auto ret1 = ssm_->NotifyStartAbility(collaboratorType, sessionInfo);
+    ASSERT_EQ(ret1, BrokerStates::BROKER_UNKOWN);
+
+    sessionInfo.want = std::make_shared<AAFwk::Want>();
+    auto ret2 = ssm_->NotifyStartAbility(collaboratorType, sessionInfo);
+    ASSERT_EQ(ret2, BrokerStates::BROKER_UNKOWN);
+    ssm_->collaboratorMap_.clear();
+}
+
+/**
  * @tc.name: IsSessionClearable
  * @tc.desc: SceneSesionManager is session clearable
  * @tc.type: FUNC
@@ -1318,7 +1369,7 @@ HWTEST_F(SceneSessionManagerTest3, HandleHideNonSystemFloatingWindows, Function 
     property->SetFloatingWindowAppType(true);
     ssm_->UpdateForceHideState(sceneSession, property, true);
     ssm_->UpdateForceHideState(sceneSession, property, false);
-    uint32_t result = property->GetModeSupportInfo();
+    uint32_t result = property->GetWindowModeSupportType();
     ASSERT_EQ(result, WindowModeSupport::WINDOW_MODE_SUPPORT_ALL);
 }
 

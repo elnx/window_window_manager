@@ -81,6 +81,7 @@ public:
         TRANS_ID_GET_CURRENT_PIP_WINDOW_INFO,
         TRANS_ID_GET_MAIN_WINDOW_STATES_BY_PID,
         TRANS_ID_GET_ROOT_MAIN_WINDOW_ID,
+        TRANS_ID_UI_EXTENSION_CREATION_CHECK,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -91,7 +92,7 @@ public:
         bool shouldBackToCaller = true) = 0;
     virtual WSError GetFocusSessionToken(sptr<IRemoteObject>& token) = 0;
     virtual WSError GetFocusSessionElement(AppExecFwk::ElementName& element) = 0;
-    virtual WSError RegisterSessionListener(const sptr<ISessionListener>& listener) = 0;
+    virtual WSError RegisterSessionListener(const sptr<ISessionListener>& listener, bool isRecover = false) = 0;
     virtual WSError UnRegisterSessionListener(const sptr<ISessionListener>& listener) = 0;
     virtual WSError GetSessionInfos(const std::string& deviceId,
                                     int32_t numMax, std::vector<SessionInfoBean>& sessionInfos) = 0;

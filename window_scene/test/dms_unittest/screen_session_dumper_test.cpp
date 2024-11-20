@@ -537,7 +537,6 @@ HWTEST_F(ScreenSessionDumperTest, SetMotionSensorvalue02, Function | SmallTest |
     ASSERT_EQ(true, true);
 }
 
-
 /**
  * @tc.name: SetRotationLockedvalue
  * @tc.desc: test function : SetRotationLockedvalue
@@ -593,7 +592,6 @@ HWTEST_F(ScreenSessionDumperTest, MockSendCastPublishEvent02, Function | SmallTe
     dumper ->MockSendCastPublishEvent("-publishcastevent,1");
     ASSERT_EQ(true, true);
 }
-
 
 /**
  * @tc.name: MockSendCastPublishEvent
@@ -771,6 +769,36 @@ HWTEST_F(ScreenSessionDumperTest, SetFoldStatusLocked, Function | SmallTest | Le
     dumper->params_[0] = "-test";
     ret = dumper->SetFoldStatusLocked();
     ASSERT_EQ(ret, -1);
+}
+
+/**
+ * @tc.name: DumpTentMode
+ * @tc.desc: test function : DumpTentMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionDumperTest, DumpTentMode, Function | SmallTest | Level1)
+{
+    int fd = 1;
+    std::vector<std::u16string> args = {u"-h"};
+    sptr<ScreenSessionDumper> dumper = new ScreenSessionDumper(fd, args);
+    dumper->DumpTentMode();
+    ASSERT_EQ(dumper->fd_, 1);
+}
+
+/**
+ * @tc.name: SetEnterOrExitTentMode
+ * @tc.desc: test function : SetEnterOrExitTentMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionDumperTest, SetEnterOrExitTentMode, Function | SmallTest | Level1)
+{
+    int fd = 1;
+    std::vector<std::u16string> args = {u"-h"};
+    sptr<ScreenSessionDumper> dumper = new ScreenSessionDumper(fd, args);
+    
+    dumper->SetEnterOrExitTentMode("-offtent");
+    bool tentMode = ScreenSessionManager::GetInstance().GetTentMode();
+    ASSERT_EQ(tentMode, false);
 }
 }
 }

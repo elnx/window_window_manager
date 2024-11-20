@@ -18,9 +18,7 @@
 
 #define PIP_WINDOW_NAME "pip_window"
 
-#include <event_handler.h>
 #include <refbase.h>
-#include <mutex>
 #include <ability_context.h>
 #include "picture_in_picture_option.h"
 #include "window.h"
@@ -29,8 +27,6 @@
 #include "xcomponent_controller.h"
 #include "pip_report.h"
 #include "navigation_controller.h"
-#include "display_manager.h"
-#include "errors.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -131,11 +127,9 @@ private:
     Rect windowRect_ = {0, 0, 0, 0};
     bool isAutoStartEnabled_ = false;
     PiPWindowState curState_ = PiPWindowState::STATE_UNDEFINED;
-    std::shared_ptr<AppExecFwk::EventHandler> handler_ = nullptr;
     std::shared_ptr<XComponentController> pipXComponentController_ = nullptr;
     std::shared_ptr<XComponentController> mainWindowXComponentController_ = nullptr;
     napi_env env_ = nullptr;
-    std::mutex mutex_;
     int32_t handleId_ = -1;
     bool isStoppedFromClient_ = false;
 };

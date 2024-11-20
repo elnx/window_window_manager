@@ -20,7 +20,7 @@
 #include <system_ability_definition.h>
 #include <transaction/rs_transaction.h>
 #include <transaction/rs_interfaces.h>
-
+#include "dm_common.h"
 #include "pipeline/rs_node_map.h"
 #include "window_manager_hilog.h"
 
@@ -146,6 +146,7 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(ScreenId screenId, Sc
             std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
             screenSessionMap_.erase(screenId);
         }
+        screenSession->Disconnect();
     }
 }
 void ScreenSessionManagerClient::OnScreenExtendChanged(ScreenId mainScreenId, ScreenId extendScreenId)
@@ -261,10 +262,10 @@ void ScreenSessionManagerClient::OnUpdateFoldDisplayMode(FoldDisplayMode display
 }
 
 void ScreenSessionManagerClient::OnGetSurfaceNodeIdsFromMissionIdsChanged(std::vector<uint64_t>& missionIds,
-    std::vector<uint64_t>& surfaceNodeIds)
+    std::vector<uint64_t>& surfaceNodeIds, bool isBlackList)
 {
     if (displayChangeListener_) {
-        displayChangeListener_->OnGetSurfaceNodeIdsFromMissionIds(missionIds, surfaceNodeIds);
+        displayChangeListener_->OnGetSurfaceNodeIdsFromMissionIds(missionIds, surfaceNodeIds, isBlackList);
     }
 }
 
@@ -300,14 +301,16 @@ FoldDisplayMode ScreenSessionManagerClient::GetFoldDisplayMode() const
     return displayMode_;
 }
 
-void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId, const RRect& bounds, float rotation,
-    ScreenPropertyChangeType screenPropertyChangeType)
+void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId, const RRect& bounds,
+    ScreenDirectionInfo directionInfo, ScreenPropertyChangeType screenPropertyChangeType)
 {
     if (!screenSessionManager_) {
         WLOGFE("screenSessionManager_ is null");
         return;
     }
-    screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation, screenPropertyChangeType);
+    screenSessionManager_->UpdateScreenDirectionInfo(screenId, directionInfo.screenRotation_, directionInfo.rotation_);
+    screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, directionInfo.notifyRotation_,
+        screenPropertyChangeType);
 
     // not need update property to input manager
     if (screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_END ||
@@ -320,7 +323,10 @@ void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId,
         return;
     }
     auto foldDisplayMode = screenSessionManager_->GetFoldDisplayMode();
-    screenSession->UpdateToInputManager(bounds, rotation, foldDisplayMode);
+    auto foldStatus = screenSessionManager_->GetFoldStatus();
+    screenSession->SetPhysicalRotation(directionInfo.rotation_, foldStatus);
+    screenSession->SetScreenComponentRotation(directionInfo.screenRotation_);
+    screenSession->UpdateToInputManager(bounds, directionInfo.notifyRotation_, foldDisplayMode);
 }
 
 void ScreenSessionManagerClient::SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId)
@@ -410,6 +416,15 @@ int32_t ScreenSessionManagerClient::SetScreenOffDelayTime(int32_t delay)
         return 0;
     }
     return screenSessionManager_->SetScreenOffDelayTime(delay);
+}
+
+void ScreenSessionManagerClient::SetCameraStatus(int32_t cameraStatus, int32_t cameraPosition)
+{
+    if (!screenSessionManager_) {
+        WLOGFE("screenSessionManager_ is null");
+        return;
+    }
+    return screenSessionManager_->SetCameraStatus(cameraStatus, cameraPosition);
 }
 
 void ScreenSessionManagerClient::NotifyFoldToExpandCompletion(bool foldToExpand)
@@ -588,5 +603,28 @@ void ScreenSessionManagerClient::UpdateDisplayScale(ScreenId id, float scaleX, f
         TLOGE(WmsLogTag::DMS, "transactionProxy is nullptr");
     }
     session->SetScreenScale(scaleX, scaleY, pivotX, pivotY, translateX, translateY);
+}
+
+void ScreenSessionManagerClient::ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName)
+{
+    sptr<ScreenSession> screenSession = GetScreenSession(mainScreenId);
+    if (!screenSession) {
+        WLOGFE("screen session is null");
+        return;
+    }
+    WLOGFI("capture screenId: %{public}" PRIu64", uid=%{public}d", mainScreenId, uid);
+    screenSession->ScreenCaptureNotify(mainScreenId, uid, clientName);
+}
+
+void ScreenSessionManagerClient::OnSuperFoldStatusChanged(ScreenId screenId, SuperFoldStatus superFoldStatus)
+{
+    auto screenSession = GetScreenSession(screenId);
+    if (!screenSession) {
+        WLOGFE("screenSession is null");
+        return;
+    }
+    WLOGI("screenId=%{public}" PRIu64 " superFoldStatus=%{public}d", screenId,
+        static_cast<uint32_t>(superFoldStatus));
+    screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
 }
 } // namespace OHOS::Rosen

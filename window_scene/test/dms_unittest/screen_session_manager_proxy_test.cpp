@@ -130,6 +130,75 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenBlackList, Function | Sm
 }
 
 /**
+ * @tc.name: ProxyForFreeze
+ * @tc.desc: ProxyForFreeze
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, ProxyForFreeze, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    const std::set<int32_t>& pidList = {1, 2, 3};
+    bool isProxy = true;
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(DMError::DM_ERROR_IPC_FAILED,
+                screenSessionManagerProxy->ProxyForFreeze(pidList, isProxy));
+    } else {
+        ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
+                screenSessionManagerProxy->ProxyForFreeze(pidList, isProxy));
+    }
+}
+
+/**
+ * @tc.name: SetVirtualScreenStatus
+ * @tc.desc: SetVirtualScreenStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenStatus, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    ScreenId id = 1001;
+    VirtualScreenStatus screenStatus = VirtualScreenStatus::VIRTUAL_SCREEN_PAUSE;
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    bool expectation = true;
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_NE(expectation, screenSessionManagerProxy->SetVirtualScreenStatus(id, screenStatus));
+    } else {
+        EXPECT_EQ(expectation, screenSessionManagerProxy->SetVirtualScreenStatus(id, screenStatus));
+    }
+}
+
+/**
+ * @tc.name: SetVirtualScreenSecurityExemption
+ * @tc.desc: SetVirtualScreenSecurityExemption
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenSecurityExemption, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    ScreenId id = 1001;
+    uint32_t pid = 1;
+    std::vector<uint64_t> windowIdList{10, 20, 30};
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(DMError::DM_ERROR_IPC_FAILED,
+                screenSessionManagerProxy->SetVirtualScreenSecurityExemption(id, pid, windowIdList));
+    } else {
+        ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED,
+                screenSessionManagerProxy->SetVirtualScreenSecurityExemption(id, pid, windowIdList));
+    }
+}
+
+/**
  * @tc.name: GetAllDisplayPhysicalResolution
  * @tc.desc: GetAllDisplayPhysicalResolution
  * @tc.type: FUNC
@@ -684,6 +753,26 @@ HWTEST_F(ScreenSessionManagerProxyTest, WakeUpEnd, Function | SmallTest | Level1
 }
 
 /**
+ * @tc.name: SuspendBegin
+ * @tc.desc: SuspendBegin
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SuspendBegin, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    PowerStateChangeReason reason {0};
+    bool expectation = true;
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(expectation, screenSessionManagerProxy->SuspendBegin(reason));
+    } else {
+        EXPECT_NE(expectation, screenSessionManagerProxy->SuspendBegin(reason));
+    }
+}
+
+/**
  * @tc.name: SuspendEnd
  * @tc.desc: SuspendEnd
  * @tc.type: FUNC
@@ -699,6 +788,29 @@ HWTEST_F(ScreenSessionManagerProxyTest, SuspendEnd, Function | SmallTest | Level
         EXPECT_EQ(expectation, screenSessionManagerProxy->SuspendEnd());
     } else {
         EXPECT_NE(expectation, screenSessionManagerProxy->SuspendEnd());
+    }
+}
+
+/**
+ * @tc.name: SetScreenPowerById
+ * @tc.desc: SetScreenPowerById
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetScreenPowerById, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    ScreenPowerState state {0};
+    ScreenId id = 1001;
+    PowerStateChangeReason reason {1};
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    bool expectation = true;
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(expectation, screenSessionManagerProxy->SetScreenPowerById(id, state, reason));
+    } else {
+        EXPECT_NE(expectation, screenSessionManagerProxy->SetScreenPowerById(id, state, reason));
     }
 }
 
@@ -778,6 +890,25 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetDisplayState, Function | SmallTest | 
         EXPECT_NE(DisplayState::UNKNOWN, screenSessionManagerProxy->GetDisplayState(displayId));
     } else {
         EXPECT_EQ(DisplayState::UNKNOWN, screenSessionManagerProxy->GetDisplayState(displayId));
+    }
+}
+
+/**
+ * @tc.name: TryToCancelScreenOff
+ * @tc.desc: TryToCancelScreenOff
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, TryToCancelScreenOff, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    bool expectation = true;
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_NE(expectation, screenSessionManagerProxy->TryToCancelScreenOff());
+    } else {
+        EXPECT_EQ(expectation, screenSessionManagerProxy->TryToCancelScreenOff());
     }
 }
 
@@ -1299,6 +1430,91 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenRotationLockedFromJs, Function 
 }
 
 /**
+ * @tc.name: SetMultiScreenMode
+ * @tc.desc: SetMultiScreenMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetMultiScreenMode, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    ScreenId mainScreenId = 0;
+    ScreenId secondaryScreenId = 1;
+    MultiScreenMode screenMode = MultiScreenMode::SCREEN_EXTEND;
+
+    DMError res = DMError::DM_ERROR_NOT_SYSTEM_APP;
+    std::function<void()> func = [&]()
+    {
+        res = screenSessionManagerProxy->SetMultiScreenMode(mainScreenId, secondaryScreenId, screenMode);
+    };
+    func();
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(res, DMError::DM_ERROR_IPC_FAILED);
+    } else {
+        ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
+    }
+}
+
+/**
+ * @tc.name: SetMultiScreenRelativePosition
+ * @tc.desc: SetMultiScreenRelativePosition
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetMultiScreenRelativePosition, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    ScreenId testId = 2060;
+    ScreenId testId1 = 3060;
+    MultiScreenPositionOptions mainScreenOptions = {testId, 100, 100};
+    MultiScreenPositionOptions secondScreenOption = {testId1, 100, 100};
+
+    DMError res = DMError::DM_ERROR_NOT_SYSTEM_APP;
+    std::function<void()> func = [&]()
+    {
+        res = screenSessionManagerProxy->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
+    };
+    func();
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(res, DMError::DM_ERROR_IPC_FAILED);
+    } else {
+        ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
+    }
+}
+
+/**
+ * @tc.name: SetVirtualScreenMaxRefreshRate
+ * @tc.desc: SetVirtualScreenMaxRefreshRate
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetVirtualScreenMaxRefreshRate, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    ScreenId id = 0;
+    uint32_t refreshRate = 12;
+    uint32_t actualRefreshRate = 0;
+
+    DMError res = DMError::DM_ERROR_NOT_SYSTEM_APP;
+    std::function<void()> func = [&]()
+    {
+        res = screenSessionManagerProxy->SetVirtualScreenMaxRefreshRate(id, refreshRate, actualRefreshRate);
+    };
+    func();
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(res, DMError::DM_ERROR_IPC_FAILED);
+    } else {
+        ASSERT_EQ(res, DMError::DM_ERROR_IPC_FAILED);
+    }
+}
+
+/**
  * @tc.name: IsScreenRotationLocked
  * @tc.desc: IsScreenRotationLocked
  * @tc.type: FUNC
@@ -1480,6 +1696,28 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetFoldDisplayMode, Function | SmallTest
 }
 
 /**
+ * @tc.name: SetFoldDisplayModeFromJs
+ * @tc.desc: SetFoldDisplayModeFromJs
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetFoldDisplayModeFromJs, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    const FoldDisplayMode displayMode {0};
+
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_NE(DMError::DM_ERROR_IPC_FAILED,
+                screenSessionManagerProxy->SetFoldDisplayModeFromJs(displayMode));
+    } else {
+        EXPECT_EQ(DMError::DM_ERROR_IPC_FAILED,
+                screenSessionManagerProxy->SetFoldDisplayModeFromJs(displayMode));
+    }
+}
+
+/**
  * @tc.name: SetFoldStatusLocked
  * @tc.desc: SetFoldStatusLocked
  * @tc.type: FUNC
@@ -1495,6 +1733,28 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetFoldStatusLocked, Function | SmallTes
     std::function<void()> func = [&]()
     {
         screenSessionManagerProxy->SetFoldStatusLocked(locked);
+        resultValue = 1;
+    };
+    func();
+    EXPECT_EQ(resultValue, 1);
+}
+
+/**
+ * @tc.name: SetFoldStatusLockedFromJs
+ * @tc.desc: SetFoldStatusLockedFromJs
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, SetFoldStatusLockedFromJs, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+
+    int resultValue = 0;
+    bool locked = true;
+    std::function<void()> func = [&]()
+    {
+        screenSessionManagerProxy->SetFoldStatusLockedFromJs(locked);
         resultValue = 1;
     };
     func();
@@ -2034,13 +2294,63 @@ HWTEST_F(ScreenSessionManagerProxyTest, SetScreenColorSpace, Function | SmallTes
     int resultValue = 0;
     ScreenId screenId = 0;
     GraphicCM_ColorSpaceType colorSpace;
-    std::function<void()> func = [&]()
-    {
+    std::function<void()> func = [&]() {
         screenSessionManagerProxy->SetScreenColorSpace(screenId, colorSpace);
         resultValue = 1;
     };
     func();
     EXPECT_EQ(resultValue, 1);
+}
+
+/**
+ * @tc.name: GetScreenCapture
+ * @tc.desc: GetScreenCapture test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetScreenCapture, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+    ASSERT_TRUE(screenSessionManagerProxy != nullptr);
+
+    std::shared_ptr<Media::PixelMap> res = nullptr;
+    CaptureOption option;
+    option.displayId_ = 0;
+    DmErrorCode errorCode = DmErrorCode::DM_OK;
+    std::function<void()> func = [&]() {
+        res = screenSessionManagerProxy->GetScreenCapture(option, &errorCode);
+    };
+    func();
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        if (errorCode == DmErrorCode::DM_OK) {
+            ASSERT_NE(res, nullptr);
+        } else {
+            ASSERT_EQ(res, nullptr);
+        }
+    } else {
+        ASSERT_EQ(res, nullptr);
+    }
+}
+
+/**
+ * @tc.name: GetPrimaryDisplayInfo
+ * @tc.desc: GetPrimaryDisplayInfo test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, GetPrimaryDisplayInfo, Function | SmallTest | Level1)
+{
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+    ASSERT_TRUE(screenSessionManagerProxy != nullptr);
+
+    sptr<DisplayInfo> res = nullptr;
+    std::function<void()> func = [&]() {
+        res = screenSessionManagerProxy->GetPrimaryDisplayInfo();
+    };
+    func();
+    ASSERT_NE(res, nullptr);
 }
 }
 }

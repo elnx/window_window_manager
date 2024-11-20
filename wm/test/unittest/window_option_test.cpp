@@ -159,6 +159,7 @@ HWTEST_F(WindowOptionTest, WindowMode06, Function | SmallTest | Level2)
     option->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     ASSERT_EQ(WindowMode::WINDOW_MODE_PIP, option->GetWindowMode());
 }
+
 /**
  * @tc.name: Focusable01
  * @tc.desc: SetFocusable/GetFocusable
@@ -416,7 +417,7 @@ HWTEST_F(WindowOptionTest, Test01, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = new WindowOption();
     ASSERT_NE(nullptr, option);
-    option->SetExtensionTag(true);
+    option->SetIsUIExtFirstSubWindow(true);
     option->SetSubWindowTitle("Test");
     std::string ret = option->GetSubWindowTitle();
     ASSERT_EQ(true, ret == "Test");
