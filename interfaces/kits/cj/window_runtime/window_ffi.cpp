@@ -801,7 +801,8 @@ int32_t FfiOHOSOnWindowEvent(int64_t id, int64_t callbackId)
     return ret;
 }
 
-int32_t FfiOHOSSetSubWindowModal(int64_t id, bool isModal) {
+int32_t FfiOHOSSetSubWindowModal(int64_t id, bool isModal)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SubWindowModal start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -812,7 +813,8 @@ int32_t FfiOHOSSetSubWindowModal(int64_t id, bool isModal) {
     return ret;
 }
 
-int32_t FfiOHOSIsFocused(int64_t id, int32_t *errCode) {
+int32_t FfiOHOSIsFocused(int64_t id, int32_t *errCode)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] IsFocused start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -826,7 +828,8 @@ int32_t FfiOHOSIsFocused(int64_t id, int32_t *errCode) {
 
 int32_t FfiOHOSSetWindowLimits(int64_t id,
                                OHOS::Rosen::CWindowLimits windloLimits,
-                               OHOS::Rosen::CWindowLimits *retPtr) {
+                               OHOS::Rosen::CWindowLimits *retPtr)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SetWindowLimits start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -844,7 +847,8 @@ int32_t FfiOHOSSetWindowLimits(int64_t id,
     return ret;
 }
 
-int32_t FfiOHOSGetWindowLimits(int64_t id, OHOS::Rosen::CWindowLimits *retPtr) {
+int32_t FfiOHOSGetWindowLimits(int64_t id, OHOS::Rosen::CWindowLimits *retPtr)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetWindowLimits start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -856,7 +860,8 @@ int32_t FfiOHOSGetWindowLimits(int64_t id, OHOS::Rosen::CWindowLimits *retPtr) {
     return ret;
 }
 
-bool FfiOHOSGetImmersiveModeEnabledState(int64_t id, int32_t *errCode) {
+bool FfiOHOSGetImmersiveModeEnabledState(int64_t id, int32_t *errCode)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetImmersiveModeEnabledState start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -868,7 +873,8 @@ bool FfiOHOSGetImmersiveModeEnabledState(int64_t id, int32_t *errCode) {
     return ret;
 }
 
-int32_t FfiOHOSSetImmersiveModeEnabledState(int64_t id, bool enabled) {
+int32_t FfiOHOSSetImmersiveModeEnabledState(int64_t id, bool enabled)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SetImmersiveModeEnabledState start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -879,7 +885,8 @@ int32_t FfiOHOSSetImmersiveModeEnabledState(int64_t id, bool enabled) {
     return ret;
 }
 
-int32_t FfiOHOSKeepKeyboardOnFocus(int64_t id, bool keepKeyboardFlag) {
+int32_t FfiOHOSKeepKeyboardOnFocus(int64_t id, bool keepKeyboardFlag)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] KeepKeyboardOnFocus start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -890,7 +897,8 @@ int32_t FfiOHOSKeepKeyboardOnFocus(int64_t id, bool keepKeyboardFlag) {
     return ret;
 }
 
-int32_t FfiOHOSGetWindowDecorHeight(int64_t id, int32_t *height) {
+int32_t FfiOHOSGetWindowDecorHeight(int64_t id, int32_t *height)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetImmersiveModeEnabledState start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -902,7 +910,8 @@ int32_t FfiOHOSGetWindowDecorHeight(int64_t id, int32_t *height) {
     return ret;
 }
 
-int32_t FfiOHOSSetWindowDecorHeight(int64_t id, int32_t height) {
+int32_t FfiOHOSSetWindowDecorHeight(int64_t id, int32_t height)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SetWindowDecorHeight start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -914,7 +923,8 @@ int32_t FfiOHOSSetWindowDecorHeight(int64_t id, int32_t height) {
     return ret;
 }
 
-int32_t FfiOHOSRecover(int64_t id) {
+int32_t FfiOHOSRecover(int64_t id)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] Recover start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -926,7 +936,8 @@ int32_t FfiOHOSRecover(int64_t id) {
     return ret;
 }
 
-int32_t FfiOHOSSetWindowDecorVisible(int64_t id, bool isVisible) {
+int32_t FfiOHOSSetWindowDecorVisible(int64_t id, bool isVisible)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SetWindowDecorVisible start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -938,7 +949,8 @@ int32_t FfiOHOSSetWindowDecorVisible(int64_t id, bool isVisible) {
 }
 
 int32_t FfiOHOSGetTitleButtonRect(int64_t id,
-                                  OHOS::Rosen::CTitleButtonRect *retPtr) {
+                                  OHOS::Rosen::CTitleButtonRect *retPtr)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetTitleButtonRect start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -950,7 +962,8 @@ int32_t FfiOHOSGetTitleButtonRect(int64_t id,
     return ret;
 }
 
-int32_t FfiOHOSSetDialogBackGestureEnabled(int64_t id, bool enabled) {
+int32_t FfiOHOSSetDialogBackGestureEnabled(int64_t id, bool enabled)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SetDialogBackGestureEnabled start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -961,7 +974,8 @@ int32_t FfiOHOSSetDialogBackGestureEnabled(int64_t id, bool enabled) {
     return ret;
 }
 
-int32_t FfiOHOSDisableLandscapeMultiWindow(int64_t id) {
+int32_t FfiOHOSDisableLandscapeMultiWindow(int64_t id)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] DisableLandscapeMultiWindow start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -972,7 +986,8 @@ int32_t FfiOHOSDisableLandscapeMultiWindow(int64_t id) {
     return ret;
 }
 
-int32_t FfiOHOSEnableLandscapeMultiWindow(int64_t id) {
+int32_t FfiOHOSEnableLandscapeMultiWindow(int64_t id)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] EnableLandscapeMultiWindow start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -983,7 +998,8 @@ int32_t FfiOHOSEnableLandscapeMultiWindow(int64_t id) {
     return ret;
 }
 
-int32_t FfiOHOSSetWindowGrayScale(int64_t id, float grayScale) {
+int32_t FfiOHOSSetWindowGrayScale(int64_t id, float grayScale)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SetWindowGrayScale start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -995,7 +1011,8 @@ int32_t FfiOHOSSetWindowGrayScale(int64_t id, float grayScale) {
 }
 
 int32_t FfiOHOSSpecificSystemBarEnabled(int64_t id, int32_t name, bool enable,
-                                        bool enableAnimation) {
+                                        bool enableAnimation)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] SpecificSystemBarEnabled start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -1006,9 +1023,9 @@ int32_t FfiOHOSSpecificSystemBarEnabled(int64_t id, int32_t name, bool enable,
     return ret;
 }
 
-int32_t
-FfiOHOSGetWindowSystemBarProperties(int64_t id,
-                                    CJBarProperties *systemBarProperty) {
+int32_t FfiOHOSGetWindowSystemBarProperties(int64_t id,
+                                            CJBarProperties *systemBarProperty)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetWindowSystemBarProperties start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -1019,18 +1036,20 @@ FfiOHOSGetWindowSystemBarProperties(int64_t id,
     return ret;
 }
 
-uint32_t FfiOHOSGetPreferredOrientation(int64_t id, int32_t *errCode) {
+uint32_t FfiOHOSGetPreferredOrientation(int64_t id, int32_t *errCode)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetPreferredOrientation start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
-      return WM_ERROR_STATE_ABNORMALLY;
+        return WM_ERROR_STATE_ABNORMALLY;
     }
     uint32_t ret = instance->GetPreferredOrientation(errCode);
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetPreferredOrientation success");
     return ret;
 }
 
-int32_t FfiOHOSGetWindowStatus(int64_t id, int32_t *errCode) {
+int32_t FfiOHOSGetWindowStatus(int64_t id, int32_t *errCode)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] GetWindowStatus start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -1041,7 +1060,8 @@ int32_t FfiOHOSGetWindowStatus(int64_t id, int32_t *errCode) {
     return ret;
 }
 
-int32_t FfiOHOSMaximize(int64_t id, int32_t presentation) {
+int32_t FfiOHOSMaximize(int64_t id, int32_t presentation)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] Maximize start");
     auto instance = FFIData::GetData<CJWindowImpl>(id);
     if (instance == nullptr) {
@@ -1053,7 +1073,8 @@ int32_t FfiOHOSMaximize(int64_t id, int32_t presentation) {
 }
 
 RetDataI64 FfiOHOSCreateSubWindowWithOptions(int64_t id, char *name,
-                                             CSubWindowOptions option) {
+                                             CSubWindowOptions option)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[Window] CreateSubWindowWithOptions start");
     RetDataI64 ret;
     std::string nm = name;
@@ -1159,7 +1180,8 @@ int32_t FfiOHOSSetShowOnLockScreen(int64_t id, bool showOnLockScreen)
     return instance->SetShowOnLockScreen(showOnLockScreen);
 }
 
-int32_t FfiOHOSSetDefaultDensityEnabled(int64_t id, bool enabled) {
+int32_t FfiOHOSSetDefaultDensityEnabled(int64_t id, bool enabled)
+{
     TLOGI(WmsLogTag::WMS_DIALOG, "[WindowStage] SetDefaultDensityEnabled start");
     auto instance = FFIData::GetData<CJWindowStageImpl>(id);
     if (instance == nullptr) {

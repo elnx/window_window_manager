@@ -33,9 +33,9 @@ struct SystemBarPropertyFlag {
 };
 
 enum class SpecificSystemBar : uint32_t {
-  STATUS = 0,
-  NAVIGATION = 1,
-  NAVIGATION_INDICATOR = 2
+    STATUS = 0,
+    NAVIGATION = 1,
+    NAVIGATION_INDICATOR = 2
 };
 
 
@@ -94,7 +94,7 @@ struct CJBarProperties {
     bool isNavigationBarLightIcon;
     const char* navigationBarContentColor;
 };
-}
+
 
 namespace OHOS {
 namespace Rosen {

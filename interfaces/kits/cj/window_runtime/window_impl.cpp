@@ -1129,7 +1129,8 @@ int32_t CJWindowImpl::UnregisterWindowCallback(const std::string& type, int64_t 
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::SetSubWindowModal(bool isModal) {
+int32_t CJWindowImpl::SetSubWindowModal(bool isModal)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
     return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1152,7 +1153,8 @@ int32_t CJWindowImpl::SetSubWindowModal(bool isModal) {
 }
 
 int32_t CJWindowImpl::SetWindowLimits(CWindowLimits cWindowLimits,
-                                      CWindowLimits *retPtr) {
+                                      CWindowLimits *retPtr)
+{
     if (retPtr == nullptr) {
     TLOGE(WmsLogTag::WMS_DIALOG, "Invalid input");
     return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -1172,14 +1174,14 @@ int32_t CJWindowImpl::SetWindowLimits(CWindowLimits cWindowLimits,
 
     if (windowLimits.maxWidth_ < 0 || windowLimits.maxHeight_ < 0 ||
         windowLimits.minWidth_ < 0 || windowLimits.minHeight_ < 0) {
-        TLOGE(WmsLogTag::WMS_DIALOG,"Width or Height should be greatr or equal to 0");
+        TLOGE(WmsLogTag::WMS_DIALOG, "Width or Height should be greatr or equal to 0");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
 
     WindowLimits sizeLimits(windowLimits);
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetWindowLimits(sizeLimits));
-    if (ret != WmErrorCode::WM_OK) { 
-        TLOGE(WmsLogTag::WMS_DIALOG,"Set Window Limits failed, window [%{public}u, %{public}s]",
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_DIALOG, "Set Window Limits failed, window [%{public}u, %{public}s]",
         weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str());
     }
 
@@ -1190,7 +1192,8 @@ int32_t CJWindowImpl::SetWindowLimits(CWindowLimits cWindowLimits,
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::GetWindowLimits(CWindowLimits *retPtr) {
+int32_t CJWindowImpl::GetWindowLimits(CWindowLimits *retPtr)
+{
     if (retPtr == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Invalid input");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -1214,7 +1217,8 @@ int32_t CJWindowImpl::GetWindowLimits(CWindowLimits *retPtr) {
     return static_cast<int32_t>(ret);
 }
 
-bool CJWindowImpl::GetImmersiveModeEnabledState(int32_t *errCode) {
+bool CJWindowImpl::GetImmersiveModeEnabledState(int32_t *errCode)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         *errCode = static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1226,7 +1230,8 @@ bool CJWindowImpl::GetImmersiveModeEnabledState(int32_t *errCode) {
     return ret;
 }
 
-int32_t CJWindowImpl::SetImmersiveModeEnabledState(bool enabled) {
+int32_t CJWindowImpl::SetImmersiveModeEnabledState(bool enabled)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1240,7 +1245,8 @@ int32_t CJWindowImpl::SetImmersiveModeEnabledState(bool enabled) {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag) {
+int32_t CJWindowImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1255,7 +1261,6 @@ int32_t CJWindowImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag) {
     }
 
     WmErrorCode ret = windowToken_->KeepKeyboardOnFocus(keepKeyboardFlag);
-
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Keep keyboard on focus failed, window [%{public}u, %{public}s]",
               windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
@@ -1264,7 +1269,8 @@ int32_t CJWindowImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag) {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::GetWindowDecorHeight(int32_t *height) {
+int32_t CJWindowImpl::GetWindowDecorHeight(int32_t *height)
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1280,7 +1286,8 @@ int32_t CJWindowImpl::GetWindowDecorHeight(int32_t *height) {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::SetWindowDecorHeight(int32_t height) {
+int32_t CJWindowImpl::SetWindowDecorHeight(int32_t height)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1300,7 +1307,8 @@ int32_t CJWindowImpl::SetWindowDecorHeight(int32_t height) {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::Recover() {
+int32_t CJWindowImpl::Recover()
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1316,7 +1324,8 @@ int32_t CJWindowImpl::Recover() {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::SetWindowDecorVisible(bool isVisible) {
+int32_t CJWindowImpl::SetWindowDecorVisible(bool isVisible)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1331,7 +1340,8 @@ int32_t CJWindowImpl::SetWindowDecorVisible(bool isVisible) {
     return static_cast<int32_t>(ret);
 }
 
-    int32_t CJWindowImpl::GetTitleButtonRect(CTitleButtonRect *retPtr) {
+int32_t CJWindowImpl::GetTitleButtonRect(CTitleButtonRect *retPtr)
+{
     if (retPtr == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Invalid input");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -1355,7 +1365,8 @@ int32_t CJWindowImpl::SetWindowDecorVisible(bool isVisible) {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::SetDialogBackGestureEnabled(bool enabled) {
+int32_t CJWindowImpl::SetDialogBackGestureEnabled(bool enabled)
+{
     if (windowToken_ == nullptr) {
     TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
     return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1371,7 +1382,8 @@ int32_t CJWindowImpl::SetDialogBackGestureEnabled(bool enabled) {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::DisableLandscapeMultiWindow() {
+int32_t CJWindowImpl::DisableLandscapeMultiWindow()
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1388,7 +1400,8 @@ int32_t CJWindowImpl::DisableLandscapeMultiWindow() {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::EnableLandscapeMultiWindow() {
+int32_t CJWindowImpl::EnableLandscapeMultiWindow()
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1405,7 +1418,8 @@ int32_t CJWindowImpl::EnableLandscapeMultiWindow() {
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::SetWindowGrayScale(float grayScale) {
+int32_t CJWindowImpl::SetWindowGrayScale(float grayScale)
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1427,7 +1441,8 @@ int32_t CJWindowImpl::SetWindowGrayScale(float grayScale) {
     return static_cast<int32_t>(ret);
 }
 
-uint32_t CJWindowImpl::GetPreferredOrientation(int32_t *errCode) {
+uint32_t CJWindowImpl::GetPreferredOrientation(int32_t *errCode)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         *errCode = static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1435,7 +1450,6 @@ uint32_t CJWindowImpl::GetPreferredOrientation(int32_t *errCode) {
     }
 
     Orientation orientation = windowToken_->GetRequestedOrientation();
-
     if (orientation < Orientation::UNSPECIFIED || orientation > Orientation::LOCKED) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Orientation is invalid");
         *errCode = static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -1445,7 +1459,8 @@ uint32_t CJWindowImpl::GetPreferredOrientation(int32_t *errCode) {
     return static_cast<uint32_t>(orientation);
 }
 
-int32_t CJWindowImpl::GetWindowStatus(int32_t *errCode) {
+int32_t CJWindowImpl::GetWindowStatus(int32_t *errCode)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         *errCode = static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1455,7 +1470,6 @@ int32_t CJWindowImpl::GetWindowStatus(int32_t *errCode) {
     WindowStatus windowStatus;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetWindowStatus(windowStatus));
     *errCode = static_cast<int32_t>(ret);
-
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG,"Get window status failed, window [%{public}u, %{public}s]",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
@@ -1464,7 +1478,8 @@ int32_t CJWindowImpl::GetWindowStatus(int32_t *errCode) {
     return static_cast<int32_t>(windowStatus);
 }
 
-static std::string GetHexColor(uint32_t color) {
+static std::string GetHexColor(uint32_t color)
+{
     const int32_t rgbaLength = 8;
 
     std::stringstream ioss;
@@ -1480,7 +1495,8 @@ static std::string GetHexColor(uint32_t color) {
     return finalColor;
 }
 
-int32_t CJWindowImpl::GetWindowSystemBarProperties(CJBarProperties *retPtr) {
+int32_t CJWindowImpl::GetWindowSystemBarProperties(CJBarProperties *retPtr)
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1501,7 +1517,8 @@ int32_t CJWindowImpl::GetWindowSystemBarProperties(CJBarProperties *retPtr) {
 }
 
 int32_t CJWindowImpl::SpecificSystemBarEnabled(int32_t name, bool enable,
-                                               bool enableAnimation) {
+                                               bool enableAnimation)
+{
     ResWindow result = CheckWindow();
     if (result.ret != 0) {
         return result.ret;
@@ -1543,7 +1560,8 @@ int32_t CJWindowImpl::SpecificSystemBarEnabled(int32_t name, bool enable,
     return static_cast<int32_t>(ret);
 }
 
-int32_t CJWindowImpl::Maximize(int32_t presentation) {
+int32_t CJWindowImpl::Maximize(int32_t presentation)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -1567,7 +1585,8 @@ int32_t CJWindowImpl::Maximize(int32_t presentation) {
 
 int32_t CJWindowImpl::CreateSubWindowWithOptions(std::string name,
                                                  int64_t &windowId,
-                                                 CSubWindowOptions option) {
+                                                 CSubWindowOptions option)
+{
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_DIALOG, "WindowToken_ is nullptr");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);

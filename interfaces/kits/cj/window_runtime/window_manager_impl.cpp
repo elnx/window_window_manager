@@ -167,7 +167,8 @@ int32_t WindowManagerImpl::GetLastWindow(OHOS::AbilityRuntime::Context* ctx, int
 }
 
 int32_t WindowManagerImpl::ShiftAppWindowFocus(int32_t sourceWindowId,
-                                               int32_t targetWindowId) {
+                                               int32_t targetWindowId)
+{
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
                       SingletonContainer::Get<WindowManager>().ShiftAppWindowFocus(
                       sourceWindowId, targetWindowId));
