@@ -89,6 +89,32 @@ extern "C" {
     FFI_EXPORT int32_t FfiOHOSOnKeyboardHeightChange(int64_t id, int64_t callbackId);
     FFI_EXPORT int32_t FfiOHOSOffKeyboardHeightChange(int64_t id);
     FFI_EXPORT int32_t FfiOHOSOnWindowEvent(int64_t id, int64_t callbackId);
+    FFI_EXPORT int32_t FfiOHOSSetSubWindowModal(int64_t id, bool isModal);
+    FFI_EXPORT int32_t FfiOHOSIsFocused(int64_t id, int32_t *errCode);
+    FFI_EXPORT int32_t FfiOHOSSetWindowLimits(int64_t id, OHOS::Rosen::CWindowLimits windloLimits,
+                                              OHOS::Rosen::CWindowLimits *retPtr);
+    FFI_EXPORT int32_t FfiOHOSGetWindowLimits(int64_t id, OHOS::Rosen::CWindowLimits *retPtr);
+    FFI_EXPORT bool FfiOHOSGetImmersiveModeEnabledState(int64_t id, int32_t *errCode);
+    FFI_EXPORT int32_t FfiOHOSSetImmersiveModeEnabledState(int64_t id, bool enabled);
+    FFI_EXPORT int32_t FfiOHOSKeepKeyboardOnFocus(int64_t id, bool keepKeyboardFlag);
+    FFI_EXPORT int32_t FfiOHOSGetWindowDecorHeight(int64_t id, int32_t *height);
+    FFI_EXPORT int32_t FfiOHOSSetWindowDecorHeight(int64_t id, int32_t height);
+    FFI_EXPORT int32_t FfiOHOSRecover(int64_t id);
+    FFI_EXPORT int32_t FfiOHOSSetWindowDecorVisible(int64_t id, bool isVisible);
+    FFI_EXPORT int32_t FfiOHOSGetTitleButtonRect(int64_t id, OHOS::Rosen::CTitleButtonRect *retPtr);
+    FFI_EXPORT int32_t FfiOHOSSetDialogBackGestureEnabled(int64_t id, bool enabled);
+    FFI_EXPORT int32_t FfiOHOSDisableLandscapeMultiWindow(int64_t id);
+    FFI_EXPORT int32_t FfiOHOSEnableLandscapeMultiWindow(int64_t id);
+    FFI_EXPORT int32_t FfiOHOSSetWindowGrayScale(int64_t id, float grayScale);
+    FFI_EXPORT int32_t FfiOHOSSpecificSystemBarEnabled(int64_t id, int32_t name,
+                                                       bool enable,
+                                                       bool enableAnimation);
+    FFI_EXPORT int32_t FfiOHOSGetWindowSystemBarProperties(int64_t id, CJBarProperties *systemBarProperty);
+    FFI_EXPORT uint32_t FfiOHOSGetPreferredOrientation(int64_t id, int32_t *errCode);
+    FFI_EXPORT int32_t FfiOHOSGetWindowStatus(int64_t id, int32_t *errCode);
+    FFI_EXPORT int32_t FfiOHOSMaximize(int64_t id, int32_t presentation);
+    FFI_EXPORT RetDataI64 FfiOHOSCreateSubWindowWithOptions(int64_t id, char *name, CSubWindowOptions option);
+
 
     // WindowStage
     FFI_EXPORT RetDataI64 FfiOHOSBindWindowStage(int64_t windowStageImplPtr);
