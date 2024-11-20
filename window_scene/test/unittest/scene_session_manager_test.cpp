@@ -274,7 +274,7 @@ HWTEST_F(SceneSessionManagerTest, UnRegisterSessionListener, Function | SmallTes
 
 /**
  * @tc.name: GetSessionInfos01
- * @tc.desc: SceneSesionManager01 get session infos
+ * @tc.desc: SceneSesionManager get session infos
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetSessionInfos01, Function | SmallTest | Level3)
@@ -292,7 +292,7 @@ HWTEST_F(SceneSessionManagerTest, GetSessionInfos01, Function | SmallTest | Leve
 
 /**
  * @tc.name: GetSessionInfos02
- * @tc.desc: SceneSesionManager02 get session infos
+ * @tc.desc: SceneSesionManager get session infos
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest, GetSessionInfos02, Function | SmallTest | Level3)
