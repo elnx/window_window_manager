@@ -2756,67 +2756,77 @@ static WMError SetSystemBarPropertiesByFlags(std::map<WindowType, SystemBarPrope
 }
 
 void SetSystemBarEnableTask(NapiAsyncTask::ExecuteCallback& execute, NapiAsyncTask::CompleteCallback& complete,
-    wptr<Window> weakToken, bool statusBarEnable, bool naviBarEnable, WmErrorCode errCode)
+    wptr<Window> weakToken, bool statusBarEnable, bool naviBarEnable, std::shared_ptr<WmErrorCode> errCodePtr)
 {
-    execute = [weakToken, statusBarEnable, naviBarEnable, &errCode]() mutable {
-        if (errCode != WmErrorCode::WM_OK) {
+    execute = [weakToken, statusBarEnable, naviBarEnable, errCodePtr]() mutable {
+        if (errCodePtr == nullptr) {
             return;
         }
         auto weakWindow = weakToken.promote();
+        *errCodePtr = (weakWindow == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : *errCodePtr;
         if (weakWindow == nullptr) {
-            errCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            TLOGNE(WmsLogTag::WMS_IMMS, "window is nullptr");
             return;
         }
         std::map<WindowType, SystemBarProperty> systemBarProperties;
         std::map<WindowType, SystemBarPropertyFlag> systemBarPropertyFlags;
         SetSystemBarStatus(weakWindow, statusBarEnable, naviBarEnable, systemBarProperties, systemBarPropertyFlags);
         UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags, weakWindow);
-        errCode = WM_JS_TO_ERROR_CODE_MAP.at(
+        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(
             SetSystemBarPropertiesByFlags(systemBarPropertyFlags, systemBarProperties, weakWindow));
         TLOGI(WmsLogTag::WMS_IMMS, "Window [%{public}u, %{public}s] set system bar enable end, ret = %{public}d",
-            weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), errCode);
+            weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), *errCodePtr);
     };
-    complete = [errCode](napi_env env, NapiAsyncTask& task, int32_t status) {
-        if (errCode == WmErrorCode::WM_OK) {
+    complete = [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+        if (errCodePtr == nullptr) {
+            task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+        }
+        else if (*errCodePtr == WmErrorCode::WM_OK) {
             task.Resolve(env, NapiGetUndefined(env));
         } else {
-            task.Reject(env, JsErrUtils::CreateJsError(env, errCode, "set system bar enable failed"));
+            task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "set system bar enable failed"));
         }
     };
 }
 
 void SetSpecificSystemBarEnabledTask(NapiAsyncTask::ExecuteCallback& execute,
     NapiAsyncTask::CompleteCallback& complete, wptr<Window> weakToken, std::map<WindowType,
-    SystemBarProperty>& jsSystemBarProperties, const std::string& name, WmErrorCode errCode)
+    SystemBarProperty>& jsSystemBarProperties, const std::string& name, std::shared_ptr<WmErrorCode> errCodePtr)
 {
     execute = [weakToken, jsSystemBarProperties = std::move(jsSystemBarProperties),
-        name = std::move(name), &errCode]() mutable {
+        name = std::move(name), errCodePtr]() mutable {
+        if (errCodePtr == nullptr) {
+            return;
+        }
         auto weakWindow = weakToken.promote();
-        errCode = (weakWindow == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : errCode;
-        if (errCode != WmErrorCode::WM_OK) {
+        *errCodePtr = (weakWindow == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : *errCodePtr;
+        if (*errCodePtr != WmErrorCode::WM_OK) {
             TLOGE(WmsLogTag::WMS_IMMS, "window is nullptr");
             return;
         }
         std::map<WindowType, SystemBarProperty> systemBarProperties;
         GetSpecificBarStatus(weakWindow, name, jsSystemBarProperties, systemBarProperties);
         if (name.compare("status") == 0) {
-            errCode = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
+            *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
                 WindowType::WINDOW_TYPE_STATUS_BAR, systemBarProperties.at(WindowType::WINDOW_TYPE_STATUS_BAR)));
         } else if (name.compare("navigation") == 0) {
-            errCode = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
+            *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
                 WindowType::WINDOW_TYPE_NAVIGATION_BAR,
                 systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_BAR)));
         } else if (name.compare("navigationIndicator") == 0) {
-            errCode = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
+            *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
                 WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR,
                 systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR)));
         }
     };
-    complete = [errCode](napi_env env, NapiAsyncTask& task, int32_t status) {
-        if (errCode == WmErrorCode::WM_OK) {
+    complete = [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+        if (errCodePtr == nullptr) {
+            task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+        }
+        else if (*errCodePtr == WmErrorCode::WM_OK) {
             task.Resolve(env, NapiGetUndefined(env));
         } else {
-            task.Reject(env, JsErrUtils::CreateJsError(env, errCode, "set system bar enable failed"));
+            task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "set system bar enable failed"));
         }
     };
 }
@@ -2824,13 +2834,17 @@ void SetSpecificSystemBarEnabledTask(NapiAsyncTask::ExecuteCallback& execute,
 void SetSystemBarPropertiesTask(NapiAsyncTask::ExecuteCallback& execute,
     NapiAsyncTask::CompleteCallback& complete, wptr<Window> weakToken,
     std::map<WindowType, SystemBarProperty>& jsSystemBarProperties,
-    std::map<WindowType, SystemBarPropertyFlag> jsSystemBarPropertyFlags, WmErrorCode errCode)
+    std::map<WindowType, SystemBarPropertyFlag> jsSystemBarPropertyFlags,
+    std::shared_ptr<WmErrorCode> errCodePtr)
 {
     execute = [weakToken, jsSystemBarProperties = std::move(jsSystemBarProperties),
-        jsSystemBarPropertyFlags = std::move(jsSystemBarPropertyFlags), &errCode]() mutable {
+        jsSystemBarPropertyFlags = std::move(jsSystemBarPropertyFlags), errCodePtr]() mutable {
+        if (errCodePtr == nullptr) {
+            return;
+        }
         auto weakWindow = weakToken.promote();
-        errCode = (weakWindow == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : errCode;
-        if (errCode != WmErrorCode::WM_OK) {
+        *errCodePtr = (weakWindow == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : *errCodePtr;
+        if (*errCodePtr != WmErrorCode::WM_OK) {
             TLOGE(WmsLogTag::WMS_IMMS, "window is nullptr");
             return;
         }
@@ -2839,42 +2853,44 @@ void SetSystemBarPropertiesTask(NapiAsyncTask::ExecuteCallback& execute,
         GetSystemBarPropertiesFromJs(weakWindow, jsSystemBarProperties, jsSystemBarPropertyFlags,
             systemBarProperties, systemBarPropertyFlags);
         UpdateSystemBarProperties(systemBarProperties, systemBarPropertyFlags, weakWindow);
-        errCode = WM_JS_TO_ERROR_CODE_MAP.at(
+        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(
             SetSystemBarPropertiesByFlags(systemBarPropertyFlags, systemBarProperties, weakWindow));
     };
-    complete = [errCode](napi_env env, NapiAsyncTask& task, int32_t status) {
-        if (errCode == WmErrorCode::WM_OK) {
+    complete = [errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+        if (errCodePtr == nullptr) {
+            task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+        }
+        else if (*errCodePtr == WmErrorCode::WM_OK) {
             task.Resolve(env, NapiGetUndefined(env));
         } else {
-            task.Reject(env, JsErrUtils::CreateJsError(env, errCode, "set system bar properties failed"));
+            task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "set system bar properties failed"));
         }
     };
 }
 
 napi_value JsWindow::OnSetSystemBarEnable(napi_env env, napi_callback_info info)
 {
-    WmErrorCode errCode = WmErrorCode::WM_OK;
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
     if (windowToken_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "window is null");
-        errCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+        *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc > INDEX_TWO) { // 2: maximum params num
         TLOGE(WmsLogTag::WMS_IMMS, "Argc is invalid: %{public}zu", argc);
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+        *errCodePtr = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     bool statusBarEnable = false;
     bool naviBarEnable = false;
-    if (errCode == WmErrorCode::WM_OK && !GetSystemBarStatus(env, info, statusBarEnable, naviBarEnable)) {
+    if (*errCodePtr == WmErrorCode::WM_OK && !GetSystemBarStatus(env, info, statusBarEnable, naviBarEnable)) {
         TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to systemBarProperties");
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+        *errCodePtr = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     NapiAsyncTask::ExecuteCallback execute;
     NapiAsyncTask::CompleteCallback complete;
-    SetSystemBarEnableTask(execute, complete, wptr<Window>(windowToken_), statusBarEnable, naviBarEnable, errCode);
-
+    SetSystemBarEnableTask(execute, complete, wptr<Window>(windowToken_), statusBarEnable, naviBarEnable, errCodePtr);
     napi_value lastParam = nullptr;
     if (argc > INDEX_ZERO && GetType(env, argv[INDEX_ZERO]) == napi_function) {
         lastParam = argv[INDEX_ZERO];
@@ -2889,22 +2905,21 @@ napi_value JsWindow::OnSetSystemBarEnable(napi_env env, napi_callback_info info)
 
 napi_value JsWindow::OnSetWindowSystemBarEnable(napi_env env, napi_callback_info info)
 {
-    WmErrorCode errCode = WmErrorCode::WM_OK;
-    errCode = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    *errCodePtr = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
     size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     bool statusBarEnable = false;
     bool naviBarEnable = false;
-    if (errCode == WmErrorCode::WM_OK && (argc < INDEX_ONE || // 1: params num
+    if (*errCodePtr == WmErrorCode::WM_OK && (argc < INDEX_ONE || // 1: params num
         !GetSystemBarStatus(env, info, statusBarEnable, naviBarEnable))) {
         TLOGE(WmsLogTag::WMS_IMMS, "invalid param or argc:%{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     NapiAsyncTask::ExecuteCallback execute;
     NapiAsyncTask::CompleteCallback complete;
-    SetSystemBarEnableTask(execute, complete, wptr<Window>(windowToken_), statusBarEnable, naviBarEnable, errCode);
-
+    SetSystemBarEnableTask(execute, complete, wptr<Window>(windowToken_), statusBarEnable, naviBarEnable, errCodePtr);
     napi_value lastParam = nullptr;
     if (argc >= INDEX_ONE && argv[INDEX_ZERO] != nullptr && GetType(env, argv[INDEX_ZERO]) == napi_function) {
         lastParam = argv[INDEX_ZERO];
@@ -2919,7 +2934,8 @@ napi_value JsWindow::OnSetWindowSystemBarEnable(napi_env env, napi_callback_info
 
 napi_value JsWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_info info)
 {
-    WmErrorCode err = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    *errCodePtr = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
     size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -2929,15 +2945,15 @@ napi_value JsWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_i
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     std::map<WindowType, SystemBarProperty> jsSystemBarProperties;
-    if (err == WmErrorCode::WM_OK && (argc < INDEX_ONE || // 1: params num
+    if (*errCodePtr == WmErrorCode::WM_OK && (argc < INDEX_ONE || // 1: params num
         !GetSpecificBarStatus(env, info, jsSystemBarProperties))) {
         TLOGE(WmsLogTag::WMS_IMMS, "invalid param or argc:%{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     NapiAsyncTask::ExecuteCallback execute;
     NapiAsyncTask::CompleteCallback complete;
-    SetSpecificSystemBarEnabledTask(execute, complete, wptr<Window>(windowToken_), jsSystemBarProperties, name, err);
-
+    SetSpecificSystemBarEnabledTask(execute, complete, wptr<Window>(windowToken_),
+        jsSystemBarProperties, name, errCodePtr);
     napi_value result = nullptr;
     NapiAsyncTask::Schedule("JsWindow::OnSetSpecificSystemBarEnabled",
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
@@ -3008,34 +3024,30 @@ napi_value JsWindow::OnDisableLandscapeMultiWindow(napi_env env, napi_callback_i
 
 napi_value JsWindow::OnSetSystemBarProperties(napi_env env, napi_callback_info info)
 {
-    WmErrorCode errCode = WmErrorCode::WM_OK;
-    if (windowToken_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
-        errCode = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
-    }
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    *errCodePtr = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
     size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < INDEX_ONE || argc > INDEX_TWO) { // 2: maximum params num
         TLOGE(WmsLogTag::WMS_IMMS, "Argc is invalid: %{public}zu", argc);
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+        *errCodePtr = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     std::map<WindowType, SystemBarProperty> jsSystemBarProperties;
     std::map<WindowType, SystemBarPropertyFlag> jsSystemBarPropertyFlags;
-    if (errCode == WmErrorCode::WM_OK) {
+    if (*errCodePtr == WmErrorCode::WM_OK) {
         napi_value nativeObj = argv[INDEX_ZERO];
         if (nativeObj == nullptr ||
             !SetSystemBarPropertiesFromJs(env, nativeObj, windowToken_,
                                           jsSystemBarProperties, jsSystemBarPropertyFlags)) {
             TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to systemBarProperties");
-            errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+            *errCodePtr = WmErrorCode::WM_ERROR_INVALID_PARAM;
         }
     }
     NapiAsyncTask::ExecuteCallback execute;
     NapiAsyncTask::CompleteCallback complete;
     SetSystemBarPropertiesTask(execute, complete, wptr<Window>(windowToken_),
-        jsSystemBarProperties, jsSystemBarPropertyFlags, errCode);
-
+        jsSystemBarProperties, jsSystemBarPropertyFlags, errCodePtr);
     napi_value lastParam = (argc <= INDEX_ONE) ? nullptr :
         (GetType(env, argv[INDEX_ONE]) == napi_function ? argv[INDEX_ONE] : nullptr);
     napi_value result = nullptr;
@@ -3046,34 +3058,33 @@ napi_value JsWindow::OnSetSystemBarProperties(napi_env env, napi_callback_info i
 
 napi_value JsWindow::OnSetWindowSystemBarProperties(napi_env env, napi_callback_info info)
 {
-    WmErrorCode errCode = WmErrorCode::WM_OK;
-    errCode = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    *errCodePtr = (windowToken_ == nullptr) ? WmErrorCode::WM_ERROR_STATE_ABNORMALLY : WmErrorCode::WM_OK;
     size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < INDEX_ONE) { // 2: maximum params num
         TLOGE(WmsLogTag::WMS_IMMS, "Argc is invalid: %{public}zu", argc);
-        errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+        *errCodePtr = WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     std::map<WindowType, SystemBarProperty> jsSystemBarProperties;
     std::map<WindowType, SystemBarPropertyFlag> jsSystemBarPropertyFlags;
-    if (errCode == WmErrorCode::WM_OK) {
+    if (*errCodePtr == WmErrorCode::WM_OK) {
         napi_value nativeObj = argv[INDEX_ZERO];
         if (nativeObj == nullptr ||
             !SetSystemBarPropertiesFromJs(env, nativeObj, windowToken_,
                                           jsSystemBarProperties, jsSystemBarPropertyFlags)) {
             TLOGE(WmsLogTag::WMS_IMMS, "Failed to convert parameter to systemBarProperties");
-            errCode = WmErrorCode::WM_ERROR_INVALID_PARAM;
+            *errCodePtr = WmErrorCode::WM_ERROR_INVALID_PARAM;
         }
     }
-    if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
+    if (*errCodePtr == WmErrorCode::WM_ERROR_INVALID_PARAM) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     NapiAsyncTask::ExecuteCallback execute;
     NapiAsyncTask::CompleteCallback complete;
     SetSystemBarPropertiesTask(execute, complete, wptr<Window>(windowToken_),
-        jsSystemBarProperties, jsSystemBarPropertyFlags, errCode);
-
+        jsSystemBarProperties, jsSystemBarPropertyFlags, errCodePtr);
     napi_value lastParam = (argc <= INDEX_ONE) ? nullptr :
         ((argv[INDEX_ONE] != nullptr && GetType(env, argv[INDEX_ONE]) == napi_function) ?
         argv[INDEX_ONE] : nullptr);
