@@ -1186,7 +1186,7 @@ int32_t FfiOHOSSetDefaultDensityEnabled(int64_t id, bool enabled)
     auto instance = FFIData::GetData<CJWindowStageImpl>(id);
     if (instance == nullptr) {
         return WM_ERROR_STATE_ABNORMALLY;
-    } 
+    }
     return instance->SetDefaultDensityEnabled(enabled);
 }
 } // extern "C"

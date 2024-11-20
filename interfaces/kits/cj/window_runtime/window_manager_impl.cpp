@@ -170,8 +170,8 @@ int32_t WindowManagerImpl::ShiftAppWindowFocus(int32_t sourceWindowId,
                                                int32_t targetWindowId)
 {
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
-                      SingletonContainer::Get<WindowManager>().ShiftAppWindowFocus(
-                          sourceWindowId, targetWindowId));
+                    SingletonContainer::Get<WindowManager>().ShiftAppWindowFocus(
+                        sourceWindowId, targetWindowId));
 
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_SUB, "Shift application window focus failed");

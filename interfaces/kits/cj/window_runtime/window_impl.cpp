@@ -29,6 +29,11 @@ constexpr Rect g_emptyRect = {0, 0, 0, 0};
 }
 static thread_local std::map<std::string, sptr<CJWindowImpl>> g_cjWindowMap;
 std::recursive_mutex g_mutex;
+constexpr int32_t MIN_DECOR_HEIGHT = 37;
+constexpr int32_t MAX_DECOR_HEIGHT = 112;
+constexpr int32_t MIN_GRAY_SCALE = 0.0;
+constexpr int32_t MAX_GRAY_SCALE = 1.0;
+
 const std::vector<MaximizePresentation> MAXIMIZE_PRESENTATION = {
     MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING,
     MaximizePresentation::EXIT_IMMERSIVE,
@@ -410,7 +415,7 @@ int32_t CJWindowImpl::GetWindowAvoidArea(uint32_t areaType, CAvoidArea* retPtr)
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     AvoidAreaType avoidAreaType = static_cast<AvoidAreaType>(areaType);
-    if (avoidAreaType >= AvoidAreaType::TYPE_END) {
+    if ((avoidAreaType >= AvoidAreaType::TYPE_NAVIGATION_INDICATOR) || (avoidAreaType < AvoidAreaType::TYPE_SYSTEM))  {
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     AvoidArea avoidArea;
@@ -1144,9 +1149,8 @@ int32_t CJWindowImpl::SetSubWindowModal(bool isModal)
     ModalityType modalityType = ModalityType::WINDOW_MODALITY;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
         windowToken_->SetSubWindowModal(isModal, modalityType));
-
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_DIALOG,"Set subWindow modal failed, window [%{public}u, %{public}s]",
+        TLOGE(WmsLogTag::WMS_DIALOG, "Set subWindow modal failed, window [%{public}u, %{public}s]",
             windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
     return static_cast<int32_t>(ret);
@@ -1239,7 +1243,7 @@ int32_t CJWindowImpl::SetImmersiveModeEnabledState(bool enabled)
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetImmersiveModeEnabledState(enabled));
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_DIALOG,"Set Immersive Mode failed, window [%{public}u, %{public}s]",
+        TLOGE(WmsLogTag::WMS_DIALOG,"Set Immersive Mode failed, window [%{public}u, %{public}s]", 
             windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
     return static_cast<int32_t>(ret);
@@ -1299,7 +1303,7 @@ int32_t CJWindowImpl::SetWindowDecorHeight(int32_t height)
     }
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetDecorHeight(height));
-    if (ret != WmErrorCode::WM_OK) { 
+    if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Set window decor height failed, window [%{public}u, %{public}s]",
               windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
@@ -1356,7 +1360,7 @@ int32_t CJWindowImpl::GetTitleButtonRect(CTitleButtonRect *retPtr)
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetTitleButtonArea(titleButtonRect));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Get window title button rect failed, window [%{public}u, %{public}s]",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+            windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     }
     retPtr->right = titleButtonRect.posX_;
     retPtr->top = titleButtonRect.posY_;
@@ -1504,9 +1508,9 @@ int32_t CJWindowImpl::GetWindowSystemBarProperties(CJBarProperties *retPtr)
     sptr<Window> weakWindow = result.nativeWindow;
 
     SystemBarProperty status = weakWindow->GetSystemBarPropertyByType(
-                            WindowType::WINDOW_TYPE_STATUS_BAR);
+        WindowType::WINDOW_TYPE_STATUS_BAR);
     SystemBarProperty navi = weakWindow->GetSystemBarPropertyByType(
-                            WindowType::WINDOW_TYPE_NAVIGATION_BAR);
+        WindowType::WINDOW_TYPE_NAVIGATION_BAR);
     retPtr->statusBarColor = GetHexColor(status.backgroundColor_).c_str();
     retPtr->statusBarContentColor = GetHexColor(status.contentColor_).c_str();
     retPtr->isStatusBarLightIcon = status.contentColor_ == SYSTEM_COLOR_WHITE;
@@ -1540,16 +1544,16 @@ int32_t CJWindowImpl::SpecificSystemBarEnabled(int32_t name, bool enable,
     WmErrorCode ret = WmErrorCode::WM_OK;
     if (barName == SpecificSystemBar::STATUS) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
-        WindowType::WINDOW_TYPE_STATUS_BAR,
-        systemBarProperties.at(WindowType::WINDOW_TYPE_STATUS_BAR)));
+            WindowType::WINDOW_TYPE_STATUS_BAR,
+            systemBarProperties.at(WindowType::WINDOW_TYPE_STATUS_BAR)));
     } else if (barName == SpecificSystemBar::NAVIGATION) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
             WindowType::WINDOW_TYPE_NAVIGATION_BAR,
-                systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_BAR)));
+            systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_BAR)));
     } else if (barName == SpecificSystemBar::NAVIGATION_INDICATOR) {
         ret = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetSpecificBarProperty(
             WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR,
-                systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR)));
+            systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR)));
     }
 
     if (ret != WmErrorCode::WM_OK) {
@@ -1569,11 +1573,12 @@ int32_t CJWindowImpl::Maximize(int32_t presentation)
 
     if (!WindowHelper::IsSubWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_DIALOG, "subwindow hide");
+
         return Hide();
     }
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
-                      windowToken_->Maximize(MAXIMIZE_PRESENTATION[presentation]));
+        windowToken_->Maximize(MAXIMIZE_PRESENTATION[presentation]));
 
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_DIALOG, "maximize window failed, window [%{public}u, %{public}s] ",
@@ -1608,8 +1613,7 @@ int32_t CJWindowImpl::CreateSubWindowWithOptions(std::string name,
     windowOption->SetSubWindowDecorEnable(option.decorEnabled);
 
     if ((windowOption->GetWindowFlags() &
-            static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL)) &&
-                !windowToken_->IsPcOrPadFreeMultiWindowMode()) {
+            static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL))) {
         TLOGE(WmsLogTag::WMS_DIALOG, "Device not supported");
         return static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
     }

@@ -207,10 +207,9 @@ int32_t CJWindowStageImpl::SetDefaultDensityEnabled(bool enabled)
     }
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetDefaultDensityEnabled(enabled));
-                      TLOGI(WmsLogTag::WMS_HIERARCHY,
-                      "[WindowStage] Window [%{public}u, %{public}s] "
-                      "SetDefaultDensityEnabled %{public}u, ret = %{public}u",
-                      window->GetWindowId(), window->GetWindowName().c_str(), enabled, ret);
+                      TLOGI(WmsLogTag::WMS_HIERARCHY, "[WindowStage] Window [%{public}u, %{public}s] "
+                            "SetDefaultDensityEnabled %{public}u, ret = %{public}u",
+                                window->GetWindowId(), window->GetWindowName().c_str(), enabled, ret);
                       return static_cast<int32_t>(ret);
 }
 
