@@ -1463,6 +1463,11 @@ WMError WindowSceneSessionImpl::MoveTo(int32_t x, int32_t y, bool isMoveToGlobal
         TLOGW(WmsLogTag::WMS_LAYOUT, "Unsupported operation for pip window");
         return WMError::WM_ERROR_INVALID_OPERATION;
     }
+    if (GetMode() == WindowMode::WINDOW_MODE_FULLSCREEN) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "fullscreen window could not moveto, winId: %{public}d",
+            property_->GetPersistentId());
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
     const auto& windowRect = GetRect();
     const auto& requestRect = GetRequestRect();
     if (WindowHelper::IsSubWindow(GetType())) {
