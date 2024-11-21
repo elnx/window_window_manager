@@ -6166,11 +6166,11 @@ NapiAsyncTask::CompleteCallback JsWindow::GetEnableDragCompleteCallback(
 /** @note @window.layout */
 napi_value JsWindow::OnSetWindowLimits(napi_env env, napi_callback_info info)
 {
-    size_t argc = 4;
+    size_t argc = 4; // 4: number of arg
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
-        WLOGFE("Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Argc is invalid: %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     napi_value nativeObj = argv[0];
@@ -6179,12 +6179,12 @@ napi_value JsWindow::OnSetWindowLimits(napi_env env, napi_callback_info info)
     }
     WindowLimits windowLimits;
     if (!ParseWindowLimits(env, nativeObj, windowLimits)) {
-        WLOGFE("Failed to convert object to windowLimits");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert object to windowLimits");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
-    if (windowLimits.maxWidth_ < 0 || windowLimits.maxHeight_ < 0 ||
-        windowLimits.minWidth_ < 0 || windowLimits.minHeight_ < 0) {
-        WLOGFE("Width or height should be greater than or equal to 0");
+    if (static_cast<int32_t>(windowLimits.maxWidth_) < 0 || static_cast<int32_t>(windowLimits.maxHeight_) < 0 ||
+        static_cast<int32_t>(windowLimits.minWidth_) < 0 || static_cast<int32_t>(windowLimits.minHeight_) < 0) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Width or height should be greater than or equal to 0");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     wptr<Window> weakToken(windowToken_);
