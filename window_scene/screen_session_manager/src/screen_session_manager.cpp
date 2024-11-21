@@ -4372,6 +4372,11 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshotWithOpt
     if ((Permission::IsSystemCalling() && Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION)) ||
         SessionPermission::IsShellCall()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetDisplaySnapshot(%" PRIu64")", option.displayId_);
+        if (!option.isNeedPointer_) {
+            if (clientProxy_) {
+                clientProxy_->SetSkipPointerLayer(true);
+            }
+        }
         auto res = GetScreenSnapshot(option.displayId_);
         if (res != nullptr) {
             if (SessionPermission::IsBetaVersion()) {
@@ -4382,6 +4387,11 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshotWithOpt
                 isScreenShot_ = true;
                 NotifyScreenshot(option.displayId_);
                 NotifyCaptureStatusChanged();
+            }
+        }
+        if (!option.isNeedPointer_) {
+            if (clientProxy_) {
+                clientProxy_->SetSkipPointerLayer(false);
             }
         }
         return res;
