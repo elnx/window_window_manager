@@ -389,7 +389,6 @@ struct SessionInfo {
      * PC Window
      */
     std::vector<AppExecFwk::SupportWindowMode> supportWindowModes;
-    uint32_t windowModeSupportType = 0;
 };
 
 enum class SessionFlag : uint32_t {
@@ -441,6 +440,8 @@ enum class SessionEvent : uint32_t {
     EVENT_DRAG_START,
     EVENT_DRAG,
     EVENT_MAXIMIZE_WITHOUT_ANIMATION,
+    EVENT_MAXIMIZE_WATERFALL,
+    EVENT_END
 };
 
 enum class BrokerStates: uint32_t {
