@@ -546,20 +546,20 @@ HWTEST_F(WindowSceneSessionImplTest3, SetAspectRatio01, Function | SmallTest | L
 }
 
 /**
- * @tc.name: SetCallingWindow
- * @tc.desc: SetCallingWindow
+ * @tc.name: ChangeCallingWindowId
+ * @tc.desc: ChangeCallingWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest3, ChangeCallingWindowId, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
-    option->SetWindowName("SetCallingWindow");
+    option->SetWindowName("ChangeCallingWindowId");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSessionImpl);
 
     windowSceneSessionImpl->hostSession_ = nullptr;
-    auto ret = windowSceneSessionImpl->SetCallingWindow(0);
+    auto ret = windowSceneSessionImpl->ChangeCallingWindowId(0);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
 
     SessionInfo sessionInfo = {"CreateTestBundle0", "CreateTestModule0", "CreateTestAbility0"};

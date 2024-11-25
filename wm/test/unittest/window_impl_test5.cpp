@@ -1046,20 +1046,20 @@ HWTEST_F(WindowImplTest5, MaximizeFloating02, Function | SmallTest | Level1)
 }
 
 /**
- * @tc.name: SetCallingWindow
- * @tc.desc: SetCallingWindow test
+ * @tc.name: ChangeCallingWindowId
+ * @tc.desc: ChangeCallingWindowId test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest5, SetCallingWindow, Function | SmallTest | Level1)
+HWTEST_F(WindowImplTest5, ChangeCallingWindowId, Function | SmallTest | Level1)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     ASSERT_NE(option, nullptr);
-    option->SetWindowName("SetCallingWindow");
+    option->SetWindowName("ChangeCallingWindowId");
     sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
     ASSERT_NE(window, nullptr);
 
     window->state_ = WindowState::STATE_INITIAL;
-    window->SetCallingWindow(1);
+    window->ChangeCallingWindowId(1);
 }
 
 /**

@@ -591,16 +591,16 @@ HWTEST_F(KeyboardSessionTest, OnKeyboardPanelUpdated, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: SetCallingSessionId
- * @tc.desc: SetCallingSessionId
+ * @tc.name: ChangeCallingSessionId
+ * @tc.desc: ChangeCallingSessionId
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, SetCallingSessionId, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, ChangeCallingSessionId, Function | SmallTest | Level1)
 {
-    WLOGFI("SetCallingSessionId begin!");
+    WLOGFI("ChangeCallingSessionId begin!");
     SessionInfo info;
-    info.abilityName_ = "SetCallingSessionId";
-    info.bundleName_ = "SetCallingSessionId";
+    info.abilityName_ = "ChangeCallingSessionId";
+    info.bundleName_ = "ChangeCallingSessionId";
     sptr<SceneSession::SpecificSessionCallback> specificCb =
         new (std::nothrow) SceneSession::SpecificSessionCallback();
     EXPECT_NE(specificCb, nullptr);
@@ -611,7 +611,7 @@ HWTEST_F(KeyboardSessionTest, SetCallingSessionId, Function | SmallTest | Level1
     EXPECT_NE(keyboardSession, nullptr);
 
     // keyboardCallback_->onGetSceneSession_ is nullptr, getCallingSession is nullptr
-    keyboardSession->SetCallingSessionId(0);
+    keyboardSession->ChangeCallingSessionId(0);
     ASSERT_EQ(keyboardSession->GetCallingSessionId(), INVALID_SESSION_ID);
 
     // getCallingSession is not nullptr
@@ -629,13 +629,13 @@ HWTEST_F(KeyboardSessionTest, SetCallingSessionId, Function | SmallTest | Level1
     keyboardSession->keyboardCallback_->onGetFocusedSessionId_ = []()->int32_t {
         return 100; // focusSession's persistentId is 100
     };
-    keyboardSession->SetCallingSessionId(0);
+    keyboardSession->ChangeCallingSessionId(0);
     ASSERT_EQ(keyboardSession->GetCallingSessionId(), 100); // 100 is callingSessionId
 
     ASSERT_NE(keyboardSession->property_, nullptr);
-    keyboardSession->property_->SetCallingSessionId(INVALID_SESSION_ID);
+    keyboardSession->property_->ChangeCallingSessionId(INVALID_SESSION_ID);
     keyboardSession->keyboardCallback_->onCallingSessionIdChange_ = [](int32_t callingSessionid){};
-    keyboardSession->SetCallingSessionId(100);
+    keyboardSession->ChangeCallingSessionId(100);
     ASSERT_EQ(keyboardSession->GetCallingSessionId(), 100); // 100 is callingSessionId
 }
 

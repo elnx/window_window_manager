@@ -92,8 +92,9 @@ public:
     WSError SendPointEventForMoveDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
     WSError GetStartMoveFlag(bool& isMoving) override;
     WSError UpdateRectChangeListenerRegistered(bool isRegister) override;
-    void SetCallingSessionId(uint32_t callingSessionId) override;
+    void ChangeCallingSessionId(uint32_t callingSessionId) override;
     void SetCustomDecorHeight(int32_t height) override;
+    WSError ShowKeyboard(sptr<WindowSessionProperty> property) override;
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) override;

@@ -107,7 +107,7 @@ public:
     virtual std::shared_ptr<Media::PixelMap> Snapshot() override;
     WMError SetTouchHotAreas(const std::vector<Rect>& rects) override;
     virtual WmErrorCode KeepKeyboardOnFocus(bool keepKeyboardFlag) override;
-    virtual WMError SetCallingWindow(uint32_t callingSessionId) override;
+    virtual WMError ChangeCallingWindowId(uint32_t callingSessionId) override;
 
     virtual bool IsTransparent() const override;
     virtual bool IsTurnScreenOn() const override;
@@ -147,6 +147,7 @@ public:
     void UpdateDensity() override;
     WSError UpdateOrientation() override;
     WSError UpdateDisplayId(uint64_t displayId) override;
+    WMError ShowKeyboard(uint32_t reason = 0, uint32_t callingSessionId = 0) override;
     WMError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
 
     /**
