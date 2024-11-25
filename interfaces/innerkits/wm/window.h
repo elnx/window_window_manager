@@ -891,8 +891,10 @@ public:
     /**
      * @brief move the window to (x, y)
      *
-     * @param x
-     * @param y
+     * @param x position x
+     * @param y position y
+     * @param isMoveToGlobal move global flag
+     * @param moveConfiguration the optional move configuration
      * @return WMError
      */
     virtual WMError MoveTo(int32_t x, int32_t y, bool isMoveToGlobal = false, MoveConfiguration moveConfiguration = {})
@@ -903,8 +905,9 @@ public:
     /**
      * @brief move the window to (x, y)
      *
-     * @param x
-     * @param y
+     * @param x position x
+     * @param y position y
+     * @param moveConfiguration the optional move configuration
      * @return WMError
      */
     virtual WMError MoveToAsync(int32_t x, int32_t y, MoveConfiguration moveConfiguration = {})
@@ -915,8 +918,9 @@ public:
     /**
      * @brief move the window to global (x, y)
      *
-     * @param x
-     * @param y
+     * @param x position x
+     * @param y position y
+     * @param moveConfiguration the optional move configuration
      * @return WMError
      */
     virtual WMError MoveWindowToGlobal(int32_t x, int32_t y, MoveConfiguration moveConfiguration)
