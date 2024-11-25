@@ -20,6 +20,7 @@
 #include <mutex>
 #include <shared_mutex>
 #include <tuple>
+#include <unordered_map>
 
 #include "animation/rs_animation_timing_curve.h"
 #include "animation/rs_animation_timing_protocol.h"
@@ -33,14 +34,8 @@ namespace OHOS::Rosen {
 class SceneSession;
 using RectRecordsVector =
     std::vector<std::pair<std::chrono::time_point<std::chrono::high_resolution_clock>, WSRect>>;
-
-enum class ScreenFoldStatus : uint8_t {
-    UNKNOWN = 0,
-    EXPANDED = 1,
-    FOLDED = 2,
-    HALF_FOLDED = 3,
-    HALF_FOLDED_KEYBOARD = 4,
-};
+using FoldScreenStatusChangeCallback = std::function<void(DisplayId displayId,
+    SuperFoldStatus status, SuperFoldStatus prevStatus)>;
 
 enum class ScreenSide : uint8_t {
     EXPAND = 0,
@@ -51,7 +46,7 @@ enum class ScreenSide : uint8_t {
 class PcFoldScreenManager {
 WM_DECLARE_SINGLE_INSTANCE(PcFoldScreenManager);
 public:
-    void UpdateFoldScreenStatus(DisplayId displayId, ScreenFoldStatus status,
+    void UpdateFoldScreenStatus(DisplayId displayId, SuperFoldStatus status,
         const WSRect& defaultDisplayRect, const WSRect& virtualDisplayRect, const WSRect& foldCreaseRect);
     bool IsHalfFolded(DisplayId displayId);
 
@@ -84,8 +79,12 @@ public:
     void ApplyArrangeRule(WSRect& rect, WSRect& lastArrangedRect,
         const WSRect& limitRect, int32_t titleHeight);
 
+    void RegisterFoldScreenStatusChangeCallback(int32_t persistentId,
+        const std::weak_ptr<FoldScreenStatusChangeCallback>& func);
+    void UnregisterFoldScreenStatusChangeCallback(int32_t persistentId);
+
 private:
-    void SetDisplayInfo(DisplayId displayId, ScreenFoldStatus status);
+    void SetDisplayInfo(DisplayId displayId, SuperFoldStatus status);
     void SetDisplayRects(
         const WSRect& defaultDisplayRect, const WSRect& virtualDisplayRect, const WSRect& foldCreaseRect);
     float GetVpr();
@@ -97,7 +96,8 @@ private:
     std::shared_mutex displayInfoMutex_; // protect display infos
     DisplayId displayId_ { SCREEN_ID_INVALID };
     float vpr_ { 1.5f }; // display vp ratio
-    ScreenFoldStatus screenFoldStatus_ { ScreenFoldStatus::UNKNOWN };
+    SuperFoldStatus prevScreenFoldStatus_ { SuperFoldStatus::UNKNOWN };
+    SuperFoldStatus screenFoldStatus_ { SuperFoldStatus::UNKNOWN };
     std::shared_mutex rectsMutex_; // protect rects
     WSRect defaultDisplayRect_;
     WSRect virtualDisplayRect_;
@@ -111,12 +111,19 @@ private:
     std::mutex arrangedRectsMutex_;
     WSRect defaultArrangedRect_;
     WSRect virtualArrangedRect_;
+
+    void ExecuteFoldScreenStatusChangeCallbacks(DisplayId displayId,
+        SuperFoldStatus status, SuperFoldStatus prevStatus);
+    std::mutex callbackMutex_;
+    std::unordered_map<int32_t, std::weak_ptr<FoldScreenStatusChangeCallback>> foldScreenStatusChangeCallbacks_;
 };
 
 class PcFoldScreenController : public RefBase {
 public:
-    explicit PcFoldScreenController(wptr<SceneSession> weakSession);
+    PcFoldScreenController(wptr<SceneSession> weakSession, int32_t persistentId);
+    ~PcFoldScreenController();
     bool IsHalfFolded(DisplayId displayId);
+    bool NeedFollowHandAnimation();
     void RecordStartMoveRect(const WSRect& rect, bool isStartFullScreen);
     void RecordMoveRects(const WSRect& rect);
     bool ThrowSlip(DisplayId displayId, WSRect& rect, int32_t topAvoidHeight, int32_t botAvoidHeight);
@@ -129,18 +136,35 @@ public:
     RSAnimationTimingProtocol GetThrowSlipTimingProtocol();
     RSAnimationTimingCurve GetThrowSlipTimingCurve();
 
+    void UpdateFullScreenWaterfallMode(bool isWaterfallMode);
+    inline bool IsFullScreenWaterfallMode() { return isFullScreenWaterfallMode_; }
+    void RegisterFullScreenWaterfallModeChangeCallback(std::function<void(bool isWaterfallMode)>&& func);
+    void UnregisterFullScreenWaterfallModeChangeCallback();
+
 private:
     int32_t GetPersistentId() const;
     int32_t GetTitleHeight() const;
     WSRectF CalculateMovingVelocity();
 
     wptr<SceneSession> weakSceneSession_ = nullptr;
+    int32_t persistentId_;
 
     // use queue to calculate velocity
     std::mutex moveMutex_;
     WSRect startMoveRect_;
     bool isStartFullScreen_ { false };
     RectRecordsVector movingRectRecords_;
+    // Above guarded by moveMutex_
+
+    std::shared_ptr<FoldScreenStatusChangeCallback> onFoldScreenStatusChangeCallback_;
+
+    /**
+     * Waterfall Mode
+     * accessed on SSM thread
+     */
+    void ExecuteFullScreenWaterfallModeChangeCallback();
+    bool isFullScreenWaterfallMode_ { false };
+    std::function<void(bool isWaterfallMode)> fullScreenWaterfallModeChangeCallback_ { nullptr };
 };
 } // namespace OHOS::Rosen
 

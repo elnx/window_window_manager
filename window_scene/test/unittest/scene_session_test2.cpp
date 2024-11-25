@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "window_helper.h"
 #include "display_manager.h"
 #include "pointer_event.h"
@@ -1337,7 +1338,7 @@ HWTEST_F(SceneSessionTest2, SetPipActionEvent, Function | SmallTest | Level2)
     ASSERT_EQ(res, WSError::WS_OK);
 }
 
-/*
+/**
  * @tc.name: SetPiPControlEvent
  * @tc.desc: SetPiPControlEvent
  * @tc.type: FUNC
@@ -1647,7 +1648,7 @@ HWTEST_F(SceneSessionTest2, TransferPointerEvent03, Function | SmallTest | Level
     float ratio = 0.0;
     bool isDecor = true;
     float vpr = 0.0;
-    sceneSession->FixRectByLimits(limits, rect, ratio, isDecor, vpr);
+    sceneSession->AdjustRectByLimits(limits, ratio, isDecor, vpr, rect);
     sceneSession->SetPipActionEvent("pointerEvent", 0);
 
     auto property = sptr<WindowSessionProperty>::MakeSptr();
@@ -1659,7 +1660,7 @@ HWTEST_F(SceneSessionTest2, TransferPointerEvent03, Function | SmallTest | Level
     sceneSession->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     property->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
-    sceneSession->FixRectByLimits(limits, rect, ratio, false, vpr);
+    sceneSession->AdjustRectByLimits(limits, ratio, false, vpr, rect);
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetPipActionEvent("pointerEvent", 0));
 }
 
@@ -1742,8 +1743,8 @@ HWTEST_F(SceneSessionTest2, OnMoveDragCallback02, Function | SmallTest | Level2)
     sceneSession->TerminateSession(abilitySessionInfo);
 
     bool needRemoveSession = true;
-    session.sessionExceptionFunc_ = std::make_shared<NotifySessionExceptionFunc>();
-    session.jsSceneSessionExceptionFunc_ = std::make_shared<NotifySessionExceptionFunc>();
+    session.sessionExceptionFunc_ = [](const SessionInfo& info, bool removeSession, bool startFail) {};
+    session.jsSceneSessionExceptionFunc_ = [](const SessionInfo& info, bool removeSession, bool startFail) {};
     sceneSession->NotifySessionException(abilitySessionInfo, needRemoveSession);
 
     sceneSession->sessionChangeCallback_ = new SceneSession::SessionChangeCallback();
@@ -2029,10 +2030,7 @@ HWTEST_F(SceneSessionTest2, SetWindowAnimationFlag, Function | SmallTest | Level
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
 
-    sceneSession->sessionChangeCallback_ = new SceneSession::SessionChangeCallback();
-    EXPECT_NE(sceneSession->sessionChangeCallback_, nullptr);
-    sceneSession->sessionChangeCallback_->onWindowAnimationFlagChange_ = [](
-        bool isNeedDefaultAnimationFlag) {};
+    sceneSession->onWindowAnimationFlagChange_ = [](bool isNeedDefaultAnimationFlag) {};
     sceneSession->SetWindowAnimationFlag(true);
     ASSERT_EQ(true, sceneSession->needDefaultAnimationFlag_);
 }
