@@ -96,15 +96,16 @@ using NotifyVisibleChangeFunc = std::function<void(int32_t persistentId)>;
 using IsLastFrameLayoutFinishedFunc = std::function<WSError(bool& isLayoutFinished)>;
 using NotifySetWindowRectAutoSaveFunc = std::function<void(bool enabled)>;
 
+struct UIExtensionTokenInfo {
+    bool canShowOnLockScreen { false };
+    uint32_t callingTokenId { 0 };
+    sptr<IRemoteObject> abilityToken;
+};
+
 class SceneSession : public Session {
 public:
-    struct UIExtensionTokenInfo {
-        bool canShowOnLockScreen{false};
-        uint32_t callingTokenId{0};
-        sptr<IRemoteObject> abilityToken;
-    };
-
     friend class HidumpController;
+    friend class PcFoldScreenController;
     // callback for notify SceneSessionManager
     struct SpecificSessionCallback : public RefBase {
         SpecificSessionCreateCallback onCreate_;
@@ -186,7 +187,7 @@ public:
     WSError OnDefaultDensityEnabled(bool isDefaultDensityEnabled) override;
     WSError RaiseToAppTop() override;
 
-    /*
+    /**
      * Window Layout
      */
     WSError UpdateSizeChangeReason(SizeChangeReason reason) override;
@@ -204,7 +205,7 @@ public:
     WSError ChangeSessionVisibilityWithStatusBar(const sptr<AAFwk::SessionInfo> info, bool visible) override;
     WSError PendingSessionActivation(const sptr<AAFwk::SessionInfo> info) override;
     bool DisallowActivationFromPendingBackground(bool isPcOrPadEnableActivation, bool isFoundationCall,
-        bool canStartAbilityFromBackground);
+        bool canStartAbilityFromBackground, bool isFromAncoAndToAnco);
     WSError TerminateSession(const sptr<AAFwk::SessionInfo> info) override;
     WSError NotifySessionException(
         const sptr<AAFwk::SessionInfo> info, bool needRemoveSession = false) override;
@@ -320,8 +321,8 @@ public:
     WMError SetUniqueDensityDpi(bool useUnique, float dpi);
 
     bool IsAnco() const override;
-    void SetBlankFlag(bool isAddBlank) override;
-    bool GetBlankFlag() const override;
+    void SetBlank(bool isAddBlank) override;
+    bool GetBlank() const override;
     void SetBufferAvailableCallbackEnable(bool enable);
     bool GetBufferAvailableCallbackEnable() const override;
     int32_t GetCollaboratorType() const;
@@ -362,8 +363,6 @@ public:
     bool GetShowWhenLockedFlagValue() const;
     bool IsFloatingWindowAppType() const;
     bool IsNeedDefaultAnimation() const;
-    bool IsDirtyWindow();
-    bool IsDirtyDragWindow();
     void SetSystemTouchable(bool touchable) override;
     bool IsVisibleForAccessibility() const;
     void SetStartingWindowExitAnimationFlag(bool enable);
@@ -390,14 +389,14 @@ public:
     void RegisterDefaultDensityEnabledCallback(NotifyDefaultDensityEnabledFunc&& callback);
     void RegisterForceSplitListener(const NotifyForceSplitFunc& func);
 
-    /*
+    /**
      * Dialog Window
      */
-    void RegisterBindDialogSessionCallback(NotifyBindDialogSessionFunc&& callback);
+    void RegisterBindDialogSessionCallback(const NotifyBindDialogSessionFunc& callback);
 
     void SetUpdatePrivateStateAndNotifyFunc(const UpdatePrivateStateAndNotifyFunc& func);
 
-    /*
+    /**
      * Window Input Event
      */
     void RegisterTouchOutsideCallback(NotifyTouchOutsideFunc&& callback);
@@ -417,10 +416,6 @@ public:
      * Window Visibility
      */
     void SetNotifyVisibleChangeFunc(const NotifyVisibleChangeFunc& func);
-    virtual WSError HideSync()
-    {
-        return WSError::WS_DO_NOTHING;
-    };
 
     /**
      * Window Lifecycle
@@ -430,6 +425,7 @@ public:
     void RegisterShowWhenLockedCallback(NotifyShowWhenLockedFunc&& callback);
     void RegisterForceHideChangeCallback(NotifyForceHideChangeFunc&& callback);
     void RegisterClearCallbackMapCallback(ClearCallbackMapFunc&& callback);
+    virtual WSError HideSync() { return WSError::WS_DO_NOTHING; }
 
     void SendPointerEventToUI(std::shared_ptr<MMI::PointerEvent> pointerEvent);
     bool SendKeyEventToUI(std::shared_ptr<MMI::KeyEvent> keyEvent, bool isPreImeEvent = false);
@@ -476,10 +472,10 @@ public:
      * UIExtension
      */
     bool IsShowOnLockScreen(uint32_t lockScreenZOrder);
-    void AddExtensionTokenInfo(const SceneSession::UIExtensionTokenInfo &tokenInfo);
-    void RemoveExtensionTokenInfo(sptr<IRemoteObject> abilityToken);
+    void AddExtensionTokenInfo(const UIExtensionTokenInfo& tokenInfo);
+    void RemoveExtensionTokenInfo(const sptr<IRemoteObject>& abilityToken);
     void CheckExtensionOnLockScreenToClose();
-    void CloseExtensionSync(const SceneSession::UIExtensionTokenInfo& tokenInfo);
+    void CloseExtensionSync(const UIExtensionTokenInfo& tokenInfo);
     void OnNotifyAboveLockScreen();
     void AddModalUIExtension(const ExtensionWindowEventInfo& extensionInfo);
     void RemoveModalUIExtension(int32_t persistentId);
@@ -531,13 +527,14 @@ public:
      */
     WSError SetSplitButtonVisible(bool isVisible);
 
-    void SetRequestNextVsyncFunc(const RequestVsyncFunc& func);
-    void OnNextVsyncDragReceived();
-
     /**
      * Window Layout
      */
+    bool IsDirtyWindow();
+    bool IsDirtyDragWindow();
     void ResetSizeChangeReasonIfDirty();
+    void SetRequestNextVsyncFunc(RequestVsyncFunc&& func);
+    void OnNextVsyncReceivedWhenDrag();
     void RegisterLayoutFullScreenChangeCallback(NotifyLayoutFullScreenChangeFunc&& callback);
     bool SetFrameGravity(Gravity gravity);
 
@@ -548,11 +545,23 @@ public:
     bool GetEnableGestureBackHadSet();
 
     /**
+     * PC Fold Screen
+     */
+    void UpdateFullScreenWaterfallMode(bool isWaterfallMode);
+    void RegisterFullScreenWaterfallModeChangeCallback(std::function<void(bool isWaterfallMode)>&& func);
+
+    /**
      * PC Window
      */
     void SetTitleAndDockHoverShowChangeCallback(NotifyTitleAndDockHoverShowChangeFunc&& func);
     void SetRestoreMainWindowCallback(NotifyRestoreMainWindowFunc&& func);
     void SetWindowRectAutoSaveCallback(NotifySetWindowRectAutoSaveFunc&& func);
+
+    /**
+     * system keyboard
+     */
+    void SetIsSystemKeyboard(bool isSystemKeyboard);
+    bool IsSystemKeyboard() const;
 
 protected:
     void NotifySessionRectChange(const WSRect& rect,
@@ -599,8 +608,8 @@ protected:
 
     sptr<SpecificSessionCallback> specificCallback_ = nullptr;
     sptr<SessionChangeCallback> sessionChangeCallback_ = nullptr;
-
-    /*
+    
+    /**
      * Dialog window
      */
     NotifyBindDialogSessionFunc onBindDialogTarget_;
@@ -617,21 +626,23 @@ protected:
     NotifyMainSessionModalTypeChangeFunc onMainSessionModalTypeChange_;
     NotifySessionModalTypeChangeFunc onSessionModalTypeChange_;
 
-    /*
+    /**
      * PiP Window
      */
     NotifyPrepareClosePiPSessionFunc onPrepareClosePiPSession_;
 
-    /*
+    /**
      * Window Lifecycle
      */
     NotifyShowWhenLockedFunc onShowWhenLockedFunc_;
     NotifyForceHideChangeFunc onForceHideChangeFunc_;
     ClearCallbackMapFunc clearCallbackMapFunc_;
 
-    /*
+    /**
      * PC Fold Screen
      */
+    bool IsFullScreenWaterfallMode();
+    void UpdateWaterfallMode(SessionEvent event);
     sptr<PcFoldScreenController> pcFoldScreenController_ = nullptr;
     std::atomic_bool throwSlipFullScreenFlag_ = false;
 
@@ -641,8 +652,8 @@ protected:
     NotifyTitleAndDockHoverShowChangeFunc onTitleAndDockHoverShowChangeFunc_;
     NotifyRestoreMainWindowFunc onRestoreMainWindowFunc_;
     NotifySetWindowRectAutoSaveFunc onSetWindowRectAutoSaveFunc_;
-
-    /*
+    
+    /**
      * Window Layout
      */
     NotifyDefaultDensityEnabledFunc onDefaultDensityEnabledFunc_;
@@ -693,9 +704,6 @@ private:
         bool isSupportDragInPcCompatibleMode, bool isGlobal, bool needFlush = true);
     void HandleCompatibleModeDrag(WSRect& rect, SizeChangeReason reason,
         bool isSupportDragInPcCompatibleMode, bool isGlobal, bool needFlush);
-    void FixRectByLimits(WindowLimits limits, WSRect& rect, float ratio, bool isDecor, float vpr);
-    bool FixRectByAspectRatio(WSRect& rect);
-    bool SaveAspectRatio(float ratio);
     void NotifyPropertyWhenConnect();
     WSError RaiseAppMainWindowToTop() override;
     void UpdateWinRectForSystemBar(WSRect& rect);
@@ -704,8 +712,6 @@ private:
     bool IsFullScreenMovable();
     bool IsMovable();
     void HandleCastScreenConnection(SessionInfo& info, sptr<SceneSession> session);
-    void UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason);
-    void UpdateRectForDrag(WSRect& rect);
     WMError HandleUpdatePropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     WMError HandleActionUpdateTurnScreenOn(const sptr<WindowSessionProperty>& property,
@@ -799,8 +805,16 @@ private:
     std::shared_mutex combinedExtWindowFlagsMutex_;
     ExtensionWindowFlags combinedExtWindowFlags_ { 0 };
     std::map<int32_t, ExtensionWindowFlags> extWindowFlagsMap_;
-    mutable std::recursive_mutex extensionTokenInfosMutex_;
     std::vector<UIExtensionTokenInfo> extensionTokenInfos_;
+
+    /**
+     * Window Layout
+     */
+    void AdjustRectByLimits(WindowLimits limits, float ratio, bool isDecor, float vpr, WSRect& rect);
+    bool AdjustRectByAspectRatio(WSRect& rect);
+    bool SaveAspectRatio(float ratio);
+    void UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason);
+    WSError UpdateRectForDrag(const WSRect& rect);
 
     /**
      * Window Decor
@@ -859,12 +873,12 @@ private:
      */
     NotifyVisibleChangeFunc notifyVisibleChangeFunc_;
 
-    /*
+    /**
      * Window Input Event
      */
     NotifyTouchOutsideFunc onTouchOutside_;
 
-    /*
+    /**
      * Window Rotation
      */
     NotifyReqOrientationChangeFunc onRequestedOrientationChange_;

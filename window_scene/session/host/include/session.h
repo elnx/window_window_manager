@@ -23,14 +23,14 @@
 #include <event_handler.h>
 
 #include "interfaces/include/ws_common.h"
+#include "occupied_area_change_info.h"
+#include "pattern_detach_callback_interface.h"
 #include "session/container/include/zidl/session_stage_interface.h"
 #include "session/host/include/zidl/session_stub.h"
 #include "session/host/include/scene_persistence.h"
-#include "wm_common.h"
-#include "occupied_area_change_info.h"
-#include "window_visibility_info.h"
-#include "pattern_detach_callback_interface.h"
 #include "vsync_station.h"
+#include "window_visibility_info.h"
+#include "wm_common.h"
 
 namespace OHOS::MMI {
 class PointerEvent;
@@ -88,7 +88,7 @@ using NotifyFrameLayoutFinishFunc = std::function<void()>;
 using VisibilityChangedDetectFunc = std::function<void(const int32_t pid, const bool isVisible,
     const bool newIsVisible)>;
 using AcquireRotateAnimationConfigFunc = std::function<void(RotateAnimationConfig& config)>;
-using RequestVsyncFunc = std::function<void(std::shared_ptr<VsyncCallback>& callback)>;
+using RequestVsyncFunc = std::function<void(const std::shared_ptr<VsyncCallback>& callback)>;
 
 class ILifecycleListener {
 public:
@@ -204,6 +204,7 @@ public:
     virtual WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) { return WSError::WS_OK; }
 
     int32_t GetPersistentId() const;
+    void SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode);
     std::shared_ptr<RSSurfaceNode> GetSurfaceNode() const;
     void SetLeashWinSurfaceNode(std::shared_ptr<RSSurfaceNode> leashWinSurfaceNode);
     std::shared_ptr<RSSurfaceNode> GetLeashWinSurfaceNode() const;
@@ -244,8 +245,6 @@ public:
     std::string GetWindowName() const;
     WSRect GetLastLayoutRect() const;
     WSRect GetLayoutRect() const;
-    void SetClientRect(const WSRect& rect);
-    WSRect GetClientRect() const;
 
     virtual WSError SetActive(bool active);
     virtual WSError UpdateSizeChangeReason(SizeChangeReason reason);
@@ -395,8 +394,8 @@ public:
     bool IsTerminated() const;
     bool IsSessionForeground() const;
     virtual bool IsAnco() const { return false; }
-    virtual void SetBlankFlag(bool isAddBlank) {};
-    virtual bool GetBlankFlag() const { return false; }
+    virtual void SetBlank(bool isAddBlank) {};
+    virtual bool GetBlank() const { return false; }
     virtual bool GetBufferAvailableCallbackEnable() const { return false; }
 
     sptr<IRemoteObject> dialogTargetToken_ = nullptr;
@@ -481,7 +480,7 @@ public:
     bool GetForegroundInteractiveStatus() const;
     virtual void SetForegroundInteractiveStatus(bool interactive);
 
-    /*
+    /**
      * Window Lifecycle
      */
     bool GetIsPendingToBackgroundState() const;
@@ -513,8 +512,6 @@ public:
     void SetUIStateDirty(bool dirty);
     void SetMainSessionUIStateDirty(bool dirty);
     bool GetUIStateDirty() const;
-    void ResetDirtyFlags();
-    void ResetDragDirtyFlags();
     static bool IsScbCoreEnabled();
     static void SetScbCoreEnabled(bool enabled);
     bool IsVisible() const;
@@ -522,7 +519,7 @@ public:
     void SetAppInstanceKey(const std::string& appInstanceKey);
     std::string GetAppInstanceKey() const;
 
-    /*
+    /**
      * Starting Window
      */
     WSError RemoveStartingWindow() override;
@@ -533,7 +530,7 @@ public:
     void SetUseStartingWindowAboveLocked(bool useStartingWindowAboveLocked);
     bool UseStartingWindowAboveLocked() const;
 
-    /*
+    /**
      * Window Hierarchy
      */
     void ProcessClickModalWindowOutside(int32_t posX, int32_t posY);
@@ -542,8 +539,13 @@ public:
     /**
      * Window Layout
      */
+    void SetClientRect(const WSRect& rect);
+    WSRect GetClientRect() const;
+    void ResetDirtyFlags();
+    void ResetDragDirtyFlags();
     void SetClientDragEnable(bool dragEnable);
     std::optional<bool> GetClientDragEnable() const;
+    std::shared_ptr<AppExecFwk::EventHandler> GetEventHandler() const;
 
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
@@ -603,6 +605,7 @@ protected:
     std::atomic<SessionState> state_ = SessionState::STATE_DISCONNECT;
     SessionInfo sessionInfo_;
     std::recursive_mutex sessionInfoMutex_;
+    mutable std::mutex surfaceNodeMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
     mutable std::mutex snapshotMutex_;
     std::shared_ptr<Media::PixelMap> snapshot_;
@@ -660,8 +663,6 @@ protected:
      */
     AcquireRotateAnimationConfigFunc acquireRotateAnimationConfigFunc_;
 
-    RequestVsyncFunc requestNextVsyncFunc_;
-
     SystemSessionConfig systemConfig_;
     bool needSnapshot_ = false;
     float snapshotScale_ = 0.5;
@@ -716,12 +717,12 @@ protected:
     mutable std::shared_mutex keyEventMutex_;
     bool rectChangeListenerRegistered_ = false;
 
-    /*
+    /**
      * Window Hierarchy
      */
     NotifyClickModalWindowOutsideFunc clickModalWindowOutsideFunc_;
 
-    /*
+    /**
      * Window Pipeline
      */
     uint32_t dirtyFlags_ = 0; // only accessed on SSM thread
@@ -816,7 +817,7 @@ private:
     std::atomic<bool> rectChangeBySystem_ { false };
     std::atomic_bool foregroundInteractiveStatus_ { true };
 
-    /*
+    /**
      * Window Lifecycle
      */
     std::atomic<bool> isAttach_ { false };
@@ -829,7 +830,7 @@ private:
     DetectTaskInfo detectTaskInfo_;
     mutable std::shared_mutex detectTaskInfoMutex_;
 
-    /*
+    /**
      * Starting Window
      */
     bool enableRemoveStartingWindow_ { false };

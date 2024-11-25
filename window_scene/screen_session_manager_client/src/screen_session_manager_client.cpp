@@ -326,7 +326,8 @@ void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId,
     auto foldStatus = screenSessionManager_->GetFoldStatus();
     screenSession->SetPhysicalRotation(directionInfo.rotation_, foldStatus);
     screenSession->SetScreenComponentRotation(directionInfo.screenRotation_);
-    screenSession->UpdateToInputManager(bounds, directionInfo.notifyRotation_, foldDisplayMode);
+    screenSession->UpdateToInputManager(bounds, directionInfo.notifyRotation_, directionInfo.rotation_,
+        foldDisplayMode);
 }
 
 void ScreenSessionManagerClient::SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId)
@@ -416,6 +417,15 @@ int32_t ScreenSessionManagerClient::SetScreenOffDelayTime(int32_t delay)
         return 0;
     }
     return screenSessionManager_->SetScreenOffDelayTime(delay);
+}
+
+void ScreenSessionManagerClient::SetCameraStatus(int32_t cameraStatus, int32_t cameraPosition)
+{
+    if (!screenSessionManager_) {
+        WLOGFE("screenSessionManager_ is null");
+        return;
+    }
+    return screenSessionManager_->SetCameraStatus(cameraStatus, cameraPosition);
 }
 
 void ScreenSessionManagerClient::NotifyFoldToExpandCompletion(bool foldToExpand)
