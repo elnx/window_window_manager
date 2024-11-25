@@ -16,6 +16,7 @@
 #ifndef OHOS_VSYNC_STATION_H
 #define OHOS_VSYNC_STATION_H
 
+#include <atomic>
 #include <memory>
 #include <unordered_set>
 
@@ -28,6 +29,7 @@
 namespace OHOS {
 namespace Rosen {
 class RSFrameRateLinker;
+class FrameRateRange;
 
 class VsyncStation : public std::enable_shared_from_this<VsyncStation> {
 public:
@@ -47,10 +49,14 @@ public:
     void SetDisplaySoloistFrameRateLinkerEnable(bool enabled);
     void SetUiDvsyncSwitch(bool dvsyncSwitch);
 
+    void DecreaseRequestVsyncTimes() { requestVsyncTimes_--; }
+    int32_t GetRequestVsyncTimes() { return requestVsyncTimes_.load(); }
+
 private:
     std::shared_ptr<VSyncReceiver> GetOrCreateVsyncReceiver();
     std::shared_ptr<VSyncReceiver> GetOrCreateVsyncReceiverLocked();
     std::shared_ptr<RSFrameRateLinker> GetFrameRateLinker();
+    std::shared_ptr<RSFrameRateLinker> GetFrameRateLinkerLocked();
     void VsyncCallbackInner(int64_t nanoTimestamp, int64_t frameCount);
     void OnVsyncTimeOut();
 
@@ -67,7 +73,11 @@ private:
     std::shared_ptr<RSFrameRateLinker> frameRateLinker_ = nullptr;
     using Callbacks = std::unordered_set<std::shared_ptr<VsyncCallback>>;
     Callbacks vsyncCallbacks_;
+    std::shared_ptr<FrameRateRange> lastFrameRateRange_ = nullptr;
+    int32_t lastAnimatorExpectedFrameRate_ = 0;
     // Above guarded by mutex_
+
+    std::atomic<int32_t> requestVsyncTimes_ {0};
 };
 } // namespace Rosen
 } // namespace OHOS

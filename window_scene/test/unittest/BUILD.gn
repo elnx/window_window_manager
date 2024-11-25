@@ -665,6 +665,7 @@ ohos_unittest("ws_scene_session_manager_test4") {
     "ability_base:configuration",
     "ability_base:session_info",
     "ability_runtime:ability_context_native",
+    "ability_runtime:app_context",
     "ability_runtime:mission_info",
     "bundle_framework:appexecfwk_base",
     "bundle_framework:appexecfwk_core",
@@ -1010,6 +1011,11 @@ ohos_unittest("ws_session_proxy_test") {
   sources = [
     "${window_base_path}/window_scene/test/mock/mock_message_parcel.cpp",
     "session_proxy_test.cpp",
+  ]
+
+  defines = [
+    "ENABLE_MOCK_READ_UINT32",
+    "ENABLE_MOCK_READ_INT32",
   ]
 
   deps = [

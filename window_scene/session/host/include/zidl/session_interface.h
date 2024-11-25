@@ -48,6 +48,15 @@ public:
     // scene session
     virtual WSError OnSessionEvent(SessionEvent event) { return WSError::WS_OK; }
     virtual WSError OnLayoutFullScreenChange(bool isLayoutFullScreen) { return WSError::WS_OK; }
+
+    /**
+     * @brief Callback for processing set default density enabled.
+     *
+     * @param isDefaultDensityEnabled Indicates the {@link bool}
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnDefaultDensityEnabled(bool isDefaultDensityEnabled) { return WSError::WS_OK; }
+
     virtual WSError RaiseToAppTop() { return WSError::WS_OK; }
     virtual WSError UpdateSessionRect(
         const WSRect &rect, const SizeChangeReason reason, bool isGlobal = false, bool isFromMoveToGlobal = false)
@@ -135,9 +144,10 @@ public:
      * @brief Update the auto start pip window status.
      *
      * @param isAutoStart Indicates the {@link bool}
+     * @param priority Indicates the {@link uint32_t} priority of pip window
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
-    virtual WSError SetAutoStartPiP(bool isAutoStart) { return WSError::WS_OK; }
+    virtual WSError SetAutoStartPiP(bool isAutoStart, uint32_t priority) { return WSError::WS_OK; }
 
     virtual WSError ProcessPointDownSession(int32_t posX, int32_t posY) { return WSError::WS_OK; }
     virtual WSError SendPointEventForMoveDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
@@ -161,6 +171,13 @@ public:
     virtual WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) { return WMError::WM_OK; }
     virtual WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) { return WSError::WS_OK; }
     virtual WSError SetDialogSessionBackGestureEnabled(bool isEnabled) { return WSError::WS_OK; }
+
+    /**
+     * @brief Request to get focus or lose focus.
+     *
+     * @param isFocused True means window wants to get focus, false means the opposite.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
     virtual WSError RequestFocus(bool isFocused) { return WSError::WS_OK; }
 
     /*

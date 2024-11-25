@@ -41,6 +41,7 @@ enum class ListenerFunctionType : uint32_t {
     GESTURE_NAVIGATION_ENABLED_CHANGE_CB,
     ABILITY_MANAGER_COLLABORATOR_REGISTERED_CB,
     CLOSE_TARGET_FLOAT_WINDOW_CB,
+    START_PIP_FAILED_CB,
 };
 
 class JsSceneSessionManager final {
@@ -76,6 +77,7 @@ public:
     static napi_value GetAllWindowVisibilityInfos(napi_env env, napi_callback_info info);
     static napi_value GetAllAbilityInfos(napi_env env, napi_callback_info info);
     static napi_value GetBatchAbilityInfos(napi_env env, napi_callback_info info);
+    static napi_value GetAbilityInfo(napi_env env, napi_callback_info info);
     static napi_value PrepareTerminate(napi_env env, napi_callback_info info);
     static napi_value PerfRequestEx(napi_env env, napi_callback_info info);
     static napi_value UpdateWindowMode(napi_env env, napi_callback_info info);
@@ -137,6 +139,7 @@ private:
     napi_value OnGetAllWindowVisibilityInfos(napi_env env, napi_callback_info info);
     napi_value OnGetAllAbilityInfos(napi_env env, napi_callback_info info);
     napi_value OnGetBatchAbilityInfos(napi_env env, napi_callback_info info);
+    napi_value OnGetAbilityInfo(napi_env env, napi_callback_info info);
     napi_value OnPrepareTerminate(napi_env env, napi_callback_info info);
     napi_value OnPerfRequestEx(napi_env env, napi_callback_info info);
     napi_value OnUpdateWindowMode(napi_env env, napi_callback_info info);
@@ -201,6 +204,14 @@ private:
     std::shared_ptr<NativeReference> GetJSCallback(const std::string& functionName);
     void ProcessAbilityManagerCollaboratorRegistered();
     void OnAbilityManagerCollaboratorRegistered();
+    void RegisterRootSceneCallbacksOnSSManager();
+    void RegisterSSManagerCallbacksOnRootScene();
+
+    /*
+     * PiP Window
+     */
+    void OnStartPiPFailed();
+    void ProcessStartPiPFailedRegister();
 
     napi_env env_;
     std::shared_mutex jsCbMapMutex_;

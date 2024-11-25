@@ -223,9 +223,7 @@ HWTEST_F(SessionStubTest, sessionStubTest02, Function | SmallTest | Level2)
     res = session_->HandleRaiseAppMainWindowToTop(data, reply);
     ASSERT_EQ(ERR_NONE, res);
     res = session_->HandleBackPressed(data, reply);
-    if (!data.ReadBool()) {
-        ASSERT_EQ(ERR_INVALID_DATA, res);
-    }
+    ASSERT_EQ(ERR_INVALID_DATA, res);
     res = session_->HandleMarkProcessed(data, reply);
     ASSERT_EQ(ERR_NONE, res);
     res = session_->HandleSetGlobalMaximizeMode(data, reply);
@@ -345,7 +343,11 @@ HWTEST_F(SessionStubTest, HandleSetAutoStartPiP, Function | SmallTest | Level2)
     MessageParcel reply;
     ASSERT_EQ(ERR_INVALID_DATA, session_->HandleSetAutoStartPiP(data, reply));
     bool isAutoStartValid = true;
-    data.WriteInt32(isAutoStartValid);
+    uint32_t priority = 0;
+    data.WriteInt32(10);
+    ASSERT_EQ(ERR_INVALID_DATA, session_->HandleSetAutoStartPiP(data, reply));
+    data.WriteBool(isAutoStartValid);
+    data.WriteUint32(priority);
     ASSERT_EQ(ERR_NONE, session_->HandleSetAutoStartPiP(data, reply));
 }
 
@@ -428,17 +430,18 @@ HWTEST_F(SessionStubTest, HandleNotifyAsyncOn013, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: HandleNotifyExtensionTimeout014
- * @tc.desc: sessionStub sessionStubTest
+ * @tc.name: HandleRequestFocus
+ * @tc.desc: sessionStub HandleRequestFocusTest
  * @tc.type: FUNC
- * @tc.require: #I6JLSI
+ * @tc.require: #IAPLFA
  */
-HWTEST_F(SessionStubTest, HandleNotifyExtensionTimeout014, Function | SmallTest | Level2)
+HWTEST_F(SessionStubTest, HandleRequestFocus, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
-    data.WriteBool(true);
-    auto res = session_->HandleNotifyExtensionTimeout(data, reply);
+    data.WriteBool(false);
+    ASSERT_NE(session_, nullptr);
+    auto res = session_->HandleRequestFocus(data, reply);
     ASSERT_EQ(ERR_NONE, res);
 }
 
@@ -476,22 +479,6 @@ HWTEST_F(SessionStubTest, HandleUpdateClientRect01, Function | SmallTest | Level
     data.WriteUint32(800);
     res = session_->HandleUpdateClientRect(data, reply);
     ASSERT_EQ(ERR_NONE, res);
-}
-
-/**
- * @tc.name: HandleRequestFocus
- * @tc.desc: sessionStub HandleRequestFocusTest
- * @tc.type: FUNC
- * @tc.require: #IAPLFA
- */
-HWTEST_F(SessionStubTest, HandleRequestFocus, Function | SmallTest | Level2)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    data.WriteBool(false);
-    ASSERT_NE(session_, nullptr);
-    auto res = session_->HandleRequestFocus(data, reply);
-    ASSERT_EQ(0, res);
 }
 }
 } // namespace Rosen
