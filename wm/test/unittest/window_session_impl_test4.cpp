@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -101,7 +102,6 @@ HWTEST_F(WindowSessionImplTest4, GetFocusable, Function | SmallTest | Level2)
     ASSERT_EQ(ret, true);
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: GetFocusabletest01 end";
 }
-
 
 /**
  * @tc.name: TransferAccessibilityEvent
@@ -707,7 +707,6 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowRect, Function | SmallTest | Le
     window->state_ = WindowState::STATE_CREATED;
     window->GetCallingWindowRect(rect);
 }
-
 
 /**
  * @tc.name: EnableDrag
@@ -2177,6 +2176,40 @@ HWTEST_F(WindowSessionImplTest4, ClearListenersById_switchFreeMultiWindowListene
     sleep(1);
 
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: ClearListenersById_switchFreeMultiWindowListeners end";
+}
+
+/**
+ * @tc.name: FlushLayoutSize
+ * @tc.desc: FlushLayoutSize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, FlushLayoutSize, Function | SmallTest | Level2)
+{
+#undef private
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: FlushLayoutSize start";
+    sptr<WindowOption> option_ = sptr<WindowOption>::MakeSptr();
+    option_->SetWindowName("FlushLayoutSize");
+    sptr<WindowSessionImpl> window_ = sptr<WindowSessionImpl>::MakeSptr(option_);
+    window_->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    int32_t width = 1320;
+    int32_t height = 2710;
+    WSRect rect = { 0, 0, width, height };
+    window_->FlushLayoutSize(width, height);
+
+    window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    window_->windowSizeChanged_ = true;
+    window_->FlushLayoutSize(width, height);
+    ASSERT_EQ(window_->windowSizeChanged_, false);
+
+    window_->layoutRect_ = { 0, 0, 2710, 1320 };
+    window_->FlushLayoutSize(width, height);
+    ASSERT_EQ(window_->layoutRect_, rect);
+    
+    window_->enableFrameLayoutFinishCb_ = true;
+    window_->FlushLayoutSize(width, height);
+    ASSERT_EQ(window_->windowSizeChanged_, false);
+
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: FlushLayoutSize end";
 }
 }
 } // namespace Rosen

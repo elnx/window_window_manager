@@ -147,8 +147,15 @@ int32_t Session::GetPersistentId() const
     return persistentId_;
 }
 
+void Session::SetSurfaceNode(const std::shared_ptr<RSSurfaceNode>& surfaceNode)
+{
+    std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
+    surfaceNode_ = surfaceNode;
+}
+
 std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNode() const
 {
+    std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
     return surfaceNode_;
 }
 
@@ -188,7 +195,7 @@ std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNodeForMoveDrag() const
 {
     auto movedSurfaceNode = GetLeashWinSurfaceNode();
     if (!movedSurfaceNode) {
-        movedSurfaceNode = surfaceNode_;
+        movedSurfaceNode = GetSurfaceNode();
     }
     return movedSurfaceNode;
 }
@@ -284,6 +291,7 @@ void Session::SetSessionInfo(const SessionInfo& info)
     sessionInfo_.callerPersistentId_ = info.callerPersistentId_;
     sessionInfo_.callingTokenId_ = info.callingTokenId_;
     sessionInfo_.uiAbilityId_ = info.uiAbilityId_;
+    sessionInfo_.specifiedId = info.specifiedId;
     sessionInfo_.startSetting = info.startSetting;
     sessionInfo_.continueSessionId_ = info.continueSessionId_;
     sessionInfo_.isAtomicService_ = info.isAtomicService_;
@@ -473,19 +481,18 @@ void Session::NotifyTransferAccessibilityEvent(const Accessibility::Accessibilit
 
 void Session::NotifyExtensionDetachToDisplay()
 {
+    TLOGI(WmsLogTag::WMS_UIEXT, "called");
     if (!SessionPermission::IsSystemCalling()) {
         TLOGE(WmsLogTag::WMS_UIEXT, "permission denied!");
         return;
     }
 
     auto lifecycleListeners = GetListeners<ILifecycleListener>();
-    for (auto &listener : lifecycleListeners) {
+    for (auto& listener : lifecycleListeners) {
         if (auto listenerPtr = listener.lock()) {
             listenerPtr->OnExtensionDetachToDisplay();
         }
     }
-
-    TLOGI(WmsLogTag::WMS_UIEXT, "called");
 }
 
 float Session::GetAspectRatio() const
@@ -1054,7 +1061,7 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     }
     sessionStage_ = sessionStage;
     windowEventChannel_ = eventChannel;
-    surfaceNode_ = surfaceNode;
+    SetSurfaceNode(surfaceNode);
     abilityToken_ = token;
     systemConfig = systemConfig_;
     InitSessionPropertyWhenConnect(property);
@@ -1088,7 +1095,7 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
         property->SetWindowRect(rect);
         property->SetPersistentId(GetPersistentId());
         property->SetFullScreenStart(GetSessionInfo().fullScreenStart_);
-        property->SetWindowModeSupportType(GetSessionInfo().windowModeSupportType);
+        property->SetSupportWindowModes(GetSessionInfo().supportWindowModes);
     }
     if (sessionProperty && property) {
         property->SetRequestedOrientation(sessionProperty->GetRequestedOrientation());
@@ -1147,7 +1154,7 @@ WSError Session::Reconnect(const sptr<ISessionStage>& sessionStage, const sptr<I
         return WSError::WS_ERROR_NULLPTR;
     }
     sessionStage_ = sessionStage;
-    surfaceNode_ = surfaceNode;
+    SetSurfaceNode(surfaceNode);
     windowEventChannel_ = eventChannel;
     abilityToken_ = token;
     SetSessionProperty(property);
@@ -1284,7 +1291,12 @@ WSError Session::Disconnect(bool isFromClient, const std::string& identityToken)
     bufferAvailable_ = false;
     isNeedSyncSessionRect_ = true;
     if (mainHandler_) {
-        mainHandler_->PostTask([surfaceNode = std::move(surfaceNode_)]() mutable {
+        std::shared_ptr<RSSurfaceNode> surfaceNode;
+        {
+            std::lock_guard<std::mutex> lock(surfaceNodeMutex_);
+            surfaceNode_.swap(surfaceNode);
+        }
+        mainHandler_->PostTask([surfaceNode = std::move(surfaceNode)]() mutable {
             surfaceNode.reset();
         });
     }
@@ -2200,20 +2212,22 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     if (scenePersistence_ == nullptr) {
         return nullptr;
     }
-    if (!surfaceNode_ || !surfaceNode_->IsBufferAvailable()) {
+    auto surfaceNode = GetSurfaceNode();
+    if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
         scenePersistence_->SetHasSnapshot(false);
         return nullptr;
     }
     scenePersistence_->SetHasSnapshot(true);
     auto callback = std::make_shared<SurfaceCaptureFuture>();
-    auto scaleValue = scaleParam == 0.0f ? snapshotScale_ : scaleParam;
+    auto scaleValue = (scaleParam < 0.0f || std::fabs(scaleParam) < std::numeric_limits<float>::min()) ?
+        snapshotScale_ : scaleParam;
     RSSurfaceCaptureConfig config = {
         .scaleX = scaleValue,
         .scaleY = scaleValue,
         .useDma = true,
         .useCurWindow = useCurWindow,
     };
-    bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode_, callback, config);
+    bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
     if (!ret) {
         TLOGE(WmsLogTag::WMS_MAIN, "TakeSurfaceCapture failed");
         return nullptr;
@@ -2707,13 +2721,14 @@ WSError Session::UpdateWindowMode(WindowMode mode)
 
 void Session::UpdateGravityWhenUpdateWindowMode(WindowMode mode)
 {
-    if ((systemConfig_.IsPcWindow() || systemConfig_.IsFreeMultiWindowMode()) && surfaceNode_ != nullptr) {
+    auto surfaceNode = GetSurfaceNode();
+    if ((systemConfig_.IsPcWindow() || systemConfig_.IsFreeMultiWindowMode()) && surfaceNode != nullptr) {
         if (mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY) {
-            surfaceNode_->SetFrameGravity(Gravity::LEFT);
+            surfaceNode->SetFrameGravity(Gravity::LEFT);
         } else if (mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY) {
-            surfaceNode_->SetFrameGravity(Gravity::RIGHT);
+            surfaceNode->SetFrameGravity(Gravity::RIGHT);
         } else if (mode == WindowMode::WINDOW_MODE_FLOATING || mode == WindowMode::WINDOW_MODE_FULLSCREEN) {
-            surfaceNode_->SetFrameGravity(Gravity::RESIZE);
+            surfaceNode->SetFrameGravity(Gravity::RESIZE);
         }
     }
 }
@@ -3658,5 +3673,10 @@ void Session::SetScbCoreEnabled(bool enabled)
 bool Session::IsVisible() const
 {
     return isVisible_;
+}
+
+std::shared_ptr<AppExecFwk::EventHandler> Session::GetEventHandler() const
+{
+    return handler_;
 }
 } // namespace OHOS::Rosen

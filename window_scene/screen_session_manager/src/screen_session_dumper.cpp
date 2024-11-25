@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "screen_session_dumper.h"
 
 #include <csignal>
@@ -750,12 +751,12 @@ void ScreenSessionDumper::SetHallAndPostureValue(std::string input)
         .angle = postureVal,
     };
     SensorEvent hallEvent = {
-        .dataLen = sizeof(ExtHallData),
         .data = reinterpret_cast<uint8_t *>(&hallData),
+        .dataLen = sizeof(ExtHallData),
     };
     SensorEvent postureEvent = {
-        .dataLen = sizeof(PostureData),
         .data = reinterpret_cast<uint8_t *>(&postureData),
+        .dataLen = sizeof(PostureData),
     };
     OHOS::Rosen::FoldScreenSensorManager::GetInstance().HandleHallData(&hallEvent);
     OHOS::Rosen::FoldScreenSensorManager::GetInstance().HandlePostureData(&postureEvent);
