@@ -86,7 +86,7 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
     return WSError::WS_OK;
 }
 
-WSError ShowKeyboard(sptr<WindowSessionProperty> property)
+WSError KeyboardSession::ShowKeyboard(sptr<WindowSessionProperty> property)
 {
     if (property == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Session property is null");
@@ -263,14 +263,13 @@ void KeyboardSession::ChangeCallingSessionId(uint32_t callingSessionId)
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
             return;
         }
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session id: %{public}d", callingSessionId);
         session->SetCallingSessionId(callingSessionId);
     };
     PostTask(task, "ChangeCallingSessionId");
     return;
 }
 
-void KeybaordSession::SetCallingSessionId(uint32_t callingSessionId)
+void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
 {
     if (GetSceneSession(callingSessionId) == nullptr) {
         uint32_t focusedSessionId = static_cast<uint32_t>(GetFocusedSessionId());
@@ -473,7 +472,9 @@ void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect, bool 
         newRect.posY_ = std::max(keyboardPanelRect.posY_ - newRect.height_, statusHeight);
         newRect.posY_ = std::min(oriPosYBeforeRaisedByKeyboard, newRect.posY_);
         NotifyOccupiedAreaChangeInfo(callingSession, newRect, keyboardPanelRect, rsTransaction);
-        callingSession->UpdateSessionRect(newRect, SizeChangeReason::UNDEFINED);
+        if (!IsSystemKeyboard()) {
+            callingSession->UpdateSessionRect(newRect, SizeChangeReason::UNDEFINED);
+        }
     } else {
         NotifyOccupiedAreaChangeInfo(callingSession, newRect, keyboardPanelRect, rsTransaction);
     }
@@ -502,7 +503,9 @@ void KeyboardSession::RestoreCallingSession(const std::shared_ptr<RSTransaction>
         }
         TLOGI(WmsLogTag::WMS_KEYBOARD, "oriPosYBeforeRaisedByKeyboard: %{public}d, sessionMode: %{public}d",
             oriPosYBeforeRaisedByKeyboard, callingSession->GetWindowMode());
-        callingSession->UpdateSessionRect(callingSessionRestoringRect, SizeChangeReason::UNDEFINED);
+        if (!IsSystemKeyboard()) {
+            callingSession->UpdateSessionRect(callingSessionRestoringRect, SizeChangeReason::UNDEFINED);
+        }
     }
     callingSession->SetOriPosYBeforeRaisedByKeyboard(0); // 0: default value
 }
@@ -522,29 +525,19 @@ void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid()
     }
 }
 
-void KeyboardSession::UpdateCallingSessionIdAndPosition(uint32_t callingSessionId)
+void KeyboardSession::UpdateCallingSessionIdAndPosition(uint32_t newCallingSessionId)
 {
     auto sessionProperty = GetSessionProperty();
     if (sessionProperty == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Session property is nullptr");
         return;
     }
-    uint32_t curSessionId = GetCallingSessionId();
-    // When calling window id changes, restore the old calling session, raise the new calling session.
-    if (curSessionId != INVALID_WINDOW_ID && callingSessionId != curSessionId && IsSessionForeground()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curSessionId, callingSessionId);
-        RestoreCallingSession();
+    RestoreCallingSession();
 
-        MoveAndResizeKeyboard(sessionProperty->GetKeyboardLayoutParams(), sessionProperty, true);
-        NotifySessionRectChange(GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
-
-        sessionProperty->SetCallingSessionId(callingSessionId);
-        WSRect panelRect = { 0, 0, 0, 0 };
-        panelRect = (keyboardPanelSession_ == nullptr) ? panelRect : keyboardPanelSession_->GetSessionRect();
-        RaiseCallingSession(panelRect, true);
-    } else {
-        sessionProperty->SetCallingSessionId(callingSessionId);
-    }
+    sessionProperty->SetCallingSessionId(newCallingSessionId);
+    WSRect panelRect = { 0, 0, 0, 0 };
+    panelRect = (keyboardPanelSession_ == nullptr) ? panelRect : keyboardPanelSession_->GetSessionRect();
+    RaiseCallingSession(panelRect);
 }
 
 void KeyboardSession::RelayoutKeyBoard()
