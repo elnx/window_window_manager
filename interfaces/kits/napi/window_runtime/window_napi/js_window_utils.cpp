@@ -394,7 +394,7 @@ napi_value WindowStatusTypeInit(napi_env env)
 
 napi_value RectChangeReasonInit(napi_env env)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "RectChangeReasonInit called");
+    TLOGD(WmsLogTag::DEFAULT, "RectChangeReasonInit called");
 
     CHECK_NAPI_ENV_RETURN_IF_NULL(env);
 
