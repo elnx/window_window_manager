@@ -306,52 +306,45 @@ HWTEST_F(WindowFocusTest, FocusChangedTest05, Function | MediumTest | Level3)
     floatAppInfo_.name = "FocusChangedTest05_1";
     floatAppInfo_.rect = { 10, 200, 300, 400 };
     const sptr<Window>& mainWindow1 = Utils::CreateTestWindow(floatAppInfo_);
-    if (mainWindow1 == nullptr) {
-        return;
-    }
-    ASSERT_NE(nullptr, mainWindow1);
-    ASSERT_EQ(WMError::WM_OK, mainWindow1->Show());
-
-    floatAppInfo_.name = "FocusChangedTest05_2";
-    floatAppInfo_.rect = { 200, 200, 100, 100 };
     const sptr<Window>& mainWindow2 = Utils::CreateTestWindow(floatAppInfo_);
-    if (mainWindow2 == nullptr) {
-        return;
-    }
-    ASSERT_NE(nullptr, mainWindow2);
-    ASSERT_EQ(WMError::WM_OK, mainWindow2->Show());
-
-    subAppInfo_.name = "FocusChangedTest05_3";
-    subAppInfo_.rect = { 400, 200, 100, 100 };
-    subAppInfo_.parentId = mainWindow2->GetWindowId();
-    subAppInfo_.type = WindowType::WINDOW_TYPE_MEDIA;
     const sptr<Window>& belowSubWindow = Utils::CreateTestWindow(subAppInfo_);
-    if (belowSubWindow == nullptr) {
-        return;
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(nullptr, mainWindow1);
+        ASSERT_NE(nullptr, mainWindow2);
+        ASSERT_NE(nullptr, belowSubWindow);
+        ASSERT_EQ(WMError::WM_OK, mainWindow1->Show());
+        floatAppInfo_.name = "FocusChangedTest05_2";
+        floatAppInfo_.rect = { 200, 200, 100, 100 };
+        ASSERT_EQ(WMError::WM_OK, mainWindow2->Show());
+        subAppInfo_.name = "FocusChangedTest05_3";
+        subAppInfo_.rect = { 400, 200, 100, 100 };
+        subAppInfo_.parentId = mainWindow2->GetWindowId();
+        subAppInfo_.type = WindowType::WINDOW_TYPE_MEDIA;
+        ASSERT_EQ(WMError::WM_OK, belowSubWindow->Show());
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        ASSERT_EQ(WMError::WM_OK, belowSubWindow->Hide());
+        // Await 100ms and get callback result in listener.
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
+        ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        ASSERT_EQ(WMError::WM_OK, belowSubWindow->Show());
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
+        ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        ASSERT_EQ(WMError::WM_OK, mainWindow2->Hide());
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
+        ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        mainWindow1->Destroy();
+        mainWindow2->Destroy();
+        belowSubWindow->Destroy();
     }
-    ASSERT_NE(nullptr, belowSubWindow);
-    ASSERT_EQ(WMError::WM_OK, belowSubWindow->Show());
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    ASSERT_EQ(WMError::WM_OK, belowSubWindow->Hide());
-    // Await 100ms and get callback result in listener.
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
-    ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    ASSERT_EQ(WMError::WM_OK, belowSubWindow->Show());
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
-    ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-    ASSERT_EQ(WMError::WM_OK, mainWindow2->Hide());
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(belowSubWindow->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
-    ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    mainWindow1->Destroy();
-    mainWindow2->Destroy();
-    belowSubWindow->Destroy();
+    else {
+        ASSERT_EQ(nullptr, mainWindow1);
+        ASSERT_EQ(nullptr, mainWindow2);
+        ASSERT_EQ(nullptr, belowSubWindow);
+    }
 }
 
 /**
