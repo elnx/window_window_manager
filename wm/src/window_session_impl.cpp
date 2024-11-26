@@ -839,7 +839,7 @@ void WindowSessionImpl::NotifyRotationAnimationEnd()
     auto task = [weak = wptr(this)] {
         auto window = weak.promote();
         if (!window) {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "window is null");
+            TLOGE(WmsLogTag::LPF, "window is null");
             return;
         }
         std::shared_ptr<Ace::UIContent> uiContent = window->GetUIContentSharedPtr();
@@ -850,7 +850,7 @@ void WindowSessionImpl::NotifyRotationAnimationEnd()
         uiContent->NotifyRotationAnimationEnd();
     };
     if (handler_ == nullptr) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "handler is null!");
+        TLOGW(WmsLogTag::LPF, "handler is null!");
         task();
     } else {
         handler_->PostTask(task, "WMS_WindowSessionImpl_NotifyRotationAnimationEnd");
@@ -870,7 +870,7 @@ void WindowSessionImpl::FlushLayoutSize(int32_t width, int32_t height)
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
             "NotifyFrameLayoutFinishFromApp, id: %u, rect: %s, notifyListener: %d",
             GetWindowId(), rect.ToString().c_str(), enableFrameLayoutFinishCb_.load());
-        TLOGI(WmsLogTag::WMS_LAYOUT,
+        TLOGI(WmsLogTag::LPF_CTRL,
             "NotifyFrameLayoutFinishFromApp, id: %{public}u, rect: %{public}s, notifyListener: %{public}d",
             GetWindowId(), rect.ToString().c_str(), enableFrameLayoutFinishCb_.load());
         if (auto session = GetHostSession()) {
@@ -885,23 +885,23 @@ void WindowSessionImpl::GetTitleButtonVisible(bool& hideMaximizeButton, bool& hi
     bool& hideSplitButton, bool& hideCloseButton)
 {
     if (!IsPcOrPadFreeMultiWindowMode()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "device not support");
+        TLOGE(WmsLogTag::LPF_PC, "device not support");
         return;
     }
     if (hideMaximizeButton > !windowTitleVisibleFlags_.isMaximizeVisible) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "isMaximizeVisible param INVALID");
+        TLOGW(WmsLogTag::LPF_PC, "isMaximizeVisible param INVALID");
     }
     hideMaximizeButton = hideMaximizeButton || (!windowTitleVisibleFlags_.isMaximizeVisible);
     if (hideMinimizeButton > !windowTitleVisibleFlags_.isMinimizeVisible) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "isMinimizeVisible param INVALID");
+        TLOGW(WmsLogTag::LPF_PC, "isMinimizeVisible param INVALID");
     }
     hideMinimizeButton = hideMinimizeButton || (!windowTitleVisibleFlags_.isMinimizeVisible);
     if (hideSplitButton > !windowTitleVisibleFlags_.isSplitVisible) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "isSplitVisible param INVALID");
+        TLOGW(WmsLogTag::LPF_PC, "isSplitVisible param INVALID");
     }
     hideSplitButton = hideSplitButton || (!windowTitleVisibleFlags_.isSplitVisible) || !isSplitButtonVisible_;
     if (hideCloseButton > !windowTitleVisibleFlags_.isCloseVisible) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "isCloseVisible param INVALID");
+        TLOGW(WmsLogTag::LPF_PC, "isCloseVisible param INVALID");
     }
     hideCloseButton = hideCloseButton || (!windowTitleVisibleFlags_.isCloseVisible);
 }
@@ -1233,7 +1233,7 @@ void WindowSessionImpl::UpdateTitleButtonVisibility()
     bool hideMinimizeButton = false;
     bool hideCloseButton = false;
     GetTitleButtonVisible(hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[hideSplit, hideMaximize, hideMinimizeButton, hideCloseButton]:"
+    TLOGI(WmsLogTag::LPF, "[hideSplit, hideMaximize, hideMinimizeButton, hideCloseButton]:"
         "[%{public}d, %{public}d, %{public}d, %{public}d]",
         hideSplitButton, hideMaximizeButton, hideMinimizeButton, hideCloseButton);
     if (property_->GetCompatibleModeInPc()) {
@@ -1888,7 +1888,7 @@ WMError WindowSessionImpl::UnregisterDisplayMoveListener(sptr<IDisplayMoveListen
  */
 WMError WindowSessionImpl::EnableDrag(bool enableDrag)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "enableDrag: %{public}d", enableDrag);
+    TLOGI(WmsLogTag::LPF_DRAG, "enableDrag: %{public}d", enableDrag);
     property_->SetDragEnabled(enableDrag);
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
@@ -1968,20 +1968,20 @@ WMError WindowSessionImpl::SetWindowTitleMoveEnabled(bool enable)
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (!IsPcOrPadFreeMultiWindowMode()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "The device is not supported");
+        TLOGE(WmsLogTag::LPF_PC, "The device is not supported");
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     if (!WindowHelper::IsMainWindow(GetType()) && !WindowHelper::IsSubWindow(GetType())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "called by invalid window type, type:%{public}d", GetType());
+        TLOGE(WmsLogTag::LPF_PC, "called by invalid window type, type:%{public}d", GetType());
         return WMError::WM_ERROR_INVALID_CALLING;
     }
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "uicontent is null");
+        TLOGE(WmsLogTag::LPF_PC, "uicontent is null");
         return WMError::WM_ERROR_NULLPTR;
     }
     uiContent->EnableContainerModalGesture(enable);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "enable:%{public}d end", enable);
+    TLOGI(WmsLogTag::LPF_PC, "enable:%{public}d end", enable);
     return WMError::WM_OK;
 }
 
@@ -2167,7 +2167,7 @@ WMError WindowSessionImpl::RegisterWindowTitleButtonRectChangeListener(
             [where, weakThis = wptr(this)](Rect& decorRect, Rect& titleButtonLeftRect) {
             auto window = weakThis.promote();
             if (!window) {
-                TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s window is null", where);
+                TLOGNE(WmsLogTag::LPF_PC, "%{public}s window is null", where);
                 return;
             }
             float vpr = 0.f;
@@ -2632,7 +2632,7 @@ WMError WindowSessionImpl::SetTitleButtonVisible(bool isMaximizeVisible, bool is
 
 WSError WindowSessionImpl::SetSplitButtonVisible(bool isVisible)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "isVisible: %{public}d", isVisible);
+    TLOGI(WmsLogTag::LPF_PC, "isVisible: %{public}d", isVisible);
     auto task = [weakThis = wptr(this), isVisible] {
         auto window = weakThis.promote();
         if (!window) {
@@ -4205,7 +4205,7 @@ void WindowSessionImpl::NotifySetUIContentComplete()
 
 WSError WindowSessionImpl::SetEnableDragBySystem(bool enableDrag)
 {
-    TLOGE(WmsLogTag::WMS_LAYOUT, "enableDrag:%{publlic}d", enableDrag);
+    TLOGE(WmsLogTag::LPF_DRAG, "enableDrag:%{publlic}d", enableDrag);
     property_->SetDragEnabled(enableDrag);
     return WSError::WS_OK;
 }
