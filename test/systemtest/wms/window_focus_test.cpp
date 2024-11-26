@@ -139,13 +139,10 @@ HWTEST_F(WindowFocusTest, FocusChangedTest01, Function | MediumTest | Level3)
         ASSERT_NE(nullptr, window2);
         ASSERT_NE(nullptr, window3);
         ASSERT_NE(nullptr, subWindow);
-
         floatAppInfo_.name = "FocusChangedTest01_2";
         floatAppInfo_.rect = { 10, 200, 300, 400 };
-
         floatAppInfo_.name = "FocusChangedTest01_3";
         floatAppInfo_.rect = { 250, 150, 300, 500 };
-
         subAppInfo_.name = "FocusChangedTest01_4";
         subAppInfo_.rect = { 400, 200, 100, 100 };
         subAppInfo_.parentId = window3->GetWindowId();
@@ -153,24 +150,20 @@ HWTEST_F(WindowFocusTest, FocusChangedTest01, Function | MediumTest | Level3)
         // Await 100ms and get callback result in listener.
         usleep(WAIT_ASYNC_US);
         ASSERT_EQ(window3->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
         ASSERT_EQ(WMError::WM_OK, window1->Show());
         // Await 100ms and get callback result in listener.
         usleep(WAIT_ASYNC_US);
         ASSERT_EQ(window3->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
         ASSERT_EQ(WMError::WM_OK, window2->Show());
         // Await 100ms and get callback result in listener.
         usleep(WAIT_ASYNC_US);
         ASSERT_EQ(window3->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
         ASSERT_EQ(window2->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
         ASSERT_EQ(WMError::WM_OK, subWindow->Show());
         // Await 100ms and get callback result in listener.
         usleep(WAIT_ASYNC_US);
         ASSERT_EQ(window2->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
         ASSERT_EQ(subWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
         window1->Destroy();
         window2->Destroy();
         window3->Destroy();
@@ -199,19 +192,16 @@ HWTEST_F(WindowFocusTest, FocusChangedTest02, Function | MediumTest | Level3)
         ASSERT_NE(nullptr, mainWindow);
         ASSERT_NE(nullptr, subWindow);
         ASSERT_EQ(WMError::WM_OK, mainWindow->Show());
-
         subAppInfo_.name = "FocusChangedTest02_2";
         subAppInfo_.rect = { 400, 200, 100, 100 };
         subAppInfo_.parentId = mainWindow->GetWindowId();
         ASSERT_EQ(WMError::WM_OK, subWindow->Show());
         usleep(WAIT_ASYNC_US);
         ASSERT_EQ(subWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
         ASSERT_EQ(WMError::WM_OK, subWindow->Hide());
         // Await 100ms and get callback result in listener.
         usleep(WAIT_ASYNC_US);
         ASSERT_EQ(mainWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
         mainWindow->Destroy();
         subWindow->Destroy();
     }
@@ -231,39 +221,36 @@ HWTEST_F(WindowFocusTest, FocusChangedTest03, Function | MediumTest | Level3)
     floatAppInfo_.name = "FocusChangedTest03_1";
     floatAppInfo_.rect = { 10, 200, 300, 400 };
     const sptr<Window>& mainWindow1 = Utils::CreateTestWindow(floatAppInfo_);
-    if (mainWindow1 == nullptr) {
-        return;
-    }
-    ASSERT_NE(nullptr, mainWindow1);
-    ASSERT_EQ(WMError::WM_OK, mainWindow1->Show());
-
-    subAppInfo_.name = "FocusChangedTest03_2";
-    subAppInfo_.rect = { 400, 200, 100, 100 };
-    subAppInfo_.parentId = mainWindow1->GetWindowId();
     const sptr<Window>& aboveSubWindow = Utils::CreateTestWindow(subAppInfo_);
-    ASSERT_NE(nullptr, aboveSubWindow);
-    ASSERT_EQ(WMError::WM_OK, aboveSubWindow->Show());
-
-    floatAppInfo_.name = "FocusChangedTest03_3";
-    floatAppInfo_.rect = { 200, 200, 100, 100 };
     const sptr<Window>& mainWindow2 = Utils::CreateTestWindow(floatAppInfo_);
-    if (mainWindow2 == nullptr) {
-        return;
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(nullptr, mainWindow1);
+        ASSERT_NE(nullptr, aboveSubWindow);
+        ASSERT_NE(nullptr, mainWindow2);
+        ASSERT_EQ(WMError::WM_OK, mainWindow1->Show());
+        subAppInfo_.name = "FocusChangedTest03_2";
+        subAppInfo_.rect = { 400, 200, 100, 100 };
+        subAppInfo_.parentId = mainWindow1->GetWindowId();
+        ASSERT_EQ(WMError::WM_OK, aboveSubWindow->Show());
+        floatAppInfo_.name = "FocusChangedTest03_3";
+        floatAppInfo_.rect = { 200, 200, 100, 100 };
+        ASSERT_EQ(WMError::WM_OK, mainWindow2->Show());
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        ASSERT_EQ(WMError::WM_OK, mainWindow2->Hide());
+        // Await 100ms and get callback result in listener.
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
+        ASSERT_EQ(aboveSubWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        mainWindow1->Destroy();
+        mainWindow2->Destroy();
+        aboveSubWindow->Destroy();
     }
-    ASSERT_NE(nullptr, mainWindow2);
-    ASSERT_EQ(WMError::WM_OK, mainWindow2->Show());
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    ASSERT_EQ(WMError::WM_OK, mainWindow2->Hide());
-    // Await 100ms and get callback result in listener.
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
-    ASSERT_EQ(aboveSubWindow->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    mainWindow1->Destroy();
-    mainWindow2->Destroy();
-    aboveSubWindow->Destroy();
+    else {
+        ASSERT_EQ(nullptr, mainWindow1);
+        ASSERT_EQ(nullptr, aboveSubWindow);
+        ASSERT_EQ(nullptr, mainWindow2);
+    }
 }
 
 /**
@@ -276,43 +263,37 @@ HWTEST_F(WindowFocusTest, FocusChangedTest04, Function | MediumTest | Level3)
     floatAppInfo_.name = "FocusChangedTest04_1";
     floatAppInfo_.rect = { 10, 200, 300, 400 };
     const sptr<Window>& mainWindow1 = Utils::CreateTestWindow(floatAppInfo_);
-    if (mainWindow1 == nullptr) {
-        return;
-    }
-    ASSERT_NE(nullptr, mainWindow1);
-    ASSERT_EQ(WMError::WM_OK, mainWindow1->Show());
-
-    subAppInfo_.name = "FocusChangedTest04_2";
-    subAppInfo_.rect = { 400, 200, 100, 100 };
-    subAppInfo_.parentId = mainWindow1->GetWindowId();
-    subAppInfo_.type = WindowType::WINDOW_TYPE_MEDIA;
     const sptr<Window>& belowSubWindow = Utils::CreateTestWindow(subAppInfo_);
-    if (belowSubWindow == nullptr) {
-        return;
-    }
-    ASSERT_NE(nullptr, belowSubWindow);
-    ASSERT_EQ(WMError::WM_OK, belowSubWindow->Show());
-
-    floatAppInfo_.name = "FocusChangedTest04_3";
-    floatAppInfo_.rect = { 200, 200, 100, 100 };
     const sptr<Window>& mainWindow2 = Utils::CreateTestWindow(floatAppInfo_);
-    if (mainWindow2 == nullptr) {
-        return;
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_NE(nullptr, mainWindow1);
+        ASSERT_NE(nullptr, belowSubWindow);
+        ASSERT_NE(nullptr, mainWindow2);
+        ASSERT_EQ(WMError::WM_OK, mainWindow1->Show());
+        subAppInfo_.name = "FocusChangedTest04_2";
+        subAppInfo_.rect = { 400, 200, 100, 100 };
+        subAppInfo_.parentId = mainWindow1->GetWindowId();
+        subAppInfo_.type = WindowType::WINDOW_TYPE_MEDIA;
+        ASSERT_EQ(WMError::WM_OK, belowSubWindow->Show());
+        floatAppInfo_.name = "FocusChangedTest04_3";
+        floatAppInfo_.rect = { 200, 200, 100, 100 };
+        ASSERT_EQ(WMError::WM_OK, mainWindow2->Show());
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        ASSERT_EQ(WMError::WM_OK, mainWindow2->Hide());
+        // Await 100ms and get callback result in listener.
+        usleep(WAIT_ASYNC_US);
+        ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
+        ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->focusedWindow_);
+        mainWindow1->Destroy();
+        mainWindow2->Destroy();
+        belowSubWindow->Destroy();
     }
-    ASSERT_NE(nullptr, mainWindow2);
-    ASSERT_EQ(WMError::WM_OK, mainWindow2->Show());
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    ASSERT_EQ(WMError::WM_OK, mainWindow2->Hide());
-    // Await 100ms and get callback result in listener.
-    usleep(WAIT_ASYNC_US);
-    ASSERT_EQ(mainWindow2->GetWindowId(), testFocusChangedListener_->unfocusedWindow_);
-    ASSERT_EQ(mainWindow1->GetWindowId(), testFocusChangedListener_->focusedWindow_);
-
-    mainWindow1->Destroy();
-    mainWindow2->Destroy();
-    belowSubWindow->Destroy();
+    else {
+        ASSERT_EQ(nullptr, mainWindow1);
+        ASSERT_EQ(nullptr, belowSubWindow);
+        ASSERT_EQ(nullptr, mainWindow2);
+    }
 }
 
 /**
