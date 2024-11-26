@@ -1157,6 +1157,35 @@ HWTEST_F(SceneSessionTest, TransferPointerEventDecorDialog, Function | SmallTest
 }
 
 /**
+ * @tc.name: TransferPointerEventSystemDialog
+ * @tc.desc: TransferPointerEventSystemDialog
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, TransferPointerEventSystemDialog, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "TransferPointerEventSystemDialog";
+    info.bundleName_ = "TransferPointerEventSystemDialogBundle";
+    info.windowType_ = 2123;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    sptr<SceneSession> scensession =
+        new (std::nothrow) SceneSession(info, specificCallback_);
+    scensession->moveDragController_ = new MoveDragController(12);
+    scensession->SetSessionState(SessionState::STATE_ACTIVE);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent_ = MMI::PointerEvent::Create();
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    property->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    property->SetDecorEnable(true);
+    property->SetDragEnabled(true);
+    property->SetPersistentId(13);
+    scensession->property_ = property;
+    EXPECT_NE(scensession, nullptr);
+}
+
+/**
  * @tc.name: CalculateAvoidAreaRect
  * @tc.desc: CalculateAvoidAreaRect
  * @tc.type: FUNC
@@ -1393,6 +1422,30 @@ HWTEST_F(SceneSessionTest, OnSessionEvent, Function | SmallTest | Level2)
     EXPECT_NE(sceneSession->sessionChangeCallback_, nullptr);
     ASSERT_EQ(sceneSession->OnSessionEvent(SessionEvent::EVENT_START_MOVE), WSError::WS_OK);
     ASSERT_EQ(sceneSession->OnSessionEvent(SessionEvent::EVENT_END_MOVE), WSError::WS_OK);
+}
+
+/**
+ * @tc.name: OnSystemSessionEvent
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, OnSystemSessionEvent, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "OnSystemSessionEvent";
+    info.bundleName_ = "OnSystemSessionEvent";
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+
+    sptr<WindowSessionProperty> property = new(std::nothrow) WindowSessionProperty();
+    property->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    sceneSession->SetSessionProperty(property);
+    sceneSession->isActive_ = false;
+
+    SessionEvent event = SessionEvent::EVENT_START_MOVE;
+    auto result = sceneSession->OnSystemSessionEvent(event);
+    ASSERT_EQ(result, WSError::WS_OK);
 }
 
 /**
