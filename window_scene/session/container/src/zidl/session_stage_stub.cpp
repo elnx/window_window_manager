@@ -393,7 +393,7 @@ int SessionStageStub::HandleNotifySessionForeground(MessageParcel& data, Message
 
 int SessionStageStub::HandleNotifySessionFullScreen(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "called");
+    TLOGD(WmsLogTag::LPF_PC, "called");
     bool fullScreen = data.ReadBool();
     NotifySessionFullScreen(fullScreen);
     return ERR_NONE;
@@ -496,7 +496,7 @@ int SessionStageStub::HandleNotifyDisplayMove(MessageParcel& data, MessageParcel
 
 int SessionStageStub::HandleSwitchFreeMultiWindow(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "HandleSwitchFreeMultiWindow!");
+    TLOGD(WmsLogTag::LPF, "HandleSwitchFreeMultiWindow!");
     bool enable = data.ReadBool();
     WSError errCode = SwitchFreeMultiWindow(enable);
     reply.WriteInt32(static_cast<int32_t>(errCode));

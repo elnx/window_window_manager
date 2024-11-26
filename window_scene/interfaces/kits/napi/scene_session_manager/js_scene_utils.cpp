@@ -291,7 +291,7 @@ bool IsJsFullScreenStartUndefined(napi_env env, napi_value jsFullscreenStart, Se
     if (GetType(env, jsFullscreenStart) != napi_undefined) {
         bool fullScreenStart = false;
         if (!ConvertFromJsValue(env, jsFullscreenStart, fullScreenStart)) {
-            TLOGI(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to fullScreenStart");
+            TLOGI(WmsLogTag::LPF, "Failed to convert parameter to fullScreenStart");
             return false;
         }
         sessionInfo.fullScreenStart_ = fullScreenStart;
@@ -539,35 +539,35 @@ bool ConvertHookInfoFromJs(napi_env env, napi_value jsObject, HookInfo& hookInfo
 
     uint32_t width = 0;
     if (!ConvertFromJsValue(env, jsWidth, width)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to width");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to width");
         return false;
     }
     hookInfo.width_ = width;
 
     uint32_t height = 0;
     if (!ConvertFromJsValue(env, jsHeight, height)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to height");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to height");
         return false;
     }
     hookInfo.height_ = height;
 
     double_t density = 1.0;
     if (!ConvertFromJsValue(env, jsDensity, density)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to density");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to density");
         return false;
     }
     hookInfo.density_ = static_cast<float_t>(density);
 
     uint32_t rotation = 0;
     if (!ConvertFromJsValue(env, jsRotation, rotation)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to rotation");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to rotation");
         return false;
     }
     hookInfo.rotation_ = rotation;
 
     bool enableHookRotation = false;
     if (!ConvertFromJsValue(env, jsEnableHookRotation, enableHookRotation)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to enableHookRotation");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Failed to convert parameter to enableHookRotation");
         return false;
     }
     hookInfo.enableHookRotation_ = enableHookRotation;

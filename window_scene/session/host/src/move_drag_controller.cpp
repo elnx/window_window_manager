@@ -242,11 +242,11 @@ void MoveDragController::SetOriginalValue(int32_t pointerId, int32_t pointerType
 WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRect, const WSRect& windowRect)
 {
     if (moveTempProperty_.isEmpty()) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "move temporary property is empty");
+        TLOGI(WmsLogTag::LPF_PC, "move temporary property is empty");
         return originalRect;
     }
     if (originalRect.width_ == 0) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "original rect witch is zero");
+        TLOGI(WmsLogTag::LPF_PC, "original rect witch is zero");
         return windowRect;
     }
     // Drag and drop to full screen in proportion
@@ -258,7 +258,7 @@ WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRec
         windowRect.width_,
         windowRect.height_,
     };
-    TLOGI(WmsLogTag::WMS_LAYOUT, "target rect [%{public}d,%{public}d,%{public}u,%{public}u]", targetRect.posX_,
+    TLOGI(WmsLogTag::LPF_PC, "target rect [%{public}d,%{public}d,%{public}u,%{public}u]", targetRect.posX_,
         targetRect.posY_, targetRect.width_, targetRect.height_);
     return targetRect;
 }

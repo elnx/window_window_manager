@@ -150,7 +150,7 @@ void PcFoldScreenManager::ResetArrangeRule(const WSRect& rect)
 void PcFoldScreenManager::ResetArrangeRule(ScreenSide side)
 {
     if (side != ScreenSide::FOLD_B && side != ScreenSide::FOLD_C) {
-        TLOGD(WmsLogTag::WMS_LAYOUT, "invalid side: %{public}d", static_cast<int32_t>(side));
+        TLOGD(WmsLogTag::LPF_PC, "invalid side: %{public}d", static_cast<int32_t>(side));
         return;
     }
     std::unique_lock<std::mutex> arrangedRectsMutex_;
@@ -164,10 +164,10 @@ void PcFoldScreenManager::ResetArrangeRule(ScreenSide side)
 void PcFoldScreenManager::ResizeToFullScreen(WSRect& rect, int32_t topAvoidHeight, int32_t botAvoidHeight)
 {
     ScreenSide side = CalculateScreenSide(rect);
-    TLOGD(WmsLogTag::WMS_LAYOUT, "side: %{public}d, rect: %{public}s",
+    TLOGD(WmsLogTag::LPF_PC, "side: %{public}d, rect: %{public}s",
         static_cast<int32_t>(side), rect.ToString().c_str());
     if (side != ScreenSide::FOLD_B && side != ScreenSide::FOLD_C) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "rule not avaliable, side %{public}d", static_cast<int32_t>(side));
+        TLOGW(WmsLogTag::LPF_PC, "rule not avaliable, side %{public}d", static_cast<int32_t>(side));
         return;
     }
 
@@ -192,7 +192,7 @@ void PcFoldScreenManager::ResizeToFullScreen(WSRect& rect, int32_t topAvoidHeigh
 
 bool PcFoldScreenManager::NeedDoThrowSlip(ScreenSide startSide, const WSRectF& velocity)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "side: %{public}d, velocity: %{public}s",
+    TLOGD(WmsLogTag::LPF_PC, "side: %{public}d, velocity: %{public}s",
         static_cast<int32_t>(startSide), velocity.ToString().c_str());
     float vpr = GetVpr();
     if (startSide == ScreenSide::FOLD_B && velocity.posY_ > VEL_THRESHOLD * vpr &&
@@ -225,7 +225,7 @@ bool PcFoldScreenManager::ThrowSlipToOppositeSide(ScreenSide startSide, WSRect& 
 void PcFoldScreenManager::MappingRectInScreenSide(ScreenSide side, WSRect& rect,
     int32_t topAvoidHeight, int32_t botAvoidHeight)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "side: %{public}d, rect: %{public}s, avoid heights: [%{public}d,%{public}d]",
+    TLOGD(WmsLogTag::LPF_PC, "side: %{public}d, rect: %{public}s, avoid heights: [%{public}d,%{public}d]",
         static_cast<int32_t>(side), rect.ToString().c_str(), topAvoidHeight, botAvoidHeight);
     WSRect topLeftLimit = RECT_ZERO;
     WSRect botRightLimit = RECT_ZERO;
@@ -254,7 +254,7 @@ void PcFoldScreenManager::MappingRectInScreenSide(ScreenSide side, WSRect& rect,
                 virtualDisplayRect.posY_ + virtualDisplayRect.height_ - topLeftLimit.posY_ - botAvoidHeight);
             break;
         default:
-            TLOGW(WmsLogTag::WMS_LAYOUT, "invalid side: %{public}d", static_cast<int32_t>(side));
+            TLOGW(WmsLogTag::LPF_PC, "invalid side: %{public}d", static_cast<int32_t>(side));
             return;
     }
     rect.posX_ = std::max(rect.posX_, topLeftLimit.posX_);
@@ -263,17 +263,17 @@ void PcFoldScreenManager::MappingRectInScreenSide(ScreenSide side, WSRect& rect,
     rect.posY_ = std::min(rect.posY_, botRightLimit.posY_);
     rect.width_ = std::min(rect.width_, botRightLimit.width_);
     rect.height_ = std::min(rect.height_, botRightLimit.height_);
-    TLOGD(WmsLogTag::WMS_LAYOUT, "limit rects: [%{public}s,%{public}s], mapped rect: %{public}s",
+    TLOGD(WmsLogTag::LPF_PC, "limit rects: [%{public}s,%{public}s], mapped rect: %{public}s",
         topLeftLimit.ToString().c_str(), botRightLimit.ToString().c_str(), rect.ToString().c_str());
 }
 
 void PcFoldScreenManager::MappingRectInScreenSideWithArrangeRule(ScreenSide side, WSRect& rect,
     int32_t topAvoidHeight, int32_t botAvoidHeight, int32_t titleHeight)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "side: %{public}d, rect: %{public}s",
+    TLOGD(WmsLogTag::LPF_PC, "side: %{public}d, rect: %{public}s",
         static_cast<int32_t>(side), rect.ToString().c_str());
     if (side != ScreenSide::FOLD_B && side != ScreenSide::FOLD_C) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "rule not avaliable, side %{public}d", static_cast<int32_t>(side));
+        TLOGW(WmsLogTag::LPF_PC, "rule not avaliable, side %{public}d", static_cast<int32_t>(side));
         return;
     }
 
@@ -297,13 +297,13 @@ void PcFoldScreenManager::MappingRectInScreenSideWithArrangeRule(ScreenSide side
         WSRect& lastArrangedRect = (side == ScreenSide::FOLD_B) ? defaultArrangedRect_ : virtualArrangedRect_;
         if (lastArrangedRect.IsEmpty()) {
             ApplyInitArrangeRule(rect, lastArrangedRect, limitRect, titleHeight);
-            TLOGD(WmsLogTag::WMS_LAYOUT, "init rule, limit: %{public}s, arranged: %{public}s, rect: %{public}s",
+            TLOGD(WmsLogTag::LPF_PC, "init rule, limit: %{public}s, arranged: %{public}s, rect: %{public}s",
                 limitRect.ToString().c_str(), lastArrangedRect.ToString().c_str(), rect.ToString().c_str());
             return;
         }
 
         ApplyArrangeRule(rect, lastArrangedRect, limitRect, titleHeight);
-        TLOGD(WmsLogTag::WMS_LAYOUT, "apply rule, limit: %{public}s, arranged: %{public}s, rect: %{public}s",
+        TLOGD(WmsLogTag::LPF_PC, "apply rule, limit: %{public}s, arranged: %{public}s, rect: %{public}s",
             limitRect.ToString().c_str(), lastArrangedRect.ToString().c_str(), rect.ToString().c_str());
     }
 }
@@ -346,21 +346,21 @@ void PcFoldScreenManager::ApplyArrangeRule(WSRect& rect, WSRect& lastArrangedRec
 void PcFoldScreenManager::RegisterFoldScreenStatusChangeCallback(int32_t persistentId,
     const std::weak_ptr<FoldScreenStatusChangeCallback>& func)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d", persistentId);
+    TLOGI(WmsLogTag::LPF_PC, "id: %{public}d", persistentId);
     std::unique_lock<std::mutex> lock(callbackMutex_);
     auto [_, result] = foldScreenStatusChangeCallbacks_.insert_or_assign(persistentId, func);
     if (result) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "callback has registered");
+        TLOGW(WmsLogTag::LPF_PC, "callback has registered");
     }
 }
 
 void PcFoldScreenManager::UnregisterFoldScreenStatusChangeCallback(int32_t persistentId)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d", persistentId);
+    TLOGI(WmsLogTag::LPF_PC, "id: %{public}d", persistentId);
     std::unique_lock<std::mutex> lock(callbackMutex_);
     auto iter = foldScreenStatusChangeCallbacks_.find(persistentId);
     if (iter == foldScreenStatusChangeCallbacks_.end()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "callback not registered");
+        TLOGW(WmsLogTag::LPF_PC, "callback not registered");
         return;
     }
     foldScreenStatusChangeCallbacks_.erase(iter);
@@ -373,7 +373,7 @@ void PcFoldScreenManager::ExecuteFoldScreenStatusChangeCallbacks(DisplayId displ
     for (auto iter = foldScreenStatusChangeCallbacks_.begin(); iter != foldScreenStatusChangeCallbacks_.end();) {
         auto callback = iter->second.lock();
         if (callback == nullptr) {
-            TLOGW(WmsLogTag::WMS_LAYOUT, "callback invalid, id: %{public}d", iter->first);
+            TLOGW(WmsLogTag::LPF_PC, "callback invalid, id: %{public}d", iter->first);
             iter = foldScreenStatusChangeCallbacks_.erase(iter);
             continue;
         }
@@ -389,7 +389,7 @@ PcFoldScreenController::PcFoldScreenController(wptr<SceneSession> weakSession, i
         [weakThis = wptr(this)](DisplayId displayId, SuperFoldStatus status, SuperFoldStatus prevStatus) {
             auto controller = weakThis.promote();
             if (controller == nullptr) {
-                TLOGNE(WmsLogTag::WMS_LAYOUT, "controller is nullptr");
+                TLOGNE(WmsLogTag::LPF_PC, "controller is nullptr");
                 return;
             }
             if ((prevStatus == SuperFoldStatus::HALF_FOLDED && status == SuperFoldStatus::FOLDED) ||
@@ -422,7 +422,7 @@ bool PcFoldScreenController::NeedFollowHandAnimation()
 
 void PcFoldScreenController::RecordStartMoveRect(const WSRect& rect, bool isStartFullScreen)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "rect: %{public}s, isStartFullScreen: %{public}d",
+    TLOGI(WmsLogTag::LPF_PC, "rect: %{public}s, isStartFullScreen: %{public}d",
         rect.ToString().c_str(), isStartFullScreen);
     std::unique_lock<std::mutex> moveMutex_;
     startMoveRect_ = rect;
@@ -440,13 +440,13 @@ void PcFoldScreenController::RecordMoveRects(const WSRect& rect)
     auto time = std::chrono::high_resolution_clock::now();
     std::unique_lock<std::mutex> moveMutex_;
     movingRectRecords_.push_back(std::make_pair(time, rect));
-    TLOGD(WmsLogTag::WMS_LAYOUT, "id: %{public}d, rect: %{public}s", GetPersistentId(), rect.ToString().c_str());
+    TLOGD(WmsLogTag::LPF_PC, "id: %{public}d, rect: %{public}s", GetPersistentId(), rect.ToString().c_str());
     // pop useless record
     while (movingRectRecords_.size() > MOVING_RECORDS_SIZE_LIMIT ||
            TimeHelper::GetDuration(movingRectRecords_[0].first, time) > MOVING_RECORDS_TIME_LIMIT) {
         movingRectRecords_.erase(movingRectRecords_.begin());
     }
-    TLOGD(WmsLogTag::WMS_LAYOUT, "records size: %{public}zu, duration: %{public}d", movingRectRecords_.size(),
+    TLOGD(WmsLogTag::LPF_PC, "records size: %{public}zu, duration: %{public}d", movingRectRecords_.size(),
         TimeHelper::GetDuration(movingRectRecords_[0].first, movingRectRecords_[movingRectRecords_.size() - 1].first));
 }
 
@@ -473,13 +473,13 @@ bool PcFoldScreenController::ThrowSlip(DisplayId displayId, WSRect& rect,
     WSRectF velocity = CalculateMovingVelocity();
     if (!manager.NeedDoThrowSlip(startSide, velocity)) {
         manager.ResetArrangeRule(startSide);
-        TLOGI(WmsLogTag::WMS_LAYOUT, "no throw rect: %{public}s", rect.ToString().c_str());
+        TLOGI(WmsLogTag::LPF_PC, "no throw rect: %{public}s", rect.ToString().c_str());
         return false;
     }
 
     manager.ThrowSlipToOppositeSide(startSide, rect, topAvoidHeight, botAvoidHeight, GetTitleHeight());
     manager.ResetArrangeRule(startSide);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "throw to rect: %{public}s", rect.ToString().c_str());
+    TLOGI(WmsLogTag::LPF_PC, "throw to rect: %{public}s", rect.ToString().c_str());
     return true;
 }
 
@@ -516,13 +516,13 @@ void PcFoldScreenController::UpdateFullScreenWaterfallMode(bool isWaterfallMode)
 {
     auto sceneSession = weakSceneSession_.promote();
     if (sceneSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, id: %{public}d", GetPersistentId());
+        TLOGE(WmsLogTag::LPF_PC, "session is nullptr, id: %{public}d", GetPersistentId());
         return;
     }
     sceneSession->PostTask([weakThis = wptr(this), isWaterfallMode] {
         auto controller = weakThis.promote();
         if (controller == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "controller is nullptr");
+            TLOGNE(WmsLogTag::LPF_PC, "controller is nullptr");
             return;
         }
         if (controller->isFullScreenWaterfallMode_ == isWaterfallMode) {
