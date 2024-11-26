@@ -178,7 +178,7 @@ void RootScene::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate,
 bool RootScene::IsLastFrameLayoutFinished()
 {
     int32_t requestTimes = vsyncStation_->GetRequestVsyncTimes();
-    TLOGI(WmsLogTag::WMS_LAYOUT, "vsync request times: %{public}d", requestTimes);
+    TLOGI(WmsLogTag::LPF, "vsync request times: %{public}d", requestTimes);
     return requestTimes <= 0;
 }
 
@@ -207,7 +207,7 @@ void RootScene::SetFrameLayoutFinishCallback(std::function<void()>&& callback)
     if (uiContent_) {
         uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "end");
+    TLOGI(WmsLogTag::LPF, "end");
 }
 
 void RootScene::SetUiDvsyncSwitch(bool dvsyncSwitch)

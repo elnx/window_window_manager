@@ -638,7 +638,7 @@ WMError WindowSceneSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Con
 
 void WindowSceneSessionImpl::InitSystemSessionDragEnable()
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "windId: %{public}d init dragEnable false",
+    TLOGI(WmsLogTag::LPF_DRAG, "windId: %{public}d init dragEnable false",
         property_->GetPersistentId());
     property_->SetDragEnabled(false);
 }
@@ -879,10 +879,10 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
             windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(abilityInfo->windowModes);
         }
         if (windowModeSupportType == 0) {
-            TLOGI(WmsLogTag::WMS_LAYOUT, "mode config param is 0, all modes is supported");
+            TLOGI(WmsLogTag::LPF, "mode config param is 0, all modes is supported");
             windowModeSupportType = WindowModeSupport::WINDOW_MODE_SUPPORT_ALL;
         }
-        TLOGI(WmsLogTag::WMS_LAYOUT, "winId: %{public}u, windowModeSupportType: %{public}u",
+        TLOGI(WmsLogTag::LPF, "winId: %{public}u, windowModeSupportType: %{public}u",
             GetWindowId(), windowModeSupportType);
         property_->SetWindowModeSupportType(windowModeSupportType);
         // update windowModeSupportType to server
@@ -890,7 +890,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         bool onlySupportFullScreen = (windowModeSupportType == WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN) &&
             ((!windowSystemConfig_.IsPhoneWindow() && !windowSystemConfig_.IsPadWindow()) || IsFreeMultiWindowMode());
         if (onlySupportFullScreen || property_->GetFullScreenStart()) {
-            TLOGI(WmsLogTag::WMS_LAYOUT, "onlySupportFullScreen:%{public}d fullScreenStart:%{public}d",
+            TLOGI(WmsLogTag::LPF_PC, "onlySupportFullScreen:%{public}d fullScreenStart:%{public}d",
                 onlySupportFullScreen, property_->GetFullScreenStart());
             Maximize(MaximizePresentation::ENTER_IMMERSIVE);
         }
@@ -2260,7 +2260,7 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "maximize fail, not main window");
+        TLOGE(WmsLogTag::LPF_PC, "maximize fail, not main window");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
     if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
@@ -2269,7 +2269,7 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
     }
     // The device is not supported
     if (!windowSystemConfig_.IsPcWindow() && !IsFreeMultiWindowMode()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "The device is not supported");
+        TLOGW(WmsLogTag::LPF_PC, "The device is not supported");
         return WMError::WM_OK;
     }
     if (property_->GetCompatibleModeInPc()) {
@@ -2299,7 +2299,7 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
     hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
     hostSession->OnTitleAndDockHoverShowChange(titleHoverShowEnabled_, dockHoverShowEnabled_);
     SetLayoutFullScreenByApiVersion(enableImmersiveMode_);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "present: %{public}d, enableImmersiveMode_:%{public}d!",
+    TLOGI(WmsLogTag::LPF_PC, "present: %{public}d, enableImmersiveMode_:%{public}d!",
         presentation, enableImmersiveMode_);
     hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
     return SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
@@ -2307,15 +2307,15 @@ WMError WindowSceneSessionImpl::Maximize(MaximizePresentation presentation)
 
 WMError WindowSceneSessionImpl::MaximizeFloating()
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d", GetPersistentId());
+    TLOGI(WmsLogTag::LPF_PC, "id: %{public}d", GetPersistentId());
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
+        TLOGE(WmsLogTag::LPF_PC, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
     if (!WindowHelper::IsMainWindow(property_->GetWindowType())) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "SetGlobalMaximizeMode fail, not main window");
+        TLOGW(WmsLogTag::LPF_PC, "SetGlobalMaximizeMode fail, not main window");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
@@ -2348,7 +2348,7 @@ WMError WindowSceneSessionImpl::Recover()
     }
     if (!(WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(), WindowMode::WINDOW_MODE_FLOATING) ||
           property_->GetCompatibleModeInPc())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "not support floating, can not Recover");
+        TLOGE(WmsLogTag::LPF, "not support floating, can not Recover");
         return WMError::WM_ERROR_INVALID_OPERATION;
     }
     auto hostSession = GetHostSession();
@@ -2416,7 +2416,7 @@ WMError WindowSceneSessionImpl::Recover(uint32_t reason)
     if (!(WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
                                               WindowMode::WINDOW_MODE_FLOATING) ||
           property_->GetCompatibleModeInPc())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "not support floating, can not Recover");
+        TLOGE(WmsLogTag::LPF, "not support floating, can not Recover");
         return WMError::WM_ERROR_INVALID_OPERATION;
     }
     auto hostSession = GetHostSession();
@@ -3609,7 +3609,7 @@ WSError WindowSceneSessionImpl::UpdateMaximizeMode(MaximizeMode mode)
 
 void WindowSceneSessionImpl::NotifySessionFullScreen(bool fullScreen)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "winId: %{public}u", GetWindowId());
+    TLOGI(WmsLogTag::LPF_PC, "winId: %{public}u", GetWindowId());
     Maximize(fullScreen ? MaximizePresentation::ENTER_IMMERSIVE : MaximizePresentation::EXIT_IMMERSIVE);
 }
 
@@ -3883,19 +3883,19 @@ WSError WindowSceneSessionImpl::NotifyDialogStateChange(bool isForeground)
 
 WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id=%{public}d set default density enabled=%{public}d", GetWindowId(), enabled);
+    TLOGI(WmsLogTag::DMS, "Id=%{public}d set default density enabled=%{public}d", GetWindowId(), enabled);
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "window is invalid");
+        TLOGE(WmsLogTag::DMS, "window is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
 
     if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "must be app main window");
+        TLOGE(WmsLogTag::DMS, "must be app main window");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
     if (isDefaultDensityEnabled_ == enabled) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "isDefaultDensityEnabled not change");
+        TLOGI(WmsLogTag::DMS, "isDefaultDensityEnabled not change");
         return WMError::WM_OK;
     }
 
@@ -3910,10 +3910,10 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
     for (const auto& winPair : windowSessionMap_) {
         auto window = winPair.second.second;
         if (window == nullptr) {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "window is nullptr");
+            TLOGE(WmsLogTag::DMS, "window is nullptr");
             continue;
         }
-        TLOGD(WmsLogTag::WMS_LAYOUT, "Id=%{public}d UpdateDensity", window->GetWindowId());
+        TLOGD(WmsLogTag::DMS, "Id=%{public}d UpdateDensity", window->GetWindowId());
         window->UpdateDensity();
     }
     return WMError::WM_OK;
@@ -3928,7 +3928,7 @@ float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo
 {
     float vpr = 1.0f;
     if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is nullptr");
+        TLOGE(WmsLogTag::DMS, "displayInfo is nullptr");
         return vpr;
     }
     bool isDefaultDensityEnabled = false;

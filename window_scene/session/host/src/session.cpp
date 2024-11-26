@@ -1131,7 +1131,7 @@ void Session::InitSystemSessionDragEnable(const sptr<WindowSessionProperty>& pro
     bool isDialog = WindowHelper::IsDialogWindow(property->GetWindowType());
     bool isSubWindow = WindowHelper::IsSubWindow(property->GetWindowType());
     bool isSystemCalling = property->GetSystemCalling();
-    TLOGI(WmsLogTag::WMS_LAYOUT, "windId: %{public}d, defaultDragEnable: %{public}d, isSystemWindow: %{public}d, "
+    TLOGI(WmsLogTag::LPF_DRAG, "windId: %{public}d, defaultDragEnable: %{public}d, isSystemWindow: %{public}d, "
         "isDialog: %{public}d, isSubWindow: %{public}d, isSystemCalling: %{public}d", GetPersistentId(),
         defaultDragEnable, isSystemWindow, isDialog, isSubWindow, isSystemCalling);
     if (isSystemWindow && !isSubWindow && !isDialog && !isSystemCalling) {
@@ -3110,7 +3110,7 @@ WSError Session::UpdateMaximizeMode(bool isMaximize)
 {
     WLOGFD("Session update maximize mode, isMaximize: %{public}d", isMaximize);
     if (!IsSessionValid()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Session is invalid, id: %{public}d state: %{public}u",
+        TLOGW(WmsLogTag::LPF, "Session is invalid, id: %{public}d state: %{public}u",
             GetPersistentId(), GetSessionState());
         return WSError::WS_ERROR_INVALID_SESSION;
     }
@@ -3479,20 +3479,20 @@ void Session::NotifySessionInfoLockedStateChange(bool lockedState)
 
 WSError Session::SwitchFreeMultiWindow(bool enable)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId:%{public}d enable: %{public}d", GetPersistentId(), enable);
+    TLOGD(WmsLogTag::LPF_PC, "windowId:%{public}d enable: %{public}d", GetPersistentId(), enable);
     systemConfig_.freeMultiWindowEnable_ = enable;
     if (!IsSessionValid()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Session is invalid, id: %{public}d state: %{public}u",
+        TLOGW(WmsLogTag::LPF_PC, "Session is invalid, id: %{public}d state: %{public}u",
             GetPersistentId(), GetSessionState());
         return WSError::WS_ERROR_INVALID_SESSION;
     }
     if (!sessionStage_) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage_ is null");
+        TLOGE(WmsLogTag::LPF_PC, "sessionStage_ is null");
         return WSError::WS_ERROR_NULLPTR;
     }
     auto property = GetSessionProperty();
     if (property == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "property is null");
+        TLOGE(WmsLogTag::LPF_PC, "property is null");
         return WSError::WS_ERROR_NULLPTR;
     }
     bool isUiExtSubWindow = WindowHelper::IsSubWindow(property->GetWindowType()) &&
