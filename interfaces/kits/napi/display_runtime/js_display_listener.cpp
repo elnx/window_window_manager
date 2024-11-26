@@ -16,6 +16,7 @@
 #include "js_display_listener.h"
 
 #include <hitrace_meter.h>
+#include "native_engine/native_reference.h"
 
 #include "dm_common.h"
 #include "js_runtime_utils.h"
@@ -56,16 +57,14 @@ void JsDisplayListener::CleanEnv(void* obj)
 void JsDisplayListener::AddCallback(const std::string& type, napi_value jsListenerObject)
 {
     WLOGD("JsDisplayListener::AddCallback is called");
-    std::unique_ptr<NativeReference> callbackRef;
     if (env_ == nullptr) {
         WLOGFE("env_ nullptr");
         return;
     }
     napi_ref result = nullptr;
     napi_create_reference(env_, jsListenerObject, 1, &result);
-    callbackRef.reset(reinterpret_cast<NativeReference*>(result));
     std::lock_guard<std::mutex> lock(mtx_);
-    jsCallBack_[type].emplace_back(std::move(callbackRef));
+    jsCallBack_[type].emplace_back(std::move(result));
     WLOGD("JsDisplayListener::AddCallback success jsCallBack_ size: %{public}u!",
         static_cast<uint32_t>(jsCallBack_[type].size()));
 }
@@ -73,6 +72,19 @@ void JsDisplayListener::AddCallback(const std::string& type, napi_value jsListen
 void JsDisplayListener::RemoveAllCallback()
 {
     std::lock_guard<std::mutex> lock(mtx_);
+    if (env_ == nullptr) {
+        jsCallBack_.clear();
+        WLOGFE("env_ nullptr");
+        return;
+    }
+    for (auto& pair : jsCallBack_) {
+        for (napi_ref& ref : pair.second) {
+            napi_status status = napi_delete_reference(env_, ref);
+            if (status != napi_ok) {
+                WLOGW("delete fail");
+            }
+        }
+    }
     jsCallBack_.clear();
 }
 
@@ -87,8 +99,11 @@ void JsDisplayListener::RemoveCallback(napi_env env, const std::string& type, na
     auto& listeners = it->second;
     for (auto iter = listeners.begin(); iter != listeners.end();) {
         bool isEquals = false;
-        napi_strict_equals(env, jsListenerObject, (*iter)->GetNapiValue(), &isEquals);
+        napi_value callback = nullptr;
+        napi_get_reference_value(env, *iter, &callback);
+        napi_strict_equals(env, jsListenerObject, callback, &isEquals);
         if (isEquals) {
+            napi_delete_reference(env, *iter);
             listeners.erase(iter);
         } else {
             iter++;
@@ -110,7 +125,8 @@ void JsDisplayListener::CallJsMethod(const std::string& methodName, napi_value c
         return;
     }
     for (auto& callback : jsCallBack_[methodName]) {
-        napi_value method = callback->GetNapiValue();
+        napi_value method = nullptr;
+        napi_get_reference_value(env_, callback, &method);
         if (method == nullptr) {
             WLOGFE("Failed to get method callback from object");
             continue;
