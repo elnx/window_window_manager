@@ -214,7 +214,7 @@ bool WindowSessionImpl::IsPcOrPadCapabilityEnabled() const
            IsFreeMultiWindowMode() || property_->GetIsPcAppInPad();
 }
 
-bool WindowSessionImpl::IsPcOrPadCapabilityEnabled() const
+bool WindowSessionImpl::IsPcOrPadFreeMultiWindowMode() const
 {
     return windowSystemConfig_.uiType_ == UI_TYPE_PC || IsFreeMultiWindowMode();
 }
@@ -1406,6 +1406,9 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
             if (property_->GetCompatibleModeInPc() && IsFreeMultiWindowMode()) {
                 decorVisible = decorVisible && (mode != WindowMode::WINDOW_MODE_FULLSCREEN);
             }
+            if (property_->GetCompatibleModeInPc() && IsFreeMultiWindowMode()) {
+                decorVisible = decorVisible && (mode != WindowMode::WINDOW_MODE_FULLSCREEN);
+            }
             uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
             return;
         }
@@ -1435,6 +1438,9 @@ void WindowSessionImpl::UpdateDecorEnable(bool needNotify, WindowMode mode)
                     auto isSubWindow = WindowHelper::IsSubWindow(GetType());
                     decorVisible = decorVisible && (windowSystemConfig_.freeMultiWindowEnable_ ||
                             (property_->GetIsPcAppInPad() && isSubWindow));
+                }
+                if (property_->GetCompatibleModeInPc() && IsFreeMultiWindowMode()) {
+                    decorVisible = decorVisible && (mode != WindowMode::WINDOW_MODE_FULLSCREEN);
                 }
                 if (property_->GetCompatibleModeInPc() && IsFreeMultiWindowMode()) {
                     decorVisible = decorVisible && (mode != WindowMode::WINDOW_MODE_FULLSCREEN);
@@ -3308,6 +3314,7 @@ void WindowSessionImpl::DispatchKeyEventCallback(const std::shared_ptr<MMI::KeyE
         if (FilterKeyEvent(keyEvent)) return;
         isConsumed = uiContent->ProcessKeyEvent(keyEvent);
         if (!isConsumed && keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ESCAPE &&
+            IsPcOrPadFreeMultiWindowMode() &&
             property_->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
             GetImmersiveModeEnabledState() &&
             keyAction == MMI::KeyEvent::KEY_ACTION_DOWN && !escKeyEventTriggered_) {
