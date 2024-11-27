@@ -563,6 +563,11 @@ public:
     void SetIsSystemKeyboard(bool isSystemKeyboard);
     bool IsSystemKeyboard() const;
 
+    /**
+     * Window app use control map
+     */
+    bool GetAppUseControlMapByType(ControlAppType type);
+    void SetAppUseControlMapValue(ControlAppType type, bool isControl);
 protected:
     void NotifySessionRectChange(const WSRect& rect,
         SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID);
@@ -905,6 +910,12 @@ private:
     std::atomic_bool isDisplayStatusBarTemporarily_ { false };
     bool isStatusBarVisible_ = true;
     IsLastFrameLayoutFinishedFunc isLastFrameLayoutFinishedFunc_;
+
+    /**
+     * Window property
+     * Window app use control map
+     */
+    std::map<ControlAppType, bool> appUseControlMap_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

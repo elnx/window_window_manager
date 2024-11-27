@@ -5875,4 +5875,17 @@ bool SceneSession::IsSystemKeyboard() const
     }
     return sessionProperty->IsSystemKeyboard();
 }
+
+bool SceneSession::GetAppUseControlMapByType(ControlAppType type)
+{
+    if (appUseControlMap_.find(type) == appUseControlMap_.end()) {
+        return false;
+    }
+    return appUseControlMap_[type];
+}
+ 
+void SceneSession::SetAppUseControlMapValue(ControlAppType type, bool isControl)
+{
+    appUseControlMap_[type] = isControl;
+}
 } // namespace OHOS::Rosen
