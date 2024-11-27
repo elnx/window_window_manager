@@ -99,6 +99,7 @@ std::map<int32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> WindowSessionI
 std::map<int32_t, std::vector<sptr<IScreenshotListener>>> WindowSessionImpl::screenshotListeners_;
 std::map<int32_t, std::vector<sptr<ITouchOutsideListener>>> WindowSessionImpl::touchOutsideListeners_;
 std::map<int32_t, std::vector<IWindowVisibilityListenerSptr>> WindowSessionImpl::windowVisibilityChangeListeners_;
+std::map<int32_t, std::vector<IWindowDisplayIdChangeListenerSptr>> WindowSessionImpl::windowDisplayIdChangeListeners_;
 std::map<int32_t, std::vector<IWindowNoInteractionListenerSptr>> WindowSessionImpl::windowNoInteractionListeners_;
 std::map<int32_t, std::vector<sptr<IWindowTitleButtonRectChangedListener>>>
     WindowSessionImpl::windowTitleButtonRectChangeListeners_;
@@ -115,6 +116,7 @@ std::recursive_mutex WindowSessionImpl::occupiedAreaChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::screenshotListenerMutex_;
 std::recursive_mutex WindowSessionImpl::touchOutsideListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowVisibilityChangeListenerMutex_;
+std::recursive_mutex WindowSessionImpl::windowDisplayIdChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowNoInteractionListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowStatusChangeListenerMutex_;
 std::recursive_mutex WindowSessionImpl::windowTitleButtonRectChangeListenerMutex_;
@@ -2562,6 +2564,10 @@ void WindowSessionImpl::ClearListenersById(int32_t persistentId)
         ClearUselessListeners(windowTitleButtonRectChangeListeners_, persistentId);
     }
     {
+        std::lock_guard<std::recursive_mutex> lockListener(windowDisplayIdChangeListenerMutex_);
+        ClearUselessListeners(windowDisplayIdChangeListeners_, persistentId);
+    }
+    {
         std::lock_guard<std::recursive_mutex> lockListener(windowNoInteractionListenerMutex_);
         ClearUselessListeners(windowNoInteractionListeners_, persistentId);
     }
@@ -3365,6 +3371,20 @@ WMError WindowSessionImpl::UnregisterWindowVisibilityChangeListener(const IWindo
     return ret;
 }
 
+WMError WindowSessionImpl::RegisterWindowDisplayIdChangeListener(const IWindowDisplayIdChangeListenerSptr& listener)
+{
+    TLOGD(WmsLogTag::DEFAULT, "name=%{public}s, id=%{public}u", GetWindowName().c_str(), GetPersistentId());
+    std::lock_guard<std::recursive_mutex> lockListener(windowDisplayIdChangeListenerMutex_);
+    return RegisterListener(windowDisplayIdChangeListeners_[GetPersistentId()], listener);
+}
+
+WMError WindowSessionImpl::UnregisterWindowDisplayIdChangeListener(const IWindowDisplayIdChangeListenerSptr& listener)
+{
+    TLOGD(WmsLogTag::DEFAULT, "name=%{public}s, id=%{public}u", GetWindowName().c_str(), GetPersistentId());
+    std::lock_guard<std::recursive_mutex> lockListener(windowDisplayIdChangeListenerMutex_);
+    return UnregisterListener(windowDisplayIdChangeListeners_[GetPersistentId()], listener);
+}
+
 WMError WindowSessionImpl::RegisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener)
 {
     WLOGFD("in");
@@ -3400,6 +3420,17 @@ EnableIfSame<T, IWindowVisibilityChangedListener, std::vector<IWindowVisibilityL
 }
 
 template<typename T>
+EnableIfSame<T, IWindowDisplayIdChangeListener,
+    std::vector<IWindowDisplayIdChangeListenerSptr>> WindowSessionImpl::GetListeners()
+{
+    std::vector<IWindowDisplayIdChangeListenerSptr> windowDisplayIdChangeListeners;
+    for (auto& listener : windowDisplayIdChangeListeners_[GetPersistentId()]) {
+        windowDisplayIdChangeListeners.push_back(listener);
+    }
+    return windowDisplayIdChangeListeners;
+}
+
+template<typename T>
 EnableIfSame<T, IWindowNoInteractionListener, std::vector<IWindowNoInteractionListenerSptr>> WindowSessionImpl::GetListeners()
 {
     std::vector<IWindowNoInteractionListenerSptr> noInteractionListeners;
@@ -3409,9 +3440,27 @@ EnableIfSame<T, IWindowNoInteractionListener, std::vector<IWindowNoInteractionLi
     return noInteractionListeners;
 }
 
+WSError WindowSessionImpl::NotifyWindowDisplayIdChange(DisplayId displayId)
+{
+    TLOGD(WmsLogTag::DEFAULT, "window: name=%{public}s, id=%{public}u, displayId=%{public}" PRIu64,
+        GetWindowName().c_str(), GetPersistentId(), displayId);
+    if (displayId > std::numeric_limits<int64_t>::max()) {
+        TLOGE(WmsLogTag::DEFAULT, "Invalid displayId");
+        return WSError::WS_ERROR_INVALID_OPERATION;
+    }
+    std::lock_guard<std::recursive_mutex> lockListener(windowVisibilityChangeListenerMutex_);
+    auto windowDisplayIdChangeListeners = GetListeners<IWindowDisplayIdChangeListener>();
+    for (auto& listener : windowDisplayIdChangeListeners) {
+        if (listener != nullptr) {
+            listener->OnWindowDisplayIdChangedCallback(displayId);
+        }
+    }
+    return WSError::WS_OK;
+}
+
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)
 {
-    WLOGFD("window: name=%{public}s, id=%{public}u, isVisible:%{public}d",
+    TLOGD(WmsLogTag::DEFAULT, "window: name=%{public}s, id=%{public}u, isVisible:%{public}d",
         GetWindowName().c_str(), GetPersistentId(), isVisible);
     std::lock_guard<std::recursive_mutex> lockListener(windowVisibilityChangeListenerMutex_);
     auto windowVisibilityListeners = GetListeners<IWindowVisibilityChangedListener>();
