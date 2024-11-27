@@ -106,7 +106,7 @@ public:
     /*
      * PC Window
      */
-     bool IsPcOrPadFreeMultiWindowMode() const override;
+    bool IsPcOrPadFreeMultiWindowMode() const override;
 
 protected:
     NotifyTransferComponentDataFunc notifyTransferComponentDataFunc_;

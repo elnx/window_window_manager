@@ -265,7 +265,7 @@ HWTEST_F(WindowSessionImplTest4, SetSubWindowModal02, Function | SmallTest | Lev
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->windowSystemConfig_.uiType_ = "pc";
     WMError res = window->SetSubWindowModal(true, ModalityType::WINDOW_MODALITY);
     ASSERT_EQ(res, WMError::WM_OK);
     res = window->SetSubWindowModal(true, ModalityType::APPLICATION_MODALITY);
@@ -292,9 +292,9 @@ HWTEST_F(WindowSessionImplTest4, IsPcOrPadFreeMultiWindowMode, Function | SmallT
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->windowSystemConfig_.uiType_ = "pc";
     ASSERT_EQ(true, window->IsPcOrPadFreeMultiWindowMode());
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->windowSystemConfig_.uiType_ = "phone";
     ASSERT_EQ(false, window->IsPcOrPadFreeMultiWindowMode());
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: IsPcOrPadFreeMultiWindowMode end";
 }

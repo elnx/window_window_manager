@@ -257,10 +257,10 @@ bool WindowSceneSessionImpl::IsPcOrPadCapabilityEnabled() const
 
 bool WindowSceneSessionImpl::IsPcOrPadFreeMultiWindowMode() const
 {
-    if (!windowSystemConfig_.IsPadWindow()) {
-        return windowSystemConfig_.IsPcWindow();
+    if (windowSystemConfig_.uiType_ != UI_TYPE_PAD) {
+        return windowSystemConfig_.uiType_ == UI_TYPE_PC;
     }
-    bool isUiExtSubWindow = WindowHelper::IsSubWindow(GetType()) && property_->GetIsUIExtFirstSubWindow();
+    bool isUiExtSubWindow = WindowHelper::IsSubWindow(GetType()) && property_->GetExtensionFlag();
     if (WindowHelper::IsMainWindow(GetType()) || isUiExtSubWindow) {
         return IsFreeMultiWindowMode();
     }
