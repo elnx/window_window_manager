@@ -570,17 +570,22 @@ void ScreenSessionManager::OnVirtualScreenChange(ScreenId screenId, ScreenEvent 
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
         return;
     }
+    SessionOption option = {
+        .rsId_ = screenSession->GetRSScreenId(),
+        .name_ = screenSession->GetName(),
+        .isExtend_ = screenSession->GetIsExtend(),
+        .innerName_ = screenSession->GetInnerName(),
+        .screenId_ = screenId,
+    };
     if (screenEvent == ScreenEvent::CONNECTED) {
         if (clientProxy_) {
-            clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::CONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+            clientProxy_->OnScreenConnectionChanged(option, ScreenEvent::CONNECTED);
         }
         return;
     }
     if (screenEvent == ScreenEvent::DISCONNECTED) {
         if (clientProxy_) {
-            clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+            clientProxy_->OnScreenConnectionChanged(option, ScreenEvent::DISCONNECTED);
         }
     }
 }
@@ -817,19 +822,24 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
         PhyMirrorConnectWakeupScreen();
         NotifyCastWhenScreenConnectChange(true);
     }
+    SessionOption option = {
+        .rsId_ = screenSession->GetRSScreenId(),
+        .name_ = screenSession->GetName(),
+        .isExtend_ = screenSession->GetIsExtend(),
+        .innerName_ = screenSession->GetInnerName(),
+        .screenId_ = screenId,
+    };
     if (foldScreenController_ != nullptr) {
         if ((screenId == 0 || (screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) &&
             clientProxy_) {
             TLOGI(WmsLogTag::DMS, "event: connect %{public}" PRIu64 ", %{public}" PRIu64 ", "
-                "name=%{public}s", screenId, screenSession->GetRSScreenId(), screenSession->GetName().c_str());
-            clientProxy_->OnScreenConnectionChanged(screenId, screenEvent,
-                screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+                "name=%{public}s", screenId, option.rsId_, option.name_.c_str());
+            clientProxy_->OnScreenConnectionChanged(option, screenEvent);
         }
         return;
     }
     if (clientProxy_ && !phyMirrorEnable) {
-        clientProxy_->OnScreenConnectionChanged(screenId, screenEvent,
-            screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+        clientProxy_->OnScreenConnectionChanged(option, screenEvent);
     }
     if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "none") {
         RecoverMultiScreenInfoFromData(screenSession);
@@ -862,8 +872,14 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
         FreeDisplayMirrorNodeInner(screenSession);
     }
     if (clientProxy_) {
-        clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
-            screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+        SessionOption option = {
+            .rsId_ = screenSession->GetRSScreenId(),
+            .name_ = screenSession->GetName(),
+            .isExtend_ = screenSession->GetIsExtend(),
+            .innerName_ = screenSession->GetInnerName(),
+            .screenId_ = screenId,
+        };
+        clientProxy_->OnScreenConnectionChanged(option, ScreenEvent::DISCONNECTED);
     }
     {
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
@@ -1130,11 +1146,6 @@ std::vector<DisplayId> ScreenSessionManager::GetAllDisplayIds()
 sptr<ScreenInfo> ScreenSessionManager::GetScreenInfoById(ScreenId screenId)
 {
     DmsXcollie dmsXcollie("DMS:GetScreenInfoById", XCOLLIE_TIMEOUT_10S);
-    if (!SessionPermission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::DMS, "Permission Denied.calling clientName: %{public}s, calling pid: %{public}d",
-            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return nullptr;
-    }
     auto screenSession = GetScreenSession(screenId);
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "cannot find screenInfo: %{public}" PRIu64"", screenId);
@@ -3078,11 +3089,8 @@ void ScreenSessionManager::AddVirtualScreenDeathRecipient(const sptr<IRemoteObje
 ScreenId ScreenSessionManager::CreateVirtualScreen(VirtualScreenOption option,
                                                    const sptr<IRemoteObject>& displayManagerAgent)
 {
-    if (!Permission::IsSystemCalling() && !SessionPermission::IsShellCall()) {
-        return ERROR_ID_NOT_SYSTEM_APP;
-    }
-    if (!(Permission::IsSystemCalling() && Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION)) &&
-        !SessionPermission::IsShellCall()) {
+    if (!(Permission::CheckCallingPermission(CUSTOM_SCREEN_CAPTURE_PERMISSION) ||
+        Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION))) {
         TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return SCREEN_ID_INVALID;
@@ -3141,11 +3149,11 @@ ScreenId ScreenSessionManager::CreateVirtualScreen(VirtualScreenOption option,
 
 DMError ScreenSessionManager::SetVirtualScreenSurface(ScreenId screenId, sptr<IBufferProducer> surface)
 {
-    if (!(Permission::IsSystemCalling() && Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION)) &&
-        !SessionPermission::IsShellCall()) {
+    if (!(Permission::CheckCallingPermission(CUSTOM_SCREEN_CAPTURE_PERMISSION) ||
+        Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION))) {
         TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+        return DMError::DM_ERROR_INVALID_PERMISSION;
     }
     if (surface == nullptr) {
         TLOGE(WmsLogTag::DMS, "surface is null");
@@ -3253,11 +3261,6 @@ DMError ScreenSessionManager::ResizeVirtualScreen(ScreenId screenId, uint32_t wi
 
 DMError ScreenSessionManager::DestroyVirtualScreen(ScreenId screenId)
 {
-    if (!SessionPermission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
-            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
-    }
     // virtual screen destroy callback to notify scb
     TLOGI(WmsLogTag::DMS, "start");
     OnVirtualScreenChange(screenId, ScreenEvent::DISCONNECTED);
@@ -3436,11 +3439,6 @@ void ScreenSessionManager::RegisterSettingRotationObserver()
 
 DMError ScreenSessionManager::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
 {
-    if (!SessionPermission::IsSystemCalling()) {
-        TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
-            SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
-    }
     auto allMirrorScreenIds = GetAllValidScreenIds(mirrorScreenIds);
     if (allMirrorScreenIds.empty()) {
         TLOGI(WmsLogTag::DMS, "done. screens' size:%{public}u",
@@ -3592,10 +3590,11 @@ DMError ScreenSessionManager::VirtualScreenUniqueSwitch(const std::vector<Screen
 
 DMError ScreenSessionManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds)
 {
-    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+    if (!(Permission::CheckCallingPermission(CUSTOM_SCREEN_CAPTURE_PERMISSION) ||
+        Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION))) {
         TLOGE(WmsLogTag::DMS, "Permission Denied! calling clientName: %{public}s, calling pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
-        return DMError::DM_ERROR_NOT_SYSTEM_APP;
+        return DMError::DM_ERROR_INVALID_PERMISSION;
     }
     TLOGI(WmsLogTag::DMS, "enter!");
     if (screenIds.empty()) {
@@ -3609,6 +3608,7 @@ DMError ScreenSessionManager::MakeUniqueScreen(const std::vector<ScreenId>& scre
             TLOGI(WmsLogTag::DMS, "make unique ignore");
             return DMError::DM_OK;
         }
+        uniqueScreen->SetInnerName("CustomScbScreen");
         return MultiScreenManager::GetInstance().UniqueSwitch(screenIds);
     }
     for (auto screenId : screenIds) {
@@ -3629,6 +3629,7 @@ DMError ScreenSessionManager::MakeUniqueScreen(const std::vector<ScreenId>& scre
         rsConfig.screenId = rsScreenId;
         screenSession->CreateDisplayNode(rsConfig);
         screenSession->SetDisplayNodeScreenId(rsScreenId);
+        screenSession->SetInnerName("CustomScbScreen");
         // notify scb to build Screen widget
         OnVirtualScreenChange(screenId, ScreenEvent::CONNECTED);
     }
@@ -5686,8 +5687,14 @@ void ScreenSessionManager::SetClientInner()
             TLOGI(WmsLogTag::DMS, "current screen is extend and mirror, return before OnScreenConnectionChanged");
             continue;
         }
-        clientProxy_->OnScreenConnectionChanged(iter.first, ScreenEvent::CONNECTED,
-            iter.second->GetRSScreenId(), iter.second->GetName(), iter.second->GetIsExtend());
+        SessionOption option = {
+            .rsId_ = iter.second->GetRSScreenId(),
+            .name_ = iter.second->GetName(),
+            .isExtend_ = iter.second->GetIsExtend(),
+            .innerName_ = iter.second->GetInnerName(),
+            .screenId_ = iter.first,
+        };
+        clientProxy_->OnScreenConnectionChanged(option, ScreenEvent::CONNECTED);
     }
 }
 

@@ -277,8 +277,14 @@ void MultiScreenManager::DoFirstMainChangeExtend(sptr<IScreenSessionManagerClien
     secondarySession->SetIsExtend(true);
     firstSession->SetIsExtend(false);
     secondarySession->CreateDisplayNode(config);
-    scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::CONNECTED,
-        secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtend());
+    SessionOption secondaryOption = {
+        .rsId_ = secondarySession->GetRSScreenId(),
+        .name_ = secondarySession->GetName(),
+        .isExtend_ = secondarySession->GetIsExtend(),
+        .innerName_ = secondarySession->GetInnerName(),
+        .screenId_ = secondarySession->GetScreenId(),
+    };
+    scbClient->OnScreenConnectionChanged(secondaryOption, ScreenEvent::CONNECTED);
     TLOGI(WmsLogTag::DMS, "exec switch mirror to extend 4/6 end");
 }
 
@@ -287,8 +293,14 @@ void MultiScreenManager::DoFirstMainChangeMirror(sptr<IScreenSessionManagerClien
 {
     /* move second screen windows to first screen then set second screen to mirror */
     /* create mirror */
-    scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::DISCONNECTED,
-        secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtend());
+    SessionOption secondaryOption = {
+        .rsId_ = secondarySession->GetRSScreenId(),
+        .name_ = secondarySession->GetName(),
+        .isExtend_ = secondarySession->GetIsExtend(),
+        .innerName_ = secondarySession->GetInnerName(),
+        .screenId_ = secondarySession->GetScreenId(),
+    };
+    scbClient->OnScreenConnectionChanged(secondaryOption, ScreenEvent::DISCONNECTED);
     /* create first screen mirror */
     std::shared_ptr<RSDisplayNode> displayNode = secondarySession->GetDisplayNode();
     if (displayNode != nullptr) {
@@ -356,9 +368,14 @@ void MultiScreenManager::DoFirstMirrorChangeExtend(sptr<IScreenSessionManagerCli
     firstSession->SetIsExtend(false);
     firstSession->CreateDisplayNode(config);
     ScreenSessionManager::GetInstance().SetDefaultScreenId(firstSession->GetScreenId());
-
-    scbClient->OnScreenConnectionChanged(firstSession->GetScreenId(), ScreenEvent::CONNECTED,
-        firstSession->GetRSScreenId(), firstSession->GetName(), firstSession->GetIsExtend());
+    SessionOption firstOption = {
+        .rsId_ = firstSession->GetRSScreenId(),
+        .name_ = firstSession->GetName(),
+        .isExtend_ = firstSession->GetIsExtend(),
+        .innerName_ = firstSession->GetInnerName(),
+        .screenId_ = firstSession->GetScreenId(),
+    };
+    scbClient->OnScreenConnectionChanged(firstOption, ScreenEvent::CONNECTED);
     /* move secondarySession windows to firstSession */
     TLOGI(WmsLogTag::DMS, "mainScreenId:%{public}" PRIu64", extendScreenId=%{public}" PRIu64,
         firstSession->GetScreenId(), secondarySession->GetScreenId());
@@ -381,13 +398,25 @@ void MultiScreenManager::DoFirstMirrorChangeMirror(sptr<IScreenSessionManagerCli
     firstSession->SetIsExtend(false);
     firstSession->CreateDisplayNode(config);
     ScreenSessionManager::GetInstance().SetDefaultScreenId(firstSession->GetScreenId());
-    scbClient->OnScreenConnectionChanged(firstSession->GetScreenId(), ScreenEvent::CONNECTED,
-        firstSession->GetRSScreenId(), firstSession->GetName(), firstSession->GetIsExtend());
+    SessionOption firstOption = {
+        .rsId_ = firstSession->GetRSScreenId(),
+        .name_ = firstSession->GetName(),
+        .isExtend_ = firstSession->GetIsExtend(),
+        .innerName_ = firstSession->GetInnerName(),
+        .screenId_ = firstSession->GetScreenId(),
+    };
+    scbClient->OnScreenConnectionChanged(firstOption, ScreenEvent::CONNECTED);
     /* move secondarySession windows to firstSession */
     /* change secondarySession to mirror */
     /* create mirror */
-    scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::DISCONNECTED,
-        secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtend());
+    SessionOption secondaryOption = {
+        .rsId_ = secondarySession->GetRSScreenId(),
+        .name_ = secondarySession->GetName(),
+        .isExtend_ = secondarySession->GetIsExtend(),
+        .innerName_ = secondarySession->GetInnerName(),
+        .screenId_ = secondarySession->GetScreenId(),
+    };
+    scbClient->OnScreenConnectionChanged(secondaryOption, ScreenEvent::DISCONNECTED);
     /* create inner screen's mirror */
     displayNode = secondarySession->GetDisplayNode();
     if (displayNode != nullptr) {
@@ -458,8 +487,14 @@ void MultiScreenManager::DoFirstExtendChangeMirror(sptr<ScreenSession> firstSess
     firstSession->ScreenExtendChange(firstSession->GetScreenId(), secondarySession->GetScreenId());
     /* move secondarySession windows to firstSession => join two screens window to firstSession */
     /* create mirror */
-    scbClient->OnScreenConnectionChanged(secondarySession->GetScreenId(), ScreenEvent::DISCONNECTED,
-        secondarySession->GetRSScreenId(), secondarySession->GetName(), secondarySession->GetIsExtend());
+    SessionOption secondaryOption = {
+        .rsId_ = secondarySession->GetRSScreenId(),
+        .name_ = secondarySession->GetName(),
+        .isExtend_ = secondarySession->GetIsExtend(),
+        .innerName_ = secondarySession->GetInnerName(),
+        .screenId_ = secondarySession->GetScreenId(),
+    };
+    scbClient->OnScreenConnectionChanged(secondaryOption, ScreenEvent::DISCONNECTED);
     /* create inner screen's mirror node */
     std::shared_ptr<RSDisplayNode> displayNode = secondarySession->GetDisplayNode();
     if (displayNode != nullptr) {

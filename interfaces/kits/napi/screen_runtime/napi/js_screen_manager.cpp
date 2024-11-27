@@ -146,6 +146,12 @@ static napi_value SetScreenRotationLocked(napi_env env, napi_callback_info info)
     JsScreenManager* me = CheckParamsAndGetThis<JsScreenManager>(env, info);
     return (me != nullptr) ? me->OnSetScreenRotationLocked(env, info) : nullptr;
 }
+
+static napi_value MakeUniqueScreen(napi_env env, napi_callback_info info)
+{
+    JsScreenManager* me = CheckParamsAndGetThis<JsScreenManager>(env, info);
+    return (me != nullptr) ? me->OnMakeUniqueScreen(env, info) : nullptr;
+}
 private:
 std::map<std::string, std::map<std::unique_ptr<NativeReference>, sptr<JsScreenListener>>> jsCbMap_;
 std::mutex mtx_;
@@ -1124,6 +1130,53 @@ napi_value OnSetScreenRotationLocked(napi_env env, napi_callback_info info)
     return result;
 }
 
+napi_value OnMakeUniqueScreen(napi_env env, napi_callback_info info)
+{
+    WLOGI("JsScreenManager::OnMakeUniqueScreen is called");
+    size_t argc = 4;
+    std::string errMsg = "";
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < ARGC_ONE) {
+        WLOGFE("[NAPI]Argc is invalid: %{public}zu", argc);
+        errMsg = "Invalid args count, need one arg at least!";
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, errMsg);
+    }
+    napi_value array = argv[INDEX_ZERO];
+    if (array == nullptr) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Unique ScreenIds is nullptr");
+    }
+    uint32_t size = 0;
+    napi_get_array_length(env, array, &size);
+    std::vector<ScreenId> screenIds;
+    for (uint32_t i = 0; i < size; i++) {
+        uint32_t screenId;
+        napi_value value = nullptr;
+        napi_get_element(env, array, i, &value);
+        if (!ConvertFromJsValue(env, value, screenId)) {
+            return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to ScreenId");
+        }
+        screenIds.emplace_back(static_cast<ScreenId>(screenId));
+    }
+ 
+    napi_value lastParam = nullptr;
+    napi_value result = nullptr;
+    std::unique_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    auto asyncTask = [screenIds, env, task = napiAsyncTask.get()]() {
+        DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(
+            SingletonContainer::Get<ScreenManager>().MakeUniqueScreen(screenIds));
+        if (ret == DmErrorCode::DM_OK) {
+            task->Resolve(env, NapiGetUndefined(env));
+        } else {
+            task->Reject(env,
+                CreateJsError(env, static_cast<int32_t>(ret), "JsScreenManager::OnSetMultiScreenMode failed."));
+        }
+        delete task;
+    };
+    NapiSendDmsEvent(env, asyncTask, napiAsyncTask);
+    return result;
+}
+
 void NapiSendDmsEvent(napi_env env, std::function<void()> asyncTask,
     std::unique_ptr<AbilityRuntime::NapiAsyncTask>& napiAsyncTask)
 {
@@ -1333,6 +1386,7 @@ napi_value JsScreenManagerInit(napi_env env, napi_value exportObj)
         JsScreenManager::SetVirtualScreenSurface);
     BindNativeFunction(env, exportObj, "setScreenRotationLocked", moduleName,
         JsScreenManager::SetScreenRotationLocked);
+    BindNativeFunction(env, exportObj, "MakeUniqueScreen", moduleName, JsScreenManager::MakeUniqueScreen);
     BindNativeFunction(env, exportObj, "isScreenRotationLocked", moduleName,
         JsScreenManager::IsScreenRotationLocked);
     return NapiGetUndefined(env);
