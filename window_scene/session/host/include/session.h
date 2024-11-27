@@ -535,6 +535,7 @@ protected:
     void HandlePointDownDialog(int32_t pointAction);
     void NotifySessionInfoChange();
 
+    std::shared_ptr<AppExecFwk::EventHandler> GetEventHandler() const;
     void PostTask(Task&& task, const std::string& name = "sessionTask", int64_t delayTime = 0);
     void PostExportTask(Task&& task, const std::string& name = "sessionExportTask", int64_t delayTime = 0);
     template<typename SyncTask, typename Return = std::invoke_result_t<SyncTask>>
@@ -662,10 +663,12 @@ protected:
     mutable std::mutex pointerEventMutex_;
     mutable std::shared_mutex keyEventMutex_;
     bool rectChangeListenerRegistered_ = false;
-    // only accessed on SSM thread
-    uint32_t dirtyFlags_ = 0;
-    bool isNeedSyncSessionRect_ { true }; // where need sync to session rect,  currently use in split drag
 
+    /*
+     * Window Pipeline
+     */
+    uint32_t dirtyFlags_ = 0; // only accessed on SSM thread
+    bool isNeedSyncSessionRect_ { true }; // where need sync to session rect, currently use in split drag
     bool isStarting_ = false;   // when start app, session is starting state until foreground
     std::atomic_bool mainUIStateDirty_ = false;
     static bool isScbCoreEnabled_;
