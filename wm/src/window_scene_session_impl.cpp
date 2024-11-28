@@ -1980,7 +1980,7 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
             return WMError::WM_ERROR_INVALID_WINDOW;
         }
         CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-        if (isFullScreenWaterfallMode_) {
+        if (isFullScreenWaterfallMode_.load()) {
             hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE_WATERFALL);
         } else {
             hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
@@ -4484,11 +4484,11 @@ WMError WindowSceneSessionImpl::OnContainerModalEvent(const std::string& eventNa
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "DBTB event: %{public}s, value: %{public}s", eventName.c_str(), value.c_str());
     if (eventName == WATERFALL_WINDOW_EVENT) {
-        isFullScreenWaterfallMode_ = true;
+        isFullScreenWaterfallMode_.store(true);
         auto ret = Maximize();
         if (ret != WMError::WM_OK) {
             TLOGE(WmsLogTag::WMS_LAYOUT, "maximize failed");
-            isFullScreenWaterfallMode_ = false;
+            isFullScreenWaterfallMode_.store(false);
         }
         return ret;
     }
