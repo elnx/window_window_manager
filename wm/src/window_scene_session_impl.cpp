@@ -1979,7 +1979,11 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
             return WMError::WM_ERROR_INVALID_WINDOW;
         }
         CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-        hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
+        if (isFullScreenWaterfallMode_) {
+            hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE_WATERFALL);
+        } else {
+            hostSession->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE);
+        }
         SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     }
 
@@ -4473,6 +4477,21 @@ WSError WindowSceneSessionImpl::SetFullScreenWaterfallMode(bool isWaterfallMode)
         isFullScreenWaterfallMode_.load(), isWaterfallMode);
     isFullScreenWaterfallMode_.store(isWaterfallMode);
     return WSError::WS_OK;
+}
+
+WMError WindowSceneSessionImpl::WindowCallNative(const std::string& eventName, const std::string& value)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "DBTB event: %{public}s, value: %{public}s", eventName.c_str(), value.c_str());
+    if (eventName == WATERFALL_WINDOW_EVENT) {
+        isFullScreenWaterfallMode_ = true;
+        auto ret = Maximize();
+        if (ret != WMError::WM_OK) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "maximize failed");
+            isFullScreenWaterfallMode_ = false;
+        }
+        return ret;
+    }
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS
