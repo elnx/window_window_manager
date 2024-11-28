@@ -2649,7 +2649,8 @@ public:
      *
      * @return WM_OK means get success, others means get failed.
      */
-    virtual WMError WindowCallNative(const std::string& eventName, const std::string& value) {
+    virtual WMError WindowCallNative(const std::string& eventName, const std::string& value)
+    {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
 };
