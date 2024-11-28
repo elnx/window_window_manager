@@ -527,7 +527,7 @@ public:
      */
     WSError SetSplitButtonVisible(bool isVisible);
 
-    static DrageResizeType globalDragResizeType_;
+    static DragResizeType globalDragResizeType_;
     void setAppDragResizeType(const DragResizeType& dragResizeType) { appDragResizeType_ = dragResizeType };
     void getAppDragResizeType(DragResizeType& dragResizeType) { dragResizeType = appDragResizeType_ };
     DragResizeType GetDefaultDragResizeType() const;

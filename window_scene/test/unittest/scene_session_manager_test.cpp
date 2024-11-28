@@ -2356,33 +2356,33 @@ HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId, Function | SmallTest |
 }
 
 /**
- * @tc.name: SetGlobalResizeType
- * @tc.desc: test function : SetGlobalResizeType
+ * @tc.name: SetGlobalDragResizeType
+ * @tc.desc: test function : SetGlobalDragResizeType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, SetGlobalResizeType, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest, SetGlobalDragResizeType, Function | SmallTest | Level3)
 {
     DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
-    ASSERT_EQ(ssm_->SetGlobalResizeType(dragResizeType), WMError:WM_OK);
+    ASSERT_EQ(ssm_->SetGlobalDragResizeType(dragResizeType), WMError:WM_OK);
 }
 
 /**
- * @tc.name: GetGlobalResizeType
- * @tc.desc: test function : GetGlobalResizeType
+ * @tc.name: GetGlobalDragResizeType
+ * @tc.desc: test function : GetGlobalDragResizeType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, GetGlobalResizeType, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest, GetGlobalDragResizeType, Function | SmallTest | Level3)
 {
     DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
-    ASSERT_EQ(ssm_->GetGlobalResizeType(dragResizeType), WMError:WM_OK);
+    ASSERT_EQ(ssm_->GetGlobalDragResizeType(dragResizeType), WMError:WM_OK);
 }
 
 /**
- * @tc.name: SetAppResizeType
- * @tc.desc: test function : SetAppResizeType
+ * @tc.name: SetAppDragResizeType
+ * @tc.desc: test function : SetAppDragResizeType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, SetAppResizeType, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest, SetAppDragResizeType, Function | SmallTest | Level3)
 {
     SessionInfo info;
     info.abilityName_ = "test";
@@ -2391,15 +2391,15 @@ HWTEST_F(SceneSessionManagerTest, SetAppResizeType, Function | SmallTest | Level
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
-    ASSERT_EQ(ssm_->SetAppResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
+    ASSERT_EQ(ssm_->SetAppDragResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
 }
 
 /**
- * @tc.name: GetAppResizeType
- * @tc.desc: test function : GetAppResizeType
+ * @tc.name: GetAppDragResizeType
+ * @tc.desc: test function : GetAppDragResizeType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, GetAppResizeType, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest, GetAppDragResizeType, Function | SmallTest | Level3)
 {
     SessionInfo info;
     info.abilityName_ = "test";
@@ -2408,7 +2408,7 @@ HWTEST_F(SceneSessionManagerTest, GetAppResizeType, Function | SmallTest | Level
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
-    ASSERT_EQ(ssm_->GetAppResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
+    ASSERT_EQ(ssm_->GetAppDragResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
 }
 }
 } // namespace Rosen

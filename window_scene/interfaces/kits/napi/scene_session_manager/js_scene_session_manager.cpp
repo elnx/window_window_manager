@@ -3183,7 +3183,7 @@ napi_value JsSceneSessionManager::OnSetDragResizeType(napi_env env, napi_callbac
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "[NAPI]OnSetDragResizeType, reiszeType:%{public}d, bundleName:%{public}s",
         dragResizeType, bundleName.c_str());
-    WMError err = SceneSessionManager::GetInstance().SetAppResizeType(
+    WMError err = SceneSessionManager::GetInstance().SetAppDragResizeType(
         static_cast<DragResizeType>(dragResizeType), bundleName)
     if (err != WMError.WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to SetAppDragResizeType");

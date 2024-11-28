@@ -2629,7 +2629,7 @@ WMError SceneSessionManagerProxy::SetAppDragResizeType(const DragResizeType& dra
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::GetAppResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManagerProxy::GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
 {
     MessageParcel data;
     MessageParcel reply;
