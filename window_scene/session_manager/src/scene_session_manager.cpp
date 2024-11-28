@@ -1644,8 +1644,67 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->SetIsLastFrameLayoutFinishedFunc([this](bool& isLayoutFinished) {
             return this->IsLastFrameLayoutFinished(isLayoutFinished);
         });
+        DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+        GetAppResizeType(dragResizeType, sessionInfo.bundleName_);
+        sceneSession->SetAppResizeType(dragResizeType);
     }
     return sceneSession;
+}
+
+WMError SceneSessionManager::SetGlobalResizeType(const DragResizeType& dragResizeType)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "SetGlobalResizeType dragResizeType: %{public}d", dragResizeType);
+    SceneSession::globalDragResizeType_ = dragResizeType;
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::GetGlobalResizeType(DragResizeType& dragResizeType)
+{
+    dragResizeType = SceneSession::globalDragResizeType_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "GetGlobalResizeType dragResizeType: %{public}d", dragResizeType);
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::SetAppResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "SetAppResizeType dragResizeType: %{public}d, bundleName: %{public}s",
+        dragResizeType, bundleName.c_str());
+    if (bundleName.empty()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "bundleName empty");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    std::unique_lock<std::shared_mutex> dragResizeTypeLock(appDragResizeTypeMapMutex_);
+    appDragResizeTypeMap_[bundleName_] = dragResizeType;
+    dragResizeTypeLock.unlock();
+    std::shared_lock<std:shared_mutex> sceneSessionLock(sceneSessionMap_);
+    for (const auto &item : sceneSessionMap_) {
+        auto sceneSession = item.second;
+        if (sceneSession == nullptr) {
+            continue;
+        }
+        if (sceneSession->GetSessionInfo().bundleName_ == bundleName) {
+            TLOGI(WmsLogTag::WMS_LAYOUT, "SetAppResizeType to sceneSession: %{public}d, bundleName: %{public}s",
+                dragResizeType, bundleName.c_str());
+            sceneSession->setAppDragResizeType(dragResizeType);
+        }
+    }
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::GetAppResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
+{
+    if (bundleName.empty()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "bundleName empty");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+    std::shared_lock<std:shared_mutex> dragResizeTypeLock(appDragResizeTypeMapMutex_);
+    for (auto iter = appDragResizeTypeMap_.find(bundleName); iter != appDragResizeTypeMap_.end()) {
+        dragResizeType = iter.second;
+    }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "GetAppResizeType: %{public}d, bundleName: %{public}s",
+        dragResizeType, bundleName.c_str());
+    return WMError::WM_OK;
 }
 
 sptr<SceneSession> SceneSessionManager::GetSceneSessionBySessionInfo(const SessionInfo& sessionInfo)

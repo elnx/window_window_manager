@@ -78,6 +78,7 @@ bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 } // namespace
 
 MaximizeMode SceneSession::maximizeMode_ = MaximizeMode::MODE_RECOVER;
+DragReiszeType SceneSession::globalDragResizeType_ = DragResizeType::RESIZE_TYPE_UNDEFINED;
 std::shared_mutex SceneSession::windowDragHotAreaMutex_;
 std::map<uint64_t, std::map<uint32_t, WSRect>> SceneSession::windowDragHotAreaMap_;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
@@ -642,6 +643,14 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             }
             session->SetSessionEventParam({session->moveDragController_->GetOriginalPointerPosX(),
                 session->moveDragController_->GetOriginalPointerPosY(), rect.width_, rect.height_});
+        }
+        if (session->moveDragController_ && event == SessionEvent::EVENT_DRAG_START) {
+            WSRect rect = session->moveDragController_->GetTargetRect(
+                MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
+            DragResizeType dragResizeType = session->GetDragResizeType();
+            session->SetDragResizeTypeDuringDrag(dragResizeType);
+            WLOGFI("[WMSCom] drag start with dragResizeType: %{public}d", dragResizeType);
+            session->SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_, static_cast<uint32_t>(dragResizeType)});
         }
         if (session->moveDragController_ && event == SessionEvent::EVENT_DRAG) {
             WSRect rect = session->moveDragController_->GetTargetRect(
@@ -2823,7 +2832,8 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         HandleCompatibleModeMoveDrag(rect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
     } else if (isCompatibleModeInPc && !IsFreeMultiWindowMode() && reason != SizeChangeReason::DRAG_END) {
         HandleCompatibleModeMoveDrag(globalRect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
-    } else if (reason == SizeChangeReason::DRAG && IsFreeMultiWindowMode() && isMainWindow) {
+    } else if (reason == SizeChangeReason::DRAG && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END &&
+            (systemConfig._IsPcWindow() || IsFreeMultiWindowMode()) && isMainWindow) {
         OnSessionEvent(SessionEvent::EVENT_DRAG);
         return;
     } else {
@@ -2834,6 +2844,26 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
     } else if (reason == SizeChangeReason::DRAG_START) {
         OnSessionEvent(SessionEvent::EVENT_DRAG_START);
     }
+}
+
+DragResizeType SceneSession::GetDefaultDragResizeType() const
+{
+    if (IsFreeMultiWindowMode()) {
+        return DragResizeType::RESIZE_WHEN_DRAG_END;
+    } else {
+        return DragResizeType::RESIZE_EACH_FREAM;
+    }
+}
+
+DragResizeType SceneSession::GetDragResizeType() const
+{
+    if (globalDragResizeType_ != DragResizeType::RESIZE_TYPE_UNDEFINED) {
+        return globalDragResizeType_;
+    }
+    if (appDragResizeType_ != DragResizeType::RESIZE_TYPE_UNDEFINED) {
+        return appDragResizeType_;
+    }
+    return GetDefaultDragResizeType();
 }
 
 void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)

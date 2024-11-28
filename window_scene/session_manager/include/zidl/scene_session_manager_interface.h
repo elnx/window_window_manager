@@ -120,6 +120,10 @@ public:
         TRANS_ID_IS_PC_OR_PAD_FREE_MULTI_WINDOW_MODE,
         TRANS_ID_GET_DISPLAYID_BY_WINDOWID,
         TRANS_ID_IS_WINDOW_RECT_AUTO_SAVE,
+        TRANS_ID_SET_GLOBAL_RESIZE_TYPE,
+        TRANS_ID_GET_GLOBAL_RESIZE_TYPE,
+        TRANS_ID_SET_APP_RESIZE_TYPE,
+        TRANS_ID_GET_APP_RESIZE_TYPE,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -314,6 +318,13 @@ public:
 
     WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override { return WMError::WM_OK; }
+
+    WMError SetGlobalResizeType(const DragResizeType& dragResizeType) override { return WMError::WM_OK; }
+    WMError GetGlobalResizeType(DragResizeType& dragResizeType) override { return WMError::WM_OK; }
+    WMError SetAppResizeType(const DragResizeType& dragResizeType,
+        const std:string& bundleName) override { return WMError::WM_OK; }
+    WMError GetAppResizeType(DragResizeType& dragResizeType,
+        const std:string& bundleName) override { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_INTERFACE_H

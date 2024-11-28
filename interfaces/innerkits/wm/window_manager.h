@@ -918,6 +918,40 @@ public:
     WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
 
+    /**
+     * @brief Set global drag resize type.
+     *
+     * @param resizeType global resize type to set
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError SetGlobalGragResizeType(const DragResizeType& resizeType);
+
+    /**
+     * @brief Get global drag resize type.
+     *
+     * @param resizeType global resize type to get
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError GetGlobalGragResizeType(ragResizeType& resizeType);
+
+    /**
+     * @brief Set drag resize type of specific app.
+     *
+     * @param resizeType resize type to set
+     * @param bundleName bundleName of specific app
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError SetAppGragResizeType(const DragResizeType& resizeType, const std:string& bundleName);
+
+    /**
+     * @brief Get drag resize type of specific app.
+     *
+     * @param resizeType resize type to get
+     * @param bundleName bundleName of specific app
+     * @return WM_OK means get success, others means failed.
+     */
+    WMError GetAppGragResizeType(DragResizeType& resizeType, const std:string& bundleName);
+
 private:
     WindowManager();
     ~WindowManager();

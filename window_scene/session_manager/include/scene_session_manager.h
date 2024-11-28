@@ -458,6 +458,10 @@ public:
     void InitScheduleUtils();
     void ProcessDisplayScale(sptr<DisplayInfo>& displayInfo);
     WMError GetRootMainWindowId(int32_t persistentId, int32_t& hostWindowId);
+    WMError SetGlobalResizeType(const DragResizeType& dragResizeType) override;
+    WMError GetGlobalResizeType(DragResizeType& dragResizeType) override;
+    WMError SetAppResizeType(const DragResizeType& dragResizeType, const std:string& bundleName) override;
+    WMError GetAppResizeType(DragResizeType& dragResizeType, const std:string& bundleName) override;
 
     /**
      * Multi Window
@@ -1107,6 +1111,8 @@ private:
      */
     std::mutex isWindowRectAutoSaveMapMutex_;
     std::unordered_map<std::string, bool> isWindowRectAutoSaveMap_;
+    std::mutex appDragResizeTypeMapMutex_;
+    std::unordered_map<std::string, DragResizeType> appDragResizeTypeMap_;
 
     /*
      * Specific Window

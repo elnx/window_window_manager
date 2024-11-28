@@ -107,6 +107,11 @@ private:
     int HandleIsPcOrPadFreeMultiWindowMode(MessageParcel& data, MessageParcel& reply);
     int HandleIsWindowRectAutoSave(MessageParcel& data, MessageParcel& reply);
     int HandleGetDisplayIdByWindowId(MessageParcel& data, MessageParcel& reply);
+    int HandleSetGlobalResizeType(MessageParcel& data, MessageParcel& reply);
+    int HandleGetGlobalResizeType(MessageParcel& data, MessageParcel& reply);
+    int HandleSetAppResizeType(MessageParcel& data, MessageParcel& reply);
+    int HandleGetAppResizeType(MessageParcel& data, MessageParcel& reply);
+    
 
     int ProcessRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option);
 };

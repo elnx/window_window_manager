@@ -2354,6 +2354,62 @@ HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId, Function | SmallTest |
     std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
     ASSERT_EQ(ssm_->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap), WMError::WM_OK);
 }
+
+/**
+ * @tc.name: SetGlobalResizeType
+ * @tc.desc: test function : SetGlobalResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetGlobalResizeType, Function | SmallTest | Level3)
+{
+    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
+    ASSERT_EQ(ssm_->SetGlobalResizeType(dragResizeType), WMError:WM_OK);
+}
+
+/**
+ * @tc.name: GetGlobalResizeType
+ * @tc.desc: test function : GetGlobalResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, GetGlobalResizeType, Function | SmallTest | Level3)
+{
+    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
+    ASSERT_EQ(ssm_->GetGlobalResizeType(dragResizeType), WMError:WM_OK);
+}
+
+/**
+ * @tc.name: SetAppResizeType
+ * @tc.desc: test function : SetAppResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SetAppResizeType, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
+    ASSERT_EQ(ssm_->SetAppResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
+}
+
+/**
+ * @tc.name: GetAppResizeType
+ * @tc.desc: test function : GetAppResizeType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, GetAppResizeType, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FREAM;
+    ASSERT_EQ(ssm_->GetAppResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
