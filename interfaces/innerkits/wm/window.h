@@ -2641,6 +2641,8 @@ public:
      * @return WM_OK means get success, others means get failed.
      */
     virtual WMError GetGestureBackEnabled(bool& enable) { return WMError::WM_OK; }
+
+    virtual WMError WindowCallNative(bool& enable) { return WMError::WM_OK; }
 };
 }
 }
