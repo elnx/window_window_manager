@@ -3167,9 +3167,9 @@ napi_value JsSceneSessionManager::OnSetDragResizeType(napi_env env, napi_callbac
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
-    uint32_t resizeType;
-    if (!ConvertFromJsValue(env, argv[0], resizeType)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to resizeType");
+    uint32_t dragResizeType;
+    if (!ConvertFromJsValue(env, argv[0], dragResizeType)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to dragResizeType");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
@@ -3182,11 +3182,11 @@ napi_value JsSceneSessionManager::OnSetDragResizeType(napi_env env, napi_callbac
         return NapiGetUndefined(env);
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "[NAPI]OnSetDragResizeType, reiszeType:%{public}d, bundleName:%{public}s",
-        resizeType, bundleName.c_str());
+        dragResizeType, bundleName.c_str());
     WMError err = SceneSessionManager::GetInstance().SetAppResizeType(
-        static_cast<DragResizeType>(resizeType), bundleName)
+        static_cast<DragResizeType>(dragResizeType), bundleName)
     if (err != WMError.WM_OK) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to SetAppResizeType");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to SetAppDragResizeType");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY),
             "System is abnormal"));
         return NapiGetUndefined(env);

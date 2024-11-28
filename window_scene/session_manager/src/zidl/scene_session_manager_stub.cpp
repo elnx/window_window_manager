@@ -1511,14 +1511,14 @@ int SceneSessionManagerStub::HandleIsWindowRectAutoSave(MessageParcel& data, Mes
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleSetGlobalResizeType(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleSetGlobalDragResizeType(MessageParcel& data, MessageParcel& reply)
 {
     uint32_t dragResizeType;
     if (!data.ReadUint32(dragResizeType)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Read dragResizeType failed.");
         return ERR_INVALID_DATA;
     }
-    WMError errCode = SetGlobalResizeType(dragResizeType);
+    WMError errCode = SetGlobalDragResizeType(dragResizeType);
     if (!reply.WriteUint32(static_cast<uint32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Write errCode failed.");
         return ERR_INVALID_DATA;
@@ -1526,10 +1526,10 @@ int SceneSessionManagerStub::HandleSetGlobalResizeType(MessageParcel& data, Mess
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleGetGlobalResizeType(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleGetGlobalDragResizeType(MessageParcel& data, MessageParcel& reply)
 {
     DragResizeType dragResizeType = 0;
-    WMError errCode = GetGlobalResizeType(dragResizeType);
+    WMError errCode = GetGlobalDragResizeType(dragResizeType);
     if (!data.WriteUint32(static_case<DragResizeType>(dragResizeType))) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Write dragResizeType failed.");
         return ERR_INVALID_DATA;
@@ -1541,7 +1541,7 @@ int SceneSessionManagerStub::HandleGetGlobalResizeType(MessageParcel& data, Mess
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleSetAppResizeType(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleSetAppDragResizeType(MessageParcel& data, MessageParcel& reply)
 {
     uint32_t dragResizeType;
     if (!data.ReadUint32(dragResizeType)) {
@@ -1553,7 +1553,7 @@ int SceneSessionManagerStub::HandleSetAppResizeType(MessageParcel& data, Message
         TLOGE(WmsLogTag::WMS_LAYOUT, "Read bundleName failed.");
         return ERR_INVALID_DATA;
     }
-    WMError errCode = setAppResizeType(dragResizeType, bundleName);
+    WMError errCode = setAppDragResizeType(dragResizeType, bundleName);
     if (!reply.WriteUint32(static_cast<uint32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Write errCode failed.");
         return ERR_INVALID_DATA;
@@ -1561,7 +1561,7 @@ int SceneSessionManagerStub::HandleSetAppResizeType(MessageParcel& data, Message
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleGetAppResizeType(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleGetAppDragResizeType(MessageParcel& data, MessageParcel& reply)
 {
     std::string bundleName;
     if (!data.ReadString(bundleName)) {
@@ -1569,7 +1569,7 @@ int SceneSessionManagerStub::HandleGetAppResizeType(MessageParcel& data, Message
         return ERR_INVALID_DATA;
     }
     DragResizeType dragResizeType = 0;
-    WMError errCode = GetAppResizeType(dragResizeType, bundleName);
+    WMError errCode = GetAppDragResizeType(dragResizeType, bundleName);
     if (!data.WriteUint32(static_case<DragResizeType>(dragResizeType))) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Write dragResizeType failed.");
         return ERR_INVALID_DATA;

@@ -530,7 +530,8 @@ public:
     static DrageResizeType globalDragResizeType_;
     void setAppDragResizeType(const DragResizeType& dragResizeType) { appDragResizeType_ = dragResizeType };
     void getAppDragResizeType(DragResizeType& dragResizeType) { dragResizeType = appDragResizeType_ };
-    DragResizeType GetDragResizeType() const; 
+    DragResizeType GetDefaultDragResizeType() const;
+    DragResizeType GetDragResizeType() const;
 
     /**
      * Window Layout

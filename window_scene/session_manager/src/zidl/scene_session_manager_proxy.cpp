@@ -2530,7 +2530,7 @@ WMError SceneSessionManagerProxy::IsWindowRectAutoSave(const std::string& key, b
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::SetGlobalResizeType(const DragResizeType& dragResizeType)
+WMError SceneSessionManagerProxy::SetGlobalDragResizeType(const DragResizeType& dragResizeType)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2548,7 +2548,7 @@ WMError SceneSessionManagerProxy::SetGlobalResizeType(const DragResizeType& drag
         TLOGE(WmsLogTag::WMS_MAIN, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_GLOBAL_RESIZE_TYPE),
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_GLOBAL_DRAG_RESIZE_TYPE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_MAIN, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;
@@ -2561,7 +2561,7 @@ WMError SceneSessionManagerProxy::SetGlobalResizeType(const DragResizeType& drag
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::GetGlobalResizeType(DragResizeType& dragResizeType)
+WMError SceneSessionManagerProxy::GetGlobalDragResizeType(DragResizeType& dragResizeType)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2575,7 +2575,7 @@ WMError SceneSessionManagerProxy::GetGlobalResizeType(DragResizeType& dragResize
         TLOGE(WmsLogTag::WMS_MAIN, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_GLOBAL_RESIZE_TYPE),
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_GLOBAL_DRAG_RESIZE_TYPE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_MAIN, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;
@@ -2594,7 +2594,7 @@ WMError SceneSessionManagerProxy::GetGlobalResizeType(DragResizeType& dragResize
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::SetAppResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManagerProxy::SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2616,7 +2616,7 @@ WMError SceneSessionManagerProxy::SetAppResizeType(const DragResizeType& dragRes
         TLOGE(WmsLogTag::WMS_MAIN, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_GLOBAL_RESIZE_TYPE),
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_APP_DRAG_RESIZE_TYPE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_MAIN, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;
@@ -2647,7 +2647,7 @@ WMError SceneSessionManagerProxy::GetAppResizeType(DragResizeType& dragResizeTyp
         TLOGE(WmsLogTag::WMS_MAIN, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_APP_RESIZE_TYPE),
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_APP_DRAG_RESIZE_TYPE),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_MAIN, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;

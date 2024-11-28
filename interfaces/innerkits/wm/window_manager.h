@@ -921,36 +921,36 @@ public:
     /**
      * @brief Set global drag resize type.
      *
-     * @param resizeType global resize type to set
+     * @param dragResizeType global drag resize type to set
      * @return WM_OK means get success, others means failed.
      */
-    WMError SetGlobalGragResizeType(const DragResizeType& resizeType);
+    WMError SetGlobalDragResizeType(const DragResizeType& dragResizeType);
 
     /**
      * @brief Get global drag resize type.
      *
-     * @param resizeType global resize type to get
+     * @param dragResizeType global drag resize type to get
      * @return WM_OK means get success, others means failed.
      */
-    WMError GetGlobalGragResizeType(ragResizeType& resizeType);
+    WMError GetGlobalDragResizeType(DragResizeType& dragResizeType);
 
     /**
      * @brief Set drag resize type of specific app.
      *
-     * @param resizeType resize type to set
+     * @param dragResizeType drag resize type to set
      * @param bundleName bundleName of specific app
      * @return WM_OK means get success, others means failed.
      */
-    WMError SetAppGragResizeType(const DragResizeType& resizeType, const std:string& bundleName);
+    WMError SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName);
 
     /**
      * @brief Get drag resize type of specific app.
      *
-     * @param resizeType resize type to get
+     * @param dragResizeType drag resize type to get
      * @param bundleName bundleName of specific app
      * @return WM_OK means get success, others means failed.
      */
-    WMError GetAppGragResizeType(DragResizeType& resizeType, const std:string& bundleName);
+    WMError GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName);
 
 private:
     WindowManager();

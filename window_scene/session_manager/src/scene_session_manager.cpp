@@ -1645,27 +1645,27 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
             return this->IsLastFrameLayoutFinished(isLayoutFinished);
         });
         DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
-        GetAppResizeType(dragResizeType, sessionInfo.bundleName_);
-        sceneSession->SetAppResizeType(dragResizeType);
+        GetAppDragResizeType(dragResizeType, sessionInfo.bundleName_);
+        sceneSession->setAppDragResizeType(dragResizeType);
     }
     return sceneSession;
 }
 
-WMError SceneSessionManager::SetGlobalResizeType(const DragResizeType& dragResizeType)
+WMError SceneSessionManager::SetGlobalDragResizeType(const DragResizeType& dragResizeType)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "SetGlobalResizeType dragResizeType: %{public}d", dragResizeType);
     SceneSession::globalDragResizeType_ = dragResizeType;
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::GetGlobalResizeType(DragResizeType& dragResizeType)
+WMError SceneSessionManager::GetGlobalDragResizeType(DragResizeType& dragResizeType)
 {
     dragResizeType = SceneSession::globalDragResizeType_;
     TLOGI(WmsLogTag::WMS_LAYOUT, "GetGlobalResizeType dragResizeType: %{public}d", dragResizeType);
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::SetAppResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManager::SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "SetAppResizeType dragResizeType: %{public}d, bundleName: %{public}s",
         dragResizeType, bundleName.c_str());
@@ -1691,7 +1691,7 @@ WMError SceneSessionManager::SetAppResizeType(const DragResizeType& dragResizeTy
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::GetAppResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManager::GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
 {
     if (bundleName.empty()) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "bundleName empty");
