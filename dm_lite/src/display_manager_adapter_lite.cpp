@@ -45,6 +45,7 @@ DMError BaseAdapterLite::RegisterDisplayManagerAgent(const sptr<IDisplayManagerA
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent, type);
 }
 
@@ -53,12 +54,13 @@ DMError BaseAdapterLite::UnregisterDisplayManagerAgent(const sptr<IDisplayManage
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->UnregisterDisplayManagerAgent(displayManagerAgent, type);
 }
 
 bool BaseAdapterLite::InitDMSProxy()
 {
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    std::unique_lock<std::shared_mutex> lock(proxyMutex_);
     if (!isProxyValid_) {
         sptr<ISystemAbilityManager> systemAbilityManager =
                 SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -97,6 +99,7 @@ sptr<DisplayInfo> DisplayManagerAdapterLite::GetDefaultDisplayInfo()
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetDefaultDisplayInfo();
 }
 
@@ -104,6 +107,7 @@ bool DisplayManagerAdapterLite::IsFoldable()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->IsFoldable();
 }
 
@@ -111,6 +115,7 @@ FoldStatus DisplayManagerAdapterLite::GetFoldStatus()
 {
     INIT_PROXY_CHECK_RETURN(FoldStatus::UNKNOWN);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetFoldStatus();
 }
 
@@ -118,6 +123,7 @@ FoldDisplayMode DisplayManagerAdapterLite::GetFoldDisplayMode()
 {
     INIT_PROXY_CHECK_RETURN(FoldDisplayMode::UNKNOWN);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetFoldDisplayMode();
 }
 
@@ -125,6 +131,7 @@ void DisplayManagerAdapterLite::SetFoldDisplayMode(const FoldDisplayMode mode)
 {
     INIT_PROXY_CHECK_RETURN();
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SetFoldDisplayMode(mode);
 }
 
@@ -136,6 +143,7 @@ sptr<DisplayInfo> DisplayManagerAdapterLite::GetDisplayInfo(DisplayId displayId)
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetDisplayInfoById(displayId);
 }
 
@@ -146,6 +154,7 @@ sptr<CutoutInfo> DisplayManagerAdapterLite::GetCutoutInfo(DisplayId displayId)
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetCutoutInfo(displayId);
 }
 
@@ -156,6 +165,7 @@ bool DisplayManagerAdapterLite::WakeUpBegin(PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->WakeUpBegin(reason);
 }
 
@@ -163,6 +173,7 @@ bool DisplayManagerAdapterLite::WakeUpEnd()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->WakeUpEnd();
 }
 
@@ -170,6 +181,7 @@ bool DisplayManagerAdapterLite::SuspendBegin(PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SuspendBegin(reason);
 }
 
@@ -177,6 +189,7 @@ bool DisplayManagerAdapterLite::SuspendEnd()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SuspendEnd();
 }
 
@@ -184,6 +197,7 @@ ScreenId DisplayManagerAdapterLite::GetInternalScreenId()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetInternalScreenId();
 }
 
@@ -192,6 +206,7 @@ bool DisplayManagerAdapterLite::SetScreenPowerById(ScreenId screenId, ScreenPowe
 {
     INIT_PROXY_CHECK_RETURN(false);
     
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SetScreenPowerById(screenId, state, reason);
 }
 
@@ -199,6 +214,7 @@ bool DisplayManagerAdapterLite::SetDisplayState(DisplayState state)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SetDisplayState(state);
 }
 
@@ -206,6 +222,7 @@ DisplayState DisplayManagerAdapterLite::GetDisplayState(DisplayId displayId)
 {
     INIT_PROXY_CHECK_RETURN(DisplayState::UNKNOWN);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetDisplayState(displayId);
 }
 
@@ -213,6 +230,7 @@ bool DisplayManagerAdapterLite::TryToCancelScreenOff()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->TryToCancelScreenOff();
 }
 
@@ -220,6 +238,7 @@ bool DisplayManagerAdapterLite::SetScreenBrightness(uint64_t screenId, uint32_t 
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SetScreenBrightness(screenId, level);
 }
 
@@ -227,6 +246,7 @@ uint32_t DisplayManagerAdapterLite::GetScreenBrightness(uint64_t screenId)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetScreenBrightness(screenId);
 }
 
@@ -235,6 +255,7 @@ std::vector<DisplayId> DisplayManagerAdapterLite::GetAllDisplayIds()
     WLOGFD("DisplayManagerAdapterLite::GetAllDisplayIds enter");
     INIT_PROXY_CHECK_RETURN(std::vector<DisplayId>());
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetAllDisplayIds();
 }
 
@@ -245,6 +266,7 @@ VirtualScreenFlag DisplayManagerAdapterLite::GetVirtualScreenFlag(ScreenId scree
         WLOGFE("screenId id is invalid");
         return VirtualScreenFlag::DEFAULT;
     }
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetVirtualScreenFlag(screenId);
 }
 
@@ -253,6 +275,7 @@ bool ScreenManagerAdapterLite::SetSpecifiedScreenPower(ScreenId screenId, Screen
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SetSpecifiedScreenPower(screenId, state, reason);
 }
 
@@ -260,6 +283,7 @@ bool ScreenManagerAdapterLite::SetScreenPowerForAll(ScreenPowerState state, Powe
 {
     INIT_PROXY_CHECK_RETURN(false);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->SetScreenPowerForAll(state, reason);
 }
 
@@ -267,6 +291,7 @@ ScreenPowerState ScreenManagerAdapterLite::GetScreenPower(ScreenId dmsScreenId)
 {
     INIT_PROXY_CHECK_RETURN(ScreenPowerState::INVALID_STATE);
 
+    std::shared_lock<std::shared_mutex> lock(proxyMutex_);
     return displayManagerServiceProxy_->GetScreenPower(dmsScreenId);
 }
 
@@ -300,15 +325,15 @@ void DMSDeathRecipientLite::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 BaseAdapterLite::~BaseAdapterLite()
 {
     WLOGFI("BaseAdapterLite destroy");
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
     Clear();
+    std::unique_lock<std::shared_mutex> lock(proxyMutex_);
     displayManagerServiceProxy_ = nullptr;
 }
 
 void BaseAdapterLite::Clear()
 {
     WLOGFI("BaseAdapterLite Clear");
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    std::unique_lock<std::shared_mutex> lock(proxyMutex_);
     if ((displayManagerServiceProxy_ != nullptr) && (displayManagerServiceProxy_->AsObject() != nullptr)) {
         displayManagerServiceProxy_->AsObject()->RemoveDeathRecipient(dmsDeath_);
     }

@@ -18,6 +18,7 @@
 
 #include <map>
 #include <mutex>
+#include <shared_mutex>
 
 #include "display_lite.h"
 #include "dm_common.h"
@@ -36,10 +37,10 @@ public:
     virtual void Clear();
 protected:
     bool InitDMSProxy();
-    std::recursive_mutex mutex_;
+    std::shared_mutex proxyMutex_;
     sptr<DisplayManagerLiteProxy> displayManagerServiceProxy_ = nullptr;
     sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
-    bool isProxyValid_ { false };
+    std::atomic<bool> isProxyValid_ { false };
 };
 
 class DMSDeathRecipientLite : public IRemoteObject::DeathRecipient {
