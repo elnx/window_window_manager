@@ -697,15 +697,15 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowRect, Function | SmallTest | Le
     sptr<WindowSessionImpl> window = new(std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(nullptr, window);
     Rect rect = {0, 0, 0, 0};
-    WMError retCode = window->GetCallingWindowRect(rect);
+    uint32_t callingWindowId = 1;
+    WMError retCode = window->GetCallingWindowRect(callingWindowId, rect);
     ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
-    window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_CREATED;
-    window->GetCallingWindowRect(rect);
+    window->GetCallingWindowRect(callingWindowId, rect);
 }
 
 /**
@@ -741,15 +741,15 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowWindowStatus, Function | SmallT
     sptr<WindowSessionImpl> window = new(std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(nullptr, window);
     WindowStatus windowStatus = WindowStatus::WINDOW_STATUS_UNDEFINED;
-    WMError retCode = window->GetCallingWindowWindowStatus(windowStatus);
+    uint32_t callingWindowId = 1;
+    WMError retCode = window->GetCallingWindowWindowStatus(callingWindowId, windowStatus);
     ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_WINDOW);
-    window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
     window->state_ = WindowState::STATE_CREATED;
-    window->GetCallingWindowWindowStatus(windowStatus);
+    window->GetCallingWindowWindowStatus(callingWindowId, windowStatus);
 }
 
 /**
