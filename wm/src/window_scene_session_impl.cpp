@@ -4492,7 +4492,7 @@ WMError WindowSceneSessionImpl::OnContainerModalEvent(const std::string& eventNa
         }
         return ret;
     }
-    return WMError::WM_OK;
+    return WMError::WM_DO_NOTHING;
 }
 } // namespace Rosen
 } // namespace OHOS
