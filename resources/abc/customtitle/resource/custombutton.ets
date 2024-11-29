@@ -245,7 +245,7 @@ const menuWaterfallTitle: Resource = {
   type: 10003
 }
 
-function ContainerModalCallNative(eventName: string, value?: string): void {
+function containerModalCallNative(eventName: string, value?: string): void {
 }
 
 //锁定深色或者浅色模式，锁定颜色时，深浅色资源切换的时候，取固定值
@@ -429,40 +429,40 @@ struct custombutton {
   }
 
   onMaximizeButtonClick() {
-    ContainerModalCallNative(EVENT_NAME_CUSTOM_MAX_CLICK)
+    containerModalCallNative(EVENT_NAME_CUSTOM_MAX_CLICK)
     this.onCancelMenuTimer();
   }
 
   onMinimizeButtonClick() {
-    ContainerModalCallNative(EVENT_NAME_MIN_CLICK)
+    containerModalCallNative(EVENT_NAME_MIN_CLICK)
   }
 
   onCloseButtonClick() {
-    ContainerModalCallNative(EVENT_NAME_CLOSE_CLICK)
+    containerModalCallNative(EVENT_NAME_CLOSE_CLICK)
   }
 
   onMenuLeftSplitClick() {
-    ContainerModalCallNative(EVENT_NAME_LEFT_SPLIT_CLICK)
+    containerModalCallNative(EVENT_NAME_LEFT_SPLIT_CLICK)
   }
 
   onMenuRightSplitClick() {
-    ContainerModalCallNative(EVENT_NAME_RIGHT_SPLIT_CLICK)
+    containerModalCallNative(EVENT_NAME_RIGHT_SPLIT_CLICK)
   }
 
   addButtonPointLightAnim() {
-    ContainerModalCallNative(EVENT_NAME_BUTTON_POINT_LIGHT_ANIM)
+    containerModalCallNative(EVENT_NAME_BUTTON_POINT_LIGHT_ANIM)
   }
 
   onAreaChangeEvent(oldValue: Area, newValue: Area) {
-    ContainerModalCallNative(EVENT_NAME_BUTTON_RECT_CHANGE)
+    containerModalCallNative(EVENT_NAME_BUTTON_RECT_CHANGE)
   }
 
   onMenuWidthChange() {
-    ContainerModalCallNative(EVENT_NAME_CUSTOM_MENU_WIDTH_CHANGE,"125833961")
+    containerModalCallNative(EVENT_NAME_CUSTOM_MENU_WIDTH_CHANGE, '125833961')
   }
 
   onContainerModalEvent(eventName: string, value: string) {
-    ContainerModalCallNative(eventName, value)
+    containerModalCallNative(eventName, value)
   }
 
   setHideSplit(hideSplit: boolean) {
@@ -709,7 +709,7 @@ struct custombutton {
       })
       .justifyContent(FlexAlign.Start)
       .onClick(() => {
-        this.onContainerModalEvent(EVENT_NAME_WATERFALL_CLICK, "")
+        this.onContainerModalEvent(EVENT_NAME_WATERFALL_CLICK, '')
       })
       .onHover((isHover: boolean, event: HoverEvent) => {
         if (isHover) {
