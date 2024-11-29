@@ -1,3 +1,18 @@
+/*
+ * Copyright (c) 2024 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+ 
 const IMAGE_SIZE: string = '20vp'
 const BUTTON_SIZE: string = '28vp'
 const BUTTON_ELEMENT_MARGIN_HORIZONTAL: string = '12vp'
@@ -48,8 +63,6 @@ const EVENT_NAME_CHANGE_SPLIT_BUTTON: string = 'scb_change_split_button'
 const SPLIT_BUTTON_LEFT_RIGHT: string = 'scb_split_button_left_right'
 const SPLIT_BUTTON_TOP_BOTTOM: string = 'scb_split_button_top_bottom'
 const SPLIT_BUTTON_TOP_SCREEN: string = 'scb_split_button_top_screen'
-
-
 
 const maximizeNormalResource: Resource = {
   bundleName: '',
@@ -258,7 +271,7 @@ class ColorGroup {
     this.light = light;
   }
 }
-const colorMap:Map<Resource,ColorGroup> = new Map<Resource,ColorGroup>([
+const colorMap: Map<Resource, ColorGroup> = new Map<Resource, ColorGroup>([
   [buttonNormalIconFillColor, new ColorGroup('#182431', '#e5ffffff')],
   [buttonHoverBackgroundColor, new ColorGroup('#26000000', '#40FFFFFF')],
   [buttonHoverIconFillColor, new ColorGroup('#182431', '#e5ffffff')],
@@ -384,7 +397,7 @@ struct custombutton {
       this.setButtonRightOffset(param);
     } else if (eventName === EVENT_NAME_BUTTON_SIZE_CHANGE) {
       this.setButtonButtonSize(param);
-    } else if (eventName == EVENT_NAME_CHANGE_SPLIT_BUTTON) {
+    } else if (eventName === EVENT_NAME_CHANGE_SPLIT_BUTTON) {
       this.onChangeSplitButton(param);
     }
   }
@@ -418,7 +431,7 @@ struct custombutton {
   }
 
   //适配三键相关的颜色资源锁定深色模式
-  getResourceColor(resource: Resource) : Resource | string  {
+  getResourceColor(resource: Resource): Resource | string {
     if (this.colorConfigurationLocked && colorMap.has(resource)) {
       const colorGroup = colorMap.get(resource);
       if (colorGroup) {
@@ -875,7 +888,7 @@ struct custombutton {
         })
       }.id('containerModalButtonRowId')
       .height('100%')
-      .padding({ left: BUTTON_ELEMENT_MARGIN_HORIZONTAL, right: this.buttonRightOffset +'vp'})
+      .padding({ left: BUTTON_ELEMENT_MARGIN_HORIZONTAL, right: this.buttonRightOffset + 'vp'})
       .onAreaChange((oldValue: Area, newValue: Area) => {
         this.onAreaChangeEvent(oldValue, newValue)
       })
