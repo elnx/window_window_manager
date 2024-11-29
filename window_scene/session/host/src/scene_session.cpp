@@ -57,6 +57,7 @@
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
+#include "scene_session.h"
 #endif
 
 namespace OHOS::Rosen {
@@ -644,7 +645,18 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             session->SetSessionEventParam({session->moveDragController_->GetOriginalPointerPosX(),
                 session->moveDragController_->GetOriginalPointerPosY(), rect.width_, rect.height_});
         }
-        HandleOnSessionEventIfDrag(std::shared_ptr<SceneSession> session, SessionEvent event)
+        if (session->moveDragController_ && (event == SessionEvent::EVENT_DRAG ||
+            event == SessionEvent::EVENT_DRAG_START)) {
+            WSRect rect = session->moveDragController_->GetTargetRect(
+                MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
+            DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+            if (event == SessionEvent::EVENT_DRAG_START) {
+                dragResizeType = session->GetDragResizeType();
+                session->SetDragResizeTypeDuringDrag(dragResizeType);
+            }
+            session->SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_,
+                static_cast<uint32_t>(dragResizeType)});
+        }
         if (session->sessionChangeCallback_ && session->sessionChangeCallback_->OnSessionEvent_) {
             session->sessionChangeCallback_->OnSessionEvent_(static_cast<uint32_t>(event), session->sessionEventParam_);
         }
@@ -652,22 +664,6 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
     };
     PostTask(task, "OnSessionEvent:" + std::to_string(static_cast<uint32_t>(event)));
     return WSError::WS_OK;
-}
-
-void SceneSession::HandleOnSessionEventIfDrag(std::shared_ptr<SceneSession> session, SessionEvent event)
-{
-    if (session->moveDragController_ && (event == SessionEvent::EVENT_DRAG ||
-            event == SessionEvent::EVENT_DRAG_START)) {
-        WSRect rect = session->moveDragController_->GetTargetRect(
-            MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
-        DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
-        if (event == SessionEvent::EVENT_DRAG_START) {
-            dragResizeType = session->GetDragResizeType();
-            session->SetDragResizeTypeDuringDrag(dragResizeType);
-        }
-        session->SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_,
-            static_cast<uint32_t>(dragResizeType)});
-    }
 }
 
 void SceneSession::UpdateWaterfallMode(SessionEvent event)
@@ -2834,7 +2830,7 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
     }
 }
 
-bool IsPCOnMoveDragCallbackEnd(SizeChangeReason reason, WSRect rect)
+bool SceneSession::IsPCOnMoveDragCallbackEnd(SizeChangeReason reason, WSRect rect)
 {
     bool isCompatibleModeInPc = property->GetCompatibleModeInPc();
     bool isSupportDragInPcCompatibleMode = property->GetIsSupportDragInPcCompatibleMode();
@@ -2846,7 +2842,7 @@ bool IsPCOnMoveDragCallbackEnd(SizeChangeReason reason, WSRect rect)
     bool isPcOrPcModeMainWindow = (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
         WindowHelper::IsMainWindow(property->GetWindowType());
     bool isDragResizeWhenEnd = SizeChangeReason::DRAG && isPcOrPcModeMainWindow &&
-        GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END;
+        (GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END);
     TLOGD(WmsLogTag::WMS_LAYOUT, "isCompatibleMode: %{public}d, isSupportDragInPcCompatibleMode: %{public}d",
         isCompatibleModeInPc, isSupportDragInPcCompatibleMode);
     if (isCompatibleModeInPc && !IsFreeMultiWindowMode() && reason == SizeChangeReason::DRAG_END) {
