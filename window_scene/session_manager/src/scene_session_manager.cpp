@@ -1699,7 +1699,7 @@ WMError SceneSessionManager::GetAppDragResizeType(DragResizeType& dragResizeType
     }
     dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     std::shared_lock<std::shared_mutex> dragResizeTypeLock(appDragResizeTypeMapMutex_);
-    for (auto iter = appDragResizeTypeMap_.find(bundleName); iter != appDragResizeTypeMap_.end();) {
+    if (auto iter = appDragResizeTypeMap_.find(bundleName); iter != appDragResizeTypeMap_.end()) {
         dragResizeType = iter->second;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "GetAppResizeType: %{public}d, bundleName: %{public}s",

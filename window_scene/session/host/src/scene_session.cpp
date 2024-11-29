@@ -656,8 +656,8 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
 
 void SceneSession::HandleOnSessionEventIfDrag(std::shared_ptr<SceneSession> session, SessionEvent event)
 {
-    if (session->moveDragController_ && (event == SessionEvent::EVENT_DRAG 
-            || event == SessionEvent::EVENT_DRAG_START)) {
+    if (session->moveDragController_ && (event == SessionEvent::EVENT_DRAG ||
+            event == SessionEvent::EVENT_DRAG_START)) {
         WSRect rect = session->moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
         DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
