@@ -644,18 +644,16 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             session->SetSessionEventParam({session->moveDragController_->GetOriginalPointerPosX(),
                 session->moveDragController_->GetOriginalPointerPosY(), rect.width_, rect.height_});
         }
-        if (session->moveDragController_ && event == SessionEvent::EVENT_DRAG_START) {
+        if (session->moveDragController_ && (event == SessionEvent::EVENT_DRAG || event == SessionEvent::EVENT_DRAG_START)) {
             WSRect rect = session->moveDragController_->GetTargetRect(
                 MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
-            DragResizeType dragResizeType = session->GetDragResizeType();
-            session->SetDragResizeTypeDuringDrag(dragResizeType);
-            WLOGFI("[WMSCom] drag start with dragResizeType: %{public}d", dragResizeType);
-            session->SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_, static_cast<uint32_t>(dragResizeType)});
-        }
-        if (session->moveDragController_ && event == SessionEvent::EVENT_DRAG) {
-            WSRect rect = session->moveDragController_->GetTargetRect(
-                MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
-            session->SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_});
+            DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
+            if (event == SessionEvent::EVENT_DRAG_START) {
+                dragResizeType = session->GetDragResizeType();
+                session->SetDragResizeTypeDuringDrag(dragResizeType);
+            }
+            session->SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_,
+                static_cast<uint32_t>(dragResizeType)});
         }
         if (session->sessionChangeCallback_ && session->sessionChangeCallback_->OnSessionEvent_) {
             session->sessionChangeCallback_->OnSessionEvent_(static_cast<uint32_t>(event), session->sessionEventParam_);
@@ -2810,7 +2808,11 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
     }
     bool isCompatibleModeInPc = property->GetCompatibleModeInPc();
     bool isSupportDragInPcCompatibleMode = property->GetIsSupportDragInPcCompatibleMode();
-    bool isMainWindow = WindowHelper::IsMainWindow(property->GetWindowType());
+    bool isPcOrPcModeMainWindow = (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
+        WindowHelper::IsMainWindow(property->GetWindowType());
+    bool isDragResizeWhenEnd == SizeChangeReason::DRAG && isPcOrPcModeMainWindow &&
+        GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END;
+
     WSRect rect = moveDragController_->GetTargetRect(reason == SizeChangeReason::DRAG_END ?
             MoveDragController::TargetRectCoordinate::RELATED_TO_END_DISPLAY :
             MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
@@ -2832,8 +2834,7 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         HandleCompatibleModeMoveDrag(rect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
     } else if (isCompatibleModeInPc && !IsFreeMultiWindowMode() && reason != SizeChangeReason::DRAG_END) {
         HandleCompatibleModeMoveDrag(globalRect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
-    } else if (reason == SizeChangeReason::DRAG && (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
-            isMainWindow && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END) {
+    } else if (isDragResizeWhenEnd) {
         OnSessionEvent(SessionEvent::EVENT_DRAG);
         return;
     } else {

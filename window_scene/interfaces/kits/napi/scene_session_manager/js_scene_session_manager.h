@@ -181,7 +181,7 @@ private:
     napi_value OnSetSystemAnimatedScenes(napi_env env, napi_callback_info info);
     napi_value OnGetSessionSnapshotPixelMap(napi_env env, napi_callback_info info);
     napi_value OnGetSessionSnapshotPixelMapSync(napi_env env, napi_callback_info info);
-    napi_value OnSetDragResizeType(napi_env env, napi_callback_info info);    
+    napi_value OnSetDragResizeType(napi_env env, napi_callback_info info);
     napi_value OnGetCustomDecorHeight(napi_env env, napi_callback_info info);
     napi_value OnSwitchFreeMultiWindow(napi_env env, napi_callback_info info);
     napi_value OnGetFreeMultiWindowConfig(napi_env env, napi_callback_info info);
