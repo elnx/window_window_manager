@@ -32,7 +32,7 @@ ohos_prebuilt_etc("file_customtitle_abc") {
 }
 
 ohos_prebuilt_para("customtitle.para") {
-  source = "//foundation/window/window_manager/resources/config/param/customtitle.para"
+  source = "customtitle.para"
   install_images = [
     "system"
   ]
@@ -43,7 +43,7 @@ ohos_prebuilt_para("customtitle.para") {
 }
 
 ohos_prebuilt_para("customtitle.para.dac") {
-  source = "//foundation/window/window_manager/resources/config/param/customtitle.para.dac"
+  source = "customtitle.para.dac"
   install_images = [
     "system"
   ]
