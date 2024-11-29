@@ -2362,8 +2362,8 @@ HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId, Function | SmallTest |
  */
 HWTEST_F(SceneSessionManagerTest, SetGlobalDragResizeType, Function | SmallTest | Level3)
 {
-    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FRAME;
-    ASSERT_EQ(ssm_->SetGlobalDragResizeType(dragResizeType), WMError:WM_OK);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    ASSERT_EQ(ssm_->SetGlobalDragResizeType(dragResizeType), WMError::WM_OK);
 }
 
 /**
@@ -2373,8 +2373,8 @@ HWTEST_F(SceneSessionManagerTest, SetGlobalDragResizeType, Function | SmallTest 
  */
 HWTEST_F(SceneSessionManagerTest, GetGlobalDragResizeType, Function | SmallTest | Level3)
 {
-    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FRAME;
-    ASSERT_EQ(ssm_->GetGlobalDragResizeType(dragResizeType), WMError:WM_OK);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    ASSERT_EQ(ssm_->GetGlobalDragResizeType(dragResizeType), WMError::WM_OK);
 }
 
 /**
@@ -2390,8 +2390,8 @@ HWTEST_F(SceneSessionManagerTest, SetAppDragResizeType, Function | SmallTest | L
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
-    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FRAME;
-    ASSERT_EQ(ssm_->SetAppDragResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    ASSERT_EQ(ssm_->SetAppDragResizeType(dragResizeType, info.bundleName_), WMError::WM_OK);
 }
 
 /**
@@ -2407,8 +2407,8 @@ HWTEST_F(SceneSessionManagerTest, GetAppDragResizeType, Function | SmallTest | L
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
-    DragResizeType dragResizeType = DragReiszeType::RESIZE_EACH_FRAME;
-    ASSERT_EQ(ssm_->GetAppDragResizeType(dragResizeType, info.bundleName_), WMError:WM_OK);
+    DragResizeType dragResizeType = DragResizeType::RESIZE_EACH_FRAME;
+    ASSERT_EQ(ssm_->GetAppDragResizeType(dragResizeType, info.bundleName_), WMError::WM_OK);
 }
 }
 } // namespace Rosen
