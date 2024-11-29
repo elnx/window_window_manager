@@ -57,7 +57,6 @@
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
-
 #endif
 
 namespace OHOS::Rosen {
