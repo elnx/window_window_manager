@@ -131,7 +131,7 @@ HWTEST_F(WindowImplTest3, RegisterAnimationTransitionController, Function | Smal
     sptr<IAnimationTransitionController> listener;
     ASSERT_EQ(nullptr, listener);
     window->RegisterAnimationTransitionController(listener);
-    listener = new MockAnimationTransitionController();
+    listener = sptr<MockAnimationTransitionController>::MakeSptr();
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
     EXPECT_CALL(*content, SetNextFrameLayoutCallback(_));
@@ -774,7 +774,7 @@ HWTEST_F(WindowImplTest3, UpdateDecorEnable, Function | SmallTest | Level3)
     window->windowSystemConfig_.decorWindowModeSupportType_ = WINDOW_MODE_SUPPORT_FLOATING;
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
-    sptr<MockWindowChangeListener> listener = new MockWindowChangeListener;
+    sptr<MockWindowChangeListener> listener = sptr<MockWindowChangeListener>::MakeSptr();
     window->RegisterWindowChangeListener(sptr<IWindowChangeListener>(listener));
 
     EXPECT_CALL(*content, UpdateWindowMode(_, _));
@@ -1005,45 +1005,34 @@ HWTEST_F(WindowImplTest3, CreateWindowImpl, Function | SmallTest | Level3)
     option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     option->SetWindowRect({ 1, 1, 1, 1 });
     option->SetBundleName("OK");
-    ASSERT_NE(option, nullptr);
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    ASSERT_NE(window, nullptr);
 
     sptr<WindowOption> option1 = sptr<WindowOption>::MakeSptr();
     option1->SetWindowName("CreateSurfaceNode1");
     option1->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option1->SetWindowType(WindowType::WINDOW_TYPE_BOOT_ANIMATION);
     option1->SetWindowRect({ 1, 1, 1, 1 });
-    ASSERT_NE(option1, nullptr);
-    sptr<WindowImpl> window1 = new WindowImpl(option1);
-    ASSERT_NE(window1, nullptr);
-
+    sptr<WindowImpl> window1 = sptr<WindowImpl>::MakeSptr(option1)
     sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
     option2->SetWindowName("CreateSurfaceNode2");
     option2->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option2->SetWindowType(WindowType::WINDOW_TYPE_POINTER);
     option2->SetWindowRect({ 1, 1, 1, 1 });
-    ASSERT_NE(option2, nullptr);
-    sptr<WindowImpl> window2 = new WindowImpl(option2);
-    ASSERT_NE(window2, nullptr);
+    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2)
 
     sptr<WindowOption> option3 = sptr<WindowOption>::MakeSptr();
     option3->SetWindowName("CreateSurfaceNode3");
     option3->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option3->SetWindowType(WindowType::WINDOW_TYPE_FREEZE_DISPLAY);
     option3->SetWindowRect({ 1, 1, 1, 1 });
-    ASSERT_NE(option3, nullptr);
-    sptr<WindowImpl> window3 = new WindowImpl(option3);
-    ASSERT_NE(window3, nullptr);
+    sptr<WindowImpl> window3 = sptr<WindowImpl>::MakeSptr(option3)
 
     sptr<WindowOption> option4 = sptr<WindowOption>::MakeSptr();
     option4->SetWindowName("CreateSurfaceNode4");
     option4->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option4->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     option4->SetWindowRect({ 1, 1, 1, 1 });
-    ASSERT_NE(option4, nullptr);
-    sptr<WindowImpl> window4 = new WindowImpl(option4);
-    ASSERT_NE(window4, nullptr);
+    sptr<WindowImpl> window4 = sptr<WindowImpl>::MakeSptr(option4)
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
     ASSERT_EQ(WMError::WM_OK, window1->Destroy());
     ASSERT_EQ(WMError::WM_OK, window2->Destroy());
@@ -1064,15 +1053,12 @@ HWTEST_F(WindowImplTest3, Create, Function | SmallTest | Level3)
     option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     option->SetWindowRect({ 1, 1, 1, 1 });
     option->SetBundleName("OK");
-    ASSERT_NE(option, nullptr);
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    ASSERT_NE(window, nullptr);
 
     WMError res = window->Create(INVALID_WINDOW_ID);
     ASSERT_EQ(WMError::WM_OK, res);
 
     sptr<WindowImpl> window1 = sptr<WindowImpl>::MakeSptr(option); // the same name
-    ASSERT_NE(window, nullptr);
     res = window1->Create(INVALID_WINDOW_ID);
     ASSERT_EQ(WMError::WM_ERROR_REPEAT_OPERATION, res);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
