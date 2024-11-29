@@ -78,7 +78,7 @@ bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 } // namespace
 
 MaximizeMode SceneSession::maximizeMode_ = MaximizeMode::MODE_RECOVER;
-DragReiszeType SceneSession::globalDragResizeType_ = DragResizeType::RESIZE_TYPE_UNDEFINED;
+DragResizeType SceneSession::globalDragResizeType_ = DragResizeType::RESIZE_TYPE_UNDEFINED;
 std::shared_mutex SceneSession::windowDragHotAreaMutex_;
 std::map<uint64_t, std::map<uint32_t, WSRect>> SceneSession::windowDragHotAreaMap_;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
@@ -2832,8 +2832,8 @@ void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
         HandleCompatibleModeMoveDrag(rect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
     } else if (isCompatibleModeInPc && !IsFreeMultiWindowMode() && reason != SizeChangeReason::DRAG_END) {
         HandleCompatibleModeMoveDrag(globalRect, reason, isSupportDragInPcCompatibleMode, isGlobal, needFlush);
-    } else if (reason == SizeChangeReason::DRAG && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END &&
-            (systemConfig._IsPcWindow() || IsFreeMultiWindowMode()) && isMainWindow) {
+    } else if (reason == SizeChangeReason::DRAG && (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
+            isMainWindow && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END) {
         OnSessionEvent(SessionEvent::EVENT_DRAG);
         return;
     } else {
@@ -2851,7 +2851,7 @@ DragResizeType SceneSession::GetDefaultDragResizeType() const
     if (IsFreeMultiWindowMode()) {
         return DragResizeType::RESIZE_WHEN_DRAG_END;
     } else {
-        return DragResizeType::RESIZE_EACH_FREAM;
+        return DragResizeType::RESIZE_EACH_FRAME;
     }
 }
 

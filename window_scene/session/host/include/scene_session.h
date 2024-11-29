@@ -528,8 +528,8 @@ public:
     WSError SetSplitButtonVisible(bool isVisible);
 
     static DragResizeType globalDragResizeType_;
-    void setAppDragResizeType(const DragResizeType& dragResizeType) { appDragResizeType_ = dragResizeType };
-    void getAppDragResizeType(DragResizeType& dragResizeType) { dragResizeType = appDragResizeType_ };
+    void setAppDragResizeType(const DragResizeType& dragResizeType) { appDragResizeType_ = dragResizeType; };
+    void getAppDragResizeType(DragResizeType& dragResizeType) { dragResizeType = appDragResizeType_; };
     DragResizeType GetDefaultDragResizeType() const;
     DragResizeType GetDragResizeType() const;
 
@@ -866,8 +866,11 @@ private:
     static std::map<uint64_t, std::map<uint32_t, WSRect>> windowDragHotAreaMap_;
     DragResizeType appDragResizeType_ = DragResizeType::RESIZE_TYPE_UNDEFINED;
     DragResizeType dragResizeTypeDuringDrag_ = DragResizeType::RESIZE_TYPE_UNDEFINED;
-    void SetDragResizeTypeDuringDrag(const DragResizeType& dragResizeType) { dragResizeTypeDuringDrag_ = dragResizeType };
-    DragResizeType GetDragResizeTypeDuringDrag() const { return dragResizeTypeDuringDrag_ };
+    void SetDragResizeTypeDuringDrag(const DragResizeType& dragResizeType)
+    {
+        dragResizeTypeDuringDrag_ = dragResizeType;
+    };
+    DragResizeType GetDragResizeTypeDuringDrag() const { return dragResizeTypeDuringDrag_; };
 
     // Set true if either sessionProperty privacyMode or combinedExtWindowFlags_ privacyModeFlag is true.
     bool isPrivacyMode_ { false };

@@ -2581,7 +2581,7 @@ WMError SceneSessionManagerProxy::GetGlobalDragResizeType(DragResizeType& dragRe
         return WMError::WM_ERROR_IPC_FAILED;
     }
     uint32_t getDragResizeType = 0;
-    if (!data.ReadUint32(retDragResizeType)) {
+    if (!data.ReadUint32(getDragResizeType)) {
         TLOGE(WmsLogTag::WMS_MAIN, "Read dragResizeType failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
@@ -2594,7 +2594,8 @@ WMError SceneSessionManagerProxy::GetGlobalDragResizeType(DragResizeType& dragRe
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManagerProxy::SetAppDragResizeType(const DragResizeType& dragResizeType,
+    const std::string& bundleName)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2629,7 +2630,8 @@ WMError SceneSessionManagerProxy::SetAppDragResizeType(const DragResizeType& dra
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManagerProxy::GetAppDragResizeType(DragResizeType& dragResizeType,
+    const std::string& bundleName)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2653,7 +2655,7 @@ WMError SceneSessionManagerProxy::GetAppDragResizeType(DragResizeType& dragResiz
         return WMError::WM_ERROR_IPC_FAILED;
     }
     uint32_t getDragResizeType = 0;
-    if (!data.ReadUint32(retDragResizeType)) {
+    if (!data.ReadUint32(getDragResizeType)) {
         TLOGE(WmsLogTag::WMS_MAIN, "Read dragResizeType failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }

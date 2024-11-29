@@ -1665,7 +1665,7 @@ WMError SceneSessionManager::GetGlobalDragResizeType(DragResizeType& dragResizeT
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManager::SetAppDragResizeType(const DragResizeType& dragResizeType, const std::string& bundleName)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "SetAppResizeType dragResizeType: %{public}d, bundleName: %{public}s",
         dragResizeType, bundleName.c_str());
@@ -1674,9 +1674,9 @@ WMError SceneSessionManager::SetAppDragResizeType(const DragResizeType& dragResi
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     std::unique_lock<std::shared_mutex> dragResizeTypeLock(appDragResizeTypeMapMutex_);
-    appDragResizeTypeMap_[bundleName_] = dragResizeType;
+    appDragResizeTypeMap_[bundleName] = dragResizeType;
     dragResizeTypeLock.unlock();
-    std::shared_lock<std:shared_mutex> sceneSessionLock(sceneSessionMap_);
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
     for (const auto &item : sceneSessionMap_) {
         auto sceneSession = item.second;
         if (sceneSession == nullptr) {
@@ -1691,16 +1691,16 @@ WMError SceneSessionManager::SetAppDragResizeType(const DragResizeType& dragResi
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName)
+WMError SceneSessionManager::GetAppDragResizeType(DragResizeType& dragResizeType, const std::string& bundleName)
 {
     if (bundleName.empty()) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "bundleName empty");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
-    std::shared_lock<std:shared_mutex> dragResizeTypeLock(appDragResizeTypeMapMutex_);
-    for (auto iter = appDragResizeTypeMap_.find(bundleName); iter != appDragResizeTypeMap_.end()) {
-        dragResizeType = iter.second;
+    std::shared_lock<std::shared_mutex> dragResizeTypeLock(appDragResizeTypeMapMutex_);
+    for (auto iter = appDragResizeTypeMap_.find(bundleName); iter != appDragResizeTypeMap_.end();) {
+        dragResizeType = iter->second;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "GetAppResizeType: %{public}d, bundleName: %{public}s",
         dragResizeType, bundleName.c_str());

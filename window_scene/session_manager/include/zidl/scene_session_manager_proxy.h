@@ -133,8 +133,8 @@ public:
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap) override;
     WMError SetGlobalDragResizeType(const DragResizeType& dragResizeType) override;
     WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) override;
-    WMError SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName) override;
-    WMError GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName) override;
+    WMError SetAppDragResizeType(const DragResizeType& dragResizeType, const std::string& bundleName) override;
+    WMError GetAppDragResizeType(DragResizeType& dragResizeType, const std::string& bundleName) override;
 
 private:
     template<typename T>

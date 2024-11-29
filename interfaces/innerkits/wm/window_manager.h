@@ -941,7 +941,7 @@ public:
      * @param bundleName bundleName of specific app
      * @return WM_OK means get success, others means failed.
      */
-    WMError SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName);
+    WMError SetAppDragResizeType(const DragResizeType& dragResizeType, const std::string& bundleName);
 
     /**
      * @brief Get drag resize type of specific app.
@@ -950,7 +950,7 @@ public:
      * @param bundleName bundleName of specific app
      * @return WM_OK means get success, others means failed.
      */
-    WMError GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName);
+    WMError GetAppDragResizeType(DragResizeType& dragResizeType, const std::string& bundleName);
 
 private:
     WindowManager();

@@ -322,9 +322,9 @@ public:
     WMError SetGlobalDragResizeType(const DragResizeType& dragResizeType) override { return WMError::WM_OK; }
     WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) override { return WMError::WM_OK; }
     WMError SetAppDragResizeType(const DragResizeType& dragResizeType,
-        const std:string& bundleName) override { return WMError::WM_OK; }
+        const std::string& bundleName) override { return WMError::WM_OK; }
     WMError GetAppDragResizeType(DragResizeType& dragResizeType,
-        const std:string& bundleName) override { return WMError::WM_OK; }
+        const std::string& bundleName) override { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_INTERFACE_H

@@ -1458,7 +1458,7 @@ WMError WindowManager::GetDisplayIdByWindowId(const std::vector<uint64_t>& windo
 
 WMError WindowManager::SetGlobalDragResizeType(const DragResizeType& dragResizeType)
 {
-    WMError ret = SingletonContainer::Get<WindowAdapter>().SetGlobalGragResizeType(dragResizeType);
+    WMError ret = SingletonContainer::Get<WindowAdapter>().SetGlobalDragResizeType(dragResizeType);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "failed");
     }
@@ -1474,7 +1474,7 @@ WMError WindowManager::GetGlobalDragResizeType(DragResizeType& dragResizeType)
     return ret;
 }
 
-WMError WindowManager::SetAppDragResizeType(const DragResizeType& dragResizeType, const std:string& bundleName);
+WMError WindowManager::SetAppDragResizeType(const DragResizeType& dragResizeType, const std::string& bundleName);
 {
     WMError ret = SingletonContainer::Get<WindowAdapter>().SetAppDragResizeType(dragResizeType, bundleName);
     if (ret != WMError::WM_OK) {
@@ -1483,7 +1483,7 @@ WMError WindowManager::SetAppDragResizeType(const DragResizeType& dragResizeType
     return ret;
 }
 
-WMError WindowManager::GetAppDragResizeType(DragResizeType& dragResizeType, const std:string& bundleName);
+WMError WindowManager::GetAppDragResizeType(DragResizeType& dragResizeType, const std::string& bundleName);
 {
     WMError ret = SingletonContainer::Get<WindowAdapter>().GetAppDragResizeType(dragResizeType, bundleName);
     if (ret != WMError::WM_OK) {
