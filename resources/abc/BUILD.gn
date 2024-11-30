@@ -14,6 +14,6 @@
 group("window_resources_abc") {
   deps = [
     "pip/interface:window_resources_abc_pip",
-    "customtitle/interface:window_resources_abc_customtitle"
+    "customtitle/interface:window_resources_abc_customtitle",
   ]
 }
