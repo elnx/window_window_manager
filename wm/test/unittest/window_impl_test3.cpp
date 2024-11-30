@@ -157,7 +157,6 @@ HWTEST_F(WindowImplTest3, RegisterDialogDeathRecipientListener, Function | Small
     ASSERT_EQ(nullptr, listener);
     window->RegisterDialogDeathRecipientListener(sptr<IDialogDeathRecipientListener>(listener));
     listener = sptr<MockDialogDeathRecipientListener>::MakeSptr();
-    ASSERT_NE(nullptr, listener);
     window->RegisterDialogDeathRecipientListener(sptr<IDialogDeathRecipientListener>(listener));
     EXPECT_CALL(*listener, OnDialogDeathRecipient());
     window->NotifyDestroy();
@@ -295,7 +294,6 @@ HWTEST_F(WindowImplTest3, SetAceAbilityHandler, Function | SmallTest | Level3)
     ASSERT_EQ(nullptr, handler);
     window->SetAceAbilityHandler(handler);
     handler = sptr<MockAceAbilityHandler>::MakeSptr();
-    ASSERT_NE(nullptr, handler);
     window->SetAceAbilityHandler(handler);
 }
 
@@ -1337,7 +1335,6 @@ HWTEST_F(WindowImplTest3, SetSnapshotSkip, Function | SmallTest | Level3)
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetSnapshotSkip");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    ASSERT_NE(nullptr, window);
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
     EXPECT_CALL(m->Mock(), UpdateProperty(_, _)).Times(1).WillRepeatedly(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetSnapshotSkip(true));
