@@ -25,7 +25,7 @@
 
 #include <parcel.h>
 
-#include "../dm/dm_common.h"
+#include "dm_common.h"
 #include "securec.h"
 
 namespace OHOS {
