@@ -61,7 +61,7 @@ void SecondaryDisplaySensorFoldStateManager::HandleHallChange(std::vector<float>
 }
 
 FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(std::vector<float> angles,
-    std::vector<uint16_t> halls,bool isLogDebug)
+    std::vector<uint16_t> halls, bool isLogDebug)
 {
     if (isLogDebug) {
         TLOGD(WmsLogTag::DMS, "%{public}s, %{public}s",
@@ -117,11 +117,11 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldStateHalf(float an
     if (allowUserSensorForLargeFoldDevice == SMALLER_BOUNDARY_FLAG) {
         if (std::islessequal(angle, OPEN_ALTA_HALF_FOLDED_MIN_THRESHOLD) && hall == HALL_FOLDED_THRESHOLD) {
             state = FoldStatus::FOLDED;
-        } else if (std::isgreaterequal(angle, OPEN_ALTA_HALF_FOLDED_MIN_THRESHOLD + ALTA_HALF_FOLDED_BUFFER)&&
+        } else if (std::isgreaterequal(angle, OPEN_ALTA_HALF_FOLDED_MIN_THRESHOLD + ALTA_HALF_FOLDED_BUFFER) &&
             hall == HALL_FOLDED_THRESHOLD) {
             state = FoldStatus::HALF_FOLD;
         } else if (std::islessequal(angle, ALTA_HALF_FOLDED_MAX_THRESHOLD - ALTA_HALF_FOLDED_BUFFER) &&
-            hall == HALL_THRESHOLD){
+            hall == HALL_THRESHOLD) {
             state = FoldStatus::HALF_FOLD;
         } else if (std::isgreaterequal(angle, ALTA_HALF_FOLDED_MAX_THRESHOLD)) {
             state = FoldStatus::EXPAND; 
@@ -156,7 +156,7 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::getGlobalFoldState (FoldStatu
     FoldStatus mSecondaryFoldState)
 {
     FoldStatus defaultState = FoldStatus::FOLDED;
-    if (mSecondaryFoldState == FoldStatus::UNKNOWN ||mSecondaryFoldState == defaultState) {
+    if (mSecondaryFoldState == FoldStatus::UNKNOWN || mSecondaryFoldState == defaultState) {
         return mPrimaryFoldState;
     }
     int globalFoldState = (int)mPrimaryFoldState + (int)mSecondaryFoldState * 10;
