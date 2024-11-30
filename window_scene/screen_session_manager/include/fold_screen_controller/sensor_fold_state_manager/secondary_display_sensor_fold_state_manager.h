@@ -20,16 +20,16 @@
 #include "fold_screen_controller/fold_screen_policy.h"
 #include "fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.h"
 
-namespace OHOS{
+namespace OHOS {
 
-namespace Rosen{
+namespace Rosen {
 
 class SecondaryDisplaySensorFoldStateManager : public SensorFoldStateManager {
 public:
     SecondaryDisplaySensorFoldStateManager();
     virtual ~SecondaryDisplaySensorFoldStateManager();
 
-    void HandleAngleChange(std::vector<float> angles, std::vector<unit16_t> halls,
+    void HandleAngleChange(std::vector<float> angles, std::vector<uint16_t> halls,
         sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug = true) override;
     void HandleHallChange(std::vector<float> angles, std::vector<uint16_t> halls,
         sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug = true) override;
@@ -44,6 +44,6 @@ private:
     FoldStatus mNextStateAB = FoldStatus::UNKNOWN;
     FoldStatus mNextStateBC = FoldStatus::UNKNOWN;
 };
-}// namespace Rosen
-}// namespace OHOS
+} // namespace Rosen
+} // namespace OHOS
 #endif

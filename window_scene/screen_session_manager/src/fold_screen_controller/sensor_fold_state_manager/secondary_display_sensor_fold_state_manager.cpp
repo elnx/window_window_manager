@@ -46,14 +46,14 @@ constexpr int32_t HALL_FOLDED_THRESHOLD = 0;
 SecondaryDisplaySensorFoldStateManager::SecondaryDisplaySensorFoldStateManager() {}
 SecondaryDisplaySensorFoldStateManager::~SecondaryDisplaySensorFoldStateManager() {}
 
-void SecondaryDisplaySensorFoldStateManager::HandleAngleChange(std::vector<float> angles, std::vector<uint16> halls,
+void SecondaryDisplaySensorFoldStateManager::HandleAngleChange(std::vector<float> angles, std::vector<uint16_t> halls,
     sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug)
 {
     FoldStatus nextState = GetNextFoldState(angles, halls, isLogDebug);
     HandleSensorChange(nextState, angles, foldScreenPolicy);
 }
 
-void SecondaryDisplaySensorFoldStateManager::HandleHallChange(std::vector<float> angles, std::vector<uint16> halls,
+void SecondaryDisplaySensorFoldStateManager::HandleHallChange(std::vector<float> angles, std::vector<uint16_t> halls,
     sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug)
 {
     FoldStatus nextState = GetNextFoldState(angles, halls, isLogDebug);
@@ -65,12 +65,12 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(std::vector<
 {
     if (isLogDebug) {
         TLOGD(WmsLogTag::DMS, "%{public}s, %{public}s",
-        FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
-        FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
+            FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
+            FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
     } else {
         TLOGI(WmsLogTag::DMS, "%{public}s, %{public}s",
-        FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
-        FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
+            FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
+            FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
     }
 
     FoldStatus state = FoldStatus::UNKNOWN;
@@ -100,7 +100,7 @@ void SecondaryDisplaySensorFoldStateManager::UpdateSwitchScreenBoundaryForLargeF
 {
     if (hall == HALL_FOLDED_THRESHOLD) {
         allowUserSensorForLargeFoldDevice = SMALLER_BOUNDARY_FLAG;
-    }else if (angle >= LARGER_BOUNDARY_FOR_ALTA_THRESHOLD) {
+    } else if (angle >= LARGER_BOUNDARY_FOR_ALTA_THRESHOLD) {
         allowUserSensorForLargeFoldDevice = LARGER_BOUNDARY_FLAG;
     }
 }
@@ -117,13 +117,15 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldStateHalf(float an
     if (allowUserSensorForLargeFoldDevice == SMALLER_BOUNDARY_FLAG) {
         if (std::islessequal(angle, OPEN_ALTA_HALF_FOLDED_MIN_THRESHOLD) && hall == HALL_FOLDED_THRESHOLD) {
             state = FoldStatus::FOLDED;
-        }else if (std::isgreaterequal(angle, OPEN_ALTA_HALF_FOLDED_MIN_THRESHOLD + ALTA_HALF_FOLDED_BUFFER)&&
+        } else if (std::isgreaterequal(angle, OPEN_ALTA_HALF_FOLDED_MIN_THRESHOLD + ALTA_HALF_FOLDED_BUFFER)&&
            hall == HALL_FOLDED_THRESHOLD) {
            state = FoldStatus::HALF_FOLD;
-        }else if(std::islessequal(angle, ALTA_HALF_FOLDED_MAX_THRESHOLD - ALTA_HALF_FOLDED_BUFFER) &&
+        } else if (std::islessequal(angle, ALTA_HALF_FOLDED_MAX_THRESHOLD - ALTA_HALF_FOLDED_BUFFER) &&
            hall == HALL_THRESHOLD){
-           state = FoldStatus::EXPAND;
-        }else{
+           state = FoldStatus::HALF_FOLD;
+        } else if (std::isgreaterequal(angle, ALTA_HALF_FOLDED_MAX_THRESHOLD)) {
+           state = FoldStatus::EXPAND; 
+        } else {
            state = CurrentState;
            if(state == FoldStatus::UNKNOWN) {
               state = FoldStatus::HALF_FOLD;
@@ -158,9 +160,9 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::getGlobalFoldState (FoldStatu
         return mPrimaryFoldState;
     }
     int globalFoldState = (int)mPrimaryFoldState + (int)mSecondaryFoldState * 10;
-    FoldStatus globalFoldState = static_cast<FoldStatus>(globalFoldState);
-    return globalFoldState;
+    FoldStatus globalFoldStatus = static_cast<FoldStatus>(globalFoldState);
+    return globalFoldStatus;
 }
 
 void SecondaryDisplaySensorFoldStateManager::RegisterApplicationStateObserver() {}
-}
+} // namespace OHOS::Rosen
