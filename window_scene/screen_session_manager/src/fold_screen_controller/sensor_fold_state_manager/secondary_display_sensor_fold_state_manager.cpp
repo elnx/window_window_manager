@@ -90,8 +90,8 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(std::vector<
     FoldStatus nextStatePrimary = GetNextFoldStateHalf(angleBC, hallBC, mNextStateBC);
     mNextStateBC = nextStatePrimary;
 
-    state = getGlobalFoldState(nextStatePrimary, nextStateSecondary);
-    TLOGI(WmsLogTag::DMS, "getNextFoldState %{public}d.", static_cast<int>(state));
+    state = GetGlobalFoldState(nextStatePrimary, nextStateSecondary);
+    TLOGI(WmsLogTag::DMS, "State: %{public}d.", static_cast<int>(state));
     return state;
 }
 
@@ -152,7 +152,7 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldStateHalf(float an
     return state;
 }
 
-FoldStatus SecondaryDisplaySensorFoldStateManager::getGlobalFoldState (FoldStatus mPrimaryFoldState,
+FoldStatus SecondaryDisplaySensorFoldStateManager::GetGlobalFoldState (FoldStatus mPrimaryFoldState,
     FoldStatus mSecondaryFoldState)
 {
     FoldStatus defaultState = FoldStatus::FOLDED;
