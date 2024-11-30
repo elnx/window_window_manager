@@ -1010,27 +1010,27 @@ HWTEST_F(WindowImplTest3, CreateWindowImpl, Function | SmallTest | Level3)
     option1->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option1->SetWindowType(WindowType::WINDOW_TYPE_BOOT_ANIMATION);
     option1->SetWindowRect({ 1, 1, 1, 1 });
-    sptr<WindowImpl> window1 = sptr<WindowImpl>::MakeSptr(option1)
+    sptr<WindowImpl> window1 = sptr<WindowImpl>::MakeSptr(option1);
     sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
     option2->SetWindowName("CreateSurfaceNode2");
     option2->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option2->SetWindowType(WindowType::WINDOW_TYPE_POINTER);
     option2->SetWindowRect({ 1, 1, 1, 1 });
-    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2)
+    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2);
 
     sptr<WindowOption> option3 = sptr<WindowOption>::MakeSptr();
     option3->SetWindowName("CreateSurfaceNode3");
     option3->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option3->SetWindowType(WindowType::WINDOW_TYPE_FREEZE_DISPLAY);
     option3->SetWindowRect({ 1, 1, 1, 1 });
-    sptr<WindowImpl> window3 = sptr<WindowImpl>::MakeSptr(option3)
+    sptr<WindowImpl> window3 = sptr<WindowImpl>::MakeSptr(option3);
 
     sptr<WindowOption> option4 = sptr<WindowOption>::MakeSptr();
     option4->SetWindowName("CreateSurfaceNode4");
     option4->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     option4->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     option4->SetWindowRect({ 1, 1, 1, 1 });
-    sptr<WindowImpl> window4 = sptr<WindowImpl>::MakeSptr(option4)
+    sptr<WindowImpl> window4 = sptr<WindowImpl>::MakeSptr(option4);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
     ASSERT_EQ(WMError::WM_OK, window1->Destroy());
     ASSERT_EQ(WMError::WM_OK, window2->Destroy());
