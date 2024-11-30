@@ -15,12 +15,12 @@
 
 #include "session/host/include/move_drag_controller.h"
 
+#include <cinttypes>
+
 #include <hitrace_meter.h>
 #include <pointer_event.h>
 #include <transaction/rs_transaction.h>
 #include <ui/rs_surface_node.h>
-
-#include <cinttypes>
 
 #include "display_manager.h"
 #include "input_manager.h"
@@ -291,7 +291,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     int32_t sourceType = pointerEvent->GetSourceType();
     if (!pointerEvent->GetPointerItem(pointerId, pointerItem) ||
         (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
-         (pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT && !GetStartMoveFlag()))) {
+        (pointerEvent->GetButtonId() != MMI::PointerEvent::MOUSE_BUTTON_LEFT && !GetStartMoveFlag()))) {
         WLOGFD("invalid pointerEvent id: %{public}d", persistentId_);
         return false;
     }
@@ -405,7 +405,7 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
 }
 
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-                                            SizeChangeReason reason)
+    SizeChangeReason reason)
 {
     if (reason == SizeChangeReason::DRAG_START) {
         moveDragProperty_.targetRect_ = moveDragProperty_.originalRect_;
@@ -595,7 +595,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     if (display) {
         vpr_ = display->GetVirtualPixelRatio();
     } else {
-        vpr_ = 1.5f;  // 1.5f: default virtual pixel ratio
+        vpr_ = 1.5f; // 1.5f: default virtual pixel ratio
     }
     int outside = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ? HOTZONE_POINTER * vpr_ : HOTZONE_TOUCH * vpr_;
     type_ = SessionHelper::GetAreaType(pointerItem.GetWindowX(), pointerItem.GetWindowY(), sourceType, outside, vpr_,
@@ -868,8 +868,8 @@ bool MoveDragController::IsPointInDragHotZone(int32_t startPointPosX, int32_t st
     Rect rectWithHotzone;
     rectWithHotzone.posX_ = winRect.posX_ - static_cast<int32_t>(HOTZONE_POINTER);
     rectWithHotzone.posY_ = winRect.posY_ - static_cast<int32_t>(HOTZONE_POINTER);
-    rectWithHotzone.width_ = winRect.width_ + HOTZONE_POINTER * 2u;    // double hotZone
-    rectWithHotzone.height_ = winRect.height_ + HOTZONE_POINTER * 2u;  // double hotZone
+    rectWithHotzone.width_ = winRect.width_ + HOTZONE_POINTER * 2u;   // double hotZone
+    rectWithHotzone.height_ = winRect.height_ + HOTZONE_POINTER * 2u; // double hotZone
 
     if (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
         !WindowHelper::IsPointInTargetRectWithBound(startPointPosX, startPointPosY, rectWithHotzone)) {

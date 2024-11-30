@@ -71,7 +71,7 @@ extern const std::unordered_map<WmsLogTag, const char *> DOMAIN_CONTENTS_MAP;
                        __builtin_strrchr(__FILE_NAME__, '/') + 1 : __FILE_NAME__)
 #endif
 
-#define FMT_PREFIX "[%{public}s] %{public}s: "
+#define FMT_PREFIX "[%{public}s] %{public}s(%{public}d): "
 
 #define FMT_PREFIX_NO_FUNC "[%{public}s]: "
 
@@ -83,13 +83,13 @@ extern const std::unordered_map<WmsLogTag, const char *> DOMAIN_CONTENTS_MAP;
     } while (0)
 
 #define TLOGD(tag, fmt, ...) \
-PRINT_TLOG(LOG_DEBUG, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+PRINT_TLOG(LOG_DEBUG, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, __LINE__, ##__VA_ARGS__)
 #define TLOGI(tag, fmt, ...) \
-PRINT_TLOG(LOG_INFO, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+PRINT_TLOG(LOG_INFO, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, __LINE__, ##__VA_ARGS__)
 #define TLOGW(tag, fmt, ...) \
-PRINT_TLOG(LOG_WARN, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+PRINT_TLOG(LOG_WARN, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, __LINE__, ##__VA_ARGS__)
 #define TLOGE(tag, fmt, ...) \
-PRINT_TLOG(LOG_ERROR, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+PRINT_TLOG(LOG_ERROR, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, __LINE__, ##__VA_ARGS__)
 
 /*
  * There is no function name built in TLOGN log micros. Choose suitable log micros when needed.
