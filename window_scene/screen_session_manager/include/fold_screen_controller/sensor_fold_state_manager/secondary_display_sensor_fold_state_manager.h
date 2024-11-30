@@ -21,9 +21,7 @@
 #include "fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.h"
 
 namespace OHOS {
-
 namespace Rosen {
-
 class SecondaryDisplaySensorFoldStateManager : public SensorFoldStateManager {
 public:
     SecondaryDisplaySensorFoldStateManager();
