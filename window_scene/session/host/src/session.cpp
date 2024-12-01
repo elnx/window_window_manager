@@ -50,7 +50,6 @@ constexpr uint32_t MAX_LIFE_CYCLE_TASK_IN_QUEUE = 15;
 constexpr int64_t LIFE_CYCLE_TASK_EXPIRED_TIME_LIMIT = 350;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
 constexpr int64_t STATE_DETECT_DELAYTIME = 3 * 1000;
-constexpr DisplayId DEFAULT_DISPLAY_ID = 0;
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 const std::string SHELL_BUNDLE_NAME = "com.huawei.shell_assistant";
 const std::string SHELL_APP_IDENTIFIER = "5765880207854632823";
@@ -995,7 +994,7 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
 
 void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
     TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
-    TLOGI(WmsLogTag::WMS_LAYOUT, "foldStatus: %{public}d",
+    TLOGI(WmsLogTag::WMS_LAYOUT, "isHalfFolded: %{public}d",
         PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
