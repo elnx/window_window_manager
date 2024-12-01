@@ -65,6 +65,8 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SceneS
 const std::string DLP_INDEX = "ohos.dlp.params.index";
 constexpr const char* APP_CLONE_INDEX = "ohos.extra.param.key.appCloneIndex";
 constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
+constexpr DisplayId DEFAULT_DISPLAY_ID = 0;
+constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -1424,6 +1426,48 @@ void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason r
         newWinRect.ToString().c_str());
 }
 
+bool HasVirtualDisplay() {
+    auto curAllDisplays = DisplayManager::GetInstance().GetAllDisplays();
+    std::string logDisplayIds;
+    bool hasVirtualDisplay = false;
+    for (auto& display : curAllDisplays) {
+        if (display == nullptr) {
+            TLOGI(WmsLogTag::WMS_LAYOUT, "display nullptr");
+            continue;
+        }
+        logDisplayIds += std::to_string(display->GetId()) + ", ";
+        if (display->GetId() == VIRTUAL_DISPLAY_ID) {
+            hasVirtualDisplay = true;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "displayIds: %{public}s", logDisplayIds);
+    return hasVirtualDisplay;
+}
+
+void SceneSession::UpdateSessionRectFromClient(WSRect& rect) {
+    TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_LAYOUT, "foldStatus: %{public}d",
+        PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
+    if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
+        return;
+    }
+    if (!HasVirtualDisplay()) {
+        return;
+    }
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+            PcFoldScreenManager::GetInstance().GetDisplayRects();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
+        [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
+        foldCreaseRect.ToString().c_str());
+    if (rect.posY_ <= defaultDisplayRect.posY_) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
+    } else if(rect.posY_ >= defaultDisplayRect.posY_ + virtualDisplayRect.height_){
+        TLOGI(WmsLogTag::WMS_LAYOUT, "lying C plane");
+        rect.posY_ += defaultDisplayRect.posY_ + virtualDisplayRect.height_;
+    }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
+}
+
 /** @note @window.layout */
 WSError SceneSession::UpdateSessionRect(
     const WSRect& rect, SizeChangeReason reason, bool isGlobal,
@@ -1433,6 +1477,7 @@ WSError SceneSession::UpdateSessionRect(
         GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
         return WSError::WS_DO_NOTHING;
     }
+    UpdateSessionRectFromClient(rect);
     WSRect newRect = rect;
     if (isGlobal && WindowHelper::IsSubWindow(Session::GetWindowType()) &&
         (systemConfig_.IsPhoneWindow() ||

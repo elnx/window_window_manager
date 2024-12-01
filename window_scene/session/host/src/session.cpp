@@ -1023,6 +1023,7 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
             TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage_ is nullptr");
         }
     }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
 }
 
 WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
@@ -1042,7 +1043,7 @@ WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         WSRect updatedRect = rect;
         UpdateClientRectPosYAndDisplayId(updatedRect);
-        sessionStage_->UpdateRect(rect, reason, config);
+        sessionStage_->UpdateRect(updatedRect, reason, config);
         SetClientRect(rect);
         RectCheckProcess();
     } else {
