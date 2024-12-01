@@ -992,6 +992,22 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
     return WSError::WS_OK;
 }
 
+WMError Session::UpdateClientDisplayId(DisplayId updatedDisplayId) {
+    if (updatedDisplayId == lastUpdatedDisplayId) {
+        return WMError::WM_DO_NOTHING;
+    }
+    if (sessionStage_ != nullptr) {
+        TLOGI("window move display %{public}" PRIu64 " from %{public}" PRIu64,
+            updatedDisplayId, lastUpdatedDisplayId);
+        lastUpdatedDisplayId = updatedDisplayId;
+        UpdateDisplayId(updatedDisplayId);
+    } else {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage_ is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    return WMError::WM_OK;
+}
+
 void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
     TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
     TLOGI(WmsLogTag::WMS_LAYOUT, "isHalfFolded: %{public}d",
@@ -1005,23 +1021,14 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
         [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
         foldCreaseRect.ToString().c_str());
     DisplayId updatedDisplayId = GetScreenId();
-    if (rect.posY_ <= defaultDisplayRect.posY_) {
+    if (rect.posY_ <= defaultDisplayRect.height_) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
-    } else if(rect.posY_ >= defaultDisplayRect.posY_ + virtualDisplayRect.height_){
+    } else if(rect.posY_ >= defaultDisplayRect.height_ + virtualDisplayRect.height_){
         TLOGI(WmsLogTag::WMS_LAYOUT, "lying C plane");
         updatedDisplayId = VIRTUAL_DISPLAY_ID;
-        rect.posY_ -= defaultDisplayRect.posY_ + virtualDisplayRect.height_;
+        rect.posY_ -= defaultDisplayRect.height_ + virtualDisplayRect.height_;
     }
-    if (updatedDisplayId != lastUpdatedDisplayId) {
-        if (SessionState_ != nullptr) {
-            TLOGI("window move display %{public}" PRIu64 " from %{public}" PRIu64,
-                updatedDisplayId, lastUpdatedDisplayId);
-            lastUpdatedDisplayId = updatedDisplayId;
-            UpdateDisplayId(updatedDisplayId);
-        } else {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage_ is nullptr");
-        }
-    }
+    UpdateClientDisplayId(updatedDisplayId);
     TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
 }
 

@@ -65,6 +65,7 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SceneS
 const std::string DLP_INDEX = "ohos.dlp.params.index";
 constexpr const char* APP_CLONE_INDEX = "ohos.extra.param.key.appCloneIndex";
 constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
+constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -1431,16 +1432,17 @@ void SceneSession::UpdateSessionRectFromClient(WSRect& rect) {
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
     }
+    //判断rect在哪块屏幕上
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
             PcFoldScreenManager::GetInstance().GetDisplayRects();
     TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
         [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
         foldCreaseRect.ToString().c_str());
-    if (rect.posY_ <= defaultDisplayRect.posY_) {
+    if (rect.posY_ <= defaultDisplayRect.height_) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
-    } else if(rect.posY_ >= defaultDisplayRect.posY_ + virtualDisplayRect.height_){
+    } else if(rect.posY_ >= defaultDisplayRect.height_ + virtualDisplayRect.height_){
         TLOGI(WmsLogTag::WMS_LAYOUT, "lying C plane");
-        rect.posY_ += defaultDisplayRect.posY_ + virtualDisplayRect.height_;
+        rect.posY_ += defaultDisplayRect.height_ + virtualDisplayRect.height_;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
 }
