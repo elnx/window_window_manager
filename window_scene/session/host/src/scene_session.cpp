@@ -1425,25 +1425,22 @@ void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason r
         newWinRect.ToString().c_str());
 }
 
-void SceneSession::UpdateSessionRectFromClient(WSRect& rect) {
+void SceneSession::UpdateSessionRectPosYFromClient(WSRect& rect) {
     TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
     TLOGI(WmsLogTag::WMS_LAYOUT, "isHalfFolded: %{public}d",
         PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
     }
-    //判断rect在哪块屏幕上
+    if (lastUpdatedDisplayId != VIRTUAL_DISPLAY_ID) {
+        return;
+    }
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
             PcFoldScreenManager::GetInstance().GetDisplayRects();
     TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
         [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
         foldCreaseRect.ToString().c_str());
-    if (rect.posY_ <= defaultDisplayRect.height_) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
-    } else if(rect.posY_ >= defaultDisplayRect.height_ + virtualDisplayRect.height_){
-        TLOGI(WmsLogTag::WMS_LAYOUT, "lying C plane");
-        rect.posY_ += defaultDisplayRect.height_ + virtualDisplayRect.height_;
-    }
+    rect.posY_ += defaultDisplayRect.height_ + virtualDisplayRect.height_;
     TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
 }
 

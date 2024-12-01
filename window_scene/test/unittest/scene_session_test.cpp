@@ -1746,15 +1746,15 @@ HWTEST_F(SceneSessionTest, UpdateInputMethodSessionRect, Function | SmallTest | 
 }
 
 /**
- * @tc.name: UpdateSessionRectFromClient
+ * @tc.name: UpdateSessionRectPosYFromClient
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateSessionRectFromClient, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "UpdateSessionRectFromClient";
-    info.bundleName_ = "UpdateSessionRectFromClient";
+    info.abilityName_ = "UpdateSessionRectPosYFromClient";
+    info.bundleName_ = "UpdateSessionRectPosYFromClient";
     sptr<Rosen::ISession> session_;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
@@ -1762,26 +1762,27 @@ HWTEST_F(SceneSessionTest, UpdateSessionRectFromClient, Function | SmallTest | L
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::EXPANDED,
         { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
     WSRect rect = {0, 0, 0, 0};
-    sceneSession->UpdateSessionRectFromClient(rect);
+    sceneSession->UpdateSessionRectPosYFromClient(rect);
     EXPECT_EQ(rect.posY_, 0);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::KEYBOARD,
         { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
     rect = {0, 100, 0, 0};
-    sceneSession->UpdateSessionRectFromClient(rect);
+    sceneSession->UpdateSessionRectPosYFromClient(rect);
     EXPECT_EQ(rect.posY_, 100);
 
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::HALF_FOLDED,
         { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
             PcFoldScreenManager::GetInstance().GetDisplayRects();
-    rect = {0, 1000, 100, 100};
-    session_->UpdateSessionRectFromClient(rect);
+    sceneSession->lastUpdatedDisplayId = 0;
+    rect = {0, 100, 100, 100};
+    sceneSession->UpdateSessionRectPosYFromClient(rect);
     EXPECT_EQ(rect.posY_, 1000);
-    rect = {0, 2000, 100, 100};
+    sceneSession->lastUpdatedDisplayId = 10;
+    rect = {0, 100, 100, 100};
     auto rect2 = rect;
-    session_->UpdateSessionRectFromClient(rect);
-    EXPECT_EQ(rect.posY_, rect2.posY_ - defaultDisplayRect.height_ - virtualDisplayRect.height_);
-
+    sceneSession->UpdateSessionRectPosYFromClient(rect);
+    EXPECT_EQ(rect.posY_, rect2.posY_ + defaultDisplayRect.height_ + virtualDisplayRect.height_);
 }
 
 /**
