@@ -993,7 +993,7 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
     return WSError::WS_OK;
 }
 
-void Session::UpdateSessionRectPosYAndDisplayId(WSRect& rect) {
+void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
     TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
     TLOGI(WmsLogTag::WMS_LAYOUT, "foldStatus: %{public}d",
         PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
@@ -1005,14 +1005,24 @@ void Session::UpdateSessionRectPosYAndDisplayId(WSRect& rect) {
     TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
         [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
         foldCreaseRect.ToString().c_str());
-    int32_t lowerScreenPosY = virtualDisplayRect.posY_ + virtualDisplayRect.height_;
-    if (rect.posY_ < defaultDisplayRect.posY_) {
+    DisplayId updatedDisplayId = GetScreenId();
+    if (rect.posY_ <= defaultDisplayRect.posY_) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
-        return;
+    } else if(rect.posY_ >= defaultDisplayRect.posY_ + virtualDisplayRect.height_){
+        TLOGI(WmsLogTag::WMS_LAYOUT, "lying C plane");
+        updatedDisplayId = VIRTUAL_DISPLAY_ID;
+        rect.posY_ -= defaultDisplayRect.posY_ + virtualDisplayRect.height_;
     }
-    // if (SessionState_ != nullptr) {
-    //     UpdateDisplayId(VIRTUAL_DISPLAY_ID);
-    // }
+    if (updatedDisplayId != lastUpdatedDisplayId) {
+        if (SessionState_ != nullptr) {
+            TLOGI("window move display %{public}" PRIu64 " from %{public}" PRIu64,
+                updatedDisplayId, lastUpdatedDisplayId);
+            lastUpdatedDisplayId = updatedDisplayId;
+            UpdateDisplayId(updatedDisplayId);
+        } else {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage_ is nullptr");
+        }
+    }
 }
 
 WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
@@ -1030,7 +1040,8 @@ WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     if (sessionStage_ != nullptr) {
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
-        UpdateSessionRectPosY(rect);
+        WSRect updatedRect = rect;
+        UpdateClientRectPosYAndDisplayId(updatedRect);
         sessionStage_->UpdateRect(rect, reason, config);
         SetClientRect(rect);
         RectCheckProcess();
