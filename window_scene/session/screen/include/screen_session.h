@@ -228,6 +228,9 @@ public:
     ScreenId groupSmsId_ { SCREEN_ID_INVALID };
     ScreenId lastGroupSmsId_ { SCREEN_ID_INVALID };
     std::atomic<bool> isScreenLocked_ = true;
+    std::atomic<uint32_t> lastPidApiVersion_ = 0;
+    std::atomic<int> lastPid_ = 0;
+    std::mutex clientVersionMutex_;
 
     void Connect();
     void Disconnect();

@@ -26,6 +26,7 @@
 #include "fold_screen_state_internel.h"
 #include <parameters.h>
 #include "sys_cap_util.h"
+#include <ipc_skeleton.h>
 
 namespace OHOS::Rosen {
 namespace {
@@ -262,8 +263,19 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     RRect bounds = property_.GetBounds();
     RRect phyBounds = property_.GetPhyBounds();
     displayInfo->name_ = name_;
-    uint32_t apiVersion = SysCapUtil::GetApiCompatibleVersion();
-    TLOGD(WmsLogTag::DMS, "client: %{public}s,apiVersion: %{public}d", SysCapUtil::GetClientName().c_str(), apiVersion);
+    uint32_t apiVersion = 0;
+    {
+        std::lock_guard<std::mutex> lock(clientVersionMutex_);
+        int currentPid = IPCSkeleton::GetCallingPid();
+        if (currentPid == lastPid_) {
+            apiVersion = lastPidApiVersion_;
+            WLOGI("apiVersion in cache");
+        } else {
+            apiVersion = SysCapUtil::GetApiCompatibleVersion();
+            lastPid_ = currentPid;
+            lastPidApiVersion_ = apiVersion;
+        }
+    }
     if (isBScreenHalf_) {
         displayInfo->SetWidth(bounds.rect_.GetWidth());
         displayInfo->SetHeight(bounds.rect_.GetHeight() / HALF_SCREEN_PARAM);
