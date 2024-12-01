@@ -50,6 +50,8 @@ constexpr uint32_t MAX_LIFE_CYCLE_TASK_IN_QUEUE = 15;
 constexpr int64_t LIFE_CYCLE_TASK_EXPIRED_TIME_LIMIT = 350;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
 constexpr int64_t STATE_DETECT_DELAYTIME = 3 * 1000;
+constexpr DisplayId DEFAULT_DISPLAY_ID = 0;
+constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 const std::string SHELL_BUNDLE_NAME = "com.huawei.shell_assistant";
 const std::string SHELL_APP_IDENTIFIER = "5765880207854632823";
 const std::map<SessionState, bool> ATTACH_MAP = {
@@ -991,6 +993,28 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
     return WSError::WS_OK;
 }
 
+void Session::UpdateSessionRectPosYAndDisplayId(WSRect& rect) {
+    TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_LAYOUT, "foldStatus: %{public}d",
+        PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
+    if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
+        return;
+    }
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+            PcFoldScreenManager::GetInstance().GetDisplayRects();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
+        [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
+        foldCreaseRect.ToString().c_str());
+    int32_t lowerScreenPosY = virtualDisplayRect.posY_ + virtualDisplayRect.height_;
+    if (rect.posY_ < defaultDisplayRect.posY_) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
+        return;
+    }
+    // if (SessionState_ != nullptr) {
+    //     UpdateDisplayId(VIRTUAL_DISPLAY_ID);
+    // }
+}
+
 WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction)
 {
@@ -1006,6 +1030,7 @@ WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,
     if (sessionStage_ != nullptr) {
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
+        UpdateSessionRectPosY(rect);
         sessionStage_->UpdateRect(rect, reason, config);
         SetClientRect(rect);
         RectCheckProcess();

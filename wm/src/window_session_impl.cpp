@@ -56,8 +56,8 @@ namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowSessionImpl"};
 constexpr int32_t FORCE_SPLIT_MODE = 5;
-constexpr DisplayId DEFAULT_DISPLAY_ID = 0;
-constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
+constexpr DisplayId SUPER_FOLD_UPPER_DISPLAY_ID = 0;
+constexpr DisplayId SUPER_FOLD_LOWER_DISPLAY_ID = 999;
 constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
 
 Ace::ContentInfoType GetAceContentInfoType(BackupAndRestoreType type)
@@ -681,14 +681,14 @@ WSError WindowSessionImpl::SetActive(bool active)
     return WSError::WS_OK;
 }
 
-int32_t WindowSessionImpl::UpdateSuperFoldRectPosY(const WSRect& rect)
+int32_t WindowSessionImpl::CalcSuperFoldRectPosY(const WSRect& rect)
 {
     // isSuperFoldDisplayDevice
     if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         return rect.posY_;
     }
     // Non-fold staus
-    property_->SetDisplayId(DEFAULT_DISPLAY_ID);
+    property_->SetDisplayId(SUPER_FOLD_UPPER_DISPLAY_ID);
     auto superFoldStatus = SingletonContainer::Get<DisplayManager>().GetFoldStatus();
     if (superFoldStatus != FoldStatus::HALF_FOLD) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, superFoldStatus: %{public}u", GetPersistentId(),
@@ -696,18 +696,18 @@ int32_t WindowSessionImpl::UpdateSuperFoldRectPosY(const WSRect& rect)
         return rect.posY_;
     }
     auto curAllDisplayIds = SingletonContainer::Get<DisplayManager>().GetAllDisplayIds();
-    auto it = std::find(curAllDisplayIds.begin(), curAllDisplayIds.end(), VIRTUAL_DISPLAY_ID);
+    auto it = std::find(curAllDisplayIds.begin(), curAllDisplayIds.end(), SUPER_FOLD_LOWER_DISPLAY_ID);
     if (it == curAllDisplayIds.end()) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, KEYBOARD Status", GetPersistentId());
         return rect.posY_;
     }
-    // Get CreaseRects, Calculate coordinates, determine which screen the window is located on, and notify.
+    // Get Hopper's CreaseRects, Calculate coordinates, determine which screen the window is located on, and notify.
     auto foldCreaseRegionVec = SingletonContainer::Get<DisplayManager>().GetCurrentFoldCreaseRegion()->GetCreaseRects();
     if (foldCreaseRegionVec.size() != 1) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "GetCurrentFoldCreaseRegion Error, size: %{public}zu", foldCreaseRegionVec.size());
         return rect.posY_;
     }
-    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(DEFAULT_DISPLAY_ID);
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(SUPER_FOLD_UPPER_DISPLAY_ID);
     if (display == nullptr || display->GetDisplayInfo() == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "display is null!");
         return rect.posY_;
@@ -723,7 +723,7 @@ int32_t WindowSessionImpl::UpdateSuperFoldRectPosY(const WSRect& rect)
     if (rect.posY_ < lowerScreenPosY) {
         return rect.posY_;
     }
-    property_->SetDisplayId(VIRTUAL_DISPLAY_ID);
+    property_->SetDisplayId(SUPER_FOLD_LOWER_DISPLAY_ID);
     return rect.posY_ - lowerScreenPosY;
 }
 
@@ -733,7 +733,7 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
 {
     // delete after replace ws_common.h with wm_common.h
     auto wmReason = static_cast<WindowSizeChangeReason>(reason);
-    Rect wmRect = { rect.posX_, UpdateSuperFoldRectPosY(rect), rect.width_, rect.height_ };
+    Rect wmRect = { rect.posX_, CalcSuperFoldRectPosY(rect), rect.width_, rect.height_ };
     auto preRect = GetRect();
     if (preRect.width_ != wmRect.width_ || preRect.height_ != wmRect.height_) {
         windowSizeChanged_ = true;

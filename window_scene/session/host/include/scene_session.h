@@ -538,6 +538,7 @@ public:
     void OnNextVsyncReceivedWhenDrag();
     void RegisterLayoutFullScreenChangeCallback(NotifyLayoutFullScreenChangeFunc&& callback);
     bool SetFrameGravity(Gravity gravity);
+    void UpdateSessionRectPosY(WSRect& rect);
 
     /**
      * Gesture Back
