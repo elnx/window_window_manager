@@ -1426,7 +1426,8 @@ void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason r
         newWinRect.ToString().c_str());
 }
 
-void SceneSession::UpdateSessionRectPosYFromClient(WSRect& rect) {
+void SceneSession::UpdateSessionRectPosYFromClient(WSRect& rect)
+{
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
     }
@@ -1435,8 +1436,9 @@ void SceneSession::UpdateSessionRectPosYFromClient(WSRect& rect) {
     }
     std::string logRect = "last: " + rect.ToString() + ", cur: ";
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
-            PcFoldScreenManager::GetInstance().GetDisplayRects();
-    rect.posY_ += defaultDisplayRect.height_+ foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR;
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    auto upperScreenPosY = defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR;
+    rect.posY_ += upperScreenPosY + foldCreaseRect.height_;
     logRect += rect.ToString();
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, logRect: %{public}s", GetPersistentId(), logRect.c_str());
 }

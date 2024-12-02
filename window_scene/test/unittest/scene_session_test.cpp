@@ -1782,7 +1782,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient, Function | SmallTest
     rect = {0, 100, 100, 100};
     auto rect2 = rect;
     sceneSession->UpdateSessionRectPosYFromClient(rect);
-    EXPECT_EQ(rect.posY_, rect2.posY_ + defaultDisplayRect.height_ + virtualDisplayRect.height_);
+    EXPECT_EQ(rect.posY_, rect2.posY_ + defaultDisplayRect.height_ + foldCreaseRect.height_ / 2);
 }
 
 /**

@@ -993,13 +993,14 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
     return WSError::WS_OK;
 }
 
-WSError Session::UpdateClientDisplayId(DisplayId updatedDisplayId) {
+WSError Session::UpdateClientDisplayId(DisplayId updatedDisplayId)
+{
     if (updatedDisplayId == lastUpdatedDisplayId) {
         return WSError::WS_DO_NOTHING;
     }
     if (sessionStage_ != nullptr) {
-        TLOGI("windowId: %{public}d move display %{public}" PRIu64 " from %{public}" PRIu64,
-            GetPersistentId(), updatedDisplayId, lastUpdatedDisplayId);
+        TLOGI("windowId: %{public}d move display %{public}" PRIu64 " from %{public}" PRIu64, GetPersistentId(),
+            updatedDisplayId, lastUpdatedDisplayId);
         lastUpdatedDisplayId = updatedDisplayId;
         UpdateDisplayId(updatedDisplayId);
     } else {
@@ -1009,21 +1010,22 @@ WSError Session::UpdateClientDisplayId(DisplayId updatedDisplayId) {
     return WSError::WS_OK;
 }
 
-void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
+void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
+{
     TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
     TLOGI(WmsLogTag::WMS_LAYOUT, "isHalfFolded: %{public}d",
-        PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
+          PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
     }
     std::string logRect = "last: " + rect.ToString() + ", cur: ";
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
-            PcFoldScreenManager::GetInstance().GetDisplayRects();
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
     DisplayId updatedDisplayId = GetScreenId();
-    auto lowerScreenPosY = defaultDisplayRect.height_+ foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR
-    if (rect.posY_ >= lowerScreenPosY) {
+    auto upperScreenPosY = defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR;
+    if (rect.posY_ >= upperScreenPosY + foldCreaseRect.height_) {
         updatedDisplayId = VIRTUAL_DISPLAY_ID;
-        rect.posY_ -= lowerScreenPosY;
+        rect.posY_ -= upperScreenPosY + foldCreaseRect.height_;
     }
     UpdateClientDisplayId(updatedDisplayId);
     logRect += rect.ToString();
