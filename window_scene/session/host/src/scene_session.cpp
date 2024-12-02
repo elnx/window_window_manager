@@ -2771,6 +2771,16 @@ bool SceneSession::MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeR
                 TLOGNW(WmsLogTag::WMS_HIERARCHY, "session is nullptr");
                 return;
             }
+            if (!session->IsVisibleForeground()) {
+                TLOGNW(WmsLogTag::WMS_HIERARCHY, "session go background when throw");
+                return;
+            }
+            if (!session->throwSlipFullScreenFlag_.load()) {
+                TLOGNW(WmsLogTag::WMS_HIERARCHY, "session moved when throw");
+                return;
+            }
+            session->OnSessionEvent(SessionEvent::EVENT_MAXIMIZE_WITHOUT_ANIMATION,
+                SessionEventParam {rect.posX_, rect.posY_, rect.width_, rect.height_});
             session->NotifyFullScreenAfterThrowSlip(rect);
         };
     }
