@@ -188,7 +188,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
         return false;
     }
 
-    SizeChangeReason reason = SizeChangeReason::MOVE;
+    SizeChangeReason reason = SizeChangeReason::DRAG_MOVE;
     bool ret = true;
     switch (action) {
         case MMI::PointerEvent::POINTER_ACTION_MOVE: {
