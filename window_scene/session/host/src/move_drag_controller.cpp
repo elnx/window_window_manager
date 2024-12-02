@@ -757,7 +757,7 @@ void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool 
     WLOGFD("first move rect: [%{public}d, %{public}d, %{public}u, %{public}u]", targetRect.posX_, targetRect.posY_,
         targetRect.width_, targetRect.height_);
     moveDragProperty_.targetRect_ = targetRect;
-    ProcessSessionRectChange(SizeChangeReason::MOVE);
+    ProcessSessionRectChange(SizeChangeReason::DRAG_MOVE);
 }
 
 bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
