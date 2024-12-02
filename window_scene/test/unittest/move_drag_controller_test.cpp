@@ -24,7 +24,7 @@
 #include "session/screen/include/screen_session.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "screen_manager.h"
-
+#include "scene_board_judgement.h"
 
 using namespace testing;
 using namespace testing::ext;
