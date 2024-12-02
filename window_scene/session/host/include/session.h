@@ -546,7 +546,7 @@ public:
     void SetClientDragEnable(bool dragEnable);
     std::optional<bool> GetClientDragEnable() const;
     std::shared_ptr<AppExecFwk::EventHandler> GetEventHandler() const;
-    WMError UpdateClientDisplayId(DisplayId updatedDisplayId);
+    WSError UpdateClientDisplayId(DisplayId updatedDisplayId);
     void UpdateClientRectPosYAndDisplayId(WSRect& rect);
 
     /**

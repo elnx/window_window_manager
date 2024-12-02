@@ -66,6 +66,7 @@ const std::string DLP_INDEX = "ohos.dlp.params.index";
 constexpr const char* APP_CLONE_INDEX = "ohos.extra.param.key.appCloneIndex";
 constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
+constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -1426,22 +1427,18 @@ void SceneSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason r
 }
 
 void SceneSession::UpdateSessionRectPosYFromClient(WSRect& rect) {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "input rect: %{public}s", rect.ToString().c_str());
-    TLOGI(WmsLogTag::WMS_LAYOUT, "isHalfFolded: %{public}d",
-        PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()));
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
     }
     if (lastUpdatedDisplayId != VIRTUAL_DISPLAY_ID) {
         return;
     }
+    std::string logRect = "last: " + rect.ToString() + ", cur: ";
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
             PcFoldScreenManager::GetInstance().GetDisplayRects();
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
-        [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
-        foldCreaseRect.ToString().c_str());
-    rect.posY_ += defaultDisplayRect.height_ + virtualDisplayRect.height_;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
+    rect.posY_ += defaultDisplayRect.height_+ foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR;
+    logRect += rect.ToString();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, logRect: %{public}s", GetPersistentId(), logRect.c_str());
 }
 
 /** @note @window.layout */

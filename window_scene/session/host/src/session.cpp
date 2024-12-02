@@ -51,6 +51,7 @@ constexpr int64_t LIFE_CYCLE_TASK_EXPIRED_TIME_LIMIT = 350;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
 constexpr int64_t STATE_DETECT_DELAYTIME = 3 * 1000;
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
+constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
 const std::string SHELL_BUNDLE_NAME = "com.huawei.shell_assistant";
 const std::string SHELL_APP_IDENTIFIER = "5765880207854632823";
 const std::map<SessionState, bool> ATTACH_MAP = {
@@ -992,20 +993,20 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
     return WSError::WS_OK;
 }
 
-WMError Session::UpdateClientDisplayId(DisplayId updatedDisplayId) {
+WSError Session::UpdateClientDisplayId(DisplayId updatedDisplayId) {
     if (updatedDisplayId == lastUpdatedDisplayId) {
-        return WMError::WM_DO_NOTHING;
+        return WSError::WS_DO_NOTHING;
     }
     if (sessionStage_ != nullptr) {
-        TLOGI("window move display %{public}" PRIu64 " from %{public}" PRIu64,
-            updatedDisplayId, lastUpdatedDisplayId);
+        TLOGI("windowId: %{public}d move display %{public}" PRIu64 " from %{public}" PRIu64,
+            GetPersistentId(), updatedDisplayId, lastUpdatedDisplayId);
         lastUpdatedDisplayId = updatedDisplayId;
         UpdateDisplayId(updatedDisplayId);
     } else {
         TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage_ is nullptr");
         return WSError::WS_ERROR_NULLPTR;
     }
-    return WMError::WM_OK;
+    return WSError::WS_OK;
 }
 
 void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
@@ -1015,21 +1016,18 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect) {
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
         return;
     }
+    std::string logRect = "last: " + rect.ToString() + ", cur: ";
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
             PcFoldScreenManager::GetInstance().GetDisplayRects();
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[defaultDisplayRect: %{public}s], [virtualDisplayRect: %{public}s],
-        [foldCreaseRect: %{public}s]", defaultDisplayRect.ToString().c_str(), virtualDisplayRect.ToString().c_str(),
-        foldCreaseRect.ToString().c_str());
     DisplayId updatedDisplayId = GetScreenId();
-    if (rect.posY_ <= defaultDisplayRect.height_) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "lying B plane");
-    } else if(rect.posY_ >= defaultDisplayRect.height_ + virtualDisplayRect.height_){
-        TLOGI(WmsLogTag::WMS_LAYOUT, "lying C plane");
+    auto lowerScreenPosY = defaultDisplayRect.height_+ foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR
+    if (rect.posY_ >= lowerScreenPosY) {
         updatedDisplayId = VIRTUAL_DISPLAY_ID;
-        rect.posY_ -= defaultDisplayRect.height_ + virtualDisplayRect.height_;
+        rect.posY_ -= lowerScreenPosY;
     }
     UpdateClientDisplayId(updatedDisplayId);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "output rect: %{public}s", rect.ToString().c_str());
+    logRect += rect.ToString();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, logRect: %{public}s", GetPersistentId(), logRect.c_str());
 }
 
 WSError Session::UpdateRect(const WSRect& rect, SizeChangeReason reason,

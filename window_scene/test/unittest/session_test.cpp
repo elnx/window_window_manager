@@ -209,19 +209,19 @@ HWTEST_F(WindowSessionTest, UpdateClientDisplayId01, Function | SmallTest | Leve
     session_->sessionStage_ = nullptr;
     session_->lastUpdatedDisplayId = 0;
     DisplayId updatedDisplayId = 0;
-    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WMError::WM_DO_NOTHING);
+    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WSError::WS_DO_NOTHING);
     EXPECT_EQ(updatedDisplayId, session_->lastUpdatedDisplayId);
     updatedDisplayId = 10;
-    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WMError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WSError::WS_ERROR_NULLPTR);
     EXPECT_NE(updatedDisplayId, session_->lastUpdatedDisplayId);
 
     ASSERT_NE(mockSessionStage_, nullptr);
     session_->sessionStage_ = mockSessionStage_;
     updatedDisplayId = 0;
-    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WMError::WM_DO_NOTHING);
+    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WSError::WS_DO_NOTHING);
     EXPECT_EQ(updatedDisplayId, session_->lastUpdatedDisplayId);
     updatedDisplayId = 100;
-    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WMError::WM_OK);
+    EXPECT_EQ(session_->UpdateClientDisplayId(updatedDisplayId), WSError::WS_OK);
     EXPECT_EQ(updatedDisplayId, session_->lastUpdatedDisplayId);
 }
 
