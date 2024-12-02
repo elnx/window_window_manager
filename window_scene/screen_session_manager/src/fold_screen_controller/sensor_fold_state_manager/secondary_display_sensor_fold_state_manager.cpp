@@ -47,31 +47,25 @@ SecondaryDisplaySensorFoldStateManager::SecondaryDisplaySensorFoldStateManager()
 SecondaryDisplaySensorFoldStateManager::~SecondaryDisplaySensorFoldStateManager() {}
 
 void SecondaryDisplaySensorFoldStateManager::HandleAngleChange(std::vector<float> angles, std::vector<uint16_t> halls,
-    sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug)
+    sptr<FoldScreenPolicy> foldScreenPolicy)
 {
-    FoldStatus nextState = GetNextFoldState(angles, halls, isLogDebug);
+    FoldStatus nextState = GetNextFoldState(angles, halls);
     HandleSensorChange(nextState, angles, foldScreenPolicy);
 }
 
 void SecondaryDisplaySensorFoldStateManager::HandleHallChange(std::vector<float> angles, std::vector<uint16_t> halls,
-    sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug)
+    sptr<FoldScreenPolicy> foldScreenPolicy)
 {
-    FoldStatus nextState = GetNextFoldState(angles, halls, isLogDebug);
+    FoldStatus nextState = GetNextFoldState(angles, halls);
     HandleSensorChange(nextState, angles, foldScreenPolicy);
 }
 
 FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(std::vector<float> angles,
-    std::vector<uint16_t> halls, bool isLogDebug)
+    std::vector<uint16_t> halls)
 {
-    if (isLogDebug) {
-        TLOGD(WmsLogTag::DMS, "%{public}s, %{public}s",
-            FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
-            FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
-    } else {
-        TLOGI(WmsLogTag::DMS, "%{public}s, %{public}s",
-            FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
-            FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
-    }
+    TLOGD(WmsLogTag::DMS, "%{public}s, %{public}s",
+        FoldScreenStateInternel::TransVec2Str(angles, "angles").c_str(),
+        FoldScreenStateInternel::TransVec2Str(halls, "halls").c_str());
 
     FoldStatus state = FoldStatus::UNKNOWN;
     if (angles.size() != FOLDING_AXIS_SIZE || halls.size() != FOLDING_AXIS_SIZE) {
