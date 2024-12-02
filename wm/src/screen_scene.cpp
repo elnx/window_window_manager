@@ -170,7 +170,7 @@ void ScreenScene::SetFrameLayoutFinishCallback(std::function<void()>&& callback)
         uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
         frameLayoutFinishCb_ = nullptr;
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "SetFrameLayoutFinishCallback end");
+    TLOGI(WmsLogTag::DMS, "SetFrameLayoutFinishCallback end");
 }
 
 void ScreenScene::SetDisplayDensity(float density)

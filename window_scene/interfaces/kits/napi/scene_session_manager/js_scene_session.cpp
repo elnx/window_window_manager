@@ -233,22 +233,22 @@ static void SetWindowSizeAndPosition(napi_env env, napi_value objValue, const sp
     for (auto item : metadata) {
         if (item.name == "ohos.ability.window.width") {
             if (GetIntValueFromString(item.value, value) == WSError::WS_OK) {
-                TLOGI(WmsLogTag::WMS_LAYOUT, "ohos.ability.window.width = %{public}d", value);
+                TLOGI(WmsLogTag::LPF_PC, "ohos.ability.window.width = %{public}d", value);
                 napi_set_named_property(env, objValue, "windowWidth", CreateJsValue(env, value));
             }
         } else if (item.name == "ohos.ability.window.height") {
             if (GetIntValueFromString(item.value, value) == WSError::WS_OK) {
-                TLOGI(WmsLogTag::WMS_LAYOUT, "ohos.ability.window.height = %{public}d", value);
+                TLOGI(WmsLogTag::LPF_PC, "ohos.ability.window.height = %{public}d", value);
                 napi_set_named_property(env, objValue, "windowHeight", CreateJsValue(env, value));
             }
         } else if (item.name == "ohos.ability.window.left") {
             if (item.value.size() > 0) {
-                TLOGI(WmsLogTag::WMS_LAYOUT, "ohos.ability.window.left = %{public}s", item.value.c_str());
+                TLOGI(WmsLogTag::LPF_PC, "ohos.ability.window.left = %{public}s", item.value.c_str());
                 napi_set_named_property(env, objValue, "windowLeft", CreateJsValue(env, item.value));
             }
         } else if (item.name == "ohos.ability.window.top") {
             if (item.value.size() > 0) {
-                TLOGI(WmsLogTag::WMS_LAYOUT, "ohos.ability.window.top = %{public}s", item.value.c_str());
+                TLOGI(WmsLogTag::LPF_PC, "ohos.ability.window.top = %{public}s", item.value.c_str());
                 napi_set_named_property(env, objValue, "windowTop", CreateJsValue(env, item.value));
             }
         }
@@ -632,7 +632,7 @@ void JsSceneSession::ProcessLayoutFullScreenChangeRegister()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
     auto layoutFullScreenChangeCallback = [weakThis = wptr(this)](bool isLayoutFullScreen) {
@@ -644,7 +644,7 @@ void JsSceneSession::ProcessLayoutFullScreenChangeRegister()
         jsSceneSession->OnLayoutFullScreenChange(isLayoutFullScreen);
     };
     session->RegisterLayoutFullScreenChangeCallback(layoutFullScreenChangeCallback);
-    TLOGI(WmsLogTag::WMS_LAYOUT, "success");
+    TLOGI(WmsLogTag::WMS_LIFE, "success");
 }
 
 void JsSceneSession::OnLayoutFullScreenChange(bool isLayoutFullScreen)
@@ -683,7 +683,7 @@ void JsSceneSession::ProcessDefaultDensityEnabledRegister()
         }
         jsSceneSession->OnDefaultDensityEnabled(isDefaultDensityEnabled);
     });
-    TLOGI(WmsLogTag::WMS_LAYOUT, "success");
+    TLOGI(WmsLogTag::WMS_LIFE, "success");
 }
 
 void JsSceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
@@ -697,7 +697,7 @@ void JsSceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(DEFAULT_DENSITY_ENABLED_CB);
         if (!jsCallBack) {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "OnDefaultDensityEnabled jsCallBack is nullptr");
+            TLOGE(WmsLogTag::WMS_LIFE, "OnDefaultDensityEnabled jsCallBack is nullptr");
             return;
         }
         napi_value paramsObj = CreateJsValue(env, isDefaultDensityEnabled);
@@ -1114,7 +1114,7 @@ void JsSceneSession::ProcessClickModalWindowOutsideRegister()
         }
         jsSceneSession->OnClickModalWindowOutside();
     });
-    TLOGD(WmsLogTag::WMS_LAYOUT, "success");
+    TLOGD(WmsLogTag::WMS_LIFE, "success");
 }
 
 /** @note @window.hierarchy */
@@ -1364,19 +1364,19 @@ void JsSceneSession::RegisterFullScreenWaterfallModeChangeCallback()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, persistent id: %{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "session is nullptr, persistent id: %{public}d", persistentId_);
         return;
     }
     const char* const where = __func__;
     session->RegisterFullScreenWaterfallModeChangeCallback([weakThis = wptr(this), where](bool isWaterfallMode) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession is null", where);
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsSceneSession is null", where);
             return;
         }
         jsSceneSession->OnFullScreenWaterfallModeChange(isWaterfallMode);
     });
-    TLOGD(WmsLogTag::WMS_LAYOUT, "register success, persistent id: %{public}d", persistentId_);
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "register success, persistent id: %{public}d", persistentId_);
 }
 
 void JsSceneSession::ProcessSessionFocusableChangeRegister()
@@ -2121,7 +2121,7 @@ napi_value JsSceneSession::SetIsActivatedAfterScreenLocked(napi_env env, napi_ca
 
 napi_value JsSceneSession::SetFrameGravity(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGD(WmsLogTag::LPF, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetFrameGravity(env, info) : nullptr;
 }
@@ -3013,7 +3013,7 @@ void JsSceneSession::OnRaiseToTopForPointDown()
 
 void JsSceneSession::OnClickModalWindowOutside()
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGI(WmsLogTag::LPF, "[NAPI]");
     const char* const where = __func__;
     auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
@@ -3024,7 +3024,7 @@ void JsSceneSession::OnClickModalWindowOutside()
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(CLICK_MODAL_WINDOW_OUTSIDE_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s [NAPI]jsCallBack is nullptr", where);
+            TLOGNE(WmsLogTag::LPF, "%{public}s [NAPI]jsCallBack is nullptr", where);
             return;
         }
         napi_value argv[] = {};
@@ -3200,13 +3200,13 @@ void JsSceneSession::OnFullScreenWaterfallModeChange(bool isWaterfallMode)
     auto task = [weakThis = wptr(this), persistentId = persistentId_, isWaterfallMode, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession id: %{public}d has been destroyed",
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsSceneSession id: %{public}d has been destroyed",
                 where, persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(FULLSCREEN_WATERFALL_MODE_CHANGE_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsCallBack is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsCallBack is nullptr", where);
             return;
         }
         napi_value jsIsWaterfallMode = CreateJsValue(env, isWaterfallMode);
@@ -4290,7 +4290,7 @@ napi_value JsSceneSession::OnSetScale(napi_env env, napi_callback_info info)
 
 napi_value JsSceneSession::SetWindowLastSafeRect(napi_env env, napi_callback_info info)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGI(WmsLogTag::LPF, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetWindowLastSafeRect(env, info) : nullptr;
 }
@@ -4301,42 +4301,42 @@ napi_value JsSceneSession::OnSetWindowLastSafeRect(napi_env env, napi_callback_i
     napi_value argv[ARG_COUNT_4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARG_COUNT_4) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::LPF, "[NAPI]Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     int32_t left = 0;
     if (!ConvertFromJsValue(env, argv[ARG_INDEX_0], left)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to left");
+        TLOGE(WmsLogTag::LPF, "[NAPI]Failed to convert parameter to left");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     int32_t top = 0;
     if (!ConvertFromJsValue(env, argv[ARG_INDEX_1], top)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to top");
+        TLOGE(WmsLogTag::LPF, "[NAPI]Failed to convert parameter to top");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     int32_t width = 0;
     if (!ConvertFromJsValue(env, argv[ARG_INDEX_2], width)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to width");
+        TLOGE(WmsLogTag::LPF, "[NAPI]Failed to convert parameter to width");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     int32_t height = 0;
     if (!ConvertFromJsValue(env, argv[ARG_INDEX_3], height)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to height");
+        TLOGE(WmsLogTag::LPF, "[NAPI]Failed to convert parameter to height");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::LPF, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
         return NapiGetUndefined(env);
     }
     WSRect lastRect = { left, top, width, height };
@@ -4356,7 +4356,7 @@ napi_value JsSceneSession::OnSetMovable(napi_env env, napi_callback_info info)
     napi_value argv[ARGC_FOUR] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARGC_ONE) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI] Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::LPF, "[NAPI] Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input Parameter is missing or invalid"));
         return NapiGetUndefined(env);
@@ -4364,7 +4364,7 @@ napi_value JsSceneSession::OnSetMovable(napi_env env, napi_callback_info info)
 
     bool movable = true;
     if (!ConvertFromJsValue(env, argv[0], movable)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI] Failed to convert parameter to movable");
+        TLOGE(WmsLogTag::LPF, "[NAPI] Failed to convert parameter to movable");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
@@ -4372,7 +4372,7 @@ napi_value JsSceneSession::OnSetMovable(napi_env env, napi_callback_info info)
 
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI] session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::LPF, "[NAPI] session is nullptr, id:%{public}d", persistentId_);
         return NapiGetUndefined(env);
     }
     session->SetMovable(movable);
@@ -4381,7 +4381,7 @@ napi_value JsSceneSession::OnSetMovable(napi_env env, napi_callback_info info)
 
 napi_value JsSceneSession::SetSplitButtonVisible(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGD(WmsLogTag::LPF, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetSplitButtonVisible(env, info) : nullptr;
 }
@@ -4392,14 +4392,14 @@ napi_value JsSceneSession::OnSetSplitButtonVisible(napi_env env, napi_callback_i
     napi_value argv[ARGC_FOUR] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARGC_ONE) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Argc count is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::LPF, "[NAPI]Argc count is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
                                       "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     bool isVisible = true;
     if (!ConvertFromJsValue(env, argv[0], isVisible)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to bool");
+        TLOGE(WmsLogTag::LPF, "[NAPI]Failed to convert parameter to bool");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
                                       "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
@@ -4407,7 +4407,7 @@ napi_value JsSceneSession::OnSetSplitButtonVisible(napi_env env, napi_callback_i
 
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::LPF, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
         return NapiGetUndefined(env);
     }
     session->SetSplitButtonVisible(isVisible);
@@ -5041,7 +5041,7 @@ napi_value JsSceneSession::OnSetWindowEnableDragBySystem(napi_env env, napi_call
     napi_value argv[ARGC_FOUR] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARGC_ONE) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_SCB, "[NAPI]Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
@@ -5049,13 +5049,13 @@ napi_value JsSceneSession::OnSetWindowEnableDragBySystem(napi_env env, napi_call
 
     bool enableDrag = true;
     if (!ConvertFromJsValue(env, argv[0], enableDrag)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]Failed to convert parameter to bool");
+        TLOGE(WmsLogTag::WMS_SCB, "[NAPI]Failed to convert parameter to bool");
         return NapiGetUndefined(env);
     }
 
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_SCB, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
         return NapiGetUndefined(env);
     }
     session->SetWindowEnableDragBySystem(enableDrag);
