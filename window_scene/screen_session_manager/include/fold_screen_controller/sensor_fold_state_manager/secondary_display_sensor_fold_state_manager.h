@@ -28,13 +28,13 @@ public:
     virtual ~SecondaryDisplaySensorFoldStateManager();
 
     void HandleAngleChange(std::vector<float> angles, std::vector<uint16_t> halls,
-        sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug = true) override;
+        sptr<FoldScreenPolicy> foldScreenPolicy) override;
     void HandleHallChange(std::vector<float> angles, std::vector<uint16_t> halls,
-        sptr<FoldScreenPolicy> foldScreenPolicy, bool isLogDebug = true) override;
+        sptr<FoldScreenPolicy> foldScreenPolicy) override;
     void RegisterApplicationStateObserver() override;
 
 private:
-    FoldStatus GetNextFoldState(std::vector<float> angles, std::vector<uint16_t> halls, bool isLogDebug = true);
+    FoldStatus GetNextFoldState(std::vector<float> angles, std::vector<uint16_t> halls);
     FoldStatus GetNextFoldStateHalf(float angle, int hall, FoldStatus myNextStatus);
     FoldStatus GetGlobalFoldState(FoldStatus, FoldStatus);
     void UpdateSwitchScreenBoundaryForLargeFoldDevice(float, uint16_t);
