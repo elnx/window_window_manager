@@ -1530,6 +1530,12 @@ public:
      */
     virtual void StartMove() {}
     /**
+     * @brief get start move flag.
+     *
+     * @return true means window is moving. Otherwise is not moving.
+     */
+    virtual bool GetStartMoveFlag() { return false; }
+    /**
      * @brief Set flag that need remove window input channel.
      *
      * @param needRemoveWindowInputChannel True means remove input channel, false means not remove.
