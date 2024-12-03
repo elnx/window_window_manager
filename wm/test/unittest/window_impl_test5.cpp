@@ -163,14 +163,16 @@ HWTEST_F(WindowImplTest5, GetSystemAlarmWindowDefaultSize, Function | SmallTest 
     option->SetWindowName("GetSystemAlarmWindowDefaultSize");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
 
-
     Rect defaultRect { 10, 10, 10, 10 };
+    Rect resRect { 0, 0, 0, 0 };
 
     SingletonContainer::GetInstance().destroyed_ = true;
-    window->GetSystemAlarmWindowDefaultSize(defaultRect);
+    resRect = window->GetSystemAlarmWindowDefaultSize(defaultRect);
+    EXPECT_EQ(resRect.posX_, defaultRect.posX_);
 
     SingletonContainer::GetInstance().destroyed_ = false;
-    window->GetSystemAlarmWindowDefaultSize(defaultRect);
+    resRect = window->GetSystemAlarmWindowDefaultSize(defaultRect);
+    EXPECT_NE(resRect.posX_, defaultRect.posX_);
 }
 
 /**
@@ -250,6 +252,7 @@ HWTEST_F(WindowImplTest5, SetDefaultOption01, Function | SmallTest | Level1)
 
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
     window->SetDefaultOption();
+    ASSERT_EQ(window->property_->GetWindowMode(), WindowMode::WINDOW_MODE_FLOATING);
 }
 
 /**
@@ -293,9 +296,11 @@ HWTEST_F(WindowImplTest5, SetDefaultOption02, Function | SmallTest | Level1)
 
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_TOAST);
     window->SetDefaultOption();
+    ASSERT_EQ(window->property_->GetWindowMode(), WindowMode::WINDOW_MODE_FLOATING);
 
     window->property_->SetWindowType(WindowType::APP_WINDOW_BASE);
     window->SetDefaultOption();
+
 }
 
 /**
@@ -312,10 +317,10 @@ HWTEST_F(WindowImplTest5, UpdateActiveStatus, Function | SmallTest | Level1)
 
 
     bool isActive = true;
-    window->UpdateActiveStatus(isActive);
+    EXPECT_EQ(WMError::WM_OK, window->UpdateActiveStatus(isActive));
 
     isActive = false;
-    window->UpdateActiveStatus(isActive);
+    EXPECT_EQ(WMError::WM_OK, window->UpdateActiveStatus(isActive));
 }
 
 /**
@@ -683,7 +688,6 @@ HWTEST_F(WindowImplTest5, PerfLauncherHotAreaIfNeed, Function | SmallTest | Leve
     option->SetWindowName("PerfLauncherHotAreaIfNeed");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
 
-
     std::shared_ptr<MMI::PointerEvent> pointerEvent = std::make_shared<MockMmiPointerEvent>();
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_CANCEL);
     pointerEvent->SetPointerId(0);
@@ -793,6 +797,7 @@ HWTEST_F(WindowImplTest5, ReadyToMoveOrDragWindow, Function | SmallTest | Level1
 
     window->property_->SetMaximizeMode(MaximizeMode::MODE_AVOID_SYSTEM_BAR);
     window->ReadyToMoveOrDragWindow(pointerEvent, item);
+    ASSERT_EQ(window->moveDragProperty_->pointEventStarted_, true);
 }
 
 /**
@@ -1047,6 +1052,7 @@ HWTEST_F(WindowImplTest5, SetCallingWindow, Function | SmallTest | Level1)
 
     window->state_ = WindowState::STATE_INITIAL;
     window->SetCallingWindow(1);
+    EXPECT_EQ(window->GetCallingWindow(), 1);
 }
 
 /**
@@ -1238,10 +1244,9 @@ HWTEST_F(WindowImplTest5, GetOriginalAbilityInfo, Function | SmallTest | Level1)
     option->SetWindowName("GetOriginalAbilityInfo");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
 
-
     std::shared_ptr<AbilityRuntime::Context> context = std::make_shared<AbilityRuntime::AbilityContextImpl>();
     window->context_ = context;
-    window->GetOriginalAbilityInfo();
+    ASSERT_NE(nullptr, window->GetOriginalAbilityInfo());
 }
 
 /**
