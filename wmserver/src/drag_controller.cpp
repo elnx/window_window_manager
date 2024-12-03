@@ -187,8 +187,10 @@ void MoveDragController::SetInputEventConsumer()
 {
     if (!inputListener_ || !inputEventHandler_) {
         WLOGFE("InputListener or inputEventHandler is nullptr");
+        WLOGI("gjb !inputListener_ || !inputEventHandler_");
         return;
     }
+    WLOGI("gjbbb SetInputEventConsumer pid: %{public}u", getpid());
     MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(inputListener_, inputEventHandler_);
 }
 
@@ -208,6 +210,10 @@ bool MoveDragController::Init()
     int ret = HiviewDFX::Watchdog::GetInstance().AddThread(INNER_WM_INPUT_THREAD_NAME, inputEventHandler_);
     if (ret != 0) {
         WLOGFE("Add watchdog thread failed");
+    }
+    WLOGI("gjb MoveDragController::Init()");
+    if (inputEventHandler_ == nullptr) {
+        WLOGI("gjb inputEventHandler_ is nullptr");
     }
     inputListener_ = std::make_shared<DragInputEventListener>(DragInputEventListener());
     SetInputEventConsumer();
