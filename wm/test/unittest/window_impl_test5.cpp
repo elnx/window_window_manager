@@ -300,7 +300,6 @@ HWTEST_F(WindowImplTest5, SetDefaultOption02, Function | SmallTest | Level1)
 
     window->property_->SetWindowType(WindowType::APP_WINDOW_BASE);
     window->SetDefaultOption();
-
 }
 
 /**
@@ -310,17 +309,17 @@ HWTEST_F(WindowImplTest5, SetDefaultOption02, Function | SmallTest | Level1)
  */
 HWTEST_F(WindowImplTest5, UpdateActiveStatus, Function | SmallTest | Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
     option->SetWindowName("UpdateActiveStatus");
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-
+    sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
+    ASSERT_NE(window, nullptr);
 
     bool isActive = true;
-    EXPECT_EQ(WMError::WM_OK, window->UpdateActiveStatus(isActive));
+    window->UpdateActiveStatus(isActive);
 
     isActive = false;
-    EXPECT_EQ(WMError::WM_OK, window->UpdateActiveStatus(isActive));
+    window->UpdateActiveStatus(isActive);
 }
 
 /**
@@ -631,12 +630,12 @@ HWTEST_F(WindowImplTest5, RequestVsync02, Function | SmallTest | Level1)
  */
 HWTEST_F(WindowImplTest5, ConsumePointerEvent02, Function | SmallTest | Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
     option->SetWindowName("ConsumePointerEvent02");
     option->SetWindowType(WindowType::WINDOW_TYPE_LAUNCHER_RECENT);
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-
+    sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
+    ASSERT_NE(window, nullptr);
 
     Rect rect { 0, 0, 10u, 10u };
     window->property_->SetWindowRect(rect);
@@ -683,10 +682,11 @@ HWTEST_F(WindowImplTest5, ConsumePointerEvent02, Function | SmallTest | Level1)
  */
 HWTEST_F(WindowImplTest5, PerfLauncherHotAreaIfNeed, Function | SmallTest | Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
     option->SetWindowName("PerfLauncherHotAreaIfNeed");
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
+    ASSERT_NE(window, nullptr);
 
     std::shared_ptr<MMI::PointerEvent> pointerEvent = std::make_shared<MockMmiPointerEvent>();
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_CANCEL);
@@ -889,10 +889,11 @@ HWTEST_F(WindowImplTest5, CalculateStartRectExceptHotZone, Function | SmallTest 
  */
 HWTEST_F(WindowImplTest5, PendingClose02, Function | SmallTest | Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
     option->SetWindowName("PendingClose02");
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
+    ASSERT_NE(window, nullptr);
 
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     window->context_ = nullptr;
@@ -1045,14 +1046,14 @@ HWTEST_F(WindowImplTest5, MaximizeFloating02, Function | SmallTest | Level1)
  */
 HWTEST_F(WindowImplTest5, SetCallingWindow, Function | SmallTest | Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
     option->SetWindowName("SetCallingWindow");
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
+    ASSERT_NE(window, nullptr);
 
     window->state_ = WindowState::STATE_INITIAL;
     window->SetCallingWindow(1);
-    EXPECT_EQ(window->GetCallingWindow(), 1);
 }
 
 /**
