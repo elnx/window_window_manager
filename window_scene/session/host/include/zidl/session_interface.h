@@ -48,7 +48,6 @@ public:
     // scene session
     virtual WSError OnSessionEvent(SessionEvent event) { return WSError::WS_OK; }
     virtual WSError OnLayoutFullScreenChange(bool isLayoutFullScreen) { return WSError::WS_OK; }
-    virtual WSError GetStartMoveFlag(bool& isMoving) { return WSError::WS_OK; }
 
     /**
      * @brief Callback for processing set default density enabled.
@@ -154,6 +153,7 @@ public:
     {
         return WSError::WS_OK;
     }
+    virtual WSError GetStartMoveFlag(bool& isMoving) { return WSError::WS_OK; }
     virtual WSError ChangeSessionVisibilityWithStatusBar(const sptr<AAFwk::SessionInfo> abilitySessionInfo,
         bool visible) { return WSError::WS_OK; }
     virtual WSError UpdateRectChangeListenerRegistered(bool isRegister)
