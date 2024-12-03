@@ -192,7 +192,7 @@ void JsWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaTy
 
 void JsWindowListener::LifeCycleCallBack(LifeCycleEventType eventType)
 {
-    WLOGI("[NAPI]LifeCycleCallBack, envent type: %{public}u", eventType);
+    TLOGI(WmsLogTag::WMS_LIFE, "[NAPI] event type: %{public}u", eventType);
     auto task = [self = weakRef_, eventType, eng = env_] () {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::LifeCycleCallBack");
         auto thisListener = self.promote();
@@ -464,6 +464,24 @@ void JsWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
         env_, std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 
+void JsWindowListener::OnDisplayIdChanged(DisplayId displayId)
+{
+    TLOGD(WmsLogTag::DEFAULT, "in");
+    auto jsCallback = [self = weakRef_, displayId, env = env_] {
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGNE(WmsLogTag::DEFAULT, "[NAPI]this listener or env is nullptr");
+            return;
+        }
+        HandleScope handleScope(env);
+        napi_value argv[] = { CreateJsValue(env, static_cast<int64_t>(displayId)) };
+        thisListener->CallJsMethod(WINDOW_DISPLAYID_CHANGE_CB.c_str(), argv, ArraySize(argv));
+    };
+    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to send event");
+    }
+}
+
 void JsWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
 {
     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
@@ -486,28 +504,24 @@ void JsWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
 
 void JsWindowListener::OnWindowTitleButtonRectChanged(const TitleButtonRect& titleButtonRect)
 {
-    WLOGFD("[NAPI]OnWindowTitleButtonRectChanged");
-    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
-        [self = weakRef_, titleButtonRect, eng = env_] (napi_env env,
-            NapiAsyncTask& task, int32_t status) {
-            auto thisListener = self.promote();
-            if (thisListener == nullptr || eng == nullptr) {
-                WLOGFE("[NAPI]this listener or eng is nullptr");
-                return;
-            }
-            napi_value titleButtonRectValue = ConvertTitleButtonAreaToJsValue(env, titleButtonRect);
-            if (titleButtonRectValue == nullptr) {
-                return;
-            }
-            napi_value argv[] = { titleButtonRectValue };
-            thisListener->CallJsMethod(WINDOW_TITLE_BUTTON_RECT_CHANGE_CB.c_str(), argv, ArraySize(argv));
+    TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
+    auto jsCallback = [self = weakRef_, titleButtonRect, env = env_, where = __func__] {
+        auto thisListener = self.promote();
+        if (thisListener == nullptr || env == nullptr) {
+            TLOGNE(WmsLogTag::DEFAULT, "%{public}s this listener or env is nullptr", where);
+            return;
         }
-    );
-
-    napi_ref callback = nullptr;
-    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
-    NapiAsyncTask::Schedule("JsWindowListener::OnWindowTitleButtonRectChanged",
-        env_, std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
+        napi_value titleButtonRectValue = ConvertTitleButtonAreaToJsValue(env, titleButtonRect);
+        if (titleButtonRectValue == nullptr) {
+            TLOGNE(WmsLogTag::DEFAULT, "%{public}s titleButtonRectValue is nullptr", where);
+            return;
+        }
+        napi_value argv[] = { titleButtonRectValue };
+        thisListener->CallJsMethod(WINDOW_TITLE_BUTTON_RECT_CHANGE_CB.c_str(), argv, ArraySize(argv));
+    };
+    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to send event");
+    }
 }
 
 void JsWindowListener::OnRectChange(Rect rect, WindowSizeChangeReason reason)
