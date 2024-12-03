@@ -59,6 +59,7 @@
 #include "screen_sensor_plugin.h"
 #include "fold_screen_controller/super_fold_sensor_manager.h"
 #include "fold_screen_controller/super_fold_state_manager.h"
+#include "fold_screen_controller/secondary_fold_sensor_manager.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -324,6 +325,12 @@ void ScreenSessionManager::Init()
         // 多屏设备只要有屏幕亮,GetScreenPower获取的任意一块屏幕状态均是ON
         SetSensorSubscriptionEnabled();
         screenEventTracker_.RecordEvent("Dms subscribed to sensor successfully.");
+    }
+
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        SecondaryFoldSensorManager::GetInstance().RegisterPostureCallback();
+        SecondaryFoldSensorManager::GetInstance().RegisterHallCallback();
+        SetSensorSubscriptionEnabled();
     }
 
     // publish init
@@ -2378,7 +2385,11 @@ void ScreenSessionManager::HandlerSensor(ScreenPowerStatus status, PowerStateCha
             }
 #ifdef SENSOR_ENABLE
             if (g_foldScreenFlag && reason != PowerStateChangeReason::STATE_CHANGE_REASON_DISPLAY_SWITCH) {
-                FoldScreenSensorManager::GetInstance().UnRegisterPostureCallback();
+                if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+                    FoldScreenSensorManager::GetInstance().UnRegisterPostureCallback();
+                } else {
+                    SecondaryFoldSensorManager::GetInstance().UnRegisterPostureCallback();
+                }
             } else {
                 TLOGI(WmsLogTag::DMS, "not fold product, switch screen reason, failed unregister posture.");
             }
@@ -2798,6 +2809,12 @@ void ScreenSessionManager::SetPostureAndHallSensorEnabled()
 #ifdef SENSOR_ENABLE
     if (!g_foldScreenFlag) {
         TLOGI(WmsLogTag::DMS, "current device is not fold phone.");
+        return;
+    }
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        SecondaryFoldSensorManager::GetInstance().RegisterPostureCallback();
+        SecondaryFoldSensorManager::GetInstance().RegisterHallCallback();
+        TLOGI(WmsLogTag::DMS, "successful");
         return;
     }
     FoldScreenSensorManager::GetInstance().RegisterPostureCallback();
@@ -6038,7 +6055,11 @@ void ScreenSessionManager::RegisterApplicationStateObserver()
 {
 #ifdef SENSOR_ENABLE
     std::string identify = IPCSkeleton::ResetCallingIdentity();
-    FoldScreenSensorManager::GetInstance().RegisterApplicationStateObserver();
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        SecondaryFoldSensorManager::GetInstance().RegisterApplicationStateObserver();
+    } else {
+        FoldScreenSensorManager::GetInstance().RegisterApplicationStateObserver();
+    }
     IPCSkeleton::SetCallingIdentity(identify);
 #endif
 }
