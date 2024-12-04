@@ -204,7 +204,7 @@
                 "display_lite.h",
                 "display_manager_lite.h",
                 "../dm/display_property.h",
-                "dm/dm_common.h"
+                "../dm/dm_common.h"
               ],
               "header_base": "//foundation/window/window_manager/interfaces/innerkits/dm_lite"
             }
