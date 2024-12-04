@@ -754,11 +754,11 @@ HWTEST_F(WindowImplTest5, NotifyDragEvent, Function | SmallTest | Level1)
  */
 HWTEST_F(WindowImplTest5, TransferPointerEvent02, Function | SmallTest | Level1)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
+    ASSERT_NE(option, nullptr);
     option->SetWindowName("TransferPointerEvent02");
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-
+    sptr<WindowImpl> window = new (std::nothrow) WindowImpl(option);
+    ASSERT_NE(window, nullptr);
     window->TransferPointerEvent(nullptr);
 
     window->windowSystemConfig_.isStretchable_ = true;
