@@ -67,11 +67,45 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::AxisEvent> axisEvent)
     axisEvent->MarkProcessed();
 }
 
+void InputEventListener::ResetSuperFoldDisplayY(std::shared_ptr<MMI::PointerEvent> pointerEvent) const
+{
+    auto foldCreaseRegion = Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion();
+    if (foldCreaseRegion == nullptr) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "foldCreaseRegion is nullptr");
+        return;
+    }
+    auto creaseRects = foldCreaseRegion->GetCreaseRects();
+    if (creaseRects && creaseRects.empty()) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "creaseRects is empty");
+        return;
+    }
+    auto rect = creaseRects.front();
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId);
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "display is empty");
+        return;
+    }
+    sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "displayInfo is empty");
+        return;
+    }
+    auto offsetY = rect.height_ + displayInfo->GetHeight();
+    if (pointerEvent->GetDisplayY() > offsetY) {
+        pointerEvent->GetDisplayY() -= offsetY;
+        TLOGD(WmsLogTag::WMS_EVENT, "rect.height_: %{public}d, displayHeight: %{public}d", rect.height_, displayInfo->GetHeight());
+    }
+}
+
 void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointerEvent) const
 {
     if (pointerEvent == nullptr) {
         TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "PointerEvent is nullptr");
         return;
+    }
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() &&
+        SingletonContainer::Get<DisplayManager>().GetFoldStatus() == FoldStatus::HALF_FOLD) {
+        ResetSuperFoldDisplayY(pointerEvent);
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "IEL:PointerEvent id:%d action:%d",
         pointerEvent->GetId(), pointerEvent->GetPointerAction());

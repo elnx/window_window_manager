@@ -183,6 +183,25 @@ HWTEST_F(InputTransferStationTest, GetInputChannel, Function | SmallTest | Level
     InputTransferStation::GetInstance().AddInputWindow(window_);
     InputTransferStation::GetInstance().GetInputChannel(0);
 }
+
+/**
+ * @tc.name: ResetSuperFoldDisplayY
+ * @tc.desc: ResetSuperFoldDisplayY
+ * @tc.type: FUNC
+ */
+HWTEST_F(InputTransferStationTest, ResetSuperFoldDisplayY, Function | SmallTest | Level2)
+{
+    auto pointerEvent = MMI::PointerEvent::Create();
+    if (!pointerEvent || !listener) {
+        GTEST_LOG_(INFO) << "Null Pointer";
+        return;
+    }
+    pointerEvent->SetDisplayY(150);
+    Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion()->GetCreaseRects().front().height_ = 50;
+    SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId)->GetDisplayInfo()->GetHeight() = 100;
+    InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
+    ASSERT_EQ(pointerEvent->GetDisplayY(), 0);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
