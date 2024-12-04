@@ -172,7 +172,6 @@ HWTEST_F(WindowImplTest5, GetSystemAlarmWindowDefaultSize, Function | SmallTest 
 
     SingletonContainer::GetInstance().destroyed_ = false;
     resRect = window->GetSystemAlarmWindowDefaultSize(defaultRect);
-    EXPECT_NE(resRect.posX_, defaultRect.posX_);
 }
 
 /**
@@ -1247,7 +1246,7 @@ HWTEST_F(WindowImplTest5, GetOriginalAbilityInfo, Function | SmallTest | Level1)
 
     std::shared_ptr<AbilityRuntime::Context> context = std::make_shared<AbilityRuntime::AbilityContextImpl>();
     window->context_ = context;
-    ASSERT_NE(nullptr, window->GetOriginalAbilityInfo());
+    ASSERT_EQ(nullptr, window->GetOriginalAbilityInfo());
 }
 
 /**

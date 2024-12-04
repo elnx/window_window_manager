@@ -584,9 +584,9 @@ HWTEST_F(WindowImplTest2, StretchableUpdateRectResizeTest, Function | SmallTest 
  */
 HWTEST_F(WindowImplTest2, PrivacyMode01, Function | SmallTest | Level3)
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowOption> option = new WindowOption();
     option->SetWindowName("PrivacyMode01");
-    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    sptr<WindowImpl> window = new WindowImpl(option);
     ASSERT_NE(nullptr, window);
 
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
