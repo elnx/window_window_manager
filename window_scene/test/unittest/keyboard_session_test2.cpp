@@ -690,6 +690,63 @@ HWTEST_F(KeyboardSessionTest2, CloseKeyboardSyncTransaction4, Function | SmallTe
     auto callingSessionId = keyboardSession->property_->GetCallingSessionId();
     ASSERT_EQ(callingSessionId, INVALID_WINDOW_ID);
 }
+
+/**
+ * @tc.name: IsCurrentKeyboardAvoidAreaActive
+ * @tc.desc: test function : IsCurrentKeyboardAvoidAreaActive
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest2, IsCurrentKeyboardAvoidAreaActive, Function | SmallTest | Level1)
+{
+    std::string abilityName = "IsCurrentKeyboardAvoidAreaActive";
+    std::string bundleName = "IsCurrentKeyboardAvoidAreaActive";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
+    ASSERT_NE(keyboardSession, nullptr);
+
+    keyboardSession->systemConfig_.windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+    keyboardSession->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    keyboardSession->SetIsSystemKeyboard(true);
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+
+    keyboardSession->SetIsSystemKeyboard(false);
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+
+    keyboardSession->specificCallback_ = nullptr;
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    keyboardSession->specificCallback_ = specificCallback;
+    ASSERT_NE(keyboardSession->specificCallback_, nullptr);
+    keyboardSession->specificCallback_->onGetAvoidKeyboardSession_ = nullptr;
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+
+    keyboardSession->specificCallback_->onGetAvoidKeyboardSession_ =
+        [] (DisplayId displayId, bool isSystemKeyboard) -> sptr<SceneSession> {
+            return nullptr;
+        };
+    ASSERT_NE(keyboardSession->specificCallback_->onGetAvoidKeyboardSession_, nullptr);
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+
+    sptr<KeyboardSession> otherKeyboardSession = GetKeyboardSession("otherKeyboardSession", "otherKeyboardSession");
+    ASSERT_NE(otherKeyboardSession, nullptr);
+    keyboardSession->specificCallback_->onGetAvoidKeyboardSession_ =
+        [otherKeyboardSession] (DisplayId displayId, bool isSystemKeyboard) -> sptr<SceneSession> {
+            return otherKeyboardSession;
+        };
+    ASSERT_NE(keyboardSession->specificCallback_->onGetAvoidKeyboardSession_, nullptr);
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), false);
+    keyboardSession->state_ = SessionState::STATE_FOREGROUND;
+    keyboardSession->isVisible_ = true;
+    keyboardSession->UpdateKeyboardAvoidArea();
+    WSRect panelRect = {0, 0, 0, 0};
+    keyboardSession->RaiseCallingSession(panelRect, false, nullptr);
+    keyboardSession->RestoreCallingSession(nullptr);
+    keyboardSession->SetIsSystemKeyboard(true);
+    keyboardSession->RestoreCallingSession(nullptr);
+    ASSERT_EQ(keyboardSession->IsCurrentKeyboardAvoidAreaActive(), true);
+}
 }  // namespace
 }  // namespace Rosen
 }  // namespace OHOS

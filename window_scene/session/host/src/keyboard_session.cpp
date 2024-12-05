@@ -170,6 +170,9 @@ void KeyboardSession::UpdateKeyboardAvoidArea()
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground, no need update avoid Area");
         return;
     }
+    if (!IsCurrentKeyboardAvoidAreaActive()) {
+        return;
+    }
     if (specificCallback_ != nullptr && specificCallback_->onUpdateAvoidArea_ != nullptr) {
         if (Session::IsScbCoreEnabled()) {
             dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
@@ -396,6 +399,9 @@ void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect, bool 
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground.");
         return;
     }
+    if (!IsCurrentKeyboardAvoidAreaActive()) {
+        return;
+    }
     sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
     if (callingSession == nullptr) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
@@ -447,6 +453,19 @@ void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect, bool 
 
 void KeyboardSession::RestoreCallingSession(const std::shared_ptr<RSTransaction>& rsTransaction)
 {
+    if (!IsSystemKeyboard()) {
+        sptr<SceneSession> systemAvoidKeyboardSession = GetAvoidKeyboardSession(GetScreenId(), true);
+        if (systemAvoidKeyboardSession) {
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "there is one system bottom keyboard foregound.");
+            return;
+        }
+    } else {
+        sptr<SceneSession> avoidKeyboardSession = GetAvoidKeyboardSession(GetScreenId(), false);
+        if (avoidKeyboardSession) {
+            avoidKeyboardSession->EnableCallingSessionAvoidArea();
+            return;
+        }
+    }
     sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
     if (callingSession == nullptr) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
@@ -494,9 +513,15 @@ void KeyboardSession::UpdateCallingSessionIdAndPosition(uint32_t newCallingSessi
     }
     RestoreCallingSession();
     sessionProperty->SetCallingSessionId(newCallingSessionId);
+    EnableCallingSessionAvoidArea();
+}
+
+void KeyboardSession::EnableCallingSessionAvoidArea()
+{
     WSRect panelRect = { 0, 0, 0, 0 };
     panelRect = (keyboardPanelSession_ == nullptr) ? panelRect : keyboardPanelSession_->GetSessionRect();
     RaiseCallingSession(panelRect, true);
+    UpdateKeyboardAvoidArea();
 }
 
 void KeyboardSession::OpenKeyboardSyncTransaction()

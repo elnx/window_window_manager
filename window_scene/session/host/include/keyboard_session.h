@@ -51,6 +51,7 @@ public:
     void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect, bool isKeyboardShow, bool isRotating) override;
     bool IsVisibleForeground() const override;
     uint32_t GetCallingSessionId() override;
+    void EnableCallingSessionAvoidArea() override;
 
 private:
     sptr<SceneSession> GetSceneSession(uint32_t persistentId);
