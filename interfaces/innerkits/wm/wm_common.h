@@ -802,6 +802,11 @@ struct KeyboardPanelInfo : public Parcelable {
     WindowGravity gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
     bool isShowing_ = false;
 
+    bool operator==(const KeyboardPanelInfo& a) const
+    {
+        return (rect_ == a.rect_ && gravity_ == a.gravity_ && isShowing_ == a.isShowing_);
+    }
+
     bool Marshalling(Parcel& parcel) const
     {
         return parcel.WriteInt32(rect_.posX_) && parcel.WriteInt32(rect_.posY_) &&

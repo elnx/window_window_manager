@@ -60,6 +60,18 @@ SessionGravity KeyboardSession::GetKeyboardGravity() const
     return gravity;
 }
 
+KeyboardPanelInfo KeyboardSession::GetLastKeyboardPanelInfo() const
+{
+    return lastKeyboardPanelInfo_;
+}
+
+void KeyboardSession::SetLastKeyboardPanelInfo(KeyboardPanelInfo keyboardPanelInfo)
+{
+    lastKeyboardPanelInfo_.rect_ = keyboardPanelInfo.rect_;
+    lastKeyboardPanelInfo_.gravity_ = keyboardPanelInfo.gravity_;
+    lastKeyboardPanelInfo_.isShowing_ = keyboardPanelInfo.isShowing_;
+}
+
 WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
 {
     if (property == nullptr) {
@@ -365,6 +377,13 @@ void KeyboardSession::NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboard
     keyboardPanelInfo.gravity_ = static_cast<WindowGravity>(GetKeyboardGravity());
     keyboardPanelInfo.isShowing_ = isKeyboardPanelShow;
 
+    if (keyboardPanelInfo == GetLastKeyboardPanelInfo()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardPanelInfo is same to lastKeyboardPanelInfo, rect: %{public}s, "
+            "gravity: %{public}d, isShowing: %{public}d", keyboardPanelInfo.rect_.ToString().c_str(),
+            keyboardPanelInfo.gravity_, keyboardPanelInfo.isShowing_);
+        return;
+    }
+    SetLastKeyboardPanelInfo(keyboardPanelInfo);
     sessionStage_->NotifyKeyboardPanelInfoChange(keyboardPanelInfo);
 }
 
