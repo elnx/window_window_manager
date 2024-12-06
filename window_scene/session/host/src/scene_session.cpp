@@ -1522,7 +1522,7 @@ WSError SceneSession::UpdateClientRect(const WSRect& rect)
 
 void SceneSession::RegisterRaiseToTopCallback(NotifyRaiseToTopFunc&& callback)
 {
-    auto task = [weakThis = wptr(this), callback = std::move(callback)] {
+    auto task = [weakThis = wptr(this), callback = std::move(callback)] () {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_LIFE, "session is null");
@@ -1536,7 +1536,7 @@ void SceneSession::RegisterRaiseToTopCallback(NotifyRaiseToTopFunc&& callback)
 
 void SceneSession::RegisterRaiseAboveTargetCallback(NotifyRaiseAboveTargetFunc&& callback)
 {
-    auto task = [weakThis = wptr(this), callback = std::move(callback)] {
+    auto task = [weakThis = wptr(this), callback = std::move(callback)] () {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_LIFE, "session is null");
@@ -1550,7 +1550,7 @@ void SceneSession::RegisterRaiseAboveTargetCallback(NotifyRaiseAboveTargetFunc&&
 
 void SceneSession::RegisterSessionTopmostChangeCallback(NotifySessionTopmostChangeFunc&& callback)
 {
-    auto task = [weakThis = wptr(this), callback = std::move(callback)] {
+    auto task = [weakThis = wptr(this), callback = std::move(callback)] () {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_LIFE, "session is null");
@@ -1559,7 +1559,7 @@ void SceneSession::RegisterSessionTopmostChangeCallback(NotifySessionTopmostChan
         session->onSessionTopmostChange_ = std::move(callback);
         return WSError::WS_OK;
     };
-    PostTask(task, "RegisterSesssionTopmostChangeCallback");
+    PostTask(task, "RegisterSessionTopmostChangeCallback");
 }
 
 /** @note @window.hierarchy */
