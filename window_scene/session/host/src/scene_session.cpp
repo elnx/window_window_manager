@@ -1526,7 +1526,7 @@ void SceneSession::RegisterRaiseToTopCallback(NotifyRaiseToTopFunc&& callback)
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_LIFE, "session is null");
-            return WSError::WS_ERROR_DESTORYED_OBJECT;
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         session->onRaiseToTop_ = std::move(callback);
         return WSError::WS_OK;
@@ -1540,7 +1540,7 @@ void SceneSession::RegisterRaiseAboveTargetCallback(NotifyRaiseAboveTargetFunc&&
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_LIFE, "session is null");
-            return WSError::WS_ERROR_DESTORYED_OBJECT;
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         session->onRaiseAboveTarget_ = std::move(callback);
         return WSError::WS_OK;
@@ -1554,7 +1554,7 @@ void SceneSession::RegisterSessionTopmostChangeCallback(NotifySessionTopmostChan
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_LIFE, "session is null");
-            return WSError::WS_ERROR_DESTORYED_OBJECT;
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         session->onSessionTopmostChange_ = std::move(callback);
         return WSError::WS_OK;
