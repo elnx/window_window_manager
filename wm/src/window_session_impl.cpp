@@ -1744,13 +1744,13 @@ void WindowSessionImpl::OnNewWant(const AAFwk::Want& want)
 
 WMError WindowSessionImpl::SetAPPWindowLabel(const std::string& label)
 {
+    TLOGI(WmsLogTag::DEFAULT, "Enter");
     std::shared_ptr<Ace::UIContent> uiContent = GetUIContentSharedPtr();
     if (uiContent == nullptr) {
         WLOGFE("uicontent is empty");
         return WMError::WM_ERROR_NULLPTR;
     }
     uiContent->SetAppWindowTitle(label);
-    WLOGI("Set app window label success, label : %{public}s", label.c_str());
     return WMError::WM_OK;
 }
 
@@ -3583,22 +3583,6 @@ uint32_t WindowSessionImpl::GetBackgroundColor() const
 
 WMError WindowSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
 {
-    return WMError::WM_OK;
-}
-
-WMError WindowSessionImpl::SetWindowGravity(WindowGravity gravity, uint32_t percent)
-{
-    auto sessionGravity = static_cast<SessionGravity>(gravity);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Set window gravity: %{public}u, percent: %{public}u", sessionGravity, percent);
-    if (property_ != nullptr) {
-        property_->SetKeyboardSessionGravity(sessionGravity, percent);
-    }
-
-    auto hostSession = GetHostSession();
-    if (hostSession != nullptr) {
-        return static_cast<WMError>(hostSession->SetKeyboardSessionGravity(
-            static_cast<SessionGravity>(gravity), percent));
-    }
     return WMError::WM_OK;
 }
 

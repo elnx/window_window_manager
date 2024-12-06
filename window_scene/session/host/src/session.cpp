@@ -1174,6 +1174,13 @@ void Session::ResetSessionConnectState()
     SetCallingPid(-1);
 }
 
+void Session::ResetIsActive()
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d, isActive: %{public}u",
+        GetPersistentId(), IsActive());
+    isActive_ = false;
+}
+
 WSError Session::Disconnect(bool isFromClient, const std::string& identityToken)
 {
     auto state = GetSessionState();
@@ -1343,19 +1350,46 @@ void Session::SetChangeSessionVisibilityWithStatusBarEventListener(
     changeSessionVisibilityWithStatusBarFunc_ = func;
 }
 
-void Session::SetPendingSessionActivationEventListener(const NotifyPendingSessionActivationFunc& func)
+void Session::SetPendingSessionActivationEventListener(NotifyPendingSessionActivationFunc&& func)
 {
-    pendingSessionActivationFunc_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->pendingSessionActivationFunc_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
-void Session::SetBackPressedListenser(const NotifyBackPressedFunc& func)
+void Session::SetBackPressedListenser(NotifyBackPressedFunc&& func)
 {
-    backPressedFunc_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->backPressedFunc_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
-void Session::SetTerminateSessionListener(const NotifyTerminateSessionFunc& func)
+void Session::SetTerminateSessionListener(NotifyTerminateSessionFunc&& func)
 {
-    terminateSessionFunc_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->terminateSessionFunc_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
 void Session::RemoveLifeCycleTask(const LifeCycleTaskType& taskType)
@@ -1454,9 +1488,18 @@ WSError Session::TerminateSessionNew(
     return WSError::WS_OK;
 }
 
-void Session::SetTerminateSessionListenerNew(const NotifyTerminateSessionFuncNew& func)
+void Session::SetTerminateSessionListenerNew(NotifyTerminateSessionFuncNew&& func)
 {
-    terminateSessionFuncNew_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->terminateSessionFuncNew_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
 WSError Session::TerminateSessionTotal(const sptr<AAFwk::SessionInfo> abilitySessionInfo, TerminateType terminateType)
@@ -1486,9 +1529,18 @@ WSError Session::TerminateSessionTotal(const sptr<AAFwk::SessionInfo> abilitySes
     return WSError::WS_OK;
 }
 
-void Session::SetTerminateSessionListenerTotal(const NotifyTerminateSessionFuncTotal& func)
+void Session::SetTerminateSessionListenerTotal(NotifyTerminateSessionFuncTotal&& func)
 {
-    terminateSessionFuncTotal_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->terminateSessionFuncTotal_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
 WSError Session::SetSessionLabel(const std::string& label)
@@ -1544,18 +1596,22 @@ WSError Session::Clear(bool needStartCaller)
     return WSError::WS_OK;
 }
 
-void Session::SetSessionExceptionListener(const NotifySessionExceptionFunc& func, bool fromJsScene)
+void Session::SetSessionExceptionListener(NotifySessionExceptionFunc&& func, bool fromJsScene)
 {
-    if (func == nullptr) {
-        WLOGFE("func is nullptr");
-        return;
-    }
-    std::shared_ptr<NotifySessionExceptionFunc> funcSptr = std::make_shared<NotifySessionExceptionFunc>(func);
-    if (fromJsScene) {
-        jsSceneSessionExceptionFunc_ = funcSptr;
-    } else {
-        sessionExceptionFunc_ = funcSptr;
-    }
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where, fromJsScene] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        if (fromJsScene) {
+            session->jsSceneSessionExceptionFunc_ = std::move(func);
+        } else {
+            session->sessionExceptionFunc_ = std::move(func);
+        }
+    };
+    PostTask(task, where);
 }
 
 void Session::SetSessionSnapshotListener(const NotifySessionSnapshotFunc& func)
@@ -1567,9 +1623,18 @@ void Session::SetSessionSnapshotListener(const NotifySessionSnapshotFunc& func)
     notifySessionSnapshotFunc_ = func;
 }
 
-void Session::SetPendingSessionToForegroundListener(const NotifyPendingSessionToForegroundFunc& func)
+void Session::SetPendingSessionToForegroundListener(NotifyPendingSessionToForegroundFunc&& func)
 {
-    pendingSessionToForegroundFunc_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->pendingSessionToForegroundFunc_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
 WSError Session::PendingSessionToForeground()
@@ -1583,9 +1648,18 @@ WSError Session::PendingSessionToForeground()
 }
 
 void Session::SetPendingSessionToBackgroundForDelegatorListener(
-    const NotifyPendingSessionToBackgroundForDelegatorFunc& func)
+    NotifyPendingSessionToBackgroundForDelegatorFunc&& func)
 {
-    pendingSessionToBackgroundForDelegatorFunc_ = func;
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->pendingSessionToBackgroundForDelegatorFunc_ = std::move(func);
+    };
+    PostTask(task, where);
 }
 
 WSError Session::PendingSessionToBackgroundForDelegator(bool shouldBackToCaller)
@@ -2409,11 +2483,6 @@ WSError Session::UpdateWindowMode(WindowMode mode)
         property->SetWindowMode(mode);
         if (mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY) {
             property->SetMaximizeMode(MaximizeMode::MODE_RECOVER);
-            if (mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY) {
-                surfaceNode_->MarkUifirstNode(false);
-            }
-        } else {
-            surfaceNode_->MarkUifirstNode(true);
         }
         UpdateGestureBackEnabled();
         UpdateGravityWhenUpdateWindowMode(mode);
@@ -3342,5 +3411,10 @@ void Session::SetScbCoreEnabled(bool enabled)
 {
     TLOGI(WmsLogTag::WMS_PIPELINE, "%{public}d", enabled);
     isScbCoreEnabled_ = enabled;
+}
+
+std::shared_ptr<AppExecFwk::EventHandler> Session::GetEventHandler() const
+{
+    return handler_;
 }
 } // namespace OHOS::Rosen

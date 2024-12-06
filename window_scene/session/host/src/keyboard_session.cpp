@@ -56,10 +56,9 @@ sptr<SceneSession> KeyboardSession::GetKeyboardPanelSession() const
 SessionGravity KeyboardSession::GetKeyboardGravity() const
 {
     SessionGravity gravity = SessionGravity::SESSION_GRAVITY_DEFAULT;
-    uint32_t percent = 0;
     auto sessionProperty = GetSessionProperty();
     if (sessionProperty) {
-        sessionProperty->GetSessionGravity(gravity, percent);
+        gravity = static_cast<SessionGravity>(sessionProperty->GetKeyboardLayoutParams().gravity_);
     }
     TLOGI(WmsLogTag::WMS_KEYBOARD, "gravity: %{public}d", gravity);
     return gravity;
@@ -217,16 +216,11 @@ void KeyboardSession::OnCallingSessionUpdated()
     TLOGI(WmsLogTag::WMS_KEYBOARD, "callSession Rect: %{public}s", callingSessionRect.ToString().c_str());
 }
 
-WSError KeyboardSession::SetKeyboardSessionGravity(SessionGravity gravity, uint32_t percent)
+WSError KeyboardSession::SetKeyboardSessionGravity(SessionGravity gravity)
 {
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardId: %{public}d, gravity: %{public}d, percent: %{public}d",
-        GetPersistentId(), gravity, percent);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardId: %{public}d, gravity: %{public}d", GetPersistentId(), gravity);
     if (keyboardGravityChangeFunc_) {
         keyboardGravityChangeFunc_(gravity);
-    }
-    auto sessionProperty = GetSessionProperty();
-    if (sessionProperty) {
-        sessionProperty->SetKeyboardSessionGravity(gravity, percent);
     }
     RelayoutKeyBoard();
     if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT) {
@@ -308,7 +302,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         }
         sessionProperty->SetKeyboardLayoutParams(params);
         session->MoveAndResizeKeyboard(params, sessionProperty, false);
-        session->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_), 0);
+        session->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_));
         if (session->adjustKeyboardLayoutFunc_) {
             session->adjustKeyboardLayoutFunc_(params);
         }
@@ -546,10 +540,7 @@ void KeyboardSession::RelayoutKeyBoard()
     }
     uint32_t screenWidth = 0;
     uint32_t screenHeight = 0;
-    SessionGravity gravity = SessionGravity::SESSION_GRAVITY_DEFAULT;
-    uint32_t percent = 0;
-    sessionProperty->GetSessionGravity(gravity, percent);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Gravity: %{public}d, percent: %{public}d", gravity, percent);
+    SessionGravity gravity = GetKeyboardGravity();
     if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT) {
         return;
     }
@@ -561,10 +552,6 @@ void KeyboardSession::RelayoutKeyBoard()
     if (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) {
         requestRect.width_ = screenWidth;
         requestRect.posX_ = 0;
-        if (percent != 0) {
-            // 100: for calc percent.
-            requestRect.height_ = static_cast<uint32_t>(screenHeight) * percent / 100u;
-        }
     }
     requestRect.posY_ = static_cast<int32_t>(screenHeight - requestRect.height_);
     sessionProperty->SetRequestRect(requestRect);
@@ -574,15 +561,21 @@ void KeyboardSession::RelayoutKeyBoard()
 
 void KeyboardSession::OpenKeyboardSyncTransaction()
 {
-    if (isKeyboardSyncTransactionOpen_) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard sync transaction is already open");
-        return;
-    }
-    isKeyboardSyncTransactionOpen_ = true;
-    auto task = []() {
+    auto task = [weakThis = wptr(this)]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        if (session->isKeyboardSyncTransactionOpen_) {
+            TLOGNI(WmsLogTag::WMS_KEYBOARD, "Keyboard sync transaction is already open");
+            return WSError::WS_OK;
+        }
+        TLOGNI(WmsLogTag::WMS_KEYBOARD, "Open keyboard sync");
+        session->isKeyboardSyncTransactionOpen_ = true;
         auto transactionController = RSSyncTransactionController::GetInstance();
         if (transactionController) {
-            transactionController->OpenSyncTransaction();
+            transactionController->OpenSyncTransaction(session->GetEventHandler());
         }
         return WSError::WS_OK;
     };
@@ -592,15 +585,14 @@ void KeyboardSession::OpenKeyboardSyncTransaction()
 void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect,
     bool isKeyboardShow, bool isRotating)
 {
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardPanelRect: %{public}s, isKeyboardShow: %{public}d, isRotating: %{public}d",
-        keyboardPanelRect.ToString().c_str(), isKeyboardShow, isRotating);
     auto task = [weakThis = wptr(this), keyboardPanelRect, isKeyboardShow, isRotating]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-
+        TLOGNI(WmsLogTag::WMS_KEYBOARD, "Close keyboard sync, isKeyboardShow: %{public}d, isRotating: %{public}d",
+            isKeyboardShow, isRotating);
         std::shared_ptr<RSTransaction> rsTransaction = nullptr;
         if (!isRotating && session->isKeyboardSyncTransactionOpen_) {
             rsTransaction = session->GetRSTransaction();
@@ -624,7 +616,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
         session->isKeyboardSyncTransactionOpen_ = false;
         auto transactionController = RSSyncTransactionController::GetInstance();
         if (transactionController) {
-            transactionController->CloseSyncTransaction();
+            transactionController->CloseSyncTransaction(session->GetEventHandler());
         }
         return WSError::WS_OK;
     };

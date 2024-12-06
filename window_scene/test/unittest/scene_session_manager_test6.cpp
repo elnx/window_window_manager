@@ -242,6 +242,29 @@ HWTEST_F(SceneSessionManagerTest6, GetWindowVisibilityChangeInfo03, Function | S
 }
 
 /**
+ * @tc.name: GetWindowVisibilityChangeInfo04
+ * @tc.desc: GetWindowVisibilityChangeInfo04
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, GetWindowVisibilityChangeInfo04, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->lastVisibleData_.clear();
+    std::vector<std::pair<uint64_t, WindowVisibilityState>> currVisibleData;
+    std::vector<std::pair<uint64_t, WindowVisibilityState>> visibilityChangeInfos;
+    ssm_->lastVisibleData_.push_back(std::make_pair(0, WindowVisibilityState::WINDOW_VISIBILITY_STATE_NO_OCCLUSION));
+    currVisibleData.push_back(std::make_pair(0, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION));
+    currVisibleData.push_back(std::make_pair(1, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION));
+    visibilityChangeInfos = ssm_->GetWindowVisibilityChangeInfo(currVisibleData);
+    ASSERT_EQ(visibilityChangeInfos.size(), 1);
+
+    currVisibleData.clear();
+    currVisibleData.push_back(std::make_pair(1, WindowVisibilityState::WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION));
+    visibilityChangeInfos = ssm_->GetWindowVisibilityChangeInfo(currVisibleData);
+    ASSERT_EQ(visibilityChangeInfos.size(), 0);
+}
+
+/**
  * @tc.name: DealwithVisibilityChange01
  * @tc.desc: DealwithVisibilityChange01
  * @tc.type: FUNC
@@ -1519,6 +1542,59 @@ HWTEST_F(SceneSessionManagerTest6, RequestSceneSession, Function | SmallTest | L
 
     sessionInfo.persistentId_ = 0;
     ssm_->RequestSceneSession(sessionInfo, property);
+}
+
+/**
+ * @tc.name: GetSceneSessionBySessionInfo
+ * @tc.desc: GetSceneSessionBySessionInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, GetSceneSessionBySessionInfo, Function | SmallTest | Level3)
+{
+    SessionInfo info1;
+    info1.persistentId_ = 1;
+    info1.isPersistentRecover_ = false;
+    info1.windowType_ = 1000;
+    ASSERT_EQ(ssm_->GetSceneSessionBySessionInfo(info1), nullptr);
+
+    SessionInfo info2;
+    info2.persistentId_ = 1;
+    info2.isPersistentRecover_ = false;
+    info2.windowType_ = 1;
+    info2.bundleName_ = "GetSceneSessionBySessionInfoBundle";
+    info2.abilityName_ = "GetSceneSessionBySessionInfoAbility";
+    info2.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    ASSERT_NE(nullptr, info2.abilityInfo);
+    info2.abilityInfo->launchMode = AppExecFwk::LaunchMode::SINGLETON;
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info2, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->sceneSessionMap_.insert({1, sceneSession});
+    sptr<SceneSession> getSceneSession = ssm_->GetSceneSessionBySessionInfo(info2);
+    ASSERT_EQ(sceneSession, getSceneSession);
+
+    SessionInfo info3;
+    info3.persistentId_ = 2;
+    info3.isPersistentRecover_ = false;
+    info3.windowType_ = 1;
+    info3.bundleName_ = "GetSceneSessionBySessionInfoBundle2";
+    info3.abilityName_ = "GetSceneSessionBySessionInfoAbility2";
+    info3.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
+    info3.abilityInfo->launchMode = AppExecFwk::LaunchMode::SPECIFIED;
+    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info3, nullptr);
+    ASSERT_NE(sceneSession2, nullptr);
+    ssm_->sceneSessionMap_.insert({2, sceneSession2});
+    info3.persistentId_ = 1000;
+    ASSERT_EQ(ssm_->GetSceneSessionBySessionInfo(info3), nullptr);
+
+    SessionInfo info4;
+    info4.persistentId_ = 0;
+    info4.isPersistentRecover_ = false;
+    ASSERT_EQ(ssm_->GetSceneSessionBySessionInfo(info4), nullptr);
+    
+    SessionInfo info5;
+    info5.persistentId_ = 5;
+    info5.isPersistentRecover_ = true;
+    ASSERT_EQ(ssm_->GetSceneSessionBySessionInfo(info5), nullptr);
 }
 
 /**
