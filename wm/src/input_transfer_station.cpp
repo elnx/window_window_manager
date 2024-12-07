@@ -21,7 +21,7 @@
 #include "wm_common_inner.h"
 #include "gtx_input_event_sender.h"
 #include <hitrace_meter.h>
-#include <common/include/fold_screen_state_internel.h>
+#include "common/include/fold_screen_state_internel.h"
 #include "display_manager.h"
 #include "fold_screen_controller/super_fold_state_manager.h"
 #include "singleton_container.h"
