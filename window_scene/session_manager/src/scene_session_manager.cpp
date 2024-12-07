@@ -1455,6 +1455,9 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onUpdateGestureBackEnabled_ = [this](int32_t persistentId) {
         this->UpdateGestureBackEnabled(persistentId);
     };
+    specificCb->onGetAvoidKeyboardSession_ = [this] (DisplayId displayId, bool isSystemKeyboard) {
+        return this->GetAvoidKeyboardSession(displayId, isSystemKeyboard);
+    };
     return specificCb;
 }
 
@@ -1606,6 +1609,26 @@ sptr<SceneSession> SceneSessionManager::RequestKeyboardPanelSession(const std::s
     return RequestSceneSession(panelInfo, nullptr);
 }
 
+sptr<SceneSession> SceneSessionManager::GetAvoidKeyboardSession(DisplayId displayId, bool isSystemKeyboard)
+{
+    if (displayId == DISPLAY_ID_INVALID) {
+        TLOGD(WmsLogTag::WMS_KEYBOARD, "displayId is invalid.");
+        return nullptr;
+    }
+    sptr<SceneSession> avoidKeyboardSession;
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    for (const auto& [_, sceneSession] : sceneSessionMap_) {
+        if (sceneSession && sceneSession->GetScreenId() == displayId &&
+            sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT &&
+            sceneSession->IsSystemKeyboard() == isSystemKeyboard && sceneSession->IsSessionForeground() &&
+            sceneSession->GetKeyboardGravity() == SessionGravity::SESSION_GRAVITY_BOTTOM) {
+            avoidKeyboardSession = sceneSession;
+            break;
+        }
+    }
+    return avoidKeyboardSession;
+}
+
 void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboardSession)
 {
     if (!isKeyboardPanelEnabled_) {
@@ -1632,8 +1655,8 @@ void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboard
     }
 
     // only 2 scenarios of panelSession is nullptr:
-    // 1: neither keyboard panel session or systemkeyboard keyboard panel session is crated.
-    // 2: one panel session has been created already, but it's isSystemKeyboard is not match with keyboardSesion's
+    // 1: neither keyboard panel session or systemkeyboard keyboard panel session is created.
+    // 2: a panel session has already been created, but it's isSystemKeyboard property is not match with keyboardSesion's
     if (panelSession == nullptr) {
         if (panelVec.size() >= 2) { // 2 is max number of keyboard panel, one input method and one system keyboard
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Error size of keyboardPanel, size: %{public}zu", panelVec.size());
@@ -2895,12 +2918,12 @@ bool SceneSessionManager::CheckSystemWindowPermission(const sptr<WindowSessionPr
     }
 
     if ((type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) && property->IsSystemKeyboard()) {
-        // system keyboard window can be create by virtual keyboard service only
+        // system keyboard window can only be created by virtual keyboard service 
         if (SessionPermission::IsStartedBySystemKeyboard()) {
             TLOGD(WmsLogTag::WMS_KEYBOARD, "create system keyboard, permission check sucess.");
             return true;
         }
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "create system keyboard, permission cehck failed.");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "create system keyboard, permission check failed.");
         return false;
     }
 

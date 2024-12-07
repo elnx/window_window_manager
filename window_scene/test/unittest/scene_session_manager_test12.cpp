@@ -326,10 +326,49 @@ HWTEST_F(SceneSessionManagerTest12, CheckSystemWindowPermission02, Function | Sm
     ASSERT_EQ(true, ssm_->CheckSystemWindowPermission(property));
 
     property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
-    ASSERT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+    ASSERT_EQ(false, ssm_->CheckSystemWindowPermission(property));
 
     property->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     ASSERT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+}
+
+/**
+ * @tc.name: GetAvoidKeyboardSession
+ * @tc.desc: test GetAvoidKeyboardSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetAvoidKeyboardSession, Function | SmallTest | Level2)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ASSERT_EQ(ssm_->GetAvoidKeyboardSession(DISPLAY_ID_INVALID, true), nullptr);
+
+    SessionInfo sessionInfo;
+    sessionInfo.abilityName_ = "GetAvoidKeyboardSession";
+    sessionInfo.bundleName_ = "GetAvoidKeyboardSession";
+    sessionInfo.screenId_ = 0; // 0 is displayId
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(sessionInfo, nullptr, nullptr);
+    ASSERT_NE(keyboardSession, nullptr);
+    ssm_->sceneSessionMap_.clear();
+    ssm_->sceneSessionMap_.insert({ keyboardSession->GetPersistentId(), keyboardSession });
+    ASSERT_EQ(ssm_->GetAvoidKeyboardSession(1, true), nullptr); // 1 is displayId
+
+    ASSERT_NE(keyboardSession->property_, nullptr);
+    keyboardSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ASSERT_EQ(ssm_->GetAvoidKeyboardSession(keyboardSession->GetScreenId(), true), nullptr);
+
+    keyboardSession->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    ASSERT_EQ(ssm_->GetAvoidKeyboardSession(keyboardSession->GetScreenId(), true), nullptr);
+
+    keyboardSession->SetIsSystemKeyboard(true);
+    ASSERT_EQ(ssm_->GetAvoidKeyboardSession(keyboardSession->GetScreenId(), true), nullptr);
+
+    keyboardSession->state_ = SessionState::STATE_FOREGROUND;
+    keyboardSession->property_->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_FLOAT;
+    ASSERT_EQ(ssm_->GetAvoidKeyboardSession(keyboardSession->GetScreenId(), true), nullptr);
+
+    keyboardSession->property_->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
+    ASSERT_NE(ssm_->GetAvoidKeyboardSession(keyboardSession->GetScreenId(), true), nullptr);
+    ssm_->sceneSessionMap_.clear();
 }
 }
 } // namespace Rosen

@@ -1830,6 +1830,10 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         TLOGI(WmsLogTag::WMS_IMMS, "Keyboard avoid area need to empty when in floating mode");
         return;
     }
+    if (!IsCurrentKeyboardAvoidAreaActive()) {
+        return;
+    }
+
     auto sessionProperty = GetSessionProperty();
     if (!sessionProperty) {
         TLOGE(WmsLogTag::WMS_IMMS, "Failed to get session property");
@@ -5936,6 +5940,28 @@ bool SceneSession::IsSystemKeyboard() const
         return false;
     }
     return sessionProperty->IsSystemKeyboard();
+}
+
+sptr<SceneSession> SceneSession::GetAvoidKeyboardSession(DisplayId displayId, bool isSystemKeyboard)
+{
+    if (specificCallback_ == nullptr || specificCallback_->onGetAvoidKeyboardSession_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Get avoid keyboard session failed, persistentId: %{public}d",
+            GetPersistentId());
+        return nullptr;
+    }
+    return specificCallback_->onGetAvoidKeyboardSession_(displayId, isSystemKeyboard);
+}
+
+bool SceneSession::IsCurrentKeyboardAvoidAreaActive()
+{
+    if (systemConfig_.IsPcWindow() && !IsSystemKeyboard()) {
+        sptr<SceneSession> avoidKeyboardSession = GetAvoidKeyboardSession(GetScreenId(), true);
+        if (avoidKeyboardSession) {
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "there is one system bottom keyboard session foregound.");
+            return false;
+        }
+    }
+    return true;
 }
 
 void SceneSession::MarkAvoidAreaAsDirty()

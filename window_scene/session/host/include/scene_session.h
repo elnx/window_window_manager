@@ -97,6 +97,7 @@ using GetStatusBarDefaultVisibilityByDisplayIdFunc = std::function<bool(DisplayI
 using NotifySetWindowRectAutoSaveFunc = std::function<void(bool enabled)>;
 using UpdateAppUseControlFunc = std::function<void(ControlAppType type, bool isNeedControl)>;
 using NotifyAvoidAreaChangeCallback = std::function<void(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)>;
+using GetAvoidKeyboardSessionFunc = std::function<sptr<SceneSession>(DisplayId displayId, bool isSystemKeyboard)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -130,6 +131,7 @@ public:
         PiPStateChangeCallback onPiPStateChange_;
         UpdateGestureBackEnabledCallback onUpdateGestureBackEnabled_;
         NotifyAvoidAreaChangeCallback onNotifyAvoidAreaChange_;
+        GetAvoidKeyboardSessionFunc onGetAvoidKeyboardSession_;
     };
 
     // callback for notify SceneBoard
@@ -175,6 +177,7 @@ public:
     virtual void OnKeyboardPanelUpdated() {};
     virtual void OnCallingSessionUpdated() {};
     virtual uint32_t GetCallingSessionId() { return INVALID_SESSION_ID; };
+    virtual void EnableCallingSessionAvoidArea() {};
     bool GetScreenWidthAndHeightFromServer(const sptr<WindowSessionProperty>& sessionProperty,
         uint32_t& screenWidth, uint32_t& screenHeight);
     bool GetScreenWidthAndHeightFromClient(const sptr<WindowSessionProperty>& sessionProperty,
@@ -627,6 +630,10 @@ protected:
     sptr<SceneSession> keyboardPanelSession_ = nullptr;
     sptr<SceneSession> keyboardSession_ = nullptr;
     NotifyKeyboardLayoutAdjustFunc adjustKeyboardLayoutFunc_;
+    sptr<SceneSession> GetAvoidKeyboardSession(DisplayId displayId, bool isSystemKeyboard);
+    // if system keyboard session and keyboard session exists both, system keyboard session avoids first
+    bool IsCurrentKeyboardAvoidAreaActive();
+
 
     /**
      * Window Hierarchy
