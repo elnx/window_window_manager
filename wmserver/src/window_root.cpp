@@ -862,15 +862,29 @@ void WindowRoot::SetBrightness(uint32_t windowId, float brightness)
         WLOGW("Only app window support set brightness");
         return;
     }
-    if (windowId == container->GetActiveWindow()) {
-        if (container->GetDisplayBrightness() != brightness) {
-            WLOGFI("value: %{public}u", container->ToOverrideBrightness(brightness));
-            DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
-                container->ToOverrideBrightness(brightness));
+    if (windowId != container->GetActiveWindow()) {
+        WLOGE("Window is not active with windowId:%{public}d", windowId);
+        return;
+    }
+    if (std::fabs(brightness - UNDEFINED_BRIGHTNESS) <= std::numeric_limits<float>::min()) {
+        if (std::fabs(container->GetDisplayBrightness() - brightness) > std::numeric_limits<float>::min()) {
+            WLOGFI("value: %{public}f to restore brightness", brightness);
+#ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+            DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().RestoreBrightness();
+#endif
             container->SetDisplayBrightness(brightness);
         }
-        container->SetBrightnessWindow(windowId);
+    } else {
+        if (std::fabs(container->GetDisplayBrightness() - brightness) > std::numeric_limits<float>::min()) {
+            WLOGFI("value: %{public}u", container->ToOverrideBrightness(brightness));
+#ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+            DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
+                container->ToOverrideBrightness(brightness));
+#endif
+            container->SetDisplayBrightness(brightness);
+        }
     }
+    container->SetBrightnessWindow(windowId);
 }
 
 void WindowRoot::HandleKeepScreenOn(uint32_t windowId, bool requireLock)
