@@ -3525,7 +3525,7 @@ void JsSceneSession::TerminateSession(const SessionInfo& info)
         napi_value argv[] = {jsSessionInfo};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
         SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(sessionInfo->persistentId_,
-                LifeCycleTaskType::STOP);
+            LifeCycleTaskType::STOP);
     };
     taskScheduler_->PostMainThreadTask(task, "TerminateSession name:" + info.abilityName_);
 }

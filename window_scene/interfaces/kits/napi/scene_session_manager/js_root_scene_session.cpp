@@ -258,7 +258,7 @@ void JsRootSceneSession::PendingSessionActivationInner(std::shared_ptr<SessionIn
         napi_call_function(env_ref, NapiGetUndefined(env_ref),
             jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
         SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(sessionInfo->persistentId_,
-                LifeCycleTaskType::START);
+            LifeCycleTaskType::START);
     };
     taskScheduler_->PostMainThreadTask(task, "PendingSessionActivationInner");
 }
