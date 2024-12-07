@@ -15,6 +15,7 @@
 
 #ifndef OHOS_ROSEN_WINDOW_SCENE_SESSION_H
 #define OHOS_ROSEN_WINDOW_SCENE_SESSION_H
+
 #include <list>
 #include <mutex>
 #include <shared_mutex>
@@ -29,6 +30,7 @@
 #include "session/container/include/zidl/session_stage_interface.h"
 #include "session/host/include/zidl/session_stub.h"
 #include "session/host/include/scene_persistence.h"
+#include "thread_safety_annotations.h"
 #include "vsync_station.h"
 #include "window_visibility_info.h"
 #include "wm_common.h"
@@ -86,8 +88,7 @@ using NotifySystemSessionKeyEventFunc = std::function<bool(std::shared_ptr<MMI::
     bool isPreImeEvent)>;
 using NotifyContextTransparentFunc = std::function<void()>;
 using NotifyFrameLayoutFinishFunc = std::function<void()>;
-using VisibilityChangedDetectFunc = std::function<void(const int32_t pid, const bool isVisible,
-    const bool newIsVisible)>;
+using VisibilityChangedDetectFunc = std::function<void(int32_t pid, bool isVisible, bool newIsVisible)>;
 using AcquireRotateAnimationConfigFunc = std::function<void(RotateAnimationConfig& config)>;
 using RequestVsyncFunc = std::function<void(const std::shared_ptr<VsyncCallback>& callback)>;
 
@@ -653,7 +654,6 @@ protected:
     NotifySystemSessionKeyEventFunc systemSessionKeyEventFunc_;
     NotifyContextTransparentFunc contextTransparentFunc_;
     NotifyFrameLayoutFinishFunc frameLayoutFinishFunc_;
-    VisibilityChangedDetectFunc visibilityChangedDetectFunc_;
 
     /**
      * Window LifeCycle
@@ -667,6 +667,7 @@ protected:
     NotifyTerminateSessionFuncTotal terminateSessionFuncTotal_;
     NotifySessionExceptionFunc sessionExceptionFunc_;
     NotifySessionExceptionFunc jsSceneSessionExceptionFunc_;
+    VisibilityChangedDetectFunc visibilityChangedDetectFunc_;
 
     /**
      * Window Rotate Animation
