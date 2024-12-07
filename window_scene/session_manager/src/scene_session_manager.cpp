@@ -11928,11 +11928,7 @@ WMError SceneSessionManager::GetDisplayIdByWindowId(const std::vector<uint64_t>&
             if (session == nullptr) {
                 continue;
             }
-            sptr<WindowSessionProperty> sessionProperty = session->GetSessionProperty();
-            if (sessionProperty == nullptr) {
-                continue;
-            }
-			DisplayId displayId = sessionProperty->GetDisplayId();
+			DisplayId displayId = session->GetSessionProperty()->GetDisplayId();
             TLOGNI(WmsLogTag::DEFAULT, "windowId:%{public}" PRIu64 ", displayId:%{public}" PRIu64,
                 windowId, displayId);
             windowDisplayIdMap.insert({windowId, displayId});
