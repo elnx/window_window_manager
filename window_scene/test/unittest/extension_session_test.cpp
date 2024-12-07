@@ -912,18 +912,21 @@ HWTEST_F(ExtensionSessionTest, GetStatusBarHeight, Function | SmallTest | Level1
     MockFunction<uint32_t()> mockGetStatusBarHeightFunc;
     extSessionEventCallback_->getStatusBarHeightFunc_ = mockGetStatusBarHeightFunc.AsStdFunction();
     extensionSession_->RegisterExtensionSessionEventCallback(extSessionEventCallback_);
-    EXPECT_CALL(mockGetStatusBarHeightFunc, Call()).Times(1);
-    extensionSession_->GetStatusBarHeight();
+    EXPECT_CALL(mockGetStatusBarHeightFunc, Call()).Times(1).WillOnce(Return(1));
+    auto ret = extensionSession_->GetStatusBarHeight();
+    ASSERT_EQ(ret, 1);
 
     extSessionEventCallback_->getStatusBarHeightFunc_ = nullptr;
     extensionSession_->RegisterExtensionSessionEventCallback(extSessionEventCallback_);
     EXPECT_CALL(mockGetStatusBarHeightFunc, Call()).Times(0);
-    extensionSession_->GetStatusBarHeight();
+    ret = extensionSession_->GetStatusBarHeight();
+    ASSERT_EQ(ret, 0);
 
     extSessionEventCallback_ = nullptr;
     extensionSession_->RegisterExtensionSessionEventCallback(extSessionEventCallback_);
     EXPECT_CALL(mockGetStatusBarHeightFunc, Call()).Times(0);
-    extensionSession_->GetStatusBarHeight();
+    ret = extensionSession_->GetStatusBarHeight();
+    ASSERT_EQ(ret, 0);
 }
 }
 }
