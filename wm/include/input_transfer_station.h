@@ -53,6 +53,8 @@ private:
     }
     sptr<WindowInputChannel> GetInputChannel(uint32_t windowId);
 
+    void ResetSuperFoldDisplayY(std::shared_ptr<MMI::PointerEvent> pointerEvent) const
+
     std::mutex mtx_;
     bool destroyed_ { false };
     std::unordered_map<uint32_t, sptr<WindowInputChannel>> windowInputChannels_;

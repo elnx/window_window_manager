@@ -19,6 +19,7 @@
 #include "window_impl.h"
 #include "mock_window_adapter.h"
 #include "singleton_mocker.h"
+#include "display_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -196,11 +197,13 @@ HWTEST_F(InputTransferStationTest, ResetSuperFoldDisplayY, Function | SmallTest 
         GTEST_LOG_(INFO) << "Null Pointer";
         return;
     }
-    pointerEvent->SetDisplayY(150);
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerItem.SetDisplayY(150);
+    pointerEvent->AddPointerItem(pointerItem);
     Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion()->GetCreaseRects().front().height_ = 50;
-    SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId)->GetDisplayInfo()->GetHeight() = 100;
+    Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion()->GetCreaseRects().front().posY_ = 100;
     InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
-    ASSERT_EQ(pointerEvent->GetDisplayY(), 0);
+    ASSERT_EQ(pointerItem.GetDisplayY(), 0);
 }
 }
 } // namespace Rosen
