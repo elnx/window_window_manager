@@ -866,10 +866,9 @@ HWTEST_F(SceneSessionTest4, UpdateVisibilityInner01, Function | SmallTest | Leve
     ASSERT_EQ(false, sceneSession->UpdateVisibilityInner(false));
 
     sceneSession->SetSessionProperty(nullptr);
-    VisibilityChangedDetectFunc func = [sceneSession](int32_t pid, bool isVisible, bool newIsVisible) {
+    sceneSession->SetVisibilityChangedDetectFunc([sceneSession](int32_t pid, bool isVisible, bool newIsVisible) {
         return;
-    };
-    sceneSession->SetVisibilityChangedDetectFunc(func);
+    });
 
     UpdatePrivateStateAndNotifyFunc func1 = [sceneSession](int32_t persistentId) {
         return;
