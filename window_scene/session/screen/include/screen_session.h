@@ -88,7 +88,8 @@ enum class ScreenSessionReason : int32_t {
 class ScreenSession : public RefBase {
 public:
     ScreenSession() = default;
-    ScreenSession(const ScreenSessionConfig& config, ScreenSessionReason reason);
+    ScreenSession(const ScreenSessionConfig& config, ScreenSessionReason reason,
+        bool isNeedCreateDisplayNode=true);
     ScreenSession(ScreenId screenId, ScreenId rsId, const std::string& name,
         const ScreenProperty& property, const std::shared_ptr<RSDisplayNode>& displayNode);
     ScreenSession(ScreenId screenId, const ScreenProperty& property, ScreenId defaultScreenId);

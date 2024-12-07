@@ -41,7 +41,8 @@ const int32_t NO_EXIT_UID_VERSION = -1;
 ScreenCache g_uidVersionMap(MAP_SIZE, NO_EXIT_UID_VERSION);
 }
 
-ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionReason reason)
+ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionReason reason,
+    bool isNeedCreateDisplayNode)
     : name_(config.name), screenId_(config.screenId), rsId_(config.rsId), defaultScreenId_(config.defaultScreenId),
     property_(config.property), displayNode_(config.displayNode)
 {
@@ -52,7 +53,6 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
         "[DPNODE]Config name: %{public}s, defaultId: %{public}" PRIu64", mirrorNodeId: %{public}" PRIu64"",
         name_.c_str(), defaultScreenId_, config.mirrorNodeId);
     Rosen::RSDisplayNodeConfig rsConfig;
-    bool isNeedCreateDisplayNode = true;
     switch (reason) {
         case ScreenSessionReason::CREATE_SESSION_FOR_CLIENT: {
             TLOGI(WmsLogTag::DMS, "create screen session for client. noting to do.");
@@ -75,7 +75,6 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
             break;
         }
         case ScreenSessionReason::CREATE_SESSION_WITHOUT_DISPLAY_NODE: {
-            TLOGI(WmsLogTag::DMS, "screen session no need create displayNode.");
             isNeedCreateDisplayNode = false;
             break;
         }
@@ -86,6 +85,8 @@ ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionRea
     }
     if (isNeedCreateDisplayNode) {
         CreateDisplayNode(rsConfig);
+    } else {
+        TLOGI(WmsLogTag::DMS, "screen session no need create displayNode.");
     }
 }
 
