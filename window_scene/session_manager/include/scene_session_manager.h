@@ -39,6 +39,7 @@
 #include "scb_session_handler.h"
 #include "session/host/include/root_scene_session.h"
 #include "session/host/include/keyboard_session.h"
+#include "session/host/include/session.h"
 #include "session_manager/include/zidl/scene_session_manager_stub.h"
 #include "wm_single_instance.h"
 #include "window_scene_config.h"
@@ -548,6 +549,7 @@ public:
     WMError GetAllMainWindowInfos(std::vector<MainWindowInfo>& infos) const;
     WMError ClearMainSessions(const std::vector<int32_t>& persistentIds, std::vector<int32_t>& clearFailedIds);
     WMError TerminateSessionByPersistentId(int32_t persistentId);
+    void RemoveLifeCycleTaskByPersistentId(const int32_t persistentId, const LifeCycleTaskType taskType);
 
 protected:
     SceneSessionManager();
