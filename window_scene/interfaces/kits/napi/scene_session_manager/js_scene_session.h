@@ -81,6 +81,7 @@ enum class ListenerFuncType : uint32_t {
     TITLE_DOCK_HOVER_SHOW_CB,
     SET_WINDOW_RECT_AUTO_SAVE_CB,
     UPDATE_APP_USE_CONTROL_CB,
+    WATCH_GESTURE_CONSUME_RESULT_CB,
 };
 
 class SceneSession;
@@ -291,6 +292,7 @@ private:
     void ProcessRegisterCallback(ListenerFuncType listenerFuncType);
     void ProcessSetWindowRectAutoSaveRegister();
     void RegisterUpdateAppUseControlCallback();
+    void ProcessWatchGestureConsumeResultRegister();
     
     void ChangeSessionVisibilityWithStatusBar(SessionInfo& info, bool visible);
     void ChangeSessionVisibilityWithStatusBarInner(std::shared_ptr<SessionInfo> sessionInfo, bool visible);
@@ -339,6 +341,7 @@ private:
     void NotifyPrivacyModeChange(bool isPrivacyMode);
     void OnSetWindowRectAutoSave(bool enabled);
     void OnUpdateAppUseControl(ControlAppType type, bool isNeedControl);
+    void OnWatchGestureConsumeResult(bool isConsumed);
 
     static void Finalizer(napi_env env, void* data, void* hint);
 

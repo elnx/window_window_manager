@@ -79,6 +79,7 @@ const std::string PRIVACY_MODE_CHANGE_CB = "privacyModeChange";
 const std::string SESSION_MAIN_WINDOW_TOP_MOST_CHANGE_CB = "sessionMainWindowTopmostChange";
 const std::string SET_WINDOW_RECT_AUTO_SAVE_CB = "setWindowRectAutoSave";
 const std::string UPDATE_APP_USE_CONTROL_CB = "updateAppUseControl";
+const std::string WATCH_GESTURE_CONSUME_RESULT_CB = "watchGestureConsumeResult";
 constexpr int ARG_COUNT_3 = 3;
 constexpr int ARG_COUNT_4 = 4;
 constexpr int ARG_INDEX_0 = 0;
@@ -143,6 +144,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {SESSION_MAIN_WINDOW_TOP_MOST_CHANGE_CB, ListenerFuncType::SESSION_MAIN_WINDOW_TOP_MOST_CHANGE_CB},
     {SET_WINDOW_RECT_AUTO_SAVE_CB,          ListenerFuncType::SET_WINDOW_RECT_AUTO_SAVE_CB},
     {UPDATE_APP_USE_CONTROL_CB,             ListenerFuncType::UPDATE_APP_USE_CONTROL_CB},
+    {WATCH_GESTURE_CONSUME_RESULT_CB,       ListenerFuncType::WATCH_GESTURE_CONSUME_RESULT_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -2369,6 +2371,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_APP_USE_CONTROL_CB):
             RegisterUpdateAppUseControlCallback();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::WATCH_GESTURE_CONSUME_RESULT_CB):
+            ProcessWatchGestureConsumeResultRegister();
             break;
         default:
             break;
@@ -5372,5 +5377,45 @@ napi_value JsSceneSession::OnSaveSnapshotSync(napi_env env, napi_callback_info i
     }
     session->SaveSnapshot(false);
     return NapiGetUndefined(env);
+}
+
+void JsSceneSession::ProcessWatchGestureConsumeResultRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    session->RegisterWatchGestureConsumeResultCallback([weakThis = wptr(this)](bool isConsumed) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "%{pubilc}s: jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnWatchGestureConsumeResult(isConsumed);
+    });
+    TLOGI(WmsLogTag::WMS_EVENT, "success");
+}
+
+void JsSceneSession::OnWatchGestureConsumeResult(bool isConsumed)
+{
+    TLOGD(WmsLogTag::WMS_EVENT, "isConsumed:%{public}d", static_cast<int32_t>(isConsumed));
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, isConsumed = isConsumed, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "jsSceneSession id:%{public}d has been destroyed",
+                persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(WATCH_GESTURE_CONSUME_RESULT_CB);
+        if (jsCallBack == nullptr) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value jsSessionConsumeObj = CreateJsValue(env, isConsumed);
+        napi_value argv[] = {jsSessionConsumeObj };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, "OnWatchGestureConsumeResult:" + std::to_string(isConsumed));
 }
 } // namespace OHOS::Rosen

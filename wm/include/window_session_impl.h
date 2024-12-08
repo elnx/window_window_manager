@@ -315,6 +315,11 @@ public:
      */
     WSError NotifyDisplayIdChange(DisplayId displayId);
 
+    /**
+     * Window Input Event
+     */
+    WMError NotifyWatchGestureConsumeResult(bool isConsumed);
+
 protected:
     WMError Connect();
     bool IsWindowSessionInvalid() const;
@@ -445,6 +450,12 @@ protected:
      * Window Immersive
      */
     uint32_t GetStatusBarHeight() override;
+
+    /*
+     * Window Input Event
+     */
+    bool GetWatchGestureConsumeResult();
+    void SetWatchGestureConsumeResult(bool isWatchGestureConsumeResult);
 
 private:
     //Trans between colorGamut and colorSpace
@@ -601,6 +612,11 @@ private:
      * Multi Window
      */
     bool isSplitButtonVisible_ = true;
+
+    /**
+     * Window Input Event
+     */
+    bool isWatchGestureConsumed_ = false;
 };
 } // namespace Rosen
 } // namespace OHOS
