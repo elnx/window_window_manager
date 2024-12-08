@@ -3494,6 +3494,20 @@ WSError WindowSessionImpl::NotifyDisplayIdChange(DisplayId displayId)
     return WSError::WS_OK;
 }
 
+WMError WindowSessionImpl::NotifyWatchGestureConsumeResult(bool isConsumed)
+{
+    TLOGD(WmsLogTag::WMS_EVENT, "wid=%{public}d, isConsumed=%{public}d",
+        GetPersistentId(), static_cast<int32_t>(isConsumed));
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_EVENT, "windowSession is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    hostSession->OnWatchGestureConsumeResult(isConsumed);
+    return WMError::WM_OK;
+}
+
 WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)
 {
     TLOGD(WmsLogTag::DEFAULT, "window: name=%{public}s, id=%{public}u, isVisible=%{public}d",
@@ -3635,6 +3649,13 @@ void WindowSessionImpl::DispatchKeyEventCallback(const std::shared_ptr<MMI::KeyE
             keyAction == MMI::KeyEvent::KEY_ACTION_DOWN && !escKeyEventTriggered_) {
             WLOGI("recover from fullscreen cause KEYCODE_ESCAPE");
             Recover();
+        }
+        if ((keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_TAB ||
+             keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ENTER) && !GetWatchGestureConsumeResult()) {
+            TLOGI(WmsLogTag::WMS_EVENT, "NotifyWatchGestureConsumeResult isConsumed:%{public}d",
+                static_cast<int32_t>(isConsumed));
+            NotifyWatchGestureConsumeResult(isConsumed);
+            SetWatchGestureConsumeResult(false);
         }
         if (!isConsumed) {
             keyEvent->MarkProcessed();
@@ -4068,6 +4089,15 @@ uint32_t WindowSessionImpl::GetStatusBarHeight()
     height = static_cast<uint32_t>(hostSession->GetStatusBarHeight());
     TLOGI(WmsLogTag::WMS_IMMS, "StatusBarVectorHeight is %{public}u", height);
     return height;
+}
+
+bool WindowSessionImpl::GetWatchGestureConsumeResult()
+{
+    return isWatchGestureConsumed_;
+}
+void WindowSessionImpl::SetWatchGestureConsumeResult(bool isWatchGestureConsumeResult)
+{
+    isWatchGestureConsumed_ = isWatchGestureConsumeResult;
 }
 
 /** @note @window.layout */

@@ -309,6 +309,14 @@ public:
      *  Gesture Back
      */
     virtual WMError SetGestureBackEnabled(bool isEnabled) { return WMError::WM_OK; }
+
+    /**
+     * @brief Callback for Notify watch of gesture consumption results.
+     *
+     * @param isConsumed gesture consumption results.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnWatchGestureConsumeResult(bool isConsumed) { return WSError::WS_OK; }
 };
 } // namespace OHOS::Rosen
 

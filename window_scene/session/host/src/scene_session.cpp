@@ -941,6 +941,37 @@ void SceneSession::RegisterTouchOutsideCallback(NotifyTouchOutsideFunc&& callbac
     }, __func__);
 }
 
+void SceneSession::RegisterWatchGestureConsumeResultCallback(NotifyWatchGestureConsumeResultFunc&& callback)
+{
+    PostTask([weakThis = wptr(this), callback = std::move(callback)] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "session is null");
+            return;
+        }
+        session->onTouchOutside_ = std::move(callback);
+    }, __func__);
+}
+
+WSError SceneSession::OnWatchGestureConsumeResult(bool isConsumed)
+{
+    auto task = [weakThis = wptr(this), isConsumed]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_EVENT, "session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        TLOGD(WmsLogTag::WMS_EVENT, "OnWatchGestureConsumeResult isConsumed%{public}d id: %{public}d",
+            static_cast<int32_t>(isConsumed), session->GetPersistentId());
+        if (session->onWatchGestureConsumeResult_) {
+            session->onWatchGestureConsumeResult_(isConsumed);
+        }
+        return WSError::WS_OK;
+    };
+    PostSyncTask(task, "OnWatchGestureConsumeResult");
+    return WSError::WS_OK;
+}
+
 WSError SceneSession::SetGlobalMaximizeMode(MaximizeMode mode)
 {
     auto task = [weakThis = wptr(this), mode]() {
