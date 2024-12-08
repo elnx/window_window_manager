@@ -1142,7 +1142,6 @@ HWTEST_F(SceneSessionManagerTest5, GetTopNearestBlockingFocusSession, Function |
     ssm_->GetTopNearestBlockingFocusSession(0, true);
 
     Session session = Session(info);
-    session.property_ = nullptr;
     ssm_->GetTopNearestBlockingFocusSession(0, true);
     sptr<SceneSession> session_ = nullptr;
     ssm_->GetTopNearestBlockingFocusSession(0, true);
