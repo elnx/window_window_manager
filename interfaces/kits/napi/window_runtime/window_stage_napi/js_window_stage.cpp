@@ -151,7 +151,7 @@ napi_value JsWindowStage::SetDefaultDensityEnabled(napi_env env, napi_callback_i
     return (me != nullptr) ? me->OnSetDefaultDensityEnabled(env, info) : nullptr;
 }
 
-napi_value JsWindowStage::SetDefaultDensityEnabled(napi_env env, napi_callback_info info)
+napi_value JsWindowStage::SetWindowDensity(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "SetWindowDensity");
     JsWindowStage* me = CheckParamsAndGetThis<JsWindowStage>(env, info);
@@ -998,6 +998,8 @@ napi_value CreateJsWindowStage(napi_env env, std::shared_ptr<Rosen::WindowScene>
         objValue, "disableWindowDecor", moduleName, JsWindowStage::DisableWindowDecor);
     BindNativeFunction(env,
         objValue, "setDefaultDensityEnabled", moduleName, JsWindowStage::SetDefaultDensityEnabled);
+    BindNativeFunction(env,
+        objValue, "SetWindowDensity", moduleName, JsWindowStage::SetWindowDensity);
     BindNativeFunction(env,
         objValue, "removeStartingWindow", moduleName, JsWindowStage::RemoveStartingWindow);
     BindNativeFunction(env,
