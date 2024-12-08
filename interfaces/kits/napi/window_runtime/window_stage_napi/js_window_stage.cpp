@@ -151,6 +151,13 @@ napi_value JsWindowStage::SetDefaultDensityEnabled(napi_env env, napi_callback_i
     return (me != nullptr) ? me->OnSetDefaultDensityEnabled(env, info) : nullptr;
 }
 
+napi_value JsWindowStage::SetDefaultDensityEnabled(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "SetWindowDensity");
+    JsWindowStage* me = CheckParamsAndGetThis<JsWindowStage>(env, info);
+    return (me != nullptr) ? me->OnSetWindowDensity(env, info) : nullptr;
+}
+
 napi_value JsWindowStage::RemoveStartingWindow(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_MAIN, "[NAPI]");
@@ -713,6 +720,51 @@ napi_value JsWindowStage::OnSetDefaultDensityEnabled(napi_env env, napi_callback
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetDefaultDensityEnabled(enabled));
     TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u,%{public}s] SetDefaultDensityEnabled=%{public}u ret=%{public}u",
         window->GetWindowId(), window->GetWindowName().c_str(), enabled, ret);
+
+    return CreateJsValue(env, static_cast<int32_t>(ret));
+}
+
+napi_value JsWindowStage::OnSetWindowDensity(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1 || argc > 2) { // 1:minimum param num, 2: maximum param num
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Argc is invalid: %{public}zu", argc);
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM));
+    }
+
+    auto weakScene = windowScene_.lock();
+    if (weakScene == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "WindowScene is null");
+        return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STAGE_ABNORMALLY));
+    }
+
+    auto window = weakScene->GetMainWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Window is null");
+        return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
+    }
+
+    bool enabled = false;
+    if (!ConvertFromJsValue(env, argv[0], enabled)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to boolean");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM));
+    }
+
+    float density = 1.0f;
+    if (argc == 2 && !ConvertFromJsValue(env, argv[1], density)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to density");
+        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
+        return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM));
+    }
+
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetWindowDensity(enabled));
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u,%{public}s] SetWindowDensity, enable=%{public}d,"
+        " density=%{public}f, result=%{public}u", window->GetWindowId(),
+        window->GetWindowName().c_str(), enabled, density, ret);
 
     return CreateJsValue(env, static_cast<int32_t>(ret));
 }

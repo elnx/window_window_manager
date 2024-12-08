@@ -446,6 +446,12 @@ protected:
      */
     uint32_t GetStatusBarHeight() override;
 
+    /**
+     * Window Property.
+     */
+    bool useSettingDensity_ = false;
+    float settingDensity_ = 1.0f;
+
 private:
     //Trans between colorGamut and colorSpace
     static ColorSpace GetColorSpaceFromSurfaceGamut(GraphicColorGamut colorGamut);

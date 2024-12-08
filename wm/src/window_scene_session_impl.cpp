@@ -3974,6 +3974,41 @@ bool WindowSceneSessionImpl::GetDefaultDensityEnabled()
     return isDefaultDensityEnabled_.load();
 }
 
+WMError WindowSceneSessionImpl::SetWindowDensity(bool enabled, float density)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id=%{public}d set density enabled=%{public}d, density=%{public}f",
+        GetWindowId(), enabled, density);
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "must be app main window");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+
+    if (useSettingDensity_ == enabled && MathHelper::NearZero(settingDensity_ - density)) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "isDefaultDensityEnabled not change");
+        return WMError::WM_OK;
+    }
+
+    useSettingDensity_ = enable;
+    settingDensity_ = density; //还要对输入的density加一个上下限，后面考虑
+
+    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
+    for (const auto& winPair : windowSessionMap_) {
+        auto window = winPair.second.second;
+        if (window == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "window is nullptr");
+            continue;
+        }
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Id=%{public}d UpdateDensity", window->GetWindowId());
+        window->UpdateDensity();
+    }
+    return WMError::WM_OK;
+}
+
 float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
 {
     float vpr = 1.0f;
@@ -3991,7 +4026,9 @@ float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo
             CopyUniqueDensityParameter(mainWindow);
         }
     }
-    if (isDefaultDensityEnabled) {
+    if (useSettingDensity_) {
+        vpr = settingDensity_;
+    } else if (isDefaultDensityEnabled) {
         vpr = displayInfo->GetDefaultVirtualPixelRatio();
     } else if (useUniqueDensity_) {
         vpr = virtualPixelRatio_;

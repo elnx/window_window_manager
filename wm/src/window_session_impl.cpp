@@ -1104,6 +1104,9 @@ float WindowSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
     if (useUniqueDensity_) {
         return virtualPixelRatio_;
     }
+    if (useSettingDensity_) {
+        return settingDensity_;
+    }
     return displayInfo->GetVirtualPixelRatio();
 }
 

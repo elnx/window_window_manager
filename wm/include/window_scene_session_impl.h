@@ -144,6 +144,7 @@ public:
     WSError NotifyDialogStateChange(bool isForeground) override;
     WMError SetDefaultDensityEnabled(bool enabled) override;
     bool GetDefaultDensityEnabled() override;
+    WMError SetWindowDensity(bool enabled, float density = 1.0f) override;
     WMError HideNonSecureWindows(bool shouldHide) override;
     virtual WMError SetWindowMask(const std::vector<std::vector<uint32_t>>& windowMask) override;
     WSError CompatibleFullScreenRecover() override;
