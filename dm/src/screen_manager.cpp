@@ -199,7 +199,6 @@ private:
 };
 
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenManager)
-
 extern "C" __attribute__((destructor)) void ScreenManager::Impl::DlcloseTimeout()
 {
     usleep(DLCLOSE_TIMEOUT);
@@ -697,5 +696,12 @@ void ScreenManager::Impl::OnRemoteDied()
 void ScreenManager::OnRemoteDied()
 {
     pImpl_->OnRemoteDied();
+}
+
+DMError ScreenManager::SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,
+    uint32_t& actualRefreshRate)
+{
+    return SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualScreenMaxRefreshRate(id,
+        refreshRate, actualRefreshRate);
 }
 } // namespace OHOS::Rosen
