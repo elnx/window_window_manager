@@ -62,15 +62,13 @@ void SceneSessionManagerStubTest::TearDown()
 
 namespace {
 /**
- * @tc.name: TransIdCreateAndConnectSpecificSession
+ * @tc.name: TransIdCreateAndConnectSpecificSession01
  * @tc.desc: test TransIdCreateAndConnectSpecificSession
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession01, Function | SmallTest | Level2)
 {
     MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<ISessionStage> sessionStage = new SessionStageMocker();
@@ -78,11 +76,25 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession, Fu
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = new WindowEventChannel(sessionStage);
     ASSERT_NE(nullptr, eventChannel);
+}
+
+/**
+ * @tc.name: TransIdCreateAndConnectSpecificSession02
+ * @tc.desc: test TransIdCreateAndConnectSpecificSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(surfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
     ASSERT_NE(nullptr, surfaceNode);
+
     surfaceNode->Marshalling(data);
     data.WriteBool(false);
     stub_->HandleCreateAndConnectSpecificSession(data, reply);
@@ -93,6 +105,7 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession, Fu
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = new WindowSessionProperty();
     ASSERT_NE(nullptr, property);
+
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = new WindowManagerAgent();
@@ -107,11 +120,11 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession, Fu
 }
 
 /**
- * @tc.name: TransIdRecoverAndConnectSpecificSession
+ * @tc.name: TransIdRecoverAndConnectSpecificSession01
  * @tc.desc: test TransIdRecoverAndConnectSpecificSession
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession01, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -128,6 +141,27 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession, F
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(surfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
     ASSERT_NE(nullptr, surfaceNode);
+}
+
+/**
+ * @tc.name: TransIdRecoverAndConnectSpecificSession02
+ * @tc.desc: test TransIdRecoverAndConnectSpecificSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    sptr<ISessionStage> sessionStage = new SessionStageMocker();
+    ASSERT_NE(nullptr, sessionStage);
+
+    struct RSSurfaceNodeConfig surfaceNodeConfig;
+    surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(surfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
+    ASSERT_NE(nullptr, surfaceNode);
     surfaceNode->Marshalling(data);
     data.WriteBool(false);
     stub_->HandleRecoverAndConnectSpecificSession(data, reply);
@@ -138,10 +172,7 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession, F
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = new WindowSessionProperty();
     ASSERT_NE(nullptr, property);
-    property->SetTokenState(true);
-    data.WriteStrongParcelable(property);
-    sptr<IWindowManagerAgent> windowManagerAgent = new WindowManagerAgent();
-    ASSERT_NE(nullptr, windowManagerAgent);
+
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code = static_cast<uint32_t>(
@@ -152,11 +183,44 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession, F
 }
 
 /**
- * @tc.name: TransIdRecoverAndReconnectSceneSession
+ * @tc.name: TransIdRecoverAndConnectSpecificSession03
+ * @tc.desc: test TransIdRecoverAndConnectSpecificSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession03, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    sptr<ISessionStage> sessionStage = new SessionStageMocker();
+    ASSERT_NE(nullptr, sessionStage);
+
+    struct RSSurfaceNodeConfig surfaceNodeConfig;
+    surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(surfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
+    ASSERT_NE(nullptr, surfaceNode);
+    surfaceNode->Marshalling(data);
+    data.WriteBool(false);
+    stub_->HandleRecoverAndConnectSpecificSession(data, reply);
+
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+    surfaceNode->Marshalling(data);
+
+    property->SetTokenState(true);
+    data.WriteStrongParcelable(property);
+    sptr<IWindowManagerAgent> windowManagerAgent = new WindowManagerAgent();
+    ASSERT_NE(nullptr, windowManagerAgent);
+}
+
+/**
+ * @tc.name: TransIdRecoverAndReconnectSceneSession01
  * @tc.desc: test TransIdRecoverAndReconnectSceneSession
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndReconnectSceneSession, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndReconnectSceneSession01, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -183,6 +247,37 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndReconnectSceneSession, Fu
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = new WindowSessionProperty();
     ASSERT_NE(nullptr, property);
+}
+
+/**
+ * @tc.name: TransIdRecoverAndReconnectSceneSession02
+ * @tc.desc: test TransIdRecoverAndReconnectSceneSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndReconnectSceneSession02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    sptr<ISessionStage> sessionStage = new SessionStageMocker();
+    ASSERT_NE(nullptr, sessionStage);
+    data.WriteRemoteObject(sessionStage->AsObject());
+    sptr<IWindowEventChannel> eventChannel = new WindowEventChannel(sessionStage);
+    ASSERT_NE(nullptr, eventChannel);
+    data.WriteRemoteObject(eventChannel->AsObject());
+    struct RSSurfaceNodeConfig surfaceNodeConfig;
+    surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(surfaceNodeConfig, RSSurfaceNodeType::DEFAULT);
+    ASSERT_NE(nullptr, surfaceNode);
+    surfaceNode->Marshalling(data);
+    data.WriteBool(false);
+    stub_->HandleRecoverAndConnectSpecificSession(data, reply);
+
+    data.WriteRemoteObject(sessionStage->AsObject());
+    data.WriteRemoteObject(eventChannel->AsObject());
+
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = new WindowManagerAgent();
@@ -441,11 +536,38 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdGetFocusSessionElement, Function | 
 }
 
 /**
- * @tc.name: TransIdCheckWindowId
+ * @tc.name: TransIdCheckWindowId01
  * @tc.desc: test TransIdCheckWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerStubTest, TransIdCheckWindowId, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionManagerStubTest, TransIdCheckWindowId01, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    int32_t windowId = 1000;
+    SessionInfo info;
+    info.abilityName_ = "HandleCheckWindowId";
+    info.bundleName_ = "HandleCheckWindowId1";
+
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    SceneSessionManager::GetInstance().sceneSessionMap_[windowId] = sceneSession;
+    data.WriteInt32(windowId);
+
+    uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_CHECK_WINDOW_ID);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: TransIdCheckWindowId02
+ * @tc.desc: test TransIdCheckWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdCheckWindowId02, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -458,13 +580,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCheckWindowId, Function | SmallTest
     info.bundleName_ = "HandleCheckWindowId1";
     sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    SceneSessionManager::GetInstance().sceneSessionMap_[windowId] = sceneSession;
-    data.WriteInt32(windowId);
-
-    uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_CHECK_WINDOW_ID);
-
-    int res = stub_->OnRemoteRequest(code, data, reply, option);
-    EXPECT_EQ(res, ERR_INVALID_DATA);
 }
 
 /**
@@ -685,6 +800,28 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdDumpSessionWithId, Function | Small
 }
 
 /**
+ * @tc.name: TransIdDumpSessionWithId02
+ * @tc.desc: test TransIdDumpSessionWithId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdDumpSessionWithId02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    int32_t x = 2;
+    data.WriteInt32(x);
+
+    uint32_t code =
+        static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_DUMP_SESSION_WITH_ID);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
  * @tc.name: TransIdTerminateSessionNew
  * @tc.desc: test TransIdTerminateSessionNew
  * @tc.type: FUNC
@@ -700,6 +837,31 @@ HWTEST_F(SceneSessionManagerStubTest, TransId, Function | SmallTest | Level2)
     ASSERT_NE(nullptr, abilitySessionInfo);
     data.WriteParcelable(abilitySessionInfo);
     data.WriteBool(true);
+    data.WriteBool(true);
+
+    uint32_t code =
+        static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_TERMINATE_SESSION_NEW);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: TransIdTerminateSessionNew02
+ * @tc.desc: test TransIdTerminateSessionNew
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransId02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    sptr<AAFwk::SessionInfo> abilitySessionInfo = new AAFwk::SessionInfo();
+    ASSERT_NE(nullptr, abilitySessionInfo);
+    data.WriteParcelable(abilitySessionInfo);
+    data.WriteBool(false);
     data.WriteBool(true);
 
     uint32_t code =
@@ -867,11 +1029,21 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdNotifyDumpInfoResult, Function | Sm
 {
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option;
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     auto res = stub_->HandleNotifyDumpInfoResult(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
+}
+
+/**
+ * @tc.name: TransIdNotifyDumpInfoResult02
+ * @tc.desc: test TransIdNotifyDumpInfoResult
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdNotifyDumpInfoResult02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     uint32_t vectorSize = 90;
@@ -927,6 +1099,27 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdClearSession, Function | SmallTest 
 }
 
 /**
+ * @tc.name: TransIdClearSession02
+ * @tc.desc: test TransIdClearSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdClearSession02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    int32_t x = 2;
+    data.WriteInt32(x);
+
+    uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_CLEAR_SESSION);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
  * @tc.name: TransIdClearAllSessions
  * @tc.desc: test TransIdClearAllSessions
  * @tc.type: FUNC
@@ -968,6 +1161,27 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdLockSession, Function | SmallTest |
 }
 
 /**
+ * @tc.name: TransIdLockSession02
+ * @tc.desc: test TransIdLockSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdLockSession02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    int32_t x = 0;
+    data.WriteInt32(x);
+
+    uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_LOCK_SESSION);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
  * @tc.name: TransIdUnlockSession
  * @tc.desc: test TransIdUnlockSession
  * @tc.type: FUNC
@@ -981,6 +1195,27 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdUnlockSession, Function | SmallTest
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     int32_t x = 1;
     data.WriteInt32(x);
+
+    uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_UNLOCK_SESSION);
+
+    int res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+/**
+ * @tc.name: TransIdUnlockSession02
+ * @tc.desc: test TransIdUnlockSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, TransIdUnlockSession02, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+
+    data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
+    int32_t x = 1;
+    data.WriteInt32(2);
 
     uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_UNLOCK_SESSION);
 
