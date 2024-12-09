@@ -36,6 +36,8 @@ public:
     virtual void OnRemoveSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override {}
 
 private:
+    virtual void ReportDataAdapter(uint32_t resType, int64_t value,
+        const std::unordered_map<std::string, std::string>& mapPayload);
     SCBThreadInfo info_;
 };
 } // namespace Rosen
