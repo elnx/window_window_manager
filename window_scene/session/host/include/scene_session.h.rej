@@ -1,0 +1,11 @@
+diff a/window_scene/session/host/include/scene_session.h b/window_scene/session/host/include/scene_session.h	(rejected hunks)
+@@ -132,9 +132,6 @@ public:
+ 
+     // callback for notify SceneBoard
+     struct SessionChangeCallback : public RefBase {
+-        NotifySessionTopmostChangeFunc onSessionTopmostChange_;
+-        NotifyRaiseToTopFunc onRaiseToTop_;
+-        NotifyRaiseAboveTargetFunc onRaiseAboveTarget_;
+         NotifyLandscapeMultiWindowSessionFunc onSetLandscapeMultiWindowFunc_;
+     };
+ 
