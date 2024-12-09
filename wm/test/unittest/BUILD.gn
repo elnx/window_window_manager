@@ -484,7 +484,9 @@ ohos_unittest("wm_window_scene_session_impl_test4") {
 
 ohos_unittest("wm_window_scene_session_impl_test5") {
   module_out_path = module_out_path
+
   include_dirs = [ "${window_base_path}/test/common/utils/include/" ]
+  
   sanitize = {
     cfi = true
     cfi_cross_dso = true
