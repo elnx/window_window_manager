@@ -2747,6 +2747,14 @@ public:
      * @return The string corresponding to the window.
      */
     virtual std::string GetClassType() const { return "Window"; }
+
+    /**
+     * @brief Get the window status of current window.
+     *
+     * @param windowStatus
+     * @return WMError.
+     */
+    virtual WMError GetWindowAllDensity(WindowDensityInfo& windowStatus) { return WMError::WM_OK; }
 };
 }
 }

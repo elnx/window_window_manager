@@ -1312,6 +1312,12 @@ struct ExtensionWindowConfig {
     SystemWindowOptions systemWindowOptions;
 };
 
+struct WindowDensityInfo {
+    float systemDensity;
+    float defaultDensity;
+    float windowDensity;
+};
+
 /**
  * @class KeyboardLayoutParams
  *

@@ -889,6 +889,12 @@ struct ExtensionWindowConfig {
     SubWindowOptions subWindowOptions;
     SystemWindowOptions systemWindowOptions;
 };
+
+struct WindowDensityInfo {
+    float systemDensity = 1.0f;
+    float defaultDensity = 1.0f;
+    float windowDensity = 1.0f;
+};
 }
 }
 #endif // OHOS_ROSEN_WM_COMMON_H

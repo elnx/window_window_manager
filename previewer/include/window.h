@@ -449,6 +449,11 @@ public:
      * @return WMError
      */
     virtual WMError NotifyRemoveStartingWindow() { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    virtual WMError GetWindowAllDensity(WindowDensityInfo& windowStatus) 
+    { 
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; 
+    }
 };
 }
 }

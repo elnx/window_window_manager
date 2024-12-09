@@ -451,6 +451,7 @@ protected:
      */
     bool useSettingDensity_ = false;
     float settingDensity_ = 1.0f;
+    WMError GetWindowAllDensity(WindowDensityInfo& windowStatus);
 
 private:
     //Trans between colorGamut and colorSpace
