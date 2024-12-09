@@ -164,6 +164,49 @@ HWTEST_F(WindowSceneSessionImplTest5, NotifyCompatibleModeEnableInPad, Function 
     ret = window->NotifyCompatibleModeEnableInPad(true);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
+
+/**
+ * @tc.name: Maximize
+ * @tc.desc: Maximize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, Maximize, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, window);
+    window->hostSession_ = nullptr;
+    MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
+    auto ret = window->Maximize(presentation);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+}
+
+/**
+ * @tc.name: Maximize
+ * @tc.desc: Maximize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, Maximize, Function | SmallTest | Level2)
+{
+    ASSERT_NE(nullptr, window);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->persistentId_ = ROTATE_ANIMATION_DURATION;
+    window->state_ = WindowState::STATE_CREATED;
+
+    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    auto ret = window->Maximize(presentation);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    window->property_->SetWindowModeSupportType(0);
+    ret = window->Maximize(presentation);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetWindowModeSupportType(WindowMode::WINDOW_MODE_FULLSCREEN);
+    window->property_->windowUIType_ = WindowUIType::INVALID_WINDOW;
+    ret = window->Maximize(presentation);
+    ASSERT_EQ(ret, WMError::WM_OK);
+}
 }
 }
 }
