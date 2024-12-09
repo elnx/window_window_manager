@@ -81,6 +81,10 @@ HWTEST_F(WindowSceneSessionImplTest5, IgnoreClickEvent, Function | SmallTest | L
     pointerEvent->pointers_.clear();
     pointerEvent->pointers_.push_back(pointerItem);
     window->IgnoreClickEvent(pointerEvent);
+
+    window->isOverTouchSlop_ = false;
+    ASSERT_EQ(pointerEvent->GetPointerAction(), MMI::PointerEvent::POINTER_ACTION_CANCEL);
+    window->IgnoreClickEvent(pointerEvent);
 }
 
 /**
@@ -90,7 +94,7 @@ HWTEST_F(WindowSceneSessionImplTest5, IgnoreClickEvent, Function | SmallTest | L
  */
 HWTEST_F(WindowSceneSessionImplTest5, HandleUpForCompatibleMode, Function | SmallTest | Level2)
 {
-     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     option->SetWindowName("HandleUpForCompatibleMode");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -114,7 +118,7 @@ HWTEST_F(WindowSceneSessionImplTest5, HandleUpForCompatibleMode, Function | Smal
  */
 HWTEST_F(WindowSceneSessionImplTest5, HandleMoveForCompatibleMode, Function | SmallTest | Level2)
 {
-         sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     option->SetWindowName("HandleMoveForCompatibleMode");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -138,7 +142,7 @@ HWTEST_F(WindowSceneSessionImplTest5, HandleMoveForCompatibleMode, Function | Sm
  */
 HWTEST_F(WindowSceneSessionImplTest5, HandleDownForCompatibleMode, Function | SmallTest | Level2)
 {
-         sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     option->SetWindowName("HandleDownForCompatibleMode");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -335,7 +339,8 @@ HWTEST_F(WindowSceneSessionImplTest5, MoveWindowToGlobal01, Function | SmallTest
     window->MoveWindowToGlobal(1, 1, presentation);
 
     window->state_ = WindowState::STATE_SHOWN;
-    window->MoveWindowToGlobal(1, 1, presentation);
+    ret = window->MoveWindowToGlobal(1, 1, presentation);
+    ASSERT_EQ(ret, WMError::WM_OK);
 }
 }  // namespace
 }
