@@ -199,7 +199,6 @@ private:
 };
 
 WM_IMPLEMENT_SINGLE_INSTANCE(ScreenManager)
-
 extern "C" __attribute__((destructor)) void ScreenManager::Impl::DlcloseTimeout()
 {
     usleep(DLCLOSE_TIMEOUT);
