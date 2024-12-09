@@ -8099,7 +8099,7 @@ void SceneSessionManager::UpdateSubWindowVisibility(const sptr<SceneSession>& se
             return;
         }
 
-        RemoveDuplicateSubSession(visibilityChangeInfo, subSessions);
+        RemoveDuplicateSubSession(currVisibleData, subSessions);
 
         for (const auto& subSession : subSessions) {
             if (subSession == nullptr) {
@@ -8155,10 +8155,10 @@ void SceneSessionManager::SetSessionVisibilityInfo(const sptr<SceneSession>& ses
 }
 
 void SceneSessionManager::RemoveDuplicateSubSession(
-    const std::vector<std::pair<uint64_t, WindowVisibilityState>>& visibilityChangeInfo,
+    const std::vector<std::pair<uint64_t, WindowVisibilityState>>& currVisibleData,
     std::vector<sptr<SceneSession>>& subSessions)
 {
-    for (const auto& elem : visibilityChangeInfo) {
+    for (const auto& elem : currVisibleData) {
         uint64_t surfaceId = elem.first;
         sptr<SceneSession> session = SelectSesssionFromMap(surfaceId);
         if (session == nullptr) {
