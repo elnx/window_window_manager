@@ -17,13 +17,14 @@
 #include <parameters.h>
 #include "ability_context_impl.h"
 #include "display_info.h"
+#include "common_test_utils.h"
 #include "mock_session.h"
 #include "mock_uicontent.h"
 #include "mock_window_adapter.h"
 #include "singleton_mocker.h"
 #include "window_scene_session_impl.h"
 #include "window_session_impl.h"
-
+#include "pointer_event.h"
 using namespace testing;
 using namespace testing::ext;
 
@@ -35,10 +36,9 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
-    sptr<WindowSceneSessionImpl> window;
 };
 
-void WindowSceneSessionImplTest5::SetUpTestCase() 
+void WindowSceneSessionImplTest5::SetUpTestCase()
 {
 }
 
@@ -48,15 +48,12 @@ void WindowSceneSessionImplTest5::TearDownTestCase()
 
 void WindowSceneSessionImplTest5::SetUp()
 {
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
-    option->SetWindowName("VerifySubWindowLevel01");
-    window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 }
 
 void WindowSceneSessionImplTest5::TearDown()
 {
 }
+
 namespace {
 /**
  * @tc.name: IgnoreClickEvent
@@ -65,7 +62,12 @@ namespace {
  */
 HWTEST_F(WindowSceneSessionImplTest5, IgnoreClickEvent, Function | SmallTest | Level2)
 {
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("IgnoreClickEvent");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     ASSERT_NE(pointerEvent, nullptr);
     pointerEvent->SetPointerAction(1);
@@ -74,7 +76,7 @@ HWTEST_F(WindowSceneSessionImplTest5, IgnoreClickEvent, Function | SmallTest | L
     pointerEvent->SetPointerAction(4);
     window->IgnoreClickEvent(pointerEvent);
 
-    window->isOverTounchSlop_ = true;
+    window->isOverTouchSlop_ = true;
     MMI::PointerEvent::PointerItem pointerItem;
     pointerEvent->pointers_.clear();
     pointerEvent->pointers_.push_back(pointerItem);
@@ -88,7 +90,12 @@ HWTEST_F(WindowSceneSessionImplTest5, IgnoreClickEvent, Function | SmallTest | L
  */
 HWTEST_F(WindowSceneSessionImplTest5, HandleUpForCompatibleMode, Function | SmallTest | Level2)
 {
+     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleUpForCompatibleMode");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     ASSERT_NE(pointerEvent, nullptr);
     MMI::PointerEvent::PointerItem pointerItem;
@@ -107,7 +114,12 @@ HWTEST_F(WindowSceneSessionImplTest5, HandleUpForCompatibleMode, Function | Smal
  */
 HWTEST_F(WindowSceneSessionImplTest5, HandleMoveForCompatibleMode, Function | SmallTest | Level2)
 {
+         sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleMoveForCompatibleMode");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     ASSERT_NE(pointerEvent, nullptr);
     MMI::PointerEvent::PointerItem pointerItem;
@@ -126,18 +138,23 @@ HWTEST_F(WindowSceneSessionImplTest5, HandleMoveForCompatibleMode, Function | Sm
  */
 HWTEST_F(WindowSceneSessionImplTest5, HandleDownForCompatibleMode, Function | SmallTest | Level2)
 {
+         sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleDownForCompatibleMode");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     ASSERT_NE(pointerEvent, nullptr);
     MMI::PointerEvent::PointerItem pointerItem;
     window->HandleDownForCompatibleMode(pointerEvent, pointerItem);
 
-    pointerItem->pointers_.clear();
+    pointerEvent->pointers_.clear();
     window->HandleDownForCompatibleMode(pointerEvent, pointerItem);
 
     pointerEvent->pointers_.push_back(pointerItem);
     sptr<DisplayInfo> displayInfo = nullptr;
-    auto ret = window->GetVirtualPiexlRatio(displayInfo);
+    auto ret = window->GetVirtualPixelRatio(displayInfo);
     ASSERT_EQ(ret, 1.0f);
 }
 
@@ -148,19 +165,24 @@ HWTEST_F(WindowSceneSessionImplTest5, HandleDownForCompatibleMode, Function | Sm
  */
 HWTEST_F(WindowSceneSessionImplTest5, NotifyCompatibleModeEnableInPad, Function | SmallTest | Level2)
 {
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("HandleDownForCompatibleMode");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
     window->hostSession_ = nullptr;
     window->property_->persistentId_ = INVALID_SESSION_ID;
     window->state_ = WindowState::STATE_DESTROYED;
 
     auto ret = window->NotifyCompatibleModeEnableInPad(true);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_WINDOW);
+
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
     window->property_->persistentId_ = ROTATE_ANIMATION_DURATION;
     window->state_ = WindowState::STATE_CREATED;
-
     ret = window->NotifyCompatibleModeEnableInPad(true);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
@@ -172,7 +194,12 @@ HWTEST_F(WindowSceneSessionImplTest5, NotifyCompatibleModeEnableInPad, Function 
  */
 HWTEST_F(WindowSceneSessionImplTest5, Maximize, Function | SmallTest | Level2)
 {
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("Maximize");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
     window->hostSession_ = nullptr;
     MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
     auto ret = window->Maximize(presentation);
@@ -180,13 +207,19 @@ HWTEST_F(WindowSceneSessionImplTest5, Maximize, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: Maximize
+ * @tc.name: Maximize01
  * @tc.desc: Maximize
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest5, Maximize, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest5, Maximize01, Function | SmallTest | Level2)
 {
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("Maximize");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
+
+    MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
@@ -202,11 +235,108 @@ HWTEST_F(WindowSceneSessionImplTest5, Maximize, Function | SmallTest | Level2)
     ret = window->Maximize(presentation);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
 
-    window->property_->SetWindowModeSupportType(WindowMode::WINDOW_MODE_FULLSCREEN);
-    window->property_->windowUIType_ = WindowUIType::INVALID_WINDOW;
+    window->property_->SetWindowModeSupportType(1);
+    SystemSessionConfig systemSessionConfig;
+    systemSessionConfig.windowUIType_ = WindowUIType::INVALID_WINDOW;
     ret = window->Maximize(presentation);
     ASSERT_EQ(ret, WMError::WM_OK);
 }
+
+/**
+ * @tc.name: Maximize02
+ * @tc.desc: Maximize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, Maximize02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("Maximize");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, window);
+
+    MaximizePresentation presentation = MaximizePresentation::ENTER_IMMERSIVE;
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->persistentId_ = ROTATE_ANIMATION_DURATION;
+    window->state_ = WindowState::STATE_CREATED;
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    window->property_->SetWindowModeSupportType(1);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+
+    presentation = MaximizePresentation::ENTER_IMMERSIVE;
+    auto ret = window->Maximize(presentation);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
+    ASSERT_EQ(window->enableImmersiveMode_, true);
+
+    presentation = MaximizePresentation::EXIT_IMMERSIVE;
+    window->Maximize(presentation);
+    ASSERT_EQ(window->enableImmersiveMode_, false);
+
+    presentation = MaximizePresentation::ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER;
+    window->Maximize(presentation);
+    ASSERT_EQ(window->enableImmersiveMode_, true);
+
+    presentation = MaximizePresentation::FOLLOW_APP_IMMERSIVE_SETTING;
+    window->Maximize(presentation);
 }
+
+/**
+ * @tc.name: MoveWindowToGlobal
+ * @tc.desc: MoveWindowToGlobal
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, MoveWindowToGlobal, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("MoveWindowToGlobal");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, window);
+
+    window->hostSession_ = nullptr;
+    MoveConfiguration presentation;
+    auto ret = window->MoveWindowToGlobal(1, 1, presentation);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+}
+
+/**
+ * @tc.name: MoveWindowToGlobal01
+ * @tc.desc: MoveWindowToGlobal
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, MoveWindowToGlobal01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("Maximize");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, window);
+
+    MoveConfiguration presentation;
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->persistentId_ = ROTATE_ANIMATION_DURATION;
+    window->state_ = WindowState::STATE_CREATED;
+
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    auto ret = window->MoveWindowToGlobal(1, 1, presentation);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_OP_IN_CUR_STATUS);
+
+    window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    ret = window->MoveWindowToGlobal(1, 1, presentation);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_OPERATION);
+
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    window->MoveWindowToGlobal(1, 1, presentation);
+
+    window->state_ = WindowState::STATE_SHOWN;
+    window->MoveWindowToGlobal(1, 1, presentation);
+}
+}  // namespace
 }
 }
