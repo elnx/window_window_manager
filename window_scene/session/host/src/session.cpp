@@ -1736,6 +1736,7 @@ void Session::SetTerminateSessionListenerNew(NotifyTerminateSessionFuncNew&& fun
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            session->RemoveLifeCycleTask(LifeCycleTaskType::STOP);
             return;
         }
         session->terminateSessionFuncNew_ = std::move(func);
@@ -1825,6 +1826,7 @@ WSError Session::Clear(bool needStartCaller)
         auto session = weakThis.promote();
         if (session == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "session is null");
+            session->RemoveLifeCycleTask(LifeCycleTaskType::STOP);
             return;
         }
         session->isTerminating_ = true;
