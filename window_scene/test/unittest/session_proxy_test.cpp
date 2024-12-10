@@ -381,6 +381,21 @@ HWTEST_F(SessionProxyTest, UpdatePiPControlStatus, Function | SmallTest | Level2
 }
 
 /**
+ * @tc.name: GetStatusBarHeight
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, GetStatusBarHeight, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "SessionProxyTest: GetStatusBarHeight start";
+    sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
+    SessionProxy* sProxy = new(std::nothrow) SessionProxy(iRemoteObjectMocker);
+    int32_t res = sProxy->GetStatusBarHeight();
+    ASSERT_EQ(res, 0);
+    GTEST_LOG_(INFO) << "SessionProxyTest: GetStatusBarHeight end";
+}
+
+/**
  * @tc.name: SetAutoStartPiP
  * @tc.desc: sessionStub sessionStubTest
  * @tc.type: FUNC

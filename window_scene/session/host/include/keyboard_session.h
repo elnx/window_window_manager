@@ -60,8 +60,6 @@ private:
 
     WSError SetKeyboardSessionGravity(SessionGravity gravity);
     void SetCallingSessionId(uint32_t callingSessionId) override;
-
-    int32_t GetStatusBarHeight();
     void NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& callingSession, const WSRect& rect,
         const WSRect& occupiedArea, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
     void RaiseCallingSession(const WSRect& keyboardPanelRect, bool needCheckVisible,

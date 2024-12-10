@@ -170,6 +170,7 @@ public:
     virtual WMError SetImmersiveModeEnabledState(bool enable) override;
     virtual bool GetImmersiveModeEnabledState() const override;
     void NotifySessionFullScreen(bool fullScreen) override;
+    uint32_t GetStatusBarHeight() override;
     WMError GetWindowStatus(WindowStatus& windowStatus) override;
     bool GetIsUIExtensionFlag() const override;
     bool GetIsUIExtensionSubWindowFlag() const override;
