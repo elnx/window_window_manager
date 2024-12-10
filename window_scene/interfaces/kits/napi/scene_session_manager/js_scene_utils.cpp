@@ -975,9 +975,6 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo)
     SetJsSessionInfoByWant(env, sessionInfo, objValue);
     napi_set_named_property(env, objValue, "supportWindowModes",
         CreateSupportWindowModes(env, sessionInfo.supportWindowModes));
-    if (sessionInfo.want != nullptr) {
-        napi_set_named_property(env, objValue, "want", OHOS::AppExecFwk::WrapWant(env, *sessionInfo.want));
-    }
     return objValue;
 }
 
@@ -1041,6 +1038,7 @@ void SetJsSessionInfoByWant(napi_env env, const SessionInfo& sessionInfo, napi_v
         auto executeParams = params.GetWantParams("ohos.insightIntent.executeParam.param");
         napi_set_named_property(env, objValue, "extraFormIdentity",
             CreateJsValue(env, executeParams.GetStringParam("ohos.extra.param.key.form_identity")));
+        napi_set_named_property(env, objValue, "want", OHOS::AppExecFwk::WrapWant(env, *sessionInfo.want));
         if (params.HasParam("expectWindowMode")) {
             napi_set_named_property(env, objValue, "expectWindowMode",
                 CreateJsValue(env, params.GetIntParam("expectWindowMode", INVALID_VAL)));
