@@ -63,6 +63,7 @@ Display::Display(const std::string& name, sptr<DisplayInfo> info)
 
 Display::~Display()
 {
+    WLOGFI("~Display");
 }
 
 DisplayId Display::GetId() const
