@@ -37,6 +37,7 @@ public:
     ~KeyboardSession();
 
     WSError Show(sptr<WindowSessionProperty> property) override;
+    WSError ShowKeyboard(sptr<WindowSessionProperty> property) override;
     WSError Hide() override;
     WSError Disconnect(bool isFromClient = false, const std::string& identityToken = "") override;
     WSError NotifyClientToUpdateRect(const std::string& updateReason,
@@ -56,8 +57,8 @@ private:
     sptr<SceneSession> GetSceneSession(uint32_t persistentId);
     int32_t GetFocusedSessionId();
 
-    void SetCallingSessionId(uint32_t callingSessionId) override;
-
+    void SetCallingSessionId(uint32_t callingSessionId);
+    void ChangeCallingSessionId(uint32_t callingSessionId) override;
     void NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& callingSession, const WSRect& rect,
         const WSRect& occupiedArea, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
     void RaiseCallingSession(const WSRect& keyboardPanelRect, bool needCheckVisible,
