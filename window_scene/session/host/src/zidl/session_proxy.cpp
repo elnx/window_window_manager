@@ -1763,6 +1763,11 @@ int32_t SessionProxy::GetStatusBarHeight()
         TLOGE(WmsLogTag::DEFAULT, "WriteInterfaceToken failed");
         return height;
     }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "remote is null");
+        return height;
+    }
     if (Remote()->SendRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_STATUSBAR_HEIGHT),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::DEFAULT, "SendRequest failed");
