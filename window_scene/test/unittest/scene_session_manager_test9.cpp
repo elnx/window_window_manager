@@ -890,7 +890,6 @@ HWTEST_F(SceneSessionManagerTest9, CheckUIExtensionCreation01, Function | SmallT
     session.getStateFromManagerFunc_ = getStateTrue;
     auto ret = ssm_->CheckUIExtensionCreation(windowId, callingTokenId, element, extensionAbilityType, pid);
 
-    session.property_ = nullptr;
     ret = ssm_->CheckUIExtensionCreation(windowId, callingTokenId, element, extensionAbilityType, pid);
     ASSERT_EQ(ret, WMError::WM_OK);
 
