@@ -5812,7 +5812,7 @@ void SceneSession::UnregisterSessionChangeListeners()
         auto session = weakThis.promote();
         if (session == nullptr) {
             WLOGFE("UnregisterSessionChangeListeners session is null");
-            return;
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         if (session->sessionChangeCallback_) {
             session->sessionChangeCallback_->onSessionTopmostChange_ = nullptr;
@@ -5820,8 +5820,9 @@ void SceneSession::UnregisterSessionChangeListeners()
             session->sessionChangeCallback_->onRaiseAboveTarget_ = nullptr;
         }
         session->Session::UnregisterSessionChangeListeners();
+        return WSError::WS_OK;
     };
-    PostTask(task, "UnregisterSessionChangeListeners");
+    PostSyncTask(task, "UnregisterSessionChangeListeners");
 }
 
 void SceneSession::SetVisibilityChangedDetectFunc(const VisibilityChangedDetectFunc& func)
