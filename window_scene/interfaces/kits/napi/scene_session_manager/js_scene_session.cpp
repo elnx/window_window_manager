@@ -22,6 +22,7 @@
 #include "session_manager/include/scene_session_manager.h"
 #include "window_manager_hilog.h"
 #include "common/include/session_permission.h"
+#include "session_manager/include/scene_session_task_remover.h"
 
 namespace OHOS::Rosen {
 using namespace AbilityRuntime;
@@ -1194,6 +1195,7 @@ void JsSceneSession::ProcessTerminateSessionRegister()
     }
     const char* const where = __func__;
     session->SetTerminateSessionListener([weakThis = wptr(this), where](const SessionInfo& info) {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(info.persistentId_, LifeCycleTaskType::STOP);
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s jsSceneSession is null", where);
@@ -1298,6 +1300,7 @@ void JsSceneSession::ProcessSessionExceptionRegister()
     const char* const where = __func__;
     session->SetSessionExceptionListener([weakThis = wptr(this), where](const SessionInfo& info,
         bool needRemoveSession, bool startFail) {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(info.persistentId_, LifeCycleTaskType::STOP);
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s jsSceneSession is null", where);
@@ -3449,6 +3452,7 @@ void JsSceneSession::PendingSessionActivation(SessionInfo& info)
     }
     std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
     auto task = [weakThis = wptr(this), sessionInfo] {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(sessionInfo->persistentId_, LifeCycleTaskType::START);
         auto jsSceneSession = weakThis.promote();
         if (jsSceneSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "PendingSessionActivation JsSceneSession is null");
@@ -3467,9 +3471,10 @@ void JsSceneSession::PendingSessionActivationInner(std::shared_ptr<SessionInfo> 
     const char* const where = __func__;
     auto task = [weakThis = wptr(this), persistentId = persistentId_, weakSession = weakSession_,
         sessionInfo, env = env_, where] {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(persistentId, LifeCycleTaskType::START);
         auto session = weakSession.promote();
         if (session == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "session is nullptr");
+            TLOGNE(WmsLogTag::WMS_LIFE, "[NAPI]session is nullptr");
             return;
         }
         bool isFromAncoAndToAnco = session->IsAnco() && AbilityInfoManager::GetInstance().IsAnco(
@@ -3480,8 +3485,7 @@ void JsSceneSession::PendingSessionActivationInner(std::shared_ptr<SessionInfo> 
         }
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "PendingSessionActivationInner jsSceneSession "
-                "id:%{public}d has been destroyed", persistentId);
+            TLOGNE(WmsLogTag::WMS_LIFE, "[NAPI]jsSceneSession id:%{public}d has been destroyed", persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(PENDING_SCENE_CB);
@@ -3537,6 +3541,7 @@ void JsSceneSession::TerminateSession(const SessionInfo& info)
 
     std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
     auto task = [weakThis = wptr(this), persistentId = persistentId_, sessionInfo, env = env_] {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(persistentId, LifeCycleTaskType::STOP);
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LIFE, "TerminateSession jsSceneSession id:%{public}d has been destroyed",
@@ -3572,6 +3577,7 @@ void JsSceneSession::TerminateSessionNew(const SessionInfo& info, bool needStart
         needRemoveSession = true;
     }
     auto task = [weakThis = wptr(this), persistentId = persistentId_, needStartCaller, needRemoveSession, env = env_] {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(persistentId, LifeCycleTaskType::STOP);
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LIFE, "TerminateSessionNew jsSceneSession id:%{public}d has been destroyed",
@@ -3727,6 +3733,7 @@ void JsSceneSession::OnSessionException(const SessionInfo& info, bool needRemove
     std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
     auto task = [weakThis = wptr(this), persistentId = persistentId_,
         sessionInfo, needRemoveSession, startFail, env = env_] {
+        SessionLifeCycleTaskAutoRemover remover = SessionLifeCycleTaskAutoRemover(persistentId, LifeCycleTaskType::STOP);
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LIFE, "OnSessionException jsSceneSession id:%{public}d has been destroyed",
