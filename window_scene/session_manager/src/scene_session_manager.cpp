@@ -163,7 +163,6 @@ bool GetSingleIntItem(const WindowSceneConfig::ConfigItem& item, int32_t& value)
         return true;
     }
     return false;
-    
 }
 
 int32_t GetPid()
