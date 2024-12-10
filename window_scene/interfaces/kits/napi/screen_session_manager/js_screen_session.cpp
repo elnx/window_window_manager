@@ -270,13 +270,6 @@ void JsScreenSession::RegisterScreenChangeListener()
     WLOGFI("register screen change listener success.");
 }
 
-napi_value JsScreenSession::RegisterCallback(napi_env env, napi_callback_info info)
-{
-    WLOGD("Register callback.");
-    JsScreenSession* me = CheckParamsAndGetThis<JsScreenSession>(env, info);
-    return (me != nullptr) ? me->OnRegisterCallback(env, info) : nullptr;
-}
-
 void JsScreenSession::UnRegisterScreenChangeListener()
 {
     if (screenSession_ == nullptr) {
@@ -288,6 +281,12 @@ void JsScreenSession::UnRegisterScreenChangeListener()
     WLOGFI("unregister screen change listener success.");
 }
 
+napi_value JsScreenSession::RegisterCallback(napi_env env, napi_callback_info info)
+{
+    WLOGD("Register callback.");
+    JsScreenSession* me = CheckParamsAndGetThis<JsScreenSession>(env, info);
+    return (me != nullptr) ? me->OnRegisterCallback(env, info) : nullptr;
+}
 
 napi_value JsScreenSession::OnRegisterCallback(napi_env env, napi_callback_info info)
 {
@@ -337,12 +336,10 @@ void JsScreenSession::CallJsCallback(const std::string& callbackType)
         WLOGFE("Callback is unregistered!");
         return;
     }
-
     if (callbackType == ON_DISCONNECTION_CALLBACK) {
         WLOGFE("Call js callback %{public}s start", callbackType.c_str());
         UnRegisterScreenChangeListener();
     }
-
     auto jsCallbackRef = mCallback_[callbackType];
     wptr<ScreenSession> screenSessionWeak(screenSession_);
     auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
