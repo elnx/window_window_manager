@@ -175,7 +175,7 @@ public:
     virtual void SetPrivacyStateByDisplayId(DisplayId id, bool hasPrivate) {}
     virtual void SetScreenPrivacyWindowList(DisplayId id, std::vector<std::string> privacyWindowList) {}
     virtual void NotifyFoldToExpandCompletion(bool foldToExpand) {}
-    virtual DeviceScreenConfig GetDeviceScreenConfig() { return {}; }
+
     virtual DMError SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,
         uint32_t& actualRefreshRate) override { return DMError::DM_OK; }
     DMError SetVirtualScreenRefreshRate(ScreenId screenId, uint32_t refreshInterval) override
@@ -190,6 +190,7 @@ public:
     {
         return DMError::DM_OK;
     }
+    virtual DeviceScreenConfig GetDeviceScreenConfig() { return {}; }
     virtual void SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList) override {}
     virtual void DisablePowerOffRenderControl(ScreenId screenId) override {}
 
@@ -197,12 +198,12 @@ public:
     {
         return std::vector<DisplayPhysicalResolution> {};
     }
-    virtual bool SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus) override { return false; }
     virtual DMError SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid,
         std::vector<uint64_t>& windowIdList) override
     {
         return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
+    virtual bool SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus) override { return false; }
 
     virtual std::shared_ptr<Media::PixelMap> GetScreenCapture(const CaptureOption& captureOption,
         DmErrorCode* errorCode = nullptr) override
