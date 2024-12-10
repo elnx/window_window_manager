@@ -1822,7 +1822,7 @@ napi_value JsSceneSessionManager::OnRequestSceneSessionActivation(napi_env env, 
     bool isNewActive = true;
     ConvertFromJsValue(env, argv[1], isNewActive);
     
-    std::make_shared<AAFwk::Want> wantPtr = nullptr;
+    std::shared_ptr<AAFwk::Want> wantPtr = nullptr;
     if (argv[ARGC_TWO] != nullptr) {
         AAFwk::Want want;
         OHOS::AppExecFwk::UnwrapWant(env, argv[ARGC_TWO], want);
