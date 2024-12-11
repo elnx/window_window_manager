@@ -458,7 +458,7 @@ protected:
     float customDensity_ = -1.0f;
     WMError SetCustomDensity(float density) override;
     void SetCustomDensityForSub(float density);
-    WMError GetWindowAllDensity(WindowDensityInfo& windowStatus);
+    WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo);
 
 private:
     //Trans between colorGamut and colorSpace

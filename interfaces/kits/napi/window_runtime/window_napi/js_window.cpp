@@ -1014,11 +1014,11 @@ napi_value JsWindow::GetGestureBackEnabled(napi_env env, napi_callback_info info
     return (me != nullptr) ? me->OnGetGestureBackEnabled(env, info) : nullptr;
 }
 
-napi_value JsWindow::GetWindowAllDensity(napi_env env, napi_callback_info info)
+napi_value JsWindow::GetWindowDensityInfo(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
-    return (me != nullptr) ? me->OnGetWindowAllDensity(env, info) : nullptr;
+    return (me != nullptr) ? me->OnGetWindowDensityInfo(env, info) : nullptr;
 }
 
 static void UpdateSystemBarProperties(std::map<WindowType, SystemBarProperty>& systemBarProperties,
@@ -7316,7 +7316,7 @@ napi_value JsWindow::OnCreateSubWindowWithOptions(napi_env env, napi_callback_in
     return result;
 }
 
-napi_value JsWindow::OnGetWindowAllDensity(napi_env env, napi_callback_info info)
+napi_value JsWindow::OnGetWindowDensityInfo(napi_env env, napi_callback_info info)
 {
     auto window = windowToken_;
     if (window == nullptr) {
@@ -7324,7 +7324,7 @@ napi_value JsWindow::OnGetWindowAllDensity(napi_env env, napi_callback_info info
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     WindowDensityInfo densityInfo;
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->GetWindowAllDensity(densityInfo));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->GetWindowDensityInfo(densityInfo));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "get window status failed, ret = %{public}d", ret);
         return NapiThrowError(env, ret);
@@ -7476,7 +7476,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "createSubWindowWithOptions", moduleName, JsWindow::CreateSubWindowWithOptions);
     BindNativeFunction(env, object, "setGestureBackEnabled", moduleName, JsWindow::SetGestureBackEnabled);
     BindNativeFunction(env, object, "isGestureBackEnabled", moduleName, JsWindow::GetGestureBackEnabled);
-    BindNativeFunction(env, object, "GetWindowAllDensity", moduleName, JsWindow::GetWindowAllDensity);
+    BindNativeFunction(env, object, "GetWindowDensityInfo", moduleName, JsWindow::GetWindowDensityInfo);
 }
 }  // namespace Rosen
 }  // namespace OHOS

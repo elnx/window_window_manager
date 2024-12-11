@@ -601,6 +601,7 @@ namespace {
     constexpr int32_t DEFAULT_SCREEN_ID = 0;
     constexpr int32_t FULL_CIRCLE_DEGREE = 360;
     constexpr int32_t ONE_FOURTH_FULL_CIRCLE_DEGREE = 90;
+    constexpr float DEFAULT_CUSTOM_DENSITY = -1.0f;
 }
 
 inline int32_t GetUserIdByUid(int32_t uid)
@@ -1330,10 +1331,15 @@ struct ExtensionWindowConfig {
     SystemWindowOptions systemWindowOptions;
 };
 
+/**
+ * @struct WindowDensityInfo
+ *
+ * @brief Currently available density
+ */
 struct WindowDensityInfo {
-    float systemDensity;
-    float defaultDensity;
-    float windowDensity;
+    float systemDensity = DEFAULT_CUSTOM_DENSITY;
+    float defaultDensity = DEFAULT_CUSTOM_DENSITY;
+    float customDensity = DEFAULT_CUSTOM_DENSITY;
 };
 
 /**

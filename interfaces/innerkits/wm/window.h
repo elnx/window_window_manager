@@ -2752,7 +2752,7 @@ public:
      * @param windowStatus
      * @return WMError.
      */
-    virtual WMError GetWindowAllDensity(WindowDensityInfo& windowStatus) { return WMError::WM_OK; }
+    virtual WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) { return WMError::WM_OK; }
 };
 }
 }

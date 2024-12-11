@@ -397,6 +397,8 @@ namespace {
     constexpr uint32_t INVALID_WINDOW_ID = 0;
     constexpr int32_t INVALID_PID = -1;
     constexpr int32_t INVALID_UID = -1;
+
+    constexpr float DEFAULT_CUSTOM_DENSITY = -1.0f;
 }
 
 /**
@@ -589,6 +591,17 @@ struct SystemBarProperty {
         return (enable_ == a.enable_ && backgroundColor_ == a.backgroundColor_ && contentColor_ == a.contentColor_ &&
             enableAnimation_ == a.enableAnimation_);
     }
+};
+
+/**
+ * @struct WindowDensityInfo
+ *
+ * @brief Currently available density
+ */
+struct WindowDensityInfo {
+    float systemDensity = DEFAULT_CUSTOM_DENSITY;
+    float defaultDensity = DEFAULT_CUSTOM_DENSITY;
+    float customDensity = DEFAULT_CUSTOM_DENSITY;
 };
 
 /**
