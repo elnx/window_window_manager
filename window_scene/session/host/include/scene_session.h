@@ -133,11 +133,7 @@ public:
     };
 
     // callback for notify SceneBoard
-    struct SessionChangeCallback : public RefBase {
-        NotifySessionTopmostChangeFunc onSessionTopmostChange_;
-        NotifyRaiseToTopFunc onRaiseToTop_;
-        NotifyRaiseAboveTargetFunc onRaiseAboveTarget_;
-    };
+    struct SessionChangeCallback : public RefBase {};
 
     // func for change window scene pattern property
     struct SetWindowScenePatternFunc : public RefBase {
@@ -194,7 +190,8 @@ public:
     WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
     WSError UpdateSessionRect(const WSRect& rect, SizeChangeReason reason, bool isGlobal = false,
-        bool isFromMoveToGlobal = false, MoveConfiguration moveConfiguration = {}) override;
+        bool isFromMoveToGlobal = false, const MoveConfiguration& moveConfiguration = {},
+        const RectAnimationConfig& rectAnimationConfig = {}) override;
     WSError UpdateClientRect(const WSRect& rect) override;
     void UpdateSessionState(SessionState state) override;
     WSError NotifyClientToUpdateRect(const std::string& updateReason,
@@ -311,6 +308,7 @@ public:
     void SetIsLastFrameLayoutFinishedFunc(IsLastFrameLayoutFinishedFunc&& func);
     void RetrieveStatusBarDefaultVisibility();
     void RegisterNeedAvoidCallback(NotifyNeedAvoidFunc&& callback);
+    void RegisterSystemBarPropertyChangeCallback(NotifySystemBarPropertyChangeFunc&& callback);
     void MarkAvoidAreaAsDirty();
 
     void SetAbilitySessionInfo(std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo);
@@ -387,7 +385,6 @@ public:
     void NotifySessionForeground(uint32_t reason, bool withAnimation);
     void NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits);
     void RegisterSessionChangeCallback(const sptr<SceneSession::SessionChangeCallback>& sessionChangeCallback);
-    void RegisterSystemBarPropertyChangeCallback(NotifySystemBarPropertyChangeFunc&& callback);
     void RegisterForceSplitListener(const NotifyForceSplitFunc& func);
 
     /**
@@ -417,6 +414,13 @@ public:
      * Window Visibility
      */
     void SetNotifyVisibleChangeFunc(const NotifyVisibleChangeFunc& func);
+
+    /**
+     * Window Hierarchy
+     */
+    void RegisterRaiseToTopCallback(NotifyRaiseToTopFunc&& callback);
+    void RegisterRaiseAboveTargetCallback(NotifyRaiseAboveTargetFunc&& callback);
+    void RegisterSessionTopmostChangeCallback(NotifySessionTopmostChangeFunc&& callback);
 
     /**
      * Window Lifecycle
@@ -608,8 +612,8 @@ protected:
     void CalculateAvoidAreaRect(const WSRect& rect, const WSRect& avoidRect, AvoidArea& avoidArea) const;
     virtual void NotifyClientToUpdateAvoidArea();
     bool PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const;
-    NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
     NotifyNeedAvoidFunc onNeedAvoid_;
+    NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
 
     /**
      * Gesture Back
@@ -634,6 +638,9 @@ protected:
     NotifyMainWindowTopmostChangeFunc mainWindowTopmostChangeFunc_;
     NotifyMainSessionModalTypeChangeFunc onMainSessionModalTypeChange_;
     NotifySessionModalTypeChangeFunc onSessionModalTypeChange_;
+    NotifyRaiseToTopFunc onRaiseToTop_;
+    NotifyRaiseAboveTargetFunc onRaiseAboveTarget_;
+    NotifySessionTopmostChangeFunc onSessionTopmostChange_;
 
     /**
      * PiP Window
@@ -645,9 +652,10 @@ protected:
      */
     NotifyDefaultDensityEnabledFunc onDefaultDensityEnabledFunc_;
     virtual void NotifySessionRectChange(const WSRect& rect,
-        SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID);
+        SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID,
+        const RectAnimationConfig& rectAnimationConfig = {});
     virtual void UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason,
-        const MoveConfiguration& moveConfiguration);
+        const MoveConfiguration& moveConfiguration, const RectAnimationConfig& rectAnimationConfig = {});
 
     /**
      * Window Lifecycle
