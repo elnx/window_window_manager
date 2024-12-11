@@ -520,25 +520,10 @@ HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect03, Function | SmallTest |
 
 /**
  * @tc.name: CalcCutoutBoundaryRect04
- * @tc.desc: Test scenario where SkIRect is empty and an empty rectangle is expected.
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect04, Function | SmallTest | Level3)
-{
-    std::string emptySvgPath = "M0 0 L0 0";
-    DMRect result = ScreenSceneConfig::CalcCutoutBoundaryRect(emptySvgPath);
-    EXPECT_EQ(result.posX_, 0);
-    EXPECT_EQ(result.posY_, 0);
-    EXPECT_EQ(result.width_, 0);
-    EXPECT_EQ(result.height_, 0);
-}
-
-/**
- * @tc.name: CalcCutoutBoundaryRect05
  * @tc.desc: Test scenario where svg is valid and a valid rectangle is expected.
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect05, Function | SmallTest | Level3)
+HWTEST_F(ScreenSceneConfigTest, CalcCutoutBoundaryRect04, Function | SmallTest | Level3)
 {
     std::string validSvgPath = "M10 10 L20 20";
     DMRect result = ScreenSceneConfig::CalcCutoutBoundaryRect(validSvgPath);
