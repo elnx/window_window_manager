@@ -93,6 +93,7 @@ std::map<uint32_t, std::vector<sptr<IAvoidAreaChangedListener>>> WindowImpl::avo
 std::map<uint32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> WindowImpl::occupiedAreaChangeListeners_;
 std::map<uint32_t, sptr<IDialogDeathRecipientListener>> WindowImpl::dialogDeathRecipientListener_;
 std::recursive_mutex WindowImpl::globalMutex_;
+std::shared_mutex WindowImpl::windowMutex_;
 int g_constructorCnt = 0;
 int g_deConstructorCnt = 0;
 WindowImpl::WindowImpl(const sptr<WindowOption>& option)
@@ -272,6 +273,7 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
 void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
     for (const auto& winPair : windowMap_) {
+        std::shared_lock<std::shared_mutex> lock(windowMutex_);
         auto window = winPair.second.second;
         window->UpdateConfiguration(configuration);
     }
@@ -1566,6 +1568,7 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener)
     if (needRemoveWindowInputChannel_) {
         InputTransferStation::GetInstance().RemoveInputWindow(property_->GetWindowId());
     }
+    std::unique_lock<std::shared_mutex> lock(windowMutex_);
     windowMap_.erase(GetWindowName());
     if (needClearListener) {
         ClearListenersById(GetWindowId());
