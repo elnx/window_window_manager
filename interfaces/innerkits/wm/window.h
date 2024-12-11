@@ -2327,16 +2327,12 @@ public:
     virtual bool GetDefaultDensityEnabled() { return false; }
 
     /**
-     * @brief Set whether to use the input density.
+     * @brief Set custom density of window.
      *
-     * @param enabled whether to use input density.
-     * @param density the input density.
-     * @return Value of PixelRatio obtained from displayInfo.
+     * @param density custom density of window.
+     * @return WM_OK means set success, others means failed.
      */
-    virtual WMError SetWindowDensity(bool enabled, float density = 1.0f) 
-    { 
-        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; 
-    }
+    virtual WMError SetCustomDensity(float density) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Get virtual pixel ratio.

@@ -138,7 +138,6 @@ public:
     WSError NotifyDialogStateChange(bool isForeground) override;
     WMError SetDefaultDensityEnabled(bool enabled) override;
     bool GetDefaultDensityEnabled() override;
-    WMError SetWindowDensity(bool enabled, float density = 1.0f) override;
     WMError HideNonSecureWindows(bool shouldHide) override;
     void UpdateDensity() override;
     WSError UpdateOrientation() override;

@@ -455,8 +455,9 @@ protected:
     /**
      * Window Property.
      */
-    bool useSettingDensity_ = false;
-    float settingDensity_ = 1.0f;
+    float customDensity_ = -1.0f;
+    WMError SetCustomDensity(float density) override;
+    void SetCustomDensityForSub(float density);
     WMError GetWindowAllDensity(WindowDensityInfo& windowStatus);
 
 private:
