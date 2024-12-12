@@ -105,9 +105,9 @@ HWTEST_F(WindowTest, Create03, Function | SmallTest | Level2)
 HWTEST_F(WindowTest, Create04, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = new WindowOption();
-    // Create app float window but only support sceneBoard
-    // Create app float window no need context and isession
-    option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    // Create app TRANSPARENT_VIEW window but only support sceneBoard
+    // Create app TRANSPARENT_VIEW window no need context and isession
+    option->SetWindowType(WindowType::WINDOW_TYPE_TRANSPARENT_VIEW);
     option->SetOnlySupportSceneBoard(true);
     auto window = Window::Create("WindowTest04", option);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
@@ -2750,6 +2750,20 @@ HWTEST_F(WindowTest, SetTitleButtonVisible, Function | SmallTest | Level2)
     ASSERT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
     res = window->SetTitleButtonVisible(false, false, false, true);
     ASSERT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+}
+
+/**
+ * @tc.name: SetWindowTitle
+ * @tc.desc: SetWindowTitle
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, SetWindowTitle, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    std::string title = "SetWindowTitle";
+    auto ret = window->SetWindowTitle(title);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
 /**

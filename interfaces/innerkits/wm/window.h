@@ -1020,7 +1020,8 @@ public:
      * @param height
      * @return WMError
      */
-    virtual WMError Resize(uint32_t width, uint32_t height) { return WMError::WM_OK; }
+    virtual WMError Resize(uint32_t width, uint32_t height,
+        const RectAnimationConfig& rectAnimationConfig = {}) { return WMError::WM_OK; }
 
     /**
      * @brief resize the window instance (w,h)
@@ -1029,7 +1030,8 @@ public:
      * @param height
      * @return WMError
      */
-    virtual WMError ResizeAsync(uint32_t width, uint32_t height) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    virtual WMError ResizeAsync(uint32_t width, uint32_t height,
+        const RectAnimationConfig& rectAnimationConfig = {}) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief set the window gravity
@@ -2233,6 +2235,14 @@ public:
     }
 
     /**
+     * @brief Set Window new title
+     *
+     * @param title Window new title
+     * @return Errorcode of window.
+     */
+    virtual WMError SetWindowTitle(const std::string& title) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
      * @brief Set decor height of window.
      *
      * @param decorHeight Decor height of window
@@ -2720,6 +2730,13 @@ public:
      */
     virtual WMError OnContainerModalEvent(const std::string& eventName,
         const std::string& value) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Get the type of window.
+     *
+     * @return The string corresponding to the window.
+     */
+    virtual std::string GetClassType() const { return "Window"; }
 };
 }
 }

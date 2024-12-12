@@ -211,7 +211,7 @@ int SceneSessionManagerLiteStub::HandleRegisterSessionListener(MessageParcel& da
     WLOGFD("run HandleRegisterSessionListener!");
     sptr<ISessionListener> listener = iface_cast<ISessionListener>(data.ReadRemoteObject());
     if (listener == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "listener is nullptr!");
+        TLOGE(WmsLogTag::WMS_MAIN, "listener is nullptr!");
         reply.WriteInt32(static_cast<int32_t>(WSError::WS_ERROR_INVALID_PARAM));
         return ERR_NONE;
     }
@@ -873,9 +873,9 @@ int SceneSessionManagerLiteStub::HandleNotifyAppUseControlList(MessageParcel& da
     std::vector<AppUseControlInfo> controlList;
     controlList.resize(size);
     for (int32_t i = 0; i < size; i++) {
-        if (!(data.ReadString(controlList[i].bundleName_) &&
-              data.ReadInt32(controlList[i].appIndex_) &&
-              data.ReadBool(controlList[i].isNeedControl_))) {
+        if (!data.ReadString(controlList[i].bundleName_) ||
+            !data.ReadInt32(controlList[i].appIndex_) ||
+            !data.ReadBool(controlList[i].isNeedControl_)) {
             TLOGE(WmsLogTag::WMS_LIFE, "Read controlList failed");
             return ERR_INVALID_DATA;
         }

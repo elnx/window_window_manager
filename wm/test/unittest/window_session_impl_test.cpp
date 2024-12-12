@@ -486,24 +486,6 @@ HWTEST_F(WindowSessionImplTest, SetActive, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: CalcSuperFoldRectPosY01
- * @tc.desc: CalcSuperFoldRectPosY
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest, UpdateSuperFoldRectPosY01, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("UpdateRect01");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-    WSRect rect1 = { 0, 10, 10, 10 };
-    auto updatedRect = window->CalcSuperFoldRectPosY(rect1);
-    ASSERT_EQ(updatedRect, 10);
-    WSRect rect2 = { 0, 1000, 1000, 10000 };
-    updatedRect = window->CalcSuperFoldRectPosY(rect2);
-    ASSERT_EQ(updatedRect, 1000);
-}
-
-/**
  * @tc.name: UpdateRect01
  * @tc.desc: UpdateRect
  * @tc.type: FUNC
@@ -2186,6 +2168,75 @@ HWTEST_F(WindowSessionImplTest, NotifySetUIContentComplete, Function | SmallTest
     ASSERT_NE(nullptr, window);
     window->NotifySetUIContentComplete();
     EXPECT_EQ(window->setUIContentCompleted_.load(), true);
+}
+
+/**
+ * @tc.name: SetUIExtensionDestroyComplete
+ * @tc.desc: SetUIExtensionDestroyComplete
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetUIExtensionDestroyComplete, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    window->SetUIExtensionDestroyComplete();
+    EXPECT_EQ(window->setUIExtensionDestroyCompleted_.load(), true);
+    window->SetUIExtensionDestroyComplete();
+    EXPECT_EQ(window->setUIExtensionDestroyCompleted_.load(), true);
+}
+
+/**
+ * @tc.name: SetUIExtensionDestroyCompleteInSubWindow
+ * @tc.desc: SetUIExtensionDestroyCompleteInSubWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, SetUIExtensionDestroyCompleteInSubWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> subWindowOption = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(subWindowOption, nullptr);
+    subWindowOption->SetWindowName("subWindow");
+    sptr<WindowSessionImpl> subWindowSession = sptr<WindowSessionImpl>::MakeSptr(subWindowOption);
+    ASSERT_NE(subWindowSession, nullptr);
+    subWindowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindowSession->context_ = abilityContext_;
+    subWindowSession->SetUIExtensionDestroyCompleteInSubWindow();
+
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("SetUIExtensionDestroyCompleteInSubWindow");
+    sptr<WindowSessionImpl> windowSession = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(windowSession, nullptr);
+    ASSERT_TRUE(windowSession->FindExtensionWindowWithContext() == nullptr);
+    windowSession->property_->SetPersistentId(12345);
+    windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
+    windowSession->context_ = abilityContext_;
+    WindowSessionImpl::windowExtensionSessionSet_.insert(windowSession);
+    ASSERT_TRUE(nullptr != windowSession->FindExtensionWindowWithContext());
+    windowSession->AddSetUIExtensionDestroyTimeoutCheck();
+    EXPECT_EQ(windowSession->startUIExtensionDestroyTimer_.load(), true);
+    subWindowSession->SetUIExtensionDestroyCompleteInSubWindow();
+    EXPECT_EQ(windowSession->startUIExtensionDestroyTimer_.load(), false);
+}
+
+/**
+ * @tc.name: AddSetUIExtensionDestroyTimeoutCheck
+ * @tc.desc: AddSetUIExtensionDestroyTimeoutCheck
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest, AddSetUIExtensionDestroyTimeoutCheck, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("AddSetUIExtensionDestroyTimeoutCheck");
+    option->SetBundleName("UTtest");
+    option->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    window->AddSetUIExtensionDestroyTimeoutCheck();
+    EXPECT_EQ(WindowType::WINDOW_TYPE_UI_EXTENSION, window->property_->GetWindowType());
+    EXPECT_EQ(window->startUIExtensionDestroyTimer_.load(), true);
 }
 
 /**

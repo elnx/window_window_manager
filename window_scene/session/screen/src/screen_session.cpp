@@ -315,6 +315,7 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetPivotY(property_.GetPivotY());
     displayInfo->SetTranslateX(property_.GetTranslateX());
     displayInfo->SetTranslateY(property_.GetTranslateY());
+    displayInfo->SetScreenShape(property_.GetScreenShape());
     return displayInfo;
 }
 
@@ -372,6 +373,26 @@ bool ScreenSession::GetIsFakeInUse() const
     return isFakeInUse_;
 }
 
+void ScreenSession::SetIsRealScreen(bool isReal)
+{
+    isReal_ = isReal;
+}
+
+bool ScreenSession::GetIsRealScreen()
+{
+    return isReal_;
+}
+
+void ScreenSession::SetIsPcUse(bool isPcUse)
+{
+    isPcUse_ = isPcUse;
+}
+
+bool ScreenSession::GetIsPcUse()
+{
+    return isPcUse_;
+}
+
 void ScreenSession::SetIsBScreenHalf(bool isBScreenHalf)
 {
     isBScreenHalf_ = isBScreenHalf;
@@ -420,6 +441,11 @@ ScreenId ScreenSession::GetScreenId()
 ScreenId ScreenSession::GetRSScreenId()
 {
     return rsId_;
+}
+
+ScreenShape ScreenSession::GetScreenShape() const
+{
+    return property_.GetScreenShape();
 }
 
 ScreenProperty ScreenSession::GetScreenProperty() const
@@ -522,8 +548,13 @@ void ScreenSession::Connect()
 void ScreenSession::Disconnect()
 {
     screenState_ = ScreenState::DISCONNECTION;
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnDisconnect(screenId_);
@@ -533,8 +564,13 @@ void ScreenSession::Disconnect()
 void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason)
 {
     property_ = newProperty;
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnPropertyChange(newProperty, reason, screenId_);
@@ -543,8 +579,13 @@ void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenProp
 
 void ScreenSession::PowerStatusChange(DisplayPowerEvent event, EventStatus status, PowerStateChangeReason reason)
 {
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnPowerStatusChange(event, status, reason);
@@ -856,8 +897,13 @@ void ScreenSession::SetScreenRequestedOrientation(Orientation orientation)
 void ScreenSession::SetScreenRotationLocked(bool isLocked)
 {
     isScreenLocked_ = isLocked;
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnScreenRotationLockedChange(isLocked, screenId_);
@@ -1038,11 +1084,14 @@ DisplayOrientation ScreenSession::CalcDeviceOrientation(Rotation rotation) const
 
 ScreenSourceMode ScreenSession::GetSourceMode() const
 {
-    if (screenId_ == defaultScreenId_) {
+    if (!isPcUse_ && screenId_ == defaultScreenId_) {
         return ScreenSourceMode::SCREEN_MAIN;
     }
     ScreenCombination combination = GetScreenCombination();
     switch (combination) {
+        case ScreenCombination::SCREEN_MAIN: {
+            return ScreenSourceMode::SCREEN_MAIN;
+        }
         case ScreenCombination::SCREEN_MIRROR: {
             return ScreenSourceMode::SCREEN_MIRROR;
         }
@@ -1651,8 +1700,13 @@ void ScreenSession::SetStartPosition(uint32_t startX, uint32_t startY)
 
 void ScreenSession::ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName)
 {
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnScreenCaptureNotify(mainScreenId, uid, clientName);
@@ -1661,8 +1715,13 @@ void ScreenSession::ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, cons
 
 void ScreenSession::SuperFoldStatusChange(ScreenId screenId, SuperFoldStatus superFoldStatus)
 {
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnSuperFoldStatusChange(screenId, superFoldStatus);
