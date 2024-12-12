@@ -475,7 +475,7 @@ void JsSceneSession::ProcessPendingSceneSessionActivationRegister()
         }
         jsSceneSession->PendingSessionActivation(info);
     });
-    TLOGD(WmsLogTag::WMS_LIFE, "success");
+    TLOGD(WmsLogTag::WMS_LAYOUT, "success");
 }
 
 void JsSceneSession::ProcessWindowDragHotAreaRegister()
