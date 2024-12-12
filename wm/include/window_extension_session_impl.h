@@ -18,9 +18,10 @@
 
 #include "window_session_impl.h"
 
-#include "accessibility_element_info.h"
-
 #include <optional>
+
+#include "accessibility_element_info.h"
+#include "extension_data_handler.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -49,6 +50,8 @@ public:
     void RegisterTransferComponentDataForResultListener(
         const NotifyTransferComponentDataForResultFunc& func) override;
     void TriggerBindModalUIExtension() override;
+    std::shared_ptr<IDataHandler> GetExtensionDataHandler() const override;
+    void NotifyDataConsumer(MessageParcel& data, MessageParcel& reply) override;
 
     /*
      * Window Privacy
@@ -149,6 +152,7 @@ private:
     WMError CheckHideNonSecureWindowsPermission(bool shouldHide);
     void ReportModalUIExtensionMayBeCovered(bool byLoadContent) const;
 
+    std::shared_ptr<Extension::DataHandler> dataHandler_;
     sptr<IRemoteObject> abilityToken_ { nullptr };
     std::atomic<bool> isDensityFollowHost_ { false };
     std::optional<std::atomic<float>> hostDensityValue_ = std::nullopt;

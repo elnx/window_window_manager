@@ -132,6 +132,7 @@ ExtensionSession::ExtensionSession(const SessionInfo& info) : Session(info)
     WLOGFD("Create extension session, bundleName: %{public}s, moduleName: %{public}s, abilityName: %{public}s.",
         info.bundleName_.c_str(), info.moduleName_.c_str(), info.abilityName_.c_str());
     GeneratePersistentId(true, info.persistentId_);
+    // dataHandler_ = std::make_shared<Extension::HostDataHandler>(sptr<SessionStageProxy>::MakeSptr(this));
 }
 
 ExtensionSession::~ExtensionSession()
@@ -149,6 +150,11 @@ ExtensionSession::~ExtensionSession()
     remoteObject->RemoveDeathRecipient(channelDeath_);
     channelListener_ = nullptr;
     channelDeath_ = nullptr;
+}
+
+std::shared_ptr<IDataHandler> ExtensionSession::GetExtensionDataHandler() const
+{
+    return dataHandler_;
 }
 
 WSError ExtensionSession::ConnectInner(
@@ -485,5 +491,15 @@ int32_t ExtensionSession::GetStatusBarHeight()
         return extSessionEventCallback_->getStatusBarHeightFunc_();
     }
     return 0;
+}
+
+void ExtensionSession::NotifyDataConsumer(MessageParcel& data, MessageParcel& reply)
+{
+    if (dataHandler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "dataHandler_ is null");
+        reply.WriteUint32(static_cast<uint32_t>(DataHandlerErr::NULL_PTR));
+        return;
+    }
+    dataHandler_->NotifyDataConsumer(data, reply);
 }
 } // namespace OHOS::Rosen
