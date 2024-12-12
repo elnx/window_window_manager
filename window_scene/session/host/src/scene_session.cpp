@@ -5933,7 +5933,7 @@ void SceneSession::MarkAvoidAreaAsDirty()
 
 void SceneSession::SetBehindWindowFilterEnabled(bool enabled)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "fail id:%{public}d enabled:%{public}d", GetPersistentId(), enabled);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "id: %{public}d, enabled: %{public}d", GetPersistentId(), enabled);
     auto surfaceNode = GetSurfaceNode();
     if (surfaceNode == nullptr) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "fail to get surfaceNode");
