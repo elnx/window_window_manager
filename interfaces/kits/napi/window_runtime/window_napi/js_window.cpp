@@ -1016,7 +1016,7 @@ napi_value JsWindow::GetGestureBackEnabled(napi_env env, napi_callback_info info
 
 napi_value JsWindow::GetWindowDensityInfo(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "GetWindowDensityInfo");
     JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
     return (me != nullptr) ? me->OnGetWindowDensityInfo(env, info) : nullptr;
 }
@@ -7320,22 +7320,22 @@ napi_value JsWindow::OnGetWindowDensityInfo(napi_env env, napi_callback_info inf
 {
     auto window = windowToken_;
     if (window == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "window is nullptr");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     WindowDensityInfo densityInfo;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->GetWindowDensityInfo(densityInfo));
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "get window status failed, ret = %{public}d", ret);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "GetWindowDensityInfo failed, ret = %{public}d", ret);
         return NapiThrowError(env, ret);
     }
-    auto objValue = CreateJsValue(env, windowStatus);
+    auto objValue = ConvertWindowDensityInfoToJsValue(env, densityInfo);
     if (objValue != nullptr) {
-        TLOGI(WmsLogTag::DEFAULT, "window [%{public}u, %{public}s] get window status end",
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "window [%{public}u, %{public}s] GetWindowDensityInfo end",
             window->GetWindowId(), window->GetWindowName().c_str());
         return objValue;
     } else {
-        TLOGE(WmsLogTag::DEFAULT, "create js value windowStatus failed");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create js value windowStatus failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 }
@@ -7476,7 +7476,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "createSubWindowWithOptions", moduleName, JsWindow::CreateSubWindowWithOptions);
     BindNativeFunction(env, object, "setGestureBackEnabled", moduleName, JsWindow::SetGestureBackEnabled);
     BindNativeFunction(env, object, "isGestureBackEnabled", moduleName, JsWindow::GetGestureBackEnabled);
-    BindNativeFunction(env, object, "GetWindowDensityInfo", moduleName, JsWindow::GetWindowDensityInfo);
+    BindNativeFunction(env, object, "getWindowDensityInfo", moduleName, JsWindow::GetWindowDensityInfo);
 }
 }  // namespace Rosen
 }  // namespace OHOS

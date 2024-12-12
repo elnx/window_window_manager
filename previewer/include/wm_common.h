@@ -388,17 +388,19 @@ enum class WindowLayoutMode : uint32_t {
 };
 
 namespace {
-    constexpr uint32_t SYSTEM_COLOR_WHITE = 0xE5FFFFFF;
-    constexpr uint32_t SYSTEM_COLOR_BLACK = 0x66000000;
-    constexpr float UNDEFINED_BRIGHTNESS = -1.0f;
-    constexpr float MINIMUM_BRIGHTNESS = 0.0f;
-    constexpr float MAXIMUM_BRIGHTNESS = 1.0f;
+constexpr uint32_t SYSTEM_COLOR_WHITE = 0xE5FFFFFF;
+constexpr uint32_t SYSTEM_COLOR_BLACK = 0x66000000;
+constexpr float UNDEFINED_BRIGHTNESS = -1.0f;
+constexpr float MINIMUM_BRIGHTNESS = 0.0f;
+constexpr float MAXIMUM_BRIGHTNESS = 1.0f;
 
-    constexpr uint32_t INVALID_WINDOW_ID = 0;
-    constexpr int32_t INVALID_PID = -1;
-    constexpr int32_t INVALID_UID = -1;
+constexpr uint32_t INVALID_WINDOW_ID = 0;
+constexpr int32_t INVALID_PID = -1;
+constexpr int32_t INVALID_UID = -1;
 
-    constexpr float DEFAULT_CUSTOM_DENSITY = -1.0f;
+constexpr float UNDEFINED_DENSITY = -1.0f;
+constexpr float MINIMUM_CUSTOM_DENSITY = 0.5f;
+constexpr float MAXIMUM_CUSTOM_DENSITY = 4.0f;
 }
 
 /**
@@ -599,9 +601,9 @@ struct SystemBarProperty {
  * @brief Currently available density
  */
 struct WindowDensityInfo {
-    float systemDensity = DEFAULT_CUSTOM_DENSITY;
-    float defaultDensity = DEFAULT_CUSTOM_DENSITY;
-    float customDensity = DEFAULT_CUSTOM_DENSITY;
+    float systemDensity_ = UNDEFINED_DENSITY;
+    float defaultDensity_ = UNDEFINED_DENSITY;
+    float customDensity_ = UNDEFINED_DENSITY;
 };
 
 /**

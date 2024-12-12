@@ -4544,5 +4544,54 @@ WMError WindowSceneSessionImpl::OnContainerModalEvent(const std::string& eventNa
     }
     return WMError::WM_DO_NOTHING;
 }
+
+WMError WindowSceneSessionImpl::SetCustomDensity(float density)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}d set custom density=%{public}f",
+        GetWindowId(), density);
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+
+    if (density < MINIMUM_CUSTOM_DENSITY || density > MAXIMUM_CUSTOM_DENSITY) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid custom density value: %{public}f", density);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "must be app main window");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+
+    if (MathHelper::NearZero(customDensity_ - density)) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "custom density not change");
+        return WMError::WM_OK;
+    }
+
+    // customDensity_ = density;
+    // UpdateDensity();
+    // SetCustomDensityForSub(customDensity_);
+
+    return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityInfo)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+}
 } // namespace Rosen
 } // namespace OHOS

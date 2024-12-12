@@ -304,6 +304,8 @@ private:
      * Window Property.
      */
     void InitSystemSessionDragEnable();
+    WMError SetCustomDensity(float density) override;
+    WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo);
 
     /*
      * Sub Window

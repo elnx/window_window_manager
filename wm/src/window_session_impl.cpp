@@ -56,8 +56,6 @@ namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowSessionImpl"};
 constexpr int32_t FORCE_SPLIT_MODE = 5;
-constexpr float MINIMUM_CUSTOM_DENSITY = 0.5f;
-constexpr float MAXIMUM_CUSTOM_DENSITY = 4.0f;
 
 /**
  * DFX
@@ -1164,9 +1162,6 @@ float WindowSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
 {
     if (useUniqueDensity_) {
         return virtualPixelRatio_;
-    }
-    if (useSettingDensity_) {
-        return settingDensity_;
     }
     return displayInfo->GetVirtualPixelRatio();
 }
@@ -4444,50 +4439,6 @@ WSError WindowSessionImpl::SetEnableDragBySystem(bool enableDrag)
     TLOGE(WmsLogTag::WMS_LAYOUT, "enableDrag:%{publlic}d", enableDrag);
     property_->SetDragEnabled(enableDrag);
     return WSError::WS_OK;
-}
-
-WMError WindowSessionImpl::SetCustomDensity(float density)
-{
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Id=%{public}d set custom density=%{public}f",
-        GetWindowId(), density);
-    if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "window is invalid");
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-
-    if (density < MINIMUM_CUSTOM_DENSITY || density > MAXIMUM_CUSTOM_DENSITY) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid custom density value: %{public}f", density);
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-
-    if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "must be app main window");
-        return WMError::WM_ERROR_INVALID_CALLING;
-    }
-
-    if (MathHelper::NearZero(customDensity_ - density)) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "custom density not change");
-        return WMError::WM_OK;
-    }
-
-    customDensity_ = density;
-    UpdateDensity();
-    SetCustomDensityForSub(customDensity_);
-
-    return WMError::WM_OK;
-}
-
-void WindowSessionImpl::SetCustomDensityForSub(float density)
-{
-    auto subWindows = GetSubWindow(GetPersistentId());
-    if (subWindows.empty()) {
-        return;
-    }
-    for (auto& subWindow : subWindows) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "Id=%{public}d set custom density=%{public}f",
-            subWindow->GetWindowId(), density);
-        UpdateDensity();
-    }
 }
 } // namespace Rosen
 } // namespace OHOS

@@ -153,7 +153,7 @@ napi_value JsWindowStage::SetDefaultDensityEnabled(napi_env env, napi_callback_i
 
 napi_value JsWindowStage::SetCustomDensity(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "SetCustomDensity");
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "SetCustomDensity");
     JsWindowStage* me = CheckParamsAndGetThis<JsWindowStage>(env, info);
     return (me != nullptr) ? me->OnSetCustomDensity(env, info) : nullptr;
 }
@@ -730,32 +730,32 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != 1) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM));
     }
 
     auto weakScene = windowScene_.lock();
     if (weakScene == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "WindowScene is null");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "WindowScene is null");
         return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STAGE_ABNORMALLY));
     }
 
     auto window = weakScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Window is null");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Window is null");
         return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
     }
 
     double density = 1.0f;
     if (!ConvertFromJsValue(env, argv[0], density)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to double");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to double");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM));
     }
 
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetCustomDensity(density));
-    TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u,%{public}s] SetCustomDensity,"
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u,%{public}s] SetCustomDensity,"
         " density=%{public}f, result=%{public}u", window->GetWindowId(),
         window->GetWindowName().c_str(), density, ret);
 
@@ -992,7 +992,7 @@ napi_value CreateJsWindowStage(napi_env env, std::shared_ptr<Rosen::WindowScene>
     BindNativeFunction(env,
         objValue, "setDefaultDensityEnabled", moduleName, JsWindowStage::SetDefaultDensityEnabled);
     BindNativeFunction(env,
-        objValue, "SetCustomDensity", moduleName, JsWindowStage::SetCustomDensity);
+        objValue, "setCustomDensity", moduleName, JsWindowStage::SetCustomDensity);
     BindNativeFunction(env,
         objValue, "removeStartingWindow", moduleName, JsWindowStage::RemoveStartingWindow);
     BindNativeFunction(env,
