@@ -69,7 +69,7 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
     if (!CheckPermissionWithPropertyAnimation(property)) {
         return WSError::WS_ERROR_NOT_SYSTEM_APP;
     }
-    auto task = [weakThis = wptr(this), property]() {
+    PostTask([weakThis = wptr(this), property]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Session is null, show keyboard failed");
@@ -81,8 +81,7 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property, true);
         session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         return session->SceneSession::Foreground(property);
-    };
-    PostTask(task, "Show");
+    }, "Show");
     return WSError::WS_OK;
 }
 
@@ -91,7 +90,7 @@ WSError KeyboardSession::Hide()
     if (!CheckPermissionWithPropertyAnimation(GetSessionProperty())) {
         return WSError::WS_ERROR_NOT_SYSTEM_APP;
     }
-    auto task = [weakThis = wptr(this)]() {
+    PostTask([weakThis = wptr(this)]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Session is null, hide keyboard failed!");
@@ -118,14 +117,13 @@ WSError KeyboardSession::Hide()
             }
         }
         return ret;
-    };
-    PostTask(task, "Hide");
+    }, "Hide");
     return WSError::WS_OK;
 }
 
 WSError KeyboardSession::Disconnect(bool isFromClient, const std::string& identityToken)
 {
-    auto task = [weakThis = wptr(this), isFromClient]() {
+    PostTask([weakThis = wptr(this), isFromClient]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Session is null, disconnect keyboard session failed!");
@@ -142,15 +140,14 @@ WSError KeyboardSession::Disconnect(bool isFromClient, const std::string& identi
             sessionProperty->SetCallingSessionId(INVALID_WINDOW_ID);
         }
         return WSError::WS_OK;
-    };
-    PostTask(task, "Disconnect");
+    }, "Disconnect");
     return WSError::WS_OK;
 }
 
 WSError KeyboardSession::NotifyClientToUpdateRect(const std::string& updateReason,
     std::shared_ptr<RSTransaction> rsTransaction)
 {
-    auto task = [weakThis = wptr(this), rsTransaction, updateReason]() {
+    PostTask([weakThis = wptr(this), rsTransaction, updateReason]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
@@ -159,17 +156,12 @@ WSError KeyboardSession::NotifyClientToUpdateRect(const std::string& updateReaso
 
         WSError ret = session->NotifyClientToUpdateRectTask(updateReason, rsTransaction);
         return ret;
-    };
-    PostTask(task, "NotifyClientToUpdateRect");
+    }, "NotifyClientToUpdateRect");
     return WSError::WS_OK;
 }
 
 void KeyboardSession::UpdateKeyboardAvoidArea()
 {
-    if (!keyboardAvoidAreaActive_) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "no need to update keyboard avoid area");
-        return;
-    }
     if (!IsSessionForeground() || !IsVisibleForeground()) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground, no need update avoid Area");
         return;
@@ -217,7 +209,7 @@ void KeyboardSession::OnCallingSessionUpdated()
 
 void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
 {
-    auto task = [weakThis = wptr(this), callingSessionId]() mutable {
+    PostTask([weakThis = wptr(this), callingSessionId]() mutable {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
@@ -253,8 +245,7 @@ void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
             return;
         }
         session->keyboardCallback_->onCallingSessionIdChange_(callingSessionId);
-    };
-    PostTask(task, "SetCallingSessionId");
+    }, "SetCallingSessionId");
     return;
 }
 
@@ -270,7 +261,7 @@ uint32_t KeyboardSession::GetCallingSessionId()
 
 WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params)
 {
-    auto task = [weakThis = wptr(this), params]() -> WSError {
+   PostTask([weakThis = wptr(this), params]() -> WSError {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard session is null");
@@ -297,7 +288,6 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         if (session->adjustKeyboardLayoutFunc_) {
             session->adjustKeyboardLayoutFunc_(params);
         }
-        session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
         TLOGI(WmsLogTag::WMS_KEYBOARD, "adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
             "LandscapeKeyboardRect: %{public}s, PortraitKeyboardRect: %{public}s, LandscapePanelRect: %{public}s, "
             "PortraitPanelRect: %{public}s, requestRect: %{public}s", session->GetPersistentId(),
@@ -305,8 +295,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
             params.PortraitKeyboardRect_.ToString().c_str(), params.LandscapePanelRect_.ToString().c_str(),
             params.PortraitPanelRect_.ToString().c_str(), session->GetSessionRequestRect().ToString().c_str());
         return WSError::WS_OK;
-    };
-    PostTask(task, "AdjustKeyboardLayout");
+    }, "AdjustKeyboardLayout");
     return WSError::WS_OK;
 }
 
@@ -397,10 +386,6 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
 void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect, bool needCheckVisible,
     const std::shared_ptr<RSTransaction>& rsTransaction)
 {
-    if (!keyboardAvoidAreaActive_) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "no need to raise calling session for inactive avoid area.");
-        return;
-    }
     if (!IsSessionForeground() || (needCheckVisible && !IsVisibleForeground())) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground.");
         return;
@@ -534,7 +519,7 @@ void KeyboardSession::OpenKeyboardSyncTransaction()
 void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect,
     bool isKeyboardShow, bool isRotating)
 {
-    auto task = [weakThis = wptr(this), keyboardPanelRect, isKeyboardShow, isRotating]() {
+    PostTask([weakThis = wptr(this), keyboardPanelRect, isKeyboardShow, isRotating]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard session is null");
@@ -568,8 +553,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
             transactionController->CloseSyncTransaction(session->GetEventHandler());
         }
         return WSError::WS_OK;
-    };
-    PostTask(task, "CloseKeyboardSyncTransaction");
+    }, "CloseKeyboardSyncTransaction");
 }
 
 std::shared_ptr<RSTransaction> KeyboardSession::GetRSTransaction()
@@ -600,8 +584,6 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
 {
     uint32_t screenWidth = 0;
     uint32_t screenHeight = 0;
-    WSRect newWinRect = winRect_;
-    WSRect newRequestRect = GetSessionRequestRect();
     bool ret = (isShow) ? GetScreenWidthAndHeightFromServer(sessionProperty, screenWidth, screenHeight) :
         GetScreenWidthAndHeightFromClient(sessionProperty, screenWidth, screenHeight);
     if (!ret) {
@@ -611,22 +593,10 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
     bool isLandscape = screenWidth > screenHeight ? true : false;
     WSRect rect = isLandscape ? SessionHelper::TransferToWSRect(params.LandscapeKeyboardRect_) :
         SessionHelper::TransferToWSRect(params.PortraitKeyboardRect_);
-    SessionGravity gravity = static_cast<SessionGravity>(params.gravity_);
-    if (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM || gravity == SessionGravity::SESSION_GRAVITY_DEFAULT) {
-        newWinRect.width_ = (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) ?
-            static_cast<int32_t>(screenWidth) : rect.width_;
-        newWinRect.height_ = rect.height_;
-        newWinRect.posX_ = (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) ? 0 : rect.posX_;
-        newWinRect.posY_ = static_cast<int32_t>(screenHeight) - rect.height_;
-        newRequestRect= newWinRect;
-    } else if (rect.width_ > 0 && rect.height_ > 0) {
-        newWinRect = rect;
-        newRequestRect = newWinRect;
-    }
-    SetSessionRequestRect(newRequestRect);
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, gravity: %{public}d, rect: %{public}s, newRequestRect: %{public}s"
-        ", isLandscape: %{public}d, screenWidth: %{public}d, screenHeight: %{public}d", GetPersistentId(), gravity,
-        rect.ToString().c_str(), newRequestRect.ToString().c_str(), isLandscape, screenWidth, screenHeight);
+    SetSessionRequestRect(rect);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, rect: %{public}s, isLandscape: %{public}d"
+        ", screenWidth: %{public}d, screenHeight: %{public}d", GetPersistentId(),
+        rect.ToString().c_str(), isLandscape, screenWidth, screenHeight);
 }
 
 bool KeyboardSession::IsVisibleForeground() const
