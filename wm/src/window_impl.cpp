@@ -272,8 +272,8 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
 
 void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     for (const auto& winPair : windowMap_) {
-        std::shared_lock<std::shared_mutex> lock(windowMutex_);
         auto window = winPair.second.second;
         window->UpdateConfiguration(configuration);
     }
