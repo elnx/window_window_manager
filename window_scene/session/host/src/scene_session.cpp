@@ -2367,7 +2367,7 @@ bool SceneSession::IsMovableWindowType()
 {
     auto property = GetSessionProperty();
     if (property == nullptr) {
-        TLOGE(WmsLogTag::WMS_PC, "property is null");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "property is null");
         return false;
     }
 
@@ -2381,7 +2381,7 @@ bool SceneSession::IsFullScreenMovable()
 {
     auto property = GetSessionProperty();
     if (property == nullptr) {
-        TLOGE(WmsLogTag::WMS_PC, "property is null");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "property is null");
         return false;
     }
     return property->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
@@ -2392,12 +2392,12 @@ bool SceneSession::IsFullScreenMovable()
 bool SceneSession::IsMovable()
 {
     if (!moveDragController_) {
-        TLOGW(WmsLogTag::WMS_PC, "moveDragController_ is null, id: %{public}d", GetPersistentId());
+        TLOGW(WmsLogTag::WMS_LAYOUT, "moveDragController_ is null, id: %{public}d", GetPersistentId());
         return false;
     }
     if (!(!moveDragController_->GetStartDragFlag() && IsFocused() && IsMovableWindowType() &&
           moveDragController_->HasPointDown() && moveDragController_->GetMovable())) {
-        TLOGW(WmsLogTag::WMS_PC, "Window is not movable, id: %{public}d, startDragFlag: %{public}d, "
+        TLOGW(WmsLogTag::WMS_LAYOUT, "Window is not movable, id: %{public}d, startDragFlag: %{public}d, "
             "isFocused: %{public}d, movableWindowType: %{public}d, hasPointDown: %{public}d, movable: %{public}d",
             GetPersistentId(), moveDragController_->GetStartDragFlag(), IsFocused(), IsMovableWindowType(),
             moveDragController_->HasPointDown(), moveDragController_->GetMovable());
@@ -2964,7 +2964,7 @@ void SceneSession::SetSurfaceBoundsWithAnimation(
     auto interiaFunc = [weakThis = wptr(this), rect, isGlobal, needFlush]() {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNW(WmsLogTag::WMS_PC, "session is nullptr");
+            TLOGNW(WmsLogTag::WMS_LAYOUT, "session is nullptr");
             return;
         }
         session->SetSurfaceBounds(rect, isGlobal, needFlush);
