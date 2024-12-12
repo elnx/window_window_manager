@@ -711,7 +711,7 @@ void JsSceneSession::ProcessTitleAndDockHoverShowChangeRegister()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_IMMS, "session is nullptr, win %{public}d", persistentId_);
         return;
     }
     const char* const funcName = __func__;
@@ -724,7 +724,7 @@ void JsSceneSession::ProcessTitleAndDockHoverShowChangeRegister()
         }
         jsSceneSession->OnTitleAndDockHoverShowChange(isTitleHoverShown, isDockHoverShown);
     });
-    TLOGI(WmsLogTag::WMS_IMMS, "Register success, persistent id %{public}d", persistentId_);
+    TLOGI(WmsLogTag::WMS_IMMS, "success, win %{public}d", persistentId_);
 }
 
 void JsSceneSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool isDockHoverShown)
@@ -734,7 +734,7 @@ void JsSceneSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool 
         env = env_, funcName] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s jsSceneSession id:%{public}d has been destroyed",
+            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s jsSceneSession win %{public}d destroyed",
                 funcName, persistentId);
             return;
         }
@@ -1502,7 +1502,7 @@ void JsSceneSession::ProcessSystemBarPropertyChangeRegister()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "session is null, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_IMMS, "session is null, win %{public}d", persistentId_);
         return;
     }
     session->RegisterSystemBarPropertyChangeCallback([weakThis = wptr(this)](
@@ -1520,7 +1520,7 @@ void JsSceneSession::ProcessNeedAvoidRegister()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "session is null, id: %{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_IMMS, "session is null, win %{public}d", persistentId_);
         return;
     }
     session->RegisterNeedAvoidCallback([weakThis = wptr(this)](bool status) {
@@ -3772,7 +3772,7 @@ void JsSceneSession::OnSystemBarPropertyChange(const std::unordered_map<WindowTy
         }
         napi_value jsSessionStateObj = CreateJsSystemBarPropertyArrayObject(env, propertyMap);
         if (jsSessionStateObj == nullptr) {
-            TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]jsSessionStateObj is nullptr");
+            TLOGNE(WmsLogTag::WMS_IMMS, "jsSessionStateObj is nullptr");
             return;
         }
         napi_value argv[] = {jsSessionStateObj};
@@ -4537,7 +4537,7 @@ napi_value JsSceneSession::OnNotifyDisplayStatusBarTemporarily(napi_env env, nap
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_IMMS, "session is nullptr, win %{public}d", persistentId_);
         return NapiGetUndefined(env);
     }
     size_t argc = ARGC_FOUR;
@@ -4546,13 +4546,13 @@ napi_value JsSceneSession::OnNotifyDisplayStatusBarTemporarily(napi_env env, nap
     bool isTempDisplay = false;
     if (argc == ARGC_ONE && GetType(env, argv[0]) == napi_boolean) {
         if (!ConvertFromJsValue(env, argv[0], isTempDisplay)) {
-            TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]failed to convert parameter to bool");
+            TLOGE(WmsLogTag::WMS_IMMS, "failed to convert parameter to bool");
             return NapiGetUndefined(env);
         }
     }
     session->SetIsDisplayStatusBarTemporarily(isTempDisplay);
 
-    TLOGI(WmsLogTag::WMS_IMMS, "id:%{public}u name:%{public}s isTempDisplay:%{public}u",
+    TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] isTempDisplay:%{public}u",
         session->GetPersistentId(), session->GetWindowName().c_str(), isTempDisplay);
     return NapiGetUndefined(env);
 }

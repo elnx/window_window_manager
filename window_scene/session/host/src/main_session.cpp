@@ -246,7 +246,7 @@ WSError MainSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool 
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s session is null", funcName);
             return;
         }
-        TLOGNI(WmsLogTag::WMS_IMMS, "%{public}s isTitleHoverShown: %{public}d, isDockHoverShown: %{public}d", funcName,
+        TLOGNI(WmsLogTag::WMS_IMMS, "%{public}s isTitleHoverShown %{public}d isDockHoverShown %{public}d", funcName,
             isTitleHoverShown, isDockHoverShown);
         if (session->onTitleAndDockHoverShowChangeFunc_) {
             session->onTitleAndDockHoverShowChangeFunc_(isTitleHoverShown, isDockHoverShown);
