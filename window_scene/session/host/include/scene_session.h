@@ -69,6 +69,7 @@ using NotifyReqOrientationChangeFunc = std::function<void(uint32_t orientation)>
 using NotifyRaiseAboveTargetFunc = std::function<void(int32_t subWindowId)>;
 using NotifyForceHideChangeFunc = std::function<void(bool hide)>;
 using NotifyTouchOutsideFunc = std::function<void()>;
+using NotifyWatchGestureConsumeResultFunc = std::function<void(bool isConsumed)>;
 using ClearCallbackMapFunc = std::function<void(bool needRemove)>;
 using NotifyPrepareClosePiPSessionFunc = std::function<void()>;
 using OnOutsideDownEvent = std::function<void(int32_t x, int32_t y)>;
@@ -398,6 +399,7 @@ public:
      * Window Input Event
      */
     void RegisterTouchOutsideCallback(NotifyTouchOutsideFunc&& callback);
+    void RegisterWatchGestureConsumeResultCallback(NotifyWatchGestureConsumeResultFunc&& callback);
 
     /**
      * Window Rotation
@@ -910,6 +912,8 @@ private:
      * Window Input Event
      */
     NotifyTouchOutsideFunc onTouchOutside_;
+    NotifyWatchGestureConsumeResultFunc onWatchGestureConsumeResult_;
+    WSError OnWatchGestureConsumeResult(bool isConsumed) override;
 
     /**
      * Window Rotation

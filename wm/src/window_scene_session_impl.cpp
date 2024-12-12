@@ -830,6 +830,12 @@ bool WindowSceneSessionImpl::PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEve
         ret = uiContent->ProcessKeyEvent(keyEvent, true);
     }
     RefreshNoInteractionTimeoutMonitor();
+    if (ret && (keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_TAB ||
+                keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_ENTER)) {
+        TLOGI(WmsLogTag::WMS_EVENT, "NotifyWatchGestureConsumeResult ret:%{public}d", static_cast<int32_t>(ret));
+        NotifyWatchGestureConsumeResult(ret);
+        SetWatchGestureConsumeResult(ret);
+    }
     return ret;
 }
 

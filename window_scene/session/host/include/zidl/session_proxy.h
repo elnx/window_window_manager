@@ -110,6 +110,11 @@ public:
     WSError OnMainSessionModalTypeChange(bool isModal) override;
     
     /**
+     * Window Input event
+     */
+    WMError OnWatchGestureConsumeResult(bool isConsumed) override;
+
+    /**
      * Gesture Back
      */
     WMError SetGestureBackEnabled(bool isEnabled) override;
