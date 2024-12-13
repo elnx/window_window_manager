@@ -348,7 +348,7 @@ HWTEST_F(WindowSceneSessionImplTest5, MoveWindowToGlobal01, Function | SmallTest
  * @tc.desc: SetCustomDensity
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, SetCustomDensity01, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr();
@@ -380,7 +380,7 @@ HWTEST_F(WindowSceneSessionImplTest, SetCustomDensity01, Function | SmallTest | 
  * @tc.desc: GetWindowDensityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, GetWindowDensityInfo01, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr();
