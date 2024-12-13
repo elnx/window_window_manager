@@ -128,7 +128,14 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
 
     MaximizeMode mode;
     auto result = sceneSession->GetGlobalMaximizeMode(mode);
-    ASSERT_EQ(MaximizeMode::MODE_AVOID_SYSTEM_BAR, WSError::WS_OK);
+    ASSERT_EQ(result, WSError::WS_OK);
+    ASSERT_EQ(mode, MaximizeMode::MODE_AVOID_SYSTEM_BAR);
+
+    result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    ASSERT_EQ(result, WSError::WS_OK);
+    result = sceneSession->GetGlobalMaximizeMode(mode);
+    ASSERT_EQ(result, WSError::WS_OK);
+    ASSERT_EQ(mode, MaximizeMode::MODE_FULL_FILL);
 }
 
 /**
