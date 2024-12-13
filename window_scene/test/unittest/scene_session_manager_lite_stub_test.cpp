@@ -226,7 +226,7 @@ void SceneSessionManagerLiteStubTest::TearDownTestCase()
 
 void SceneSessionManagerLiteStubTest::SetUp()
 {
-    sceneSessionManagerLiteStub_ = new MockSceneSessionManagerLiteStub();
+    sceneSessionManagerLiteStub_ = sptr<MockSceneSessionManagerLiteStub>::MakeSptr();
     EXPECT_NE(nullptr, sceneSessionManagerLiteStub_);
 }
 
