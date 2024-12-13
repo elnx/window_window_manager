@@ -7335,7 +7335,7 @@ napi_value JsWindow::OnGetWindowDensityInfo(napi_env env, napi_callback_info inf
             window->GetWindowId(), window->GetWindowName().c_str());
         return objValue;
     } else {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create js value windowStatus failed");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create js value windowDensityInfo failed");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 }

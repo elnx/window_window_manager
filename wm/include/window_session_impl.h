@@ -455,7 +455,8 @@ protected:
     /**
      * Window Property.
      */
-    float customDensity_ = -1.0f;
+    float customDensity_ = UNDEFINED_DENSITY;
+    std::atomic_bool isCustomDensityEnabled_ = false;
 
 private:
     //Trans between colorGamut and colorSpace

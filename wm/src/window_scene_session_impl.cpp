@@ -3969,33 +3969,36 @@ bool WindowSceneSessionImpl::GetDefaultDensityEnabled()
     return isDefaultDensityEnabled_.load();
 }
 
+bool WindowSceneSessionImpl::GetIsDefaultDensityEnabled()
+{
+    if (WindowHelper::IsMainWindow(GetType())) {
+        return GetDefaultDensityEnabled();
+    }
+    auto mainWindow = FindMainWindowWithContext();
+    if (mainWindow) {
+        CopyUniqueDensityParameter(mainWindow);
+        return mainWindow->GetDefaultDensityEnabled();
+    }
+    return false;
+}
+
 float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
 {
-    float vpr = 1.0f;
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is nullptr");
-        return vpr;
+        return 1.0f;
     }
-    bool isDefaultDensityEnabled = false;
-    if (WindowHelper::IsMainWindow(GetType())) {
-        isDefaultDensityEnabled = GetDefaultDensityEnabled();
-    } else {
-        auto mainWindow = FindMainWindowWithContext();
-        if (mainWindow) {
-            isDefaultDensityEnabled = mainWindow->GetDefaultDensityEnabled();
-            CopyUniqueDensityParameter(mainWindow);
-        }
+    if (GetIsDefaultDensityEnabled()) {
+        return displayInfo->GetDefaultVirtualPixelRatio();
     }
-    if (useSettingDensity_) {
-        vpr = settingDensity_;
-    } else if (isDefaultDensityEnabled) {
-        vpr = displayInfo->GetDefaultVirtualPixelRatio();
-    } else if (useUniqueDensity_) {
-        vpr = virtualPixelRatio_;
-    } else {
-        vpr = displayInfo->GetVirtualPixelRatio();
+    if (GetIsCustomDensityEnabled()) {
+        auto vpr = FindMainWindowWithContext()->customDensity_;
+        return MathHelper::NearZero(vpr - UNDEFINED_DENSITY) ? displayInfo->GetVirtualPixelRatio() : vpr;
     }
-    return vpr;
+    if (useUniqueDensity_) {
+        return virtualPixelRatio_;
+    }
+    return displayInfo->GetVirtualPixelRatio();
 }
 
 WMError WindowSceneSessionImpl::HideNonSecureWindows(bool shouldHide)
@@ -4545,9 +4548,18 @@ WMError WindowSceneSessionImpl::OnContainerModalEvent(const std::string& eventNa
     return WMError::WM_DO_NOTHING;
 }
 
+bool WindowSceneSessionImpl::GetIsCustomDensityEnabled()
+{
+    if (WindowHelper::IsMainWindow(GetType())) {
+        return isCustomDensityEnabled_.load();
+    }
+    auto mainWindow = FindMainWindowWithContext();
+    return mainWindow ? mainWindow->isCustomDensityEnabled_.load() : false;
+}
+
 WMError WindowSceneSessionImpl::SetCustomDensity(float density)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}d set custom density=%{public}f",
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowId=%{public}u set custom density=%{public}f",
         GetWindowId(), density);
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
@@ -4568,10 +4580,20 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "custom density not change");
         return WMError::WM_OK;
     }
+    isCustomDensityEnabled_ = true;
+    isDefaultDensityEnabled_ = false;
+    customDensity_ = density;
 
-    // customDensity_ = density;
-    // UpdateDensity();
-    // SetCustomDensityForSub(customDensity_);
+    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
+    for (const auto& winPair : windowSessionMap_) {
+        auto window = winPair.second.second;
+        if (window == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is nullptr");
+            continue;
+        }
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "windowId=%{public}u UpdateDensity", window->GetWindowId());
+        window->UpdateDensity();
+    }
 
     return WMError::WM_OK;
 }
@@ -4592,6 +4614,18 @@ WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityI
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
+    densityInfo.systemDensity_ = displayInfo->GetVirtualPixelRatio();
+    densityInfo.defaultDensity_ = displayInfo->GetDefaultVirtualPixelRatio();
+
+    auto customDensity = customDensity_;
+    if (GetIsDefaultDensityEnabled()) {
+        customDensity = displayInfo->GetDefaultVirtualPixelRatio();
+    } else if (MathHelper::NearZero(customDensity - UNDEFINED_DENSITY)) {
+        customDensity = displayInfo->GetVirtualPixelRatio();
+    }
+    densityInfo.customDensity_ = customDensity;
+
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS
