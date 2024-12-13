@@ -129,6 +129,7 @@ HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow01, Function | MediumTest
     Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
     sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT, fltWindRect);
     ASSERT_NE(nullptr, fltWin);
+
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
     ASSERT_EQ(WMError::WM_OK, fltWin->Show());
     ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
@@ -136,3 +137,265 @@ HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow01, Function | MediumTest
     ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
 }
+
+/**
+ * @tc.name: AppFloatingWindow02
+ * @tc.desc: AppFloatingWindow life cycle, main window hide first
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow02, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(true, fltWin->GetWindowState() == WindowState::STATE_SHOWN);
+    ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow03
+ * @tc.desc: AppFloatingWindow life cycle, app floating window hide first
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow03, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
+    ASSERT_EQ(false, fltWin->GetWindowState() == WindowState::STATE_SHOWN);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoBackground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow04
+ * @tc.desc: AppFloatingWindow life cycle, main window destroy first
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow04, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow05
+ * @tc.desc: Camera AppFloatingWindow life cycle
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHO
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow05, Function | MediumTest | Level2)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoBackground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow06
+ * @tc.desc: Camera AppFloatingWindow life cycle, main window hide first
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHO
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow06, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoBackground());
+    ASSERT_EQ(true, fltWin->GetWindowState() == WindowState::STATE_SHOWN);
+    ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow07
+ * @tc.desc: Camera AppFloatingWindow life cycle, app floating window hide first
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHO
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow07, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
+    ASSERT_EQ(false, fltWin->GetWindowState() == WindowState::STATE_SHOWN);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoBackground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow08
+ * @tc.desc: Camera AppFloatingWindow life cycle, main window destroy first
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHO
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow08, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow09
+ * @tc.desc: Camera AppFloatingWindow rect check
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHO
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow09, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(10, 20, 10, 10);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+
+    Rect exceptRect = {10, 20, 0, 0};
+    uint32_t smallWidth = displayRect_.height_ <= displayRect_.width_ ? displayRect_.height_ : displayRect_.width_;
+    float hwRatio = static_cast<float>(displayRect_.height_) / static_cast<float>(displayRect_.width_);
+    if (smallWidth <= static_cast<uint32_t>(600 * virtualPixelRatio_)) { // sw <= 600dp
+        if (displayRect_.width_ <= displayRect_.height_) {
+            exceptRect.width_= static_cast<uint32_t>(smallWidth * 0.3);
+        } else {
+            exceptRect.width_ = static_cast<uint32_t>(smallWidth * 0.5);
+        }
+    } else {
+        if (displayRect_.width_ <= displayRect_.height_) {
+            exceptRect.width_ = static_cast<uint32_t>(smallWidth * 0.12);
+        } else {
+            exceptRect.width_ = static_cast<uint32_t>(smallWidth * 0.3);
+        }
+    }
+    exceptRect.height_ = static_cast<uint32_t>(exceptRect.width_ * hwRatio);
+    ASSERT_FALSE(WindowTestUtils::RectEqualTo(fltWin, exceptRect));
+
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow10
+ * @tc.desc: Camera AppFloatingWindow multi create
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHO
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow10, Function | MediumTest | Level3)
+{
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    sptr<Window> fltWin2 = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_EQ(nullptr, fltWin2);
+
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    sptr<Window> fltWin3 = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin3);
+
+    ASSERT_EQ(WMError::WM_OK, fltWin3->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+}
+
+/**
+ * @tc.name: AppFloatingWindow11
+ * @tc.desc: Camera AppFloatingWindow listener
+ * @tc.type: FUNC
+ * @tc.require: issueI5NEHR
+ */
+HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow11, Function | MediumTest | Level2)
+{
+    uint32_t tokenId = static_cast<uint32_t>(IPCSkeleton::GetCallingTokenID());
+    WindowManager::GetInstance().RegisterCameraFloatWindowChangedListener(testCameraFloatWindowChangedListener_);
+    sptr<WindowScene> scene = CreateWindowScene();
+    ASSERT_NE(nullptr, scene);
+
+    Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
+    sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT_CAMERA, fltWindRect);
+    ASSERT_NE(nullptr, fltWin);
+
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
+    ASSERT_EQ(WMError::WM_OK, fltWin->Show());
+
+    usleep(500000); // 500000us = 0.5s
+    ASSERT_EQ(tokenId, testCameraFloatWindowChangedListener_->accessTokenId_);
+    ASSERT_EQ(true, testCameraFloatWindowChangedListener_->isShowing_);
+
+    ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
+
+    usleep(500000); // 500000us = 0.5s
+    ASSERT_EQ(tokenId, testCameraFloatWindowChangedListener_->accessTokenId_);
+    ASSERT_EQ(false, testCameraFloatWindowChangedListener_->isShowing_);
+
+    ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
+
+    WindowManager::GetInstance().UnregisterCameraFloatWindowChangedListener(testCameraFloatWindowChangedListener_);
+}
+} // namespace Rosen
+} // namespace OHOS
