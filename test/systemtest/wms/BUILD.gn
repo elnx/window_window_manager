@@ -20,7 +20,6 @@ group("systemtest") {
   testonly = true
 
   deps = [
-    ":window_app_floating_window_st_test.cpp",
     ":wms_window_gesture_navigation_enabled_test",
     ":wms_window_immersive_test",
     ":wms_window_input_method_test",
@@ -44,7 +43,7 @@ group("systemtest") {
   if (!window_manager_use_sceneboard) {
     deps += [
       ":wms_window_animation_transition_test",
-      ":wms_window_app_floating_window_test",
+      ":wms_window_app_floating_window_st_test",
       ":wms_window_dialogwindow_test",
       ":wms_window_display_zoom_test",
       ":wms_window_drag_test",
@@ -55,6 +54,8 @@ group("systemtest") {
       ":wms_window_layout_test",
       ":wms_window_move_drag_test",
     ]
+  } else {
+    deps += [ ":wms_window_app_floating_window_st_test" ]
   }
 }
 
