@@ -78,6 +78,10 @@ class WindowStage {
     return this.__window_stage__.setDefaultDensityEnabled(enabled);
   }
 
+  setCustomDensity(enabled) {
+    return this.__window_stage__.setCustomDensity(enabled);
+  }
+
   removeStartingWindow() {
     return this.__window_stage__.removeStartingWindow();
   }

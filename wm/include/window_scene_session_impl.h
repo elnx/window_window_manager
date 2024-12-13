@@ -138,6 +138,7 @@ public:
     WSError NotifyDialogStateChange(bool isForeground) override;
     WMError SetDefaultDensityEnabled(bool enabled) override;
     bool GetDefaultDensityEnabled() override;
+    bool GetIsDefaultDensityEnabled();
     WMError HideNonSecureWindows(bool shouldHide) override;
     void UpdateDensity() override;
     WSError UpdateOrientation() override;
@@ -305,7 +306,8 @@ private:
      */
     void InitSystemSessionDragEnable();
     WMError SetCustomDensity(float density) override;
-    WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo);
+    bool GetIsCustomDensityEnabled();
+    WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
 
     /*
      * Sub Window

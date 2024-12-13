@@ -4609,7 +4609,7 @@ WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityI
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
-    displayInfo = display->GetDisplayInfo();
+    auto displayInfo = display->GetDisplayInfo();
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
         return WMError::WM_ERROR_NULLPTR;
