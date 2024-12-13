@@ -129,28 +129,12 @@ HWTEST_F(WindowAppFloatingWindowTest, AppFloatingWindow01, Function | MediumTest
     Rect fltWindRect = GetRectWithVpr(0, 0, 400, 600);
     sptr<Window> fltWin = CreateAppFloatingWindow(WindowType::WINDOW_TYPE_FLOAT, fltWindRect);
     ASSERT_NE(nullptr, fltWin);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
-    } else {
-        ASSERT_EQ(WMError::WM_OK, scene->GoForeground());
-    }
-
+    ASSERT_EQ(WMError::WM_OK, scene->GoForeground());
     ASSERT_EQ(WMError::WM_OK, fltWin->Show());
-
     ASSERT_EQ(WMError::WM_OK, fltWin->Hide());
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoForeground());
-    } else {
-        ASSERT_EQ(WMError::WM_OK, scene->GoForeground());
-    }
-
+    ASSERT_EQ(WMError::WM_OK, scene->GoForeground());
     ASSERT_EQ(WMError::WM_OK, fltWin->Destroy());
-
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(WMError::WM_ERROR_NULLPTR, scene->GoDestroy());
-    } else {
-        ASSERT_EQ(WMError::WM_OK, scene->GoDestroy());
-    }
+    ASSERT_EQ(WMError::WM_OK, scene->GoDestroy());
 }
 
 /**
