@@ -240,13 +240,13 @@ HWTEST_F(SceneSessionManagerSupplementTest, RequestSceneSessionActivationInner,
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->SetSessionProperty(property);
     sceneSession->SetCollaboratorType(0);
-    auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true);
+    auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true, nullptr);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, WSError::WS_OK);
     } else {
         ASSERT_EQ(ret, WSError::WS_ERROR_PRE_HANDLE_COLLABORATOR_FAILED);
     }
-    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false);
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false, nullptr);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, WSError::WS_OK);
     } else {
@@ -272,9 +272,9 @@ HWTEST_F(SceneSessionManagerSupplementTest, RequestSceneSessionActivationInnerTe
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->SetSessionProperty(property);
     sceneSession->SetScbCoreEnabled(true);
-    auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true);
+    auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true, nullptr);
     ASSERT_EQ(ret, WSError::WS_OK);
-    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false);
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false, nullptr);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
 
