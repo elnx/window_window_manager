@@ -109,7 +109,7 @@ HWTEST_F(SessionPermissionTest, IsSameBundleNameAsCalling, Function | SmallTest 
     bool result = SessionPermission::IsSameBundleNameAsCalling(*bundleName);
     ASSERT_EQ(false, result);
 
-    const std::string *bundleName2 = new string("test");
+    const std::string *bundleName2 = sptr<string>::MakeSptr("test");
     bool result2 = SessionPermission::IsSameBundleNameAsCalling(*bundleName2);
     ASSERT_EQ(false, result2);
 }

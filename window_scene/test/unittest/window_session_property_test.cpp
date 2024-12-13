@@ -70,7 +70,7 @@ HWTEST_F(WindowSessionPropertyTest, SetRaiseEnabled001, Function | SmallTest | L
  */
 HWTEST_F(WindowSessionPropertyTest, WindowSessionProperty, Function | SmallTest | Level2)
 {
-    const sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    const sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_EQ(property->GetDragEnabled(), true);
 }
 
@@ -386,7 +386,7 @@ HWTEST_F(WindowSessionPropertyTest, SetMaximizeMode, Function | SmallTest | Leve
  */
 HWTEST_F(WindowSessionPropertyTest, SetSystemBarProperty, Function | SmallTest | Level2)
 {
-    SystemBarProperty *systemBarProperty = new SystemBarProperty();
+    SystemBarProperty *systemBarProperty = sptr<SystemBarProperty>::MakeSptr();
     WindowType windowtype = WindowType::APP_WINDOW_BASE;
     WindowSessionProperty windowSessionProperty;
     windowSessionProperty.SetSystemBarProperty(windowtype, *systemBarProperty);
@@ -524,10 +524,10 @@ HWTEST_F(WindowSessionPropertyTest, UnmarshallingPiPTemplateInfo, Function | Sma
  */
 HWTEST_F(WindowSessionPropertyTest, CopyFrom, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     WindowSessionProperty windowSessionProperty;
     windowSessionProperty.CopyFrom(property);
-    WindowSessionProperty *wproperty = new WindowSessionProperty();
+    WindowSessionProperty *wproperty = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_EQ(wproperty->GetTokenState(), false);
 }
 
@@ -538,7 +538,7 @@ HWTEST_F(WindowSessionPropertyTest, CopyFrom, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, SetFocusable, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetFocusable(), true);
     property->SetFocusable(false);
@@ -552,7 +552,7 @@ HWTEST_F(WindowSessionPropertyTest, SetFocusable, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, SetTouchable, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetTouchable(), true);
     property->SetTouchable(false);
@@ -566,7 +566,7 @@ HWTEST_F(WindowSessionPropertyTest, SetTouchable, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, SetForceHide, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetForceHide(), false);
     property->SetForceHide(true);
@@ -580,7 +580,7 @@ HWTEST_F(WindowSessionPropertyTest, SetForceHide, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, SetSystemCalling, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetSystemCalling(), false);
     property->SetSystemCalling(true);
@@ -594,7 +594,7 @@ HWTEST_F(WindowSessionPropertyTest, SetSystemCalling, Function | SmallTest | Lev
  */
 HWTEST_F(WindowSessionPropertyTest, SetIsNeedUpdateWindowMode, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetIsNeedUpdateWindowMode(), false);
     property->SetIsNeedUpdateWindowMode(true);
@@ -608,7 +608,7 @@ HWTEST_F(WindowSessionPropertyTest, SetIsNeedUpdateWindowMode, Function | SmallT
  */
 HWTEST_F(WindowSessionPropertyTest, SetIsShaped, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetIsShaped(), false);
     property->SetIsShaped(true);
@@ -622,7 +622,7 @@ HWTEST_F(WindowSessionPropertyTest, SetIsShaped, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, SetHideNonSystemFloatingWindows, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetHideNonSystemFloatingWindows(), false);
     property->SetHideNonSystemFloatingWindows(true);
@@ -636,7 +636,7 @@ HWTEST_F(WindowSessionPropertyTest, SetHideNonSystemFloatingWindows, Function | 
  */
 HWTEST_F(WindowSessionPropertyTest, KeepKeyboardOnFocus, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->GetKeepKeyboardFlag(), false);
     property->KeepKeyboardOnFocus(true);
@@ -650,7 +650,7 @@ HWTEST_F(WindowSessionPropertyTest, KeepKeyboardOnFocus, Function | SmallTest | 
  */
 HWTEST_F(WindowSessionPropertyTest, SetTextFieldPositionY, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     property->SetTextFieldPositionY(5.5);
     ASSERT_EQ(property->GetTextFieldPositionY(), 5.5);
@@ -663,7 +663,7 @@ HWTEST_F(WindowSessionPropertyTest, SetTextFieldPositionY, Function | SmallTest 
  */
 HWTEST_F(WindowSessionPropertyTest, SetTextFieldHeight, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     property->SetTextFieldHeight(5.5);
     ASSERT_EQ(property->GetTextFieldHeight(), 5.5);
@@ -676,7 +676,7 @@ HWTEST_F(WindowSessionPropertyTest, SetTextFieldHeight, Function | SmallTest | L
  */
 HWTEST_F(WindowSessionPropertyTest, SetIsLayoutFullScreen, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     ASSERT_EQ(property->IsLayoutFullScreen(), false);
     property->SetIsLayoutFullScreen(true);
@@ -690,7 +690,7 @@ HWTEST_F(WindowSessionPropertyTest, SetIsLayoutFullScreen, Function | SmallTest 
  */
 HWTEST_F(WindowSessionPropertyTest, Read, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(property, nullptr);
     Parcel parcel = Parcel();
     property->Read(parcel, WSPropertyChangeAction::ACTION_UPDATE_RECT);
@@ -732,7 +732,7 @@ HWTEST_F(WindowSessionPropertyTest, Read, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, Write, Function | SmallTest | Level2)
 {
-    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(property, nullptr);
     Parcel parcel = Parcel();
     property->Write(parcel, WSPropertyChangeAction::ACTION_UPDATE_RECT);
@@ -774,7 +774,7 @@ HWTEST_F(WindowSessionPropertyTest, Write, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, GetWindowName, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -792,7 +792,7 @@ HWTEST_F(WindowSessionPropertyTest, GetWindowName, Function | SmallTest | Level2
  */
 HWTEST_F(WindowSessionPropertyTest, GetSessionInfo, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -830,7 +830,7 @@ HWTEST_F(WindowSessionPropertyTest, EditSessionInfo, Function | SmallTest | Leve
  */
 HWTEST_F(WindowSessionPropertyTest, GetWindowRect, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -848,7 +848,7 @@ HWTEST_F(WindowSessionPropertyTest, GetWindowRect, Function | SmallTest | Level2
  */
 HWTEST_F(WindowSessionPropertyTest, GetRequestRect, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -866,7 +866,7 @@ HWTEST_F(WindowSessionPropertyTest, GetRequestRect, Function | SmallTest | Level
  */
 HWTEST_F(WindowSessionPropertyTest, GetWindowType, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -884,7 +884,7 @@ HWTEST_F(WindowSessionPropertyTest, GetWindowType, Function | SmallTest | Level2
  */
 HWTEST_F(WindowSessionPropertyTest, GetDisplayId, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -902,7 +902,7 @@ HWTEST_F(WindowSessionPropertyTest, GetDisplayId, Function | SmallTest | Level2)
  */
 HWTEST_F(WindowSessionPropertyTest, GetPersistentId, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -920,7 +920,7 @@ HWTEST_F(WindowSessionPropertyTest, GetPersistentId, Function | SmallTest | Leve
  */
 HWTEST_F(WindowSessionPropertyTest, GetParentPersistentId, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -938,7 +938,7 @@ HWTEST_F(WindowSessionPropertyTest, GetParentPersistentId, Function | SmallTest 
  */
 HWTEST_F(WindowSessionPropertyTest, SetTurnScreenOn, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -1001,7 +1001,7 @@ HWTEST_F(WindowSessionPropertyTest, UnMarshallingSessionInfo, Function | SmallTe
  */
 HWTEST_F(WindowSessionPropertyTest, SetAccessTokenId, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -1018,7 +1018,7 @@ HWTEST_F(WindowSessionPropertyTest, SetAccessTokenId, Function | SmallTest | Lev
  */
 HWTEST_F(WindowSessionPropertyTest, GetWindowState, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -1036,7 +1036,7 @@ HWTEST_F(WindowSessionPropertyTest, GetWindowState, Function | SmallTest | Level
  */
 HWTEST_F(WindowSessionPropertyTest, SetSystemPrivacyMode02, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -1053,7 +1053,7 @@ HWTEST_F(WindowSessionPropertyTest, SetSystemPrivacyMode02, Function | SmallTest
  */
 HWTEST_F(WindowSessionPropertyTest, SetTokenState02, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
@@ -1131,7 +1131,7 @@ HWTEST_F(WindowSessionPropertyTest, MarshallingPiPTemplateInfo, Function | Small
  */
 HWTEST_F(WindowSessionPropertyTest, SetIsPcAppInPad, Function | SmallTest | Level2)
 {
-    WindowSessionProperty *property = new (std::nothrow) WindowSessionProperty();
+    WindowSessionProperty *property = new WindowSessionProperty();
     if (property == nullptr) {
         return;
     }
