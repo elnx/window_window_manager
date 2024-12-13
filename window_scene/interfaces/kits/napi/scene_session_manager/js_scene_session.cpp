@@ -1364,19 +1364,19 @@ void JsSceneSession::RegisterFullScreenWaterfallModeChangeCallback()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_HIERARCHY, "session is nullptr, persistent id: %{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, persistent id: %{public}d", persistentId_);
         return;
     }
     const char* const where = __func__;
     session->RegisterFullScreenWaterfallModeChangeCallback([weakThis = wptr(this), where](bool isWaterfallMode) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsSceneSession is null", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession is null", where);
             return;
         }
         jsSceneSession->OnFullScreenWaterfallModeChange(isWaterfallMode);
     });
-    TLOGD(WmsLogTag::WMS_HIERARCHY, "register success, persistent id: %{public}d", persistentId_);
+    TLOGD(WmsLogTag::WMS_LAYOUT, "register success, persistent id: %{public}d", persistentId_);
 }
 
 void JsSceneSession::ProcessSessionFocusableChangeRegister()
@@ -3023,7 +3023,7 @@ void JsSceneSession::OnRaiseToTopForPointDown()
 
 void JsSceneSession::OnClickModalWindowOutside()
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGD(WmsLogTag::WMS_PC, "[NAPI]");
     const char* const where = __func__;
     auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
@@ -3034,7 +3034,7 @@ void JsSceneSession::OnClickModalWindowOutside()
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(CLICK_MODAL_WINDOW_OUTSIDE_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s [NAPI]jsCallBack is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_PC, "%{public}s [NAPI]jsCallBack is nullptr", where);
             return;
         }
         napi_value argv[] = {};
@@ -3210,13 +3210,13 @@ void JsSceneSession::OnFullScreenWaterfallModeChange(bool isWaterfallMode)
     auto task = [weakThis = wptr(this), persistentId = persistentId_, isWaterfallMode, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsSceneSession id: %{public}d has been destroyed",
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession id: %{public}d has been destroyed",
                 where, persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(FULLSCREEN_WATERFALL_MODE_CHANGE_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsCallBack is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsCallBack is nullptr", where);
             return;
         }
         napi_value jsIsWaterfallMode = CreateJsValue(env, isWaterfallMode);

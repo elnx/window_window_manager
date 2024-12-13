@@ -2780,7 +2780,7 @@ bool SceneSession::MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeR
     }
     bool ret = pcFoldScreenController_->ThrowSlip(GetScreenId(), rect, GetStatusBarHeight(), GetDockHeight());
     if (!ret) {
-        TLOGD(WmsLogTag::WMS_HIERARCHY, "no throw slip");
+        TLOGD(WmsLogTag::WMS_LAYOUT_PC, "no throw slip");
         return false;
     }
 
@@ -4136,7 +4136,7 @@ void SceneSession::RegisterFullScreenWaterfallModeChangeCallback(std::function<v
     PostTask([weakThis = wptr(this), func = std::move(func)]() mutable {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNE(WmsLogTag::WMS_HIERARCHY, "session is nullptr");
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "session is nullptr");
             return;
         }
         if (session->pcFoldScreenController_ == nullptr) {
@@ -5494,7 +5494,7 @@ int32_t SceneSession::GetDockHeight()
     int32_t height = 0;
     if (specificCallback_ == nullptr || specificCallback_->onGetSceneSessionVectorByType_ == nullptr ||
         GetSessionProperty() == nullptr) {
-        TLOGE(WmsLogTag::WMS_HIERARCHY, "specificCallback_ or session property is null");
+        TLOGE(WmsLogTag::WMS_DECOR, "specificCallback_ or session property is null");
         return height;
     }
     std::vector<sptr<SceneSession>> dockVector = specificCallback_->onGetSceneSessionVectorByType_(
@@ -5877,10 +5877,10 @@ bool SceneSession::SetFrameGravity(Gravity gravity)
 {
     auto surfaceNode = GetSurfaceNode();
     if (surfaceNode == nullptr) {
-        TLOGW(WmsLogTag::WMS_PC, "fail id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
+        TLOGW(WmsLogTag::WMS_LAYOUT, "fail id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
         return false;
     }
-    TLOGI(WmsLogTag::WMS_PC, "id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
     surfaceNode->SetFrameGravity(gravity);
     return true;
 }
