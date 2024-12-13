@@ -106,6 +106,32 @@ HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level
 }
 
 /**
+ * @tc.name: GlobalMaximizeMode01
+ * @tc.desc: GlobalMaximizeMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "Background01";
+    info.bundleName_ = "Background01";
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession;
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->isActive_ = true;
+    auto result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_AVOID_SYSTEM_BAR);
+    ASSERT_EQ(result, WSError::WS_OK);
+
+    MaximizeMode mode;
+    auto result = sceneSession->GetGlobalMaximizeMode(mode);
+    ASSERT_EQ(MaximizeMode::MODE_AVOID_SYSTEM_BAR, WSError::WS_OK);
+}
+
+/**
  * @tc.name: SetAndGetPipTemplateInfo
  * @tc.desc: SetAndGetPipTemplateInfo Test
  * @tc.type: FUNC
