@@ -156,12 +156,14 @@ enum class WindowModeType : uint8_t {
  * @brief Enumerates modal of sub session.
  */
 enum class SubWindowModalType : uint32_t {
-    TYPE_UNDEFINED = 0,
+    BEGIN = 0,
+    TYPE_UNDEFINED = BEGIN,
     TYPE_NORMAL,
     TYPE_DIALOG,
     TYPE_WINDOW_MODALITY,
     TYPE_TOAST,
     TYPE_APPLICATION_MODALITY,
+    END = TYPE_APPLICATION_MODALITY,
 };
 
 /**
@@ -299,6 +301,15 @@ inline SystemBarSettingFlag operator|(SystemBarSettingFlag lhs, SystemBarSetting
 }
 
 /**
+ * @brief Enumerates flag of ControlAppType.
+ */
+enum class ControlAppType : uint8_t {
+    CONTROL_APP_TYPE_BEGIN = 0,
+    APP_LOCK = 1,
+    CONTROL_APP_TYPE_END,
+};
+
+/**
  * @brief Enumerates flag of multiWindowUIType.
  */
 enum class WindowUIType : uint8_t {
@@ -306,15 +317,6 @@ enum class WindowUIType : uint8_t {
     PC_WINDOW,
     PAD_WINDOW,
     INVALID_WINDOW
-};
-
-/**
- * @brief Enumerates flag of ControlAppType.
- */
-enum class ControlAppType : uint8_t {
-    CONTROL_APP_TYPE_BEGIN = 0,
-    APP_LOCK = 1,
-    CONTROL_APP_TYPE_END,
 };
 
 /**
@@ -1328,6 +1330,14 @@ struct ExtensionWindowConfig {
     Rect windowRect;
     SubWindowOptions subWindowOptions;
     SystemWindowOptions systemWindowOptions;
+};
+
+template <typename T>
+struct SptrHash {
+    std::size_t operator()(const sptr<T>& ptr) const
+    {
+        return std::hash<T*>{}(ptr.GetRefPtr());
+    }
 };
 
 /**

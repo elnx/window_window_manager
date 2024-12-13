@@ -45,8 +45,8 @@ enum class ListenerFuncType : uint32_t {
     SESSION_FOCUSABLE_CHANGE_CB,
     SESSION_TOUCHABLE_CHANGE_CB,
     SESSION_TOP_MOST_CHANGE_CB,
-    SESSION_MODAL_TYPE_CHANGE_CB,
-    MAIN_SESSION_MODAL_TYPE_CHANGE_CB,
+    SUB_MODAL_TYPE_CHANGE_CB,
+    MAIN_MODAL_TYPE_CHANGE_CB,
     FULLSCREEN_WATERFALL_MODE_CHANGE_CB,
     CLICK_CB,
     TERMINATE_SESSION_CB,
@@ -184,6 +184,7 @@ private:
     static napi_value SetFrameGravity(napi_env env, napi_callback_info info);
     static napi_value SetUseStartingWindowAboveLocked(napi_env env, napi_callback_info info);
     static napi_value SaveSnapshotSync(napi_env env, napi_callback_info info);
+    static napi_value SetFreezeImmediately(napi_env env, napi_callback_info info);
 
     napi_value OnRegisterCallback(napi_env env, napi_callback_info info);
     napi_value OnUpdateNativeVisibility(napi_env env, napi_callback_info info);
@@ -245,6 +246,7 @@ private:
     napi_value OnSetFrameGravity(napi_env env, napi_callback_info info);
     napi_value OnSetUseStartingWindowAboveLocked(napi_env env, napi_callback_info info);
     napi_value OnSaveSnapshotSync(napi_env env, napi_callback_info info);
+    napi_value OnSetFreezeImmediately(napi_env env, napi_callback_info info);
 
     bool IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
     void ProcessChangeSessionVisibilityWithStatusBarRegister();
@@ -262,8 +264,8 @@ private:
     void ProcessSessionTouchableChangeRegister();
     void ProcessSessionTopmostChangeRegister();
     void ProcessMainWindowTopmostChangeRegister();
-    void ProcessSessionModalTypeChangeRegister();
-    void ProcessMainSessionModalTypeChangeRegister();
+    void ProcessSubModalTypeChangeRegister();
+    void ProcessMainModalTypeChangeRegister();
     void RegisterFullScreenWaterfallModeChangeCallback();
     void ProcessClickRegister();
     void ProcessUpdateSessionLabelRegister();
@@ -311,8 +313,8 @@ private:
     void OnSessionTouchableChange(bool touchable);
     void OnSessionTopmostChange(bool topmost);
     void OnMainWindowTopmostChange(bool isTopmost);
-    void OnSessionModalTypeChange(SubWindowModalType subWindowModalType);
-    void OnMainSessionModalTypeChange(bool isModal);
+    void OnSubModalTypeChange(SubWindowModalType subWindowModalType);
+    void OnMainModalTypeChange(bool isModal);
     void OnFullScreenWaterfallModeChange(bool isWaterfallMode);
     void OnClick(bool requestFocus, bool isClick);
     void UpdateSessionLabel(const std::string& label);
