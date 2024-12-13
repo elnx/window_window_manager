@@ -2743,6 +2743,9 @@ bool Session::GetBlockingFocus() const
 
 WSError Session::SetSessionProperty(const sptr<WindowSessionProperty>& property)
 {
+    if (property == nullptr) {
+        return WSError::WS_OK;
+    }
     property_->CopyFrom(property);
     NotifySessionInfoChange();
 
