@@ -388,7 +388,10 @@ public:
     void SetIsMidScene(bool isMidScene);
     bool GetIsMidScene() const;
 
-    bool CheckIfNeedKeyboardAvoidAreaEmpty() const;
+    /*
+     * Keyboard Window
+     */
+    bool CheckEmptyKeyboardAvoidAreaIfNeeded() const;
 
     bool IsSessionValid() const;
     bool IsActive() const;
@@ -557,6 +560,11 @@ public:
      * Screen Lock
      */
     bool IsScreenLockWindow() const;
+
+    /**
+     * Free Multi Window
+     */
+    std::shared_ptr<Media::PixelMap> SetFreezeImmediately(float scaleParam, bool isFreeze) const;
 
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
