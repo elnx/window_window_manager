@@ -167,8 +167,7 @@ HWTEST_F(WindowPropertyTest, MarshallingUnmarshalling03, Function | SmallTest | 
     ASSERT_EQ(winPropDst->GetWindowName(), "MarshallingUnmarshalling03");
     ASSERT_EQ(winPropDst->GetStretchable(), true);
     ASSERT_EQ(winPropDst->GetAccessTokenId(), 1);
-    ASSERT_EQ(winPropDst->GetZoomTransform(), true);
-    ASSERT_EQ(winPropDst->GetDisplayZoomState(), true);
+    ASSERT_EQ(winPropDst->IsDisplayZoomOn(), true);
     ASSERT_EQ(winPropDst->GetSnapshotSkip(), true);
     ASSERT_EQ(winPropDst->GetTextFieldPositionY(), 1.0);
     ASSERT_EQ(winPropDst->GetTextFieldHeight(), 1.0);
@@ -292,8 +291,7 @@ HWTEST_F(WindowPropertyTest, CopyFrom03, Function | SmallTest | Level2)
     ASSERT_EQ(winPropDst.GetWindowName(), "CopyFrom03");
     ASSERT_EQ(winPropDst.GetStretchable(), true);
     ASSERT_EQ(winPropDst.GetAccessTokenId(), 1);
-    ASSERT_EQ(winPropDst.GetZoomTransform(), true);
-    ASSERT_EQ(winPropDst.GetDisplayZoomState(), true);
+    ASSERT_EQ(winPropDst.IsDisplayZoomOn(), true);
     ASSERT_EQ(winPropDst.GetSnapshotSkip(), true);
     ASSERT_EQ(winPropDst.GetTextFieldPositionY(), 1.0);
     ASSERT_EQ(winPropDst.GetTextFieldHeight(), 1.0);
