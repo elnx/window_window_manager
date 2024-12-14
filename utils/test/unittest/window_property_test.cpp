@@ -791,7 +791,7 @@ HWTEST_F(WindowPropertyTest, GetAccessTokenId001, Function | SmallTest | Level2)
  * @tc.desc: SetWindowGravity test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetAccessTokenId001, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, SetWindowGravity001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     WindowGravity gravity = WindowGravity::WINDOW_GRAVITY_FLOAT;
