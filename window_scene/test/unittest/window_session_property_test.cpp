@@ -673,6 +673,86 @@ HWTEST_F(WindowSessionPropertyTest, SetIsShaped, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: SetCollaboratorType
+ * @tc.desc: SetCollaboratorType and GetCollaboratorType to check the value
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetCollaboratorType, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    int32_t typeValue = static_cast<int32_t>(CollaboratorType::DEFAULT_TYPE);
+    property->SetCollaboratorType(typeValue);
+    ASSERT_EQ(property->GetCollaboratorType(), typeValue);
+    typeValue = static_cast<int32_t>(CollaboratorType::RESERVE_TYPE);
+    property->SetCollaboratorType(typeValue);
+    ASSERT_EQ(property->GetCollaboratorType(), typeValue);
+    typeValue = static_cast<int32_t>(CollaboratorType::OTHERS_TYPE);
+    property->SetCollaboratorType(typeValue);
+    ASSERT_EQ(property->GetCollaboratorType(), typeValue);
+}
+
+/**
+ * @tc.name: SetUserWindowLimits
+ * @tc.desc: SetUserWindowLimits and GetUserWindowLimits to check the value
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetUserWindowLimits, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    WindowLimits limits;
+    property->SetUserWindowLimits(limits);
+    WindowLimits result = property->GetUserWindowLimits();
+    ASSERT_EQ(result, limits);
+}
+
+/**
+ * @tc.name: SetConfigWindowLimitsVP
+ * @tc.desc: SetConfigWindowLimitsVP and GetConfigWindowLimitsVP to check the value
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetConfigWindowLimitsVP, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    WindowLimits limits;
+    property->SetConfigWindowLimitsVP(limits);
+    WindowLimits result = property->GetConfigWindowLimitsVP();
+    ASSERT_EQ(result, limits);
+}
+
+/**
+ * @tc.name: SetLastLimitsVpr
+ * @tc.desc: SetLastLimitsVpr and GetLastLimitsVpr to check the value
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetLastLimitsVpr, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    float vpr = 1.0f;
+    property->SetLastLimitsVpr(vpr);
+    auto result = property->GetLastLimitsVpr();
+    ASSERT_EQ(result, vpr);
+}
+
+/**
+ * @tc.name: SetFullScreenStart
+ * @tc.desc: SetFullScreenStart and GetFullScreenStart to check the value
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetFullScreenStart, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = new WindowSessionProperty();
+    ASSERT_NE(nullptr, property);
+    property->SetFullScreenStart(true);
+    ASSERT_EQ(property->GetFullScreenStart(), true);
+    property->SetFullScreenStart(false);
+    ASSERT_EQ(property->GetFullScreenStart(), false);
+}
+
+/**
  * @tc.name: SetHideNonSystemFloatingWindows
  * @tc.desc: SetHideNonSystemFloatingWindows and GetHideNonSystemFloatingWindows to check the value
  * @tc.type: FUNC
