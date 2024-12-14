@@ -1502,7 +1502,7 @@ HWTEST_F(WindowSceneSessionImplTest, DestoryInner01, Function | SmallTest | Leve
  * @tc.desc: DestoryInner02
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, DestoryInner02, Function | SmallTest | Level3)
+HWTEST_F(WindowSceneSessionImplTest, DestoryInner02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     ASSERT_NE(nullptr, option);
