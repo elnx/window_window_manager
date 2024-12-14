@@ -270,7 +270,6 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn01";
     info.bundleName_ = "SetTurnScreenOn01";
-    sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
@@ -290,7 +289,6 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn02";
     info.bundleName_ = "SetTurnScreenOn02";
-    sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
@@ -308,17 +306,31 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
+    info.abilityName_ = "UpdateWindowAnimationFlag01";
+    info.bundleName_ = "UpdateWindowAnimationFlag01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sptr<SessionStageMocker> mockSessionStage = new (std::nothrow) SessionStageMocker();
-    ASSERT_NE(mockSessionStage, nullptr);
+    ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(true));
+}
+
+/**
+ * @tc.name: UpdateWindowAnimationFlag02
+ * @tc.desc: UpdateWindowAnimationFlag
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateWindowAnimationFlag02";
+    info.bundleName_ = "UpdateWindowAnimationFlag02";
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(false));
 }
 
@@ -330,10 +342,9 @@ HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | L
 HWTEST_F(SceneSessionTest, SetRequestedOrientation01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "SetRequestedOrientation";
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    info.abilityName_ = "SetRequestedOrientation01";
+    info.bundleName_ = "SetRequestedOrientation01";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     Orientation ori = Orientation::UNSPECIFIED;
     sceneSession->SetRequestedOrientation(ori);
@@ -373,11 +384,9 @@ HWTEST_F(SceneSessionTest, SetRequestedOrientation01, Function | SmallTest | Lev
 HWTEST_F(SceneSessionTest, GetRequestedOrientation, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
+    info.abilityName_ = "GetRequestedOrientation";
     info.bundleName_ = "GetRequestedOrientation";
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     Orientation ori = Orientation::HORIZONTAL;
     sceneSession->SetRequestedOrientation(ori);
     Orientation ret = sceneSession->GetRequestedOrientation();
@@ -416,36 +425,69 @@ HWTEST_F(SceneSessionTest, GetRequestedOrientation, Function | SmallTest | Level
 HWTEST_F(SceneSessionTest, SetDefaultRequestedOrientation, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
+    info.abilityName_ = "SetDefaultRequestedOrientation";
     info.bundleName_ = "SetDefaultRequestedOrientation";
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     Orientation orientation = Orientation::AUTO_ROTATION_UNSPECIFIED;
     sceneSession->SetDefaultRequestedOrientation(orientation);
     Orientation ret = sceneSession->GetRequestedOrientation();
     ASSERT_EQ(orientation, ret);
+
+    orientation = Orientation::USER_ROTATION_PORTRAIT;
+    sceneSession->SetDefaultRequestedOrientation(orientation);
+    ret = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(orientation, ret);
+
+    orientation = Orientation::USER_ROTATION_LANDSCAPE;
+    sceneSession->SetDefaultRequestedOrientation(orientation);
+    ret = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(orientation, ret);
+
+    orientation = Orientation::USER_ROTATION_PORTRAIT_INVERTED;
+    sceneSession->SetDefaultRequestedOrientation(orientation);
+    ret = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(orientation, ret);
+
+    orientation = Orientation::USER_ROTATION_LANDSCAPE_INVERTED;
+    sceneSession->SetDefaultRequestedOrientation(orientation);
+    ret = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(orientation, ret);
+
+    orientation = Orientation::FOLLOW_DESKTOP;
+    sceneSession->SetDefaultRequestedOrientation(orientation);
+    ret = sceneSession->GetRequestedOrientation();
+    ASSERT_EQ(orientation, ret);
 }
 
 /**
- * @tc.name: IsKeepScreenOn
+ * @tc.name: IsKeepScreenOn01
  * @tc.desc: IsKeepScreenOn
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsKeepScreenOn, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsKeepScreenOn";
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    ASSERT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    info.abilityName_ = "IsKeepScreenOn01";
+    info.bundleName_ = "IsKeepScreenOn01";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetKeepScreenOn(true));
     ASSERT_EQ(true, sceneSession->IsKeepScreenOn());
+}
+
+/**
+ * @tc.name: IsKeepScreenOn02
+ * @tc.desc: IsKeepScreenOn
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, IsKeepScreenOn02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "IsKeepScreenOn02";
+    info.bundleName_ = "IsKeepScreenOn02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetKeepScreenOn(false));
     ASSERT_EQ(false, sceneSession->IsKeepScreenOn());
 }
