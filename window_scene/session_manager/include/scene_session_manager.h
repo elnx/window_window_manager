@@ -1091,7 +1091,7 @@ private:
      */
     bool IsNeedSkipWindowModeTypeCheck(const sptr<SceneSession>& sceneSession, bool isSmallFold);
 
-    /**
+    /*
      * Window Immersive
      */
     NotifyRootSceneAvoidAreaChangeFunc onNotifyAvoidAreaChangeForRootFunc_;
