@@ -301,6 +301,15 @@ inline SystemBarSettingFlag operator|(SystemBarSettingFlag lhs, SystemBarSetting
 }
 
 /**
+ * @brief Enumerates flag of ControlAppType.
+ */
+enum class ControlAppType : uint8_t {
+    CONTROL_APP_TYPE_BEGIN = 0,
+    APP_LOCK = 1,
+    CONTROL_APP_TYPE_END,
+};
+
+/**
  * @brief Enumerates flag of multiWindowUIType.
  */
 enum class WindowUIType : uint8_t {
@@ -308,15 +317,6 @@ enum class WindowUIType : uint8_t {
     PC_WINDOW,
     PAD_WINDOW,
     INVALID_WINDOW
-};
-
-/**
- * @brief Enumerates flag of ControlAppType.
- */
-enum class ControlAppType : uint8_t {
-    CONTROL_APP_TYPE_BEGIN = 0,
-    APP_LOCK = 1,
-    CONTROL_APP_TYPE_END,
 };
 
 /**
@@ -1124,8 +1124,8 @@ struct VsyncCallback {
 };
 
 struct WindowLimits {
-    uint32_t maxWidth_ = UINT32_MAX;
-    uint32_t maxHeight_ = UINT32_MAX;
+    uint32_t maxWidth_ = static_cast<uint32_t>(INT32_MAX);
+    uint32_t maxHeight_ = static_cast<uint32_t>(INT32_MAX);
     uint32_t minWidth_ = 1;
     uint32_t minHeight_ = 1;
     float maxRatio_ = FLT_MAX;

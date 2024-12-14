@@ -2605,14 +2605,14 @@ WMError WindowSceneSessionImpl::MainWindowCloseInner()
         }
         return res;
     }
-    WindowPrepareTerminateHandler* handler = sptr<WindowPrepareTerminateHandler>::MakeSptr();
+    auto handler = sptr<WindowPrepareTerminateHandler>::MakeSptr();
     PrepareTerminateFunc func = [hostSessionWptr = wptr<ISession>(hostSession)] {
-        auto weakSession = hostSessionWptr.promote();
-        if (weakSession == nullptr) {
+        auto hostSession = hostSessionWptr.promote();
+        if (hostSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "this session is nullptr");
             return;
         }
-        weakSession->OnSessionEvent(SessionEvent::EVENT_CLOSE);
+        hostSession->OnSessionEvent(SessionEvent::EVENT_CLOSE);
     };
     handler->SetPrepareTerminateFun(func);
     if (AAFwk::AbilityManagerClient::GetInstance()->PrepareTerminateAbility(abilityContext->GetToken(),
@@ -3755,13 +3755,35 @@ WSError WindowSceneSessionImpl::NotifyCompatibleModeEnableInPad(bool enable)
 
 void WindowSceneSessionImpl::NotifySessionForeground(uint32_t reason, bool withAnimation)
 {
-    WLOGFI("in");
+    TLOGI(WmsLogTag::WMS_LIFE, "in");
+    if (handler_) {
+        handler_->PostTask([weakThis = wptr(this), reason, withAnimation] {
+            auto window = weakThis.promote();
+            if (!window) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr");
+                return;
+            }
+            window->Show(reason, withAnimation);
+        }, __func__);
+        return;
+    }
     Show(reason, withAnimation);
 }
 
 void WindowSceneSessionImpl::NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits)
 {
-    WLOGFI("in");
+    TLOGI(WmsLogTag::WMS_LIFE, "in");
+    if (handler_) {
+        handler_->PostTask([weakThis = wptr(this), reason, withAnimation, isFromInnerkits] {
+            auto window = weakThis.promote();
+            if (!window) {
+                TLOGNE(WmsLogTag::WMS_LIFE, "window is nullptr");
+                return;
+            }
+            window->Hide(reason, withAnimation, isFromInnerkits);
+        }, __func__);
+        return;
+    }
     Hide(reason, withAnimation, isFromInnerkits);
 }
 
