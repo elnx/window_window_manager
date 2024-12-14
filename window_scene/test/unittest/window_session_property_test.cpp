@@ -448,10 +448,10 @@ HWTEST_F(WindowSessionPropertyTest, IsDecorEnable, Function | SmallTest | Level2
  */
 HWTEST_F(WindowSessionPropertyTest, SetWindowModeSupportType, Function | SmallTest | Level2)
 {
-    uint32_t windowModeSupportType = 1234567890;
+    uint32_t windowModeSupportType = static_cast<uint32_t>(WindowModeSupport::WINDOW_MODE_SUPPORT_ALL);
     WindowSessionProperty windowSessionProperty;
     windowSessionProperty.SetWindowModeSupportType(windowModeSupportType);
-    ASSERT_NE(windowSessionProperty.GetWindowModeSupportType(), windowModeSupportType);
+    ASSERT_EQ(windowSessionProperty.GetWindowModeSupportType(), windowModeSupportType);
 }
 
 /**
@@ -1056,8 +1056,7 @@ HWTEST_F(WindowSessionPropertyTest, SetTurnScreenOn, Function | SmallTest | Leve
     ASSERT_NE(nullptr, property);
     bool turnScreenOn = false;
     property->SetTurnScreenOn(turnScreenOn);
-    ASSERT_EQ(property->turnScreenOn_, turnScreenOn);
-    delete property;
+    ASSERT_EQ(property->IsTurnScreenOn(), turnScreenOn);
 }
 
 /**
