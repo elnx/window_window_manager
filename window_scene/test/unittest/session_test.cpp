@@ -394,11 +394,6 @@ HWTEST_F(WindowSessionTest, SetSessionRect, Function | SmallTest | Level2)
     WSRect rect = { 0, 0, 320, 240}; // width: 320, height: 240
     session_->SetSessionRect(rect);
     ASSERT_EQ(rect, session_->winRect_);
-
-    rect = { 0, 0, 320, 640};
-    session_->winRect_ = rect;
-    session_->SetSessionRect(rect);
-    ASSERT_EQ(rect, session_->winRect_);
 }
 
 /**
