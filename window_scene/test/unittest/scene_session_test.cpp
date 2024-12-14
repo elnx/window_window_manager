@@ -212,7 +212,6 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
-    info.abilityName_ = "GetTouchHotAreas01";
     info.bundleName_ = "GetTouchHotAreas01";
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
