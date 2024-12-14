@@ -70,9 +70,6 @@ HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level
     SessionInfo info;
     info.abilityName_ = "SetGlobalMaximizeMode01";
     info.bundleName_ = "SetGlobalMaximizeMode01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
@@ -90,9 +87,6 @@ HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level
     SessionInfo info;
     info.abilityName_ = "GetGlobalMaximizeMode01";
     info.bundleName_ = "GetGlobalMaximizeMode01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
@@ -103,7 +97,7 @@ HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level
 
 /**
  * @tc.name: GlobalMaximizeMode01
- * @tc.desc: GlobalMaximizeMode
+ * @tc.desc: GlobalMaximizeMode MODE_AVOID_SYSTEM_BAR
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
@@ -111,9 +105,6 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "GlobalMaximizeMode01";
     info.bundleName_ = "GlobalMaximizeMode01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
@@ -124,17 +115,11 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
     auto result = sceneSession->GetGlobalMaximizeMode(mode);
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(mode, MaximizeMode::MODE_AVOID_SYSTEM_BAR);
-
-    result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_FULL_FILL);
-    ASSERT_EQ(result, WSError::WS_OK);
-    result = sceneSession->GetGlobalMaximizeMode(mode);
-    ASSERT_EQ(result, WSError::WS_OK);
-    ASSERT_EQ(mode, MaximizeMode::MODE_FULL_FILL);
 }
 
 /**
  * @tc.name: GlobalMaximizeMode02
- * @tc.desc: GlobalMaximizeMode
+ * @tc.desc: GlobalMaximizeMode MODE_FULL_FILL
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
@@ -142,9 +127,6 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "GlobalMaximizeMode02";
     info.bundleName_ = "GlobalMaximizeMode02";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
@@ -166,10 +148,6 @@ HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Leve
     SessionInfo info;
     info.abilityName_ = "Background01";
     info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
@@ -195,10 +173,6 @@ HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, Function | S
     SessionInfo info;
     info.abilityName_ = "Background01";
     info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
@@ -218,9 +192,6 @@ HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetZOrder01";
     info.bundleName_ = "SetZOrder01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     int resultValue = 0;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
@@ -243,9 +214,6 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "GetTouchHotAreas01";
     info.bundleName_ = "GetTouchHotAreas01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     Rect windowRect = {1, 1, 1, 1};
@@ -270,9 +238,6 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn01";
     info.bundleName_ = "SetTurnScreenOn01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetTurnScreenOn(true));
@@ -289,9 +254,6 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn02";
     info.bundleName_ = "SetTurnScreenOn02";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetTurnScreenOn(false));
@@ -300,7 +262,7 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
 
 /**
  * @tc.name: UpdateWindowAnimationFlag01
- * @tc.desc: UpdateWindowAnimationFlag
+ * @tc.desc: UpdateWindowAnimationFlag true
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | Level2)
@@ -308,9 +270,6 @@ HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | L
     SessionInfo info;
     info.abilityName_ = "UpdateWindowAnimationFlag01";
     info.bundleName_ = "UpdateWindowAnimationFlag01";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(true));
@@ -318,7 +277,7 @@ HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | L
 
 /**
  * @tc.name: UpdateWindowAnimationFlag02
- * @tc.desc: UpdateWindowAnimationFlag
+ * @tc.desc: UpdateWindowAnimationFlag false
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag02, Function | SmallTest | Level2)
@@ -326,9 +285,6 @@ HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag02, Function | SmallTest | L
     SessionInfo info;
     info.abilityName_ = "UpdateWindowAnimationFlag02";
     info.bundleName_ = "UpdateWindowAnimationFlag02";
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(false));
@@ -462,7 +418,7 @@ HWTEST_F(SceneSessionTest, SetDefaultRequestedOrientation, Function | SmallTest 
 
 /**
  * @tc.name: IsKeepScreenOn01
- * @tc.desc: IsKeepScreenOn
+ * @tc.desc: IsKeepScreenOn true
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level2)
@@ -478,7 +434,7 @@ HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level2)
 
 /**
  * @tc.name: IsKeepScreenOn02
- * @tc.desc: IsKeepScreenOn
+ * @tc.desc: IsKeepScreenOn false
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionTest, IsKeepScreenOn02, Function | SmallTest | Level2)
@@ -500,15 +456,10 @@ HWTEST_F(SceneSessionTest, IsKeepScreenOn02, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, IsAppSession01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsAppSession";
+    info.abilityName_ = "IsAppSession01";
+    info.bundleName_ = "IsAppSession01";
     info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(true, sceneSession->IsAppSession());
 }
@@ -521,15 +472,10 @@ HWTEST_F(SceneSessionTest, IsAppSession01, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, IsAppSession02, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsAppSession";
+    info.abilityName_ = "IsAppSession02";
+    info.bundleName_ = "IsAppSession02";
     info.windowType_ = 2106;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(false, sceneSession->IsAppSession());
 
@@ -540,7 +486,7 @@ HWTEST_F(SceneSessionTest, IsAppSession02, Function | SmallTest | Level2)
     sptr<Session> parentSession = sptr<Session>::MakeSptr(parentInfo);
     ASSERT_NE(parentSession, nullptr);
 
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     parentSession->SetSessionProperty(property);
@@ -565,8 +511,7 @@ HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession01, Function | SmallTest | L
     info.bundleName_ = "IsAppOrLowerSystemSession01";
     info.windowType_ = 2126;
 
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(true, sceneSession->IsAppOrLowerSystemSession());
 }
@@ -583,8 +528,7 @@ HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession02, Function | SmallTest | L
     info.bundleName_ = "IsAppOrLowerSystemSession02";
     info.windowType_ = 2106;
 
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(false, sceneSession->IsAppOrLowerSystemSession());
 
@@ -595,7 +539,7 @@ HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession02, Function | SmallTest | L
     sptr<Session> parentSession = sptr<Session>::MakeSptr(parentInfo);
     ASSERT_NE(parentSession, nullptr);
 
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     parentSession->SetSessionProperty(property);
@@ -685,9 +629,6 @@ HWTEST_F(SceneSessionTest, GetWindowName, Function | SmallTest | Level2)
     info.abilityName_ = "Background01";
     info.bundleName_ = "GetWindowName";
     sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession;
     sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
@@ -702,21 +643,17 @@ HWTEST_F(SceneSessionTest, GetWindowName, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, IsDecorEnable, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
+    info.abilityName_ = "IsDecorEnable";
     info.bundleName_ = "IsDecorEnable";
     info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     ASSERT_EQ(true, sceneSession->IsDecorEnable());
     SessionInfo info_;
     info_.abilityName_ = "Background01";
     info_.bundleName_ = "IsDecorEnable";
     info_.windowType_ = 1000;
-    sptr<SceneSession> sceneSession1 = new (std::nothrow) SceneSession(info_, nullptr);
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info_, nullptr);
     EXPECT_NE(sceneSession1, nullptr);
     ASSERT_EQ(false, sceneSession1->IsDecorEnable());
 }
@@ -732,29 +669,13 @@ HWTEST_F(SceneSessionTest, IsDecorEnable01, Function | SmallTest | Level2)
     info.abilityName_ = "Background01";
     info.bundleName_ = "IsDecorEnable01";
     info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
-    EXPECT_NE(property, nullptr);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    property->SetDecorEnable(true);
-    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    sceneSession->property_ = property;
+    EXPECT_NE(sceneSession->property_, nullptr);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sceneSession->property_->SetDecorEnable(true);
+    sceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     ASSERT_EQ(true, sceneSession->IsDecorEnable());
-
-    sptr<SceneSession> sceneSession1 = new (std::nothrow) SceneSession(info, nullptr);
-    EXPECT_NE(sceneSession1, nullptr);
-    property = new (std::nothrow) WindowSessionProperty();
-    EXPECT_NE(property, nullptr);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    property->SetDecorEnable(false);
-    property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    ASSERT_EQ(true, sceneSession1->IsDecorEnable());
 }
 
 /**
