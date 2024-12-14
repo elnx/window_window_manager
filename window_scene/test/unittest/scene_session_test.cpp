@@ -33,6 +33,7 @@ using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
+constexpr int WAIT_ASYNC_US = 1000000;
 class SceneSessionTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -67,14 +68,12 @@ namespace {
 HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
+    info.abilityName_ = "SetGlobalMaximizeMode01";
+    info.bundleName_ = "SetGlobalMaximizeMode01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     auto result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_AVOID_SYSTEM_BAR);
@@ -89,15 +88,12 @@ HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level
 HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
+    info.abilityName_ = "GetGlobalMaximizeMode01";
+    info.bundleName_ = "GetGlobalMaximizeMode01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     MaximizeMode mode;
@@ -113,14 +109,12 @@ HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level
 HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
+    info.abilityName_ = "GlobalMaximizeMode01";
+    info.bundleName_ = "GlobalMaximizeMode01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     auto result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_AVOID_SYSTEM_BAR);
@@ -139,6 +133,30 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: GlobalMaximizeMode02
+ * @tc.desc: GlobalMaximizeMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "GlobalMaximizeMode02";
+    info.bundleName_ = "GlobalMaximizeMode02";
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->isActive_ = true;
+    auto result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_FULL_FILL);
+    ASSERT_EQ(result, WSError::WS_OK);
+    MaximizeMode mode;
+    auto result = sceneSession->GetGlobalMaximizeMode(mode);
+    ASSERT_EQ(result, WSError::WS_OK);
+    ASSERT_EQ(mode, MaximizeMode::MODE_FULL_FILL);
+}
+
+/**
  * @tc.name: SetAndGetPipTemplateInfo
  * @tc.desc: SetAndGetPipTemplateInfo Test
  * @tc.type: FUNC
@@ -150,11 +168,9 @@ HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Leve
     info.bundleName_ = "Background01";
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     PiPTemplateInfo pipTemplateInfo;
@@ -162,6 +178,11 @@ HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Leve
     sceneSession->SetPiPTemplateInfo(pipTemplateInfo);
     ASSERT_EQ(sceneSession->GetPiPTemplateInfo().pipTemplateType,
         static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL));
+
+    pipTemplateInfo.pipTemplateType = static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING);
+    sceneSession->SetPiPTemplateInfo(pipTemplateInfo);
+    ASSERT_EQ(sceneSession->GetPiPTemplateInfo().pipTemplateType,
+        static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING));
 }
 
 /**
@@ -176,10 +197,9 @@ HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, Function | S
     info.bundleName_ = "Background01";
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     auto result = sceneSession->UpdateWindowSceneAfterCustomAnimation(false);
@@ -196,18 +216,21 @@ HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, Function | S
 HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "Background01";
-    sptr<Rosen::ISession> session_;
+    info.abilityName_ = "SetZOrder01";
+    info.bundleName_ = "SetZOrder01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
     int resultValue = 0;
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sceneSession->SetZOrder(2);
-    ASSERT_EQ(0, resultValue);
+    uint32_t zOrder = 2;
+    sceneSession->SetZOrder(zOrder);
+    usleep(WAIT_ASYNC_US);
+    ASSERT_EQ(zOrder, sceneSession->zOrder_);
+    sceneSession->SetZOrder(zOrder);
+    usleep(WAIT_ASYNC_US);
+    ASSERT_EQ(zOrder, sceneSession->zOrder_);
 }
 
 /**
@@ -218,14 +241,12 @@ HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
+    info.abilityName_ = "GetTouchHotAreas01";
     info.bundleName_ = "GetTouchHotAreas01";
-    sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     Rect windowRect = {1, 1, 1, 1};
     std::vector<Rect> rects;
@@ -235,10 +256,7 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
     for (uint32_t i = 0; i < hotAreasNum; ++i) {
         rects.emplace_back(Rect{hotAreaWidth * i, hotAreaHeight * i, hotAreaWidth, hotAreaHeight});
     }
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
-
-    ASSERT_NE(nullptr, property);
-    property->SetTouchHotAreas(rects);
+    sceneSession->property_->SetTouchHotAreas(rects);
     ASSERT_NE(rects, sceneSession->GetTouchHotAreas());
 }
 
@@ -250,21 +268,36 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "Background01";
+    info.abilityName_ = "SetTurnScreenOn01";
+    info.bundleName_ = "SetTurnScreenOn01";
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    sptr<SessionStageMocker> mockSessionStage = new (std::nothrow) SessionStageMocker();
-    ASSERT_NE(mockSessionStage, nullptr);
-    ASSERT_EQ(WSError::WS_OK, sceneSession->SetTurnScreenOn(false));
-    ASSERT_EQ(false, sceneSession->IsTurnScreenOn());
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetTurnScreenOn(true));
     ASSERT_EQ(true, sceneSession->IsTurnScreenOn());
+}
+
+/**
+ * @tc.name: SetTurnScreenOn02
+ * @tc.desc: SetTurnScreenOn
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetTurnScreenOn02";
+    info.bundleName_ = "SetTurnScreenOn02";
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    ASSERT_EQ(WSError::WS_OK, sceneSession->SetTurnScreenOn(false));
+    ASSERT_EQ(false, sceneSession->IsTurnScreenOn());
 }
 
 /**
