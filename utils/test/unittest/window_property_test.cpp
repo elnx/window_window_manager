@@ -153,7 +153,6 @@ HWTEST_F(WindowPropertyTest, MarshallingUnmarshalling03, Function | SmallTest | 
     winPropSrc.SetWindowName("MarshallingUnmarshalling03");
     winPropSrc.SetStretchable(true);
     winPropSrc.SetAccessTokenId(1);
-    winPropSrc.SetZoomTransform(true);
     winPropSrc.SetDisplayZoomState(true);
     AbilityInfo info = { "1", "1", 1 };
     winPropSrc.SetAbilityInfo(info);
@@ -280,7 +279,6 @@ HWTEST_F(WindowPropertyTest, CopyFrom03, Function | SmallTest | Level2)
     winPropSrc->SetWindowName("CopyFrom03");
     winPropSrc->SetStretchable(true);
     winPropSrc->SetAccessTokenId(1);
-    winPropSrc->SetZoomTransform(true);
     winPropSrc->SetDisplayZoomState(true);
     AbilityInfo info = { "1", "1", 1 };
     winPropSrc->SetAbilityInfo(info);
