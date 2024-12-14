@@ -120,9 +120,13 @@ HWTEST_F(KeyboardSessionTest3, GetSessionScreenName01, Function | SmallTest | Le
     auto keyboardSession = GetKeyboardSession("GetSessionScreenName01",
         "GetSessionScreenName01");
     ASSERT_NE(keyboardSession, nullptr);
-    ASSERT_NE(keyboardSession->property_, nullptr);
+    keyboardSession->property_ = nullptr;
     auto resultStr = keyboardSession->GetSessionScreenName();
     ASSERT_EQ(resultStr, "");
+    
+    sptr<WindowSessionProperty> keyboardProperty = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(keyboardProperty, nullptr);
+    keyboardSession->property_ = keyboardProperty;
     keyboardSession->property_->displayId_ = 100;
 
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
