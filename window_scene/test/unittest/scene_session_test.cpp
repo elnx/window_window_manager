@@ -689,12 +689,7 @@ HWTEST_F(SceneSessionTest, UpdateNativeVisibility, Function | SmallTest | Level2
     info.abilityName_ = "Background01";
     info.bundleName_ = "UpdateNativeVisibility";
     info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->UpdateNativeVisibility(false);
     ASSERT_EQ(false, sceneSession->IsVisible());
@@ -714,11 +709,10 @@ HWTEST_F(SceneSessionTest, UpdateNativeVisibility, Function | SmallTest | Level2
 HWTEST_F(SceneSessionTest, SetPrivacyMode01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "SetPrivacyMode";
+    info.abilityName_ = "SetPrivacyMode01";
+    info.bundleName_ = "SetPrivacyMode01";
     info.windowType_ = 1;
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
@@ -736,10 +730,10 @@ HWTEST_F(SceneSessionTest, SetPrivacyMode01, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, SetPrivacyMode02, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background02";
+    info.abilityName_ = "SetPrivacyMode02";
     info.bundleName_ = "SetPrivacyMode";
     info.windowType_ = 1;
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
@@ -750,23 +744,39 @@ HWTEST_F(SceneSessionTest, SetPrivacyMode02, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: IsFloatingWindowAppType
- * @tc.desc: IsFloatingWindowAppType
+ * @tc.name: IsFloatingWindowAppType01
+ * @tc.desc: IsFloatingWindowAppType true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsFloatingWindowAppType, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsFloatingWindowAppType01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsFloatingWindowAppType";
+    info.abilityName_ = "IsFloatingWindowAppType01";
+    info.bundleName_ = "IsFloatingWindowAppType01";
     info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        new (std::nothrow) SceneSession::SpecificSessionCallback();
     EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
+    EXPECT_NE(sceneSession->property_, nullptr);
+    sceneSession->property_->SetFloatingWindowAppType(true);
+    ASSERT_EQ(true, sceneSession->IsFloatingWindowAppType());
+}
+
+/**
+ * @tc.name: IsFloatingWindowAppType02
+ * @tc.desc: IsFloatingWindowAppType false
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, IsFloatingWindowAppType02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "IsFloatingWindowAppType02";
+    info.bundleName_ = "IsFloatingWindowAppType02";
+    info.windowType_ = 1;
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    EXPECT_NE(sceneSession->property_, nullptr);
     ASSERT_EQ(false, sceneSession->IsFloatingWindowAppType());
 }
 
