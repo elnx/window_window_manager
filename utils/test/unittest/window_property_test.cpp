@@ -49,44 +49,256 @@ void WindowPropertyTest::TearDown()
 
 namespace {
 /**
- * @tc.name: MarshallingUnmarshalling
- * @tc.desc: Marshalling Unmarshalling test
+ * @tc.name: MarshallingUnmarshalling01
+ * @tc.desc: Marshalling Unmarshalling test01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, MarshallingUnmarshalling, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, MarshallingUnmarshalling01, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
+    winPropSrc.SetWindowName("MarshallingUnmarshalling01");
+    Rect rect = { 1, 1, 1, 1 };
+    winPropSrc.SetWindowRect(rect);
+    Rect requestRect = { 1, 1, 1, 1 };
+    winPropSrc.SetRequestRect(requestRect);
+    winPropSrc.SetDecoStatus(true);
+    winPropSrc.SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    winPropSrc.SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    winPropSrc.SetLastWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    winPropSrc.SetWindowFlags(1);
+    winPropSrc.SetFullScreen(true);
+    winPropSrc.SetFocusable(true);
+    winPropSrc.SetTouchable(true);
     winPropSrc.SetPrivacyMode(true);
     winPropSrc.SetTransparent(true);
-    winPropSrc.SetTransform(Transform::Identity());
+    winPropSrc.SetAlpha(1.0);
+    winPropSrc.SetBrightness(1.0);
+    winPropSrc.SetDisplayId(1);
+    winPropSrc.SetWindowId(2);
 
     Parcel parcel;
     winPropSrc.Marshalling(parcel);
     WindowProperty* winPropDst = winPropSrc.Unmarshalling(parcel);
 
+    ASSERT_EQ(winPropDst->GetWindowName(), "MarshallingUnmarshalling01");
+    ASSERT_EQ(winPropDst->GetWindowRect(), rect);
+    ASSERT_EQ(winPropDst->GetRequestRect(), requestRect);
+    ASSERT_EQ(winPropDst->GetDecoStatus(), true);
+    ASSERT_EQ(winPropDst->GetWindowType(), WindowType::APP_MAIN_WINDOW_BASE);
+    ASSERT_EQ(winPropDst->GetWindowMode(), WindowMode::WINDOW_MODE_FULLSCREEN);
+    ASSERT_EQ(winPropDst->GetLastWindowMode(), WindowMode::WINDOW_MODE_FULLSCREEN);
+    ASSERT_EQ(winPropDst->GetWindowFlags(), 1);
+    ASSERT_EQ(winPropDst->GetFullScreen(), true);
+    ASSERT_EQ(winPropDst->GetFocusable(), true);
+    ASSERT_EQ(winPropDst->GetTouchable(), true);
     ASSERT_EQ(winPropDst->GetPrivacyMode(), true);
     ASSERT_EQ(winPropDst->GetTransparent(), true);
-    ASSERT_EQ(winPropDst->GetTransform(), Transform::Identity());
+    ASSERT_EQ(winPropDst->GetAlpha(), 1.0);
+    ASSERT_EQ(winPropDst->GetBrightness(), 1.0);
+    ASSERT_EQ(winPropDst->GetDisplayId(), 1);
+    ASSERT_EQ(winPropDst->GetWindowId(), 2);
     delete winPropDst;
 }
 
 /**
- * @tc.name: CopyFrom
+ * @tc.name: MarshallingUnmarshalling02
+ * @tc.desc: Marshalling Unmarshalling test02
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPropertyTest, MarshallingUnmarshalling02, Function | SmallTest | Level2)
+{
+    WindowProperty winPropSrc;
+    winPropSrc.SetWindowName("MarshallingUnmarshalling02");
+    winPropSrc.SetParentId(1);
+    winPropSrc.SetDecorEnable(true);
+    PointInfo offset = { 1, 1 };
+    winPropSrc.SetHitOffset(offset);
+    winPropSrc.SetAnimationFlag(1);
+    winPropSrc.SetWindowSizeChangeReason(WindowSizeChangeReason::MAXIMIZE);
+    winPropSrc.SetTokenState(true);
+    winPropSrc.SetCallingWindow(1);
+    winPropSrc.SetTurnScreenOn(true);
+    winPropSrc.SetKeepScreenOn(true);
+    winPropSrc.SetWindowModeSupportType(1);
+    winPropSrc.SetRequestWindowModeSupportType(1);
+    winPropSrc.SetDragType(DragType::DRAG_LEFT_OR_RIGHT);
+
+    Parcel parcel;
+    winPropSrc.Marshalling(parcel);
+    WindowProperty* winPropDst = winPropSrc.Unmarshalling(parcel);
+
+    ASSERT_EQ(winPropDst->GetWindowName(), "MarshallingUnmarshalling02");
+    ASSERT_EQ(winPropDst->GetParentId(), 1);
+    ASSERT_EQ(winPropDst->GetDecorEnable(), true);
+    ASSERT_EQ(winPropDst->GetAnimationFlag(), 1);
+    ASSERT_EQ(winPropDst->GetWindowSizeChangeReason(), WindowSizeChangeReason::MAXIMIZE);
+    ASSERT_EQ(winPropDst->GetTokenState(), true);
+    ASSERT_EQ(winPropDst->GetCallingWindow(), 1);
+    ASSERT_EQ(winPropDst->IsTurnScreenOn(), true);
+    ASSERT_EQ(winPropDst->IsKeepScreenOn(), true);
+    ASSERT_EQ(winPropDst->GetWindowModeSupportType(), 1);
+    ASSERT_EQ(winPropDst->GetRequestWindowModeSupportType(), 1);
+    ASSERT_EQ(winPropDst->GetDragType(), DragType::DRAG_LEFT_OR_RIGHT);
+    delete winPropDst;
+}
+
+/**
+ * @tc.name: MarshallingUnmarshalling03
+ * @tc.desc: Marshalling Unmarshalling test03
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPropertyTest, MarshallingUnmarshalling03, Function | SmallTest | Level2)
+{
+    WindowProperty winPropSrc;
+    winPropSrc.SetWindowName("MarshallingUnmarshalling03");
+    winPropSrc.SetStretchable(true);
+    winPropSrc.SetAccessTokenId(1);
+    winPropSrc.SetZoomTransform(true);
+    winPropSrc.SetDisplayZoomState(true);
+    AbilityInfo info = { "1", "1", 1 };
+    winPropSrc.SetAbilityInfo(info);
+    winPropSrc.SetSnapshotSkip(true);
+    winPropSrc.SetTextFieldPositionY(1.0);
+    winPropSrc.SetTextFieldHeight(1.0);
+
+    Parcel parcel;
+    winPropSrc.Marshalling(parcel);
+    WindowProperty* winPropDst = winPropSrc.Unmarshalling(parcel);
+
+    ASSERT_EQ(winPropDst->GetWindowName(), "MarshallingUnmarshalling03");
+    ASSERT_EQ(winPropDst->GetStretchable(), true);
+    ASSERT_EQ(winPropDst->GetAccessTokenId(), 1);
+    ASSERT_EQ(winPropDst->GetZoomTransform(), true);
+    ASSERT_EQ(winPropDst->GetDisplayZoomState(), true);
+    ASSERT_EQ(winPropDst->GetSnapshotSkip(), true);
+    ASSERT_EQ(winPropDst->GetTextFieldPositionY(), 1.0);
+    ASSERT_EQ(winPropDst->GetTextFieldHeight(), 1.0);
+    delete winPropDst;
+}
+
+/**
+ * @tc.name: CopyFrom01
  * @tc.desc: CopyFrom test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, CopyFrom, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, CopyFrom01, Function | SmallTest | Level2)
 {
-    const sptr<WindowProperty> winPropSrc = new(std::nothrow) WindowProperty();
+    const sptr<WindowProperty> winPropSrc = new WindowProperty();
+    ASSERT_NE(winPropSrc, nullptr);
+    winPropSrc->SetWindowName("CopyFrom01");
+    Rect rect = { 1, 1, 1, 1 };
+    winPropSrc->SetWindowRect(rect);
+    Rect requestRect = { 1, 1, 1, 1 };
+    winPropSrc->SetRequestRect(requestRect);
+    winPropSrc->SetDecoStatus(true);
+    winPropSrc->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    winPropSrc->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    winPropSrc->SetLastWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    winPropSrc->SetWindowFlags(1);
+    winPropSrc->SetFullScreen(true);
+    winPropSrc->SetFocusable(true);
+    winPropSrc->SetTouchable(true);
     winPropSrc->SetPrivacyMode(true);
     winPropSrc->SetTransparent(true);
-    winPropSrc->SetTransform(Transform::Identity());
+    winPropSrc->SetAlpha(1.0);
+    winPropSrc->SetBrightness(1.0);
+    winPropSrc->SetDisplayId(1);
+    winPropSrc->SetWindowId(2);
 
-    WindowProperty winPropDst(winPropSrc); // winPropDst.CopyFrom(winPropSrc);
+    WindowProperty winPropDst;
+    winPropDst.CopyFrom(winPropSrc);
 
-    ASSERT_EQ(winPropSrc->GetPrivacyMode(), winPropDst.GetPrivacyMode());
-    ASSERT_EQ(winPropSrc->GetTransparent(), winPropDst.GetTransparent());
-    ASSERT_EQ(winPropSrc->GetTransform(), winPropDst.GetTransform());
+    ASSERT_EQ(winPropDst.GetWindowName(), "CopyFrom01");
+    ASSERT_EQ(winPropDst.GetWindowRect(), rect);
+    ASSERT_EQ(winPropDst.GetRequestRect(), requestRect);
+    ASSERT_EQ(winPropDst.GetDecoStatus(), true);
+    ASSERT_EQ(winPropDst.GetWindowType(), WindowType::APP_MAIN_WINDOW_BASE);
+    ASSERT_EQ(winPropDst.GetWindowMode(), WindowMode::WINDOW_MODE_FULLSCREEN);
+    ASSERT_EQ(winPropDst.GetLastWindowMode(), WindowMode::WINDOW_MODE_FULLSCREEN);
+    ASSERT_EQ(winPropDst.GetWindowFlags(), 1);
+    ASSERT_EQ(winPropDst.GetFullScreen(), true);
+    ASSERT_EQ(winPropDst.GetFocusable(), true);
+    ASSERT_EQ(winPropDst.GetTouchable(), true);
+    ASSERT_EQ(winPropDst.GetPrivacyMode(), true);
+    ASSERT_EQ(winPropDst.GetTransparent(), true);
+    ASSERT_EQ(winPropDst.GetAlpha(), 1.0);
+    ASSERT_EQ(winPropDst.GetBrightness(), 1.0);
+    ASSERT_EQ(winPropDst.GetDisplayId(), 1);
+    ASSERT_EQ(winPropDst.GetWindowId(), 2);
+}
+
+/**
+ * @tc.name: CopyFrom02
+ * @tc.desc: CopyFrom test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPropertyTest, CopyFrom02, Function | SmallTest | Level2)
+{
+    const sptr<WindowProperty> winPropSrc = new WindowProperty();
+    ASSERT_NE(winPropSrc, nullptr);
+    winPropSrc->SetWindowName("CopyFrom02");
+    winPropSrc->SetParentId(1);
+    winPropSrc->SetDecorEnable(true);
+    PointInfo offset = { 1, 1 };
+    winPropSrc->SetHitOffset(offset);
+    winPropSrc->SetAnimationFlag(1);
+    winPropSrc->SetWindowSizeChangeReason(WindowSizeChangeReason::MAXIMIZE);
+    winPropSrc->SetTokenState(true);
+    winPropSrc->SetCallingWindow(1);
+    winPropSrc->SetTurnScreenOn(true);
+    winPropSrc->SetKeepScreenOn(true);
+    winPropSrc->SetWindowModeSupportType(1);
+    winPropSrc->SetRequestWindowModeSupportType(1);
+    winPropSrc->SetDragType(DragType::DRAG_LEFT_OR_RIGHT);
+
+    WindowProperty winPropDst;
+    winPropDst.CopyFrom(winPropSrc);
+
+    ASSERT_EQ(winPropDst.GetWindowName(), "CopyFrom02");
+    ASSERT_EQ(winPropDst.GetParentId(), 1);
+    ASSERT_EQ(winPropDst.GetDecorEnable(), true);
+    ASSERT_EQ(winPropDst.GetAnimationFlag(), 1);
+    ASSERT_EQ(winPropDst.GetWindowSizeChangeReason(), WindowSizeChangeReason::MAXIMIZE);
+    ASSERT_EQ(winPropDst.GetTokenState(), true);
+    ASSERT_EQ(winPropDst.GetCallingWindow(), 1);
+    ASSERT_EQ(winPropDst.IsTurnScreenOn(), true);
+    ASSERT_EQ(winPropDst.IsKeepScreenOn(), true);
+    ASSERT_EQ(winPropDst.GetWindowModeSupportType(), 1);
+    ASSERT_EQ(winPropDst.GetRequestWindowModeSupportType(), 1);
+    ASSERT_EQ(winPropDst.GetDragType(), DragType::DRAG_LEFT_OR_RIGHT);
+}
+
+/**
+ * @tc.name: CopyFrom03
+ * @tc.desc: CopyFrom test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPropertyTest, CopyFrom03, Function | SmallTest | Level2)
+{
+    const sptr<WindowProperty> winPropSrc = new WindowProperty();
+    ASSERT_NE(winPropSrc, nullptr);
+    winPropSrc->SetWindowName("CopyFrom03");
+    winPropSrc->SetStretchable(true);
+    winPropSrc->SetAccessTokenId(1);
+    winPropSrc->SetZoomTransform(true);
+    winPropSrc->SetDisplayZoomState(true);
+    AbilityInfo info = { "1", "1", 1 };
+    winPropSrc->SetAbilityInfo(info);
+    winPropSrc->SetSnapshotSkip(true);
+    winPropSrc->SetTextFieldPositionY(1.0);
+    winPropSrc->SetTextFieldHeight(1.0);
+
+    WindowProperty winPropDst;
+    winPropDst.CopyFrom(winPropSrc);
+
+    ASSERT_EQ(winPropDst.GetWindowName(), "CopyFrom03");
+    ASSERT_EQ(winPropDst.GetStretchable(), true);
+    ASSERT_EQ(winPropDst.GetAccessTokenId(), 1);
+    ASSERT_EQ(winPropDst.GetZoomTransform(), true);
+    ASSERT_EQ(winPropDst.GetDisplayZoomState(), true);
+    ASSERT_EQ(winPropDst.GetSnapshotSkip(), true);
+    ASSERT_EQ(winPropDst.GetTextFieldPositionY(), 1.0);
+    ASSERT_EQ(winPropDst.GetTextFieldHeight(), 1.0);
 }
 
 /**
@@ -214,7 +426,7 @@ HWTEST_F(WindowPropertyTest, AddWindowFlag001, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetRequestRect002
+ * @tc.name: GetRequestRect001
  * @tc.desc: GetRequestRect test
  * @tc.type: FUNC
  */
@@ -228,11 +440,11 @@ HWTEST_F(WindowPropertyTest, GetRequestRect001, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetWindowSizeChangeReason003
+ * @tc.name: GetWindowSizeChangeReason001
  * @tc.desc: GetWindowSizeChangeReason test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetWindowSizeChangeReason003, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetWindowSizeChangeReason001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
@@ -242,11 +454,11 @@ HWTEST_F(WindowPropertyTest, GetWindowSizeChangeReason003, Function | SmallTest 
 }
 
 /**
- * @tc.name: GetFullScreen004
+ * @tc.name: GetFullScreen001
  * @tc.desc: GetFullScreen test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetFullScreen004, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetFullScreen001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool isFullScreen = true;
@@ -256,11 +468,11 @@ HWTEST_F(WindowPropertyTest, GetFullScreen004, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetFocusable005
+ * @tc.name: GetFocusable001
  * @tc.desc: GetFocusable test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetFocusable005, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetFocusable001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool isFocusable = true;
@@ -270,11 +482,11 @@ HWTEST_F(WindowPropertyTest, GetFocusable005, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetTouchable006
+ * @tc.name: GetTouchable001
  * @tc.desc: GetTouchable test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetTouchable006, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetTouchable001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool isTouchable = true;
@@ -284,11 +496,11 @@ HWTEST_F(WindowPropertyTest, GetTouchable006, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetCallingWindow007
+ * @tc.name: GetCallingWindow001
  * @tc.desc: GetCallingWindow test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetCallingWindow007, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetCallingWindow001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     uint32_t windowId = 1;
@@ -298,11 +510,11 @@ HWTEST_F(WindowPropertyTest, GetCallingWindow007, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetPrivacyMode008
+ * @tc.name: GetPrivacyMode001
  * @tc.desc: GetPrivacyMode test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetPrivacyMode008, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetPrivacyMode001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool isPrivate = true;
@@ -312,11 +524,11 @@ HWTEST_F(WindowPropertyTest, GetPrivacyMode008, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetSystemPrivacyMode009
+ * @tc.name: GetSystemPrivacyMode001
  * @tc.desc: GetSystemPrivacyMode test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetSystemPrivacyMode009, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetSystemPrivacyMode001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool isSystemPrivate = true;
@@ -326,11 +538,11 @@ HWTEST_F(WindowPropertyTest, GetSystemPrivacyMode009, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: GetSnapshotSkip010
+ * @tc.name: GetSnapshotSkip001
  * @tc.desc: GetSnapshotSkip test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetSnapshotSkip010, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetSnapshotSkip001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool isSkip = true;
@@ -344,7 +556,7 @@ HWTEST_F(WindowPropertyTest, GetSnapshotSkip010, Function | SmallTest | Level2)
  * @tc.desc: GetAlpha test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetAlpha011, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetAlpha001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     float alpha = 1;
@@ -354,11 +566,11 @@ HWTEST_F(WindowPropertyTest, GetAlpha011, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetBrightness012
+ * @tc.name: GetBrightness001
  * @tc.desc: GetBrightness test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetBrightness012, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetBrightness001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     float brightness = 1;
@@ -368,11 +580,11 @@ HWTEST_F(WindowPropertyTest, GetBrightness012, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: IsTurnScreenOn013
+ * @tc.name: IsTurnScreenOn001
  * @tc.desc: IsTurnScreenOn test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, IsTurnScreenOn013, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, IsTurnScreenOn001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool turnScreenOn = true;
@@ -382,11 +594,11 @@ HWTEST_F(WindowPropertyTest, IsTurnScreenOn013, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: IsKeepScreenOn014
+ * @tc.name: IsKeepScreenOn001
  * @tc.desc: IsKeepScreenOn test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, IsKeepScreenOn014, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, IsKeepScreenOn001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool keepScreenOn = true;
@@ -396,11 +608,11 @@ HWTEST_F(WindowPropertyTest, IsKeepScreenOn014, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetWindowFlags015
+ * @tc.name: GetWindowFlags001
  * @tc.desc: GetWindowFlags test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetWindowFlags015, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetWindowFlags001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     uint32_t flags = 1;
@@ -410,11 +622,11 @@ HWTEST_F(WindowPropertyTest, GetWindowFlags015, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetSystemBarProperty016
+ * @tc.name: GetSystemBarProperty001
  * @tc.desc: GetSystemBarProperty test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetSystemBarProperty016, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetSystemBarProperty001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     SystemBarProperty property;
@@ -425,11 +637,11 @@ HWTEST_F(WindowPropertyTest, GetSystemBarProperty016, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: GetStretchable017
+ * @tc.name: GetStretchable001
  * @tc.desc: GetHitOffset test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetStretchable017, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetStretchable001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool stretchable = true;
@@ -439,11 +651,11 @@ HWTEST_F(WindowPropertyTest, GetStretchable017, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetAnimationFlag018
+ * @tc.name: GetAnimationFlag001
  * @tc.desc: GetAnimationFlag test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetAnimationFlag018, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetAnimationFlag001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     uint32_t animationFlag = 1;
@@ -453,11 +665,11 @@ HWTEST_F(WindowPropertyTest, GetAnimationFlag018, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetWindowModeSupportType019
+ * @tc.name: GetWindowModeSupportType001
  * @tc.desc: GetWindowModeSupportType test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetWindowModeSupportType019, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetWindowModeSupportType001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     uint32_t windowModeSupportType = 1;
@@ -467,11 +679,11 @@ HWTEST_F(WindowPropertyTest, GetWindowModeSupportType019, Function | SmallTest |
 }
 
 /**
- * @tc.name: GetRequestWindowModeSupportType020
+ * @tc.name: GetRequestWindowModeSupportType001
  * @tc.desc: GetRequestWindowModeSupportType test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetRequestWindowModeSupportType020, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetRequestWindowModeSupportType001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     uint32_t requestWindowModeSupportType = 1;
@@ -481,11 +693,11 @@ HWTEST_F(WindowPropertyTest, GetRequestWindowModeSupportType020, Function | Smal
 }
 
 /**
- * @tc.name: GetTokenState021
+ * @tc.name: GetTokenState001
  * @tc.desc: GetTokenState test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetTokenState021, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetTokenState001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     bool hasToken = true;
@@ -495,11 +707,11 @@ HWTEST_F(WindowPropertyTest, GetTokenState021, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetDragType022
+ * @tc.name: GetDragType001
  * @tc.desc: GetDragType test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetDragType022, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetDragType001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     DragType dragType = DragType::DRAG_UNDEFINED;
@@ -509,11 +721,11 @@ HWTEST_F(WindowPropertyTest, GetDragType022, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetOriginRect023
+ * @tc.name: GetOriginRect001
  * @tc.desc: GetOriginRect test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetOriginRect023, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetOriginRect001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     Rect rect = { 0, 0, 0, 0 };
@@ -523,11 +735,11 @@ HWTEST_F(WindowPropertyTest, GetOriginRect023, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: SetTouchHotAreas028
+ * @tc.name: SetTouchHotAreas001
  * @tc.desc: SetTouchHotAreas test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, SetTouchHotAreas028, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, SetTouchHotAreas001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     std::vector<Rect> rects;
@@ -537,11 +749,11 @@ HWTEST_F(WindowPropertyTest, SetTouchHotAreas028, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: SetAspectRatio029
+ * @tc.name: SetAspectRatio001
  * @tc.desc: SetAspectRatio test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, SetAspectRatio029, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, SetAspectRatio001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     float ratio = 1;
@@ -551,11 +763,11 @@ HWTEST_F(WindowPropertyTest, SetAspectRatio029, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: SetMaximizeMode030
+ * @tc.name: SetMaximizeMode001
  * @tc.desc: SetMaximizeMode test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, SetMaximizeMode030, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, SetMaximizeMode001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     MaximizeMode maximizeMode = { MaximizeMode::MODE_RECOVER };
@@ -565,11 +777,11 @@ HWTEST_F(WindowPropertyTest, SetMaximizeMode030, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetAccessTokenId031
+ * @tc.name: GetAccessTokenId001
  * @tc.desc: GetAccessTokenId test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetAccessTokenId031, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetAccessTokenId001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     uint32_t accessTokenId = 1;
@@ -579,11 +791,11 @@ HWTEST_F(WindowPropertyTest, GetAccessTokenId031, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: SetWindowGravity032
+ * @tc.name: SetWindowGravity001
  * @tc.desc: SetWindowGravity test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetAccessTokenId032, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetAccessTokenId001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     WindowGravity gravity = WindowGravity::WINDOW_GRAVITY_FLOAT;
@@ -595,11 +807,11 @@ HWTEST_F(WindowPropertyTest, GetAccessTokenId032, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: Write033
+ * @tc.name: Write001
  * @tc.desc: Write test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, Write033, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, Write001, Function | SmallTest | Level2)
 {
     WindowProperty winPropDst;
     Parcel parcel;
@@ -611,11 +823,11 @@ HWTEST_F(WindowPropertyTest, Write033, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: Read034
+ * @tc.name: Read001
  * @tc.desc: Read test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, Read034, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, Read001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     winPropSrc.SetPrivacyMode(true);
@@ -634,11 +846,11 @@ HWTEST_F(WindowPropertyTest, Read034, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: GetTextFieldPositionY035
+ * @tc.name: GetTextFieldPositionY001
  * @tc.desc: GetTextFieldPositionY test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetTextFieldPositionY035, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetTextFieldPositionY001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     double textFieldPositionY = 1;
@@ -648,11 +860,11 @@ HWTEST_F(WindowPropertyTest, GetTextFieldPositionY035, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: GetTextFieldHeight036
+ * @tc.name: GetTextFieldHeight001
  * @tc.desc: GetTextFieldHeight test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowPropertyTest, GetTextFieldHeight36, Function | SmallTest | Level2)
+HWTEST_F(WindowPropertyTest, GetTextFieldHeight001, Function | SmallTest | Level2)
 {
     WindowProperty winPropSrc;
     double textFieldHeight = 1;

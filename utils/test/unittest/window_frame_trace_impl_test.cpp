@@ -56,13 +56,11 @@ HWTEST_F(WindowFrameTraceImplTest, VsyncStartFrameTrace01, Function | SmallTest 
 {
     GTEST_LOG_(INFO) << "WindowFrameTraceImplTest: VsyncStartFrameTrace01 start";
     WindowFrameTraceImpl trace;
-    int32_t res = 0;
     trace.VsyncStartFrameTrace();
-    ASSERT_EQ(res, 0);
     WindowFrameTraceImpl *trace_ = WindowFrameTraceImpl::GetInstance();
-    bool res2 = trace_->AccessFrameTrace();
+    ASSERT_EQ(trace_->AccessFrameTrace(), true);
     trace_->VsyncStartFrameTrace();
-    ASSERT_EQ(res2, true);
+    ASSERT_NE(trace->handleUI_, nullptr);
     GTEST_LOG_(INFO) << "WindowFrameTraceImplTest: VsyncStartFrameTrace01 end";
 }
 
@@ -75,14 +73,12 @@ HWTEST_F(WindowFrameTraceImplTest, VsyncStopFrameTrace01, Function | SmallTest |
 {
     GTEST_LOG_(INFO) << "WindowFrameTraceImplTest: VsyncStopFrameTrace01 start";
     WindowFrameTraceImpl trace;
-    int32_t res = 0;
     trace.VsyncStopFrameTrace();
-    ASSERT_EQ(res, 0);
     WindowFrameTraceImpl *trace_ = WindowFrameTraceImpl::GetInstance();
-    bool res2 = trace_->AccessFrameTrace();
+    ASSERT_EQ(trace_->AccessFrameTrace(), true);
     trace_->VsyncStartFrameTrace();
     trace_->VsyncStopFrameTrace();
-    ASSERT_EQ(res2, true);
+    ASSERT_NE(trace->handleUI_, nullptr);
     GTEST_LOG_(INFO) << "WindowFrameTraceImplTest: VsyncStopFrameTrace01 end";
 }
 #endif
