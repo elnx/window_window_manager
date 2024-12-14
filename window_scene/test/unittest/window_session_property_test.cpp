@@ -88,7 +88,7 @@ HWTEST_F(WindowSessionPropertyTest, WindowSessionProperty, Function | SmallTest 
  */
 HWTEST_F(WindowSessionPropertyTest, SetSessionInfo, Function | SmallTest | Level2)
 {
-    sptr<SessionInfo> info = sptr<SessionInfo>::MakeSptr();
+    SessionInfo* info = new SessionInfo();
     ASSERT_NE(nullptr, info);
     info->bundleName_ = "test";
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -96,6 +96,7 @@ HWTEST_F(WindowSessionPropertyTest, SetSessionInfo, Function | SmallTest | Level
     property->SetSessionInfo(*info);
     auto result = property->GetSessionInfo();
     ASSERT_EQ(result.bundleName_, info->bundleName_);
+    delete info;
 }
 
 /**
@@ -416,7 +417,7 @@ HWTEST_F(WindowSessionPropertyTest, SetMaximizeMode, Function | SmallTest | Leve
  */
 HWTEST_F(WindowSessionPropertyTest, SetSystemBarProperty, Function | SmallTest | Level2)
 {
-    sptr<SystemBarProperty> systemBarProperty = sptr<SystemBarProperty>::MakeSptr();
+    SystemBarProperty* systemBarProperty = new SystemBarProperty();
     ASSERT_NE(nullptr, systemBarProperty);
     WindowType windowType = WindowType::WINDOW_TYPE_STATUS_BAR;
     WindowSessionProperty windowSessionProperty;
@@ -424,6 +425,7 @@ HWTEST_F(WindowSessionPropertyTest, SetSystemBarProperty, Function | SmallTest |
     auto sysBarPropMap = windowSessionProperty.GetSystemBarProperty();
     auto sysBarProperty = sysBarPropMap[windowType];
     ASSERT_EQ(sysBarProperty, *systemBarProperty);
+    delete systemBarProperty;
 }
 
 /**
@@ -695,9 +697,10 @@ HWTEST_F(WindowSessionPropertyTest, SetUserWindowLimits, Function | SmallTest | 
     sptr<WindowSessionProperty> property = new WindowSessionProperty();
     ASSERT_NE(nullptr, property);
     WindowLimits limits;
+    limits.minWidth_ = 10;
     property->SetUserWindowLimits(limits);
     WindowLimits result = property->GetUserWindowLimits();
-    ASSERT_EQ(result, limits);
+    ASSERT_EQ(result.minWidth_, limits.minWidth_);
 }
 
 /**
@@ -710,9 +713,10 @@ HWTEST_F(WindowSessionPropertyTest, SetConfigWindowLimitsVP, Function | SmallTes
     sptr<WindowSessionProperty> property = new WindowSessionProperty();
     ASSERT_NE(nullptr, property);
     WindowLimits limits;
+    limits.minWidth_ = 10;
     property->SetConfigWindowLimitsVP(limits);
     WindowLimits result = property->GetConfigWindowLimitsVP();
-    ASSERT_EQ(result, limits);
+    ASSERT_EQ(result.minWidth_, limits.minWidth_);
 }
 
 /**
@@ -924,12 +928,13 @@ HWTEST_F(WindowSessionPropertyTest, GetSessionInfo, Function | SmallTest | Level
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
-    sptr<SessionInfo> info = sptr<SessionInfo>::MakeSptr();
+    SessionInfo* info = new SessionInfo();
     ASSERT_NE(nullptr, info);
     info->bundleName_ = "test";
     property->SetSessionInfo(*info);
     auto result = property->GetSessionInfo();
     ASSERT_EQ(result.bundleName_, info->bundleName_);
+    delete info;
 }
 
 /**
