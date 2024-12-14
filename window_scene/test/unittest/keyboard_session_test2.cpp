@@ -370,9 +370,8 @@ HWTEST_F(KeyboardSessionTest2, UpdateCallingSessionIdAndPosition01, Function | S
     info.bundleName_ = "UpdateCallingSessionIdAndPosition";
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
     ASSERT_NE(keyboardSession, nullptr);
-    keyboardSession->UpdateCallingSessionIdAndPosition(0);
-    ASSERT_NE(keyboardSession, nullptr);
     ASSERT_NE(keyboardSession->property_, nullptr);
+    keyboardSession->UpdateCallingSessionIdAndPosition(0);
     keyboardSession->property_->SetCallingSessionId(-1);
     keyboardSession->UpdateCallingSessionIdAndPosition(0);
     keyboardSession->UpdateCallingSessionIdAndPosition(-1);
@@ -669,7 +668,6 @@ HWTEST_F(KeyboardSessionTest2, CloseKeyboardSyncTransaction4, Function | SmallTe
     keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, false);
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(0, keyboardSession->dirtyFlags_);
-    keyboardSession->property_ = keyboardProperty;
     keyboardSession->isKeyboardSyncTransactionOpen_ = true;
     keyboardSession->property_->SetCallingSessionId(1);
     keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, false);

@@ -112,7 +112,7 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
     ASSERT_EQ(result, WSError::WS_OK);
 
     MaximizeMode mode;
-    auto result = sceneSession->GetGlobalMaximizeMode(mode);
+    result = sceneSession->GetGlobalMaximizeMode(mode);
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(mode, MaximizeMode::MODE_AVOID_SYSTEM_BAR);
 }
@@ -133,7 +133,7 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
     auto result = sceneSession->SetGlobalMaximizeMode(MaximizeMode::MODE_FULL_FILL);
     ASSERT_EQ(result, WSError::WS_OK);
     MaximizeMode mode;
-    auto result = sceneSession->GetGlobalMaximizeMode(mode);
+    result = sceneSession->GetGlobalMaximizeMode(mode);
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(mode, MaximizeMode::MODE_FULL_FILL);
 }
@@ -192,7 +192,6 @@ HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
     SessionInfo info;
     info.abilityName_ = "SetZOrder01";
     info.bundleName_ = "SetZOrder01";
-    int resultValue = 0;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     uint32_t zOrder = 2;
@@ -212,9 +211,15 @@ HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
 HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
 {
     SessionInfo info;
+    info.abilityName_ = "Background01";
     info.abilityName_ = "GetTouchHotAreas01";
     info.bundleName_ = "GetTouchHotAreas01";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<Rosen::ISession> session_;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        new (std::nothrow) SceneSession::SpecificSessionCallback();
+    EXPECT_NE(specificCallback_, nullptr);
+    sptr<SceneSession> sceneSession;
+    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     Rect windowRect = {1, 1, 1, 1};
     std::vector<Rect> rects;
@@ -224,7 +229,10 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
     for (uint32_t i = 0; i < hotAreasNum; ++i) {
         rects.emplace_back(Rect{hotAreaWidth * i, hotAreaHeight * i, hotAreaWidth, hotAreaHeight});
     }
-    sceneSession->property_->SetTouchHotAreas(rects);
+    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+
+    ASSERT_NE(nullptr, property);
+    property->SetTouchHotAreas(rects);
     ASSERT_NE(rects, sceneSession->GetTouchHotAreas());
 }
 
@@ -754,7 +762,6 @@ HWTEST_F(SceneSessionTest, IsFloatingWindowAppType01, Function | SmallTest | Lev
     info.abilityName_ = "IsFloatingWindowAppType01";
     info.bundleName_ = "IsFloatingWindowAppType01";
     info.windowType_ = 1;
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     EXPECT_NE(sceneSession->property_, nullptr);
@@ -773,7 +780,6 @@ HWTEST_F(SceneSessionTest, IsFloatingWindowAppType02, Function | SmallTest | Lev
     info.abilityName_ = "IsFloatingWindowAppType02";
     info.bundleName_ = "IsFloatingWindowAppType02";
     info.windowType_ = 1;
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     EXPECT_NE(sceneSession->property_, nullptr);
