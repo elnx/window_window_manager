@@ -123,7 +123,7 @@ HWTEST_F(KeyboardSessionTest3, GetSessionScreenName01, Function | SmallTest | Le
     keyboardSession->property_ = nullptr;
     auto resultStr = keyboardSession->GetSessionScreenName();
     ASSERT_EQ(resultStr, "");
-    
+
     sptr<WindowSessionProperty> keyboardProperty = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(keyboardProperty, nullptr);
     keyboardSession->property_ = keyboardProperty;
