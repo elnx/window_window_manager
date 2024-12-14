@@ -430,7 +430,7 @@ HWTEST_F(WindowSceneSessionImplTest, InvalidWindow, Function | SmallTest | Level
     option->SetWindowName("InvalidWindow");
     sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->MoveTo(0, 0));
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->Resize(0, 0));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Resize(0, 0));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetBackgroundColor(std::string("???")));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetTransparent(false));
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Show(2, false));
@@ -878,7 +878,7 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow, Function | Smal
     window->NotifyRemoveStartingWindow();
 }
 
-/*
+/**
  * @tc.name: SetTransparent
  * @tc.desc: SetTransparent test
  * @tc.type: FUNC
@@ -1478,23 +1478,23 @@ HWTEST_F(WindowSceneSessionImplTest, SetKeepScreenOn, Function | SmallTest | Lev
  * @tc.desc: DestoryInner01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, DestoryInner01, Function | SmallTest | Level3)
+HWTEST_F(WindowSceneSessionImplTest, DestoryInner01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     ASSERT_NE(nullptr, option);
     option->SetWindowName("DestoryInner01");
     option->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
     sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
-    ASSERT_NE(nullptr, window);
+    ASSERT_NE(window, nullptr);
     SessionInfo sessionInfo = {"DestoryInnerBundle", "DestoryInnerModule", "DestoryInnerAbility"};
     sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
     ASSERT_NE(session, nullptr);
     window->property_->SetPersistentId(123);
     window->property_->SetExtensionFlag(true);
     window->hostSession_ = session;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestoryInner(true));
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestroyInner(true));
     window->property_->SetExtensionFlag(false);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestoryInner(true));
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestroyInner(true));
 }
 
 /*
@@ -1509,16 +1509,16 @@ HWTEST_F(WindowSceneSessionImplTest, DestoryInner02, Function | SmallTest | Leve
     option->SetWindowName("DestoryInner02");
     option->SetWindowType(WindowType::BELOW_APP_SYSTEM_WINDOW_BASE);
     sptr<WindowSceneSessionImpl> window = new (std::nothrow) WindowSceneSessionImpl(option);
-    ASSERT_NE(nullptr, window);
+    ASSERT_NE(window, nullptr);
     SessionInfo sessionInfo = {"DestoryInnerBundle", "DestoryInnerModule", "DestoryInnerAbility"};
     sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
     ASSERT_NE(session, nullptr);
     window->property_->SetPersistentId(134);
     window->property_->SetExtensionFlag(true);
     window->hostSession_ = session;
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestoryInner(true));
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestroyInner(true));
     window->property_->SetExtensionFlag(false);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestoryInner(true));
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->DestroyInner(true));
 }
 
 /*
