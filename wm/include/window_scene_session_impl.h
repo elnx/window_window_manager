@@ -138,7 +138,6 @@ public:
     WSError NotifyDialogStateChange(bool isForeground) override;
     WMError SetDefaultDensityEnabled(bool enabled) override;
     bool GetDefaultDensityEnabled() override;
-    bool GetIsDefaultDensityEnabled();
     WMError HideNonSecureWindows(bool shouldHide) override;
     void UpdateDensity() override;
     WSError UpdateOrientation() override;
@@ -306,8 +305,9 @@ private:
      */
     void InitSystemSessionDragEnable();
     bool IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo);
+    bool IsDefaultDensityEnabled();
+    bool IsCustomDensityEnabled();
     WMError SetCustomDensity(float density) override;
-    bool GetIsCustomDensityEnabled();
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
 
     /*

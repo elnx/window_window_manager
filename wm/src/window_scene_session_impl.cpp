@@ -3996,29 +3996,16 @@ bool WindowSceneSessionImpl::GetDefaultDensityEnabled()
     return isDefaultDensityEnabled_.load();
 }
 
-bool WindowSceneSessionImpl::GetIsDefaultDensityEnabled()
-{
-    if (WindowHelper::IsMainWindow(GetType())) {
-        return GetDefaultDensityEnabled();
-    }
-    auto mainWindow = FindMainWindowWithContext();
-    if (mainWindow) {
-        CopyUniqueDensityParameter(mainWindow);
-        return mainWindow->GetDefaultDensityEnabled();
-    }
-    return false;
-}
-
 float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
 {
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is nullptr");
         return 1.0f;
     }
-    if (GetIsDefaultDensityEnabled()) {
+    if (IsDefaultDensityEnabled()) {
         return displayInfo->GetDefaultVirtualPixelRatio();
     }
-    if (GetIsCustomDensityEnabled()) {
+    if (IsCustomDensityEnabled()) {
         auto vpr = FindMainWindowWithContext()->customDensity_;
         return MathHelper::NearZero(vpr - UNDEFINED_DENSITY) ? displayInfo->GetVirtualPixelRatio() : vpr;
     }
@@ -4590,7 +4577,20 @@ bool WindowSceneSessionImpl::IsSystemDensityChanged(const sptr<DisplayInfo>& dis
     return true;
 }
 
-bool WindowSceneSessionImpl::GetIsCustomDensityEnabled()
+bool WindowSceneSessionImpl::IsDefaultDensityEnabled()
+{
+    if (WindowHelper::IsMainWindow(GetType())) {
+        return GetDefaultDensityEnabled();
+    }
+    auto mainWindow = FindMainWindowWithContext();
+    if (mainWindow) {
+        CopyUniqueDensityParameter(mainWindow);
+        return mainWindow->GetDefaultDensityEnabled();
+    }
+    return false;
+}
+
+bool WindowSceneSessionImpl::IsCustomDensityEnabled()
 {
     if (WindowHelper::IsMainWindow(GetType())) {
         return isCustomDensityEnabled_.load();
@@ -4625,18 +4625,8 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
     isCustomDensityEnabled_ = true;
     isDefaultDensityEnabled_ = false;
     customDensity_ = density;
-
-    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
-    for (const auto& winPair : windowSessionMap_) {
-        auto window = winPair.second.second;
-        if (window == nullptr) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is nullptr");
-            continue;
-        }
-        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "windowId=%{public}u UpdateDensity", window->GetWindowId());
-        window->UpdateDensity();
-    }
-
+    UpdateDensity();
+    
     return WMError::WM_OK;
 }
 
@@ -4660,7 +4650,7 @@ WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityI
     densityInfo.defaultDensity_ = displayInfo->GetDefaultVirtualPixelRatio();
 
     auto customDensity = customDensity_;
-    if (GetIsDefaultDensityEnabled()) {
+    if (IsDefaultDensityEnabled()) {
         customDensity = displayInfo->GetDefaultVirtualPixelRatio();
     } else if (MathHelper::NearZero(customDensity - UNDEFINED_DENSITY)) {
         customDensity = displayInfo->GetVirtualPixelRatio();
