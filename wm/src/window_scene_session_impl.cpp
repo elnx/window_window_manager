@@ -4626,7 +4626,7 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
     isDefaultDensityEnabled_ = false;
     customDensity_ = density;
     UpdateDensity();
-    
+
     return WMError::WM_OK;
 }
 
@@ -4646,9 +4646,9 @@ WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityI
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
+
     densityInfo.systemDensity_ = displayInfo->GetVirtualPixelRatio();
     densityInfo.defaultDensity_ = displayInfo->GetDefaultVirtualPixelRatio();
-
     auto customDensity = customDensity_;
     if (IsDefaultDensityEnabled()) {
         customDensity = displayInfo->GetDefaultVirtualPixelRatio();
