@@ -690,7 +690,7 @@ void JsSceneSession::ProcessDefaultDensityEnabledRegister()
             }
             jsSceneSession->OnDefaultDensityEnabled(isDefaultDensityEnabled, customDensity);
         });
-    TLOGI(WmsLogTag::WMS_LAYOUT, "success");
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "success");
 }
 
 void JsSceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled, float customDnsity)
