@@ -919,6 +919,11 @@ void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> sc
 void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSession,
     ScreenId screenId, ScreenEvent screenEvent)
 {
+    if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "none" &&
+        !screenSession->GetIsCurrentInUse()) {
+        TLOGI(WmsLogTag::DMS, "session not in use");
+        return;
+    }
     bool phyMirrorEnable = IsDefaultMirrorMode(screenId);
     if (phyMirrorEnable) {
         PhyMirrorConnectWakeupScreen();
@@ -970,6 +975,23 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
         clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
             screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
     }
+    if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "none") {
+        sptr<ScreenSession> notUsedScreenSession = GetScreenSessionNotInUse();
+        if (notUsedScreenSession && notUsedScreenSession->GetScreenId() != screenId) {
+            TLOGI(WmsLogTag::DMS, "create display node for not used session");
+            ScreenId notUsedScreenId = notUsedScreenSession->GetScreenId();
+            Rosen::RSDisplayNodeConfig rsConfig = {
+                .screenId = notUsedScreenId,
+            };
+            notUsedScreenSession->CreateDisplayNode(rsConfig);
+            notUsedScreenSession->SetIsCurrentInUse(true);
+            if (clientProxy_) {
+                clientProxy_->OnScreenConnectionChanged(notUsedScreenId, ScreenEvent::CONNECTED,
+                    notUsedScreenSession->GetRSScreenId(), notUsedScreenSession->GetName(),
+                    notUsedScreenSession->GetIsExtend());
+            }
+        }
+    }
     {
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         screenSessionMap_.erase(screenId);
@@ -987,6 +1009,27 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
     }
     TLOGI(WmsLogTag::DMS, "DisconnectScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
 }
+
+sptr<ScreenSession> ScreenSessionManager::GetScreenSessionNotInUse()
+{
+    sptr<ScreenSession> screenSession = nullptr;
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+    for (auto sessionIt : screenSessionMap_) {
+        auto session = sessionIt.second;
+        if (session == nullptr) {
+            TLOGE(WmsLogTag::DMS, "session is null");
+            continue;
+        }
+        if (session->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
+            !session->GetIsCurrentInUse()) {
+            TLOGI(WmsLogTag::DMS, "find session, screenId = %{public}" PRIu64, sessionIt.first);
+            screenSession = session;
+            break;
+        }
+    }
+    return screenSession;
+}
+
 void ScreenSessionManager::OnHgmRefreshRateChange(uint32_t refreshRate)
 {
     GetDefaultScreenId();
@@ -1559,7 +1602,7 @@ DMError ScreenSessionManager::SetScreenColorTransform(ScreenId screenId)
 }
 
 sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId screenId, ScreenId defScreenId,
-    ScreenProperty property)
+    ScreenProperty property, bool isNeedCreateDisplayNode)
 {
     sptr<ScreenSession> screenSession = nullptr;
     ScreenSessionConfig config;
@@ -1584,20 +1627,21 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
             .mirrorNodeId = nodeId,
             .property = property,
         };
-        screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_MIRROR);
+        screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_MIRROR,
+        isNeedCreateDisplayNode);
     }
     return screenSession;
 }
 
 sptr<ScreenSession> ScreenSessionManager::CreatePhysicalMirrorSessionInner(ScreenId screenId, ScreenId defScreenId,
-    ScreenProperty property)
+    ScreenProperty property, bool isNeedCreateDisplayNode)
 {
     sptr<ScreenSession> screenSession = nullptr;
     if (system::GetBoolParameter("persist.edm.disallow_mirror", false)) {
         TLOGW(WmsLogTag::DMS, "mirror disabled by edm!");
         return screenSession;
     }
-    screenSession = GetPhysicalScreenSession(screenId, defScreenId, property);
+    screenSession = GetPhysicalScreenSession(screenId, defScreenId, property, isNeedCreateDisplayNode);
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is null");
         return nullptr;
@@ -1740,11 +1784,6 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         return screenSession;
     }
 
-    if (g_isPcDevice && phyScreenPropMap_.size() > 1) {
-        // pc is none, pad&&phone is mirror
-        TLOGI(WmsLogTag::DMS, "Only Support one External screen.");
-        return nullptr;
-    }
     screenIdManager_.UpdateScreenId(screenId, screenId);
 
     ScreenProperty property;
@@ -1760,7 +1799,21 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
         return nullptr;
     }
 
-    sptr<ScreenSession> session = GetScreenSessionInner(screenId, property);
+    bool inUseFlag = true;
+    sptr<ScreenSession> session = nullptr;
+    if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "none" && phyScreenPropMap_.size() > 2) {
+        // pc is none, pad&&phone is mirror
+        TLOGI(WmsLogTag::DMS, "Only Support one External screen.");
+        ScreenId defScreenId = GetDefaultScreenId();
+        if (IsDefaultMirrorMode(screenId)) {
+            session = CreatePhysicalMirrorSessionInner(screenId, defScreenId, property, false);
+            session->SetIsCurrentInUse(false);
+            inUseFlag = false;
+        }
+    } else {
+        session = GetScreenSessionInner(screenId, property);
+        session->SetIsCurrentInUse(true);
+    }
     if (session == nullptr) {
         TLOGE(WmsLogTag::DMS, "get screen session fail ScreenId: %{public}" PRIu64, screenId);
         return session;
@@ -1781,6 +1834,9 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     SetColorSpaces(screenId, session);
     RegisterRefreshRateChangeListener();
     TLOGI(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
+    if (!inUseFlag) {
+        return nullptr;
+    }
     return session;
 }
 
