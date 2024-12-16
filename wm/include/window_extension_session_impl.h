@@ -49,6 +49,7 @@ public:
     void RegisterTransferComponentDataForResultListener(
         const NotifyTransferComponentDataForResultFunc& func) override;
     void TriggerBindModalUIExtension() override;
+    std::shared_ptr<Extension::IDataHandler> GetExtensionDataHandler() const override; 
 
     /*
      * Window Privacy
@@ -149,6 +150,7 @@ private:
     WMError CheckHideNonSecureWindowsPermission(bool shouldHide);
     void ReportModalUIExtensionMayBeCovered(bool byLoadContent) const;
 
+    std::shared_ptr<Extension::IDataHandler> dataHandler_;
     sptr<IRemoteObject> abilityToken_ { nullptr };
     std::atomic<bool> isDensityFollowHost_ { false };
     std::optional<std::atomic<float>> hostDensityValue_ = std::nullopt;
