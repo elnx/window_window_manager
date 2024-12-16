@@ -397,6 +397,6 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo01, Function | SmallTe
     window->state_ = WindowState::STATE_CREATED;
     ASSERT_EQ(WMError::WM_OK, window->GetWindowDensityInfo(densityInfo));
 }
+}  // namespace
 }
-} // namespace Rosen
-} // namespace OHOS
+}
