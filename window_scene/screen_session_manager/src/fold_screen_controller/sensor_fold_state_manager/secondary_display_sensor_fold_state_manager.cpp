@@ -29,7 +29,8 @@
 
 namespace OHOS::Rosen {
 namespace {
-constexpr uint8_t FOLDING_AXIS_SIZE = 2;
+constexpr uint8_t HALF_FOLD_VALUE = 3;
+constexpr uint8_t FOLDING_AXIS_SIZE = 3;
 constexpr float ANGLE_MIN_VAL = 0.0F;
 constexpr float GRL_HALF_FOLDED_MAX_THRESHOLD = 140.0F;
 constexpr float CLOSE_GRL_HALF_FOLDED_MIN_THRESHOLD = 70.0F;
@@ -46,14 +47,7 @@ constexpr int32_t HALL_FOLDED_THRESHOLD = 0;
 SecondaryDisplaySensorFoldStateManager::SecondaryDisplaySensorFoldStateManager() {}
 SecondaryDisplaySensorFoldStateManager::~SecondaryDisplaySensorFoldStateManager() {}
 
-void SecondaryDisplaySensorFoldStateManager::HandleAngleChange(const std::vector<float> &angles,
-    const std::vector<uint16_t> &halls, sptr<FoldScreenPolicy> foldScreenPolicy)
-{
-    FoldStatus nextState = GetNextFoldState(angles, halls);
-    HandleSensorChange(nextState, angles, foldScreenPolicy);
-}
-
-void SecondaryDisplaySensorFoldStateManager::HandleHallChange(const std::vector<float> &angles,
+void SecondaryDisplaySensorFoldStateManager::HandleAngleOrHallChange(const std::vector<float> &angles,
     const std::vector<uint16_t> &halls, sptr<FoldScreenPolicy> foldScreenPolicy)
 {
     FoldStatus nextState = GetNextFoldState(angles, halls);
@@ -69,7 +63,7 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(std::vector<
 
     FoldStatus state = FoldStatus::UNKNOWN;
     if (angles.size() != FOLDING_AXIS_SIZE || halls.size() != FOLDING_AXIS_SIZE) {
-        TLOGE(WmsLogTag::DMS, "angles or halls size is not right, angles size %{public}lu, halls size %{public}lu",
+        TLOGE(WmsLogTag::DMS, "angles or halls size is not right, angles size %{public}zu, halls size %{public}zu",
             angles.size(), halls.size());
         return state;
     }
@@ -151,10 +145,12 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetGlobalFoldState (FoldStatu
     if (mSecondaryFoldState == FoldStatus::UNKNOWN || mSecondaryFoldState == defaultState) {
         return mPrimaryFoldState;
     }
-    int globalFoldState = (int)mPrimaryFoldState + (int)mSecondaryFoldState * 10;
+    int mPrimaryFoldStatus = (int)mPrimaryFoldState;
+    int mSecondaryFoldStatus = (int)mSecondaryFoldState;
+    if (mSecondaryFoldStatus == HALF_FOLD_VALUE) {
+        mSecondaryFoldStatus --;
+    }
+    int globalFoldState = mPrimaryFoldStatus + mSecondaryFoldStatus * 10;
     FoldStatus globalFoldStatus = static_cast<FoldStatus>(globalFoldState);
     return globalFoldStatus;
 }
-
-void SecondaryDisplaySensorFoldStateManager::RegisterApplicationStateObserver() {}
-} // namespace OHOS::Rosen
