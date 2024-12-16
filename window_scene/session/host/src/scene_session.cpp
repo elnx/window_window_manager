@@ -2399,7 +2399,7 @@ bool SceneSession::IsMovableWindowType()
 {
     auto property = GetSessionProperty();
     if (property == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "property is null");
+        TLOGE(WmsLogTag::LPF_PC, "property is null");
         return false;
     }
 
@@ -2413,7 +2413,7 @@ bool SceneSession::IsFullScreenMovable()
 {
     auto property = GetSessionProperty();
     if (property == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "property is null");
+        TLOGE(WmsLogTag::LPF_PC, "property is null");
         return false;
     }
     return property->GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN &&
@@ -2424,12 +2424,12 @@ bool SceneSession::IsFullScreenMovable()
 bool SceneSession::IsMovable()
 {
     if (!moveDragController_) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "moveDragController_ is null, id: %{public}d", GetPersistentId());
+        TLOGW(WmsLogTag::LPF_PC, "moveDragController_ is null, id: %{public}d", GetPersistentId());
         return false;
     }
     if (!(!moveDragController_->GetStartDragFlag() && IsFocused() && IsMovableWindowType() &&
           moveDragController_->HasPointDown() && moveDragController_->GetMovable())) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Window is not movable, id: %{public}d, startDragFlag: %{public}d, "
+        TLOGW(WmsLogTag::LPF_PC, "Window is not movable, id: %{public}d, startDragFlag: %{public}d, "
             "isFocused: %{public}d, movableWindowType: %{public}d, hasPointDown: %{public}d, movable: %{public}d",
             GetPersistentId(), moveDragController_->GetStartDragFlag(), IsFocused(), IsMovableWindowType(),
             moveDragController_->HasPointDown(), moveDragController_->GetMovable());
@@ -2996,7 +2996,7 @@ void SceneSession::SetSurfaceBoundsWithAnimation(
     auto interiaFunc = [weakThis = wptr(this), rect, isGlobal, needFlush]() {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNW(WmsLogTag::WMS_LAYOUT, "session is nullptr");
+            TLOGNW(WmsLogTag::LPF_PC, "session is nullptr");
             return;
         }
         session->SetSurfaceBounds(rect, isGlobal, needFlush);
@@ -4134,7 +4134,7 @@ void SceneSession::RegisterFullScreenWaterfallModeChangeCallback(std::function<v
     PostTask([weakThis = wptr(this), func = std::move(func)]() mutable {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "session is nullptr");
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "session is nullptr");
             return;
         }
         if (session->pcFoldScreenController_ == nullptr) {
@@ -4687,9 +4687,9 @@ void SceneSession::SetMovable(bool movable)
 
 WSError SceneSession::SetSplitButtonVisible(bool isVisible)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "isVisible: %{public}d", isVisible);
+    TLOGI(WmsLogTag::LPF_PC, "isVisible: %{public}d", isVisible);
     if (!sessionStage_) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "sessionStage is null");
+        TLOGE(WmsLogTag::LPF_PC, "sessionStage is null");
         return WSError::WS_ERROR_NULLPTR;
     }
     return sessionStage_->SetSplitButtonVisible(isVisible);
@@ -5876,10 +5876,10 @@ bool SceneSession::SetFrameGravity(Gravity gravity)
 {
     auto surfaceNode = GetSurfaceNode();
     if (surfaceNode == nullptr) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "fail id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
+        TLOGW(WmsLogTag::LPF, "fail id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
         return false;
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
+    TLOGI(WmsLogTag::LPF, "id:%{public}d gravity:%{public}d", GetPersistentId(), gravity);
     surfaceNode->SetFrameGravity(gravity);
     return true;
 }

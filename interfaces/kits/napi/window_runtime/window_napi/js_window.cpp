@@ -6261,7 +6261,7 @@ NapiAsyncTask::ExecuteCallback JsWindow::GetEnableDragExecuteCallback(bool enabl
                 return;
             }
             *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(window->EnableDrag(enableDrag));
-            TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] set enable drag end",
+            TLOGI(WmsLogTag::LPF_DRAG, "Window [%{public}u, %{public}s] set enable drag end",
                 window->GetWindowId(), window->GetWindowName().c_str());
         };
     return execute;
@@ -6277,7 +6277,7 @@ NapiAsyncTask::CompleteCallback JsWindow::GetEnableDragCompleteCallback(
                     JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "Set Enable Drag failed."));
                 return;
             }
-            TLOGI(WmsLogTag::WMS_LAYOUT, "call enabledrag ret: %{public}u", *errCodePtr);
+            TLOGI(WmsLogTag::LPF_DRAG, "call enabledrag ret: %{public}u", *errCodePtr);
             if (*errCodePtr == WmErrorCode::WM_OK) {
                 task.Resolve(env, NapiGetUndefined(env));
             } else {
