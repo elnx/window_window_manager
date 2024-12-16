@@ -320,6 +320,8 @@ public:
      * Window Property
      */
     WSError NotifyDisplayIdChange(DisplayId displayId);
+    float customDensity_ = UNDEFINED_DENSITY;
+    std::atomic_bool isCustomDensityEnabled_ = false;
 
 protected:
     WMError Connect();
@@ -463,8 +465,6 @@ protected:
      */
     float lastSystemDensity_ = UNDEFINED_DENSITY;
     WSError NotifySystemDensityChange(float density);
-    float customDensity_ = UNDEFINED_DENSITY;
-    std::atomic_bool isCustomDensityEnabled_ = false;
 
 private:
     //Trans between colorGamut and colorSpace

@@ -1352,6 +1352,13 @@ struct WindowDensityInfo {
     float systemDensity_ = UNDEFINED_DENSITY;
     float defaultDensity_ = UNDEFINED_DENSITY;
     float customDensity_ = UNDEFINED_DENSITY;
+
+    inline std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "[" << systemDensity_ << " " << defaultDensity_ << " " << customDensity_ << "]";
+        return oss.str();
+    }
 };
 
 /**
