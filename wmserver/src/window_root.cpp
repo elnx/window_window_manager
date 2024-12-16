@@ -877,10 +877,8 @@ void WindowRoot::SetBrightness(uint32_t windowId, float brightness)
     } else {
         if (std::fabs(container->GetDisplayBrightness() - brightness) > std::numeric_limits<float>::min()) {
             WLOGFI("value: %{public}u", container->ToOverrideBrightness(brightness));
-#ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
             DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().OverrideBrightness(
                 container->ToOverrideBrightness(brightness));
-#endif
             container->SetDisplayBrightness(brightness);
         }
     }
