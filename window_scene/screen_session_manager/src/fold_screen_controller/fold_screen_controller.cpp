@@ -18,9 +18,9 @@
 #include "fold_screen_controller/single_display_pocket_fold_policy.h"
 #include "fold_screen_controller/dual_display_fold_policy.h"
 #include "fold_screen_controller/fold_screen_sensor_manager.h"
+#include "fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.h"
 #include "fold_screen_controller/sensor_fold_state_manager/single_display_sensor_fold_state_manager.h"
 #include "fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.h"
-#include "fold_screen_controller/sensor_fold_state_manager/dual_display_sensor_fold_state_manager.h"
 #include "fold_screen_state_internel.h"
 
 #include "window_manager_hilog.h"
@@ -43,7 +43,6 @@ FoldScreenController::FoldScreenController(std::recursive_mutex& displayInfoMute
         sensorFoldStateManager_ = new SingleDisplaySensorPocketFoldStateManager();
         TLOGI(WmsLogTag::DMS, "fold polocy: SINGLE_DISPLAY_POCKET_DEVICE");
     }
-
     if (foldScreenPolicy_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "FoldScreenPolicy is null");
         return;
@@ -232,6 +231,15 @@ bool FoldScreenController::GetModeChangeRunningStatus()
     return foldScreenPolicy_->GetModeChangeRunningStatus();
 }
 
+void FoldScreenController::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command)
+{
+    if (foldScreenPolicy_ == nullptr) {
+        TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
+        return;
+    }
+    foldScreenPolicy_->AddOrRemoveDisplayNodeToTree(screenId, command);
+}
+
 void FoldScreenController::SetdisplayModeChangeStatus(bool status)
 {
     foldScreenPolicy_->SetdisplayModeChangeStatus(status);
@@ -245,14 +253,5 @@ bool FoldScreenController::GetdisplayModeRunningStatus()
 FoldDisplayMode FoldScreenController::GetLastCacheDisplayMode()
 {
     return foldScreenPolicy_->GetLastCacheDisplayMode();
-}
-
-void FoldScreenController::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command)
-{
-    if (foldScreenPolicy_ == nullptr) {
-        TLOGW(WmsLogTag::DMS, "foldScreenPolicy_ is null");
-        return;
-    }
-    foldScreenPolicy_->AddOrRemoveDisplayNodeToTree(screenId, command);
 }
 } // namespace OHOS::Rosen

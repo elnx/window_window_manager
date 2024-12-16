@@ -587,14 +587,14 @@ DMError ScreenManager::DestroyVirtualScreen(ScreenId screenId)
     return SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(screenId);
 }
 
-DMError ScreenManager::SetVirtualScreenSurface(ScreenId screenId, sptr<Surface> surface)
-{
-    return SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualScreenSurface(screenId, surface);
-}
-
 DMError ScreenManager::ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height)
 {
     return SingletonContainer::Get<ScreenManagerAdapter>().ResizeVirtualScreen(screenId, width, height);
+}
+
+DMError ScreenManager::SetVirtualScreenSurface(ScreenId screenId, sptr<Surface> surface)
+{
+    return SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualScreenSurface(screenId, surface);
 }
 
 DMError ScreenManager::SetVirtualMirrorScreenCanvasRotation(ScreenId screenId, bool rotation)

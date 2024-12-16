@@ -23,32 +23,15 @@ FoldScreenPolicy::~FoldScreenPolicy() = default;
 
 void FoldScreenPolicy::ChangeScreenDisplayMode(FoldDisplayMode displayMode, DisplayModeChangeReason reason) {}
 
-void FoldScreenPolicy::LockDisplayStatus(bool locked)
-{
-    lockDisplayStatus_ = locked;
-}
-void FoldScreenPolicy::SendSensorResult(FoldStatus foldStatus) {}
-
-ScreenId FoldScreenPolicy::GetCurrentScreenId()
-{
-    return screenId_;
-}
-sptr<FoldCreaseRegion> FoldScreenPolicy::GetCurrentFoldCreaseRegion()
-{
-    return currentFoldCreaseRegion_;
-}
-
-void FoldScreenPolicy::SetOnBootAnimation(bool onBootAnimation)
-{
-    onBootAnimation_ = onBootAnimation;
-}
-
-void FoldScreenPolicy::UpdateForPhyScreenPropertyChange() {}
-
 FoldDisplayMode FoldScreenPolicy::GetScreenDisplayMode()
 {
     std::lock_guard<std::recursive_mutex> lock_mode(displayModeMutex_);
     return lastDisplayMode_;
+}
+
+void FoldScreenPolicy::LockDisplayStatus(bool locked)
+{
+    lockDisplayStatus_ = locked;
 }
 
 FoldStatus FoldScreenPolicy::GetFoldStatus()
@@ -63,6 +46,21 @@ void FoldScreenPolicy::SetFoldStatus(FoldStatus foldStatus)
     lastFoldStatus_ = foldStatus;
 }
 
+void FoldScreenPolicy::SendSensorResult(FoldStatus foldStatus) {}
+ScreenId FoldScreenPolicy::GetCurrentScreenId(){ return screenId_; }
+
+sptr<FoldCreaseRegion> FoldScreenPolicy::GetCurrentFoldCreaseRegion()
+{
+    return currentFoldCreaseRegion_;
+}
+
+void FoldScreenPolicy::SetOnBootAnimation(bool onBootAnimation)
+{
+    onBootAnimation_ = onBootAnimation;
+}
+
+void FoldScreenPolicy::UpdateForPhyScreenPropertyChange() {}
+
 void FoldScreenPolicy::ClearState()
 {
     currentDisplayMode_ = FoldDisplayMode::UNKNOWN;
@@ -70,6 +68,8 @@ void FoldScreenPolicy::ClearState()
 }
 
 void FoldScreenPolicy::ExitCoordination() {};
+
+void FoldScreenPolicy::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) {};
 
 void FoldScreenPolicy::ChangeOnTentMode(FoldStatus currentState) {}
 
@@ -110,6 +110,4 @@ int64_t FoldScreenPolicy::getFoldingElapsedMs()
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(endTimePoint_ - startTimePoint_).count();
     return static_cast<int64_t>(elapsed);
 }
-
-void FoldScreenPolicy::AddOrRemoveDisplayNodeToTree(ScreenId screenId, int32_t command) {};
 } // namespace OHOS::Rosen

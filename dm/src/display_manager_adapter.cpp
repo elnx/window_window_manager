@@ -270,7 +270,8 @@ DMError ScreenManagerAdapter::IsScreenRotationLocked(bool& isLocked)
     return displayManagerServiceProxy_->IsScreenRotationLocked(isLocked);
 }
 
-bool ScreenManagerAdapter::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
+bool ScreenManagerAdapter::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state,
+    PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
     return displayManagerServiceProxy_->SetSpecifiedScreenPower(screenId, state, reason);
@@ -788,7 +789,6 @@ VirtualScreenFlag ScreenManagerAdapter::GetVirtualScreenFlag(ScreenId screenId)
         WLOGFE("screenId id is invalid");
         return VirtualScreenFlag::DEFAULT;
     }
-
     return displayManagerServiceProxy_->GetVirtualScreenFlag(screenId);
 }
 
@@ -812,18 +812,6 @@ DMError ScreenManagerAdapter::SetVirtualScreenRefreshRate(ScreenId screenId, uin
     return displayManagerServiceProxy_->SetVirtualScreenRefreshRate(screenId, refreshInterval);
 }
 
-void DisplayManagerAdapter::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
-{
-    INIT_PROXY_CHECK_RETURN();
-    displayManagerServiceProxy_->SetVirtualScreenBlackList(screenId, windowIdList);
-}
-
-void DisplayManagerAdapter::DisablePowerOffRenderControl(ScreenId screenId)
-{
-    INIT_PROXY_CHECK_RETURN();
-    displayManagerServiceProxy_->DisablePowerOffRenderControl(screenId);
-}
-
 DMError DisplayManagerAdapter::ProxyForFreeze(const std::set<int32_t>& pidList, bool isProxy)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -836,10 +824,28 @@ DMError DisplayManagerAdapter::ResetAllFreezeStatus()
     return displayManagerServiceProxy_->ResetAllFreezeStatus();
 }
 
+void DisplayManagerAdapter::SetVirtualScreenBlackList(ScreenId screenId, std::vector<uint64_t>& windowIdList)
+{
+    INIT_PROXY_CHECK_RETURN();
+    displayManagerServiceProxy_->SetVirtualScreenBlackList(screenId, windowIdList);
+}
+
+void DisplayManagerAdapter::DisablePowerOffRenderControl(ScreenId screenId)
+{
+    INIT_PROXY_CHECK_RETURN();
+    displayManagerServiceProxy_->DisablePowerOffRenderControl(screenId);
+}
+
 std::vector<DisplayPhysicalResolution> DisplayManagerAdapter::GetAllDisplayPhysicalResolution()
 {
     INIT_PROXY_CHECK_RETURN(std::vector<DisplayPhysicalResolution>{});
     return displayManagerServiceProxy_->GetAllDisplayPhysicalResolution();
+}
+
+bool ScreenManagerAdapter::SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus)
+{
+    INIT_PROXY_CHECK_RETURN(false);
+    return displayManagerServiceProxy_->SetVirtualScreenStatus(screenId, screenStatus);
 }
 
 DMError DisplayManagerAdapter::SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid,
@@ -847,12 +853,6 @@ DMError DisplayManagerAdapter::SetVirtualScreenSecurityExemption(ScreenId screen
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     return displayManagerServiceProxy_->SetVirtualScreenSecurityExemption(screenId, pid, windowIdList);
-}
-
-bool ScreenManagerAdapter::SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus)
-{
-    INIT_PROXY_CHECK_RETURN(false);
-    return displayManagerServiceProxy_->SetVirtualScreenStatus(screenId, screenStatus);
 }
 
 DMError ScreenManagerAdapter::SetVirtualScreenMaxRefreshRate(ScreenId id, uint32_t refreshRate,

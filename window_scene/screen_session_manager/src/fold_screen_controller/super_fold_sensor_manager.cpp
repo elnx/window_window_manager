@@ -19,11 +19,11 @@
 #include <vector>
  
 #include "dm_common.h"
- 
-#include "fold_screen_controller/super_fold_sensor_manager.h"
+
 #include "fold_screen_controller/super_fold_state_manager.h"
 #include "window_manager_hilog.h"
 #include "screen_session_manager.h"
+#include "fold_screen_controller/super_fold_sensor_manager.h"
  
 namespace OHOS {
  
