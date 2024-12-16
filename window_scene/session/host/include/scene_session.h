@@ -466,6 +466,7 @@ public:
     bool GetPostProcessProperty() const;
     void PostProcessNotifyAvoidArea();
     bool IsImmersiveType() const;
+    int32_t GetStatusBarHeight() override;
 
     /*
      * Gesture Back

@@ -95,6 +95,7 @@ public:
     WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) override;
     WSError NotifyFrameLayoutFinishFromApp(bool notifyListener, const WSRect& rect) override;
     WSError SetDialogSessionBackGestureEnabled(bool isEnabled) override;
+    int32_t GetStatusBarHeight() override;
     WSError RequestFocus(bool isFocused) override;
 
     /*
