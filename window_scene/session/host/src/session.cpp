@@ -3085,7 +3085,7 @@ WSError Session::UpdateMaximizeMode(bool isMaximize)
 {
     WLOGFD("Session update maximize mode, isMaximize: %{public}d", isMaximize);
     if (!IsSessionValid()) {
-        TLOGW(WmsLogTag::WMS_LAYOUT, "Session is invalid, id: %{public}d state: %{public}u",
+        TLOGW(WmsLogTag::LPF, "Session is invalid, id: %{public}d state: %{public}u",
             GetPersistentId(), GetSessionState());
         return WSError::WS_ERROR_INVALID_SESSION;
     }

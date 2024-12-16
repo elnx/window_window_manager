@@ -1121,7 +1121,7 @@ void JsSceneSession::ProcessClickModalWindowOutsideRegister()
         }
         jsSceneSession->OnClickModalWindowOutside();
     });
-    TLOGD(WmsLogTag::WMS_LAYOUT, "success");
+    TLOGD(WmsLogTag::WMS_LIFE, "success");
 }
 
 /** @note @window.hierarchy */
@@ -1365,19 +1365,19 @@ void JsSceneSession::RegisterFullScreenWaterfallModeChangeCallback()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, persistent id: %{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "session is nullptr, persistent id: %{public}d", persistentId_);
         return;
     }
     const char* const where = __func__;
     session->RegisterFullScreenWaterfallModeChangeCallback([weakThis = wptr(this), where](bool isWaterfallMode) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession is null", where);
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsSceneSession is null", where);
             return;
         }
         jsSceneSession->OnFullScreenWaterfallModeChange(isWaterfallMode);
     });
-    TLOGD(WmsLogTag::WMS_LAYOUT, "register success, persistent id: %{public}d", persistentId_);
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "register success, persistent id: %{public}d", persistentId_);
 }
 
 void JsSceneSession::ProcessSessionFocusableChangeRegister()
@@ -3212,13 +3212,13 @@ void JsSceneSession::OnFullScreenWaterfallModeChange(bool isWaterfallMode)
     auto task = [weakThis = wptr(this), persistentId = persistentId_, isWaterfallMode, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession id: %{public}d has been destroyed",
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsSceneSession id: %{public}d has been destroyed",
                 where, persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(FULLSCREEN_WATERFALL_MODE_CHANGE_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsCallBack is nullptr", where);
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s jsCallBack is nullptr", where);
             return;
         }
         napi_value jsIsWaterfallMode = CreateJsValue(env, isWaterfallMode);
@@ -4271,7 +4271,7 @@ napi_value JsSceneSession::OnSetScale(napi_env env, napi_callback_info info)
 
 napi_value JsSceneSession::SetWindowLastSafeRect(napi_env env, napi_callback_info info)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGI(WmsLogTag::LPF, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetWindowLastSafeRect(env, info) : nullptr;
 }
@@ -4362,7 +4362,7 @@ napi_value JsSceneSession::OnSetMovable(napi_env env, napi_callback_info info)
 
 napi_value JsSceneSession::SetSplitButtonVisible(napi_env env, napi_callback_info info)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
+    TLOGD(WmsLogTag::LPF, "[NAPI]");
     JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
     return (me != nullptr) ? me->OnSetSplitButtonVisible(env, info) : nullptr;
 }

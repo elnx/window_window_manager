@@ -3999,7 +3999,7 @@ float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo
 {
     float vpr = 1.0f;
     if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is nullptr");
+        TLOGE(WmsLogTag::DMS, "displayInfo is nullptr");
         return vpr;
     }
     bool isDefaultDensityEnabled = false;
