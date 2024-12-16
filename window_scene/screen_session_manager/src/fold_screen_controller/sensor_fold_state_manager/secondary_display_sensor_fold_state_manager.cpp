@@ -41,7 +41,6 @@ constexpr int32_t LARGER_BOUNDARY_FLAG = 1;
 constexpr int32_t SMALLER_BOUNDARY_FLAG = 0;
 constexpr int32_t HALL_THRESHOLD = 1;
 constexpr int32_t HALL_FOLDED_THRESHOLD = 0;
-
 } // namespace
 
 SecondaryDisplaySensorFoldStateManager::SecondaryDisplaySensorFoldStateManager() {}
@@ -54,7 +53,7 @@ void SecondaryDisplaySensorFoldStateManager::HandleAngleOrHallChange(const std::
     HandleSensorChange(nextState, angles, foldScreenPolicy);
 }
 
-FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(std::vector<float> &angles,
+FoldStatus SecondaryDisplaySensorFoldStateManager::GetNextFoldState(const std::vector<float> &angles,
     const std::vector<uint16_t> &halls)
 {
     TLOGD(WmsLogTag::DMS, "%{public}s, %{public}s",
@@ -154,3 +153,4 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetGlobalFoldState (FoldStatu
     FoldStatus globalFoldStatus = static_cast<FoldStatus>(globalFoldState);
     return globalFoldStatus;
 }
+} // namespace OHOS::Rosen
