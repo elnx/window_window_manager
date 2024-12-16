@@ -367,7 +367,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, CreateSceneSession, Function | SmallT
 HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground, Function | SmallTest | Level3)
 {
     sptr<SceneSession> sceneSession;
-    ssm_->RequestSceneSessionActivation(sceneSession, true);
+    ssm_->RequestSceneSessionActivation(sceneSession, true, nullptr);
     SessionInfo info;
     sptr<AAFwk::SessionInfo> abilitySessionInfo;
     ssm_->NotifyCollaboratorAfterStart(sceneSession, abilitySessionInfo);
@@ -390,14 +390,14 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground, Functi
     ssm_->DestroyDialogWithMainWindow(sceneSession);
     ssm_->DestroySubSession(sceneSession);
     ssm_->SetAbilitySessionInfo(sceneSession);
-    ssm_->RequestSceneSessionActivation(sceneSession, true);
+    ssm_->RequestSceneSessionActivation(sceneSession, true, nullptr);
     ssm_->RequestInputMethodCloseKeyboard(1);
     ssm_->sceneSessionMap_.insert({1, nullptr});
     ssm_->RequestInputMethodCloseKeyboard(1);
-    ssm_->RequestSceneSessionActivation(sceneSession, true);
-    ssm_->RequestSceneSessionActivation(sceneSession, false);
+    ssm_->RequestSceneSessionActivation(sceneSession, true, nullptr);
+    ssm_->RequestSceneSessionActivation(sceneSession, false, nullptr);
     ssm_->StartUIAbilityBySCB(sceneSession);
-    ssm_->RequestSceneSessionActivation(sceneSession, true);
+    ssm_->RequestSceneSessionActivation(sceneSession, true, nullptr);
     abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     ASSERT_NE(nullptr, abilitySessionInfo);
     ssm_->NotifyCollaboratorAfterStart(sceneSession, abilitySessionInfo);
