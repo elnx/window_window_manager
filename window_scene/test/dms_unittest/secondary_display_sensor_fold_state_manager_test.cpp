@@ -15,8 +15,7 @@
 
 #include <gtest/gtest.h>
 
-#include "screen_session_manager/include/fold_screen_controller/sensor_fold_state_manager/single_display_sensor_fold_state_manager.h"
-
+#include "screen_session_manager/include/fold_screen_controller/sensor_fold_state_manager/secondary_display_sensor_fold_state_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -63,7 +62,7 @@ HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, HandleAngleOrHallChange, Fu
     std::vector<uint16_t> halls = {0, 0};
     sptr<FoldScreenPolicy> foldScreenPolicy = nullptr;
     SecondaryDisplaySensorFoldStateManager manager;
-    manager.HandleAngleOrHallChange(angel, hall, foldScreenPolicy);
+    manager.HandleAngleOrHallChange(angels, halls, foldScreenPolicy);
     EXPECT_TRUE(true);
 }
 
@@ -177,6 +176,7 @@ HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, GetNextFoldStateHalf02, Fun
     auto result8 = manager.GetNextFoldStateHalf(angel, hall, state);
     EXPECT_EQ(static_cast<int>(result8), 3);
 }
+
 /**
  * @tc.name: GetGlobalFoldState
  * @tc.desc: test function : GetGlobalFoldState
@@ -190,43 +190,43 @@ HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, GetGlobalFoldState, Functio
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND);
 
-    FoldStatus nextStatePrimary = FoldStatus::FOLDED;
-    FoldStatus nextStateSecondary = FoldStatus::EXPAND;
+    nextStatePrimary = FoldStatus::FOLDED;
+    nextStateSecondary = FoldStatus::EXPAND;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_EXPAND);
 
-    FoldStatus nextStatePrimary = FoldStatus::HALF_FOLD;
-    FoldStatus nextStateSecondary = FoldStatus::EXPAND;
+    nextStatePrimary = FoldStatus::HALF_FOLD;
+    nextStateSecondary = FoldStatus::EXPAND;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_EXPAND);
 
-    FoldStatus nextStatePrimary = FoldStatus::EXPAND;
-    FoldStatus nextStateSecondary = FoldStatus::FOLDED;
+    nextStatePrimary = FoldStatus::EXPAND;
+    nextStateSecondary = FoldStatus::FOLDED;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::EXPAND);
 
-    FoldStatus nextStatePrimary = FoldStatus::FOLDED;
-    FoldStatus nextStateSecondary = FoldStatus::FOLDED;
+    nextStatePrimary = FoldStatus::FOLDED;
+    nextStateSecondary = FoldStatus::FOLDED;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLDED);
 
-    FoldStatus nextStatePrimary = FoldStatus::HALF_FOLD;
-    FoldStatus nextStateSecondary = FoldStatus::FOLDED;
+    nextStatePrimary = FoldStatus::HALF_FOLD;
+    nextStateSecondary = FoldStatus::FOLDED;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::HALF_FOLD);
 
-    FoldStatus nextStatePrimary = FoldStatus::EXPAND;
-    FoldStatus nextStateSecondary = FoldStatus::HALF_FOLD;
+    nextStatePrimary = FoldStatus::EXPAND;
+    nextStateSecondary = FoldStatus::HALF_FOLD;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_HALF_FOLDED);
 
-    FoldStatus nextStatePrimary = FoldStatus::FOLDED;
-    FoldStatus nextStateSecondary = FoldStatus::HALF_FOLD;
+    nextStatePrimary = FoldStatus::FOLDED;
+    nextStateSecondary = FoldStatus::HALF_FOLD;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED);
 
-    FoldStatus nextStatePrimary = FoldStatus::HALF_FOLD;
-    FoldStatus nextStateSecondary = FoldStatus::HALF_FOLD;
+    nextStatePrimary = FoldStatus::HALF_FOLD;
+    nextStateSecondary = FoldStatus::HALF_FOLD;
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_HALF_FOLDED);
 }
