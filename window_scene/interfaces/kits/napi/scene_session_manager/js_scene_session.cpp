@@ -1121,7 +1121,7 @@ void JsSceneSession::ProcessClickModalWindowOutsideRegister()
         }
         jsSceneSession->OnClickModalWindowOutside();
     });
-    TLOGD(WmsLogTag::WMS_LAYOUT, "success");
+    TLOGD(WmsLogTag::WMS_LIFE, "success");
 }
 
 /** @note @window.hierarchy */
