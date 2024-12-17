@@ -920,6 +920,7 @@ HWTEST_F(SystemSessionTest, CheckKeyEventDispatch06, Function | SmallTest | Leve
 HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect02, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("NotifyClientToUpdateRect02");
+    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sysSession->state_ = SessionState::STATE_ACTIVE;
@@ -932,23 +933,7 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect02, Function | SmallTest | L
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(sysSession->reason_, SizeChangeReason::UNDEFINED);
-}
 
-/**
- * @tc.name: NotifyClientToUpdateRect03
- * @tc.desc: test function : NotifyClientToUpdateRect
- * @tc.type: FUNC
- */
-HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect03, Function | SmallTest | Level1)
-{
-    auto sysSession = GetSystemSession("NotifyClientToUpdateRect03");
-    sysSession->persistentId_ = 1;
-    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
-    sysSession->state_ = SessionState::STATE_ACTIVE;
-
-    //for NotifyClientToUpdateRectTask
-    sysSession->isKeyboardPanelEnabled_ = true;
-    sysSession->dirtyFlags_ = 0;
     sysSession->reason_ = SizeChangeReason::DRAG;
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
