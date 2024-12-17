@@ -44,8 +44,8 @@ public:
     WSError TransferAccessibilityChildTreeUnregister(bool isChannelNull);
     WSError TransferAccessibilityDumpChildInfo(bool isChannelNull);
 
-    sptr<ISessionStage> sessionStage = new SessionStageMocker();
-    sptr<WindowEventChannel> windowEventChannel_ = new WindowEventChannelMocker(sessionStage);
+    sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sptr<WindowEventChannel> windowEventChannel_ = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
 };
 
 void WindowEventChannelTest::SetUpTestCase()
@@ -446,8 +446,8 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumedAsync01, Function | 
     ASSERT_NE(keyEvent, nullptr);
     bool isPreImeEvent = false;
 
-    sptr<ISessionStage> sessionStage = new SessionStageMocker();
-    sptr<WindowEventChannel> windowEventChannel = new WindowEventChannel(sessionStage);
+    sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sptr<WindowEventChannel> windowEventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
     ASSERT_NE(windowEventChannel, nullptr);
     auto res = windowEventChannel->TransferKeyEventForConsumedAsync(keyEvent, isPreImeEvent, nullptr);
     ASSERT_EQ(res, WSError::WS_OK);
@@ -464,10 +464,10 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumedAsync02, Function | 
     ASSERT_NE(keyEvent, nullptr);
     bool isPreImeEvent = false;
 
-    sptr<ISessionStage> sessionStage = new SessionStageMocker();
-    sptr<WindowEventChannel> windowEventChannel = new WindowEventChannel(sessionStage);
+    sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sptr<WindowEventChannel> windowEventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
     ASSERT_NE(windowEventChannel, nullptr);
-    sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     auto res = windowEventChannel->TransferKeyEventForConsumedAsync(keyEvent, isPreImeEvent, iRemoteObjectMocker);
     ASSERT_EQ(res, WSError::WS_OK);
 }
@@ -480,7 +480,7 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumedAsync02, Function | 
 HWTEST_F(WindowEventChannelTest, WindowEventChannelListenerProxyOnTransferKeyEventForConsumed,
     Function | SmallTest | Level2)
 {
-    sptr<IRemoteObject> iRemoteObjectMocker = new (std::nothrow) IRemoteObjectMocker();
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     WindowEventChannelListenerProxy listenerProxy(iRemoteObjectMocker);
     listenerProxy.OnTransferKeyEventForConsumed(100, true, true, WSError::WS_OK);
 }

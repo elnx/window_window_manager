@@ -165,7 +165,8 @@ HWTEST_F(SystemSessionTest, CheckPointerEventDispatch, Function | SmallTest | Le
     info.windowType_ = 2122;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    sptr<SystemSession> sysSession =
+        sptr<SystemSession>::MakeSptr(info, specificCallback_);
     sysSession->SetSessionState(SessionState::STATE_FOREGROUND);
     bool ret1 = sysSession->CheckPointerEventDispatch(pointerEvent_);
     ASSERT_EQ(true, ret1);
@@ -185,7 +186,8 @@ HWTEST_F(SystemSessionTest, UpdatePointerArea, Function | SmallTest | Level1)
     info.windowType_ = 2122;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    sptr<SystemSession> sysSession =
+        sptr<SystemSession>::MakeSptr(info, specificCallback_);
     sysSession->UpdatePointerArea(rect);
     ASSERT_NE(sysSession->preRect_, rect);
 }
@@ -295,7 +297,6 @@ HWTEST_F(SystemSessionTest, SetDialogSessionBackGestureEnabled01, Function | Sma
     info.moduleName_ = "SetDialogSessionBackGestureEnabled";
     info.bundleName_ = "SetDialogSessionBackGestureEnabled";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-
     systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     auto ret = systemSession_->SetDialogSessionBackGestureEnabled(true);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_CALLING);
@@ -314,7 +315,6 @@ HWTEST_F(SystemSessionTest, SetDialogSessionBackGestureEnabled02, Function | Sma
     info.moduleName_ = "SetDialogSessionBackGestureEnabled02";
     info.bundleName_ = "SetDialogSessionBackGestureEnabled02";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-
     systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     auto ret = systemSession_->SetDialogSessionBackGestureEnabled(true);
     ASSERT_EQ(ret, WSError::WS_OK);

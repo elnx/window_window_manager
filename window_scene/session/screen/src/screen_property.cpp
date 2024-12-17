@@ -395,8 +395,10 @@ void ScreenProperty::CalcDefaultDisplayOrientation()
 {
     if (bounds_.rect_.width_ > bounds_.rect_.height_) {
         displayOrientation_ = DisplayOrientation::LANDSCAPE;
+        deviceOrientation_ = DisplayOrientation::LANDSCAPE;
     } else {
         displayOrientation_ = DisplayOrientation::PORTRAIT;
+        deviceOrientation_ = DisplayOrientation::PORTRAIT;
     }
 }
 
@@ -506,5 +508,15 @@ void ScreenProperty::SetDefaultDeviceRotationOffset(uint32_t defaultRotationOffs
 uint32_t ScreenProperty::GetDefaultDeviceRotationOffset() const
 {
     return defaultDeviceRotationOffset_;
+}
+
+void ScreenProperty::SetScreenShape(ScreenShape screenShape)
+{
+    screenShape_ = screenShape;
+}
+
+ScreenShape ScreenProperty::GetScreenShape() const
+{
+    return screenShape_;
 }
 } // namespace OHOS::Rosen
