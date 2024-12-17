@@ -164,7 +164,6 @@ HWTEST_F(PictureInPictureManagerTest, GetPipControllerInfo01, Function | SmallTe
 HWTEST_F(PictureInPictureManagerTest, GetPipControllerInfo02, Function | SmallTest | Level2)
 {
     sptr<PipOption> option = sptr<PipOption>::MakeSptr();
-    PictureInPictureManager::SetActiveController(pipController);
     int32_t windowId = 1;
     sptr<PictureInPictureController> pipController1 =
         sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
@@ -252,6 +251,7 @@ HWTEST_F(PictureInPictureManagerTest, DetachAutoStartController02, Function | Sm
     PictureInPictureManager::AttachAutoStartController(0, pipController);
     PictureInPictureManager::AttachAutoStartController(1, pipController1);
     ASSERT_EQ(2, PictureInPictureManager::autoStartControllerMap_.size());
+    PictureInPictureManager::DetachAutoStartController(0, nullptr);
     PictureInPictureManager::DetachAutoStartController(0, pipController);
     ASSERT_EQ(1, PictureInPictureManager::autoStartControllerMap_.size());
 }
