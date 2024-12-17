@@ -26,7 +26,6 @@ ohos_fuzztest("WindowFuzzTest") {
     "../../../../dm/include",
     "../../../../wmserver/include",
     "../../../../interfaces/innerkits/dm",
-    "//commonlibrary/c_utils/base/include",
     "../../../../extension/extension_connection/include",
     "../../../../interfaces/innerkits/extension",
     "../../../../utils/include",

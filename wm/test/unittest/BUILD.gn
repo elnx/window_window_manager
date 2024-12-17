@@ -688,7 +688,6 @@ config("wm_unittest_common_public_config") {
     "${window_base_path}/window_scene",
     "${window_base_path}/window_scene/test/mock",
     "${window_base_path}/window_scene/session/host/include/zidl",
-    "//commonlibrary/c_utils/base/include",
     "//foundation/communication/ipc/interfaces/innerkits/ipc_core/include",
     "//base/hiviewdfx/hilog/interfaces/native/innerkits/include",
     "//third_party/googletest/googlemock/include",
@@ -734,7 +733,6 @@ ohos_static_library("wm_unittest_common") {
     "${window_base_path}/wm:libwm",
     "${window_base_path}/wm:libwm_lite",
     "${window_base_path}/wmserver:libwms",
-    "//commonlibrary/c_utils/base:utils",
     "//foundation/arkui/ace_engine/interfaces/inner_api/ace:ace_uicontent",
     "//foundation/arkui/napi:ace_napi",
     "//foundation/graphic/graphic_2d/rosen/modules/animation/window_animation:window_animation",
@@ -744,6 +742,8 @@ ohos_static_library("wm_unittest_common") {
     "//third_party/googletest:gmock",
     "//third_party/googletest:gtest_main",
   ]
+
+  public_external_deps = [ "c_utils:utils" ] 
 
   external_deps = [
     "ability_base:configuration",

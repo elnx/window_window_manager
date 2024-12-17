@@ -235,7 +235,6 @@ ohos_static_library("dm_unittest_common") {
     "../../../dmserver:libdms",
     "../../../snapshot:snapshot_display",
     "../../../test/common/utils:libtestutil",
-    "//commonlibrary/c_utils/base:utils",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "//foundation/multimedia/image_framework/interfaces/innerkits:image_native",  # PixelMap
     "//foundation/multimodalinput/input/frameworks/proxy:libmmi-client",
@@ -243,6 +242,8 @@ ohos_static_library("dm_unittest_common") {
     "//third_party/googletest:gtest_main",
     "//third_party/libjpeg-turbo:turbojpeg_static",
   ]
+
+  public_external_deps = [ "c_utils:utils" ]
 
   external_deps = [
     "access_token:libaccesstoken_sdk",
