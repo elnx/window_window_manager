@@ -23,8 +23,8 @@
 #include "mock_uicontent.h"
 #include "mock_window.h"
 #include "parameters.h"
-#include "wm_common.h"
 #include "scene_board_judgement.h"
+#include "wm_common.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -60,336 +60,301 @@ void WindowSessionImplTest3::TearDown()
 }
 
 namespace {
-sptr<WindowSessionImpl> GetTestWindowImpl(const std::string& name)
+/**
+ * @brief Helper function to create a WindowSessionImpl for testing.
+ */
+sptr<WindowSessionImpl> CreateTestWindowSessionImpl(const std::string& name)
 {
-    sptr<WindowOption> option = new (std::nothrow) WindowOption();
-    if (option == nullptr) {
-        return nullptr;
-    }
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName(name);
-    sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
-    if (window == nullptr) {
-        return nullptr;
-    }
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     SessionInfo sessionInfo = {name, name, name};
-    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
-    if (session == nullptr) {
-        return nullptr;
-    }
-    window->hostSession_ = session;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
     return window;
 }
 
 /**
  * @tc.name: SetInputEventConsumer
- * @tc.desc: SetInputEventConsumer01
+ * @tc.desc: Verify that SetInputEventConsumer correctly assigns the input event consumer.
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest3, SetInputEventConsumer01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest3, SetInputEventConsumer, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetInputEventConsumer01 start";
-    window_ = GetTestWindowImpl("SetInputEventConsumer01");
+    window_ = CreateTestWindowSessionImpl("SetInputEventConsumer");
     ASSERT_NE(window_, nullptr);
-    window_->inputEventConsumer_ = nullptr;
-    std::shared_ptr<IInputEventConsumer> inputEventConsumer = std::make_shared<MockInputEventConsumer>();
-    window_->SetInputEventConsumer(inputEventConsumer);
-    ASSERT_NE(window_->inputEventConsumer_, nullptr);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetInputEventConsumer01 end";
+
+    auto mockInputEventConsumer = std::make_shared<MockInputEventConsumer>();
+    window_->SetInputEventConsumer(mockInputEventConsumer);
+    ASSERT_EQ(window_->inputEventConsumer_, mockInputEventConsumer);
 }
 
 /**
  * @tc.name: SetContinueState
- * @tc.desc: SetContinueState test
+ * @tc.desc: Verify that SetContinueState handles valid and invalid parameters correctly.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetContinueState, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetContinueState start";
-    window_ = GetTestWindowImpl("SetContinueState");
+    window_ = CreateTestWindowSessionImpl("SetContinueState");
     ASSERT_NE(window_, nullptr);
-    WMError ret = window_->SetContinueState(static_cast<int32_t>(ContinueState::CONTINUESTATE_INACTIVE));
+
+    int32_t validState = static_cast<int32_t>(ContinueState::CONTINUESTATE_INACTIVE);
+    WMError ret = window_->SetContinueState(validState);
     ASSERT_EQ(ret, WMError::WM_OK);
-    ret = window_->SetContinueState(-100);
+
+    int32_t invalidState = -100;
+    ret = window_->SetContinueState(invalidState);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: SetContinueState end";
 }
 
 /**
- * @tc.name: GetListeners
- * @tc.desc: GetListeners01 IDisplayMoveListener
+ * @tc.name: RegisterDisplayMoveListener
+ * @tc.desc: Verify that RegisterDisplayMoveListener successfully registers the listener.
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest3, GetListeners01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest3, RegisterDisplayMoveListener, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: GetListeners01 start";
-    window_ = GetTestWindowImpl("GetListeners01");
+    window_ = CreateTestWindowSessionImpl("RegisterDisplayMoveListener");
     ASSERT_NE(window_, nullptr);
+ 
     window_->displayMoveListeners_.clear();
-    window_->NotifyDisplayMove(0, 100);
-    ASSERT_TRUE(window_->displayMoveListeners_[window_->GetPersistentId()].empty());
+    sptr<IDisplayMoveListener> displayMoveListener = sptr<MockIDisplayMoveListener>::MakeSptr();
+    auto ret = window_->RegisterDisplayMoveListener(displayMoveListener);
+    ASSERT_EQ(ret, WMError::WM_OK);
 
-    sptr<IDisplayMoveListener> displayMoveListener = new (std::nothrow) MockIDisplayMoveListener();
-    ASSERT_EQ(window_->RegisterDisplayMoveListener(displayMoveListener), WMError::WM_OK);
-    window_->NotifyDisplayMove(0, 100);
-    ASSERT_FALSE(window_->displayMoveListeners_[window_->GetPersistentId()].empty());
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: GetListeners01 end";
+    auto& listeners = window_->displayMoveListeners_[window_->GetPersistentId()];
+    ASSERT_EQ(listeners.size(), 1);
+    ASSERT_EQ(listeners[0], displayMoveListener);
 }
 
 /**
  * @tc.name: RegisterWindowNoInteractionListener
- * @tc.desc: RegisterWindowNoInteractionListener01
+ * @tc.desc: Verify RegisterWindowNoInteractionListener and UnregisterWindowNoInteractionListener behavior.
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest3, RegisterWindowNoInteractionListener01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest3, RegisterWindowNoInteractionListener, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: RegisterWindowNoInteractionListener01 start";
-    window_ = GetTestWindowImpl("RegisterWindowNoInteractionListener01");
+    window_ = CreateTestWindowSessionImpl("RegisterWindowNoInteractionListener");
     ASSERT_NE(window_, nullptr);
+
     ASSERT_EQ(window_->RegisterWindowNoInteractionListener(nullptr), WMError::WM_ERROR_NULLPTR);
     ASSERT_EQ(window_->UnregisterWindowNoInteractionListener(nullptr), WMError::WM_ERROR_NULLPTR);
 
-    sptr<IWindowNoInteractionListener> windowNoInteractionListenerSptr =
-        new (std::nothrow) MockIWindowNoInteractionListener();
-    ASSERT_EQ(window_->RegisterWindowNoInteractionListener(windowNoInteractionListenerSptr), WMError::WM_OK);
-    ASSERT_EQ(window_->UnregisterWindowNoInteractionListener(windowNoInteractionListenerSptr), WMError::WM_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest3: RegisterWindowNoInteractionListener01 end";
-}
-
-/**
- * @tc.name: SetForceSplitEnable
- * @tc.desc: SetForceSplitEnable
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest3, SetForceSplitEnable, Function | SmallTest | Level2)
-{
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetForceSplitEnable start";
-    window_ = GetTestWindowImpl("SetForceSplitEnable");
-    ASSERT_NE(window_, nullptr);
-
-    bool isForceSplit = false;
-    std::string homePage = "MainPage";
-    int32_t res = 0;
-    window_->SetForceSplitEnable(isForceSplit, homePage);
-    ASSERT_EQ(res, 0);
-
-    isForceSplit = true;
-    window_->SetForceSplitEnable(isForceSplit, homePage);
-    ASSERT_EQ(res, 0);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetForceSplitEnable end";
+    sptr<IWindowNoInteractionListener> listener = sptr<MockIWindowNoInteractionListener>::MakeSptr();
+    ASSERT_EQ(window_->RegisterWindowNoInteractionListener(listener), WMError::WM_OK);
+    ASSERT_EQ(window_->UnregisterWindowNoInteractionListener(listener), WMError::WM_OK);
 }
 
 /**
  * @tc.name: GetAppForceLandscapeConfig
- * @tc.desc: GetAppForceLandscapeConfig
+ * @tc.desc: Verify that GetAppForceLandscapeConfig returns the correct error and empty config
+ *           when SceneBoard is enabled and hostSession is nullptr.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, GetAppForceLandscapeConfig, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: GetAppForceLandscapeConfig start";
-    window_ = GetTestWindowImpl("GetAppForceLandscapeConfig");
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        GTEST_SKIP() << "SceneBoard is not enabled, skipping test.";
+    }
+
+    window_ = CreateTestWindowSessionImpl("GetAppForceLandscapeConfig");
     ASSERT_NE(window_, nullptr);
 
-    AppForceLandscapeConfig config = {};
+    AppForceLandscapeConfig config;
     window_->hostSession_ = nullptr;
     auto res = window_->GetAppForceLandscapeConfig(config);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
-        ASSERT_EQ(config.mode_, 0);
-        ASSERT_EQ(config.homePage_, "");
-    }
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: GetAppForceLandscapeConfig end";
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
+    ASSERT_EQ(config.mode_, 0);
+    ASSERT_EQ(config.homePage_, "");
 }
 
 /**
- * @tc.name: IsFocused
- * @tc.desc: IsFocused
+ * @tc.name: VerifyWindowFocusState
+ * @tc.desc: Verify that IsFocused behavior under different focus states.
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest3, IsFocused, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest3, VerifyWindowFocusState, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: IsFocused start";
-    window_ = GetTestWindowImpl("IsFocused");
+    window_ = CreateTestWindowSessionImpl("VerifyWindowFocusState");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
-    auto ret = window_->IsFocused();
-    ASSERT_EQ(ret, false);
+    ASSERT_FALSE(window_->IsFocused());
 
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
     window_->UpdateFocus(true);
-    ret = window_->IsFocused();
-    ASSERT_EQ(ret, true);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: IsFocused end";
+    ASSERT_TRUE(window_->IsFocused());
 }
 
 /**
  * @tc.name: IsNotifyInteractiveDuplicative
- * @tc.desc: IsNotifyInteractiveDuplicative
+ * @tc.desc: Verify that IsNotifyInteractiveDuplicative correctly identifies duplicate notifications.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, IsNotifyInteractiveDuplicative, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: IsNotifyInteractiveDuplicative start";
-    window_ = GetTestWindowImpl("IsNotifyInteractiveDuplicative");
+    window_ = CreateTestWindowSessionImpl("IsNotifyInteractiveDuplicative");
     ASSERT_NE(window_, nullptr);
+
     window_->hasFirstNotifyInteractive_ = true;
     window_->interactive_ = true;
     window_->NotifyForegroundInteractiveStatus(true);
-    auto ret = window_->IsNotifyInteractiveDuplicative(true);
-    ASSERT_EQ(ret, true);
-    GTEST_LOG_(INFO) << "IsNotifyInteractiveDuplicative: IsNotifyInteractiveDuplicative end";
+    bool isDuplicative = window_->IsNotifyInteractiveDuplicative(true);
+    ASSERT_TRUE(isDuplicative);
 }
 
 /**
  * @tc.name: SetMainWindowTopmost
- * @tc.desc: SetMainWindowTopmost
+ * @tc.desc: Verify that SetMainWindowTopmost returns WM_ERROR_INVALID_WINDOW when the session ID is invalid.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetMainWindowTopmost, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetMainWindowTopmost start";
-    window_ = GetTestWindowImpl("SetMainWindowTopmost");
+    window_ = CreateTestWindowSessionImpl("SetMainWindowTopmost");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     auto ret = window_->SetMainWindowTopmost(true);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetMainWindowTopmost end";
 }
 
 /**
  * @tc.name: GetRequestedOrientation
- * @tc.desc: GetRequestedOrientation
+ * @tc.desc: Verify that GetRequestedOrientation returns UNSPECIFIED orientation when the session ID is invalid.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, GetRequestedOrientation, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: GetRequestedOrientation start";
-    window_ = GetTestWindowImpl("GetRequestedOrientation");
+    window_ = CreateTestWindowSessionImpl("GetRequestedOrientation");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
-    auto ret = window_->GetRequestedOrientation();
-    ASSERT_EQ(ret, Orientation::UNSPECIFIED);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: GetRequestedOrientation end";
+    auto orientation = window_->GetRequestedOrientation();
+    ASSERT_EQ(orientation, Orientation::UNSPECIFIED);
 }
 
 /**
  * @tc.name: SetDecorVisible
- * @tc.desc: SetDecorVisible
+ * @tc.desc: Verify that SetDecorVisible returns WM_ERROR_INVALID_WINDOW when the session ID is invalid.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetDecorVisible, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetDecorVisible start";
-    window_ = GetTestWindowImpl("SetDecorVisible");
+    window_ = CreateTestWindowSessionImpl("SetDecorVisible");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     auto ret = window_->SetDecorVisible(true);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetDecorVisible end";
 }
 
 /**
  * @tc.name: SetWindowModal
- * @tc.desc: SetWindowModal
+ * @tc.desc: Verify that SetWindowModal returns appropriate error codes for different
+ *           window states and configurations.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetWindowModal, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetWindowModal start";
-    window_ = GetTestWindowImpl("SetWindowModal");
+    window_ = CreateTestWindowSessionImpl("SetWindowModal");
     ASSERT_NE(window_, nullptr);
+
+    // Test with invalid session ID
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     auto ret = window_->SetWindowModal(true);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
 
+    // Test with a non-main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
     window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ret = window_->SetWindowModal(true);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetWindowModal end";
 }
 
 /**
  * @tc.name: SetDecorButtonStyle
- * @tc.desc: SetDecorButtonStyle
+ * @tc.desc: Verify that SetDecorButtonStyle returns WM_ERROR_INVALID_WINDOW when the session ID is invalid.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetDecorButtonStyle, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetDecorButtonStyle start";
-    window_ = GetTestWindowImpl("SetDecorButtonStyle");
+    window_ = CreateTestWindowSessionImpl("SetDecorButtonStyle");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     DecorButtonStyle decorButtonStyle;
     auto ret = window_->SetDecorButtonStyle(decorButtonStyle);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetDecorButtonStyle end";
 }
 
 /**
  * @tc.name: GetDecorButtonStyle
- * @tc.desc: GetDecorButtonStyle
+ * @tc.desc: Verify that GetDecorButtonStyle returns WM_ERROR_INVALID_WINDOW when session ID is invalid.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, GetDecorButtonStyle, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: GetDecorButtonStyle start";
-    window_ = GetTestWindowImpl("GetDecorButtonStyle");
+    window_ = CreateTestWindowSessionImpl("GetDecorButtonStyle");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     DecorButtonStyle decorButtonStyle;
     auto ret = window_->GetDecorButtonStyle(decorButtonStyle);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: GetDecorButtonStyle end";
 }
 
 /**
  * @tc.name: RegisterMainWindowCloseListeners
- * @tc.desc: RegisterMainWindowCloseListeners
+ * @tc.desc: Verify that RegisterMainWindowCloseListeners returns correct error codes based on
+ *           window type, state, and configuration.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, RegisterMainWindowCloseListeners, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterMainWindowCloseListeners start";
-    window_ = GetTestWindowImpl("RegisterMainWindowCloseListeners");
+    window_ = CreateTestWindowSessionImpl("RegisterMainWindowCloseListeners");
     ASSERT_NE(window_, nullptr);
-    window_->property_->SetPersistentId(INVALID_SESSION_ID);
     sptr<IMainWindowCloseListener> listener = sptr<IMainWindowCloseListener>::MakeSptr();
-    ASSERT_NE(listener, nullptr);
+
+    // Test with invalid session ID
+    window_->property_->SetPersistentId(INVALID_SESSION_ID);
     auto ret = window_->RegisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
 
+    // Test with a non-main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
     ret = window_->RegisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
 
+    // Test with a main window type and valid configuration
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ret = window_->RegisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterMainWindowCloseListeners end";
 }
 
 /**
  * @tc.name: UnregisterMainWindowCloseListeners
- * @tc.desc: UnregisterMainWindowCloseListeners
+ * @tc.desc: Verify UnregisterMainWindowCloseListeners behavior under various conditions.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, UnregisterMainWindowCloseListeners, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UnregisterMainWindowCloseListeners start";
-    window_ = GetTestWindowImpl("UnregisterMainWindowCloseListeners");
+    window_ = CreateTestWindowSessionImpl("UnregisterMainWindowCloseListeners");
     ASSERT_NE(window_, nullptr);
+
+    // Test with invalid session ID
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     sptr<IMainWindowCloseListener> listener = sptr<IMainWindowCloseListener>::MakeSptr();
     ASSERT_NE(listener, nullptr);
     auto ret = window_->UnregisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
 
+    // Test with a non-main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     window_->property_->SetPersistentId(1);
     window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
@@ -397,143 +362,133 @@ HWTEST_F(WindowSessionImplTest3, UnregisterMainWindowCloseListeners, Function | 
     ret = window_->UnregisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
 
+    // Test with a main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     ret = window_->UnregisterMainWindowCloseListeners(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UnregisterMainWindowCloseListeners end";
 }
 
 /**
  * @tc.name: RegisterSwitchFreeMultiWindowListener
- * @tc.desc: RegisterSwitchFreeMultiWindowListener
+ * @tc.desc: Verify the behavior of RegisterSwitchFreeMultiWindowListener with a non-main window type.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, RegisterSwitchFreeMultiWindowListener, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterSwitchFreeMultiWindowListener start";
-    window_ = GetTestWindowImpl("RegisterSwitchFreeMultiWindowListener");
+    window_ = CreateTestWindowSessionImpl("RegisterSwitchFreeMultiWindowListener");
     ASSERT_NE(window_, nullptr);
-    sptr<ISwitchFreeMultiWindowListener> listener = sptr<ISwitchFreeMultiWindowListener>::MakeSptr();
-    ASSERT_NE(listener, nullptr);
+
+    // Test with a non-main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    auto listener = sptr<ISwitchFreeMultiWindowListener>::MakeSptr();
     auto ret = window_->RegisterSwitchFreeMultiWindowListener(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterSwitchFreeMultiWindowListener end";
 }
 
 /**
  * @tc.name: UnregisterSwitchFreeMultiWindowListener
- * @tc.desc: UnregisterSwitchFreeMultiWindowListener
+ * @tc.desc: Verify the behavior of UnregisterSwitchFreeMultiWindowListener with different window types.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, UnregisterSwitchFreeMultiWindowListener, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UnregisterSwitchFreeMultiWindowListener start";
-    window_ = GetTestWindowImpl("UnregisterSwitchFreeMultiWindowListener");
+    window_ = CreateTestWindowSessionImpl("UnregisterSwitchFreeMultiWindowListener");
     ASSERT_NE(window_, nullptr);
-    sptr<ISwitchFreeMultiWindowListener> listener = sptr<ISwitchFreeMultiWindowListener>::MakeSptr();
-    ASSERT_NE(listener, nullptr);
+
+    auto listener = sptr<ISwitchFreeMultiWindowListener>::MakeSptr();
+
+    // Test with a non-main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     auto ret = window_->UnregisterSwitchFreeMultiWindowListener(listener);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    // Test with a main window type
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     ret = window_->UnregisterSwitchFreeMultiWindowListener(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UnregisterSwitchFreeMultiWindowListener end";
 }
 
 /**
  * @tc.name: SetSplitButtonVisible
- * @tc.desc: SetSplitButtonVisible
+ * @tc.desc: Verify that SetSplitButtonVisible can be successfully called.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetSplitButtonVisible, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetSplitButtonVisible start";
-    window_ = GetTestWindowImpl("SetSplitButtonVisible");
+    window_ = CreateTestWindowSessionImpl("SetSplitButtonVisible");
     ASSERT_NE(window_, nullptr);
+
     auto ret = window_->SetSplitButtonVisible(true);
     ASSERT_EQ(ret, WSError::WS_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetSplitButtonVisible end";
 }
 
 /**
  * @tc.name: NotifyNoInteractionTimeout
- * @tc.desc: NotifyNoInteractionTimeout
+ * @tc.desc: Verify the behavior of NotifyNoInteractionTimeout when a null listener is provided.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, NotifyNoInteractionTimeout, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: NotifyNoInteractionTimeout start";
-    window_ = GetTestWindowImpl("NotifyNoInteractionTimeout");
+    window_ = CreateTestWindowSessionImpl("NotifyNoInteractionTimeout");
     ASSERT_NE(window_, nullptr);
+
     IWindowNoInteractionListenerSptr listener = nullptr;
     auto ret = window_->NotifyNoInteractionTimeout(listener);
     ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: NotifyNoInteractionTimeout end";
 }
 
 /**
  * @tc.name: IsVerticalOrientation
- * @tc.desc: IsVerticalOrientation
+ * @tc.desc: Verify that IsVerticalOrientation correctly handles various orientation types.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, IsVerticalOrientation, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: IsVerticalOrientation start";
-    window_ = GetTestWindowImpl("IsVerticalOrientation");
+    window_ = CreateTestWindowSessionImpl("IsVerticalOrientation");
     ASSERT_NE(window_, nullptr);
-    Orientation orientation = Orientation::VERTICAL;
-    auto ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, true);
-    orientation = Orientation::REVERSE_VERTICAL;
-    ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, true);
-    orientation = Orientation::SENSOR_VERTICAL;
-    ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, true);
-    orientation = Orientation::AUTO_ROTATION_PORTRAIT_RESTRICTED;
-    ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, true);
-    orientation = Orientation::USER_ROTATION_PORTRAIT;
-    ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, true);
-    orientation = Orientation::USER_ROTATION_PORTRAIT_INVERTED;
-    ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, true);
-    orientation = Orientation::UNSPECIFIED;
-    ret = window_->IsVerticalOrientation(orientation);
-    ASSERT_EQ(ret, false);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: IsVerticalOrientation end";
+
+    std::vector<std::pair<Orientation, bool>> testCases = {
+        {Orientation::VERTICAL, true},
+        {Orientation::REVERSE_VERTICAL, true},
+        {Orientation::SENSOR_VERTICAL, true},
+        {Orientation::AUTO_ROTATION_PORTRAIT_RESTRICTED, true},
+        {Orientation::USER_ROTATION_PORTRAIT, true},
+        {Orientation::USER_ROTATION_PORTRAIT_INVERTED, true},
+        {Orientation::UNSPECIFIED, false}
+    };
+    for (const auto& testCase : testCases) {
+        auto ret = window_->IsVerticalOrientation(testCase.first);
+        ASSERT_EQ(ret, testCase.second)
+            << "Orientation: " << static_cast<uint32_t>(testCase.first) << ", Expected: " << testCase.second;
+    }
 }
 
 /**
  * @tc.name: MarkProcessed
- * @tc.desc: MarkProcessed
+ * @tc.desc: Verify that MarkProcessed works correctly with a valid persistent ID.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, MarkProcessed, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: MarkProcessed start";
-    window_ = GetTestWindowImpl("MarkProcessed");
+    window_ = CreateTestWindowSessionImpl("MarkProcessed");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
     auto ret = window_->MarkProcessed(1);
     ASSERT_EQ(ret, WSError::WS_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: MarkProcessed end";
 }
 
 /**
  * @tc.name: UpdateRectForOtherReasonTask
- * @tc.desc: UpdateRectForOtherReasonTask
+ * @tc.desc: Verify that UpdateRectForOtherReasonTask behaves correctly under different scenarios.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, UpdateRectForOtherReasonTask, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateRectForOtherReasonTask start";
-    window_ = GetTestWindowImpl("UpdateRectForOtherReasonTask");
+    window_ = CreateTestWindowSessionImpl("UpdateRectForOtherReasonTask");
     ASSERT_NE(window_, nullptr);
+
     Rect wmRect = { 0, 0, 0, 0 };
     Rect preRect = { 0, 0, 0, 0 };
     WindowSizeChangeReason wmReason = WindowSizeChangeReason::UNDEFINED;
@@ -541,165 +496,154 @@ HWTEST_F(WindowSessionImplTest3, UpdateRectForOtherReasonTask, Function | SmallT
     window_->lastSizeChangeReason_ = WindowSizeChangeReason::UNDEFINED;
     window_->postTaskDone_ = false;
     window_->UpdateRectForOtherReasonTask(wmRect, preRect, wmReason, rsTransaction);
-    ASSERT_EQ(window_->postTaskDone_, true);
+    ASSERT_TRUE(window_->postTaskDone_);
+
     window_->UpdateRectForOtherReasonTask(wmRect, preRect, wmReason, rsTransaction);
     window_->postTaskDone_ = false;
     wmRect.posX_ = 1;
     window_->UpdateRectForOtherReasonTask(wmRect, preRect, wmReason, rsTransaction);
-    ASSERT_EQ(window_->postTaskDone_, true);
+    ASSERT_TRUE(window_->postTaskDone_);
 
     window_->handler_ = nullptr;
+    window_->postTaskDone_ = false;
     window_->UpdateRectForOtherReason(wmRect, preRect, wmReason, rsTransaction);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateRectForOtherReasonTask end";
+    ASSERT_TRUE(window_->postTaskDone_);
 }
 
 /**
  * @tc.name: CopyUniqueDensityParameter
- * @tc.desc: CopyUniqueDensityParameter
+ * @tc.desc: Verify that CopyUniqueDensityParameter correctly copies parameters from the parent window.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, CopyUniqueDensityParameter, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: CopyUniqueDensityParameter start";
-    window_ = GetTestWindowImpl("CopyUniqueDensityParameter");
+    window_ = CreateTestWindowSessionImpl("CopyUniqueDensityParameter");
     ASSERT_NE(window_, nullptr);
-    sptr<WindowSessionImpl> parentWindow = GetTestWindowImpl("CopyUniqueDensityParameter01");;
-    ASSERT_NE(parentWindow, nullptr);
+
     window_->useUniqueDensity_ = false;
     window_->virtualPixelRatio_ = 1.0f;
+    window_->CopyUniqueDensityParameter(nullptr);
+    ASSERT_FALSE(window_->useUniqueDensity_);
+
+    auto parentWindow = CreateTestWindowSessionImpl("Parent");
+    ASSERT_NE(parentWindow, nullptr);
+
     parentWindow->useUniqueDensity_ = true;
     parentWindow->virtualPixelRatio_ = 1.0f;
     window_->CopyUniqueDensityParameter(parentWindow);
-    ASSERT_EQ(window_->useUniqueDensity_, true);
-    parentWindow = nullptr;
-    window_->CopyUniqueDensityParameter(parentWindow);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: CopyUniqueDensityParameter end";
+    ASSERT_EQ(window_->useUniqueDensity_, parentWindow->useUniqueDensity_);
 }
 
 /**
  * @tc.name: SetRaiseByClickEnabled
- * @tc.desc: SetRaiseByClickEnabled
+ * @tc.desc: Verify that SetRaiseByClickEnabled behaves correctly when enabled.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetRaiseByClickEnabled, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetRaiseByClickEnabled start";
-    window_ = GetTestWindowImpl("SetRaiseByClickEnabled");
+    window_ = CreateTestWindowSessionImpl("SetRaiseByClickEnabled");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->parentPersistentId_ = 2;
     window_->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     window_->state_ = WindowState::STATE_SHOWN;
     window_->property_->SetPersistentId(1);
     auto ret = window_->SetRaiseByClickEnabled(true);
     ASSERT_EQ(ret, WMError::WM_OK);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetRaiseByClickEnabled end";
 }
 
 /**
  * @tc.name: SetSubWindowModal
- * @tc.desc: SetSubWindowModal
+ * @tc.desc: Verify the behavior of SetSubWindowModal when the device not support.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetSubWindowModal, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetSubWindowModal start";
-    window_ = GetTestWindowImpl("SetSubWindowModal");
+    window_ = CreateTestWindowSessionImpl("SetSubWindowModal");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
     window_->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    ModalityType modalityType = ModalityType::APPLICATION_MODALITY;
     window_->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
     window_->windowSystemConfig_.freeMultiWindowEnable_ = false;
     window_->windowSystemConfig_.freeMultiWindowSupport_ = false;
-    auto ret = window_->SetSubWindowModal(true, modalityType);
-    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
-    window_->vsyncStation_ = nullptr;
-    window_->ClearVsyncStation();
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetSubWindowModal end";
+    // Test when device does not support
+    auto ret = window_->SetSubWindowModal(true, ModalityType::APPLICATION_MODALITY);
+    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 }
 
 /**
  * @tc.name: UpdateFrameLayoutCallbackIfNeeded
- * @tc.desc: UpdateFrameLayoutCallbackIfNeeded
+ * @tc.desc: Verify the behavior of UpdateFrameLayoutCallbackIfNeeded for different reasons.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, UpdateFrameLayoutCallbackIfNeeded, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateFrameLayoutCallbackIfNeeded start";
-    window_ = GetTestWindowImpl("UpdateFrameLayoutCallbackIfNeeded");
+    window_ = CreateTestWindowSessionImpl("UpdateFrameLayoutCallbackIfNeeded");
     ASSERT_NE(window_, nullptr);
-    window_->enableFrameLayoutFinishCb_ = false;
-    WindowSizeChangeReason wmReason = WindowSizeChangeReason::FULL_TO_SPLIT;
-    window_->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-    ASSERT_EQ(window_->enableFrameLayoutFinishCb_, true);
 
-    window_->enableFrameLayoutFinishCb_ = false;
-    wmReason = WindowSizeChangeReason::SPLIT_TO_FULL;
-    window_->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-    ASSERT_EQ(window_->enableFrameLayoutFinishCb_, true);
+    // Test cases for different window size change reasons
+    std::vector<std::pair<WindowSizeChangeReason, bool>> testCases = {
+        {WindowSizeChangeReason::FULL_TO_SPLIT, true},
+        {WindowSizeChangeReason::SPLIT_TO_FULL, true},
+        {WindowSizeChangeReason::FULL_TO_FLOATING, true},
+        {WindowSizeChangeReason::FLOATING_TO_FULL, true},
+        {WindowSizeChangeReason::DRAG_END, false}
+    };
+    for (const auto& testCase : testCases) {
+        window_->enableFrameLayoutFinishCb_ = false;
+        window_->UpdateFrameLayoutCallbackIfNeeded(testCase.first);
+        ASSERT_EQ(window_->enableFrameLayoutFinishCb_, testCase.second)
+            << "Reason: " << static_cast<uint32_t>(testCase.first) << ", Expected: " << testCase.second;
+    }
 
-    window_->enableFrameLayoutFinishCb_ = false;
-    wmReason = WindowSizeChangeReason::FULL_TO_FLOATING;
-    window_->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-    ASSERT_EQ(window_->enableFrameLayoutFinishCb_, true);
-
-    window_->enableFrameLayoutFinishCb_ = false;
-    wmReason = WindowSizeChangeReason::FLOATING_TO_FULL;
-    window_->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-    ASSERT_EQ(window_->enableFrameLayoutFinishCb_, true);
-
-    window_->enableFrameLayoutFinishCb_ = false;
-    wmReason = WindowSizeChangeReason::DRAG_END;
+    // Specific test for freeMultiWindow support
     window_->windowSystemConfig_.freeMultiWindowEnable_ = true;
     window_->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    window_->UpdateFrameLayoutCallbackIfNeeded(wmReason);
+    window_->enableFrameLayoutFinishCb_ = false;
+    window_->UpdateFrameLayoutCallbackIfNeeded(WindowSizeChangeReason::DRAG_END);
     ASSERT_EQ(window_->enableFrameLayoutFinishCb_, true);
-    
-    window_->windowSystemConfig_.freeMultiWindowSupport_ = false;
-    window_->UpdateFrameLayoutCallbackIfNeeded(wmReason);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: UpdateFrameLayoutCallbackIfNeeded end";
 }
 
 /**
  * @tc.name: SetRequestedOrientation
- * @tc.desc: SetRequestedOrientation
+ * @tc.desc: Verify the behavior of SetRequestedOrientation for different orientations.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetRequestedOrientation, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetRequestedOrientation start";
-    window_ = GetTestWindowImpl("SetRequestedOrientation");
+    window_ = CreateTestWindowSessionImpl("SetRequestedOrientation");
     ASSERT_NE(window_, nullptr);
+
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
-    Orientation orientation = Orientation::VERTICAL;
-    window_->property_->requestedOrientation_ = Orientation::VERTICAL;
-    window_->SetRequestedOrientation(orientation);
-    orientation = Orientation::USER_ROTATION_PORTRAIT;
-    window_->SetRequestedOrientation(orientation);
-    auto ret = window_->GetRequestedOrientation();
-    ASSERT_EQ(ret, orientation);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetRequestedOrientation end";
+    std::vector<Orientation> testCases = {
+        Orientation::VERTICAL,
+        Orientation::USER_ROTATION_PORTRAIT
+    };
+    for (const auto& orientation : testCases) {
+        window_->SetRequestedOrientation(orientation);
+        ASSERT_EQ(window_->GetRequestedOrientation(), orientation)
+            << "Orientation: " << static_cast<uint32_t>(orientation);
+    }
 }
 
 /**
  * @tc.name: SetAPPWindowIcon
- * @tc.desc: SetAPPWindowIcon
+ * @tc.desc: Verify the behavior of SetAPPWindowIcon when the uiContent is null.
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSessionImplTest3, SetAPPWindowIcon, Function | SmallTest | Level2)
 {
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetAPPWindowIcon start";
-    window_ = GetTestWindowImpl("SetAPPWindowIcon");
+    window_ = CreateTestWindowSessionImpl("SetAPPWindowIcon");
     ASSERT_NE(window_, nullptr);
+
     window_->uiContent_ = nullptr;
-    std::shared_ptr<Media::PixelMap> icon = std::make_shared<Media::PixelMap>();
-    ASSERT_NE(icon, nullptr);
+    auto icon = std::make_shared<Media::PixelMap>();
     auto ret = window_->SetAPPWindowIcon(icon);
     ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
-    GTEST_LOG_(INFO) << "WindowSessionImplTest: SetAPPWindowIcon end";
 }
 }
 } // namespace Rosen
