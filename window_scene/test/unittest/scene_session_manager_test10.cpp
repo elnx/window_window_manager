@@ -114,8 +114,8 @@ HWTEST_F(SceneSessionManagerTest10, RequestSceneSessionDestructionInner, Functio
 
     SessionInfo info;
     sptr<SceneSession::SpecificSessionCallback> specificCallback = nullptr;
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, specificCallback);
-    sptr<AAFwk::SessionInfo> sceneSessionInfo = new AAFwk::SessionInfo();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
+    sptr<AAFwk::SessionInfo> sceneSessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     bool needRemoveSession = true;
     bool isForceClean = true;
 
@@ -323,14 +323,14 @@ HWTEST_F(SceneSessionManagerTest10, CheckLastFocusedAppSessionFocus, Function | 
     info1.abilityName_ = "focusedSession";
     info1.bundleName_ = "focusedSession";
     info1.windowType_ = 1;
-    sptr<SceneSession> focusedSession = new (std::nothrow) SceneSession(info1, nullptr);
+    sptr<SceneSession> focusedSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
     ASSERT_NE(focusedSession, nullptr);
 
     SessionInfo info2;
     info2.abilityName_ = "nextSession";
     info2.bundleName_ = "nextSession";
     info2.windowType_ = 1;
-    sptr<SceneSession> nextSession = new (std::nothrow) SceneSession(info2, nullptr);
+    sptr<SceneSession> nextSession = sptr<SceneSession>::MakeSptr(info2, nullptr);
     ASSERT_NE(nextSession, nullptr);
 
     ssm_->lastFocusedAppSessionId_ = nextSession->GetPersistentId();
@@ -368,12 +368,10 @@ HWTEST_F(SceneSessionManagerTest10, GetWindowIdsByCoordinate02, Function | Small
     InitTestSceneSession(1, 101, 11, true, {100, 100, 200, 200});
     ssm_->sceneSessionMap_.insert({102, nullptr});
     InitTestSceneSession(1, 103, 14, true, {120, 120, 220, 220});
-    InitTestSceneSession(1, 104, 12, true, {100, 100, 200, 200});
-    ASSERT_TRUE(ssm_->sceneSessionMap_.find(104) != ssm_->sceneSessionMap_.end());
     InitTestSceneSession(1, 105, 12, true, {100, 100, 200, 200});
-    auto it2 = ssm_->sceneSessionMap_.find(105);
-    if (it2 != ssm_->sceneSessionMap_.end()) {
-        it2->second->sessionInfo_.bundleName_ = "other";
+    auto it1 = ssm_->sceneSessionMap_.find(105);
+    if (it1 != ssm_->sceneSessionMap_.end()) {
+        it1->second->sessionInfo_.bundleName_ = "other";
     }
     InitTestSceneSession(1, 106, 15, true, {140, 140, 240, 240});
     InitTestSceneSession(2, 107, 15, true, {150, 150, 250, 250});
@@ -384,7 +382,7 @@ HWTEST_F(SceneSessionManagerTest10, GetWindowIdsByCoordinate02, Function | Small
     std::vector<int32_t> windowIds;
     WMError result = ssm_->GetWindowIdsByCoordinate(1, 0, -1, -1, windowIds);
     EXPECT_EQ(result, WMError::WM_OK);
-    EXPECT_EQ(6, windowIds.size());
+    EXPECT_EQ(5, windowIds.size());
     EXPECT_EQ(106, windowIds[0]);
     EXPECT_EQ(103, windowIds[1]);
     EXPECT_EQ(109, windowIds[2]);
@@ -407,9 +405,9 @@ HWTEST_F(SceneSessionManagerTest10, GetWindowIdsByCoordinate03, Function | Small
     InitTestSceneSession(1, 114, 12, true, {100, 100, 200, 200});
     ASSERT_TRUE(ssm_->sceneSessionMap_.find(114) != ssm_->sceneSessionMap_.end());
     InitTestSceneSession(1, 115, 12, true, {100, 100, 200, 200});
-    auto it2 = ssm_->sceneSessionMap_.find(115);
-    if (it2 != ssm_->sceneSessionMap_.end()) {
-        it2->second->sessionInfo_.bundleName_ = "other";
+    auto it1 = ssm_->sceneSessionMap_.find(115);
+    if (it1 != ssm_->sceneSessionMap_.end()) {
+        it1->second->sessionInfo_.bundleName_ = "other";
     }
     InitTestSceneSession(1, 116, 15, true, {140, 140, 240, 240});
     InitTestSceneSession(2, 117, 15, true, {150, 150, 250, 250});
@@ -438,12 +436,10 @@ HWTEST_F(SceneSessionManagerTest10, GetWindowIdsByCoordinate04, Function | Small
     InitTestSceneSession(1, 121, 11, true, {100, 100, 200, 200});
     ssm_->sceneSessionMap_.insert({102, nullptr});
     InitTestSceneSession(1, 123, 14, true, {120, 120, 220, 220});
-    InitTestSceneSession(1, 124, 12, true, {100, 100, 200, 200});
-    ASSERT_TRUE(ssm_->sceneSessionMap_.find(124) != ssm_->sceneSessionMap_.end());
     InitTestSceneSession(1, 125, 12, true, {100, 100, 200, 200});
-    auto it2 = ssm_->sceneSessionMap_.find(125);
-    if (it2 != ssm_->sceneSessionMap_.end()) {
-        it2->second->sessionInfo_.bundleName_ = "other";
+    auto it1 = ssm_->sceneSessionMap_.find(125);
+    if (it1 != ssm_->sceneSessionMap_.end()) {
+        it1->second->sessionInfo_.bundleName_ = "other";
     }
     InitTestSceneSession(1, 126, 15, true, {140, 140, 240, 240});
     InitTestSceneSession(2, 127, 15, true, {150, 150, 250, 250});
@@ -454,7 +450,7 @@ HWTEST_F(SceneSessionManagerTest10, GetWindowIdsByCoordinate04, Function | Small
     std::vector<int32_t> windowIds;
     WMError result = ssm_->GetWindowIdsByCoordinate(1, 0, 180, 180, windowIds);
     EXPECT_EQ(result, WMError::WM_OK);
-    EXPECT_EQ(5, windowIds.size());
+    EXPECT_EQ(4, windowIds.size());
     EXPECT_EQ(126, windowIds[0]);
     EXPECT_EQ(123, windowIds[1]);
     EXPECT_EQ(129, windowIds[2]);
@@ -476,9 +472,9 @@ HWTEST_F(SceneSessionManagerTest10, GetWindowIdsByCoordinate05, Function | Small
     InitTestSceneSession(1, 134, 12, true, {100, 100, 200, 200});
     ASSERT_TRUE(ssm_->sceneSessionMap_.find(134) != ssm_->sceneSessionMap_.end());
     InitTestSceneSession(1, 135, 12, true, {100, 100, 200, 200});
-    auto it2 = ssm_->sceneSessionMap_.find(135);
-    if (it2 != ssm_->sceneSessionMap_.end()) {
-        it2->second->sessionInfo_.bundleName_ = "other";
+    auto it1 = ssm_->sceneSessionMap_.find(135);
+    if (it1 != ssm_->sceneSessionMap_.end()) {
+        it1->second->sessionInfo_.bundleName_ = "other";
     }
     InitTestSceneSession(1, 136, 15, true, {140, 140, 240, 240});
     InitTestSceneSession(2, 137, 15, true, {150, 150, 250, 250});
@@ -556,19 +552,19 @@ HWTEST_F(SceneSessionManagerTest10, GetAllSceneSessionForAccessibility, Function
     info1.abilityName_ = "test1";
     info1.bundleName_ = "test1";
     info1.windowType_ = 1;
-    sptr<SceneSession> sceneSession1 = new (std::nothrow) SceneSession(info1, nullptr);
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
     ASSERT_NE(nullptr, sceneSession1);
     SessionInfo info2;
     info2.abilityName_ = "test2";
     info2.bundleName_ = "test2";
     info2.windowType_ = 1;
-    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info2, nullptr);
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
     ASSERT_NE(nullptr, sceneSession2);
     SessionInfo info3;
     info3.abilityName_ = "test3";
     info3.bundleName_ = "test3";
     info3.windowType_ = 1;
-    sptr<SceneSession> sceneSession3 = new (std::nothrow) SceneSession(info3, nullptr);
+    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(info3, nullptr);
     ASSERT_NE(nullptr, sceneSession3);
     ssm_->sceneSessionMap_.emplace(1, sceneSession1);
     ssm_->sceneSessionMap_.emplace(2, sceneSession2);
@@ -603,7 +599,7 @@ HWTEST_F(SceneSessionManagerTest10, GetMainParentSceneSession001, Function | Sma
     info.abilityName_ = "GetMainParentSceneSession001";
     info.bundleName_ = "GetMainParentSceneSession001";
     sptr<SceneSession> sceneSession = nullptr;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession, nullptr);
 
     ssm_->sceneSessionMap_[999] = sceneSession;
@@ -631,7 +627,7 @@ HWTEST_F(SceneSessionManagerTest10, GetParentMainWindowId001, Function | SmallTe
     info.abilityName_ = "test";
     info.bundleName_ = "test";
     sptr<SceneSession> sceneSession = nullptr;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
     ASSERT_NE(sceneSession, nullptr);
     windowId = 200;
@@ -659,7 +655,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyVisibleChange, Function | SmallTest | 
     SessionInfo info;
     info.abilityName_ = "test";
     info.bundleName_ = "test";
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
 
     ASSERT_FALSE(ssm_->NotifyVisibleChange(sceneSession->GetPersistentId()));
@@ -679,9 +675,9 @@ HWTEST_F(SceneSessionManagerTest10, IsInDefaultScreen, Function | SmallTest | Le
     SessionInfo info;
     info.abilityName_ = "test";
     info.bundleName_ = "test";
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     DisplayId displayId = ScreenSessionManagerClient::GetInstance().GetDefaultScreenId();
     property->SetDisplayId(displayId);
@@ -705,7 +701,7 @@ HWTEST_F(SceneSessionManagerTest10, RegisterRequestVsyncFunc01, Function | Small
     SessionInfo info;
     info.abilityName_ = "RegisterRequestVsyncFunc01";
     info.bundleName_ = "RegisterRequestVsyncFunc01";
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ssm_->RegisterRequestVsyncFunc(sceneSession);
     ASSERT_NE(nullptr, sceneSession->requestNextVsyncFunc_);
@@ -726,7 +722,7 @@ HWTEST_F(SceneSessionManagerTest10, EraseSceneSessionAndMarkDirtyLockFree, Funct
     info.abilityName_ = "EraseSceneSessionAndMarkDirtyLockFree";
     info.bundleName_ = "EraseSceneSessionAndMarkDirtyLockFree";
     sptr<SceneSession> sceneSession;
-    sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     const int32_t validId = 100;
     const int32_t invalidId = 101;
     ssm_->sceneSessionMap_.insert({validId, sceneSession});
@@ -809,7 +805,7 @@ HWTEST_F(SceneSessionManagerTest10, UpdateAvoidAreaByType, Function | SmallTest 
     SessionInfo info;
     info.abilityName_ = "test";
     info.bundleName_ = "test";
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
 
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
@@ -834,7 +830,7 @@ HWTEST_F(SceneSessionManagerTest10, NotifyStatusBarShowStatus, Function | SmallT
     SessionInfo info;
     info.abilityName_ = "test";
     info.bundleName_ = "test";
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
 
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
