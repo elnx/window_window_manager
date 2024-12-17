@@ -277,7 +277,6 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed03, Function | Small
     ASSERT_EQ(res, WSError::WS_OK);
 }
 
-
 /**
  * @tc.name: TransferKeyEventForConsumed04
  * @tc.desc: normal function TransferKeyEventForConsumed

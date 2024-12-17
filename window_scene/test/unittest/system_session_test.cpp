@@ -163,10 +163,8 @@ HWTEST_F(SystemSessionTest, CheckPointerEventDispatch, Function | SmallTest | Le
     info.abilityName_ = "CheckPointerEventDispatch";
     info.bundleName_ = "CheckPointerEventDispatchBundleName";
     info.windowType_ = 2122;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession =
-        sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
     sysSession->SetSessionState(SessionState::STATE_FOREGROUND);
     bool ret1 = sysSession->CheckPointerEventDispatch(pointerEvent_);
     ASSERT_EQ(true, ret1);
@@ -184,10 +182,8 @@ HWTEST_F(SystemSessionTest, UpdatePointerArea, Function | SmallTest | Level1)
     info.abilityName_ = "UpdatePointerArea";
     info.bundleName_ = "UpdatePointerAreaBundleName";
     info.windowType_ = 2122;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession =
-        sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
     sysSession->UpdatePointerArea(rect);
     ASSERT_NE(sysSession->preRect_, rect);
 }
@@ -204,9 +200,8 @@ HWTEST_F(SystemSessionTest, UpdatePointerArea01, Function | SmallTest | Level1)
     info.abilityName_ = "UpdatePointerArea";
     info.bundleName_ = "UpdatePointerAreaBundleName";
     info.windowType_ = 2122;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
@@ -327,8 +322,7 @@ HWTEST_F(SystemSessionTest, SetDialogSessionBackGestureEnabled02, Function | Sma
  */
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus01, Function | SmallTest | Level1)
 {
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
 
     systemSession_->UpdateCameraWindowStatus(true);
@@ -342,8 +336,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus01, Function | SmallTest | L
  */
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus02, Function | SmallTest | Level1)
 {
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
 
     systemSession_->specificCallback_ = specificCallback;
@@ -358,8 +351,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus02, Function | SmallTest | L
  */
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus03, Function | SmallTest | Level1)
 {
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
 
     systemSession_->specificCallback_ = specificCallback;
@@ -375,8 +367,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus03, Function | SmallTest | L
  */
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus04, Function | SmallTest | Level1)
 {
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
     systemSession_->specificCallback_ = specificCallback;
     systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
@@ -396,8 +387,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus04, Function | SmallTest | L
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus05, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("UpdateCameraWindowStatus05");
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
     sysSession->specificCallback_ = specificCallback;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
@@ -414,8 +404,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus05, Function | SmallTest | L
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus06, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("UpdateCameraWindowStatus06");
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
     sysSession->specificCallback_ = specificCallback;
 
@@ -441,8 +430,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus06, Function | SmallTest | L
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus07, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("UpdateCameraWindowStatus07");
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
     sysSession->specificCallback_ = specificCallback;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
@@ -467,8 +455,7 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus07, Function | SmallTest | L
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus08, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("UpdateCameraWindowStatus08");
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
     sysSession->specificCallback_ = specificCallback;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
@@ -516,7 +503,7 @@ HWTEST_F(SystemSessionTest, Hide01, Function | SmallTest | Level1)
     auto windowProperty = sptr<WindowSessionProperty>::MakeSptr();
     windowProperty->animationFlag_ = static_cast<uint32_t>(WindowAnimation::CUSTOM);
     sysSession->property_ = windowProperty;
-    
+
     // for TOAST or FLOAT permission
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
 
@@ -539,10 +526,6 @@ HWTEST_F(SystemSessionTest, Hide02, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("Hide02");
 
-    // for CheckPermissionWithPropertyAnimation;
-    auto windowProperty = sptr<WindowSessionProperty>::MakeSptr();
-    sysSession->property_ = windowProperty;
-
     // for TOAST or FLOAT permission
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
 
@@ -550,7 +533,7 @@ HWTEST_F(SystemSessionTest, Hide02, Function | SmallTest | Level1)
     sysSession->sessionInfo_.isSystem_ = false;
     sysSession->state_ = SessionState::STATE_CONNECT;
     sysSession->isActive_ = true;
-    windowProperty->animationFlag_ = static_cast<uint32_t>(WindowAnimation::DEFAULT);
+    sysSession->property_->animationFlag_ = static_cast<uint32_t>(WindowAnimation::DEFAULT);
     auto ret = sysSession->Hide();
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(ret, WSError::WS_OK);
@@ -564,10 +547,6 @@ HWTEST_F(SystemSessionTest, Hide02, Function | SmallTest | Level1)
 HWTEST_F(SystemSessionTest, Hide03, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("Hide03");
-
-    // for CheckPermissionWithPropertyAnimation;
-    auto windowProperty = sptr<WindowSessionProperty>::MakeSptr();
-    sysSession->property_ = windowProperty;
 
     // for TOAST or FLOAT permission
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
@@ -954,8 +933,7 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect04, Function | SmallTest | L
     sysSession->dirtyFlags_ = 0;
     sysSession->isKeyboardPanelEnabled_ = true;
     sysSession->reason_ = SizeChangeReason::MAXIMIZE;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sysSession->specificCallback_ = specificCallback;
     sysSession->specificCallback_->onUpdateAvoidArea_ = nullptr;
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
@@ -975,8 +953,7 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect05, Function | SmallTest | L
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sysSession->state_ = SessionState::STATE_ACTIVE;
     sysSession->isKeyboardPanelEnabled_ = true;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sysSession->specificCallback_ = specificCallback;
     sysSession->dirtyFlags_ = 0;
     sysSession->SetScbCoreEnabled(true);
