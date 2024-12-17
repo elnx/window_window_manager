@@ -2361,7 +2361,7 @@ public:
     /**
      * @brief Set custom density of window.
      *
-     * @param density custom density of window.
+     * @param density the custom density of window.
      * @return WM_OK means set success, others means failed.
      */
     virtual WMError SetCustomDensity(float density) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }

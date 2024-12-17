@@ -4674,7 +4674,7 @@ WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityI
     }
     densityInfo.systemDensity_ = displayInfo->GetVirtualPixelRatio();
     densityInfo.defaultDensity_ = displayInfo->GetDefaultVirtualPixelRatio();
-    densityInfo.customDensity_ = GetCustomDensity();
+    densityInfo.customDensity_ = GetCustomDensity(displayInfo);
     return WMError::WM_OK;
 }
 } // namespace Rosen
