@@ -241,6 +241,8 @@ void JsRootSceneSession::PendingSessionActivationInner(std::shared_ptr<SessionIn
             TLOGE(WmsLogTag::WMS_LIFE, "sessionInfo is nullptr");
             return;
         }
+        SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(
+            sessionInfo->persistentId_, LifeCycleTaskType::START);
         napi_value jsSessionInfo = CreateJsSessionInfo(env_ref, *sessionInfo);
         if (jsSessionInfo == nullptr) {
             TLOGE(WmsLogTag::WMS_LIFE, "jsSessionInfo is nullptr");
