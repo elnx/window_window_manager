@@ -45,10 +45,11 @@ int32_t SnapshotStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
                 reply.WriteParcelable(nullptr);
                 reply.WriteInt32(static_cast<int32_t>(WMError::WM_ERROR_NULLPTR));
                 break;
+            } else {
+                reply.WriteParcelable(snapshot.GetPixelMap().get());
+                reply.WriteInt32(ret);
+                break;
             }
-            reply.WriteParcelable(snapshot.GetPixelMap().get());
-            reply.WriteInt32(ret);
-            break;
         }
         default:
             WLOGFW("unknown transaction code");
