@@ -65,15 +65,11 @@ sptr<KeyboardSession> KeyboardSessionTest3::GetKeyboardSession(const std::string
     info.bundleName_ = bundleName;
     sptr<SceneSession::SpecificSessionCallback> specificCb =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
         sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    EXPECT_NE(keyboardCb, nullptr);
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    EXPECT_NE(keyboardSession, nullptr);
 
     sptr<WindowSessionProperty> keyboardProperty = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(keyboardProperty, nullptr);
     keyboardProperty->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     keyboardSession->SetSessionProperty(keyboardProperty);
 
@@ -88,7 +84,6 @@ sptr<SceneSession> KeyboardSessionTest3::GetSceneSession(const std::string& abil
     info.bundleName_ = bundleName;
     sptr<SceneSession::SpecificSessionCallback> specificCb =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCb);
 
     return sceneSession;
@@ -125,12 +120,10 @@ HWTEST_F(KeyboardSessionTest3, GetSessionScreenName01, Function | SmallTest | Le
     ASSERT_EQ(resultStr, "");
 
     sptr<WindowSessionProperty> keyboardProperty = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(keyboardProperty, nullptr);
     keyboardSession->property_ = keyboardProperty;
     keyboardSession->property_->displayId_ = 100;
 
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
-    ASSERT_NE(screenSession, nullptr);
     screenSession->name_ = "testScreenSession";
     screenSession->screenId_ = 100;
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(100, screenSession);
@@ -151,7 +144,6 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid01, Function |
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
         sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    ASSERT_NE(keyboardCallback, nullptr);
     keyboardSession->keyboardCallback_ = keyboardCallback;
     sptr<SceneSession> sceneSession = GetSceneSession("TestSceneSession", "TestSceneSession");
     ASSERT_NE(sceneSession, nullptr);
@@ -287,13 +279,11 @@ HWTEST_F(KeyboardSessionTest3, OnCallingSessionUpdated01, Function | SmallTest |
     // callingsession is not nullptr
     sptr<SceneSession::SpecificSessionCallback> specificCb =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCb, nullptr);
     SessionInfo info;
     info.abilityName_ = "OnCallingSessionUpdated01";
     info.bundleName_ = "OnCallingSessionUpdated01";
     info.windowType_ = 1; // 1 is main_window_type
     sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, specificCb);
-    EXPECT_NE(callingSession, nullptr);
     ASSERT_NE(keyboardSession->keyboardCallback_, nullptr);
     keyboardSession->keyboardCallback_->onGetSceneSession_ =
         [callingSession](int32_t persistentId)->sptr<SceneSession> {

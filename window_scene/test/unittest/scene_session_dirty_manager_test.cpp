@@ -82,9 +82,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, NotifyWindowInfoChange, Function | SmallT
     info.abilityName_ = "TestAbilityName";
     info.bundleName_ = "TestBundleName";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
     manager_->NotifyWindowInfoChange(sceneSession, WindowUpdateType::WINDOW_UPDATE_ADDED, true);
     manager_->NotifyWindowInfoChange(sceneSession, WindowUpdateType::WINDOW_UPDATE_REMOVED, true);
     manager_->NotifyWindowInfoChange(sceneSession, WindowUpdateType::WINDOW_UPDATE_ACTIVE, true);
@@ -105,7 +102,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetFullWindowInfoList, Function | SmallTe
     info.bundleName_ = "TestBundleName";
     {
         sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-        ASSERT_NE(sceneSession, nullptr);
         sceneSession->UpdateVisibilityInner(true);
         ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     }
@@ -114,7 +110,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetFullWindowInfoList, Function | SmallTe
     }
     {
         sptr<SceneSession> sceneSessionDialog1 = sptr<SceneSession>::MakeSptr(info, nullptr);
-        ASSERT_NE(sceneSessionDialog1, nullptr);
         sceneSessionDialog1->UpdateVisibilityInner(true);
         sptr<WindowSessionProperty> propertyDialog1 = sceneSessionDialog1->GetSessionProperty();
         propertyDialog1->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
@@ -122,7 +117,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetFullWindowInfoList, Function | SmallTe
     }
     {
         sptr<SceneSession> sceneSessionModal1 = sptr<SceneSession>::MakeSptr(info, nullptr);
-        ASSERT_NE(sceneSessionModal1, nullptr);
         sceneSessionModal1->UpdateVisibilityInner(true);
         sptr<WindowSessionProperty> propertyModal1 = sceneSessionModal1->GetSessionProperty();
         propertyModal1->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL));
@@ -146,7 +140,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, IsFilterSession, Function | SmallTest | L
     info.bundleName_ = "test2";
     info.sceneType_ = SceneType::INPUT_SCENE;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> property = sceneSession->GetSessionProperty();
     sceneSession->sessionInfo_ = info;
     ret = manager_->IsFilterSession(sceneSession);
@@ -198,7 +191,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, IsFilterSession02, Function | SmallTest |
     info.bundleName_ = "test4";
     info.sceneType_ = SceneType::WINDOW_SCENE;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> property = sceneSession->GetSessionProperty();
     sceneSession->sessionInfo_ = info;
     ret = manager_->IsFilterSession(sceneSession);
@@ -248,10 +240,8 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetWindowInfo, Function | SmallTest | Lev
     info.abilityName_ = "111";
     info.bundleName_ = "111";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(session, nullptr);
     manager_->GetWindowInfo(session, SceneSessionDirtyManager::WindowAction::WINDOW_ADD);
     session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(session, nullptr);
     sptr<WindowSessionProperty> windowSessionProperty = session->GetSessionProperty();
     session->SetSessionProperty(windowSessionProperty);
     manager_->GetWindowInfo(session, SceneSessionDirtyManager::WindowAction::WINDOW_ADD);
@@ -291,7 +281,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, CalNotRotateTransform, Function | SmallTe
     Matrix3f transform;
     Matrix3f testTransform = transform;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     manager_->CalNotRotateTransform(nullptr, transform);
     ASSERT_EQ(transform, testTransform);
     auto screenId = 0;
@@ -303,7 +292,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, CalNotRotateTransform, Function | SmallTe
     ScreenSessionConfig config;
     sptr<ScreenSession> screenSession =
         sptr<ScreenSession>::MakeSptr(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
-    ASSERT_NE(screenSession, nullptr);
     ScreenSessionManagerClient::GetInstance().OnUpdateFoldDisplayMode(FoldDisplayMode::UNKNOWN);
     ScreenPropertyChangeReason reason = ScreenPropertyChangeReason::UNDEFINED;
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(screenId, screenSession);
@@ -336,7 +324,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, CalTransform, Function | SmallTest | Leve
     sessionInfo.bundleName_ = "CalTransform";
     sessionInfo.moduleName_ = "CalTransform";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
     Vector2f translate = sceneSession->GetSessionGlobalPosition(false);
     Vector2f offset = sceneSession->GetSessionGlobalPosition(false);
@@ -388,10 +375,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdateHotAreas, Function | SmallTest | Le
     sessionInfo.bundleName_ = "UpdateHotAreas";
     sessionInfo.moduleName_ = "UpdateHotAreas";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
-    ASSERT_NE(sceneSession, nullptr);
     std::vector<OHOS::Rosen::Rect> touchHotAreasInSceneSession(0);
     sceneSession->GetSessionProperty()->SetTouchHotAreas(touchHotAreasInSceneSession);
     sceneSession->persistentId_ = 1;
@@ -443,9 +426,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdateDefaultHotAreas, Function | SmallTe
     sessionInfo.bundleName_ = "UpdateDefaultHotAreas";
     sessionInfo.moduleName_ = "UpdateDefaultHotAreas";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    if (sceneSession == nullptr) {
-        return;
-    }
     WSRect rect = {0, 0, 320, 240};
     sceneSession->SetSessionRect(rect);
     manager_->UpdateDefaultHotAreas(sceneSession, empty, empty);
@@ -499,25 +479,11 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetDialogSessionMap, Function | SmallTest
     auto sessionList = manager_->GetDialogSessionMap(sessionMap);
     ASSERT_EQ(0, sessionList.size());
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    if (!sceneSession) {
-        GTEST_LOG_(INFO) << "sceneSession is nullptr";
-        return;
-    }
     sessionMap.emplace(2, sceneSession);
     auto sessionList2 = manager_->GetDialogSessionMap(sessionMap);
     ASSERT_EQ(0, sessionList2.size());
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    if (!property) {
-        GTEST_LOG_(INFO) << "property is nullptr";
-        return;
-    }
-    property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    sceneSession->SetSessionProperty(property);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-    if (!session) {
-        GTEST_LOG_(INFO) << "session is nullptr";
-        return;
-    }
     sceneSession->SetParentSession(session);
     auto sessionList3 = manager_->GetDialogSessionMap(sessionMap);
     ASSERT_EQ(1, sessionList3.size());
@@ -541,15 +507,12 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetDialogSessionMap02, Function | SmallTe
     info.abilityName_ = "TestAbilityName";
     info.bundleName_ = "TestBundleName";
     sptr<SubSession> sceneSession = sptr<SubSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     property->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_MODAL);
     property->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
     sceneSession->SetSessionProperty(property);
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-    ASSERT_NE(session, nullptr);
     sceneSession->SetParentSession(session);
     std::map<int32_t, sptr<SceneSession>> sessionMap;
     sessionMap.emplace(1, sceneSession);
@@ -568,8 +531,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdatePointerAreas, Function | SmallTest 
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(sceneSession, nullptr);
-    ASSERT_NE(property, nullptr);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     property->SetDragEnabled(false);
     sceneSession->SetSessionProperty(property);
@@ -619,7 +580,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdatePrivacyMode, Function | SmallTest |
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     MMI::WindowInfo windowinfo;
     auto tempProperty = sceneSession->GetSessionProperty();
     sceneSession->property_ = nullptr;
@@ -651,7 +611,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdateWindowFlags, Function | SmallTest |
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     MMI::WindowInfo windowinfo;
     auto screenId = 0;
     manager_->UpdateWindowFlags(screenId, sceneSession, windowinfo);
@@ -661,7 +620,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdateWindowFlags, Function | SmallTest |
     ScreenSessionConfig config;
     sptr<ScreenSession> screenSession =
         sptr<ScreenSession>::MakeSptr(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
-    ASSERT_NE(screenSession, nullptr);
     screenSession->SetTouchEnabledFromJs(true);
     ScreenSessionManagerClient::GetInstance().OnUpdateFoldDisplayMode(FoldDisplayMode::UNKNOWN);
     ScreenPropertyChangeReason reason = ScreenPropertyChangeReason::UNDEFINED;
@@ -685,7 +643,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, AddModalExtensionWindowInfo, Function | S
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
 
     std::vector<MMI::WindowInfo> windowInfoList;
     MMI::WindowInfo windowInfo;
@@ -755,7 +712,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetSecComponentWindowInfo, Function | Sma
     info.abilityName_ = "TestAbilityName";
     info.bundleName_ = "TestBundleName";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
 
     ret = manager_->GetSecComponentWindowInfo(secSurfaceInfo, hostWindowinfo, sceneSession, transform);
     ASSERT_EQ(ret.id, windowInfo.id);
@@ -795,7 +751,6 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetSecSurfaceWindowinfoList, Function | S
     info.abilityName_ = "TestAbilityName";
     info.bundleName_ = "TestBundleName";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
     surfaceNode->id_ = 1;
