@@ -2779,9 +2779,9 @@ public:
     virtual std::string GetClassType() const { return "Window"; }
 
     /**
-     * @brief Get the window status of current window.
+     * @brief Get the window density of current window.
      *
-     * @param windowStatus
+     * @param densityInfo
      * @return WMError.
      */
     virtual WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) { return WMError::WM_OK; }

@@ -7332,8 +7332,8 @@ napi_value JsWindow::OnGetWindowDensityInfo(napi_env env, napi_callback_info inf
     }
     auto objValue = ConvertWindowDensityInfoToJsValue(env, densityInfo);
     if (objValue != nullptr) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "window [%{public}u, %{public}s] GetWindowDensityInfo end",
-            window->GetWindowId(), window->GetWindowName().c_str());
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "window [%{public}u, %{public}s] get DensityInfo: %{public}s",
+            window->GetWindowId(), window->GetWindowName().c_str(), densityInfo.ToString().c_str());
         return objValue;
     } else {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "create js value windowDensityInfo failed");
