@@ -747,7 +747,7 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
         return CreateJsValue(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
     }
 
-    double density = 1.0f;
+    double density = UNDEFINED_DENSITY;
     if (!ConvertFromJsValue(env, argv[0], density)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to double");
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
@@ -758,7 +758,6 @@ napi_value JsWindowStage::OnSetCustomDensity(napi_env env, napi_callback_info in
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Window [%{public}u,%{public}s] SetCustomDensity,"
         " density=%{public}f, result=%{public}u", window->GetWindowId(),
         window->GetWindowName().c_str(), density, ret);
-
     return CreateJsValue(env, static_cast<int32_t>(ret));
 }
 

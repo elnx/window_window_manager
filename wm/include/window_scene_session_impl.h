@@ -308,6 +308,7 @@ private:
     bool IsDefaultDensityEnabled();
     bool IsCustomDensityEnabled();
     WMError SetCustomDensity(float density) override;
+    float GetCustomDensity(const sptr<DisplayInfo>& displayInfo);
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
 
     /*

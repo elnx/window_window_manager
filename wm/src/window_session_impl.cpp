@@ -1802,6 +1802,7 @@ WMError WindowSessionImpl::SetWindowType(WindowType type)
     return WMError::WM_OK;
 }
 
+
 WMError WindowSessionImpl::SetBrightness(float brightness)
 {
     if ((brightness < MINIMUM_BRIGHTNESS &&

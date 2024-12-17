@@ -2781,7 +2781,7 @@ public:
     /**
      * @brief Get the window density of current window.
      *
-     * @param densityInfo
+     * @param densityInfo the struct representing system density, default density and custom density.
      * @return WMError.
      */
     virtual WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) { return WMError::WM_OK; }
