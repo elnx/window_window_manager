@@ -1,0 +1,497 @@
+diff --git a/interfaces/innerkits/wm/window.h b/interfaces/innerkits/wm/window.h
+index f2c46bfc93d6a4217cb1d1b07c1ef06c46f05516..079a17108caa1d279afd5037ff8b95273dc6e630 100644
+--- a/interfaces/innerkits/wm/window.h
++++ b/interfaces/innerkits/wm/window.h
+@@ -406,6 +406,20 @@ public:
+ };
+ using IWindowVisibilityListenerSptr = sptr<IWindowVisibilityChangedListener>;
+ 
++/**
++ * @class IDisplayIdChangeListener
++ *
++ * @brief Listener to observe one window displayId changed.
++ */
++class IDisplayIdChangeListener : virtual public RefBase {
++public:
++    /**
++     * @brief Notify caller when window displayId changed.
++     */
++    virtual void OnDisplayIdChanged(DisplayId displayId) {}
++};
++using IDisplayIdChangeListenerSptr = sptr<IDisplayIdChangeListener>;
++
+ /**
+  * @class IWindowNoInteractionListenerSptr
+  *
+@@ -2026,6 +2040,24 @@ public:
+         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+     }
+ 
++    /**
++     * @brief Register window displayId change listener.
++     *
++     * @param listener IDisplayIdChangedListener.
++     * @return WM_OK means register success, others means register failed.
++     */
++    virtual WMError RegisterDisplayIdChangeListener(
++        const IDisplayIdChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
++
++    /**
++     * @brief Unregister window displayId change listener.
++     *
++     * @param listener IDisplayIdChangedListener.
++     * @return WM_OK means unregister success, others means unregister failed.
++     */
++    virtual WMError UnregisterDisplayIdChangeListener(
++        const IDisplayIdChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
++
+     /**
+      * @brief Get the window limits of current window.
+      *
+diff --git a/interfaces/kits/cj/window_runtime/window_listener.h b/interfaces/kits/cj/window_runtime/window_listener.h
+index e6e4534500f44358079b31f681f731b3d6509c88..6c67742cd2fd07978e5b48034a28e36f7e67c08b 100644
+--- a/interfaces/kits/cj/window_runtime/window_listener.h
++++ b/interfaces/kits/cj/window_runtime/window_listener.h
+@@ -41,6 +41,7 @@ const std::string DIALOG_DEATH_RECIPIENT_CB = "dialogDeathRecipient";
+ const std::string GESTURE_NAVIGATION_ENABLED_CHANGE_CB = "gestureNavigationEnabledChange";
+ const std::string WATER_MARK_FLAG_CHANGE_CB = "waterMarkFlagChange";
+ const std::string WINDOW_VISIBILITY_CHANGE_CB = "windowVisibilityChange";
++const std::string WINDOW_DISPLAYID_CHANGE_CB = "displayIdChange";
+ const std::string WINDOW_STATUS_CHANGE_CB = "windowStatusChange";
+ const std::string WINDOW_TITLE_BUTTON_RECT_CHANGE_CB = "windowTitleButtonRectChange";
+ 
+@@ -55,6 +56,7 @@ class CjWindowListener : public IWindowChangeListener,
+                          public IDialogDeathRecipientListener,
+                          public IWaterMarkFlagChangedListener,
+                          public IGestureNavigationEnabledChangedListener,
++                         public IDisplayIdChangeListener,
+                          public IWindowVisibilityChangedListener,
+                          public IWindowTitleButtonRectChangedListener,
+                          public IWindowStatusChangeListener {
+diff --git a/interfaces/kits/cj/window_runtime/window_register_manager.cpp b/interfaces/kits/cj/window_runtime/window_register_manager.cpp
+index 99c3494704eda1eab7328af0a61a8c16ad3ad84c..1577c73e41957c0170915749394757449d1f02ad 100644
+--- a/interfaces/kits/cj/window_runtime/window_register_manager.cpp
++++ b/interfaces/kits/cj/window_runtime/window_register_manager.cpp
+@@ -58,6 +58,9 @@ CjWindowRegisterManager::CjWindowRegisterManager()
+             {return this->ProcessWindowTitleButtonRectChangeRegister(listener, window, isRegister); } },
+         {WINDOW_VISIBILITY_CHANGE_CB, [this](sptr<CjWindowListener> listener, sptr<Window> window, bool isRegister)
+             {return this->ProcessWindowVisibilityChangeRegister(listener, window, isRegister); } },
++        {WINDOW_DISPLAYID_CHANGE_CB,
++            [this](const sptr<CjWindowListener>& listener, const sptr<Window>& window, bool isRegister)
++            { return this->ProcessDisplayIdChangeRegister(listener, window, isRegister); } },
+     };
+     listenerProcess_[CaseType::CASE_STAGE] = {
+         {WINDOW_STAGE_EVENT_CB, [this](sptr<CjWindowListener> listener, sptr<Window> window, bool isRegister)
+@@ -177,6 +180,12 @@ WmErrorCode CjWindowRegisterManager::ProcessWindowVisibilityChangeRegister(
+     return WmErrorCode::WM_OK;
+ }
+ 
++WmErrorCode CjWindowRegisterManager::ProcessDisplayIdChangeRegister(
++    const sptr<CjWindowListener>& listener, const sptr<Window>& window, bool isRegister)
++{
++    return WmErrorCode::WM_OK;
++}
++
+ bool CjWindowRegisterManager::IsCallbackRegistered(std::string type, int64_t callbackObject)
+ {
+     if (cjCbMap_.empty() || cjCbMap_.find(type) == cjCbMap_.end()) {
+diff --git a/interfaces/kits/cj/window_runtime/window_register_manager.h b/interfaces/kits/cj/window_runtime/window_register_manager.h
+index 888bd29664cfbb77c514aee1c93bec68ce02c72e..5c34388ba8926496221be92ab489dd5c24be9c23 100644
+--- a/interfaces/kits/cj/window_runtime/window_register_manager.h
++++ b/interfaces/kits/cj/window_runtime/window_register_manager.h
+@@ -52,6 +52,8 @@ private:
+         sptr<Window> window, bool isRegister);
+     WmErrorCode ProcessWindowVisibilityChangeRegister(sptr<CjWindowListener> listener, sptr<Window> window,
+         bool isRegister);
++    WmErrorCode ProcessDisplayIdChangeRegister(const sptr<CjWindowListener>& listener, const sptr<Window>& window,
++        bool isRegister);
+     WmErrorCode ProcessWindowStatusChangeRegister(sptr<CjWindowListener> listener, sptr<Window> window,
+         bool isRegister);
+     WmErrorCode ProcessWindowTitleButtonRectChangeRegister(sptr<CjWindowListener> listener, sptr<Window> window,
+diff --git a/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.cpp b/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.cpp
+index 5dd53afb74992f86da042eefab9bebcb737591ed..0acccbd4cff91c488d8c2ffeb8c1297de84f67d4 100644
+--- a/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.cpp
++++ b/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.cpp
+@@ -464,6 +464,24 @@ void JsWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
+         env_, std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
+ }
+ 
++void JsWindowListener::OnDisplayIdChanged(DisplayId displayId)
++{
++    TLOGD(WmsLogTag::DEFAULT, "in");
++    auto jsCallback = [self = weakRef_, displayId, env = env_] {
++        auto thisListener = self.promote();
++        if (thisListener == nullptr || env == nullptr) {
++            TLOGNE(WmsLogTag::DEFAULT, "[NAPI]this listener or env is nullptr");
++            return;
++        }
++        HandleScope handleScope(env);
++        napi_value argv[] = { CreateJsValue(env, static_cast<int64_t>(displayId)) };
++        thisListener->CallJsMethod(WINDOW_DISPLAYID_CHANGE_CB.c_str(), argv, ArraySize(argv));
++    };
++    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
++        TLOGE(WmsLogTag::DEFAULT, "Failed to send event");
++    }
++}
++
+ void JsWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
+ {
+     std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
+diff --git a/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h b/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h
+index dbc9ff3be756e815c97c0534c2128a3847758ce9..c0ee8c4c508f8bff3ba907081f2040e9c7d161db 100644
+--- a/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h
++++ b/interfaces/kits/napi/window_runtime/window_napi/js_window_listener.h
+@@ -45,6 +45,7 @@ const std::string DIALOG_DEATH_RECIPIENT_CB = "dialogDeathRecipient";
+ const std::string GESTURE_NAVIGATION_ENABLED_CHANGE_CB = "gestureNavigationEnabledChange";
+ const std::string WATER_MARK_FLAG_CHANGE_CB = "waterMarkFlagChange";
+ const std::string WINDOW_VISIBILITY_CHANGE_CB = "windowVisibilityChange";
++const std::string WINDOW_DISPLAYID_CHANGE_CB = "displayIdChange";
+ const std::string WINDOW_STATUS_CHANGE_CB = "windowStatusChange";
+ const std::string WINDOW_TITLE_BUTTON_RECT_CHANGE_CB = "windowTitleButtonRectChange";
+ const std::string WINDOW_NO_INTERACTION_DETECT_CB = "noInteractionDetected";
+@@ -64,6 +65,7 @@ class JsWindowListener : public IWindowChangeListener,
+                          public IWaterMarkFlagChangedListener,
+                          public IGestureNavigationEnabledChangedListener,
+                          public IWindowVisibilityChangedListener,
++                         public IDisplayIdChangeListener,
+                          public IWindowTitleButtonRectChangedListener,
+                          public IWindowStatusChangeListener,
+                          public IWindowNoInteractionListener,
+@@ -97,6 +99,7 @@ public:
+     napi_value CallJsMethod(const char* methodName, napi_value const * argv = nullptr, size_t argc = 0);
+     void SetMainEventHandler();
+     void OnWindowVisibilityChangedCallback(const bool isVisible) override;
++    void OnDisplayIdChanged(DisplayId displayId) override;
+ 
+     void OnWindowStatusChange(WindowStatus status) override;
+     void OnWindowNoInteractionCallback() override;
+diff --git a/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.cpp b/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.cpp
+index 7f88fa50cda6df6d7df0b6d700b82e16b4027966..a697d2a8b4efbe336cf4ebc1f76d843688875522 100644
+--- a/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.cpp
++++ b/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.cpp
+@@ -46,6 +46,7 @@ const std::map<std::string, RegisterListenerType> WINDOW_LISTENER_MAP {
+     {WINDOW_STATUS_CHANGE_CB, RegisterListenerType::WINDOW_STATUS_CHANGE_CB},
+     {WINDOW_TITLE_BUTTON_RECT_CHANGE_CB, RegisterListenerType::WINDOW_TITLE_BUTTON_RECT_CHANGE_CB},
+     {WINDOW_VISIBILITY_CHANGE_CB, RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB},
++    {WINDOW_DISPLAYID_CHANGE_CB, RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB},
+     {WINDOW_NO_INTERACTION_DETECT_CB, RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB},
+     {WINDOW_RECT_CHANGE_CB, RegisterListenerType::WINDOW_RECT_CHANGE_CB},
+     {SUB_WINDOW_CLOSE_CB, RegisterListenerType::SUB_WINDOW_CLOSE_CB},
+@@ -239,6 +240,21 @@ WmErrorCode JsWindowRegisterManager::ProcessWindowVisibilityChangeRegister(sptr<
+     return ret;
+ }
+ 
++WmErrorCode JsWindowRegisterManager::ProcessDisplayIdChangeRegister(const sptr<JsWindowListener>& listener,
++    const sptr<Window>& window, bool isRegister, napi_env env, napi_value parameter)
++{
++    TLOGD(WmsLogTag::DEFAULT, "in");
++    if (window == nullptr || listener == nullptr) {
++        TLOGE(WmsLogTag::DEFAULT, "window or listener is nullptr");
++        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
++    }
++    IDisplayIdChangeListenerSptr thisListener(listener);
++    WmErrorCode ret = isRegister ?
++        WM_JS_TO_ERROR_CODE_MAP.at(window->RegisterDisplayIdChangeListener(thisListener)) :
++        WM_JS_TO_ERROR_CODE_MAP.at(window->UnregisterDisplayIdChangeListener(thisListener));
++    return ret;
++}
++
+ WmErrorCode JsWindowRegisterManager::ProcessWindowNoInteractionRegister(sptr<JsWindowListener> listener,
+     sptr<Window> window, bool isRegister, napi_env env, napi_value parameter)
+ {
+@@ -441,6 +457,8 @@ WmErrorCode JsWindowRegisterManager::ProcessListener(RegisterListenerType regist
+                     parameter);
+             case static_cast<uint32_t>(RegisterListenerType::WINDOW_VISIBILITY_CHANGE_CB):
+                 return ProcessWindowVisibilityChangeRegister(windowManagerListener, window, isRegister, env, parameter);
++            case static_cast<uint32_t>(RegisterListenerType::WINDOW_DISPLAYID_CHANGE_CB):
++                return ProcessDisplayIdChangeRegister(windowManagerListener, window, isRegister, env, parameter);
+             case static_cast<uint32_t>(RegisterListenerType::WINDOW_NO_INTERACTION_DETECT_CB):
+                 return ProcessWindowNoInteractionRegister(windowManagerListener, window, isRegister, env, parameter);
+             case static_cast<uint32_t>(RegisterListenerType::WINDOW_RECT_CHANGE_CB):
+diff --git a/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h b/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h
+index 46f186bdb8cce516c13d5187581a70cd11d899fd..d503d9ad6dbce5ac98c467ffb4fb1a230573afb4 100644
+--- a/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h
++++ b/interfaces/kits/napi/window_runtime/window_napi/js_window_register_manager.h
+@@ -42,6 +42,7 @@ enum class RegisterListenerType : uint32_t {
+     WINDOW_STATUS_CHANGE_CB,
+     WINDOW_TITLE_BUTTON_RECT_CHANGE_CB,
+     WINDOW_VISIBILITY_CHANGE_CB,
++    WINDOW_DISPLAYID_CHANGE_CB,
+     WINDOW_NO_INTERACTION_DETECT_CB,
+     WINDOW_RECT_CHANGE_CB,
+     SUB_WINDOW_CLOSE_CB,
+@@ -85,6 +86,8 @@ private:
+         sptr<Window> window, bool isRegister, napi_env env, napi_value parameter = nullptr);
+     WmErrorCode ProcessWindowVisibilityChangeRegister(sptr<JsWindowListener> listener, sptr<Window> window,
+         bool isRegister, napi_env env, napi_value parameter = nullptr);
++    WmErrorCode ProcessDisplayIdChangeRegister(const sptr<JsWindowListener>& listener, const sptr<Window>& window,
++        bool isRegister, napi_env env, napi_value parameter = nullptr);
+     WmErrorCode ProcessWindowNoInteractionRegister(sptr<JsWindowListener> listener, sptr<Window> window,
+         bool isRegister, napi_env env, napi_value parameter = nullptr);
+     WmErrorCode ProcessWindowStatusChangeRegister(sptr<JsWindowListener> listener, sptr<Window> window,
+diff --git a/wm/include/window_session_impl.h b/wm/include/window_session_impl.h
+index fc484ee7748895bc21a4b8bc39ed920a4be64d0c..bc3e056a2f896c3ab3aac780a4f790e7d5aa42dc 100644
+--- a/wm/include/window_session_impl.h
++++ b/wm/include/window_session_impl.h
+@@ -186,6 +186,8 @@ public:
+     WMError UnregisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener) override;
+     WMError RegisterWindowVisibilityChangeListener(const IWindowVisibilityListenerSptr& listener) override;
+     WMError UnregisterWindowVisibilityChangeListener(const IWindowVisibilityListenerSptr& listener) override;
++    WMError RegisterDisplayIdChangeListener(const IDisplayIdChangeListenerSptr& listener) override;
++    WMError UnregisterDisplayIdChangeListener(const IDisplayIdChangeListenerSptr& listener) override;
+     WMError RegisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener) override;
+     WMError UnregisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener) override;
+     void RegisterWindowDestroyedListener(const NotifyNativeWinDestroyFunc& func) override;
+@@ -300,6 +302,11 @@ public:
+         windowSystemConfig_.freeMultiWindowEnable_ = enable;
+     }
+ 
++    /**
++     * Window Property
++     */
++    WSError NotifyDisplayIdChange(DisplayId displayId);
++
+ protected:
+     WMError Connect();
+     bool IsWindowSessionInvalid() const;
+@@ -457,6 +464,8 @@ private:
+     template<typename T>
+     EnableIfSame<T, IWindowVisibilityChangedListener, std::vector<IWindowVisibilityListenerSptr>> GetListeners();
+     template<typename T>
++    EnableIfSame<T, IDisplayIdChangeListener, std::vector<IDisplayIdChangeListenerSptr>> GetListeners();
++    template<typename T>
+     EnableIfSame<T, IWindowNoInteractionListener, std::vector<IWindowNoInteractionListenerSptr>> GetListeners();
+     template<typename T>
+     EnableIfSame<T, IWindowTitleButtonRectChangedListener,
+@@ -538,6 +547,8 @@ private:
+     static std::map<int32_t, std::vector<sptr<IScreenshotListener>>> screenshotListeners_;
+     static std::map<int32_t, std::vector<sptr<ITouchOutsideListener>>> touchOutsideListeners_;
+     static std::map<int32_t, std::vector<IWindowVisibilityListenerSptr>> windowVisibilityChangeListeners_;
++    static std::mutex displayIdChangeListenerMutex_;
++    static std::map<int32_t, std::vector<IDisplayIdChangeListenerSptr>> displayIdChangeListeners_;
+     static std::map<int32_t, std::vector<IWindowNoInteractionListenerSptr>> windowNoInteractionListeners_;
+     static std::map<int32_t, std::vector<sptr<IWindowStatusChangeListener>>> windowStatusChangeListeners_;
+     static std::map<int32_t, std::vector<sptr<IWindowTitleButtonRectChangedListener>>>
+diff --git a/wm/src/window_scene_session_impl.cpp b/wm/src/window_scene_session_impl.cpp
+index a62f9becd42e1941dba75d6dad418c530268648c..df4494ee1337eaa637f7d202db99beadc900cbc8 100644
+--- a/wm/src/window_scene_session_impl.cpp
++++ b/wm/src/window_scene_session_impl.cpp
+@@ -4102,10 +4102,14 @@ void WindowSceneSessionImpl::NotifyKeyboardPanelInfoChange(const KeyboardPanelIn
+     }
+ }
+ 
+-WSError WindowSceneSessionImpl::UpdateDisplayId(uint64_t displayId)
++WSError WindowSceneSessionImpl::UpdateDisplayId(DisplayId displayId)
+ {
++    bool displayIdChanged = property_->GetDisplayId() != displayId;
+     property_->SetDisplayId(displayId);
+     NotifyDisplayInfoChange();
++    if (displayIdChanged) {
++        NotifyDisplayIdChange(displayId);
++    }
+     return WSError::WS_OK;
+ }
+ 
+diff --git a/wm/src/window_session_impl.cpp b/wm/src/window_session_impl.cpp
+index c66836e3e189adf88011c585f2ac28c5b65369d8..e9446ed850dd047e8194f7b44e8d9ec64844038a 100644
+--- a/wm/src/window_session_impl.cpp
++++ b/wm/src/window_session_impl.cpp
+@@ -99,6 +99,8 @@ std::map<int32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> WindowSessionI
+ std::map<int32_t, std::vector<sptr<IScreenshotListener>>> WindowSessionImpl::screenshotListeners_;
+ std::map<int32_t, std::vector<sptr<ITouchOutsideListener>>> WindowSessionImpl::touchOutsideListeners_;
+ std::map<int32_t, std::vector<IWindowVisibilityListenerSptr>> WindowSessionImpl::windowVisibilityChangeListeners_;
++std::mutex WindowSessionImpl::displayIdChangeListenerMutex_;
++std::map<int32_t, std::vector<IDisplayIdChangeListenerSptr>> WindowSessionImpl::displayIdChangeListeners_;
+ std::map<int32_t, std::vector<IWindowNoInteractionListenerSptr>> WindowSessionImpl::windowNoInteractionListeners_;
+ std::map<int32_t, std::vector<sptr<IWindowTitleButtonRectChangedListener>>>
+     WindowSessionImpl::windowTitleButtonRectChangeListeners_;
+@@ -2561,6 +2563,10 @@ void WindowSessionImpl::ClearListenersById(int32_t persistentId)
+         std::lock_guard<std::recursive_mutex> lockListener(windowTitleButtonRectChangeListenerMutex_);
+         ClearUselessListeners(windowTitleButtonRectChangeListeners_, persistentId);
+     }
++    {
++        std::lock_guard<std::mutex> lockListener(displayIdChangeListenerMutex_);
++        ClearUselessListeners(displayIdChangeListeners_, persistentId);
++    }
+     {
+         std::lock_guard<std::recursive_mutex> lockListener(windowNoInteractionListenerMutex_);
+         ClearUselessListeners(windowNoInteractionListeners_, persistentId);
+@@ -3365,6 +3371,20 @@ WMError WindowSessionImpl::UnregisterWindowVisibilityChangeListener(const IWindo
+     return ret;
+ }
+ 
++WMError WindowSessionImpl::RegisterDisplayIdChangeListener(const IDisplayIdChangeListenerSptr& listener)
++{
++    TLOGD(WmsLogTag::DEFAULT, "name=%{public}s, id=%{public}u", GetWindowName().c_str(), GetPersistentId());
++    std::lock_guard<std::mutex> lockListener(displayIdChangeListenerMutex_);
++    return RegisterListener(displayIdChangeListeners_[GetPersistentId()], listener);
++}
++
++WMError WindowSessionImpl::UnregisterDisplayIdChangeListener(const IDisplayIdChangeListenerSptr& listener)
++{
++    TLOGD(WmsLogTag::DEFAULT, "name=%{public}s, id=%{public}u", GetWindowName().c_str(), GetPersistentId());
++    std::lock_guard<std::mutex> lockListener(displayIdChangeListenerMutex_);
++    return UnregisterListener(displayIdChangeListeners_[GetPersistentId()], listener);
++}
++
+ WMError WindowSessionImpl::RegisterWindowNoInteractionListener(const IWindowNoInteractionListenerSptr& listener)
+ {
+     WLOGFD("in");
+@@ -3399,6 +3419,13 @@ EnableIfSame<T, IWindowVisibilityChangedListener, std::vector<IWindowVisibilityL
+     return windowVisibilityChangeListeners;
+ }
+ 
++template<typename T>
++EnableIfSame<T, IDisplayIdChangeListener,
++    std::vector<IDisplayIdChangeListenerSptr>> WindowSessionImpl::GetListeners()
++{
++    return displayIdChangeListeners_[GetPersistentId()];
++}
++
+ template<typename T>
+ EnableIfSame<T, IWindowNoInteractionListener, std::vector<IWindowNoInteractionListenerSptr>> WindowSessionImpl::GetListeners()
+ {
+@@ -3409,9 +3436,22 @@ EnableIfSame<T, IWindowNoInteractionListener, std::vector<IWindowNoInteractionLi
+     return noInteractionListeners;
+ }
+ 
++WSError WindowSessionImpl::NotifyDisplayIdChange(DisplayId displayId)
++{
++    TLOGD(WmsLogTag::DEFAULT, "id=%{public}u, displayId=%{public}" PRIu64, GetPersistentId(), displayId);
++    std::lock_guard<std::mutex> lock(displayIdChangeListenerMutex_);
++    auto displayIdChangeListeners = GetListeners<IDisplayIdChangeListener>();
++    for (auto& listener : displayIdChangeListeners) {
++        if (listener != nullptr) {
++            listener->OnDisplayIdChanged(displayId);
++        }
++    }
++    return WSError::WS_OK;
++}
++
+ WSError WindowSessionImpl::NotifyWindowVisibility(bool isVisible)
+ {
+-    WLOGFD("window: name=%{public}s, id=%{public}u, isVisible:%{public}d",
++    TLOGD(WmsLogTag::DEFAULT, "window: name=%{public}s, id=%{public}u, isVisible=%{public}d",
+         GetWindowName().c_str(), GetPersistentId(), isVisible);
+     std::lock_guard<std::recursive_mutex> lockListener(windowVisibilityChangeListenerMutex_);
+     auto windowVisibilityListeners = GetListeners<IWindowVisibilityChangedListener>();
+diff --git a/wm/test/unittest/window_session_impl_test.cpp b/wm/test/unittest/window_session_impl_test.cpp
+index b25bc31df40268e37c2765c09a9871042962069a..91bfc4261c0efed269c17f93f6209c56ad688319 100644
+--- a/wm/test/unittest/window_session_impl_test.cpp
++++ b/wm/test/unittest/window_session_impl_test.cpp
+@@ -1284,10 +1284,16 @@ HWTEST_F(WindowSessionImplTest, RegisterListener02, Function | SmallTest | Level
+     res = window->UnregisterWindowVisibilityChangeListener(listener8);
+     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+ 
+-    sptr<IWindowTitleButtonRectChangedListener> listener9 = nullptr;
+-    res = window->RegisterWindowTitleButtonRectChangeListener(listener9);
++    IDisplayIdChangeListenerSptr listener9 = nullptr;
++    res = window->RegisterDisplayIdChangeListener(listener9);
+     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+-    res = window->UnregisterWindowTitleButtonRectChangeListener(listener9);
++    res = window->UnregisterDisplayIdChangeListener(listener9);
++    ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
++
++    sptr<IWindowTitleButtonRectChangedListener> listener10 = nullptr;
++    res = window->RegisterWindowTitleButtonRectChangeListener(listener10);
++    ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
++    res = window->UnregisterWindowTitleButtonRectChangeListener(listener10);
+     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+ 
+     GTEST_LOG_(INFO) << "WindowSessionImplTest: RegisterListener02 end";
+diff --git a/wm/test/unittest/window_session_impl_test4.cpp b/wm/test/unittest/window_session_impl_test4.cpp
+index 9eeafc1d90d7b5ab70cfc0a8049fbca89a747793..25bfe7e56d667176959b5b5c0a886b07f7c10246 100644
+--- a/wm/test/unittest/window_session_impl_test4.cpp
++++ b/wm/test/unittest/window_session_impl_test4.cpp
+@@ -2211,6 +2211,90 @@ HWTEST_F(WindowSessionImplTest4, FlushLayoutSize, Function | SmallTest | Level2)
+ 
+     GTEST_LOG_(INFO) << "WindowSessionImplTest4: FlushLayoutSize end";
+ }
++
++/**
++ * @tc.name: RegisterDisplayIdChangeListener01
++ * @tc.desc: RegisterDisplayIdChangeListener01
++ * @tc.type: FUNC
++ */
++HWTEST_F(WindowSessionImplTest4, RegisterDisplayIdChangeListener01, Function | SmallTest | Level2)
++{
++    sptr<WindowOption> option = new WindowOption();
++    ASSERT_NE(option, nullptr);
++    option->SetWindowName("RegisterDisplayIdChangeListener01");
++
++    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
++    ASSERT_NE(window, nullptr);
++    sptr<IDisplayIdChangeListener> listener = nullptr;
++    WMError ret = window->RegisterDisplayIdChangeListener(listener);
++    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
++
++    listener = sptr<IDisplayIdChangeListener>::MakeSptr();
++    std::vector<sptr<IDisplayIdChangeListener>> holder;
++    window->displayIdChangeListeners_[window->property_->GetPersistentId()] = holder;
++    ret = window->RegisterDisplayIdChangeListener(listener);
++    ASSERT_EQ(ret, WMError::WM_OK);
++    holder = window->displayIdChangeListeners_[window->property_->GetPersistentId()];
++    auto existsListener = std::find(holder.begin(), holder.end(), listener);
++    ASSERT_NE(existsListener, holder.end());
++
++    ret = window->RegisterDisplayIdChangeListener(listener);
++    ASSERT_EQ(ret, WMError::WM_OK);
++}
++
++/**
++ * @tc.name: UnregisterDisplayIdChangeListener01
++ * @tc.desc: UnregisterDisplayIdChangeListener01
++ * @tc.type: FUNC
++ */
++HWTEST_F(WindowSessionImplTest4, UnregisterDisplayIdChangeListener01, Function | SmallTest | Level2)
++{
++    sptr<WindowOption> option = new WindowOption();
++    ASSERT_NE(option, nullptr);
++    option->SetWindowName("UnregisterDisplayIdChangeListener01");
++
++    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
++    ASSERT_NE(window, nullptr);
++    sptr<IDisplayIdChangeListener> listener = nullptr;
++    WMError ret = window->UnregisterDisplayIdChangeListener(listener);
++    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
++
++    listener = sptr<IDisplayIdChangeListener>::MakeSptr();
++    std::vector<sptr<IDisplayIdChangeListener>> holder;
++    window->displayIdChangeListeners_[window->property_->GetPersistentId()] = holder;
++    window->UnregisterDisplayIdChangeListener(listener);
++
++    ret = window->UnregisterDisplayIdChangeListener(listener);
++    ASSERT_EQ(ret, WMError::WM_OK);
++
++    holder = window->displayIdChangeListeners_[window->property_->GetPersistentId()];
++    auto existsListener = std::find(holder.begin(), holder.end(), listener);
++    ASSERT_EQ(existsListener, holder.end());
++}
++
++/**
++ * @tc.name: NotifyDisplayIdChange01
++ * @tc.desc: NotifyDisplayIdChange01
++ * @tc.type: FUNC
++ */
++HWTEST_F(WindowSessionImplTest4, NotifyDisplayIdChange01, Function | SmallTest | Level2)
++{
++    sptr<WindowOption> option = new WindowOption();
++    ASSERT_NE(option, nullptr);
++    option->SetWindowName("NotifyDisplayIdChange01");
++
++    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
++    ASSERT_NE(window, nullptr);
++
++    SessionInfo sessioninfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
++    sptr<SessionMocker> session = new SessionMocker(sessioninfo);
++    ASSERT_NE(session, nullptr);
++    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
++    DisplayId displayId = 12;
++    auto ret = window->NotifyDisplayIdChange(displayId);
++    ASSERT_EQ(WSError::WS_OK, ret);
++    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
++}
+ }
+ } // namespace Rosen
+ } // namespace OHOS
+ 
