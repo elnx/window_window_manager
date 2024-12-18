@@ -83,6 +83,7 @@ public:
         TRANS_ID_GET_ROOT_MAIN_WINDOW_ID,
         TRANS_ID_UI_EXTENSION_CREATION_CHECK,
         TRANS_ID_NOTIFY_APP_USE_CONTROL_LIST,
+        TRANS_ID_MINIMIZE_SESSION,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -133,6 +134,7 @@ public:
      */
     virtual WSError NotifyAppUseControlList(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList) = 0;
+    virtual WMError MinimizeSession(std::string& bundleName, int32_t appIndex, int32_t userId) = 0;
 
     /**
      * @brief Obtains main window state list by pid

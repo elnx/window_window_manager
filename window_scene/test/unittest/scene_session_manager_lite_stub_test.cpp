@@ -962,6 +962,27 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleNotifyAppUseControlList, Functio
         SceneSessionManagerLiteStub::HandleNotifyAppUseControlList(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
+
+/**
+ * @tc.name: HandleMinimizeSession
+ * @tc.desc: test function : HandleMinimizeSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleMinimizeSession, Function | SmallTest | Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    std::string bundleName = "appbundleName";
+    int32_t appIndex = 1;
+    int32_t userId = 1;
+
+    data.WriteString(bundleName);
+    data.WriteInt32(appIndex);
+    data.WriteInt32(userId);
+
+    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleMinimizeSession(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
 }
 }
 }
