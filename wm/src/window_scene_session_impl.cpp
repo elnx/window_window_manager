@@ -3978,7 +3978,6 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
     }
 
     isDefaultDensityEnabled_ = enabled;
-    isCustomDensityEnabled_ = false;
 
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
     for (const auto& winPair : windowSessionMap_) {
