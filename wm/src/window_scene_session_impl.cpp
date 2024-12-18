@@ -4623,7 +4623,7 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "custom density not change");
         return WMError::WM_OK;
     }
-    isCustomDensityEnabled_ = true;
+    isDefaultDensityEnabled_ = false;
     customDensity_ = density;
     UpdateDensity();
 
