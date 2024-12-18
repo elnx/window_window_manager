@@ -286,7 +286,6 @@ SceneSessionManager::~SceneSessionManager()
 
 void SceneSessionManager::Init()
 {
-    auto deviceType = system::GetParameter("const.product.devicetype", "unknown");
     bool isScbCoreEnabled = system::GetParameter("persist.window.scbcore.enable", "1") == "1";
     Session::SetScbCoreEnabled(isScbCoreEnabled);
 
