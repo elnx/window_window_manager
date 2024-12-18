@@ -306,9 +306,8 @@ private:
     void InitSystemSessionDragEnable();
     bool IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo);
     bool IsDefaultDensityEnabled();
-    bool IsCustomDensityEnabled();
+    float GetCustomDensity();
     WMError SetCustomDensity(float density) override;
-    float GetCustomDensity(const sptr<DisplayInfo>& displayInfo);
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
 
     /*

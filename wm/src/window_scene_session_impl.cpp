@@ -3998,17 +3998,12 @@ bool WindowSceneSessionImpl::GetDefaultDensityEnabled()
     return isDefaultDensityEnabled_.load();
 }
 
+
 float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
 {
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
         return INVALID_DEFAULT_DENSITY;
-    }
-    if (IsCustomDensityEnabled()) {
-        float vpr =
-            WindowHelper::IsMainWindow(GetType()) ? customDensity_ : FindMainWindowWithContext()->customDensity_;
-        return vpr >= MINIMUM_CUSTOM_DENSITY && vpr <= MAXIMUM_CUSTOM_DENSITY ? vpr
-                                                                              : displayInfo->GetVirtualPixelRatio();
     }
     if (IsDefaultDensityEnabled()) {
         return displayInfo->GetDefaultVirtualPixelRatio();
@@ -4016,7 +4011,8 @@ float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo
     if (useUniqueDensity_) {
         return virtualPixelRatio_;
     }
-    return displayInfo->GetVirtualPixelRatio();
+    auto vpr = GetCustomDensity();
+    return vpr >= MINIMUM_CUSTOM_DENSITY && vpr <= MAXIMUM_CUSTOM_DENSITY ? vpr : displayInfo->GetVirtualPixelRatio();
 }
 
 WMError WindowSceneSessionImpl::HideNonSecureWindows(bool shouldHide)
@@ -4594,15 +4590,14 @@ bool WindowSceneSessionImpl::IsDefaultDensityEnabled()
     return false;
 }
 
-bool WindowSceneSessionImpl::IsCustomDensityEnabled()
+float WindowSceneSessionImpl::GetCustomDensity()
 {
     if (WindowHelper::IsMainWindow(GetType())) {
         return isCustomDensityEnabled_.load();
     }
     auto mainWindow = FindMainWindowWithContext();
-    return mainWindow ? mainWindow->isCustomDensityEnabled_.load() : false;
+    return mainWindow ? mainWindow->customDEnsity_ : UNDEFINED_DENSITY;
 }
-
 
 WMError WindowSceneSessionImpl::SetCustomDensity(float density)
 {
@@ -4635,27 +4630,6 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
     return WMError::WM_OK;
 }
 
-float GetCustomDensity(const sptr<DisplayInfo>& displayInfo)
-{
-    // using default density
-    if (IsDefaultDensityEnabled()) {
-        return displayInfo->GetDefaultVirtualPixelRatio();
-    }
-
-    // using sysytem density
-    if (!IsCustomDensityEnabled()) {
-        return displayInfo->GetVirtualPixelRatio();
-    }
-
-    // using custom density
-    if (WindowHelper::IsMainWindow(GetType())) {
-        return customDensity_;
-    }
-    auto mainWindow = FindMainWindowWithContext();
-    auto customDensity = mainWindow ? mainWindow->customDensity_ : displayInfo->GetVirtualPixelRatio();
-    return customDensity;
-}
-
 WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityInfo)
 {
     if (IsWindowSessionInvalid()) {
@@ -4674,7 +4648,15 @@ WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityI
     }
     densityInfo.systemDensity_ = displayInfo->GetVirtualPixelRatio();
     densityInfo.defaultDensity_ = displayInfo->GetDefaultVirtualPixelRatio();
-    densityInfo.customDensity_ = GetCustomDensity(displayInfo);
+    auto customDensity = UNDEFINED_DENSITY;
+    if (IsDefaultDensityEnabled()) {
+        customDensity = displayInfo->GetDefaultVirtualPixelRatio();
+    } else {
+        customDensity = GetCustomDensity();
+        customDensity = MathHelper::NearZero(customDensity - UNDEFINED_DENSITY) ? displayInfo->GetVirtualPixelRatio() 
+                                                                                : customDensity;
+    }
+    densityInfo.customDensity_ = customDensity;
     return WMError::WM_OK;
 }
 } // namespace Rosen
