@@ -12155,7 +12155,7 @@ WMError SceneSessionManager::MinimizeSession(std::string& bundleName, int32_t ap
         TLOGE(WmsLogTag::WMS_LIFE, "The caller has no permission granted.");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
-    if (!SessionPermission:IsSystemAppCall()) {
+    if (!SessionPermission::IsSystemAppCall()) {
         TLOGE(WmsLogTag::WMS_LIFE, "The caller is not system app.");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }

@@ -285,7 +285,7 @@ WSError SceneSessionManagerLite::NotifyAppUseControlList(
     return SceneSessionManager::GetInstance().NotifyAppUseControlList(type, userId, controlList);
 }
 
-WMError SceneSessionManager::MinimizeSession(std::string& bundleName, int32_t appIndex, int32_t userId)
+WMError SceneSessionManagerLite::MinimizeSession(std::string& bundleName, int32_t appIndex, int32_t userId)
 {
     return SceneSessionManager::GetInstance().MinimizeSession(bundleName, appIndex, userId);
 }
