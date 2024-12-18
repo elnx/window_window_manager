@@ -447,7 +447,13 @@ public:
      * @return WMError
      */
     virtual WMError NotifyRemoveStartingWindow() { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
+    
+    /**
+     * @brief Get the window density of current window.
+     *
+     * @param densityInfo the struct representing system density, default density and custom density.
+     * @return WMError.
+     */
     virtual WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
