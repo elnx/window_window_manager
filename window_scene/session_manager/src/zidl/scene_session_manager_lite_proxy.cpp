@@ -1439,35 +1439,35 @@ WMError SceneSessionManagerLiteProxy::MinimizeSession(std::string& bundleName, i
     MessageParcel reply;
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Write interfaceToken failed");
+        TLOGE(WmsLogTag::WMS_LIFE, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!data.WriteString(bundleName)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "write bundleName failed.");
+        TLOGE(WmsLogTag::WMS_LIFE, "write bundleName failed.");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!data.WriteInt32(appIndex)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "write appIndex failed.");
+        TLOGE(WmsLogTag::WMS_LIFE, "write appIndex failed.");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (!data.WriteInt32(userId)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "write userId failed.");
+        TLOGE(WmsLogTag::WMS_LIFE, "write userId failed.");
         return WMError::WM_ERROR_IPC_FAILED;
     }
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "remote is null");
+        TLOGE(WmsLogTag::WMS_LIFE, "remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_MINIMIZE_SESSION),
         data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "SendRequest failed");
+        TLOGE(WmsLogTag::WMS_LIFE, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     uint32_t ret = 0;
     if (!reply.ReadUint32(ret)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Read ret failed");
+        TLOGE(WmsLogTag::WMS_LIFE, "Read ret failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     return static_cast<WMError>(ret);
