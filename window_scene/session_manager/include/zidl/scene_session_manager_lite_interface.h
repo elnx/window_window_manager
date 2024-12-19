@@ -134,7 +134,7 @@ public:
      */
     virtual WSError NotifyAppUseControlList(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList) = 0;
-    virtual WMError MinimizeSession(std::string& bundleName, int32_t appIndex, int32_t userId) = 0;
+    virtual WMError MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId) = 0;
 
     /**
      * @brief Obtains main window state list by pid

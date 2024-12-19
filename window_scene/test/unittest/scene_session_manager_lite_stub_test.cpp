@@ -205,7 +205,7 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     }
     WSError NotifyAppUseControlList(ControlAppType type, int32_t userId,
         const std::vector<AppUseControlInfo>& controlList) override { return WSError::WS_OK; }
-    WMError MinimizeSession(std::string& bundleName, int32_t appIndex, int32_t userId) override
+    WMError MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId) override
     {
         return WMError::WM_OK;
     }
@@ -968,11 +968,11 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleNotifyAppUseControlList, Functio
 }
 
 /**
- * @tc.name: HandleMinimizeSession
- * @tc.desc: test function : HandleMinimizeSession
+ * @tc.name: HandleMinimizeMainSession
+ * @tc.desc: test function : HandleMinimizeMainSession
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLiteStubTest, HandleMinimizeSession, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleMinimizeMainSession, Function | SmallTest | Level1)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -980,11 +980,11 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleMinimizeSession, Function | Smal
     int32_t appIndex = 1;
     int32_t userId = 1;
 
-    data.WriteString(bundleName);
+    data.WriteString(bundleName);MinimizeMainSession
     data.WriteInt32(appIndex);
     data.WriteInt32(userId);
 
-    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleMinimizeSession(data, reply);
+    auto res = sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleMinimizeMainSession(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 }

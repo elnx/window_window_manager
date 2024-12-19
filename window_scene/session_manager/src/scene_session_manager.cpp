@@ -12149,7 +12149,7 @@ void SceneSessionManager::SetIsWindowRectAutoSave(const std::string& key, bool e
     }
 }
 
-WMError SceneSessionManager::MinimizeSession(std::string& bundleName, int32_t appIndex, int32_t userId)
+WMError SceneSessionManager::MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId)
 {
     if (!SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_MANAGE_MISSION)) {
         TLOGE(WmsLogTag::WMS_LIFE, "The caller has no permission granted.");
@@ -12165,19 +12165,22 @@ WMError SceneSessionManager::MinimizeSession(std::string& bundleName, int32_t ap
                 currentUserId_.load(), userId, GetUserIdByUid(getuid()));
             return WMError::WM_ERROR_INVALID_OPERATION;
     }
-    std::vector<sptr<SceneSession>> mainSessions;
-    GetMainSessionByBundleNameAndAppIndex(bundleName, appIndex, mainSessions);
-    if (mainSessions.empty()) {
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-    for (const auto& session : mainSessions) {
-        if (!WindowHelper::IsMainWindow(session->GetWindowType())) {
+    taskScheduler_->PostAsyncTask([this, bundleName, appIndex] {
+        std::vector<sptr<SceneSession>> mainSessions;
+        GetMainSessionByBundleNameAndAppIndex(bundleName, appIndex, mainSessions);
+        if (mainSessions.empty()) {
             return WMError::WM_ERROR_INVALID_PARAM;
         }
-        session->OnSessionEvent(SessionEvent::EVENT_MINIMIZE);
-        TLOGI(WmsLogTag::WMS_LIFE, "Minimize success, id:%{public}d.", session->GetPersistentId());
-    }
-    mainSessions.clear();
+        for (const auto& session : mainSessions) {
+            if (!WindowHelper::IsMainWindow(session->GetWindowType())) {
+                return WMError::WM_ERROR_INVALID_PARAM;
+            }
+            session->OnSessionEvent(SessionEvent::EVENT_MINIMIZE);
+            TLOGI(WmsLogTag::WMS_LIFE, "Minimize success, id:%{public}d.", session->GetPersistentId());
+        }
+        mainSessions.clear();
+        return WMError::WM_OK;
+    }, __func__);
     return WMError::WM_OK;
 }
 } // namespace OHOS::Rosen

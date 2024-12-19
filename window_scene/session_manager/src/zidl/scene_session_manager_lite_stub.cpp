@@ -130,7 +130,7 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_NOTIFY_APP_USE_CONTROL_LIST):
             return HandleNotifyAppUseControlList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_MINIMIZE_SESSION):
-            return HandleMinimizeSession(data, reply);
+            return HandleMinimizeMainSession(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -888,7 +888,7 @@ int SceneSessionManagerLiteStub::HandleNotifyAppUseControlList(MessageParcel& da
     return ERR_NONE;
 }
 
-int SceneSessionManagerLiteStub::HandleMinimizeSession(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerLiteStub::HandleMinimizeMainSession(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "In!");
     std::string bundleName;
@@ -908,7 +908,7 @@ int SceneSessionManagerLiteStub::HandleMinimizeSession(MessageParcel& data, Mess
         TLOGE(WmsLogTag::WMS_LIFE, "Failed to read userId");
         return ERR_INVALID_DATA;
     }
-    WMError ret = MinimizeSession(bundleName, appIndex, userId);
+    WMError ret = MinimizeMainSession(bundleName, appIndex, userId);
     reply.WriteInt32(static_cast<int32_t>(ret));
     return ERR_NONE;
 }
