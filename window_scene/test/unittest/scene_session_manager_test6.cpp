@@ -587,10 +587,8 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles, Function |
     sessionInfoFirst.abilityName_ = "privacyAbilityName";
     sptr<SceneSession> sceneSessionFirst = sptr<SceneSession>::MakeSptr(sessionInfoFirst, nullptr);
     ASSERT_NE(sceneSessionFirst, nullptr);
-    sceneSessionFirst->property_ = nullptr;
     ASSERT_NE(nullptr, ssm_);
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
-    sceneSessionFirst->property_ = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, sceneSessionFirst->property_);
     sceneSessionFirst->property_->SetDisplayId(0);
     ASSERT_NE(nullptr, ssm_);
@@ -807,9 +805,8 @@ HWTEST_F(SceneSessionManagerTest6, SetWindowFlags, Function | SmallTest | Level3
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest2";
     sessionInfo.abilityName_ = "DumpSessionWithId";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sptr<SceneSession> sceneSession = nullptr;
     sptr<WindowSessionProperty> property = nullptr;
-    sceneSession->property_ = nullptr;
     ASSERT_NE(nullptr, ssm_);
     auto ret = ssm_->SetWindowFlags(sceneSession, property);
     EXPECT_EQ(WSError::WS_ERROR_NULLPTR, ret);
@@ -1030,8 +1027,6 @@ HWTEST_F(SceneSessionManagerTest6, CheckAndNotifyWaterMarkChangedResult, Functio
     sessionInfo.abilityName_ = "DumpSessionWithId";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    sceneSession->property_ = nullptr;
-    ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, sceneSession->property_);
@@ -1184,7 +1179,6 @@ HWTEST_F(SceneSessionManagerTest6, FillWindowInfo04, Function | SmallTest | Leve
     EXPECT_EQ(true, ret);
     EXPECT_EQ(1, infos.size());
     EXPECT_EQ(1, infos[0]->displayId_);
-    sceneSession->property_ = nullptr;
     ret = ssm_->FillWindowInfo(infos, sceneSession);
     EXPECT_EQ(true, ret);
     EXPECT_EQ(2, infos.size());
@@ -1297,7 +1291,6 @@ HWTEST_F(SceneSessionManagerTest6, UpdatePrivateStateAndNotify, Function | Small
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
-    sceneSession->property_ = nullptr;
     ASSERT_NE(nullptr, ssm_);
     ssm_->UpdatePrivateStateAndNotify(1);
     ASSERT_EQ(ssm_->privacyBundleMap_[1].size(), 0);
@@ -1699,8 +1692,7 @@ HWTEST_F(SceneSessionManagerTest6, RequestInputMethodCloseKeyboard, Function | S
     ssm_->RequestInputMethodCloseKeyboard(persistentId);
 
     persistentId = 0;
-    sptr<Session> session = sptr<Session>::MakeSptr(info);
-    session->property_ = nullptr;
+    sptr<Session> session = new Session(info);
     ssm_->RequestInputMethodCloseKeyboard(persistentId);
 
     bool enable = true;
@@ -1807,19 +1799,12 @@ HWTEST_F(SceneSessionManagerTest6, IsKeyboardForeground, Function | SmallTest | 
     ASSERT_NE(sceneSession, nullptr);
     sptr<Session> session = sptr<Session>::MakeSptr(info);
     ASSERT_NE(session, nullptr);
-    session->property_ = nullptr;
     auto result = ssm_->IsKeyboardForeground();
     ASSERT_EQ(result, false);
 
     ssm_->sceneSessionMap_.insert({0, sceneSession});
-    session->property_ = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(session->property_, nullptr);
-
-    if (session->property_) {
-        auto result1 = session->GetWindowType();
-        result1 = WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT;
-        ASSERT_EQ(result1, WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
-    }
+    auto result1 = session->GetWindowType();
+    ASSERT_EQ(result1, WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     result = ssm_->IsKeyboardForeground();
     ASSERT_EQ(result, false);
 }
