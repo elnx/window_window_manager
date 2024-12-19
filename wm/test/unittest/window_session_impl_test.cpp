@@ -245,6 +245,7 @@ HWTEST_F(WindowSessionImplTest, SetResizeByDragEnabled03, Function | SmallTest |
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetResizeByDragEnabled03");
+    option->SetSubWindowDecorEnable(true);
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
 
@@ -256,7 +257,7 @@ HWTEST_F(WindowSessionImplTest, SetResizeByDragEnabled03, Function | SmallTest |
 
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     WMError retCode = window->SetResizeByDragEnabled(true);
-    ASSERT_EQ(retCode, WMError::WM_ERROR_INVALID_TYPE);
+    ASSERT_EQ(retCode, WMError::WM_OK);
 
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     retCode = window->SetResizeByDragEnabled(true);
