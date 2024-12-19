@@ -253,6 +253,7 @@ public:
     virtual WMError GetCallingWindowRect(Rect& rect) const override;
     virtual void SetUiDvsyncSwitch(bool dvsyncSwitch) override;
     WMError SetContinueState(int32_t continueState) override;
+    virtual WMError EnableDrag(bool enableDrag) override;
 
     /*
      * Window Layout
