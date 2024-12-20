@@ -83,7 +83,7 @@ public:
         TRANS_ID_GET_ROOT_MAIN_WINDOW_ID,
         TRANS_ID_UI_EXTENSION_CREATION_CHECK,
         TRANS_ID_NOTIFY_APP_USE_CONTROL_LIST,
-        TRANS_ID_MINIMIZE_SESSION,
+        TRANS_ID_MINIMIZE_MAIN_SESSION,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
