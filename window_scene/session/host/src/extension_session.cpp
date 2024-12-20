@@ -151,6 +151,11 @@ ExtensionSession::~ExtensionSession()
     channelDeath_ = nullptr;
 }
 
+std::shared_ptr<IDataHandler> ExtensionSession::GetExtensionDataHandler() const
+{
+    return dataHandler_;
+}
+
 WSError ExtensionSession::ConnectInner(
     const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
     const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
@@ -485,5 +490,15 @@ int32_t ExtensionSession::GetStatusBarHeight()
         return extSessionEventCallback_->getStatusBarHeightFunc_();
     }
     return 0;
+}
+
+void ExtensionSession::NotifyDataConsumer(MessageParcel& data, MessageParcel& reply)
+{
+    if (dataHandler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "dataHandler_ is null");
+        reply.WriteUint32(static_cast<uint32_t>(DataHandlerErr::NULL_PTR));
+        return;
+    }
+    dataHandler_->NotifyDataConsumer(data, reply);
 }
 } // namespace OHOS::Rosen

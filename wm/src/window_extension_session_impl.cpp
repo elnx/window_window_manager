@@ -29,6 +29,7 @@
 #include "singleton_container.h"
 #include "window_adapter.h"
 #include "input_transfer_station.h"
+#include "ui_extension/provider_data_hander.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -70,6 +71,11 @@ WindowExtensionSessionImpl::WindowExtensionSessionImpl(const sptr<WindowOption>&
 WindowExtensionSessionImpl::~WindowExtensionSessionImpl()
 {
     WLOGFI("[WMSCom] %{public}d, %{public}s", GetPersistentId(), GetWindowName().c_str());
+}
+
+std::shared_ptr<IDataHandler> WindowExtensionSessionImpl::GetExtensionDataHandler() const
+{
+    return dataHandler_;
 }
 
 WMError WindowExtensionSessionImpl::Create(const std::shared_ptr<AbilityRuntime::Context>& context,
@@ -1309,6 +1315,17 @@ bool WindowExtensionSessionImpl::IsPcOrPadFreeMultiWindowMode() const
             static_cast<uint32_t>(ret));
     }
     return isPcOrPadFreeMultiWindowMode;
+}
+
+void WindowExtensionSessionImpl::NotifyDataConsumer(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGI(WmsLogTag::WMS_UIEXT, "persistentId=%{public}d", GetPersistentId());
+    if (dataHandler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "dataHandler_ is null");
+        reply.WriteUint32(static_cast<uint32_t>(DataHandlerErr::NULL_PTR));
+        return;
+    }
+    dataHandler_->NotifyDataConsumer(data, reply);
 }
 } // namespace Rosen
 } // namespace OHOS
