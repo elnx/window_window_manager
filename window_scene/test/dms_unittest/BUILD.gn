@@ -730,9 +730,6 @@ config("ws_unittest_common_public_config") {
 
     # for window_manager_hilog
     "${window_base_path}/utils/include",
-
-    "${accessibility_path}/interfaces/innerkits/common/include/",
-    "${accessibility_path}/common/interface/include/parcel/",
   ]
 }
 
