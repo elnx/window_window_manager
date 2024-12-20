@@ -134,7 +134,6 @@ public:
      */
     virtual WSError NotifyAppUseControlList(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList) = 0;
-    virtual WMError MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId) = 0;
 
     /**
      * @brief Obtains main window state list by pid
@@ -145,6 +144,21 @@ public:
      * @param windowStates Window state list
      */
     virtual WSError GetMainWindowStatesByPid(int32_t pid, std::vector<MainWindowState>& windowStates) = 0;
+
+    /**
+     * @brief Minimize All Main Sessions of An Application.
+     *
+     * This function is used to minimize the main sessions of an application.
+     * Use this function only when the original minimization button or gesture is not available to the user.
+     * The invoker must be an SA or SystemApp and have the related permission.
+     *
+     * @param bundleName bundle name of the application that need to be minimized.
+     * @param appIndex appIndex of the target application
+     * @param userId User ID
+     * @return Successful call returns WMError: WS-OK, otherwise it indicates failure
+     * @permission application requires SA permission or SystemApp permission
+     */
+    virtual WMError MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_LITE_INTERFACE_H

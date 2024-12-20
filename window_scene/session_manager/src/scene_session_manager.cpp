@@ -12151,11 +12151,7 @@ void SceneSessionManager::SetIsWindowRectAutoSave(const std::string& key, bool e
 
 WMError SceneSessionManager::MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId)
 {
-    if (!SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_MANAGE_MISSION)) {
-        TLOGE(WmsLogTag::WMS_LIFE, "The caller has no permission granted.");
-        return WMError::WM_ERROR_INVALID_PERMISSION;
-    }
-    if (!SessionPermission::IsSystemAppCall()) {
+    if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
         TLOGE(WmsLogTag::WMS_LIFE, "The caller is not system app.");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }

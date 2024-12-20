@@ -1432,7 +1432,8 @@ WSError SceneSessionManagerLiteProxy::NotifyAppUseControlList(
 }
 
 
-WMError SceneSessionManagerLiteProxy::MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId)
+WMError SceneSessionManagerLiteProxy::MinimizeMainSession(
+    const std::string& bundleName, int32_t appIndex, int32_t userId)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "in");
     MessageParcel data;
