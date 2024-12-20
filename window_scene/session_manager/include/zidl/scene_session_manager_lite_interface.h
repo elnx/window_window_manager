@@ -148,8 +148,7 @@ public:
     /**
      * @brief Minimize All Main Sessions of An Application.
      *
-     * This function is used to minimize the main sessions of an application.
-     * Use this function only when the original minimization button or gesture is not available to the user.
+     * This function is used to minimize the main sessions of the application with the same bundleName and appIndex.
      * The invoker must be an SA or SystemApp and have the related permission.
      *
      * @param bundleName bundle name of the application that need to be minimized.

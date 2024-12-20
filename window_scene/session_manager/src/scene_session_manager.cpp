@@ -12153,7 +12153,7 @@ WMError SceneSessionManager::MinimizeMainSession(const std::string& bundleName, 
 {
     if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
         TLOGE(WmsLogTag::WMS_LIFE, "The caller is not system app.");
-        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+        return WMError::WM_ERROR_INVALID_PERMISSION;
     }
     if ((currentUserId_ != userId && currentUserId_ != DEFAULT_USERID) ||
         (currentUserId_ == DEFAULT_USERID && userId != GetUserIdByUid(getuid()))) {
