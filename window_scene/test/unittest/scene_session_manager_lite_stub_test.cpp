@@ -980,7 +980,7 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleMinimizeMainSession, Function | 
     int32_t appIndex = 1;
     int32_t userId = 1;
 
-    data.WriteString(bundleName);MinimizeMainSession
+    data.WriteString(bundleName);
     data.WriteInt32(appIndex);
     data.WriteInt32(userId);
 
