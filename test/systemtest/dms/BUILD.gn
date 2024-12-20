@@ -184,12 +184,12 @@ ohos_static_library("dms_systemtest_common") {
     "${window_base_path}/wm:libwm",
     "../../../dmserver:libdms",
     "../../common/utils:libtestutil",
-    "//commonlibrary/c_utils/base:utils",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
     "//foundation/multimodalinput/input/frameworks/proxy:libmmi-client",
     "//third_party/googletest:gmock",
     "//third_party/googletest:gtest_main",
   ]
+  public_external_deps = [ "c_utils:utils" ]
 
   external_deps = [
     "access_token:libaccesstoken_sdk",
