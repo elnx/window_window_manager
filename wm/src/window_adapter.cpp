@@ -1041,5 +1041,13 @@ WMError WindowAdapter::GetAppDragResizeType(const std::string& bundleName, DragR
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->GetAppDragResizeType(bundleName, dragResizeType);
 }
+
+WMError WindowAdapter::HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->HasFloatingShowing(abilityToken, hasFloatingShowing);
+}
 } // namespace Rosen
 } // namespace OHOS

@@ -152,6 +152,7 @@ public:
     virtual WMError GetGlobalDragResizeType(DragResizeType& dragResizeType);
     virtual WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType);
     virtual WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType);
+    virtual WMError HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing);
 
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;

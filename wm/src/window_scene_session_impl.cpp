@@ -4586,5 +4586,33 @@ bool WindowSceneSessionImpl::IsSystemDensityChanged(const sptr<DisplayInfo>& dis
         GetPersistentId(), lastSystemDensity_, displayInfo->GetVirtualPixelRatio());
     return true;
 }
+
+static bool WindowSceneSessionImpl::HasFloatingShowing(const sptr<IRemoteObject>& abilityToken) const
+{
+    if (!abilityToken) {
+        TLOGI(WmsLogTag::WMS_SYSTEM "token is null");
+        return false;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(windowSessionMutex_);
+        for (const auto& [_, pair] : windowSessionMap_) {
+            auto& window = pair.second;
+            sptr<IRemoteObject> token = context_ ? context_->GetToken() : nullptr;
+            if (window->GetType() == WindowType::WINDOW_TYPE_FLOAT &&
+                window->GetWindowState() == WindowState::STATE_SHOWN &&
+                token == abilityToken) {
+                return true;
+            }
+        }
+    }
+    bool hasFlotingShowing = false;
+    WMError ret SingletonContainer::Get<WindowAdapter>().HasFloatingShowing(abilityToken, hasFlotingShowing);
+    if (ret != WMError::WM_OK) {
+        TLOGI(WmsLogTag::WMS_SYSTEM, "find err, code:%{public}d", static_cast<uint32_t>(ret));
+        return false;
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "has floating showing %{public}d", hasFlotingShowing);
+    return hasFlotingShowing;
+}
 } // namespace Rosen
 } // namespace OHOS

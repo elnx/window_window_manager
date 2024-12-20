@@ -255,6 +255,7 @@ public:
         DragResizeType dragResizeType) { return WMError::WM_OK; }
     virtual WMError GetAppDragResizeType(const std::string& bundleName,
         DragResizeType& dragResizeType) { return WMError::WM_OK; }
+    virtual WMError HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing) { return WMError::WM_OK; }
 };
 }
 }

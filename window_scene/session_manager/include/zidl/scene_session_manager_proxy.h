@@ -135,6 +135,7 @@ public:
     WMError GetGlobalDragResizeType(DragResizeType& dragResizeType) override;
     WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType) override;
     WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType) override;
+    WMError HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing) override;
 
 private:
     template<typename T>

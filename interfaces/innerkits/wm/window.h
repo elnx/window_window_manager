@@ -2784,6 +2784,13 @@ public:
      * @return The string corresponding to the window.
      */
     virtual std::string GetClassType() const { return "Window"; }
+    
+    /**
+     * @brief Get whether there are floating window is showing by AbilityToken.
+     *
+     * @return true - has floating window, false - not floting window
+     */
+    static bool HasFloatingShowing(const sptr<IRemoteObject>& abilityToken) const;
 };
 }
 }

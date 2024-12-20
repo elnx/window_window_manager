@@ -12152,4 +12152,20 @@ void SceneSessionManager::SetIsWindowRectAutoSave(const std::string& key, bool e
         }
     }
 }
+WMError SceneSessionManager::HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing)
+{
+    if (!abilityToken) {
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    for (const auto& [_, session] : sceneSessionMap_) {
+        SessionState state = session->GetSessionState();
+        if (session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT &&
+            (state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) &&
+            token == abilityToken) {
+            return true;
+        }
+    }
+    return WSError::WS_OK:
+}
 } // namespace OHOS::Rosen

@@ -217,6 +217,8 @@ public:
      */
     WMError NotifyRemoveStartingWindow() override;
 
+    static bool HasFloatingShowing(const sptr<IRemoteObject>& abilityToken) const;
+
 protected:
     WMError CreateAndConnectSpecificSession();
     WMError CreateSystemWindow(WindowType type);

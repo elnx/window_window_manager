@@ -1586,4 +1586,24 @@ int SceneSessionManagerStub::HandleGetAppDragResizeType(MessageParcel& data, Mes
     }
     return ERR_NONE;
 }
+
+int SceneSessionManagerStub::HandleHasFloatingShowing(MessageParcel& data, MessageParcel& reply)
+{
+    sptr<IRemoteObject> token = nullptr;
+    if (data.ReadRemoteObject(token)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Read abilityToken failed.");
+        return ERR_INVALID_DATA;
+    }
+    bool hasFlotingWindow = false;
+    WMError errCode = HasFloatingShowing(token, hasFlotingWindow);
+    if (!reply.WriteBool(hasFlotingWindow)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Write hasFlotingWindow failed.");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteUint32(static_cast<uint32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Write errCode failed.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
 } // namespace OHOS::Rosen

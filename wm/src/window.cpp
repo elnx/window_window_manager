@@ -252,5 +252,14 @@ void Window::UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::Con
         WindowImpl::UpdateConfigurationSyncForAll(configuration);
     }
 }
+
+bool HasFloatingShowing(const sptr<IRemoteObject>& abilityToken) const
+{
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        return WindowSceneSessionImpl::HasFloatingShowing(abilityToken);
+    } else {
+        return false;
+    }
+}
 } // namespace Rosen
 } // namespace OHOS
