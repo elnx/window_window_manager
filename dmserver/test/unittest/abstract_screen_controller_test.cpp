@@ -249,6 +249,30 @@ HWTEST_F(AbstractScreenControllerTest, ProcessScreenConnected01, Function | Smal
 }
 
 /**
+ * @tc.name: ProcessScreenConnected
+ * @tc.desc: ProcessScreenConnected test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ProcessScreenConnected02, Function | SmallTest | Level3)
+{
+    ScreenId id = 1;
+    absController_->ProcessScreenConnected(id);
+    ASSERT_EQ(true, absController_->screenIdManager_.HasRsScreenId(id));
+}
+
+/**
+ * @tc.name: ProcessScreenConnected
+ * @tc.desc: ProcessScreenConnected test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ProcessScreenConnected03, Function | SmallTest | Level3)
+{
+    ScreenId id = 2;
+    absController_->ProcessScreenConnected(id);
+    ASSERT_EQ(true, absController_->screenIdManager_.HasRsScreenId(id));
+}
+
+/**
  * @tc.name: OnRsScreenConnectionChange
  * @tc.desc: OnRsScreenConnectionChange test
  * @tc.type: FUNC
@@ -441,6 +465,59 @@ HWTEST_F(AbstractScreenControllerTest, RemoveFromGroupLocked01, Function | Small
 }
 
 /**
+ * @tc.name: CheckScreenInScreenGroup
+ * @tc.desc: CheckScreenInScreenGroup test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, CheckScreenInScreenGroup01, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = absController_->InitAndGetScreen(1);
+    screen->groupDmsId_ = 999;
+    bool result = absController_->CheckScreenInScreenGroup(screen);
+    ASSERT_FALSE(result);
+}
+
+/**
+ * @tc.name: CheckScreenInScreenGroup
+ * @tc.desc: CheckScreenInScreenGroup test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, CheckScreenInScreenGroup02, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = absController_->InitAndGetScreen(2);
+    screen->groupDmsId_ = 1;
+    sptr<AbstractScreen> absScreen = absController_->InitAndGetScreen(3);
+    sptr<AbstractScreenGroup> screenGroup = absController_->AddToGroupLocked(absScreen);
+    bool result = absController_->CheckScreenInScreenGroup(screen);
+    ASSERT_FALSE(result);
+}
+
+/**
+ * @tc.name: CheckScreenInScreenGroup
+ * @tc.desc: CheckScreenInScreenGroup test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, CheckScreenInScreenGroup03, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> invalidScreen = nullptr;
+    bool result = absController_->CheckScreenInScreenGroup(invalidScreen);
+    ASSERT_FALSE(result);
+}
+
+/**
+ * @tc.name: CheckScreenInScreenGroup
+ * @tc.desc: CheckScreenInScreenGroup test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, CheckScreenInScreenGroup04, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = absController_->InitAndGetScreen(4);
+    screen->groupDmsId_ = 1;  
+    bool result = absController_->CheckScreenInScreenGroup(screen);
+    ASSERT_FALSE(result);
+}
+
+/**
  * @tc.name: RemoveChildFromGroup
  * @tc.desc: RemoveChildFromGroup test
  * @tc.type: FUNC
@@ -478,6 +555,52 @@ HWTEST_F(AbstractScreenControllerTest, AddAsSuccedentScreenLocked02, Function | 
 }
 
 /**
+ * @tc.name: AddAsFirstScreenLocked
+ * @tc.desc: AddAsFirstScreenLocked test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, AddAsFirstScreenLocked01, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = screenVec[0];
+    ASSERT_EQ(nullptr, absController_->AddAsFirstScreenLocked(screen));
+}
+
+/**
+ * @tc.name: AddAsFirstScreenLocked
+ * @tc.desc: AddAsFirstScreenLocked test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, AddAsFirstScreenLocked02, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = nullptr;
+    ASSERT_EQ(nullptr, absController_->AddAsFirstScreenLocked(screen));
+}
+
+/**
+ * @tc.name: AddAsFirstScreenLocked
+ * @tc.desc: AddAsFirstScreenLocked test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, AddAsFirstScreenLocked03, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    absController_->dmsScreenMap_.erase(absController_->GetDefaultAbstractScreenId());
+    sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
+    ASSERT_EQ(nullptr, absController_->AddAsFirstScreenLocked(screen));
+}
+
+/**
+ * @tc.name: AddAsFirstScreenLocked
+ * @tc.desc: AddAsFirstScreenLocked test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, AddAsFirstScreenLocked04, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreen> screen = absController_->InitAndGetScreen(5);
+    ASSERT_EQ(nullptr, absController_->AddAsSuccedentScreenLocked(screen));
+}
+
+/**
  * @tc.name: CreateVirtualScreen
  * @tc.desc: CreateVirtualScreen test
  * @tc.type: FUNC
@@ -491,6 +614,55 @@ HWTEST_F(AbstractScreenControllerTest, CreateVirtualScreen01, Function | SmallTe
     {
         ASSERT_NE(0, ret);
     }
+}
+
+/**
+ * @tc.name: CreateVirtualScreen
+ * @tc.desc: CreateVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, CreateVirtualScreen02, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    option.name_ = "VirtualScreen1";
+    option.width_ = 1920;
+    option.height_ = 1080;
+    option.flags_ = 0;
+    sptr<IRemoteObject> displayManagerAgent = new IRemoteObjectMocker();
+
+    ScreenId dmsScreenId = absController_->CreateVirtualScreen(option, displayManagerAgent);
+
+    ASSERT_NE(SCREEN_ID_INVALID, dmsScreenId);
+
+    auto iter = absController_->dmsScreenMap_.find(dmsScreenId);
+    ASSERT_NE(absController_->dmsScreenMap_.end(), iter);
+
+    auto agIter = absController_->screenAgentMap_.find(displayManagerAgent);
+    ASSERT_NE(absController_->screenAgentMap_.end(), agIter);
+    ASSERT_TRUE(std::find(agIter->second.begin(), agIter->second.end(), dmsScreenId) != agIter->second.end());
+}
+
+/**
+ * @tc.name: CreateVirtualScreen
+ * @tc.desc: CreateVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, CreateVirtualScreen03, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    option.name_ = "VirtualScreen1";
+    option.width_ = 1920;
+    option.height_ = 1080;
+    option.flags_ = 0;
+
+    sptr<IRemoteObject> displayManagerAgent = new IRemoteObjectMocker();
+
+    ScreenId dmsScreenId = absController_->CreateVirtualScreen(option, displayManagerAgent);
+
+    ASSERT_EQ(SCREEN_ID_INVALID, dmsScreenId);
+
+    ASSERT_TRUE(absController_->dmsScreenMap_.empty());
+    ASSERT_TRUE(absController_->screenAgentMap_.empty());
 }
 
 /**
@@ -548,6 +720,33 @@ HWTEST_F(AbstractScreenControllerTest, DestroyVirtualScreen02, Function | SmallT
 {
     ScreenId id = 1;
     ASSERT_EQ(DMError::DM_OK, absController_->DestroyVirtualScreen(id));
+}
+
+/**
+ * @tc.name: DestroyVirtualScreen
+ * @tc.desc: DestroyVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, DestroyVirtualScreen03, Function | SmallTest | Level3)
+{
+    ScreenId id = 2;
+    ASSERT_EQ(DMError::DM_OK, absController_->DestroyVirtualScreen(id));
+}
+
+/**
+ * @tc.name: DestroyVirtualScreen
+ * @tc.desc: DestroyVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, DestroyVirtualScreen04, Function | SmallTest | Level3)
+{
+    ScreenId invalidScreenId = SCREEN_ID_INVALID;
+    DMError result = absController_->DestroyVirtualScreen(invalidScreenId);
+
+    ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, result);
+
+    ASSERT_TRUE(absController_->dmsScreenMap_.empty());
+    ASSERT_TRUE(absController_->screenAgentMap_.empty());
 }
 
 /**
@@ -885,6 +1084,34 @@ HWTEST_F(AbstractScreenControllerTest, ConvertToRsScreenId01, Function | SmallTe
 }
 
 /**
+ * @tc.name: ConvertToRsScreenId
+ * @tc.desc: ConvertToRsScreenId test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ConvertToRsScreenId02, Function | SmallTest | Level3)
+{
+    ScreenId rsScreenId;
+    ScreenId dmsScreenId = 8;
+    ScreenId invalidScreenId = 0;
+    rsScreenId = absController_->screenIdManager_.ConvertToRsScreenId(dmsScreenId);
+    ASSERT_EQ(invalidScreenId, rsScreenId);
+}
+
+/**
+ * @tc.name: ConvertToRsScreenId
+ * @tc.desc: ConvertToRsScreenId test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ConvertToRsScreenId03, Function | SmallTest | Level3)
+{
+    ScreenId rsScreenId;
+    ScreenId dmsScreenId = 8;
+    ScreenId invalidScreenId = 8;
+    rsScreenId = absController_->screenIdManager_.ConvertToRsScreenId(dmsScreenId);
+    ASSERT_EQ(invalidScreenId, rsScreenId);
+}
+
+/**
  * @tc.name: NotifyScreenConnected
  * @tc.desc: NotifyScreenConnected test
  * @tc.type: FUNC
@@ -1028,6 +1255,44 @@ HWTEST_F(AbstractScreenControllerTest, ProcessDefaultScreenReconnected02, Functi
     absController_->ProcessDefaultScreenReconnected(rsScreenId);
     rsScreenId = 1;
     absController_->defaultRsScreenId_ = 1;
+    absController_->ProcessDefaultScreenReconnected(rsScreenId);
+}
+
+/**
+ * @tc.name: ProcessDefaultScreenReconnected
+ * @tc.desc: ProcessDefaultScreenReconnected test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ProcessDefaultScreenReconnected03, Function | SmallTest | Level3)
+{
+    ScreenId rsScreenId = 7;
+    absController_->defaultRsScreenId_ = 7;
+    absController_->ProcessDefaultScreenReconnected(rsScreenId);
+    ASSERT_EQ(nullptr, absController_->GetAbstractScreen(rsScreenId));
+    rsScreenId = 4;
+    absController_->defaultRsScreenId_ = 4;
+    absController_->ProcessDefaultScreenReconnected(rsScreenId);
+    rsScreenId = 2;
+    absController_->defaultRsScreenId_ = 2;
+    absController_->ProcessDefaultScreenReconnected(rsScreenId);
+}
+
+/**
+ * @tc.name: ProcessDefaultScreenReconnected
+ * @tc.desc: ProcessDefaultScreenReconnected test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ProcessDefaultScreenReconnected04, Function | SmallTest | Level3)
+{
+    ScreenId rsScreenId = 9;
+    absController_->defaultRsScreenId_ = 9;
+    absController_->ProcessDefaultScreenReconnected(rsScreenId);
+    ASSERT_EQ(nullptr, absController_->GetAbstractScreen(rsScreenId));
+    rsScreenId = 7;
+    absController_->defaultRsScreenId_ = 7;
+    absController_->ProcessDefaultScreenReconnected(rsScreenId);
+    rsScreenId = 3;
+    absController_->defaultRsScreenId_ = 3;
     absController_->ProcessDefaultScreenReconnected(rsScreenId);
 }
 
@@ -1210,6 +1475,43 @@ HWTEST_F(AbstractScreenControllerTest, ChangeScreenGroup03, Function | SmallTest
 }
 
 /**
+ * @tc.name: ChangeScreenGroup
+ * @tc.desc: ChangeScreenGroup test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, ChangeScreenGroup04, Function | SmallTest | Level3)
+{
+    sptr<AbstractScreenGroup> group = screenGroupVec[0];
+    Point point;
+    
+    for (size_t i = 0; i < screenVec.size(); ++i) {
+        group->screenMap_.insert(std::make_pair(i, screenVec[i]));
+    }
+
+    std::vector<Point> startPoints;
+    std::vector<ScreenId> screens;
+    for (ScreenId i = 0; i < 7; ++i) {
+        screens.emplace_back(i);
+        startPoints.emplace_back(point);
+        if (i < absController_->dmsScreenMap_.size() && absController_->dmsScreenMap_[i] != nullptr) {
+            absController_->dmsScreenMap_[i]->groupDmsId_ = 0;
+        }
+    }
+
+    absController_->abstractScreenCallback_ = nullptr;
+
+    absController_->ChangeScreenGroup(group, screens, startPoints, true, ScreenCombination::SCREEN_ALONE);
+
+    for (const auto& screenId : screens) {
+        if (screenId < absController_->dmsScreenMap_.size() && absController_->dmsScreenMap_[screenId] != nullptr) {
+            ASSERT_EQ(1, absController_->dmsScreenMap_[screenId]->groupDmsId_);
+        }
+    }
+
+    ASSERT_EQ(screenVec.size(), absController_->dmsScreenMap_.size());
+}
+
+/**
  * @tc.name: UpdateRSTree
  * @tc.desc: UpdateRSTree test
  * @tc.type: FUNC
@@ -1218,6 +1520,61 @@ HWTEST_F(AbstractScreenControllerTest, UpdateRSTree06, Function | SmallTest | Le
 {
     ScreenId id = 1;
     ScreenId parentId = 2;
+    std::shared_ptr<RSSurfaceNode> node = nullptr;
+    RSDisplayNodeConfig config;
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(id));
+    sptr<AbstractScreen> parentScreen = absController_->GetAbstractScreen(parentId);
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(parentId));
+    parentScreen->rsDisplayNode_ = std::make_shared<RSDisplayNode>(config);;
+    absController_->UpdateRSTree(id, parentId, node, true, false);
+}
+
+/**
+ * @tc.name: UpdateRSTree
+ * @tc.desc: UpdateRSTree test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, UpdateRSTree001, Function | SmallTest | Level3)
+{
+    ScreenId id = 5;
+    ScreenId parentId = 6;
+    std::shared_ptr<RSSurfaceNode> node = nullptr;
+    RSDisplayNodeConfig config;
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(id));
+    sptr<AbstractScreen> parentScreen = absController_->GetAbstractScreen(parentId);
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(parentId));
+    parentScreen->rsDisplayNode_ = std::make_shared<RSDisplayNode>(config);;
+    absController_->UpdateRSTree(id, parentId, node, true, false);
+}
+
+/**
+ * @tc.name: UpdateRSTree
+ * @tc.desc: UpdateRSTree test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, UpdateRSTree002, Function | SmallTest | Level3)
+{
+    ScreenId id = 7;
+    ScreenId parentId = 8;
+    std::shared_ptr<RSSurfaceNode> node = nullptr;
+    RSDisplayNodeConfig config;
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(id));
+    sptr<AbstractScreen> parentScreen = absController_->GetAbstractScreen(parentId);
+    ASSERT_NE(nullptr, absController_->GetAbstractScreen(parentId));
+    parentScreen->rsDisplayNode_ = std::make_shared<RSDisplayNode>(config);;
+    absController_->UpdateRSTree(id, parentId, node, true, false);
+}
+
+
+/**
+ * @tc.name: UpdateRSTree
+ * @tc.desc: UpdateRSTree test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, UpdateRSTree003, Function | SmallTest | Level3)
+{
+    ScreenId id = 9;
+    ScreenId parentId = 10;
     std::shared_ptr<RSSurfaceNode> node = nullptr;
     RSDisplayNodeConfig config;
     ASSERT_NE(nullptr, absController_->GetAbstractScreen(id));
@@ -1271,6 +1628,111 @@ HWTEST_F(AbstractScreenControllerTest, InitVirtualScreen03, Function | SmallTest
         defaultScreen->modes_.emplace_back(modes);
         defaultScreen->activeIdx_ = 0;
         ASSERT_EQ(nullptr, defaultScreen->GetActiveScreenMode());
+        sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
+        ASSERT_EQ(ScreenType::VIRTUAL, screen->type_);
+    }
+}
+
+/**
+ * @tc.name: InitVirtualScreen
+ * @tc.desc: InitVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, InitVirtualScreen04, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    sptr<AbstractScreen> defaultScreen = absController_->dmsScreenMap_[absController_->GetDefaultAbstractScreenId()];
+    sptr<SupportedScreenModes> modes;
+
+    if (defaultScreen != nullptr) {
+        defaultScreen->modes_.emplace_back(modes);
+        defaultScreen->activeIdx_ = 1;
+        ASSERT_EQ(nullptr, defaultScreen->GetActiveScreenMode());
+
+        sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
+        ASSERT_EQ(ScreenType::VIRTUAL, screen->type_);
+    }
+}
+
+/**
+ * @tc.name: InitVirtualScreen
+ * @tc.desc: InitVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, InitVirtualScreen05, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    sptr<AbstractScreen> defaultScreen = absController_->dmsScreenMap_[absController_->GetDefaultAbstractScreenId()];
+    sptr<SupportedScreenModes> modes;
+
+    if (defaultScreen != nullptr) {
+        defaultScreen->modes_.emplace_back(modes);
+        defaultScreen->activeIdx_ = 2;
+        ASSERT_EQ(nullptr, defaultScreen->GetActiveScreenMode());
+        
+        sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
+        ASSERT_EQ(ScreenType::VIRTUAL, screen->type_);
+    }
+}
+
+/**
+ * @tc.name: InitVirtualScreen
+ * @tc.desc: InitVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, InitVirtualScreen06, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    sptr<AbstractScreen> defaultScreen = absController_->dmsScreenMap_[absController_->GetDefaultAbstractScreenId()];
+    sptr<SupportedScreenModes> modes;
+
+    if (defaultScreen != nullptr) {
+        defaultScreen->modes_.emplace_back(modes);
+        defaultScreen->activeIdx_ = 3;
+        ASSERT_EQ(nullptr, defaultScreen->GetActiveScreenMode());
+
+        sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
+        ASSERT_EQ(ScreenType::VIRTUAL, screen->type_);
+    }
+}
+
+/**
+ * @tc.name: InitVirtualScreen
+ * @tc.desc: InitVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, InitVirtualScreen07, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    sptr<AbstractScreen> defaultScreen = absController_->dmsScreenMap_[absController_->GetDefaultAbstractScreenId()];
+    sptr<SupportedScreenModes> modes;
+
+    if (defaultScreen != nullptr) {
+        defaultScreen->modes_.emplace_back(modes);
+        defaultScreen->activeIdx_ = 4;
+        ASSERT_EQ(nullptr, defaultScreen->GetActiveScreenMode());
+
+        sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
+        ASSERT_EQ(ScreenType::VIRTUAL, screen->type_);
+    }
+}
+
+/**
+ * @tc.name: InitVirtualScreen
+ * @tc.desc: InitVirtualScreen test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, InitVirtualScreen08, Function | SmallTest | Level3)
+{
+    VirtualScreenOption option;
+    sptr<AbstractScreen> defaultScreen = absController_->dmsScreenMap_[absController_->GetDefaultAbstractScreenId()];
+    sptr<SupportedScreenModes> modes;
+
+    if (defaultScreen != nullptr) {
+        defaultScreen->modes_.emplace_back(modes);
+        defaultScreen->activeIdx_ = 5;
+        ASSERT_EQ(nullptr, defaultScreen->GetActiveScreenMode());
+
         sptr<AbstractScreen> screen = absController_->InitVirtualScreen(0, 0, option);
         ASSERT_EQ(ScreenType::VIRTUAL, screen->type_);
     }
