@@ -650,7 +650,7 @@ public:
      * @param screenId ScreenId used in virtual screen.
     */
     void DisablePowerOffRenderControl(ScreenId screenId);
-    
+
     /**
      * @brief get all display physical resolution
      *
@@ -682,6 +682,28 @@ public:
      */
     void RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken);
 
+    /**
+     * @brief Get screenshot with capture option.
+     *
+     * @param captureOption  screen capture option.
+     * @param errorCode error code.
+     * @return PixelMap object of screenshot.
+     */
+    std::shared_ptr<Media::PixelMap> GetScreenshotWithOption(const CaptureOption& captureOption,
+        DmErrorCode* errorCode = nullptr);
+
+    /**
+     * @brief Get screenshot with capture option.
+     *
+     * @param captureOption  screen capture option.
+     * @param rect Rect of screenshot.
+     * @param size Size of screenshot.
+     * @param rotation Parameter of rotation.
+     * @param errorCode error code.
+     * @return PixelMap object of screenshot.
+     */
+    std::shared_ptr<Media::PixelMap> GetScreenshotWithOption(const CaptureOption& captureOption,
+        const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
 private:
     DisplayManager();
     ~DisplayManager();
