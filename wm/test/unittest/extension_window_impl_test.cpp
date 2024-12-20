@@ -46,6 +46,9 @@ void ExtensionWindowImplTest::TearDown()
 {
 }
 
+
+
+
 namespace {
 /**
  * @tc.name: GetAvoidAreaByType
