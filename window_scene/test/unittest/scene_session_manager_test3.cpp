@@ -967,8 +967,8 @@ HWTEST_F(SceneSessionManagerTest3, IsPcSceneSessionLifecycle3, Function | SmallT
     ASSERT_NE(nullptr, sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
-    sceneSession->SetSessionProperty(property);
     property->SetIsAppSupportPhoneInPc(true);
+    sceneSession->SetSessionProperty(property);
     sceneSession->SetIsPcAppInPad(false);
 
     bool ret = ssm_->IsPcSceneSessionLifecycle(sceneSession);
@@ -1008,10 +1008,10 @@ HWTEST_F(SceneSessionManagerTest3, IsNeedChangeLifeCycleOnUserSwitch1, Function 
     ASSERT_NE(nullptr, sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
-    sceneSession->SetSessionProperty(property);
-    sceneSession->SetCallingPid(45678);
     property->SetIsAppSupportPhoneInPc(false);
     property->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    sceneSession->SetSessionProperty(property);
+    sceneSession->SetCallingPid(45678);
     sceneSession->SetSessionState(SessionState::STATE_BACKGROUND);
 
     bool ret = ssm_->IsNeedChangeLifeCycleOnUserSwitch(sceneSession, pid);
