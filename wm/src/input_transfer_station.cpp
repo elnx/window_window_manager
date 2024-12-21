@@ -73,28 +73,32 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::AxisEvent> axisEvent)
 
 void InputTransferStation::ResetSuperFoldDisplayY(std::shared_ptr<MMI::PointerEvent> pointerEvent) const
 {
-    auto foldCreaseRegion = Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion();
-    if (foldCreaseRegion == nullptr) {
-        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "foldCreaseRegion is nullptr");
-        return;
+    if (offsetY_ == -1) {
+        auto foldCreaseRegion = Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion();
+        if (foldCreaseRegion == nullptr) {
+            TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "foldCreaseRegion is nullptr");
+            return;
+        }
+        auto creaseRects = foldCreaseRegion->GetCreaseRects();
+        if (creaseRects.empty()) {
+            TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "creaseRects is empty");
+            return;
+        }
+        auto rect = creaseRects.front();
+        offsetY_ = rect.height_ + rect.posY_;
+        TLOGI(WmsLogTag::WMS_EVENT, "rect.height_: %{public}d, rect.posY_: %{public}d", rect.height_, rect.posY_);
     }
-    auto creaseRects = foldCreaseRegion->GetCreaseRects();
-    if (creaseRects.empty()) {
-        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "creaseRects is empty");
-        return;
-    }
-    auto rect = creaseRects.front();
-    auto offsetY = rect.height_ + rect.posY_;
+    auto offsetY = offsetY_;
     MMI::PointerEvent::PointerItem pointerItem;
     if (!pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem)) {
         TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "pointerItem is empty");
         return;
     }
     auto displayY_ = pointerItem.GetDisplayY();
-    if (displayY_ > offsetY) {
+    if (displayY_ >= offsetY) {
         pointerItem.SetDisplayY(displayY_ - offsetY);
         pointerEvent->AddPointerItem(pointerItem);
-        TLOGD(WmsLogTag::WMS_EVENT, "rect.height_: %{public}d, rect.posY_: %{public}d", rect.height_, rect.posY_);
+        TLOGD(WmsLogTag::WMS_EVENT, "Calculated offsetY: %{public}d", offsetY);
     }
 }
 

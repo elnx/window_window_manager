@@ -200,10 +200,17 @@ HWTEST_F(InputTransferStationTest, ResetSuperFoldDisplayY, Function | SmallTest 
     MMI::PointerEvent::PointerItem pointerItem;
     pointerItem.SetDisplayY(150);
     pointerEvent->AddPointerItem(pointerItem);
-    Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion()->GetCreaseRects().front().height_ = 50;
-    Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion()->GetCreaseRects().front().posY_ = 100;
+    int originalDisplayY = pointerItem.GetDisplayY();
     InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
-    ASSERT_EQ(pointerItem.GetDisplayY(), 0);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    int updatedDisplayY = pointerItem.GetDisplayY();
+    ASSERT_EQ(updatedDisplayY, originalDisplayY);
+
+    InputTransferStation::GetInstance().offsetY_ = 150;
+    InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    updatedDisplayY = pointerItem.GetDisplayY();
+    ASSERT_EQ(updatedDisplayY, originalDisplayY - 150);
 }
 }
 } // namespace Rosen

@@ -61,8 +61,9 @@ private:
     std::shared_ptr<MMI::IInputEventConsumer> inputListener_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler_ = nullptr;
     const std::string INPUT_AND_VSYNC_THREAD = "InputAndVsyncThread";
+    mutable int32_t offsetY_ = -1;
 
-    bool isRegisteredMMI_ { false };  
+    bool isRegisteredMMI_ { false };
 };
 
 class InputEventListener : public MMI::IInputEventConsumer {
