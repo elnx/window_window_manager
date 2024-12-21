@@ -739,9 +739,18 @@ HWTEST_F(SceneSessionManagerTest3, SetAbilitySessionInfo, Function | SmallTest |
  */
 HWTEST_F(SceneSessionManagerTest3, PrepareTerminate, Function | SmallTest | Level3)
 {
-    int32_t persistentId = 0;
     bool isPrepareTerminate = false;
-    ASSERT_EQ(WSError::WS_OK, ssm_->PrepareTerminate(persistentId, isPrepareTerminate));
+    ASSERT_EQ(WSError::WS_ERROR_NULLPTR, ssm_->PrepareTerminate(0, isPrepareTerminate));
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "PrepareTerminateBundleName";
+    sessionInfo.abilityName_ = "PrepareTerminateAbilityName";
+    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_MAIN_WINDOW_BASE);
+    sptr<SceneSession> sceneSession = ssm_->RequestSceneSession(sessionInfo, nullptr);
+    ASSERT_EQ(WSError::WS_OK, ssm_->PrepareTerminate(sceneSession->persistentId_, isPrepareTerminate));
+
+    isPrepareTerminate = true;
+    ASSERT_EQ(WSError::WS_OK, ssm_->PrepareTerminate(sceneSession->persistentId_, isPrepareTerminate));
 }
 
 /**
