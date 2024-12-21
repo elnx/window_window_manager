@@ -187,7 +187,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionDestruction(const sptr<E
         auto persistentId = extSession->GetPersistentId();
         WLOGFI("Destroy session with persistentId: %{public}d", persistentId);
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "esm:RequestExtensionSessionDestruction");
-        extSession->Disconnect();
+        LOCK_GUARD_EXPR(SCENE_GUARD, extSession->Disconnect());
         if (extensionSessionMap_.count(persistentId) == 0) {
             WLOGFE("RequestExtensionSessionDestruction Session is invalid! persistentId:%{public}d", persistentId);
             return WSError::WS_ERROR_INVALID_SESSION;

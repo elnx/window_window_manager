@@ -184,8 +184,8 @@ WSError ExtensionSession::ConnectInner(
             }
         }
 
-        return session->Session::ConnectInner(
-            sessionStage, eventChannel, surfaceNode, systemConfig, property, token, pid, uid);
+        return LOCK_GUARD_EXPR(SCENE_GUARD, session->Session::ConnectInner(
+            sessionStage, eventChannel, surfaceNode, systemConfig, property, token, pid, uid));
     };
     return PostSyncTask(task, "ConnectInner");
 }

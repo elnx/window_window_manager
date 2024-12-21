@@ -831,8 +831,8 @@ void SceneSessionManager::UpdateRecoveredSessionInfo(const std::vector<int32_t>&
     TLOGI(WmsLogTag::WMS_RECOVER, "persistentIds recovered=%{public}zu. CurrentUserId=%{public}d",
         recoveredPersistentIds.size(), currentUserId_.load());
 
-    taskScheduler_->PostAsyncTask([this, recoveredPersistentIds]() THREAD_SAFETY_GUARD(SCENE_GUARD) {
-        ClearUnrecoveredSessions(recoveredPersistentIds);
+    taskScheduler_->PostAsyncTask([this, recoveredPersistentIds]() {
+        LOCK_GUARD_EXPR(SCENE_GUARD, ClearUnrecoveredSessions(recoveredPersistentIds));
         std::list<AAFwk::SessionInfo> abilitySessionInfos;
         for (const auto& persistentId : recoveredPersistentIds) {
             if (failRecoveredPersistentIdSet_.count(persistentId)) {
@@ -1970,7 +1970,7 @@ sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& s
             MultiInstanceManager::GetInstance().IsMultiInstance(sceneSession->GetSessionInfo().bundleName_)) {
             MultiInstanceManager::GetInstance().FillInstanceKeyIfNeed(sceneSession);
         }
-        InitSceneSession(sceneSession, sessionInfo, property);
+        LOCK_GUARD_EXPR(SCENE_GUARD, InitSceneSession(sceneSession, sessionInfo, property));
         if (CheckCollaboratorType(sceneSession->GetCollaboratorType())) {
             TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s: ancoSceneState: %{public}d",
                 where, sceneSession->GetSessionInfo().ancoSceneState);
@@ -2218,7 +2218,7 @@ WSError SceneSessionManager::RequestSceneSessionActivation(const sptr<SceneSessi
             TLOGNE(WmsLogTag::WMS_MAIN, "Request active session invalid by %{public}d", persistentId);
             return WSError::WS_ERROR_INVALID_SESSION;
         }
-        auto ret = RequestSceneSessionActivationInner(sceneSession, isNewActive);
+        auto ret = LOCK_GUARD_EXPR(SCENE_GUARD, RequestSceneSessionActivationInner(sceneSession, isNewActive));
         if (ret == WSError::WS_OK) {
             sceneSession->SetExitSplitOnBackground(false);
         }
@@ -2618,7 +2618,7 @@ WSError SceneSessionManager::RequestSceneSessionDestruction(const sptr<SceneSess
             "isForceClean:%{public}d", persistentId, needRemoveSession, isSaveSnapshot, isForceClean);
         RequestSessionUnfocus(persistentId, FocusChangeReason::SCB_SESSION_REQUEST_UNFOCUS);
         lastUpdatedAvoidArea_.erase(persistentId);
-        DestroyDialogWithMainWindow(sceneSession);
+        LOCK_GUARD_EXPR(SCENE_GUARD, DestroyDialogWithMainWindow(sceneSession));
         DestroyToastSession(sceneSession);
         DestroySubSession(sceneSession); // destroy sub session by destruction
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:RequestSceneSessionDestruction (%" PRIu32" )", persistentId);
@@ -4650,7 +4650,7 @@ void SceneSessionManager::RegisterVisibilityChangedDetectFunc(const sptr<SceneSe
     });
 }
 
-void SceneSessionManager::RecoveryVisibilityPidCount(int32_t pid) THREAD_SAFETY_GUARD(SCENE_GUARD)
+void SceneSessionManager::RecoveryVisibilityPidCount(int32_t pid)
 {
     int32_t count = 0;
     std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
@@ -7632,7 +7632,7 @@ WSError SceneSessionManager::RequestSceneSessionByCall(const sptr<SceneSession>&
             TLOGI(WmsLogTag::WMS_MAIN, "ColdStart, identityToken:%{public}s, bundleName:%{public}s",
                 abilitySessionInfo->identityToken.c_str(), sessionInfo.bundleName_.c_str());
             sceneSession->SetClientIdentityToken(abilitySessionInfo->identityToken);
-            sceneSession->ResetSessionConnectState();
+            LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ResetSessionConnectState());
         }
         sceneSession->RemoveLifeCycleTask(LifeCycleTaskType::START);
         return WSError::WS_OK;
@@ -10047,7 +10047,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
     if (onFlushUIParamsFunc_ != nullptr) {
         onFlushUIParamsFunc_();
     }
-    taskScheduler_->PostAsyncTask([this, screenId, uiParams = std::move(uiParams)]() THREAD_SAFETY_GUARD(SCENE_GUARD) {
+    taskScheduler_->PostAsyncTask([this, screenId, uiParams = std::move(uiParams)]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSessionManager::FlushUIParams");
         TLOGND(WmsLogTag::WMS_PIPELINE, "FlushUIParams");
         {
@@ -10074,9 +10074,9 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                         startingAppZOrderList.push_back(iter->second.zOrder_);
                         sceneSession->SetStartingBeforeVisible(false);
                     }
-                    sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
+                    sessionMapDirty_ |= LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateUIParam(iter->second));
                 } else {
-                    sessionMapDirty_ |= sceneSession->UpdateUIParam();
+                    sessionMapDirty_ |= LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateUIParam());
                 }
             }
         }
