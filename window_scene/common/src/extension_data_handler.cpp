@@ -87,6 +87,11 @@ void DataHandler::UnregisterDataConsumer(SubSystemId subSystemId)
 
 DataHandlerErr DataHandler::PrepareData(MessageParcel& data, AAFwk::Want& toSend, const DataTransferConfig& config)
 {
+    if (!WriteInterfaceToken(data)) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "failed, %{public}s", config.ToString().c_str());
+        return DataHandlerErr::WRITE_PARCEL_ERROR;
+    }
+
     if (!data.WriteParcelable(&config)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "failed, %{public}s", config.ToString().c_str());
         return DataHandlerErr::WRITE_PARCEL_ERROR;
@@ -101,6 +106,10 @@ DataHandlerErr DataHandler::PrepareData(MessageParcel& data, AAFwk::Want& toSend
 
 DataHandlerErr DataHandler::ParseReply(MessageParcel& replyParcel, AAFwk::Want& reply, const DataTransferConfig& config)
 {
+    if (!config.needReply) {
+        return DataHandlerErr::OK;
+    }
+
     uint32_t replayCode = 0;
     if (!replyParcel.ReadUint32(replayCode)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "failed, %{public}s", config.ToString().c_str());
@@ -148,6 +157,22 @@ void DataHandler::NotifyDataConsumer(MessageParcel& data, MessageParcel& replyPa
     }
 
     return;
+}
+
+void DataHandler::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler)
+{
+    eventHandler_ = eventHandler;
+}
+
+void DataHandler::SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject)
+{
+    if (!remoteObject->IsProxyObject()) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "failed, not proxy object");
+        return;
+    }
+
+    std::lock_guard lock(mutex_);
+    remoteProxy_ = remoteObject;
 }
 
 DataHandlerErr DataHandler::SendDataSync(SubSystemId subSystemId, uint32_t customId, AAFwk::Want& data,
@@ -202,7 +227,7 @@ DataHandlerErr DataHandler::NotifyDataConsumer(AAFwk::Want&& data, std::optional
     // sync mode
     if (config.needSyncSend) {
         auto ret = callback(config.subSystemId, config.customId, std::move(data), reply);
-        TLOGI(WmsLogTag::WMS_UIEXT, "failed, subSystemId: %{public}hhu, customId: %{public}u, ret: %{public}d",
+        TLOGI(WmsLogTag::WMS_UIEXT, "subSystemId: %{public}hhu, customId: %{public}u, ret: %{public}d",
               config.subSystemId, config.customId, ret);
         return DataHandlerErr::OK;
     }
@@ -239,21 +264,5 @@ void DataHandler::PostAsyncTask(Task&& task, const std::string& name, int64_t de
     if (!ret) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Post task failed, name: %{public}s", name.c_str());
     }
-}
-
-void DataHandler::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler)
-{
-    eventHandler_ = eventHandler;
-}
-
-void DataHandler::SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject)
-{
-    if (!remoteObject->IsProxyObject()) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "failed, not proxy object");
-        return;
-    }
-
-    std::lock_guard lock(mutex_);
-    remoteProxy_ = remoteObject;
 }
 }  // namespace OHOS::Rosen::Extension

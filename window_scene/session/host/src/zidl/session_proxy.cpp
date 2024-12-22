@@ -2033,11 +2033,6 @@ void SessionProxy::NotifyExtensionEventAsync(uint32_t notifyEvent)
 
 WSError SessionProxy::SendExtensionData(MessageParcel& data, MessageOption& option, MessageParcel& reply)
 {
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "WriteInterfaceToken failed");
-        return WSError::WS_ERROR_IPC_FAILED;
-    }
-
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         TLOGE(WmsLogTag::WMS_UIEXT, "remote is null");

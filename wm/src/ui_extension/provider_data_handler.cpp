@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-#include "ui_extension/provider_data_hander.h"
+#include "ui_extension/provider_data_handler.h"
 
 #include <message_parcel.h>
 
@@ -53,4 +53,10 @@ DataHandlerErr ProviderDataHandler::SendData(AAFwk::Want& input, AAFwk::Want& re
 
     return ParseReply(replyParcel, reply, config);
 }
+
+bool ProviderDataHandler::WriteInterfaceToken(MessageParcel& data)
+{
+    return data.WriteInterfaceToken(ISession::GetDescriptor());
+}
+
 }  // namespace OHOS::Rosen::Extension

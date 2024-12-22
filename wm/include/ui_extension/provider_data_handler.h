@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-#pragma once
+#ifndef OHOS_ROSEN_EXTENSION_PROVIDER_DATA_HANDLER_H
+#define OHOS_ROSEN_EXTENSION_PROVIDER_DATA_HANDLER_H
 
 #include "extension_data_handler.h"
-#include "zidl/session_proxy.h"
 
 namespace OHOS::Rosen::Extension {
 class ProviderDataHandler : public DataHandler {
@@ -24,6 +24,8 @@ public:
     DataHandlerErr SendData(AAFwk::Want& data, AAFwk::Want& reply, const DataTransferConfig& config) override;
 
 private:
-    sptr<SessionProxy> remoteProxy_;
+    bool WriteInterfaceToken(MessageParcel& data) override;
 };
 }  // namespace OHOS::Rosen::Extension
+
+#endif  // OHOS_ROSEN_EXTENSION_PROVIDER_DATA_HANDLER_H

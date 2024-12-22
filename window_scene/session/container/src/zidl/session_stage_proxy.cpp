@@ -1336,11 +1336,6 @@ WSError SessionStageProxy::SendExtensionData(MessageParcel& data, MessageOption&
         return WSError::WS_ERROR_NULLPTR;
     }
 
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "WriteInterfaceToken failed");
-        return WSError::WS_ERROR_IPC_FAILED;
-    }
-
     auto ret = remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_EXTENSION_DATA), data,
                                    reply, option);
     if (ret != ERR_NONE) {

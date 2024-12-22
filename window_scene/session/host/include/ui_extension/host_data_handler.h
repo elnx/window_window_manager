@@ -13,7 +13,8 @@
  * limitations under the License.
  */
 
-#pragma once
+#ifndef OHOS_ROSEN_EXTENSION_HOST_DATA_HANDLER_H
+#define OHOS_ROSEN_EXTENSION_HOST_DATA_HANDLER_H
 
 #include "extension_data_handler.h"
 
@@ -21,5 +22,10 @@ namespace OHOS::Rosen::Extension {
 class HostDataHandler : public DataHandler {
 public:
     DataHandlerErr SendData(AAFwk::Want& data, AAFwk::Want& reply, const DataTransferConfig& config) override;
+
+private:
+    bool WriteInterfaceToken(MessageParcel& data) override;
 };
 }  // namespace OHOS::Rosen::Extension
+
+#endif  // OHOS_ROSEN_EXTENSION_HOST_DATA_HANDLER_H

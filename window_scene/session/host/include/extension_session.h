@@ -80,6 +80,8 @@ public:
     virtual ~ExtensionSession();
 
     std::shared_ptr<IDataHandler> GetExtensionDataHandler() const;
+    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& handler,
+        const std::shared_ptr<AppExecFwk::EventHandler>& exportHandler) override;
     WSError Connect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
         sptr<WindowSessionProperty> property, sptr<IRemoteObject> token,
@@ -119,8 +121,6 @@ public:
     void NotifyExtensionEventAsync(uint32_t notifyEvent) override;
     WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info);
     void NotifyDataConsumer(MessageParcel& data, MessageParcel& reply) override;
-    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler> &handler,
-                         const std::shared_ptr<AppExecFwk::EventHandler> &exportHandler) override;
 
 private:
     sptr<ExtensionSessionEventCallback> extSessionEventCallback_ = nullptr;

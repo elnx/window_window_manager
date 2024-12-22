@@ -46,8 +46,6 @@ public:
     DataHandler() = default;
     virtual ~DataHandler() = default;
 
-    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler);
-    void SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject);
     DataHandlerErr SendDataSync(SubSystemId subSystemId, uint32_t customId, AAFwk::Want& data,
         AAFwk::Want& reply) override;
     DataHandlerErr SendDataSync(SubSystemId subSystemId, uint32_t customId, AAFwk::Want& data) override;
@@ -55,12 +53,15 @@ public:
     DataHandlerErr RegisterDataConsumer(SubSystemId dataId, DataConsumeCallback&& callback) override;
     void UnregisterDataConsumer(SubSystemId dataId) override;
     void NotifyDataConsumer(MessageParcel& data, MessageParcel& reply);
+    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler);
+    void SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject);
 
 protected:
     DataHandlerErr NotifyDataConsumer(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply,
         const DataTransferConfig& config);
     virtual DataHandlerErr SendData(AAFwk::Want& data, AAFwk::Want& reply, const DataTransferConfig& config) = 0;
     DataHandlerErr PrepareData(MessageParcel& data, AAFwk::Want& toSend, const DataTransferConfig& config);
+    virtual bool WriteInterfaceToken(MessageParcel& data) = 0;
     DataHandlerErr ParseReply(MessageParcel& data, AAFwk::Want& reply, const DataTransferConfig& config);
     void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime);
 

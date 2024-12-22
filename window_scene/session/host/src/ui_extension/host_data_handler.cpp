@@ -51,4 +51,10 @@ DataHandlerErr HostDataHandler::SendData(AAFwk::Want& input, AAFwk::Want& reply,
 
     return ParseReply(replyParcel, reply, config);
 }
+
+bool HostDataHandler::WriteInterfaceToken(MessageParcel& data)
+{
+    return data.WriteInterfaceToken(ISessionStage::GetDescriptor());
+}
+
 }  // namespace OHOS::Rosen::Extension

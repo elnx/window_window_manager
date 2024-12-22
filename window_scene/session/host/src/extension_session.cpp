@@ -158,6 +158,15 @@ std::shared_ptr<IDataHandler> ExtensionSession::GetExtensionDataHandler() const
     return dataHandler_;
 }
 
+void ExtensionSession::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& handler,
+    const std::shared_ptr<AppExecFwk::EventHandler>& exportHandler)
+{
+    Session::SetEventHandler(handler, exportHandler);
+    if (dataHandler_) {
+        dataHandler_->SetEventHandler(handler);
+    }
+}
+
 WSError ExtensionSession::ConnectInner(
     const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
     const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
@@ -191,8 +200,9 @@ WSError ExtensionSession::ConnectInner(
             }
         }
 
-        if (session->dataHandler_) {
-            session->dataHandler_->SetRemoteProxyObject(sessionStage->AsObject());
+        auto &dataHandler_ = session->dataHandler_;
+        if (dataHandler_) {
+            dataHandler_->SetRemoteProxyObject(sessionStage->AsObject());
         }
 
         return session->Session::ConnectInner(
@@ -506,14 +516,5 @@ void ExtensionSession::NotifyDataConsumer(MessageParcel& data, MessageParcel& re
         return;
     }
     dataHandler_->NotifyDataConsumer(data, reply);
-}
-
-void ExtensionSession::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& handler,
-                                       const std::shared_ptr<AppExecFwk::EventHandler>& exportHandler)
-{
-    Session::SetEventHandler(handler, exportHandler);
-    if (dataHandler_) {
-        dataHandler_->SetEventHandler(handler);
-    }
 }
 } // namespace OHOS::Rosen

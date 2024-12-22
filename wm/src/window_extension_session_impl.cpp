@@ -29,7 +29,7 @@
 #include "singleton_container.h"
 #include "window_adapter.h"
 #include "input_transfer_station.h"
-#include "ui_extension/provider_data_hander.h"
+#include "ui_extension/provider_data_handler.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -94,6 +94,12 @@ WMError WindowExtensionSessionImpl::Create(const std::shared_ptr<AbilityRuntime:
     SetDefaultDisplayIdIfNeed();
     // Since here is init of this window, no other threads will rw it.
     hostSession_ = iSession;
+
+    if (dataHandler_) {
+        dataHandler_->SetEventHandler(handler_);
+        dataHandler_->SetRemoteProxyObject(iSession->AsObject());
+    }
+
     context_ = context;
     if (context_) {
         abilityToken_ = context_->GetToken();
@@ -122,10 +128,6 @@ WMError WindowExtensionSessionImpl::Create(const std::shared_ptr<AbilityRuntime:
     TLOGI(WmsLogTag::WMS_LIFE, "Created name:%{public}s %{public}d success.",
         property_->GetWindowName().c_str(), GetPersistentId());
     AddSetUIContentTimeoutCheck();
-    if (dataHandler_) {
-        dataHandler_->SetEventHandler(handler_);
-        dataHandler_->SetRemoteProxyObject(iSession->AsObject());
-    }
     return WMError::WM_OK;
 }
 
