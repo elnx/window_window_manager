@@ -1,0 +1,312 @@
+diff --git a/window_scene/common/include/extension_data_handler.h b/window_scene/common/include/extension_data_handler.h
+index 1d3584f66..c6c45c271 100644
+--- a/window_scene/common/include/extension_data_handler.h
++++ b/window_scene/common/include/extension_data_handler.h
+@@ -46,8 +46,6 @@ public:
+     DataHandler() = default;
+     virtual ~DataHandler() = default;
+ 
+-    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler);
+-    void SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject);
+     DataHandlerErr SendDataSync(SubSystemId subSystemId, uint32_t customId, AAFwk::Want& data,
+         AAFwk::Want& reply) override;
+     DataHandlerErr SendDataSync(SubSystemId subSystemId, uint32_t customId, AAFwk::Want& data) override;
+@@ -55,12 +53,15 @@ public:
+     DataHandlerErr RegisterDataConsumer(SubSystemId dataId, DataConsumeCallback&& callback) override;
+     void UnregisterDataConsumer(SubSystemId dataId) override;
+     void NotifyDataConsumer(MessageParcel& data, MessageParcel& reply);
++    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler);
++    void SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject);
+ 
+ protected:
+     DataHandlerErr NotifyDataConsumer(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply,
+         const DataTransferConfig& config);
+     virtual DataHandlerErr SendData(AAFwk::Want& data, AAFwk::Want& reply, const DataTransferConfig& config) = 0;
+     DataHandlerErr PrepareData(MessageParcel& data, AAFwk::Want& toSend, const DataTransferConfig& config);
++    virtual bool WriteInterfaceToken(MessageParcel& data) = 0;
+     DataHandlerErr ParseReply(MessageParcel& data, AAFwk::Want& reply, const DataTransferConfig& config);
+     void PostAsyncTask(Task&& task, const std::string& name, int64_t delayTime);
+ 
+diff --git a/window_scene/common/src/extension_data_handler.cpp b/window_scene/common/src/extension_data_handler.cpp
+index 820f455f4..691fbb071 100644
+--- a/window_scene/common/src/extension_data_handler.cpp
++++ b/window_scene/common/src/extension_data_handler.cpp
+@@ -87,6 +87,11 @@ void DataHandler::UnregisterDataConsumer(SubSystemId subSystemId)
+ 
+ DataHandlerErr DataHandler::PrepareData(MessageParcel& data, AAFwk::Want& toSend, const DataTransferConfig& config)
+ {
++    if (!WriteInterfaceToken(data)) {
++        TLOGE(WmsLogTag::WMS_UIEXT, "failed, %{public}s", config.ToString().c_str());
++        return DataHandlerErr::WRITE_PARCEL_ERROR;
++    }
++
+     if (!data.WriteParcelable(&config)) {
+         TLOGE(WmsLogTag::WMS_UIEXT, "failed, %{public}s", config.ToString().c_str());
+         return DataHandlerErr::WRITE_PARCEL_ERROR;
+@@ -101,6 +106,10 @@ DataHandlerErr DataHandler::PrepareData(MessageParcel& data, AAFwk::Want& toSend
+ 
+ DataHandlerErr DataHandler::ParseReply(MessageParcel& replyParcel, AAFwk::Want& reply, const DataTransferConfig& config)
+ {
++    if (!config.needReply) {
++        return DataHandlerErr::OK;
++    }
++
+     uint32_t replayCode = 0;
+     if (!replyParcel.ReadUint32(replayCode)) {
+         TLOGE(WmsLogTag::WMS_UIEXT, "failed, %{public}s", config.ToString().c_str());
+@@ -150,6 +159,22 @@ void DataHandler::NotifyDataConsumer(MessageParcel& data, MessageParcel& replyPa
+     return;
+ }
+ 
++void DataHandler::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler)
++{
++    eventHandler_ = eventHandler;
++}
++
++void DataHandler::SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject)
++{
++    if (!remoteObject->IsProxyObject()) {
++        TLOGE(WmsLogTag::WMS_UIEXT, "failed, not proxy object");
++        return;
++    }
++
++    std::lock_guard lock(mutex_);
++    remoteProxy_ = remoteObject;
++}
++
+ DataHandlerErr DataHandler::SendDataSync(SubSystemId subSystemId, uint32_t customId, AAFwk::Want& data,
+                                          AAFwk::Want& reply)
+ {
+@@ -202,7 +227,7 @@ DataHandlerErr DataHandler::NotifyDataConsumer(AAFwk::Want&& data, std::optional
+     // sync mode
+     if (config.needSyncSend) {
+         auto ret = callback(config.subSystemId, config.customId, std::move(data), reply);
+-        TLOGI(WmsLogTag::WMS_UIEXT, "failed, subSystemId: %{public}hhu, customId: %{public}u, ret: %{public}d",
++        TLOGI(WmsLogTag::WMS_UIEXT, "subSystemId: %{public}hhu, customId: %{public}u, ret: %{public}d",
+               config.subSystemId, config.customId, ret);
+         return DataHandlerErr::OK;
+     }
+@@ -240,20 +265,4 @@ void DataHandler::PostAsyncTask(Task&& task, const std::string& name, int64_t de
+         TLOGE(WmsLogTag::WMS_UIEXT, "Post task failed, name: %{public}s", name.c_str());
+     }
+ }
+-
+-void DataHandler::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& eventHandler)
+-{
+-    eventHandler_ = eventHandler;
+-}
+-
+-void DataHandler::SetRemoteProxyObject(const sptr<IRemoteObject>& remoteObject)
+-{
+-    if (!remoteObject->IsProxyObject()) {
+-        TLOGE(WmsLogTag::WMS_UIEXT, "failed, not proxy object");
+-        return;
+-    }
+-
+-    std::lock_guard lock(mutex_);
+-    remoteProxy_ = remoteObject;
+-}
+ }  // namespace OHOS::Rosen::Extension
+\ No newline at end of file
+diff --git a/window_scene/session/container/src/zidl/session_stage_proxy.cpp b/window_scene/session/container/src/zidl/session_stage_proxy.cpp
+index 315d2266c..63bcb8ada 100644
+--- a/window_scene/session/container/src/zidl/session_stage_proxy.cpp
++++ b/window_scene/session/container/src/zidl/session_stage_proxy.cpp
+@@ -1336,11 +1336,6 @@ WSError SessionStageProxy::SendExtensionData(MessageParcel& data, MessageOption&
+         return WSError::WS_ERROR_NULLPTR;
+     }
+ 
+-    if (!data.WriteInterfaceToken(GetDescriptor())) {
+-        TLOGE(WmsLogTag::WMS_UIEXT, "WriteInterfaceToken failed");
+-        return WSError::WS_ERROR_IPC_FAILED;
+-    }
+-
+     auto ret = remote->SendRequest(static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_EXTENSION_DATA), data,
+                                    reply, option);
+     if (ret != ERR_NONE) {
+diff --git a/window_scene/session/host/include/extension_session.h b/window_scene/session/host/include/extension_session.h
+index b40e04aae..0eeba86c0 100644
+--- a/window_scene/session/host/include/extension_session.h
++++ b/window_scene/session/host/include/extension_session.h
+@@ -80,6 +80,8 @@ public:
+     virtual ~ExtensionSession();
+ 
+     std::shared_ptr<IDataHandler> GetExtensionDataHandler() const;
++    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& handler,
++        const std::shared_ptr<AppExecFwk::EventHandler>& exportHandler) override;
+     WSError Connect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
+         const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
+         sptr<WindowSessionProperty> property, sptr<IRemoteObject> token,
+@@ -119,8 +121,6 @@ public:
+     void NotifyExtensionEventAsync(uint32_t notifyEvent) override;
+     WSError NotifyDumpInfo(const std::vector<std::string>& params, std::vector<std::string>& info);
+     void NotifyDataConsumer(MessageParcel& data, MessageParcel& reply) override;
+-    void SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler> &handler,
+-                         const std::shared_ptr<AppExecFwk::EventHandler> &exportHandler) override;
+ 
+ private:
+     sptr<ExtensionSessionEventCallback> extSessionEventCallback_ = nullptr;
+diff --git a/window_scene/session/host/include/ui_extension/host_data_handler.h b/window_scene/session/host/include/ui_extension/host_data_handler.h
+index 27b4a5b42..c3ca224cd 100644
+--- a/window_scene/session/host/include/ui_extension/host_data_handler.h
++++ b/window_scene/session/host/include/ui_extension/host_data_handler.h
+@@ -13,7 +13,8 @@
+  * limitations under the License.
+  */
+ 
+-#pragma once
++#ifndef OHOS_ROSEN_EXTENSION_HOST_DATA_HANDLER_H
++#define OHOS_ROSEN_EXTENSION_HOST_DATA_HANDLER_H
+ 
+ #include "extension_data_handler.h"
+ 
+@@ -21,5 +22,10 @@ namespace OHOS::Rosen::Extension {
+ class HostDataHandler : public DataHandler {
+ public:
+     DataHandlerErr SendData(AAFwk::Want& data, AAFwk::Want& reply, const DataTransferConfig& config) override;
++
++private:
++    bool WriteInterfaceToken(MessageParcel& data) override;
+ };
+ }  // namespace OHOS::Rosen::Extension
++
++#endif  // OHOS_ROSEN_EXTENSION_HOST_DATA_HANDLER_H
+\ No newline at end of file
+diff --git a/window_scene/session/host/src/extension_session.cpp b/window_scene/session/host/src/extension_session.cpp
+index 61abe4245..8b963643b 100644
+--- a/window_scene/session/host/src/extension_session.cpp
++++ b/window_scene/session/host/src/extension_session.cpp
+@@ -158,6 +158,15 @@ std::shared_ptr<IDataHandler> ExtensionSession::GetExtensionDataHandler() const
+     return dataHandler_;
+ }
+ 
++void ExtensionSession::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& handler,
++    const std::shared_ptr<AppExecFwk::EventHandler>& exportHandler)
++{
++    Session::SetEventHandler(handler, exportHandler);
++    if (dataHandler_) {
++        dataHandler_->SetEventHandler(handler);
++    }
++}
++
+ WSError ExtensionSession::ConnectInner(
+     const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
+     const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
+@@ -191,8 +200,9 @@ WSError ExtensionSession::ConnectInner(
+             }
+         }
+ 
+-        if (session->dataHandler_) {
+-            session->dataHandler_->SetRemoteProxyObject(sessionStage->AsObject());
++        auto &dataHandler_ = session->dataHandler_;
++        if (dataHandler_) {
++            dataHandler_->SetRemoteProxyObject(sessionStage->AsObject());
+         }
+ 
+         return session->Session::ConnectInner(
+@@ -507,13 +517,4 @@ void ExtensionSession::NotifyDataConsumer(MessageParcel& data, MessageParcel& re
+     }
+     dataHandler_->NotifyDataConsumer(data, reply);
+ }
+-
+-void ExtensionSession::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& handler,
+-                                       const std::shared_ptr<AppExecFwk::EventHandler>& exportHandler)
+-{
+-    Session::SetEventHandler(handler, exportHandler);
+-    if (dataHandler_) {
+-        dataHandler_->SetEventHandler(handler);
+-    }
+-}
+ } // namespace OHOS::Rosen
+diff --git a/window_scene/session/host/src/ui_extension/host_data_handler.cpp b/window_scene/session/host/src/ui_extension/host_data_handler.cpp
+index a485da40e..8a484e6cf 100644
+--- a/window_scene/session/host/src/ui_extension/host_data_handler.cpp
++++ b/window_scene/session/host/src/ui_extension/host_data_handler.cpp
+@@ -51,4 +51,10 @@ DataHandlerErr HostDataHandler::SendData(AAFwk::Want& input, AAFwk::Want& reply,
+ 
+     return ParseReply(replyParcel, reply, config);
+ }
++
++bool HostDataHandler::WriteInterfaceToken(MessageParcel &data)
++{
++    return data.WriteInterfaceToken(ISessionStage::GetDescriptor());
++}
++
+ }  // namespace OHOS::Rosen::Extension
+diff --git a/window_scene/session/host/src/zidl/session_proxy.cpp b/window_scene/session/host/src/zidl/session_proxy.cpp
+index ae91e5132..486675979 100644
+--- a/window_scene/session/host/src/zidl/session_proxy.cpp
++++ b/window_scene/session/host/src/zidl/session_proxy.cpp
+@@ -2033,11 +2033,6 @@ void SessionProxy::NotifyExtensionEventAsync(uint32_t notifyEvent)
+ 
+ WSError SessionProxy::SendExtensionData(MessageParcel& data, MessageOption& option, MessageParcel& reply)
+ {
+-    if (!data.WriteInterfaceToken(GetDescriptor())) {
+-        TLOGE(WmsLogTag::WMS_UIEXT, "WriteInterfaceToken failed");
+-        return WSError::WS_ERROR_IPC_FAILED;
+-    }
+-
+     sptr<IRemoteObject> remote = Remote();
+     if (remote == nullptr) {
+         TLOGE(WmsLogTag::WMS_UIEXT, "remote is null");
+diff --git a/wm/src/ui_extension/provider_data_handler.cpp b/wm/src/ui_extension/provider_data_handler.cpp
+index 591edb5e9..b786cd68e 100644
+--- a/wm/src/ui_extension/provider_data_handler.cpp
++++ b/wm/src/ui_extension/provider_data_handler.cpp
+@@ -13,7 +13,7 @@
+  * limitations under the License.
+  */
+ 
+-#include "ui_extension/provider_data_hander.h"
++#include "ui_extension/provider_data_handler.h"
+ 
+ #include <message_parcel.h>
+ 
+@@ -53,4 +53,10 @@ DataHandlerErr ProviderDataHandler::SendData(AAFwk::Want& input, AAFwk::Want& re
+ 
+     return ParseReply(replyParcel, reply, config);
+ }
++
++bool ProviderDataHandler::WriteInterfaceToken(MessageParcel &data)
++{
++    return data.WriteInterfaceToken(ISession::GetDescriptor());
++}
++
+ }  // namespace OHOS::Rosen::Extension
+diff --git a/wm/src/window_extension_session_impl.cpp b/wm/src/window_extension_session_impl.cpp
+index f3892032d..0e90cbf29 100644
+--- a/wm/src/window_extension_session_impl.cpp
++++ b/wm/src/window_extension_session_impl.cpp
+@@ -29,7 +29,7 @@
+ #include "singleton_container.h"
+ #include "window_adapter.h"
+ #include "input_transfer_station.h"
+-#include "ui_extension/provider_data_hander.h"
++#include "ui_extension/provider_data_handler.h"
+ 
+ namespace OHOS {
+ namespace Rosen {
+@@ -94,6 +94,12 @@ WMError WindowExtensionSessionImpl::Create(const std::shared_ptr<AbilityRuntime:
+     SetDefaultDisplayIdIfNeed();
+     // Since here is init of this window, no other threads will rw it.
+     hostSession_ = iSession;
++
++    if (dataHandler_) {
++        dataHandler_->SetEventHandler(handler_);
++        dataHandler_->SetRemoteProxyObject(iSession->AsObject());
++    }
++
+     context_ = context;
+     if (context_) {
+         abilityToken_ = context_->GetToken();
+@@ -122,10 +128,6 @@ WMError WindowExtensionSessionImpl::Create(const std::shared_ptr<AbilityRuntime:
+     TLOGI(WmsLogTag::WMS_LIFE, "Created name:%{public}s %{public}d success.",
+         property_->GetWindowName().c_str(), GetPersistentId());
+     AddSetUIContentTimeoutCheck();
+-    if (dataHandler_) {
+-        dataHandler_->SetEventHandler(handler_);
+-        dataHandler_->SetRemoteProxyObject(iSession->AsObject());
+-    }
+     return WMError::WM_OK;
+ }
+ 
