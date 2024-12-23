@@ -324,7 +324,6 @@ ohos_static_library("utils_unittest_common") {
     "${window_base_path}/utils:libwmutil",
     "${window_base_path}/utils:libwmutil_base",
     "${window_base_path}/wm:libwm",
-    "//commonlibrary/c_utils/base:utils",
     "//foundation/graphic/graphic_2d/rosen/modules/2d_graphics:2d_graphics",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_base:librender_service_base",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_client:librender_service_client",
@@ -332,6 +331,7 @@ ohos_static_library("utils_unittest_common") {
     "//third_party/googletest:gtest_main",
   ]
 
+  public_external_deps = [ "c_utils:utils" ] 
   subsystem_name = "window"
   part_name = "window_manager"
 }
