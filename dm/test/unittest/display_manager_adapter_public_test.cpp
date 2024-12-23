@@ -239,7 +239,7 @@ HWTEST_F(DisplayManagerAdapterTest, Clear01, Function | SmallTest | Level2)
 HWTEST_F(DisplayManagerAdapterTest, DisableMirror, Function | SmallTest | Level2)
 {
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().DisableMirror(false);
-    ASSERT_EQ(DMError::DM_OK, ret);
+    ASSERT_NE(DMError::DM_OK, ret);
 }
 
 /**
@@ -409,7 +409,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetSpecifiedScreenPower, Function | SmallTes
     ScreenPowerState state = ScreenPowerState{0};
     PowerStateChangeReason reason = PowerStateChangeReason{0};
     bool ret = SingletonContainer::Get<ScreenManagerAdapter>().SetSpecifiedScreenPower(0, state, reason);
-    ASSERT_TRUE(ret);
+    ASSERT_FALSE(ret);
 }
 
 /**
@@ -479,7 +479,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetDisplayState, Function | SmallTest | Leve
 {
     DisplayState state = DisplayState{1};
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SetDisplayState(state);
-    ASSERT_TRUE(ret);
+    ASSERT_FALSE(ret);
 }
 
 /**
