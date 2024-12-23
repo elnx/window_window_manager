@@ -156,7 +156,7 @@ WSError SceneSession::Reconnect(const sptr<ISessionStage>& sessionStage, const s
             WLOGFE("session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        WSError ret = LOCK_GUARD_EXPR(SCENE_GUARD, 
+        WSError ret = LOCK_GUARD_EXPR(SCENE_GUARD,
             session->Session::Reconnect(sessionStage, eventChannel, surfaceNode, property, token, pid, uid));
         if (ret != WSError::WS_OK) {
             return ret;
