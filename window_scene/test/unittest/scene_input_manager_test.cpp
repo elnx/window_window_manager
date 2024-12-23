@@ -90,7 +90,7 @@ void WindowInfoListZeroTest(sptr<SceneSessionManager> ssm_)
 {
     const auto sceneSessionMap = ssm_->GetSceneSessionMap();
     for (auto sceneSession : sceneSessionMap) {
-        ssm_->DestroyDialogWithMainWindow(sceneSession.second);
+        LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession.second));
     }
     SceneInputManager::GetInstance().FlushDisplayInfoToMMI();
 
@@ -123,7 +123,7 @@ void MaxWindowInfoTest(sptr<SceneSessionManager> ssm_)
     SceneInputManager::GetInstance().FlushDisplayInfoToMMI();
 
     for (auto session : sessionList) {
-        ssm_->DestroyDialogWithMainWindow(session);
+        LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(session));
     }
     SceneInputManager::GetInstance().FlushDisplayInfoToMMI();
 }

@@ -1800,7 +1800,7 @@ HWTEST_F(WindowSessionTest2, GetAttachState001, Function | SmallTest | Level2)
 HWTEST_F(WindowSessionTest2, ResetSessionConnectState, Function | SmallTest | Level2)
 {
     ASSERT_NE(session_, nullptr);
-    session_->ResetSessionConnectState();
+    LOCK_GUARD_EXPR(SCENE_GUARD, session_->ResetSessionConnectState());
     ASSERT_EQ(session_->state_, SessionState::STATE_DISCONNECT);
     ASSERT_EQ(session_->GetCallingPid(), -1);
 }

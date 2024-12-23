@@ -885,28 +885,28 @@ HWTEST_F(SceneSessionLifecycleTest, ReconnectInner, Function | SmallTest | Level
     EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = nullptr;
-    WSError res = sceneSession->ReconnectInner(property);
+    WSError res = LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ReconnectInner(property));
     ASSERT_EQ(res, WSError::WS_ERROR_NULLPTR);
 
     property = sptr<WindowSessionProperty>::MakeSptr();
     property->windowState_ = WindowState::STATE_INITIAL;
-    res = sceneSession->ReconnectInner(property);
+    res = LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ReconnectInner(property));
     ASSERT_EQ(res, WSError::WS_ERROR_INVALID_PARAM);
 
     property->windowState_ = WindowState::STATE_CREATED;
-    res = sceneSession->ReconnectInner(property);
+    res = LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ReconnectInner(property));
     ASSERT_EQ(res, WSError::WS_OK);
 
     property->windowState_ = WindowState::STATE_SHOWN;
-    res = sceneSession->ReconnectInner(property);
+    res = LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ReconnectInner(property));
     ASSERT_EQ(res, WSError::WS_OK);
 
     property->windowState_ = WindowState::STATE_HIDDEN;
-    res = sceneSession->ReconnectInner(property);
+    res = LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ReconnectInner(property));
     ASSERT_EQ(res, WSError::WS_OK);
 
     property->windowState_ = WindowState::STATE_DESTROYED;
-    res = sceneSession->ReconnectInner(property);
+    res = LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->ReconnectInner(property));
     ASSERT_EQ(res, WSError::WS_ERROR_INVALID_PARAM);
 }
 

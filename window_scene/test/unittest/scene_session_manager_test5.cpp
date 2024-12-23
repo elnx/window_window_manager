@@ -1744,7 +1744,7 @@ HWTEST_F(SceneSessionManagerTest5, InitSceneSession02, Function | SmallTest | Le
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetSessionProperty(property);
 
-    ssm_->InitSceneSession(sceneSession, sessionInfo, nullptr);
+    LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->InitSceneSession(sceneSession, sessionInfo, nullptr));
     ASSERT_EQ(DISPLAY_ID_INVALID, sceneSession->GetSessionInfo().screenId_);
 }
 
