@@ -341,6 +341,14 @@ enum class WindowFlag : uint32_t {
 };
 
 /**
+ * @brief Enumerates system and app sub window avoid area options
+ */
+enum class AvoidAreaOption : uint32_t {
+    ENABLE_SYSTEM_WINDOW = 1,
+    ENABLE_APP_SUB_WINDOW = 1 << 1,
+};
+
+/**
  * @brief Flag of uiextension window.
  */
 union ExtensionWindowFlags {
@@ -604,6 +612,8 @@ constexpr int32_t DEFAULT_SCREEN_ID = 0;
 constexpr int32_t FULL_CIRCLE_DEGREE = 360;
 constexpr int32_t ONE_FOURTH_FULL_CIRCLE_DEGREE = 90;
 constexpr float UNDEFINED_DENSITY = -1.0f;
+constexpr float MINIMUM_CUSTOM_DENSITY = 0.5f;
+constexpr float MAXIMUM_CUSTOM_DENSITY = 4.0f;
 }
 
 inline int32_t GetUserIdByUid(int32_t uid)
@@ -805,9 +815,11 @@ enum class UIExtensionUsage : uint32_t {
  * @brief UIExtension info for event
  */
 struct ExtensionWindowEventInfo {
-    int32_t persistentId  = 0;
+    int32_t persistentId = 0;
     int32_t pid = -1;
-    Rect windowRect {0, 0, 0, 0};
+    Rect windowRect { 0, 0, 0, 0 }; // Calculated from global rect and UIExtension windowRect
+    Rect uiExtRect { 0, 0, 0, 0 };  // Transferred from arkUI
+    bool hasUpdatedRect = false;
 };
 
 /**
@@ -1283,8 +1295,8 @@ enum class CaseType {
 
 enum class MaximizePresentation {
     FOLLOW_APP_IMMERSIVE_SETTING = 0,  // follow app set immersiveStateEnable
-    EXIT_IMMERSIVE = 1,       // immersiveStateEnable will be set as false
-    ENTER_IMMERSIVE = 2,       // immersiveStateEnable will be set as true
+    EXIT_IMMERSIVE = 1,                // immersiveStateEnable will be set as false
+    ENTER_IMMERSIVE = 2,               // immersiveStateEnable will be set as true
     // immersiveStateEnable will be set as true, titleHoverShowEnabled and dockHoverShowEnabled will be set as false
     ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER = 3,
 };
@@ -1342,6 +1354,29 @@ struct SptrHash {
 };
 
 /**
+ * @struct WindowDensityInfo
+ *
+ * @brief Currently available density
+ */
+struct WindowDensityInfo {
+    float systemDensity = UNDEFINED_DENSITY;
+    float defaultDensity = UNDEFINED_DENSITY;
+    float customDensity = UNDEFINED_DENSITY;
+
+    std::string ToString() const
+    {
+        std::string str;
+        constexpr int BUFFER_SIZE = 64;
+        char buffer[BUFFER_SIZE] = { 0 };
+        if (snprintf_s(buffer, sizeof(buffer), sizeof(buffer) - 1,
+            "[%f, %f, %f]", systemDensity, defaultDensity, customDensity) > 0) {
+            str.append(buffer);
+        }
+        return str;
+    }
+};
+
+/**
  * @class KeyboardLayoutParams
  *
  * @brief Keyboard need adjust layout
@@ -1349,6 +1384,8 @@ struct SptrHash {
 class KeyboardLayoutParams : public Parcelable {
 public:
     WindowGravity gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
+    int32_t landscapeAvoidHeight_ = -1;
+    int32_t portraitAvoidHeight_ = -1;
     Rect LandscapeKeyboardRect_ { 0, 0, 0, 0 };
     Rect PortraitKeyboardRect_ { 0, 0, 0, 0 };
     Rect LandscapePanelRect_ { 0, 0, 0, 0 };
@@ -1356,7 +1393,10 @@ public:
 
     bool operator==(const KeyboardLayoutParams& params) const
     {
-        return (gravity_ == params.gravity_ && LandscapeKeyboardRect_ == params.LandscapeKeyboardRect_ &&
+        return (gravity_ == params.gravity_ &&
+            landscapeAvoidHeight_ == params.landscapeAvoidHeight_ &&
+            portraitAvoidHeight_ == params.portraitAvoidHeight_ &&
+            LandscapeKeyboardRect_ == params.LandscapeKeyboardRect_ &&
             PortraitKeyboardRect_ == params.PortraitKeyboardRect_ &&
             LandscapePanelRect_ == params.LandscapePanelRect_ &&
             PortraitPanelRect_ == params.PortraitPanelRect_);
@@ -1388,6 +1428,8 @@ public:
     virtual bool Marshalling(Parcel& parcel) const override
     {
         return (parcel.WriteUint32(static_cast<uint32_t>(gravity_)) &&
+            parcel.WriteInt32(landscapeAvoidHeight_) &&
+            parcel.WriteInt32(portraitAvoidHeight_) &&
             WriteParcel(parcel, LandscapeKeyboardRect_) &&
             WriteParcel(parcel, PortraitKeyboardRect_) &&
             WriteParcel(parcel, LandscapePanelRect_) &&
@@ -1401,6 +1443,8 @@ public:
             return nullptr;
         }
         params->gravity_ = static_cast<WindowGravity>(parcel.ReadUint32());
+        params->landscapeAvoidHeight_ = parcel.ReadInt32();
+        params->portraitAvoidHeight_ = parcel.ReadInt32();
         if (ReadParcel(parcel, params->LandscapeKeyboardRect_) &&
             ReadParcel(parcel, params->PortraitKeyboardRect_) &&
             ReadParcel(parcel, params->LandscapePanelRect_) &&
@@ -1409,6 +1453,29 @@ public:
         }
         delete params;
         return nullptr;
+    }
+};
+
+/**
+ * @struct KeyboardTouchHotAreas
+ *
+ * @brief keyboard need set hotArea
+ */
+struct KeyboardTouchHotAreas {
+public:
+    std::vector<Rect> landscapeKeyboardHotAreas_;
+    std::vector<Rect> portraitKeyboardHotAreas_;
+    std::vector<Rect> landscapePanelHotAreas_;
+    std::vector<Rect> portraitPanelHotAreas_;
+
+    bool isKeyboardEmpty() const
+    {
+        return (landscapeKeyboardHotAreas_.empty() || portraitKeyboardHotAreas_.empty());
+    }
+
+    bool isPanelEmpty() const
+    {
+        return (landscapePanelHotAreas_.empty() || portraitPanelHotAreas_.empty());
     }
 };
 }
