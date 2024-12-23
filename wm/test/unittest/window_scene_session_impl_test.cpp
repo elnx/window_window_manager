@@ -324,7 +324,7 @@ HWTEST_F(WindowSceneSessionImplTest, CreateAndConnectSpecificSession08, Function
     option->SetIsUIExtFirstSubWindow(false);
     option->SetIsUIExtAnySubWindow(true);
     option->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
-    windowSceneSession = sptr<windowSceneSession>::MakeSptr(option);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
     ASSERT_NE(nullptr, windowSceneSession);
     windowSceneSession->Create(abilityContext_, nullptr);

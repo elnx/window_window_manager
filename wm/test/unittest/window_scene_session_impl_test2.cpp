@@ -741,7 +741,7 @@ HWTEST_F(WindowSceneSessionImplTest2, FindParentSessionByParentId02, Function | 
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowTag(WindowTag::MAIN_WINDOW);
     option->SetWindowName("FindParentSessionByParentId02");
-    sptr<WindowSceneSessionImpl> parentSceneSession = sptr<WindowOption>::MakeSptr(parentSceneSession);
+    sptr<WindowSceneSessionImpl> parentSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_EQ(nullptr, parentSceneSession->FindParentSessionByParentId(-1));
 }
 
