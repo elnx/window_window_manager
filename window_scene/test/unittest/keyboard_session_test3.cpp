@@ -16,9 +16,6 @@
 #include "session/host/include/keyboard_session.h"
 #include <gtest/gtest.h>
 
-#include "interfaces/include/ws_common.h"
-#include "mock/mock_session_stage.h"
-#include "mock/mock_keyboard_session.h"
 #include "session/host/include/session.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/scene_session.h"
@@ -89,7 +86,6 @@ sptr<SceneSession> KeyboardSessionTest3::GetSceneSession(const std::string& abil
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCb, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCb);
-
     return sceneSession;
 }
 
@@ -101,8 +97,7 @@ namespace {
  */
 HWTEST_F(KeyboardSessionTest3, GetRSTransaction01, Function | SmallTest | Level1)
 {
-    auto keyboardSession = GetKeyboardSession("GetRSTransaction01",
-        "GetRSTransaction01");
+    auto keyboardSession = GetKeyboardSession("GetRSTransaction01", "GetRSTransaction01");
     ASSERT_NE(keyboardSession, nullptr);
 
     auto rsTransaction = keyboardSession->GetRSTransaction();
@@ -116,8 +111,7 @@ HWTEST_F(KeyboardSessionTest3, GetRSTransaction01, Function | SmallTest | Level1
  */
 HWTEST_F(KeyboardSessionTest3, GetSessionScreenName01, Function | SmallTest | Level1)
 {
-    auto keyboardSession = GetKeyboardSession("GetSessionScreenName01",
-        "GetSessionScreenName01");
+    auto keyboardSession = GetKeyboardSession("GetSessionScreenName01", "GetSessionScreenName01");
     ASSERT_NE(keyboardSession, nullptr);
     keyboardSession->property_ = nullptr;
     auto resultStr = keyboardSession->GetSessionScreenName();
@@ -184,8 +178,7 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid01, Function |
  */
 HWTEST_F(KeyboardSessionTest3, UpdateKeyboardAvoidArea01, Function | SmallTest | Level1)
 {
-    auto keyboardSession = GetKeyboardSession("UpdateKeyboardAvoidArea01",
-        "UpdateKeyboardAvoidArea01");
+    auto keyboardSession = GetKeyboardSession("UpdateKeyboardAvoidArea01", "UpdateKeyboardAvoidArea01");
     ASSERT_NE(keyboardSession, nullptr);
 
     // not foreground
@@ -239,8 +232,7 @@ HWTEST_F(KeyboardSessionTest3, UpdateKeyboardAvoidArea01, Function | SmallTest |
  */
 HWTEST_F(KeyboardSessionTest3, MoveAndResizeKeyboard01, Function | SmallTest | Level1)
 {
-    auto keyboardSession = GetKeyboardSession("MoveAndResizeKeyboard01",
-        "MoveAndResizeKeyboard01");
+    auto keyboardSession = GetKeyboardSession("MoveAndResizeKeyboard01", "MoveAndResizeKeyboard01");
     ASSERT_NE(keyboardSession, nullptr);
 
     KeyboardLayoutParams param;
@@ -265,8 +257,7 @@ HWTEST_F(KeyboardSessionTest3, MoveAndResizeKeyboard01, Function | SmallTest | L
  */
 HWTEST_F(KeyboardSessionTest3, OnCallingSessionUpdated01, Function | SmallTest | Level1)
 {
-    auto keyboardSession = GetKeyboardSession("OnCallingSessionUpdated01",
-        "OnCallingSessionUpdated01");
+    auto keyboardSession = GetKeyboardSession("OnCallingSessionUpdated01", "OnCallingSessionUpdated01");
     ASSERT_NE(keyboardSession, nullptr);
 
     // keyboardSession is not foreground
