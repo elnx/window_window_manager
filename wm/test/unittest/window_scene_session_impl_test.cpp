@@ -340,14 +340,14 @@ HWTEST_F(WindowSceneSessionImplTest, CreateAndConnectSpecificSession08, Function
     option->SetIsUIExtFirstSubWindow(false);
     option->SetIsUIExtAnySubWindow(true);
     option->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_IS_TOAST);
-    windowSceneSession = sptr<windowSceneSession>::MakeSptr(option);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSession);
     windowSceneSession->windowSessionMap_["mainWindow"] = {parentId, mainWindow};
     windowSceneSession->Create(abilityContext_, nullptr);
     ASSERT_EQ(windowSceneSession->property_->GetDisplayId(), mainWindow->property_->GetDisplayId());
     // window processing
     option->SetIsUIExtAnySubWindow(false);
-    windowSceneSession = sptr<windowSceneSession>::MakeSptr(option);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSession);
     windowSceneSession->windowSessionMap_["mainWindow"] = {parentId, mainWindow};
     windowSceneSession->Create(abilityContext_, nullptr);
