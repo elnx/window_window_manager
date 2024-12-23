@@ -6199,7 +6199,7 @@ NapiAsyncTask::ExecuteCallback JsWindow::GetEnableDragExecuteCallback(bool enabl
                 return;
             }
             *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(window->EnableDrag(enableDrag));
-            TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] set enable drag end",
+            TLOGNI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] set enable drag end",
                 window->GetWindowId(), window->GetWindowName().c_str());
         };
     return execute;
