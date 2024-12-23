@@ -110,6 +110,25 @@ HWTEST_F(SceneSessionTest4, HandleActionUpdateTouchHotArea, Function | SmallTest
 }
 
 /**
+ * @tc.name: HandleActionUpdateKeyboardTouchHotArea
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest4, HandleActionUpdateKeyboardTouchHotArea, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_ASPECT_RATIO;
+    sceneSession->HandleActionUpdateKeyboardTouchHotArea(property, action);
+    OHOS::Rosen::Session session(info);
+    session.property_ = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->HandleActionUpdateKeyboardTouchHotArea(property, action);
+}
+
+/**
  * @tc.name: HandleActionUpdateDecorEnable
  * @tc.desc: normal function
  * @tc.type: FUNC
@@ -1354,7 +1373,6 @@ HWTEST_F(SceneSessionTest4, HandleActionUpdateAvoidAreaOption, Function | SmallT
     info.bundleName_ = "HandleActionUpdateAvoidAreaOption";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<WindowSessionProperty> sessionProperty = session->GetSessionProperty();
-    ASSERT_NE(sessionProperty, nullptr);
 
     sessionProperty->SetAvoidAreaOption(1);
     sessionProperty->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
@@ -1384,17 +1402,14 @@ HWTEST_F(SceneSessionTest4, GetSystemAvoidArea, Function | SmallTest | Level2)
     info.bundleName_ = "GetSystemAvoidArea";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-
     sceneSession->isActive_ = true;
     SystemSessionConfig systemConfig;
     systemConfig.windowUIType_ = WindowUIType::PHONE_WINDOW;
     sceneSession->SetSystemConfig(systemConfig);
-    
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
     sceneSession->GetSessionProperty()->SetDisplayId(2024);
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(2024, screenSession));
-
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     property->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_NEED_AVOID));
@@ -1403,7 +1418,6 @@ HWTEST_F(SceneSessionTest4, GetSystemAvoidArea, Function | SmallTest | Level2)
     WSRect rect1({0, 0, 10, 10});
     AvoidArea avoidArea;
     sceneSession->GetSystemAvoidArea(rect1, avoidArea);
-    
     WSRect rect2({0, 0, 10, 10});
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionProperty(property);
@@ -1428,7 +1442,6 @@ HWTEST_F(SceneSessionTest4, CheckGetAvoidAreaAvailable, Function | SmallTest | L
     info.bundleName_ = "HandleActionUpdateAvoidAreaOption";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<WindowSessionProperty> property = session->GetSessionProperty();
-    ASSERT_NE(property, nullptr);
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     SystemSessionConfig systemConfig;
     systemConfig.windowUIType_ = WindowUIType::PHONE_WINDOW;

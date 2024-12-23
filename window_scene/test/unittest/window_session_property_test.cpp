@@ -495,6 +495,40 @@ HWTEST_F(WindowSessionPropertyTest, SetTouchHotAreas, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.name: SetKeyboardTouchHotAreas
+ * @tc.desc: SetKeyboardTouchHotAreas test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetKeyboardTouchHotAreas, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_NE(nullptr, property);
+    KeyboardTouchHotAreas hotAreas;
+    Rect rect { 4, 4, 4, 4 };
+    hotAreas.landscapeKeyboardHotAreas_.push_back(rect);
+    hotAreas.landscapePanelHotAreas_.push_back(rect);
+    hotAreas.portraitKeyboardHotAreas_.push_back(rect);
+    hotAreas.portraitPanelHotAreas_.push_back(rect);
+    property->SetPersistentId(0);
+    property->SetSessionPropertyChangeCallback(nullptr);
+    EXPECT_EQ(nullptr, property->touchHotAreasChangeCallback_);
+    property->SetKeyboardTouchHotAreas(hotAreas);
+
+    auto func = [](){};
+    property->SetPersistentId(1);
+    property->SetSessionPropertyChangeCallback(func);
+    property->SetKeyboardTouchHotAreas(hotAreas);
+    EXPECT_NE(nullptr, property->touchHotAreasChangeCallback_);
+
+    Rect rect1 { 5, 5, 5, 5 };
+    hotAreas.landscapeKeyboardHotAreas_.push_back(rect1);
+    hotAreas.landscapePanelHotAreas_.push_back(rect1);
+    hotAreas.portraitKeyboardHotAreas_.push_back(rect1);
+    hotAreas.portraitPanelHotAreas_.push_back(rect1);
+    property->SetKeyboardTouchHotAreas(hotAreas);
+}
+
+/**
  * @tc.name: UnmarshallingWindowLimits
  * @tc.desc: UnmarshallingWindowLimits test
  * @tc.type: FUNC
@@ -539,6 +573,28 @@ HWTEST_F(WindowSessionPropertyTest, UnmarshallingTouchHotAreas, Function | Small
     windowSessionProperty.SetTouchHotAreas(vRect);
     windowSessionProperty.MarshallingTouchHotAreas(parcel);
     windowSessionProperty.UnmarshallingTouchHotAreas(parcel, property);
+}
+
+/**
+ * @tc.name: UnmarshallingKeyboardTouchHotAreas
+ * @tc.desc: UnmarshallingKeyboardTouchHotAreas test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, UnmarshallingKeyboardTouchHotAreas, Function | SmallTest | Level2)
+{
+    Parcel parcel = Parcel();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+    KeyboardTouchHotAreas hotAreas;
+    Rect rect { 4, 4, 4, 4 };
+    hotAreas.landscapeKeyboardHotAreas_.push_back(rect);
+    hotAreas.landscapePanelHotAreas_.push_back(rect);
+    hotAreas.portraitKeyboardHotAreas_.push_back(rect);
+    hotAreas.portraitPanelHotAreas_.push_back(rect);
+    WindowSessionProperty windowSessionProperty;
+    windowSessionProperty.SetKeyboardTouchHotAreas(hotAreas);
+    windowSessionProperty.MarshallingKeyboardTouchHotAreas(parcel);
+    windowSessionProperty.UnmarshallingKeyboardTouchHotAreas(parcel, property);
 }
 
 /**
@@ -1189,6 +1245,29 @@ HWTEST_F(WindowSessionPropertyTest, MarshallingTouchHotAreas, Function | SmallTe
 }
 
 /**
+ * @tc.name: MarshallingKeyboardTouchHotAreas
+ * @tc.desc: MarshallingKeyboardTouchHotAreas test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, MarshallingKeyboardTouchHotAreas, Function | SmallTest | Level2)
+{
+    Parcel parcel = Parcel();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+    KeyboardTouchHotAreas hotAreas;
+    for (int i = 0; i < 55; i++) {
+        Rect rect { i, i, i, i };
+        hotAreas.landscapeKeyboardHotAreas_.push_back(rect);
+        hotAreas.landscapePanelHotAreas_.push_back(rect);
+        hotAreas.portraitKeyboardHotAreas_.push_back(rect);
+        hotAreas.portraitPanelHotAreas_.push_back(rect);
+    }
+    property->SetKeyboardTouchHotAreas(hotAreas);
+    bool result = property->MarshallingKeyboardTouchHotAreas(parcel);
+    ASSERT_EQ(result, false);
+}
+
+/**
  * @tc.name: UnmarshallingPiPTemplateInfo02
  * @tc.desc: UnmarshallingPiPTemplateInfo test
  * @tc.type: FUNC
@@ -1288,12 +1367,12 @@ HWTEST_F(WindowSessionPropertyTest, SetAndIsSystemKeyboard, Function | SmallTest
 HWTEST_F(WindowSessionPropertyTest, SetAvoidAreaOption, Function | SmallTest | Level2)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    uint32_t avoidAreaOptions = 0;
-    property->SetAvoidAreaOption(avoidAreaOptions);
-    ASSERT_EQ(avoidAreaOptions, property->GetAvoidAreaOption());
-    avoidAreaOptions = 2;
-    property->SetAvoidAreaOption(avoidAreaOptions);
-    ASSERT_EQ(avoidAreaOptions, property->GetAvoidAreaOption());
+    uint32_t avoidAreaOption = 0;
+    property->SetAvoidAreaOption(avoidAreaOption);
+    ASSERT_EQ(avoidAreaOption, property->GetAvoidAreaOption());
+    avoidAreaOption = 2;
+    property->SetAvoidAreaOption(avoidAreaOption);
+    ASSERT_EQ(avoidAreaOption, property->GetAvoidAreaOption());
 }
 
 /**
@@ -1304,8 +1383,8 @@ HWTEST_F(WindowSessionPropertyTest, SetAvoidAreaOption, Function | SmallTest | L
 HWTEST_F(WindowSessionPropertyTest, GetAvoidAreaOption, Function | SmallTest | Level2)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    uint32_t avoidAreaOptions = 2;
-    property->SetAvoidAreaOption(avoidAreaOptions);
+    uint32_t avoidAreaOption = 2;
+    property->SetAvoidAreaOption(avoidAreaOption);
     ASSERT_EQ(2, property->GetAvoidAreaOption());
 }
 } // namespace
