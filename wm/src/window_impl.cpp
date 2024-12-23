@@ -93,6 +93,7 @@ std::map<uint32_t, std::vector<sptr<IAvoidAreaChangedListener>>> WindowImpl::avo
 std::map<uint32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> WindowImpl::occupiedAreaChangeListeners_;
 std::map<uint32_t, sptr<IDialogDeathRecipientListener>> WindowImpl::dialogDeathRecipientListener_;
 std::recursive_mutex WindowImpl::globalMutex_;
+std::shared_mutex WindowImpl::windowMutex_;
 int g_constructorCnt = 0;
 int g_deConstructorCnt = 0;
 WindowImpl::WindowImpl(const sptr<WindowOption>& option)
@@ -187,6 +188,7 @@ WindowImpl::~WindowImpl()
 
 sptr<Window> WindowImpl::Find(const std::string& name)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     auto iter = windowMap_.find(name);
     if (iter == windowMap_.end()) {
         return nullptr;
@@ -201,6 +203,7 @@ const std::shared_ptr<AbilityRuntime::Context> WindowImpl::GetContext() const
 
 sptr<Window> WindowImpl::FindWindowById(uint32_t WinId)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     if (windowMap_.empty()) {
         WLOGFE("Please create mainWindow First!");
         return nullptr;
@@ -233,6 +236,7 @@ sptr<Window> WindowImpl::GetWindowWithId(uint32_t WinId)
 
 sptr<Window> WindowImpl::GetTopWindowWithContext(const std::shared_ptr<AbilityRuntime::Context>& context)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     if (windowMap_.empty()) {
         WLOGFE("Please create mainWindow First!");
         return nullptr;
@@ -271,6 +275,7 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
 
 void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     for (const auto& winPair : windowMap_) {
         auto window = winPair.second.second;
         window->UpdateConfiguration(configuration);
@@ -1098,6 +1103,7 @@ void WindowImpl::MapFloatingWindowToAppIfNeeded()
     }
 
     WLOGFI("In");
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     for (const auto& winPair : windowMap_) {
         auto win = winPair.second.second;
         if (win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
@@ -1116,7 +1122,7 @@ void WindowImpl::MapDialogWindowToAppIfNeeded()
     if (GetType() != WindowType::WINDOW_TYPE_DIALOG) {
         return;
     }
-
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     for (const auto& winPair : windowMap_) {
         auto win = winPair.second.second;
         if (win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
@@ -1208,6 +1214,7 @@ bool WindowImpl::IsAppMainOrSubOrFloatingWindow()
     }
 
     if (WindowHelper::IsAppFloatingWindow(GetType())) {
+        std::shared_lock<std::shared_mutex> lock(windowMutex_);
         for (const auto& winPair : windowMap_) {
             auto win = winPair.second.second;
             if (win != nullptr && win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
@@ -1254,6 +1261,7 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         return WMError::WM_ERROR_NULLPTR;
     }
     // check window name, same window names are forbidden
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     if (windowMap_.find(name_) != windowMap_.end()) {
         WLOGFE("WindowName(%{public}s) already exists.", name_.c_str());
         return WMError::WM_ERROR_REPEAT_OPERATION;
@@ -1370,6 +1378,7 @@ WMError WindowImpl::Create(uint32_t parentId, const std::shared_ptr<AbilityRunti
         surfaceNode_->SetWindowId(windowId);
     }
     sptr<Window> self(this);
+    std::unique_lock<std::shared_mutex> lock(windowMutex_);
     windowMap_.insert(std::make_pair(name_, std::pair<uint32_t, sptr<Window>>(windowId, self)));
     if (parentId != INVALID_WINDOW_ID) {
         subWindowMap_[property_->GetParentId()].push_back(window);
@@ -1566,6 +1575,7 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener)
     if (needRemoveWindowInputChannel_) {
         InputTransferStation::GetInstance().RemoveInputWindow(property_->GetWindowId());
     }
+    std::unique_lock<std::shared_mutex> lock(windowMutex_);
     windowMap_.erase(GetWindowName());
     if (needClearListener) {
         ClearListenersById(GetWindowId());
@@ -3430,6 +3440,7 @@ void WindowImpl::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Confi
 
 void WindowImpl::UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     for (const auto& winPair : windowMap_) {
         if (auto window = winPair.second.second) {
             window->UpdateConfigurationSync(configuration);
@@ -4165,7 +4176,7 @@ bool WindowImpl::CheckCameraFloatingWindowMultiCreated(WindowType type)
     if (type != WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
         return false;
     }
-
+    std::shared_lock<std::shared_mutex> lock(windowMutex_);
     for (auto& winPair : windowMap_) {
         if (winPair.second.second->GetType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
             return true;
