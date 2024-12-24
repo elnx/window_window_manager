@@ -1467,7 +1467,7 @@ HWTEST_F(SceneSessionManagerTest5, CreateAndConnectSpecificSession04, Function |
     ASSERT_NE(property, nullptr);
     CommonTestUtils::GuaranteeFloatWindowPermission("ws_scene_session_manager_test5");
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    res = ssm_->CreateAndConnectSpecificSession(sessionStage, eventChannel, node, property, id, session,
+    auto res = ssm_->CreateAndConnectSpecificSession(sessionStage, eventChannel, node, property, id, session,
         systemConfig, token);
     ASSERT_EQ(WSError::WS_OK, res);
 }
