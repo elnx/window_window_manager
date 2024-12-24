@@ -208,6 +208,19 @@ HWTEST_F(MockSessionManagerServiceTest, GetProcessSurfaceNodeIdByPersistentId, F
         pid, persistentIds, surfaceNodeIds);
     ASSERT_EQ(0, surfaceNodeIds.size());
 }
+
+/**
+ * @tc.name: SetSnapshotSkipByUserIdAndBundleNames
+ * @tc.desc: test SetSnapshotSkipByUserIdAndBundleNames
+ * @tc.type: FUNC
+ */
+HWTEST_F(MockSessionManagerServiceTest, SetSnapshotSkipByUserIdAndBundleNames, Function | SmallTest | Level2)
+{
+    WLOGI("SetSnapshotSkipByUserIdAndBundleNames");
+    std::vector<std::string> bundleNameList{"aaa", "bbb"};
+    auto ret = MockSessionManagerService::GetInstance().SetSnapshotSkipByUserIdAndBundleNames(0, bundleNameList);
+    ASSERT_EQ(ERR_NONE, ret);
+}
 }
 }
 }
