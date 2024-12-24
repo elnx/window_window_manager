@@ -238,12 +238,16 @@ sptr<Window> WindowImpl::GetTopWindowWithContext(const std::shared_ptr<AbilityRu
 {
     uint32_t mainWinId = INVALID_WINDOW_ID;
     {
-        std::shared_lock<std::shared_mutex> lock(windowMutex_);
-        if (windowMap_.empty()) {
-            WLOGFE("Please create mainWindow First!");
-            return nullptr;
+        std::map<std::string, std::pair<uint32_t, sptr<Window>>> windowMap;
+        {
+            std::shared_lock<std::shared_mutex> lock(windowMutex_);
+            if (windowMap_.empty()) {
+                WLOGFE("Please create mainWindow First!");
+                return nullptr;
+            }
+            windowMap = windowMap_;
         }
-        for (auto iter = windowMap_.begin(); iter != windowMap_.end(); iter++) {
+        for (auto iter = windowMap.begin(); iter != windowMap.end(); iter++) {
             auto win = iter->second.second;
             if (context.get() == win->GetContext().get() && WindowHelper::IsMainWindow(win->GetType())) {
                 mainWinId = win->GetWindowId();
@@ -1108,7 +1112,7 @@ void WindowImpl::MapFloatingWindowToAppIfNeeded()
     std::map<std::string, std::pair<uint32_t, sptr<Window>>> windowMap;
     {
         std::unique_lock<std::shared_mutex> lock(windowMutex_);
-        if (windowMap.empty()) {
+        if (windowMap_.empty()) {
             return;
         }
         windowMap = windowMap_;
@@ -1135,7 +1139,7 @@ void WindowImpl::MapDialogWindowToAppIfNeeded()
     std::map<std::string, std::pair<uint32_t, sptr<Window>>> windowMap;
     {
         std::unique_lock<std::shared_mutex> lock(windowMutex_);
-        if (windowMap.empty()) {
+        if (windowMap_.empty()) {
             return;
         }
         windowMap = windowMap_;
