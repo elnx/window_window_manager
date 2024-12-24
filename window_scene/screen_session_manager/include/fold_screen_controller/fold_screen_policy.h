@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #ifndef OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_POLICY_H
 #define OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_POLICY_H
 
@@ -65,7 +66,7 @@ public:
     sptr<FoldCreaseRegion> currentFoldCreaseRegion_ = nullptr;
     bool lockDisplayStatus_ = false;
     bool onBootAnimation_ = false;
-    /**
+    /*
      *    Avoid fold to expand process queues public interface
      */
     bool GetModeChangeRunningStatus();
@@ -74,7 +75,7 @@ public:
     FoldDisplayMode GetLastCacheDisplayMode();
     
 protected:
-    /**
+    /*
      *    Avoid fold to expand process queues private variable
      */
     std::atomic<int> pengdingTask_{FOLD_TO_EXPAND_TASK_NUM};

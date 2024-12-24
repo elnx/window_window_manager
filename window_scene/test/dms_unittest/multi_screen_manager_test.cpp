@@ -201,6 +201,63 @@ HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch06, Function | SmallTe
 }
 
 /**
+ * @tc.name: VirtualScreenMirrorSwitch
+ * @tc.desc: VirtualScreenMirrorSwitch func DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch07, Function | SmallTest | Level1)
+{
+    ScreenId mainScreenId = 1;
+    std::vector<ScreenId> ScreenIds = {2, 3};
+    ScreenId screenGroupId;
+    DMRect myRect = {0, 0, 400, 600};
+    MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(mainScreenId, ScreenIds, myRect,
+        screenGroupId);
+    EXPECT_EQ(screenGroupId, 0);
+}
+
+/**
+ * @tc.name: VirtualScreenMirrorSwitch
+ * @tc.desc: mainScreen is not nullptr and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch08, Function | SmallTest | Level1)
+{
+    ScreenId mainScreenId = 1002;
+    std::vector<ScreenId> ScreenIds = {2, 3};
+    ScreenId screenGroupId;
+    sptr<ScreenSession> session = new ScreenSession();
+    DMRect myRect = {0, 0, 400, 600};
+    ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
+    auto ret = MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(mainScreenId, ScreenIds,
+        myRect, screenGroupId);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: VirtualScreenMirrorSwitch
+ * @tc.desc: ret != DMError::DM_OK and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, VirtualScreenMirrorSwitch09, Function | SmallTest | Level1)
+{
+    ScreenId mainScreenId = 1002;
+    std::vector<ScreenId> ScreenIds = {2, 3};
+    ScreenId screenGroupId;
+    sptr<ScreenSession> session = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[mainScreenId] = session;
+    ScreenId rsId = 1002;
+    std::string name = "ok";
+    DMRect myRect = {0, 0, 400, 600};
+    ScreenCombination combination =  ScreenCombination::SCREEN_ALONE;
+    sptr<ScreenSessionGroup> sessiongroup = new ScreenSessionGroup(mainScreenId, rsId, name, combination);
+    ScreenSessionManager::GetInstance().smsScreenGroupMap_[mainScreenId] = sessiongroup;
+    auto ret = MultiScreenManager::GetInstance().VirtualScreenMirrorSwitch(mainScreenId, ScreenIds, myRect,
+        screenGroupId);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
  * @tc.name: PhysicalScreenMirrorSwitch
  * @tc.desc: PhysicalScreenMirrorSwitch func
  * @tc.type: FUNC
@@ -259,7 +316,6 @@ HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch04, Function | SmallT
     EXPECT_EQ(ret, DMError::DM_OK);
 }
 
-
 /**
  * @tc.name: PhysicalScreenMirrorSwitch05
  * @tc.desc: defaultSession != nullptr
@@ -276,6 +332,89 @@ HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch05, Function | SmallT
     DMError ret = MultiScreenManager::GetInstance().PhysicalScreenMirrorSwitch(screenIds, DMRect::NONE());
     EXPECT_EQ(ret, DMError::DM_OK);
 }
+
+/**
+ * @tc.name: PhysicalScreenMirrorSwitch06
+ * @tc.desc: and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch06, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> screenIds = {2, 3};
+    DMRect myRect = {0, 0, 400, 600};
+    DMError ret = MultiScreenManager::GetInstance().PhysicalScreenMirrorSwitch(screenIds, myRect);
+    EXPECT_NE(ret, DMError::DM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: PhysicalScreenMirrorSwitch07
+ * @tc.desc: defaultSession != nullptr and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch07, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> screenIds = {1002, 1003};
+    sptr<ScreenSession> session = new ScreenSession();
+    DMRect myRect = {0, 0, 400, 600};
+    ScreenSessionManager::GetInstance().screenSessionMap_[
+        ScreenSessionManager::GetInstance().defaultScreenId_] = session;
+    DMError ret = MultiScreenManager::GetInstance().PhysicalScreenMirrorSwitch(screenIds, myRect);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: PhysicalScreenMirrorSwitch08
+ * @tc.desc: defaultSession != nullptr and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch08, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> screenIds = {1002, 1003};
+    sptr<ScreenSession> session = new ScreenSession();
+    DMRect myRect = {0, 0, 400, 600};
+    ScreenSessionManager::GetInstance().screenSessionMap_[
+        ScreenSessionManager::GetInstance().defaultScreenId_] = session;
+    sptr<ScreenSession> session1 = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[1002] = session1;
+    DMError ret = MultiScreenManager::GetInstance().PhysicalScreenMirrorSwitch(screenIds, myRect);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: PhysicalScreenMirrorSwitch09
+ * @tc.desc: defaultSession != nullptr and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch09, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> screenIds = {101, 102};
+    sptr<ScreenSession> session = new ScreenSession();
+    DMRect myRect = {0, 0, 400, 600};
+    ScreenSessionManager::GetInstance().screenSessionMap_[
+        ScreenSessionManager::GetInstance().defaultScreenId_] = session;
+    DMError ret = MultiScreenManager::GetInstance().PhysicalScreenMirrorSwitch(screenIds, myRect);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+
+/**
+ * @tc.name: PhysicalScreenMirrorSwitch10
+ * @tc.desc: defaultSession != nullptr and DMRect not null
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, PhysicalScreenMirrorSwitch10, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> screenIds = {12, 13};
+    sptr<ScreenSession> session = new ScreenSession();
+    ScreenSessionManager::GetInstance().screenSessionMap_[
+        ScreenSessionManager::GetInstance().defaultScreenId_] = session;
+    sptr<ScreenSession> session1 = new ScreenSession();
+    DMRect myRect = {0, 0, 400, 600};
+    ScreenSessionManager::GetInstance().screenSessionMap_[12] = session1;
+    DMError ret = MultiScreenManager::GetInstance().PhysicalScreenMirrorSwitch(screenIds, myRect);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
 
 /**
  * @tc.name: PhysicalScreenUniqueSwitch
@@ -548,6 +687,7 @@ HWTEST_F(MultiScreenManagerTest, MirrorSwitch, Function | SmallTest | Level1)
     EXPECT_EQ(ret, DMError::DM_OK);
 }
 
+
 /**
  * @tc.name: MirrorSwitch01
  * @tc.desc: MirrorSwitch func
@@ -597,6 +737,20 @@ HWTEST_F(MultiScreenManagerTest, MirrorSwitch04, Function | SmallTest | Level1)
     std::vector<ScreenId> screenIds = {1003, 2};
     ScreenId screenGroupId = 0;
     DMError ret = MultiScreenManager::GetInstance().MirrorSwitch(1, screenIds, DMRect::NONE(), screenGroupId);
+    EXPECT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: MirrorSwitch
+ * @tc.desc: MirrorSwitch func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, MirrorSwitch05, Function | SmallTest | Level1)
+{
+    std::vector<ScreenId> screenIds = {};
+    ScreenId screenGroupId = 0;
+    DMRect myRect = {0, 0, 400, 600};
+    DMError ret = MultiScreenManager::GetInstance().MirrorSwitch(1, screenIds, myRect, screenGroupId);
     EXPECT_EQ(ret, DMError::DM_OK);
 }
 
@@ -905,7 +1059,6 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange02, Function | SmallTest | L
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
 }
 
-
 /**
  * @tc.name: DoFirstMirrorChange
  * @tc.desc: DoFirstMirrorChangeExtend
@@ -963,7 +1116,6 @@ HWTEST_F(MultiScreenManagerTest, DoFirstMirrorChange04, Function | SmallTest | L
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId);
     ScreenSessionManager::GetInstance().DestroyVirtualScreen(screenId1);
 }
-
 
 /**
  * @tc.name: DoFirstExtendChange
@@ -1863,6 +2015,262 @@ HWTEST_F(MultiScreenManagerTest, ExternalScreenDisconnectChange05, Function | Sm
             lock(ScreenSessionManager::GetInstance().screenSessionMapMutex_);
         ScreenSessionManager::GetInstance().screenSessionMap_.erase(internalId);
     }
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: A is located to the left of B
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching01, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 200, 0};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: B is located to the left of A
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching02, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 200, 0};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 0, 0};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: A is located to the upper of B
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching03, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 0, 100};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: B is located to the upper of A
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching04, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 0, 100};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 0, 0};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: B is located in the lower right corner of A
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching05, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 200, 100};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: A is located in the lower right corner of B
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching06, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 200, 100};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 0, 0};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: B has no contact with A
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching07, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 300, 0};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: AreScreensTouching
+ * @tc.desc: B has no contact with A
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenManagerTest, AreScreensTouching08, Function | SmallTest | Level1)
+{
+    ScreenProperty mainProperty = ScreenProperty();
+    RRect mainBounds;
+    mainBounds.rect_.width_ = 200;
+    mainBounds.rect_.height_ = 100;
+    mainProperty.SetBounds(mainBounds);
+    DisplayId mainScreenId = 0;
+    sptr<ScreenSession> mainScreenSession = new (std::nothrow) ScreenSession(mainScreenId, mainProperty, 0);
+    ASSERT_NE(mainScreenSession, nullptr);
+
+    ScreenProperty secondProperty = ScreenProperty();
+    RRect secondBounds;
+    secondBounds.rect_.width_ = 200;
+    secondBounds.rect_.height_ = 100;
+    secondProperty.SetBounds(secondBounds);
+    DisplayId secondScreenId = 1;
+    sptr<ScreenSession> secondScreenSession = new (std::nothrow) ScreenSession(secondScreenId, secondProperty, 0);
+    ASSERT_NE(secondScreenSession, nullptr);
+
+    MultiScreenPositionOptions mainScreenOptions = {mainScreenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {secondScreenId, 0, 200};
+    auto ret = MultiScreenManager::GetInstance().AreScreensTouching(mainScreenSession, secondScreenSession,
+        mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, false);
 }
 }
 } // namespace Rosen

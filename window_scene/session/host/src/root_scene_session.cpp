@@ -78,6 +78,7 @@ void RootSceneSession::GetKeyboardAvoidAreaForRoot(const WSRect& rect, AvoidArea
             WSRect keyboardRect;
             if (inputMethod && inputMethod->GetKeyboardPanelSession()) {
                 keyboardRect = inputMethod->GetKeyboardPanelSession()->GetSessionRect();
+                inputMethod->RecalculatePanelRectForAvoidArea(keyboardRect);
             }
             CalculateAvoidAreaRect(rect, keyboardRect, avoidArea);
             TLOGI(WmsLogTag::WMS_IMMS, "root scene %{public}s keyboard %{public}s area %{public}s",
@@ -140,7 +141,7 @@ void RootSceneSession::GetAINavigationBarAreaForRoot(const WSRect& rect, AvoidAr
           rect.ToString().c_str(), barArea.ToString().c_str(), avoidArea.ToString().c_str());
 }
 
-AvoidArea RootSceneSession::GetAvoidAreaByType(AvoidAreaType type)
+AvoidArea RootSceneSession::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect)
 {
     auto task = [weakThis = wptr(this), type]() -> AvoidArea {
         auto session = weakThis.promote();
@@ -150,25 +151,25 @@ AvoidArea RootSceneSession::GetAvoidAreaByType(AvoidAreaType type)
         }
 
         AvoidArea avoidArea;
-        WSRect rect = session->GetSessionRect();
+        WSRect sessionRect = session->GetSessionRect();
         switch (type) {
             case AvoidAreaType::TYPE_SYSTEM: {
-                session->GetSystemAvoidAreaForRoot(rect, avoidArea);
+                session->GetSystemAvoidAreaForRoot(sessionRect, avoidArea);
                 return avoidArea;
             }
             case AvoidAreaType::TYPE_CUTOUT: {
-                session->GetCutoutAvoidAreaForRoot(rect, avoidArea);
+                session->GetCutoutAvoidAreaForRoot(sessionRect, avoidArea);
                 return avoidArea;
             }
             case AvoidAreaType::TYPE_SYSTEM_GESTURE: {
                 return avoidArea;
             }
             case AvoidAreaType::TYPE_KEYBOARD: {
-                session->GetKeyboardAvoidAreaForRoot(rect, avoidArea);
+                session->GetKeyboardAvoidAreaForRoot(sessionRect, avoidArea);
                 return avoidArea;
             }
             case AvoidAreaType::TYPE_NAVIGATION_INDICATOR: {
-                session->GetAINavigationBarAreaForRoot(rect, avoidArea);
+                session->GetAINavigationBarAreaForRoot(sessionRect, avoidArea);
                 return avoidArea;
             }
             default: {
@@ -179,5 +180,26 @@ AvoidArea RootSceneSession::GetAvoidAreaByType(AvoidAreaType type)
         }
     };
     return PostSyncTask(task, __func__);
+}
+
+void RootSceneSession::SetRootSessionRect(const WSRect& rect)
+{
+    if (!rect.IsInvalid() && winRect_ != rect) {
+        winRect_ = rect;
+        TLOGI(WmsLogTag::WMS_IMMS, "root session update rect: %{public}s", winRect_.ToString().c_str());
+        if (specificCallback_ != nullptr && specificCallback_->onUpdateAvoidArea_) {
+            specificCallback_->onUpdateAvoidArea_(GetPersistentId());
+        }
+    }
+}
+
+WSError RootSceneSession::UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)
+{
+    if (specificCallback_ == nullptr || specificCallback_->onNotifyAvoidAreaChange_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "callback is nullptr");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    specificCallback_->onNotifyAvoidAreaChange_(avoidArea, type);
+    return WSError::WS_OK;
 }
 } // namespace OHOS::Rosen

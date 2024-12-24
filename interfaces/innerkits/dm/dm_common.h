@@ -36,7 +36,6 @@ const static std::string DEFAULT_SCREEN_NAME = "buildIn";
 constexpr int DOT_PER_INCH_MAXIMUM_VALUE = 1000;
 constexpr int DOT_PER_INCH_MINIMUM_VALUE = 80;
 constexpr uint32_t BASELINE_DENSITY = 160;
-constexpr float INCH_TO_MM = 25.4f;
 constexpr uint32_t HALF_SCREEN_PARAM = 2;
 }
 
@@ -90,6 +89,7 @@ enum class PowerStateChangeReason : uint32_t {
     STATE_CHANGE_REASON_AOD_SLIDING = 40,
     STATE_CHANGE_REASON_PEN = 41,
     STATE_CHANGE_REASON_SHUT_DOWN = 42,
+    STATE_CHANGE_REASON_SCREEN_CONNECT = 43,
     STATE_CHANGE_REASON_REMOTE = 100,
     STATE_CHANGE_REASON_UNKNOWN = 1000,
 };
@@ -104,6 +104,8 @@ enum class ScreenPowerState : uint32_t {
     POWER_OFF,
     POWER_BUTT,
     INVALID_STATE,
+    POWER_DOZE,
+    POWER_DOZE_SUSPEND,
 };
 
 enum class ScreenPropertyChangeType : uint32_t {
@@ -114,6 +116,14 @@ enum class ScreenPropertyChangeType : uint32_t {
     ROTATION_END,
     /* Only update screen rotation property info to DMS. */
     ROTATION_UPDATE_PROPERTY_ONLY,
+};
+
+/**
+ * @brief Enumerates screen shape.
+ */
+enum class ScreenShape : uint32_t {
+    RECTANGLE = 0,
+    ROUND = 1,
 };
 
 /**
@@ -138,6 +148,7 @@ enum class DisplayEvent : uint32_t {
     SCREEN_LOCK_SUSPEND,
     SCREEN_LOCK_OFF,
     SCREEN_LOCK_FINGERPRINT,
+    SCREEN_LOCK_DOZE_FINISH,
 };
 
 /**
@@ -211,8 +222,8 @@ enum class DisplayPowerEvent : uint32_t {
     DISPLAY_ON,
     DISPLAY_OFF,
     DESKTOP_READY,
-    DOZE,
-    DOZE_SUSPEND,
+    DISPLAY_DOZE,
+    DISPLAY_DOZE_SUSPEND,
     DISPLAY_OFF_CANCELED,
 };
 
@@ -362,6 +373,12 @@ enum class FoldStatus: uint32_t {
     EXPAND = 1,
     FOLDED = 2,
     HALF_FOLD = 3,
+    FOLD_STATE_EXPAND_WITH_SECOND_EXPAND = 11,
+    FOLD_STATE_EXPAND_WITH_SECOND_HALF_FOLDED = 21,
+    FOLD_STATE_FOLDED_WITH_SECOND_EXPAND = 12,
+    FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED = 22,
+    FOLD_STATE_HALF_FOLDED_WITH_SECOND_EXPAND = 13,
+    FOLD_STATE_HALF_FOLDED_WITH_SECOND_HALF_FOLDED = 23,
 };
 
 /**
@@ -397,6 +414,7 @@ enum class FoldDisplayMode: uint32_t {
     MAIN = 2,
     SUB = 3,
     COORDINATION = 4,
+    GLOBAL_FULL = 5,
 };
 
 enum class DisplayType : uint32_t {
@@ -443,6 +461,12 @@ struct ExpandOption {
     uint32_t startY_;
 };
 
+struct MultiScreenRecoverOption {
+    ScreenId screenId_;
+    uint32_t first_;
+    uint32_t second_;
+};
+
 struct MultiScreenPositionOptions {
     ScreenId screenId_;
     uint32_t startX_;
@@ -464,6 +488,15 @@ struct DisplayPhysicalResolution {
 struct ScrollableParam {
     std::string velocityScale_;
     std::string friction_;
+};
+
+/**
+ * @brief screen direction info
+ */
+struct ScreenDirectionInfo {
+    int32_t notifyRotation_;
+    int32_t screenRotation_;
+    int32_t rotation_;
 };
 
 /**

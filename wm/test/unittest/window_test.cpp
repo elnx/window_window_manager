@@ -105,9 +105,9 @@ HWTEST_F(WindowTest, Create03, Function | SmallTest | Level2)
 HWTEST_F(WindowTest, Create04, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = new WindowOption();
-    // Create app float window but only support sceneBoard
-    // Create app float window no need context and isession
-    option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    // Create app TRANSPARENT_VIEW window but only support sceneBoard
+    // Create app TRANSPARENT_VIEW window no need context and isession
+    option->SetWindowType(WindowType::WINDOW_TYPE_TRANSPARENT_VIEW);
     option->SetOnlySupportSceneBoard(true);
     auto window = Window::Create("WindowTest04", option);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
@@ -1577,30 +1577,30 @@ HWTEST_F(WindowTest, GetRequestedOrientation, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: SetRequestModeSupportInfo
+ * @tc.name: SetRequestWindowModeSupportType
  * @tc.desc: get
  * @tc.type: FUNC
  */
-HWTEST_F(WindowTest, SetRequestModeSupportInfo, Function | SmallTest | Level2)
+HWTEST_F(WindowTest, SetRequestWindowModeSupportType, Function | SmallTest | Level2)
 {
     sptr<Window> window = new Window();
     ASSERT_NE(nullptr, window);
-    uint32_t modeSupportInfo = 0;
-    window->SetRequestModeSupportInfo(modeSupportInfo);
-    ASSERT_EQ(static_cast<uint32_t>(Orientation::UNSPECIFIED), modeSupportInfo);
+    uint32_t windowModeSupportType = 0;
+    window->SetRequestWindowModeSupportType(windowModeSupportType);
+    ASSERT_EQ(static_cast<uint32_t>(Orientation::UNSPECIFIED), windowModeSupportType);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
 /**
- * @tc.name: GetRequestModeSupportInfo
+ * @tc.name: GetRequestWindowModeSupportType
  * @tc.desc: get
  * @tc.type: FUNC
  */
-HWTEST_F(WindowTest, GetRequestModeSupportInfo, Function | SmallTest | Level2)
+HWTEST_F(WindowTest, GetRequestWindowModeSupportType, Function | SmallTest | Level2)
 {
     sptr<Window> window = new Window();
     ASSERT_NE(nullptr, window);
-    uint32_t ret = window->GetRequestModeSupportInfo();
+    uint32_t ret = window->GetRequestWindowModeSupportType();
     ASSERT_EQ(true, ret == 0);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
@@ -2753,6 +2753,20 @@ HWTEST_F(WindowTest, SetTitleButtonVisible, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: SetWindowTitle
+ * @tc.desc: SetWindowTitle
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, SetWindowTitle, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    std::string title = "SetWindowTitle";
+    auto ret = window->SetWindowTitle(title);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
  * @tc.name: GetWindowStatus
  * @tc.desc: GetWindowStatus
  * @tc.type: FUNC
@@ -2829,6 +2843,34 @@ HWTEST_F(WindowTest, Marshalling, Function | SmallTest | Level2)
     Parcel parcel;
     auto ret = info->Marshalling(parcel);
     EXPECT_EQ(true, ret);
+}
+
+/**
+ * @tc.name: SetDecorButtonStyle
+ * @tc.desc: SetDecorButtonStyle
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, SetDecorButtonStyle, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    ASSERT_NE(nullptr, window);
+    DecorButtonStyle style;
+    WMError res = window->SetDecorButtonStyle(style);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, res);
+}
+
+/**
+ * @tc.name: GetDecorButtonStyle
+ * @tc.desc: GetDecorButtonStyle
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, GetDecorButtonStyle, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    ASSERT_NE(nullptr, window);
+    DecorButtonStyle style;
+    WMError res = window->GetDecorButtonStyle(style);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, res);
 }
 }
 } // namespace Rosen

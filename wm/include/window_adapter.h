@@ -45,7 +45,8 @@ public:
     virtual WMError RemoveWindow(uint32_t windowId, bool isFromInnerkits);
     virtual WMError DestroyWindow(uint32_t windowId);
     virtual WMError RequestFocus(uint32_t windowId);
-    virtual WMError GetAvoidAreaByType(uint32_t windowId, AvoidAreaType type, AvoidArea& avoidRect);
+    virtual WMError GetAvoidAreaByType(uint32_t windowId, AvoidAreaType type, AvoidArea& avoidRect,
+        const Rect& rect = {0, 0, 0, 0});
     virtual WMError GetTopWindowId(uint32_t mainWinId, uint32_t& topWinId);
     virtual WMError GetParentMainWindowId(int32_t windowId, int32_t& mainWindowId);
     virtual void NotifyServerReadyToMoveOrDrag(uint32_t windowId, sptr<WindowProperty>& windowProperty,
@@ -147,6 +148,10 @@ public:
 
     virtual WMError GetDisplayIdByWindowId(const std::vector<uint64_t>& windowIds,
         std::unordered_map<uint64_t, DisplayId>& windowDisplayIdMap);
+    virtual WMError SetGlobalDragResizeType(DragResizeType dragResizeType);
+    virtual WMError GetGlobalDragResizeType(DragResizeType& dragResizeType);
+    virtual WMError SetAppDragResizeType(const std::string& bundleName, DragResizeType dragResizeType);
+    virtual WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType);
 
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;

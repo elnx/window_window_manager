@@ -133,7 +133,7 @@ public:
     virtual uint32_t GetWindowId() const override;
     uint64_t GetDisplayId() const override;
     virtual uint32_t GetWindowFlags() const override;
-    uint32_t GetRequestModeSupportInfo() const override;
+    uint32_t GetRequestWindowModeSupportType() const override;
     bool IsMainHandlerAvailable() const override;
     inline NotifyNativeWinDestroyFunc GetNativeDestroyCallback()
     {
@@ -160,15 +160,18 @@ public:
     {
         state_ = state;
     }
-    virtual WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea) override;
+    virtual WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea,
+        const Rect& rect = {0, 0, 0, 0}) override;
 
     WMError Create(uint32_t parentId,
         const std::shared_ptr<AbilityRuntime::Context>& context = nullptr);
     virtual WMError Destroy() override;
     virtual WMError Show(uint32_t reason = 0, bool withAnimation = false, bool withFocus = true) override;
     virtual WMError Hide(uint32_t reason = 0, bool withAnimation = false, bool isFromInnerkits = true) override;
-    virtual WMError MoveTo(int32_t x, int32_t y, bool isMoveToGlobal = false) override;
-    virtual WMError Resize(uint32_t width, uint32_t height) override;
+    virtual WMError MoveTo(int32_t x, int32_t y, bool isMoveToGlobal = false,
+        MoveConfiguration moveConfiguration = {}) override;
+    virtual WMError Resize(uint32_t width, uint32_t height,
+        const RectAnimationConfig& rectAnimationConfig = {}) override;
     float GetVirtualPixelRatio() override;
     virtual WMError SetWindowGravity(WindowGravity gravity, uint32_t percent) override;
     virtual WMError SetKeepScreenOn(bool keepScreenOn) override;
@@ -219,8 +222,8 @@ public:
     virtual WMError RegisterWindowChangeListener(const sptr<IWindowChangeListener>& listener) override;
     virtual WMError UnregisterLifeCycleListener(const sptr<IWindowLifeCycle>& listener) override;
     virtual WMError UnregisterWindowChangeListener(const sptr<IWindowChangeListener>& listener) override;
-    virtual WMError RegisterAvoidAreaChangeListener(sptr<IAvoidAreaChangedListener>& listener) override;
-    virtual WMError UnregisterAvoidAreaChangeListener(sptr<IAvoidAreaChangedListener>& listener) override;
+    virtual WMError RegisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener) override;
+    virtual WMError UnregisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener) override;
     virtual WMError RegisterDragListener(const sptr<IWindowDragListener>& listener) override;
     virtual WMError UnregisterDragListener(const sptr<IWindowDragListener>& listener) override;
     virtual WMError RegisterDisplayMoveListener(sptr<IDisplayMoveListener>& listener) override;
@@ -240,13 +243,13 @@ public:
     virtual void RegisterDialogDeathRecipientListener(const sptr<IDialogDeathRecipientListener>& listener) override;
     virtual void UnregisterDialogDeathRecipientListener(const sptr<IDialogDeathRecipientListener>& listener) override;
     virtual void SetAceAbilityHandler(const sptr<IAceAbilityHandler>& handler) override;
-    virtual void SetRequestModeSupportInfo(uint32_t modeSupportInfo) override;
+    virtual void SetRequestWindowModeSupportType(uint32_t windowModeSupportType) override;
     void UpdateRect(const struct Rect& rect, bool decoStatus, WindowSizeChangeReason reason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
     void ScheduleUpdateRectTask(const Rect& rectToAce, const Rect& lastOriRect, WindowSizeChangeReason reason,
         const std::shared_ptr<RSTransaction>& rsTransaction, const sptr<class Display>& display);
     void UpdateMode(WindowMode mode);
-    void UpdateModeSupportInfo(uint32_t modeSupportInfo);
+    void UpdateWindowModeSupportType(uint32_t windowModeSupportType);
     virtual void ConsumeKeyEvent(std::shared_ptr<MMI::KeyEvent>& inputEvent) override;
     virtual void ConsumePointerEvent(const std::shared_ptr<MMI::PointerEvent>& inputEvent) override;
     virtual void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback) override;
@@ -324,10 +327,20 @@ public:
     WMError SetGestureBackEnabled(bool enable) override { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     WMError GetGestureBackEnabled(bool& enable) override { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
+    /*
+     * Window Property
+     */
+    static void UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration);
+    void UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
+
 private:
     template<typename T> WMError RegisterListener(std::vector<sptr<T>>& holder, const sptr<T>& listener);
     template<typename T> WMError UnregisterListener(std::vector<sptr<T>>& holder, const sptr<T>& listener);
     template<typename T> void ClearUselessListeners(std::map<uint32_t, T>& listeners, uint32_t winId)
+    {
+        listeners.erase(winId);
+    }
+    template<typename T> void ClearUselessListeners(std::unordered_map<uint32_t, T>& listeners, uint32_t winId)
     {
         listeners.erase(winId);
     }
@@ -407,8 +420,8 @@ private:
     bool CheckCameraFloatingWindowMultiCreated(WindowType type);
     void GetConfigurationFromAbilityInfo();
     void UpdateTitleButtonVisibility();
-    void SetModeSupportInfo(uint32_t modeSupportInfo);
-    uint32_t GetModeSupportInfo() const;
+    void SetWindowModeSupportType(uint32_t windowModeSupportType);
+    uint32_t GetWindowModeSupportType() const;
     WMError PreProcessShow(uint32_t reason, bool withAnimation);
     bool NeedToStopShowing();
     void CalculateStartRectExceptHotZone(float virtualPixelRatio);

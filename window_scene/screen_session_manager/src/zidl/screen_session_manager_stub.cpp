@@ -271,7 +271,11 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         }
         case DisplayManagerMessage::TRANS_ID_SCREEN_MAKE_MIRROR_WITH_REGION: {
             ScreenId mainScreenId = static_cast<ScreenId>(data.ReadUint64());
-            ScreenId mirrorScreenId = static_cast<ScreenId>(data.ReadUint64());
+            std::vector<ScreenId> mirrorScreenId;
+            if (!data.ReadUInt64Vector(&mirrorScreenId)) {
+                WLOGE("fail to receive mirror screen in stub. screen:%{public}" PRIu64"", mainScreenId);
+                break;
+            }
             int32_t posX = data.ReadInt32();
             int32_t posY = data.ReadInt32();
             uint32_t width = data.ReadUint32();
@@ -709,6 +713,13 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             }
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_DIRECTION_INFO: {
+            auto screenId = static_cast<ScreenId>(data.ReadUint64());
+            auto screenComponentRotation = data.ReadFloat();
+            auto rotation = data.ReadFloat();
+            UpdateScreenDirectionInfo(screenId, screenComponentRotation, rotation);
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_ROTATION_PROPERTY: {
             auto screenId = static_cast<ScreenId>(data.ReadUint64());
             RRect bounds;
@@ -889,6 +900,12 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         }
         case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT_WITH_OPTION: {
             ProcGetDisplaySnapshotWithOption(data, reply);
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SET_CAMERA_STATUS: {
+            int32_t cameraStatus = data.ReadInt32();
+            int32_t cameraPosition = data.ReadInt32();
+            SetCameraStatus(cameraStatus, cameraPosition);
             break;
         }
         default:

@@ -14,15 +14,26 @@
  */
 
 #include "screen_session_manager/include/screen_session_manager.h"
-#include "fold_screen_controller/super_fold_state_manager.h"
 #include "fold_screen_controller/super_fold_sensor_manager.h"
 #include "window_manager_hilog.h"
+#include "fold_screen_state_internel.h"
+#include "fold_screen_controller/super_fold_state_manager.h"
 
 namespace OHOS {
 
 namespace Rosen {
 
 WM_IMPLEMENT_SINGLE_INSTANCE(SuperFoldStateManager)
+
+namespace {
+const std::string g_FoldScreenRect = system::GetParameter("const.window.foldscreen.config_rect", "");
+const int32_t PARAM_NUMBER_MIN = 10;
+#ifdef TP_FEATURE_ENABLE
+const int32_t TP_TYPE = 12;
+const char* KEYBOARD_ON_CONFIG = "version:3+main";
+const char* KEYBOARD_OFF_CONFIG = "version:3+whole";
+#endif
+}
 
 void SuperFoldStateManager::DoAngleChangeFolded(SuperFoldStatusChangeEvents event)
 {
@@ -41,14 +52,60 @@ void SuperFoldStateManager::DoAngleChangeExpanded(SuperFoldStatusChangeEvents ev
 
 void SuperFoldStateManager::DoKeyboardOn(SuperFoldStatusChangeEvents event)
 {
+    sptr<ScreenSession> meScreenSession = ScreenSessionManager::GetInstance().
+        GetDefaultScreenSession();
+    if (meScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null!");
+        return;
+    }
+    auto screenProperty = meScreenSession->GetScreenProperty();
+    auto screenWidth = screenProperty.GetFakeBounds().rect_.GetWidth();
+    auto screenHeight = screenProperty.GetFakeBounds().rect_.GetHeight();
+
+    OHOS::Rect rectCur{
+        .x = 0,
+        .y = 0,
+        .w = static_cast<int>(screenWidth),
+        .h = static_cast<int>(screenHeight),
+    };
+    // SCREEN_ID_FULL = 0
+    auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
     ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(true);
-    TLOGI(WmsLogTag::DMS, "SuperFoldStateManager::DoKeyboardOn()");
+#ifdef TP_FEATURE_ENABLE
+    RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE,
+        KEYBOARD_ON_CONFIG, TpFeatureConfigType::AFT_TP_FEATURE);
+#endif
+    TLOGI(WmsLogTag::DMS, "rect [%{public}f , %{public}f], rs response is %{public}ld",
+        screenWidth, screenHeight, static_cast<long>(response));
 }
 
 void SuperFoldStateManager::DoKeyboardOff(SuperFoldStatusChangeEvents event)
 {
+    sptr<ScreenSession> meScreenSession = ScreenSessionManager::GetInstance().
+        GetDefaultScreenSession();
+    if (meScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null!");
+        return;
+    }
+    auto screenProperty = meScreenSession->GetScreenProperty();
+    auto screenWidth = screenProperty.GetBounds().rect_.GetWidth();
+    auto screenHeight = screenProperty.GetBounds().rect_.GetHeight();
+    
+    OHOS::Rect rectCur{
+        .x = 0,
+        .y = 0,
+        .w = static_cast<int>(screenWidth),
+        .h = static_cast<int>(screenHeight),
+    };
+    // SCREEN_ID_FULL = 0
+    auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
     ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(false);
-    TLOGI(WmsLogTag::DMS, "SuperFoldStateManager::DoKeyboardOff()");
+#ifdef TP_FEATURE_ENABLE
+    RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE,
+        KEYBOARD_OFF_CONFIG, TpFeatureConfigType::DEFAULT_TP_FEATURE);
+#endif
+    TLOGI(WmsLogTag::DMS, "rect [%{public}f , %{public}f], rs response is %{public}ld",
+        screenWidth, screenHeight, static_cast<long>(response));
 }
 
 void SuperFoldStateManager::DoFoldedToHalfFolded(SuperFoldStatusChangeEvents event)
@@ -56,12 +113,7 @@ void SuperFoldStateManager::DoFoldedToHalfFolded(SuperFoldStatusChangeEvents eve
     TLOGI(WmsLogTag::DMS, "SuperFoldStateManager::DoFoldedToHalfFolded()");
 }
 
-void SuperFoldStateManager::DoExpandedToKeyboard(SuperFoldStatusChangeEvents event)
-{
-    TLOGI(WmsLogTag::DMS, "SuperFoldStateManager::DoExpandedToKeyboard()");
-}
-
-SuperFoldStateManager::SuperFoldStateManager()
+void SuperFoldStateManager::InitSuperFoldStateManagerMap()
 {
     AddStateManagerMap(SuperFoldStatus::HALF_FOLDED,
         SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED,
@@ -88,15 +140,82 @@ SuperFoldStateManager::SuperFoldStateManager()
         SuperFoldStatus::KEYBOARD,
         &SuperFoldStateManager::DoKeyboardOn);
 
-    AddStateManagerMap(SuperFoldStatus::EXPANDED,
-        SuperFoldStatusChangeEvents::KEYBOARD_ON,
-        SuperFoldStatus::HALF_FOLDED,
-        &SuperFoldStateManager::DoExpandedToKeyboard);
-
     AddStateManagerMap(SuperFoldStatus::KEYBOARD,
         SuperFoldStatusChangeEvents::KEYBOARD_OFF,
         SuperFoldStatus::HALF_FOLDED,
         &SuperFoldStateManager::DoKeyboardOff);
+
+    // 开机状态自检
+    AddStateManagerMap(SuperFoldStatus::UNKNOWN,
+        SuperFoldStatusChangeEvents::KEYBOARD_ON,
+        SuperFoldStatus::KEYBOARD,
+        [&](SuperFoldStatusChangeEvents events) {});
+
+    AddStateManagerMap(SuperFoldStatus::UNKNOWN,
+        SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED,
+        SuperFoldStatus::HALF_FOLDED,
+        [&](SuperFoldStatusChangeEvents events) {});
+
+    AddStateManagerMap(SuperFoldStatus::UNKNOWN,
+        SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED,
+        SuperFoldStatus::EXPANDED,
+        [&](SuperFoldStatusChangeEvents events) {});
+
+    AddStateManagerMap(SuperFoldStatus::UNKNOWN,
+        SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED,
+        SuperFoldStatus::FOLDED,
+        [&](SuperFoldStatusChangeEvents events) {});
+}
+
+bool SuperFoldStateManager::isParamsValid(std::vector<std::string>& params)
+{
+    for (auto &param : params) {
+        if (param.size() == 0) {
+            return false;
+        }
+        for (int32_t i = 0; i < static_cast<int32_t>(param.size()); ++i) {
+            if (param.at(i) < '0' || param.at(i) > '9') {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+void SuperFoldStateManager::InitSuperFoldCreaseRegionParams()
+{
+    std::vector<std::string> foldRect = FoldScreenStateInternel::StringSplit(g_FoldScreenRect, ',');
+
+    if (foldRect.empty() || foldRect.size() <= PARAM_NUMBER_MIN) {
+        // ccm numbers of parameter > 10
+        TLOGE(WmsLogTag::DMS, "foldRect is invalid");
+        return;
+    }
+
+    if (!isParamsValid(foldRect)) {
+        TLOGE(WmsLogTag::DMS, "params is invalid");
+        return;
+    }
+
+    ScreenId screenIdFull = 0;
+    int32_t superFoldCreaseRegionPosX = 0;
+    int32_t superFoldCreaseRegionPosY = std::stoi(foldRect[10]); // ccm PosY
+    int32_t superFoldCreaseRegionPosWidth = std::stoi(foldRect[4]); // ccm PosWidth
+    int32_t superFoldCreaseRegionPosHeight = std::stoi(foldRect[9]); // ccm PosHeight
+
+    std::vector<DMRect> rect = {
+        {
+            superFoldCreaseRegionPosX, superFoldCreaseRegionPosY,
+            superFoldCreaseRegionPosWidth, superFoldCreaseRegionPosHeight
+        }
+    };
+    currentSuperFoldCreaseRegion_ = new FoldCreaseRegion(screenIdFull, rect);
+}
+
+SuperFoldStateManager::SuperFoldStateManager()
+{
+    InitSuperFoldStateManagerMap();
+    InitSuperFoldCreaseRegionParams();
 }
 
 SuperFoldStateManager::~SuperFoldStateManager() = default;
@@ -147,8 +266,8 @@ void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEve
 
     if (isTransfer && action) {
         action(event);
-        HandleDisplayNotify(event);
         TransferState(nextState);
+        HandleDisplayNotify(event);
         // notify
         auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
         if (screenSession == nullptr) {
@@ -170,6 +289,12 @@ SuperFoldStatus SuperFoldStateManager::GetCurrentStatus()
 void SuperFoldStateManager::SetCurrentStatus(SuperFoldStatus curState)
 {
     curState_.store(curState);
+}
+
+sptr<FoldCreaseRegion> SuperFoldStateManager::GetCurrentFoldCreaseRegion()
+{
+    TLOGI(WmsLogTag::DMS, "GetCurrentFoldCreaseRegion()");
+    return currentSuperFoldCreaseRegion_;
 }
 
 void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents changeEvent)

@@ -153,7 +153,7 @@ HWTEST_F(SceneSessionManagerTest11, GetMainWindowStatesByPid03, Function | Small
     int32_t callingPid = 1001;
     SessionInfo sessionInfo;
     int32_t persistentId = 1005;
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(sessionInfo, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->SetSessionState(sessionState);
     sceneSession->SetRSVisible(isVisible);
@@ -238,12 +238,12 @@ HWTEST_F(SceneSessionManagerTest11, UpdateOccupiedAreaIfNeed, Function | SmallTe
     info.bundleName_ = "test2";
     info.moduleName_ = "test3";
     info.persistentId_ = 1;
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ssm_->UpdateOccupiedAreaIfNeed(persistentId);
 
-    sptr<WindowSessionProperty> property = new (std::nothrow) WindowSessionProperty();
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     sceneSession->SetSessionProperty(property);
@@ -267,7 +267,7 @@ HWTEST_F(SceneSessionManagerTest11, GetAllSessionDumpDetailInfo, Function | Smal
     info1.abilityName_ = "GetAllSessionDumpDetailInfo1";
     info1.bundleName_ = "GetAllSessionDumpDetailInfo1";
     info1.persistentId_ = 1;
-    sptr<SceneSession> sceneSession1 = new (std::nothrow) SceneSession(info1, nullptr);
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
     ASSERT_NE(sceneSession1, nullptr);
     sceneSession1->UpdateNativeVisibility(true);
 
@@ -275,7 +275,7 @@ HWTEST_F(SceneSessionManagerTest11, GetAllSessionDumpDetailInfo, Function | Smal
     info2.abilityName_ = "GetAllSessionDumpDetailInfo2";
     info2.bundleName_ = "GetAllSessionDumpDetailInfo2";
     info2.persistentId_ = 2;
-    sptr<SceneSession> sceneSession2 = new (std::nothrow) SceneSession(info2, nullptr);
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
     ASSERT_NE(sceneSession2, nullptr);
     sceneSession2->UpdateNativeVisibility(false);
 
@@ -284,6 +284,123 @@ HWTEST_F(SceneSessionManagerTest11, GetAllSessionDumpDetailInfo, Function | Smal
     ssm_->sceneSessionMap_.insert({2, sceneSession2});
     std::string dumpInfo;
     ASSERT_EQ(ssm_->GetAllSessionDumpDetailInfo(dumpInfo), WSError::WS_OK);
+}
+
+/**
+ * @tc.name: GetAbilityInfo
+ * @tc.desc: SceneSesionManager test GetAbilityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, GetAbilityInfo, Function | SmallTest | Level1)
+{
+    ssm_->bundleMgr_ = nullptr;
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    int32_t userId = 100;
+    SCBAbilityInfo scbAbilityInfo;
+    WSError ret = ssm_->GetAbilityInfo(bundleName, moduleName, abilityName, userId, scbAbilityInfo);
+    ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: GetAbilityInfo02
+ * @tc.desc: SceneSesionManager test GetAbilityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, GetAbilityInfo02, Function | SmallTest | Level1)
+{
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetBundleInfoV9(_, _, _, _)).WillOnce(Return(1));
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    int32_t userId = 100;
+    SCBAbilityInfo scbAbilityInfo;
+    WSError ret = ssm_->GetAbilityInfo(bundleName, moduleName, abilityName, userId, scbAbilityInfo);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: GetAbilityInfo03
+ * @tc.desc: SceneSesionManager test GetAbilityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, GetAbilityInfo03, Function | SmallTest | Level1)
+{
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetBundleInfoV9(_, _, _, _)).WillOnce([](
+        const std::string& bundleName, int32_t flags, AppExecFwk::BundleInfo& bundleInfo, int32_t userId) {
+        bundleInfo.hapModuleInfos = {};
+        return 0;
+    });
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    int32_t userId = 100;
+    SCBAbilityInfo scbAbilityInfo;
+    WSError ret = ssm_->GetAbilityInfo(bundleName, moduleName, abilityName, userId, scbAbilityInfo);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: GetAbilityInfo04
+ * @tc.desc: SceneSesionManager test GetAbilityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, GetAbilityInfo04, Function | SmallTest | Level1)
+{
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetBundleInfoV9(_, _, _, _)).WillOnce([](
+        const std::string& bundleName, int32_t flags, AppExecFwk::BundleInfo& bundleInfo, int32_t userId) {
+        AppExecFwk::AbilityInfo abilityInfo;
+        abilityInfo.moduleName = "moduleName";
+        abilityInfo.name = "abilityName";
+        AppExecFwk::HapModuleInfo hapModuleInfo;
+        hapModuleInfo.abilityInfos = { abilityInfo };
+        bundleInfo.hapModuleInfos = { hapModuleInfo };
+        bundleInfo.applicationInfo.codePath = "testCodePath";
+        return 0;
+    });
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    int32_t userId = 100;
+    SCBAbilityInfo scbAbilityInfo;
+    WSError ret = ssm_->GetAbilityInfo(bundleName, moduleName, abilityName, userId, scbAbilityInfo);
+    ASSERT_EQ(ret, WSError::WS_OK);
+    ASSERT_EQ(scbAbilityInfo.codePath_, "testCodePath");
+}
+
+/**
+ * @tc.name: GetAbilityInfo05
+ * @tc.desc: SceneSesionManager test GetAbilityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, GetAbilityInfo05, Function | SmallTest | Level1)
+{
+    sptr<IBundleMgrMocker> bundleMgrMocker = sptr<IBundleMgrMocker>::MakeSptr();
+    EXPECT_CALL(*bundleMgrMocker, GetBundleInfoV9(_, _, _, _)).WillOnce([](
+        const std::string& bundleName, int32_t flags, AppExecFwk::BundleInfo& bundleInfo, int32_t userId) {
+        AppExecFwk::AbilityInfo abilityInfo;
+        abilityInfo.moduleName = "moduleName2";
+        abilityInfo.name = "abilityName2";
+        AppExecFwk::HapModuleInfo hapModuleInfo;
+        hapModuleInfo.abilityInfos = { abilityInfo };
+        bundleInfo.hapModuleInfos = { hapModuleInfo };
+        return 0;
+    });
+    ssm_->bundleMgr_ = bundleMgrMocker;
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    int32_t userId = 100;
+    SCBAbilityInfo scbAbilityInfo;
+    WSError ret = ssm_->GetAbilityInfo(bundleName, moduleName, abilityName, userId, scbAbilityInfo);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
 }
 }  // namespace
 }

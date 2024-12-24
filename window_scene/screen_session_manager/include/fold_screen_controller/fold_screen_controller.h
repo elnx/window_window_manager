@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #ifndef OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_CONTROLLER_H
 #define OHOS_ROSEN_WINDOW_SCENE_FOLD_SCREEN_CONTROLLER_H
 
@@ -29,6 +30,7 @@ enum class DisplayDeviceType :uint32_t {
     SINGLE_DISPLAY_DEVICE,
     DOUBLE_DISPLAY_DEVICE,
     SINGLE_DISPLAY_POCKET_DEVICE,
+    SECONDARY_DISPLAY_DEVICE,
 };
 
 class FoldScreenController : public RefBase {

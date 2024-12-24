@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "screen_manager.h"
 
 #include <map>
@@ -212,12 +213,12 @@ extern "C" __attribute__((destructor)) void ScreenManager::Impl::DlcloseTimeout(
 ScreenManager::ScreenManager()
 {
     pImpl_ = new Impl();
-    WLOGFD("Create screenmanager instance");
+    WLOGFD("Create instance");
 }
 
 ScreenManager::~ScreenManager()
 {
-    WLOGFI("Destroy screenmanager instance");
+    WLOGFI("Destroy instance");
 }
 
 ScreenManager::Impl::~Impl()
@@ -493,11 +494,14 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
     return ret;
 }
 
-DMError ScreenManager::MakeMirror(ScreenId mainScreenId, ScreenId mirrorScreenId, DMRect mainScreenRegion,
+DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId, DMRect mainScreenRegion,
     ScreenId& screenGroupId)
 {
-    WLOGFI("Make mirror with region for screen: %{public}" PRIu64",mirrorScreen: %{public}" PRIu64"",
-        mainScreenId, mirrorScreenId);
+    WLOGFI("Make mirror with region for screen: %{public}" PRIu64"", mainScreenId);
+    if (mirrorScreenId.size() > MAX_SCREEN_SIZE) {
+        WLOGFW("Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirror(mainScreenId, mirrorScreenId,
         mainScreenRegion, screenGroupId);
     if (screenGroupId == SCREEN_ID_INVALID) {

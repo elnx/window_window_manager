@@ -400,7 +400,6 @@ HWTEST_F(ScreenSessionManagerTest, WakeUpBegin10, Function | SmallTest | Level3)
     EXPECT_EQ(DMError::DM_OK, ssm_->UnregisterDisplayManagerAgent(displayManagerAgent, type));
 }
 
-
 /**
  * @tc.name: SuspendBegin
  * @tc.desc: SuspendBegin test
@@ -993,9 +992,6 @@ HWTEST_F(ScreenSessionManagerTest, VirtualScreen, Function | SmallTest | Level3)
     VirtualScreenOption virtualOption;
     virtualOption.name_ = "testVirtualOption";
     auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
-    if (screenId != VIRTUAL_SCREEN_ID) {
-        ASSERT_TRUE(screenId != VIRTUAL_SCREEN_ID);
-    }
 
     std::vector<ScreenId> mirrorScreenIds;
     ScreenId mainScreenId(DEFAULT_SCREEN_ID);
@@ -1004,16 +1000,15 @@ HWTEST_F(ScreenSessionManagerTest, VirtualScreen, Function | SmallTest | Level3)
     mirrorScreenIds.push_back(VIRTUAL_SCREEN_ID);
     ASSERT_NE(DMError::DM_OK, ssm_->MakeMirror(mainScreenId, mirrorScreenIds, screenGroupId));
 
-    auto result1 = ssm_->SetVirtualScreenSurface(VIRTUAL_SCREEN_ID, nullptr);
+    mirrorScreenIds.push_back(screenId);
+    ASSERT_EQ(DMError::DM_OK, ssm_->MakeMirror(mainScreenId, mirrorScreenIds, screenGroupId));
+
+    auto result1 = ssm_->SetVirtualScreenSurface(screenId, nullptr);
     ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, result1);
     sptr<IConsumerSurface> surface = OHOS::IConsumerSurface::Create();
-    auto result2 = ssm_->SetVirtualScreenSurface(VIRTUAL_SCREEN_ID, surface->GetProducer());
-    if (DMError::DM_ERROR_RENDER_SERVICE_FAILED == result2) {
-        ASSERT_EQ(DMError::DM_ERROR_RENDER_SERVICE_FAILED, result2);
-    }
-    if (DMError::DM_OK != result2) {
-        ASSERT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(VIRTUAL_SCREEN_ID));
-    }
+    auto result2 = ssm_->SetVirtualScreenSurface(screenId, surface->GetProducer());
+    ASSERT_EQ(DMError::DM_OK, result2);
+    ASSERT_EQ(DMError::DM_OK, ssm_->DestroyVirtualScreen(screenId));
 }
 
 /**
@@ -1058,7 +1053,6 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenSession, Function | SmallTest | Leve
     ASSERT_NE(ssm_->GetScreenSession(screenId), screenSession);
     ssm_->DestroyVirtualScreen(screenId);
 }
-
 
 /**
  * @tc.name: GetDefaultScreenSession
@@ -1236,8 +1230,12 @@ HWTEST_F(ScreenSessionManagerTest, NotifyDisplayEvent, Function | SmallTest | Le
     event = DisplayEvent::SCREEN_LOCK_FINGERPRINT;
     ssm_->NotifyDisplayEvent(event);
     ASSERT_EQ(ssm_->gotScreenlockFingerprint_, true);
-}
 
+    ssm_->gotScreenOffNotify_ = false;
+    event = DisplayEvent::SCREEN_LOCK_DOZE_FINISH;
+    ssm_->NotifyDisplayEvent(event);
+    ASSERT_EQ(ssm_->gotScreenOffNotify_, true);
+}
 
 /**
  * @tc.name: GetScreenInfoByDisplayId
@@ -1921,7 +1919,6 @@ HWTEST_F(ScreenSessionManagerTest, ConvertScreenIdToRsScreenId, Function | Small
     ssm_->screenIdManager_.DeleteScreenId(screenId);
     ASSERT_EQ(false, ssm_->ConvertScreenIdToRsScreenId(screenId, tmpRsScreenId));
 }
-
 
 /**
  * @tc.name: DisableMirror
@@ -2661,8 +2658,9 @@ HWTEST_F(ScreenSessionManagerTest, UpdateAvailableArea03, Function | SmallTest |
 HWTEST_F(ScreenSessionManagerTest, NotifyAvailableAreaChanged01, Function | SmallTest | Level3)
 {
     DMRect area = DMRect{};
+    DisplayId displayId = 0;
     ASSERT_NE(ssm_, nullptr);
-    ssm_->NotifyAvailableAreaChanged(area);
+    ssm_->NotifyAvailableAreaChanged(area, displayId);
 }
 
 /**
@@ -2783,7 +2781,7 @@ HWTEST_F(ScreenSessionManagerTest, GetCurrentScreenPhyBounds01, Function | Small
         ssm_->foldScreenController_ = new FoldScreenController(
             ssm_->displayInfoMutex_, ssm_->screenPowerTaskScheduler_);
     }
-    
+
     ASSERT_NE(ssm_->foldScreenController_, nullptr);
     ssm_->GetCurrentScreenPhyBounds(phyWidth, phyHeight, isReset, screenId);
     ASSERT_FALSE(isReset);
@@ -3010,7 +3008,7 @@ HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition01, Function | 
 
 /**
  * @tc.name: SetMultiScreenRelativePosition
- * @tc.desc: SetMultiScreenRelativePosition
+ * @tc.desc: B is located on the right side of A
  * @tc.type: FUNC
  */
 HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition02, Function | SmallTest | Level3)
@@ -3020,15 +3018,52 @@ HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition02, Function | 
     EXPECT_NE(displayManagerAgent, nullptr);
     VirtualScreenOption virtualOption;
     virtualOption.name_ = "createVirtualOption";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
     auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
 
     sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
     EXPECT_NE(displayManagerAgent1, nullptr);
     VirtualScreenOption virtualOption1;
     virtualOption1.name_ = "createVirtualOption";
+    virtualOption1.width_ = 200;
+    virtualOption1.height_ = 100;
     auto screenId1 = ssm_->CreateVirtualScreen(virtualOption1, displayManagerAgent1->AsObject());
 
-    MultiScreenPositionOptions mainScreenOptions = {screenId, 100, 100};
+    MultiScreenPositionOptions mainScreenOptions = {screenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {screenId1, 200, 50};
+    auto ret = ssm_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, DMError::DM_OK);
+
+    ssm_->DestroyVirtualScreen(screenId);
+    ssm_->DestroyVirtualScreen(screenId1);
+}
+
+/**
+ * @tc.name: SetMultiScreenRelativePosition
+ * @tc.desc: B is located below A
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition03, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent, nullptr);
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent1, nullptr);
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    virtualOption1.width_ = 200;
+    virtualOption1.height_ = 100;
+    auto screenId1 = ssm_->CreateVirtualScreen(virtualOption1, displayManagerAgent1->AsObject());
+
+    MultiScreenPositionOptions mainScreenOptions = {screenId, 0, 0};
     MultiScreenPositionOptions secondScreenOption = {screenId1, 100, 100};
     auto ret = ssm_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
     ASSERT_EQ(ret, DMError::DM_OK);
@@ -3039,10 +3074,76 @@ HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition02, Function | 
 
 /**
  * @tc.name: SetMultiScreenRelativePosition
+ * @tc.desc: INVALID_PARAM
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition04, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent, nullptr);
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent1, nullptr);
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    virtualOption1.width_ = 200;
+    virtualOption1.height_ = 100;
+    auto screenId1 = ssm_->CreateVirtualScreen(virtualOption1, displayManagerAgent1->AsObject());
+
+    MultiScreenPositionOptions mainScreenOptions = {screenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {screenId1, 100, 50};
+    auto ret = ssm_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, DMError::DM_ERROR_INVALID_PARAM);
+
+    ssm_->DestroyVirtualScreen(screenId);
+    ssm_->DestroyVirtualScreen(screenId1);
+}
+
+/**
+ * @tc.name: SetMultiScreenRelativePosition
+ * @tc.desc: INVALID_PARAM
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition05, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent, nullptr);
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    virtualOption.width_ = 200;
+    virtualOption.height_ = 100;
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+
+    sptr<IDisplayManagerAgent> displayManagerAgent1 = new(std::nothrow) DisplayManagerAgentDefault();
+    EXPECT_NE(displayManagerAgent1, nullptr);
+    VirtualScreenOption virtualOption1;
+    virtualOption1.name_ = "createVirtualOption";
+    virtualOption1.width_ = 200;
+    virtualOption1.height_ = 100;
+    auto screenId1 = ssm_->CreateVirtualScreen(virtualOption1, displayManagerAgent1->AsObject());
+
+    MultiScreenPositionOptions mainScreenOptions = {screenId, 0, 0};
+    MultiScreenPositionOptions secondScreenOption = {screenId1, 200, 100};
+    auto ret = ssm_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
+    ASSERT_EQ(ret, DMError::DM_ERROR_INVALID_PARAM);
+
+    ssm_->DestroyVirtualScreen(screenId);
+    ssm_->DestroyVirtualScreen(screenId1);
+}
+
+/**
+ * @tc.name: SetMultiScreenRelativePosition
  * @tc.desc: DisplayNode is null
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition03, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition06, Function | SmallTest | Level3)
 {
     ASSERT_NE(ssm_, nullptr);
     sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
@@ -3057,7 +3158,7 @@ HWTEST_F(ScreenSessionManagerTest, SetMultiScreenRelativePosition03, Function | 
     virtualOption1.name_ = "createVirtualOption";
     auto screenId1 = ssm_->CreateVirtualScreen(virtualOption1, displayManagerAgent1->AsObject());
 
-    MultiScreenPositionOptions mainScreenOptions = {screenId, 100, 100};
+    MultiScreenPositionOptions mainScreenOptions = {screenId, 0, 100};
     MultiScreenPositionOptions secondScreenOption = {screenId1, 100, 100};
 
     sptr<ScreenSession> secondScreenSession = ssm_->GetScreenSession(screenId1);
@@ -3109,6 +3210,7 @@ HWTEST_F(ScreenSessionManagerTest, OnTentModeChanged, Function | SmallTest | Lev
     ssm_->OnTentModeChanged(isTentMode);
     ASSERT_EQ(ssm_->GetTentMode(), false);
 }
+
 /**
  * @tc.name: GetScreenCapture
  * @tc.desc: GetScreenCapture
@@ -3153,6 +3255,248 @@ HWTEST_F(ScreenSessionManagerTest, GetPrimaryDisplayInfo, Function | SmallTest |
 {
     ASSERT_NE(ssm_, nullptr);
     ASSERT_NE(ssm_->GetPrimaryDisplayInfo(), nullptr);
+}
+
+/*
+ * @tc.name: TransferTypeToString
+ * @tc.desc: TransferTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferTypeToString1, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferTypeToString(ScreenType::REAL);
+    std::string expectType = "REAL";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: TransferTypeToString
+ * @tc.desc: TransferTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferTypeToString2, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferTypeToString(ScreenType::VIRTUAL);
+    std::string expectType = "VIRTUAL";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: TransferTypeToString
+ * @tc.desc: TransferTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferTypeToString3, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferTypeToString(ScreenType::UNDEFINED);
+    std::string expectType = "UNDEFINED";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: TransferPropertyChangeTypeToString
+ * @tc.desc: TransferPropertyChangeTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString1, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferPropertyChangeTypeToString(ScreenPropertyChangeType::UNSPECIFIED);
+    std::string expectType = "UNSPECIFIED";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: TransferPropertyChangeTypeToString
+ * @tc.desc: TransferPropertyChangeTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString2, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferPropertyChangeTypeToString(ScreenPropertyChangeType::ROTATION_BEGIN);
+    std::string expectType = "ROTATION_BEGIN";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: TransferPropertyChangeTypeToString
+ * @tc.desc: TransferPropertyChangeTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString3, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferPropertyChangeTypeToString(ScreenPropertyChangeType::ROTATION_END);
+    std::string expectType = "ROTATION_END";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: TransferPropertyChangeTypeToString
+ * @tc.desc: TransferPropertyChangeTypeToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, TransferPropertyChangeTypeToString4, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    std::string screenType = ssm->TransferPropertyChangeTypeToString(
+        ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY);
+    std::string expectType = "ROTATION_UPDATE_PROPERTY_ONLY";
+    ASSERT_EQ(screenType, expectType);
+}
+
+/**
+ * @tc.name: ConvertOffsetToCorrectRotation
+ * @tc.desc: ConvertOffsetToCorrectRotation
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, ConvertOffsetToCorrectRotation, Function | SmallTest | Level3)
+{
+    int32_t phyOffset = 90;
+    ASSERT_EQ(ssm_->ConvertOffsetToCorrectRotation(phyOffset), ScreenRotation::ROTATION_270);
+    phyOffset = 180;
+    ASSERT_EQ(ssm_->ConvertOffsetToCorrectRotation(phyOffset), ScreenRotation::ROTATION_180);
+    phyOffset = 270;
+    ASSERT_EQ(ssm_->ConvertOffsetToCorrectRotation(phyOffset), ScreenRotation::ROTATION_90);
+    phyOffset = 0;
+    ASSERT_EQ(ssm_->ConvertOffsetToCorrectRotation(phyOffset), ScreenRotation::ROTATION_0);
+}
+
+/**
+ * @tc.name: ConfigureScreenSnapshotParams
+ * @tc.desc: ConfigureScreenSnapshotParams
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, ConfigureScreenSnapshotParams, Function | SmallTest | Level3)
+{
+    ssm_->OnStart();
+    auto stringConfig = ScreenSceneConfig::GetStringConfig();
+    ASSERT_EQ(stringConfig.count("screenSnapshotBundleName"), 0);
+    ssm_->ConfigureScreenSnapshotParams();
+}
+
+/**
+ * @tc.name: RegisterRefreshRateChangeListener
+ * @tc.desc: RegisterRefreshRateChangeListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RegisterRefreshRateChangeListener, Function | SmallTest | Level3)
+{
+    ssm_->RegisterRefreshRateChangeListener();
+    std::string ret = ssm_->screenEventTracker_.recordInfos_.back().info;
+    ASSERT_NE(ret, "Dms RefreshRateChange register failed.");
+}
+
+/**
+ * @tc.name: FreeDisplayMirrorNodeInner
+ * @tc.desc: FreeDisplayMirrorNodeInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, FreeDisplayMirrorNodeInner, Function | SmallTest | Level3)
+{
+    sptr<ScreenSession> mirrorSession = nullptr;
+    ssm_->FreeDisplayMirrorNodeInner(mirrorSession);
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    auto screenId = ssm_->CreateVirtualScreen(virtualOption, displayManagerAgent->AsObject());
+    ASSERT_EQ(ssm_->GetScreenSession(screenId)->GetDisplayNode(), nullptr);
+}
+
+/**
+ * @tc.name: GetPowerStatus
+ * @tc.desc: GetPowerStatus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetPowerStatus01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenPowerStatus status;
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_ON, PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_ON_ADVANCED);
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_ON, PowerStateChangeReason::POWER_BUTTON, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_ON);
+}
+
+/**
+ * @tc.name: GetPowerStatus
+ * @tc.desc: GetPowerStatus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetPowerStatus02, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenPowerStatus status;
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_OFF,
+        PowerStateChangeReason::STATE_CHANGE_REASON_PRE_BRIGHT_AUTH_FAIL_SCREEN_OFF, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_OFF_ADVANCED);
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_OFF, PowerStateChangeReason::POWER_BUTTON, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_OFF);
+}
+
+/**
+ * @tc.name: GetPowerStatus
+ * @tc.desc: GetPowerStatus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetPowerStatus03, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenPowerStatus status;
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_SUSPEND, PowerStateChangeReason::POWER_BUTTON, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_SUSPEND);
+}
+
+/**
+ * @tc.name: GetPowerStatus
+ * @tc.desc: GetPowerStatus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetPowerStatus04, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenPowerStatus status;
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_DOZE, PowerStateChangeReason::POWER_BUTTON, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_DOZE);
+}
+
+/**
+ * @tc.name: GetPowerStatus
+ * @tc.desc: GetPowerStatus test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetPowerStatus05, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ScreenPowerStatus status;
+    ssm_->GetPowerStatus(ScreenPowerState::POWER_DOZE_SUSPEND, PowerStateChangeReason::POWER_BUTTON, status);
+    ASSERT_EQ(status, ScreenPowerStatus::POWER_STATUS_DOZE_SUSPEND);
+}
+
+/**
+ * @tc.name: SetGotScreenOffAndWakeUpBlock
+ * @tc.desc: SetGotScreenOffAndWakeUpBlock test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetGotScreenOffAndWakeUpBlock, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->SetGotScreenOffAndWakeUpBlock();
+    ASSERT_TRUE(ssm_->gotScreenOffNotify_);
+    ssm_->needScreenOffNotify_ = true;
+    ssm_->SetGotScreenOffAndWakeUpBlock();
+    ASSERT_FALSE(ssm_->needScreenOffNotify_);
 }
 }
 } // namespace Rosen

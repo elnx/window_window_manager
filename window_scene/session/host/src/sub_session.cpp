@@ -46,7 +46,7 @@ WSError SubSession::Show(sptr<WindowSessionProperty> property)
     if (!CheckPermissionWithPropertyAnimation(property)) {
         return WSError::WS_ERROR_NOT_SYSTEM_APP;
     }
-    auto task = [weakThis = wptr(this), property]() {
+    PostTask([weakThis = wptr(this), property]() {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_SUB, "session is null");
@@ -54,6 +54,12 @@ WSError SubSession::Show(sptr<WindowSessionProperty> property)
         }
         TLOGI(WmsLogTag::WMS_LIFE, "Show session, id: %{public}d", session->GetPersistentId());
 
+        auto parentSession = session->GetParentSession();
+        if (parentSession && session->shouldFollowParentWhenShow_) {
+            session->CheckAndMoveDisplayIdRecursively(parentSession->GetSessionProperty()->GetDisplayId());
+        } else {
+            TLOGNE(WmsLogTag::WMS_SUB, "session do no has parent, id: %{public}d", session->GetPersistentId());
+        }
         // use property from client
         auto sessionProperty = session->GetSessionProperty();
         if (property && property->GetAnimationFlag() == static_cast<uint32_t>(WindowAnimation::CUSTOM) &&
@@ -63,12 +69,39 @@ WSError SubSession::Show(sptr<WindowSessionProperty> property)
         }
         auto ret = session->SceneSession::Foreground(property);
         return ret;
-    };
-    PostTask(task, "Show");
+    }, "Show");
     return WSError::WS_OK;
 }
 
+void SubSession::NotifySessionRectChange(const WSRect& rect, SizeChangeReason reason, DisplayId displayId,
+    const RectAnimationConfig& rectAnimationConfig)
+{
+    if (reason == SizeChangeReason::DRAG_END) {
+        shouldFollowParentWhenShow_ = false;
+    }
+    SceneSession::NotifySessionRectChange(rect, reason, displayId, rectAnimationConfig);
+}
+
+void SubSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason,
+    const MoveConfiguration& moveConfiguration, const RectAnimationConfig& rectAnimationConfig)
+{
+    if (moveConfiguration.displayId != DISPLAY_ID_INVALID) {
+        shouldFollowParentWhenShow_ = false;
+    }
+    SceneSession::UpdateSessionRectInner(rect, reason, moveConfiguration, rectAnimationConfig);
+}
+
 WSError SubSession::Hide()
+{
+    return Hide(false);  // async mode
+}
+
+WSError SubSession::HideSync()
+{
+    return Hide(true);  // sync mode
+}
+
+WSError SubSession::Hide(bool needSyncHide)
 {
     if (!CheckPermissionWithPropertyAnimation(GetSessionProperty())) {
         return WSError::WS_ERROR_NOT_SYSTEM_APP;
@@ -95,7 +128,12 @@ WSError SubSession::Hide()
         ret = session->SceneSession::Background();
         return ret;
     };
-    PostTask(task, "Hide");
+
+    if (needSyncHide) {
+        return PostSyncTask(task, "HideSync");
+    }
+
+    PostTask(task, "HideAsync");
     return WSError::WS_OK;
 }
 
@@ -190,29 +228,21 @@ bool SubSession::IsTopmost() const
 
 bool SubSession::IsModal() const
 {
-    bool isModal = false;
-    auto property = GetSessionProperty();
-    if (property != nullptr) {
-        isModal = WindowHelper::IsModalSubWindow(property->GetWindowType(), property->GetWindowFlags());
-    }
-    return isModal;
+    return WindowHelper::IsModalSubWindow(GetSessionProperty()->GetWindowType(),
+                                          GetSessionProperty()->GetWindowFlags());
 }
 
 bool SubSession::IsApplicationModal() const
 {
-    bool isAppModal = false;
-    auto property = GetSessionProperty();
-    if (property != nullptr) {
-        isAppModal = WindowHelper::IsApplicationModalSubWindow(property->GetWindowType(), property->GetWindowFlags());
-    }
-    return isAppModal;
+    return WindowHelper::IsApplicationModalSubWindow(GetSessionProperty()->GetWindowType(),
+                                                     GetSessionProperty()->GetWindowFlags());
 }
 
 bool SubSession::IsVisibleForeground() const
 {
-    const auto& mainSession = GetMainSession();
-    if (mainSession && WindowHelper::IsMainWindow(mainSession->GetWindowType())) {
-        return mainSession->IsVisibleForeground() && Session::IsVisibleForeground();
+    const auto& mainOrFloatSession = GetMainOrFloatSession();
+    if (mainOrFloatSession) {
+        return mainOrFloatSession->IsVisibleForeground() && Session::IsVisibleForeground();
     }
     return Session::IsVisibleForeground();
 }

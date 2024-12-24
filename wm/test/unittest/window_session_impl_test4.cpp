@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
@@ -101,7 +102,6 @@ HWTEST_F(WindowSessionImplTest4, GetFocusable, Function | SmallTest | Level2)
     ASSERT_EQ(ret, true);
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: GetFocusabletest01 end";
 }
-
 
 /**
  * @tc.name: TransferAccessibilityEvent
@@ -478,6 +478,84 @@ HWTEST_F(WindowSessionImplTest4, GetDecorHeight, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: GetDecorButtonStyle
+ * @tc.desc: GetDecorButtonStyle and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, GetDecorButtonStyle, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: GetDecorButtonStyle start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetDecorButtonStyle");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_CREATED;
+
+    // check window type
+    DecorButtonStyle style;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    WMError res = window->GetDecorButtonStyle(style);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
+
+    // check default set
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    res = window->GetDecorButtonStyle(style);
+    ASSERT_EQ(style.buttonBackgroundSize, DEFAULT_BUTTON_BACKGROUND_SIZE);
+    ASSERT_EQ(style.closeButtonRightMargin, DEFAULT_CLOSE_BUTTON_RIGHT_MARGIN);
+    ASSERT_EQ(style.spacingBetweenButtons, DEFAULT_SPACING_BETWEEN_BUTTONS);
+    ASSERT_EQ(style.colorMode, DEFAULT_COLOR_MODE);
+    ASSERT_EQ(res, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: SetDecorButtonStyle
+ * @tc.desc: SetDecorButtonStyle and check the retCode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, SetDecorButtonStyle, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: SetDecorButtonStyle start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetDecorButtonStyle");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    // check window type
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->state_ = WindowState::STATE_CREATED;
+
+    // check window type
+    DecorButtonStyle style;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    WMError res = window->SetDecorButtonStyle(style);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
+
+    // check get value
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    style.buttonBackgroundSize = -1;
+    res = window->SetDecorButtonStyle(style);
+    ASSERT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
+
+    // check uiContent is null
+    style.buttonBackgroundSize = 24;
+    res = window->SetDecorButtonStyle(style);
+    ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
+
+    // check same style data
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    res = window->SetDecorButtonStyle(style);
+    ASSERT_EQ(res, WMError::WM_OK);
+    DecorButtonStyle styleRes;
+    res = window->GetDecorButtonStyle(styleRes);
+    ASSERT_EQ(styleRes.buttonBackgroundSize, style.buttonBackgroundSize);
+}
+
+/**
  * @tc.name: GetTitleButtonArea
  * @tc.desc: GetTitleButtonArea and check the retCode
  * @tc.type: FUNC
@@ -708,28 +786,6 @@ HWTEST_F(WindowSessionImplTest4, GetCallingWindowRect, Function | SmallTest | Le
     window->GetCallingWindowRect(rect);
 }
 
-
-/**
- * @tc.name: EnableDrag
- * @tc.desc: EnableDrag Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest4, EnableDrag, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = new (std::nothrow) WindowOption();
-    option->SetWindowName("EnableDrag");
-    sptr<WindowSessionImpl> windowSession = new (std::nothrow) WindowSessionImpl(option);
-    ASSERT_NE(nullptr, windowSession);
-    windowSession->property_->SetPersistentId(1);
-    windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = new (std::nothrow) SessionMocker(sessionInfo);
-    ASSERT_NE(nullptr, session);
-
-    windowSession->hostSession_ = session;
-    windowSession->EnableDrag(true);
-}
-
 /**
  * @tc.name: GetCallingWindowWindowStatus
  * @tc.desc: GetCallingWindowWindowStatus Test
@@ -903,7 +959,8 @@ HWTEST_F(WindowSessionImplTest4, SetTitleButtonVisible, Function | SmallTest | L
     bool &hideMinimizeButton = isMinimizeVisible;
     bool &hideSplitButton = isSplitVisible;
     bool &hideCloseButton = isCloseVisible;
-    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton,
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->GetTitleButtonVisible(hideMaximizeButton, hideMinimizeButton,
         hideSplitButton, hideCloseButton);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
 }
@@ -1213,8 +1270,8 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible01, Function | SmallTest |
     sptr<WindowSessionImpl> window = new (std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(window, nullptr);
     ASSERT_NE(window->property_, nullptr);
-    uint32_t modeSupportInfo = 1 | (1 << 1) | (1 << 2);
-    window->property_->SetModeSupportInfo(modeSupportInfo);
+    uint32_t windowModeSupportType = 1 | (1 << 1) | (1 << 2);
+    window->property_->SetWindowModeSupportType(windowModeSupportType);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     // show Maximize, Minimize, Split buttons.
     window->windowTitleVisibleFlags_ = { false, false, false, false };
@@ -1222,7 +1279,8 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible01, Function | SmallTest |
     bool hideMinimizeButton = false;
     bool hideSplitButton = false;
     bool hideCloseButton = false;
-    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton, hideSplitButton,
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->GetTitleButtonVisible(hideMaximizeButton, hideMinimizeButton, hideSplitButton,
         hideCloseButton);
     ASSERT_EQ(hideMaximizeButton, true);
     ASSERT_EQ(hideMinimizeButton, true);
@@ -1282,8 +1340,8 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible02, Function | SmallTest |
     ASSERT_NE(window, nullptr);
     ASSERT_NE(window->property_, nullptr);
     // only not support WINDOW_MODE_SUPPORT_SPLIT
-    uint32_t modeSupportInfo = 1 | (1 << 1);
-    window->property_->SetModeSupportInfo(modeSupportInfo);
+    uint32_t windowModeSupportType = 1 | (1 << 1);
+    window->property_->SetWindowModeSupportType(windowModeSupportType);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     // show Maximize, Minimize, Split buttons.
     window->windowTitleVisibleFlags_ = { true, true, true, true };
@@ -1291,7 +1349,8 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible02, Function | SmallTest |
     bool hideMinimizeButton = false;
     bool hideSplitButton = false;
     bool hideCloseButton = false;
-    window->GetTitleButtonVisible(true, hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->GetTitleButtonVisible(hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
     ASSERT_EQ(hideMaximizeButton, false);
     ASSERT_EQ(hideMinimizeButton, false);
     ASSERT_EQ(hideSplitButton, false);
@@ -1314,8 +1373,8 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible03, Function | SmallTest |
     ASSERT_NE(window->property_, nullptr);
     ASSERT_EQ(1, window->GetDisplayId());
     // only not support WINDOW_MODE_SUPPORT_SPLIT
-    uint32_t modeSupportInfo = 1 | (1 << 1) | (1 << 2);
-    window->property_->SetModeSupportInfo(modeSupportInfo);
+    uint32_t windowModeSupportType = 1 | (1 << 1) | (1 << 2);
+    window->property_->SetWindowModeSupportType(windowModeSupportType);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     // show Maximize, Minimize, Split buttons.
     window->windowTitleVisibleFlags_ = { false, false, false, false };
@@ -1323,7 +1382,8 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible03, Function | SmallTest |
     bool hideMinimizeButton = true;
     bool hideSplitButton = true;
     bool hideCloseButton = true;
-    window->GetTitleButtonVisible(false, hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->GetTitleButtonVisible(hideMaximizeButton, hideMinimizeButton, hideSplitButton, hideCloseButton);
     ASSERT_EQ(hideMaximizeButton, true);
     ASSERT_EQ(hideMinimizeButton, true);
     ASSERT_EQ(hideSplitButton, true);
@@ -1471,7 +1531,6 @@ HWTEST_F(WindowSessionImplTest4, NotifyMainWindowClose01, Function | SmallTest |
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
-    ASSERT_NE(window->property_, nullptr);
     window->property_->SetPersistentId(1);
 
     bool terminateCloseProcess = false;
@@ -2173,6 +2232,209 @@ HWTEST_F(WindowSessionImplTest4, ClearListenersById_switchFreeMultiWindowListene
     sleep(1);
 
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: ClearListenersById_switchFreeMultiWindowListeners end";
+}
+
+/**
+ * @tc.name: FlushLayoutSize
+ * @tc.desc: FlushLayoutSize
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, FlushLayoutSize, Function | SmallTest | Level2)
+{
+#undef private
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: FlushLayoutSize start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("FlushLayoutSize");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    int32_t width = 1320;
+    int32_t height = 2710;
+    WSRect rect = { 0, 0, width, height };
+    window->FlushLayoutSize(width, height);
+
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    window->windowSizeChanged_ = true;
+    window->FlushLayoutSize(width, height);
+    ASSERT_EQ(window->windowSizeChanged_, false);
+
+    window->layoutRect_ = { 0, 0, 2710, 1320 };
+    window->FlushLayoutSize(width, height);
+    ASSERT_EQ(window->layoutRect_, rect);
+    
+    window->enableFrameLayoutFinishCb_ = true;
+    window->FlushLayoutSize(width, height);
+    ASSERT_EQ(window->enableFrameLayoutFinishCb_, false);
+
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: FlushLayoutSize end";
+}
+
+/**
+ * @tc.name: RegisterDisplayIdChangeListener01
+ * @tc.desc: RegisterDisplayIdChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, RegisterDisplayIdChangeListener01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("RegisterDisplayIdChangeListener01");
+
+    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    sptr<IDisplayIdChangeListener> listener = nullptr;
+    WMError ret = window->RegisterDisplayIdChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IDisplayIdChangeListener>::MakeSptr();
+    std::vector<sptr<IDisplayIdChangeListener>> holder;
+    window->displayIdChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->RegisterDisplayIdChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    holder = window->displayIdChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    ASSERT_NE(existsListener, holder.end());
+
+    ret = window->RegisterDisplayIdChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UnregisterDisplayIdChangeListener01
+ * @tc.desc: UnregisterDisplayIdChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, UnregisterDisplayIdChangeListener01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("UnregisterDisplayIdChangeListener01");
+
+    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+    sptr<IDisplayIdChangeListener> listener = nullptr;
+    WMError ret = window->UnregisterDisplayIdChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IDisplayIdChangeListener>::MakeSptr();
+    std::vector<sptr<IDisplayIdChangeListener>> holder;
+    window->displayIdChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->UnregisterDisplayIdChangeListener(listener);
+
+    ret = window->UnregisterDisplayIdChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
+    holder = window->displayIdChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    ASSERT_EQ(existsListener, holder.end());
+}
+
+/**
+ * @tc.name: NotifyDisplayIdChange01
+ * @tc.desc: NotifyDisplayIdChange01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyDisplayIdChange01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = new WindowOption();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("NotifyDisplayIdChange01");
+
+    sptr<WindowSessionImpl> window = new WindowSessionImpl(option);
+    ASSERT_NE(window, nullptr);
+
+    SessionInfo sessioninfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = new SessionMocker(sessioninfo);
+    ASSERT_NE(session, nullptr);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    DisplayId displayId = 12;
+    auto ret = window->NotifyDisplayIdChange(displayId);
+    ASSERT_EQ(WSError::WS_OK, ret);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+}
+
+/**
+ * @tc.name: RegisterSystemDensityChangeListener01
+ * @tc.desc: RegisterSystemDensityChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, RegisterSystemDensityChangeListener01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("RegisterSystemDensityChangeListener01");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    sptr<ISystemDensityChangeListener> listener = nullptr;
+    WMError ret = window->RegisterSystemDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<ISystemDensityChangeListener>::MakeSptr();
+    std::vector<sptr<ISystemDensityChangeListener>> holder;
+    window->systemDensityChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->RegisterSystemDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    holder = window->systemDensityChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    ASSERT_NE(existsListener, holder.end());
+
+    ret = window->RegisterSystemDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+    holder = window->systemDensityChangeListeners_[window->property_->GetPersistentId()];
+    ASSERT_EQ(holder.size(), 1);
+}
+
+/**
+ * @tc.name: UnregisterSystemDensityChangeListener01
+ * @tc.desc: UnregisterSystemDensityChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, UnregisterSystemDensityChangeListener01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("UnregisterSystemDensityChangeListener01");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    sptr<ISystemDensityChangeListener> listener = nullptr;
+    WMError ret = window->UnregisterSystemDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<ISystemDensityChangeListener>::MakeSptr();
+    std::vector<sptr<ISystemDensityChangeListener>> holder;
+    window->systemDensityChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->UnregisterSystemDensityChangeListener(listener);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
+    holder = window->systemDensityChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    ASSERT_EQ(existsListener, holder.end());
+}
+
+/**
+ * @tc.name: NotifySystemDensityChange01
+ * @tc.desc: NotifySystemDensityChange01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifySystemDensityChange01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    option->SetWindowName("NotifySystemDensityChange01");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+
+    SessionInfo sessioninfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessioninfo);
+    ASSERT_NE(session, nullptr);
+    ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+
+    float density = 1.5f;
+    auto ret = window->NotifySystemDensityChange(density);
+    ASSERT_EQ(WSError::WS_OK, ret);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
 }
 }
 } // namespace Rosen

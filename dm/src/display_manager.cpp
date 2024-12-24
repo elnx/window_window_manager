@@ -33,7 +33,8 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "Displa
 const static uint32_t MAX_RETRY_NUM = 6;
 const static uint32_t RETRY_WAIT_MS = 500;
 const static uint32_t MAX_DISPLAY_SIZE = 32;
-const static uint32_t MAX_INTERVAL_US = 25000;
+const static uint32_t SCB_GET_DISPLAY_INTERVAL_US = 5000;
+const static uint32_t APP_GET_DISPLAY_INTERVAL_US = 25000;
 std::atomic<bool> g_dmIsDestroyed = false;
 std::mutex snapBypickerMutex;
 }
@@ -86,6 +87,8 @@ public:
     DMError UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener);
     DMError RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener);
     DMError UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener);
+    DMError RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId);
+    DMError UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId);
     DMError RegisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener);
     DMError UnregisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener);
     sptr<Display> GetDisplayByScreenId(ScreenId screenId);
@@ -115,7 +118,7 @@ private:
     void NotifyCaptureStatusChanged(bool isCapture);
     void NotifyDisplayChangeInfoChanged(const sptr<DisplayChangeInfo>& info);
     void NotifyDisplayModeChanged(FoldDisplayMode displayMode);
-    void NotifyAvailableAreaChanged(DMRect rect);
+    void NotifyAvailableAreaChanged(DMRect rect, DisplayId displayId);
     void Clear();
     std::string GetDisplayInfoSrting(sptr<DisplayInfo> displayInfo);
 
@@ -136,6 +139,7 @@ private:
     std::set<sptr<IDisplayUpdateListener>> displayUpdateListeners_;
     std::set<sptr<IDisplayModeListener>> displayModeListeners_;
     std::set<sptr<IAvailableAreaListener>> availableAreaListeners_;
+    std::map<DisplayId, std::set<sptr<IAvailableAreaListener>>> availableAreaListenersMap_;
     class DisplayManagerListener;
     sptr<DisplayManagerListener> displayManagerListener_;
     class DisplayManagerAgent;
@@ -401,9 +405,9 @@ public:
     }
     ~DisplayManagerAvailableAreaAgent() = default;
 
-    virtual void NotifyAvailableAreaChanged(DMRect area) override
+    virtual void NotifyAvailableAreaChanged(DMRect area, DisplayId displayId) override
     {
-        pImpl_->NotifyAvailableAreaChanged(area);
+        pImpl_->NotifyAvailableAreaChanged(area, displayId);
     }
 private:
     sptr<Impl> pImpl_;
@@ -526,7 +530,7 @@ void DisplayManager::Impl::ClearDisplayModeCallback()
 
 void DisplayManager::Impl::Clear()
 {
-    WLOGFI("Clear displaymanager listener");
+    WLOGFI("Clear listener");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     DMError res = DMError::DM_OK;
     if (displayManagerListener_ != nullptr) {
@@ -560,13 +564,13 @@ DisplayManager::Impl::~Impl()
 
 DisplayManager::DisplayManager() : pImpl_(new Impl(mutex_))
 {
-    WLOGFD("Create displaymanager instance");
+    WLOGFD("Create instance");
     g_dmIsDestroyed = false;
 }
 
 DisplayManager::~DisplayManager()
 {
-    WLOGFI("Destroy displaymanager instance");
+    WLOGFI("Destroy instance");
     g_dmIsDestroyed = true;
 }
 
@@ -599,7 +603,7 @@ sptr<Display> DisplayManager::Impl::GetDefaultDisplaySync()
     static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
     auto currentTime = std::chrono::steady_clock::now();
     auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
-    if (defaultDisplayId_ != DISPLAY_ID_INVALID && interval < MAX_INTERVAL_US) {
+    if (defaultDisplayId_ != DISPLAY_ID_INVALID && interval < APP_GET_DISPLAY_INTERVAL_US) {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         auto iter = displayMap_.find(defaultDisplayId_);
         if (iter != displayMap_.end()) {
@@ -641,12 +645,15 @@ sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
     {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         auto lastRequestIter = displayUptateTimeMap_.find(displayId);
+        static uint32_t getDisplayIntervalUs_ = (std::string(program_invocation_name) != "com.ohos.sceneboard")
+             ? APP_GET_DISPLAY_INTERVAL_US : SCB_GET_DISPLAY_INTERVAL_US;
         if (displayId != DISPLAY_ID_INVALID && lastRequestIter != displayUptateTimeMap_.end()) {
             auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestIter->second)
                 .count();
-            if (interval < MAX_INTERVAL_US) {
+            if (interval < getDisplayIntervalUs_) {
                 auto iter = displayMap_.find(displayId);
                 if (iter != displayMap_.end()) {
+                    WLOGFW("update display from cache, Id: %{public}" PRIu64" ", displayId);
                     return displayMap_[displayId];
                 }
             }
@@ -877,9 +884,9 @@ void DisplayManager::ShowDisplayIdList(bool isShowLog)
         oss << iter.second << ",";
     }
     if (isShowLog) {
-        WLOGFD("%{public}s]", oss.str().c_str());
-    } else {
         WLOGFI("%{public}s]", oss.str().c_str());
+    } else {
+        WLOGFD("%{public}s]", oss.str().c_str());
     }
 }
 
@@ -1653,7 +1660,7 @@ void DisplayManager::Impl::NotifyScreenMagneticStateChanged(bool isMagneticState
     }
 }
 
-void DisplayManager::Impl::NotifyAvailableAreaChanged(DMRect rect)
+void DisplayManager::Impl::NotifyAvailableAreaChanged(DMRect rect, DisplayId displayId)
 {
     std::set<sptr<IAvailableAreaListener>> availableAreaListeners;
     {
@@ -1662,6 +1669,16 @@ void DisplayManager::Impl::NotifyAvailableAreaChanged(DMRect rect)
     }
     for (auto& listener : availableAreaListeners) {
         listener->OnAvailableAreaChanged(rect);
+    }
+    std::map<DisplayId, std::set<sptr<IAvailableAreaListener>>> availableAreaListenersMap;
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        availableAreaListenersMap = availableAreaListenersMap_;
+    }
+    if (availableAreaListenersMap_.find(displayId) != availableAreaListenersMap_.end()) {
+        for (auto& listener : availableAreaListenersMap[displayId]) {
+            listener->OnAvailableAreaChanged(rect);
+        }
     }
 }
 
@@ -1808,6 +1825,35 @@ DMError DisplayManager::Impl::RegisterAvailableAreaListener(sptr<IAvailableAreaL
     return ret;
 }
 
+DMError DisplayManager::RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId)
+{
+    if (listener == nullptr) {
+        WLOGFE("RegisterAvailableAreaListener listener is nullptr.");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return pImpl_->RegisterAvailableAreaListener(listener, displayId);
+}
+
+DMError DisplayManager::Impl::RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    DMError ret = DMError::DM_OK;
+    if (availableAreaListenerAgent_ == nullptr) {
+        availableAreaListenerAgent_ = new DisplayManagerAvailableAreaAgent(this);
+        ret = SingletonContainer::Get<DisplayManagerAdapter>().RegisterDisplayManagerAgent(
+            availableAreaListenerAgent_,
+            DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER);
+    }
+    if (ret != DMError::DM_OK) {
+        WLOGFW("RegisterAvailableAreaListener failed !");
+        availableAreaListenerAgent_ = nullptr;
+    } else {
+        WLOGD("IAvailableAreaListener register success");
+        availableAreaListenersMap_[displayId].insert(listener);
+    }
+    return ret;
+}
+
 DMError DisplayManager::UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener)
 {
     if (listener == nullptr) {
@@ -1827,7 +1873,46 @@ DMError DisplayManager::Impl::UnregisterAvailableAreaListener(sptr<IAvailableAre
     }
     availableAreaListeners_.erase(iter);
     DMError ret = DMError::DM_OK;
-    if (availableAreaListeners_.empty() && availableAreaListenerAgent_ != nullptr) {
+    if (availableAreaListeners_.empty() && availableAreaListenersMap_.empty() &&
+        availableAreaListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<DisplayManagerAdapter>().UnregisterDisplayManagerAgent(
+            availableAreaListenerAgent_,
+            DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER);
+        availableAreaListenerAgent_ = nullptr;
+    }
+    return ret;
+}
+
+DMError DisplayManager::UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId)
+{
+    if (listener == nullptr) {
+        WLOGFE("UnregisterPrivateWindowListener listener is nullptr.");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    return pImpl_->UnregisterAvailableAreaListener(listener, displayId);
+}
+
+DMError DisplayManager::Impl::UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener,
+    DisplayId displayId)
+{
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (availableAreaListenersMap_.find(displayId) == availableAreaListenersMap_.end()) {
+        WLOGFE("could not find this listener");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    auto iter = std::find(availableAreaListenersMap_[displayId].begin(), availableAreaListenersMap_[displayId].end(),
+        listener);
+    if (iter == availableAreaListenersMap_[displayId].end()) {
+        WLOGFE("could not find this listener");
+        return DMError::DM_ERROR_NULLPTR;
+    }
+    availableAreaListenersMap_[displayId].erase(iter);
+    if (availableAreaListenersMap_[displayId].empty()) {
+        availableAreaListenersMap_.erase(displayId);
+    }
+    DMError ret = DMError::DM_OK;
+    if (availableAreaListeners_.empty() && availableAreaListenersMap_.empty() &&
+        availableAreaListenerAgent_ != nullptr) {
         ret = SingletonContainer::Get<DisplayManagerAdapter>().UnregisterDisplayManagerAgent(
             availableAreaListenerAgent_,
             DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER);
@@ -2182,7 +2267,7 @@ sptr<Display> DisplayManager::Impl::GetPrimaryDisplaySync()
     static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
     auto currentTime = std::chrono::steady_clock::now();
     auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
-    if (primaryDisplayId_ != DISPLAY_ID_INVALID && interval < MAX_INTERVAL_US) {
+    if (primaryDisplayId_ != DISPLAY_ID_INVALID && interval < APP_GET_DISPLAY_INTERVAL_US) {
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         auto iter = displayMap_.find(primaryDisplayId_);
         if (iter != displayMap_.end()) {

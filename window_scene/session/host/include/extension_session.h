@@ -20,6 +20,7 @@
 #include "key_event.h"
 #include "want.h"
 
+#include "extension_data_handler.h"
 #include "session/host/include/session.h"
 
 namespace OHOS::Rosen {
@@ -59,6 +60,7 @@ using NotifyAsyncOnFunc = std::function<void()>;
 using NotifyGetAvoidAreaByTypeFunc = std::function<AvoidArea(AvoidAreaType type)>;
 using NotifyBindModalFunc = std::function<void()>;
 using NotifyExtensionEventFunc = std::function<void(uint32_t notifyEvent)>;
+using GetStatusBarHeightFunc = std::function<int32_t()>;
 
 class ExtensionSession : public Session {
 public:
@@ -71,11 +73,13 @@ public:
         NotifyGetAvoidAreaByTypeFunc notifyGetAvoidAreaByTypeFunc_;
         NotifyBindModalFunc notifyBindModalFunc_;
         NotifyExtensionEventFunc notifyExtensionEventFunc_;
+        GetStatusBarHeightFunc getStatusBarHeightFunc_;
     };
 
     explicit ExtensionSession(const SessionInfo& info);
     virtual ~ExtensionSession();
 
+    std::shared_ptr<IDataHandler> GetExtensionDataHandler() const;
     WSError Connect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
         sptr<WindowSessionProperty> property, sptr<IRemoteObject> token,
@@ -85,7 +89,8 @@ public:
         sptr<WindowSessionProperty> property, sptr<IRemoteObject> token, int32_t pid, int32_t uid,
         const std::string& identityToken = "") override;
 
-    AvoidArea GetAvoidAreaByType(AvoidAreaType type) override;
+    AvoidArea GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect = {0, 0, 0, 0}) override;
+    int32_t GetStatusBarHeight() override;
 
     WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
     WSError TransferAbilityResult(uint32_t resultCode, const AAFwk::Want& want) override;
@@ -119,6 +124,7 @@ private:
     bool isFirstTriggerBindModal_ = true;
     sptr<ChannelDeathRecipient> channelDeath_ = nullptr;
     sptr<WindowEventChannelListener> channelListener_ = nullptr;
+    std::shared_ptr<IDataHandler> dataHandler_;
 };
 } // namespace OHOS::Rosen
 

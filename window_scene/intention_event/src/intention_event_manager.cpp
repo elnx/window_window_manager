@@ -12,6 +12,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #include "intention_event_manager.h"
 
 #ifdef IMF_ENABLE
@@ -78,20 +79,16 @@ IntentionEventManager::InputEventListener::~InputEventListener()
 {
 }
 
-bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
-    std::shared_ptr<AppExecFwk::EventHandler> eventHandler)
+bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent)
 {
     if (uiContent == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "uiContent is null");
         return false;
     }
-    if (eventHandler == nullptr) {
-        TLOGE(WmsLogTag::WMS_EVENT, "eventHandler is null");
-        return false;
-    }
-    auto listener =
-        std::make_shared<IntentionEventManager::InputEventListener>(uiContent, eventHandler);
-    MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(listener, eventHandler);
+    auto listener = std::make_shared<IntentionEventManager::InputEventListener>(
+        uiContent, SceneSessionManager::GetInstance().GetTaskScheduler()->GetEventHandler());
+    MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(
+        listener, SceneSessionManager::GetInstance().GetTaskScheduler()->GetEventHandler());
     TLOGI(WmsLogTag::WMS_EVENT, "SetWindowInputEventConsumer success");
     if (IS_BETA) {
         // Xcollie's SetTimerCounter task is set with the params to record count and time of the input down event
@@ -123,20 +120,6 @@ bool IntentionEventManager::InputEventListener::CheckPointerEvent(
     return true;
 }
 
-void SetPointerId(std::shared_ptr<MMI::PointerEvent>& pointerEvent)
-{
-    auto dispatchTimes = pointerEvent->GetDispatchTimes();
-    if (dispatchTimes > 0) {
-        MMI::PointerEvent::PointerItem pointerItem;
-        auto pointerId = pointerEvent->GetPointerId();
-        if (pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-            pointerItem.SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
-            pointerEvent->UpdatePointerItem(pointerId, pointerItem);
-            pointerEvent->SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
-        }
-    }
-}
-
 void IntentionEventManager::InputEventListener::OnInputEvent(
     std::shared_ptr<MMI::PointerEvent> pointerEvent) const
 {
@@ -152,7 +135,16 @@ void IntentionEventManager::InputEventListener::OnInputEvent(
         pointerEvent->MarkProcessed();
         return;
     }
-    SetPointerId(pointerEvent);
+    auto dispatchTimes = pointerEvent->GetDispatchTimes();
+    if (dispatchTimes > 0) {
+        MMI::PointerEvent::PointerItem pointerItem;
+        auto pointerId = pointerEvent->GetPointerId();
+        if (pointerEvent->GetPointerItem(pointerId, pointerItem)) {
+            pointerItem.SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
+            pointerEvent->UpdatePointerItem(pointerId, pointerItem);
+            pointerEvent->SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
+        }
+    }
     if (action != MMI::PointerEvent::POINTER_ACTION_MOVE) {
         static uint32_t eventId = 0;
         TLOGI(WmsLogTag::WMS_INPUT_KEY_FLOW, "eid:%{public}d,InputId:%{public}d,wid:%{public}u"

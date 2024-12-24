@@ -50,8 +50,8 @@ public:
     /**
      * @brief Receive session event from application.
      *
-     * This function provides the ability for applications to move window.\n
-     * This interface will take effect after touch down event.\n
+     * This function provides the ability for applications to move window.
+     * This interface will take effect after touch down event.
      *
      * @param event Indicates the {@link SessionEvent}
      * @return Returns WSError::WS_OK if called success, otherwise failed.
@@ -67,6 +67,15 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError SyncSessionEvent(SessionEvent event) { return WSError::WS_OK; }
+
+    /**
+     * @brief Enables or disables system window dragging.
+     *
+     * This function provides the ability for system application to make system window dragable.
+     *
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     * @permission Make sure the caller has system permission.
+     */
     virtual WMError SetSystemWindowEnableDrag(bool enableDrag) { return WMError::WM_OK; }
 
     /**
@@ -93,10 +102,7 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError OnTitleAndDockHoverShowChange(bool isTitleHoverShown = true,
-        bool isDockHoverShown = true)
-    {
-        return WSError::WS_OK;
-    }
+        bool isDockHoverShown = true) { return WSError::WS_OK; }
 
     /**
      * @brief Callback for processing restore main window.
@@ -122,14 +128,13 @@ public:
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError UpdateSessionRect(
-        const WSRect &rect, SizeChangeReason reason, bool isGlobal = false, bool isFromMoveToGlobal = false)
-    {
-        return WSError::WS_OK;
-    }
+        const WSRect& rect, SizeChangeReason reason, bool isGlobal = false,
+        bool isFromMoveToGlobal = false, const MoveConfiguration& moveConfiguration = {},
+        const RectAnimationConfig& rectAnimationConfig = {}) { return WSError::WS_OK; }
     virtual WSError UpdateClientRect(const WSRect& rect) { return WSError::WS_OK; }
     virtual WMError GetGlobalScaledRect(Rect& globalScaledRect) { return WMError::WM_OK; }
     virtual WSError OnNeedAvoid(bool status) { return WSError::WS_OK; }
-    virtual AvoidArea GetAvoidAreaByType(AvoidAreaType type) { return {}; }
+    virtual AvoidArea GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect = {0, 0, 0, 0}) { return {}; }
     virtual WSError GetAllAvoidAreas(std::map<AvoidAreaType, AvoidArea>& avoidAreas) { return WSError::WS_OK; }
     virtual WSError RequestSessionBack(bool needMoveToBackground) { return WSError::WS_OK; }
     virtual WSError MarkProcessed(int32_t eventId) { return WSError::WS_OK; }
@@ -201,6 +206,7 @@ public:
     virtual void NotifyAsyncOn() {}
     virtual void NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
         int64_t uiExtensionIdLevel) {}
+    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {}
 
     /**
      * @brief Close pip window while stopPip is called.
@@ -213,8 +219,8 @@ public:
      * @brief Update the required params to system.
      *
      * Update the required rect and reason to determine the final size of pip window. Called when start pip,
-     * show pip window, update pip size and pip restore.\n
-     * Make sure the caller's process is same with the process which created pip window.\n
+     * show pip window, update pip size and pip restore.
+     * Make sure the caller's process is same with the process which created pip window.
      *
      * @param rect Indicates the {@link Rect} structure containing required size and position.
      * @param reason Indicates the {@link SizeChangeReason} reason.
@@ -225,8 +231,8 @@ public:
     /**
      * @brief Update the pip control status to pip control panel.
      *
-     * Called when the specified component's status needs to be updated.\n
-     * Make sure the caller's process is same with the process which created pip window.\n
+     * Called when the specified component's status needs to be updated.
+     * Make sure the caller's process is same with the process which created pip window.
      *
      * @param controlType Indicates the {@link WsPiPControlType} component in pip control panel.
      * @param status Indicates the {@link WsPiPControlStatus} status of specified component.
@@ -251,7 +257,7 @@ public:
     {
         return WSError::WS_OK;
     }
-    virtual WSError GetStartMoveFlag(bool& isMoving) { return WSError::WS_OK; }
+    virtual bool IsStartMoving() { return false; }
     virtual WSError ChangeSessionVisibilityWithStatusBar(const sptr<AAFwk::SessionInfo> abilitySessionInfo,
         bool isShow) { return WSError::WS_OK; }
 
@@ -271,9 +277,9 @@ public:
         WSPropertyChangeAction action) { return WMError::WM_OK; }
     virtual WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) { return WMError::WM_OK; }
     virtual WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) { return WSError::WS_OK; }
-    virtual int32_t GetStatusBarHeight() { return 0; }
     virtual WSError SetDialogSessionBackGestureEnabled(bool isEnabled) { return WSError::WS_OK; }
-
+    virtual void NotifyExtensionDetachToDisplay() {}
+    virtual int32_t GetStatusBarHeight() { return 0; }
     /**
      * @brief Request to get focus or lose focus.
      *
@@ -282,14 +288,13 @@ public:
      */
     virtual WSError RequestFocus(bool isFocused) { return WSError::WS_OK; }
 
-    virtual void NotifyExtensionEventAsync(uint32_t notifyEvent) {};
     /**
      * @brief Callback for session modal type changes.
      *
      * @param subWindowModalType Indicates the {@link SubWindowModalType}
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
-    virtual WSError OnSessionModalTypeChange(SubWindowModalType subWindowModalType) { return WSError::WS_OK; }
+    virtual WSError NotifySubModalTypeChange(SubWindowModalType subWindowModalType) { return WSError::WS_OK; }
 
     /**
      * @brief Callback for main session modal type changes.
@@ -297,7 +302,7 @@ public:
      * @param isModal Indicates the {@link bool}
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
-    virtual WSError OnMainSessionModalTypeChange(bool isModal) { return WSError::WS_OK; }
+    virtual WSError NotifyMainModalTypeChange(bool isModal) { return WSError::WS_OK; }
 
     /**
      * @brief Callback for setting to automatically save the window rect.

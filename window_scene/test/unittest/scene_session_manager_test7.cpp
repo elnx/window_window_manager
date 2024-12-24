@@ -454,6 +454,34 @@ HWTEST_F(SceneSessionManagerTest7, DestroyAndDisconnectSpecificSessionInner02, F
 }
 
 /**
+ * @tc.name: DestroyAndDisconnectSpecificSessionInner03
+ * @tc.desc: DestroyAndDisconnectSpecificSessionInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, DestroyAndDisconnectSpecificSessionInner03, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "DestroyAndDisconnectSpecificSessionInner03";
+    sptr<SceneSession> floatSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    floatSession->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    floatSession->persistentId_ = 1;
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    subSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subSession->persistentId_ = 2;
+    subSession->SetParentSession(floatSession);
+    floatSession->subSession_.push_back(subSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, floatSession));
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
+    auto ret = ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    EXPECT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(ssm_->sceneSessionMap_.find(2), ssm_->sceneSessionMap_.end());
+    ret = ssm_->DestroyAndDisconnectSpecificSessionInner(2);
+    EXPECT_EQ(ret, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
  * @tc.name: CheckPiPPriority
  * @tc.desc: CheckPiPPriority
  * @tc.type: FUNC
@@ -851,6 +879,8 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront, Function | SmallTe
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
     sceneSession->sessionInfo_.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
     ASSERT_NE(nullptr, sceneSession->sessionInfo_.abilityInfo);
     sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = false;
@@ -861,6 +891,8 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront, Function | SmallTe
     sceneSession->sessionInfo_.abilityInfo = nullptr;
     ssm_->NotifySessionMovedToFront(persistentId);
     sceneSession->sessionInfo_.isSystem_ = true;
+    ssm_->NotifySessionMovedToFront(persistentId);
+    ssm_->listenerController_ = nullptr;
     ssm_->NotifySessionMovedToFront(persistentId);
 }
 
@@ -1128,6 +1160,8 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront01, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
     sceneSession->sessionInfo_.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
     ASSERT_NE(nullptr, sceneSession->sessionInfo_.abilityInfo);
     sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = true;
@@ -1150,6 +1184,8 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront02, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
     sceneSession->sessionInfo_.abilityInfo = std::make_shared<AppExecFwk::AbilityInfo>();
     ASSERT_NE(nullptr, sceneSession->sessionInfo_.abilityInfo);
     sceneSession->sessionInfo_.abilityInfo->excludeFromMissions = false;
@@ -1172,6 +1208,8 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront03, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
     sceneSession->sessionInfo_.abilityInfo = nullptr;
     ssm_->NotifySessionMovedToFront(persistentId);
 }
@@ -1190,6 +1228,8 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront04, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(nullptr, ssm_->listenerController_);
     sceneSession->sessionInfo_.isSystem_ = true;
     ssm_->NotifySessionMovedToFront(persistentId);
 }
@@ -1208,6 +1248,7 @@ HWTEST_F(SceneSessionManagerTest7, NotifySessionMovedToFront05, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     ASSERT_NE(nullptr, ssm_);
+    ssm_->listenerController_ = nullptr;
     ssm_->NotifySessionMovedToFront(persistentId);
 }
 
