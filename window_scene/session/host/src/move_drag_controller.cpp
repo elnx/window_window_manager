@@ -451,7 +451,9 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
     switch (pointerEvent->GetPointerAction()) {
         case MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN:
         case MMI::PointerEvent::POINTER_ACTION_DOWN: {
+            duringStartDrag_ = true;
             if (!EventDownInit(pointerEvent, originalRect, property, sysConfig)) {
+                duringStartDrag_ = false;
                 return false;
             }
             reason = SizeChangeReason::DRAG_START;
@@ -491,6 +493,7 @@ bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEven
     }
     CalcDragTargetRect(pointerEvent, reason);
     ProcessSessionRectChange(reason);
+    duringStartDrag_ = false;
     return true;
 }
 
@@ -1077,6 +1080,10 @@ void MoveDragController::OnLostFocus()
     if (isStartMove_ || isStartDrag_) {
         WLOGFI("window id %{public}d lost focus, should stop MoveDrag isMove: %{public}d, isDrag: %{public}d",
             persistentId_, isStartMove_, isStartDrag_);
+        if (isStartDrag_ && duringStartDrag_) {
+            WLOGFI("window id %{public}d ignore lost focus event during processing drag start", persistentId_);
+            return;
+        }
         isStartMove_ = false;
         isStartDrag_ = false;
         NotifyWindowInputPidChange(isStartDrag_);
