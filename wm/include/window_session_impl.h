@@ -287,7 +287,6 @@ public:
     virtual WMError GetCallingWindowWindowStatus(WindowStatus& windowStatus) const override;
     virtual WMError GetCallingWindowRect(Rect& rect) const override;
     virtual void SetUiDvsyncSwitch(bool dvsyncSwitch) override;
-    virtual WMError EnableDrag(bool enableDrag) override;
     WMError SetContinueState(int32_t continueState) override;
 
     /*
@@ -298,6 +297,7 @@ public:
     /*
      * Window Layout
      */
+    WMError EnableDrag(bool enableDrag) override;
     WSError SetEnableDragBySystem(bool enableDrag) override;
 
     /*
@@ -315,8 +315,8 @@ public:
      */
     WMError RegisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener) override;
     WMError UnregisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener) override;
-    WMError SetAvoidAreaOption(uint32_t avoidAreaOptions) override;
-    WMError GetAvoidAreaOption(uint32_t& avoidAreaOptions) override;
+    WMError SetAvoidAreaOption(uint32_t avoidAreaOption) override;
+    WMError GetAvoidAreaOption(uint32_t& avoidAreaOption) override;
     void NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, AvoidAreaType type);
     WSError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
 
@@ -352,7 +352,7 @@ protected:
     uint32_t GetBackgroundColor() const;
     virtual WMError SetLayoutFullScreenByApiVersion(bool status);
     float GetVirtualPixelRatio() override;
-    virtual float GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo);
+    virtual float GetVirtualPixelRatio(const sptr<DisplayInfo>& displayInfo);
     void UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason reason,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,
         const sptr<DisplayInfo>& info = nullptr,
@@ -461,6 +461,11 @@ protected:
      * Window Immersive
      */
     uint32_t GetStatusBarHeight() override;
+
+    /*
+     * PC Fold Screen
+     */
+    bool supportEnterWaterfallMode_ { false };
 
     /*
      * Window Property

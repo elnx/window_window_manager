@@ -434,8 +434,6 @@ JsSceneSession::JsSceneSession(napi_env env, const sptr<SceneSession>& session)
     : env_(env), weakSession_(session), persistentId_(session->GetPersistentId()),
       taskScheduler_(std::make_shared<MainThreadScheduler>(env))
 {
-    auto sessionchangeCallback = sptr<SceneSession::SessionChangeCallback>::MakeSptr();
-    session->RegisterSessionChangeCallback(sessionchangeCallback);
     session->RegisterClearCallbackMapCallback([weakThis = wptr(this)](bool needRemove) {
         if (!needRemove) {
             TLOGND(WmsLogTag::WMS_LIFE, "clearCallbackFunc needRemove is false");
@@ -448,7 +446,6 @@ JsSceneSession::JsSceneSession(napi_env env, const sptr<SceneSession>& session)
         }
         jsSceneSession->ClearCbMap();
     });
-    sessionchangeCallback_ = sessionchangeCallback;
 
     TLOGI(WmsLogTag::WMS_LIFE, "created, id:%{public}d", persistentId_);
 }
@@ -1031,20 +1028,20 @@ void JsSceneSession::ProcessSessionRectChangeRegister()
 
 void JsSceneSession::ProcessSessionDisplayIdChangeRegister()
 {
-    NotifySessionDisplayIdChangeFunc func = [weakThis = wptr(this)](uint64_t displayId) {
-        auto jsSceneSession = weakThis.promote();
-        if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "ProcessSessionDisplayIdChangeRegister jsSceneSession is null");
-            return;
-        }
-        jsSceneSession->OnSessionDisplayIdChange(displayId);
-    };
     auto session = weakSession_.promote();
     if (session == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    session->SetSessionDisplayIdChangeCallback(func);
+    const char* const where = __func__;
+    session->SetSessionDisplayIdChangeCallback([where, weakThis = wptr(this)](uint64_t displayId) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s jsSceneSession is null", where);
+            return;
+        }
+        jsSceneSession->OnSessionDisplayIdChange(displayId);
+    });
 }
 
 void JsSceneSession::ProcessSessionPiPControlStatusChangeRegister()

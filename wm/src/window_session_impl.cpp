@@ -1161,7 +1161,7 @@ float WindowSessionImpl::GetVirtualPixelRatio()
     return virtualPixelRatio_;
 }
 
-float WindowSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
+float WindowSessionImpl::GetVirtualPixelRatio(const sptr<DisplayInfo>& displayInfo)
 {
     if (useUniqueDensity_) {
         return virtualPixelRatio_;
@@ -1308,7 +1308,20 @@ void WindowSessionImpl::UpdateTitleButtonVisibility()
         uiContent->HideWindowTitleButton(hideSplitButton, hideMaximizeButton, hideMinimizeButton, hideCloseButton);
     }
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
-        uiContent->OnContainerModalEvent("scb_waterfall_visibility", "true");
+        handler_->PostTask([weakThis = wptr(this), where = __func__] {
+            auto window = weakThis.promote();
+            if (window == nullptr) {
+                TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s window is null", where);
+                return;
+            }
+            std::shared_ptr<Ace::UIContent> uiContent = window->GetUIContentSharedPtr();
+            if (uiContent == nullptr || !window->IsDecorEnable()) {
+                TLOGND(WmsLogTag::WMS_LAYOUT_PC, "%{public}s uiContent unavailable", where);
+                return;
+            }
+            uiContent->OnContainerModalEvent("scb_waterfall_visibility",
+                window->supportEnterWaterfallMode_ ? "true" : "false");
+        }, "UIContentOnContainerModalEvent");
     }
 }
 
@@ -1726,26 +1739,26 @@ WMError WindowSessionImpl::SetRaiseByClickEnabled(bool raiseEnabled)
 }
 
 /** @note @window.immersive */
-WMError WindowSessionImpl::SetAvoidAreaOption(uint32_t avoidAreaOptions)
+WMError WindowSessionImpl::SetAvoidAreaOption(uint32_t avoidAreaOption)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_IMMS, "Session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    property_->SetAvoidAreaOption(avoidAreaOptions);
+    property_->SetAvoidAreaOption(avoidAreaOption);
     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d, set option %{public}d",
-        GetPersistentId(), avoidAreaOptions);
+        GetPersistentId(), avoidAreaOption);
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_AVOID_AREA_OPTION);
 }
 
 /** @note @window.immersive */
-WMError WindowSessionImpl::GetAvoidAreaOption(uint32_t& avoidAreaOptions)
+WMError WindowSessionImpl::GetAvoidAreaOption(uint32_t& avoidAreaOption)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_IMMS, "Session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    avoidAreaOptions = property_->GetAvoidAreaOption();
+    avoidAreaOption = property_->GetAvoidAreaOption();
     return WMError::WM_OK;
 }
 

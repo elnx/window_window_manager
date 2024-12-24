@@ -580,22 +580,27 @@ napi_value CreateJsDecorButtonStyleObj(napi_env env, DecorButtonStyle decorButto
 bool ConvertDecorButtonStyleFromJs(napi_env env, napi_value jsObject, DecorButtonStyle& style)
 {
     int32_t colorMode;
+    bool emptyParam = true;
     if (ParseJsValue(jsObject, env, "colorMode", colorMode)) {
         style.colorMode = colorMode;
+        emptyParam = false;
     }
     uint32_t buttonBackgroundSize;
     if (ParseJsValue(jsObject, env, "buttonBackgroundSize", buttonBackgroundSize)) {
         style.buttonBackgroundSize = buttonBackgroundSize;
+        emptyParam = false;
     }
     uint32_t spacingBetweenButtons;
     if (ParseJsValue(jsObject, env, "spacingBetweenButtons", spacingBetweenButtons)) {
         style.spacingBetweenButtons = spacingBetweenButtons;
+        emptyParam = false;
     }
     uint32_t closeButtonRightMargin;
     if (ParseJsValue(jsObject, env, "closeButtonRightMargin", closeButtonRightMargin)) {
         style.closeButtonRightMargin = closeButtonRightMargin;
+        emptyParam = false;
     }
-    return true;
+    return !emptyParam;
 }
 
 napi_value CreateJsWindowInfoObject(napi_env env, const sptr<WindowVisibilityInfo>& info)
@@ -941,6 +946,20 @@ napi_value ConvertTitleButtonAreaToJsValue(napi_env env, const TitleButtonRect& 
     napi_set_named_property(env, objValue, "top", CreateJsValue(env, titleButtonRect.posY_));
     napi_set_named_property(env, objValue, "width", CreateJsValue(env, titleButtonRect.width_));
     napi_set_named_property(env, objValue, "height", CreateJsValue(env, titleButtonRect.height_));
+    return objValue;
+}
+
+napi_value ConvertWindowDensityInfoToJsValue(napi_env env, const WindowDensityInfo& windowDensityInfo)
+{
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+
+    napi_set_named_property(
+        env, objValue, "systemDensity", CreateJsValue(env, static_cast<double>(windowDensityInfo.systemDensity)));
+    napi_set_named_property(
+        env, objValue, "defaultDensity", CreateJsValue(env, static_cast<double>(windowDensityInfo.defaultDensity)));
+    napi_set_named_property(
+        env, objValue, "customDensity", CreateJsValue(env, static_cast<double>(windowDensityInfo.customDensity)));
     return objValue;
 }
 
