@@ -1303,26 +1303,26 @@ HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionBackground, Function | Sma
  * @tc.desc: RequestSceneSessionBackground
  * @tc.type: FUNC
  */
-// HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionBackground02, Function | SmallTest | Level3)
-// {
-//     ASSERT_NE(ssm_, nullptr);
-//     SessionInfo info;
-//     info.abilityName_ = "test1";
-//     info.bundleName_ = "test2";
-//     info.ancoSceneState = 0;
-//     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-//     ASSERT_NE(property, nullptr);
-//     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-//     sptr<Session> session = sptr<Session>::MakeSptr(info);
-//     ASSERT_NE(session, nullptr);
-//     sptr<SceneSession> sceneSession = nullptr;
-//     std::shared_ptr<std::promise<int32_t>> promise = std::make_shared<std::promise<int32_t>>();
-//     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-//     session->SetSessionInfoPersistentId(123);
-//     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, false, false, false));
-//     session->SetSessionInfoPersistentId(0);
-//     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, false, false, true));
-// }
+HWTEST_F(SceneSessionManagerTest5, RequestSceneSessionBackground02, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    info.ancoSceneState = 0;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    sptr<Session> session = sptr<Session>::MakeSptr(info);
+    ASSERT_NE(session, nullptr);
+    sptr<SceneSession> sceneSession = nullptr;
+    std::shared_ptr<std::promise<int32_t>> promise = std::make_shared<std::promise<int32_t>>();
+    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session->SetSessionInfoPersistentId(123);
+    ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, false, false, false));
+    session->SetSessionInfoPersistentId(0);
+    ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, false, false, true));
+}
 
 /**
  * @tc.name: ConfigAppWindowShadow
