@@ -118,6 +118,7 @@ const std::unordered_set<WindowType> INVALID_SCB_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_LAUNCHER_DOCK
 };
 constexpr uint32_t MAX_SUB_WINDOW_LEVEL = 10;
+constexpr float INVALID_DEFAULT_DENSITY = 1.0f;
 }
 uint32_t WindowSceneSessionImpl::maxFloatingWindowSize_ = 1920;
 std::mutex WindowSceneSessionImpl::keyboardPanelInfoChangeListenerMutex_;
@@ -250,9 +251,8 @@ bool WindowSceneSessionImpl::IsPcOrPadFreeMultiWindowMode() const
     if (!windowSystemConfig_.IsPadWindow()) {
         return windowSystemConfig_.IsPcWindow();
     }
-    bool isUiExtSubWindow = WindowHelper::IsSubWindow(GetType()) && property_->GetIsUIExtFirstSubWindow();
-    if (WindowHelper::IsMainWindow(GetType()) || isUiExtSubWindow) {
-        return IsFreeMultiWindowMode();
+    if (IsFreeMultiWindowMode()) {
+        return true;
     }
     sptr<WindowSessionImpl> parentWindow = nullptr;
     {
@@ -325,7 +325,7 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
         property_->SetTokenState(true);
     }
     AdjustPropertySessionInfo(context_, property_->EditSessionInfo());
-    
+
     const WindowType type = GetType();
     bool hasToastFlag = property_->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_TOAST);
     if (WindowHelper::IsSubWindow(type) && (property_->GetIsUIExtFirstSubWindow() ||
@@ -729,7 +729,7 @@ bool WindowSceneSessionImpl::HandlePointDownEvent(const std::shared_ptr<MMI::Poi
     AreaType dragType = AreaType::UNDEFINED;
     WindowType windowType = property_->GetWindowType();
     bool isSystemDragEnabledType = WindowHelper::IsSystemWindow(windowType) && property_->GetDragEnabled();
-    if (property_->GetWindowMode() == Rosen::WindowMode::WINDOW_MODE_FLOATING || isSystemDragEnabledType) {
+    if (property_->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING || isSystemDragEnabledType) {
         dragType = SessionHelper::GetAreaType(winX, winY, sourceType, outside, vpr, rect);
     }
     TLOGD(WmsLogTag::WMS_EVENT, "dragType: %{public}d", dragType);
@@ -747,8 +747,8 @@ bool WindowSceneSessionImpl::HandlePointDownEvent(const std::shared_ptr<MMI::Poi
             hostSession->SendPointEventForMoveDrag(pointerEvent);
             needNotifyEvent = false;
         } else if (WindowHelper::IsMainWindow(windowType) ||
-            WindowHelper::IsSubWindow(windowType) ||
-            WindowHelper::IsSystemWindow(windowType)) {
+                   WindowHelper::IsSubWindow(windowType) ||
+                   WindowHelper::IsSystemWindow(windowType)) {
             hostSession->SendPointEventForMoveDrag(pointerEvent);
         } else {
             hostSession->ProcessPointDownSession(pointerItem.GetDisplayX(), pointerItem.GetDisplayY());
@@ -938,8 +938,8 @@ void WindowSceneSessionImpl::CalculateNewLimitsByLimits(
         TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is null");
         return;
     }
-    uint32_t displayWidth = static_cast<uint32_t>(display->GetWidth());
-    uint32_t displayHeight = static_cast<uint32_t>(display->GetHeight());
+    uint32_t displayWidth = static_cast<uint32_t>(displayInfo->GetWidth());
+    uint32_t displayHeight = static_cast<uint32_t>(displayInfo->GetHeight());
     if (displayWidth == 0 || displayHeight == 0) {
         return;
     }
@@ -1888,7 +1888,9 @@ WMError WindowSceneSessionImpl::GetAvoidAreaByType(AvoidAreaType type, AvoidArea
     }
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-    WSRect sessionRect = { rect.posX_, rect.posY_, rect.width_, rect.height_ };
+    WSRect sessionRect = {
+        rect.posX_, rect.posY_, static_cast<int32_t>(rect.width_), static_cast<int32_t>(rect.height_)
+    };
     avoidArea = hostSession->GetAvoidAreaByType(type, sessionRect);
     getAvoidAreaCnt_++;
     TLOGI(WmsLogTag::WMS_IMMS, "Win [%{public}u %{public}s] type %{public}d times %{public}u area %{public}s",
@@ -2013,20 +2015,14 @@ WMError WindowSceneSessionImpl::SetTitleAndDockHoverShown(
     }
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "winId:%{public}u %{public}s isTitleHoverShown:%{public}d, "
         "isDockHoverShown:%{public}d", GetWindowId(), GetWindowName().c_str(), isTitleHoverShown, isDockHoverShown);
-    if (WindowHelper::IsSystemWindow(GetType())) {
-        TLOGI(WmsLogTag::WMS_LAYOUT_PC, "system window is not supported");
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "window is not main window");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
-
     auto isPC = windowSystemConfig_.IsPcWindow();
     if (!(isPC || IsFreeMultiWindowMode())) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "The device is not supported");
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    }
-    WindowType winType = property_->GetWindowType();
-    if (!WindowHelper::IsMainWindow(winType)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "window is not main window");
-        return WMError::WM_ERROR_INVALID_CALLING;
     }
     titleHoverShowEnabled_ = isTitleHoverShown;
     dockHoverShowEnabled_ = isDockHoverShown;
@@ -2572,12 +2568,12 @@ WmErrorCode WindowSceneSessionImpl::StartMoveWindow()
 {
     auto isPC = windowSystemConfig_.IsPcWindow();
     if (!(isPC || IsFreeMultiWindowMode())) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "The device is not supported");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "The device is not supported");
         return WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
     if (auto hostSession = GetHostSession()) {
         WSError errorCode = hostSession->SyncSessionEvent(SessionEvent::EVENT_START_MOVE);
-        TLOGD(WmsLogTag::WMS_SYSTEM, "id: %{public}d , errorCode: %{public}d",
+        TLOGD(WmsLogTag::WMS_LAYOUT, "id:%{public}d, errorCode:%{public}d",
             GetPersistentId(), static_cast<int>(errorCode));
         switch (errorCode) {
             case WSError::WS_ERROR_REPEAT_OPERATION: {
@@ -2591,7 +2587,7 @@ WmErrorCode WindowSceneSessionImpl::StartMoveWindow()
             }
         }
     } else {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "hostSession is nullptr");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "hostSession is nullptr");
         return WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY;
     }
 }
@@ -3894,10 +3890,8 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits)
 
     WindowType windowType = GetType();
     bool isDragEnabledSystemWin = WindowHelper::IsSystemWindow(windowType) && property_->GetDragEnabled();
-    if (!WindowHelper::IsMainWindow(windowType) &&
-        !WindowHelper::IsSubWindow(windowType) &&
-        windowType != WindowType::WINDOW_TYPE_DIALOG &&
-        !isDragEnabledSystemWin) {
+    if (!WindowHelper::IsMainWindow(windowType) && !WindowHelper::IsSubWindow(windowType) &&
+        windowType != WindowType::WINDOW_TYPE_DIALOG && !isDragEnabledSystemWin) {
         WLOGFE("type not support. Id:%{public}u, type:%{public}u",
             GetWindowId(), static_cast<uint32_t>(windowType));
         return WMError::WM_ERROR_INVALID_CALLING;
@@ -4013,31 +4007,20 @@ bool WindowSceneSessionImpl::GetDefaultDensityEnabled()
     return isDefaultDensityEnabled_.load();
 }
 
-float WindowSceneSessionImpl::GetVirtualPixelRatio(sptr<DisplayInfo> displayInfo)
+float WindowSceneSessionImpl::GetVirtualPixelRatio(const sptr<DisplayInfo>& displayInfo)
 {
-    float vpr = 1.0f;
     if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "displayInfo is nullptr");
-        return vpr;
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
+        return INVALID_DEFAULT_DENSITY;
     }
-    bool isDefaultDensityEnabled = false;
-    if (WindowHelper::IsMainWindow(GetType())) {
-        isDefaultDensityEnabled = GetDefaultDensityEnabled();
-    } else {
-        auto mainWindow = FindMainWindowWithContext();
-        if (mainWindow) {
-            isDefaultDensityEnabled = mainWindow->GetDefaultDensityEnabled();
-            CopyUniqueDensityParameter(mainWindow);
-        }
+    if (IsDefaultDensityEnabled()) {
+        return displayInfo->GetDefaultVirtualPixelRatio();
     }
-    if (isDefaultDensityEnabled) {
-        vpr = displayInfo->GetDefaultVirtualPixelRatio();
-    } else if (useUniqueDensity_) {
-        vpr = virtualPixelRatio_;
-    } else {
-        vpr = displayInfo->GetVirtualPixelRatio();
+    if (useUniqueDensity_) {
+        return virtualPixelRatio_;
     }
-    return vpr;
+    auto vpr = GetMainWindowCustomDensity();
+    return vpr >= MINIMUM_CUSTOM_DENSITY && vpr <= MAXIMUM_CUSTOM_DENSITY ? vpr : displayInfo->GetVirtualPixelRatio();
 }
 
 WMError WindowSceneSessionImpl::HideNonSecureWindows(bool shouldHide)
@@ -4602,6 +4585,89 @@ bool WindowSceneSessionImpl::IsSystemDensityChanged(const sptr<DisplayInfo>& dis
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowId: %{public}d, lastDensity: %{public}f, currDensity: %{public}f",
         GetPersistentId(), lastSystemDensity_, displayInfo->GetVirtualPixelRatio());
     return true;
+}
+
+bool WindowSceneSessionImpl::IsDefaultDensityEnabled()
+{
+    if (WindowHelper::IsMainWindow(GetType())) {
+        return GetDefaultDensityEnabled();
+    }
+    if (auto mainWindow = FindMainWindowWithContext()) {
+        CopyUniqueDensityParameter(mainWindow);
+        return mainWindow->GetDefaultDensityEnabled();
+    }
+    return false;
+}
+
+float WindowSceneSessionImpl::GetMainWindowCustomDensity()
+{
+    if (WindowHelper::IsMainWindow(GetType())) {
+        return GetCustomDensity();
+    }
+    auto mainWindow = FindMainWindowWithContext();
+    return mainWindow ? mainWindow->GetCustomDensity() : UNDEFINED_DENSITY;
+}
+
+float WindowSceneSessionImpl::GetCustomDensity() const
+{
+    return customDensity_;
+}
+
+WMError WindowSceneSessionImpl::SetCustomDensity(float density)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowId=%{public}u, density=%{public}f", GetWindowId(), density);
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if ((density < MINIMUM_CUSTOM_DENSITY && !MathHelper::NearZero(density - UNDEFINED_DENSITY)) ||
+        density > MAXIMUM_CUSTOM_DENSITY) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid custom density=%{public}f", density);
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    if (!WindowHelper::IsMainWindow(GetType())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "must be app main window");
+        return WMError::WM_ERROR_INVALID_CALLING;
+    }
+    if (MathHelper::NearZero(customDensity_ - density)) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "custom density not change");
+        return WMError::WM_OK;
+    }
+    isDefaultDensityEnabled_ = false;
+    customDensity_ = density;
+    UpdateDensity();
+
+    return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityInfo)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    auto displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    densityInfo.systemDensity = displayInfo->GetVirtualPixelRatio();
+    densityInfo.defaultDensity = displayInfo->GetDefaultVirtualPixelRatio();
+    auto customDensity = UNDEFINED_DENSITY;
+    if (IsDefaultDensityEnabled()) {
+        customDensity = displayInfo->GetDefaultVirtualPixelRatio();
+    } else {
+        customDensity = GetCustomDensity();
+        customDensity = MathHelper::NearZero(customDensity - UNDEFINED_DENSITY) ? displayInfo->GetVirtualPixelRatio()
+                                                                                : customDensity;
+    }
+    densityInfo.customDensity = customDensity;
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS
