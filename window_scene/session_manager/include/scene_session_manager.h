@@ -752,7 +752,7 @@ private:
      */
     void RegisterAcquireRotateAnimationConfigFunc(const sptr<SceneSession>& sceneSession);
 
-    void RegisterVisibilityChangedDetectFunc(const sptr<SceneSession>& sceneSession) REQUIRES(SCENE_GUARD);
+    void RegisterVisibilityChangedDetectFunc(const sptr<SceneSession>& sceneSession);
     void NotifySessionForCallback(const sptr<SceneSession>& sceneSession, const bool needRemoveSession);
     void AddClientDeathRecipient(const sptr<ISessionStage>& sessionStage, const sptr<SceneSession>& sceneSession);
     void DestroySpecificSession(const sptr<IRemoteObject>& remoteObject);

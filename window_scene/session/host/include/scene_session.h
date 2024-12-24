@@ -450,7 +450,7 @@ public:
     virtual WSError HideSync() { return WSError::WS_DO_NOTHING; }
     void RegisterUpdateAppUseControlCallback(UpdateAppUseControlFunc&& func);
     void NotifyUpdateAppUseControl(ControlAppType type, bool isNeedControl);
-    void SetVisibilityChangedDetectFunc(VisibilityChangedDetectFunc&& func) REQUIRES(SCENE_GUARD);
+    void SetVisibilityChangedDetectFunc(VisibilityChangedDetectFunc&& func);
 
     void SendPointerEventToUI(std::shared_ptr<MMI::PointerEvent> pointerEvent);
     bool SendKeyEventToUI(std::shared_ptr<MMI::KeyEvent> keyEvent, bool isPreImeEvent = false);
