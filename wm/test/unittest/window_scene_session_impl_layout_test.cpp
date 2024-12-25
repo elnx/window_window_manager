@@ -66,6 +66,7 @@ public:
 private:
     RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
+    static constexpr uint32_t WAIT_SERVERAL_FRAMES = 36000;
 };
 
 void WindowSceneSessionImplLayoutTest::SetUpTestCase() {}
