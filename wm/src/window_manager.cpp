@@ -403,6 +403,9 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
             this->OnWMSConnectionChanged(userId, screenId, isConnected);
         });
     if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER,
+              "failed to register WMSConnectionChangedListener, ret = %{public}d", static_cast<int32_t>(ret));
+        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
         pImpl_->wmsConnectionChangedListener_ = nullptr;
     }
     return ret;
