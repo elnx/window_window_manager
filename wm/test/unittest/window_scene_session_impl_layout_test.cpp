@@ -408,36 +408,26 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync02, Function | SmallTest |
     option->SetWindowName("MoveToAsync02");
     option->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(10001);
-
     Rect rect;
     WMError ret;
     ret = window->Create(abilityContext_, nullptr);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-    }
-
     ret = window->Show();
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
-
     window->state_ = WindowState::STATE_SHOWN;
     ret = window->MoveToAsync(500, 500);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
     rect = window->property_->GetWindowRect();
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         EXPECT_EQ(500, rect.posX_);
@@ -450,12 +440,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync02, Function | SmallTest |
     window->state_ = WindowState::STATE_HIDDEN;
     ret = window->MoveToAsync(20000, 20000);
     usleep(WAIT_SERVERAL_FRAMES);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
     rect = window->property_->GetWindowRect();
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         EXPECT_EQ(20000, rect.posX_);
@@ -465,12 +453,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync02, Function | SmallTest |
         EXPECT_EQ(0, rect.posX_);
         EXPECT_EQ(0, rect.posY_);
     }
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, window->Destroy(true));
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy(true));
-    }
 }
 
 /**
@@ -503,44 +489,32 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync02, Function | SmallTest |
     option->SetWindowName("ResizeAsync02");
     option->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(10012);
-
     Rect rect;
     WMError ret;
     ret = window->Create(abilityContext_, nullptr);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
-    }
     ret = window->Show();
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
-
     WindowLimits windowLimits;
     ret = window->GetWindowLimits(windowLimits);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
-
     window->state_ = WindowState::STATE_SHOWN;
     ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
     rect = window->property_->GetWindowRect();
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
@@ -549,15 +523,12 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync02, Function | SmallTest |
         EXPECT_EQ(0, rect.width_);
         EXPECT_EQ(0, rect.height_);
     }
-
     window->state_ = WindowState::STATE_HIDDEN;
     ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, ret);
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-    }
     usleep(WAIT_SERVERAL_FRAMES);
     rect = window->property_->GetWindowRect();
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
@@ -567,13 +538,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync02, Function | SmallTest |
         EXPECT_NE(windowLimits.maxWidth_, rect.width_);
         EXPECT_NE(windowLimits.maxHeight_, rect.height_);
     }
-    
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+    if (SceneBoardJudgement::IsSceneBoardEnabled())
         EXPECT_EQ(WMError::WM_OK, window->Destroy(true));
-    }
-    else {
+    else
         EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy(true));
-    }
 }
 
 
