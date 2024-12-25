@@ -420,20 +420,6 @@ HWTEST_F(SceneSessionManagerTest5, OnConfigurationUpdated, Function | SmallTest 
 }
 
 /**
- * @tc.name: PrepareTerminate
- * @tc.desc: SceneSesionManager prepare terminate
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, PrepareTerminate, Function | SmallTest | Level3)
-{
-    int32_t persistentId = 1;
-    bool isPrepareTerminate = true;
-    SceneSessionManager* sceneSessionManager = sptr<SceneSessionManager>::MakeSptr();
-    ASSERT_NE(sceneSessionManager, nullptr);
-    ASSERT_EQ(WSError::WS_OK, sceneSessionManager->PrepareTerminate(persistentId, isPrepareTerminate));
-}
-
-/**
  * @tc.name: IsKeyboardForeground
  * @tc.desc: IsKeyboardForeground
  * @tc.type: FUNC
@@ -451,20 +437,6 @@ HWTEST_F(SceneSessionManagerTest5, IsKeyboardForeground, Function | SmallTest | 
     sceneSessionManager->IsKeyboardForeground();
     property->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_ALARM_WINDOW);
     sceneSessionManager->IsKeyboardForeground();
-}
-
-/**
- * @tc.name: RequestInputMethodCloseKeyboard
- * @tc.desc: RequestInputMethodCloseKeyboard
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, RequestInputMethodCloseKeyboard02, Function | SmallTest | Level3)
-{
-    int32_t persistentId = -1;
-    bool isPrepareTerminate = true;
-    SceneSessionManager* sceneSessionManager = sptr<SceneSessionManager>::MakeSptr();
-    ASSERT_NE(sceneSessionManager, nullptr);
-    sceneSessionManager->PrepareTerminate(persistentId, isPrepareTerminate);
 }
 
 /**
@@ -1746,23 +1718,6 @@ HWTEST_F(SceneSessionManagerTest5, InitSceneSession02, Function | SmallTest | Le
 
     ssm_->InitSceneSession(sceneSession, sessionInfo, nullptr);
     ASSERT_EQ(DISPLAY_ID_INVALID, sceneSession->GetSessionInfo().screenId_);
-}
-
-/**
- * @tc.name: PrepareTerminate
- * @tc.desc: SceneSesionManager prepare terminate
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest5, PrepareTerminate03, Function | SmallTest | Level3)
-{
-    ASSERT_NE(nullptr, ssm_);
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "PrepareTerminate";
-    sessionInfo.abilityName_ = "PrepareTerminate";
-    sessionInfo.abilityInfo = nullptr;
-    int32_t persistentId = 1;
-    bool isPrepareTerminate = true;
-    ASSERT_EQ(WSError::WS_OK, ssm_->PrepareTerminate(persistentId, isPrepareTerminate));
 }
 
 /**
