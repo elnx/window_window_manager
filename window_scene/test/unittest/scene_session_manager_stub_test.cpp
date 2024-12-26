@@ -2259,7 +2259,6 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetAppDragResizeType, Function | Sma
     EXPECT_EQ(res, ERR_NONE);
 }
 
-
 /**
  * @tc.name: HandleGetAppDragResizeType
  * @tc.desc: test HandleGetAppDragResizeType
