@@ -376,7 +376,7 @@ HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, Function | SmallTest |
 }
 
 /**
- * @tc.name: SetCustomDensity01
+ * @tc.name: CustomDensity01
  * @tc.desc: SetCustomDensity and GetCustomDensity
  * @tc.type: FUNC
  */
