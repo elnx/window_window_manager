@@ -397,7 +397,7 @@ HWTEST_F(WindowSceneSessionImplTest5, CustomDensity01, Function | SmallTest | Le
     ASSERT_EQ(WMError::WM_OK, window->SetCustomDensity(density));
     ASSERT_EQ(density, window->GetCustomDensity());
 
-    density = 0.5;
+    density = 0.5f;
     ASSERT_EQ(WMError::WM_OK, window->SetCustomDensity(density));
     ASSERT_EQ(density, window->GetCustomDensity());
 }
