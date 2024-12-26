@@ -198,6 +198,16 @@ bool SessionPermission::IsStartedByInputMethod()
     return imc->IsCurrentImeByPid(pid);
 }
 
+bool SessionPermission::IsKeyboardCallingProcess(int32_t pid)
+{
+    auto imc = MiscServices::InputMethodController::GetInstance();
+    if (!imc) {
+        TLOGE(WmsLogTag::DEFAULT, "InputMethodController is nullptr");
+        return false;
+    }
+    return imc->IsKeyboardCallingProcess(pid);
+}
+
 bool SessionPermission::IsStartedBySystemKeyboard()
 {
 #ifdef OHOS_BUILD_ENABLE_VIRTUAL_KEYBOARD

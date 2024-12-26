@@ -104,6 +104,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleDisconnect(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SHOW):
             return HandleShow(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SHOW_KEYBOARD):
+            return HandleShowKeyboard(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_HIDE):
             return HandleHide(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_DRAWING_COMPLETED):
@@ -168,12 +170,12 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleSetSystemEnableDrag(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_CLIENT_RECT):
             return HandleUpdateClientRect(data, reply);
-        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_CALLING_SESSION_ID):
-            return HandleSetCallingSessionId(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_CUSTOM_DECOR_HEIGHT):
             return HandleSetCustomDecorHeight(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_SESSION_PROPERTY):
             return HandleUpdatePropertyByAction(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CHANGE_CALLING_SESSION_ID):
+            return HandleChangeCallingSessionId(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_ADJUST_KEYBOARD_LAYOUT):
             return HandleAdjustKeyboardLayout(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_TRANSFER_ABILITY_RESULT):
@@ -311,6 +313,24 @@ int SessionStub::HandleShow(MessageParcel& data, MessageParcel& reply)
         property = sptr<WindowSessionProperty>::MakeSptr();
     }
     WSError errCode = Show(property);
+    reply.WriteUint32(static_cast<uint32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SessionStub::HandleShowKeyboard(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "run HandleShowKeyboard!");
+    sptr<WindowSessionProperty> property = nullptr;
+    if (data.ReadBool()) {
+        property = data.ReadStrongParcelable<WindowSessionProperty>();
+        if (property == nullptr) {
+            return ERR_INVALID_DATA;
+        }
+    } else {
+        TLOGW(WmsLogTag::WMS_KEYBOARD, "Property not exist!");
+        property = sptr<WindowSessionProperty>::MakeSptr();
+    }
+    WSError errCode = ShowKeyboard(property);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }
@@ -1171,15 +1191,15 @@ int SessionStub::HandleUpdateRectChangeListenerRegistered(MessageParcel& data, M
     return ERR_NONE;
 }
 
-int SessionStub::HandleSetCallingSessionId(MessageParcel& data, MessageParcel& reply)
+int SessionStub::HandleChangeCallingSessionId(MessageParcel& data, MessageParcel& reply)
 {
-    TLOGD(WmsLogTag::WMS_KEYBOARD, "run HandleSetCallingSessionId!");
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "run HandleChangeCallingSessionId!");
     uint32_t callingSessionId = INVALID_WINDOW_ID;
     if (!data.ReadUint32(callingSessionId)) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSessionId read failed.");
         return ERR_INVALID_DATA;
     }
-    SetCallingSessionId(callingSessionId);
+    ChangeCallingSessionId(callingSessionId);
     reply.WriteInt32(static_cast<int32_t>(WSError::WS_OK));
     return ERR_NONE;
 }

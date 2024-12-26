@@ -4780,7 +4780,7 @@ napi_value JsWindow::OnSetCallingWindow(napi_env env, napi_callback_info info)
                 task.Reject(env, JsErrUtils::CreateJsError(env, errCode, "Invalidate params."));
                 return;
             }
-            WMError ret = weakWindow->SetCallingWindow(callingWindow);
+            WMError ret = weakWindow->ChangeCallingWindowId(callingWindow);
             if (ret == WMError::WM_OK) {
                 task.Resolve(env, NapiGetUndefined(env));
             } else {

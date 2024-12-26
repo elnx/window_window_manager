@@ -36,6 +36,7 @@ public:
     static bool IsShellCall();
     static bool IsStartByHdcd();
     static bool IsStartedByInputMethod();
+    static bool IsKeyboardCallingProcess(int32_t pid);
     static bool IsStartedBySystemKeyboard();
     static bool IsSACalling();
     static bool VerifyCallingPermission(const std::string& permissionName);

@@ -1142,7 +1142,11 @@ WMError WindowSceneSessionImpl::Show(uint32_t reason, bool withAnimation, bool w
         // Add maintenance logs before the IPC process.
         TLOGD(WmsLogTag::WMS_LIFE, "Show session [name: %{public}s, id: %{public}d]",
             property_->GetWindowName().c_str(), GetPersistentId());
-        ret = static_cast<WMError>(hostSession->Show(property_));
+        if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+            ret = static_cast<WMError>(hostSession->ShowKeyboard(property_));
+        } else {
+            ret = static_cast<WMError>(hostSession->Show(property_));
+        }
     } else {
         ret = WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -3631,18 +3635,26 @@ WmErrorCode WindowSceneSessionImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag)
     return WmErrorCode::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::SetCallingWindow(uint32_t callingSessionId)
+WMError WindowSceneSessionImpl::ChangeCallingWindowId(uint32_t callingSessionId)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid!");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (callingSessionId != property_->GetCallingSessionId()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "from %{public}d to: %{public}d",
-            property_->GetCallingSessionId(), callingSessionId);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, type: %{public}d, curCallingSessionId: %{public}u, "
+        "callingSessionId: %{public}u", property_->GetPersistentId(), GetType(),
+        property_->GetCallingSessionId(), callingSessionId);
+
+    WindowType type = GetType();
+    // only for the following conditions
+    if (type != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT ||
+        (!property_->IsSystemKeyboard() && state_ != WindowState::STATE_SHOWN)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "change calling window id failed");
+        return WMError::WM_ERROR_INVALID_OPERATION;
     }
+
     if (auto hostSession = GetHostSession()) {
-        hostSession->SetCallingSessionId(callingSessionId);
+        hostSession->ChangeCallingSessionId(callingSessionId);
     }
     property_->SetCallingSessionId(callingSessionId);
     return WMError::WM_OK;
@@ -4308,6 +4320,22 @@ void WindowSceneSessionImpl::NotifyDisplayInfoChange(const sptr<DisplayInfo>& in
         return;
     }
     SingletonContainer::Get<WindowManager>().NotifyDisplayInfoChange(token, displayId, density, orientation);
+}
+
+WMError WindowSceneSessionImpl::ShowKeyboard(uint32_t callingSessionId)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "keybaord show failed, session is invalid, name: %{public}s, id: %{public}d",
+            property_->GetWindowName().c_str(), GetPersistentId());
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (callingSessionId != property_->GetCallingSessionId()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "from %{public}d to: %{public}d",
+            property_->GetCallingSessionId(), callingSessionId);
+    }
+    property_->SetCallingSessionId(callingSessionId);
+    WMError ret = Show();
+    return ret;
 }
 
 WMError WindowSceneSessionImpl::MoveAndResizeKeyboard(const KeyboardLayoutParams& params)

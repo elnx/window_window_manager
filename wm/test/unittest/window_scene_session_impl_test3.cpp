@@ -514,27 +514,31 @@ HWTEST_F(WindowSceneSessionImplTest3, SetDefaultProperty, Function | SmallTest |
 }
 
 /**
- * @tc.name: SetCallingWindow
- * @tc.desc: SetCallingWindow
+ * @tc.name: ChangeCallingWindowId
+ * @tc.desc: ChangeCallingWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest3, ChangeCallingWindowId, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
-    option->SetWindowName("SetCallingWindow");
+    option->SetWindowName("ChangeCallingWindowId");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSessionImpl);
-
-    windowSceneSessionImpl->hostSession_ = nullptr;
-    auto ret = windowSceneSessionImpl->SetCallingWindow(0);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(3);
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
 
     SessionInfo sessionInfo = {"CreateTestBundle0", "CreateTestModule0", "CreateTestAbility0"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     windowSceneSessionImpl->hostSession_ = session;
-    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->ShowKeyboard(1)); // callingSessionId = 1
+    ASSERT_EQ(1, windowSceneSessionImpl->property_->GetCallingSessionId());
+
+    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->ChangeCallingWindowId(10)); // new callingSessionId = 10
+    ASSERT_EQ(10, windowSceneSessionImpl->property_->GetCallingSessionId());
+
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     ret = windowSceneSessionImpl->NotifyPrepareClosePiPWindow();
     EXPECT_EQ(WMError::WM_DO_NOTHING, ret);

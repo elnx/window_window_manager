@@ -42,6 +42,7 @@ public:
     virtual WSError Background(bool isFromClient = false, const std::string& identityToken = "") = 0;
     virtual WSError Disconnect(bool isFromClient = false, const std::string& identityToken = "") = 0;
     virtual WSError Show(sptr<WindowSessionProperty> property) = 0;
+    virtual WSError ShowKeyboard(sptr<WindowSessionProperty> property) { return WSError::WS_OK; }
     virtual WSError Hide() = 0;
     virtual WSError DrawingCompleted() = 0;
     virtual WSError RemoveStartingWindow() = 0;
@@ -271,7 +272,7 @@ public:
     {
         return WSError::WS_OK;
     }
-    virtual void SetCallingSessionId(uint32_t callingSessionId) {};
+    virtual void ChangeCallingSessionId(uint32_t callingSessionId) {};
     virtual void SetCustomDecorHeight(int32_t height) {};
     virtual WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action) { return WMError::WM_OK; }

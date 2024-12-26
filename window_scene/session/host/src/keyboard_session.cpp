@@ -87,6 +87,32 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
     return WSError::WS_OK;
 }
 
+WSError KeyboardSession::ShowKeyboard(sptr<WindowSessionProperty> property)
+{
+    if (property == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Session property is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    if (!CheckPermissionWithPropertyAnimation(property)) {
+        return WSError::WS_ERROR_NOT_SYSTEM_APP;
+    }
+    PostTask([weakThis = wptr(this), property]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Session is null, show keyboard failed");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        session->HandleCallingSessionIdChange(property->GetCallingSessionId());
+
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Show keyboard session, id: %{public}d, calling session id: %{public}d",
+            session->GetPersistentId(), session->GetCallingSessionId());
+        session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property, true);
+        session->NotifySessionRectChange(session->GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
+        return session->SceneSession::Foreground(property);
+    }, __func__);
+    return WSError::WS_OK;
+}
+
 WSError KeyboardSession::Hide()
 {
     if (!CheckPermissionWithPropertyAnimation(GetSessionProperty())) {
@@ -217,7 +243,7 @@ void KeyboardSession::OnCallingSessionUpdated()
         GetPersistentId(), callingSessionRect.ToString().c_str());
 }
 
-void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
+void KeyboardSession::ChangeCallingSessionId(uint32_t callingSessionId)
 {
     PostTask([weakThis = wptr(this), callingSessionId]() mutable {
         auto session = weakThis.promote();
@@ -225,37 +251,41 @@ void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
             return;
         }
-        if (session->GetSceneSession(callingSessionId) == nullptr) {
-            uint32_t focusedSessionId = static_cast<uint32_t>(session->GetFocusedSessionId());
-            if (session->GetSceneSession(focusedSessionId) == nullptr) {
-                TLOGE(WmsLogTag::WMS_KEYBOARD, "Focused session is null, set id: %{public}d failed", focusedSessionId);
-                return;
-            } else {
-                TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
-                callingSessionId = focusedSessionId;
-            }
-        }
-        uint32_t curCallingSessionId = session->GetCallingSessionId();
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curCallingSessionId, callingSessionId);
-        auto sessionProperty = session->GetSessionProperty();
-        if (sessionProperty != nullptr) {
-            if (curCallingSessionId != INVALID_WINDOW_ID && callingSessionId != curCallingSessionId &&
-                session->IsSessionForeground()) {
-                session->MoveAndResizeKeyboard(sessionProperty->GetKeyboardLayoutParams(), sessionProperty, true);
-
-                session->UpdateCallingSessionIdAndPosition(callingSessionId);
-            } else {
-                sessionProperty->SetCallingSessionId(callingSessionId);
-            }
-        }
-        if (session->keyboardCallback_ == nullptr ||
-            session->keyboardCallback_->onCallingSessionIdChange_ == nullptr) {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "KeyboardCallback_, callingSessionId: %{public}d", callingSessionId);
-            return;
-        }
-        session->keyboardCallback_->onCallingSessionIdChange_(callingSessionId);
-    }, "SetCallingSessionId");
+        session->HandleCallingSessionIdChange(callingSessionId);
+    }, __func__);
     return;
+}
+
+void KeyboardSession::HandleCallingSessionIdChange(uint32_t callingSessionId)
+{
+    if (GetSceneSession(callingSessionId) == nullptr) {
+        uint32_t focusedSessionId = static_cast<uint32_t>(GetFocusedSessionId());
+        if (GetSceneSession(focusedSessionId) == nullptr) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Focused session is null, set id: %{public}d failed", focusedSessionId);
+            return;
+        } else {
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
+            callingSessionId = focusedSessionId;
+        }
+    }
+    uint32_t curCallingSessionId = GetCallingSessionId();
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curCallingSessionId, callingSessionId);
+    auto sessionProperty = GetSessionProperty();
+    if (curCallingSessionId != INVALID_WINDOW_ID && callingSessionId != curCallingSessionId &&
+        IsSessionForeground()) {
+        MoveAndResizeKeyboard(sessionProperty->GetKeyboardLayoutParams(), sessionProperty, true);
+        NotifySessionRectChange(GetSessionRequestRect(), SizeChangeReason::UNDEFINED);
+        UpdateCallingSessionIdAndPosition(callingSessionId);
+    } else {
+        sessionProperty->SetCallingSessionId(callingSessionId);
+    }
+
+    if (keyboardCallback_ == nullptr ||
+        keyboardCallback_->onCallingSessionIdChange_ == nullptr) {
+       TLOGE(WmsLogTag::WMS_KEYBOARD, "KeyboardCallback_, callingSessionId: %{public}d", callingSessionId);
+        return;
+    }
+    keyboardCallback_->onCallingSessionIdChange_(callingSessionId);
 }
 
 uint32_t KeyboardSession::GetCallingSessionId()
@@ -503,7 +533,7 @@ void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid()
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Focused session is null, id: %{public}d", focusedSessionId);
     } else {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
-            GetSessionProperty()->SetCallingSessionId(focusedSessionId);
+        GetSessionProperty()->SetCallingSessionId(focusedSessionId);
     }
 }
 
