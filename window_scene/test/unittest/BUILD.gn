@@ -250,7 +250,10 @@ ohos_unittest("ws_main_session_lifecycle_test") {
 ohos_unittest("ws_scb_system_session_test") {
   module_out_path = module_out_path
 
-  sources = [ "scb_system_session_test.cpp" ]
+  sources = [
+    "scb_system_session_layout_test.cpp",
+    "scb_system_session_test.cpp",
+  ]
 
   deps = [ ":ws_unittest_common" ]
 
