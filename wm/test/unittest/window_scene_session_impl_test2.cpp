@@ -343,8 +343,8 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateWindowMode01, Function | SmallTest |
     windowSceneSession->hostSession_ = session;
     ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW,
               windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN));
-    windowSceneSession->property_->SetPersistentID(1);
-    windowSceneSession->property_->windowModeSupportType_=WindowMode::WINDOW_MODE_UNDEFINED;
+    windowSceneSession->property_->SetPersistentId(1);
+    windowSceneSession->property_->SetWindowModeSupportType(WindowMode::WINDOW_MODE_UNDEFINED);
     ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW_MODE_OR_SIZE,
               windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN));
 
@@ -906,9 +906,8 @@ HWTEST_F(WindowSceneSessionImplTest2, SetDialogBackGestureEnabled03, Function | 
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
-    window->hostSession_ = session;
-    window->property_->SetPersistentId(1);
-    
+    windowSceneSession->hostSession_ = session;
+    windowSceneSession->property_->SetPersistentId(1);
     WMError ret = windowSceneSession->SetDialogBackGestureEnabled(true);
     ASSERT_EQ(ret, WMError::WM_OK);
 }
