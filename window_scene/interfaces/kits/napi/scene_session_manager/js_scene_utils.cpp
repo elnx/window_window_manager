@@ -909,7 +909,7 @@ JsSessionType GetApiType(WindowType type)
     }
 }
 
-static napi_value CreateSupportWindowModes(napi_env env,
+napi_value CreateSupportWindowModes(napi_env env,
     const std::vector<AppExecFwk::SupportWindowMode>& supportWindowModes)
 {
     napi_value arrayValue = nullptr;
@@ -1487,6 +1487,10 @@ napi_value CreateJsKeyboardLayoutParams(napi_env env, const KeyboardLayoutParams
 
     napi_set_named_property(env, objValue, "gravity",
         CreateJsValue(env, params.gravity_));
+    napi_set_named_property(env, objValue, "landscapeAvoidHeight",
+        CreateJsValue(env, params.landscapeAvoidHeight_));
+    napi_set_named_property(env, objValue, "portraitAvoidHeight",
+        CreateJsValue(env, params.portraitAvoidHeight_));
     napi_set_named_property(env, objValue, "landscapeKeyboardRect",
         CreateJsSessionRect(env, params.LandscapeKeyboardRect_));
     napi_set_named_property(env, objValue, "portraitKeyboardRect",
