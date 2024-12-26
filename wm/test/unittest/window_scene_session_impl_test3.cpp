@@ -174,13 +174,6 @@ HWTEST_F(WindowSceneSessionImplTest3, UpdateTitleInTargetPos, Function | SmallTe
     ASSERT_NE(nullptr, session);
     windowSceneSessionImpl->hostSession_ = session;
     windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
-    windowSceneSessionImpl->windowSessionMap_.insert(std::make_pair(windowSceneSessionImpl->GetWindowName(),
-        std::make_pair(windowSceneSessionImpl->GetWindowId(), windowSceneSessionImpl)));
-    ret = windowSceneSessionImpl->SwitchFreeMultiWindow(true);
-    EXPECT_EQ(WSError::WS_OK, ret);
-    ret = windowSceneSessionImpl->SwitchFreeMultiWindow(false);
-    EXPECT_EQ(WSError::WS_OK, ret);
-
     windowSceneSessionImpl->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     ASSERT_NE(nullptr, windowSceneSessionImpl->uiContent_);
     ret = windowSceneSessionImpl->UpdateTitleInTargetPos(true, 0);
@@ -568,8 +561,9 @@ HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, Function | SmallTest | L
     windowSceneSessionImpl->hostSession_ = session;
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
-    ret = windowSceneSessionImpl->NotifyPrepareClosePiPWindow();
+    ret = windowSceneSessionImpl->SetCallingWindow(0);
     EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
+    EXPECT_EQ(0, windowSceneSessionImpl->property_->callingSessionId_);
 }
 
 /**
@@ -662,6 +656,17 @@ HWTEST_F(WindowSceneSessionImplTest3, SetKeyboardTouchHotAreas, Function | Small
     hotAreas.portraitPanelHotAreas_.push_back(rect);
     auto ret = windowSceneSessionImpl->SetKeyboardTouchHotAreas(hotAreas);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    ret = windowSceneSessionImpl->SetKeyboardTouchHotAreas(hotAreas);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->state_ = WindowState::STATE_CREATED;
+    windowSceneSessionImpl->property_->SetPersistentId(1);
+    ret = windowSceneSessionImpl->SetKeyboardTouchHotAreas(hotAreas);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**

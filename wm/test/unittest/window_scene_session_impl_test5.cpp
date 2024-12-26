@@ -376,6 +376,97 @@ HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, Function | SmallTest |
 }
 
 /**
+ * @tc.name: IsDefaultDensityEnabled
+ * @tc.desc: IsDefaultDensityEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentID(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->setDefaultDensityEnabled(true);
+    EXPECT_EQ(true, window->getDefaultDensityEnabled());
+    window->setDefaultDensityEnabled(false);
+    EXPECT_EQ(false, window->getDefaultDensityEnabled());
+}
+
+
+
+/**
+ * @tc.name: IsDefaultDensityEnabled
+ * @tc.desc: IsDefaultDensityEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentID(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    EXPECT_EQ(false, window->getDefaultDensityEnabled());
+}
+
+
+/**
+ * @tc.name: GetCustomDensity
+ * @tc.desc: GetCustomDensity
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, GetCustomDensity01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("SetCustomDensity01");
+    window->state_ = WindowState::STATE_CREATED;
+    float density = 1.5f;
+    window->SetCustomDensity(density)
+    WindowDensityInfo densityInfo;
+    EXPECT_EQ(density, window->GetCustm(densityInfo));
+    EXPECT_EQ(density, densityInfo->GetCustomDensity());
+}
+
+/**
+ * @tc.name: GetMainWindowCustomDensity
+ * @tc.desc: GetMainWindowCustomDensity
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, GetMainWindowCustomDensity01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("SetCustomDensity01");
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_CREATED;
+    float density = 1.5f;
+    window->SetCustomDensity(density)
+    WindowDensityInfo densityInfo;
+    EXPECT_EQ(density, window->GetCustm(densityInfo));
+    EXPECT_EQ(density, densityInfo->GetMainWindowCustomDensity());
+}
+
+/**
  * @tc.name: GetWindowDensityInfo01
  * @tc.desc: GetWindowDensityInfo
  * @tc.type: FUNC
@@ -396,6 +487,66 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo01, Function | SmallTe
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->GetWindowDensityInfo(densityInfo));
+}
+
+/**
+ * @tc.name: GetWindowDensityInfo02
+ * @tc.desc: GetWindowDensityInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("SetCustomDensity01");
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_CREATED;
+    float density = 1.5f;
+    window->SetCustomDensity(density)
+    WindowDensityInfo densityInfo;
+    EXPECT_EQ(WMError::WM_OK, window->GetWindowDensityInfo(densityInfo));
+    EXPECT_EQ(density, densityInfo->customDensity);
+}
+
+/**
+ * @tc.name: SwitchFreeMultiWindow
+ * @tc.desc: SwitchFreeMultiWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, Window);
+    auto ref = Window->SwitchFreeMultiWindow(false);
+    ASSERT_NE(WSError::WS_ERROR_INVALID_WINDOW, ref);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("SetCustomDensity01");
+    window->property_->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    ref = Window->SwitchFreeMultiWindow(false);
+    ASSERT_EQ(WSError::WS_ERROR_REPEAT_OPERATION, ref);
+    window->property_->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    ref = Window->SwitchFreeMultiWindow(true);
+    ASSERT_EQ(WSError::WS_ERROR_REPEAT_OPERATION, ref);
+    
+    window->property_->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>Window->GetWindowID(), window));
+    ASSERT_EQ(WSError::WS_OK, window->SwitchFreeMultiWindow(true));
+    ASSERT_EQ(true, window->property_->windowSystemConfig_.freeMultiWindowEnable_);
+    ASSERT_EQ(WSError::WS_OK, window->SwitchFreeMultiWindow(false));
+    ASSERT_EQ(false, window->property_->windowSystemConfig_.freeMultiWindowEnable_);
+    WindowSceneSessionImpl::windowSessionMap_.erase(Window->GetWindowName());
 }
 }  // namespace
 }
