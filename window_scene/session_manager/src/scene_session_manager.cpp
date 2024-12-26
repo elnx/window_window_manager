@@ -4272,10 +4272,6 @@ void SceneSessionManager::HandleHideNonSystemFloatingWindows(const sptr<WindowSe
 void SceneSessionManager::UpdateForceHideState(const sptr<SceneSession>& sceneSession,
     const sptr<WindowSessionProperty>& property, bool add)
 {
-    if (systemConfig_.IsPcWindow()) {
-        TLOGI(WmsLogTag::DEFAULT, "IsPcWindow, ineffective");
-        return;
-    }
     if (property == nullptr) {
         WLOGFD("property is null");
         return;
