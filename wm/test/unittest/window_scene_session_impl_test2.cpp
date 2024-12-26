@@ -344,11 +344,9 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateWindowMode01, Function | SmallTest |
     ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW,
               windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN));
     windowSceneSession->property_->SetPersistentId(1);
-    windowSceneSession->property_->SetWindowModeSupportType(WindowMode::WINDOW_MODE_UNDEFINED);
+    windowSceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_UNDEFINED);
     ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW_MODE_OR_SIZE,
               windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN));
-
-
 }
 
 /**
