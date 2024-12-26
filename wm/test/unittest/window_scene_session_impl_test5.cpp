@@ -385,16 +385,16 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled01, Function | Smal
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetPersistentID(1);
+    window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    window->setDefaultDensityEnabled(true);
-    EXPECT_EQ(true, window->getDefaultDensityEnabled());
-    window->setDefaultDensityEnabled(false);
-    EXPECT_EQ(false, window->getDefaultDensityEnabled());
+    window->SetDefaultDensityEnabled(true);
+    EXPECT_EQ(true, window->GetDefaultDensityEnabled());
+    window->SetDefaultDensityEnabled(false);
+    EXPECT_EQ(false, window->GetDefaultDensityEnabled());
 }
 
 
@@ -409,13 +409,13 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled02, Function | Smal
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetPersistentID(1);
+    window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    EXPECT_EQ(false, window->getDefaultDensityEnabled());
+    EXPECT_EQ(false, window->GetDefaultDensityEnabled());
 }
 
 
@@ -436,10 +436,8 @@ HWTEST_F(WindowSceneSessionImplTest5, GetCustomDensity01, Function | SmallTest |
     window->property_->SetWindowName("SetCustomDensity01");
     window->state_ = WindowState::STATE_CREATED;
     float density = 1.5f;
-    window->SetCustomDensity(density)
-    WindowDensityInfo densityInfo;
-    EXPECT_EQ(density, window->GetCustm(densityInfo));
-    EXPECT_EQ(density, densityInfo->GetCustomDensity());
+    window->SetCustomDensity(density);
+    EXPECT_EQ(density, window->GetCustomDensity());
 }
 
 /**
@@ -460,10 +458,8 @@ HWTEST_F(WindowSceneSessionImplTest5, GetMainWindowCustomDensity01, Function | S
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
     float density = 1.5f;
-    window->SetCustomDensity(density)
-    WindowDensityInfo densityInfo;
-    EXPECT_EQ(density, window->GetCustm(densityInfo));
-    EXPECT_EQ(density, densityInfo->GetMainWindowCustomDensity());
+    window->SetCustomDensity(density);
+    EXPECT_EQ(density, window->GetMainWindowCustomDensity(densityInfo));
 }
 
 /**
@@ -507,10 +503,10 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo02, Function | SmallTe
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
     float density = 1.5f;
-    window->SetCustomDensity(density)
+    window->SetCustomDensity(density);
     WindowDensityInfo densityInfo;
     EXPECT_EQ(WMError::WM_OK, window->GetWindowDensityInfo(densityInfo));
-    EXPECT_EQ(density, densityInfo->customDensity);
+    EXPECT_EQ(density, densityInfo.customDensity);
 }
 
 /**
@@ -523,8 +519,8 @@ HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow01, Function | SmallT
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_NE(nullptr, Window);
-    auto ref = Window->SwitchFreeMultiWindow(false);
+    ASSERT_NE(nullptr, window);
+    auto ref = window->SwitchFreeMultiWindow(false);
     ASSERT_NE(WSError::WS_ERROR_INVALID_WINDOW, ref);
 
     window->property_->SetPersistentId(1);
@@ -533,20 +529,20 @@ HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow01, Function | SmallT
     ASSERT_NE(nullptr, session);
     window->hostSession_ = session;
     window->property_->SetWindowName("SetCustomDensity01");
-    window->property_->windowSystemConfig_.freeMultiWindowEnable_ = false;
-    ref = Window->SwitchFreeMultiWindow(false);
+    window->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    ref = window->SwitchFreeMultiWindow(false);
     ASSERT_EQ(WSError::WS_ERROR_REPEAT_OPERATION, ref);
-    window->property_->windowSystemConfig_.freeMultiWindowEnable_ = true;
-    ref = Window->SwitchFreeMultiWindow(true);
+    window->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    ref = window->SwitchFreeMultiWindow(true);
     ASSERT_EQ(WSError::WS_ERROR_REPEAT_OPERATION, ref);
     
-    window->property_->windowSystemConfig_.freeMultiWindowEnable_ = false;
-    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>Window->GetWindowID(), window));
+    window->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
     ASSERT_EQ(WSError::WS_OK, window->SwitchFreeMultiWindow(true));
-    ASSERT_EQ(true, window->property_->windowSystemConfig_.freeMultiWindowEnable_);
+    ASSERT_EQ(true, window->windowSystemConfig_.freeMultiWindowEnable_);
     ASSERT_EQ(WSError::WS_OK, window->SwitchFreeMultiWindow(false));
-    ASSERT_EQ(false, window->property_->windowSystemConfig_.freeMultiWindowEnable_);
-    WindowSceneSessionImpl::windowSessionMap_.erase(Window->GetWindowName());
+    ASSERT_EQ(false, window->windowSystemConfig_.freeMultiWindowEnable_);
+    WindowSceneSessionImpl::windowSessionMap_.erase(window->GetWindowName());
 }
 }  // namespace
 }
