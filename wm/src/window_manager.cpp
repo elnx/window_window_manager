@@ -44,15 +44,41 @@ WM_IMPLEMENT_SINGLE_INSTANCE(WindowManager)
 
 class WindowManager::Impl {
 public:
-    void NotifyWMSConnected(int32_t userId, int32_t screenId);
-    void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
-    void NotifyFocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
-        WindowType windowType, DisplayId displayId);
-    void NotifyUnfocused(uint32_t windowId, const sptr<IRemoteObject>& abilityToken,
-        WindowType windowType, DisplayId displayId);
-    void NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo);
+    WMError RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener);
+    WMError UnregisterWMSConnectionChangedListener();
+    WMError RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener);
+    WMError UnregisterFocusChangedListener(const sptr<IFocusChangedListener>& listener);
+    WMError RegisterWindowModeChangedListener(const sptr<IWindowModeChangedListener>& listener);
+    WMError UnregisterWindowModeChangedListener(const sptr<IWindowModeChangedListener>& listener);
+    WMError RegisterSystemBarChangedListener(const sptr<ISystemBarChangedListener>& listener);
+    WMError UnregisterSystemBarChangedListener(const sptr<ISystemBarChangedListener>& listener);
+    WMError RegisterWindowUpdateListener(const sptr<IWindowUpdateListener>& listener);
+    WMError UnregisterWindowUpdateListener(const sptr<IWindowUpdateListener>& listener);
+    WMError RegisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener);
+    WMError UnregisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener);
+    WMError RegisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener);
+    WMError UnregisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener);
+    WMError RegisterCameraFloatWindowChangedListener(const sptr<ICameraFloatWindowChangedListener>& listener);
+    WMError UnregisterCameraFloatWindowChangedListener(const sptr<ICameraFloatWindowChangedListener>& listener);
+    WMError RegisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener);
+    WMError UnregisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener);
+    WMError RegisterGestureNavigationEnabledChangedListener(
+        const sptr<IGestureNavigationEnabledChangedListener>& listener);
+    WMError UnregisterGestureNavigationEnabledChangedListener(
+        const sptr<IGestureNavigationEnabledChangedListener>& listener);
+    WMError RegisterDisplayInfoChangedListener(const sptr<IRemoteObject>& token,
+        const sptr<IDisplayInfoChangedListener>& listener);
+    WMError UnregisterDisplayInfoChangedListener(const sptr<IRemoteObject>& token,
+        const sptr<IDisplayInfoChangedListener>& listener);
+    WMError RegisterWindowPidVisibilityChangedListener(const sptr<IWindowPidVisibilityChangedListener>& listener);
+    WMError UnregisterWindowPidVisibilityChangedListener(const sptr<IWindowPidVisibilityChangedListener>& listener);
+    WMError RegisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener);
+    WMError UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener);
+    WMError RegisterWindowStyleChangedListener(const sptr<IWindowStyleChangedListener>& listener);
+    WMError UnregisterWindowStyleChangedListener(const sptr<IWindowStyleChangedListener>& listener);
+
+    void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused);
     void NotifyWindowModeChange(WindowModeType type);
-    void NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo);
     void NotifySystemBarChanged(DisplayId displayId, const SystemBarRegionTints& tints);
     void NotifyAccessibilityWindowInfo(const std::vector<sptr<AccessibilityWindowInfo>>& infos, WindowUpdateType type);
     void NotifyWindowVisibilityInfoChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfos);
@@ -67,8 +93,7 @@ public:
     void NotifyWindowStyleChange(WindowStyleType type);
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info);
 
-    static inline SingletonDelegator<WindowManager> delegator_;
-
+private:
     std::shared_mutex listenerMutex_;
     sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener_;
     std::vector<sptr<IFocusChangedListener>> focusChangedListeners_;
@@ -89,69 +114,821 @@ public:
     sptr<WindowManagerAgent> waterMarkFlagChangeAgent_;
     std::vector<sptr<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners_;
     sptr<WindowManagerAgent> gestureNavigationEnabledAgent_;
-    std::vector<sptr<IVisibleWindowNumChangedListener>> visibleWindowNumChangedListeners_;
-    sptr<WindowManagerAgent> visibleWindowNumChangedListenerAgent_;
-    std::vector<sptr<IWindowStyleChangedListener>> windowStyleListeners_;
-    sptr<WindowManagerAgent> windowStyleListenerAgent_;
     std::map<sptr<IRemoteObject>,
         std::vector<sptr<WindowDisplayChangeAdapter>>> displayInfoChangedListeners_;
     std::vector<sptr<IWindowPidVisibilityChangedListener>> windowPidVisibilityListeners_;
     sptr<WindowManagerAgent> windowPidVisibilityListenerAgent_;
+    std::vector<sptr<IVisibleWindowNumChangedListener>> visibleWindowNumChangedListeners_;
+    sptr<WindowManagerAgent> visibleWindowNumChangedListenerAgent_;
+    std::vector<sptr<IWindowStyleChangedListener>> windowStyleListeners_;
+    sptr<WindowManagerAgent> windowStyleListenerAgent_;
+
+    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected);
+    void NotifyWMSConnected(int32_t userId, int32_t screenId);
+    void NotifyWMSDisconnected(int32_t userId, int32_t screenId);
+    void NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo);
+    void NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo);
 };
 
-void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
+WMError WindowManager::Impl::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS connected [userId:%{public}d; screenId:%{public}d]", userId, screenId);
-    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener;
+    int32_t clientUserId = GetUserIdByUid(getuid());
+    if (clientUserId != SYSTEM_USERID) {
+        TLOGW(WmsLogTag::WMS_MULTI_USER, "Not u0 user, permission denied");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER, "WMS connection changed listener registered could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "Register enter");
     {
-        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
-        wmsConnectionChangedListener = wmsConnectionChangedListener_;
+        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        if (wmsConnectionChangedListener_) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "wmsConnectionChangedListener is already registered, do nothing");
+            return WMError::WM_OK;
+        }
+        wmsConnectionChangedListener_ = listener;
     }
-    if (wmsConnectionChangedListener != nullptr) {
-        wmsConnectionChangedListener->OnConnected(userId, screenId);
+    auto ret = SingletonContainer::Get<WindowAdapter>().RegisterWMSConnectionChangedListener(
+        [this](int32_t userId, int32_t screenId, bool isConnected) {
+            OnWMSConnectionChanged(userId, screenId, isConnected);
+        });
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER,
+              "failed to register WMSConnectionChangedListener, ret = %{public}d", static_cast<int32_t>(ret));
+        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        wmsConnectionChangedListener_ = nullptr;
     }
+    return ret;
 }
 
-void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId)
+WMError WindowManager::Impl::UnregisterWMSConnectionChangedListener()
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS disconnected [userId:%{public}d; screenId:%{public}d]", userId, screenId);
-    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener;
-    {
-        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
-        wmsConnectionChangedListener = wmsConnectionChangedListener_;
-    }
-    if (wmsConnectionChangedListener != nullptr) {
-        wmsConnectionChangedListener->OnDisconnected(userId, screenId);
-    }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "Unregister enter");
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    wmsConnectionChangedListener_ = nullptr;
+    return WMError::WM_OK;
 }
 
-void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
+WMError WindowManager::Impl::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
-    TLOGD(WmsLogTag::WMS_FOCUS, "NotifyFocused [%{public}u; %{public}" PRIu64"; %{public}d; %{public}d; %{public}u]",
-        focusChangeInfo->windowId_, focusChangeInfo->displayId_, focusChangeInfo->pid_, focusChangeInfo->uid_,
-        static_cast<uint32_t>(focusChangeInfo->windowType_));
-    std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
-    {
-        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
-        focusChangeListeners = focusChangedListeners_;
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
     }
-    for (auto& listener : focusChangeListeners) {
-        listener->OnFocused(focusChangeInfo);
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (focusChangedListenerAgent_ == nullptr) {
+        focusChangedListenerAgent_ = new WindowManagerAgent();
     }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, focusChangedListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        focusChangedListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(focusChangedListeners_.begin(), focusChangedListeners_.end(), listener);
+        if (iter != focusChangedListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        focusChangedListeners_.push_back(listener);
+    }
+    return ret;
 }
 
-void WindowManager::Impl::NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo)
+WMError WindowManager::Impl::UnregisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
-    TLOGD(WmsLogTag::WMS_FOCUS, "NotifyUnfocused [%{public}u; %{public}" PRIu64"; %{public}d; %{public}d; %{public}u]",
-        focusChangeInfo->windowId_, focusChangeInfo->displayId_, focusChangeInfo->pid_, focusChangeInfo->uid_,
-        static_cast<uint32_t>(focusChangeInfo->windowType_));
-    std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
-    {
-        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
-        focusChangeListeners = focusChangedListeners_;
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
     }
-    for (auto& listener : focusChangeListeners) {
-        listener->OnUnfocused(focusChangeInfo);
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(focusChangedListeners_.begin(), focusChangedListeners_.end(), listener);
+    if (iter == focusChangedListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return WMError::WM_OK;
+    }
+    focusChangedListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (focusChangedListeners_.empty() && focusChangedListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, focusChangedListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            focusChangedListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterWindowModeChangedListener(const sptr<IWindowModeChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (windowModeListenerAgent_ == nullptr) {
+        windowModeListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE, windowModeListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
+        windowModeListenerAgent_ = nullptr;
+        return ret;
+    }
+    auto iter = std::find(windowModeListeners_.begin(), windowModeListeners_.end(), listener);
+    if (iter != windowModeListeners_.end()) {
+        TLOGW(WmsLogTag::WMS_MAIN, "Listener is already registered.");
+        return WMError::WM_OK;
+    }
+    windowModeListeners_.push_back(listener);
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterWindowModeChangedListener(const sptr<IWindowModeChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(windowModeListeners_.begin(), windowModeListeners_.end(), listener);
+    if (iter == windowModeListeners_.end()) {
+        TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
+        return WMError::WM_OK;
+    }
+    windowModeListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (windowModeListeners_.empty() && windowModeListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE, windowModeListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            windowModeListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterSystemBarChangedListener(const sptr<ISystemBarChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (systemBarChangedListenerAgent_ == nullptr) {
+        systemBarChangedListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR, systemBarChangedListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        systemBarChangedListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(systemBarChangedListeners_.begin(), systemBarChangedListeners_.end(),
+            listener);
+        if (iter != systemBarChangedListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        systemBarChangedListeners_.push_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterSystemBarChangedListener(const sptr<ISystemBarChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(systemBarChangedListeners_.begin(), systemBarChangedListeners_.end(),
+        listener);
+    if (iter == systemBarChangedListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return WMError::WM_OK;
+    }
+    systemBarChangedListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (systemBarChangedListeners_.empty() && systemBarChangedListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR, systemBarChangedListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            systemBarChangedListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterWindowUpdateListener(const sptr<IWindowUpdateListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (windowUpdateListenerAgent_ == nullptr) {
+        windowUpdateListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE, windowUpdateListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        windowUpdateListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(windowUpdateListeners_.begin(), windowUpdateListeners_.end(), listener);
+        if (iter != windowUpdateListeners_.end()) {
+            WLOGI("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        windowUpdateListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterWindowUpdateListener(const sptr<IWindowUpdateListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(windowUpdateListeners_.begin(), windowUpdateListeners_.end(), listener);
+    if (iter == windowUpdateListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return WMError::WM_OK;
+    }
+    windowUpdateListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (windowUpdateListeners_.empty() && windowUpdateListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE, windowUpdateListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            windowUpdateListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (windowVisibilityListenerAgent_ == nullptr) {
+        windowVisibilityListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
+        windowVisibilityListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        windowVisibilityListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(windowVisibilityListeners_.begin(), windowVisibilityListeners_.end(), listener);
+        if (iter != windowVisibilityListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        windowVisibilityListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    windowVisibilityListeners_.erase(std::remove_if(windowVisibilityListeners_.begin(),
+        windowVisibilityListeners_.end(), [listener](sptr<IVisibilityChangedListener> registeredListener) {
+            return registeredListener == listener;
+        }), windowVisibilityListeners_.end());
+
+    WMError ret = WMError::WM_OK;
+    if (windowVisibilityListeners_.empty() && windowVisibilityListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
+            windowVisibilityListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            windowVisibilityListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (windowDrawingContentListenerAgent_ == nullptr) {
+        windowDrawingContentListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
+        windowDrawingContentListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        windowDrawingContentListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(windowDrawingContentListeners_.begin(),
+            windowDrawingContentListeners_.end(), listener);
+        if (iter != windowDrawingContentListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        windowDrawingContentListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    windowDrawingContentListeners_.erase(std::remove_if(windowDrawingContentListeners_.begin(),
+        windowDrawingContentListeners_.end(),
+        [listener](sptr<IDrawingContentChangedListener> registeredListener) { return registeredListener == listener; }),
+        windowDrawingContentListeners_.end());
+
+    WMError ret = WMError::WM_OK;
+    if (windowDrawingContentListeners_.empty() && windowDrawingContentListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
+            windowDrawingContentListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            windowDrawingContentListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterCameraFloatWindowChangedListener(const sptr<ICameraFloatWindowChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (cameraFloatWindowChangedListenerAgent_ == nullptr) {
+        cameraFloatWindowChangedListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
+        cameraFloatWindowChangedListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        cameraFloatWindowChangedListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(cameraFloatWindowChangedListeners_.begin(),
+            cameraFloatWindowChangedListeners_.end(), listener);
+        if (iter != cameraFloatWindowChangedListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        cameraFloatWindowChangedListeners_.push_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterCameraFloatWindowChangedListener(
+    const sptr<ICameraFloatWindowChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(cameraFloatWindowChangedListeners_.begin(),
+        cameraFloatWindowChangedListeners_.end(), listener);
+    if (iter == cameraFloatWindowChangedListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return WMError::WM_OK;
+    }
+    cameraFloatWindowChangedListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (cameraFloatWindowChangedListeners_.empty() &&
+        cameraFloatWindowChangedListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
+            cameraFloatWindowChangedListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            cameraFloatWindowChangedListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (waterMarkFlagChangeAgent_ == nullptr) {
+        waterMarkFlagChangeAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
+        waterMarkFlagChangeAgent_);
+    if (ret != WMError::WM_OK) {
+        WLOGFW("RegisterWindowManagerAgent failed!");
+        waterMarkFlagChangeAgent_ = nullptr;
+    } else {
+        auto iter = std::find(waterMarkFlagChangeListeners_.begin(),
+            waterMarkFlagChangeListeners_.end(), listener);
+        if (iter != waterMarkFlagChangeListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        waterMarkFlagChangeListeners_.push_back(listener);
+    }
+    WLOGFD("Try to registerWaterMarkFlagChangedListener && result : %{public}u", static_cast<uint32_t>(ret));
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(waterMarkFlagChangeListeners_.begin(),
+        waterMarkFlagChangeListeners_.end(), listener);
+    if (iter == waterMarkFlagChangeListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return WMError::WM_OK;
+    }
+    waterMarkFlagChangeListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (waterMarkFlagChangeListeners_.empty() &&
+        waterMarkFlagChangeAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
+            waterMarkFlagChangeAgent_);
+        if (ret == WMError::WM_OK) {
+            waterMarkFlagChangeAgent_ = nullptr;
+        }
+    }
+    WLOGFD("Try to unregisterWaterMarkFlagChangedListener && result : %{public}u", static_cast<uint32_t>(ret));
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterGestureNavigationEnabledChangedListener(
+    const sptr<IGestureNavigationEnabledChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (gestureNavigationEnabledAgent_ == nullptr) {
+        gestureNavigationEnabledAgent_ = new (std::nothrow)WindowManagerAgent();
+    }
+    if (gestureNavigationEnabledAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
+            gestureNavigationEnabledAgent_);
+    } else {
+        WLOGFE("Create windowManagerAgent object failed!");
+        ret = WMError::WM_ERROR_NULLPTR;
+    }
+    if (ret != WMError::WM_OK) {
+        WLOGFE("RegisterWindowManagerAgent failed!");
+        gestureNavigationEnabledAgent_ = nullptr;
+    } else {
+        auto iter = std::find(gestureNavigationEnabledListeners_.begin(),
+            gestureNavigationEnabledListeners_.end(), listener);
+        if (iter != gestureNavigationEnabledListeners_.end()) {
+            WLOGFW("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        gestureNavigationEnabledListeners_.push_back(listener);
+    }
+    WLOGFD("Try to registerGestureNavigationEnabledChangedListener and result is %{public}u",
+        static_cast<uint32_t>(ret));
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterGestureNavigationEnabledChangedListener(
+    const sptr<IGestureNavigationEnabledChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        WLOGFE("listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(gestureNavigationEnabledListeners_.begin(),
+        gestureNavigationEnabledListeners_.end(), listener);
+    if (iter == gestureNavigationEnabledListeners_.end()) {
+        WLOGFE("could not find this listener");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    gestureNavigationEnabledListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (gestureNavigationEnabledListeners_.empty() &&
+        gestureNavigationEnabledAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
+            gestureNavigationEnabledAgent_);
+        if (ret == WMError::WM_OK) {
+            gestureNavigationEnabledAgent_ = nullptr;
+        }
+    }
+    WLOGFD("Try to unregisterGestureNavigationEnabledChangedListener and result is %{public}u",
+        static_cast<uint32_t>(ret));
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterDisplayInfoChangedListener(const sptr<IRemoteObject>& token,
+    const sptr<IDisplayInfoChangedListener>& listener)
+{
+    if (token == nullptr) {
+        TLOGE(WmsLogTag::DMS, "ability token could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::DMS, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    sptr<WindowDisplayChangeAdapter> listenerAdapter = sptr<WindowDisplayChangeAdapter>::MakeSptr(token, listener);
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = displayInfoChangedListeners_.find(token);
+    if (iter == displayInfoChangedListeners_.end()) {
+        displayInfoChangedListeners_.insert({token, {listenerAdapter}});
+    } else {
+        auto listerneIter = std::find_if(iter->second.begin(), iter->second.end(),
+            [&listener](const sptr<WindowDisplayChangeAdapter>& item) {
+                return listener == item->GetListener();
+            });
+        if (listerneIter != iter->second.end()) {
+            TLOGW(WmsLogTag::DMS, "listener is already registered.");
+        } else {
+            iter->second.push_back(listenerAdapter);
+        }
+    }
+    TLOGD(WmsLogTag::DMS, "try to registerDisplayInfoChangedListener success");
+    return WMError::WM_OK;
+}
+
+WMError WindowManager::Impl::UnregisterDisplayInfoChangedListener(const sptr<IRemoteObject>& token,
+    const sptr<IDisplayInfoChangedListener>& listener)
+{
+    if (token == nullptr) {
+        TLOGE(WmsLogTag::DMS, "ability token could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::DMS, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = displayInfoChangedListeners_.find(token);
+    if (iter == displayInfoChangedListeners_.end()) {
+        TLOGW(WmsLogTag::DMS, "can not find the ability token");
+    } else {
+        auto listerneIter = std::find_if(iter->second.begin(), iter->second.end(),
+            [&listener](sptr<WindowDisplayChangeAdapter>& item) {
+                return listener == item->GetListener();
+            });
+        if (listerneIter == iter->second.end()) {
+            TLOGW(WmsLogTag::DMS, "can not find the listener.");
+        } else {
+            iter->second.erase(listerneIter);
+            if (iter->second.empty()) {
+                displayInfoChangedListeners_.erase(iter);
+            }
+        }
+    }
+    TLOGD(WmsLogTag::DMS, "try to unregisterDisplayInfoChangedListener success");
+    return WMError::WM_OK;
+}
+
+WMError WindowManager::Impl::RegisterWindowPidVisibilityChangedListener(
+    const sptr<IWindowPidVisibilityChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (windowPidVisibilityListenerAgent_ == nullptr) {
+        windowPidVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
+        windowPidVisibilityListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LIFE, "RegisterWindowManagerAgent failed!");
+        windowPidVisibilityListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(windowPidVisibilityListeners_.begin(),
+            windowPidVisibilityListeners_.end(), listener);
+        if (iter != windowPidVisibilityListeners_.end()) {
+            WLOGI("Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        windowPidVisibilityListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterWindowPidVisibilityChangedListener(
+    const sptr<IWindowPidVisibilityChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(windowPidVisibilityListeners_.begin(),
+        windowPidVisibilityListeners_.end(), listener);
+    if (iter == windowPidVisibilityListeners_.end()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "could not find this listener");
+        return WMError::WM_OK;
+    }
+    windowPidVisibilityListeners_.erase(iter);
+    WMError ret = WMError::WM_OK;
+    if (windowPidVisibilityListeners_.empty() && windowPidVisibilityListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
+            windowPidVisibilityListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            windowPidVisibilityListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    WMError ret = WMError::WM_OK;
+    if (visibleWindowNumChangedListenerAgent_ == nullptr) {
+        visibleWindowNumChangedListenerAgent_ = new WindowManagerAgent();
+    }
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM,
+        visibleWindowNumChangedListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
+        visibleWindowNumChangedListenerAgent_ = nullptr;
+    } else {
+        auto iter = std::find(visibleWindowNumChangedListeners_.begin(),
+            visibleWindowNumChangedListeners_.end(), listener);
+        if (iter != visibleWindowNumChangedListeners_.end()) {
+            TLOGE(WmsLogTag::WMS_MAIN, "Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        visibleWindowNumChangedListeners_.emplace_back(listener);
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+    auto iter = std::find(visibleWindowNumChangedListeners_.begin(),
+        visibleWindowNumChangedListeners_.end(), listener);
+    if (iter == visibleWindowNumChangedListeners_.end()) {
+        TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
+        return WMError::WM_OK;
+    }
+
+    WMError ret = WMError::WM_OK;
+    if (visibleWindowNumChangedListeners_.empty() && visibleWindowNumChangedListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM,
+            visibleWindowNumChangedListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            visibleWindowNumChangedListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::RegisterWindowStyleChangedListener(const sptr<IWindowStyleChangedListener>& listener)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "start register");
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        if (windowStyleListenerAgent_ == nullptr) {
+            windowStyleListenerAgent_ = new WindowManagerAgent();
+        }
+        auto iter = std::find(windowStyleListeners_.begin(), windowStyleListeners_.end(), listener);
+        if (iter != windowStyleListeners_.end()) {
+            TLOGW(WmsLogTag::WMS_MAIN, "Listener is already registered.");
+            return WMError::WM_OK;
+        }
+        windowStyleListeners_.push_back(listener);
+    }
+    WMError ret = WMError::WM_OK;
+    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, windowStyleListenerAgent_);
+    if (ret != WMError::WM_OK) {
+        TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
+        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        windowStyleListenerAgent_ = nullptr;
+        auto iter = std::find(windowStyleListeners_.begin(), windowStyleListeners_.end(), listener);
+        if (iter != windowStyleListeners_.end()) {
+            windowStyleListeners_.erase(iter);
+        }
+    }
+    return ret;
+}
+
+WMError WindowManager::Impl::UnregisterWindowStyleChangedListener(const sptr<IWindowStyleChangedListener>& listener)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "start unregister");
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    {
+        std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+        auto iter = std::find(windowStyleListeners_.begin(), windowStyleListeners_.end(), listener);
+        if (iter == windowStyleListeners_.end()) {
+            TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
+            return WMError::WM_OK;
+        }
+        windowStyleListeners_.erase(iter);
+    }
+    WMError ret = WMError::WM_OK;
+    if (windowStyleListeners_.empty() && windowStyleListenerAgent_ != nullptr) {
+        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, windowStyleListenerAgent_);
+        if (ret == WMError::WM_OK) {
+            std::unique_lock<std::shared_mutex> lock(listenerMutex_);
+            windowStyleListenerAgent_ = nullptr;
+        }
+    }
+    return ret;
+}
+
+void WindowManager::Impl::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused)
+{
+    if (focusChangeInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "focusChangeInfo is nullptr.");
+        return;
+    }
+    TLOGD(WmsLogTag::WMS_FOCUS, "window focus change: %{public}d, id: %{public}u", focused, focusChangeInfo->windowId_);
+    if (focused) {
+        NotifyFocused(focusChangeInfo);
+    } else {
+        NotifyUnfocused(focusChangeInfo);
     }
 }
 
@@ -278,19 +1055,6 @@ void WindowManager::Impl::NotifyWaterMarkFlagChangedResult(bool showWaterMark)
     }
 }
 
-void WindowManager::Impl::NotifyGestureNavigationEnabledResult(bool enable)
-{
-    WLOGFI("Notify gesture navigation enable result, enable=%{public}d", enable);
-    std::vector<sptr<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners;
-    {
-        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
-        gestureNavigationEnabledListeners = gestureNavigationEnabledListeners_;
-    }
-    for (auto& listener : gestureNavigationEnabledListeners) {
-        listener->OnGestureNavigationEnabledUpdate(enable);
-    }
-}
-
 void WindowManager::Impl::NotifyVisibleWindowNumChanged(
     const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo)
 {
@@ -304,6 +1068,19 @@ void WindowManager::Impl::NotifyVisibleWindowNumChanged(
             continue;
         }
         listener->OnVisibleWindowNumChange(visibleWindowNumInfo);
+    }
+}
+
+void WindowManager::Impl::NotifyGestureNavigationEnabledResult(bool enable)
+{
+    WLOGFI("Notify gesture navigation enable result, enable=%{public}d", enable);
+    std::vector<sptr<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        gestureNavigationEnabledListeners = gestureNavigationEnabledListeners_;
+    }
+    for (auto& listener : gestureNavigationEnabledListeners) {
+        listener->OnGestureNavigationEnabledUpdate(enable);
     }
 }
 
@@ -358,6 +1135,71 @@ void WindowManager::Impl::NotifyWindowPidVisibilityChanged(
     }
 }
 
+void WindowManager::Impl::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected)
+{
+    if (isConnected) {
+        NotifyWMSConnected(userId, screenId);
+    } else {
+        NotifyWMSDisconnected(userId, screenId);
+    }
+}
+
+void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
+{
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS connected [userId:%{public}d; screenId:%{public}d]", userId, screenId);
+    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        wmsConnectionChangedListener = wmsConnectionChangedListener_;
+    }
+    if (wmsConnectionChangedListener != nullptr) {
+        wmsConnectionChangedListener->OnConnected(userId, screenId);
+    }
+}
+
+void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId)
+{
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS disconnected [userId:%{public}d; screenId:%{public}d]", userId, screenId);
+    sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        wmsConnectionChangedListener = wmsConnectionChangedListener_;
+    }
+    if (wmsConnectionChangedListener != nullptr) {
+        wmsConnectionChangedListener->OnDisconnected(userId, screenId);
+    }
+}
+
+void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChangeInfo)
+{
+    TLOGD(WmsLogTag::WMS_FOCUS, "NotifyFocused [%{public}u; %{public}" PRIu64"; %{public}d; %{public}d; %{public}u]",
+        focusChangeInfo->windowId_, focusChangeInfo->displayId_, focusChangeInfo->pid_, focusChangeInfo->uid_,
+        static_cast<uint32_t>(focusChangeInfo->windowType_));
+    std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        focusChangeListeners = focusChangedListeners_;
+    }
+    for (auto& listener : focusChangeListeners) {
+        listener->OnFocused(focusChangeInfo);
+    }
+}
+
+void WindowManager::Impl::NotifyUnfocused(const sptr<FocusChangeInfo>& focusChangeInfo)
+{
+    TLOGD(WmsLogTag::WMS_FOCUS, "NotifyUnfocused [%{public}u; %{public}" PRIu64"; %{public}d; %{public}d; %{public}u]",
+        focusChangeInfo->windowId_, focusChangeInfo->displayId_, focusChangeInfo->pid_, focusChangeInfo->uid_,
+        static_cast<uint32_t>(focusChangeInfo->windowType_));
+    std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
+    {
+        std::shared_lock<std::shared_mutex> lock(listenerMutex_);
+        focusChangeListeners = focusChangedListeners_;
+    }
+    for (auto& listener : focusChangeListeners) {
+        listener->OnUnfocused(focusChangeInfo);
+    }
+}
+
 WindowManager::WindowManager() : pImpl_(std::make_unique<Impl>())
 {
 }
@@ -372,209 +1214,44 @@ int32_t WindowChecker::CheckWindowId(int32_t windowId) const
     return pid;
 }
 
-WindowManager::~WindowManager()
-{
-    std::lock_guard<std::recursive_mutex> lock(mutex_);
-    destroyed_ = true;
-}
-
 WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
 {
-    int32_t clientUserId = GetUserIdByUid(getuid());
-    if (clientUserId != SYSTEM_USERID) {
-        TLOGW(WmsLogTag::WMS_MULTI_USER, "Not u0 user, permission denied");
-        return WMError::WM_ERROR_INVALID_PERMISSION;
-    }
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "WMS connection changed listener registered could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "Register enter");
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        if (pImpl_->wmsConnectionChangedListener_) {
-            TLOGI(WmsLogTag::WMS_MULTI_USER, "wmsConnectionChangedListener is already registered, do nothing");
-            return WMError::WM_OK;
-        }
-        pImpl_->wmsConnectionChangedListener_ = listener;
-    }
-    auto ret = SingletonContainer::Get<WindowAdapter>().RegisterWMSConnectionChangedListener(
-        [this](int32_t userId, int32_t screenId, bool isConnected) {
-            this->OnWMSConnectionChanged(userId, screenId, isConnected);
-        });
-    if (ret != WMError::WM_OK) {
-        pImpl_->wmsConnectionChangedListener_ = nullptr;
-    }
-    return ret;
+    return pImpl_->RegisterWMSConnectionChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterWMSConnectionChangedListener()
 {
-    TLOGI(WmsLogTag::WMS_MULTI_USER, "Unregister enter");
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    pImpl_->wmsConnectionChangedListener_ = nullptr;
-    return WMError::WM_OK;
+    return pImpl_->UnregisterWMSConnectionChangedListener();
 }
 
 WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->focusChangedListenerAgent_ == nullptr) {
-        pImpl_->focusChangedListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, pImpl_->focusChangedListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->focusChangedListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
-        if (iter != pImpl_->focusChangedListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->focusChangedListeners_.push_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterFocusChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterFocusChangedListener(const sptr<IFocusChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
-    if (iter == pImpl_->focusChangedListeners_.end()) {
-        WLOGFE("could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->focusChangedListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->focusChangedListeners_.empty() && pImpl_->focusChangedListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS, pImpl_->focusChangedListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->focusChangedListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterFocusChangedListener(listener);
 }
 
 WMError WindowManager::RegisterWindowModeChangedListener(const sptr<IWindowModeChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowModeListenerAgent_ == nullptr) {
-        pImpl_->windowModeListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE, pImpl_->windowModeListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
-        pImpl_->windowModeListenerAgent_ = nullptr;
-        return ret;
-    }
-    auto iter = std::find(pImpl_->windowModeListeners_.begin(), pImpl_->windowModeListeners_.end(), listener);
-    if (iter != pImpl_->windowModeListeners_.end()) {
-        TLOGW(WmsLogTag::WMS_MAIN, "Listener is already registered.");
-        return WMError::WM_OK;
-    }
-    pImpl_->windowModeListeners_.push_back(listener);
-    return ret;
+    return pImpl_->RegisterWindowModeChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterWindowModeChangedListener(const sptr<IWindowModeChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->windowModeListeners_.begin(), pImpl_->windowModeListeners_.end(), listener);
-    if (iter == pImpl_->windowModeListeners_.end()) {
-        TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->windowModeListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowModeListeners_.empty() && pImpl_->windowModeListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_MODE, pImpl_->windowModeListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowModeListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterWindowModeChangedListener(listener);
 }
 
 WMError WindowManager::RegisterSystemBarChangedListener(const sptr<ISystemBarChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->systemBarChangedListenerAgent_ == nullptr) {
-        pImpl_->systemBarChangedListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR, pImpl_->systemBarChangedListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->systemBarChangedListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->systemBarChangedListeners_.begin(), pImpl_->systemBarChangedListeners_.end(),
-            listener);
-        if (iter != pImpl_->systemBarChangedListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->systemBarChangedListeners_.push_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterSystemBarChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterSystemBarChangedListener(const sptr<ISystemBarChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->systemBarChangedListeners_.begin(), pImpl_->systemBarChangedListeners_.end(),
-        listener);
-    if (iter == pImpl_->systemBarChangedListeners_.end()) {
-        WLOGFE("could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->systemBarChangedListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->systemBarChangedListeners_.empty() && pImpl_->systemBarChangedListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_SYSTEM_BAR, pImpl_->systemBarChangedListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->systemBarChangedListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterSystemBarChangedListener(listener);
 }
 
 WMError WindowManager::MinimizeAllAppWindows(DisplayId displayId)
@@ -601,423 +1278,79 @@ WMError WindowManager::SetWindowLayoutMode(WindowLayoutMode mode)
 
 WMError WindowManager::RegisterWindowUpdateListener(const sptr<IWindowUpdateListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowUpdateListenerAgent_ == nullptr) {
-        pImpl_->windowUpdateListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE, pImpl_->windowUpdateListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->windowUpdateListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->windowUpdateListeners_.begin(), pImpl_->windowUpdateListeners_.end(), listener);
-        if (iter != pImpl_->windowUpdateListeners_.end()) {
-            WLOGI("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowUpdateListeners_.emplace_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterWindowUpdateListener(listener);
 }
 
 WMError WindowManager::UnregisterWindowUpdateListener(const sptr<IWindowUpdateListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->windowUpdateListeners_.begin(), pImpl_->windowUpdateListeners_.end(), listener);
-    if (iter == pImpl_->windowUpdateListeners_.end()) {
-        WLOGFE("could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->windowUpdateListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowUpdateListeners_.empty() && pImpl_->windowUpdateListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_UPDATE, pImpl_->windowUpdateListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowUpdateListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterWindowUpdateListener(listener);
 }
 
 WMError WindowManager::RegisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowVisibilityListenerAgent_ == nullptr) {
-        pImpl_->windowVisibilityListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
-        pImpl_->windowVisibilityListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->windowVisibilityListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->windowVisibilityListeners_.begin(), pImpl_->windowVisibilityListeners_.end(),
-            listener);
-        if (iter != pImpl_->windowVisibilityListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowVisibilityListeners_.emplace_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterVisibilityChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterVisibilityChangedListener(const sptr<IVisibilityChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    pImpl_->windowVisibilityListeners_.erase(std::remove_if(pImpl_->windowVisibilityListeners_.begin(),
-        pImpl_->windowVisibilityListeners_.end(), [listener](sptr<IVisibilityChangedListener> registeredListener) {
-            return registeredListener == listener;
-        }), pImpl_->windowVisibilityListeners_.end());
-
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowVisibilityListeners_.empty() && pImpl_->windowVisibilityListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_VISIBILITY,
-            pImpl_->windowVisibilityListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowVisibilityListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterVisibilityChangedListener(listener);
 }
 
 WMError WindowManager::RegisterCameraFloatWindowChangedListener(const sptr<ICameraFloatWindowChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->cameraFloatWindowChangedListenerAgent_ == nullptr) {
-        pImpl_->cameraFloatWindowChangedListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
-        pImpl_->cameraFloatWindowChangedListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->cameraFloatWindowChangedListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->cameraFloatWindowChangedListeners_.begin(),
-            pImpl_->cameraFloatWindowChangedListeners_.end(), listener);
-        if (iter != pImpl_->cameraFloatWindowChangedListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->cameraFloatWindowChangedListeners_.push_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterCameraFloatWindowChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterCameraFloatWindowChangedListener(
     const sptr<ICameraFloatWindowChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->cameraFloatWindowChangedListeners_.begin(),
-        pImpl_->cameraFloatWindowChangedListeners_.end(), listener);
-    if (iter == pImpl_->cameraFloatWindowChangedListeners_.end()) {
-        WLOGFE("could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->cameraFloatWindowChangedListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->cameraFloatWindowChangedListeners_.empty() &&
-        pImpl_->cameraFloatWindowChangedListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_CAMERA_FLOAT,
-            pImpl_->cameraFloatWindowChangedListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->cameraFloatWindowChangedListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterCameraFloatWindowChangedListener(listener);
 }
 
 WMError WindowManager::RegisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->waterMarkFlagChangeAgent_ == nullptr) {
-        pImpl_->waterMarkFlagChangeAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
-        pImpl_->waterMarkFlagChangeAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->waterMarkFlagChangeAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->waterMarkFlagChangeListeners_.begin(),
-            pImpl_->waterMarkFlagChangeListeners_.end(), listener);
-        if (iter != pImpl_->waterMarkFlagChangeListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->waterMarkFlagChangeListeners_.push_back(listener);
-    }
-    WLOGFD("Try to registerWaterMarkFlagChangedListener && result : %{public}u", static_cast<uint32_t>(ret));
-    return ret;
+    return pImpl_->RegisterWaterMarkFlagChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterWaterMarkFlagChangedListener(const sptr<IWaterMarkFlagChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->waterMarkFlagChangeListeners_.begin(),
-        pImpl_->waterMarkFlagChangeListeners_.end(), listener);
-    if (iter == pImpl_->waterMarkFlagChangeListeners_.end()) {
-        WLOGFE("could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->waterMarkFlagChangeListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->waterMarkFlagChangeListeners_.empty() &&
-        pImpl_->waterMarkFlagChangeAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WATER_MARK_FLAG,
-            pImpl_->waterMarkFlagChangeAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->waterMarkFlagChangeAgent_ = nullptr;
-        }
-    }
-    WLOGFD("Try to unregisterWaterMarkFlagChangedListener && result : %{public}u", static_cast<uint32_t>(ret));
-    return ret;
+    return pImpl_->UnregisterWaterMarkFlagChangedListener(listener);
 }
 
 WMError WindowManager::RegisterGestureNavigationEnabledChangedListener(
     const sptr<IGestureNavigationEnabledChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->gestureNavigationEnabledAgent_ == nullptr) {
-        pImpl_->gestureNavigationEnabledAgent_ = new (std::nothrow)WindowManagerAgent();
-    }
-    if (pImpl_->gestureNavigationEnabledAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
-            pImpl_->gestureNavigationEnabledAgent_);
-    } else {
-        WLOGFE("Create windowManagerAgent object failed!");
-        ret = WMError::WM_ERROR_NULLPTR;
-    }
-    if (ret != WMError::WM_OK) {
-        WLOGFE("RegisterWindowManagerAgent failed!");
-        pImpl_->gestureNavigationEnabledAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->gestureNavigationEnabledListeners_.begin(),
-            pImpl_->gestureNavigationEnabledListeners_.end(), listener);
-        if (iter != pImpl_->gestureNavigationEnabledListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->gestureNavigationEnabledListeners_.push_back(listener);
-    }
-    WLOGFD("Try to registerGestureNavigationEnabledChangedListener and result is %{public}u",
-        static_cast<uint32_t>(ret));
-    return ret;
+    return pImpl_->RegisterGestureNavigationEnabledChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterGestureNavigationEnabledChangedListener(
     const sptr<IGestureNavigationEnabledChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->gestureNavigationEnabledListeners_.begin(),
-        pImpl_->gestureNavigationEnabledListeners_.end(), listener);
-    if (iter == pImpl_->gestureNavigationEnabledListeners_.end()) {
-        WLOGFE("could not find this listener");
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
-    pImpl_->gestureNavigationEnabledListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->gestureNavigationEnabledListeners_.empty() &&
-        pImpl_->gestureNavigationEnabledAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_GESTURE_NAVIGATION_ENABLED,
-            pImpl_->gestureNavigationEnabledAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->gestureNavigationEnabledAgent_ = nullptr;
-        }
-    }
-    WLOGFD("Try to unregisterGestureNavigationEnabledChangedListener and result is %{public}u",
-        static_cast<uint32_t>(ret));
-    return ret;
+    return pImpl_->UnregisterGestureNavigationEnabledChangedListener(listener);
 }
 
 WMError WindowManager::RegisterDisplayInfoChangedListener(const sptr<IRemoteObject>& token,
     const sptr<IDisplayInfoChangedListener>& listener)
 {
-    if (token == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ability token could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::DMS, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    sptr<WindowDisplayChangeAdapter> listenerAdapter = new (std::nothrow) WindowDisplayChangeAdapter(token, listener);
-    if (listenerAdapter == nullptr) {
-        TLOGE(WmsLogTag::DMS, "create listener adapter failed.");
-        return WMError::WM_ERROR_NO_MEM;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = pImpl_->displayInfoChangedListeners_.find(token);
-    if (iter == pImpl_->displayInfoChangedListeners_.end()) {
-        pImpl_->displayInfoChangedListeners_.insert({token, {listenerAdapter}});
-    } else {
-        auto listerneIter = std::find_if(iter->second.begin(), iter->second.end(),
-            [&listener](const sptr<WindowDisplayChangeAdapter>& item) {
-                return listener == item->GetListener();
-            });
-        if (listerneIter != iter->second.end()) {
-            TLOGW(WmsLogTag::DMS, "listener is already registered.");
-        } else {
-            iter->second.push_back(listenerAdapter);
-        }
-    }
-    TLOGD(WmsLogTag::DMS, "try to registerDisplayInfoChangedListener success");
-    return WMError::WM_OK;
+    return pImpl_->RegisterDisplayInfoChangedListener(token, listener);
 }
 
 WMError WindowManager::UnregisterDisplayInfoChangedListener(const sptr<IRemoteObject>& token,
     const sptr<IDisplayInfoChangedListener>& listener)
 {
-    if (token == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ability token could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::DMS, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = pImpl_->displayInfoChangedListeners_.find(token);
-    if (iter == pImpl_->displayInfoChangedListeners_.end()) {
-        TLOGW(WmsLogTag::DMS, "can not find the ability token");
-    } else {
-        auto listerneIter = std::find_if(iter->second.begin(), iter->second.end(),
-            [&listener](sptr<WindowDisplayChangeAdapter>& item) {
-                return listener == item->GetListener();
-            });
-        if (listerneIter == iter->second.end()) {
-            TLOGW(WmsLogTag::DMS, "can not find the listener.");
-        } else {
-            iter->second.erase(listerneIter);
-            if (iter->second.empty()) {
-                pImpl_->displayInfoChangedListeners_.erase(iter);
-            }
-        }
-    }
-    TLOGD(WmsLogTag::DMS, "try to unregisterDisplayInfoChangedListener success");
-    return WMError::WM_OK;
+    return pImpl_->UnregisterDisplayInfoChangedListener(token, listener);
 }
 
 WMError WindowManager::RegisterWindowPidVisibilityChangedListener(
     const sptr<IWindowPidVisibilityChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowPidVisibilityListenerAgent_ == nullptr) {
-        pImpl_->windowPidVisibilityListenerAgent_ = sptr<WindowManagerAgent>::MakeSptr();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
-        pImpl_->windowPidVisibilityListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_LIFE, "RegisterWindowManagerAgent failed!");
-        pImpl_->windowPidVisibilityListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->windowPidVisibilityListeners_.begin(),
-            pImpl_->windowPidVisibilityListeners_.end(), listener);
-        if (iter != pImpl_->windowPidVisibilityListeners_.end()) {
-            WLOGI("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowPidVisibilityListeners_.emplace_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterWindowPidVisibilityChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterWindowPidVisibilityChangedListener(
     const sptr<IWindowPidVisibilityChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->windowPidVisibilityListeners_.begin(),
-        pImpl_->windowPidVisibilityListeners_.end(), listener);
-    if (iter == pImpl_->windowPidVisibilityListeners_.end()) {
-        TLOGE(WmsLogTag::WMS_LIFE, "could not find this listener");
-        return WMError::WM_OK;
-    }
-    pImpl_->windowPidVisibilityListeners_.erase(iter);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowPidVisibilityListeners_.empty() && pImpl_->windowPidVisibilityListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_PID_VISIBILITY,
-            pImpl_->windowPidVisibilityListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowPidVisibilityListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterWindowPidVisibilityChangedListener(listener);
 }
 
 WMError WindowManager::NotifyDisplayInfoChange(const sptr<IRemoteObject>& token, DisplayId displayId,
@@ -1038,34 +1371,15 @@ void WindowManager::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
     SingletonContainer::Get<WindowAdapter>().GetFocusWindowInfo(focusInfo);
 }
 
-void WindowManager::OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const
-{
-    if (isConnected) {
-        pImpl_->NotifyWMSConnected(userId, screenId);
-    } else {
-        pImpl_->NotifyWMSDisconnected(userId, screenId);
-    }
-}
-
 void WindowManager::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const
 {
-    if (focusChangeInfo == nullptr) {
-        WLOGFE("focusChangeInfo is nullptr.");
-        return;
-    }
-    TLOGD(WmsLogTag::WMS_FOCUS, "window focus change: %{public}d, id: %{public}u", focused, focusChangeInfo->windowId_);
-    if (focused) {
-        pImpl_->NotifyFocused(focusChangeInfo);
-    } else {
-        pImpl_->NotifyUnfocused(focusChangeInfo);
-    }
+    pImpl_->UpdateFocusChangeInfo(focusChangeInfo, focused);
 }
 
 void WindowManager::UpdateWindowModeTypeInfo(WindowModeType type) const
 {
     pImpl_->NotifyWindowModeChange(type);
 }
-
 
 WMError WindowManager::GetWindowModeType(WindowModeType& windowModeType) const
 {
@@ -1076,8 +1390,7 @@ WMError WindowManager::GetWindowModeType(WindowModeType& windowModeType) const
     return ret;
 }
 
-void WindowManager::UpdateSystemBarRegionTints(DisplayId displayId,
-    const SystemBarRegionTints& tints) const
+void WindowManager::UpdateSystemBarRegionTints(DisplayId displayId, const SystemBarRegionTints& tints) const
 {
     pImpl_->NotifySystemBarChanged(displayId, tints);
 }
@@ -1211,55 +1524,12 @@ WMError WindowManager::NotifyWindowStyleChange(WindowStyleType type)
 
 WMError WindowManager::RegisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowDrawingContentListenerAgent_ == nullptr) {
-        pImpl_->windowDrawingContentListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
-        pImpl_->windowDrawingContentListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        WLOGFW("RegisterWindowManagerAgent failed!");
-        pImpl_->windowDrawingContentListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->windowDrawingContentListeners_.begin(),
-            pImpl_->windowDrawingContentListeners_.end(), listener);
-        if (iter != pImpl_->windowDrawingContentListeners_.end()) {
-            WLOGFW("Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowDrawingContentListeners_.emplace_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterDrawingContentChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterDrawingContentChangedListener(const sptr<IDrawingContentChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        WLOGFE("listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    pImpl_->windowDrawingContentListeners_.erase(std::remove_if(pImpl_->windowDrawingContentListeners_.begin(),
-        pImpl_->windowDrawingContentListeners_.end(),
-        [listener](sptr<IDrawingContentChangedListener> registeredListener) { return registeredListener == listener; }),
-        pImpl_->windowDrawingContentListeners_.end());
-
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowDrawingContentListeners_.empty() && pImpl_->windowDrawingContentListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DRAWING_STATE,
-            pImpl_->windowDrawingContentListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->windowDrawingContentListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterDrawingContentChangedListener(listener);
 }
 
 WMError WindowManager::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t targetPersistentId)
@@ -1273,62 +1543,17 @@ WMError WindowManager::ShiftAppWindowFocus(int32_t sourcePersistentId, int32_t t
 
 WMError WindowManager::RegisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->visibleWindowNumChangedListenerAgent_ == nullptr) {
-        pImpl_->visibleWindowNumChangedListenerAgent_ = new WindowManagerAgent();
-    }
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM,
-        pImpl_->visibleWindowNumChangedListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
-        pImpl_->visibleWindowNumChangedListenerAgent_ = nullptr;
-    } else {
-        auto iter = std::find(pImpl_->visibleWindowNumChangedListeners_.begin(),
-            pImpl_->visibleWindowNumChangedListeners_.end(), listener);
-        if (iter != pImpl_->visibleWindowNumChangedListeners_.end()) {
-            TLOGE(WmsLogTag::WMS_MAIN, "Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->visibleWindowNumChangedListeners_.emplace_back(listener);
-    }
-    return ret;
+    return pImpl_->RegisterVisibleWindowNumChangedListener(listener);
+}
+
+WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
+{
+    return pImpl_->UnregisterVisibleWindowNumChangedListener(listener);
 }
 
 WMError WindowManager::GetSnapshotByWindowId(int32_t windowId, std::shared_ptr<Media::PixelMap>& pixelMap)
 {
     return SingletonContainer::Get<WindowAdapter>().GetSnapshotByWindowId(windowId, pixelMap);
-}
-
-WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVisibleWindowNumChangedListener>& listener)
-{
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-    auto iter = std::find(pImpl_->visibleWindowNumChangedListeners_.begin(),
-        pImpl_->visibleWindowNumChangedListeners_.end(), listener);
-    if (iter == pImpl_->visibleWindowNumChangedListeners_.end()) {
-        TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
-        return WMError::WM_OK;
-    }
-
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->visibleWindowNumChangedListeners_.empty() && pImpl_->visibleWindowNumChangedListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_VISIBLE_WINDOW_NUM,
-            pImpl_->visibleWindowNumChangedListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            pImpl_->visibleWindowNumChangedListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
 }
 
 void WindowManager::UpdateVisibleWindowNum(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo)
@@ -1339,64 +1564,12 @@ void WindowManager::UpdateVisibleWindowNum(const std::vector<VisibleWindowNumInf
 
 WMError WindowManager::RegisterWindowStyleChangedListener(const sptr<IWindowStyleChangedListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_MAIN, "start register");
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        if (pImpl_->windowStyleListenerAgent_ == nullptr) {
-            pImpl_->windowStyleListenerAgent_ = new WindowManagerAgent();
-        }
-        auto iter = std::find(pImpl_->windowStyleListeners_.begin(), pImpl_->windowStyleListeners_.end(), listener);
-        if (iter != pImpl_->windowStyleListeners_.end()) {
-            TLOGW(WmsLogTag::WMS_MAIN, "Listener is already registered.");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowStyleListeners_.push_back(listener);
-    }
-    WMError ret = WMError::WM_OK;
-    ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, pImpl_->windowStyleListenerAgent_);
-    if (ret != WMError::WM_OK) {
-        TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        pImpl_->windowStyleListenerAgent_ = nullptr;
-        auto iter = std::find(pImpl_->windowStyleListeners_.begin(), pImpl_->windowStyleListeners_.end(), listener);
-        if (iter != pImpl_->windowStyleListeners_.end()) {
-            pImpl_->windowStyleListeners_.erase(iter);
-        }
-    }
-    return ret;
+    return pImpl_->RegisterWindowStyleChangedListener(listener);
 }
 
 WMError WindowManager::UnregisterWindowStyleChangedListener(const sptr<IWindowStyleChangedListener>& listener)
 {
-    TLOGI(WmsLogTag::WMS_MAIN, "start unregister");
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
-    {
-        std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-        auto iter = std::find(pImpl_->windowStyleListeners_.begin(), pImpl_->windowStyleListeners_.end(), listener);
-        if (iter == pImpl_->windowStyleListeners_.end()) {
-            TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
-            return WMError::WM_OK;
-        }
-        pImpl_->windowStyleListeners_.erase(iter);
-    }
-    WMError ret = WMError::WM_OK;
-    if (pImpl_->windowStyleListeners_.empty() && pImpl_->windowStyleListenerAgent_ != nullptr) {
-        ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, pImpl_->windowStyleListenerAgent_);
-        if (ret == WMError::WM_OK) {
-            std::unique_lock<std::shared_mutex> lock(pImpl_->listenerMutex_);
-            pImpl_->windowStyleListenerAgent_ = nullptr;
-        }
-    }
-    return ret;
+    return pImpl_->UnregisterWindowStyleChangedListener(listener);
 }
 
 WindowStyleType WindowManager::GetWindowStyleType()

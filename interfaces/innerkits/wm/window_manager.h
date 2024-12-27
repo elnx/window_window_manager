@@ -462,8 +462,6 @@ public:
 class WindowManager {
 WM_DECLARE_SINGLE_INSTANCE_BASE(WindowManager);
 friend class WindowManagerAgent;
-friend class WMSDeathRecipient;
-friend class SSMDeathRecipient;
 public:
     /**
      * @brief Register WMS connection status changed listener.
@@ -947,15 +945,11 @@ public:
 
 private:
     WindowManager();
-    ~WindowManager();
-    std::recursive_mutex mutex_;
+    ~WindowManager() = default;
+
     class Impl;
     std::unique_ptr<Impl> pImpl_;
-    bool destroyed_ = false;
 
-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
-    void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
-        DisplayId displayId, bool focused) const;
     void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const;
     void UpdateWindowModeTypeInfo(WindowModeType type) const;
     void UpdateSystemBarRegionTints(DisplayId displayId, const SystemBarRegionTints& tints) const;
