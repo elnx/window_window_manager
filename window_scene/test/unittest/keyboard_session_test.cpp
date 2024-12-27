@@ -339,12 +339,14 @@ HWTEST_F(KeyboardSessionTest, GetSceneSession01, Function | SmallTest | Level1)
     auto id = sceneSession->GetPersistentId();
     EXPECT_NE(id, 0);
     auto ret = keyboardSession->GetSceneSession(id);
+    EXPECT_EQ(ret, nullptr);
 
     keyboardCb->onGetSceneSession_ = [](uint32_t) {
         return nullptr;
     };
     EXPECT_NE(keyboardCb->onGetSceneSession_, nullptr);
     ret = keyboardSession->GetSceneSession(id);
+    EXPECT_EQ(ret, nullptr);
 }
 
 /**

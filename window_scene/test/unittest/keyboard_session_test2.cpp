@@ -211,7 +211,7 @@ HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession, Function | SmallT
     ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, true));
 
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, true);
+    ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, true));
 
     WLOGFI("CheckIfNeedRaiseCallingSession end!");
 }

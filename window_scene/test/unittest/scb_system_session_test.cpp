@@ -156,6 +156,7 @@ HWTEST_F(SCBSystemSessionTest, BindKeyboardSession01, Function | SmallTest | Lev
 {
     ASSERT_NE(nullptr, scbSystemSession_);
     scbSystemSession_->BindKeyboardSession(nullptr);
+    ASSERT_EQ(scbSystemSession_->keyboardSession_, nullptr);
 }
 
 /**
@@ -174,6 +175,7 @@ HWTEST_F(SCBSystemSessionTest, BindKeyboardSession02, Function | SmallTest | Lev
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, callback);
     scbSystemSession_->BindKeyboardSession(session);
+    ASSERT_EQ(scbSystemSession_->keyboardSession_, session);
 }
 
 /**
@@ -184,7 +186,8 @@ HWTEST_F(SCBSystemSessionTest, BindKeyboardSession02, Function | SmallTest | Lev
 HWTEST_F(SCBSystemSessionTest, NotifyClientToUpdateRect, Function | SmallTest | Level3)
 {
     ASSERT_NE(nullptr, scbSystemSession_);
-    scbSystemSession_->NotifyClientToUpdateRect("SCBSystemSessionTest", nullptr);
+    auto ret = scbSystemSession_->NotifyClientToUpdateRect("SCBSystemSessionTest", nullptr);
+    ASSERT_EQ(WSError::WS_OK, ret);
 }
 
 /**
@@ -218,7 +221,14 @@ HWTEST_F(SCBSystemSessionTest, PresentFocusIfPointDown01, Function | SmallTest |
 HWTEST_F(SCBSystemSessionTest, GetKeyboardSession01, Function | SmallTest | Level3)
 {
     ASSERT_NE(nullptr, scbSystemSession_);
-    scbSystemSession_->GetKeyboardSession();
+    SessionInfo info;
+    info.bundleName_ = "IntentionEventManager";
+    info.moduleName_ = "InputEventListener";
+    info.isSystem_ = true;
+    sptr<SceneSession::SpecificSessionCallback> callback =
+        new SceneSession::SpecificSessionCallback();
+    scbSystemSession_->keyboardSession_ = new SceneSession(info, callback);
+    ASSERT_EQ(scbSystemSession_->GetKeyboardSession(), scbSystemSession_->keyboardSession_);
 }
 
 /**

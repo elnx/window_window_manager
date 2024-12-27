@@ -221,16 +221,19 @@ HWTEST_F(PerformReporterTest, GetMsgString004, Function | SmallTest | Level2)
  */
 HWTEST_F(PerformReporterTest, InsertCreateReportInfo005, Function | SmallTest | Level2)
 {
-    int res = 0;
     WindowInfoReporter windowInfoReporter;
     std::string bundleName = "bundleName";
     std::string packageName = "packageName";
     windowInfoReporter.InsertCreateReportInfo(bundleName);
+    ASSERT_EQ(windowInfoReporter.windowCreateReportInfos_[bundleName], 1);
     windowInfoReporter.InsertShowReportInfo(bundleName);
+    ASSERT_EQ(windowInfoReporter.windowShowReportInfos_[bundleName], 1);
     windowInfoReporter.InsertHideReportInfo(bundleName);
+    ASSERT_EQ(windowInfoReporter.windowHideReportInfos_[bundleName], 1);
     windowInfoReporter.InsertDestroyReportInfo(bundleName);
+    ASSERT_EQ(windowInfoReporter.windowDestoryReportInfos_[bundleName], 1);
     windowInfoReporter.InsertNavigationBarReportInfo(bundleName, packageName);
-    ASSERT_EQ(res, 0);
+    ASSERT_EQ(windowInfoReporter.windowNavigationBarReportInfos_[bundleName][packageName], 1);
 }
 
 /**
@@ -256,17 +259,17 @@ HWTEST_F(PerformReporterTest, UpdateReportInfo006, Function | SmallTest | Level2
  */
 HWTEST_F(PerformReporterTest, UpdateReportInfo007, Function | SmallTest | Level2)
 {
-    int res = 0;
     WindowInfoReporter windowInfoReporter;
     FullInfoMap infoMap_1;
     std::string bundleName = "bundleName";
     std::string packageName = "packageName";
     infoMap_1["bundleName"]["packageName"] = 0;
     windowInfoReporter.UpdateReportInfo(infoMap_1, bundleName, packageName);
+    ASSERT_EQ(infoMap_1["bundleName"]["packageName"], 1);
     FullInfoMap infoMap_2;
     infoMap_2["Name"]["packageName"] = 0;
     windowInfoReporter.UpdateReportInfo(infoMap_2, bundleName, packageName);
-    ASSERT_EQ(res, 0);
+    ASSERT_EQ(infoMap_2[bundleName][packageName], 1);
 }
 
 /**
@@ -285,52 +288,23 @@ HWTEST_F(PerformReporterTest, UpdateReportInfo008, Function | SmallTest | Level2
 }
 
 /**
- * @tc.name: UpdateReportInfo009
- * @tc.desc: UpdateReportInfo test
- * @tc.type: FUNC
- */
-HWTEST_F(PerformReporterTest, UpdateReportInfo009, Function | SmallTest | Level2)
-{
-    int res = 0;
-    WindowInfoReporter windowInfoReporter;
-    BundleNameMap infoMap_1;
-    std::string bundleName = "bundleName";
-    infoMap_1["bundleName"] = 0;
-    windowInfoReporter.UpdateReportInfo(infoMap_1, bundleName);
-    BundleNameMap infoMap_2;
-    infoMap_2["Name"] = 0;
-    windowInfoReporter.UpdateReportInfo(infoMap_2, bundleName);
-    ASSERT_EQ(res, 0);
-}
-
-/**
- * @tc.name: ReportBackButtonInfoImmediately010
- * @tc.desc: ReportBackButtonInfoImmediately test
- * @tc.type: FUNC
- */
-HWTEST_F(PerformReporterTest, ReportBackButtonInfoImmediately010, Function | SmallTest | Level2)
-{
-    int res = 0;
-    WindowInfoReporter windowInfoReporter;
-    windowInfoReporter.ReportBackButtonInfoImmediately();
-    ASSERT_EQ(res, 0);
-}
-
-/**
  * @tc.name: ReportZeroOpacityInfoImmediately011
  * @tc.desc: ReportZeroOpacityInfoImmediately test
  * @tc.type: FUNC
  */
 HWTEST_F(PerformReporterTest, ReportZeroOpacityInfoImmediately011, Function | SmallTest | Level2)
 {
-    int res = 0;
     std::string bundleName;
     std::string packageName = "packageName";
     WindowInfoReporter windowInfoReporter;
     windowInfoReporter.ReportZeroOpacityInfoImmediately(bundleName, packageName);
     bundleName = "bundleName";
     windowInfoReporter.ReportZeroOpacityInfoImmediately(bundleName, packageName);
-    ASSERT_EQ(res, 0);
+
+    BundleNameMap infoMap_2;
+    infoMap_2["Name"] = 0;
+    windowInfoReporter.UpdateReportInfo(infoMap_2, bundleName);
+    ASSERT_EQ(infoMap_2[bundleName], 1);
 }
 
 /**
@@ -340,25 +314,15 @@ HWTEST_F(PerformReporterTest, ReportZeroOpacityInfoImmediately011, Function | Sm
  */
 HWTEST_F(PerformReporterTest, ReportStartWindow012, Function | SmallTest | Level2)
 {
-    int res = 0;
     std::string bundleName = "bundleName";
     std::string windowName = "windowName";
     WindowInfoReporter windowInfoReporter;
     windowInfoReporter.ReportStartWindow(bundleName, windowName);
-    ASSERT_EQ(res, 0);
-}
 
-/**
- * @tc.name: ReportRecordedInfos013
- * @tc.desc: ReportRecordedInfos test
- * @tc.type: FUNC
- */
-HWTEST_F(PerformReporterTest, ReportRecordedInfos013, Function | SmallTest | Level2)
-{
-    int res = 0;
-    WindowInfoReporter windowInfoReporter;
-    windowInfoReporter.ReportRecordedInfos();
-    ASSERT_EQ(res, 0);
+    BundleNameMap infoMap_1;
+    infoMap_1[bundleName] = 0;
+    windowInfoReporter.UpdateReportInfo(infoMap_1, bundleName);
+    ASSERT_EQ(infoMap_1[bundleName], 1);
 }
 
 /**
@@ -368,13 +332,15 @@ HWTEST_F(PerformReporterTest, ReportRecordedInfos013, Function | SmallTest | Lev
  */
 HWTEST_F(PerformReporterTest, ReportContainerStartBegin014, Function | SmallTest | Level2)
 {
-    int res = 0;
     int32_t missionId = 1;
     std::string bundleName = "bundleName";
     int64_t timestamp = 1;
     WindowInfoReporter windowInfoReporter;
     windowInfoReporter.ReportContainerStartBegin(missionId, bundleName, timestamp);
-    ASSERT_EQ(res, 0);
+
+    windowInfoReporter.windowShowReportInfos_[bundleName] = 1;
+    windowInfoReporter.ReportRecordedInfos();
+    ASSERT_TRUE(windowInfoReporter.windowShowReportInfos_.empty());
 }
 
 /**
@@ -384,27 +350,17 @@ HWTEST_F(PerformReporterTest, ReportContainerStartBegin014, Function | SmallTest
  */
 HWTEST_F(PerformReporterTest, Report015, Function | SmallTest | Level2)
 {
-    int res = 0;
     std::string reportTag = "reportTag";
     std::string msg;
     WindowInfoReporter windowInfoReporter;
     windowInfoReporter.Report(reportTag, msg);
     msg = "msg";
     windowInfoReporter.Report(reportTag, msg);
-    ASSERT_EQ(res, 0);
-}
 
-/**
- * @tc.name: ClearRecordedInfos016
- * @tc.desc: ClearRecordedInfos test
- * @tc.type: FUNC
- */
-HWTEST_F(PerformReporterTest, ClearRecordedInfos016, Function | SmallTest | Level2)
-{
-    int res = 0;
-    WindowInfoReporter windowInfoReporter;
+    std::string bundleName = "bundleName";
+    windowInfoReporter.windowCreateReportInfos_[bundleName] = 1;
     windowInfoReporter.ClearRecordedInfos();
-    ASSERT_EQ(res, 0);
+    ASSERT_TRUE(windowInfoReporter.windowCreateReportInfos_.empty());
 }
 
 /**
@@ -414,15 +370,14 @@ HWTEST_F(PerformReporterTest, ClearRecordedInfos016, Function | SmallTest | Leve
  */
 HWTEST_F(PerformReporterTest, ReportWindowProfileInfo017, Function | SmallTest | Level2)
 {
-    int32_t res = 0;
     WindowProfileInfo windowProfileInfo;
     windowProfileInfo.bundleName = "bundleName";
     windowProfileInfo.windowLocatedScreen = 0;
     windowProfileInfo.windowSceneMode = 102;
     windowProfileInfo.windowVisibleState = 2;
     WindowInfoReporter windowInfoReporter;
-    res = windowInfoReporter.ReportWindowProfileInfo(windowProfileInfo);
-    ASSERT_EQ(res, 0);
+    auto res = windowInfoReporter.ReportWindowProfileInfo(windowProfileInfo);
+    EXPECT_EQ(res, 0);
 }
 }
 } // namespace Rosen
