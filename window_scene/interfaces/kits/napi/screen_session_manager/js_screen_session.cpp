@@ -619,6 +619,7 @@ void JsScreenSession::OnScreenRotationLockedChange(bool isLocked, ScreenId scree
         });
 
     napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
     NapiAsyncTask::Schedule("JsScreenSession::" + callbackType, env_,
         std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
