@@ -113,7 +113,6 @@ void MaxWindowInfoTest(sptr<SceneSessionManager> ssm_)
         info.bundleName_ = "test" + std::to_string(i);
         info.appIndex_ = idStart + i;
         sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-        ASSERT_NE(windowSessionProperty, nullptr);
         windowSessionProperty->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
         auto sceneSession = ssm_->RequestSceneSession(info, windowSessionProperty);
         if (sceneSession != nullptr) {
@@ -175,7 +174,6 @@ HWTEST_F(SceneInputManagerTest, NotifyWindowInfoChange, Function | SmallTest | L
     info.appIndex_ = 10;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_
             = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
 
     // sceneSessionDirty_ = nullptr
@@ -205,7 +203,6 @@ HWTEST_F(SceneInputManagerTest, NotifyWindowInfoChangeFromSession, Function | Sm
     info.appIndex_ = 100;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_
             = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
 
     // sceneSessionDirty_ = nullptr
@@ -233,7 +230,6 @@ HWTEST_F(SceneInputManagerTest, NotifyMMIWindowPidChange, Function | SmallTest |
     info.appIndex_ = 1000;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_
             = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
 
     // sceneSessionDirty_ = nullptr
@@ -265,7 +261,6 @@ HWTEST_F(SceneInputManagerTest, UpdateFocusedSessionId, Function | SmallTest | L
 
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert(std::make_pair(sceneSession->GetPersistentId(), sceneSession));
 
     sceneInputManager->UpdateFocusedSessionId(INVALID_SESSION_ID);

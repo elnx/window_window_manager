@@ -60,7 +60,6 @@ void MainSessionTest::SetUp()
     info.moduleName_ = "testMainSession2";
     info.bundleName_ = "testMainSession3";
     mainSession_ = sptr<MainSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(nullptr, mainSession_);
 }
 
 void MainSessionTest::TearDown()
@@ -94,11 +93,9 @@ HWTEST_F(MainSessionTest, MainSession01, Function | SmallTest | Level1)
     info.moduleName_ = "";
     info.bundleName_ = "";
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
 
     info.persistentId_ = 0;
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
 
     info.persistentId_ = -1;
     info.abilityName_ = "MainSession01";
@@ -106,7 +103,6 @@ HWTEST_F(MainSessionTest, MainSession01, Function | SmallTest | Level1)
     info.bundleName_ = "MainSession03";
     pSpecificCallback = new(std::nothrow) MainSession::SpecificSessionCallback;
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
-    EXPECT_NE(nullptr, pMainSession);
 
     info.persistentId_ = 0;
     pMainSession = sptr<MainSession>::MakeSptr(info, pSpecificCallback);
@@ -262,7 +258,6 @@ HWTEST_F(MainSessionTest, RectCheck03, Function | SmallTest | Level1)
     info.moduleName_ = "testMainSessionRectCheck";
     info.bundleName_ = "testMainSessionRectCheck";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-    EXPECT_NE(nullptr, session);
     mainSession_->parentSession_ = session;
     uint32_t curWidth = 100;
     uint32_t curHeight = 200;
@@ -352,7 +347,6 @@ HWTEST_F(MainSessionTest, OnRestoreMainWindow, Function | SmallTest | Level2)
     info.abilityName_ = "OnRestoreMainWindow";
     info.bundleName_ = "OnRestoreMainWindow";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(session, nullptr);
     EXPECT_EQ(WSError::WS_OK, session->OnRestoreMainWindow());
 
     session->onRestoreMainWindowFunc_ = nullptr;
@@ -376,7 +370,6 @@ HWTEST_F(MainSessionTest, OnSetWindowRectAutoSave, Function | SmallTest | Level2
     info.abilityName_ = "OnSetWindowRectAutoSave";
     info.bundleName_ = "OnSetWindowRectAutoSave";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(session, nullptr);
     EXPECT_EQ(WSError::WS_OK, session->OnSetWindowRectAutoSave(true));
 
     session->onSetWindowRectAutoSaveFunc_ = nullptr;
@@ -400,7 +393,6 @@ HWTEST_F(MainSessionTest, NotifyMainModalTypeChange, Function | SmallTest | Leve
     info.abilityName_ = "NotifyMainModalTypeChange";
     info.bundleName_ = "NotifyMainModalTypeChange";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->RegisterMainModalTypeChangeCallback([](bool isModal) {
         return;
     });
@@ -419,7 +411,6 @@ HWTEST_F(MainSessionTest, IsModal, Function | SmallTest | Level2)
     info.abilityName_ = "IsModal";
     info.bundleName_ = "IsModal";
     sptr<MainSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     EXPECT_EQ(sceneSession->IsModal(), false);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -439,7 +430,6 @@ HWTEST_F(MainSessionTest, IsApplicationModal, Function | SmallTest | Level2)
     info.abilityName_ = "IsApplicationModal";
     info.bundleName_ = "IsApplicationModal";
     sptr<MainSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     EXPECT_EQ(sceneSession->IsApplicationModal(), false);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);

@@ -49,13 +49,10 @@ void IntentionEventManagerTest::TearDownTestCase()
 void IntentionEventManagerTest::SetUp()
 {
     uIContent_ = std::make_unique<Ace::UIContentMocker>();
-    EXPECT_NE(nullptr, uIContent_);
     runner_ = AppExecFwk::EventRunner::Create("TestRunner");
     eventHandler_ = std::make_shared<AppExecFwk::EventHandler>(runner_);
-    EXPECT_NE(nullptr, eventHandler_);
     inputEventListener_ =
         std::make_shared<IntentionEventManager::InputEventListener>(uIContent_.get(), eventHandler_);
-    EXPECT_NE(nullptr, inputEventListener_);
     SceneSessionManager::GetInstance().sceneSessionMap_.clear();
 }
 
@@ -108,9 +105,7 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent0, Function | MediumTest | Level
     info.isSystem_ = true;
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SceneSession> sceneSession0 = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession0);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(0, sceneSession0));
 
     pointerEvent->SetDispatchTimes(10);
@@ -129,11 +124,9 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent0, Function | MediumTest | Level
 
     info.isSystem_ = false;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession1);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(1, sceneSession1));
     pointerEvent->SetTargetWindowId(1);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(nullptr, property);
     property->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
     sceneSession1->SetSessionProperty(property);
     inputEventListener_->OnInputEvent(pointerEvent);
@@ -169,16 +162,13 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent1, Function | MediumTest | Level
     info.isSystem_ = true;
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SceneSession> sceneSession0 = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession0);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(1, sceneSession0));
     EXPECT_EQ(1, SceneSessionManager::GetInstance().sceneSessionMap_.size());
     inputEventListener_->OnInputEvent(keyEvent);
 
     info.isSystem_ = false;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession1);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(2, sceneSession1));
     SceneSessionManager::GetInstance().SetFocusedSessionId(2);
     EXPECT_EQ(2, SceneSessionManager::GetInstance().GetFocusedSessionId());
@@ -204,9 +194,7 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent2, Function | MediumTest | Level
     info.isSystem_ = true;
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession);
     auto func = [](std::shared_ptr<MMI::KeyEvent> keyEvent, bool isPreImeEvent) {
         return true;
     };
@@ -231,7 +219,6 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent3, Function | MediumTest | Level
 {
     std::shared_ptr<IntentionEventManager::InputEventListener> inputEventListener =
         std::make_shared<IntentionEventManager::InputEventListener>(nullptr, nullptr);
-    EXPECT_NE(nullptr, inputEventListener);
     std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
     EXPECT_NE(nullptr, keyEvent);
     SceneSessionManager::GetInstance().SetEnableInputEvent(true);
@@ -242,9 +229,7 @@ HWTEST_F(IntentionEventManagerTest, OnInputEvent3, Function | MediumTest | Level
     info.isSystem_ = true;
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession);
     sceneSession->SetNotifySystemSessionKeyEventFunc(nullptr);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(1, sceneSession));
     EXPECT_EQ(1, SceneSessionManager::GetInstance().sceneSessionMap_.size());
@@ -305,9 +290,7 @@ HWTEST_F(IntentionEventManagerTest, DispatchKeyEventCallback, Function | MediumT
     info.moduleName_ = "InputEventListener";
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(2024, sceneSession));
     std::shared_ptr<IntentionEventManager::InputEventListener> inputEventListener =
         std::make_shared<IntentionEventManager::InputEventListener>(nullptr, nullptr);
@@ -325,7 +308,6 @@ HWTEST_F(IntentionEventManagerTest, CheckPointerEvent, Function | MediumTest | L
     std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
     std::shared_ptr<IntentionEventManager::InputEventListener> inputEventListener =
         std::make_shared<IntentionEventManager::InputEventListener>(nullptr, nullptr);
-    EXPECT_NE(nullptr, inputEventListener);
     EXPECT_EQ(false, inputEventListener->CheckPointerEvent(pointerEvent));
     pointerEvent = MMI::PointerEvent::Create();
     EXPECT_EQ(false, inputEventListener->CheckPointerEvent(pointerEvent));
@@ -352,9 +334,7 @@ HWTEST_F(IntentionEventManagerTest, OnInputEventPointer1, Function | MediumTest 
     info.isSystem_ = true;
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SceneSession> sceneSession0 = sptr<SceneSession>::MakeSptr(info, callback);
-    EXPECT_NE(nullptr, sceneSession0);
     SceneSessionManager::GetInstance().sceneSessionMap_.emplace(std::make_pair(0, sceneSession0));
     pointerEvent->SetDispatchTimes(-1);
     EXPECT_EQ(-1, pointerEvent->GetDispatchTimes());
