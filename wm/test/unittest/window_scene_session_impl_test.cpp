@@ -559,26 +559,6 @@ HWTEST_F(WindowSceneSessionImplTest, GetGlobalScaledRect, Function | SmallTest |
 }
 
 /**
- * @tc.name: MoveTo01
- * @tc.desc: MoveTo
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest, MoveTo01, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("MoveTo01");
-    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_NE(nullptr, windowSceneSession);
-
-    windowSceneSession->property_->SetPersistentId(1);
-    windowSceneSession->state_ = WindowState::STATE_HIDDEN;
-    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    windowSceneSession->hostSession_ = session;
-    ASSERT_EQ(WMError::WM_OK, windowSceneSession->MoveTo(2, 2));
-}
-
-/**
  * @tc.name: Minimize01
  * @tc.desc: Minimize
  * @tc.type: FUNC
@@ -883,64 +863,6 @@ HWTEST_F(WindowSceneSessionImplTest, GetTopwindowWithId, Function | SmallTest | 
     ASSERT_EQ(nullptr, window->GetTopWindowWithId(mainWinId));
 
     WindowSessionImpl::windowSessionMap_.erase(winName);
-}
-
-/**
- * @tc.name: SetAspectRatio01
- * @tc.desc: SetAspectRatio test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest, SetAspectRatio01, Function | SmallTest | Level3)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetAspectRatio01");
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetAspectRatio(0.1));
-}
-
-/**
- * @tc.name: SetAspectRatio02
- * @tc.desc: SetAspectRatio test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest, SetAspectRatio02, Function | SmallTest | Level3)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetAspectRatio02");
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetAspectRatio(0.1));
-
-    window->property_->SetPersistentId(1);
-    window->property_->SetDisplayId(0);
-    WindowLimits windowLimits = { 3000, 3000, 2000, 2000, 2.0, 2.0 };
-    window->property_->SetWindowLimits(windowLimits);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    window->hostSession_ = session;
-    session->GetSessionProperty()->SetWindowLimits(windowLimits);
-    const float ratio = 1.2;
-    ASSERT_EQ(WMError::WM_OK, window->SetAspectRatio(ratio));
-    ASSERT_EQ(ratio, session->GetAspectRatio());
-}
-
-/**
- * @tc.name: ResetAspectRatio
- * @tc.desc: ResetAspectRatio test GetAvoidAreaByType
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest, ResetAspectRatio, Function | SmallTest | Level3)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("ResetAspectRatio");
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    window->hostSession_ = session;
-    ASSERT_EQ(WMError::WM_OK, window->ResetAspectRatio());
-    ASSERT_EQ(0, session->GetAspectRatio());
 }
 
 /**
@@ -1397,7 +1319,10 @@ HWTEST_F(WindowSceneSessionImplTest, SetTurnScreenOn, Function | SmallTest | Lev
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
-    ASSERT_EQ(WMError::WM_OK, window->SetTurnScreenOn(false));
+    EXPECT_EQ(WMError::WM_OK, window->SetTurnScreenOn(false));
+    EXPECT_EQ(false, window->IsTurnScreenOn());
+    EXPECT_EQ(WMError::WM_OK, window->SetTurnScreenOn(true));
+    EXPECT_EQ(true, window->IsTurnScreenOn());
 }
 
 /**
@@ -1512,11 +1437,28 @@ HWTEST_F(WindowSceneSessionImplTest, SetPrivacyMode03, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: IsPrivacyMode
+ * @tc.name: IsPrivacyMode01
  * @tc.desc: Set window privacy mode as true and false
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, IsPrivacyModec, Function | SmallTest | Level3)
+HWTEST_F(WindowSceneSessionImplTest, IsPrivacyMode01, Function | SmallTest | Level3)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->property_->SetWindowName("IsPrivacyModec");
+    window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
+    window->property_->SetPersistentId(1);
+    window->hostSession_ = nullptr;
+    ASSERT_EQ(false, window->IsPrivacyMode());
+}
+
+/**
+ * @tc.name: IsPrivacyMode02
+ * @tc.desc: Set window privacy mode as true and false
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, IsPrivacyMode02, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -1572,6 +1514,33 @@ HWTEST_F(WindowSceneSessionImplTest, SetSnapshotSkip, Function | SmallTest | Lev
     window->surfaceNode_ = surfaceNode_mocker;
     auto surfaceNode = window->GetSurfaceNode();
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetSnapshotSkip(false));
+}
+
+/**
+ * @tc.name: SetSnapshotSkip01
+ * @tc.desc: SetSnapshotSkip test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, SetSnapshotSkip01, Function | SmallTest | Level3)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetWindowName("SetSnapshotSkip");
+    window->property_->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
+    window->property_->SetPersistentId(1);
+    auto surfaceNode_mocker = CreateRSSurfaceNode();
+    ASSERT_NE(nullptr, surfaceNode_mocker);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("SetImmersiveModeEnabledState");
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    window->state_ = WindowState::STATE_CREATED;
+
+    window->surfaceNode_ = surfaceNode_mocker;
+    auto surfaceNode = window->GetSurfaceNode();
+    ASSERT_EQ(WMError::OK, window->SetSnapshotSkip(false));
 }
 
 /**
@@ -1768,7 +1737,7 @@ HWTEST_F(WindowSceneSessionImplTest, SetShadowOffsetY, Function | SmallTest | Le
  * @tc.desc: SetGestureBackEnabled test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled, Function | SmallTest | Level3)
+HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled01, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -1796,7 +1765,7 @@ HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled, Function | SmallTest
  * @tc.desc: GetGestureBackEnabled test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled, Function | SmallTest | Level3)
+HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled02, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);

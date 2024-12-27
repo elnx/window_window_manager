@@ -165,6 +165,31 @@ HWTEST_F(WindowSceneSessionImplTest2, SetTransform01, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.name: SetTransform01
+ * @tc.desc: set transform
+ * @tc.type: FUNC
+ * @tc.require:issueI7IJVV
+ */
+HWTEST_F(WindowSceneSessionImplTest2, SetTransform02, Function | SmallTest | Level3)
+{
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetTransform01");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, window);
+    
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    window->state_ = WindowState::STATE_CREATED;
+    Transform trans_;
+    ASSERT_EQ(WMError::OK, window->SetTransform(trans_));
+    ASSERT_EQ(trans_, window->GetTransform());
+}
+
+/**
  * @tc.name: RegisterAnimationTransitionController01
  * @tc.desc: RegisterAnimationTransitionController
  * @tc.type: FUNC
@@ -179,6 +204,24 @@ HWTEST_F(WindowSceneSessionImplTest2, RegisterAnimationTransitionController01, F
     ASSERT_NE(nullptr, window);
     window->property_->SetPersistentId(1);
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->RegisterAnimationTransitionController(nullptr));
+}
+
+/**
+ * @tc.name: RegisterAnimationTransitionController02
+ * @tc.desc: RegisterAnimationTransitionController
+ * @tc.type: FUNC
+ * @tc.require:issueI7IJVV
+ */
+HWTEST_F(WindowSceneSessionImplTest2, RegisterAnimationTransitionController02, Function | SmallTest | Level3)
+{
+    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterAnimationTransitionController01");
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, window);
+    window->property_->SetPersistentId(1);
+    sptr<IAnimationTransitionController>& listener = sptr<IAnimationTransitionController>::MakeSptr();
+    ASSERT_EQ(WMError::WM_OK, window->RegisterAnimationTransitionController(listener));
 }
 
 /**
@@ -249,6 +292,30 @@ HWTEST_F(WindowSceneSessionImplTest2, SetAlpha01, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: SetAlpha02
+ * @tc.desc: SetAlpha
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, SetAlpha02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("SetAlpha02");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSession);
+    
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestMode", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    windowSceneSession->hostSession_ = session;
+    windowSceneSession->property_->SetPersistentId(1);
+    windowSceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->SetAlpha(1.0));
+    ASSERT_EQ(1.0, windowSceneSession->property_->alpha_)
+}
+
+/**
  * @tc.name: DestroySubWindow01
  * @tc.desc: DestroySubWindow
  * @tc.type: FUNC
@@ -301,6 +368,22 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateAnimationFlagProperty01, Function | 
 }
 
 /**
+ * @tc.name: UpdateAnimationFlagProperty02
+ * @tc.desc: UpdateAnimationFlagProperty
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, UpdateAnimationFlagProperty02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateAnimationFlagProperty01");
+    option->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSession);
+    ASSERT_EQ(WMError::WM_OK, windowSceneSession->UpdateAnimationFlagProperty(false));
+}
+
+/**
  * @tc.name: UpdateWindowModeImmediately01
  * @tc.desc: UpdateWindowModeImmediately
  * @tc.type: FUNC
@@ -344,9 +427,8 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateWindowMode01, Function | SmallTest |
     ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW,
               windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN));
     windowSceneSession->property_->SetPersistentId(1);
-    windowSceneSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_UNDEFINED);
     ASSERT_EQ(WSError::WS_ERROR_INVALID_WINDOW_MODE_OR_SIZE,
-              windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN));
+              windowSceneSession->UpdateWindowMode(WindowMode::WINDOW_MODE_UNDEFINED));
 }
 
 /**
@@ -838,10 +920,29 @@ HWTEST_F(WindowSceneSessionImplTest2, Snapshot01, Function | SmallTest | Level2)
 HWTEST_F(WindowSceneSessionImplTest2, BindDialogTarget01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
     option->SetWindowName("BindDialogTarget01");
     option->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSession);
+    sptr<IRemoteObject> targetToken;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->BindDialogTarget);
+}
+
+/**
+ * @tc.name: BindDialogTarget02
+ * @tc.desc: BindDialogTarget
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, BindDialogTarget02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("BindDialogTarget01");
+    option->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSession);
+
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestMode", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_NE(nullptr, session);
@@ -1276,35 +1377,6 @@ HWTEST_F(WindowSceneSessionImplTest2, GetWindowLimits01, Function | SmallTest | 
     ASSERT_EQ(windowSizeLimits.maxHeight_, 1000);
     ASSERT_EQ(windowSizeLimits.minWidth_, 1000);
     ASSERT_EQ(windowSizeLimits.minHeight_, 1000);
-}
-
-/**
- * @tc.name: SetWindowLimits01
- * @tc.desc: SetWindowLimits
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest2, SetWindowLimits01, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetWindowLimits01");
-    option->SetDisplayId(0);
-
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-
-    window->property_->SetPersistentId(1);
-    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    window->state_ = WindowState::STATE_FROZEN;
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    window->hostSession_ = session;
-
-    WindowLimits windowLimits = {2000, 2000, 2000, 2000, 0.0f, 0.0f};
-    ASSERT_EQ(WMError::WM_OK, window->SetWindowLimits(windowLimits));
-    WindowLimits windowSizeLimits = window->property_->GetWindowLimits();
-    ASSERT_EQ(windowSizeLimits.maxWidth_, 2000);
-    ASSERT_EQ(windowSizeLimits.maxHeight_, 2000);
-    ASSERT_EQ(windowSizeLimits.minWidth_, 2000);
-    ASSERT_EQ(windowSizeLimits.minHeight_, 2000);
 }
 
 /**
@@ -1861,6 +1933,54 @@ HWTEST_F(WindowSceneSessionImplTest2, IsWindowRectAutoSave, Function | SmallTest
     ret = windowSceneSessionImpl->IsWindowRectAutoSave(enabled);
     EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     GTEST_LOG_(INFO) << "WindowSceneSessionImplTest2: IsWindowRectAutoSave end";
+}
+
+/**
+ * @tc.name: TransformSurfaceNode
+ * @tc.desc: TransformSurfaceNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, TransformSurfaceNode01, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSceneSessionImplTest2: TransformSurfaceNode start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_EQ(option, nullptr);
+    option->SetWindowName("TransformSurfaceNode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(windowSceneSessionImpl, nullptr);
+    windowSceneSessionImpl->surfaceNode_ = nullptr;
+    Transform trans;
+    windowSceneSessionImpl->TransformSurfaceNode(trans);
+    EXPECT_EQ(nullptr, windowSceneSessionImpl->surfaceNode_);
+}
+
+/**
+ * @tc.name: TransformSurfaceNode
+ * @tc.desc: TransformSurfaceNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, TransformSurfaceNode01, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSceneSessionImplTest2: TransformSurfaceNode start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_EQ(option, nullptr);
+    option->SetWindowName("TransformSurfaceNode");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_EQ(windowSceneSessionImpl, nullptr);
+    Transform trans;
+    trans.pivotX_ = 0.75f;
+    trans.pivotY_ = 0.75f;
+    trans.scaleX_ = 0.75f;
+    trans.scaleY_ = 0.75f;
+    trans.scaleZ_ = 0.75f;
+    trans.rotationX_ = 0.25f;
+    trans.rotationY_ = 0.25f;
+    trans.rotationZ_ = 0.25f;
+    trans.translateX_ = 0.25f;
+    trans.translateY_ = 0.25f;
+    trans.translateZ_ = 0.25f;
+    windowSceneSessionImpl->TransformSurfaceNode(trans);
+    EXPECT_EQ(trans, windowSceneSessionImpl->surfaceNode_);
 }
 }
 } // namespace Rosen

@@ -2741,7 +2741,8 @@ bool Session::GetBlockingFocus() const
 
 WSError Session::SetSessionProperty(const sptr<WindowSessionProperty>& property)
 {
-    property_->CopyFrom(property);
+    property_ = property;
+    
     NotifySessionInfoChange();
 
     auto hotAreasChangeCallback = [weakThis = wptr(this)]() {
@@ -3607,11 +3608,6 @@ void Session::ResetDirtyFlags()
     } else {
         dirtyFlags_ = 0;
     }
-}
-
-void Session::ResetDragDirtyFlags()
-{
-    dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
 }
 
 void Session::SetUIStateDirty(bool dirty)

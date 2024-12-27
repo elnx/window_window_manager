@@ -397,8 +397,6 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled01, Function | Smal
     EXPECT_EQ(false, window->GetDefaultDensityEnabled());
 }
 
-
-
 /**
  * @tc.name: IsDefaultDensityEnabled
  * @tc.desc: IsDefaultDensityEnabled
@@ -459,7 +457,7 @@ HWTEST_F(WindowSceneSessionImplTest5, GetMainWindowCustomDensity01, Function | S
     window->state_ = WindowState::STATE_CREATED;
     float density = 1.5f;
     window->SetCustomDensity(density);
-    EXPECT_EQ(density, window->GetMainWindowCustomDensity(densityInfo));
+    EXPECT_EQ(density, window->GetMainWindowCustomDensity());
 }
 
 /**
@@ -537,7 +535,8 @@ HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow01, Function | SmallT
     ASSERT_EQ(WSError::WS_ERROR_REPEAT_OPERATION, ref);
     
     window->windowSystemConfig_.freeMultiWindowEnable_ = false;
-    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(), std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(window->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(window->GetWindowId(), window)));
     ASSERT_EQ(WSError::WS_OK, window->SwitchFreeMultiWindow(true));
     ASSERT_EQ(true, window->windowSystemConfig_.freeMultiWindowEnable_);
     ASSERT_EQ(WSError::WS_OK, window->SwitchFreeMultiWindow(false));
