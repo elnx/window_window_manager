@@ -291,7 +291,7 @@ Rect WindowNode::GetRequestRect() const
 
 WindowType WindowNode::GetWindowType() const
 {
-    return property_->GetWindowType();
+    return GetType();
 }
 
 WindowMode WindowNode::GetWindowMode() const

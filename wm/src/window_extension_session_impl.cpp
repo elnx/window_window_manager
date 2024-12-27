@@ -234,7 +234,7 @@ WMError WindowExtensionSessionImpl::MoveTo(int32_t x, int32_t y,
     bool isMoveToGlobal, MoveConfiguration moveConfiguration)
 {
     TLOGD(WmsLogTag::WMS_UIEXT, "Id:%{public}d xy %{public}d %{public}d isMoveToGlobal %{public}d "
-        "moveConfiguration %{public}s", property_->GetPersistentId(), x, y, isMoveToGlobal,
+        "moveConfiguration %{public}s", GetPersistentId(), x, y, isMoveToGlobal,
         moveConfiguration.ToString().c_str());
     if (IsWindowSessionInvalid()) {
         WLOGFE("Window session invalid.");
@@ -249,7 +249,7 @@ WMError WindowExtensionSessionImpl::MoveTo(int32_t x, int32_t y,
 WMError WindowExtensionSessionImpl::Resize(uint32_t width, uint32_t height,
     const RectAnimationConfig& rectAnimationConfig)
 {
-    WLOGFD("Id:%{public}d wh %{public}u %{public}u", property_->GetPersistentId(), width, height);
+    WLOGFD("Id:%{public}d wh %{public}u %{public}u", GetPersistentId(), width, height);
     if (IsWindowSessionInvalid()) {
         WLOGFE("Window session invalid.");
         return WMError::WM_ERROR_INVALID_WINDOW;
@@ -927,7 +927,7 @@ WMError WindowExtensionSessionImpl::Hide(uint32_t reason, bool withAnimation, bo
     CheckAndRemoveExtWindowFlags();
     if (state_ == WindowState::STATE_HIDDEN || state_ == WindowState::STATE_CREATED) {
         TLOGD(WmsLogTag::WMS_LIFE, "already hidden [name:%{public}s, id:%{public}d, type: %{public}u]",
-            property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType());
+            property_->GetWindowName().c_str(), GetPersistentId(), GetType());
         NotifyBackgroundFailed(WMError::WM_DO_NOTHING);
         return WMError::WM_OK;
     }
