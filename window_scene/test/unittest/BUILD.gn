@@ -186,7 +186,10 @@ ohos_unittest("ws_system_session_lifecycle_test") {
 ohos_unittest("ws_keyboard_session_test") {
   module_out_path = module_out_path
 
-  sources = [ "keyboard_session_test.cpp" ]
+  sources = [
+    "keyboard_session_layout_test.cpp",
+    "keyboard_session_test.cpp",
+  ]
 
   deps = [ ":ws_unittest_common" ]
 
