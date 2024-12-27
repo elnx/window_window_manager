@@ -59,6 +59,8 @@ public:
     void BindKeyboardPanelSession(sptr<SceneSession> panelSession) override;
     sptr<SceneSession> GetKeyboardPanelSession() const override;
     SessionGravity GetKeyboardGravity() const override;
+    KeyboardPanelInfo GetLastKeyboardPanelInfo() const;
+    void SetLastKeyboardPanelInfo(KeyboardPanelInfo keyboardPanelInfo);
     void OnKeyboardPanelUpdated() override;
     void OnCallingSessionUpdated() override;
     void OpenKeyboardSyncTransaction() override;
@@ -95,6 +97,7 @@ private:
 
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;
+    KeyboardPanelInfo lastKeyboardPanelInfo_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_KEYBOARD_SESSION_H
