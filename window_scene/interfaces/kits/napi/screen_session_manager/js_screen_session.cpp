@@ -619,6 +619,9 @@ void JsScreenSession::OnScreenRotationLockedChange(bool isLocked, ScreenId scree
         });
 
     napi_ref callback = nullptr;
+    NapiAsyncTask::Schedule("JsScreenSession::" + callbackType, env_,
+        std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
+}
 void JsScreenSession::OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName)
 {
     const std::string callbackType = ON_SCREEN_CAPTURE_NOTIFY;
@@ -652,8 +655,5 @@ void JsScreenSession::OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, 
     } else {
         WLOGFE("OnScreenCaptureNotify: env is nullptr");
     }
-}
-    NapiAsyncTask::Schedule("JsScreenSession::" + callbackType, env_,
-        std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 } // namespace OHOS::Rosen
