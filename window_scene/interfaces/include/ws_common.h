@@ -389,6 +389,11 @@ struct SessionInfo {
      * PC Window
      */
     std::vector<AppExecFwk::SupportWindowMode> supportWindowModes;
+
+    /*
+     * App Use Control
+     */
+    int32_t mainWindowPersistentId_ = 0;
 };
 
 enum class SessionFlag : uint32_t {

@@ -42,6 +42,12 @@ public:
     bool IsNeedSyncScenePanelGlobalPosition() override { return isNeedSyncGlobalPos_; }
     bool IsVisibleForeground() const override;
 
+    /*
+     * App Use Control
+     */
+    sptr<Session> GetMainWindowSession() override;
+    void SetMainWindowSession(const sptr<Session>& session) override;
+
 protected:
     void UpdatePointerArea(const WSRect& rect) override;
     void NotifyClientToUpdateAvoidArea() override;
@@ -49,6 +55,7 @@ protected:
 private:
     KeyboardPanelRectUpdateCallback keyboardPanelRectUpdateCallback_;
     bool isNeedSyncGlobalPos_ = true; // can only accessed in main thread
+    sptr<Session> mainWindowSession_ = nullptr;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCB_SYSTEM_SESSION_H

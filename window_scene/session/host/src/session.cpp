@@ -2133,6 +2133,14 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
                 return WSError::WS_ERROR_INVALID_PERMISSION;
             }
         }
+    } else if (GetWindowType() == WindowType::WINDOW_TYPE_PANEL && isPointDown) {
+        auto mainWindowSession = GetMainWindowSession();
+        if (mainWindowSession != nullptr) {
+            TLOGI(WmsLogTag::WMS_FOCUS, "GetMainWindowSession success");
+            mainWindowSession->NotifyClick(false);
+        } else {
+            TLOGI(WmsLogTag::WMS_FOCUS, "GetMainWindowSession failed");
+        }
     }
     PresentFoucusIfNeed(pointerAction);
     if (!windowEventChannel_) {
