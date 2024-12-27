@@ -1482,7 +1482,10 @@ ohos_unittest("ws_hidumper_controller_test") {
 ohos_unittest("ws_session_stub_test") {
   module_out_path = module_out_path
 
-  sources = [ "session_stub_test.cpp" ]
+  sources = [
+    "session_stub_layout_test.cpp",
+    "session_stub_test.cpp",
+  ]
 
   deps = [ ":ws_unittest_common" ]
 
