@@ -721,14 +721,18 @@ sptr<Display> DisplayManager::Impl::GetDisplayByScreenId(ScreenId screenId)
     return displayMap_[displayId];
 }
 
-std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId displayId, DmErrorCode* errorCode)
+std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId displayId,
+    DmErrorCode* errorCode, bool isUseDma)
 {
     if (displayId == DISPLAY_ID_INVALID) {
         WLOGFE("displayId invalid!");
         return nullptr;
     }
+    if (isCalledBySnapshotDisplay_) {
+        isUseDma = false;
+    }
     std::shared_ptr<Media::PixelMap> screenShot =
-        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshot(displayId, errorCode);
+        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshot(displayId, errorCode, isUseDma);
     if (screenShot == nullptr) {
         WLOGFE("DisplayManager::GetScreenshot failed!");
         return nullptr;
@@ -771,10 +775,15 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetSnapshotByPicker(Media::Rect
     return pixelMap;
 }
 
+void DisplayManager::SetIsCalledBySnapshotDisplay(bool isCalledBySnapshotDisplay)
+{
+    isCalledBySnapshotDisplay_ = isCalledBySnapshotDisplay;
+}
+
 std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId displayId, const Media::Rect &rect,
     const Media::Size &size, int rotation, DmErrorCode* errorCode)
 {
-    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshot(displayId, errorCode);
+    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshot(displayId, errorCode, true);
     if (screenShot == nullptr) {
         WLOGFE("DisplayManager::GetScreenshot failed!");
         return nullptr;
@@ -2321,14 +2330,18 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenCapture(const CaptureO
 }
 
 std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const CaptureOption& captureOption,
-    DmErrorCode* errorCode)
+    DmErrorCode* errorCode, bool isUseDma)
 {
     if (captureOption.displayId_ == DISPLAY_ID_INVALID) {
         WLOGFE("displayId invalid!");
         return nullptr;
     }
+    if (isCalledBySnapshotDisplay_) {
+        isUseDma = false;
+    }
     std::shared_ptr<Media::PixelMap> screenShot =
-        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshotWithOption(captureOption, errorCode);
+        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshotWithOption(
+            captureOption, errorCode, isUseDma);
     if (screenShot == nullptr) {
         WLOGFE("get snapshot with option failed!");
         return nullptr;
@@ -2339,7 +2352,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
 std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const CaptureOption& captureOption,
     const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode)
 {
-    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOption, errorCode);
+    std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOption, errorCode, true);
     if (screenShot == nullptr) {
         WLOGFE("set snapshot with option failed!");
         return nullptr;

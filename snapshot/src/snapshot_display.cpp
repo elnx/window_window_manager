@@ -93,6 +93,7 @@ int main(int argc, char *argv[])
 static bool GetScreenshotByCmdArguments(CmdArguments& cmdArguments, sptr<Display> display,
     std::shared_ptr<OHOS::Media::PixelMap>& pixelMap)
 {
+    DisplayManager::GetInstance().SetIsCalledBySnapshotDisplay(true);
     if (!cmdArguments.isWidthSet && !cmdArguments.isHeightSet) {
         pixelMap = DisplayManager::GetInstance().GetScreenshot(cmdArguments.displayId);  // default width & height
     } else {
@@ -114,5 +115,6 @@ static bool GetScreenshotByCmdArguments(CmdArguments& cmdArguments, sptr<Display
         constexpr int rotation = 0;
         pixelMap = DisplayManager::GetInstance().GetScreenshot(cmdArguments.displayId, rect, size, rotation);
     }
+    DisplayManager::GetInstance().SetIsCalledBySnapshotDisplay(false);
     return true;
 }
