@@ -191,6 +191,9 @@ public:
     ScreenId screenId_ {};
     ScreenId rsId_ {};
     ScreenId defaultScreenId_ = SCREEN_ID_INVALID;
+    void SetIsExtend(bool isExtend);
+    bool GetIsExtend() const;
+    bool isExtended_ { false };
 
     NodeId nodeId_ {};
 
@@ -221,6 +224,7 @@ public:
     Rotation ConvertIntToRotation(int rotation);
     void SetPhysicalRotation(int rotation, FoldDisplayMode foldDisplayMode);
     void SetScreenComponentRotation(int rotation);
+    void ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName);
 
 private:
     ScreenProperty property_;
