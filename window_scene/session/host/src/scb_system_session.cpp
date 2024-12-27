@@ -232,7 +232,6 @@ void SCBSystemSession::SyncScenePanelGlobalPosition(bool needSync)
 
 sptr<Session> SCBSystemSession::GetMainWindowSession()
 {
-    TLOGI(WmsLogTag::WMS_MAIN, "Get controlled main window session.");
     return mainWindowSession_;
 }
 

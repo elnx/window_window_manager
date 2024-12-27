@@ -2136,7 +2136,6 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
     } else if (GetWindowType() == WindowType::WINDOW_TYPE_PANEL && isPointDown) {
         auto mainWindowSession = GetMainWindowSession();
         if (mainWindowSession != nullptr) {
-            TLOGI(WmsLogTag::WMS_FOCUS, "GetMainWindowSession success");
             mainWindowSession->NotifyClick(false);
         } else {
             TLOGI(WmsLogTag::WMS_FOCUS, "GetMainWindowSession failed");

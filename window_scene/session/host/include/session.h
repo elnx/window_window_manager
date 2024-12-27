@@ -174,7 +174,7 @@ public:
     /*
      * App Use Control
      */
-    virtual sptr<Session> GetMainWindowSession() {return nullptr;};
+    virtual sptr<Session> GetMainWindowSession() { return nullptr; };
     virtual void SetMainWindowSession(const sptr<Session>& session) {};
 
     /*
