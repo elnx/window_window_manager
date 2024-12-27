@@ -1823,20 +1823,20 @@ WMError WindowSceneSessionImpl::RaiseToAppTop()
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
 
-    WLOGFI("id: %{public}d", GetPersistentId());
+    TLOGI(WmsLogTag::WMS_HIERARCHY, "id: %{public}d", GetPersistentId());
     auto parentId = GetParentId();
     if (parentId == INVALID_SESSION_ID) {
-        WLOGFE("Only the children of the main window can be raised!");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Only the children of the main window can be raised!");
         return WMError::WM_ERROR_INVALID_PARENT;
     }
 
     if (!WindowHelper::IsSubWindow(GetType())) {
-        WLOGFE("Must be app sub window window!");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Must be app sub window window!");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
     if (state_ != WindowState::STATE_SHOWN) {
-        WLOGFE("The sub window must be shown!");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "The sub window must be shown!");
         return WMError::WM_DO_NOTHING;
     }
     auto hostSession = GetHostSession();
@@ -1857,7 +1857,7 @@ WMError WindowSceneSessionImpl::RaiseAboveTarget(int32_t subWindowId)
     auto currentWindowId = GetWindowId();
 
     if (parentId == INVALID_SESSION_ID) {
-        WLOGFE("Only the children of the main window can be raised!");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Only the children of the main window can be raised!");
         return WMError::WM_ERROR_INVALID_PARENT;
     }
 
@@ -1870,13 +1870,13 @@ WMError WindowSceneSessionImpl::RaiseAboveTarget(int32_t subWindowId)
     }
 
     if (!WindowHelper::IsSubWindow(GetType())) {
-        WLOGFE("Must be app sub window window!");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "Must be app sub window window!");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
 
     if ((state_ != WindowState::STATE_SHOWN) ||
         ((*targetWindow)->GetWindowState() != WindowState::STATE_SHOWN)) {
-        WLOGFE("The sub window must be shown!");
+        TLOGE(WmsLogTag::WMS_HIERARCHY, "The sub window must be shown!");
         return WMError::WM_DO_NOTHING;
     }
     if (currentWindowId == static_cast<uint32_t>(subWindowId)) {
@@ -3898,7 +3898,7 @@ WMError WindowSceneSessionImpl::NotifyPrepareClosePiPWindow()
 WMError WindowSceneSessionImpl::GetWindowLimits(WindowLimits& windowLimits)
 {
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     const auto& customizedLimits = property_->GetWindowLimits();
@@ -3958,11 +3958,11 @@ void WindowSceneSessionImpl::UpdateNewSize()
 
 WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits)
 {
-    WLOGFI("Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
         "maxWidth:%{public}u, maxHeight:%{public}u", GetWindowId(), windowLimits.minWidth_,
         windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_);
     if (IsWindowSessionInvalid()) {
-        WLOGFE("session is invalid");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
 
@@ -3970,7 +3970,7 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits)
     bool isDragEnabledSystemWin = WindowHelper::IsSystemWindow(windowType) && property_->GetDragEnabled();
     if (!WindowHelper::IsMainWindow(windowType) && !WindowHelper::IsSubWindow(windowType) &&
         windowType != WindowType::WINDOW_TYPE_DIALOG && !isDragEnabledSystemWin) {
-        WLOGFE("type not support. Id:%{public}u, type:%{public}u",
+        TLOGE(WmsLogTag::WMS_LAYOUT, "type not support. Id:%{public}u, type:%{public}u",
             GetWindowId(), static_cast<uint32_t>(windowType));
         return WMError::WM_ERROR_INVALID_CALLING;
     }
@@ -3988,7 +3988,7 @@ WMError WindowSceneSessionImpl::SetWindowLimits(WindowLimits& windowLimits)
     UpdateWindowSizeLimits();
     WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
     if (ret != WMError::WM_OK) {
-        WLOGFE("update window proeprty failed! id: %{public}u.", GetWindowId());
+        TLOGE(WmsLogTag::WMS_LAYOUT, "update window proeprty failed! id: %{public}u.", GetWindowId());
         return ret;
     }
     UpdateNewSize();
@@ -4004,7 +4004,7 @@ void WindowSceneSessionImpl::fillWindowLimits(WindowLimits& windowLimits)
     windowLimits.minHeight_ = newLimits.minHeight_;
     windowLimits.maxWidth_ = newLimits.maxWidth_;
     windowLimits.maxHeight_ = newLimits.maxHeight_;
-    WLOGFI("success! Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
+    TLOGE(WmsLogTag::WMS_LAYOUT, "success! Id:%{public}u, minWidth:%{public}u, minHeight:%{public}u, "
         "maxWidth:%{public}u, maxHeight:%{public}u", GetWindowId(), windowLimits.minWidth_,
         windowLimits.minHeight_, windowLimits.maxWidth_, windowLimits.maxHeight_);
 }
