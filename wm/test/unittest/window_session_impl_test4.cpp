@@ -621,10 +621,10 @@ HWTEST_F(WindowSessionImplTest4, RegisterExtensionAvoidAreaChangeListener, Funct
 
     listener = sptr<IAvoidAreaChangedListener>::MakeSptr();
     vector<sptr<IAvoidAreaChangedListener>> holder;
-    window->avoidAreaChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->avoidAreaChangeListeners_[window->GetPersistentId()] = holder;
     res = window->RegisterExtensionAvoidAreaChangeListener(listener);
     ASSERT_EQ(res, WMError::WM_OK);
-    holder = window->avoidAreaChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->avoidAreaChangeListeners_[window->GetPersistentId()];
     auto existsListener = std::find(holder.begin(), holder.end(), listener);
     ASSERT_NE(existsListener, holder.end());
 
@@ -651,13 +651,13 @@ HWTEST_F(WindowSessionImplTest4, UnregisterExtensionAvoidAreaChangeListener, Fun
 
     listener = sptr<IAvoidAreaChangedListener>::MakeSptr();
     vector<sptr<IAvoidAreaChangedListener>> holder;
-    window->avoidAreaChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->avoidAreaChangeListeners_[window->GetPersistentId()] = holder;
     window->RegisterExtensionAvoidAreaChangeListener(listener);
 
     res = window->UnregisterExtensionAvoidAreaChangeListener(listener);
     ASSERT_EQ(res, WMError::WM_OK);
 
-    holder = window->avoidAreaChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->avoidAreaChangeListeners_[window->GetPersistentId()];
     auto existsListener = std::find(holder.begin(), holder.end(), listener);
     ASSERT_EQ(existsListener, holder.end());
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: UnregisterExtensionAvoidAreaChangeListener end";
@@ -2223,10 +2223,10 @@ HWTEST_F(WindowSessionImplTest4, RegisterDisplayIdChangeListener01, Function | S
 
     listener = sptr<IDisplayIdChangeListener>::MakeSptr();
     std::vector<sptr<IDisplayIdChangeListener>> holder;
-    window->displayIdChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->displayIdChangeListeners_[window->GetPersistentId()] = holder;
     ret = window->RegisterDisplayIdChangeListener(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-    holder = window->displayIdChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->displayIdChangeListeners_[window->GetPersistentId()];
     auto existsListener = std::find(holder.begin(), holder.end(), listener);
     ASSERT_NE(existsListener, holder.end());
 
@@ -2251,13 +2251,13 @@ HWTEST_F(WindowSessionImplTest4, UnregisterDisplayIdChangeListener01, Function |
 
     listener = sptr<IDisplayIdChangeListener>::MakeSptr();
     std::vector<sptr<IDisplayIdChangeListener>> holder;
-    window->displayIdChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->displayIdChangeListeners_[window->GetPersistentId()] = holder;
     window->UnregisterDisplayIdChangeListener(listener);
 
     ret = window->UnregisterDisplayIdChangeListener(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
 
-    holder = window->displayIdChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->displayIdChangeListeners_[window->GetPersistentId()];
     auto existsListener = std::find(holder.begin(), holder.end(), listener);
     ASSERT_EQ(existsListener, holder.end());
 }
@@ -2303,16 +2303,16 @@ HWTEST_F(WindowSessionImplTest4, RegisterSystemDensityChangeListener01, Function
 
     listener = sptr<ISystemDensityChangeListener>::MakeSptr();
     std::vector<sptr<ISystemDensityChangeListener>> holder;
-    window->systemDensityChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->systemDensityChangeListeners_[window->GetPersistentId()] = holder;
     ret = window->RegisterSystemDensityChangeListener(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-    holder = window->systemDensityChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->systemDensityChangeListeners_[window->GetPersistentId()];
     auto existsListener = std::find(holder.begin(), holder.end(), listener);
     ASSERT_NE(existsListener, holder.end());
 
     ret = window->RegisterSystemDensityChangeListener(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
-    holder = window->systemDensityChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->systemDensityChangeListeners_[window->GetPersistentId()];
     ASSERT_EQ(holder.size(), 1);
 }
 
@@ -2335,11 +2335,11 @@ HWTEST_F(WindowSessionImplTest4, UnregisterSystemDensityChangeListener01, Functi
 
     listener = sptr<ISystemDensityChangeListener>::MakeSptr();
     std::vector<sptr<ISystemDensityChangeListener>> holder;
-    window->systemDensityChangeListeners_[window->property_->GetPersistentId()] = holder;
+    window->systemDensityChangeListeners_[window->GetPersistentId()] = holder;
     ret = window->UnregisterSystemDensityChangeListener(listener);
     ASSERT_EQ(ret, WMError::WM_OK);
 
-    holder = window->systemDensityChangeListeners_[window->property_->GetPersistentId()];
+    holder = window->systemDensityChangeListeners_[window->GetPersistentId()];
     auto existsListener = std::find(holder.begin(), holder.end(), listener);
     ASSERT_EQ(existsListener, holder.end());
 }

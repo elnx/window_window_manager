@@ -1881,7 +1881,7 @@ HWTEST_F(WindowSceneSessionImplTest3, PreLayoutOnShow, Function | SmallTest | Le
     ASSERT_NE(nullptr, window->property_);
     window->property_->SetPersistentId(1);
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    window->PreLayoutOnShow(window->property_->GetWindowType()); // uicontent is nullptr
+    window->PreLayoutOnShow(window->GetType()); // uicontent is nullptr
     ASSERT_EQ(WindowState::STATE_INITIAL, window->state_);
     ASSERT_EQ(WindowState::STATE_INITIAL, window->requestState_);
 
@@ -1890,7 +1890,7 @@ HWTEST_F(WindowSceneSessionImplTest3, PreLayoutOnShow, Function | SmallTest | Le
     Rect request = { 100, 100, 100, 100 };
     window->property_->SetRequestRect(request);
     // uicontent is not nullptr and session is nullptr
-    window->PreLayoutOnShow(window->property_->GetWindowType());
+    window->PreLayoutOnShow(window->GetType());
     ASSERT_EQ(WindowState::STATE_SHOWN, window->state_);
     ASSERT_EQ(WindowState::STATE_SHOWN, window->requestState_);
 
@@ -1898,19 +1898,19 @@ HWTEST_F(WindowSceneSessionImplTest3, PreLayoutOnShow, Function | SmallTest | Le
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
     // uicontent is not nullptr and session is not nullptr
-    window->PreLayoutOnShow(window->property_->GetWindowType());
+    window->PreLayoutOnShow(window->GetType());
     ASSERT_EQ(WindowState::STATE_SHOWN, window->state_);
     ASSERT_EQ(WindowState::STATE_SHOWN, window->requestState_);
 
     request = { 100, 100, 0, 100 };
     window->property_->SetRequestRect(request);
-    window->PreLayoutOnShow(window->property_->GetWindowType());
+    window->PreLayoutOnShow(window->GetType());
     ASSERT_EQ(WindowState::STATE_SHOWN, window->state_);
     ASSERT_EQ(WindowState::STATE_SHOWN, window->requestState_);
 
     request = { 100, 100, 100, 0 };
     window->property_->SetRequestRect(request);
-    window->PreLayoutOnShow(window->property_->GetWindowType());
+    window->PreLayoutOnShow(window->GetType());
     ASSERT_EQ(WindowState::STATE_SHOWN, window->state_);
     ASSERT_EQ(WindowState::STATE_SHOWN, window->requestState_);
 }
