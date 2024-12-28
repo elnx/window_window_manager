@@ -336,6 +336,7 @@ bool IsJsMainWindowPersistentIdUndefined(napi_env env, napi_value IsJsMainWindow
         }
         sessionInfo.mainWindowPersistentId_ = mainWindowPersistentId;
     }
+    return true;
 }
 
 bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sessionInfo)
@@ -461,7 +462,6 @@ bool ConvertSessionInfoState(napi_env env, napi_value jsObject, SessionInfo& ses
     }
     if (!IsJsMainWindowPersistentIdUndefined(env, jsMainWindowPersistentId, sessionInfo)) {
         return false;
-        
     }
     return true;
 }

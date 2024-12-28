@@ -174,8 +174,8 @@ public:
     /*
      * App Use Control
      */
-    virtual sptr<Session> GetMainWindowSession() { return nullptr; };
-    virtual void SetMainWindowSession(const sptr<Session>& session) {};
+    virtual sptr<Session> GetMainWindowSession() { return nullptr; }
+    virtual void SetMainWindowSession(const sptr<Session>& session) {}
 
     /*
      * Callbacks for ILifecycleListener

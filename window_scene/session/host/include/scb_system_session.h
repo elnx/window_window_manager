@@ -55,7 +55,7 @@ protected:
 private:
     KeyboardPanelRectUpdateCallback keyboardPanelRectUpdateCallback_;
     bool isNeedSyncGlobalPos_ = true; // can only accessed in main thread
-    sptr<Session> mainWindowSession_ = nullptr;
+    wptr<Session> mainWindowSession_ = nullptr;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCB_SYSTEM_SESSION_H
