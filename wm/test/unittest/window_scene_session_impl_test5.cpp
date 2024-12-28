@@ -376,7 +376,7 @@ HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, Function | SmallTest |
 }
 
 /**
- * @tc.name: IsDefaultDensityEnabled
+ * @tc.name: IsDefaultDensityEnabled01
  * @tc.desc: IsDefaultDensityEnabled
  * @tc.type: FUNC
  */
@@ -398,7 +398,7 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled01, Function | Smal
 }
 
 /**
- * @tc.name: IsDefaultDensityEnabled
+ * @tc.name: IsDefaultDensityEnabled02
  * @tc.desc: IsDefaultDensityEnabled
  * @tc.type: FUNC
  */
@@ -418,7 +418,7 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled02, Function | Smal
 
 
 /**
- * @tc.name: GetCustomDensity
+ * @tc.name: GetCustomDensity01
  * @tc.desc: GetCustomDensity
  * @tc.type: FUNC
  */
@@ -439,7 +439,7 @@ HWTEST_F(WindowSceneSessionImplTest5, GetCustomDensity01, Function | SmallTest |
 }
 
 /**
- * @tc.name: GetMainWindowCustomDensity
+ * @tc.name: GetMainWindowCustomDensity02
  * @tc.desc: GetMainWindowCustomDensity
  * @tc.type: FUNC
  */
@@ -500,6 +500,7 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo02, Function | SmallTe
     window->property_->SetWindowName("SetCustomDensity01");
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
+    window_>property_->SetDisplayId(1);
     float density = 1.5f;
     window->SetCustomDensity(density);
     WindowDensityInfo densityInfo;
@@ -508,7 +509,7 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo02, Function | SmallTe
 }
 
 /**
- * @tc.name: SwitchFreeMultiWindow
+ * @tc.name: SwitchFreeMultiWindow01
  * @tc.desc: SwitchFreeMultiWindow
  * @tc.type: FUNC
  */

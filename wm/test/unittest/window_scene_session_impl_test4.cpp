@@ -1390,10 +1390,10 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowMode02, Function | SmallTest | Le
  * @tc.desc: SetWindowMode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest4, SetWindowMode02, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest4, SetWindowMode03, Function | SmallTest | Level2)
 {
     sptr<WindowOption> subOption = sptr<WindowOption>::MakeSptr();
-    subOption->SetWindowName("SetWindowMode02");
+    subOption->SetWindowName("SetWindowMode03");
     subOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subWindow = sptr<WindowSceneSessionImpl>::MakeSptr(subOption);
     ASSERT_NE(nullptr, subWindow->property_);

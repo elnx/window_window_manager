@@ -561,8 +561,9 @@ HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, Function | SmallTest | L
     windowSceneSessionImpl->hostSession_ = session;
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
     windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    windowSceneSessionImpl->property_->SetPersistentId(1);
     ret = windowSceneSessionImpl->SetCallingWindow(0);
-    EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
+    EXPECT_EQ(WMError::WM_OK, ret);
     EXPECT_EQ(0, windowSceneSessionImpl->property_->callingSessionId_);
 }
 
@@ -1497,11 +1498,11 @@ HWTEST_F(WindowSceneSessionImplTest3, StartMove, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: IsStartMoving
+ * @tc.name: IsStartMoving01
  * @tc.desc: get main window move flag, test IsStartMoving
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, IsStartMoving, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest3, IsStartMoving01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
@@ -1514,11 +1515,11 @@ HWTEST_F(WindowSceneSessionImplTest3, IsStartMoving, Function | SmallTest | Leve
 }
 
 /**
- * @tc.name: IsStartMoving
+ * @tc.name: IsStartMoving02
  * @tc.desc: get main window move flag, test IsStartMoving
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, IsStartMoving, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest3, IsStartMoving02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
