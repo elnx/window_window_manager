@@ -6520,7 +6520,6 @@ napi_value JsWindow::OnGetDecorButtonStyle(napi_env env, napi_callback_info info
     return jsDecorButtonStyle;
 }
 
-
 napi_value JsWindow::OnSetTitleButtonVisible(napi_env env, napi_callback_info info)
 {
     if (!Permission::IsSystemCalling()) {
