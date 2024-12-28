@@ -825,7 +825,7 @@ HWTEST_F(SystemSessionTest, TransferPointerEvent, Function | SmallTest | Level1)
     int resultValue = 0;
     NotifyClickFunc func = [&resultValue](bool requestFocus, bool isClick) {
         resultValue = 1;
-    }
+    };
     sceneSession->SetClickListener(func);
     scbSystemSession->SetMainWindowSession(sceneSession);
 
