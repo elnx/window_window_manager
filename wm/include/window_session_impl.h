@@ -260,7 +260,6 @@ public:
     virtual WMError GetDecorHeight(int32_t& height) override;
     virtual WMError SetDecorButtonStyle(const DecorButtonStyle& decorButtonStyle) override;
     virtual WMError GetDecorButtonStyle(DecorButtonStyle& decorButtonStyle) override;
-
     virtual WMError GetTitleButtonArea(TitleButtonRect& titleButtonRect) override;
     WSError GetUIContentRemoteObj(sptr<IRemoteObject>& uiContentRemoteObj) override;
     virtual WMError RegisterWindowTitleButtonRectChangeListener(
@@ -556,7 +555,7 @@ private:
     bool postTaskDone_ = false;
     int16_t rotationAnimationCount_ { 0 };
 
-    /**
+    /*
      * Window Decor
      */
     DecorButtonStyle decorButtonStyle_;
