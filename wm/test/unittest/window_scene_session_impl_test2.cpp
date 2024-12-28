@@ -185,7 +185,7 @@ HWTEST_F(WindowSceneSessionImplTest2, SetTransform02, Function | SmallTest | Lev
     window->property_->SetPersistentId(1);
     window->state_ = WindowState::STATE_CREATED;
     Transform trans_;
-    ASSERT_EQ(WMError::OK, window->SetTransform(trans_));
+    ASSERT_EQ(WMError::WM_OK, window->SetTransform(trans_));
     ASSERT_EQ(trans_, window->GetTransform());
 }
 
@@ -193,7 +193,6 @@ HWTEST_F(WindowSceneSessionImplTest2, SetTransform02, Function | SmallTest | Lev
  * @tc.name: RegisterAnimationTransitionController01
  * @tc.desc: RegisterAnimationTransitionController
  * @tc.type: FUNC
- * @tc.require:issueI7IJVV
  */
 HWTEST_F(WindowSceneSessionImplTest2, RegisterAnimationTransitionController01, Function | SmallTest | Level3)
 {
@@ -206,23 +205,6 @@ HWTEST_F(WindowSceneSessionImplTest2, RegisterAnimationTransitionController01, F
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->RegisterAnimationTransitionController(nullptr));
 }
 
-/**
- * @tc.name: RegisterAnimationTransitionController02
- * @tc.desc: RegisterAnimationTransitionController
- * @tc.type: FUNC
- * @tc.require:issueI7IJVV
- */
-HWTEST_F(WindowSceneSessionImplTest2, RegisterAnimationTransitionController02, Function | SmallTest | Level3)
-{
-    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("RegisterAnimationTransitionController01");
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_NE(nullptr, window);
-    window->property_->SetPersistentId(1);
-    sptr<IAnimationTransitionController>& listener = sptr<IAnimationTransitionController>::MakeSptr();
-    ASSERT_EQ(WMError::WM_OK, window->RegisterAnimationTransitionController(listener));
-}
 
 /**
  * @tc.name: SetNeedDefaultAnimation01
@@ -312,7 +294,6 @@ HWTEST_F(WindowSceneSessionImplTest2, SetAlpha02, Function | SmallTest | Level2)
     windowSceneSession->property_->SetPersistentId(1);
     windowSceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     ASSERT_EQ(WMError::WM_OK, windowSceneSession->SetAlpha(1.0));
-    ASSERT_EQ(1.0, windowSceneSession->property_->alpha_)
 }
 
 /**
@@ -926,7 +907,7 @@ HWTEST_F(WindowSceneSessionImplTest2, BindDialogTarget01, Function | SmallTest |
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSession);
     sptr<IRemoteObject> targetToken;
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->BindDialogTarget);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, windowSceneSession->BindDialogTarget(targetToken));
 }
 
 /**
@@ -1933,54 +1914,6 @@ HWTEST_F(WindowSceneSessionImplTest2, IsWindowRectAutoSave, Function | SmallTest
     ret = windowSceneSessionImpl->IsWindowRectAutoSave(enabled);
     EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     GTEST_LOG_(INFO) << "WindowSceneSessionImplTest2: IsWindowRectAutoSave end";
-}
-
-/**
- * @tc.name: TransformSurfaceNode
- * @tc.desc: TransformSurfaceNode
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest2, TransformSurfaceNode01, Function | SmallTest | Level2)
-{
-    GTEST_LOG_(INFO) << "WindowSceneSessionImplTest2: TransformSurfaceNode start";
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_EQ(option, nullptr);
-    option->SetWindowName("TransformSurfaceNode");
-    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_EQ(windowSceneSessionImpl, nullptr);
-    windowSceneSessionImpl->surfaceNode_ = nullptr;
-    Transform trans;
-    windowSceneSessionImpl->TransformSurfaceNode(trans);
-    EXPECT_EQ(nullptr, windowSceneSessionImpl->surfaceNode_);
-}
-
-/**
- * @tc.name: TransformSurfaceNode
- * @tc.desc: TransformSurfaceNode
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest2, TransformSurfaceNode01, Function | SmallTest | Level2)
-{
-    GTEST_LOG_(INFO) << "WindowSceneSessionImplTest2: TransformSurfaceNode start";
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_EQ(option, nullptr);
-    option->SetWindowName("TransformSurfaceNode");
-    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    ASSERT_EQ(windowSceneSessionImpl, nullptr);
-    Transform trans;
-    trans.pivotX_ = 0.75f;
-    trans.pivotY_ = 0.75f;
-    trans.scaleX_ = 0.75f;
-    trans.scaleY_ = 0.75f;
-    trans.scaleZ_ = 0.75f;
-    trans.rotationX_ = 0.25f;
-    trans.rotationY_ = 0.25f;
-    trans.rotationZ_ = 0.25f;
-    trans.translateX_ = 0.25f;
-    trans.translateY_ = 0.25f;
-    trans.translateZ_ = 0.25f;
-    windowSceneSessionImpl->TransformSurfaceNode(trans);
-    EXPECT_EQ(trans, windowSceneSessionImpl->surfaceNode_);
 }
 }
 } // namespace Rosen

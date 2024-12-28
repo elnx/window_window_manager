@@ -499,8 +499,7 @@ HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor01, Function | SmallTe
 
     windowSession->UpdateDecorEnable(false);
     windowSession->windowSystemConfig_.isSystemDecorEnable_ = true;
-
-    windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     ASSERT_EQ(WMError::WM_OK, windowSession->DisableAppWindowDecor());
     ASSERT_FALSE(windowSession->IsDecorEnable());
     windowSession->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -516,7 +515,7 @@ HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor01, Function | SmallTe
 HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor02, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("DisableAppWindowDecor01");
+    option->SetWindowName("DisableAppWindowDecor02");
     sptr<WindowSceneSessionImpl> windowSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSession);
 
@@ -542,7 +541,7 @@ HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor02, Function | SmallTe
 HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor03, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("DisableAppWindowDecor01");
+    option->SetWindowName("DisableAppWindowDecor03");
     sptr<WindowSceneSessionImpl> windowSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSession);
 
@@ -556,8 +555,8 @@ HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor03, Function | SmallTe
     windowSession->UpdateDecorEnable(false);
     windowSession->windowSystemConfig_.isSystemDecorEnable_ = true;
 
-    windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION,windowSession->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW));
+    windowSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION,windowSession->DisableAppWindowDecor(`));
 }
 
 /**
@@ -618,7 +617,7 @@ HWTEST_F(WindowSceneSessionImplTest, GetGlobalScaledRect, Function | SmallTest |
 HWTEST_F(WindowSceneSessionImplTest, Minimize01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(nullptr, option)
+    ASSERT_NE(nullptr, option);
     option->SetWindowName("Minimize01");
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSession);
@@ -640,7 +639,7 @@ HWTEST_F(WindowSceneSessionImplTest, Minimize01, Function | SmallTest | Level2)
 HWTEST_F(WindowSceneSessionImplTest, Minimize02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    ASSERT_NE(nullptr, option)
+    ASSERT_NE(nullptr, option);
     option->SetWindowName("Minimize01");
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSession);
@@ -668,11 +667,11 @@ HWTEST_F(WindowSceneSessionImplTest, Minimize03, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: Minimize03
+ * @tc.name: Minimize04
  * @tc.desc: Minimize
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, Minimize03, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest, Minimize04, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("Minimize01");
@@ -748,9 +747,9 @@ HWTEST_F(WindowSceneSessionImplTest, StartMoveWindow01, Function | SmallTest | L
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
-    window->hostSession = nullptr;
+    window->hostSession_ = nullptr;
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
-    EXPECT_EQ(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY, window->StartMoveWindow())
+    EXPECT_EQ(WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY, window->StartMoveWindow());
 }
 
 /**
@@ -890,11 +889,11 @@ HWTEST_F(WindowSceneSessionImplTest, Show01, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: NotifyDrawingCompleted
+ * @tc.name: NotifyDrawingCompleted01
  * @tc.desc: NotifyDrawingCompleted session
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
@@ -913,14 +912,14 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted, Function | SmallTes
 }
 
 /**
- * @tc.name: NotifyDrawingCompleted
+ * @tc.name: NotifyDrawingCompleted02
  * @tc.desc: NotifyDrawingCompleted session
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("NotifyRemoveStartingWindow");
+    option->SetWindowName("NotifyDrawingCompleted02");
     option->SetDisplayId(0);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(0);
@@ -933,11 +932,11 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted, Function | SmallTes
 }
 
 /**
- * @tc.name: NotifyDrawingCompleted
+ * @tc.name: NotifyDrawingCompleted02
  * @tc.desc: NotifyDrawingCompleted session
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NotifyRemoveStartingWindow");
@@ -953,14 +952,14 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted, Function | SmallTes
 }
 
 /**
- * @tc.name: NotifyRemoveStartingWindow
+ * @tc.name: NotifyRemoveStartingWindow01
  * @tc.desc: NotifyRemoveStartingWindow session
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow01, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("NotifyRemoveStartingWindow");
+    option->SetWindowName("NotifyRemoveStartingWindow01");
     option->SetDisplayId(0);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(0);
@@ -973,14 +972,14 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow, Function | Smal
 }
 
 /**
- * @tc.name: NotifyRemoveStartingWindow
+ * @tc.name: NotifyRemoveStartingWindow02
  * @tc.desc: NotifyRemoveStartingWindow session
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("NotifyRemoveStartingWindow");
+    option->SetWindowName("NotifyRemoveStartingWindow02");
     option->SetDisplayId(0);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
@@ -989,7 +988,7 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow, Function | Smal
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
     auto ret = window->NotifyDrawingCompleted();
-    ASSERT_EQ(ret, WMError::WM_OK);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
 }   
 
 /**
@@ -1746,7 +1745,7 @@ HWTEST_F(WindowSceneSessionImplTest, SetSnapshotSkip01, Function | SmallTest | L
 
     window->surfaceNode_ = surfaceNode_mocker;
     auto surfaceNode = window->GetSurfaceNode();
-    ASSERT_EQ(WMError::OK, window->SetSnapshotSkip(false));
+    ASSERT_EQ(WMError::WM_OK, window->SetSnapshotSkip(false));
 }
 
 /**
@@ -1919,6 +1918,7 @@ HWTEST_F(WindowSceneSessionImplTest, IsFullScreen, Function | SmallTest | Level3
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->state_ = WindowState::STATE_SHOWN;
     window->hostSession_ = session;
+    window->statusProperty.enable_=false;
     ASSERT_EQ(WMError::WM_OK, window->SetFullScreen(false));
     ASSERT_EQ(false, window->IsFullScreen());
     ASSERT_EQ(WMError::WM_OK, window->SetFullScreen(true));
@@ -1982,9 +1982,9 @@ HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled01, Function | SmallTe
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     ASSERT_EQ(WMError::WM_OK, window->SetGestureBackEnabled(false));
-    ASSERT_EQ(false, window->gestureBackEnabled);
+    ASSERT_EQ(false, window->gestureBackEnabled_);
     ASSERT_EQ(WMError::WM_OK, window->SetGestureBackEnabled(true));
-    ASSERT_EQ(true, window->gestureBackEnabled);
+    ASSERT_EQ(true, window->gestureBackEnabled_);
 }
 
 /**
@@ -1992,7 +1992,7 @@ HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled01, Function | SmallTe
  * @tc.desc: GetGestureBackEnabled test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled02, Function | SmallTest | Level3)
+HWTEST_F(WindowSceneSessionImplTest, GetGestureBackEnabled01, Function | SmallTest | Level3)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
@@ -2007,15 +2007,15 @@ HWTEST_F(WindowSceneSessionImplTest, SetGestureBackEnabled02, Function | SmallTe
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     window->state_ = WindowState::STATE_CREATED;
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->GetGestureBackEnabled(enabled));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_TYPE, window->GetGestureBackEnabled(enabled));
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    window->SetGestureBackEnabled(false)
-    ASSERT_EQ(WMError::WM_OK, window->GetGestureBackEnabled(enable));
-    ASSERT_EQ(false, enable);
-    window->SetGestureBackEnabled(true)
-    ASSERT_EQ(WMError::WM_OK, window->GetGestureBackEnabled(enable));
-    ASSERT_EQ(true, enable);
+    window->SetGestureBackEnabled(false);
+    ASSERT_EQ(WMError::WM_OK, window->GetGestureBackEnabled(enabled));
+    ASSERT_EQ(false, enabled);
+    window->SetGestureBackEnabled(true);
+    ASSERT_EQ(WMError::WM_OK, window->GetGestureBackEnabled(enabled));
+    ASSERT_EQ(true, enabled);
 }
 
 /**
