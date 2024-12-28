@@ -2134,7 +2134,7 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
             }
         }
     } else if (GetWindowType() == WindowType::WINDOW_TYPE_PANEL && isPointDown) {
-        auto mainWindowSession = GetMainWindowSession();
+        auto mainWindowSession = GetMainWindowSession().promote();
         if (mainWindowSession != nullptr) {
             mainWindowSession->NotifyClick(false);
         } else {
