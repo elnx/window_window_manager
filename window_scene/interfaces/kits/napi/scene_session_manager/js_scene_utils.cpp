@@ -326,9 +326,9 @@ bool IsJsInstanceKeyUndefined(napi_env env, napi_value jsInstanceKey, SessionInf
     return true;
 }
 
-bool IsJsMainWindowPersistentIdUndefined(napi_env env, napi_value IsJsMainWindowPersistentId, SessionInfo& sessionInfo)
+bool IsJsMainWindowPersistentIdUndefined(napi_env env, napi_value jsMainWindowPersistentId, SessionInfo& sessionInfo)
 {
-    if (GetType(env, IsJsMainWindowPersistentId) != napi_undefined) {
+    if (GetType(env, jsMainWindowPersistentId) != napi_undefined) {
         int32_t mainWindowPersistentId = 0;
         if (!ConvertFromJsValue(env, jsMainWindowPersistentId, mainWindowPersistentId)) {
             TLOGI(WmsLogTag::WMS_LIFE, "Failed to convert parameter to mainWindowPersistentId");

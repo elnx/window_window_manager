@@ -45,7 +45,7 @@ public:
     /*
      * App Use Control
      */
-    sptr<Session> GetMainWindowSession() override;
+    wptr<Session> GetMainWindowSession() override;
     void SetMainWindowSession(const sptr<Session>& session) override;
 
 protected:

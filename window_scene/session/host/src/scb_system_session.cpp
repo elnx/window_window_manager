@@ -230,7 +230,7 @@ void SCBSystemSession::SyncScenePanelGlobalPosition(bool needSync)
     isNeedSyncGlobalPos_ = needSync;
 }
 
-sptr<Session> SCBSystemSession::GetMainWindowSession()
+wptr<Session> SCBSystemSession::GetMainWindowSession()
 {
     return mainWindowSession_;
 }
