@@ -19,6 +19,7 @@
 #include "window_impl.h"
 #include "mock_window_adapter.h"
 #include "singleton_mocker.h"
+#include "display_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -185,6 +186,34 @@ HWTEST_F(InputTransferStationTest, GetInputChannel, Function | SmallTest | Level
     ASSERT_EQ(channel, nullptr);
     InputTransferStation::GetInstance().AddInputWindow(window_);
     InputTransferStation::GetInstance().GetInputChannel(0);
+}
+
+/**
+ * @tc.name: ResetSuperFoldDisplayY
+ * @tc.desc: ResetSuperFoldDisplayY
+ * @tc.type: FUNC
+ */
+HWTEST_F(InputTransferStationTest, ResetSuperFoldDisplayY, Function | SmallTest | Level2)
+{
+    auto pointerEvent = MMI::PointerEvent::Create();
+    if (!pointerEvent || !listener) {
+        GTEST_LOG_(INFO) << "Null Pointer";
+        return;
+    }
+    MMI::PointerEvent::PointerItem pointerItem;
+    pointerItem.SetDisplayY(150);
+    pointerEvent->AddPointerItem(pointerItem);
+    int originalDisplayY = pointerItem.GetDisplayY();
+    InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    int updatedDisplayY = pointerItem.GetDisplayY();
+    ASSERT_EQ(updatedDisplayY, originalDisplayY);
+
+    InputTransferStation::GetInstance().offsetY_ = 150;
+    InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
+    pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    updatedDisplayY = pointerItem.GetDisplayY();
+    ASSERT_EQ(updatedDisplayY, originalDisplayY - 150);
 }
 }
 } // namespace Rosen

@@ -53,14 +53,17 @@ private:
     }
     sptr<WindowInputChannel> GetInputChannel(uint32_t windowId);
 
+    void ResetSuperFoldDisplayY(std::shared_ptr<MMI::PointerEvent> pointerEvent);
+
     std::mutex mtx_;
     bool destroyed_ { false };
     std::unordered_map<uint32_t, sptr<WindowInputChannel>> windowInputChannels_;
     std::shared_ptr<MMI::IInputEventConsumer> inputListener_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler_ = nullptr;
     const std::string INPUT_AND_VSYNC_THREAD = "InputAndVsyncThread";
+    mutable int32_t offsetY_ = -1;
 
-    bool isRegisteredMMI_ { false };  
+    bool isRegisteredMMI_ { false };
 };
 
 class InputEventListener : public MMI::IInputEventConsumer {

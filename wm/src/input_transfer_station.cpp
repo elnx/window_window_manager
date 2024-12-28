@@ -21,6 +21,10 @@
 #include "wm_common_inner.h"
 #include "gtx_input_event_sender.h"
 #include <hitrace_meter.h>
+#include "common/include/fold_screen_state_internel.h"
+#include "display_manager.h"
+#include "fold_screen_controller/super_fold_state_manager.h"
+#include "singleton_container.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -67,11 +71,49 @@ void InputEventListener::OnInputEvent(std::shared_ptr<MMI::AxisEvent> axisEvent)
     axisEvent->MarkProcessed();
 }
 
+void InputTransferStation::ResetSuperFoldDisplayY(std::shared_ptr<MMI::PointerEvent> pointerEvent)
+{
+    if (offsetY_ == -1) {
+        auto foldCreaseRegion = Rosen::DisplayManager::GetInstance().GetCurrentFoldCreaseRegion();
+        if (foldCreaseRegion == nullptr) {
+            TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "foldCreaseRegion is nullptr");
+            return;
+        }
+        auto creaseRects = foldCreaseRegion->GetCreaseRects();
+        if (creaseRects.empty()) {
+            TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "creaseRects is empty");
+            return;
+        }
+        auto rect = creaseRects.front();
+        offsetY_ = rect.height_ + rect.posY_;
+        TLOGI(WmsLogTag::WMS_EVENT, "rect.height_: %{public}d, rect.posY_: %{public}d", rect.height_, rect.posY_);
+    }
+    if (pointerEvent == nullptr) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "PointerEvent is nullptr");
+        return;
+    }
+    MMI::PointerEvent::PointerItem pointerItem;
+    if (!pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem)) {
+        TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "pointerItem is empty");
+        return;
+    }
+    auto displayY_ = pointerItem.GetDisplayY();
+    if (displayY_ >= offsetY_) {
+        pointerItem.SetDisplayY(displayY_ - offsetY_);
+        pointerEvent->AddPointerItem(pointerItem);
+        TLOGD(WmsLogTag::WMS_EVENT, "Calculated offsetY_: %{public}d", offsetY_);
+    }
+}
+
 void InputEventListener::OnInputEvent(std::shared_ptr<MMI::PointerEvent> pointerEvent) const
 {
     if (pointerEvent == nullptr) {
         TLOGE(WmsLogTag::WMS_INPUT_KEY_FLOW, "PointerEvent is nullptr");
         return;
+    }
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() &&
+        SingletonContainer::Get<DisplayManager>().GetFoldStatus() == FoldStatus::HALF_FOLD) {
+        InputTransferStation::GetInstance().ResetSuperFoldDisplayY(pointerEvent);
     }
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "IEL:PointerEvent id:%d action:%d",
         pointerEvent->GetId(), pointerEvent->GetPointerAction());
