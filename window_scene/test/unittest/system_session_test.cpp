@@ -146,7 +146,6 @@ HWTEST_F(SystemSessionTest, ProcessBackEvent01, Function | SmallTest | Level1)
 HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect01, Function | SmallTest | Level1)
 {
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     systemSession_->sessionStage_ = mockSessionStage;
     auto ret = systemSession_->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     ASSERT_EQ(WSError::WS_OK, ret);
@@ -164,10 +163,8 @@ HWTEST_F(SystemSessionTest, CheckPointerEventDispatch, Function | SmallTest | Le
     info.abilityName_ = "CheckPointerEventDispatch";
     info.bundleName_ = "CheckPointerEventDispatchBundleName";
     info.windowType_ = 2122;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession =
-        sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
     sysSession->SetSessionState(SessionState::STATE_FOREGROUND);
     bool ret1 = sysSession->CheckPointerEventDispatch(pointerEvent_);
     ASSERT_EQ(true, ret1);
@@ -185,12 +182,26 @@ HWTEST_F(SystemSessionTest, UpdatePointerArea, Function | SmallTest | Level1)
     info.abilityName_ = "UpdatePointerArea";
     info.bundleName_ = "UpdatePointerAreaBundleName";
     info.windowType_ = 2122;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SystemSession> sysSession =
-        sptr<SystemSession>::MakeSptr(info, specificCallback_);
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
     sysSession->UpdatePointerArea(rect);
     ASSERT_NE(sysSession->preRect_, rect);
+}
+
+/**
+ * @tc.name: UpdatePointerArea01
+ * @tc.desc: check func UpdatePointerArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdatePointerArea01, Function | SmallTest | Level1)
+{
+    WSRect rect = { 1, 1, 1, 1 };
+    SessionInfo info;
+    info.abilityName_ = "UpdatePointerArea";
+    info.bundleName_ = "UpdatePointerAreaBundleName";
+    info.windowType_ = 2122;
+    auto specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    auto sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback_);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
@@ -246,7 +257,6 @@ HWTEST_F(SystemSessionTest, RectCheck, Function | SmallTest | Level1)
     info.moduleName_ = "testRectCheck";
     info.bundleName_ = "testRectCheck";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-    EXPECT_NE(nullptr, session);
     systemSession_->parentSession_ = session;
     uint32_t curWidth = 100;
     uint32_t curHeight = 200;
@@ -282,8 +292,6 @@ HWTEST_F(SystemSessionTest, SetDialogSessionBackGestureEnabled01, Function | Sma
     info.moduleName_ = "SetDialogSessionBackGestureEnabled";
     info.bundleName_ = "SetDialogSessionBackGestureEnabled";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-    EXPECT_NE(nullptr, session);
-
     systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     auto ret = systemSession_->SetDialogSessionBackGestureEnabled(true);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_CALLING);
@@ -302,8 +310,6 @@ HWTEST_F(SystemSessionTest, SetDialogSessionBackGestureEnabled02, Function | Sma
     info.moduleName_ = "SetDialogSessionBackGestureEnabled02";
     info.bundleName_ = "SetDialogSessionBackGestureEnabled02";
     sptr<Session> session = sptr<Session>::MakeSptr(info);
-    EXPECT_NE(nullptr, session);
-
     systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     auto ret = systemSession_->SetDialogSessionBackGestureEnabled(true);
     ASSERT_EQ(ret, WSError::WS_OK);
@@ -316,28 +322,11 @@ HWTEST_F(SystemSessionTest, SetDialogSessionBackGestureEnabled02, Function | Sma
  */
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus01, Function | SmallTest | Level1)
 {
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCallback, nullptr);
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
 
     systemSession_->UpdateCameraWindowStatus(true);
     ASSERT_EQ(result, false);
-
-    systemSession_->specificCallback_ = specificCallback;
-    systemSession_->UpdateCameraWindowStatus(true);
-    ASSERT_EQ(result, false);
-
-    systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
-    systemSession_->UpdateCameraWindowStatus(true);
-    ASSERT_EQ(result, false);
-
-    systemSession_->specificCallback_->onCameraFloatSessionChange_ =
-        [&result] (uint32_t accessTokenId, bool isShowing) {
-            result = isShowing;
-        };
-    systemSession_->UpdateCameraWindowStatus(true);
-    ASSERT_EQ(result, true);
 }
 
 /**
@@ -347,19 +336,80 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus01, Function | SmallTest | L
  */
 HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus02, Function | SmallTest | Level1)
 {
-    auto sysSession = GetSystemSession("UpdateCameraWindowStatus02");
-    ASSERT_NE(sysSession, nullptr);
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCallback, nullptr);
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    bool result = false;
+
+    systemSession_->specificCallback_ = specificCallback;
+    systemSession_->UpdateCameraWindowStatus(true);
+    ASSERT_EQ(result, false);
+}
+
+/**
+ * @tc.name: UpdateCameraWindowStatus03
+ * @tc.desc: test function : UpdateCameraWindowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus03, Function | SmallTest | Level1)
+{
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    bool result = false;
+
+    systemSession_->specificCallback_ = specificCallback;
+    systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
+    systemSession_->UpdateCameraWindowStatus(true);
+    ASSERT_EQ(result, false);
+}
+
+/**
+ * @tc.name: UpdateCameraWindowStatus04
+ * @tc.desc: test function : UpdateCameraWindowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus04, Function | SmallTest | Level1)
+{
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    bool result = false;
+    systemSession_->specificCallback_ = specificCallback;
+    systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
+    systemSession_->specificCallback_->onCameraFloatSessionChange_ =
+        [&result] (uint32_t accessTokenId, bool isShowing) {
+            result = isShowing;
+        };
+    systemSession_->UpdateCameraWindowStatus(true);
+    ASSERT_EQ(result, true);
+}
+
+/**
+ * @tc.name: UpdateCameraWindowStatus05
+ * @tc.desc: test function : UpdateCameraWindowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus05, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("UpdateCameraWindowStatus05");
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     bool result = false;
     sysSession->specificCallback_ = specificCallback;
-    
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     sysSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     sysSession->UpdateCameraWindowStatus(true);
     ASSERT_EQ(result, false);
+}
 
+/**
+ * @tc.name: UpdateCameraWindowStatus06
+ * @tc.desc: test function : UpdateCameraWindowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus06, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("UpdateCameraWindowStatus06");
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    bool result = false;
+    sysSession->specificCallback_ = specificCallback;
+
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    sysSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     sysSession->specificCallback_->onCameraSessionChange_ =
         [&result](uint32_t accessTokenId, bool isShowing) {
             result = isShowing;
@@ -370,12 +420,50 @@ HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus02, Function | SmallTest | L
         static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL);
     sysSession->UpdateCameraWindowStatus(true);
     ASSERT_EQ(result, true);
+}
+
+/**
+ * @tc.name: UpdateCameraWindowStatus07
+ * @tc.desc: test function : UpdateCameraWindowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus07, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("UpdateCameraWindowStatus07");
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    bool result = false;
+    sysSession->specificCallback_ = specificCallback;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    sysSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
+    sysSession->specificCallback_->onCameraSessionChange_ =
+        [&result](uint32_t accessTokenId, bool isShowing) {
+            result = isShowing;
+        };
 
     result = false;
     sysSession->pipTemplateInfo_.pipTemplateType =
         static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING);
     sysSession->UpdateCameraWindowStatus(true);
     ASSERT_EQ(result, true);
+}
+
+/**
+ * @tc.name: UpdateCameraWindowStatus08
+ * @tc.desc: test function : UpdateCameraWindowStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, UpdateCameraWindowStatus08, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("UpdateCameraWindowStatus08");
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    bool result = false;
+    sysSession->specificCallback_ = specificCallback;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PIP);
+    sysSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
+    sysSession->specificCallback_->onCameraSessionChange_ =
+        [&result](uint32_t accessTokenId, bool isShowing) {
+            result = isShowing;
+        };
 
     result = false;
     sysSession->pipTemplateInfo_.pipTemplateType =
@@ -393,12 +481,10 @@ HWTEST_F(SystemSessionTest, Show01, Function | SmallTest | Level1)
 {
     // for CheckPermissionWithPropertyAnimation;
     auto windowProperty = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(windowProperty, nullptr);
     windowProperty->animationFlag_ = static_cast<uint32_t>(WindowAnimation::CUSTOM);
 
     // for TOAST or FLOAT permission
     systemSession_->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-
     systemSession_->Show(windowProperty);
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(systemSession_->property_->animationFlag_, static_cast<uint32_t>(WindowAnimation::CUSTOM));
@@ -412,14 +498,12 @@ HWTEST_F(SystemSessionTest, Show01, Function | SmallTest | Level1)
 HWTEST_F(SystemSessionTest, Hide01, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("Hide01");
-    ASSERT_NE(sysSession, nullptr);
 
     // for CheckPermissionWithPropertyAnimation;
     auto windowProperty = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(windowProperty, nullptr);
     windowProperty->animationFlag_ = static_cast<uint32_t>(WindowAnimation::CUSTOM);
-
     sysSession->property_ = windowProperty;
+
     // for TOAST or FLOAT permission
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
 
@@ -431,14 +515,48 @@ HWTEST_F(SystemSessionTest, Hide01, Function | SmallTest | Level1)
     auto ret = sysSession->Hide();
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(ret, WSError::WS_OK);
+}
 
-    windowProperty->animationFlag_ = static_cast<uint32_t>(WindowAnimation::DEFAULT);
-    ret = sysSession->Hide();
+/**
+ * @tc.name: Hide02
+ * @tc.desc: test function : Hide
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, Hide02, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("Hide02");
+
+    // for TOAST or FLOAT permission
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
+
+    // for IsSessionValid
+    sysSession->sessionInfo_.isSystem_ = false;
+    sysSession->state_ = SessionState::STATE_CONNECT;
+    sysSession->isActive_ = true;
+    sysSession->property_->animationFlag_ = static_cast<uint32_t>(WindowAnimation::DEFAULT);
+    auto ret = sysSession->Hide();
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(ret, WSError::WS_OK);
+}
 
-    ret = sysSession->Hide();
+/**
+ * @tc.name: Hide03
+ * @tc.desc: test function : Hide
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, Hide03, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("Hide03");
+
+    // for TOAST or FLOAT permission
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_FLOAT);
+
+    // for IsSessionValid
+    sysSession->sessionInfo_.isSystem_ = false;
+    sysSession->state_ = SessionState::STATE_CONNECT;
+    sysSession->isActive_ = true;
     sysSession->property_ = nullptr;
+    auto ret = sysSession->Hide();
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
@@ -451,28 +569,13 @@ HWTEST_F(SystemSessionTest, Hide01, Function | SmallTest | Level1)
 HWTEST_F(SystemSessionTest, ProcessPointDownSession01, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("ProcessPointDownSession01");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sysSession->state_ = SessionState::STATE_ACTIVE;
-
     auto parentSesssion = GetSceneSession("parentSession");
-    ASSERT_NE(parentSesssion, nullptr);
     sysSession->parentSession_ = parentSesssion;
-
     parentSesssion->dialogVec_.push_back(sysSession);
     auto ret = sysSession->ProcessPointDownSession(0, 0);
-    ASSERT_EQ(ret, WSError::WS_OK);
-
-    // for IsTopDialog true
-    auto topDialog = GetSystemSession("TopDialogSession");
-    ASSERT_NE(topDialog, nullptr);
-    topDialog->persistentId_ = 2;
-    topDialog->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    topDialog->state_ = SessionState::STATE_ACTIVE;
-    parentSesssion->dialogVec_.push_back(topDialog);
-
-    ret = sysSession->ProcessPointDownSession(0, 0);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
 
@@ -484,11 +587,34 @@ HWTEST_F(SystemSessionTest, ProcessPointDownSession01, Function | SmallTest | Le
 HWTEST_F(SystemSessionTest, ProcessPointDownSession02, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("ProcessPointDownSession02");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sysSession->state_ = SessionState::STATE_ACTIVE;
+    auto parentSesssion = GetSceneSession("parentSession");
+    sysSession->parentSession_ = parentSesssion;
+    parentSesssion->dialogVec_.push_back(sysSession);
 
+    // for IsTopDialog true
+    auto topDialog = GetSystemSession("TopDialogSession");
+    topDialog->persistentId_ = 2;
+    topDialog->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    topDialog->state_ = SessionState::STATE_ACTIVE;
+    parentSesssion->dialogVec_.push_back(topDialog);
+    auto ret = sysSession->ProcessPointDownSession(0, 0);
+    ASSERT_EQ(ret, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: ProcessPointDownSession03
+ * @tc.desc: test function : ProcessPointDownSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, ProcessPointDownSession03, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("ProcessPointDownSession03");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
     sysSession->property_->raiseEnabled_ = false;
     auto ret = sysSession->ProcessPointDownSession(0, 0);
     ASSERT_EQ(ret, WSError::WS_OK);
@@ -506,13 +632,10 @@ HWTEST_F(SystemSessionTest, ProcessPointDownSession02, Function | SmallTest | Le
 HWTEST_F(SystemSessionTest, TransferKeyEvent04, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("TransferKeyEvent04");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sysSession->state_ = SessionState::STATE_ACTIVE;
-
     std::shared_ptr<MMI::KeyEvent> keyEvent;
-
     auto ret = sysSession->TransferKeyEvent(nullptr);
     ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
 
@@ -528,41 +651,101 @@ HWTEST_F(SystemSessionTest, TransferKeyEvent04, Function | SmallTest | Level1)
 HWTEST_F(SystemSessionTest, TransferKeyEvent05, Function | SmallTest | Level1)
 {
     std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
-
     auto sysSession = GetSystemSession("TransferKeyEvent05");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sysSession->state_ = SessionState::STATE_ACTIVE;
-
     auto ret = sysSession->TransferKeyEvent(keyEvent);
     ASSERT_EQ(ret, WSError::WS_DO_NOTHING);
+}
 
+/**
+ * @tc.name: TransferKeyEvent06
+ * @tc.desc: test function : TransferKeyEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, TransferKeyEvent06, Function | SmallTest | Level1)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    auto sysSession = GetSystemSession("TransferKeyEvent06");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
     auto parentSesssion = GetSceneSession("parentSession");
-    ASSERT_NE(parentSesssion, nullptr);
     sysSession->parentSession_ = parentSesssion;
 
     // for CheckKeyEventDispatch return true;
     parentSesssion->state_ = SessionState::STATE_FOREGROUND;
-    ret = sysSession->TransferKeyEvent(keyEvent);
+    auto ret = sysSession->TransferKeyEvent(keyEvent);
     ASSERT_EQ(ret, WSError::WS_DO_NOTHING);
+}
 
+/**
+ * @tc.name: TransferKeyEvent07
+ * @tc.desc: test function : TransferKeyEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, TransferKeyEvent07, Function | SmallTest | Level1)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    auto sysSession = GetSystemSession("TransferKeyEvent07");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    auto parentSesssion = GetSceneSession("parentSession");
+    sysSession->parentSession_ = parentSesssion;
+    parentSesssion->state_ = SessionState::STATE_FOREGROUND;
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_BACK);
-    ret = sysSession->TransferKeyEvent(keyEvent);
+    auto ret = sysSession->TransferKeyEvent(keyEvent);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PERMISSION);
+}
 
+/**
+ * @tc.name: TransferKeyEvent08
+ * @tc.desc: test function : TransferKeyEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, TransferKeyEvent08, Function | SmallTest | Level1)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    auto sysSession = GetSystemSession("TransferKeyEvent08");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    auto parentSesssion = GetSceneSession("parentSession");
+    sysSession->parentSession_ = parentSesssion;
+    parentSesssion->state_ = SessionState::STATE_FOREGROUND;
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_HOME);
     parentSesssion->dialogVec_.push_back(sysSession);
-    ret = sysSession->TransferKeyEvent(keyEvent);
+    auto ret = sysSession->TransferKeyEvent(keyEvent);
     ASSERT_EQ(ret, WSError::WS_DO_NOTHING);
+}
 
+/**
+ * @tc.name: TransferKeyEvent09
+ * @tc.desc: test function : TransferKeyEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, TransferKeyEvent09, Function | SmallTest | Level1)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    auto sysSession = GetSystemSession("TransferKeyEvent09");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    auto parentSesssion = GetSceneSession("parentSession");
+    sysSession->parentSession_ = parentSesssion;
+
+    // for CheckKeyEventDispatch return true;
+    parentSesssion->state_ = SessionState::STATE_FOREGROUND;
+    keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_HOME);
+    parentSesssion->dialogVec_.push_back(sysSession);
     auto topDialog = GetSystemSession("TopDialogSession");
-    ASSERT_NE(topDialog, nullptr);
     topDialog->persistentId_ = 2;
     topDialog->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     topDialog->state_ = SessionState::STATE_ACTIVE;
     parentSesssion->dialogVec_.push_back(topDialog);
-    ret = sysSession->TransferKeyEvent(keyEvent);
+    auto ret = sysSession->TransferKeyEvent(keyEvent);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_PERMISSION);
 }
 
@@ -574,11 +757,9 @@ HWTEST_F(SystemSessionTest, TransferKeyEvent05, Function | SmallTest | Level1)
 HWTEST_F(SystemSessionTest, ProcessBackEvent02, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("ProcessBackEvent02");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     sysSession->state_ = SessionState::STATE_ACTIVE;
-
     sysSession->dialogSessionBackGestureEnabled_ = false;
     auto ret = sysSession->ProcessBackEvent();
     ASSERT_EQ(ret, WSError::WS_OK);
@@ -586,9 +767,23 @@ HWTEST_F(SystemSessionTest, ProcessBackEvent02, Function | SmallTest | Level1)
     sysSession->dialogSessionBackGestureEnabled_ = true;
     ret = sysSession->ProcessBackEvent();
     ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: ProcessBackEvent03
+ * @tc.desc: test function : ProcessBackEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, ProcessBackEvent03, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("ProcessBackEvent03");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    sysSession->dialogSessionBackGestureEnabled_ = true;
 
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    ret = sysSession->ProcessBackEvent();
+    auto ret = sysSession->ProcessBackEvent();
     ASSERT_EQ(ret, WSError::WS_ERROR_NULLPTR);
 }
 
@@ -601,30 +796,11 @@ HWTEST_F(SystemSessionTest, CheckKeyEventDispatch03, Function | SmallTest | Leve
 {
     std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
     auto sysSession = GetSystemSession("CheckKeyEventDispatch03");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sysSession->state_ = SessionState::STATE_ACTIVE;
     sysSession->isRSVisible_ = false;
-
     auto ret = sysSession->CheckKeyEventDispatch(keyEvent);
-    ASSERT_EQ(ret, false);
-
-    sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 0;
-    ret = sysSession->CheckKeyEventDispatch(keyEvent);
-    ASSERT_EQ(ret, false);
-
-    sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 1;
-    sysSession->winRect_.height_ = 0;
-    ret = sysSession->CheckKeyEventDispatch(keyEvent);
-    ASSERT_EQ(ret, false);
-
-    sysSession->isRSVisible_ = true;
-    sysSession->winRect_.width_ = 1;
-    sysSession->winRect_.height_ = 1;
-    ret = sysSession->CheckKeyEventDispatch(keyEvent);
     ASSERT_EQ(ret, false);
 }
 
@@ -637,7 +813,51 @@ HWTEST_F(SystemSessionTest, CheckKeyEventDispatch04, Function | SmallTest | Leve
 {
     std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
     auto sysSession = GetSystemSession("CheckKeyEventDispatch04");
-    ASSERT_NE(sysSession, nullptr);
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    sysSession->isRSVisible_ = true;
+    sysSession->winRect_.width_ = 1;
+    sysSession->winRect_.height_ = 0;
+    auto ret = sysSession->CheckKeyEventDispatch(keyEvent);
+    ASSERT_EQ(ret, false);
+
+    sysSession->isRSVisible_ = true;
+    sysSession->winRect_.width_ = 1;
+    sysSession->winRect_.height_ = 1;
+    ret = sysSession->CheckKeyEventDispatch(keyEvent);
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: CheckKeyEventDispatch05
+ * @tc.desc: test function : CheckKeyEventDispatch
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, CheckKeyEventDispatch05, Function | SmallTest | Level1)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    auto sysSession = GetSystemSession("CheckKeyEventDispatch05");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+
+    sysSession->isRSVisible_ = true;
+    sysSession->winRect_.width_ = 1;
+    sysSession->winRect_.height_ = 1;
+    auto ret = sysSession->CheckKeyEventDispatch(keyEvent);
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: CheckKeyEventDispatch06
+ * @tc.desc: test function : CheckKeyEventDispatch
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, CheckKeyEventDispatch06, Function | SmallTest | Level1)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    auto sysSession = GetSystemSession("CheckKeyEventDispatch06");
     sysSession->persistentId_ = 1;
     sysSession->isRSVisible_ = true;
     sysSession->winRect_.width_ = 1;
@@ -700,31 +920,41 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect02, Function | SmallTest | L
 }
 
 /**
- * @tc.name: NotifyClientToUpdateRect03
+ * @tc.name: NotifyClientToUpdateRect04
  * @tc.desc: test function : NotifyClientToUpdateRect
  * @tc.type: FUNC
  */
-HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect03, Function | SmallTest | Level1)
+HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect04, Function | SmallTest | Level1)
 {
-    auto sysSession = GetSystemSession("NotifyClientToUpdateRect03");
-    ASSERT_NE(sysSession, nullptr);
+    auto sysSession = GetSystemSession("NotifyClientToUpdateRect04");
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sysSession->state_ = SessionState::STATE_ACTIVE;
-
     sysSession->dirtyFlags_ = 0;
     sysSession->isKeyboardPanelEnabled_ = true;
     sysSession->reason_ = SizeChangeReason::MAXIMIZE;
-
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCallback, nullptr);
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sysSession->specificCallback_ = specificCallback;
     sysSession->specificCallback_->onUpdateAvoidArea_ = nullptr;
     sysSession->NotifyClientToUpdateRect("SystemSessionTest", nullptr);
     usleep(WAIT_ASYNC_US);
     EXPECT_EQ(sysSession->dirtyFlags_, 0);
+}
 
+/**
+ * @tc.name: NotifyClientToUpdateRect05
+ * @tc.desc: test function : NotifyClientToUpdateRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect05, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("NotifyClientToUpdateRect05");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    sysSession->isKeyboardPanelEnabled_ = true;
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sysSession->specificCallback_ = specificCallback;
     sysSession->dirtyFlags_ = 0;
     sysSession->SetScbCoreEnabled(true);
     sysSession->reason_ = SizeChangeReason::MAXIMIZE;
@@ -742,7 +972,6 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect03, Function | SmallTest | L
 HWTEST_F(SystemSessionTest, IsVisibleForeground01, Function | SmallTest | Level1)
 {
     auto sysSession = GetSystemSession("IsVisibleForeground01");
-    ASSERT_NE(sysSession, nullptr);
     sysSession->persistentId_ = 1;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sysSession->state_ = SessionState::STATE_ACTIVE;
@@ -750,20 +979,63 @@ HWTEST_F(SystemSessionTest, IsVisibleForeground01, Function | SmallTest | Level1
 
     auto ret = sysSession->IsVisibleForeground();
     ASSERT_EQ(ret, false);
+}
 
+/**
+ * @tc.name: IsVisibleForeground02
+ * @tc.desc: test function : IsVisibleForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, IsVisibleForeground02, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("IsVisibleForeground02");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    sysSession->isVisible_ = false;
     sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    ret = sysSession->IsVisibleForeground();
-    ASSERT_EQ(ret, false);
 
+    auto ret = sysSession->IsVisibleForeground();
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: IsVisibleForeground03
+ * @tc.desc: test function : IsVisibleForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, IsVisibleForeground03, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("IsVisibleForeground03");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    sysSession->isVisible_ = false;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
     auto parentSesssion = GetSceneSession("parentSession");
-    ASSERT_NE(parentSesssion, nullptr);
     sysSession->parentSession_ = parentSesssion;
     parentSesssion->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    ret = sysSession->IsVisibleForeground();
+    auto ret = sysSession->IsVisibleForeground();
     ASSERT_EQ(ret, false);
+}
 
+/**
+ * @tc.name: IsVisibleForeground04
+ * @tc.desc: test function : IsVisibleForeground
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, IsVisibleForeground04, Function | SmallTest | Level1)
+{
+    auto sysSession = GetSystemSession("IsVisibleForeground04");
+    sysSession->persistentId_ = 1;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sysSession->state_ = SessionState::STATE_ACTIVE;
+    sysSession->isVisible_ = false;
+    sysSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    auto parentSesssion = GetSceneSession("parentSession");
+    sysSession->parentSession_ = parentSesssion;
     parentSesssion->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    ret = sysSession->IsVisibleForeground();
+    auto ret = sysSession->IsVisibleForeground();
     ASSERT_EQ(ret, false);
 }
 
@@ -781,10 +1053,8 @@ HWTEST_F(SystemSessionTest, UpdatePiPWindowStateChanged, Function | SmallTest | 
     sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_MAIN_WINDOW_BASE);
     sptr<SceneSession::SpecificSessionCallback> callback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(nullptr, callback);
     sptr<SystemSession> systemSession =
         sptr<SystemSession>::MakeSptr(sessionInfo, callback);
-    EXPECT_NE(nullptr, systemSession);
     PiPStateChangeCallback callbackFun = [](const std::string& bundleName, bool isForeground) {
         return;
     };
@@ -795,7 +1065,6 @@ HWTEST_F(SystemSessionTest, UpdatePiPWindowStateChanged, Function | SmallTest | 
     sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_PIP);
     sptr<SystemSession> system =
         sptr<SystemSession>::MakeSptr(sessionInfo, callback);
-    EXPECT_NE(nullptr, system);
     EXPECT_EQ(WindowType::WINDOW_TYPE_PIP, system->GetWindowType());
     system->UpdatePiPWindowStateChanged(true);
 }

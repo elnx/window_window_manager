@@ -132,11 +132,9 @@ HWTEST_F(PictureInPictureManagerTest, ShouldAbortPipStart, Function | SmallTest 
 {
     ASSERT_FALSE(PictureInPictureManager::ShouldAbortPipStart());
 
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::SetActiveController(pipController);
     pipController->curState_ = PiPWindowState::STATE_STARTING;
 
@@ -144,43 +142,59 @@ HWTEST_F(PictureInPictureManagerTest, ShouldAbortPipStart, Function | SmallTest 
 }
 
 /**
- * @tc.name: GetPipControllerInfo
+ * @tc.name: GetPipControllerInfo01
  * @tc.desc: GetPipControllerInfo
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, GetPipControllerInfo, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, GetPipControllerInfo01, Function | SmallTest | Level2)
 {
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::SetActiveController(pipController);
     int32_t windowId = 1;
     ASSERT_EQ(nullptr, PictureInPictureManager::GetPipControllerInfo(windowId));
+}
 
+/**
+ * @tc.name: GetPipControllerInfo02
+ * @tc.desc: GetPipControllerInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, GetPipControllerInfo02, Function | SmallTest | Level2)
+{
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    int32_t windowId = 1;
     sptr<PictureInPictureController> pipController1 =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController1, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::windowToControllerMap_.insert(std::make_pair(windowId, pipController1));
     ASSERT_EQ(pipController1, PictureInPictureManager::GetPipControllerInfo(windowId));
 }
 
 /**
- * @tc.name: GetActiveController
+ * @tc.name: GetActiveController01
  * @tc.desc: GetActiveController
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, GetActiveController, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, GetActiveController01, Function | SmallTest | Level2)
 {
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::SetActiveController(pipController);
     ASSERT_EQ(pipController, PictureInPictureManager::GetActiveController());
+}
 
+/**
+ * @tc.name: GetActiveController02
+ * @tc.desc: GetActiveController
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, GetActiveController02, Function | SmallTest | Level2)
+{
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::SetActiveController(nullptr);
     ASSERT_EQ(nullptr, PictureInPictureManager::GetActiveController());
 }
@@ -193,90 +207,142 @@ HWTEST_F(PictureInPictureManagerTest, GetActiveController, Function | SmallTest 
 HWTEST_F(PictureInPictureManagerTest, AttachAutoStartController, Function | SmallTest | Level2)
 {
     PictureInPictureManager::AttachAutoStartController(0, nullptr);
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::SetActiveController(pipController);
-    wptr<PictureInPictureController> pipController1 =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController1, nullptr);
+    sptr<PictureInPictureController> pipController1 =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::AttachAutoStartController(1, pipController1);
     ASSERT_EQ(pipController1, PictureInPictureManager::autoStartControllerMap_[1]);
 }
 
 /**
- * @tc.name: DetachAutoStartController
+ * @tc.name: DetachAutoStartController01
  * @tc.desc: DetachAutoStartController
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, DetachAutoStartController, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, DetachAutoStartController01, Function | SmallTest | Level2)
 {
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
-    wptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
-    wptr<PictureInPictureController> pipController1 =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController1, nullptr);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    sptr<PictureInPictureController> pipController1 =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     PictureInPictureManager::AttachAutoStartController(0, pipController);
     PictureInPictureManager::AttachAutoStartController(1, pipController1);
     ASSERT_EQ(2, PictureInPictureManager::autoStartControllerMap_.size());
     PictureInPictureManager::DetachAutoStartController(0, nullptr);
     ASSERT_EQ(1, PictureInPictureManager::autoStartControllerMap_.size());
+}
+
+/**
+ * @tc.name: DetachAutoStartController02
+ * @tc.desc: DetachAutoStartController
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, DetachAutoStartController02, Function | SmallTest | Level2)
+{
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    sptr<PictureInPictureController> pipController1 =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    PictureInPictureManager::AttachAutoStartController(0, pipController);
+    PictureInPictureManager::AttachAutoStartController(1, pipController1);
+    ASSERT_EQ(2, PictureInPictureManager::autoStartControllerMap_.size());
+    PictureInPictureManager::DetachAutoStartController(0, nullptr);
     PictureInPictureManager::DetachAutoStartController(0, pipController);
     ASSERT_EQ(1, PictureInPictureManager::autoStartControllerMap_.size());
 }
 
 /**
- * @tc.name: IsAttachedToSameWindow
+ * @tc.name: IsAttachedToSameWindow01
  * @tc.desc: IsAttachedToSameWindow
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, IsAttachedToSameWindow, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, IsAttachedToSameWindow01, Function | SmallTest | Level2)
 {
     bool res = PictureInPictureManager::IsAttachedToSameWindow(0);
     ASSERT_EQ(res, false);
 
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
 
     PictureInPictureManager::activeController_ = nullptr;
     ASSERT_FALSE(PictureInPictureManager::HasActiveController());
     bool res1 = PictureInPictureManager::IsAttachedToSameWindow(1);
     ASSERT_EQ(res1, false);
+}
+
+/**
+ * @tc.name: IsAttachedToSameWindow02
+ * @tc.desc: IsAttachedToSameWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, IsAttachedToSameWindow02, Function | SmallTest | Level2)
+{
+    bool res = PictureInPictureManager::IsAttachedToSameWindow(0);
+    ASSERT_EQ(res, false);
+
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
 
     PictureInPictureManager::SetActiveController(pipController);
     bool res2 = PictureInPictureManager::IsAttachedToSameWindow(100);
     ASSERT_EQ(res2, true);
+}
+
+/**
+ * @tc.name: IsAttachedToSameWindow03
+ * @tc.desc: IsAttachedToSameWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, IsAttachedToSameWindow03, Function | SmallTest | Level2)
+{
+    bool res = PictureInPictureManager::IsAttachedToSameWindow(0);
+    ASSERT_EQ(res, false);
+
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+
+    PictureInPictureManager::SetActiveController(pipController);
     bool res3 = PictureInPictureManager::IsAttachedToSameWindow(1);
     ASSERT_EQ(res3, false);
 }
 
 /**
- * @tc.name: GetCurrentWindow
+ * @tc.name: GetCurrentWindow01
  * @tc.desc: GetCurrentWindow
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, GetCurrentWindow, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, GetCurrentWindow01, Function | SmallTest | Level2)
 {
     ASSERT_EQ(nullptr, PictureInPictureManager::GetCurrentWindow());
 
-    sptr<PipOption> option = new (std::nothrow) PipOption();
-    ASSERT_NE(nullptr, option);
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
 
     PictureInPictureManager::activeController_ = nullptr;
     ASSERT_FALSE(PictureInPictureManager::HasActiveController());
     ASSERT_EQ(nullptr, PictureInPictureManager::GetCurrentWindow());
+}
 
+/**
+ * @tc.name: GetCurrentWindow02
+ * @tc.desc: GetCurrentWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, GetCurrentWindow02, Function | SmallTest | Level2)
+{
+    ASSERT_EQ(nullptr, PictureInPictureManager::GetCurrentWindow());
+    sptr<PipOption> option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     sptr<Window> window = nullptr;
     ASSERT_EQ(window, pipController->window_);
     PictureInPictureManager::SetActiveController(pipController);
@@ -285,22 +351,32 @@ HWTEST_F(PictureInPictureManagerTest, GetCurrentWindow, Function | SmallTest | L
 }
 
 /**
- * @tc.name: DoPreRestore
+ * @tc.name: DoPreRestore01
  * @tc.desc: DoPreRestore
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, DoPreRestore, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, DoPreRestore01, Function | SmallTest | Level2)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
     auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
     auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
     pipController->curState_ = PiPWindowState::STATE_STARTED;
     PictureInPictureManager::activeController_ = nullptr;
     PictureInPictureManager::DoPreRestore();
     ASSERT_EQ(pipController->curState_, PiPWindowState::STATE_STARTED);
+}
+
+/**
+ * @tc.name: DoPreRestore02
+ * @tc.desc: DoPreRestore
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, DoPreRestore02, Function | SmallTest | Level2)
+{
+    auto mw = sptr<MockWindow>::MakeSptr();
+    auto option = sptr<PipOption>::MakeSptr();
+    auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    pipController->curState_ = PiPWindowState::STATE_STARTED;
     PictureInPictureManager::SetActiveController(pipController);
     PictureInPictureManager::DoPreRestore();
     ASSERT_EQ(pipController->curState_, PiPWindowState::STATE_RESTORING);
@@ -314,11 +390,8 @@ HWTEST_F(PictureInPictureManagerTest, DoPreRestore, Function | SmallTest | Level
 HWTEST_F(PictureInPictureManagerTest, DoPrepareSource, Function | SmallTest | Level2)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
     auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
     auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
     PictureInPictureManager::activeController_ = nullptr;
     PictureInPictureManager::DoPrepareSource();
     PictureInPictureManager::SetActiveController(pipController);
@@ -333,11 +406,8 @@ HWTEST_F(PictureInPictureManagerTest, DoPrepareSource, Function | SmallTest | Le
 HWTEST_F(PictureInPictureManagerTest, DoLocateSource, Function | SmallTest | Level2)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
     auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
     auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
     PictureInPictureManager::activeController_ = nullptr;
     PictureInPictureManager::DoLocateSource();
     PictureInPictureManager::SetActiveController(pipController);
@@ -345,23 +415,34 @@ HWTEST_F(PictureInPictureManagerTest, DoLocateSource, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: DoRestore
+ * @tc.name: DoRestore01
  * @tc.desc: DoRestore
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, DoRestore, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, DoRestore01, Function | SmallTest | Level2)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
     auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
     sptr<PictureInPictureController> pipController =
-        new (std::nothrow) PictureInPictureController(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
     pipController->curState_ = PiPWindowState::STATE_STARTED;
     PictureInPictureManager::activeController_ = nullptr;
     PictureInPictureManager::DoRestore();
     ASSERT_EQ(pipController->curState_, PiPWindowState::STATE_STARTED);
+}
+
+/**
+ * @tc.name: DoRestore02
+ * @tc.desc: DoRestore
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, DoRestore02, Function | SmallTest | Level2)
+{
+    auto mw = sptr<MockWindow>::MakeSptr();
+    auto option = sptr<PipOption>::MakeSptr();
+    sptr<PictureInPictureController> pipController =
+        sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    pipController->curState_ = PiPWindowState::STATE_STARTED;
     pipController->window_ = mw;
     PictureInPictureManager::SetActiveController(pipController);
     PictureInPictureManager::DoRestore();
@@ -376,11 +457,8 @@ HWTEST_F(PictureInPictureManagerTest, DoRestore, Function | SmallTest | Level2)
 HWTEST_F(PictureInPictureManagerTest, DoClose, Function | SmallTest | Level2)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
     auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
     auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
     pipController->curState_ = PiPWindowState::STATE_STARTED;
     PictureInPictureManager::activeController_ = nullptr;
     ASSERT_EQ(false, PictureInPictureManager::HasActiveController());
@@ -437,23 +515,39 @@ HWTEST_F(PictureInPictureManagerTest, AutoStartPipWindow, Function | SmallTest |
 }
 
 /**
- * @tc.name: DoDestroy
+ * @tc.name: DoDestroy01
  * @tc.desc: DoDestroy
  * @tc.type: FUNC
  */
-HWTEST_F(PictureInPictureManagerTest, DoDestroy, Function | SmallTest | Level2)
+HWTEST_F(PictureInPictureManagerTest, DoDestroy01, Function | SmallTest | Level2)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
     auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
     auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
-    ASSERT_NE(pipController, nullptr);
     pipController->curState_ = PiPWindowState::STATE_STARTED;
     PictureInPictureManager::activeController_ = nullptr;
     ASSERT_FALSE(PictureInPictureManager::HasActiveController());
     PictureInPictureManager::DoDestroy();
     ASSERT_EQ(pipController->curState_, PiPWindowState::STATE_STARTED);
+
+    PictureInPictureManager::activeController_ = pipController;
+    ASSERT_TRUE(PictureInPictureManager::HasActiveController());
+    pipController->window_ = mw;
+    PictureInPictureManager::DoDestroy();
+    ASSERT_EQ(pipController->curState_, PiPWindowState::STATE_STOPPED);
+}
+
+/**
+ * @tc.name: DoDestroy02
+ * @tc.desc: DoDestroy
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureManagerTest, DoDestroy02, Function | SmallTest | Level2)
+{
+    auto mw = sptr<MockWindow>::MakeSptr();
+    auto option = sptr<PipOption>::MakeSptr();
+    auto pipController = sptr<PictureInPictureController>::MakeSptr(option, nullptr, 100, nullptr);
+    pipController->curState_ = PiPWindowState::STATE_STARTED;
 
     PictureInPictureManager::activeController_ = pipController;
     ASSERT_TRUE(PictureInPictureManager::HasActiveController());

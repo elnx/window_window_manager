@@ -130,7 +130,6 @@ HWTEST_F(WindowEventChannelTest, TransferPointerEvent, Function | SmallTest | Le
 {
     auto pointerEvent = MMI::PointerEvent::Create();
     sptr<WindowEventChannel> windowEventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, windowEventChannel);
 
     auto res = windowEventChannel->TransferPointerEvent(pointerEvent);
     EXPECT_EQ(res, WSError::WS_OK);
@@ -143,10 +142,21 @@ HWTEST_F(WindowEventChannelTest, TransferPointerEvent, Function | SmallTest | Le
     windowEventChannel->SetUIExtensionUsage(UIExtensionUsage::EMBEDDED);
     res = windowEventChannel->TransferPointerEvent(pointerEvent);
     EXPECT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: TransferPointerEvent01
+ * @tc.desc: normal function TransferPointerEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferPointerEvent01, Function | SmallTest | Level2)
+{
+    auto pointerEvent = MMI::PointerEvent::Create();
+    sptr<WindowEventChannel> windowEventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
 
     windowEventChannel->SetIsUIExtension(false);
     windowEventChannel->SetUIExtensionUsage(UIExtensionUsage::MODAL);
-    res = windowEventChannel->TransferPointerEvent(pointerEvent);
+    auto res = windowEventChannel->TransferPointerEvent(pointerEvent);
     EXPECT_EQ(res, WSError::WS_OK);
 
     windowEventChannel->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
@@ -175,11 +185,19 @@ HWTEST_F(WindowEventChannelTest, TransferBackpressedEventForConsumed, Function |
     isConsumed = true;
     res = windowEventChannel_->TransferBackpressedEventForConsumed(isConsumed);
     ASSERT_EQ(res, WSError::WS_OK);
+}
 
+/**
+ * @tc.name: TransferBackpressedEventForConsumed01
+ * @tc.desc: normal function TransferBackpressedEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferBackpressedEventForConsumed01, Function | SmallTest | Level2)
+{
     sptr<WindowEventChannel> windowEventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, windowEventChannel);
     windowEventChannel->sessionStage_ = nullptr;
-    res = windowEventChannel->TransferBackpressedEventForConsumed(isConsumed);
+    bool isConsumed = true;
+    auto res = windowEventChannel->TransferBackpressedEventForConsumed(isConsumed);
     EXPECT_EQ(res, WSError::WS_ERROR_NULLPTR);
 }
 
@@ -199,26 +217,80 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed, Function | SmallTe
     isConsumed = true;
     res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     EXPECT_EQ(res, WSError::WS_OK);
+}
 
+/**
+ * @tc.name: TransferKeyEventForConsumed01
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed01, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    bool isConsumed = true;
     GTEST_LOG_(INFO) << "Test uiExtension key event with modal usage";
     windowEventChannel_->SetIsUIExtension(true);
     windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::MODAL);
-    res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
+    auto res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     ASSERT_EQ(res, WSError::WS_OK);
+}
 
+/**
+ * @tc.name: TransferKeyEventForConsumed02
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed02, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    windowEventChannel_->SetIsUIExtension(true);
+    bool isConsumed = true;
     GTEST_LOG_(INFO) << "Test single uiExtension key event with constrained embedded usage";
     windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_BACK);
-    res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
+    auto res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(res, WSError::WS_ERROR_INVALID_PERMISSION);
     } else {
         ASSERT_EQ(res, WSError::WS_OK);
     }
+}
+
+/**
+ * @tc.name: TransferKeyEventForConsumed03
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed03, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    bool isConsumed = true;
+    GTEST_LOG_(INFO) << "Test uiExtension key event with modal usage";
+    windowEventChannel_->SetIsUIExtension(true);
+    windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
 
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
-    res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
+    auto res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     ASSERT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: TransferKeyEventForConsumed04
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed04, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    bool isConsumed = true;
+    GTEST_LOG_(INFO) << "Test uiExtension key event with modal usage";
+    windowEventChannel_->SetIsUIExtension(true);
+    windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
+    keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
 
     GTEST_LOG_(INFO) << "Test combined uiExtension key event with constrained embedded usage";
     auto keyItemTab = MMI::KeyEvent::KeyItem();
@@ -229,15 +301,39 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed, Function | SmallTe
     keyItemTest.SetPressed(true);
     keyEvent->AddPressedKeyItems(keyItemTest);
     keyEvent->AddPressedKeyItems(keyItemTab);
-    res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
+    auto res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     ASSERT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: TransferKeyEventForConsumed05
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed05, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    bool isConsumed = true;
+    GTEST_LOG_(INFO) << "Test uiExtension key event with modal usage";
+    windowEventChannel_->SetIsUIExtension(true);
+    windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
+    keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
+
+    GTEST_LOG_(INFO) << "Test combined uiExtension key event with constrained embedded usage";
+    auto keyItemTab = MMI::KeyEvent::KeyItem();
+    keyItemTab.SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
+    keyItemTab.SetPressed(true);
+    auto keyItemTest = MMI::KeyEvent::KeyItem();
+    keyItemTest.SetKeyCode(MMI::KeyEvent::KEYCODE_SHIFT_RIGHT);
+    keyItemTest.SetPressed(true);
 
     keyEvent->Reset();
     keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
     keyItemTest.SetKeyCode(MMI::KeyEvent::KEYCODE_ALT_LEFT);
     keyEvent->AddPressedKeyItems(keyItemTest);
     keyEvent->AddPressedKeyItems(keyItemTab);
-    res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
+    auto res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(res, WSError::WS_ERROR_INVALID_PERMISSION);
     } else {
@@ -246,11 +342,11 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed, Function | SmallTe
 }
 
 /**
- * @tc.name: TransferKeyEventForConsumed02
- * @tc.desc: normal function TransferKeyEventForConsumed02
+ * @tc.name: TransferKeyEventForConsumed06
+ * @tc.desc: normal function TransferKeyEventForConsumed
  * @tc.type: FUNC
  */
-HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed02, Function | SmallTest | Level2)
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed06, Function | SmallTest | Level2)
 {
     auto keyEvent = MMI::KeyEvent::Create();
     ASSERT_NE(keyEvent, nullptr);
@@ -273,15 +369,68 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed02, Function | Small
 
     auto res = windowEventChannel_->TransferKeyEventForConsumed(nullptr, isConsumed, false);
     EXPECT_EQ(res, WSError::WS_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: TransferKeyEventForConsumed07
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed07, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+
+    bool isConsumed = true;
+    windowEventChannel_->SetIsUIExtension(true);
+    windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
+
+    auto keyItemTab = MMI::KeyEvent::KeyItem();
+    keyItemTab.SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
+    keyItemTab.SetPressed(true);
+    auto keyItemTest = MMI::KeyEvent::KeyItem();
+    keyItemTest.SetKeyCode(MMI::KeyEvent::KEYCODE_ALT_LEFT);
+    keyItemTest.SetPressed(true);
+
+    keyEvent->Reset();
+    keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
+    keyEvent->AddPressedKeyItems(keyItemTest);
+    keyEvent->AddPressedKeyItems(keyItemTab);
 
     windowEventChannel_->isUIExtension_ = false;
-    res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, true);
+    auto res = windowEventChannel_->TransferKeyEventForConsumed(keyEvent, isConsumed, true);
     EXPECT_EQ(res, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: TransferKeyEventForConsumed08
+ * @tc.desc: normal function TransferKeyEventForConsumed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumed08, Function | SmallTest | Level2)
+{
+    auto keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+
+    bool isConsumed = true;
+    windowEventChannel_->SetIsUIExtension(true);
+    windowEventChannel_->SetUIExtensionUsage(UIExtensionUsage::CONSTRAINED_EMBEDDED);
+
+    auto keyItemTab = MMI::KeyEvent::KeyItem();
+    keyItemTab.SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
+    keyItemTab.SetPressed(true);
+    auto keyItemTest = MMI::KeyEvent::KeyItem();
+    keyItemTest.SetKeyCode(MMI::KeyEvent::KEYCODE_ALT_LEFT);
+    keyItemTest.SetPressed(true);
+
+    keyEvent->Reset();
+    keyEvent->SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
+    keyEvent->AddPressedKeyItems(keyItemTest);
+    keyEvent->AddPressedKeyItems(keyItemTab);
 
     sptr<WindowEventChannel> windowEventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, windowEventChannel);
     windowEventChannel->sessionStage_ = nullptr;
-    res = windowEventChannel->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
+    auto res = windowEventChannel->TransferKeyEventForConsumed(keyEvent, isConsumed, false);
     EXPECT_EQ(res, WSError::WS_ERROR_NULLPTR);
 }
 
@@ -358,10 +507,36 @@ HWTEST_F(WindowEventChannelTest, PrintKeyEvent, Function | SmallTest | Level2)
     std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
     ASSERT_NE(keyEvent, nullptr);
     ASSERT_NE(windowEventChannel_, nullptr);
-    windowEventChannel_->PrintKeyEvent(keyEvent);
-    windowEventChannel_->sessionStage_ = nullptr;
+
     windowEventChannel_->PrintKeyEvent(keyEvent);
     windowEventChannel_->PrintKeyEvent(nullptr);
+}
+
+/**
+ * @tc.name: PrintKeyEvent01
+ * @tc.desc: normal function PrintKeyEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, PrintKeyEvent01, Function | SmallTest | Level2)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    ASSERT_NE(windowEventChannel_, nullptr);
+
+    windowEventChannel_->sessionStage_ = nullptr;
+    windowEventChannel_->PrintKeyEvent(keyEvent);
+}
+
+/**
+ * @tc.name: PrintKeyEvent02
+ * @tc.desc: normal function PrintKeyEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, PrintKeyEvent02, Function | SmallTest | Level2)
+{
+    std::shared_ptr<MMI::KeyEvent> keyEvent = MMI::KeyEvent::Create();
+    ASSERT_NE(keyEvent, nullptr);
+    ASSERT_NE(windowEventChannel_, nullptr);
 
     auto keyItemTab = MMI::KeyEvent::KeyItem();
     keyItemTab.SetKeyCode(MMI::KeyEvent::KEYCODE_TAB);
@@ -389,6 +564,18 @@ HWTEST_F(WindowEventChannelTest, PrintPointerEvent, Function | SmallTest | Level
 
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
     windowEventChannel_->PrintPointerEvent(pointerEvent);
+}
+
+/**
+ * @tc.name: PrintPointerEvent01
+ * @tc.desc: normal function PrintPointerEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowEventChannelTest, PrintPointerEvent01, Function | SmallTest | Level2)
+{
+    auto pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_TRUE((windowEventChannel_ != nullptr));
+    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
 
     auto pointerItem0 = MMI::PointerEvent::PointerItem();
     pointerItem0.SetPointerId(0);
