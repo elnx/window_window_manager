@@ -20,7 +20,6 @@ group("systemtest") {
   testonly = true
 
   deps = [
-    ":wms_window_app_floating_window_test",
     ":wms_window_gesture_navigation_enabled_test",
     ":wms_window_input_method_test",
     ":wms_window_input_test",
@@ -43,6 +42,7 @@ group("systemtest") {
   if (!window_manager_use_sceneboard) {
     deps += [
       ":wms_window_animation_transition_test",
+      ":wms_window_app_floating_window_test",
       ":wms_window_dialogwindow_test",
       ":wms_window_display_zoom_test",
       ":wms_window_drag_test",
@@ -55,6 +55,7 @@ group("systemtest") {
       ":wms_window_multi_ability_st_test",
     ]
   } else {
+    deps += [ ":wms_window_app_floating_window_public_test" ]
     deps += [ ":wms_window_multi_ability_test" ]
   }
 }
@@ -477,6 +478,31 @@ ohos_systemtest("wms_window_app_floating_window_test") {
   } else {
     sources = [ "window_app_floating_window_scb_test.cpp" ]
   }
+
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+  }
+
+  deps = [
+    ":wms_systemtest_common",
+    "${window_base_path}/test/common/utils:libtestutil",
+  ]
+
+  external_deps = [
+    "c_utils:utils",
+    "common_event_service:cesfwk_innerkits",
+    "hilog:libhilog",
+    "power_manager:powermgr_client",
+  ]
+}
+
+ohos_systemtest("wms_window_app_floating_window_public_test") {
+  module_out_path = module_out_path
+
+  sources = [ "wms_window_app_floating_window_public_test.cpp" ]
 
   sanitize = {
     cfi = true
