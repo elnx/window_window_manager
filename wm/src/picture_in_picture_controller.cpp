@@ -91,6 +91,7 @@ WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType st
     windowOption->SetWindowRect(windowRect_);
     windowOption->SetKeepScreenOn(true);
     windowOption->SetTouchable(false);
+    windowOption->SetParentId(mainWindowId_);
     WMError errCode = WMError::WM_OK;
     PiPTemplateInfo pipTemplateInfo;
     pipTemplateInfo.pipTemplateType = pipOption_->GetPipTemplate();
