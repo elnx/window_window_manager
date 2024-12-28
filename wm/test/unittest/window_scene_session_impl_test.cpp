@@ -556,7 +556,7 @@ HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor03, Function | SmallTe
     windowSession->windowSystemConfig_.isSystemDecorEnable_ = true;
 
     windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION,windowSession->DisableAppWindowDecor());
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, windowSession->DisableAppWindowDecor());
 }
 
 /**
@@ -989,7 +989,7 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow02, Function | Sm
     window->hostSession_ = session;
     auto ret = window->NotifyDrawingCompleted();
     ASSERT_EQ(ret, WMError::WM_OK);
-}   
+}
 
 /**
  * @tc.name: SetTransparent
