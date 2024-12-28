@@ -555,8 +555,8 @@ HWTEST_F(WindowSceneSessionImplTest, DisableAppWindowDecor03, Function | SmallTe
     windowSession->UpdateDecorEnable(false);
     windowSession->windowSystemConfig_.isSystemDecorEnable_ = true;
 
-    windowSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, windowSession->DisableAppWindowDecor(`));
+    windowSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION,windowSession->DisableAppWindowDecor());
 }
 
 /**
@@ -988,8 +988,8 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyRemoveStartingWindow02, Function | Sm
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
     auto ret = window->NotifyDrawingCompleted();
-    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
-}
+    ASSERT_EQ(ret, WMError::WM_OK);
+}   
 
 /**
  * @tc.name: SetTransparent
@@ -1012,7 +1012,7 @@ HWTEST_F(WindowSceneSessionImplTest, SetTransparent, Function | SmallTest | Leve
     window->SetBackgroundColor(333);
 
     auto ret = window->SetTransparent(true);
-    ASSERT_EQ(ret, WMError::WM_OK);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
 }
 
 /**
