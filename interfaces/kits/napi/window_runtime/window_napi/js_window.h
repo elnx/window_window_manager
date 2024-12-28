@@ -170,6 +170,8 @@ public:
     static napi_value SetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value GetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value EnableDrag(napi_env env, napi_callback_info info);
+    static napi_value SetDecorButtonStyle(napi_env env, napi_callback_info info);
+    static napi_value GetDecorButtonStyle(napi_env env, napi_callback_info info);
 
     /**
      * Sub Window
@@ -259,6 +261,8 @@ private:
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
     napi_value OnRequestFocus(napi_env env, napi_callback_info info);
     napi_value OnEnableDrag(napi_env env, napi_callback_info info);
+    napi_value OnSetDecorButtonStyle(napi_env env, napi_callback_info info);
+    napi_value OnGetDecorButtonStyle(napi_env env, napi_callback_info info);
 
     // colorspace, gamut
     napi_value OnIsSupportWideGamut(napi_env env, napi_callback_info info);
