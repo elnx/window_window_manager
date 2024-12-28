@@ -393,7 +393,7 @@ struct SessionInfo {
     /*
      * App Use Control
      */
-    int32_t mainWindowPersistentId_ = 0;
+    int32_t mainWindowPersistentId_ = INVALID_SESSION_ID;
 };
 
 enum class SessionFlag : uint32_t {
