@@ -260,9 +260,8 @@ bool WindowSceneSessionImpl::IsPcOrPadFreeMultiWindowMode() const
     if (windowSystemConfig_.uiType_ != UI_TYPE_PAD) {
         return windowSystemConfig_.uiType_ == UI_TYPE_PC;
     }
-    bool isUiExtSubWindow = WindowHelper::IsSubWindow(GetType()) && property_->GetExtensionFlag();
-    if (WindowHelper::IsMainWindow(GetType()) || isUiExtSubWindow) {
-        return IsFreeMultiWindowMode();
+    if (IsFreeMultiWindowMode()) {
+        return true;
     }
     sptr<WindowSessionImpl> parentWindow = nullptr;
     {

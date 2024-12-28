@@ -2742,6 +2742,34 @@ HWTEST_F(WindowTest, UnregisterMainWindowCloseListeners, Function | SmallTest | 
     EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     EXPECT_EQ(WMError::WM_OK, window->Destroy());
 }
+
+/**
+ * @tc.name: SetDecorButtonStyle
+ * @tc.desc: SetDecorButtonStyle
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, SetDecorButtonStyle, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    ASSERT_NE(nullptr, window);
+    DecorButtonStyle style;
+    WMError res = window->SetDecorButtonStyle(style);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, res);
+}
+
+/**
+ * @tc.name: GetDecorButtonStyle
+ * @tc.desc: GetDecorButtonStyle
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, GetDecorButtonStyle, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    ASSERT_NE(nullptr, window);
+    DecorButtonStyle style;
+    WMError res = window->GetDecorButtonStyle(style);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, res);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
