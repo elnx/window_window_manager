@@ -932,26 +932,6 @@ HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted02, Function | SmallT
 }
 
 /**
- * @tc.name: NotifyDrawingCompleted02
- * @tc.desc: NotifyDrawingCompleted session
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest, NotifyDrawingCompleted02, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("NotifyRemoveStartingWindow");
-    option->SetDisplayId(0);
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetPersistentId(0);
-    window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
-    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
-    window->hostSession_ = session;
-    auto ret = window->NotifyDrawingCompleted();
-    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
-}
-
-/**
  * @tc.name: NotifyRemoveStartingWindow01
  * @tc.desc: NotifyRemoveStartingWindow session
  * @tc.type: FUNC
@@ -1913,12 +1893,11 @@ HWTEST_F(WindowSceneSessionImplTest, IsFullScreen, Function | SmallTest | Level3
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     window->property_->SetPersistentId(1);
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->state_ = WindowState::STATE_SHOWN;
     window->hostSession_ = session;
-    window->statusProperty.enable_=false;
     ASSERT_EQ(WMError::WM_OK, window->SetFullScreen(false));
     ASSERT_EQ(false, window->IsFullScreen());
     ASSERT_EQ(WMError::WM_OK, window->SetFullScreen(true));

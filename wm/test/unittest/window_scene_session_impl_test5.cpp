@@ -500,7 +500,7 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo02, Function | SmallTe
     window->property_->SetWindowName("SetCustomDensity01");
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
-    window_>property_->SetDisplayId(1);
+    window->property_->SetDisplayId(1);
     float density = 1.5f;
     window->SetCustomDensity(density);
     WindowDensityInfo densityInfo;
