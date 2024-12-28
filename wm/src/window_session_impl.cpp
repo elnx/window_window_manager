@@ -4180,9 +4180,9 @@ void WindowSessionImpl::SetAutoStartPiP(bool isAutoStart, uint32_t priority)
     }
 }
 
-bool WindowSessionImpl::JudgePrivacyModeById(uint32_t winId)
+bool WindowSessionImpl::GetPrivacyModeById(uint32_t winId)
 {
-    return FindWindowById(winId)->isPrivacyMode();
+    return FindWindowById(winId)->IsPrivacyMode();
 }
 
 WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)
