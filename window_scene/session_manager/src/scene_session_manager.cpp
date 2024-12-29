@@ -10563,12 +10563,10 @@ WMError SceneSessionManager::FilterForGetAllWindowLayoutInfo(DisplayId displayId
 
 bool SceneSessionManager::IsWindowLayoutInfoNeeded(const sptr<SceneSession>& session)
 {
-    std::string name = session->GetWindowName();
-    int32_t checker = name.length() - 1;
-    while(checker != -1 && isdigit(name[checker])) {
-        name.erase(name.end() - 1);
-        checker--;
-    }
+    constexpr int32_t GROUP_ONE = 1;
+    std::regex pattern("^(.*?)(\\d+)$");
+    std::smatch match;
+    std::string name = std::regex_match(session->GetWindowName(), match, pattern) ? match.str(GROUP_ONE) : str;
     return session->GetSessionInfo().isSystem_ || layoutInfoWhitelist.find(name) != layoutInfoWhitelist.end();
 }
 
