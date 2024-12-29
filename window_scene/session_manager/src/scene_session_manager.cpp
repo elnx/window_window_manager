@@ -142,6 +142,11 @@ const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISP
     {"follow_desktop",                      OHOS::AppExecFwk::DisplayOrientation::FOLLOW_DESKTOP},
 };
 
+const std::unordered_set<std::string> layoutInfoWhitelist = { 
+    "SCBSmartDock",
+    "SCBExtScreenDock"
+};
+
 const std::chrono::milliseconds WAIT_TIME(10 * 1000); // 10 * 1000 wait for 10s
 
 std::string GetCurrentTime()
@@ -10495,6 +10500,111 @@ void SceneSessionManager::NotifyUpdateRectAfterLayout()
     };
     // need sync task since animation transcation need
     taskScheduler_->PostAsyncTask(task, __func__);
+}
+
+WMError SceneSessionManager::GetAllWindowLayoutInfo(DisplayId inputDisplayId,
+    std::vector<sptr<WindowLayoutInfo>>& infos)
+{
+    auto task = [inputDisplayId, this, &infos] {
+        bool isVirtualDisplay = false;
+        DisplayId displayId = inputDisplayId;
+        if (displayId == VIRTUAL_DISPLAY_ID) {
+            displayId = DEFAULT_DISPLAY_ID;
+            isVirtualDisplay = true;
+        }
+        std::vector<sptr<SceneSession>> filtedSessions;
+        FilterForGetAllWindowLayoutInfo(displayId, isVirtualDisplay, filtedSessions);
+        for (auto& session : filtedSessions) {
+            Rect globalRect;
+            sptr<WindowLayoutInfo> windowLayoutInfo;
+            session->GetGlobalScaledRect(globalRect);
+            WSRect hostRect = { globalRect.posX_, globalRect.posY_, globalRect.width_, globalRect.height_ };
+                hostRect = session->GetSessionRect();
+            if (isVirtualDisplay) {
+                TransGlobalRectToVirtualDisplayRect(hostRect);
+            }
+            windowLayoutInfo->rect = { hostRect.posX_, hostRect.posY_,
+                static_cast<uint32_t>(hostRect.width_), static_cast<uint32_t>(hostRect.height_) };
+            infos.emplace_back(windowLayoutInfo);
+        }
+        return WMError::WM_OK;
+    };
+    return taskScheduler_->PostSyncTask(task, __func__);
+}
+
+WMError SceneSessionManager::FilterForGetAllWindowLayoutInfo(DisplayId displayId, bool isVirtualDisplay,
+    std::vector<sptr<SceneSession>>& filtedSessions)
+{
+    {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (auto& iter : sceneSessionMap_) {
+            auto session = iter.second;
+            if (session == nullptr) {
+                continue;
+            }
+            bool isNotVirtualDisplayNeed = isVirtualDisplay && !IsVirtualDisplayShow(session) &&
+                session->GetSessionProperty()->GetDisplayId() == DEFAULT_DISPLAY_ID;
+            bool isNotDefaultDisplayNeed = !isVirtualDisplay && displayId == DEFAULT_DISPLAY_ID &&
+                IsOnVirtualDisplay(session) && session->GetSessionProperty()->GetDisplayId() == DEFAULT_DISPLAY_ID;
+            if (isNotVirtualDisplayNeed || isNotDefaultDisplayNeed || !IsWindowLayoutInfoNeeded(session) ||
+                session->GetVisibilityState() == WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION ||
+                session->GetSessionProperty()->GetDisplayId() != displayId) {
+                continue;
+            }
+            filtedSessions.emplace_back(session);
+        }
+    }
+    WindowLayoutInfoCmpFunc cmp = [](sptr<SceneSession>& lhs, sptr<SceneSession>& rhs) {
+        return lhs->GetZOrder() > rhs->GetZOrder();
+    };
+    std::sort(filtedSessions.begin(), filtedSessions.end(), cmp);
+    return WMError::WM_OK;
+}
+
+bool SceneSessionManager::IsWindowLayoutInfoNeeded(const sptr<SceneSession>& session)
+{
+    constexpr int32_t GROUP_ONE = 1;
+    std::string name = session->GetWindowName();
+    std::regex pattern("^(.*?)(\\d+)$");
+    std::smatch match;
+    name = std::regex_search(name, match, pattern) ? match.name(GROUP_ONE) : name;
+    return session->GetSessionInfo().isSystem_ || layoutInfoWhitelist.find(name) != layoutInfoWhitelist.end();
+}
+
+bool SceneSessionManager::IsOnVirtualDisplay(const sptr<SceneSession>& session)
+{
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
+    int32_t lowerScreenPosY = foldCreaseRect.height_ != 0 ?
+        defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR + foldCreaseRect.height_ :
+        defaultDisplayRect.height_;
+    return PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED &&
+           session->GetSessionRect().posY_ >= lowerScreenPosY;
+}
+
+bool SceneSessionManager::IsVirtualDisplayShow(const sptr<SceneSession>& session)
+{
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
+    int32_t lowerScreenPosY = foldCreaseRect.height_ != 0 ?
+        defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR + foldCreaseRect.height_ :
+        defaultDisplayRect.height_;
+    return PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED &&
+           session->GetSessionRect().posY_ + session->GetSessionRect().height_ >= lowerScreenPosY;
+}
+
+WMError SceneSessionManager::TransGlobalRectToVirtualDisplayRect(WSRect& hostRect)
+{
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
+    int32_t lowerScreenPosY = foldCreaseRect.height_ != 0 ?
+        defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR + foldCreaseRect.height_ :
+        defaultDisplayRect.height_;
+    hostRect.posY_ -= lowerScreenPosY;
+    return WMError::WM_OK;
 }
 
 WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos)
