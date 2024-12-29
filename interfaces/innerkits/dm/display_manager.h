@@ -231,7 +231,8 @@ public:
      * @param errorCode error code.
      * @return PixelMap object of screenshot.
      */
-    std::shared_ptr<Media::PixelMap> GetScreenshot(DisplayId displayId, DmErrorCode* errorCode = nullptr);
+    std::shared_ptr<Media::PixelMap> GetScreenshot(DisplayId displayId,
+        DmErrorCode* errorCode = nullptr, bool isUseDma = false);
 
     /**
      * @brief Get screenshot by user select area.
@@ -768,7 +769,7 @@ public:
      * @return PixelMap object of screenshot.
      */
     std::shared_ptr<Media::PixelMap> GetScreenshotWithOption(const CaptureOption& captureOption,
-        DmErrorCode* errorCode = nullptr);
+        DmErrorCode* errorCode = nullptr, bool isUseDma = false);
 
     /**
      * @brief Get screenshot with capture option.
@@ -782,6 +783,7 @@ public:
      */
     std::shared_ptr<Media::PixelMap> GetScreenshotWithOption(const CaptureOption& captureOption,
         const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
+    void SetIsCalledBySnapshotDisplay(bool isCalledBySnapshotDisplay);
 private:
     DisplayManager();
     ~DisplayManager();
@@ -791,7 +793,7 @@ private:
     std::mutex displayOperateMutex_;
     DisplayId GetCallingAbilityDisplayId();
     std::vector<std::pair<wptr<IRemoteObject>, DisplayId>> displayIdList_ {};
-
+    bool isCalledBySnapshotDisplay_;
     class Impl;
     std::recursive_mutex mutex_;
     sptr<Impl> pImpl_;
