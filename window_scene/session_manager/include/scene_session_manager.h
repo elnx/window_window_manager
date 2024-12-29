@@ -449,6 +449,7 @@ public:
      */
     WMError ReleaseForegroundSessionScreenLock() override;
     void DealwithDrawingContentChange(const std::vector<std::pair<uint64_t, bool>>& drawingContentChangeInfo);
+    WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) override;
 
     /*
      * Multi Window
@@ -748,6 +749,12 @@ private:
     void UpdateWindowDrawingData(uint64_t surfaceId, int32_t pid, int32_t uid);
     bool GetSpecifiedDrawingData(uint64_t surfaceId, int32_t& pid, int32_t& uid);
     void RemoveSpecifiedDrawingData(uint64_t surfaceId);
+    WMError FilterForGetAllWindowLayoutInfo(DisplayId displayId, bool isVirtualDisplay,
+        std::vector<std::pair<int32_t, sptr<SceneSession>>> processingSessions);
+    bool IsWindowLayoutInfoNeeded(sptr<SceneSession> session);
+    bool IsOnVirtualDisplay(sptr<SceneSession> session);
+    bool IsVirtualDisplayShow(sptr<SceneSession> session);
+    WMError TransGlobalRectToVirtualDisplayRect(WSRect hostRect);
 
     /*
      * Window Rotate Animation
@@ -1145,6 +1152,9 @@ private:
         int32_t uid_ = 0;
     };
     std::unordered_map<uint64_t, DrawingSessionInfo> lastDrawingSessionInfoMap_;
+    static constexpr uint64_t DEFAULT_DISPLAY_ID = 0;
+    static constexpr uint64_t VIRTUAL_DISPLAY_ID = 999;
+    std::unordered_set<std::string> layoutInfoWhitelist = { "SCBSmartDock" };
     
     /*
      * Move Drag
