@@ -10566,7 +10566,7 @@ bool SceneSessionManager::IsWindowLayoutInfoNeeded(const sptr<SceneSession>& ses
     constexpr int32_t GROUP_ONE = 1;
     std::regex pattern("^(.*?)(\\d+)$");
     std::smatch match;
-    std::string name = std::regex_match(session->GetWindowName(), match, pattern) ? match.str(GROUP_ONE) : str;
+    std::string name = std::regex_search(session->GetWindowName(), match, pattern) ? match.str(GROUP_ONE) : str;
     return session->GetSessionInfo().isSystem_ || layoutInfoWhitelist.find(name) != layoutInfoWhitelist.end();
 }
 
