@@ -368,6 +368,33 @@ HWTEST_F(WindowSceneSessionImplTest5, SetCustomDensity01, Function | SmallTest |
 }
 
 /**
+ * @tc.name: CustomDensity01
+ * @tc.desc: SetCustomDensity and GetCustomDensity
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, CustomDensity01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowName("CustomDensity01");
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_CREATED;
+
+    float density = -1.0f;
+    ASSERT_EQ(WMError::WM_OK, window->SetCustomDensity(density));
+    ASSERT_EQ(density, window->GetCustomDensity());
+
+    density = 0.5f;
+    ASSERT_EQ(WMError::WM_OK, window->SetCustomDensity(density));
+    ASSERT_EQ(density, window->GetCustomDensity());
+}
+
+/**
  * @tc.name: GetWindowDensityInfo01
  * @tc.desc: GetWindowDensityInfo
  * @tc.type: FUNC

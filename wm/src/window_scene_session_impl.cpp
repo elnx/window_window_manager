@@ -4699,29 +4699,29 @@ WSError WindowSceneSessionImpl::SetSupportEnterWaterfallMode(bool isSupportEnter
 
 WMError WindowSceneSessionImpl::OnContainerModalEvent(const std::string& eventName, const std::string& value)
 {
-    TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, DBTB event: %{public}s, value: %{public}s",
-        GetPersistentId(), eventName.c_str(), value.c_str());
-    if (eventName == WATERFALL_WINDOW_EVENT) {
-        bool lastFullScreenWaterfallMode = isFullScreenWaterfallMode_.load();
-        SetFullScreenWaterfallMode(true);
-        auto ret = Maximize();
-        if (ret != WMError::WM_OK) {
-            TLOGE(WmsLogTag::WMS_LAYOUT, "maximize failed");
-            SetFullScreenWaterfallMode(lastFullScreenWaterfallMode);
-        }
-        return ret;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "winId=%{public}d, DBTB event=%{public}s, value=%{public}s",
+        GetWindowId(), eventName.c_str(), value.c_str());
+    if (eventName != WATERFALL_WINDOW_EVENT) {
+        return WMError::WM_DO_NOTHING;
     }
-    return WMError::WM_DO_NOTHING;
+    bool lastFullScreenWaterfallMode = isFullScreenWaterfallMode_.load();
+    SetFullScreenWaterfallMode(true);
+    auto ret = Maximize();
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "maximize failed");
+        SetFullScreenWaterfallMode(lastFullScreenWaterfallMode);
+    }
+    return ret;
 }
 
 bool WindowSceneSessionImpl::IsSystemDensityChanged(const sptr<DisplayInfo>& displayInfo)
 {
     if (MathHelper::NearZero(lastSystemDensity_ - displayInfo->GetVirtualPixelRatio())) {
-        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "System density not change");
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u, system density not change", GetWindowId());
         return false;
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowId: %{public}d, lastDensity: %{public}f, currDensity: %{public}f",
-        GetPersistentId(), lastSystemDensity_, displayInfo->GetVirtualPixelRatio());
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u, lastDensity=%{public}f, currDensity=%{public}f",
+        GetWindowId(), lastSystemDensity_, displayInfo->GetVirtualPixelRatio());
     return true;
 }
 
@@ -4753,22 +4753,21 @@ float WindowSceneSessionImpl::GetCustomDensity() const
 
 WMError WindowSceneSessionImpl::SetCustomDensity(float density)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowId=%{public}u, density=%{public}f", GetWindowId(), density);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u, density=%{public}f", GetWindowId(), density);
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if ((density < MINIMUM_CUSTOM_DENSITY && !MathHelper::NearZero(density - UNDEFINED_DENSITY)) ||
         density > MAXIMUM_CUSTOM_DENSITY) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "invalid custom density=%{public}f", density);
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u set invalid density=%{public}f", GetWindowId(), density);
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     if (!WindowHelper::IsMainWindow(GetType())) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "must be app main window");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u, must be app main window", GetWindowId());
         return WMError::WM_ERROR_INVALID_CALLING;
     }
     if (MathHelper::NearZero(customDensity_ - density)) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "custom density not change");
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId=%{public}u set density not change", GetWindowId());
         return WMError::WM_OK;
     }
     isDefaultDensityEnabled_ = false;
@@ -4781,17 +4780,16 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
 WMError WindowSceneSessionImpl::GetWindowDensityInfo(WindowDensityInfo& densityInfo)
 {
     if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
     if (display == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display is nullptr");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "display is null, winId=%{public}u", GetWindowId());
         return WMError::WM_ERROR_NULLPTR;
     }
     auto displayInfo = display->GetDisplayInfo();
     if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is nullptr");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "displayInfo is null, winId=%{public}u", GetWindowId());
         return WMError::WM_ERROR_NULLPTR;
     }
     densityInfo.systemDensity = displayInfo->GetVirtualPixelRatio();
