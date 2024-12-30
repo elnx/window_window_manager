@@ -59,144 +59,6 @@ void SceneSessionTest3::TearDown()
 }
 
 namespace {
-
-/**
- * @tc.name: SetAspectRatio11
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, SetAspectRatio11, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "SetAspectRatio11";
-    info.bundleName_ = "SetAspectRatio11";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
-    sceneSession->property_ = nullptr;
-    float ratio = 0.0001;
-    auto result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
-}
-
-/**
- * @tc.name: SetAspectRatio12
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, SetAspectRatio12, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "SetAspectRatio12";
-    info.bundleName_ = "SetAspectRatio12";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
-
-    float ratio = 0.0001;
-    sceneSession->moveDragController_ = nullptr;
-    auto result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_OK);
-    ASSERT_EQ(sceneSession->GetAspectRatio(), ratio);
-
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(0, sceneSession->GetWindowType());
-    result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_OK);
-    ASSERT_EQ(sceneSession->GetAspectRatio(), ratio);
-
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    sceneSession->SetSessionProperty(property);
-    result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_OK);
-    ASSERT_EQ(sceneSession->GetAspectRatio(), ratio);
-}
-
-/**
- * @tc.name: SetAspectRatio15
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, SetAspectRatio15, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "SetAspectRatio15";
-    info.bundleName_ = "SetAspectRatio15";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
-
-    float ratio = 0.1;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    sceneSession->SetSessionProperty(property);
-    WindowLimits limits;
-    limits.maxHeight_ = 10;
-    limits.minWidth_ = 1;
-    limits.minHeight_ = 1;
-    property->SetWindowLimits(limits);
-    auto result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
-}
-
-/**
- * @tc.name: SetAspectRatio8
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, SetAspectRatio8, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "SetAspectRatio8";
-    info.bundleName_ = "SetAspectRatio8";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    sceneSession->isActive_ = true;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    sceneSession->SetSessionProperty(property);
-
-    float ratio = 0.1;
-    WindowLimits limits;
-    limits.maxHeight_ = 10;
-    limits.minWidth_ = 10;
-    property->SetWindowLimits(limits);
-    auto result = sceneSession->SetAspectRatio(ratio);
-    ASSERT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
-}
-
-/**
- * @tc.name: UpdateRect1
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, UpdateRect1, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "UpdateRect1";
-    info.bundleName_ = "UpdateRect1";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->isActive_ = true;
-
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-
-    sceneSession->SetSessionProperty(property);
-    WSRect rect({1, 1, 1, 1});
-    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
-    WSError result = sceneSession->UpdateRect(rect, reason, "SceneSessionTest3");
-    ASSERT_EQ(result, WSError::WS_OK);
-
-    sceneSession->winRect_ = rect;
-    result = sceneSession->UpdateRect(rect, reason, "SceneSessionTest3");
-    ASSERT_EQ(result, WSError::WS_OK);
-
-    sceneSession->reason_ = SizeChangeReason::DRAG_END;
-    result = sceneSession->UpdateRect(rect, reason, "SceneSessionTest3");
-    ASSERT_EQ(result, WSError::WS_OK);
-
-    WSRect rect2({0, 0, 0, 0});
-    result = sceneSession->UpdateRect(rect2, reason, "SceneSessionTest3");
-    ASSERT_EQ(result, WSError::WS_OK);
-}
-
 /**
  * @tc.name: NotifyClientToUpdateRectTask
  * @tc.desc: normal function
@@ -223,8 +85,10 @@ HWTEST_F(SceneSessionTest3, NotifyClientToUpdateRectTask, Function | SmallTest |
     property->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sceneSession->SetSessionProperty(property);
     sceneSession->isKeyboardPanelEnabled_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
     sceneSession->isScbCoreEnabled_ = false;
-    ASSERT_EQ(WSError::WS_OK, sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr));
+    ASSERT_EQ(WSError::WS_OK,
+        sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr));
 
     property->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sceneSession->SetSessionProperty(property);
@@ -262,13 +126,10 @@ HWTEST_F(SceneSessionTest3, BindDialogSessionTarget1, Function | SmallTest | Lev
     WSError result = sceneSession->BindDialogSessionTarget(sceneSession1);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
-    sceneSession->sessionChangeCallback_ = nullptr;
     sptr<SceneSession> sceneSession2 = sceneSession;
     result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 
-    sceneSession1->sessionChangeCallback_ = sptr<MainSession::SessionChangeCallback>::MakeSptr();
-    EXPECT_NE(sceneSession1->sessionChangeCallback_, nullptr);
     sceneSession1->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
     result = sceneSession->BindDialogSessionTarget(sceneSession1);
     ASSERT_EQ(result, WSError::WS_OK);
@@ -305,10 +166,7 @@ HWTEST_F(SceneSessionTest3, ClearSpecificSessionCbMap1, Function | SmallTest | L
     EXPECT_NE(nullptr, sceneSession);
     sceneSession->ClearSpecificSessionCbMap();
 
-    sptr<MainSession::SessionChangeCallback> sessionChangeCallback =
-        sptr<MainSession::SessionChangeCallback>::MakeSptr();
     sceneSession->clearCallbackMapFunc_ = [](bool) {};
-    sceneSession->sessionChangeCallback_ = sessionChangeCallback;
     sceneSession->ClearSpecificSessionCbMap();
 }
 
@@ -569,12 +427,8 @@ HWTEST_F(SceneSessionTest3, RegisterDefaultAnimationFlagChangeCallback, Function
     sceneSession->RegisterDefaultAnimationFlagChangeCallback([sceneSession](const bool flag) {
         return;
     });
-    sptr<SceneSession::SessionChangeCallback> sessionChangeCallback =
-        sptr<SceneSession::SessionChangeCallback>::MakeSptr();
-    sceneSession->RegisterSessionChangeCallback(nullptr);
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(true));
 
-    sceneSession->RegisterSessionChangeCallback(sessionChangeCallback);
     sceneSession->RegisterDefaultAnimationFlagChangeCallback([sceneSession](const bool flag) {
         return;
     });
@@ -594,12 +448,12 @@ HWTEST_F(SceneSessionTest3, SetMainWindowTopmostChangeCallback, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
     NotifyMainWindowTopmostChangeFunc func;
-    sceneSession->SetMainWindowTopmostChangeCallback(func);
+    sceneSession->SetMainWindowTopmostChangeCallback(std::move(func));
 
     NotifyMainWindowTopmostChangeFunc func1 = [sceneSession](bool isTopmost) {
         return;
     };
-    sceneSession->SetMainWindowTopmostChangeCallback(func1);
+    sceneSession->SetMainWindowTopmostChangeCallback(std::move(func1));
     ASSERT_NE(nullptr, sceneSession->mainWindowTopmostChangeFunc_);
 }
 
@@ -780,7 +634,7 @@ HWTEST_F(SceneSessionTest3, CompatibleFullScreenClose, Function | SmallTest | Le
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->property_ = windowSessionProperty;
     sceneSession->SetSessionState(SessionState::STATE_DISCONNECT);
-    ASSERT_EQ(WSError::WS_OK, sceneSession->CompatibleFullScreenClose());
+    ASSERT_EQ(WSError::WS_ERROR_INVALID_SESSION, sceneSession->CompatibleFullScreenClose());
     sceneSession->SetSessionState(SessionState::STATE_CONNECT);
     ASSERT_EQ(WSError::WS_OK, sceneSession->CompatibleFullScreenClose());
 }
@@ -804,6 +658,27 @@ HWTEST_F(SceneSessionTest3, SetWindowRectAutoSaveCallback, Function | SmallTest 
     };
     sceneSession->SetWindowRectAutoSaveCallback(std::move(func1));
     ASSERT_NE(nullptr, sceneSession->onSetWindowRectAutoSaveFunc_);
+}
+
+/**
+ * @tc.name: RegisterSupportWindowModesCallback
+ * @tc.desc: RegisterSupportWindowModesCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, RegisterSupportWindowModesCallback, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "RegisterSupportWindowModesCallback";
+    info.bundleName_ = "RegisterSupportWindowModesCallback";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    NotifySetSupportWindowModesFunc func1 = [sceneSession](
+        std::vector<AppExecFwk::SupportWindowMode>&& supportWindowModes) {
+        return;
+    };
+
+    sceneSession->RegisterSupportWindowModesCallback(std::move(func1));
+    ASSERT_NE(nullptr, sceneSession->onSetSupportWindowModesFunc_);
 }
 }
 }

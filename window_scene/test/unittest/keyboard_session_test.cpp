@@ -87,9 +87,6 @@ HWTEST_F(KeyboardSessionTest, GetKeyboardGravity, Function | SmallTest | Level1)
     sptr<SceneSession::SpecificSessionCallback> specificCb =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, nullptr);
-    keyboardSession->property_ = nullptr;
-    ASSERT_EQ(SessionGravity::SESSION_GRAVITY_DEFAULT, keyboardSession->GetKeyboardGravity());
-
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
     keyboardSession->property_ = windowSessionProperty;
     ASSERT_EQ(SessionGravity::SESSION_GRAVITY_BOTTOM, keyboardSession->GetKeyboardGravity());
@@ -202,87 +199,6 @@ HWTEST_F(KeyboardSessionTest, DisConnect01, Function | SmallTest | Level2)
     ASSERT_EQ(WSError::WS_OK, keyboardSession->Disconnect());
     panelSession->SetIsSystemKeyboard(true);
     ASSERT_EQ(WSError::WS_OK, keyboardSession->Disconnect());
-}
-
-/**
- * @tc.name: NotifyClientToUpdateRect
- * @tc.desc: NotifyClientToUpdateRect
- * @tc.type: FUNC
- */
-HWTEST_F(KeyboardSessionTest, NotifyClientToUpdateRect, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyClientToUpdateRect";
-    info.bundleName_ = "NotifyClientToUpdateRect";
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-
-    // NotifyClientToUpdateRectTask return not ok
-    WSError ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionTest", nullptr);
-    ASSERT_EQ(ret, WSError::WS_OK);
-
-    // NotifyClientToUpdateRectTask return ok and session->reason_ is UNDEFINED
-    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    keyboardSession->sessionStage_ = mockSessionStage;
-    keyboardSession->state_ = SessionState::STATE_CONNECT;
-    ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionTest", nullptr);
-    ASSERT_EQ(ret, WSError::WS_OK);
-
-    // NotifyClientToUpdateRectTask return ok and session->reason_ is DRAG
-    keyboardSession->reason_ = SizeChangeReason::DRAG;
-    keyboardSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
-    ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionTest", nullptr);
-    ASSERT_EQ(ret, WSError::WS_OK);
-}
-
-/**
- * @tc.name: NotifyClientToUpdateRect01
- * @tc.desc: NotifyClientToUpdateRect
- * @tc.type: FUNC
- */
-HWTEST_F(KeyboardSessionTest, NotifyClientToUpdateRect01, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyClientToUpdateRect01";
-    info.bundleName_ = "NotifyClientToUpdateRect01";
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    keyboardSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
-    keyboardSession->sessionStage_ = mockSessionStage;
-    auto ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionTest", nullptr);
-    ASSERT_EQ(ret, WSError::WS_OK);
-}
-
-/**
- * @tc.name: NotifyClientToUpdateRect02
- * @tc.desc: NotifyClientToUpdateRect
- * @tc.type: FUNC
- */
-HWTEST_F(KeyboardSessionTest, NotifyClientToUpdateRect02, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyClientToUpdateRect02";
-    info.bundleName_ = "NotifyClientToUpdateRect02";
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    keyboardSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
-    keyboardSession->reason_ = SizeChangeReason::MOVE;
-    keyboardSession->isKeyboardPanelEnabled_ = true;
-    sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    windowSessionProperty->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
-    keyboardSession->SetSessionProperty(windowSessionProperty);
-    auto ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionTest", nullptr);
-    ASSERT_EQ(ret, WSError::WS_OK);
 }
 
 /**

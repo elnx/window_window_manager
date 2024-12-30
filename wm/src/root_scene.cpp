@@ -23,6 +23,7 @@
 #include <ui_content.h>
 #include <viewport_config.h>
 
+#include "ability_context.h"
 #include "app_mgr_client.h"
 #include "fold_screen_state_internel.h"
 #include "input_transfer_station.h"
@@ -79,6 +80,7 @@ RootScene::RootScene()
 
 RootScene::~RootScene()
 {
+    TLOGI(WmsLogTag::WMS_MAIN, "destroyed");
     uiContent_ = nullptr;
 }
 
@@ -95,6 +97,7 @@ void RootScene::LoadContent(const std::string& contentUrl, napi_env env, napi_va
         return;
     }
 
+    context_ = context->weak_from_this();
     uiContent_->Initialize(this, contentUrl, storage);
     uiContent_->Foreground();
     uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
@@ -172,7 +175,20 @@ void RootScene::UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::
 
 void RootScene::RegisterInputEventListener()
 {
-    if (!(DelayedSingleton<IntentionEventManager>::GetInstance()->EnableInputEventListener(uiContent_.get()))) {
+    auto mainEventRunner = AppExecFwk::EventRunner::GetMainEventRunner();
+    if (mainEventRunner) {
+        WLOGFD("MainEventRunner is available");
+        eventHandler_ = std::make_shared<AppExecFwk::EventHandler>(mainEventRunner);
+    } else {
+        WLOGFD("MainEventRunner is not available");
+        eventHandler_ = AppExecFwk::EventHandler::Current();
+        if (!eventHandler_) {
+            eventHandler_ =
+                std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::Create(INPUT_AND_VSYNC_THREAD));
+        }
+    }
+    if (!(DelayedSingleton<IntentionEventManager>::GetInstance()->EnableInputEventListener(
+        uiContent_.get(), eventHandler_))) {
         WLOGFE("EnableInputEventListener fail");
     }
     InputTransferStation::GetInstance().MarkRegisterToMMI();
@@ -233,14 +249,14 @@ void RootScene::SetUiDvsyncSwitch(bool dvsyncSwitch)
     vsyncStation_->SetUiDvsyncSwitch(dvsyncSwitch);
 }
 
-WMError RootScene::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea)
+WMError RootScene::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea, const Rect& rect)
 {
     if (getSessionAvoidAreaByTypeCallback_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "getSessionAvoidAreaByTypeCallback is nullptr");
         return WMError::WM_ERROR_NULLPTR;
     }
     avoidArea = getSessionAvoidAreaByTypeCallback_(type);
-    TLOGI(WmsLogTag::WMS_IMMS, "type %{public}u area %{public}s", type, avoidArea.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_IMMS, "root scene type %{public}u area %{public}s", type, avoidArea.ToString().c_str());
     return WMError::WM_OK;
 }
 
