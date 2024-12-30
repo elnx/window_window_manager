@@ -383,6 +383,16 @@ bool WindowOption::GetIsDensityFollowHost() const
     return isDensityFollowHost_;
 }
 
+void WindowOption::SetCreatePiPId(uint32_t createPiPId)
+{
+    createPiPId_ = createPiPId;
+}
+
+uint32_t WindowOption::GetCreatePiPId() const
+{
+    return createPiPId_;
+}
+
 } // namespace Rosen
 } // namespace OHOS
 
