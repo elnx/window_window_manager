@@ -394,7 +394,436 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync02, Function | SmallTest |
     option->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetPersistentId(10001);
+    window->property_->SetPersistentId(10002);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync03
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync03, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync03");
+    option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10003);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync04
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync04, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync04");
+    option->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10004);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync05
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync05, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync05");
+    option->SetWindowType(WindowType::WINDOW_TYPE_PANEL);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10005);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync06
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync06, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync06");
+    option->SetWindowType(WindowType::WINDOW_TYPE_KEYGUARD);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10006);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync07
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync07, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync07");
+    option->SetWindowType(WindowType::WINDOW_TYPE_VOLUME_OVERLAY);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10007);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync08
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync08, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync08");
+    option->SetWindowType(WindowType::WINDOW_TYPE_VOLUME_OVERLAY);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10008);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync09
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync09, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync09");
+    option->SetWindowType(WindowType::WINDOW_TYPE_NAVIGATION_BAR);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10009);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync10
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync10, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync10");
+    option->SetWindowType(WindowType::WINDOW_TYPE_DRAGGING_EFFECT);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10010);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync11
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync11, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync11");
+    option->SetWindowType(WindowType::WINDOW_TYPE_POINTER);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10011);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync12
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync12, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync12");
+    option->SetWindowType(WindowType::WINDOW_TYPE_LAUNCHER_RECENT);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10012);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->MoveToAsync(500, 500);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(500, rect.posX_);
+        EXPECT_EQ(500, rect.posY_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->MoveToAsync(20000, 20000);
+        usleep(WAIT_SERVERAL_FRAMES);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(20000, rect.posX_);
+        EXPECT_EQ(20000, rect.posY_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: MoveToAsync13
+ * @tc.desc: MoveToAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, MoveToAsync13, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("MoveToAsync13");
+    option->SetWindowType(WindowType::WINDOW_TYPE_LAUNCHER_DOCK);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(10013);
     Rect rect;
     WMError ret;
     ret = window->Create(abilityContext_, nullptr);
@@ -452,7 +881,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync02, Function | SmallTest |
     option->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->property_->SetPersistentId(10012);
+    window->property_->SetPersistentId(20002);
     Rect rect;
     WMError ret;
     ret = window->Create(abilityContext_, nullptr);
@@ -482,6 +911,845 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync02, Function | SmallTest |
     }
 }
 
+/**
+ * @tc.name: ResizeAsync03
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync03, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync03");
+    option->SetWindowType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20002);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync04
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync04, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync04");
+    option->SetWindowType(WindowType::WINDOW_TYPE_PANEL);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20004);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync05
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync05, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync05");
+    option->SetWindowType(WindowType::WINDOW_TYPE_KEYGUARD);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20005);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync06
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync06, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync06");
+    option->SetWindowType(WindowType::WINDOW_TYPE_VOLUME_OVERLAY);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20006);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync07
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync07, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync07");
+    option->SetWindowType(WindowType::WINDOW_TYPE_NAVIGATION_BAR);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20007);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync08
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync08, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync08");
+    option->SetWindowType(WindowType::WINDOW_TYPE_DRAGGING_EFFECT);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2000);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync09
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync09, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync09");
+    option->SetWindowType(WindowType::WINDOW_TYPE_POINTER);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20009);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync10
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync10, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync10");
+    option->SetWindowType(WindowType::WINDOW_TYPE_LAUNCHER_RECENT);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20010);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync11
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync11, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync11");
+    option->SetWindowType(WindowType::WINDOW_TYPE_LAUNCHER_DOCK);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20011);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync12
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync12, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync12");
+    option->SetWindowType(WindowType::WINDOW_TYPE_BOOT_ANIMATION);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20012);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync13
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync13, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync13");
+    option->SetWindowType(WindowType::WINDOW_TYPE_FREEZE_DISPLAY);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20013);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync14
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync14, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync14");
+    option->SetWindowType(WindowType::WINDOW_TYPE_VOICE_INTERACTION);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20014);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync15
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync15, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync15");
+    option->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20015);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync16
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync16, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync16");
+    option->SetWindowType(WindowType::WINDOW_TYPE_PLACEHOLDER);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20016);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync17
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync17, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync17");
+    option->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20017);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync18
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync18, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync18");
+    option->SetWindowType(WindowType::WINDOW_TYPE_SCREENSHOT);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20018);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync19
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync19, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync19");
+    option->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_STATUS_BAR);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20019);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync20
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync20, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync20");
+    option->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20020);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync21
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync21, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync21");
+    option->SetWindowType(WindowType::WINDOW_TYPE_NEGATIVE_SCREEN);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20021);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
+
+/**
+ * @tc.name: ResizeAsync22
+ * @tc.desc: ResizeAsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeAsync22, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("ResizeAsync");
+    option->SetWindowType(WindowType::WINDOW_TYPE_SYSTEM_TOAST);
+    option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(20022);
+    Rect rect;
+    WMError ret;
+    ret = window->Create(abilityContext_, nullptr);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        ret = window->Show();
+        EXPECT_EQ(WMError::WM_OK, ret);
+        WindowLimits windowLimits;
+        ret = window->GetWindowLimits(windowLimits);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        window->state_ = WindowState::STATE_SHOWN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ - 100, windowLimits.maxHeight_ - 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_ - 100, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_ - 100, rect.height_);
+        window->state_ = WindowState::STATE_HIDDEN;
+        ret = window->ResizeAsync(windowLimits.maxWidth_ + 100, windowLimits.maxHeight_ + 100);
+        EXPECT_EQ(WMError::WM_OK, ret);
+        usleep(WAIT_SERVERAL_FRAMES);
+        rect = window->property_->GetWindowRect();
+        EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
+        EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
+        ASSERT_EQ(WMError::WM_OK, window->Destroy(true));
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    }
+}
 /**
  * @tc.name: MoveTo01
  * @tc.desc: MoveTo
