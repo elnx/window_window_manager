@@ -88,6 +88,8 @@ private:
     void DoFirstExtendChangeExtend(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
     void DoFirstExtendChangeMirror(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
 
+    void ReuseDisplayNodeConfig(sptr<ScreenSession>& secondarySession, RSDisplayNodeConfig& config);
+
     std::pair<ScreenId, MultiScreenMode> lastScreenMode_;  // main screen id & secondary screen mode
 };
 } // namespace OHOS::Rosen
