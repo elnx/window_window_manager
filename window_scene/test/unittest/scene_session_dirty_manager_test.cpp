@@ -482,7 +482,9 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetDialogSessionMap, Function | SmallTest
     sessionMap.emplace(2, sceneSession);
     auto sessionList2 = manager_->GetDialogSessionMap(sessionMap);
     ASSERT_EQ(0, sessionList2.size());
-    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sceneSession->SetSessionProperty(property);
     sptr<Session> session = sptr<Session>::MakeSptr(info);
     sceneSession->SetParentSession(session);
     auto sessionList3 = manager_->GetDialogSessionMap(sessionMap);
