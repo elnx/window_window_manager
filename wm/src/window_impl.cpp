@@ -20,16 +20,19 @@
 #include <filesystem>
 #include <fstream>
 #include <hisysevent.h>
-#include <parameters.h>
 #include <ipc_skeleton.h>
+#include <parameters.h>
 #include <transaction/rs_interfaces.h>
 #include <transaction/rs_transaction.h>
 #include <ui/rs_node.h>
 
-#include "permission.h"
+#include <hisysevent.h>
 #include "color_parser.h"
-#include "display_manager.h"
 #include "display_info.h"
+#include "display_manager.h"
+#include "hitrace_meter.h"
+#include "perform_reporter.h"
+#include "permission.h"
 #include "ressched_report.h"
 #include "singleton_container.h"
 #include "surface_capture_future.h"
@@ -41,9 +44,6 @@
 #include "wm_common.h"
 #include "wm_common_inner.h"
 #include "wm_math.h"
-#include "perform_reporter.h"
-#include "hitrace_meter.h"
-#include <hisysevent.h>
 
 namespace OHOS {
 namespace Rosen {

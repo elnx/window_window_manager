@@ -15,12 +15,12 @@
 
 #include "input_transfer_station.h"
 
-#include <thread>
 #include <event_handler.h>
+#include <hitrace_meter.h>
+#include <thread>
+#include "gtx_input_event_sender.h"
 #include "window_manager_hilog.h"
 #include "wm_common_inner.h"
-#include "gtx_input_event_sender.h"
-#include <hitrace_meter.h>
 
 namespace OHOS {
 namespace Rosen {

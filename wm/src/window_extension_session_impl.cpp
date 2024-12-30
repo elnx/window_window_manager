@@ -20,15 +20,15 @@
 #ifdef IMF_ENABLE
 #include <input_method_controller.h>
 #endif
-#include "window_manager_hilog.h"
 #include "display_info.h"
-#include "parameters.h"
 #include "hitrace_meter.h"
+#include "input_transfer_station.h"
+#include "parameters.h"
 #include "perform_reporter.h"
 #include "session_permission.h"
 #include "singleton_container.h"
 #include "window_adapter.h"
-#include "input_transfer_station.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
