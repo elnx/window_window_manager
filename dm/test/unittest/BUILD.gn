@@ -28,6 +28,7 @@ group("unittest") {
     ":dm_display_power_unit_test",
     ":dm_oh_display_manager_test",
     ":dm_screen_group_test",
+    ":dm_screenshot_test",
   ]
 
   if (!window_manager_use_sceneboard) {
@@ -42,8 +43,6 @@ group("unittest") {
       ":dm_screen_manager_test",
       ":dm_screen_test",
     ]
-    ":dm_screen_test",
-    ":dm_screenshot_test",
   ]
 }
 
