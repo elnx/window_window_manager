@@ -82,11 +82,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenSupportedColorGamuts, Function | Sm
 {
     std::vector<ScreenColorGamut> colorGamuts;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenSupportedColorGamuts(0, colorGamuts);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -98,11 +94,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenColorGamut, Function | SmallTest | 
 {
     std::vector<ScreenColorGamut> colorGamuts;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenColorGamut(0, -1);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
-    }
+    ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
 }
 
 /**
@@ -114,11 +106,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenColorGamut, Function | SmallTest | 
 {
     ScreenColorGamut colorGamut;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenColorGamut(0, colorGamut);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -130,11 +118,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenGamutMap, Function | SmallTest | Le
 {
     ScreenGamutMap gamutMap;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenGamutMap(0, gamutMap);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    }
+    ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
 }
 
 /**
@@ -145,11 +129,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenGamutMap, Function | SmallTest | Le
 HWTEST_F(DisplayManagerAdapterTest, SetScreenGamutMap, Function | SmallTest | Level2)
 {
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenGamutMap(0, GAMUT_MAP_CONSTANT);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    }
+    ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
 }
 
 /**
@@ -160,11 +140,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenGamutMap, Function | SmallTest | Le
 HWTEST_F(DisplayManagerAdapterTest, SetScreenColorTransform, Function | SmallTest | Level2)
 {
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenColorTransform(0);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -176,11 +152,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetFreeze, Function | SmallTest | Level2)
 {
     std::vector<DisplayId> displayIds;
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SetFreeze(displayIds, false);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_FALSE(ret);
-    }
+    ASSERT_FALSE(ret);
 }
 
 /**
@@ -267,11 +239,7 @@ HWTEST_F(DisplayManagerAdapterTest, Clear01, Function | SmallTest | Level2)
 HWTEST_F(DisplayManagerAdapterTest, DisableMirror, Function | SmallTest | Level2)
 {
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().DisableMirror(false);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_OK, ret);
-    } else {
-        ASSERT_NE(DMError::DM_OK, ret);
-    }
+    ASSERT_EQ(DMError::DM_OK, ret);
 }
 
 /**
@@ -283,11 +251,7 @@ HWTEST_F(DisplayManagerAdapterTest, HasImmersiveWindow, Function | SmallTest | L
 {
     bool immersive = false;
     DMError ret = SingletonContainer::Get<DisplayManagerAdapter>().HasImmersiveWindow(0u, immersive);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(ret, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
-    } else {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    }
+    ASSERT_EQ(ret, DMError::DM_OK);
 }
 
 /**
@@ -299,11 +263,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetPixelFormat, Function | SmallTest | Level
 {
     GraphicPixelFormat pixelFormat = GraphicPixelFormat{GRAPHIC_PIXEL_FMT_CLUT8};
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetPixelFormat(0, pixelFormat);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -315,11 +275,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetPixelFormat, Function | SmallTest | Level
 {
     GraphicPixelFormat pixelFormat = GraphicPixelFormat{GRAPHIC_PIXEL_FMT_CLUT8};
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetPixelFormat(0, pixelFormat);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -331,11 +287,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetSupportedHDRFormats, Function | SmallTest
 {
     std::vector<ScreenHDRFormat> hdrFormats;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetSupportedHDRFormats(0, hdrFormats);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -347,11 +299,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenHDRFormat, Function | SmallTest | L
 {
     ScreenHDRFormat hdrFormat = ScreenHDRFormat{NOT_SUPPORT_HDR};
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenHDRFormat(0, hdrFormat);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -362,11 +310,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenHDRFormat, Function | SmallTest | L
 HWTEST_F(DisplayManagerAdapterTest, SetScreenHDRFormat, Function | SmallTest | Level2)
 {
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenHDRFormat(0, 0);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -378,11 +322,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetSupportedColorSpaces, Function | SmallTes
 {
     std::vector<GraphicCM_ColorSpaceType> colorSpaces;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetSupportedColorSpaces(0, colorSpaces);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -394,11 +334,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenColorSpace, Function | SmallTest | 
 {
     GraphicCM_ColorSpaceType colorSpace = GraphicCM_ColorSpaceType{GRAPHIC_CM_COLORSPACE_NONE};
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenColorSpace(0, colorSpace);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -410,11 +346,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenColorSpace, Function | SmallTest | 
 {
     GraphicCM_ColorSpaceType colorSpace = GraphicCM_ColorSpaceType{GRAPHIC_CM_COLORSPACE_NONE};
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenColorSpace(0, colorSpace);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    }
+    ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
 }
 
 /**
@@ -440,11 +372,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetVirtualMirrorScreenCanvasRotation, Functi
     bool canvasRotation = false;
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().
                     SetVirtualMirrorScreenCanvasRotation(0, canvasRotation);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(ret, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
-    }
+    ASSERT_EQ(ret, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
 }
 
 /**
@@ -456,11 +384,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenRotationLocked, Function | SmallTes
 {
     bool isLocked = false;
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenRotationLocked(isLocked);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    }
+    ASSERT_EQ(ret, DMError::DM_OK);
 }
 
 /**
@@ -472,11 +396,7 @@ HWTEST_F(DisplayManagerAdapterTest, IsScreenRotationLocked, Function | SmallTest
 {
     bool isLocked = false;
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().IsScreenRotationLocked(isLocked);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(ret, DMError::DM_OK);
-    }
+    ASSERT_EQ(ret, DMError::DM_OK);
 }
 
 /**
@@ -489,11 +409,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetSpecifiedScreenPower, Function | SmallTes
     ScreenPowerState state = ScreenPowerState{0};
     PowerStateChangeReason reason = PowerStateChangeReason{0};
     bool ret = SingletonContainer::Get<ScreenManagerAdapter>().SetSpecifiedScreenPower(0, state, reason);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_FALSE(ret);
-    }
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -505,11 +421,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetOrientation, Function | SmallTest | Level
 {
     Orientation orientation = Orientation{0};
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetOrientation(0, orientation);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -521,11 +433,7 @@ HWTEST_F(DisplayManagerAdapterTest, WakeUpBegin, Function | SmallTest | Level2)
 {
     PowerStateChangeReason reason = PowerStateChangeReason{0};
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().WakeUpBegin(reason);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_TRUE(ret);
-    }
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -536,11 +444,7 @@ HWTEST_F(DisplayManagerAdapterTest, WakeUpBegin, Function | SmallTest | Level2)
 HWTEST_F(DisplayManagerAdapterTest, WakeUpEnd, Function | SmallTest | Level2)
 {
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().WakeUpEnd();
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_TRUE(ret);
-    }
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -552,11 +456,7 @@ HWTEST_F(DisplayManagerAdapterTest, SuspendBegin, Function | SmallTest | Level2)
 {
     PowerStateChangeReason reason = PowerStateChangeReason{0};
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SuspendBegin(reason);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_TRUE(ret);
-    }
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -567,11 +467,7 @@ HWTEST_F(DisplayManagerAdapterTest, SuspendBegin, Function | SmallTest | Level2)
 HWTEST_F(DisplayManagerAdapterTest, SuspendEnd, Function | SmallTest | Level2)
 {
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SuspendEnd();
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_TRUE(ret);
-    }
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -583,11 +479,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetDisplayState, Function | SmallTest | Leve
 {
     DisplayState state = DisplayState{1};
     bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SetDisplayState(state);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
-    } else {
-        ASSERT_FALSE(ret);
-    }
+    ASSERT_TRUE(ret);
 }
 
 /**
@@ -626,11 +518,7 @@ HWTEST_F(DisplayManagerAdapterTest, HasPrivateWindow, Function | SmallTest | Lev
     bool hasPrivateWindow = false;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().HasPrivateWindow(0,
         hasPrivateWindow);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_OK, err);
-    } else {
-        ASSERT_EQ(DMError::DM_OK, err);
-    }
+    ASSERT_EQ(DMError::DM_OK, err);
 }
 
 /**
@@ -643,11 +531,7 @@ HWTEST_F(DisplayManagerAdapterTest, AddSurfaceNodeToDisplay, Function | SmallTes
     std::shared_ptr<class RSSurfaceNode> surfaceNode;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().AddSurfaceNodeToDisplay(0,
         surfaceNode);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED, err);
-    } else {
-        ASSERT_EQ(DMError::DM_OK, err);
-    }
+    ASSERT_EQ(DMError::DM_OK, err);
 }
 
 /**
@@ -660,11 +544,7 @@ HWTEST_F(DisplayManagerAdapterTest, RemoveSurfaceNodeFromDisplay, Function | Sma
     std::shared_ptr<class RSSurfaceNode> surfaceNode;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().RemoveSurfaceNodeFromDisplay(0,
         surfaceNode);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED, err);
-    } else {
-        ASSERT_EQ(DMError::DM_OK, err);
-    }
+    ASSERT_EQ(DMError::DM_OK, err);
 }
 
 /**
@@ -749,11 +629,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetResolution, Function | SmallTest | Level2
     VirtualScreenOption defaultOption = {"virtualScreen04", 480, 320, 2.0, nullptr, 0};
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(id, 70, 100, 1);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
     SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
 }
 
@@ -765,11 +641,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetResolution, Function | SmallTest | Level2
 HWTEST_F(DisplayManagerAdapterTest, ResizeVirtualScreen, Function | SmallTest | Level2)
 {
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().ResizeVirtualScreen(0, 70, 100);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -781,11 +653,7 @@ HWTEST_F(DisplayManagerAdapterTest, MakeUniqueScreen, Function | SmallTest | Lev
 {
     std::vector<ScreenId> screenIds;
     DMError err = SingletonContainer::Get<ScreenManagerAdapter>().MakeUniqueScreen(screenIds);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
-    }
+    ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
 }
 
 /**
@@ -797,11 +665,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetAvailableArea, Function | SmallTest | Lev
 {
     DMRect area;
     DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetAvailableArea(0, area);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**

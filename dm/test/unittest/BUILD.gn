@@ -21,7 +21,6 @@ group("unittest") {
 
   deps = [
     ":dm_display_change_unit_test",
-    ":dm_display_manager_adapter_test",
     ":dm_display_manager_agent_proxy_test",
     ":dm_display_manager_agent_stub_test",
     ":dm_display_manager_test",
@@ -33,6 +32,11 @@ group("unittest") {
     ":dm_screen_test",
     ":dm_screenshot_test",
   ]
+  if (!window_manager_use_sceneboard) {
+    deps += [ ":dm_display_manager_adapter_public_test" ]
+  }else{
+    deps += [ ":dm_display_manager_adapter_test" ]
+  }
 }
 
 ohos_unittest("dm_display_test") {
@@ -132,6 +136,19 @@ ohos_unittest("dm_display_manager_adapter_test") {
   module_out_path = module_out_path
 
   sources = [ "display_manager_adapter_test.cpp" ]
+
+  deps = [ ":dm_unittest_common" ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+  ]
+}
+
+ohos_unittest("dm_display_manager_adapter_public_test") {
+  module_out_path = module_out_path
+
+  sources = [ "display_manager_adapter_public_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
 
