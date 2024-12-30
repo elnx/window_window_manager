@@ -2137,8 +2137,8 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
         auto mainWindowSession = GetMainWindowSession().promote();
         if (mainWindowSession != nullptr) {
             mainWindowSession->NotifyClick(false);
-        } else {
-            TLOGI(WmsLogTag::WMS_FOCUS, "GetMainWindowSession failed");
+        } else if (sessionInfo_.mainWindowPersistentId_ != INVALID_SESSION_ID) {
+            TLOGE(WmsLogTag::WMS_FOCUS, "GetMainWindowSession failed.");
         }
     }
     PresentFoucusIfNeed(pointerAction);
