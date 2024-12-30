@@ -148,7 +148,6 @@ void PcFoldScreenControllerTest::SetUp()
     info.bundleName_ = "MainSession";
     mainSession_ = sptr<MainSession>::MakeSptr(info, nullptr);
 
-    ASSERT_NE(mainSession_, nullptr);
     ASSERT_NE(mainSession_->pcFoldScreenController_, nullptr);
     controller_ = mainSession_->pcFoldScreenController_;
 

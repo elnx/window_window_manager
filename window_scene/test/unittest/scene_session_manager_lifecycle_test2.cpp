@@ -221,9 +221,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, NotifyWindowStateErrorFromMMI, Funct
     info.bundleName_ = "NotifyWindowStateErrorFromMMI";
     info.screenId_ = 0;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->property_ = property;
     sceneSession->SetCallingPid(100);
@@ -233,7 +231,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, NotifyWindowStateErrorFromMMI, Funct
     info1.bundleName_ = "NotifyWindowStateErrorFromMMI1";
     info1.screenId_ = 0;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
     sceneSession1->SetCallingPid(200);
 
     SessionInfo info2;
@@ -241,9 +238,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest2, NotifyWindowStateErrorFromMMI, Funct
     info2.bundleName_ = "NotifyWindowStateErrorFromMMI2";
     info2.screenId_ = 0;
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
-    ASSERT_NE(nullptr, sceneSession2);
     sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property2);
     property2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sceneSession2->property_ = property2;
     sceneSession2->SetCallingPid(100);

@@ -74,10 +74,8 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession, Fu
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(nullptr, sessionStage);
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, eventChannel);
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
@@ -92,11 +90,9 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCreateAndConnectSpecificSession, Fu
     surfaceNode->Marshalling(data);
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code = static_cast<uint32_t>(
@@ -119,10 +115,8 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession, F
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(nullptr, sessionStage);
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, eventChannel);
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
@@ -137,11 +131,9 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndConnectSpecificSession, F
     surfaceNode->Marshalling(data);
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code = static_cast<uint32_t>(
@@ -167,7 +159,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndReconnectSceneSession, Fu
     ASSERT_NE(nullptr, sessionStage);
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, eventChannel);
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
@@ -182,11 +173,9 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRecoverAndReconnectSceneSession, Fu
     surfaceNode->Marshalling(data);
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code = static_cast<uint32_t>(
@@ -234,7 +223,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdDestroyAndDisconnectSpecificSession
     WindowManagerAgentType type = WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_FOCUS;
     data.WriteUint32(static_cast<uint32_t>(type));
     sptr<PatternDetachCallback> callback = sptr<PatternDetachCallback>::MakeSptr();
-    ASSERT_NE(nullptr, callback);
     data.WriteRemoteObject(callback->AsObject());
 
     uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::
@@ -300,7 +288,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdSetSessionLabel, Function | SmallTe
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     data.WriteString(static_cast<string>("123"));
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_SET_SESSION_LABEL);
@@ -322,7 +309,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdSetSessionIcon, Function | SmallTes
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code = static_cast<uint32_t>(ISceneSessionManager::SceneSessionManagerMessage::TRANS_ID_SET_SESSION_ICON);
@@ -366,7 +352,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdPendingSessionToForeground, Functio
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code =
@@ -389,7 +374,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdPendingSessionToBackgroundForDelega
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     data.WriteString("TransIdPendingSessionToBackgroundForDelegator UT Testing");
@@ -457,7 +441,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdCheckWindowId, Function | SmallTest
     info.abilityName_ = "HandleCheckWindowId";
     info.bundleName_ = "HandleCheckWindowId1";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     SceneSessionManager::GetInstance().sceneSessionMap_[windowId] = sceneSession;
     data.WriteInt32(windowId);
 
@@ -544,7 +527,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdRegisterSessionListener, Function |
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<PatternDetachCallback> callback = sptr<PatternDetachCallback>::MakeSptr();
-    ASSERT_NE(nullptr, callback);
     data.WriteRemoteObject(callback->AsObject());
 
     uint32_t code =
@@ -567,7 +549,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdUnRegisterSessionListener, Function
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<PatternDetachCallback> callback = sptr<PatternDetachCallback>::MakeSptr();
-    ASSERT_NE(nullptr, callback);
     data.WriteRemoteObject(callback->AsObject());
 
     uint32_t code =
@@ -697,7 +678,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransId, Function | SmallTest | Level2)
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
-    ASSERT_NE(nullptr, abilitySessionInfo);
     data.WriteParcelable(abilitySessionInfo);
     data.WriteBool(true);
     data.WriteBool(true);
@@ -848,7 +828,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdBindDialogTarget, Function | SmallT
     uint64_t persistentId = 65535;
     data.WriteUint64(persistentId);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     uint32_t code =
@@ -893,7 +872,6 @@ HWTEST_F(SceneSessionManagerStubTest, TransIdSetSessionContinueState, Function |
 
     data.WriteInterfaceToken(SceneSessionManagerStub::GetDescriptor());
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
     int32_t x = 1;
     data.WriteInt32(x);
@@ -1051,10 +1029,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleCreateAndConnectSpecificSession, Fun
     MessageParcel reply;
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(nullptr, sessionStage);
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, eventChannel);
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
@@ -1068,11 +1044,9 @@ HWTEST_F(SceneSessionManagerStubTest, HandleCreateAndConnectSpecificSession, Fun
     surfaceNode->Marshalling(data);
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     int res = stub_->HandleCreateAndConnectSpecificSession(data, reply);
@@ -1094,10 +1068,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRecoverAndConnectSpecificSession, Fu
     MessageParcel reply;
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(nullptr, sessionStage);
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, eventChannel);
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
@@ -1112,11 +1084,9 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRecoverAndConnectSpecificSession, Fu
     surfaceNode->Marshalling(data);
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
 
     res = stub_->HandleRecoverAndConnectSpecificSession(data, reply);
@@ -1844,7 +1814,6 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddExtensionWindowStageToSCB, Functi
     EXPECT_EQ(res, ERR_INVALID_DATA);
 
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(token, nullptr);
     data.WriteRemoteObject(token);
     res = stub_->HandleAddExtensionWindowStageToSCB(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
@@ -1869,10 +1838,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRemoveExtensionWindowStageFromSCB, F
     MessageParcel reply;
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(sessionStage, nullptr);
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(token, nullptr);
     data.WriteRemoteObject(token);
 
     sptr<SceneSessionManager> stub = sptr<SceneSessionManager>::MakeSptr();

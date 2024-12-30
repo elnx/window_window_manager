@@ -53,7 +53,6 @@ void SCBSystemSessionTest::SetUp()
     info.moduleName_ = "testSCBSystemSession2";
     info.bundleName_ = "testSCBSystemSession3";
     scbSystemSession_ = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(nullptr, scbSystemSession_);
 }
 
 void SCBSystemSessionTest::TearDown()
@@ -70,7 +69,6 @@ namespace {
 HWTEST_F(SCBSystemSessionTest, NotifyClientToUpdateRect01, Function | SmallTest | Level1)
 {
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     scbSystemSession_->sessionStage_ = mockSessionStage;
     auto ret = scbSystemSession_->NotifyClientToUpdateRect("SCBSystemSessionTest", nullptr);
     ASSERT_EQ(WSError::WS_OK, ret);
@@ -243,9 +241,7 @@ HWTEST_F(SCBSystemSessionTest, NotifyClientToUpdateRect02, Function | SmallTest 
 {
     sptr<SCBSystemSession::SpecificSessionCallback> specificCallback1 =
         sptr<SCBSystemSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCallback1, nullptr);
     sptr<SCBSystemSession> scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback1);
-    ASSERT_NE(scbSystemSession, nullptr);
     UpdateAvoidAreaCallback onUpdateAvoidArea;
     ClearDisplayStatusBarTemporarilyFlags onClearDisplayStatusBarTemporarilyFlags;
     scbSystemSession->specificCallback_ = specificCallback1;
@@ -281,7 +277,6 @@ HWTEST_F(SCBSystemSessionTest, NotifyClientToUpdateRect02, Function | SmallTest 
 HWTEST_F(SCBSystemSessionTest, NotifyClientToUpdateRect03, Function | SmallTest | Level1)
 {
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
     KeyboardPanelRectUpdateCallback keyboardPanelRectUpdateCallback;
     property->SetWindowType(OHOS::Rosen::WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
 

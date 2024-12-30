@@ -51,7 +51,6 @@ void MainSessionLifecycleTest::SetUp()
     info.moduleName_ = "testMainSession2";
     info.bundleName_ = "testMainSession3";
     mainSession_ = sptr<MainSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(nullptr, mainSession_);
 }
 
 void MainSessionLifecycleTest::TearDown()
@@ -78,11 +77,8 @@ HWTEST_F(MainSessionLifecycleTest, Reconnect01, Function | SmallTest | Level1)
 {
     auto surfaceNode = CreateRSSurfaceNode();
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    EXPECT_NE(nullptr, mockSessionStage);
     sptr<TestWindowEventChannel> testWindowEventChannel = sptr<TestWindowEventChannel>::MakeSptr();
-    EXPECT_NE(nullptr, testWindowEventChannel);
 
     auto result = mainSession_->Reconnect(nullptr, nullptr, nullptr, property);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
@@ -140,11 +136,8 @@ HWTEST_F(MainSessionLifecycleTest, NotifyForegroundInteractiveStatus02, Function
 {
     auto surfaceNode = CreateRSSurfaceNode();
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    EXPECT_NE(nullptr, mockSessionStage);
     sptr<TestWindowEventChannel> testWindowEventChannel = sptr<TestWindowEventChannel>::MakeSptr();
-    EXPECT_NE(nullptr, testWindowEventChannel);
 
     mainSession_->SetSessionState(SessionState::STATE_CONNECT);
     WSError reconnect = mainSession_->Reconnect(mockSessionStage, testWindowEventChannel, surfaceNode, property);
