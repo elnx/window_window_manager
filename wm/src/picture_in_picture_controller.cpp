@@ -106,6 +106,7 @@ WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType st
         TLOGW(WmsLogTag::WMS_PIP, "Window create failed, reason: %{public}d", errCode);
         return WMError::WM_ERROR_PIP_CREATE_FAILED;
     }
+    window->SetPrivacyMode(mainWindow_->IsPrivacyMode());
     window_ = window;
     window_->UpdatePiPRect(windowRect_, WindowSizeChangeReason::PIP_START);
     PictureInPictureManager::PutPipControllerInfo(window_->GetWindowId(), this);
