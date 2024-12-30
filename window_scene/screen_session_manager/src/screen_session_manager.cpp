@@ -102,6 +102,7 @@ constexpr int32_t CAST_WIRED_PROJECTION_START = 1005;
 constexpr int32_t CAST_WIRED_PROJECTION_STOP = 1007;
 constexpr int32_t RES_FAILURE_FOR_PRIVACY_WINDOW = -2;
 constexpr int32_t REMOVE_DISPLAY_MODE = 0;
+constexpr int32_t INVALID_DPI = 0;
 constexpr int32_t IRREGULAR_REFRESH_RATE_SKIP_THRETHOLD = 10;
 constexpr uint32_t SCREEN_MAIN_IN_DATA = 0;
 constexpr uint32_t SCREEN_MIRROR_IN_DATA = 1;
@@ -115,6 +116,9 @@ const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotat
 constexpr int32_t FOLDABLE_DEVICE { 2 };
 constexpr float DEFAULT_PIVOT = 0.5f;
 constexpr float DEFAULT_SCALE = 1.0f;
+constexpr float PHYSICAL_MASS = 1.6f;
+static const constexpr char* SETTING_DPI_KEY {"user_set_dpi_value"};
+static const constexpr char* SETTING_DPI_KEY_EXTEND {"user_set_dpi_value_extend"};
 static const constexpr char* SET_SETTING_DPI_KEY {"default_display_dpi"};
 
 const std::string SCREEN_EXTEND = "extend";
@@ -936,6 +940,7 @@ void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> sc
     TLOGW(WmsLogTag::DMS, "read param success");
     SetMultiScreenMode(mainScreenOption.screenId_, secondaryScreenOption.screenId_, multiScreenMode);
     SetMultiScreenRelativePosition(mainScreenOption, secondaryScreenOption);
+    SetDpiFromSettingData(false);
 }
 
 void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSession,
@@ -1745,14 +1750,9 @@ void ScreenSessionManager::InitExtendScreenDensity(sptr<ScreenSession> session, 
         TLOGW(WmsLogTag::DMS, "Not expandable screen, no need to set dpi");
         return;
     }
-    ScreenId mainScreenId = GetDefaultScreenId();
-    sptr<ScreenSession> screenSession = GetScreenSession(mainScreenId);
-    if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
-        return;
-    }
-    float extendDensity = screenSession->GetScreenProperty().GetDensity();
+    float extendDensity = CalcDefaultExtendScreenDensity(property);
     TLOGW(WmsLogTag::DMS, "extendDensity = %{public}f", extendDensity);
+    extendDefaultDpi_ = static_cast<uint32_t>(extendDensity * BASELINE_DENSITY);
     session->SetVirtualPixelRatio(extendDensity);
     session->SetDefaultDensity(extendDensity);
     session->SetDensityInCurResolution(extendDensity);
@@ -1765,6 +1765,26 @@ void ScreenSessionManager::InitExtendScreenDensity(sptr<ScreenSession> session, 
         phyScreenPropMap_[screenId] = property;
     }
     return;
+}
+
+float ScreenSessionManager::CalcDefaultExtendScreenDensity(const ScreenProperty& property)
+{
+    int32_t phyWith = property.GetPhyWidth();
+    int32_t phyHeight = property.GetPhyHeight();
+    float phyDiagonal = std::sqrt(static_cast<float>(phyWith * phyWith + phyHeight * phyHeight));
+    TLOGI(WmsLogTag::DMS, "phyDiagonal:%{public}f", phyDiagonal);
+    if (phyDiagonal > 0) {
+        RRect phyBounds = property.GetPhyBounds();
+        int32_t width = phyBounds.rect_.GetWidth();
+        int32_t height = phyBounds.rect_.GetHeight();
+        float PPI = std::sqrt(static_cast<float>(width * width + height * height)) * INCH_TO_MM / phyDiagonal;
+        float DPI = std::ceil(PPI * PHYSICAL_MASS);
+        TLOGI(WmsLogTag::DMS, "DPI:%{public}f", DPI);
+        float density = DPI / BASELINE_DENSITY;
+        return density;
+    } else {
+        return densityDpi_;
+    }
 }
 
 sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId screenId)
@@ -2606,6 +2626,7 @@ void ScreenSessionManager::BootFinishedCallback(const char *key, const char *val
         that.SetRotateLockedFromSettingData();
         that.SetDpiFromSettingData();
         that.RegisterSettingDpiObserver();
+        that.RegisterExtendSettingDpiObserver();
         if (that.foldScreenPowerInit_ != nullptr) {
             that.foldScreenPowerInit_();
         }
@@ -2652,9 +2673,21 @@ void ScreenSessionManager::SetRotateLockedFromSettingData()
 
 void ScreenSessionManager::RegisterSettingDpiObserver()
 {
-    TLOGI(WmsLogTag::DMS, "Register Setting Dpi Observer");
-    SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetDpiFromSettingData(); };
-    ScreenSettingHelper::RegisterSettingDpiObserver(updateFunc);
+    TLOGI(WmsLogTag::DMS, "start");
+    if (ScreenSceneConfig::GetExternalScreenDefaultMode() == "mirror") {
+        SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetDpiFromSettingData(); };
+        ScreenSettingHelper::RegisterSettingDpiObserver(updateFunc);
+    } else {
+        SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetDpiFromSettingData(true); };
+        ScreenSettingHelper::RegisterSettingDpiObserver(updateFunc);
+    }
+}
+
+void ScreenSessionManager::RegisterExtendSettingDpiObserver()
+{
+    TLOGI(WmsLogTag::DMS, "start");
+    SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetDpiFromSettingData(false); };
+    ScreenSettingHelper::RegisterExtendSettingDpiObserver(updateFunc);
 }
 
 void ScreenSessionManager::SetDpiFromSettingData()
@@ -2673,22 +2706,45 @@ void ScreenSessionManager::SetDpiFromSettingData()
         float dpi = static_cast<float>(settingDpi) / BASELINE_DENSITY;
         ScreenId defaultScreenId = GetDefaultScreenId();
         SetVirtualPixelRatio(defaultScreenId, dpi);
-        if (g_isPcDevice) {
-            SetExtendPixelRatio(dpi);
-        }
     } else {
         TLOGE(WmsLogTag::DMS, "setting dpi error, settingDpi: %{public}d", settingDpi);
     }
 }
 
-void ScreenSessionManager::SetExtendPixelRatio(const float& dpi)
+void ScreenSessionManager::SetDpiFromSettingData(bool isInternal)
 {
-    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
-    for (const auto& sessionIt : screenSessionMap_) {
-        const auto& screenSession = sessionIt.second;
-        if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL && !screenSession->isInternal_) {
-            SetVirtualPixelRatio(sessionIt.first, dpi);
+    uint32_t settingDpi = INVALID_DPI;
+    bool ret = false;
+    if (isInternal == true) {
+        ret = ScreenSettingHelper::GetSettingDpi(settingDpi, SETTING_DPI_KEY);
+    } else {
+        ret = ScreenSettingHelper::GetSettingDpi(settingDpi, SETTING_DPI_KEY_EXTEND);
+    }
+    if (!ret) {
+        TLOGW(WmsLogTag::DMS, "get setting dpi failed,use default dpi");
+        if (isInternal) {
+            settingDpi = defaultDpi;
+        } else {
+            settingDpi = extendDefaultDpi_;
         }
+    } else {
+        TLOGI(WmsLogTag::DMS, "get setting dpi success,settingDpi: %{public}u", settingDpi);
+    }
+    if (settingDpi >= DOT_PER_INCH_MINIMUM_VALUE && settingDpi <= DOT_PER_INCH_MAXIMUM_VALUE) {
+        float dpi = static_cast<float>(settingDpi) / BASELINE_DENSITY;
+        ScreenId screenId = SCREEN_ID_INVALID;
+        {
+            std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+            for (const auto& sessionIt : screenSessionMap_) {
+                const auto& screenSession = sessionIt.second;
+                if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
+                    screenSession->isInternal_ == isInternal) {
+                    screenId = sessionIt.first;
+                    break;
+                }
+            }
+        }
+        SetVirtualPixelRatio(screenId, dpi);
     }
 }
 
