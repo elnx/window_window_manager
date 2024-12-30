@@ -4180,16 +4180,6 @@ void WindowSessionImpl::SetAutoStartPiP(bool isAutoStart, uint32_t priority)
     }
 }
 
-bool WindowSessionImpl::GetPrivacyModeById(uint32_t winId)
-{
-    if (auto session = FindWindowById(winId)) {
-        TLOGI(WmsLogTag::WMS_PIP, "%{public}d", session->IsPrivacyMode());
-        return session->IsPrivacyMode();
-    }
-    TLOGI(WmsLogTag::WMS_PIP, "Find window %{public}d failed", winId);
-    return false;
-}
-
 WindowStatus WindowSessionImpl::GetWindowStatusInner(WindowMode mode)
 {
     auto windowStatus = WindowStatus::WINDOW_STATUS_UNDEFINED;

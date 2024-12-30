@@ -165,7 +165,6 @@ sptr<Window> Window::CreatePiP(sptr<WindowOption>& option, const PiPTemplateInfo
         TLOGW(WmsLogTag::WMS_PIP, "Create pip window, error: %{public}u", static_cast<uint32_t>(errCode));
         return nullptr;
     }
-    windowSessionImpl->SetPrivacyMode(windowSessionImpl->GetPrivacyModeById(option->GetCreatePiPId()));
     return windowSessionImpl;
 }
 

@@ -534,20 +534,6 @@ public:
      */
     bool GetIsDensityFollowHost() const;
 
-    /**
-     * @brief Set createPiP Window Id.
-     *
-     * @param createPiPId The windowId of which created picture-in-picture window.
-     */
-    void SetCreatePiPId(uint32_t createPiPId);
-
-        /**
-     * @brief Get createPiP Window Id.
-     *
-     * @return The windowId of which created picture-in-picture window.
-     */
-    uint32_t GetCreatePiPId() const;
-
 private:
     Rect windowRect_ { 0, 0, 0, 0 };
     WindowType type_ { WindowType::WINDOW_TYPE_APP_MAIN_WINDOW };
@@ -590,11 +576,6 @@ private:
     WindowType parentWindowType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     float density_ = 1.0f;
     bool isDensityFollowHost_ = false;
-
-    /*
-    * Picture In Picture
-    */
-   uint32_t createPiPId_ = 0;
 };
 } // namespace Rosen
 } // namespace OHOS
