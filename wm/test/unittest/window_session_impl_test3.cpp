@@ -293,13 +293,24 @@ HWTEST_F(WindowSessionImplTest3, SetWindowModal, Function | SmallTest | Level2)
     window_->property_->SetPersistentId(INVALID_SESSION_ID);
     auto ret = window_->SetWindowModal(true);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+    ret = window_->SetWindowModal(false);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
 
-    window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     window_->property_->SetPersistentId(1);
     window_->state_ = WindowState::STATE_CREATED;
     window_->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ret = window_->SetWindowModal(true);
+    ASSERT_EQ(WMError::WM_OK, ret);
+    ret = window_->SetWindowModal(false);
+    ASSERT_EQ(WMError::WM_OK, ret);
+    window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
+    ret = window_->SetWindowModal(true);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+    ret = window_->SetWindowModal(false);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
+    window_->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
     GTEST_LOG_(INFO) << "WindowSessionImplTest: SetWindowModal end";
 }
 
