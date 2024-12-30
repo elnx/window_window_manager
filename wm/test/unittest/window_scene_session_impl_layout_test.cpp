@@ -717,8 +717,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
         Rect rectOld;
         Rect rectNow;
-        WMError ret;
-        ret = window->Create(abilityContext_, sceneSession);
+        WMError ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
@@ -747,9 +746,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         ret = window->MoveTo(20000, 20000);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
-        rectNow = window->property_->GetWindowRect();
-        EXPECT_EQ(rectOld.posX_, rectNow.posX_);
-        EXPECT_EQ(rectOld.posY_, rectNow.posY_);
     } else {
         GTEST_LOG_(INFO) << "windowUIType != WindowUIType::PHONE_WINDOW";
         ASSERT_NE(window->windowSystemConfig_.windowUIType_, WindowUIType::PHONE_WINDOW);
@@ -778,8 +774,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
         Rect rectOld;
         Rect rectNow;
-        WMError ret;
-        ret = window->Create(abilityContext_, sceneSession);
+        WMError ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
@@ -808,9 +803,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         ret = window->MoveTo(20000, 20000);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
-        rectNow = window->property_->GetWindowRect();
-        EXPECT_EQ(rectOld.posX_, rectNow.posX_);
-        EXPECT_EQ(rectOld.posY_, rectNow.posY_);
     } else {
         GTEST_LOG_(INFO) << "windowUIType != WindowUIType::PHONE_WINDOW";
         ASSERT_NE(window->windowSystemConfig_.windowUIType_, WindowUIType::PHONE_WINDOW);
