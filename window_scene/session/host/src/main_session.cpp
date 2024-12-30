@@ -15,6 +15,7 @@
 
 #include "session/host/include/main_session.h"
 
+#include "common/include/fold_screen_state_internel.h"
 #include "session_helper.h"
 #include "window_helper.h"
 #include "session/host/include/scene_persistent_storage.h"
@@ -186,15 +187,11 @@ bool MainSession::IsTopmost() const
 
 WSError MainSession::SetMainWindowTopmost(bool isTopmost)
 {
-    auto property = GetSessionProperty();
-    if (property) {
-        property->SetMainWindowTopmost(isTopmost);
-        TLOGD(WmsLogTag::WMS_HIERARCHY,
-            "Notify session topmost change, id: %{public}d, isTopmost: %{public}u",
-            GetPersistentId(), isTopmost);
-        if (mainWindowTopmostChangeFunc_) {
-            mainWindowTopmostChangeFunc_(isTopmost);
-        }
+    GetSessionProperty()->SetMainWindowTopmost(isTopmost);
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "id: %{public}d, isTopmost: %{public}u",
+        GetPersistentId(), isTopmost);
+    if (mainWindowTopmostChangeFunc_) {
+        mainWindowTopmostChangeFunc_(isTopmost);
     }
     return WSError::WS_OK;
 }
@@ -235,6 +232,17 @@ void MainSession::NotifyClientToUpdateInteractive(bool interactive)
         sessionStage_->NotifyForegroundInteractiveStatus(interactive);
         isClientInteractive_ = interactive;
     }
+}
+
+/**
+ * Notify when updating highlight instead after hightlight functionality enabled
+ */
+WSError MainSession::UpdateFocus(bool isFocused)
+{
+    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && !IsFocused() && isFocused && pcFoldScreenController_) {
+        pcFoldScreenController_->UpdateSupportEnterWaterfallMode();
+    }
+    return Session::UpdateFocus(isFocused);
 }
 
 WSError MainSession::OnTitleAndDockHoverShowChange(bool isTitleHoverShown, bool isDockHoverShown)
@@ -280,6 +288,23 @@ WSError MainSession::OnSetWindowRectAutoSave(bool enabled)
         }
         if (session->onSetWindowRectAutoSaveFunc_) {
             session->onSetWindowRectAutoSaveFunc_(enabled);
+        }
+    }, __func__);
+    return WSError::WS_OK;
+}
+
+WSError MainSession::NotifySupportWindowModesChange(
+    const std::vector<AppExecFwk::SupportWindowMode>& supportWindowModes)
+{
+    const char* const where = __func__;
+    PostTask([weakThis = wptr(this), supportWindowModes = supportWindowModes, where]() mutable {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s session is null", where);
+            return;
+        }
+        if (session->onSetSupportWindowModesFunc_) {
+            session->onSetSupportWindowModesFunc_(std::move(supportWindowModes));
         }
     }, __func__);
     return WSError::WS_OK;

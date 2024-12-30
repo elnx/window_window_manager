@@ -804,9 +804,9 @@ HWTEST_F(SceneSessionManagerTest, UpdateTopmostProperty, Function | SmallTest | 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetTopmost(true);
     property->SetSystemCalling(true);
-    sptr<SceneSession> scenesession = sptr<MainSession>::MakeSptr(info, nullptr);
-    scenesession->SetSessionProperty(property);
-    WMError result = ssm_->UpdateTopmostProperty(property, scenesession);
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    sceneSession->SetSessionProperty(property);
+    WMError result = ssm_->UpdateTopmostProperty(property, sceneSession);
     ASSERT_EQ(WMError::WM_OK, result);
 }
 
@@ -2304,6 +2304,18 @@ HWTEST_F(SceneSessionManagerTest, UpdateAppHookDisplayInfo002, Function | SmallT
 
     hookInfo.density_ = 2.25;
     result = ssm_->UpdateAppHookDisplayInfo(uid, hookInfo, enable);
+    ASSERT_EQ(result, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: IsPcWindow
+ * @tc.desc: IsPcWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, IsPcWindow, Function | SmallTest | Level3)
+{
+    bool isPcWindow = false;
+    auto result = ssm_->IsPcWindow(isPcWindow);
     ASSERT_EQ(result, WMError::WM_OK);
 }
 

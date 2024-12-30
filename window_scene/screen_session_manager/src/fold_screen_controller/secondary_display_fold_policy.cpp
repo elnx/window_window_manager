@@ -196,15 +196,18 @@ void SecondaryDisplayFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession> sc
     if (displayMode == FoldDisplayMode::FULL) {
         SetStatusFullActiveRectAndTpFeature(screenProperty_);
     } else if (displayMode == FoldDisplayMode::MAIN) {
+        reason = ScreenPropertyChangeReason::FOLD_SCREEN_FOLDING;
         SetStatusMainActiveRectAndTpFeature(screenProperty_);
     } else if (displayMode == FoldDisplayMode::GLOBAL_FULL) {
         SetStatusGlobalFullActiveRectAndTpFeature(screenProperty_);
     } else {
         TLOGW(WmsLogTag::DMS, "unKnown displayMode");
     }
-    screenSession->UpdatePropertyByFoldControl(screenProperty_);
+    screenSession->UpdatePropertyByFoldControl(screenProperty_, displayMode);
     screenSession->PropertyChange(screenSession->GetScreenProperty(), reason);
-    screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
+    if (displayMode == FoldDisplayMode::MAIN) {
+        screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
+    }
     TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
           screenSession->GetScreenProperty().GetBounds().rect_.width_,
           screenSession->GetScreenProperty().GetBounds().rect_.height_);
