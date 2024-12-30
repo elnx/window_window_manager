@@ -114,6 +114,7 @@ using WindowChangedFunc = std::function<void(int32_t persistentId, WindowUpdateT
 using TraverseFunc = std::function<bool(const sptr<SceneSession>& session)>;
 using CmpFunc = std::function<bool(std::pair<int32_t, sptr<SceneSession>>& lhs,
     std::pair<int32_t, sptr<SceneSession>>& rhs)>;
+using WindowLayoutInfoCmpFunc = std::function<bool(sptr<SceneSession>& lhs, sptr<SceneSession>& rhs)>;
 using ProcessStartUIAbilityErrorFunc = std::function<void(int32_t startUIAbilityError)>;
 using NotifySCBAfterUpdateFocusFunc = std::function<void()>;
 using ProcessCallingSessionIdChangeFunc = std::function<void(uint32_t callingSessionId)>;
@@ -459,6 +460,7 @@ public:
      */
     WMError ReleaseForegroundSessionScreenLock() override;
     void DealwithDrawingContentChange(const std::vector<std::pair<uint64_t, bool>>& drawingContentChangeInfo);
+    WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) override;
 
     /*
      * Multi Window
@@ -758,6 +760,12 @@ private:
     void UpdateWindowDrawingData(uint64_t surfaceId, int32_t pid, int32_t uid);
     bool GetSpecifiedDrawingData(uint64_t surfaceId, int32_t& pid, int32_t& uid);
     void RemoveSpecifiedDrawingData(uint64_t surfaceId);
+    WMError FilterForGetAllWindowLayoutInfo(DisplayId displayId, bool isVirtualDisplay,
+        std::vector<sptr<SceneSession>>& filtedSessions);
+    bool IsWindowLayoutInfoNeeded(const sptr<SceneSession>& session);
+    bool IsOnVirtualDisplay(const sptr<SceneSession>& session);
+    bool IsVirtualDisplayShow(const sptr<SceneSession>& session);
+    WMError TransGlobalRectToVirtualDisplayRect(WSRect& hostRect);
 
     /*
      * Window Rotate Animation
@@ -1161,6 +1169,8 @@ private:
         int32_t uid_ = 0;
     };
     std::unordered_map<uint64_t, DrawingSessionInfo> lastDrawingSessionInfoMap_;
+    static constexpr uint64_t DEFAULT_DISPLAY_ID = 0;
+    static constexpr uint64_t VIRTUAL_DISPLAY_ID = 999;
     
     /*
      * Move Drag
