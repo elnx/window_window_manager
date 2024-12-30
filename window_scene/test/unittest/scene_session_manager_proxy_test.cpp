@@ -1077,6 +1077,7 @@ HWTEST_F(sceneSessionManagerProxyTest, GetGlobalDragResizeType, Function | Small
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_TRUE(sceneSessionManagerProxy != nullptr);
     DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     sceneSessionManagerProxy->GetGlobalDragResizeType(dragResizeType);
 }
