@@ -104,6 +104,10 @@ void ScreenSessionManagerClientStub::InitScreenChangeMap()
         [this](MessageParcel& data, MessageParcel& reply) {
         return HandleOnSuperFoldStatusChanged(data, reply);
     };
+    HandleScreenChangeMap_[ScreenSessionManagerClientMessage::TRANS_ID_SET_SKIP_POINTER_LAYER] =
+        [this](MessageParcel& data, MessageParcel& reply) {
+        return HandleSetSkipPointerLayer(data, reply);
+    };
 }
 
 ScreenSessionManagerClientStub::ScreenSessionManagerClientStub()
@@ -327,6 +331,13 @@ int ScreenSessionManagerClientStub::HandleOnSuperFoldStatusChanged(MessageParcel
     WLOGI("super fold status screenId=%{public}" PRIu64", superFoldStatus=%{public}d.",
         screenId, static_cast<uint32_t>(superFoldStatus));
     OnSuperFoldStatusChanged(screenId, superFoldStatus);
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::HandleSetSkipPointerLayer(MessageParcel& data, MessageParcel& reply)
+{
+    bool isSkip = data.ReadBool();
+    SetSkipPointerLayer(isSkip);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

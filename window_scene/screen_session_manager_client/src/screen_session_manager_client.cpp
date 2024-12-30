@@ -23,6 +23,7 @@
 #include "dm_common.h"
 #include "pipeline/rs_node_map.h"
 #include "window_manager_hilog.h"
+#include <inpput_manager.h>
 
 namespace OHOS::Rosen {
 namespace {
@@ -647,5 +648,11 @@ void ScreenSessionManagerClient::OnSuperFoldStatusChanged(ScreenId screenId, Sup
     WLOGI("screenId=%{public}" PRIu64 " superFoldStatus=%{public}d", screenId,
         static_cast<uint32_t>(superFoldStatus));
     screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
+}
+
+void ScreenSessionManagerClient::SetSkipPointerLayer(bool isSkip)
+{
+    auto ret = MMI::InputManager::GetInstance()->SkipPointerLayer(isSkip);
+    WLOGI("SetSkipPointerLayer isSkip=%{public}d, ret = %{public}d", isSkip, ret);
 }
 } // namespace OHOS::Rosen
