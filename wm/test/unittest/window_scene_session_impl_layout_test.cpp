@@ -711,12 +711,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
     if (window->windowSystemConfig_.windowUIType_ == WindowUIType::PHONE_WINDOW) {
         GTEST_LOG_(INFO) << "windowUIType = WindowUIType::PHONE_WINDOW";
         window->property_->SetPersistentId(10003);
-
         SessionInfo sessionInfo = { "bundleName_moveWindowTo03",
                                     "moduleName_moveWindowTo03",
                                     "abilityName_moveWindowTo03" };
         sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-
         Rect rectOld;
         Rect rectNow;
         WMError ret;
@@ -724,7 +722,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         EXPECT_EQ(WMError::WM_OK, ret);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(-500, -500);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -732,7 +729,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(0, 0);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -740,7 +736,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(500, 500);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -748,7 +743,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(20000, 20000);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -778,12 +772,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
     if (window->windowSystemConfig_.windowUIType_ == WindowUIType::PHONE_WINDOW) {
         GTEST_LOG_(INFO) << "windowUIType = WindowUIType::PHONE_WINDOW";
         window->property_->SetPersistentId(10004);
-
         SessionInfo sessionInfo = { "bundleName_moveWindowTo04",
                                     "moduleName_moveWindowTo04",
                                     "abilityName_moveWindowTo04" };
         sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-
         Rect rectOld;
         Rect rectNow;
         WMError ret;
@@ -791,7 +783,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         EXPECT_EQ(WMError::WM_OK, ret);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(-500, -500);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -799,7 +790,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(0, 0);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -807,7 +797,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(500, 500);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -815,7 +804,6 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
-
         rectOld = window->property_->GetWindowRect();
         ret = window->MoveTo(20000, 20000);
         usleep(WAIT_SERVERAL_FRAMES);
