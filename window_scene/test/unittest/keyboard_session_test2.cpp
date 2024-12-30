@@ -335,6 +335,7 @@ HWTEST_F(KeyboardSessionTest2, UpdateCallingSessionIdAndPosition01, Function | S
     info.abilityName_ = "UpdateCallingSessionIdAndPosition";
     info.bundleName_ = "UpdateCallingSessionIdAndPosition";
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
+    ASSERT_NE(keyboardSession, nullptr);
     keyboardSession->UpdateCallingSessionIdAndPosition(0);
     keyboardSession->property_->SetCallingSessionId(-1);
     keyboardSession->UpdateCallingSessionIdAndPosition(0);
