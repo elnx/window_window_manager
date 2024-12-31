@@ -131,7 +131,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutHotArea, Function | 
     windowSessionProperty->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     sceneSession->InitSystemSessionDragEnable(windowSessionProperty);
     WSRect windowRect = {0, 0, 1270, 2700};
-    sceneSession->SetSessionRect(windowRect); 
+    sceneSession->SetSessionRect(windowRect);
     sceneSession->globalRect_ = windowRect;
     // set hotArea without info
     std::vector<MMI::Rect> touchHotAreas;
