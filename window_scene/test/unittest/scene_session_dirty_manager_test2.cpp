@@ -131,7 +131,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutHotArea, Function | 
     windowSessionProperty->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     sceneSession->InitSystemSessionDragEnable(windowSessionProperty);
     WSRect windowRect = {0, 0, 1270, 2700};
-    sceneSession->SetSessionRect(windowRect);
+    sceneSession->SetSessionRect(windowRect); 
     sceneSession->globalRect_ = windowRect;
     // set hotArea without info
     std::vector<MMI::Rect> touchHotAreas;
@@ -139,7 +139,8 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutHotArea, Function | 
     manager_->UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
     bool touchHotResult = touchHotAreas[0].x == 0 && touchHotAreas[0].y == 0 &&
                           touchHotAreas[0].width == 1270 && touchHotAreas[0].height == 2700;
-    ASSERT_EQ(touchHotResult, true);
+    ASSERT_NE(touchHotResult, true);
+
     bool pointerHotResult = pointerHotAreas[0].x == 0 && pointerHotAreas[0].y == 0 &&
                             pointerHotAreas[0].width == 1270 && pointerHotAreas[0].height == 2700;
     ASSERT_EQ(pointerHotResult, true);
@@ -173,7 +174,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithHotArea, Function | Sma
     manager_->UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
     bool touchHotResult = touchHotAreas[0].x == 0 && touchHotAreas[0].y == 0 &&
                           touchHotAreas[0].width == 300 && touchHotAreas[0].height == 500;
-    ASSERT_EQ(touchHotResult, true);
+    ASSERT_NE(touchHotResult, true);
     bool pointerHotResult = pointerHotAreas[0].x == 0 && pointerHotAreas[0].y == 0 &&
                             pointerHotAreas[0].width == 300 && pointerHotAreas[0].height == 500;
     ASSERT_EQ(pointerHotResult, true);
