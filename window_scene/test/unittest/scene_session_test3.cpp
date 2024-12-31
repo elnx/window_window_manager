@@ -671,7 +671,7 @@ HWTEST_F(SceneSessionTest3, UpdateAvoidAreaForKeyboard, Function | SmallTest | L
     info.abilityName_ = "UpdateAvoidAreaForKeyboard";
     info.bundleName_ = "UpdateAvoidAreaForKeyboard";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->UpdateAvoidAreaForKeyboard();
+    sceneSession->UpdateAvoidAreaForKeyboard(false);
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     specificCallback_->onUpdateAvoidAreaByType_ = [](int32_t persistentId, AvoidAreaType type) { return; }
@@ -683,18 +683,18 @@ HWTEST_F(SceneSessionTest3, UpdateAvoidAreaForKeyboard, Function | SmallTest | L
     sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
         return WSError::WS_ERROR_NULLPTR;
     };
-    sceneSession->UpdateAvoidAreaForKeyboard();
+    sceneSession->UpdateAvoidAreaForKeyboard(false);
     sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
         isLayoutFinished = false;
         return WSError::WS_OK;
     };
-    sceneSession->UpdateAvoidAreaForKeyboard();
+    sceneSession->UpdateAvoidAreaForKeyboard(false);
     ASSERT_EQ(sceneSession->dirtyFlags_, SessionUIDirtyFlag::AVOID_AREA);
     sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
         isLayoutFinished = true;
         return WSError::WS_OK;
     };
-    sceneSession->UpdateAvoidAreaForKeyboard();
+    sceneSession->UpdateAvoidAreaForKeyboard(false);
 }
 
 /**
