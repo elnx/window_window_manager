@@ -100,6 +100,8 @@ using GetStatusBarDefaultVisibilityByDisplayIdFunc = std::function<bool(DisplayI
 using NotifySetWindowRectAutoSaveFunc = std::function<void(bool enabled)>;
 using UpdateAppUseControlFunc = std::function<void(ControlAppType type, bool isNeedControl)>;
 using NotifyAvoidAreaChangeCallback = std::function<void(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)>;
+using OnGetKeyboardVisibleCallback = std::function<bool(uint64_t displayId)>;
+using OnUpdateKeyboardVisibleCallback = std::function<void(uint64_t displayId, bool visible)>;
 using NotifySetSupportWindowModesFunc = std::function<void(
     std::vector<AppExecFwk::SupportWindowMode>&& supportWindowModes)>;
 
@@ -134,6 +136,8 @@ public:
         SetSkipSelfWhenShowOnVirtualScreenCallback onSetSkipSelfWhenShowOnVirtualScreen_;
         PiPStateChangeCallback onPiPStateChange_;
         UpdateGestureBackEnabledCallback onUpdateGestureBackEnabled_;
+        OnGetKeyboardVisibleCallback onGetKeyboardVisible_;
+        OnUpdateKeyboardVisibleCallback onUpdateKeyboardVisible_;
         NotifyAvoidAreaChangeCallback onNotifyAvoidAreaChange_;
     };
 
@@ -626,6 +630,8 @@ protected:
     bool PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const;
     NotifyNeedAvoidFunc onNeedAvoid_;
     NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
+    void UpdateAvoidAreaForKeyboard();
+    void UpdateKeyboardAvoidArea(bool visible);
 
     /*
      * Gesture Back

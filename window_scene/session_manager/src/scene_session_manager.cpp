@@ -1458,6 +1458,12 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onUpdateGestureBackEnabled_ = [this](int32_t persistentId) {
         this->UpdateGestureBackEnabled(persistentId);
     };
+    specificCb->onGetKeyboardVisible_ = [this](uint64_t displayId) {
+        return this->isKeyboardVisible(displayId);
+    };
+    specificCb->onUpdateKeyboardVisible_ = [this](uint64_t displayId, bool visible) {
+        this->UpdateKeyboardVisible(displayId, visible);
+    };
     return specificCb;
 }
 
@@ -9223,6 +9229,21 @@ WSRect SceneSessionManager::GetAINavigationBarArea(uint64_t displayId)
         return {};
     }
     return currAINavigationBarAreaMap_[displayId];
+}
+
+void SceneSessionManager::UpdateKeyboardVisible(uint64_t displayId, bool visible)
+{
+    std::lock_guard<std::mutex> lock(currKeyboardVisibleMapMutex_);
+    currKeyboardVisibleMap_[displayId] = visible;
+}
+
+bool SceneSessionManager::isKeyboardVisible(uint64_t displayId)
+{
+    std::lock_guard<std::mutex> lock(currKeyboardVisibleMapMutex_);
+    if (currKeyboardVisibleMap_.count(displayId) == 0) {
+        return false;
+    }
+    return currKeyboardVisibleMap_[displayId];
 }
 
 WSError SceneSessionManager::UpdateSessionTouchOutsideListener(int32_t& persistentId, bool haveListener)
