@@ -64,6 +64,7 @@
 #include "anomaly_detection.h"
 #include "session/host/include/ability_info_manager.h"
 #include "session/host/include/multi_instance_manager.h"
+#include "common/include/fold_screen_state_internel.h"
 
 #include "hidump_controller.h"
 
@@ -140,6 +141,11 @@ const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISP
     {"locked",                              OHOS::AppExecFwk::DisplayOrientation::LOCKED},
     {"auto_rotation_unspecified",           OHOS::AppExecFwk::DisplayOrientation::AUTO_ROTATION_UNSPECIFIED},
     {"follow_desktop",                      OHOS::AppExecFwk::DisplayOrientation::FOLLOW_DESKTOP},
+};
+
+const std::unordered_set<std::string> LAYOUT_INFO_WHITELIST = { 
+    "SCBSmartDock",
+    "SCBExtScreenDock"
 };
 
 const std::chrono::milliseconds WAIT_TIME(10 * 1000); // 10 * 1000 wait for 10s
@@ -10537,6 +10543,82 @@ void SceneSessionManager::NotifyUpdateRectAfterLayout()
     };
     // need sync task since animation transcation need
     taskScheduler_->PostAsyncTask(task, __func__);
+}
+
+WMError SceneSessionManager::GetAllWindowLayoutInfo(DisplayId inputDisplayId,
+    std::vector<sptr<WindowLayoutInfo>>& infos)
+{
+    auto task = [inputDisplayId, this, &infos] {
+        bool isVirtualDisplay = false;
+        DisplayId displayId = inputDisplayId;
+        if (displayId == VIRTUAL_DISPLAY_ID) {
+            displayId = DEFAULT_DISPLAY_ID;
+            isVirtualDisplay = true;
+        }
+        std::vector<sptr<SceneSession>> filtedSessions;
+        FilterForGetAllWindowLayoutInfo(displayId, isVirtualDisplay, filtedSessions);
+        for (auto& session : filtedSessions) {
+            Rect hostRect;
+            session->GetGlobalScaledRect(hostRect);
+            if (isVirtualDisplay) {
+                hostRect.posY_ -= GetLowerScreenPosY();
+            }
+            auto windowLayoutInfo = sptr<WindowLayoutInfo>::MakeSptr();
+            windowLayoutInfo->rect = { hostRect.posX_, hostRect.posY_,
+                static_cast<uint32_t>(hostRect.width_), static_cast<uint32_t>(hostRect.height_) };
+            infos.emplace_back(windowLayoutInfo);
+        }
+        return WMError::WM_OK;
+    };
+    return taskScheduler_->PostSyncTask(task, __func__);
+}
+
+void SceneSessionManager::FilterForGetAllWindowLayoutInfo(DisplayId displayId, bool isVirtualDisplay,
+    std::vector<sptr<SceneSession>>& filtedSessions)
+{
+    {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        for (auto& [_, session] : sceneSessionMap_) {
+            if (session == nullptr) {
+                continue;
+            }
+            bool IsOnVirtualDisplay = FoldScreenStateInternel::IsSuperFoldDisplayDevice() &&
+                session->GetSessionRect().posY_ >= GetLowerScreenPosY();
+            bool IsVirtualDisplayShow = FoldScreenStateInternel::IsSuperFoldDisplayDevice() &&
+                session->GetSessionRect().posY_ + session->GetSessionRect().height_ >= GetLowerScreenPosY();
+            bool isNotVirtualDisplayNeed = isVirtualDisplay && !IsVirtualDisplayShow &&
+                session->GetSessionProperty()->GetDisplayId() == DEFAULT_DISPLAY_ID;
+            bool isNotDefaultDisplayNeed = !isVirtualDisplay && displayId == DEFAULT_DISPLAY_ID &&
+                IsOnVirtualDisplay && session->GetSessionProperty()->GetDisplayId() == DEFAULT_DISPLAY_ID;
+            if (isNotVirtualDisplayNeed || isNotDefaultDisplayNeed || !IsWindowLayoutInfoNeeded(session) ||
+                session->GetVisibilityState() == WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION ||
+                session->GetSessionProperty()->GetDisplayId() != displayId) {
+                continue;
+            }
+            filtedSessions.emplace_back(session);
+        }
+    }
+    std::sort(filtedSessions.begin(), filtedSessions.end(),
+        [](const sptr<SceneSession>& ls, const sptr<SceneSession>& rs) { return ls->GetZOrder() > rs->GetZOrder(); });
+}
+
+int32_t SceneSessionManager::GetLowerScreenPosY() const
+{
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
+    return foldCreaseRect.height_ != 0 ?
+           defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR + foldCreaseRect.height_ :
+           defaultDisplayRect.height_;
+}
+bool SceneSessionManager::IsWindowLayoutInfoNeeded(const sptr<SceneSession>& session) const
+{
+    constexpr int32_t GROUP_ONE = 1;
+    std::string name = session->GetWindowName();
+    std::regex pattern("^(.*?)(\\d*)$");    //Remove last digit
+    std::smatch matches;
+    name = std::regex_search(name, matches, pattern) ? matches[GROUP_ONE] : name;
+    return !session->GetSessionInfo().isSystem_ || LAYOUT_INFO_WHITELIST.find(name) != LAYOUT_INFO_WHITELIST.end();
 }
 
 WMError SceneSessionManager::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibilityInfo>>& infos)

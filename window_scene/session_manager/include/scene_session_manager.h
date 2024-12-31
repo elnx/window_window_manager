@@ -459,6 +459,7 @@ public:
      */
     WMError ReleaseForegroundSessionScreenLock() override;
     void DealwithDrawingContentChange(const std::vector<std::pair<uint64_t, bool>>& drawingContentChangeInfo);
+    WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) override;
 
     /*
      * Multi Window
@@ -758,6 +759,10 @@ private:
     void UpdateWindowDrawingData(uint64_t surfaceId, int32_t pid, int32_t uid);
     bool GetSpecifiedDrawingData(uint64_t surfaceId, int32_t& pid, int32_t& uid);
     void RemoveSpecifiedDrawingData(uint64_t surfaceId);
+    void FilterForGetAllWindowLayoutInfo(DisplayId displayId, bool isVirtualDisplay,
+        std::vector<sptr<SceneSession>>& filtedSessions);
+    bool IsWindowLayoutInfoNeeded(const sptr<SceneSession>& session) const;
+    int32_t GetLowerScreenPosY() const;
 
     /*
      * Window Rotate Animation
@@ -1161,6 +1166,8 @@ private:
         int32_t uid_ = 0;
     };
     std::unordered_map<uint64_t, DrawingSessionInfo> lastDrawingSessionInfoMap_;
+    static constexpr uint64_t DEFAULT_DISPLAY_ID = 0;
+    static constexpr uint64_t VIRTUAL_DISPLAY_ID = 999;
     
     /*
      * Move Drag
