@@ -16,6 +16,7 @@
 #ifndef MOCK_WINDOW_EXTENSION_SESSION_IMPL_H
 #define MOCK_WINDOW_EXTENSION_SESSION_IMPL_H
 
+#include "mock_data_handler.h"
 #include "window_extension_session_impl.h"
 #include "mock_data_handler.h"
 
@@ -55,6 +56,9 @@ public:
     {
         return mockHandler_;
     }
+
+private:
+    std::shared_ptr<IDataHandler> mockHandler_;
 };
 } // Rosen
 } // OHOS
