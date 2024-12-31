@@ -661,6 +661,43 @@ HWTEST_F(SceneSessionTest3, SetWindowRectAutoSaveCallback, Function | SmallTest 
 }
 
 /**
+ * @tc.name: UpdateAvoidAreaForKeyboard
+ * @tc.desc: UpdateAvoidAreaForKeyboard
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, UpdateAvoidAreaForKeyboard, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateAvoidAreaForKeyboard";
+    info.bundleName_ = "UpdateAvoidAreaForKeyboard";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->UpdateAvoidAreaForKeyboard();
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    specificCallback_->onUpdateAvoidAreaByType_ = [](int32_t persistentId, AvoidAreaType type) { return; }
+    specificCallback_->onUpdateAvoidAreaByType_ = [](uint64_t displayId, bool visible) { return; }
+    sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    sceneSession->property_ = property;
+    sceneSession->property_->->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
+        return WSError::WS_ERROR_NULLPTR;
+    };
+    sceneSession->UpdateAvoidAreaForKeyboard();
+    sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
+        isLayoutFinished = false;
+        return WSError::WS_OK;
+    };
+    sceneSession->UpdateAvoidAreaForKeyboard();
+    ASSERT_EQ(sceneSession->dirtyFlags_, SessionUIDirtyFlag::AVOID_AREA);
+    sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
+        isLayoutFinished = true;
+        return WSError::WS_OK;
+    };
+    sceneSession->UpdateAvoidAreaForKeyboard();
+}
+
+/**
  * @tc.name: RegisterSupportWindowModesCallback
  * @tc.desc: RegisterSupportWindowModesCallback
  * @tc.type: FUNC

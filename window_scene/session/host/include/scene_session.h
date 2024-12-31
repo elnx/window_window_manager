@@ -630,8 +630,7 @@ protected:
     bool PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const;
     NotifyNeedAvoidFunc onNeedAvoid_;
     NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
-    void UpdateAvoidAreaForKeyboard();
-    void UpdateKeyboardAvoidArea(bool visible);
+    void UpdateAvoidAreaForKeyboard(bool visible);
 
     /*
      * Gesture Back

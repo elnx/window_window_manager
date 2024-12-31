@@ -705,7 +705,6 @@ private:
     void UpdateRootSceneSessionAvoidArea(int32_t persistentId, bool& needUpdate);
     void UpdateKeyboardVisible(uint64_t displayId, bool visible);
     bool isKeyboardVisible(uint64_t displayId);
-    bool isUpdateAvoidAreaDirtyFlag(int32_t persistentId);
 
     WSError IsLastFrameLayoutFinished(bool& isLayoutFinished);
     void HandleSpecificSystemBarProperty(WindowType type, const sptr<WindowSessionProperty>& property,

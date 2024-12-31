@@ -1901,34 +1901,33 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     return;
 }
 
-void SceneSession::UpdateAvoidAreaForKeyboard()
+void SceneSession::UpdateAvoidAreaForKeyboard(bool visible)
 {
+    if (specificCallback_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "specificCallback is nullptr.");
+        return;
+    }
+    if (specificCallback_->onUpdateAvoidAreaByType_ != nullptr) {
+        specificCallback_->onUpdateAvoidAreaByType_(GetPersistentId(), AvoidAreaType::TYPE_KEYBOARD);
+    }
+    if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+        return;
+    }
+    if (specificCallback_->onUpdateKeyboardVisible_ != nullptr) {
+        specificCallback_->onUpdateKeyboardVisible_(GetSessionProperty()->GetDisplayId(), visible);
+    }
     bool isLayoutFinished = false;
-    WSError ret = isLastFrameLayoutFinishedFunc_(isLayoutFinished);
+    auto ret = isLastFrameLayoutFinishedFunc_(isLayoutFinished);
     if (ret != WSError::WS_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "isLastFrameLayoutFinishedFunc failed, ret %{public}d", ret);
         return;
     }
     if (isLayoutFinished) {
-        if (specificCallback_ != nullptr &&
-            specificCallback_->onUpdateAvoidArea_ != nullptr) {
+        if (specificCallback_->onUpdateAvoidArea_ != nullptr) {
             specificCallback_->onUpdateAvoidArea_(GetPersistentId());
         }
     } else {
         dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
-    }  
-}
-
-void SceneSession::UpdateKeyboardAvoidArea(bool visible)
-{
-    if (specificCallback_ != nullptr) {
-        if (GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT &&
-            specificCallback_->onUpdateKeyboardVisible_ != nullptr) {
-            specificCallback_->onUpdateKeyboardVisible_(GetSessionProperty()->GetDisplayId(), visible);
-        }
-        if (specificCallback_->onUpdateAvoidAreaByType_ != nullptr) {
-            specificCallback_->onUpdateAvoidAreaByType_(GetPersistentId(), AvoidAreaType::TYPE_KEYBOARD);
-        }
     }
 }
 
@@ -5731,7 +5730,7 @@ bool SceneSession::UpdateVisibilityInner(bool visibility)
         visibilityChangedDetectFunc_(GetCallingPid(), isVisible_, visibility);
     }
     isVisible_ = visibility;
-    UpdateKeyboardAvoidArea(isVisible_);
+    UpdateAvoidAreaForKeyboard(isVisible_);
     if (updatePrivateStateAndNotifyFunc_ != nullptr) {
         updatePrivateStateAndNotifyFunc_(GetPersistentId());
     }

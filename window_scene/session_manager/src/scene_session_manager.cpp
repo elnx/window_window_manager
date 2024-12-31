@@ -8973,9 +8973,8 @@ void SceneSessionManager::UpdateNormalSessionAvoidArea(
         needUpdate = false;
         return;
     }
-    if (!IsSessionVisibleForeground(sceneSession)) {
-        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isVisible %{public}u sessionState %{public}u",
-            persistentId, sceneSession->IsVisible(), sceneSession->GetSessionState());
+    if (!sceneSession->IsVisible()) {
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isVisible %{public}u", persistentId, sceneSession->IsVisible());
         needUpdate = false;
         return;
     }
@@ -9060,7 +9059,7 @@ void SceneSessionManager::UpdateAvoidAreaByType(int32_t persistentId, AvoidAreaT
     const char* const where = __func__;
     auto task = [this, persistentId, type, where] {
         auto sceneSession = GetSceneSession(persistentId);
-        if (sceneSession == nullptr || !IsSessionVisibleForeground(sceneSession)) {
+        if (sceneSession == nullptr || !sceneSession->IsVisible()) {
             TLOGND(WmsLogTag::WMS_IMMS, "%{public}s win %{public}d is nullptr or invisible", where, persistentId);
             return;
         }
