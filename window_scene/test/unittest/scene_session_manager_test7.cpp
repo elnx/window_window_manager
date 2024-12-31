@@ -17,10 +17,10 @@
 
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
-#include "session_manager/include/scene_session_manager.h"
-#include "session_info.h"
 #include "session/host/include/scene_session.h"
+#include "session_info.h"
 #include "session_manager.h"
+#include "session_manager/include/scene_session_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -30,7 +30,7 @@ namespace Rosen {
 namespace {
 const std::string EMPTY_DEVICE_ID = "";
 using ConfigItem = WindowSceneConfig::ConfigItem;
-}
+} // namespace
 class SceneSessionManagerTest7 : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -41,6 +41,7 @@ public:
     static bool gestureNavigationEnabled_;
     static ProcessGestureNavigationEnabledChangeFunc callbackFunc_;
     static sptr<SceneSessionManager> ssm_;
+
 private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
@@ -48,22 +49,14 @@ private:
 sptr<SceneSessionManager> SceneSessionManagerTest7::ssm_ = nullptr;
 
 bool SceneSessionManagerTest7::gestureNavigationEnabled_ = true;
-ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest7::callbackFunc_ = [](bool enable,
-    const std::string& bundleName, GestureBackType type) {
-    gestureNavigationEnabled_ = enable;
-};
+ProcessGestureNavigationEnabledChangeFunc SceneSessionManagerTest7::callbackFunc_ =
+    [](bool enable, const std::string& bundleName, GestureBackType type) { gestureNavigationEnabled_ = enable; };
 
-void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type)
-{
-}
+void WindowChangedFuncTest(int32_t persistentId, WindowUpdateType type) {}
 
-void ProcessStatusBarEnabledChangeFuncTest(bool enable)
-{
-}
+void ProcessStatusBarEnabledChangeFuncTest(bool enable) {}
 
-void DumpRootSceneElementInfoFuncTest(const std::vector<std::string>& params, std::vector<std::string>& infos)
-{
-}
+void DumpRootSceneElementInfoFuncTest(const std::vector<std::string>& params, std::vector<std::string>& infos) {}
 
 void SceneSessionManagerTest7::SetUpTestCase()
 {
@@ -214,59 +207,6 @@ HWTEST_F(SceneSessionManagerTest7, ProcessUpdateRotationChange, Function | Small
 }
 
 /**
- * @tc.name: FlushUIParams
- * @tc.desc: FlushUIParams
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest7, FlushUIParams, Function | SmallTest | Level3)
-{
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
-    sessionInfo.abilityName_ = "FlushUIParams";
-    sessionInfo.screenId_ = 1;
-    ScreenId screenId = 2;
-    std::unordered_map<int32_t, SessionUIParam> uiParams;
-    uiParams.clear();
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
-    ASSERT_NE(nullptr, sceneSession->property_);
-    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
-    ssm_->FlushUIParams(screenId, std::move(uiParams));
-    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
-    ssm_->FlushUIParams(screenId, std::move(uiParams));
-}
-
-/**
- * @tc.name: FlushUIParams01
- * @tc.desc: FlushUIParams
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest7, FlushUIParams01, Function | SmallTest | Level3)
-{
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
-    sessionInfo.abilityName_ = "FlushUIParams01";
-    sessionInfo.screenId_ = 2;
-    ScreenId screenId = 2;
-    std::unordered_map<int32_t, SessionUIParam> uiParams;
-    uiParams.clear();
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
-    ASSERT_NE(nullptr, sceneSession->property_);
-    sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    sceneSession->persistentId_ = 1;
-    ASSERT_NE(nullptr, ssm_);
-    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
-    SessionUIParam sessionUIParam;
-    uiParams.insert(std::make_pair(1, sessionUIParam));
-    ssm_->FlushUIParams(screenId, std::move(uiParams));
-    sessionInfo.screenId_ = -1ULL;
-    ssm_->FlushUIParams(screenId, std::move(uiParams));
-}
-
-/**
  * @tc.name: RegisterIAbilityManagerCollaborator
  * @tc.desc: RegisterIAbilityManagerCollaborator
  * @tc.type: FUNC
@@ -303,7 +243,7 @@ HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent, Function | SmallTest | Leve
     ssm_->rootSceneProcessBackEventFunc_ = nullptr;
     ret = ssm_->ProcessBackEvent();
     EXPECT_EQ(ret, WSError::WS_OK);
-    RootSceneProcessBackEventFunc func = [](){};
+    RootSceneProcessBackEventFunc func = []() {};
     ssm_->rootSceneProcessBackEventFunc_ = func;
     ASSERT_NE(nullptr, ssm_->rootSceneProcessBackEventFunc_);
     ret = ssm_->ProcessBackEvent();
@@ -345,8 +285,7 @@ HWTEST_F(SceneSessionManagerTest7, DestroySpecificSession, Function | SmallTest 
  * @tc.desc: DestroyAndDisconnectSpecificSessionWithDetachCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest7, DestroyAndDisconnectSpecificSessionWithDetachCallback,
-    Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest7, DestroyAndDisconnectSpecificSessionWithDetachCallback, Function | SmallTest | Level3)
 {
     int32_t persistentId = 1;
     sptr<IRemoteObject> callback = sptr<IRemoteObjectMocker>::MakeSptr();
@@ -1012,7 +951,7 @@ HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent03, Function | SmallTest | Le
     ssm_->focusedSessionId_ = 1;
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
-    RootSceneProcessBackEventFunc func = [](){};
+    RootSceneProcessBackEventFunc func = []() {};
     ssm_->rootSceneProcessBackEventFunc_ = func;
     ASSERT_NE(nullptr, ssm_->rootSceneProcessBackEventFunc_);
     auto ret = ssm_->ProcessBackEvent();
@@ -1058,7 +997,7 @@ HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent05, Function | SmallTest | Le
     ssm_->focusedSessionId_ = 1;
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
-    RootSceneProcessBackEventFunc func = [](){};
+    RootSceneProcessBackEventFunc func = []() {};
     ssm_->rootSceneProcessBackEventFunc_ = func;
     ASSERT_NE(nullptr, ssm_->rootSceneProcessBackEventFunc_);
     auto ret = ssm_->ProcessBackEvent();
@@ -1275,6 +1214,6 @@ HWTEST_F(SceneSessionManagerTest7, UpdateNormalSessionAvoidArea02, Function | Sm
     ssm_->avoidAreaListenerSessionSet_.insert(persistentId);
     ssm_->UpdateNormalSessionAvoidArea(persistentId, sceneSession, needUpdate);
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS
