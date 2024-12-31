@@ -13,11 +13,11 @@
  * limitations under the License.
  */
 
+#include "oh_window_event_filter.h"
 #include "cstdint"
 #include "functional"
-#include "oh_window_comm.h"
-#include "oh_window_event_filter.h"
 #include "key_event.h"
+#include "oh_window_comm.h"
 #include "pointer_event.h"
 #include "window.h"
 #include "window_manager_hilog.h"

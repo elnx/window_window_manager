@@ -14,10 +14,10 @@
  */
 
 #include "window_display_change_adapter.h"
-#include "window_manager_hilog.h"
-#include "singleton_container.h"
 #include "display_info.h"
 #include "scene_board_judgement.h"
+#include "singleton_container.h"
+#include "window_manager_hilog.h"
 #include "ws_common.h"
 
 namespace OHOS {

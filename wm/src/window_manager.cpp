@@ -23,9 +23,9 @@
 
 #include "marshalling_helper.h"
 #include "window_adapter.h"
+#include "window_display_change_adapter.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
-#include "window_display_change_adapter.h"
 #include "wm_common.h"
 
 namespace OHOS {

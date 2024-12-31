@@ -16,17 +16,17 @@
 #include "window_adapter.h"
 #include <iservice_registry.h>
 #include <key_event.h>
-#include <system_ability_definition.h>
 #include <rs_window_animation_target.h>
-#include "window_manager.h"
-#include "window_manager_proxy.h"
-#include "window_manager_hilog.h"
-#include "wm_common.h"
+#include <system_ability_definition.h>
+#include <unistd.h>
+#include "focus_change_info.h"
 #include "scene_board_judgement.h"
 #include "session_manager.h"
-#include "focus_change_info.h"
-#include <unistd.h>
+#include "window_manager.h"
+#include "window_manager_hilog.h"
+#include "window_manager_proxy.h"
 #include "window_session_impl.h"
+#include "wm_common.h"
 
 namespace OHOS {
 namespace Rosen {

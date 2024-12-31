@@ -20,8 +20,8 @@
 #include <common/rs_common_def.h>
 #include <filesystem>
 #include <fstream>
-#include <ipc_skeleton.h>
 #include <hisysevent.h>
+#include <ipc_skeleton.h>
 #include <parameters.h>
 #ifdef IMF_ENABLE
 #include <input_method_controller.h>
@@ -34,19 +34,18 @@
 #include "display_info.h"
 #include "display_manager.h"
 #include "hitrace_meter.h"
-#include "session_permission.h"
 #include "key_event.h"
-#include "session/container/include/window_event_channel.h"
-#include "session_manager/include/session_manager.h"
-#include "vsync_station.h"
-#include "window_adapter.h"
-#include "window_manager_hilog.h"
-#include "window_helper.h"
-#include "color_parser.h"
-#include "singleton_container.h"
+#include "parameters.h"
 #include "perform_reporter.h"
 #include "picture_in_picture_manager.h"
-#include "parameters.h"
+#include "session/container/include/window_event_channel.h"
+#include "session_manager/include/session_manager.h"
+#include "session_permission.h"
+#include "singleton_container.h"
+#include "vsync_station.h"
+#include "window_adapter.h"
+#include "window_helper.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS::Accessibility {
 class AccessibilityEventInfo;

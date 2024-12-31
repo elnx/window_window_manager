@@ -18,12 +18,12 @@
 #include "root_scene.h"
 #include "scene_board_judgement.h"
 #include "session/host/include/zidl/session_interface.h"
+#include "window_extension_session_impl.h"
 #include "window_helper.h"
 #include "window_impl.h"
-#include "window_session_impl.h"
-#include "window_scene_session_impl.h"
-#include "window_extension_session_impl.h"
 #include "window_manager_hilog.h"
+#include "window_scene_session_impl.h"
+#include "window_session_impl.h"
 #include "wm_common.h"
 
 namespace OHOS {

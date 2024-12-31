@@ -14,40 +14,38 @@
  */
 
 #include "window_scene_session_impl.h"
-
+#include <ability_manager_client.h>
+#include <application_context.h>
 #include <chrono>
 #include <limits>
-#include <ability_manager_client.h>
 #include <parameters.h>
+#include <transaction/rs_interfaces.h>
 #include <transaction/rs_transaction.h>
-
-#include <application_context.h>
 #include "color_parser.h"
 #include "common/include/fold_screen_state_internel.h"
-#include "singleton_container.h"
 #include "display_manager.h"
 #include "display_manager_adapter.h"
 #include "dm_common.h"
 #include "input_transfer_station.h"
+#include "pattern_detach_callback.h"
 #include "perform_reporter.h"
-#include "session_helper.h"
-#include "session_permission.h"
+#include "picture_in_picture_manager.h"
 #include "session/container/include/window_event_channel.h"
+#include "session_helper.h"
 #include "session_manager/include/session_manager.h"
+#include "session_manager_agent_controller.h"
+#include "session_permission.h"
+#include "singleton_container.h"
+#include "surface_capture_future.h"
+#include "sys_cap_util.h"
 #include "window_adapter.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
 #include "window_prepare_terminate.h"
+#include "window_session_impl.h"
 #include "wm_common.h"
 #include "wm_common_inner.h"
 #include "wm_math.h"
-#include "session_manager_agent_controller.h"
-#include <transaction/rs_interfaces.h>
-#include "surface_capture_future.h"
-#include "pattern_detach_callback.h"
-#include "picture_in_picture_manager.h"
-#include "window_session_impl.h"
-#include "sys_cap_util.h"
 
 namespace OHOS {
 namespace Rosen {
