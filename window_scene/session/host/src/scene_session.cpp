@@ -1875,6 +1875,7 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     }
     for (auto& inputMethod : inputMethodVector) {
         if (inputMethod->specificCallback_ != nullptr &&
+            inputMethod->specificCallback_->onGetKeyboardVisible_ != nullptr &&
             !inputMethod->specificCallback_->onGetKeyboardVisible_(GetSessionProperty()->GetDisplayId())) {
             continue;
         }
