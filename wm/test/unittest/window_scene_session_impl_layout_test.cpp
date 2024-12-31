@@ -594,7 +594,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo01, Function | MediumTest
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     if (window->windowSystemConfig_.windowUIType_ == WindowUIType::PHONE_WINDOW) {
         GTEST_LOG_(INFO) << "windowUIType = WindowUIType::PHONE_WINDOW";
-        window->property_->SetPersistentId(10001);
+        window->property_->SetPersistentId(11111);
         Rect rect;
         WMError ret;
         ret = window->Create(abilityContext_, nullptr);
@@ -603,12 +603,12 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo01, Function | MediumTest
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
-        ret = window->MoveTo(-500, -500);
+        ret = window->MoveTo(-300, -300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rect = window->property_->GetWindowRect();
-        EXPECT_EQ(-500, rect.posX_);
-        EXPECT_EQ(-500, rect.posY_);
+        EXPECT_EQ(-300, rect.posX_);
+        EXPECT_EQ(-300, rect.posY_);
 
         ret = window->MoveTo(0, 0);
         usleep(WAIT_SERVERAL_FRAMES);
@@ -617,19 +617,19 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo01, Function | MediumTest
         EXPECT_EQ(0, rect.posX_);
         EXPECT_EQ(0, rect.posY_);
 
-        ret = window->MoveTo(500, 500);
+        ret = window->MoveTo(300, 300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rect = window->property_->GetWindowRect();
-        EXPECT_EQ(500, rect.posX_);
-        EXPECT_EQ(500, rect.posY_);
+        EXPECT_EQ(300, rect.posX_);
+        EXPECT_EQ(300, rect.posY_);
 
-        ret = window->MoveTo(20000, 20000);
+        ret = window->MoveTo(15000, 15000);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rect = window->property_->GetWindowRect();
-        EXPECT_EQ(20000, rect.posX_);
-        EXPECT_EQ(20000, rect.posY_);
+        EXPECT_EQ(15000, rect.posX_);
+        EXPECT_EQ(15000, rect.posY_);
     } else {
         GTEST_LOG_(INFO) << "windowUIType != WindowUIType::PHONE_WINDOW";
         ASSERT_NE(window->windowSystemConfig_.windowUIType_, WindowUIType::PHONE_WINDOW);
@@ -664,10 +664,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo02, Function | MediumTest
         EXPECT_EQ(WMError::WM_OK, ret);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
-        window->property_->SetPersistentId(10002);
+        window->property_->SetPersistentId(22222);
 
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(-500, -500);
+        ret = window->MoveTo(-300, -300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rectNow = window->property_->GetWindowRect();
@@ -683,7 +683,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo02, Function | MediumTest
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
 
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(500, 500);
+        ret = window->MoveTo(300, 300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rectNow = window->property_->GetWindowRect();
@@ -710,7 +710,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     if (window->windowSystemConfig_.windowUIType_ == WindowUIType::PHONE_WINDOW) {
         GTEST_LOG_(INFO) << "windowUIType = WindowUIType::PHONE_WINDOW";
-        window->property_->SetPersistentId(10003);
+        window->property_->SetPersistentId(33333);
         SessionInfo sessionInfo = { "bundleName_moveWindowTo03",
                                     "moduleName_moveWindowTo03",
                                     "abilityName_moveWindowTo03" };
@@ -722,7 +722,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(-500, -500);
+        ret = window->MoveTo(-300, -300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rectNow = window->property_->GetWindowRect();
@@ -736,14 +736,14 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo03, Function | MediumTest
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(500, 500);
+        ret = window->MoveTo(300, 300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(20000, 20000);
+        ret = window->MoveTo(15000, 15000);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
     } else {
@@ -767,7 +767,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     if (window->windowSystemConfig_.windowUIType_ == WindowUIType::PHONE_WINDOW) {
         GTEST_LOG_(INFO) << "windowUIType = WindowUIType::PHONE_WINDOW";
-        window->property_->SetPersistentId(10004);
+        window->property_->SetPersistentId(44444);
         SessionInfo sessionInfo = { "bundleName_moveWindowTo04",
                                     "moduleName_moveWindowTo04",
                                     "abilityName_moveWindowTo04" };
@@ -779,7 +779,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(-500, -500);
+        ret = window->MoveTo(-300, -300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rectNow = window->property_->GetWindowRect();
@@ -793,14 +793,14 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveWindowTo04, Function | MediumTest
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(500, 500);
+        ret = window->MoveTo(300, 300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
         rectNow = window->property_->GetWindowRect();
         EXPECT_EQ(rectOld.posX_, rectNow.posX_);
         EXPECT_EQ(rectOld.posY_, rectNow.posY_);
         rectOld = window->property_->GetWindowRect();
-        ret = window->MoveTo(20000, 20000);
+        ret = window->MoveTo(15000, 15000);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
     } else {
@@ -836,21 +836,21 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize01, Function | MediumTest | Lev
         ret = window->GetWindowLimits(windowLimits);
         EXPECT_EQ(WMError::WM_OK, ret);
 
-        ret = window->Resize(-500, -500);
+        ret = window->Resize(-300, -300);
         EXPECT_EQ(WMError::WM_OK, ret);
         usleep(WAIT_SERVERAL_FRAMES);
         rect = window->property_->GetWindowRect();
         EXPECT_EQ(windowLimits.maxWidth_, rect.width_);
         EXPECT_EQ(windowLimits.maxHeight_, rect.height_);
 
-        ret = window->Resize(500, 500);
+        ret = window->Resize(300, 300);
         EXPECT_EQ(WMError::WM_OK, ret);
         usleep(WAIT_SERVERAL_FRAMES);
         rect = window->property_->GetWindowRect();
-        EXPECT_EQ(500, rect.width_);
-        EXPECT_EQ(500, rect.height_);
+        EXPECT_EQ(300, rect.width_);
+        EXPECT_EQ(300, rect.height_);
 
-        ret = window->Resize(20000, 20000);
+        ret = window->Resize(15000, 15000);
         EXPECT_EQ(WMError::WM_OK, ret);
         usleep(WAIT_SERVERAL_FRAMES);
         rect = window->property_->GetWindowRect();
@@ -890,10 +890,10 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize02, Function | MediumTest | Lev
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
-        ret = window->Resize(500, 500);
+        ret = window->Resize(300, 300);
         EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
 
-        ret = window->Resize(20000, 20000);
+        ret = window->Resize(15000, 15000);
         EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
 
         ret = window->Resize(0, 0);
@@ -925,14 +925,14 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize03, Function | MediumTest | Lev
         WMError ret;
         ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
-        window->property_->SetPersistentId(100010);
+        window->property_->SetPersistentId(10010);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
-        ret = window->Resize(500, 500);
+        ret = window->Resize(300, 300);
         EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
 
-        ret = window->Resize(20000, 20000);
+        ret = window->Resize(15000, 15000);
         EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
 
         ret = window->Resize(0, 0);
@@ -964,14 +964,14 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize04, Function | MediumTest | Lev
         WMError ret;
         ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
-        window->property_->SetPersistentId(100011);
+        window->property_->SetPersistentId(10011);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
-        ret = window->Resize(500, 500);
+        ret = window->Resize(300, 300);
         EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
 
-        ret = window->Resize(20000, 20000);
+        ret = window->Resize(15000, 15000);
         EXPECT_EQ(WMError::WM_ERROR_INVALID_OPERATION, ret);
 
         ret = window->Resize(0, 0);
@@ -1048,7 +1048,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize06, Function | MediumTest | Lev
         WMError ret;
         ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
-        window->property_->SetPersistentId(100013);
+        window->property_->SetPersistentId(10013);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
@@ -1087,7 +1087,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize07, Function | MediumTest | Lev
         WMError ret;
         ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
-        window->property_->SetPersistentId(100014);
+        window->property_->SetPersistentId(10014);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
@@ -1126,7 +1126,7 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, resize08, Function | MediumTest | Lev
         WMError ret;
         ret = window->Create(abilityContext_, sceneSession);
         EXPECT_EQ(WMError::WM_OK, ret);
-        window->property_->SetPersistentId(100015);
+        window->property_->SetPersistentId(10015);
         ret = window->Show();
         EXPECT_EQ(WMError::WM_OK, ret);
 
@@ -1249,13 +1249,13 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, moveToDataRoute, Function | MediumTes
         windowSceneSessionImpl->hostSession_ = session;
         windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
 
-        WMError ret = windowSceneSessionImpl->MoveTo(500, 500);
+        WMError ret = windowSceneSessionImpl->MoveTo(300, 300);
         usleep(WAIT_SERVERAL_FRAMES);
         EXPECT_EQ(WMError::WM_OK, ret);
 
         Rect rect = windowSceneSessionImpl->property_->GetRequestRect();
-        EXPECT_EQ(500, rect.posX_);
-        EXPECT_EQ(500, rect.posY_);
+        EXPECT_EQ(300, rect.posX_);
+        EXPECT_EQ(300, rect.posY_);
     } else {
         GTEST_LOG_(INFO) << "windowUIType != WindowUIType::PHONE_WINDOW";
         ASSERT_NE(windowSceneSessionImpl->windowSystemConfig_.windowUIType_, WindowUIType::PHONE_WINDOW);
@@ -1289,12 +1289,12 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeDataRoute, Function | MediumTes
         windowSceneSessionImpl->hostSession_ = session;
         windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
 
-        WMError ret = windowSceneSessionImpl->Resize(500, 500);
+        WMError ret = windowSceneSessionImpl->Resize(300, 300);
         EXPECT_EQ(WMError::WM_OK, ret);
 
         Rect rect = windowSceneSessionImpl->property_->GetRequestRect();
-        EXPECT_EQ(500, rect.width_);
-        EXPECT_EQ(500, rect.height_);
+        EXPECT_EQ(300, rect.width_);
+        EXPECT_EQ(300, rect.height_);
 
         WSRect wsRect = { rect.posX_, rect.posY_, rect.width_, rect.height_ };
         WSError ret2 = session->UpdateSessionRect(wsRect, SizeChangeReason::RESIZE, false);
@@ -1302,8 +1302,8 @@ HWTEST_F(WindowSceneSessionImplLayoutTest, ResizeDataRoute, Function | MediumTes
 
         usleep(WAIT_SERVERAL_FRAMES);
         Rect rect2 = session->property_->GetRequestRect();
-        EXPECT_EQ(500, rect2.width_);
-        EXPECT_EQ(500, rect2.height_);
+        EXPECT_EQ(300, rect2.width_);
+        EXPECT_EQ(300, rect2.height_);
     } else {
         GTEST_LOG_(INFO) << "windowUIType != WindowUIType::PHONE_WINDOW";
         ASSERT_NE(windowSceneSessionImpl->windowSystemConfig_.windowUIType_, WindowUIType::PHONE_WINDOW);
