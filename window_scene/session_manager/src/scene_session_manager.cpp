@@ -10557,7 +10557,7 @@ void SceneSessionManager::FilterForGetAllWindowLayoutInfo(DisplayId displayId, b
         }
     }
     std::sort(filtedSessions.begin(), filtedSessions.end(),
-        [](const sptr<SceneSession>& ls, const sptr<SceneSession>& rs) { return lhs->GetZOrder() > rhs->GetZOrder(); });
+        [](const sptr<SceneSession>& ls, const sptr<SceneSession>& rs) { return ls->GetZOrder() > rs->GetZOrder(); });
 }
 
 int32_t SceneSessionManager::GetLowerScreenPosY() const
