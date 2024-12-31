@@ -967,10 +967,10 @@ WSError SceneSession::SetGlobalMaximizeMode(MaximizeMode mode)
     auto task = [weakThis = wptr(this), mode, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_PC, "%{public}s [WMSCom] session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
+        TLOGND(WmsLogTag::WMS_PC, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
         session->maximizeMode_ = mode;
         ScenePersistentStorage::Insert("maximize_state", static_cast<int32_t>(session->maximizeMode_),
             ScenePersistentStorageType::MAXIMIZE_STATE);
@@ -985,11 +985,11 @@ WSError SceneSession::GetGlobalMaximizeMode(MaximizeMode& mode)
     auto task = [weakThis = wptr(this), &mode, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_PC, "%{public}s [WMSCom] session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         mode = maximizeMode_;
-        TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
+        TLOGND(WmsLogTag::WMS_PC, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
         return WSError::WS_OK;
     };
     return PostSyncTask(task, "GetGlobalMaximizeMode");
@@ -1632,7 +1632,7 @@ WSError SceneSession::RaiseToAppTop()
     auto task = [weakThis = wptr(this), where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE("%{public}s session is null", where);
+            TLOGNE(WmsLogTag::WMS_HIERARCHY, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         if (session->onRaiseToTop_) {
@@ -2211,7 +2211,7 @@ WSError SceneSession::GetAllAvoidAreas(std::map<AvoidAreaType, AvoidArea>& avoid
     auto task = [weakThis = wptr(this), &avoidAreas, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGE(WmsLogTag::WMS_IMMS, "%{public}s session is null", where);
+            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s session is null", where);
             return WSError::WS_ERROR_NULLPTR;
         }
 
