@@ -306,6 +306,7 @@ public:
     bool GetSnapshotArea(Media::Rect &rect, DmErrorCode* errorCode, ScreenId &screenId);
     int32_t GetCameraStatus();
     int32_t GetCameraPosition();
+    int32_t GetCurrentInUseScreenNumber();
 
     VirtualScreenFlag GetVirtualScreenFlag(ScreenId screenId) override;
     DMError SetVirtualScreenFlag(ScreenId screenId, VirtualScreenFlag screenFlag) override;
@@ -588,7 +589,10 @@ private:
     void UpdateDisplayState(std::vector<ScreenId> screenIds, DisplayState state);
     void SetExtendPixelRatio(const float& dpi);
     void CallRsSetScreenPowerStatusSyncForExtend(const std::vector<ScreenId>& screenIds, ScreenPowerStatus status);
+    void ReportHandleScreenDisConnectEvent(ScreenCombination screenCombination);
+    void ReportHandleScreenConnectEvent(MultiScreenMode multiScreenMode);
     DisplayState lastDisplayState_ { DisplayState::UNKNOWN };
+    int32_t connectNumber_ = 0;
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {

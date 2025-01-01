@@ -693,8 +693,10 @@ void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenE
         screenSession->SetFoldScreen(true);
     }
     if (screenEvent == ScreenEvent::CONNECTED) {
+        connectNumber_ ++;
         HandleScreenConnectEvent(screenSession, screenId, screenEvent);
     } else if (screenEvent == ScreenEvent::DISCONNECTED) {
+        connectNumber_ --;
         HandleScreenDisconnectEvent(screenSession, screenId, screenEvent);
     } else {
         TLOGE(WmsLogTag::DMS, "screenEvent error!");
@@ -906,12 +908,71 @@ void ScreenSessionManager::SetMultiScreenDefaultRelativePosition()
     }
 }
 
+void ScreenSessionManager::ReportHandleScreenDisConnectEvent(ScreenCombination screenCombination)
+{
+    int32_t ret;
+    if (screenCombination == ScreenCombination::SCREEN_EXTEND) {
+        ret = HiSysEventWrite(
+            OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
+            "EXTEND_DISPLAY_PLUG_IN_AND_OUT",
+            OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+            "PLUG_IN_AND_OUT", static_cast<int32_t>(ScreenEvent::DISCONNECTED),
+            "DISPLAY_CONNECT_NUM", connectNumber_,
+            "DISPLAY_INUSED_NUM", GetCurrentInUseScreenNumber(),
+            "EXTENSION_DISPLAY_MODE_STATUS", static_cast<int32_t>(MultiScreenMode::SCREEN_EXTEND),
+            "MAIN_DISPLAY_ID", GetInternalScreenId());
+    } else {
+        ret = HiSysEventWrite(
+            OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
+            "EXTEND_DISPLAY_PLUG_IN_AND_OUT",
+            OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+            "PLUG_IN_AND_OUT", static_cast<int32_t>(ScreenEvent::DISCONNECTED),
+            "DISPLAY_CONNECT_NUM", connectNumber_,
+            "DISPLAY_INUSED_NUM", GetCurrentInUseScreenNumber(),
+            "EXTENSION_DISPLAY_MODE_STATUS", static_cast<int32_t>(MultiScreenMode::SCREEN_MIRROR),
+            "MAIN_DISPLAY_ID", GetInternalScreenId());
+    }
+    if (ret != 0) {
+        TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
+    }
+}
+
+void ScreenSessionManager::ReportHandleScreenConnectEvent(MultiScreenMode multiScreenMode)
+{
+    int32_t ret;
+    if (multiScreenMode == MultiScreenMode::SCREEN_EXTEND) {
+        ret = HiSysEventWrite(
+            OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
+            "EXTEND_DISPLAY_PLUG_IN_AND_OUT",
+            OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+            "PLUG_IN_AND_OUT", static_cast<int32_t>(ScreenEvent::CONNECTED),
+            "DISPLAY_CONNECT_NUM", connectNumber_,
+            "DISPLAY_INUSED_NUM", GetCurrentInUseScreenNumber(),
+            "EXTENSION_DISPLAY_MODE_STATUS", static_cast<int32_t>(MultiScreenMode::SCREEN_EXTEND),
+            "MAIN_DISPLAY_ID", GetInternalScreenId());
+    } else {
+        ret = HiSysEventWrite(
+            OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
+            "EXTEND_DISPLAY_PLUG_IN_AND_OUT",
+            OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
+            "PLUG_IN_AND_OUT", static_cast<int32_t>(ScreenEvent::CONNECTED),
+            "DISPLAY_CONNECT_NUM", connectNumber_,
+            "DISPLAY_INUSED_NUM", GetCurrentInUseScreenNumber(),
+            "EXTENSION_DISPLAY_MODE_STATUS", static_cast<int32_t>(MultiScreenMode::SCREEN_MIRROR),
+            "MAIN_DISPLAY_ID", GetInternalScreenId());
+    }
+    if (ret != 0) {
+        TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
+    }
+}
+
 void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> screenSession)
 {
     bool isRestored = IsScreenRestored(screenSession);
     if (!isRestored) {
         TLOGE(WmsLogTag::DMS, "no restored screen found");
         SetMultiScreenDefaultRelativePosition();
+        ReportHandleScreenConnectEvent(MultiScreenMode::SCREEN_EXTEND);
         return;
     }
     MultiScreenMode multiScreenMode;
@@ -936,6 +997,26 @@ void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> sc
     TLOGW(WmsLogTag::DMS, "read param success");
     SetMultiScreenMode(mainScreenOption.screenId_, secondaryScreenOption.screenId_, multiScreenMode);
     SetMultiScreenRelativePosition(mainScreenOption, secondaryScreenOption);
+    ReportHandleScreenConnectEvent(multiScreenMode);
+}
+
+int32_t ScreenSessionManager::GetCurrentInUseScreenNumber()
+{
+    int32_t inUseScreenNumber_ = 0;
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+    for (auto sessionIt : screenSessionMap_) {
+        auto screenSession = sessionIt.second;
+        if (screenSession == nullptr) {
+            TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
+            continue;
+        }
+        if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
+            screenSession->GetIsCurrentInUse()) {
+            TLOGI(WmsLogTag::DMS, "found screenId = %{public}" PRIu64, sessionIt.first);
+            inUseScreenNumber_++;
+        }
+    }
+    return inUseScreenNumber_;
 }
 
 void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSession,
@@ -979,8 +1060,8 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
         NotifyCastWhenScreenConnectChange(false);
         FreeDisplayMirrorNodeInner(screenSession);
     }
+    ScreenCombination screenCombination = screenSession->GetScreenCombination();
     if (g_isPcDevice) {
-        ScreenCombination screenCombination = screenSession->GetScreenCombination();
         if (screenCombination == ScreenCombination::SCREEN_MAIN ||
             screenCombination == ScreenCombination::SCREEN_EXTEND) {
             TLOGW(WmsLogTag::DMS, "need to change screen");
@@ -1008,6 +1089,7 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
         screenSessionMap_.erase(screenId);
     }
     if (g_isPcDevice) {
+        ReportHandleScreenDisConnectEvent(screenCombination);
         SetMultiScreenFrameControl();
     }
     if (!(screenId == SCREEN_ID_MAIN && isCoordinationFlag_ == true)) {
