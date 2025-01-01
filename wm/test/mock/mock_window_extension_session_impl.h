@@ -18,11 +18,13 @@
 
 #include "mock_data_handler.h"
 #include "window_extension_session_impl.h"
+#include "mock_data_handler.h"
 
 namespace OHOS {
 namespace Rosen {
 class MockWindowExtensionSessionImpl : public WindowExtensionSessionImpl {
 public:
+    std::shared_ptr<IDataHandler> mockHandler_;
     MockWindowExtensionSessionImpl(const sptr<WindowOption>& option) : WindowExtensionSessionImpl(option) {}
     ~MockWindowExtensionSessionImpl() {}
 
