@@ -823,8 +823,7 @@ bool ScreenSessionManager::GetIsCurrentInUseById(ScreenId screenId)
     return true;
 }
 
-bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
-    MultiScreenPositionOptions& mainScreenOption, MultiScreenPositionOptions& secondaryScreenOption)
+bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenInfo &info)
 {
     std::map<ScreenId, uint32_t> screenMode;
     bool getMode = ScreenSettingHelper::GetSettingScreenModeMap(screenMode);
@@ -850,13 +849,13 @@ bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
                 TLOGE(WmsLogTag::DMS, "relativePosition not found, screenId: %{public}" PRIu64 "", screenId);
                 continue;
             }
-            mainScreenOption = {screenId, relativePosition[screenId].first, relativePosition[screenId].second};
+            info.mainScreenOption = {screenId, relativePosition[screenId].first, relativePosition[screenId].second};
             getMain = true;
         } else {
             if (mode == SCREEN_MIRROR_IN_DATA) {
-                multiScreenMode = MultiScreenMode::SCREEN_MIRROR;
+                info.multiScreenMode = MultiScreenMode::SCREEN_MIRROR;
             } else if (mode == SCREEN_EXTEND_IN_DATA) {
-                multiScreenMode = MultiScreenMode::SCREEN_EXTEND;
+                info.multiScreenMode = MultiScreenMode::SCREEN_EXTEND;
             } else {
                 TLOGE(WmsLogTag::DMS, "screen mode error!");
                 continue;
@@ -865,7 +864,7 @@ bool ScreenSessionManager::GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
                 TLOGE(WmsLogTag::DMS, "relativePosition not found, screenId: %{public}" PRIu64 "", screenId);
                 continue;
             }
-            secondaryScreenOption = {screenId, relativePosition[screenId].first, relativePosition[screenId].second};
+            info.secondaryScreenOption = {screenId, relativePosition[screenId].first, relativePosition[screenId].second};
             getSecondary = true;
         }
     }
@@ -906,36 +905,30 @@ void ScreenSessionManager::SetMultiScreenDefaultRelativePosition()
     }
 }
 
-void ScreenSessionManager::RecoverMultiScreenInfoFromData(sptr<ScreenSession> screenSession)
+bool ScreenSessionManager::CheckMultiScreenInfo(MultiScreenInfo &info, sptr<ScreenSession> screenSession)
 {
     bool isRestored = IsScreenRestored(screenSession);
     if (!isRestored) {
         TLOGE(WmsLogTag::DMS, "no restored screen found");
         SetMultiScreenDefaultRelativePosition();
-        return;
+        return false;
     }
-    MultiScreenMode multiScreenMode;
-    MultiScreenPositionOptions mainScreenOption;
-    MultiScreenPositionOptions secondaryScreenOption;
-    mainScreenOption.screenId_ = SCREEN_ID_INVALID;
-    secondaryScreenOption.screenId_ = SCREEN_ID_INVALID;
-    bool getInfo = GetMultiScreenInfo(multiScreenMode, mainScreenOption, secondaryScreenOption);
+    bool getInfo = GetMultiScreenInfo(info);
     if (!getInfo) {
         TLOGE(WmsLogTag::DMS, "get option failed");
-        return;
+        return false;
     }
-    if (mainScreenOption.screenId_ == secondaryScreenOption.screenId_) {
+    if (info.mainScreenOption.screenId_ == info.secondaryScreenOption.screenId_) {
         TLOGE(WmsLogTag::DMS, "screenId error");
-        return;
+        return false;
     }
-    if (mainScreenOption.screenId_ != screenSession->GetScreenId() &&
-        secondaryScreenOption.screenId_ != screenSession->GetScreenId()) {
+    if (info.mainScreenOption.screenId_ != screenSession->GetScreenId() &&
+        info.secondaryScreenOption.screenId_ != screenSession->GetScreenId()) {
         TLOGE(WmsLogTag::DMS, "no current screenId");
-        return;
+        return false;
     }
     TLOGW(WmsLogTag::DMS, "read param success");
-    SetMultiScreenMode(mainScreenOption.screenId_, secondaryScreenOption.screenId_, multiScreenMode);
-    SetMultiScreenRelativePosition(mainScreenOption, secondaryScreenOption);
+    return true;
 }
 
 void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSession,
@@ -956,13 +949,16 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
         }
         return;
     }
-    if (clientProxy_ && (!phyMirrorEnable || g_isPcDevice)) {
-        TLOGW(WmsLogTag::DMS, "screen connect and notify to scb.");
-        clientProxy_->OnScreenConnectionChanged(screenId, screenEvent,
-            screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
-    }
-    if (clientProxy_ && g_isPcDevice) {
-        RecoverMultiScreenInfoFromData(screenSession);
+    if (clientProxy_) {
+        if (g_isPcDevice) {
+            RecoverRestoredMultiScreenMode(screenSession);
+        } else {
+            if (!phyMirrorEnable) {
+                TLOGW(WmsLogTag::DMS, "screen connect and notify to scb.");
+                clientProxy_->OnScreenConnectionChanged(screenId, screenEvent,
+                    screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+            }
+        }
     }
     if (phyMirrorEnable) {
         NotifyScreenConnected(screenSession->ConvertToScreenInfo());
@@ -5937,10 +5933,29 @@ void ScreenSessionManager::RecoverMultiScreenMode()
         if (iter.second->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
             !iter.second->GetIsInternal() && iter.second->GetIsCurrentInUse()) {
             TLOGW(WmsLogTag::DMS, "found external screen, screenId: %{public}" PRIu64, iter.first);
-            RecoverMultiScreenInfoFromData(iter.second);
-            break;
+            RecoverRestoredMultiScreenMode(iter.second);
         }
     }
+}
+
+void ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> screenSession) {
+    MultiScreenInfo info;
+    bool restored = CheckMultiScreenInfo(info, screenSession);
+    if (!restored) {
+        TLOGW(WmsLogTag::DMS, "no info, use default mode");
+        clientProxy_->OnScreenConnectionChanged(screenSession->GetScreenId(), ScreenEvent::CONNECTED,
+            screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+        return;
+    }
+    if (info.multiScreenMode == MultiScreenMode::SCREEN_MIRROR) {
+        SetMultiScreenMode(info.mainScreenOption.screenId_, info.secondaryScreenOption.screenId_,
+            info.multiScreenMode);
+        TLOGW(WmsLogTag::DMS, "mirror, return befor OnScreenConnectionChanged");
+        return;
+    }
+    clientProxy_->OnScreenConnectionChanged(screenSession->GetScreenId(), ScreenEvent::CONNECTED,
+        screenSession->GetRSScreenId(), screenSession->GetName(), screenSession->GetIsExtend());
+    SetMultiScreenRelativePosition(info.mainScreenOption, info.secondaryScreenOption);
 }
 
 void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScbPid, bool coldBoot)
@@ -6025,6 +6040,10 @@ void ScreenSessionManager::SetClientInner()
         }
         if (iter.second->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
             TLOGI(WmsLogTag::DMS, "current screen is extend and mirror, return before OnScreenConnectionChanged");
+            continue;
+        }
+        if (g_isPcDevice && iter.second->GetScreenCombination() != ScreenCombination::SCREEN_MAIN) {
+            TLOGI(WmsLogTag::DMS, "PC device, return before OnScreenConnectionChanged");
             continue;
         }
         clientProxy_->OnScreenConnectionChanged(iter.first, ScreenEvent::CONNECTED,
