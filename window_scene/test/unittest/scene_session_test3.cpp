@@ -675,7 +675,7 @@ HWTEST_F(SceneSessionTest3, UpdateVisibilityForKeyboard, Function | SmallTest | 
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     specificCallback_->onUpdateAvoidAreaByType_ = [](int32_t persistentId, AvoidAreaType type) {};
-    specificCallback_->onUpdateKeyboardVisible_ = [](uint64_t displayId, bool visible) {};
+    specificCallback_->onUpdateKeyboardVisible_ = [](DisplayId displayId, bool visible) {};
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->property_ = property;
