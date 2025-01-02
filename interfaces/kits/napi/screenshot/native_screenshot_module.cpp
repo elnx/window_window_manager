@@ -341,7 +341,7 @@ static void AsyncGetScreenCapture(napi_env env, std::unique_ptr<Param> &param)
     CaptureOption captureOption;
     captureOption.displayId_ = param->option.displayId;
     captureOption.isNeedNotify_ = param->option.isNeedNotify;
-    GNAPI_LOG("capture option isNeedNotify=%{public}d ", captureOption.isNeedNotify_,);
+    GNAPI_LOG("capture option isNeedNotify=%{public}d ", captureOption.isNeedNotify_);
     param->image = DisplayManager::GetInstance().GetScreenCapture(captureOption, &param->wret);
     if (param->image == nullptr && param->wret == DmErrorCode::DM_OK) {
         GNAPI_LOG("screen capture failed!");
