@@ -6239,6 +6239,6 @@ void SceneSession::UpdateAllModalUIExtensions(const WSRect& globalRect)
         TLOGNI(WmsLogTag::WMS_UIEXT, "%{public}s: id: %{public}d, globalRect: %{public}s, parentTransX: %{public}d, "
             "parentTransY: %{public}d", where, session->GetPersistentId(), globalRect.ToString().c_str(),
             parentTransX, parentTransY);
-        }, __func__);
+    }, __func__);
 }
 } // namespace OHOS::Rosen
