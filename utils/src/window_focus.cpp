@@ -40,7 +40,7 @@ namespace {
         }                                                               \
     } while (false)                                                     \
 
-WSError WindowFocus::AddWindowFocus(DisplayId displayId) const
+WSError WindowFocus::AddWindowFocus(DisplayId displayId)
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}d", displayId);
 

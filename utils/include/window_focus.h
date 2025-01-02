@@ -61,13 +61,22 @@ class WindowFocus {
 public:
     WindowFocus() = default;
     ~WindowFocus() = default;
+
+    WSError AddWindowFocus(DisplayId displayId);
+    int32_t GetFocusedSessionId(DisplayId displayId) const;
     WindowFocusState GetWindowFocusState(DisplayId displayId = DEFAULT_DISPLAY_ID) const;
+    WindowFocusState GetWindowFocusStateInner(DisplayId displayId);
+    std::vector<std::pair<DisplayId, int32_t>> GetAllFocusedSessionList() const;
+    WSError UpdateFocusedSessionId(DisplayId displayId, int32_t persistentId);
+    WSError UpdateFocusedAppSessionId(DisplayId displayId, int32_t persistentId);
     
 private:
     static std::shared_mutex windowFocusMutex_;
     unordered_map<DisplayId, WindowFocusState> windowFocusMap_ {
         std::make_pair(DEFAULT_DISPLAY_ID, WindowFocusState{})
     };
+
+    // todo: 存储扩展屏 display 关系？？？
 };
 }
 }
