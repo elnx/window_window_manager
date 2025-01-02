@@ -7049,7 +7049,7 @@ napi_value JsWindow::OnRequestFocus(napi_env env, napi_callback_info info)
     SetRequestFocusTask(execute, complete, weakToken, isFocused);
     // only return promise<void>
     napi_value result = nullptr;
-    NapiAsyncTask::Schedule("JsWindow::OnRequestFocus",
+    NapiAsyncTask::ScheduleHighQos("JsWindow::OnRequestFocus",
         env, CreateAsyncTaskWithLastParam(env, nullptr, std::move(execute), std::move(complete), &result));
     return result;
 }
