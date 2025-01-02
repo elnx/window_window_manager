@@ -102,7 +102,7 @@ WSError KeyboardSession::Hide()
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Set session active state failed, ret: %{public}d", ret);
             return ret;
         }
-        session->SceneSession::UpdateAvoidAreaForKeyboard(false);
+        session->SceneSession::UpdateVisibilityForKeyboard(false);
         ret = session->SceneSession::Background();
         WSRect rect = {0, 0, 0, 0};
         session->NotifyKeyboardPanelInfoChange(rect, false);

@@ -1902,7 +1902,7 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     return;
 }
 
-void SceneSession::UpdateAvoidAreaForKeyboard(bool visible)
+void SceneSession::UpdateVisibilityForKeyboard(bool visible)
 {
     if (specificCallback_ == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "specificCallback is nullptr.");
@@ -5731,7 +5731,7 @@ bool SceneSession::UpdateVisibilityInner(bool visibility)
         visibilityChangedDetectFunc_(GetCallingPid(), isVisible_, visibility);
     }
     isVisible_ = visibility;
-    UpdateAvoidAreaForKeyboard(isVisible_);
+    UpdateVisibilityForKeyboard(isVisible_);
     if (updatePrivateStateAndNotifyFunc_ != nullptr) {
         updatePrivateStateAndNotifyFunc_(GetPersistentId());
     }

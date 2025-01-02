@@ -100,8 +100,8 @@ using GetStatusBarDefaultVisibilityByDisplayIdFunc = std::function<bool(DisplayI
 using NotifySetWindowRectAutoSaveFunc = std::function<void(bool enabled)>;
 using UpdateAppUseControlFunc = std::function<void(ControlAppType type, bool isNeedControl)>;
 using NotifyAvoidAreaChangeCallback = std::function<void(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)>;
-using OnGetKeyboardVisibleCallback = std::function<bool(uint64_t displayId)>;
-using OnUpdateKeyboardVisibleCallback = std::function<void(uint64_t displayId, bool visible)>;
+using OnGetKeyboardVisibleCallback = std::function<bool(DisplayId displayId)>;
+using OnUpdateKeyboardVisibleCallback = std::function<void(DisplayId displayId, bool visible)>;
 using NotifySetSupportWindowModesFunc = std::function<void(
     std::vector<AppExecFwk::SupportWindowMode>&& supportWindowModes)>;
 
@@ -628,9 +628,7 @@ protected:
     void CalculateAvoidAreaRect(const WSRect& rect, const WSRect& avoidRect, AvoidArea& avoidArea) const;
     virtual void NotifyClientToUpdateAvoidArea();
     bool PipelineNeedNotifyClientToUpdateAvoidArea(uint32_t dirty) const;
-    NotifyNeedAvoidFunc onNeedAvoid_;
-    NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
-    void UpdateAvoidAreaForKeyboard(bool visible);
+    void UpdateVisibilityForKeyboard(bool visible);
 
     /*
      * Gesture Back
@@ -980,6 +978,8 @@ private:
     std::atomic_bool isDisplayStatusBarTemporarily_ { false };
     bool isStatusBarVisible_ = true;
     IsLastFrameLayoutFinishedFunc isLastFrameLayoutFinishedFunc_;
+    NotifyNeedAvoidFunc onNeedAvoid_;
+    NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
 
     /*
      * PC Window Layout
