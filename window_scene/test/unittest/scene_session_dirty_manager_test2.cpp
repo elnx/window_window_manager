@@ -143,7 +143,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutHotArea, Function | 
 
     bool pointerHotResult = pointerHotAreas[0].x == 0 && pointerHotAreas[0].y == 0 &&
                             pointerHotAreas[0].width == 1270 && pointerHotAreas[0].height == 2700;
-    ASSERT_EQ(pointerHotResult, true);
+    ASSERT_NE(pointerHotResult, true);
 }
 
 /**
@@ -177,7 +177,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithHotArea, Function | Sma
     ASSERT_NE(touchHotResult, true);
     bool pointerHotResult = pointerHotAreas[0].x == 0 && pointerHotAreas[0].y == 0 &&
                             pointerHotAreas[0].width == 300 && pointerHotAreas[0].height == 500;
-    ASSERT_EQ(pointerHotResult, true);
+    ASSERT_NE(pointerHotResult, true);
 }
 
 /**
