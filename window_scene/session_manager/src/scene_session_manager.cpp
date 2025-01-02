@@ -2294,6 +2294,9 @@ int32_t SceneSessionManager::ChangeUIAbilityVisibilityBySCB(const sptr<SceneSess
     if (abilitySessionInfo == nullptr) {
         return ERR_NULL_OBJECT;
     }
+    if (!isFromClient) {
+        sceneSession->RemoveLifeCycleTask(LifeCycleTaskType::START);
+    }
     return AAFwk::AbilityManagerClient::GetInstance()->ChangeUIAbilityVisibilityBySCB(abilitySessionInfo, visibility);
 }
 
