@@ -41,6 +41,7 @@ struct Option {
     Media::Size size;
     int rotation = 0;
     DisplayId displayId = 0;
+    bool isNeedNotify = true;
 };
 
 struct Param {
@@ -163,6 +164,18 @@ static void GetImageSize(napi_env env, std::unique_ptr<Param> &param, napi_value
     }
 }
 
+static void IsNeedNotify(napi_env env, std::unique_ptr<Param> &param, napi_value &argv)
+{
+    GNAPI_LOG("Get Screenshot Option: IsNeedNotify");
+    napi_value isNeedNotify;
+    NAPI_CALL_RETURN_VOID(env, napi_get_named_property(env, argv, "isNotificationNeeded", &isNeedNotify));
+    if (isNeedNotify != nullptr && GetType(env, isNeedNotify) == napi_boolean) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_value_bool(env, isNeedNotify, &param->option.isNeedNotify));
+        GNAPI_LOG("IsNeedNotify: %{public}d", param->option.isNeedNotify);
+    } else {
+        GNAPI_LOG("IsNeedNotify failed, invalid param, use default true.");
+    }
+}
 static void GetScreenshotParam(napi_env env, std::unique_ptr<Param> &param, napi_value &argv)
 {
     if (param == nullptr) {
@@ -173,6 +186,7 @@ static void GetScreenshotParam(napi_env env, std::unique_ptr<Param> &param, napi
     GetRotation(env, param, argv);
     GetScreenRect(env, param, argv);
     GetImageSize(env, param, argv);
+    IsNeedNotify(env, param, argv);
 }
 
 static void AsyncGetScreenshot(napi_env env, std::unique_ptr<Param> &param)
@@ -184,16 +198,26 @@ static void AsyncGetScreenshot(napi_env env, std::unique_ptr<Param> &param)
         param->errMessage = "Get Screenshot Failed: Invalid input param";
         return;
     }
-    if (param->useInputOption) {
-        GNAPI_LOG("Get Screenshot by input option");
-        param->image = DisplayManager::GetInstance().GetScreenshot(param->option.displayId,
-            param->option.rect, param->option.size, param->option.rotation, &param->wret);
-    } else if (param->isPick) {
-        GNAPI_LOG("Get Screenshot by picker");
-        param->image = DisplayManager::GetInstance().GetSnapshotByPicker(param->imageRect, &param->wret);
+    CaptureOption option = { param->option.displayId, param->option.isNeedNotify};
+    if (!param->isPick && (!option.isNeedNotify_)) {
+        if (param->useInputOption) {
+            param->image = DisplayManager::GetInstance().GetScreenshotWithOption(option,
+                param->option.rect, param->option.size, param->option.rotation, &param->wret);
+        } else {
+            param->image = DisplayManager::GetInstance().GetScreenshotWithOption(option, &param->wret);
+        }
     } else {
-        GNAPI_LOG("Get Screenshot by default option");
-        param->image = DisplayManager::GetInstance().GetScreenshot(param->option.displayId, &param->wret);
+        if (param->useInputOption) {
+            GNAPI_LOG("Get Screenshot by input option");
+            param->image = DisplayManager::GetInstance().GetScreenshot(param->option.displayId,
+                param->option.rect, param->option.size, param->option.rotation, &param->wret);
+        } else if (param->isPick) {
+            GNAPI_LOG("Get Screenshot by picker");
+            param->image = DisplayManager::GetInstance().GetSnapshotByPicker(param->imageRect, &param->wret);
+        } else {
+            GNAPI_LOG("Get Screenshot by default option");
+            param->image = DisplayManager::GetInstance().GetScreenshot(param->option.displayId, &param->wret);
+        }
     }
     if (param->image == nullptr && param->wret == DmErrorCode::DM_OK) {
         GNAPI_LOG("Get Screenshot failed!");
@@ -317,9 +341,7 @@ static void AsyncGetScreenCapture(napi_env env, std::unique_ptr<Param> &param)
     CaptureOption captureOption;
     captureOption.displayId_ = param->option.displayId;
     captureOption.isNeedNotify_ = param->option.isNeedNotify;
-    captureOption.isNeedPointer_ = param->option.isNeedPointer;
-    GNAPI_LOG("capture option isNeedNotify=%{public}d isNeedPointer=%{public}d", captureOption.isNeedNotify_,
-        captureOption.isNeedPointer_);
+    GNAPI_LOG("capture option isNeedNotify=%{public}d ", captureOption.isNeedNotify_,);
     param->image = DisplayManager::GetInstance().GetScreenCapture(captureOption, &param->wret);
     if (param->image == nullptr && param->wret == DmErrorCode::DM_OK) {
         GNAPI_LOG("screen capture failed!");
