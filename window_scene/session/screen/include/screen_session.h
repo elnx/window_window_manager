@@ -297,6 +297,7 @@ private:
     sptr<ScreenSession> fakeScreenSession_ = nullptr;
     void EnableMirrorScreenRegion();
     int32_t GetApiVersion();
+    Drawing::Rect GetScreenSnapshotRect();
 };
 
 class ScreenSessionGroup : public ScreenSession {

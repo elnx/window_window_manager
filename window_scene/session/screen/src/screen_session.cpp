@@ -39,6 +39,11 @@ const unsigned int XCOLLIE_TIMEOUT_5S = 5;
 const static uint32_t MAX_INTERVAL_US = 1800000000; //30分钟
 const int32_t MAP_SIZE = 300;
 const int32_t NO_EXIST_UID_VERSION = -1;
+const int32_t FULL_STATUS_WIDTH = 2048;
+const int32_t GLOBAL_FULL_STATUS_WIDTH = 3184;
+const int32_t MAIN_STATUS_WIDTH = 1008;
+const int32_t FULL_STATUS_OFFSET_X = 1136;
+const int32_t SCREEN_HEIGHT = 2232;
 ScreenCache g_uidVersionMap(MAP_SIZE, NO_EXIST_UID_VERSION);
 }
 
@@ -1664,6 +1669,24 @@ void ScreenSession::SetColorSpaces(std::vector<uint32_t>&& colorSpaces)
     colorSpaces_ = std::move(colorSpaces);
 }
 
+Drawing::Rect ScreenSession::GetScreenSnapshotRect()
+{
+    Drawing::Rect snapshotRect = {0, 0, 0, 0};
+    auto width = property_.GetBounds().rect_.width_;
+    auto height = property_.GetBounds().rect_.height_;
+    if (width == MAIN_STATUS_WIDTH && height == SCREEN_HEIGHT) {
+        snapshotRect = {0, 0, SCREEN_HEIGHT, MAIN_STATUS_WIDTH};
+    } else if (width == FULL_STATUS_WIDTH && height == SCREEN_HEIGHT) {
+        snapshotRect = {0, FULL_STATUS_OFFSET_X, SCREEN_HEIGHT, GLOBAL_FULL_STATUS_WIDTH};
+    } else if (width == GLOBAL_FULL_STATUS_WIDTH && height == SCREEN_HEIGHT) {
+        snapshotRect = {0, 0, SCREEN_HEIGHT, GLOBAL_FULL_STATUS_WIDTH};
+    }
+    TLOGI(WmsLogTag::DMS,
+        "GetScreenSnapshotRect left: %{public}f, top: %{public}f, right: %{public}f, bottom: %{public}f",
+        snapshotRect.left_, snapshotRect.top_, snapshotRect.right_, snapshotRect.bottom_);
+    return snapshotRect;
+}
+
 std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshot(float scaleX, float scaleY)
 {
     {
@@ -1676,9 +1699,11 @@ std::shared_ptr<Media::PixelMap> ScreenSession::GetScreenSnapshot(float scaleX, 
 
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ss:GetScreenSnapshot");
     auto callback = std::make_shared<SurfaceCaptureFuture>();
+    Drawing::Rect snapshotRect = GetScreenSnapshotRect();
     RSSurfaceCaptureConfig config = {
         .scaleX = scaleX,
         .scaleY = scaleY,
+        .mainScreenRect = snapshotRect,
     };
     {
         DmsXcollie dmsXcollie("DMS:GetScreenSnapshot:TakeSurfaceCapture", XCOLLIE_TIMEOUT_5S);
