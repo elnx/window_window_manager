@@ -111,8 +111,8 @@ group("unittest") {
     ]
   } else {
     deps += [
-      ":ws_session_manager_lite_ut_test",
-      ":ws_session_manager_ut_test",
+      ":ws_session_manager_lite_public_test",
+      ":ws_session_manager_public_test",
     ]
   }
 }
