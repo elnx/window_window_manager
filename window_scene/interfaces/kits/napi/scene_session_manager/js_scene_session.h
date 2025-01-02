@@ -343,7 +343,7 @@ private:
     void SetLandscapeMultiWindow(bool isLandscapeMultiWindow);
     void OnAdjustKeyboardLayout(const KeyboardLayoutParams& params);
     void OnLayoutFullScreenChange(bool isLayoutFullScreen);
-    void OnDefaultDensityEnabled(bool isDefaultDensityEnabled);
+    void OnDefaultDensityEnabled(bool isDefaultDensityEnabled, float customDensity);
     void OnTitleAndDockHoverShowChange(bool isTitleHoverShown = true, bool isDockHoverShown = true);
     void RestoreMainWindow();
     void NotifyFrameLayoutFinish();

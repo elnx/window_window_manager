@@ -389,14 +389,14 @@ HWTEST_F(SceneSessionTest5, OnDefaultDensityEnabled, Function | SmallTest | Leve
     info.bundleName_ = "OnDefaultDensityEnabled";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
-    EXPECT_EQ(WSError::WS_OK, session->OnDefaultDensityEnabled(true));
+    EXPECT_EQ(WSError::WS_OK, session->OnDefaultDensityEnabled(true, 1.0f));
 
     session->onDefaultDensityEnabledFunc_ = nullptr;
-    EXPECT_EQ(WSError::WS_OK, session->OnDefaultDensityEnabled(true));
+    EXPECT_EQ(WSError::WS_OK, session->OnDefaultDensityEnabled(true, 1.0f));
 
     NotifyDefaultDensityEnabledFunc func = [](bool isLDefaultDensityEnabled) {};
     session->onDefaultDensityEnabledFunc_ = func;
-    EXPECT_EQ(WSError::WS_OK, session->OnDefaultDensityEnabled(true));
+    EXPECT_EQ(WSError::WS_OK, session->OnDefaultDensityEnabled(true, 1.0f));
 }
 
 /**

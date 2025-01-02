@@ -258,7 +258,7 @@ public:
      */
     WMError SetSystemWindowEnableDrag(bool enableDrag) override;
     WMError SetWindowEnableDragBySystem(bool enableDrag);
-    WSError OnDefaultDensityEnabled(bool isDefaultDensityEnabled) override;
+    WSError OnDefaultDensityEnabled(bool isDefaultDensityEnabled, float customDensity = UNDEFINED_DENSITY) override;
     void RegisterDefaultDensityEnabledCallback(NotifyDefaultDensityEnabledFunc&& callback);
     void SetSessionDisplayIdChangeCallback(NotifySessionDisplayIdChangeFunc&& func);
 

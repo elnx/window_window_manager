@@ -4102,7 +4102,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
     }
 
     if (auto hostSession = GetHostSession()) {
-        hostSession->OnDefaultDensityEnabled(enabled);
+        hostSession->OnDefaultDensityEnabled(enabled, 1.0f);
     }
 
     isDefaultDensityEnabled_ = enabled;

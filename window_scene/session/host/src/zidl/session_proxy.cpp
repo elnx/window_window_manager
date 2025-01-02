@@ -701,7 +701,7 @@ WSError SessionProxy::OnLayoutFullScreenChange(bool isLayoutFullScreen)
     return static_cast<WSError>(ret);
 }
 
-WSError SessionProxy::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
+WSError SessionProxy::OnDefaultDensityEnabled(bool isDefaultDensityEnabled, float customDensity)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -712,6 +712,10 @@ WSError SessionProxy::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
     }
     if (!data.WriteBool(isDefaultDensityEnabled)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write isDefaultDensityEnabled failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteFloat(customDensity)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write customDensity failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();

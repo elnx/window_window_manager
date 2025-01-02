@@ -897,7 +897,7 @@ void SceneSession::RegisterDefaultDensityEnabledCallback(NotifyDefaultDensityEna
     PostTask([weakThis = wptr(this), callback = std::move(callback)] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "session is null");
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "session is null");
             return;
         }
         session->onDefaultDensityEnabledFunc_ = std::move(callback);
@@ -5334,18 +5334,18 @@ WSError SceneSession::OnLayoutFullScreenChange(bool isLayoutFullScreen)
     return WSError::WS_OK;
 }
 
-WSError SceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
+WSError SceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled, float customDnsity)
 {
     PostTask([weakThis = wptr(this), isDefaultDensityEnabled] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "OnDefaultDensityEnabled, session is null");
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "OnDefaultDensityEnabled, session is null");
             return;
         }
-        TLOGNI(WmsLogTag::WMS_LAYOUT, "OnDefaultDensityEnabled, isDefaultDensityEnabled: %{public}d",
-            isDefaultDensityEnabled);
+        TLOGNI(WmsLogTag::WMS_ATTRIBUTE, "OnDefaultDensityEnabled, isDefaultDensityEnabled: %{public}d"
+            ", customDensity: %{public}f", isDefaultDensityEnabled);
         if (session->onDefaultDensityEnabledFunc_) {
-            session->onDefaultDensityEnabledFunc_(isDefaultDensityEnabled);
+            session->onDefaultDensityEnabledFunc_(isDefaultDensityEnabled, customDnsity);
         }
     }, "OnDefaultDensityEnabled");
     return WSError::WS_OK;

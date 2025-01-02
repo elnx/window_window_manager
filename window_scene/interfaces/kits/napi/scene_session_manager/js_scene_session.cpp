@@ -685,33 +685,43 @@ void JsSceneSession::ProcessDefaultDensityEnabledRegister()
         TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    session->RegisterDefaultDensityEnabledCallback([weakThis = wptr(this)](bool isDefaultDensityEnabled) {
-        auto jsSceneSession = weakThis.promote();
-        if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "ProcessDefaultDensityEnabledRegister jsSceneSession is null");
-            return;
-        }
-        jsSceneSession->OnDefaultDensityEnabled(isDefaultDensityEnabled);
-    });
+    session->RegisterDefaultDensityEnabledCallback(
+        [weakThis = wptr(this)](bool isDefaultDensityEnabled, float customDensity) {
+            auto jsSceneSession = weakThis.promote();
+            if (!jsSceneSession) {
+                TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "ProcessDefaultDensityEnabledRegister jsSceneSession is null");
+                return;
+            }
+            jsSceneSession->OnDefaultDensityEnabled(isDefaultDensityEnabled, customDensity);
+        });
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "success");
 }
 
-void JsSceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
+void JsSceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled, float customDensity)
 {
     auto task = [weakThis = wptr(this), persistentId = persistentId_, isDefaultDensityEnabled, env = env_] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "OnDefaultDensityEnabled jsSceneSession id:%{public}d has been destroyed",
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "OnDefaultDensityEnabled jsSceneSession id:%{public}d has been destroyed",
                 persistentId);
             return;
         }
         auto jsCallBack = jsSceneSession->GetJSCallback(DEFAULT_DENSITY_ENABLED_CB);
         if (!jsCallBack) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "OnDefaultDensityEnabled jsCallBack is nullptr");
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "OnDefaultDensityEnabled jsCallBack is nullptr");
             return;
         }
-        napi_value paramsObj = CreateJsValue(env, isDefaultDensityEnabled);
-        napi_value argv[] = {paramsObj};
+        napi_value jsDefaultDensityEnabled = CreateJsValue(env, isDefaultDensityEnabled);
+        if (jsDefaultDensityEnabled == nullptr) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "jsDefaultDensityEnabled is nullptr");
+            return;
+        }
+        napi_value jsCustomDnsity= CreateJsValue(env, static_cast<double>(customDnsity));
+        if (jsCustomDnsity == nullptr) {
+            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "jsCustomDnsity is nullptr");
+            return;
+        }
+        napi_value argv[] = {jsDefaultDensityEnabled, jsCustomDnsity};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, "OnDefaultDensityEnabled");
