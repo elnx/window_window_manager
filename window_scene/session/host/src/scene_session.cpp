@@ -603,16 +603,16 @@ WSError SceneSession::UpdateActiveStatus(bool isActive)
     PostTask([weakThis = wptr(this), isActive, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_MAIN, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         if (!session->IsSessionValid()) {
-            TLOGNW(WmsLogTag::WMS_MAIN, "%{public}s Session is invalid, id: %{public}d state: %{public}u",
+            TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s Session is invalid, id: %{public}d state: %{public}u",
                 where, session->GetPersistentId(), session->GetSessionState());
             return WSError::WS_ERROR_INVALID_SESSION;
         }
         if (isActive == session->isActive_) {
-            TLOGND(WmsLogTag::WMS_MAIN, "%{public}s [WMSCom] Session active do not change: %{public}d",
+            TLOGND(WmsLogTag::WMS_COMPAT, "%{public}s Session active do not change: %{public}d",
                 where, isActive);
             return WSError::WS_DO_NOTHING;
         }
@@ -628,7 +628,7 @@ WSError SceneSession::UpdateActiveStatus(bool isActive)
             session->isActive_ = isActive;
             ret = WSError::WS_OK;
         }
-        TLOGNI(WmsLogTag::WMS_MAIN, "%{public}s [WMSCom] isActive: %{public}d, state: %{public}u",
+        TLOGNI(WmsLogTag::WMS_COMPAT, "%{public}s isActive: %{public}d, state: %{public}u",
             where, session->isActive_, session->GetSessionState());
         return ret;
     }, "UpdateActiveStatus:" + std::to_string(isActive));
@@ -641,10 +641,10 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
     PostTask([weakThis = wptr(this), event, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        TLOGNI(WmsLogTag::WMS_EVENT, "%{public}s [WMSCom] event: %{public}d", where, static_cast<int32_t>(event));
+        TLOGNI(WmsLogTag::WMS_COMPAT, "%{public}s event: %{public}d", where, static_cast<int32_t>(event));
         session->UpdateWaterfallMode(event);
         if (event == SessionEvent::EVENT_START_MOVE) {
             if (!session->IsMovable()) {
@@ -968,10 +968,10 @@ WSError SceneSession::SetGlobalMaximizeMode(MaximizeMode mode)
     auto task = [weakThis = wptr(this), mode, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_PC, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        TLOGND(WmsLogTag::WMS_PC, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
+        TLOGND(WmsLogTag::WMS_COMPAT, "%{public}s mode: %{public}u", where, static_cast<uint32_t>(mode));
         session->maximizeMode_ = mode;
         ScenePersistentStorage::Insert("maximize_state", static_cast<int32_t>(session->maximizeMode_),
             ScenePersistentStorageType::MAXIMIZE_STATE);
@@ -986,11 +986,11 @@ WSError SceneSession::GetGlobalMaximizeMode(MaximizeMode& mode)
     auto task = [weakThis = wptr(this), &mode, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_PC, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         mode = maximizeMode_;
-        TLOGND(WmsLogTag::WMS_PC, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
+        TLOGND(WmsLogTag::WMS_COMPAT, "%{public}s mode: %{public}u", where, static_cast<uint32_t>(mode));
         return WSError::WS_OK;
     };
     return PostSyncTask(task, "GetGlobalMaximizeMode");
