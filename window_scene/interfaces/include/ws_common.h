@@ -41,6 +41,7 @@ constexpr int32_t ROTATE_ANIMATION_DURATION = 400;
 constexpr int32_t INVALID_SESSION_ID = 0;
 constexpr int32_t WINDOW_SUPPORT_MODE_MAX_SIZE = 4;
 
+
 enum class WSError : int32_t {
     WS_OK = 0,
     WS_DO_NOTHING,
@@ -751,5 +752,10 @@ struct PostProcessFocusState {
         reason_ = FocusChangeReason::DEFAULT;
     }
 };
+
+
+
+
+
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H
