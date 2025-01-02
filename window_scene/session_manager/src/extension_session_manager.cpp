@@ -111,14 +111,14 @@ WSError ExtensionSessionManager::RequestExtensionSessionActivation(const sptr<Ex
     auto task = [this, weakExtSession, hostWindowId, callback = std::move(resultCallback)]() {
         auto extSession = weakExtSession.promote();
         if (extSession == nullptr) {
-            WLOGFE("session is nullptr");
+            TLOGNE(WmsLogTag::WMS_UIEXT, "session is nullptr");
             return WSError::WS_ERROR_NULLPTR;
         }
         auto persistentId = extSession->GetPersistentId();
         WLOGFI("Activate session with persistentId: %{public}d", persistentId);
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "esm:RequestExtensionSessionActivation");
         if (extensionSessionMap_.count(persistentId) == 0) {
-            WLOGFE("RequestExtensionSessionActivation Session is invalid! persistentId:%{public}d", persistentId);
+            TLOGNE(WmsLogTag::WMS_UIEXT, "RequestExtensionSessionActivation Session is invalid! persistentId:%{public}d", persistentId);
             return WSError::WS_ERROR_INVALID_SESSION;
         }
         auto extSessionInfo = SetAbilitySessionInfo(extSession);
@@ -146,7 +146,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionBackground(const sptr<Ex
     auto task = [this, weakExtSession, callback = std::move(resultCallback)]() {
         auto extSession = weakExtSession.promote();
         if (extSession == nullptr) {
-            WLOGFE("session is nullptr");
+            TLOGNE(WmsLogTag::WMS_UIEXT, "session is nullptr");
             return WSError::WS_ERROR_NULLPTR;
         }
         auto persistentId = extSession->GetPersistentId();
@@ -155,7 +155,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionBackground(const sptr<Ex
         extSession->SetActive(false);
         extSession->Background();
         if (extensionSessionMap_.count(persistentId) == 0) {
-            WLOGFE("RequestExtensionSessionBackground Session is invalid! persistentId:%{public}d", persistentId);
+            TLOGNE(WmsLogTag::WMS_UIEXT, "RequestExtensionSessionBackground Session is invalid! persistentId:%{public}d", persistentId);
             return WSError::WS_ERROR_INVALID_SESSION;
         }
         auto extSessionInfo = SetAbilitySessionInfo(extSession);
@@ -181,7 +181,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionDestruction(const sptr<E
     auto task = [this, weakExtSession, callback = std::move(resultCallback)]() {
         auto extSession = weakExtSession.promote();
         if (extSession == nullptr) {
-            WLOGFE("session is nullptr");
+            TLOGNE(WmsLogTag::WMS_UIEXT, "session is nullptr");
             return WSError::WS_ERROR_NULLPTR;
         }
         auto persistentId = extSession->GetPersistentId();
@@ -189,7 +189,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionDestruction(const sptr<E
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "esm:RequestExtensionSessionDestruction");
         extSession->Disconnect();
         if (extensionSessionMap_.count(persistentId) == 0) {
-            WLOGFE("RequestExtensionSessionDestruction Session is invalid! persistentId:%{public}d", persistentId);
+            TLOGNE(WmsLogTag::WMS_UIEXT, "RequestExtensionSessionDestruction Session is invalid! persistentId:%{public}d", persistentId);
             return WSError::WS_ERROR_INVALID_SESSION;
         }
         auto extSessionInfo = SetAbilitySessionInfo(extSession);
