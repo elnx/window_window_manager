@@ -231,7 +231,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, OnSessionStateChange, Function | Smal
     info.abilityName_ = "BackgroundTask02";
     info.bundleName_ = "BackgroundTask02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({100, sceneSession});
     ssm_->OnSessionStateChange(100, SessionState::STATE_END);
     ssm_->OnSessionStateChange(100, SessionState::STATE_FOREGROUND);
@@ -242,7 +241,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, OnSessionStateChange, Function | Smal
     ssm_->OnSessionStateChange(0, SessionState::STATE_BACKGROUND);
 
     sptr<WindowSessionProperty> property_ = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property_);
     property_->type_ = WindowType::APP_MAIN_WINDOW_END;
     sceneSession->property_ = property_;
     ssm_->OnSessionStateChange(100, SessionState::STATE_END);
@@ -265,7 +263,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RecoverAndReconnectSceneSession, Func
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     std::vector<int32_t> recoveredPersistentIds = { 0, 1, 2 };
     ssm_->SetAlivePersistentIds(recoveredPersistentIds);
     property->SetPersistentId(1);
@@ -282,7 +279,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RecoverAndReconnectSceneSession02, Fu
 {
     sptr<ISession> session;
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     std::vector<int32_t> recoveredPersistentIds = {0, 1, 2};
     ssm_->SetAlivePersistentIds(recoveredPersistentIds);
     property->SetPersistentId(1);
@@ -308,16 +304,13 @@ HWTEST_F(SceneSessionManagerLifecycleTest, CreateSceneSession, Function | SmallT
     info.windowType_ = 3;
     ssm_->CreateSceneSession(info, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     sptr<SceneSession> getSceneSession1 = ssm_->CreateSceneSession(info, property);
     ASSERT_NE(nullptr, getSceneSession1);
-
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     info.windowType_ = 1001;
     sptr<SceneSession> getSceneSession2 = ssm_->CreateSceneSession(info, property);
     ASSERT_NE(nullptr, getSceneSession2);
     ASSERT_EQ(WindowType::WINDOW_TYPE_APP_SUB_WINDOW, getSceneSession2->GetWindowType());
-
     property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     info.windowType_ = 2105;
     sptr<SceneSession> getSceneSession3 = ssm_->CreateSceneSession(info, property);
@@ -336,11 +329,9 @@ HWTEST_F(SceneSessionManagerLifecycleTest, CreateSceneSession, Function | SmallT
     info.persistentId_ = 1;
     ssm_->UpdateSceneSessionWant(info);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ssm_->UpdateSceneSessionWant(info);
     std::shared_ptr<AAFwk::Want> want = std::make_shared<AAFwk::Want>();
-    ASSERT_NE(nullptr, want);
     info.want = want;
     ssm_->UpdateSceneSessionWant(info);
     sceneSession->SetCollaboratorType(0);
@@ -354,7 +345,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, CreateSceneSession, Function | SmallT
     SessionInfo info1;
     info1.ancoSceneState = 0;
     sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_NE(nullptr, sceneSession1);
     ssm_->UpdateCollaboratorSessionWant(sceneSession1, 1);
     ASSERT_EQ(CollaboratorType::DEFAULT_TYPE, sceneSession1->GetCollaboratorType());
 }
@@ -379,7 +369,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground, Functi
     ssm_->NotifyForegroundInteractiveStatus(sceneSession, false);
     ssm_->DestroyDialogWithMainWindow(sceneSession);
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, true, false));
     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, true, true));
     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, false, true));
@@ -399,7 +388,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground, Functi
     ssm_->StartUIAbilityBySCB(sceneSession);
     ssm_->RequestSceneSessionActivation(sceneSession, true);
     abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
-    ASSERT_NE(nullptr, abilitySessionInfo);
     ssm_->NotifyCollaboratorAfterStart(sceneSession, abilitySessionInfo);
     ssm_->DestroySubSession(sceneSession);
     ssm_->EraseSceneSessionMapById(1);
@@ -422,7 +410,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction, Funct
     ssm_->RequestSceneSessionDestruction(sceneSession, true);
     ssm_->RequestSceneSessionDestruction(sceneSession, false);
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ssm_->AddClientDeathRecipient(sessionStage, sceneSession);
     ssm_->RequestSceneSessionDestruction(sceneSession, true);
     ssm_->RequestSceneSessionDestruction(sceneSession, false);
@@ -431,12 +418,10 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction, Funct
     ssm_->RequestSceneSessionDestruction(sceneSession, false);
     ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
     sptr<AAFwk::SessionInfo> sceneSessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
-    ASSERT_NE(nullptr, sceneSessionInfo);
     ssm_->RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, true);
     ssm_->RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, false);
     std::shared_ptr<SessionListenerController> listenerController =
         std::make_shared<SessionListenerController>();
-    ASSERT_NE(nullptr, listenerController);
     ssm_->listenerController_ = listenerController;
     ssm_->RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, true);
     ssm_->RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, false);
@@ -457,7 +442,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground002, Fun
     info.bundleName_ = "RequestSceneSessionBackground002";
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionBackground(sceneSession, isDelegator));
 }
 
@@ -474,7 +458,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction002, Fu
     info.bundleName_ = "RequestSceneSessionDestruction002";
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ASSERT_EQ(WSError::WS_OK, ssm_->RequestSceneSessionDestruction(sceneSession, needRemoveSession));
 }
 
@@ -491,7 +474,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, NotifyForegroundInteractiveStatus, Fu
     info.bundleName_ = "NotifyForegroundInteractiveStatus";
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     int ret = 0;
     ssm_->NotifyForegroundInteractiveStatus(sceneSession, interactive);
     ASSERT_EQ(ret, 0);
@@ -509,21 +491,18 @@ HWTEST_F(SceneSessionManagerLifecycleTest, NotifySessionCreate, Function | Small
     info.bundleName_ = "NotifySessionCreate";
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ssm_->NotifySessionCreate(nullptr, info);
     EXPECT_EQ(info.want, nullptr);
     ssm_->NotifySessionCreate(sceneSession, info);
     info.want = std::make_shared<AAFwk::Want>();
     sceneSession = nullptr;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ssm_->NotifySessionCreate(sceneSession, info);
     EXPECT_NE(info.want, nullptr);
     AppExecFwk::AbilityInfo aInfo;
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     std::shared_ptr<AppExecFwk::AbilityInfo> abilityInfo =
         std::make_shared<AppExecFwk::AbilityInfo>(aInfo);
-    ASSERT_NE(nullptr, abilityInfo);
     int32_t collaboratorType = CollaboratorType::RESERVE_TYPE;
     ssm_->NotifyLoadAbility(collaboratorType, abilitySessionInfo, abilityInfo);
 }
@@ -545,7 +524,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, UpdateRecoveredSessionInfo02, Functio
     info.bundleName_ = "test1";
     sptr<KeyboardSession::SpecificSessionCallback> specificCallback;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({0, sceneSession});
     ssm_->UpdateRecoveredSessionInfo(recoveredPersistentIds);
     constexpr uint32_t WAIT_SYNC_IN_NS = 50000;
@@ -587,7 +565,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession02, Function | Sma
     info2.bundleName_ = "RequestSceneSession02";
     info2.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     sptr<SceneSession> getSceneSession = ssm_->RequestSceneSession(info2, windowSessionProperty);
     ASSERT_NE(getSceneSession->GetSessionInfo().bundleName_, info2.bundleName_);
@@ -607,7 +584,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSession03, Function | Sma
     info.isPersistentRecover_ = true;
     auto windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
     auto sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
 
     sptr<SceneSession> getSceneSession = ssm_->RequestSceneSession(info, windowSessionProperty);
@@ -647,7 +623,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground01, Func
     info.bundleName_ = "RequestSceneSessionBackground";
     info.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ASSERT_EQ(ssm_->RequestSceneSessionBackground(
         sceneSession, isDelegator, isToDesktop, isSaveSnapshot), WSError::WS_OK);
 }
@@ -667,7 +642,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground02, Func
     info.bundleName_ = "RequestSceneSessionBackground";
     info.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ASSERT_EQ(ssm_->RequestSceneSessionBackground(
         sceneSession, isDelegator, isToDesktop, isSaveSnapshot), WSError::WS_OK);
@@ -688,7 +662,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground03, Func
     info.bundleName_ = "RequestSceneSessionBackground";
     info.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ssm_->SetBrightness(sceneSession, 0.5);
     ASSERT_EQ(ssm_->RequestSceneSessionBackground(
@@ -710,7 +683,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionBackground04, Func
     info.bundleName_ = "RequestSceneSessionBackground";
     info.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ASSERT_EQ(ssm_->RequestSceneSessionBackground(
         sceneSession, isDelegator, isToDesktop, isSaveSnapshot), WSError::WS_OK);
@@ -728,7 +700,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction01, Fun
     info.abilityName_ = "RequestSceneSessionDestruction";
     info.bundleName_ = "RequestSceneSessionDestruction";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ASSERT_EQ(ssm_->RequestSceneSessionDestruction(
         sceneSession, needRemoveSession), WSError::WS_OK);
 }
@@ -746,7 +717,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionDestruction02, Fun
     info.bundleName_ = "RequestSceneSessionDestruction";
     info.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ASSERT_EQ(ssm_->RequestSceneSessionDestruction(
         sceneSession, needRemoveSession), WSError::WS_OK);
@@ -765,9 +735,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, StartOrMinimizeUIAbilityBySCB1, Funct
     info.bundleName_ = "StartOrMinimizeUIAbilityBySCB1";
     ssm_->systemConfig_.backgroundswitch = true;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     sceneSession->SetSessionProperty(property);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     property->SetIsAppSupportPhoneInPc(false);
@@ -792,9 +760,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, StartOrMinimizeUIAbilityBySCB2, Funct
     info.bundleName_ = "StartOrMinimizeUIAbilityBySCB2";
     ssm_->systemConfig_.backgroundswitch = true;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     sceneSession->SetSessionProperty(property);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     property->SetIsAppSupportPhoneInPc(false);
@@ -816,7 +782,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall01, Function
     info.bundleName_ = "RequestSceneSessionByCall";
     info.persistentId_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ASSERT_EQ(ssm_->RequestSceneSessionByCall(sceneSession), WSError::WS_OK);
 }
@@ -834,7 +799,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall02, Function
     info.persistentId_ = 1;
     info.callState_ = static_cast<uint32_t>(AAFwk::CallToState::BACKGROUND);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ASSERT_EQ(ssm_->RequestSceneSessionByCall(sceneSession), WSError::WS_OK);
 }
@@ -852,7 +816,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RequestSceneSessionByCall03, Function
     info.persistentId_ = 1;
     info.callState_ = static_cast<uint32_t>(AAFwk::CallToState::FOREGROUND);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     ASSERT_EQ(ssm_->RequestSceneSessionByCall(sceneSession), WSError::WS_OK);
 }
@@ -869,8 +832,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RemoveFailRecoveredSession, Function 
     info.abilityName_ = "SetBrightness";
     sptr<SceneSession> sceneSession01 = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<SceneSession> sceneSession02 = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession01, nullptr);
-    ASSERT_NE(sceneSession02, nullptr);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession01));
     ssm_->sceneSessionMap_.insert(std::make_pair(2, nullptr));
     ssm_->sceneSessionMap_.insert(std::make_pair(3, sceneSession02));
@@ -893,7 +854,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, ClearSession, Function | SmallTest | 
     SessionInfo info;
     info.abilityName_ = "SetBrightness";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
 
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION, ssm_->ClearSession(nullptr));
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION, ssm_->ClearSession(sceneSession));
@@ -910,7 +870,6 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RegisterVisibilityChangedDetectFunc, 
     SessionInfo info;
     info.abilityName_ = "VisibilityChanged";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
 
     ssm_->RegisterVisibilityChangedDetectFunc(nullptr);
     EXPECT_EQ(nullptr, sceneSession->visibilityChangedDetectFunc_);
@@ -931,12 +890,10 @@ HWTEST_F(SceneSessionManagerLifecycleTest, RecoveryVisibilityPidCount, Function 
     SessionInfo info;
     info.abilityName_ = "VisibilityChanged";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     ssm_->sceneSessionMap_.insert({1, sceneSession});
     sceneSession->SetCallingPid(pid);
 
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession2, nullptr);
     ssm_->sceneSessionMap_.insert({2, sceneSession2});
 
     sceneSession2->SetCallingPid(pid);
@@ -957,9 +914,7 @@ HWTEST_F(SceneSessionManagerLifecycleTest, VisibilityChangedDetectFunc, Function
     SessionInfo info;
     info.abilityName_ = "VisibilityChanged";
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession1, nullptr);
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession2, nullptr);
     ASSERT_NE(nullptr, ssm_);
     ssm_->RegisterVisibilityChangedDetectFunc(sceneSession1);
     ssm_->RegisterVisibilityChangedDetectFunc(sceneSession2);

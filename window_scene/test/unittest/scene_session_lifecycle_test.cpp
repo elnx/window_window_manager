@@ -77,15 +77,12 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground01, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     int resultValue = 0;
     sptr<SceneSession> sceneSession;
 
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
 
     auto result = sceneSession->Foreground(property);
     ASSERT_EQ(result, WSError::WS_OK);
@@ -93,12 +90,10 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground01, Function | SmallTest | Level2)
         sptr<WindowSessionProperty> property) -> sptr<SceneSession>
     {
         sptr<SceneSession> sceneSessionReturn = sptr<SceneSession>::MakeSptr(info, specificCallback);
-        EXPECT_NE(sceneSessionReturn, nullptr);
         resultValue = 1;
         return sceneSessionReturn;
     };
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->UpdateSessionState(SessionState::STATE_DISCONNECT);
     sceneSession->isActive_ = true;
     result = sceneSession->Foreground(property);
@@ -118,11 +113,9 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground02, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession;
 
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     sptr<WindowSessionProperty> property = nullptr;
     auto result = sceneSession->Foreground(property);
@@ -142,11 +135,9 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground03, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession;
 
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
@@ -166,7 +157,6 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground04, Function | SmallTest | Level2)
     info.bundleName_ = "Foreground04";
 
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(session, nullptr);
     sptr<WindowSessionProperty> property = nullptr;
     EXPECT_EQ(WSError::WS_OK, session->Foreground(property, false));
 
@@ -229,7 +219,6 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground06, Function | SmallTest | Level2)
     EXPECT_EQ(WSError::WS_OK, session->Foreground(property, false));
 
     sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property2, nullptr);
     property2->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
     EXPECT_EQ(WSError::WS_OK, session->Foreground(property2, false));
 
@@ -239,7 +228,6 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground06, Function | SmallTest | Level2)
     EXPECT_EQ(WSError::WS_OK, session->Foreground(property2, false));
 
     sptr<WindowSessionProperty> property3 = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property3, nullptr);
     property3->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
     session->SetSessionProperty(property3);
     EXPECT_EQ(WSError::WS_OK, session->Foreground(property, false));
@@ -258,12 +246,10 @@ HWTEST_F(SceneSessionLifecycleTest, Background01, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     int resultValue = 0;
     sptr<SceneSession> sceneSession;
 
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     auto result = sceneSession->Background();
     ASSERT_EQ(result, WSError::WS_OK);
@@ -271,12 +257,10 @@ HWTEST_F(SceneSessionLifecycleTest, Background01, Function | SmallTest | Level2)
         sptr<WindowSessionProperty> property) -> sptr<SceneSession>
     {
         sptr<SceneSession> sceneSessionReturn = sptr<SceneSession>::MakeSptr(info, specificCallback);
-        EXPECT_NE(sceneSessionReturn, nullptr);
         resultValue = 1;
         return sceneSessionReturn;
     };
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->UpdateSessionState(SessionState::STATE_CONNECT);
     sceneSession->isActive_ = true;
     result = sceneSession->Background();
@@ -296,9 +280,7 @@ HWTEST_F(SceneSessionLifecycleTest, Background02, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
@@ -319,16 +301,13 @@ HWTEST_F(SceneSessionLifecycleTest, Background04, Function | SmallTest | Level2)
     info.abilityName_ = "Background04";
     info.bundleName_ = "Background04";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(nullptr, sceneSession);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
     property->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
     sceneSession->SetSessionProperty(property);
     EXPECT_EQ(WSError::WS_OK, sceneSession->Background(true));
 
     sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property2, nullptr);
     property2->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
     sceneSession->SetSessionProperty(property2);
     EXPECT_EQ(WSError::WS_OK, sceneSession->Background(false));
@@ -347,11 +326,9 @@ HWTEST_F(SceneSessionLifecycleTest, BackgroundTask01, Function | SmallTest | Lev
     info.bundleName_ = "BackgroundTask01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     int resultValue = 0;
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     auto result = sceneSession->BackgroundTask();
     ASSERT_EQ(result, WSError::WS_OK);
@@ -363,12 +340,10 @@ HWTEST_F(SceneSessionLifecycleTest, BackgroundTask01, Function | SmallTest | Lev
                                      sptr<WindowSessionProperty> property) -> sptr<SceneSession>
     {
         sptr<SceneSession> sceneSessionReturn = sptr<SceneSession>::MakeSptr(info, specificCallback);
-        EXPECT_NE(sceneSessionReturn, nullptr);
         resultValue = 1;
         return sceneSessionReturn;
     };
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->UpdateSessionState(SessionState::STATE_CONNECT);
     sceneSession->isActive_ = true;
     result = sceneSession->BackgroundTask();
@@ -391,9 +366,7 @@ HWTEST_F(SceneSessionLifecycleTest, BackgroundTask02, Function | SmallTest | Lev
     info.bundleName_ = "BackgroundTask02";
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
     sceneSession->SetSessionProperty(property);
@@ -417,7 +390,6 @@ HWTEST_F(SceneSessionLifecycleTest, BackgroundTask03, Function | SmallTest | Lev
     info.bundleName_ = "BackgroundTask03";
 
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(session, nullptr);
     sptr<WindowSessionProperty> property = nullptr;
     session->SetSessionState(SessionState::STATE_BACKGROUND);
     EXPECT_EQ(WSError::WS_OK, session->BackgroundTask(false));
@@ -446,7 +418,6 @@ HWTEST_F(SceneSessionLifecycleTest, BackgroundTask03, Function | SmallTest | Lev
     EXPECT_EQ(WSError::WS_OK, session->BackgroundTask(true));
 
     sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property2, nullptr);
     property2->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
     session->SetSessionProperty(property2);
     EXPECT_EQ(WSError::WS_OK, session->BackgroundTask(false));
@@ -465,11 +436,9 @@ HWTEST_F(SceneSessionLifecycleTest, DisconnectTask01, Function | SmallTest | Lev
     info.bundleName_ = "DisconnectTask01";
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
 
     int resultValue = 0;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
     auto result = sceneSession->DisconnectTask(true, true);
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -482,12 +451,10 @@ HWTEST_F(SceneSessionLifecycleTest, DisconnectTask01, Function | SmallTest | Lev
     [&resultValue, specificCallback](const SessionInfo& info,
                                      sptr<WindowSessionProperty> property) -> sptr<SceneSession> {
         sptr<SceneSession> sceneSessionReturn = sptr<SceneSession>::MakeSptr(info, specificCallback);
-        EXPECT_NE(sceneSessionReturn, nullptr);
         resultValue = 1;
         return sceneSessionReturn;
     };
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->UpdateSessionState(SessionState::STATE_CONNECT);
     sceneSession->isActive_ = true;
     result = sceneSession->DisconnectTask(true, true);
@@ -512,11 +479,8 @@ HWTEST_F(SceneSessionLifecycleTest, DisconnectTask02, Function | SmallTest | Lev
     info.bundleName_ = "DisconnectTask02";
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
     property->SetAnimationFlag(static_cast<uint32_t>(WindowAnimation::CUSTOM));
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = true;
@@ -541,9 +505,7 @@ HWTEST_F(SceneSessionLifecycleTest, Disconnect, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
@@ -566,12 +528,9 @@ HWTEST_F(SceneSessionLifecycleTest, Disconnect2, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = true;
@@ -593,12 +552,9 @@ HWTEST_F(SceneSessionLifecycleTest, Disconnect3, Function | SmallTest | Level2)
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = true;
@@ -632,9 +588,7 @@ HWTEST_F(SceneSessionLifecycleTest, UpdateActiveStatus01, Function | SmallTest |
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
@@ -660,9 +614,7 @@ HWTEST_F(SceneSessionLifecycleTest, UpdateActiveStatus02, Function | SmallTest |
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
@@ -685,12 +637,9 @@ HWTEST_F(SceneSessionLifecycleTest, UpdateActiveStatus03, Function | SmallTest |
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = true;
@@ -732,10 +681,8 @@ HWTEST_F(SceneSessionLifecycleTest, UpdateActiveStatus04, Function | SmallTest |
     info.abilityName_ = "UpdateActiveStatus04";
     info.bundleName_ = "UpdateActiveStatus04";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionProperty(property);
     sceneSession->isActive_ = true;
@@ -757,7 +704,6 @@ HWTEST_F(SceneSessionLifecycleTest, Connect, Function | SmallTest | Level2)
     info.abilityName_ = "Connect1";
     info.windowType_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<ISessionStage> sessionStage = nullptr;
     sptr<IWindowEventChannel> eventChannel = nullptr;
@@ -782,12 +728,9 @@ HWTEST_F(SceneSessionLifecycleTest, ConnectInner01, Function | SmallTest | Level
     info.abilityName_ = "ConnectInner01";
     info.windowType_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     SystemSessionConfig systemConfig;
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
     sceneSession->clientIdentityToken_ = "session1";
 
     auto result = sceneSession->ConnectInner(mockSessionStage, nullptr, nullptr, systemConfig,
@@ -815,12 +758,9 @@ HWTEST_F(SceneSessionLifecycleTest, ConnectInner02, Function | SmallTest | Level
     info.abilityName_ = "ConnectInner02";
 
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     SystemSessionConfig systemConfig;
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
     sceneSession->SetSessionState(SessionState::STATE_CONNECT);
     sceneSession->Session::isTerminating_ = false;
     auto result = sceneSession->ConnectInner(mockSessionStage, nullptr, nullptr, systemConfig,
@@ -847,7 +787,6 @@ HWTEST_F(SceneSessionLifecycleTest, Reconnect, Function | SmallTest | Level2)
     info.abilityName_ = "Reconnect1";
     info.windowType_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<ISessionStage> sessionStage = nullptr;
     sptr<IWindowEventChannel> eventChannel = nullptr;
@@ -879,7 +818,6 @@ HWTEST_F(SceneSessionLifecycleTest, ReconnectInner, Function | SmallTest | Level
     info.abilityName_ = "ReconnectInner1";
     info.windowType_ = 1;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
 
     sptr<WindowSessionProperty> property = nullptr;
     WSError res = sceneSession->ReconnectInner(property);
@@ -920,9 +858,7 @@ HWTEST_F(SceneSessionLifecycleTest, PendingSessionActivation, Function | SmallTe
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -965,9 +901,7 @@ HWTEST_F(SceneSessionLifecycleTest, TerminateSession, Function | SmallTest | Lev
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -998,7 +932,6 @@ HWTEST_F(SceneSessionLifecycleTest, TerminateSession, Function | SmallTest | Lev
 HWTEST_F(SceneSessionLifecycleTest, TerminateSession01, Function | SmallTest | Level2)
 {
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
-    ASSERT_NE(nullptr, abilitySessionInfo);
     OHOS::Rosen::Session session(info);
     session.isTerminating_ = true;
     sceneSession->TerminateSession(abilitySessionInfo);
@@ -1024,9 +957,7 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionException, Function | SmallTest
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -1052,7 +983,6 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionException, Function | SmallTest
 HWTEST_F(SceneSessionLifecycleTest, NotifySessionException01, Function | SmallTest | Level2)
 {
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
-    ASSERT_NE(nullptr, abilitySessionInfo);
     bool needRemoveSession = true;
     OHOS::Rosen::Session session(info);
     session.isTerminating_ = true;
@@ -1076,12 +1006,9 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionForeground, Function | SmallTes
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     uint32_t reason = 1;
     bool withAnimation = true;
     int ret = 1;
@@ -1104,11 +1031,8 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionFullScreen, Function | SmallTes
     info.windowType_ = 1;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     bool fullScreen = true;
     int ret = 1;
     sceneSession->sessionStage_ = mockSessionStage;
@@ -1132,12 +1056,9 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionBackground, Function | SmallTes
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
             sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback, nullptr);
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
     uint32_t reason = 1;
     bool withAnimation = true;
     bool isFromInnerkits = true;
@@ -1156,20 +1077,17 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionBackground, Function | SmallTes
 HWTEST_F(SceneSessionLifecycleTest, NotifySessionExceptionInner, Function | SmallTest | Level2)
 {
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
-    ASSERT_NE(nullptr, abilitySessionInfo);
     bool needRemoveSession = true;
 
     SessionInfo info;
     info.abilityName_ = "NotifySessionExceptionInner";
     info.bundleName_ = "NotifySessionExceptionInner";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
     sceneSession->isTerminating_ = false;
     auto res = sceneSession->NotifySessionExceptionInner(nullptr, needRemoveSession, true);
     ASSERT_EQ(res, WSError::WS_OK);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionProperty(property);
     sceneSession->clientIdentityToken_ = "session1";

@@ -76,13 +76,11 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleRecoverAndReconnectSceneSes
     MessageParcel reply;
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(nullptr, sessionStage);
     int res = stub_->HandleRecoverAndReconnectSceneSession(data, reply);
     ASSERT_EQ(res, ERR_INVALID_DATA);
 
     data.WriteRemoteObject(sessionStage->AsObject());
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannel>::MakeSptr(sessionStage);
-    ASSERT_NE(nullptr, eventChannel);
     data.WriteRemoteObject(eventChannel->AsObject());
     struct RSSurfaceNodeConfig surfaceNodeConfig;
     surfaceNodeConfig.SurfaceNodeName = "SurfaceNode";
@@ -97,11 +95,9 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleRecoverAndReconnectSceneSes
     surfaceNode->Marshalling(data);
     data.WriteBool(true);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     property->SetTokenState(true);
     data.WriteStrongParcelable(property);
     sptr<IWindowManagerAgent> windowManagerAgent = sptr<WindowManagerAgent>::MakeSptr();
-    ASSERT_NE(nullptr, windowManagerAgent);
     data.WriteRemoteObject(windowManagerAgent->AsObject());
     res = stub_->HandleRecoverAndReconnectSceneSession(data, reply);
     EXPECT_EQ(res, ERR_INVALID_STATE);

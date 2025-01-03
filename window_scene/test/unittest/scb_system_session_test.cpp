@@ -53,7 +53,6 @@ void SCBSystemSessionTest::SetUp()
     info.moduleName_ = "testSCBSystemSession2";
     info.bundleName_ = "testSCBSystemSession3";
     scbSystemSession_ = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
-    EXPECT_NE(nullptr, scbSystemSession_);
 }
 
 void SCBSystemSessionTest::TearDown()

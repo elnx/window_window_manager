@@ -64,7 +64,6 @@ HWTEST_F(sceneSessionManagerProxyTest, CreateAndConnectSpecificSession, Function
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
@@ -92,7 +91,6 @@ HWTEST_F(sceneSessionManagerProxyTest, CreateAndConnectSpecificSession2, Functio
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
@@ -119,7 +117,6 @@ HWTEST_F(sceneSessionManagerProxyTest, CreateAndConnectSpecificSession3, Functio
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
@@ -147,7 +144,6 @@ HWTEST_F(sceneSessionManagerProxyTest, CreateAndConnectSpecificSession4, Functio
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
     sptr<IWindowEventChannel> eventChannel = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
@@ -319,7 +315,6 @@ HWTEST_F(sceneSessionManagerProxyTest, DestroyAndDisconnectSpecificSession, Func
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sceneSessionManagerProxy->DestroyAndDisconnectSpecificSession(0);
     EXPECT_NE(sceneSessionManagerProxy, nullptr);
@@ -339,7 +334,6 @@ HWTEST_F(
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<IRemoteObject> callback = sptr<IRemoteObjectMocker>::MakeSptr();
 
@@ -357,7 +351,6 @@ HWTEST_F(sceneSessionManagerProxyTest, UpdateSessionTouchOutsideListener, Functi
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     int32_t persistentId = 0;
     sceneSessionManagerProxy->UpdateSessionTouchOutsideListener(persistentId, true);
@@ -390,7 +383,6 @@ HWTEST_F(sceneSessionManagerProxyTest, SetGestureNavigationEnabled, Function | S
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sceneSessionManagerProxy->SetGestureNavigationEnabled(true);
     sceneSessionManagerProxy->SetGestureNavigationEnabled(false);
@@ -407,7 +399,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetFocusWindowInfo, Function | SmallTest 
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     FocusChangeInfo focusInfo{};
     sceneSessionManagerProxy->GetFocusWindowInfo(focusInfo);
@@ -424,7 +415,6 @@ HWTEST_F(sceneSessionManagerProxyTest, SetSessionIcon, Function | SmallTest | Le
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     std::shared_ptr<Media::PixelMap> icon = nullptr;
@@ -442,7 +432,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetAccessibilityWindowInfo, Function | Sm
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     std::vector<sptr<AccessibilityWindowInfo>> infos{};
     sceneSessionManagerProxy->GetAccessibilityWindowInfo(infos);
@@ -459,7 +448,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetUnreliableWindowInfo, Function | Small
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     std::vector<sptr<UnreliableWindowInfo>> infos{};
     sceneSessionManagerProxy->GetUnreliableWindowInfo(0, infos);
@@ -476,7 +464,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSessionInfos, Function | SmallTest | L
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     std::string deviceId;
     std::vector<SessionInfoBean> sessionInfos{};
@@ -494,7 +481,6 @@ HWTEST_F(sceneSessionManagerProxyTest, GetSessionInfo, Function | SmallTest | Le
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     std::string deviceId;
     SessionInfoBean sessionInfo;
@@ -526,10 +512,8 @@ HWTEST_F(sceneSessionManagerProxyTest, RegisterWindowManagerAgent01, Function | 
 HWTEST_F(sceneSessionManagerProxyTest, UpdateModalExtensionRect, Function | SmallTest | Level2)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(iRemoteObjectMocker, nullptr);
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     ASSERT_NE(token, nullptr);
@@ -546,10 +530,8 @@ HWTEST_F(sceneSessionManagerProxyTest, UpdateModalExtensionRect, Function | Smal
 HWTEST_F(sceneSessionManagerProxyTest, ProcessModalExtensionPointDown, Function | SmallTest | Level2)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(iRemoteObjectMocker, nullptr);
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     ASSERT_NE(token, nullptr);
@@ -565,13 +547,10 @@ HWTEST_F(sceneSessionManagerProxyTest, ProcessModalExtensionPointDown, Function 
 HWTEST_F(sceneSessionManagerProxyTest, AddExtensionWindowStageToSCB, Function | SmallTest | Level2)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(iRemoteObjectMocker, nullptr);
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(sessionStage, nullptr);
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     ASSERT_NE(token, nullptr);
     sceneSessionManagerProxy->AddExtensionWindowStageToSCB(sessionStage, token, 12345);
@@ -588,12 +567,9 @@ HWTEST_F(sceneSessionManagerProxyTest, RemoveExtensionWindowStageFromSCB, Functi
     ASSERT_NE(iRemoteObjectMocker, nullptr);
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    ASSERT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<ISessionStage> sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(sessionStage, nullptr);
     sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(token, nullptr);
     sceneSessionManagerProxy->RemoveExtensionWindowStageFromSCB(sessionStage, token);
 }
 
@@ -682,7 +658,6 @@ HWTEST_F(sceneSessionManagerProxyTest, BindDialogSessionTarget, Function | Small
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<IRemoteObject> targetToken = sptr<IRemoteObjectMocker>::MakeSptr();
     sceneSessionManagerProxy->BindDialogSessionTarget(0, targetToken);
@@ -699,7 +674,6 @@ HWTEST_F(sceneSessionManagerProxyTest, BindDialogSessionTarget2, Function | Smal
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
 
     sptr<IRemoteObject> targetToken = nullptr;
     sceneSessionManagerProxy->BindDialogSessionTarget(0, targetToken);
@@ -1011,7 +985,6 @@ HWTEST_F(sceneSessionManagerProxyTest, ReleaseForegroundSessionScreenLock, Funct
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    EXPECT_NE(sceneSessionManagerProxy, nullptr);
     ASSERT_EQ(sceneSessionManagerProxy->ReleaseForegroundSessionScreenLock(), WMError::WM_OK);
 }
 

@@ -884,7 +884,6 @@ HWTEST_F(MoveDragControllerTest, CheckDragEventLegal, Function | SmallTest | Lev
     std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
     ASSERT_NE(pointerEvent, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
     auto tempPointerEvent = pointerEvent;
     pointerEvent = nullptr;
     auto result = moveDragController->CheckDragEventLegal(pointerEvent, property);

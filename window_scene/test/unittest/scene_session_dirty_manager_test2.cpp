@@ -97,7 +97,6 @@ void InitSessionInfo(MMI::DisplayInfo& displayedInfo, MMI::WindowInfo& windowInf
 void InitSceneSession(sptr<SceneSession> &sceneSession, int32_t pid, int windowId, WindowType propertyType)
 {
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(windowSessionProperty, nullptr);
     uint64_t displayId = 1;
     windowSessionProperty->SetDisplayId(displayId);
     windowSessionProperty->SetWindowMode(WindowMode::WINDOW_MODE_UNDEFINED);
@@ -130,9 +129,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutHotArea, Function | 
     info.abilityName_ = "TestWithoutHotArea";
     info.bundleName_ = "TestWithoutHotArea";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(windowSessionProperty, nullptr);
     windowSessionProperty->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     sceneSession->InitSessionPropertyWhenConnect(windowSessionProperty);
     WSRect windowRect = {0, 0, 1270, 2700};
@@ -161,9 +158,7 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithHotArea, Function | Sma
     info.abilityName_ = "TestWithHotArea";
     info.bundleName_ = "TestWithHotArea";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(sceneSession, nullptr);
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(windowSessionProperty, nullptr);
     windowSessionProperty->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
     Rect rect = {0, 0, 300, 500};
     std::vector<Rect> rects;
@@ -197,7 +192,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithWindowTypeDialog, Funct
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 30;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->zOrder_ = 55.0f;
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = true;
@@ -211,7 +205,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithWindowTypeDialog, Funct
     dialogWindowInfo.bundleName_ = "TestDialogWithType";
     int32_t dialogWindowId = 31;
     sptr<SceneSession> sceneSessionDialogWindow = sptr<SceneSession>::MakeSptr(dialogWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionDialogWindow, nullptr);
     sceneSessionDialogWindow->zOrder_ = 56.0f;
     sceneSessionDialogWindow->persistentId_ = dialogWindowId;
     sceneSessionDialogWindow->isVisible_ = true;
@@ -249,7 +242,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithWindowTypeAppSub, Funct
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 32;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = true;
     int32_t mainFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -262,7 +254,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithWindowTypeAppSub, Funct
     subWindowInfo.bundleName_ = "TestSubWithType";
     int32_t subWindowId = 33;
     sptr<SceneSession> sceneSessionSubWindow = sptr<SceneSession>::MakeSptr(subWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionSubWindow, nullptr);
     sceneSessionSubWindow->persistentId_ = subWindowId;
     sceneSessionSubWindow->isVisible_ = true;
     uint32_t flags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL);
@@ -298,7 +289,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithTypeKeyboardPanel, Func
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 34;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = false;
     uint32_t mainFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -327,7 +317,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutParentWindow, Functi
     subWindowInfo.bundleName_ = "TestSubWithType";
     int32_t subWindowId = 35;
     sptr<SceneSession> sceneSessionSubWindow = sptr<SceneSession>::MakeSptr(subWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionSubWindow, nullptr);
     sceneSessionSubWindow->persistentId_ = subWindowId;
     sceneSessionSubWindow->isVisible_ = false;
     uint32_t subFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -356,7 +345,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithoutParentWindowAndState
     subWindowInfo.bundleName_ = "TestSubWithType";
     int32_t subWindowId = 36;
     sptr<SceneSession> sceneSessionSubWindow = sptr<SceneSession>::MakeSptr(subWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionSubWindow, nullptr);
     sceneSessionSubWindow->persistentId_ = subWindowId;
     sceneSessionSubWindow->isVisible_ = false;
     uint32_t subFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -386,7 +374,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithNotSystemTouchable, Fun
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 37;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = true;
     uint32_t mainFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -425,7 +412,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithNotIsTouchEnable, Funct
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 38;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = true;
     uint32_t mainFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -466,7 +452,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithNotIsForceTouchEnable, 
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 39;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = true;
     uint32_t mainFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
@@ -506,7 +491,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithNotForegroundInteractiv
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 40;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->isVisible_ = true;
     // set foregroundInterativeStatus_ false
@@ -544,7 +528,6 @@ HWTEST_F(SceneSessionDirtyManagerTest2, GetWindowInfoWithNotPropertyTouchable, F
     mainWindowInfo.bundleName_ = "TestMainWithType";
     int32_t mainWindowId = 41;
     sptr<SceneSession> sceneSessionMainWindow = sptr<SceneSession>::MakeSptr(mainWindowInfo, nullptr);
-    ASSERT_NE(sceneSessionMainWindow, nullptr);
     sceneSessionMainWindow->persistentId_ = mainWindowId;
     sceneSessionMainWindow->foregroundInteractiveStatus_.store(false);
     uint32_t mainFlags = static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK);
