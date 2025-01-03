@@ -185,9 +185,9 @@ void SecondaryDisplayFoldPolicy::ChangeSuperScreenDisplayMode(sptr<ScreenSession
         displayMode);
     if (currentDisplayMode_ != displayMode) {
         if (((static_cast<int32_t>(currentDisplayMode_) > static_cast<int32_t>(displayMode))
-        && (currentDisplayMode_ != FoldDisplayMode::MAIN && displayMode != FoldDisplayMode::FULL))
-        || (currentDisplayMode_ == FoldDisplayMode::FULL && displayMode == FoldDisplayMode::MAIN)) {
-            return;
+            && (currentDisplayMode_ != FoldDisplayMode::MAIN && displayMode != FoldDisplayMode::FULL))
+            || (currentDisplayMode_ == FoldDisplayMode::FULL && displayMode == FoldDisplayMode::MAIN)) {
+                return;
         }
     }
     auto taskScreenOnFullOn = [=] {
