@@ -261,6 +261,8 @@ pid_t WindowInnerManager::GetPid()
 void WindowInnerManager::SetInputEventConsumer()
 {
     if (moveDragController_ == nullptr) {
+        WLOGI("gjb moveDragController_ is null");
+        WLOGE("gjb moveDragController_ is null");
         return;
     }
     moveDragController_->SetInputEventConsumer();
