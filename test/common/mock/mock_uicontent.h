@@ -41,6 +41,7 @@ public:
     MOCK_METHOD0(UnFocus, void());
     MOCK_METHOD0(Destroy, void());
     MOCK_METHOD1(OnNewWant, void(const OHOS::AAFwk::Want& want));
+    MOCK_METHOD1(NotifyWindowMode, void(OHOS::Rosen::WindowMode mode));
     MOCK_METHOD4(Restore, UIContentErrorCode(OHOS::Rosen::Window* window, const std::string& contentInfo,
                  napi_value storage, ContentInfoType type));
     MOCK_CONST_METHOD1(GetContentInfo, std::string(ContentInfoType type));

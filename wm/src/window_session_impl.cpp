@@ -1556,6 +1556,7 @@ void WindowSessionImpl::UpdateDecorEnableToAce(bool isDecorEnable)
                 (windowSystemConfig_.freeMultiWindowEnable_ && mode != WindowMode::WINDOW_MODE_FULLSCREEN));
         }
         uiContent->UpdateDecorVisible(decorVisible, isDecorEnable);
+        uiContent->NotifyWindowMode(mode);
         return;
     }
 
