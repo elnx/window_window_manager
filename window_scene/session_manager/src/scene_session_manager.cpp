@@ -9444,6 +9444,8 @@ void DisplayChangeListener::OnDisplayStateChange(DisplayId defaultDisplayId, spt
     const std::map<DisplayId, sptr<DisplayInfo>>& displayInfoMap, DisplayStateChangeType type)
 {
     WLOGFD("type: %{public}u", type);
+    TLOGI(WmsLogTag::WMS_FOCUS, "DisplayId: %{public}d, type: %{public}u, name: %{public}s", defaultDisplayId, type, displayInfo->GetName().c_str(), displayInfo->GetScreenId());
+
     switch (type) {
         case DisplayStateChangeType::VIRTUAL_PIXEL_RATIO_CHANGE: {
             SceneSessionManager::GetInstance().ProcessVirtualPixelRatioChange(defaultDisplayId,
