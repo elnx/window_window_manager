@@ -2914,6 +2914,17 @@ public:
      * @return The string corresponding to the window.
      */
     virtual std::string GetClassType() const { return "Window"; }
+
+    /**
+     * @brief Get layoutTransform of window uiContent.
+     *
+     * @return UiContent of layoutTransform.
+     */
+    virtual const Transform& GetLayoutTransform() const
+    {
+        static const Transform trans;
+        return trans;
+    }
 };
 }
 }

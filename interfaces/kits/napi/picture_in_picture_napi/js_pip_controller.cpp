@@ -40,6 +40,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "updatePiPControlStatus", moduleName, JsPipController::UpdatePiPControlStatus);
     BindNativeFunction(env, object, "setAutoStartEnabled", moduleName, JsPipController::SetAutoStartEnabled);
     BindNativeFunction(env, object, "setPiPControlEnabled", moduleName, JsPipController::SetPiPControlEnabled);
+    BindNativeFunction(env, object, "getPiPWindowInfo", moduleName, JsPipController::GetPiPWindowInfo);
     BindNativeFunction(env, object, "on", moduleName, JsPipController::RegisterCallback);
     BindNativeFunction(env, object, "off", moduleName, JsPipController::UnregisterCallback);
 }
@@ -299,6 +300,37 @@ napi_value JsPipController::OnSetPiPControlEnabled(napi_env env, napi_callback_i
     pipController_->UpdatePiPControlStatus(controlType, enabled ?
         PiPControlStatus::ENABLED : PiPControlStatus::DISABLED);
     return NapiGetUndefined(env);
+}
+
+napi_value JsPipController::GetPiPWindowInfo(napi_env env, napi_callback_info info)
+{
+    JsPipController* me = CheckParamsAndGetThis<JsPipController>(env, info);
+    return (me != nullptr) ? me->OnGetPiPWindowInfo(env, info) : nullptr;
+}
+
+napi_value JsPipController::OnGetPiPWindowInfo(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "called");
+    size_t argc = NUMBER_FOUR;
+    napi_value argv[NUMBER_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc >= NUMBER_ONE) {
+        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid:%{public}zu", argc);
+        return NapiThrowInvalidParam(env);
+    }
+    std::string errMsg = "";
+    if (pipController_ == nullptr) {
+        errMsg = "controller is nullptr";
+        TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
+        return NapiGetUndefined(env);
+    }
+    sptr<Window> pipWindow = pipController_->GetPipWindow();
+    if (pipWindow == nullptr) {
+        errMsg = "window is nullptr";
+        TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
+        return NapiGetUndefined(env);
+    }
+    return CreateJsPiPWindowInfoObject(env, pipWindow);
 }
 
 napi_value JsPipController::RegisterCallback(napi_env env, napi_callback_info info)
