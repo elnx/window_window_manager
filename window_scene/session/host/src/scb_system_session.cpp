@@ -229,4 +229,14 @@ void SCBSystemSession::SyncScenePanelGlobalPosition(bool needSync)
         isNeedSyncGlobalPos_, needSync);
     isNeedSyncGlobalPos_ = needSync;
 }
+
+wptr<Session> SCBSystemSession::GetMainWindowSession()
+{
+    return mainWindowSession_;
+}
+
+void SCBSystemSession::SetMainWindowSession(const sptr<Session>& session)
+{
+    mainWindowSession_ = session;
+}
 } // namespace OHOS::Rosen

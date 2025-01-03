@@ -172,6 +172,12 @@ public:
     WSError TerminateSessionTotal(const sptr<AAFwk::SessionInfo> info, TerminateType terminateType);
 
     /*
+     * App Use Control
+     */
+    virtual wptr<Session> GetMainWindowSession() { return nullptr; }
+    virtual void SetMainWindowSession(const sptr<Session>& session) {}
+
+    /*
      * Callbacks for ILifecycleListener
      */
     void NotifyActivation();

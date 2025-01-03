@@ -326,6 +326,19 @@ bool IsJsInstanceKeyUndefined(napi_env env, napi_value jsInstanceKey, SessionInf
     return true;
 }
 
+bool IsJsMainWindowPersistentIdUndefined(napi_env env, napi_value jsMainWindowPersistentId, SessionInfo& sessionInfo)
+{
+    if (GetType(env, jsMainWindowPersistentId) != napi_undefined) {
+        int32_t mainWindowPersistentId = 0;
+        if (!ConvertFromJsValue(env, jsMainWindowPersistentId, mainWindowPersistentId)) {
+            TLOGI(WmsLogTag::WMS_LIFE, "Failed to convert parameter to mainWindowPersistentId");
+            return false;
+        }
+        sessionInfo.mainWindowPersistentId_ = mainWindowPersistentId;
+    }
+    return true;
+}
+
 bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sessionInfo)
 {
     napi_value jsBundleName = nullptr;
@@ -420,6 +433,8 @@ bool ConvertSessionInfoState(napi_env env, napi_value jsObject, SessionInfo& ses
     napi_get_named_property(env, jsObject, "isSetPointerAreas", &jsIsSetPointerAreas);
     napi_value jsProcessOption = nullptr;
     napi_get_named_property(env, jsObject, "processOptions", &jsProcessOption);
+    napi_value jsMainWindowPersistentId = nullptr;
+    napi_get_named_property(env, jsObject, "mainWindowPersistentId", &jsMainWindowPersistentId);
 
     if (!IsJsPersistentIdUndefind(env, jsPersistentId, sessionInfo)) {
         return false;
@@ -443,6 +458,9 @@ bool ConvertSessionInfoState(napi_env env, napi_value jsObject, SessionInfo& ses
         return false;
     }
     if (!IsJsProcessOptionUndefined(env, jsProcessOption, sessionInfo)) {
+        return false;
+    }
+    if (!IsJsMainWindowPersistentIdUndefined(env, jsMainWindowPersistentId, sessionInfo)) {
         return false;
     }
     return true;

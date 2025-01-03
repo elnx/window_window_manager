@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 #include "session/host/include/system_session.h"
+#include "session/host/include/scb_system_session.h"
 
 #include "common/include/session_permission.h"
 #include "key_event.h"
@@ -798,6 +799,44 @@ HWTEST_F(SystemSessionTest, UpdatePiPWindowStateChanged, Function | SmallTest | 
     EXPECT_NE(nullptr, system);
     EXPECT_EQ(WindowType::WINDOW_TYPE_PIP, system->GetWindowType());
     system->UpdatePiPWindowStateChanged(true);
+}
+
+/**
+ * @tc.name: TransferPointerEvent
+ * @tc.desc: test function : TransferPointerEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SystemSessionTest, TransferPointerEvent, Function | SmallTest | Level1)
+{
+    SessionInfo scbSystemSessionInfo;
+    scbSystemSessionInfo.abilityName_ = "TransferPointerEventSysSession";
+    scbSystemSessionInfo.moduleName_ = "TransferPointerEventSysSession";
+    scbSystemSessionInfo.bundleName_ = "TransferPointerEventSysSession";
+    scbSystemSessionInfo.isSystem_ = true;
+    scbSystemSessionInfo.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_PANEL);
+    auto scbSystemSession = sptr<SCBSystemSession>::MakeSptr(scbSystemSessionInfo, nullptr);
+    scbSystemSession->SetSessionState(SessionState::STATE_FOREGROUND);
+
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "TransferPointerEventMainSession";
+    sessionInfo.abilityName_ = "TransferPointerEventMainSession";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+
+    int resultValue = 0;
+    NotifyClickFunc func = [&resultValue](bool requestFocus, bool isClick) {
+        resultValue = 1;
+    };
+    sceneSession->SetClickListener(func);
+    scbSystemSession->SetMainWindowSession(sceneSession);
+
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    ASSERT_NE(pointerEvent, nullptr);
+    pointerEvent->pointerAction_ = MMI::PointerEvent::POINTER_ACTION_DOWN;
+
+    scbSystemSession->windowEventChannel_ = nullptr;
+    auto result = scbSystemSession->TransferPointerEvent(pointerEvent);
+    EXPECT_EQ(result, WSError::WS_ERROR_NULLPTR);
+    EXPECT_EQ(resultValue, 1);
 }
 } // namespace
 } // namespace Rosen
