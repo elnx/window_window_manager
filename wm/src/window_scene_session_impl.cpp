@@ -2249,12 +2249,12 @@ WMError WindowSceneSessionImpl::Maximize()
         WLOGFE("session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(GetType())) {
-        SetLayoutFullScreen(enableImmersiveMode_);
-    }
     if (GetTargetAPIVersion() >= 15 && state_ != WindowState::STATE_SHOWN) { // 15: isolated version
         TLOGW(WmsLogTag::WMS_LAYOUT_PC, "window is not shown, id:%{public}d", GetPersistentId());
         return WMError::WM_OK;
+    }
+    if (WindowHelper::IsMainWindow(GetType())) {
+        SetLayoutFullScreen(enableImmersiveMode_);
     }
     return WMError::WM_OK;
 }
