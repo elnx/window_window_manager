@@ -188,47 +188,47 @@ public:
     /*
      * Window Layout
      */
+    virtual void OpenKeyboardSyncTransaction() {}
+    virtual void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect, bool isKeyboardShow, bool isRotating) {}
+
+    void NotifyUILostFocus() override;
+    void SetZOrder(uint32_t zOrder) override;
+    void SetFloatingScale(float floatingScale) override;
+    void SetScale(float scaleX, float scaleY, float pivotX, float pivotY) override;
+    void UpdateSessionState(SessionState state) override;
+
+    WSError NotifySessionException(
+        const sptr<AAFwk::SessionInfo> info, bool needRemoveSession = false) override;
+    WSError NotifyClientToUpdateRect(const std::string& updateReason,
+        std::shared_ptr<RSTransaction> rsTransaction) override;
+    WSError SetAspectRatio(float ratio) override;
+    WSError SetGlobalMaximizeMode(MaximizeMode mode) override;
+    WSError UpdateClientRect(const WSRect& rect) override;
     WSError UpdateSizeChangeReason(SizeChangeReason reason) override;
     WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
     WSError UpdateSessionRect(const WSRect& rect, SizeChangeReason reason, bool isGlobal = false,
         bool isFromMoveToGlobal = false, const MoveConfiguration& moveConfiguration = {},
         const RectAnimationConfig& rectAnimationConfig = {}) override;
-    WSError UpdateClientRect(const WSRect& rect) override;
-    void UpdateSessionState(SessionState state) override;
-    WSError NotifyClientToUpdateRect(const std::string& updateReason,
-        std::shared_ptr<RSTransaction> rsTransaction) override;
-
-    virtual void OpenKeyboardSyncTransaction() {}
-    virtual void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect,
-        bool isKeyboardShow, bool isRotating) {}
-    WSError ChangeSessionVisibilityWithStatusBar(const sptr<AAFwk::SessionInfo> info, bool visible) override;
-    WSError PendingSessionActivation(const sptr<AAFwk::SessionInfo> info) override;
-    bool DisallowActivationFromPendingBackground(bool isPcOrPadEnableActivation, bool isFoundationCall,
-        bool canStartAbilityFromBackground, bool isFromAncoAndToAnco);
+    WSError UpdateWindowSceneAfterCustomAnimation(bool isAdd) override;
+    WSError UpdateWindowAnimationFlag(bool needDefaultAnimationFlag) override;
+    WSError RaiseAboveTarget(int32_t subWindowId) override;
+    WSError RequestSessionBack(bool needMoveToBackground) override;
     WSError TerminateSession(const sptr<AAFwk::SessionInfo> info) override;
-    WSError NotifySessionException(
-        const sptr<AAFwk::SessionInfo> info, bool needRemoveSession = false) override;
+    WSError PendingSessionActivation(const sptr<AAFwk::SessionInfo> info) override;
+    WSError ChangeSessionVisibilityWithStatusBar(const sptr<AAFwk::SessionInfo> info, bool visible) override;
+    WSError TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
+        bool needNotifyClient = true) override;
+    WSError GetGlobalMaximizeMode(MaximizeMode& mode) override;
+    std::vector<Rect> GetTouchHotAreas() const override;
+    WSError TransferPointerEventInner(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
+        bool needNotifyClient = true);
     WSError NotifySessionExceptionInner(
         const sptr<AAFwk::SessionInfo> info, bool needRemoveSession = false,
         bool isFromClient = false, bool startFail = false);
 
-    WSError TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-        bool needNotifyClient = true) override;
-    WSError TransferPointerEventInner(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
-        bool needNotifyClient = true);
-    WSError RequestSessionBack(bool needMoveToBackground) override;
-    WSError SetAspectRatio(float ratio) override;
-    WSError SetGlobalMaximizeMode(MaximizeMode mode) override;
-    WSError GetGlobalMaximizeMode(MaximizeMode& mode) override;
-    WSError UpdateWindowSceneAfterCustomAnimation(bool isAdd) override;
-    WSError UpdateWindowAnimationFlag(bool needDefaultAnimationFlag) override;
-    void SetZOrder(uint32_t zOrder) override;
-    std::vector<Rect> GetTouchHotAreas() const override;
-    void NotifyUILostFocus() override;
-    void SetScale(float scaleX, float scaleY, float pivotX, float pivotY) override;
-    void SetFloatingScale(float floatingScale) override;
-    WSError RaiseAboveTarget(int32_t subWindowId) override;
+    bool DisallowActivationFromPendingBackground(bool isPcOrPadEnableActivation, bool isFoundationCall,
+        bool canStartAbilityFromBackground, bool isFromAncoAndToAnco);
 
     /*
      * PiP Window
