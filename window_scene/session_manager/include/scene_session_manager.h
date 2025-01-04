@@ -565,6 +565,7 @@ public:
     WMError TerminateSessionByPersistentId(int32_t persistentId);
     void SetUserAuthPassed(bool isUserAuthPassed);
     bool IsUserAuthPassed() const;
+    WMError HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing) override;
 
 protected:
     SceneSessionManager();

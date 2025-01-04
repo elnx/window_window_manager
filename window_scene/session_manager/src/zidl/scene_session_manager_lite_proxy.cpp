@@ -1471,4 +1471,43 @@ WMError SceneSessionManagerLiteProxy::MinimizeMainSession(
     }
     return static_cast<WMError>(ret);
 }
+
+WMError SceneSessionManagerLiteProxy::HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, 
+        bool& hasFloatingShowing)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Write interfaceToken failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (abilityToken != nullptr) {
+        if (!data.WriteRemoteObject(abilityToken)) {
+            TLOGE(WmsLogTag::WMS_SYSTEM, "Write abilityToken failed");
+            return WMError::WM_ERROR_IPC_FAILED;
+        }
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Remote is null");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_HAS_FLOATING_SHOWING),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "SendRequest failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!reply.ReadBool(hasFloatingShowing)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Read result failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    uint32_t ret = 0;
+    if (!reply.ReadUint32(ret)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Read ret failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return static_cast<WMError>(ret);
+}
+
 } // namespace OHOS::Rosen

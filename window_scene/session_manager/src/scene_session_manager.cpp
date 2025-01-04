@@ -12454,6 +12454,25 @@ WMError SceneSessionManager::MinimizeMainSession(const std::string& bundleName, 
     return WMError::WM_OK;
 }
 
+WMError SceneSessionManager::HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing)
+{
+    if (!abilityToken) {
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    for (const auto& [_, session] : sceneSessionMap_) {
+        SessionState state = session->GetSessionState();
+        if (session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT &&
+            (state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) &&
+            session->GetAbilityToken() == abilityToken) {
+                hasFloatingShowing = true;
+            return WMError::WM_OK;
+        }
+    }
+    hasFloatingShowing = false;
+    return WMError::WM_OK;
+}
+
 WMError SceneSessionManager::ShiftAppWindowPointerEvent(int32_t sourcePersistentId, int32_t targetPersistentId)
 {
     TLOGD(WmsLogTag::WMS_PC, "sourcePersistentId %{public}d targetPersistentId %{public}d",

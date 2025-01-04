@@ -80,6 +80,7 @@ public:
     WSError NotifyAppUseControlList(ControlAppType type, int32_t userId,
         const std::vector<AppUseControlInfo>& controlList) override;
     WMError MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId) override;
+    WMError HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing) override;
 };
 } // namespace OHOS::Rosen
 

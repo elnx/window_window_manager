@@ -289,4 +289,8 @@ WMError SceneSessionManagerLite::MinimizeMainSession(const std::string& bundleNa
 {
     return SceneSessionManager::GetInstance().MinimizeMainSession(bundleName, appIndex, userId);
 }
+WMError SceneSessionManagerLite::HasFloatingShowing(const sptr<IRemoteObject>& abilityToken, bool& hasFloatingShowing)
+{
+    return SceneSessionManager::GetInstance().HasFloatingShowing(abilityToken, hasFloatingShowing);
+}
 } // namespace OHOS::Rosen
