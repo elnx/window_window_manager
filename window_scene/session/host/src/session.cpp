@@ -44,6 +44,8 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "Sessio
 std::atomic<int32_t> g_persistentId = INVALID_SESSION_ID;
 std::set<int32_t> g_persistentIdSet;
 std::mutex g_persistentIdSetMutex;
+std::set<int32_t> g_extensionPersistentIdSet;
+std::mutex g_extensionPersistentIdMutex;
 constexpr float INNER_BORDER_VP = 5.0f;
 constexpr float OUTSIDE_BORDER_VP = 4.0f;
 constexpr float INNER_ANGLE_VP = 16.0f;
@@ -3077,6 +3079,35 @@ void Session::GeneratePersistentId(bool isExtension, int32_t persistentId)
     g_persistentIdSet.insert(g_persistentId);
     TLOGI(WmsLogTag::WMS_LIFE,
         "persistentId: %{public}d, persistentId_: %{public}d", persistentId, persistentId_);
+}
+
+
+void Session::TryUpdateExtensionPersistentId()
+{
+    std::lock_guard lock(g_extensionPersistentIdMutex);
+    auto persistentId = persistentId_;
+    if (!g_extensionPersistentIdSet.count(persistentId)) {
+        g_extensionPersistentIdSet.insert(persistentId);
+        return;
+    }
+    while (g_extensionPersistentIdSet.count(persistentId)) {
+        persistentId++;
+        if (persistentId >= 0x7FFFFFFF) {
+            constexpr uint32_t pidLength = 18;
+            constexpr uint32_t pidMask = (1 << pidLength) - 1;
+            constexpr uint32_t persistentIdLength = 12;
+            uint32_t assembledPersistentId = ((static_cast<uint32_t>(getpid()) & pidMask) << persistentIdLength);
+            persistentId = assembledPersistentId | 0x40000000;
+        }
+    }
+    g_extensionPersistentIdSet.insert(persistentId);
+    persistentId_ = persistentId;
+}
+
+void Session::RemoveExtensionPersistentId()
+{
+    std::lock_guard lock(g_extensionPersistentIdMutex);
+    g_extensionPersistentIdSet.erase(persistentId_);
 }
 
 sptr<ScenePersistence> Session::GetScenePersistence() const

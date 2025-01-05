@@ -133,12 +133,14 @@ ExtensionSession::ExtensionSession(const SessionInfo& info) : Session(info)
     WLOGFD("Create extension session, bundleName: %{public}s, moduleName: %{public}s, abilityName: %{public}s.",
         info.bundleName_.c_str(), info.moduleName_.c_str(), info.abilityName_.c_str());
     GeneratePersistentId(true, info.persistentId_);
+    TryUpdateExtensionPersistentId();
     dataHandler_ = std::make_shared<Extension::HostDataHandler>();
 }
 
 ExtensionSession::~ExtensionSession()
 {
     TLOGI(WmsLogTag::WMS_UIEXT, "realease extension session");
+    RemoveExtensionPersistentId();
     if (windowEventChannel_ == nullptr) {
         TLOGE(WmsLogTag::WMS_UIEXT, "window event channel is null");
         return;
