@@ -63,9 +63,16 @@ sptr<ExtensionSession> ExtensionSessionManager::RequestExtensionSession(const Se
         sptr<ExtensionSession> extensionSession = new ExtensionSession(sessionInfo);
         extensionSession->SetEventHandler(taskScheduler_->GetEventHandler(), nullptr);
         auto persistentId = extensionSession->GetPersistentId();
-        WLOGFI("persistentId: %{public}d, bundleName: %{public}s, moduleName: %{public}s, abilityName: %{public}s",
-            persistentId, sessionInfo.bundleName_.c_str(), sessionInfo.moduleName_.c_str(),
-            sessionInfo.abilityName_.c_str());
+        if (persistentId == INVALID_SESSION_ID) {
+            extensionSession = nullptr;
+            return extensionSession;
+        }
+        TLOGNI(WmsLogTag::WMS_UIEXT,
+            "persistentId: %{public}d, bundleName: %{public}s, moduleName: %{public}s, abilityName: %{public}s, "
+            "isDensityFollowHost_: %{public}d, density_: %{public}f",
+            persistentId, tempSessionInfo.bundleName_.c_str(), tempSessionInfo.moduleName_.c_str(),
+            tempSessionInfo.abilityName_.c_str(), tempSessionInfo.config_.isDensityFollowHost_,
+            tempSessionInfo.config_.density_);
         extensionSessionMap_.insert({ persistentId, extensionSession });
         return extensionSession;
     };
