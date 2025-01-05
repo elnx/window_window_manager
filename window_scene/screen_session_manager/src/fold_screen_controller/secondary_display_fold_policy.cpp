@@ -312,6 +312,11 @@ void SecondaryDisplayFoldPolicy::InitScreenParams()
           screenParams_[FULL_STATUS_OFFSET_X]);
 }
 
+std::vector<uint32_t> SecondaryDisplayFoldPolicy::GetScreenParams()
+{
+    return screenParams_;
+}
+
 Drawing::Rect SecondaryDisplayFoldPolicy::GetScreenSnapshotRect()
 {
     Drawing::Rect snapshotRect = {0, 0, 0, 0};
