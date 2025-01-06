@@ -319,16 +319,24 @@ napi_value JsPipController::OnGetPiPWindowInfo(napi_env env, napi_callback_info 
         return NapiThrowInvalidParam(env);
     }
     std::string errMsg = "";
+    if (!PictureInPictureManager::IsSupportPiP()) {
+        errMsg = "device not support pip.";
+        TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
+        return CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT),
+            "Capability not supported.Failed to call the API due to limited device capabilities.");
+    }
     if (pipController_ == nullptr) {
         errMsg = "controller is nullptr";
         TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
-        return NapiGetUndefined(env);
+        return CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_PIP_INTERNAL_ERROR),
+            "PiP internal error.");
     }
     sptr<Window> pipWindow = pipController_->GetPipWindow();
     if (pipWindow == nullptr) {
         errMsg = "window is nullptr";
         TLOGE(WmsLogTag::WMS_PIP, "%{public}s", errMsg.c_str());
-        return NapiGetUndefined(env);
+        return CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_PIP_INTERNAL_ERROR),
+            "PiP internal error.");
     }
     return CreateJsPiPWindowInfoObject(env, pipWindow);
 }

@@ -246,8 +246,11 @@ napi_status InitEnums(napi_env env, napi_value exports)
 napi_value GetPiPWindowSizeAndConvertToJsValue(napi_env env, const Rect& rect, float scale)
 {
     napi_value objValue = nullptr;
-    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
-
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "Failed to get object");
+        return nullptr;
+    }
     napi_set_named_property(env, objValue, "width", CreateJsValue(env, rect.width_));
     napi_set_named_property(env, objValue, "height", CreateJsValue(env, rect.height_));
     napi_set_named_property(env, objValue, "scale", CreateJsValue(env, scale));
@@ -257,7 +260,11 @@ napi_value GetPiPWindowSizeAndConvertToJsValue(napi_env env, const Rect& rect, f
 napi_value CreateJsPiPWindowInfoObject(napi_env env, sptr<Window> window)
 {
     napi_value objValue = nullptr;
-    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_PIP, "Failed to get object");
+        return nullptr;
+    }
     Rect windowRect = window->GetRect();
     Transform layoutTransform = window->GetLayoutTransform();
     float maxScale = std::min(std::max(layoutTransform.scaleX_, layoutTransform.scaleY_), MAX_PIP_SCALE);

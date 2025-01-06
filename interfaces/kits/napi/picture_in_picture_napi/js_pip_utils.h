@@ -28,14 +28,6 @@ napi_status InitEnums(napi_env env, napi_value exports);
 napi_valuetype GetType(napi_env env, napi_value value);
 napi_value GetPiPWindowSizeAndConvertToJsValue(napi_env env, const Rect& rect, float scale);
 napi_value CreateJsPiPWindowInfoObject(napi_env env, sptr<Window> window);
-#define CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue) \
-    do {                                                       \
-        napi_create_object((env), &(objValue));                \
-        if ((objValue) == nullptr) {                           \
-            TLOGE(WmsLogTag::DEFAULT, "Failed to get object"); \
-            return nullptr;                                    \
-        }                                                      \
-    } while (0)
 }
 }
 #endif //OHOS_JS_PIP_UTILS_H
