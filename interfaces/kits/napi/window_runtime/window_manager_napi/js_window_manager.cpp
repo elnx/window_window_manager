@@ -542,6 +542,7 @@ napi_value JsWindowManager::OnCreateWindow(napi_env env, napi_callback_info info
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    TLOGE(WmsLogTag::WMS_UIEXT, "xxxx OnCreateWindow Argc is invalid: %{public}zu", argc);
     if (argc < 1) {
         napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
         return NapiGetUndefined(env);
