@@ -565,7 +565,7 @@ HWTEST_F(SceneSessionManagerTest3, CheckAppIsInDisplay, Function | SmallTest | L
     ssm_->DestroyDialogWithMainWindow(sceneSession);
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    Lssm_->DestroyDialogWithMainWindow(sceneSession);
+    ssm_->DestroyDialogWithMainWindow(sceneSession);
     ssm_->DestroySubSession(sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
