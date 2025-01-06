@@ -559,7 +559,7 @@ HWTEST_F(SceneSessionManagerTest3, CheckAppIsInDisplay, Function | SmallTest | L
 {
     int ret = 0;
     sptr<SceneSession> sceneSession;
-    ssm_->RequestSceneSessionActivation(sceneSession, true);
+    ssm_->RequestSceneSessionActivation(sceneSession, true, nullptr);
     SessionInfo info;
     ret++;
     ssm_->DestroyDialogWithMainWindow(sceneSession);
