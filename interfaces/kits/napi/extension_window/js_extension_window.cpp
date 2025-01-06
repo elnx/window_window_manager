@@ -857,6 +857,8 @@ napi_value JsExtensionWindow::OnHideNonSecureWindows(napi_env env, napi_callback
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    
+    TLOGE(WmsLogTag::WMS_UIEXT, "xxxx OnHideNonSecureWindows Argc is invalid: %{public}zu", argc);
     if (argc < 1) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Argc is invalid: %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -891,6 +893,7 @@ napi_value JsExtensionWindow::OnSetWaterMarkFlag(napi_env env, napi_callback_inf
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    TLOGE(WmsLogTag::WMS_UIEXT, "xxxx OnSetWaterMarkFlag Argc is invalid: %{public}zu", argc);
     if (argc < 1) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Argc is invalid: %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
@@ -975,6 +978,8 @@ napi_value JsExtensionWindow::OnCreateSubWindowWithOptions(napi_env env, napi_ca
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    
+    TLOGE(WmsLogTag::WMS_UIEXT, "xxxx OnCreateSubWindowWithOptions Argc is invalid: %{public}zu", argc);
     std::string windowName;
     if (!ConvertFromJsValue(env, argv[0], windowName)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Failed to convert parameter to windowName");
