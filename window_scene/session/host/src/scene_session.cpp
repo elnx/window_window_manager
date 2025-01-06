@@ -745,7 +745,7 @@ WSError SceneSession::SyncSessionEvent(SessionEvent event)
         }
         session->OnSessionEvent(event);
         return WSError::WS_OK;
-    }, where);
+        }, where);
 }
 
 uint32_t SceneSession::GetWindowDragHotAreaType(DisplayId displayId, uint32_t type, int32_t pointerX, int32_t pointerY)
@@ -5441,7 +5441,7 @@ WSError SceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
         if (session->onDefaultDensityEnabledFunc_) {
             session->onDefaultDensityEnabledFunc_(isDefaultDensityEnabled);
         }
-    }, where);
+        }, where);
     return WSError::WS_OK;
 }
 
@@ -6024,7 +6024,7 @@ void SceneSession::UnregisterSessionChangeListeners()
             return;
         }
         session->Session::UnregisterSessionChangeListeners();
-    }, where);
+        }, where);
 }
 
 void SceneSession::SetVisibilityChangedDetectFunc(const VisibilityChangedDetectFunc& func)
@@ -6107,7 +6107,7 @@ void SceneSession::SetNeedSyncSessionRect(bool needSync)
             "%{public}s: change isNeedSync from %{public}d to %{public}d, id:%{public}d",
             where, session->isNeedSyncSessionRect_, needSync, session->GetPersistentId());
         session->isNeedSyncSessionRect_ = needSync;
-    }, where);
+        }, where);
 }
 
 bool SceneSession::SetFrameGravity(Gravity gravity)
