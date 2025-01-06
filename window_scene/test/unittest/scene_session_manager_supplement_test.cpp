@@ -240,9 +240,9 @@ HWTEST_F(SceneSessionManagerSupplementTest, RequestSceneSessionActivationInner,
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->SetSessionProperty(property);
     sceneSession->SetCollaboratorType(0);
-    auto ret = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->RequestSceneSessionActivationInner(sceneSession, true));
+    auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true);
     ASSERT_EQ(ret, WSError::WS_OK);
-    ret = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->RequestSceneSessionActivationInner(sceneSession, false));
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
 
@@ -264,9 +264,9 @@ HWTEST_F(SceneSessionManagerSupplementTest, RequestSceneSessionActivationInnerTe
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->SetSessionProperty(property);
     sceneSession->SetScbCoreEnabled(true);
-    auto ret = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->RequestSceneSessionActivationInner(sceneSession, true));
+    auto ret = ssm_->RequestSceneSessionActivationInner(sceneSession, true);
     ASSERT_EQ(ret, WSError::WS_OK);
-    ret = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->RequestSceneSessionActivationInner(sceneSession, false));
+    ret = ssm_->RequestSceneSessionActivationInner(sceneSession, false);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
 
@@ -332,7 +332,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestDestroyDialogWithMainWindow_01, 
     info.bundleName_ = "test1";
     info.abilityName_ = "test2";
     sptr<SceneSession> sceneSession;
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_ERROR_NULLPTR);
 }
 
@@ -357,7 +357,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestDestroyDialogWithMainWindow_02, 
     ASSERT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_COMPONENT);
     sceneSession->SetSessionProperty(property);
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_ERROR_INVALID_SESSION);
 }
 
@@ -380,7 +380,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestDestroyDialogWithMainWindow_03, 
     sptr<SceneSession> sceneSession2;
     sceneSession->dialogVec_.push_back(sceneSession2);
     sceneSession->subSession_.push_back(sceneSession2);
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_OK);
 }
 
@@ -406,7 +406,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestDestroyDialogWithMainWindow_04, 
     sceneSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession2, nullptr);
     ssm_->DestroySubSession(sceneSession);
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_OK);
 }
 
@@ -435,7 +435,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestDestroyDialogWithMainWindow_05, 
     ssm_->RequestSceneSessionDestruction(sceneSession, true);
     ssm_->RequestSceneSessionDestruction(sceneSession, false);
     ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_OK);
 }
 
@@ -447,7 +447,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, TestDestroyDialogWithMainWindow_05, 
 HWTEST_F(SceneSessionManagerSupplementTest, DestroyDialogWithSessionIsNull, Function | SmallTest | Level3)
 {
     sptr<SceneSession> sceneSession;
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_ERROR_NULLPTR);
 }
 
@@ -467,7 +467,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, DestroyDialogWithFalseType, Function
     ASSERT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_COMPONENT);
     sceneSession->SetSessionProperty(property);
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_ERROR_INVALID_SESSION);
 }
 
@@ -490,7 +490,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, DestroyDialogWithTrueType, Function 
     sptr<SceneSession> sceneSession2;
     sceneSession->dialogVec_.push_back(sceneSession2);
     sceneSession->subSession_.push_back(sceneSession2);
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_OK);
 }
 
@@ -516,7 +516,7 @@ HWTEST_F(SceneSessionManagerSupplementTest, DestroyDialogWithTrueType_01, Functi
     sceneSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(sceneSession2, nullptr);
     ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto res = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(res, WSError::WS_OK);
 }
 

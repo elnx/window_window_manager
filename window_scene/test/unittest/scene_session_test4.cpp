@@ -831,9 +831,9 @@ HWTEST_F(SceneSessionTest4, UpdateVisibilityInner01, Function | SmallTest | Leve
     info.screenId_ = 20;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->isVisible_ = false;
-    ASSERT_EQ(false, LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(false)));
+    ASSERT_EQ(false, sceneSession->UpdateVisibilityInner(false));
 
-    ASSERT_EQ(true, LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true)));
+    ASSERT_EQ(true, sceneSession->UpdateVisibilityInner(true));
 }
 
 /**

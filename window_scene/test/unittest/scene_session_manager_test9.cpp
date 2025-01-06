@@ -138,7 +138,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestFocusStatus_02, Function | SmallTe
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
     sessionInfo.abilityName_ = "RequestFocusStatus02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(0));
+    sceneSession->SetCallingPid(0);
     sceneSession->isVisible_ = false;
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     auto res = ssm_->RequestFocusStatus(1, false, false, FocusChangeReason::FLOATING_SCENE);
@@ -305,7 +305,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_03, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(false);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
 
     WSError ret = ssm_->RequestSessionFocus(1, false, FocusChangeReason::DEFAULT);
@@ -327,7 +327,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_04, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(false));
+    sceneSession->UpdateVisibilityInner(false);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
 
     WSError ret = ssm_->RequestSessionFocus(1, false, FocusChangeReason::DEFAULT);
@@ -349,7 +349,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_05, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     sceneSession->SetFocusedOnShow(false);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
 
@@ -372,7 +372,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_06, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     sceneSession->SetFocusedOnShow(true);
     sceneSession->SetFocusableOnShow(false);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
@@ -396,7 +396,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_07, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     sceneSession->SetFocusedOnShow(true);
     sceneSession->SetFocusableOnShow(true);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
@@ -421,7 +421,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_08, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     sceneSession->SetFocusedOnShow(true);
     sceneSession->SetFocusableOnShow(true);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
@@ -447,7 +447,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_09, Function | SmallT
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     sceneSession->SetFocusedOnShow(true);
     sceneSession->SetFocusableOnShow(true);
     sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -474,7 +474,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_010, Function | Small
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+    sceneSession->UpdateVisibilityInner(true);
     sceneSession->SetSessionState(SessionState::STATE_ACTIVE);
     sceneSession->SetFocusedOnShow(true);
     sceneSession->SetFocusableOnShow(false);

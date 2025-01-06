@@ -899,13 +899,13 @@ HWTEST_F(SceneSessionManagerTest4, GetProcessDrawingState, Function | SmallTest 
     ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession02));
     ssm_->sceneSessionMap_.insert(std::make_pair(3, sceneSession03));
     ssm_->sceneSessionMap_.insert(std::make_pair(4, sceneSession04));
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession02->SetCallingPid(pid));
+    sceneSession02->SetCallingPid(pid);
     struct RSSurfaceNodeConfig config;
     sceneSession02->surfaceNode_ = RSSurfaceNode::Create(config);
     ASSERT_NE(sceneSession02->surfaceNode_, nullptr);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession03->SetCallingPid(pid));
+    sceneSession03->SetCallingPid(pid);
     sceneSession03->surfaceNode_ = nullptr;
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession04->SetCallingPid(6));
+    sceneSession04->SetCallingPid(6);
     auto result = ssm_->GetProcessDrawingState(windowId, pid);
     EXPECT_EQ(result, true);
 }
@@ -960,13 +960,13 @@ HWTEST_F(SceneSessionManagerTest4, GetWindowDrawingContentChangeInfo, Function |
     sceneSession->surfaceNode_ = RSSurfaceNode::Create(config);
     ASSERT_NE(sceneSession->surfaceNode_, nullptr);
     sceneSession->surfaceNode_->id_ = 0;
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(0));
+    sceneSession->SetCallingPid(0);
     sceneSession->SetDrawingContentState(true);
 
     auto result = ssm_->GetWindowDrawingContentChangeInfo(currDrawingContentData);
     EXPECT_EQ(result, currDrawingContentData);
 
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(2));
+    sceneSession->SetCallingPid(2);
     result = ssm_->GetWindowDrawingContentChangeInfo(currDrawingContentData);
     EXPECT_NE(result, currDrawingContentData);
 }
@@ -1144,8 +1144,8 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSubWindowVisibility, Function | SmallTe
     sceneSession01->SetParentSession(session03);
     sceneSession02->SetParentSession(session03);
     sceneSession03->SetParentSession(session03);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession02->SetCallingPid(2));
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession03->SetCallingPid(3));
+    sceneSession02->SetCallingPid(2);
+    sceneSession03->SetCallingPid(3);
     sceneSession03->state_ = SessionState::STATE_FOREGROUND;
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession01));
     ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession02));

@@ -288,21 +288,21 @@ HWTEST_F(WindowSessionTest, ConnectInner, Function | SmallTest | Level2)
     property->SetIsNeedUpdateWindowMode(true);
     session_->SetScreenId(233);
     session_->SetSessionProperty(property);
-    auto res = LOCK_GUARD_EXPR(SCENE_GUARD, session_->ConnectInner(mockSessionStage_, mockEventChannel_,
-        nullptr, sessionConfig, property, nullptr, 1, 1, ""));
+    auto res = session_->ConnectInner(mockSessionStage_, mockEventChannel_,
+        nullptr, sessionConfig, property, nullptr, 1, 1, "");
     ASSERT_EQ(res, WSError::WS_ERROR_INVALID_SESSION);
 
     session_->isTerminating_ = true;
-    auto res2 = LOCK_GUARD_EXPR(SCENE_GUARD, session_->ConnectInner(mockSessionStage_, mockEventChannel_,
-        nullptr, sessionConfig, property, nullptr, 1, 1, ""));
+    auto res2 = session_->ConnectInner(mockSessionStage_, mockEventChannel_,
+        nullptr, sessionConfig, property, nullptr, 1, 1, "");
     ASSERT_EQ(res2, WSError::WS_OK);
 
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     property->SetIsNeedUpdateWindowMode(true);
     session_->SetScreenId(SCREEN_ID_INVALID);
     session_->SetSessionProperty(property);
-    auto res3 = LOCK_GUARD_EXPR(SCENE_GUARD, session_->ConnectInner(mockSessionStage_, mockEventChannel_,
-        nullptr, sessionConfig, property, nullptr, 1, 1, ""));
+    auto res3 = session_->ConnectInner(mockSessionStage_, mockEventChannel_,
+        nullptr, sessionConfig, property, nullptr, 1, 1, "");
     ASSERT_EQ(res3, WSError::WS_OK);
 }
 
@@ -1040,7 +1040,7 @@ HWTEST_F(WindowSessionTest, SetSessionInfoLockedState02, Function | SmallTest | 
 HWTEST_F(WindowSessionTest, GetCallingPid, Function | SmallTest | Level2)
 {
     ASSERT_NE(session_, nullptr);
-    LOCK_GUARD_EXPR(SCENE_GUARD, session_->SetCallingPid(111));
+    session_->SetCallingPid(111);
     ASSERT_EQ(111, session_->GetCallingPid());
 }
 

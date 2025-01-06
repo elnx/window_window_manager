@@ -159,7 +159,7 @@ HWTEST_F(SceneSessionManagerTest11, GetMainWindowStatesByPid03, Function | Small
     sceneSession->SetRSVisible(isVisible);
     sceneSession->SetForegroundInteractiveStatus(isForegroundInteractive);
     sceneSession->GetSessionProperty()->SetIsPcAppInPad(isPcOrPadEnableActivation);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(callingPid));
+    sceneSession->SetCallingPid(callingPid);
     ssm_->sceneSessionMap_.insert({ persistentId, sceneSession });
     std::vector<MainWindowState> windowStates;
     WSError result = ssm_->GetMainWindowStatesByPid(callingPid, windowStates);

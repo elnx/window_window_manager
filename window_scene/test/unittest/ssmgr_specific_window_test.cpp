@@ -405,7 +405,7 @@ HWTEST_F(SSMgrSpecificWindowTest, ProcessSubSessionBackground01, Function | Smal
 HWTEST_F(SSMgrSpecificWindowTest, DestroyDialogWithMainWindow, Function | SmallTest | Level3)
 {
     sptr<SceneSession> sceneSession = nullptr;
-    auto result = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto result = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     SessionInfo info;
@@ -416,12 +416,12 @@ HWTEST_F(SSMgrSpecificWindowTest, DestroyDialogWithMainWindow, Function | SmallT
     sptr<Session> session = sptr<Session>::MakeSptr(info);
     ASSERT_NE(session, nullptr);
     session->GetDialogVector().clear();
-    result = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    result = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(result, WSError::WS_OK);
 
     ssm_->sceneSessionMap_.insert({0, sceneSession});
     ssm_->GetSceneSession(1);
-    result = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    result = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(result, WSError::WS_OK);
 }
 
@@ -451,7 +451,7 @@ HWTEST_F(SSMgrSpecificWindowTest, DestroyDialogWithMainWindow02, Function | Smal
     ssm_->sceneSessionMap_.insert({0, nullptr});
     ssm_->sceneSessionMap_.insert({0, sceneSession});
 
-    auto ret = LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    auto ret = ssm_->DestroyDialogWithMainWindow(sceneSession);
     ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
     ssm_->sceneSessionMap_.clear();
 }

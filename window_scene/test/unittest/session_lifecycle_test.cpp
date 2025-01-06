@@ -173,25 +173,23 @@ HWTEST_F(WindowSessionLifecycleTest, Reconnect01, Function | SmallTest | Level2)
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
-    auto result = LOCK_GUARD_EXPR(SCENE_GUARD, session_->Reconnect(nullptr, nullptr, nullptr, property));
+    auto result = session_->Reconnect(nullptr, nullptr, nullptr, property);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
     EXPECT_NE(nullptr, mockSessionStage);
-    result = LOCK_GUARD_EXPR(SCENE_GUARD, session_->Reconnect(mockSessionStage, nullptr, surfaceNode, property));
+    result = session_->Reconnect(mockSessionStage, nullptr, surfaceNode, property);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     sptr<TestWindowEventChannel> testWindowEventChannel = sptr<TestWindowEventChannel>::MakeSptr();
     EXPECT_NE(nullptr, testWindowEventChannel);
-    result = LOCK_GUARD_EXPR(SCENE_GUARD,
-        session_->Reconnect(mockSessionStage, testWindowEventChannel, surfaceNode, nullptr));
+    result = session_->Reconnect(mockSessionStage, testWindowEventChannel, surfaceNode, nullptr);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
-    result = LOCK_GUARD_EXPR(SCENE_GUARD, session_->Reconnect(nullptr, testWindowEventChannel, surfaceNode, property));
+    result = session_->Reconnect(nullptr, testWindowEventChannel, surfaceNode, property);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
-    result = LOCK_GUARD_EXPR(SCENE_GUARD,
-        session_->Reconnect(mockSessionStage, testWindowEventChannel, surfaceNode, property));
+    result = session_->Reconnect(mockSessionStage, testWindowEventChannel, surfaceNode, property);
     ASSERT_EQ(result, WSError::WS_OK);
 }
 
@@ -324,12 +322,12 @@ HWTEST_F(WindowSessionLifecycleTest, Background03, Function | SmallTest | Level2
 HWTEST_F(WindowSessionLifecycleTest, Disconnect01, Function | SmallTest | Level2)
 {
     session_->state_ = SessionState::STATE_CONNECT;
-    auto result = LOCK_GUARD_EXPR(SCENE_GUARD, session_->Disconnect());
+    auto result = session_->Disconnect();
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(session_->state_, SessionState::STATE_DISCONNECT);
 
     session_->state_ = SessionState::STATE_BACKGROUND;
-    result = LOCK_GUARD_EXPR(SCENE_GUARD, session_->Disconnect());
+    result = session_->Disconnect();
     ASSERT_EQ(result, WSError::WS_OK);
     ASSERT_EQ(session_->state_, SessionState::STATE_DISCONNECT);
 }

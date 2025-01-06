@@ -178,7 +178,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionDestruction(const sptr<E
     const std::function<void(WSError)>&& resultCallback)
 {
     wptr<ExtensionSession> weakExtSession(extensionSession);
-    auto task = [this, weakExtSession, callback = std::move(resultCallback)]() {
+    auto task = [this, weakExtSession, callback = std::move(resultCallback)]() NO_THREAD_SAFETY_ANALYSIS {
         auto extSession = weakExtSession.promote();
         if (extSession == nullptr) {
             WLOGFE("session is nullptr");
@@ -187,7 +187,7 @@ WSError ExtensionSessionManager::RequestExtensionSessionDestruction(const sptr<E
         auto persistentId = extSession->GetPersistentId();
         WLOGFI("Destroy session with persistentId: %{public}d", persistentId);
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "esm:RequestExtensionSessionDestruction");
-        LOCK_GUARD_EXPR(SCENE_GUARD, extSession->Disconnect());
+        extSession->Disconnect();
         if (extensionSessionMap_.count(persistentId) == 0) {
             WLOGFE("RequestExtensionSessionDestruction Session is invalid! persistentId:%{public}d", persistentId);
             return WSError::WS_ERROR_INVALID_SESSION;

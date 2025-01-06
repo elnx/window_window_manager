@@ -106,7 +106,7 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetFullWindowInfoList, Function | SmallTe
     {
         sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
         ASSERT_NE(sceneSession, nullptr);
-        LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->UpdateVisibilityInner(true));
+        sceneSession->UpdateVisibilityInner(true);
         ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     }
     {
@@ -115,7 +115,7 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetFullWindowInfoList, Function | SmallTe
     {
         sptr<SceneSession> sceneSessionDialog1 = sptr<SceneSession>::MakeSptr(info, nullptr);
         ASSERT_NE(sceneSessionDialog1, nullptr);
-        LOCK_GUARD_EXPR(SCENE_GUARD, sceneSessionDialog1->UpdateVisibilityInner(true));
+        sceneSessionDialog1->UpdateVisibilityInner(true);
         sptr<WindowSessionProperty> propertyDialog1 = sceneSessionDialog1->GetSessionProperty();
         propertyDialog1->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
         ssm_->sceneSessionMap_.insert({sceneSessionDialog1->GetPersistentId(), sceneSessionDialog1});
@@ -123,7 +123,7 @@ HWTEST_F(SceneSessionDirtyManagerTest, GetFullWindowInfoList, Function | SmallTe
     {
         sptr<SceneSession> sceneSessionModal1 = sptr<SceneSession>::MakeSptr(info, nullptr);
         ASSERT_NE(sceneSessionModal1, nullptr);
-        LOCK_GUARD_EXPR(SCENE_GUARD, sceneSessionModal1->UpdateVisibilityInner(true));
+        sceneSessionModal1->UpdateVisibilityInner(true);
         sptr<WindowSessionProperty> propertyModal1 = sceneSessionModal1->GetSessionProperty();
         propertyModal1->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL));
         ssm_->sceneSessionMap_.insert({sceneSessionModal1->GetPersistentId(), sceneSessionModal1});

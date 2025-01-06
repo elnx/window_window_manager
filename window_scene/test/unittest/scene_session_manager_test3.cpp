@@ -562,10 +562,10 @@ HWTEST_F(SceneSessionManagerTest3, CheckAppIsInDisplay, Function | SmallTest | L
     ssm_->RequestSceneSessionActivation(sceneSession, true);
     SessionInfo info;
     ret++;
-    LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    ssm_->DestroyDialogWithMainWindow(sceneSession);
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    Lssm_->DestroyDialogWithMainWindow(sceneSession);
     ssm_->DestroySubSession(sceneSession);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
@@ -591,7 +591,7 @@ HWTEST_F(SceneSessionManagerTest3, CheckAppIsInDisplay, Function | SmallTest | L
     ssm_->StartUIAbilityBySCB(sceneSession);
     ssm_->PrepareTerminate(1, res);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession));
+    ssm_->DestroyDialogWithMainWindow(sceneSession);
     ssm_->sceneSessionMap_.erase(1);
     sptr<AAFwk::SessionInfo> abilitySessionInfo = sptr<AAFwk::SessionInfo>::MakeSptr();
     ASSERT_NE(nullptr, abilitySessionInfo);
@@ -683,7 +683,7 @@ HWTEST_F(SceneSessionManagerTest3, DestroyDialogWithMainWindow, Function | Small
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    ASSERT_EQ(WSError::WS_OK, LOCK_GUARD_EXPR(SCENE_GUARD, ssm_->DestroyDialogWithMainWindow(sceneSession)));
+    ASSERT_EQ(WSError::WS_OK, ssm_->DestroyDialogWithMainWindow(sceneSession));
 }
 
 /**
@@ -899,7 +899,7 @@ HWTEST_F(SceneSessionManagerTest3, IsNeedChangeLifeCycleOnUserSwitch1, Function 
     info.bundleName_ = "IsNeedChangeLifeCycleOnUserSwitch1";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(45678));
+    sceneSession->SetCallingPid(45678);
     sceneSession->property_->SetIsAppSupportPhoneInPc(false);
     sceneSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     sceneSession->SetSessionState(SessionState::STATE_BACKGROUND);
@@ -923,7 +923,7 @@ HWTEST_F(SceneSessionManagerTest3, IsNeedChangeLifeCycleOnUserSwitch2, Function 
     info.bundleName_ = "IsNeedChangeLifeCycleOnUserSwitch2";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(45678));
+    sceneSession->SetCallingPid(45678);
     sceneSession->property_->SetIsAppSupportPhoneInPc(false);
     sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionState(SessionState::STATE_END);
@@ -947,7 +947,7 @@ HWTEST_F(SceneSessionManagerTest3, IsNeedChangeLifeCycleOnUserSwitch3, Function 
     info.bundleName_ = "IsNeedChangeLifeCycleOnUserSwitch3";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(45678));
+    sceneSession->SetCallingPid(45678);
     sceneSession->property_->SetIsAppSupportPhoneInPc(false);
     sceneSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionState(SessionState::STATE_BACKGROUND);
@@ -970,7 +970,7 @@ HWTEST_F(SceneSessionManagerTest3, IsNeedChangeLifeCycleOnUserSwitch4, Function 
     info.bundleName_ = "IsNeedChangeLifeCycleOnUserSwitch4";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(pid));
+    sceneSession->SetCallingPid(pid);
 
     bool ret = ssm_->IsNeedChangeLifeCycleOnUserSwitch(sceneSession, pid);
     EXPECT_EQ(ret, false);
@@ -1006,7 +1006,7 @@ HWTEST_F(SceneSessionManagerTest3, NotifySwitchingUser1, Function | SmallTest | 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     sceneSession->SetSessionProperty(property);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession->SetCallingPid(45678));
+    sceneSession->SetCallingPid(45678);
     property->SetIsAppSupportPhoneInPc(false);
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     sceneSession->SetSessionState(SessionState::STATE_BACKGROUND);
@@ -1677,7 +1677,7 @@ HWTEST_F(SceneSessionManagerTest3, GetTopWindowId, Function | SmallTest | Level3
     sessionInfo1.persistentId_ = 100;
     auto sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
     ASSERT_NE(sceneSession1, nullptr);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession1->SetCallingPid(65534));
+    sceneSession1->SetCallingPid(65534);
     ssm_->sceneSessionMap_.insert({100, sceneSession1});
 
     SessionInfo sessionInfo2;
@@ -1686,7 +1686,7 @@ HWTEST_F(SceneSessionManagerTest3, GetTopWindowId, Function | SmallTest | Level3
     sessionInfo2.persistentId_ = 101;
     auto sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
     ASSERT_NE(sceneSession2, nullptr);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession2->SetCallingPid(65535));
+    sceneSession2->SetCallingPid(65535);
     ssm_->sceneSessionMap_.insert({101, sceneSession2});
 
     SessionInfo sessionInfo3;
@@ -1695,7 +1695,7 @@ HWTEST_F(SceneSessionManagerTest3, GetTopWindowId, Function | SmallTest | Level3
     sessionInfo3.persistentId_ = 102;
     auto sceneSession3 = sptr<SceneSession>::MakeSptr(sessionInfo3, nullptr);
     ASSERT_NE(sceneSession3, nullptr);
-    LOCK_GUARD_EXPR(SCENE_GUARD, sceneSession3->SetCallingPid(65534));
+    sceneSession3->SetCallingPid(65534);
     ssm_->sceneSessionMap_.insert({102, sceneSession3});
 
     sceneSession1->AddSubSession(sceneSession2);
