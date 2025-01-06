@@ -603,16 +603,16 @@ WSError SceneSession::UpdateActiveStatus(bool isActive)
     PostTask([weakThis = wptr(this), isActive, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         if (!session->IsSessionValid()) {
-            TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] Session is invalid, id: %{public}d state: %{public}u",
+            TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s Session is invalid, id: %{public}d state: %{public}u",
                 where, session->GetPersistentId(), session->GetSessionState());
             return WSError::WS_ERROR_INVALID_SESSION;
         }
         if (isActive == session->isActive_) {
-            TLOGND(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] Session active do not change: %{public}d",
+            TLOGND(WmsLogTag::WMS_LIFE, "%{public}s Session active do not change: %{public}d",
                 where, isActive);
             return WSError::WS_DO_NOTHING;
         }
@@ -628,7 +628,7 @@ WSError SceneSession::UpdateActiveStatus(bool isActive)
             session->isActive_ = isActive;
             ret = WSError::WS_OK;
         }
-        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] isActive: %{public}d, state: %{public}u",
+        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s isActive: %{public}d, state: %{public}u",
             where, session->isActive_, session->GetSessionState());
         return ret;
     }, "UpdateActiveStatus:" + std::to_string(isActive));
@@ -641,10 +641,10 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
     PostTask([weakThis = wptr(this), event, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] event: %{public}d", where, static_cast<int32_t>(event));
+        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s event: %{public}d", where, static_cast<int32_t>(event));
         session->UpdateWaterfallMode(event);
         if (event == SessionEvent::EVENT_START_MOVE) {
             if (!session->IsMovable()) {
@@ -724,28 +724,28 @@ WSError SceneSession::SyncSessionEvent(SessionEvent event)
             "eventId=%{public}u windowId=%{public}d", event, GetPersistentId());
         return WSError::WS_ERROR_NULLPTR;
     }
-    const char* const funcName = __func__;
-    return PostSyncTask([weakThis = wptr(this), event, funcName] {
+    const char* const where = __func__;
+    return PostSyncTask([weakThis = wptr(this), event, where] {
         auto session = weakThis.promote();
         if (!session || !session->moveDragController_) {
-            TLOGNW(WmsLogTag::WMS_LAYOUT, "%{public}s: session or moveDragController is null", funcName);
+            TLOGNW(WmsLogTag::WMS_LAYOUT, "%{public}s: session or moveDragController is null", where);
             return WSError::WS_ERROR_NULLPTR;
         }
         if (event == SessionEvent::EVENT_END_MOVE) {
             if (!session->moveDragController_->GetStartMoveFlag()) {
-                TLOGNW(WmsLogTag::WMS_LAYOUT_PC, "%{public}s Repeat operation, window is not moving", funcName);
+                TLOGNW(WmsLogTag::WMS_LAYOUT_PC, "%{public}s Repeat operation, window is not moving", where);
                 return WSError::WS_OK;
             }
             session->moveDragController_->MoveDragInterrupted();
             return WSError::WS_OK;
         }
         if (session->moveDragController_->GetStartMoveFlag()) {
-            TLOGNW(WmsLogTag::WMS_LAYOUT, "%{public}s: Repeat operation, system window is moving", funcName);
+            TLOGNW(WmsLogTag::WMS_LAYOUT, "%{public}s: Repeat operation, system window is moving", where);
             return WSError::WS_ERROR_REPEAT_OPERATION;
         }
         session->OnSessionEvent(event);
         return WSError::WS_OK;
-    }, funcName);
+    }, where);
 }
 
 uint32_t SceneSession::GetWindowDragHotAreaType(DisplayId displayId, uint32_t type, int32_t pointerX, int32_t pointerY)
@@ -969,10 +969,10 @@ WSError SceneSession::SetGlobalMaximizeMode(MaximizeMode mode)
     auto task = [weakThis = wptr(this), mode, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        TLOGND(WmsLogTag::WMS_PC, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
+        TLOGND(WmsLogTag::WMS_PC, "%{public}s mode: %{public}u", where, static_cast<uint32_t>(mode));
         session->maximizeMode_ = mode;
         ScenePersistentStorage::Insert("maximize_state", static_cast<int32_t>(session->maximizeMode_),
             ScenePersistentStorageType::MAXIMIZE_STATE);
@@ -987,11 +987,11 @@ WSError SceneSession::GetGlobalMaximizeMode(MaximizeMode& mode)
     auto task = [weakThis = wptr(this), &mode, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s [WMSCom] session is null", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         mode = maximizeMode_;
-        TLOGND(WmsLogTag::WMS_PC, "%{public}s [WMSCom] mode: %{public}u", where, static_cast<uint32_t>(mode));
+        TLOGND(WmsLogTag::WMS_PC, "%{public}s mode: %{public}u", where, static_cast<uint32_t>(mode));
         return WSError::WS_OK;
     };
     return PostSyncTask(task, "GetGlobalMaximizeMode");
@@ -5019,8 +5019,7 @@ void SceneSession::NotifyPiPWindowPrepareClose()
         if (session->onPrepareClosePiPSession_) {
             session->onPrepareClosePiPSession_();
         }
-        TLOGND(WmsLogTag::WMS_PIP, "%{public}s NotifyPiPWindowPrepareClose, id: %{public}d",
-            where, session->GetPersistentId());
+        TLOGND(WmsLogTag::WMS_PIP, "%{public}s, id: %{public}d", where, session->GetPersistentId());
         return;
     }, "NotifyPiPWindowPrepareClose");
 }
@@ -5043,8 +5042,8 @@ WSError SceneSession::SetLandscapeMultiWindow(bool isLandscapeMultiWindow)
         if (session->onSetLandscapeMultiWindowFunc_) {
             session->onSetLandscapeMultiWindowFunc_(isLandscapeMultiWindow);
         }
-        TLOGND(WmsLogTag::WMS_MULTI_WINDOW, "%{public}s NotifySetLandscapeMultiWindow, id: %{public}d,"
-            "isLandscapeMultiWindow: %{public}u", where, session->GetPersistentId(), isLandscapeMultiWindow);
+        TLOGND(WmsLogTag::WMS_MULTI_WINDOW, "%{public}s, id: %{public}d, isLandscapeMultiWindow: %{public}u",
+            where, session->GetPersistentId(), isLandscapeMultiWindow);
         return WSError::WS_OK;
     }, "NotifySetLandscapeMultiWindow");
     return WSError::WS_OK;
@@ -5226,7 +5225,7 @@ WSError SceneSession::UpdateSizeChangeReason(SizeChangeReason reason)
             HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
                 "SceneSession::UpdateSizeChangeReason%d reason:%d",
                 session->GetPersistentId(), static_cast<uint32_t>(reason));
-            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s UpdateSizeChangeReason Id: %{public}d, reason: %{public}d",
+            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s Id: %{public}d, reason: %{public}d",
                 where, session->GetPersistentId(), reason);
         }
         return WSError::WS_OK;
@@ -5306,7 +5305,7 @@ void SceneSession::RequestHideKeyboard(bool isAppColdStart)
             TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s Notify InputMethod framework hide keyboard end. id: %{public}d",
                 where, session->GetPersistentId());
         }
-        }, "RequestHideKeyboard");
+        }, where);
 #endif
 }
 
@@ -5434,15 +5433,15 @@ WSError SceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
     PostTask([weakThis = wptr(this), isDefaultDensityEnabled, where] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s OnDefaultDensityEnabled, session is null", where);
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s, session is null", where);
             return;
         }
-        TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s OnDefaultDensityEnabled, isDefaultDensityEnabled: %{public}d",
+        TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s, isDefaultDensityEnabled: %{public}d",
             where, isDefaultDensityEnabled);
         if (session->onDefaultDensityEnabledFunc_) {
             session->onDefaultDensityEnabledFunc_(isDefaultDensityEnabled);
         }
-    }, "OnDefaultDensityEnabled");
+    }, where);
     return WSError::WS_OK;
 }
 
@@ -6021,11 +6020,11 @@ void SceneSession::UnregisterSessionChangeListeners()
     PostTask([weakThis = wptr(this), where] {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s UnregisterSessionChangeListeners session is null", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
             return;
         }
         session->Session::UnregisterSessionChangeListeners();
-    }, "UnregisterSessionChangeListeners");
+    }, where);
 }
 
 void SceneSession::SetVisibilityChangedDetectFunc(const VisibilityChangedDetectFunc& func)
@@ -6101,14 +6100,14 @@ void SceneSession::SetNeedSyncSessionRect(bool needSync)
     PostTask([weakThis = wptr(this), needSync, where]() -> void {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNE(WmsLogTag::WMS_PIPELINE, "%{public}s SetNeedSyncSessionRect session is null", where);
+            TLOGNE(WmsLogTag::WMS_PIPELINE, "%{public}s session is null", where);
             return;
         }
         TLOGNI(WmsLogTag::WMS_PIPELINE,
-            "%{public}s SetNeedSyncSessionRect: change isNeedSync from %{public}d to %{public}d, id:%{public}d",
+            "%{public}s: change isNeedSync from %{public}d to %{public}d, id:%{public}d",
             where, session->isNeedSyncSessionRect_, needSync, session->GetPersistentId());
         session->isNeedSyncSessionRect_ = needSync;
-    }, __func__);
+    }, where);
 }
 
 bool SceneSession::SetFrameGravity(Gravity gravity)
@@ -6133,8 +6132,8 @@ void SceneSession::SetWindowRectAutoSaveCallback(NotifySetWindowRectAutoSaveFunc
             return;
         }
         session->onSetWindowRectAutoSaveFunc_ = std::move(func);
-        TLOGNI(WmsLogTag::WMS_MAIN, "%{public}s id: %{public}d",
-            where, session->GetPersistentId());
+        TLOGNI(WmsLogTag::WMS_MAIN, "%{public}s id: %{public}d", where,
+            session->GetPersistentId());
     }, __func__);
 }
 
