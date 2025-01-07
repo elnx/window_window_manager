@@ -172,6 +172,7 @@ private:
 
     bool isStartMove_ = false;
     bool isStartDrag_ = false;
+    bool duringStartDrag_ = false;
     bool isMovable_ = true;
     bool isDecorEnable_ = true;
     bool hasPointDown_ = false;
