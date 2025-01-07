@@ -16,7 +16,6 @@
 #include "session/host/include/keyboard_session.h"
 #include <gtest/gtest.h>
 
-#include "interfaces/include/ws_common.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_keyboard_session.h"
 #include "session/host/include/session.h"
@@ -69,13 +68,13 @@ sptr<KeyboardSession> KeyboardSessionTest2::GetKeyboardSession(const std::string
     SessionInfo info;
     info.abilityName_ = abilityName;
     info.bundleName_ = bundleName;
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
+    EXPECT_NE(specificCallback, nullptr);
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
         sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
     EXPECT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCallback, keyboardCb);
     EXPECT_NE(keyboardSession, nullptr);
 
     sptr<WindowSessionProperty> keyboardProperty = sptr<WindowSessionProperty>::MakeSptr();
@@ -92,10 +91,10 @@ sptr<SceneSession> KeyboardSessionTest2::GetSceneSession(const std::string& abil
     SessionInfo info;
     info.abilityName_ = abilityName;
     info.bundleName_ = bundleName;
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCb);
+    EXPECT_NE(specificCallback, nullptr);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
 
     return sceneSession;
 }
@@ -106,9 +105,9 @@ sptr<KSSceneSessionMocker> KeyboardSessionTest2::GetSceneSessionMocker(const std
     SessionInfo info;
     info.abilityName_ = abilityName;
     info.bundleName_ = bundleName;
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
+    EXPECT_NE(specificCallback, nullptr);
     sptr<KSSceneSessionMocker> mockSession = sptr<KSSceneSessionMocker>::MakeSptr(info, nullptr);
 
     return mockSession;
@@ -122,20 +121,11 @@ namespace {
  */
 HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout01, Function | SmallTest | Level1)
 {
-    SessionInfo info;
-    info.abilityName_ = "AdjustKeyboardLayout01";
-    info.bundleName_ = "AdjustKeyboardLayout01";
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    EXPECT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    EXPECT_NE(keyboardSession, nullptr);
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
-    keyboardSession->SetSessionProperty(property);
+    std::string abilityName = "AdjustKeyboardLayout01";
+    std::string bundleName = "AdjustKeyboardLayout01";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
+    keyboardSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    keyboardSession->RegisterSessionChangeCallback(nullptr);
 
     KeyboardLayoutParams params;
     ASSERT_EQ(keyboardSession->AdjustKeyboardLayout(params), WSError::WS_OK);
@@ -154,17 +144,9 @@ HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout01, Function | SmallTest | Le
  */
 HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout02, Function | SmallTest | Level1)
 {
-    SessionInfo info;
-    info.abilityName_ = "AdjustKeyboardLayout02";
-    info.bundleName_ = "AdjustKeyboardLayout02";
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    EXPECT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    EXPECT_NE(keyboardSession, nullptr);
+    std::string abilityName = "AdjustKeyboardLayout02";
+    std::string bundleName = "AdjustKeyboardLayout02";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
 
     KeyboardLayoutParams params;
     // params gravity is WINDOW_GRAVITY_BOTTOM
@@ -184,43 +166,31 @@ HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout02, Function | SmallTest | Le
  */
 HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession, Function | SmallTest | Level1)
 {
-    WLOGFI("CheckIfNeedRaiseCallingSession begin!");
-    SessionInfo info;
-    info.abilityName_ = "CheckIfNeedRaiseCallingSession";
-    info.bundleName_ = "CheckIfNeedRaiseCallingSession";
-    sptr<SceneSession::SpecificSessionCallback> specificCb =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    EXPECT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    EXPECT_NE(keyboardSession, nullptr);
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
-    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    keyboardSession->SetSessionProperty(property);
+    WLOGFI("CheckIfNeedRaiseCallingSession begin");
+    std::string abilityName = "CheckIfNeedRaiseCallingSession";
+    std::string bundleName = "CheckIfNeedRaiseCallingSession";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
 
     ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(nullptr, true));
 
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCb);
-    EXPECT_NE(sceneSession, nullptr);
+    sptr<SceneSession> callingSession = keyboardSession->GetSceneSession(keyboardSession->GetCallingSessionId());
+    EXPECT_NE(callingSession, nullptr);
 
     keyboardSession->property_->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_FLOAT;
-    ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, true));
+    ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(callingSession, true));
 
     keyboardSession->property_->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
-    ASSERT_TRUE(keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, false));
+    ASSERT_TRUE(keyboardSession->CheckIfNeedRaiseCallingSession(callingSession, false));
 
-    property->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    keyboardSession->GetSessionProperty()->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
 
     keyboardSession->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, true));
+    ASSERT_FALSE(keyboardSession->CheckIfNeedRaiseCallingSession(callingSession, true));
 
-    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    keyboardSession->CheckIfNeedRaiseCallingSession(sceneSession, true);
+    keyboardSession->GetSessionProperty()->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    keyboardSession->CheckIfNeedRaiseCallingSession(callingSession, true);
 
-    WLOGFI("CheckIfNeedRaiseCallingSession end!");
+    WLOGFI("CheckIfNeedRaiseCallingSession end");
 }
 
 /**
@@ -321,15 +291,11 @@ HWTEST_F(KeyboardSessionTest2, NotifyKeyboardPanelInfoChange, Function | SmallTe
  */
 HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession01, Function | SmallTest | Level1)
 {
-    SessionInfo info;
-    info.abilityName_ = "CheckIfNeedRaiseCallingSession";
-    info.bundleName_ = "CheckIfNeedRaiseCallingSession";
-    sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCb, nullptr);
-    sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, specificCb);
-    ASSERT_NE(callingSession, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
+    std::string abilityName = "CheckIfNeedRaiseCallingSession";
+    std::string bundleName = "CheckIfNeedRaiseCallingSession";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
     ASSERT_NE(keyboardSession, nullptr);
+    sptr<SceneSession> callingSession = keyboardSession->GetSceneSession(keyboardSession->GetCallingSessionId());
     ASSERT_NE(keyboardSession->property_, nullptr);
     keyboardSession->property_->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
     keyboardSession->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
@@ -405,15 +371,9 @@ HWTEST_F(KeyboardSessionTest2, OpenKeyboardSyncTransaction01, Function | SmallTe
  */
 HWTEST_F(KeyboardSessionTest2, Hide01, Function | SmallTest | Level1)
 {
-    SessionInfo info;
-    info.abilityName_ = "Hide";
-    info.bundleName_ = "Hide";
-    sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    ASSERT_NE(specificCb, nullptr);
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    ASSERT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+    std::string abilityName = "Hide";
+    std::string bundleName = "Hide";
+    sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
     ASSERT_NE(keyboardSession, nullptr);
 
     // setActive false return not ok
@@ -501,8 +461,7 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession01, Function | SmallTest | Lev
 HWTEST_F(KeyboardSessionTest2, RaiseCallingSession02, Function | SmallTest | Level1)
 {
     Rosen::WSRect keyboardPanelRect{ 1, 1, 1, 1 };
-    auto keyboardSession = GetKeyboardSession("RaiseCallingSession02",
-        "RaiseCallingSession02");
+    auto keyboardSession = GetKeyboardSession("RaiseCallingSession02", "RaiseCallingSession02");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);
@@ -539,8 +498,7 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession02, Function | SmallTest | Lev
 HWTEST_F(KeyboardSessionTest2, RaiseCallingSession03, Function | SmallTest | Level1)
 {
     Rosen::WSRect keyboardPanelRect{ 1, 1, 1, 1 };
-    auto keyboardSession = GetKeyboardSession("RaiseCallingSession03",
-        "RaiseCallingSession03");
+    auto keyboardSession = GetKeyboardSession("RaiseCallingSession03", "RaiseCallingSession03");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);
@@ -588,8 +546,7 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession03, Function | SmallTest | Lev
 HWTEST_F(KeyboardSessionTest2, IsCallingSessionSplitMode01, Function | SmallTest | Level1)
 {
     Rosen::WSRect keyboardPanelRect{ 0, 0, 0, 0 };
-    auto keyboardSession = GetKeyboardSession("IsCallingSessionSplitMode01",
-        "IsCallingSessionSplitMode01");
+    auto keyboardSession = GetKeyboardSession("IsCallingSessionSplitMode01", "IsCallingSessionSplitMode01");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);

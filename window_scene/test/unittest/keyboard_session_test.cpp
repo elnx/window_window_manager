@@ -16,7 +16,6 @@
 #include "session/host/include/keyboard_session.h"
 #include <gtest/gtest.h>
 
-#include "interfaces/include/ws_common.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_keyboard_session.h"
 #include "session/host/include/session.h"
