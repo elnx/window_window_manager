@@ -131,6 +131,7 @@ HWTEST_F(ScreenSessionTest, ScreenSession05, Function | SmallTest | Level2)
 HWTEST_F(ScreenSessionTest, CreateDisplayNode, Function | SmallTest | Level2)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: CreateDisplayNode start";
+    GTEST_LOG_(INFO) << "geluyao";
     Rosen::RSDisplayNodeConfig rsConfig;
     ScreenSessionConfig config = {
         .screenId = 100,
