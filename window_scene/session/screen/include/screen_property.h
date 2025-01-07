@@ -176,6 +176,8 @@ public:
 
     void SetInputOffsetY(bool isSecondaryDevice, FoldDisplayMode foldDisplayMode);
 
+    float CalculatePPI();
+
     // OffScreenRender
     void SetCurrentOffScreenRendering(bool enable) { isCurrentOffScreenRendering_ = enable; }
     bool GetCurrentOffScreenRendering() { return isCurrentOffScreenRendering_; }
@@ -183,8 +185,8 @@ public:
     uint32_t GetScreenRealWidth() { return screenRealWidth_; }
     void SetScreenRealHeight(uint32_t height) { screenRealHeight_ = height; }
     uint32_t GetScreenRealHeight() { return screenRealHeight_; }
-    void CalculatePPI();
-    float GetPPI() { return ppi_; }
+    void SetScreenRealPPI() { screenRealPPI_ = CalculatePPI(); }
+    float GetScreenRealPPI() { return screenRealPPI_; }
 private:
     static inline bool IsVertical(Rotation rotation)
     {
@@ -254,7 +256,7 @@ private:
     bool isCurrentOffScreenRendering_ { false };
     uint32_t screenRealWidth_ { UINT32_MAX };
     uint32_t screenRealHeight_ { UINT32_MAX };
-    float ppi_ { 0.0f };
+    float screenRealPPI_ { 0.0f };
 };
 } // namespace OHOS::Rosen
 

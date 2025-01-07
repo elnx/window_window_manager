@@ -233,20 +233,10 @@ void SceneInputManager::ConstructDisplayInfos(std::vector<MMI::DisplayInfo>& dis
             .isCurrentOffScreenRendering = screenProperty.GetCurrentOffScreenRendering(),
             .screenRealWidth = screenProperty.GetScreenRealWidth(),
             .screenRealHeight = screenProperty.GetScreenRealHeight(),
-            .screenPPI = screenProperty.GetPPI(),
-            .screenCombination = ConvertToMMIScreenCombination(screenCombination)};
+            .screenRealPPI = screenProperty.GetScreenRealPPI(),
+            .screenCombination = static_cast<MMI::ScreenCombination>(screenCombination)};
         displayInfos.emplace_back(displayInfo);
     }
-}
-
-MMI::ScreenCombination SceneInputManager::ConvertToMMIScreenCombination(ScreenCombination screenCombination)
-{
-    MMI::ScreenCombination mmiScreenCombination = MMI::ScreenCombination::SCREEN_UNKNOWN;
-    if (static_cast<uint32_t>(screenCombination) <
-        static_cast<uint32_t>(MMI::ScreenCombination::SCREEN_UNKNOWN)) {
-        mmiScreenCombination = static_cast<MMI::ScreenCombination>(screenCombination);
-    }
-    return mmiScreenCombination;
 }
 
 void SceneInputManager::FlushFullInfoToMMI(const std::vector<MMI::DisplayInfo>& displayInfos,
@@ -468,7 +458,11 @@ void SceneInputManager::PrintDisplayInfo(const std::vector<MMI::DisplayInfo>& di
                           << static_cast<int32_t>(displayInfo.direction) << "|"
                           << static_cast<int32_t>(displayInfo.displayDirection) << "|"
                           << static_cast<int32_t>(displayInfo.displayMode) << "|"
-                          << displayInfo.offsetX << "|" << displayInfo.offsetY << ",";
+                          << displayInfo.offsetX << "|" << displayInfo.offsetY << "|"
+                          << displayInfo.isCurrentOffScreenRendering << "|"
+                          << displayInfo.screenRealWidth << "|" << displayInfo.screenRealHeight << "|"
+                          << displayInfo.screenRealPPI << "|"
+                          << static_cast<int32_t>(displayInfo.screenCombination) << ",";
     }
 
     std::string displayList = displayListStream.str();
