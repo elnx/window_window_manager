@@ -669,6 +669,9 @@ WMError WindowManagerLite::RegisterWMSConnectionChangedListener(const sptr<IWMSC
         std::bind(&WindowManagerLite::OnWMSConnectionChanged, this, std::placeholders::_1, std::placeholders::_2,
             std::placeholders::_3));
     if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_MULTI_USER,
+              "failed to register WMSConnectionChangedListener, ret = %{public}d", static_cast<int32_t>(ret));
+        std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
         pImpl_->wmsConnectionChangedListener_ = nullptr;
     }
     return ret;
