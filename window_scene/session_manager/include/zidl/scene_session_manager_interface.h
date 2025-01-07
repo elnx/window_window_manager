@@ -358,6 +358,8 @@ public:
         DragResizeType& dragResizeType) override { return WMError::WM_OK; }
     WMError ShiftAppWindowPointerEvent(int32_t sourcePersistentId,
         int32_t targetPersistentId) override { return WMError::WM_OK; }
+    WMError UIAbilityHasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+        bool& hasFloatingWindowForeground) override { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_INTERFACE_H

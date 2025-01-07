@@ -1211,6 +1211,238 @@ HWTEST_F(SceneSessionManagerTest12, IsGetWindowLayoutInfoNeeded03, Function | Sm
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_EQ(true, ssm_->IsGetWindowLayoutInfoNeeded(sceneSession));
 }
+
+/**
+ * @tc.name: UIAbilityHasFloatingWindowForeground01
+ * @tc.desc: test UIAbilityHasFloatingWindowForeground with null abilityToken
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UIAbilityHasFloatingWindowForeground01, Function | SmallTest | Level3)
+{
+    sptr<IRemoteObject> abilityToken = nullptr;
+    bool hasFloatWindowForeground = false;
+    WMError result = ssm_->UIAbilityHasFloatingWindowForeground(abilityToken, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_ERROR_NULLPTR);
+    EXPECT_EQ(hasFloatWindowForeground, false);
+}
+
+/**
+ * @tc.name: UIAbilityHasFloatingWindowForeground02
+ * @tc.desc: test UIAbilityHasFloatingWindowForeground with not existed abilityToken
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UIAbilityHasFloatingWindowForeground02, Function | SmallTest | Level3)
+{
+    sptr<IRemoteObject> token1 = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<IRemoteObject> token2 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo;
+    sessionInfo.sessionState_ = SessionState::STATE_ACTIVE; // set session state
+    sessionInfo.persistentId_ = 1;
+    std::atomic<SessionState> state = SessionState::STATE_ACTIVE;
+
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property, nullptr);
+    property->SetWindowType(WindowType::WINDOW_TYPE_FLOAT); // set window type
+
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession->SetSessionProperty(property);
+    sceneSession->SetAbilityToken(token1);   // set abilityToken
+    sceneSession->SetSessionState(state);
+
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+
+    bool hasFloatWindowForeground = false;
+    WMError result = ssm_->UIAbilityHasFloatingWindowForeground(token2, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, false);
+}
+
+/**
+ * @tc.name: UIAbilityHasFloatingWindowForeground03
+ * @tc.desc: test UIAbilityHasFloatingWindowForeground with existed foreground float window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UIAbilityHasFloatingWindowForeground03, Function | SmallTest | Level3)
+{
+    // create first test sceneSession
+    sptr<IRemoteObject> token1 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo1;
+    sessionInfo1.sessionState_ = SessionState::STATE_ACTIVE; // set session state
+    sessionInfo1.persistentId_ = 1;
+    std::atomic<SessionState> state1 = SessionState::STATE_ACTIVE;
+
+    sptr<WindowSessionProperty> property1 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property1, nullptr);
+    property1->SetWindowType(WindowType::WINDOW_TYPE_FLOAT); // set window type
+
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    sceneSession1->SetSessionProperty(property1);
+    sceneSession1->SetAbilityToken(token1);   // set abilityToken
+    sceneSession1->SetSessionState(state1);
+
+    // create second test sceneSession
+    sptr<IRemoteObject> token2 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo2;
+    sessionInfo2.sessionState_ = SessionState::STATE_FOREGROUND;
+    sessionInfo2.persistentId_ = 2;
+    std::atomic<SessionState> state2 = SessionState::STATE_FOREGROUND;
+
+    sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property2, nullptr);
+    property2->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
+    sceneSession2->SetSessionProperty(property2);
+    sceneSession2->SetAbilityToken(token2);
+    sceneSession2->SetSessionState(state2);
+
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+
+    bool hasFloatWindowForeground = false;
+    WMError result = ssm_->UIAbilityHasFloatingWindowForeground(token1, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, true);
+
+    hasFloatWindowForeground = false;
+
+    result = ssm_->UIAbilityHasFloatingWindowForeground(token2, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, true);
+}
+
+/**
+ * @tc.name: UIAbilityHasFloatingWindowForeground04
+ * @tc.desc: test UIAbilityHasFloatingWindowForeground with existed background float window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UIAbilityHasFloatingWindowForeground04, Function | SmallTest | Level3)
+{
+    // create first test sceneSession
+    sptr<IRemoteObject> token1 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo1;
+    sessionInfo1.sessionState_ = SessionState::STATE_INACTIVE; // set session state
+    sessionInfo1.persistentId_ = 1;
+    std::atomic<SessionState> state1 = SessionState::STATE_INACTIVE;
+
+    sptr<WindowSessionProperty> property1 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property1, nullptr);
+    property1->SetWindowType(WindowType::WINDOW_TYPE_FLOAT); // set window type
+
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    sceneSession1->SetSessionProperty(property1);
+    sceneSession1->SetAbilityToken(token1);   // set abilityToken
+    sceneSession1->SetSessionState(state1);
+
+    // create second test sceneSession
+    sptr<IRemoteObject> token2 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo2;
+    sessionInfo2.sessionState_ = SessionState::STATE_BACKGROUND;
+    sessionInfo2.persistentId_ = 2;
+    std::atomic<SessionState> state2 = SessionState::STATE_BACKGROUND;
+
+    sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property2, nullptr);
+    property2->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
+    sceneSession2->SetSessionProperty(property2);
+    sceneSession2->SetAbilityToken(token2);
+    sceneSession2->SetSessionState(state2);
+
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+
+    bool hasFloatWindowForeground = false;
+    WMError result = ssm_->UIAbilityHasFloatingWindowForeground(token1, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, false);
+
+    hasFloatWindowForeground = false;
+
+    result = ssm_->UIAbilityHasFloatingWindowForeground(token2, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, false);
+}
+
+/**
+ * @tc.name: UIAbilityHasFloatingWindowForeground05
+ * @tc.desc: test UIAbilityHasFloatingWindowForeground with existed forground toast window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UIAbilityHasFloatingWindowForeground05, Function | SmallTest | Level3)
+{
+    // create first test sceneSession
+    sptr<IRemoteObject> token1 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo1;
+    sessionInfo1.sessionState_ = SessionState::STATE_INACTIVE; // set session state
+    sessionInfo1.persistentId_ = 1;
+    std::atomic<SessionState> state1 = SessionState::STATE_INACTIVE;
+
+    sptr<WindowSessionProperty> property1 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property1, nullptr);
+    property1->SetWindowType(WindowType::WINDOW_TYPE_FLOAT); // set window type
+
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    sceneSession1->SetSessionProperty(property1);
+    sceneSession1->SetAbilityToken(token1);   // set abilityToken
+    sceneSession1->SetSessionState(state1);
+
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+
+    bool hasFloatWindowForeground = false;
+    WMError result = ssm_->UIAbilityHasFloatingWindowForeground(token1, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, false);
+}
+
+/**
+ * @tc.name: UIAbilityHasFloatingWindowForeground06
+ * @tc.desc: test UIAbilityHasFloatingWindowForeground with other foreground float window
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, UIAbilityHasFloatingWindowForeground06, Function | SmallTest | Level3)
+{
+    // create first test sceneSession
+    sptr<IRemoteObject> token1 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo1;
+    sessionInfo1.sessionState_ = SessionState::STATE_ACTIVE; // set session state
+    sessionInfo1.persistentId_ = 1;
+    std::atomic<SessionState> state1 = SessionState::STATE_ACTIVE;
+
+    sptr<WindowSessionProperty> property1 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property1, nullptr);
+    property1->SetWindowType(WindowType::WINDOW_TYPE_FLOAT); // set window type
+
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    sceneSession1->SetSessionProperty(property1);
+    sceneSession1->SetAbilityToken(token1);   // set abilityToken
+    sceneSession1->SetSessionState(state1);
+
+    // create second test sceneSession
+    sptr<IRemoteObject> token2 = sptr<MockIRemoteObject>::MakeSptr();
+    SessionInfo sessionInfo2;
+    sessionInfo2.sessionState_ = SessionState::STATE_BACKGROUND;
+    sessionInfo2.persistentId_ = 2;
+    std::atomic<SessionState> state2 = SessionState::STATE_BACKGROUND;
+
+    sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(property2, nullptr);
+    property2->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
+    sceneSession2->SetSessionProperty(property2);
+    sceneSession2->SetAbilityToken(token2);
+    sceneSession2->SetSessionState(state2);
+
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession2});
+
+    bool hasFloatWindowForeground = false;
+    WMError result = ssm_->UIAbilityHasFloatingWindowForeground(token2, hasFloatWindowForeground);
+    EXPECT_EQ(result, WMError::WM_OK);
+    EXPECT_EQ(hasFloatWindowForeground, false);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

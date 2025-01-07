@@ -84,6 +84,7 @@ public:
         TRANS_ID_UI_EXTENSION_CREATION_CHECK,
         TRANS_ID_NOTIFY_APP_USE_CONTROL_LIST,
         TRANS_ID_MINIMIZE_MAIN_SESSION,
+        TRANS_ID_HAS_FLOAT_FOREGROUND,
     };
 
     /*
@@ -162,6 +163,17 @@ public:
      * @permission application requires SA permission or SystemApp permission
      */
     virtual WMError MinimizeMainSession(const std::string& bundleName, int32_t appIndex, int32_t userId) = 0;
+
+    /**
+     * @brief Query if there are foreground float window of an abilityToken
+     * @caller SA
+     * @permission SA permission
+     *
+     * @param abilityToken token of ability
+     * @param hasFloatingWindowForeground result for output
+     */
+    virtual WMError UIAbilityHasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+        bool& hasFloatingWindowForeground) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_LITE_INTERFACE_H

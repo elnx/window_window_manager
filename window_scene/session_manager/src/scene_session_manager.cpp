@@ -12520,4 +12520,30 @@ WMError SceneSessionManager::ShiftAppWindowPointerEvent(int32_t sourcePersistent
         return WMError::WM_OK;
     }, __func__);
 }
+
+WMError SceneSessionManager::UIAbilityHasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+    bool& hasFloatingWindowForeground)
+{
+    TLOGI(WmsLogTag::WMS_SYSTEM, "in");
+    if (!SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Permission denied, only for sa");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    if (!abilityToken) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "AbilityToken is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    for (const auto& [_, session] : sceneSessionMap_) {
+        SessionState state = session->GetSessionState();
+        if (session->GetAbilityToken() == abilityToken && session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT &&
+            session->IsSessionForeground()) {
+            hasFloatingWindowForeground = true;
+            return WMError::WM_OK;
+        }
+    }
+    TLOGI(WmsLogTag::WMS_SYSTEM, "ForeGround floating window not found");
+    hasFloatingWindowForeground = false;
+    return WMError::WM_OK;
+}
 } // namespace OHOS::Rosen

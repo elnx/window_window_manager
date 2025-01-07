@@ -289,4 +289,11 @@ WMError SceneSessionManagerLite::MinimizeMainSession(const std::string& bundleNa
 {
     return SceneSessionManager::GetInstance().MinimizeMainSession(bundleName, appIndex, userId);
 }
+
+WMError SceneSessionManagerLite::UIAbilityHasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+    bool& hasFloatingWindowForeground)
+{
+    return SceneSessionManager::GetInstance().UIAbilityHasFloatingWindowForeground(abilityToken,
+        hasFloatingWindowForeground);
+}
 } // namespace OHOS::Rosen
