@@ -202,6 +202,11 @@ void SceneInputManager::ConstructDisplayInfos(std::vector<MMI::DisplayInfo>& dis
     auto displayMode = ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
     for (auto& [screenId, screenProperty] : screensProperties) {
         auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(screenId);
+        if (screenSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_EVENT, "screenSession get failed, screenId: %{public}" PRIu64"", screenId);
+            continue;
+        }
+        auto screenCombination = screenSession->GetScreenCombination();
         auto screenWidth = screenProperty.GetPhysicalTouchBounds().rect_.GetWidth();
         auto screenHeight = screenProperty.GetPhysicalTouchBounds().rect_.GetHeight();
         auto transform = Matrix3f::IDENTITY;
@@ -224,9 +229,24 @@ void SceneInputManager::ConstructDisplayInfos(std::vector<MMI::DisplayInfo>& dis
             .transform = transformData,
             .ppi = screenProperty.GetXDpi(),
             .offsetX = screenProperty.GetInputOffsetX(),
-            .offsetY = screenProperty.GetInputOffsetY()};
+            .offsetY = screenProperty.GetInputOffsetY(),
+            .isCurrentOffScreenRendering = screenProperty.GetCurrentOffScreenRendering(),
+            .screenRealWidth = screenProperty.GetScreenRealWidth(),
+            .screenRealHeight = screenProperty.GetScreenRealHeight(),
+            .screenPPI = screenProperty.GetPPI(),
+            .screenCombination = ConvertToMMIScreenCombination(screenCombination)};
         displayInfos.emplace_back(displayInfo);
     }
+}
+
+MMI::ScreenCombination SceneInputManager::ConvertToMMIScreenCombination(ScreenCombination screenCombination)
+{
+    MMI::ScreenCombination mmiScreenCombination = MMI::ScreenCombination::SCREEN_UNKNOWN;
+    if (static_cast<uint32_t>(screenCombination) <
+        static_cast<uint32_t>(MMI::ScreenCombination::SCREEN_UNKNOWN)) {
+        mmiScreenCombination = static_cast<MMI::ScreenCombination>(screenCombination);
+    }
+    return mmiScreenCombination;
 }
 
 void SceneInputManager::FlushFullInfoToMMI(const std::vector<MMI::DisplayInfo>& displayInfos,

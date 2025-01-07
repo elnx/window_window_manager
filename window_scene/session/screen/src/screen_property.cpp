@@ -68,6 +68,7 @@ void ScreenProperty::SetBounds(const RRect& bounds)
     bounds_ = bounds;
     UpdateXDpi();
     UpdateYDpi();
+    CalculatePPI();
 }
 
 RRect ScreenProperty::GetBounds() const
@@ -158,6 +159,7 @@ float ScreenProperty::GetTranslateY() const
 void ScreenProperty::SetPhyBounds(const RRect& phyBounds)
 {
     phyBounds_ = phyBounds;
+    CalculatePPI();
 }
 
 RRect ScreenProperty::GetPhyBounds() const
@@ -572,5 +574,20 @@ void ScreenProperty::SetInputOffsetY(bool isSecondaryDevice, FoldDisplayMode fol
             inputOffsetY_ = SECONDARY_MAIN_OFFSETY;
         }
     }
+}
+
+void ScreenProperty::CalculatePPI()
+{
+    int32_t phywidth = GetPhyWidth();
+    int32_t phyHeight = GetPhyHeight();
+    float phyDiagonal = std::sqrt(static_cast<float>(phywidth * phywidth + phyHeight * phyHeight));
+    if (phyDiagonal <= 0) {
+        return;
+    }
+    RRect bounds = GetBounds();
+    int32_t width = bounds.rect_.GetWidth();
+    int32_t height = bounds.rect_.GetHeight();
+    float ppi = std::sqrt(static_cast<float>(width * width + height * height)) * INCH_2_MM / phyDiagonal;
+    ppi_ = std::round(ppi * TRUNCATE_THREE_DECIMALS) / TRUNCATE_THREE_DECIMALS;
 }
 } // namespace OHOS::Rosen

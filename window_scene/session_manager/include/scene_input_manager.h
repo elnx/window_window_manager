@@ -57,6 +57,7 @@ private:
         const std::vector<MMI::WindowInfo>& windowInfoList);
     void FlushChangeInfoToMMI(const std::map<uint64_t, std::vector<MMI::WindowInfo>>& screenId2Windows);
     void ConstructDisplayInfos(std::vector<MMI::DisplayInfo>& displayInfos);
+    MMI::ScreenCombination ConvertToMMIScreenCombination(ScreenCombination screenCombination);
     bool CheckNeedUpdate(const std::vector<MMI::DisplayInfo>& displayInfos,
         const std::vector<MMI::WindowInfo>& windowInfoList);
     void PrintDisplayInfo(const std::vector<MMI::DisplayInfo>& displayInfos);
