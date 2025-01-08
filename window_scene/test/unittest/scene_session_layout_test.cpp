@@ -240,24 +240,29 @@ HWTEST_F(SceneSessionLayoutTest, CheckAspectRatioValid, Function | SmallTest | L
 
     windowLimits.minWidth_ = 0;
     windowLimits.minHeight_ = 0;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, session->SetAspectRatio(0.0f));
 
     windowLimits.minWidth_ = 1;
     windowLimits.maxHeight_ = 0;
     windowLimits.minHeight_ = 1;
     windowLimits.maxWidth_ = 0;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, session->SetAspectRatio(0.0f));
 
     windowLimits.maxHeight_ = 1;
     windowLimits.maxWidth_ = 1;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, session->SetAspectRatio(1.0f));
 
     windowLimits.maxHeight_ = 10000;
     windowLimits.minHeight_ = -10000;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, session->SetAspectRatio(0.0f));
 
     windowLimits.maxHeight_ = 10000;
     windowLimits.minHeight_ = -10000;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, session->SetAspectRatio(0.0f));
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -293,18 +298,22 @@ HWTEST_F(SceneSessionLayoutTest, CheckAspectRatioValid02, Function | SmallTest |
 
     windowLimits.minWidth_ = 0;
     windowLimits.minHeight_ = 0;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(0.0f));
 
     windowLimits.minWidth_ = 1;
     windowLimits.minHeight_ = 2;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(0.0f));
 
     windowLimits.minWidth_ = 2;
     windowLimits.minHeight_ = 1;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(0.0f));
 
     windowLimits.minWidth_ = 1;
     windowLimits.minHeight_ = 2;
+    session->GetSessionProperty()->SetWindowLimits(windowLimits);
     EXPECT_EQ(WSError::WS_OK, sceneSession->SetAspectRatio(1.0f));
 }
 
