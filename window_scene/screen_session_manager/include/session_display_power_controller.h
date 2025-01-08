@@ -44,11 +44,14 @@ public:
     bool needCancelNotify_ { false };
     bool canceledSuspend_ { false };
     bool canCancelSuspendNotify_ { false };
+    bool skipScreenOffBlock_ { false };
+    bool isSuspendBegin_ { false };
     std::mutex notifyMutex_;
 
 private:
     void WaitScreenOffNotify(DisplayState& state);
     void SetDisplayStateToOn(DisplayState& state);
+    bool HandleSetDisplayStateOff(DisplayState& state);
     std::atomic<DisplayState> displayState_ { DisplayState::UNKNOWN };
     SessionDisplayStateChangeListener displayStateChangeListener_;
 };

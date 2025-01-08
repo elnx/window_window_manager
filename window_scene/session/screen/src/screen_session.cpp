@@ -36,9 +36,10 @@ static const int32_t g_screenRotationOffSet = system::GetIntParameter<int32_t>("
 static const int32_t ROTATION_90 = 1;
 static const int32_t ROTATION_270 = 3;
 const unsigned int XCOLLIE_TIMEOUT_5S = 5;
-const int32_t MAP_SIZE = 80;
-const int32_t NO_EXIT_UID_VERSION = -1;
-ScreenCache g_uidVersionMap(MAP_SIZE, NO_EXIT_UID_VERSION);
+const static uint32_t MAX_INTERVAL_US = 1800000000; //30分钟
+const int32_t MAP_SIZE = 300;
+const int32_t NO_EXIST_UID_VERSION = -1;
+ScreenCache g_uidVersionMap(MAP_SIZE, NO_EXIST_UID_VERSION);
 }
 
 ScreenSession::ScreenSession(const ScreenSessionConfig& config, ScreenSessionReason reason)
@@ -110,6 +111,16 @@ void ScreenSession::CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config)
         }
     }
     RSTransaction::FlushImplicitTransaction();
+}
+
+void ScreenSession::ReuseDisplayNode(const RSDisplayNodeConfig& config)
+{
+    if (displayNode_) {
+        displayNode_->SetDisplayNodeMirrorConfig(config);
+        RSTransaction::FlushImplicitTransaction();
+    } else {
+        CreateDisplayNode(config);
+    }
 }
 
 ScreenSession::~ScreenSession()
@@ -236,9 +247,6 @@ std::pair<ScreenId, DMRect> ScreenSession::GetMirrorScreenRegion()
 void ScreenSession::EnableMirrorScreenRegion()
 {
     auto& rect = mirrorScreenRegion_.second;
-    if (rect == DMRect::NONE()) {
-        return;
-    }
     ScreenId screenId = INVALID_SCREEN_ID;
     if (isPhysicalMirrorSwitch_) {
         screenId = screenId_;
@@ -267,14 +275,6 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     RRect bounds = property_.GetBounds();
     RRect phyBounds = property_.GetPhyBounds();
     displayInfo->name_ = name_;
-    int32_t apiVersion = 0;
-    int32_t currentUid = IPCSkeleton::GetCallingUid();
-    apiVersion = g_uidVersionMap.Get(currentUid);
-    if (apiVersion == NO_EXIT_UID_VERSION) {
-        apiVersion = SysCapUtil::GetApiCompatibleVersion();
-        WLOGFI("Get version from IPC");
-        g_uidVersionMap.Set(currentUid, apiVersion);
-    }
     if (isBScreenHalf_) {
         displayInfo->SetWidth(bounds.rect_.GetWidth());
         displayInfo->SetHeight(bounds.rect_.GetHeight() / HALF_SCREEN_PARAM);
@@ -293,6 +293,7 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetXDpi(property_.GetXDpi());
     displayInfo->SetYDpi(property_.GetYDpi());
     displayInfo->SetDpi(property_.GetVirtualPixelRatio() * DOT_PER_INCH);
+    int32_t apiVersion = GetApiVersion();
     if (apiVersion >= 14 || apiVersion == 0) { // 14 is API version
         displayInfo->SetRotation(property_.GetDeviceRotation());
         displayInfo->SetDisplayOrientation(property_.GetDeviceOrientation());
@@ -315,6 +316,7 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetPivotY(property_.GetPivotY());
     displayInfo->SetTranslateX(property_.GetTranslateX());
     displayInfo->SetTranslateY(property_.GetTranslateY());
+    displayInfo->SetScreenShape(property_.GetScreenShape());
     return displayInfo;
 }
 
@@ -372,6 +374,26 @@ bool ScreenSession::GetIsFakeInUse() const
     return isFakeInUse_;
 }
 
+void ScreenSession::SetIsRealScreen(bool isReal)
+{
+    isReal_ = isReal;
+}
+
+bool ScreenSession::GetIsRealScreen()
+{
+    return isReal_;
+}
+
+void ScreenSession::SetIsPcUse(bool isPcUse)
+{
+    isPcUse_ = isPcUse;
+}
+
+bool ScreenSession::GetIsPcUse()
+{
+    return isPcUse_;
+}
+
 void ScreenSession::SetIsBScreenHalf(bool isBScreenHalf)
 {
     isBScreenHalf_ = isBScreenHalf;
@@ -422,6 +444,11 @@ ScreenId ScreenSession::GetRSScreenId()
     return rsId_;
 }
 
+ScreenShape ScreenSession::GetScreenShape() const
+{
+    return property_.GetScreenShape();
+}
+
 ScreenProperty ScreenSession::GetScreenProperty() const
 {
     return property_;
@@ -455,11 +482,13 @@ void ScreenSession::UpdatePropertyByActiveMode()
     }
 }
 
-ScreenProperty ScreenSession::UpdatePropertyByFoldControl(const ScreenProperty& updatedProperty)
+ScreenProperty ScreenSession::UpdatePropertyByFoldControl(const ScreenProperty& updatedProperty,
+    FoldDisplayMode foldDisplayMode)
 {
     property_.SetDpiPhyBounds(updatedProperty.GetPhyWidth(), updatedProperty.GetPhyHeight());
-    property_.SetBounds(updatedProperty.GetBounds());
     property_.SetPhyBounds(updatedProperty.GetPhyBounds());
+    property_.SetBounds(updatedProperty.GetBounds());
+    UpdateTouchBoundsAndOffset(foldDisplayMode);
     return property_;
 }
 
@@ -515,6 +544,10 @@ void ScreenSession::Connect()
         return;
     }
     for (auto& listener : screenChangeListenerList_) {
+        if (!listener) {
+            WLOGFE("screenChangeListener is null.");
+            continue;
+        }
         listener->OnConnect(screenId_);
     }
 }
@@ -522,8 +555,13 @@ void ScreenSession::Connect()
 void ScreenSession::Disconnect()
 {
     screenState_ = ScreenState::DISCONNECTION;
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnDisconnect(screenId_);
@@ -533,8 +571,13 @@ void ScreenSession::Disconnect()
 void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenPropertyChangeReason reason)
 {
     property_ = newProperty;
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnPropertyChange(newProperty, reason, screenId_);
@@ -543,8 +586,13 @@ void ScreenSession::PropertyChange(const ScreenProperty& newProperty, ScreenProp
 
 void ScreenSession::PowerStatusChange(DisplayPowerEvent event, EventStatus status, PowerStateChangeReason reason)
 {
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnPowerStatusChange(event, status, reason);
@@ -589,6 +637,10 @@ void ScreenSession::SensorRotationChange(float sensorRotation)
     }
     currentSensorRotation_ = sensorRotation;
     for (auto& listener : screenChangeListenerList_) {
+        if (!listener) {
+            WLOGFE("screenChangeListener is null.");
+            continue;
+        }
         listener->OnSensorRotationChange(sensorRotation, screenId_);
     }
 }
@@ -601,6 +653,10 @@ void ScreenSession::HandleHoverStatusChange(int32_t hoverStatus)
 void ScreenSession::HoverStatusChange(int32_t hoverStatus)
 {
     for (auto& listener : screenChangeListenerList_) {
+        if (!listener) {
+            WLOGFE("screenChangeListener is null.");
+            continue;
+        }
         listener->OnHoverStatusChange(hoverStatus, screenId_);
     }
 }
@@ -608,6 +664,10 @@ void ScreenSession::HoverStatusChange(int32_t hoverStatus)
 void ScreenSession::ScreenExtendChange(ScreenId mainScreenId, ScreenId extendScreenId)
 {
     for (auto& listener : screenChangeListenerList_) {
+        if (!listener) {
+            WLOGFE("screenChangeListener is null.");
+            continue;
+        }
         listener->OnScreenExtendChange(mainScreenId, extendScreenId);
     }
 }
@@ -622,6 +682,10 @@ void ScreenSession::ScreenOrientationChange(Orientation orientation, FoldDisplay
 void ScreenSession::ScreenOrientationChange(float orientation)
 {
     for (auto& listener : screenChangeListenerList_) {
+        if (!listener) {
+            WLOGFE("screenChangeListener is null.");
+            continue;
+        }
         listener->OnScreenOrientationChange(orientation, screenId_);
     }
 }
@@ -666,6 +730,12 @@ void ScreenSession::SetVirtualScreenFlag(VirtualScreenFlag screenFlag)
     screenFlag_ = screenFlag;
 }
 
+void ScreenSession::UpdateTouchBoundsAndOffset(FoldDisplayMode foldDisplayMode)
+{
+    property_.SetPhysicalTouchBounds(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice());
+    property_.SetInputOffsetY(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice(), foldDisplayMode);
+}
+
 void ScreenSession::UpdateToInputManager(RRect bounds, int rotation, int deviceRotation,
     FoldDisplayMode foldDisplayMode)
 {
@@ -680,6 +750,7 @@ void ScreenSession::UpdateToInputManager(RRect bounds, int rotation, int deviceR
     property_.SetRotation(static_cast<float>(rotation));
     property_.UpdateScreenRotation(targetRotation);
     property_.SetDisplayOrientation(displayOrientation);
+    UpdateTouchBoundsAndOffset(foldDisplayMode);
     Rotation targetDeviceRotation = ConvertIntToRotation(deviceRotation);
     DisplayOrientation deviceOrientation = CalcDeviceOrientation(targetDeviceRotation);
     property_.UpdateDeviceRotation(targetDeviceRotation);
@@ -693,22 +764,10 @@ void ScreenSession::UpdateToInputManager(RRect bounds, int rotation, int deviceR
     }
 }
 
-void ScreenSession::SetPhysicalRotation(int rotation, FoldStatus foldStatus)
+void ScreenSession::SetPhysicalRotation(int rotation)
 {
-    int32_t realRotation = static_cast<int32_t>(rotation);
-    std::vector<std::string> phyOffsets = FoldScreenStateInternel::GetPhyRotationOffset();
-    int32_t offsetRotation = 0;
-    if (phyOffsets.size() == 1 || foldStatus == FoldStatus::FOLDED) {
-        offsetRotation = static_cast<int32_t>(std::stoi(phyOffsets[0]));
-    }
-    if ((foldStatus == FoldStatus::EXPAND || foldStatus == FoldStatus::HALF_FOLD) &&
-        phyOffsets.size() == 2) { // 2 is arg number
-        offsetRotation = static_cast<int32_t>(std::stoi(phyOffsets[1]));
-    }
-    realRotation = (rotation + offsetRotation) % 360; // 360 is 360 degree
-    property_.SetPhysicalRotation(static_cast<float>(realRotation));
-    WLOGFI("physicalrotation :%{public}f , rotation: %{public}d , phyOffset: %{public}d",
-        property_.GetPhysicalRotation(), rotation, offsetRotation);
+    property_.SetPhysicalRotation(static_cast<float>(rotation));
+    WLOGFI("physicalrotation :%{public}f", property_.GetPhysicalRotation());
 }
 
 void ScreenSession::SetScreenComponentRotation(int rotation)
@@ -725,6 +784,7 @@ void ScreenSession::UpdatePropertyAfterRotation(RRect bounds, int rotation, Fold
     property_.SetRotation(static_cast<float>(rotation));
     property_.UpdateScreenRotation(targetRotation);
     property_.SetDisplayOrientation(displayOrientation);
+    UpdateTouchBoundsAndOffset(foldDisplayMode);
     {
         std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
         if (!displayNode_) {
@@ -762,6 +822,7 @@ void ScreenSession::UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMo
     property_.SetRotation(static_cast<float>(rotation));
     property_.UpdateScreenRotation(targetRotation);
     property_.SetDisplayOrientation(displayOrientation);
+    UpdateTouchBoundsAndOffset(foldDisplayMode);
     WLOGFI("bounds:[%{public}f %{public}f %{public}f %{public}f],rotation:%{public}d,displayOrientation:%{public}u",
         property_.GetBounds().rect_.GetLeft(), property_.GetBounds().rect_.GetTop(),
         property_.GetBounds().rect_.GetWidth(), property_.GetBounds().rect_.GetHeight(),
@@ -856,8 +917,13 @@ void ScreenSession::SetScreenRequestedOrientation(Orientation orientation)
 void ScreenSession::SetScreenRotationLocked(bool isLocked)
 {
     isScreenLocked_ = isLocked;
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnScreenRotationLockedChange(isLocked, screenId_);
@@ -876,7 +942,7 @@ bool ScreenSession::IsScreenRotationLocked()
 
 void ScreenSession::SetTouchEnabledFromJs(bool isTouchEnabled)
 {
-    TLOGI(WmsLogTag::WMS_EVENT, "isTouchEnabled:%{public}u", static_cast<uint32_t>(isTouchEnabled));
+    TLOGI(WmsLogTag::WMS_EVENT, "%{public}u", isTouchEnabled);
     touchEnabled_.store(isTouchEnabled);
 }
 
@@ -982,6 +1048,10 @@ Rotation ScreenSession::CalcRotation(Orientation orientation, FoldDisplayMode fo
 
 DisplayOrientation ScreenSession::CalcDisplayOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode) const
 {
+    if (foldDisplayMode == FoldDisplayMode::GLOBAL_FULL) {
+        uint32_t temp = (static_cast<uint32_t>(rotation) + 3) % 4;
+        rotation = static_cast<Rotation>(temp);
+    }
     // vertical: phone(Plugin screen); horizontal: pad & external screen
     bool isVerticalScreen = property_.GetPhyWidth() < property_.GetPhyHeight();
     if (foldDisplayMode != FoldDisplayMode::UNKNOWN
@@ -1038,11 +1108,14 @@ DisplayOrientation ScreenSession::CalcDeviceOrientation(Rotation rotation) const
 
 ScreenSourceMode ScreenSession::GetSourceMode() const
 {
-    if (screenId_ == defaultScreenId_) {
+    if (!isPcUse_ && screenId_ == defaultScreenId_) {
         return ScreenSourceMode::SCREEN_MAIN;
     }
     ScreenCombination combination = GetScreenCombination();
     switch (combination) {
+        case ScreenCombination::SCREEN_MAIN: {
+            return ScreenSourceMode::SCREEN_MAIN;
+        }
         case ScreenCombination::SCREEN_MIRROR: {
             return ScreenSourceMode::SCREEN_MIRROR;
         }
@@ -1651,8 +1724,13 @@ void ScreenSession::SetStartPosition(uint32_t startX, uint32_t startY)
 
 void ScreenSession::ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName)
 {
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnScreenCaptureNotify(mainScreenId, uid, clientName);
@@ -1661,8 +1739,13 @@ void ScreenSession::ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, cons
 
 void ScreenSession::SuperFoldStatusChange(ScreenId screenId, SuperFoldStatus superFoldStatus)
 {
+    if (screenChangeListenerList_.empty()) {
+        WLOGFE("screenChangeListenerList is empty.");
+        return;
+    }
     for (auto& listener : screenChangeListenerList_) {
         if (!listener) {
+            WLOGFE("screenChangeListener is null.");
             continue;
         }
         listener->OnSuperFoldStatusChange(screenId, superFoldStatus);
@@ -1677,5 +1760,24 @@ void ScreenSession::SetIsPhysicalMirrorSwitch(bool isPhysicalMirrorSwitch)
 bool ScreenSession::GetIsPhysicalMirrorSwitch()
 {
     return isPhysicalMirrorSwitch_;
+}
+
+int32_t ScreenSession::GetApiVersion()
+{
+    static std::chrono::steady_clock::time_point lastRequestTime = std::chrono::steady_clock::now();
+    auto currentTime = std::chrono::steady_clock::now();
+    auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestTime).count();
+    int32_t apiVersion = NO_EXIST_UID_VERSION;
+    int32_t currentPid = IPCSkeleton::GetCallingPid();
+    if (interval < MAX_INTERVAL_US) {
+        apiVersion = g_uidVersionMap.Get(currentPid);
+    }
+    if (apiVersion == NO_EXIST_UID_VERSION) {
+        apiVersion = static_cast<int32_t>(SysCapUtil::GetApiCompatibleVersion());
+        WLOGFI("Get version from IPC");
+        g_uidVersionMap.Set(currentPid, apiVersion);
+    }
+    lastRequestTime = currentTime;
+    return apiVersion;
 }
 } // namespace OHOS::Rosen

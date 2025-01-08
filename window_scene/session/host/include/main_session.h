@@ -32,27 +32,34 @@ public:
     WSError TransferKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent) override;
     void RectCheck(uint32_t curWidth, uint32_t curHeight) override;
 
-    /**
+    /*
      * Window Hierarchy
      */
     WSError SetTopmost(bool topmost) override;
     bool IsTopmost() const override;
     WSError SetMainWindowTopmost(bool isTopmost) override;
     bool IsMainWindowTopmost() const override;
-    WSError OnMainSessionModalTypeChange(bool isModal) override;
-    bool IsModal() const override;
-    bool IsApplicationModal() const override;
 
     void SetExitSplitOnBackground(bool isExitSplitOnBackground) override;
     bool IsExitSplitOnBackground() const override;
 
-    /**
+    /*
+     * Window Focus
+     */
+    WSError UpdateFocus(bool isFocused) override;
+
+    /*
      * PC Window
      */
     WSError OnTitleAndDockHoverShowChange(bool isTitleHoverShown = true,
         bool isDockHoverShown = true) override;
     WSError OnRestoreMainWindow() override;
     WSError OnSetWindowRectAutoSave(bool enabled) override;
+    bool IsModal() const override;
+    bool IsApplicationModal() const override;
+    WSError NotifyMainModalTypeChange(bool isModal) override;
+    WSError NotifySupportWindowModesChange(
+        const std::vector<AppExecFwk::SupportWindowMode>& supportWindowModes) override;
 
 protected:
     void UpdatePointerArea(const WSRect& rect) override;

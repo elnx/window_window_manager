@@ -79,6 +79,11 @@ public:
         return (type == WindowType::WINDOW_TYPE_FLOAT) || (type == WindowType::WINDOW_TYPE_FLOAT_CAMERA);
     }
 
+    static inline bool IsFloatOrSubWindow(WindowType type)
+    {
+        return type == WindowType::WINDOW_TYPE_FLOAT || IsSubWindow(type);
+    }
+
     static inline bool IsPipWindow(WindowType type)
     {
         return (type == WindowType::WINDOW_TYPE_PIP);
@@ -597,7 +602,9 @@ public:
                decorButtonStyle.closeButtonRightMargin >= MIN_CLOSE_BUTTON_RIGHT_MARGIN &&
                decorButtonStyle.closeButtonRightMargin <= MAX_CLOSE_BUTTON_RIGHT_MARGIN &&
                decorButtonStyle.spacingBetweenButtons >= MIN_SPACING_BETWEEN_BUTTONS &&
-               decorButtonStyle.spacingBetweenButtons <= MAX_SPACING_BETWEEN_BUTTONS;
+               decorButtonStyle.spacingBetweenButtons <= MAX_SPACING_BETWEEN_BUTTONS &&
+               decorButtonStyle.colorMode >= MIN_COLOR_MODE &&
+               decorButtonStyle.colorMode <= MAX_COLOR_MODE;
     }
 
 private:

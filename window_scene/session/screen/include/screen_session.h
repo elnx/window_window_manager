@@ -97,6 +97,7 @@ public:
     virtual ~ScreenSession();
 
     void CreateDisplayNode(const Rosen::RSDisplayNodeConfig& config);
+    void ReuseDisplayNode(const RSDisplayNodeConfig& config);
     void SetDisplayNodeScreenId(ScreenId screenId);
     void RegisterScreenChangeListener(IScreenChangeListener* screenChangeListener);
     void UnregisterScreenChangeListener(IScreenChangeListener* screenChangeListener);
@@ -178,12 +179,14 @@ public:
     void SetIsPhysicalMirrorSwitch(bool isPhysicalMirrorSwitch);
     bool GetIsPhysicalMirrorSwitch();
 
+    void UpdateTouchBoundsAndOffset(FoldDisplayMode foldDisplayMode);
     void UpdateToInputManager(RRect bounds, int rotation, int deviceRotation, FoldDisplayMode foldDisplayMode);
     void UpdatePropertyAfterRotation(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
     void UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
     void UpdateRotationOrientation(int rotation);
     void UpdatePropertyByFakeInUse(bool isFakeInUse);
-    ScreenProperty UpdatePropertyByFoldControl(const ScreenProperty& updatedProperty);
+    ScreenProperty UpdatePropertyByFoldControl(const ScreenProperty& updatedProperty,
+        FoldDisplayMode foldDisplayMode = FoldDisplayMode::UNKNOWN);
     void UpdateDisplayState(DisplayState displayState);
     void UpdateRefreshRate(uint32_t refreshRate);
     uint32_t GetRefreshRate();
@@ -206,6 +209,10 @@ public:
     void SetIsExtend(bool isExtend);
     bool GetIsExtend() const;
     void SetIsInternal(bool isInternal);
+    void SetIsRealScreen(bool isReal);
+    bool GetIsRealScreen();
+    void SetIsPcUse(bool isPcUse);
+    bool GetIsPcUse();
     bool GetIsInternal() const;
     void SetIsCurrentInUse(bool isInUse);
     bool GetIsCurrentInUse() const;
@@ -213,11 +220,14 @@ public:
     bool GetIsFakeInUse() const;
     void SetIsBScreenHalf(bool isBScreenHalf);
     bool GetIsBScreenHalf() const;
+    ScreenShape GetScreenShape() const;
 
     bool isPrimary_ { false };
     bool isInternal_ { false };
     bool isExtended_ { false };
     bool isInUse_ { false };
+    bool isReal_ { false };
+    bool isPcUse_ { false };
 
     NodeId nodeId_ {};
 
@@ -252,13 +262,14 @@ public:
     void SetMirrorScreenType(MirrorScreenType mirrorType);
     MirrorScreenType GetMirrorScreenType();
     Rotation ConvertIntToRotation(int rotation);
-    void SetPhysicalRotation(int rotation, FoldStatus foldStatus);
+    void SetPhysicalRotation(int rotation);
     void SetScreenComponentRotation(int rotation);
     void SetStartPosition(uint32_t startX, uint32_t startY);
     void SetMirrorScreenRegion(ScreenId screenId, DMRect screenRegion);
     std::pair<ScreenId, DMRect> GetMirrorScreenRegion();
     void ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName);
     void SuperFoldStatusChange(ScreenId screenId, SuperFoldStatus superFoldStatus);
+    void EnableMirrorScreenRegion();
 
 private:
     ScreenProperty property_;
@@ -286,7 +297,7 @@ private:
     DestroyScreenSceneFunc destroyScreenSceneCallback_ = nullptr;
     void ReportNotifyModeChange(DisplayOrientation displayOrientation);
     sptr<ScreenSession> fakeScreenSession_ = nullptr;
-    void EnableMirrorScreenRegion();
+    int32_t GetApiVersion();
 };
 
 class ScreenSessionGroup : public ScreenSession {

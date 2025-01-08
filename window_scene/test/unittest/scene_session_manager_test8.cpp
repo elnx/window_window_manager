@@ -70,15 +70,14 @@ namespace {
  */
 HWTEST_F(SceneSessionManagerTest8, GetTotalUITreeInfo, Function | SmallTest | Level3)
 {
-    std::string strId = "1234";
     std::string dumpInfo = "dumpInfo";
     ssm_->SetDumpUITreeFunc(nullptr);
-    EXPECT_EQ(WSError::WS_OK, ssm_->GetTotalUITreeInfo(strId, dumpInfo));
-    DumpUITreeFunc func = [](uint64_t, std::string& dumpInfo) {
+    EXPECT_EQ(WSError::WS_OK, ssm_->GetTotalUITreeInfo(dumpInfo));
+    DumpUITreeFunc func = [](std::string& dumpInfo) {
         return;
     };
     ssm_->SetDumpUITreeFunc(func);
-    EXPECT_EQ(WSError::WS_OK, ssm_->GetTotalUITreeInfo(strId, dumpInfo));
+    EXPECT_EQ(WSError::WS_OK, ssm_->GetTotalUITreeInfo(dumpInfo));
 }
 
 /**
@@ -185,32 +184,6 @@ HWTEST_F(SceneSessionManagerTest8, PostProcessFocus01, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: PostProcessFocus02
- * @tc.desc: test function : PostProcessFocus
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest8, PostProcessFocus02, Function | SmallTest | Level3)
-{
-    ssm_->sceneSessionMap_.clear();
-    ssm_->focusedSessionId_ = 0;
-
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "PostProcessFocus02";
-    sessionInfo.abilityName_ = "PostProcessFocus02";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->persistentId_ = 1;
-    sceneSession->state_ = SessionState::STATE_FOREGROUND;
-    sceneSession->isVisible_ = true;
-
-    PostProcessFocusState state = {true, true, true, FocusChangeReason::RECENT};
-    sceneSession->SetPostProcessFocusState(state);
-    ssm_->sceneSessionMap_.emplace(1, sceneSession);
-    ssm_->PostProcessFocus();
-
-    EXPECT_EQ(1, ssm_->focusedSessionId_);
-}
-
-/**
  * @tc.name: PostProcessFocus03
  * @tc.desc: test function : PostProcessFocus
  * @tc.type: FUNC
@@ -303,8 +276,8 @@ HWTEST_F(SceneSessionManagerTest8, NotifyUpdateRectAfterLayout, Function | Small
 HWTEST_F(SceneSessionManagerTest8, DestroyExtensionSession, Function | SmallTest | Level3)
 {
     ssm_->remoteExtSessionMap_.clear();
-    sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
-    sptr<IRemoteObject> token = new IRemoteObjectMocker();
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<IRemoteObject> token = sptr<IRemoteObjectMocker>::MakeSptr();
     EXPECT_NE(nullptr, iRemoteObjectMocker);
     ssm_->DestroyExtensionSession(iRemoteObjectMocker);
     ssm_->remoteExtSessionMap_.emplace(iRemoteObjectMocker, token);
@@ -356,7 +329,6 @@ HWTEST_F(SceneSessionManagerTest8, FilterSceneSessionCovered, Function | SmallTe
     sceneSessionList.clear();
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     EXPECT_NE(nullptr, sceneSession);
-    EXPECT_EQ(WSError::WS_OK, sceneSession->SetSessionProperty(nullptr));
     sceneSessionList.emplace_back(sceneSession);
     ssm_->FilterSceneSessionCovered(sceneSessionList);
 }
@@ -408,23 +380,6 @@ HWTEST_F(SceneSessionManagerTest8, UpdateSubWindowVisibility, Function | SmallTe
     ssm_->sceneSessionMap_.emplace(0, sceneSession2);
     ssm_->UpdateSubWindowVisibility(sceneSession,
         visibleState, visibilityChangeInfo, windowVisibilityInfos, visibilityInfo, currVisibleData);
-}
-
-/**
- * @tc.name: GetOrientationFromResourceManager
- * @tc.desc: test function : GetOrientationFromResourceManager
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest8, GetOrientationFromResourceManager, Function | SmallTest | Level3)
-{
-    AppExecFwk::AbilityInfo abilityInfo;
-    abilityInfo.orientationId = 0;
-    ssm_->GetOrientationFromResourceManager(abilityInfo);
-
-    abilityInfo.orientationId = 20;
-    abilityInfo.hapPath = "";
-    ssm_->GetOrientationFromResourceManager(abilityInfo);
-    EXPECT_EQ(true, abilityInfo.hapPath.empty());
 }
 
 /**
@@ -770,42 +725,6 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: RemoveExtensionWindowStageFromSCB
- * @tc.desc: test function : RemoveExtensionWindowStageFromSCB
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest8, RemoveExtensionWindowStageFromSCB, Function | SmallTest | Level3)
-{
-    sptr<ISessionStage> sessionStage = nullptr;
-    sptr<IRemoteObject> token = nullptr;
-    ssm_->RemoveExtensionWindowStageFromSCB(sessionStage, token);
-
-    sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(sessionStage, nullptr);
-    ssm_->RemoveExtensionWindowStageFromSCB(sessionStage, token);
-
-    token = sptr<IRemoteObjectMocker>::MakeSptr();
-    ASSERT_NE(token, nullptr);
-    sessionStage = nullptr;
-    ssm_->RemoveExtensionWindowStageFromSCB(sessionStage, token);
-
-    sessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(sessionStage, nullptr);
-    ssm_->remoteExtSessionMap_.clear();
-    ssm_->remoteExtSessionMap_.insert(std::make_pair(sessionStage->AsObject(), nullptr));
-    ssm_->RemoveExtensionWindowStageFromSCB(sessionStage, token);
-
-    ssm_->remoteExtSessionMap_.clear();
-    ssm_->remoteExtSessionMap_.insert(std::make_pair(sessionStage->AsObject(), token));
-    ssm_->RemoveExtensionWindowStageFromSCB(sessionStage, token);
-
-    std::string bundleName = "";
-    AppForceLandscapeConfig config = { 0, "MainPage" };
-    auto ret = ssm_->SetAppForceLandscapeConfig(bundleName, config);
-    EXPECT_EQ(ret, WSError::WS_ERROR_NULLPTR);
-}
-
-/**
  * @tc.name: NotifyStackEmpty
  * @tc.desc: test function : NotifyStackEmpty
  * @tc.type: FUNC
@@ -977,6 +896,170 @@ HWTEST_F(SceneSessionManagerTest8, OnSessionStateChange01, Function | SmallTest 
     EXPECT_EQ(WSError::WS_OK, ret);
     constexpr uint32_t NOT_WAIT_SYNC_IN_NS = 500000;
     usleep(NOT_WAIT_SYNC_IN_NS);
+}
+
+/**
+ * @tc.name: IsWindowSupportCacheForRecovering
+ * @tc.desc: test function : IsWindowSupportCacheForRecovering
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, IsWindowSupportCacheForRecovering, Function | SmallTest | Level3)
+{
+    std::vector<int32_t> recoveredPersistentIds = {1};
+    ssm_->alivePersistentIds_.clear();
+    ssm_->alivePersistentIds_.push_back(1);
+    ssm_->alivePersistentIds_.push_back(2);
+    ssm_->alivePersistentIds_.push_back(3);
+    SessionInfo info;
+    info.bundleName_ = "IsWindowSupportCacheForRecovering";
+    info.abilityName_ = "IsWindowSupportCacheForRecovering";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->isRecovered_ = true;
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession));
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession1, nullptr);
+    sceneSession1->isRecovered_ = false;
+    ssm_->sceneSessionMap_.insert(std::make_pair(3, sceneSession1));
+    sptr<SceneSession> sceneSession2 = nullptr;
+    ssm_->sceneSessionMap_.insert(std::make_pair(4, sceneSession2));
+    ssm_->ClearUnrecoveredSessions(recoveredPersistentIds);
+
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    ssm_->recoveringFinished_ = true;
+    auto ret = ssm_->IsWindowSupportCacheForRecovering(sceneSession, property);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.name: IsWindowSupportCacheForRecovering01
+ * @tc.desc: test function : IsWindowSupportCacheForRecovering
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, IsWindowSupportCacheForRecovering01, Function | SmallTest | Level3)
+{
+    std::vector<int32_t> windowIds = {0, 1};
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->sceneSessionMap_.clear();
+    ssm_->sceneSessionMap_.insert(std::make_pair(0, sceneSession));
+    ssm_->OnNotifyAboveLockScreen(windowIds);
+
+    SessionInfo info;
+    info.bundleName_ = "IsWindowSupportCacheForRecovering01";
+    info.abilityName_ = "IsWindowSupportCacheForRecovering01";
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession1, nullptr);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession1));
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    ssm_->recoveringFinished_ = false;
+    property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    auto ret = ssm_->IsWindowSupportCacheForRecovering(sceneSession1, property);
+    EXPECT_EQ(true, ret);
+    property->SetWindowType(WindowType::APP_SUB_WINDOW_END);
+    ret = ssm_->IsWindowSupportCacheForRecovering(sceneSession1, property);
+    EXPECT_EQ(false, ret);
+    property->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
+    ret = ssm_->IsWindowSupportCacheForRecovering(sceneSession1, property);
+    EXPECT_EQ(true, ret);
+}
+
+/**
+ * @tc.name: IsWindowSupportCacheForRecovering02
+ * @tc.desc: test function : IsWindowSupportCacheForRecovering
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, IsWindowSupportCacheForRecovering02, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "IsWindowSupportCacheForRecovering02";
+    info.abilityName_ = "IsWindowSupportCacheForRecovering02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    ssm_->recoveringFinished_ = false;
+    property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    property->parentPersistentId_ = 1;
+    NotifyBindDialogSessionFunc func = [](const sptr<SceneSession>& sceneSession) {};
+    ssm_->bindDialogTargetFuncMap_.insert(std::make_pair(1, func));
+    auto ret = ssm_->IsWindowSupportCacheForRecovering(sceneSession, property);
+    EXPECT_EQ(false, ret);
+}
+
+/**
+ * @tc.name: UnregisterSpecificSessionCreateListener
+ * @tc.desc: test function : UnregisterSpecificSessionCreateListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, UnregisterSpecificSessionCreateListener, Function | SmallTest | Level3)
+{
+    sptr<SceneSession> sceneSession = nullptr;
+    ssm_->DestroyUIServiceExtensionSubWindow(sceneSession);
+    ssm_->RegisterSessionInfoChangeNotifyManagerFunc(sceneSession);
+
+    SessionInfo info;
+    info.bundleName_ = "UnregisterSpecificSessionCreateListener";
+    info.abilityName_ = "UnregisterSpecificSessionCreateListener";
+    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_ = nullptr;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    ssm_->HandleHideNonSystemFloatingWindows(property, sceneSession);
+
+    NotifyCreateKeyboardSessionFunc func = [](const sptr<SceneSession>& keyboardSession,
+        const sptr<SceneSession>& panelSession) {};
+    ssm_->SetCreateKeyboardSessionListener(func);
+
+    ProcessOutsideDownEventFunc func1 = [](int32_t x, int32_t y) {};
+    ssm_->outsideDownEventFunc_ = func1;
+    ssm_->OnOutsideDownEvent(0, 0);
+
+    ssm_->createSubSessionFuncMap_.clear();
+    ssm_->bindDialogTargetFuncMap_.clear();
+    NotifyBindDialogSessionFunc func2 = [](const sptr<SceneSession>& sceneSession) {};
+    ssm_->bindDialogTargetFuncMap_.insert(std::make_pair(1, func2));
+    ssm_->UnregisterSpecificSessionCreateListener(1);
+    EXPECT_EQ(true, ssm_->bindDialogTargetFuncMap_.empty());
+}
+
+/**
+ * @tc.name: GetIsLayoutFullScreen
+ * @tc.desc: test function : GetIsLayoutFullScreen
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest8, GetIsLayoutFullScreen, Function | SmallTest | Level3)
+{
+    std::ostringstream oss;
+    SessionInfo info;
+    info.bundleName_ = "GetIsLayoutFullScreen";
+    info.abilityName_ = "GetIsLayoutFullScreen";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->DumpSessionInfo(sceneSession, oss);
+
+    ssm_->listenerController_ = std::make_shared<SessionListenerController>();
+    ASSERT_NE(ssm_->listenerController_, nullptr);
+    info.isSystem_ = true;
+    ssm_->NotifyUnFocusedByMission(sceneSession);
+    info.isSystem_ = false;
+    ssm_->NotifyUnFocusedByMission(sceneSession);
+
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+    property->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
+    property->SetIsLayoutFullScreen(true);
+    sceneSession->property_ = property;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    bool isLayoutFullScreen = true;
+    auto ret = ssm_->GetIsLayoutFullScreen(isLayoutFullScreen);
+    EXPECT_EQ(WSError::WS_OK, ret);
+    property->SetIsLayoutFullScreen(false);
+    ret = ssm_->GetIsLayoutFullScreen(isLayoutFullScreen);
+    EXPECT_EQ(WSError::WS_OK, ret);
 }
 }
 } // namespace Rosen

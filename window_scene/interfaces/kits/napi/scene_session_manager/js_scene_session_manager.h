@@ -42,7 +42,9 @@ enum class ListenerFunctionType : uint32_t {
     CLOSE_TARGET_FLOAT_WINDOW_CB,
     ABILITY_MANAGER_COLLABORATOR_REGISTERED_CB,
     START_PIP_FAILED_CB,
-    NOTIFY_APP_USE_CONTROL_LIST_CB
+    NOTIFY_APP_USE_CONTROL_LIST_CB,
+    WATCH_GESTURE_CONSUME_RESULT_CB,
+    WATCH_FOCUS_ACTIVE_CHANGE_CB
 };
 
 class JsSceneSessionManager final {
@@ -89,6 +91,7 @@ public:
     static napi_value RequestFocusStatus(napi_env env, napi_callback_info info);
     static napi_value RequestAllAppSessionUnfocus(napi_env env, napi_callback_info info);
     static napi_value SetScreenLocked(napi_env env, napi_callback_info info);
+    static napi_value SetUserAuthPassed(napi_env env, napi_callback_info info);
     static napi_value UpdateTitleInTargetPos(napi_env env, napi_callback_info info);
     static napi_value UpdateMaximizeMode(napi_env env, napi_callback_info info);
     static napi_value ReportData(napi_env env, napi_callback_info info);
@@ -119,6 +122,7 @@ public:
     static napi_value RefreshPcZOrder(napi_env env, napi_callback_info info);
     static napi_value GetWindowPid(napi_env env, napi_callback_info info);
     static napi_value UpdatePcFoldScreenStatus(napi_env env, napi_callback_info info);
+    static napi_value UpdateSystemKeyboardStatus(napi_env env, napi_callback_info info);
     static napi_value ResetPcFoldScreenArrangeRule(napi_env env, napi_callback_info info);
     static napi_value SetIsWindowRectAutoSave(napi_env env, napi_callback_info info);
     static napi_value NotifyAboveLockScreen(napi_env env, napi_callback_info info);
@@ -156,7 +160,6 @@ private:
     napi_value OnInitWithRenderServiceAdded(napi_env env, napi_callback_info info);
     napi_value OnGetAllWindowVisibilityInfos(napi_env env, napi_callback_info info);
     napi_value OnGetAllAbilityInfos(napi_env env, napi_callback_info info);
-    napi_value OnGetBatchAbilityInfos(napi_env env, napi_callback_info info);
     napi_value OnGetAbilityInfo(napi_env env, napi_callback_info info);
     napi_value OnPrepareTerminate(napi_env env, napi_callback_info info);
     napi_value OnPerfRequestEx(napi_env env, napi_callback_info info);
@@ -168,12 +171,12 @@ private:
     napi_value OnRequestFocusStatus(napi_env env, napi_callback_info info);
     napi_value OnRequestAllAppSessionUnfocus(napi_env env, napi_callback_info info);
     napi_value OnSetScreenLocked(napi_env env, napi_callback_info info);
+    napi_value OnSetUserAuthPassed(napi_env env, napi_callback_info info);
     napi_value OnUpdateMaximizeMode(napi_env env, napi_callback_info info);
     napi_value OnReportData(napi_env env, napi_callback_info info);
     napi_value OnGetRssData(napi_env env, napi_callback_info info);
     napi_value OnRegisterRssData(napi_env env, napi_callback_info info);
     napi_value OnUnregisterRssData(napi_env env, napi_callback_info info);
-    napi_value OnNotifySessionRecoverStatus(napi_env env, napi_callback_info info);
     napi_value OnUpdateSessionDisplayId(napi_env env, napi_callback_info info);
     napi_value OnNotifyStackEmpty(napi_env env, napi_callback_info info);
     napi_value OnNotifySwitchingUser(napi_env env, napi_callback_info info);
@@ -198,6 +201,7 @@ private:
     napi_value OnRefreshPcZOrder(napi_env env, napi_callback_info info);
     napi_value OnGetWindowPid(napi_env env, napi_callback_info info);
     napi_value OnUpdatePcFoldScreenStatus(napi_env env, napi_callback_info info);
+    napi_value OnUpdateSystemKeyboardStatus(napi_env env, napi_callback_info info);
     napi_value OnResetPcFoldScreenArrangeRule(napi_env env, napi_callback_info info);
     napi_value OnSetIsWindowRectAutoSave(napi_env env, napi_callback_info info);
     napi_value OnNotifyAboveLockScreen(napi_env env, napi_callback_info info);
@@ -215,14 +219,12 @@ private:
     void OnGestureNavigationEnabledUpdate(bool enable, const std::string& bundleName, GestureBackType type);
     void OnCreateSystemSession(const sptr<SceneSession>& sceneSession);
     void OnCreateKeyboardSession(const sptr<SceneSession>& keyboardSession, const sptr<SceneSession>& panelSession);
-    void OnRecoverSceneSession(const sptr<SceneSession>& sceneSession, const SessionInfo& sessionInfo);
     void OnOutsideDownEvent(int32_t x, int32_t y);
     void OnStartUIAbilityError(const uint32_t errorCode);
     void OnShiftFocus(int32_t persistentId);
     void OnCallingSessionIdChange(uint32_t callingSessionId);
     void ProcessCreateSystemSessionRegister();
     void ProcessCreateKeyboardSessionRegister();
-    void ProcessRecoverSceneSessionRegister();
     void ProcessStatusBarEnabledChangeListener();
     void ProcessGestureNavigationEnabledChangeListener();
     void ProcessStartUIAbilityErrorRegister();
@@ -246,10 +248,26 @@ private:
     void RegisterNotifyAppUseControlListCallback();
 
     /*
+     * Window Recover
+     */
+    napi_value OnNotifySessionRecoverStatus(napi_env env, napi_callback_info info);
+    napi_value OnGetBatchAbilityInfos(napi_env env, napi_callback_info info);
+    void OnRecoverSceneSession(const sptr<SceneSession>& sceneSession, const SessionInfo& sessionInfo);
+    void ProcessRecoverSceneSessionRegister();
+
+    /*
      * PiP Window
      */
     void OnStartPiPFailed();
     void ProcessStartPiPFailedRegister();
+
+    /*
+     * Window Input Event
+     */
+    void RegisterWatchGestureConsumeResultCallback();
+    void OnWatchGestureConsumeResult(int32_t keyCode, bool isConsumed);
+    void RegisterWatchFocusActiveChangeCallback();
+    void OnWatchFocusActiveChange(bool isActive);
 
     napi_env env_;
     std::shared_mutex jsCbMapMutex_;

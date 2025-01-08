@@ -132,15 +132,29 @@ MockSessionManagerService::MockSessionManagerService()
 
 bool MockSessionManagerService::RegisterMockSessionManagerService()
 {
-    bool res = SystemAbility::MakeAndRegisterAbility(this);
-    if (!res) {
-        WLOGFE("register failed");
+    static bool isRegistered = false;
+    static bool isPublished = false;
+    if (isRegistered && isPublished) {
+        TLOGW(WmsLogTag::WMS_MULTI_USER, "WindowManagerService SA has already been registered and published");
+        return true;
     }
-    if (!Publish(this)) {
-        WLOGFE("Publish failed");
+    if (!isRegistered) {
+        isRegistered = SystemAbility::MakeAndRegisterAbility(this);
+        if (isRegistered) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "Successfully registered WindowManagerService SA");
+        } else {
+            TLOGE(WmsLogTag::WMS_MULTI_USER, "Failed to register WindowManagerService SA");
+        }
     }
-    WLOGFI("Publish mock session manager service success");
-    return true;
+    if (!isPublished) {
+        isPublished = Publish(this);
+        if (isPublished) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "Successfully published WindowManagerService SA");
+        } else {
+            TLOGE(WmsLogTag::WMS_MULTI_USER, "Failed to publish WindowManagerService SA");
+        }
+    }
+    return isRegistered && isPublished;
 }
 
 void MockSessionManagerService::OnStart()
@@ -762,7 +776,7 @@ void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int3
         }
     }
     if (windowIdList.empty()) {
-        TLOGE(WmsLogTag::DEFAULT, "windowIdList is null, no need to get surfaceNodeId");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowIdList is null, no need to get surfaceNodeId");
         return;
     }
     std::vector<int32_t> persistentIds;
@@ -773,7 +787,7 @@ void MockSessionManagerService::GetProcessSurfaceNodeIdByPersistentId(const int3
     WMError ret = sceneSessionManagerProxy->GetProcessSurfaceNodeIdByPersistentId(
         pid, persistentIds, surfaceNodeIds);
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "Get process surfaceNodeId by persistentId failed!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Get process surfaceNodeId by persistentId failed!");
     }
 }
 
@@ -817,7 +831,7 @@ int32_t MockSessionManagerService::NotifySCBSnapshotSkipByUserIdAndBundleNames(i
     sptr<ISceneSessionManager> sceneSessionManagerProxy = iface_cast<ISceneSessionManager>(remoteObject);
     WMError ret = sceneSessionManagerProxy->SkipSnapshotByUserIdAndBundleNames(userId, bundleNameList);
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "failed!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed!");
         return ERR_TRANSACTION_FAILED;
     }
     return ERR_NONE;
@@ -830,13 +844,14 @@ int32_t MockSessionManagerService::SetSnapshotSkipByUserIdAndBundleNames(int32_t
         TLOGE(WmsLogTag::WMS_MULTI_USER, "permission denied!");
         return ERR_UNKNOWN_TRANSACTION;
     }
-    sptr<IRemoteObject> remoteObject = GetSceneSessionManagerByUserId(userId);
-    if (!remoteObject) {
-        return ERR_NULL_OBJECT;
-    }
     {
         std::unique_lock<std::mutex> lock(userIdBundleNamesMapLock_);
         userIdBundleNamesMap_[userId] = bundleNameList;
+    }
+    sptr<IRemoteObject> remoteObject = GetSceneSessionManagerByUserId(userId);
+    if (!remoteObject) {
+        TLOGW(WmsLogTag::WMS_MULTI_USER, "user:%{public}d isn't active.", userId);
+        return ERR_NONE;
     }
     return NotifySCBSnapshotSkipByUserIdAndBundleNames(userId, bundleNameList, remoteObject);
 }

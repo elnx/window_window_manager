@@ -20,6 +20,8 @@
 
 #include "vsync_station.h"
 #include "window.h"
+#include "window_helper.h"
+
 typedef struct napi_env__* napi_env;
 typedef struct napi_value__* napi_value;
 namespace OHOS::AppExecFwk {
@@ -53,8 +55,11 @@ public:
 
     void SetDisplayOrientation(int32_t orientation);
 
-    uint64_t GetDisplayId() const override;
+    DisplayId GetDisplayId() const override;
     void SetDisplayId(DisplayId displayId);
+
+    bool IsSystemWindow() const override { return WindowHelper::IsSystemWindow(GetType()); }
+    bool IsAppWindow() const override { return WindowHelper::IsAppWindow(GetType()); }
 
     WindowState GetWindowState() const override
     {
@@ -78,6 +83,8 @@ public:
 
     Ace::UIContent* GetUIContent() const override;
     WMError Destroy() override;
+
+    std::string GetClassType() const override { return "ScreenScene"; }
 
 private:
     mutable std::mutex mutex_;

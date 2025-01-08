@@ -731,6 +731,14 @@ public:
         std::vector<sptr<UnreliableWindowInfo>>& infos) const;
 
     /**
+     * @brief Get window layout info.
+     *
+     * @param infos window layout infos
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) const;
+
+    /**
      * @brief Get visibility window info.
      *
      * @param infos Visible window infos
@@ -944,6 +952,15 @@ public:
      * @return WM_OK means get success, others means failed.
      */
     WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType);
+
+    /**
+     * @brief Shift window pointer event within the same application. Only main window and subwindow.
+     *
+     * @param sourceWindowId Window id which the pointer event shift from
+     * @param targetWindowId Window id which the pointer event shift to
+     * @return WM_OK means shift window pointer event success, others means failed.
+     */
+    WMError ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId);
 
 private:
     WindowManager();
