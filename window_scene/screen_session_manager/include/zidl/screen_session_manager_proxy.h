@@ -78,6 +78,9 @@ public:
 
     virtual DMError SetVirtualScreenSurface(ScreenId screenId, sptr<IBufferProducer> surface) override;
 
+    virtual DMError SetScreenPrivacyMaskImage(ScreenId screenId, 
+        const std::shared_ptr<Media::PixelMap>& privacyMaskImg) override;
+
     virtual DMError ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height) override;
 
     virtual DMError SetVirtualMirrorScreenCanvasRotation(ScreenId screenId, bool autoRotate) override;
