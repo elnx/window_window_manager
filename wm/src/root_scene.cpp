@@ -76,6 +76,7 @@ RootScene::RootScene()
 
     NodeId nodeId = 0;
     vsyncStation_ = std::make_shared<VsyncStation>(nodeId);
+    handler_ = std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::GetMainEventRunner());
 }
 
 RootScene::~RootScene()
@@ -317,6 +318,59 @@ void RootScene::NotifyAvoidAreaChangeForRoot(const sptr<AvoidArea>& avoidArea, A
             listener->OnAvoidAreaChanged(*avoidArea, type);
         }
     }
+}
+
+WMError RootScene::RegisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (occupiedAreaChangeListeners_.find(listener) == occupiedAreaChangeListeners_.end()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "register success");
+        occupiedAreaChangeListeners_.insert(listener);
+    }
+    return WMError::WM_OK;
+}
+
+WMError RootScene::UnregisterOccupiedAreaChangeListener(const sptr<IOccupiedAreaChangeListener>& listener)
+{
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "unregister success");
+    std::lock_guard<std::mutex> lock(mutex_);
+    occupiedAreaChangeListeners_.erase(listener);
+    return WMError::WM_OK;
+}
+
+void RootScene::NotifyOccupiedAreaChangeForRoot(const sptr<OccupiedAreaChangeInfo>& info)
+{
+    if (info == nullptr) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "occupied area info is null");
+        return;
+    }
+    if (handler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "handler is nullptr");
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "occupiedRect: %{public}s, textField PositionY_: %{public}f, Height_: %{public}f",
+        info->rect_.ToString().c_str(), info->textFieldPositionY_, info->textFieldHeight_);
+    auto task = [weak = wptr(this), info]() {
+        auto window = weak.promote();
+        if (!window) {
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "window is nullptr, notify occupied area change for root failed");
+            return;
+        }
+        for (const auto& listener : window->occupiedAreaChangeListeners_) {
+            if (listener != nullptr) {
+                listener->OnSizeChange(info);
+            }
+        }
+    };
+    handler_->PostTask(task, "WMS_RootScene_NotifyOccupiedAreaChangeForRoot");
 }
 } // namespace Rosen
 } // namespace OHOS
