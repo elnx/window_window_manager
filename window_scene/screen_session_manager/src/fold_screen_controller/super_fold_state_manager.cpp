@@ -362,7 +362,11 @@ void SuperFoldStateManager::HandleExtendToHalfFoldDisplayNotify(sptr<ScreenSessi
     screenSession->SetIsBScreenHalf(true);
     ScreenSessionManager::GetInstance().NotifyDisplayChanged(
         screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::SUPER_FOLD_RESOLUTION_CHANGED);
+    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+    DMRect area = screenProperty.GetAvailableArea();
+    area.height_ = area.height_ - screenProperty.GetBounds().rect_.GetHeight() / HALF_SCREEN_PARAM;
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
+    fakeScreenSession->UpdatePropertyByAvailableArea(area);
     ScreenSessionManager::GetInstance().NotifyDisplayCreate(
         fakeScreenSession->ConvertToDisplayInfo());
     screenSession->PropertyChange(screenSession->GetScreenProperty(),

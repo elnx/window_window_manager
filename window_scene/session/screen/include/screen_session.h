@@ -192,6 +192,7 @@ public:
     uint32_t GetRefreshRate();
     void UpdatePropertyByResolution(uint32_t width, uint32_t height);
     void UpdatePropertyByFakeBounds(uint32_t width, uint32_t height);
+    void UpdatePropertyByAvailableArea(DMRect area);
     void SetName(std::string name);
     void Resize(uint32_t width, uint32_t height);
 

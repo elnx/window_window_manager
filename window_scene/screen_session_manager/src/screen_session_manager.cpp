@@ -6603,8 +6603,12 @@ void ScreenSessionManager::InitFakeScreenSession(sptr<ScreenSession> screenSessi
     ScreenProperty screenProperty = screenSession->GetScreenProperty();
     uint32_t screenWidth = screenProperty.GetBounds().rect_.GetWidth();
     uint32_t screenHeight = screenProperty.GetBounds().rect_.GetHeight();
-    fakeScreenSession->UpdatePropertyByResolution(screenWidth, screenHeight / HALF_SCREEN_PARAM);
-    screenSession->UpdatePropertyByFakeBounds(screenWidth, screenHeight / HALF_SCREEN_PARAM);
+    uint32_t halfScreenHeight = screenHeight / HALF_SCREEN_PARAM;
+    DMRect area = screenProperty.GetAvailableArea();
+    area.height_ = area.height_ - halfScreenHeight;
+    fakeScreenSession->UpdatePropertyByResolution(screenWidth, halfScreenHeight);
+    fakeScreenSession->UpdatePropertyByAvailableArea(area);
+    screenSession->UpdatePropertyByFakeBounds(screenWidth, halfScreenHeight);
     screenSession->SetFakeScreenSession(fakeScreenSession);
     screenSession->SetIsFakeInUse(true);
 }

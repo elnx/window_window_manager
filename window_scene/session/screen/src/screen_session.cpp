@@ -314,7 +314,11 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     displayInfo->SetDisplayState(property_.GetDisplayState());
     displayInfo->SetDefaultDeviceRotationOffset(property_.GetDefaultDeviceRotationOffset());
     displayInfo->SetAvailableWidth(property_.GetAvailableArea().width_);
-    displayInfo->SetAvailableHeight(property_.GetAvailableArea().height_);
+    if (property_.GetIsFakeInUse()) {
+        displayInfo->SetAvailableHeight(bounds.rect_.GetHeight() / HALF_SCREEN_PARAM);
+    } else {
+        displayInfo->SetAvailableHeight(property_.GetAvailableArea().height_);
+    }
     displayInfo->SetScaleX(property_.GetScaleX());
     displayInfo->SetScaleY(property_.GetScaleY());
     displayInfo->SetPivotX(property_.GetPivotX());
@@ -526,6 +530,11 @@ void ScreenSession::UpdatePropertyByFakeBounds(uint32_t width, uint32_t height)
     screenFakeBounds.rect_.width_ = width;
     screenFakeBounds.rect_.height_ = height;
     property_.SetFakeBounds(screenFakeBounds);
+}
+
+void ScreenSession::UpdatePropertyByAvailableArea(DMRect area)
+{
+    property_.SetAvailableArea(area);
 }
 
 std::shared_ptr<RSDisplayNode> ScreenSession::GetDisplayNode() const
