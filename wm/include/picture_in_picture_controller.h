@@ -45,16 +45,6 @@ enum class StopPipType : uint32_t {
     PACKAGE_STOP = 3,
 };
 
-enum class OnPipContentType : uint32_t {
-    STATE_CHANGE = 0,
-    UPDATE_NODE = 1,
-};
-
-static std::map<std::string, OnPipContentType> Content_TYPE_MAP = {
-    {"stateChange", OnPipContentType::STATE_CHANGE},
-    {"nodeUpdate", OnPipContentType::UPDATE_NODE},
-};
-
 static std::map<std::string, PiPControlType> CONTROL_TYPE_MAP = {
     {"playbackStateChanged", PiPControlType::VIDEO_PLAY_PAUSE},
     {"nextVideo", PiPControlType::VIDEO_NEXT},
