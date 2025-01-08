@@ -41,5 +41,6 @@ int main(int argc, char *argv[])
     sm.UnregisterVirtualScreenGroupListener(listener);
 
     std::cout << "============================End============================" << std::endl;
+    std::cout << "============================End============================" << std::endl;
     return 0;
 }
