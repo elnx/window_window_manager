@@ -21,6 +21,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <pixel_map.h>
+#include <pixel_map.h>
 
 #include "common/include/task_scheduler.h"
 #include "dm_common.h"

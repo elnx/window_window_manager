@@ -23,6 +23,7 @@
 #include "wm_single_instance.h"
 #include "wm_single_instance.h"
 #include <pixel_map.h>
+#include <pixel_map.h>
 
 namespace OHOS::Rosen {
 class ScreenManager : public RefBase {

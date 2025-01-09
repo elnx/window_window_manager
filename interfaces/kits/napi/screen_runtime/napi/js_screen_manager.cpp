@@ -142,6 +142,12 @@ static napi_value SetScreenPrivacyMaskImage(napi_env env, napi_callback_info inf
     return (me != nullptr) ? me->OnSetScreenPrivacyMaskImage(env, info) : nullptr;
 }
 
+static napi_value SetScreenPrivacyMaskImage(napi_env env, napi_callback_info info)
+{
+    JsScreenManager* me = CheckParamsAndGetThis<JsScreenManager>(env, info);
+    return (me != nullptr) ? me->OnSetScreenPrivacyMaskImage(env, info) : nullptr;
+}
+
 static napi_value IsScreenRotationLocked(napi_env env, napi_callback_info info)
 {
     JsScreenManager* me = CheckParamsAndGetThis<JsScreenManager>(env, info);
@@ -1395,6 +1401,8 @@ napi_value JsScreenManagerInit(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "destroyVirtualScreen", moduleName, JsScreenManager::DestroyVirtualScreen);
     BindNativeFunction(env, exportObj, "setVirtualScreenSurface", moduleName,
         JsScreenManager::SetVirtualScreenSurface);
+    BindNativeFunction(env, exportObj, "setScreenPrivacyMaskImage", moduleName,
+        JsScreenManager::SetScreenPrivacyMaskImage);
     BindNativeFunction(env, exportObj, "setScreenPrivacyMaskImage", moduleName,
         JsScreenManager::SetScreenPrivacyMaskImage);
     BindNativeFunction(env, exportObj, "setScreenRotationLocked", moduleName,
