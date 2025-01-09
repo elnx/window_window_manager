@@ -7072,7 +7072,7 @@ void ScreenSessionManager::RecoveryMultiScreenNormalMode(sptr<ScreenSession>& in
         outerSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     } else if (screenMode == SCREEN_EXTEND) {
         rsConfig = {.screenId = outerSession->GetScreenId()};
-        outerSession->CreateDisplayNode(rsConfig); 
+        outerSession->CreateDisplayNode(rsConfig);
         outerSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
     }
     innerSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
@@ -7084,7 +7084,7 @@ void ScreenSessionManager::RecoveryMultiScreenNormalMode(sptr<ScreenSession>& in
             outerSession->GetRSScreenId(), outerSession->GetName(), outerSession->GetIsExtend());
     }
     ScreenSettingHelper::SetSettingValue("only_second_screen_info", "");
-    TLOGI(WmsLogTag::DMS, "recovery normal mode end."); 
+    TLOGI(WmsLogTag::DMS, "recovery normal mode end.");
 }
 
 void ScreenSessionManager::MultiScreenChangeOuter(const std::string& outerFlag)
@@ -7095,7 +7095,7 @@ void ScreenSessionManager::MultiScreenChangeOuter(const std::string& outerFlag)
         return;
     }
     if (!clientProxy_ || (outerFlag != "1" && outerFlag != "0")) {
-        TLOGE(WmsLogTag::DMS, "change params error."); 
+        TLOGE(WmsLogTag::DMS, "change params error.");
         return;
     }
     sptr<ScreenSession> innerSession = nullptr;
@@ -7119,7 +7119,7 @@ void ScreenSessionManager::MultiScreenChangeOuter(const std::string& outerFlag)
         }
     }
     if (innerSession == nullptr || outerSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "innerSession or outerSession is nullptr."); 
+        TLOGE(WmsLogTag::DMS, "innerSession or outerSession is nullptr.");
         return;
     }
     if (outerFlag == "1") {
