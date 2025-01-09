@@ -54,6 +54,7 @@ void SuperFoldStateManager::DoAngleChangeExpanded(SuperFoldStatusChangeEvents ev
 
 void SuperFoldStateManager::DoKeyboardOn(SuperFoldStatusChangeEvents event)
 {
+    ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(true);
     sptr<ScreenSession> meScreenSession = ScreenSessionManager::GetInstance().
         GetDefaultScreenSession();
     if (meScreenSession == nullptr) {
@@ -72,7 +73,6 @@ void SuperFoldStateManager::DoKeyboardOn(SuperFoldStatusChangeEvents event)
     };
     // SCREEN_ID_FULL = 0
     auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
-    ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(true);
 #ifdef TP_FEATURE_ENABLE
     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE,
         KEYBOARD_ON_CONFIG, TpFeatureConfigType::AFT_TP_FEATURE);
@@ -83,6 +83,7 @@ void SuperFoldStateManager::DoKeyboardOn(SuperFoldStatusChangeEvents event)
 
 void SuperFoldStateManager::DoKeyboardOff(SuperFoldStatusChangeEvents event)
 {
+    ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(false);
     sptr<ScreenSession> meScreenSession = ScreenSessionManager::GetInstance().
         GetDefaultScreenSession();
     if (meScreenSession == nullptr) {
@@ -101,7 +102,6 @@ void SuperFoldStateManager::DoKeyboardOff(SuperFoldStatusChangeEvents event)
     };
     // SCREEN_ID_FULL = 0
     auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
-    ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(false);
 #ifdef TP_FEATURE_ENABLE
     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE,
         KEYBOARD_OFF_CONFIG, TpFeatureConfigType::DEFAULT_TP_FEATURE);
