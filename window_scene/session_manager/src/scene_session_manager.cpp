@@ -1496,6 +1496,12 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onUpdateGestureBackEnabled_ = [this](int32_t persistentId) {
         this->UpdateGestureBackEnabled(persistentId);
     };
+    specificCb->onGetKeyboardVisible_ = [this](DisplayId displayId) {
+        return this->isKeyboardVisible(displayId);
+    };
+    specificCb->onUpdateKeyboardVisible_ = [this](DisplayId displayId, bool visible) {
+        this->UpdateKeyboardVisible(displayId, visible);
+    };
     return specificCb;
 }
 
@@ -8830,9 +8836,8 @@ void SceneSessionManager::UpdateNormalSessionAvoidArea(
         needUpdate = false;
         return;
     }
-    if (!IsSessionVisibleForeground(sceneSession)) {
-        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isVisible %{public}u sessionState %{public}u",
-            persistentId, sceneSession->IsVisible(), sceneSession->GetSessionState());
+    if (!sceneSession->IsVisible()) {
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isVisible %{public}u", persistentId, sceneSession->IsVisible());
         needUpdate = false;
         return;
     }
@@ -8914,7 +8919,7 @@ void SceneSessionManager::UpdateAvoidAreaByType(int32_t persistentId, AvoidAreaT
 {
     taskScheduler_->PostAsyncTask([this, persistentId, type, where = __func__] {
         auto sceneSession = GetSceneSession(persistentId);
-        if (sceneSession == nullptr || !IsSessionVisibleForeground(sceneSession)) {
+        if (sceneSession == nullptr || !sceneSession->IsVisible()) {
             TLOGND(WmsLogTag::WMS_IMMS, "%{public}s win %{public}d is nullptr or invisible", where, persistentId);
             return;
         }
@@ -9077,6 +9082,21 @@ WSRect SceneSessionManager::GetAINavigationBarArea(uint64_t displayId)
         return {};
     }
     return currAINavigationBarAreaMap_[displayId];
+}
+
+void SceneSessionManager::UpdateKeyboardVisible(DisplayId displayId, bool visible)
+{
+    std::lock_guard<std::mutex> lock(currKeyboardVisibleMapMutex_);
+    currKeyboardVisibleMap_[displayId] = visible;
+}
+
+bool SceneSessionManager::isKeyboardVisible(DisplayId displayId)
+{
+    std::lock_guard<std::mutex> lock(currKeyboardVisibleMapMutex_);
+    if (currKeyboardVisibleMap_.count(displayId) == 0) {
+        return false;
+    }
+    return currKeyboardVisibleMap_[displayId];
 }
 
 WSError SceneSessionManager::UpdateSessionTouchOutsideListener(int32_t& persistentId, bool haveListener)

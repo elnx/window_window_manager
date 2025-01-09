@@ -715,6 +715,8 @@ private:
     void UpdateAvoidArea(int32_t persistentId);
     void UpdateAvoidAreaByType(int32_t persistentId, AvoidAreaType type);
     void UpdateRootSceneSessionAvoidArea(int32_t persistentId, bool& needUpdate);
+    void UpdateKeyboardVisible(DisplayId displayId, bool visible);
+    bool isKeyboardVisible(DisplayId displayId);
 
     WSError IsLastFrameLayoutFinished(bool& isLayoutFinished);
     void HandleSpecificSystemBarProperty(WindowType type, const sptr<WindowSessionProperty>& property,
@@ -1156,6 +1158,8 @@ private:
     std::unordered_map<DisplayId, bool> statusBarDefaultVisibilityPerDisplay_;
     std::set<int32_t> avoidAreaListenerSessionSet_;
     std::map<int32_t, std::map<AvoidAreaType, AvoidArea>> lastUpdatedAvoidArea_;
+    std::mutex currKeyboardVisibleMapMutex_;
+    std::unordered_map<DisplayId, bool> currKeyboardVisibleMap_;
 
     struct SessionInfoList {
         int32_t uid_;

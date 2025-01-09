@@ -377,11 +377,6 @@ WSError SceneSession::ForegroundTask(const sptr<WindowSessionProperty>& property
             leashWinSurfaceNode->SetSecurityLayer(lastPrivacyMode);
         }
         if (session->specificCallback_ != nullptr) {
-            if (Session::IsScbCoreEnabled()) {
-                session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
-            } else {
-                session->specificCallback_->onUpdateAvoidArea_(persistentId);
-            }
             session->specificCallback_->onWindowInfoUpdate_(
                 persistentId, WindowUpdateType::WINDOW_UPDATE_ADDED);
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
@@ -466,11 +461,6 @@ WSError SceneSession::BackgroundTask(const bool isSaveSnapshot)
             session->SaveSnapshot(true);
         }
         if (session->specificCallback_ != nullptr) {
-            if (Session::IsScbCoreEnabled()) {
-                session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
-            } else {
-                session->specificCallback_->onUpdateAvoidArea_(session->GetPersistentId());
-            }
             session->specificCallback_->onWindowInfoUpdate_(
                 session->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_REMOVED);
             session->specificCallback_->onHandleSecureSessionShouldHide_(session);
@@ -1890,8 +1880,9 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
             WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     }
     for (auto& inputMethod : inputMethodVector) {
-        if (inputMethod->GetSessionState() != SessionState::STATE_FOREGROUND &&
-            inputMethod->GetSessionState() != SessionState::STATE_ACTIVE) {
+        if (inputMethod->specificCallback_ != nullptr &&
+            inputMethod->specificCallback_->onGetKeyboardVisible_ != nullptr &&
+            !inputMethod->specificCallback_->onGetKeyboardVisible_(GetSessionProperty()->GetDisplayId())) {
             continue;
         }
         SessionGravity gravity = inputMethod->GetKeyboardGravity();
@@ -1915,6 +1906,36 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         }
     }
     return;
+}
+
+void SceneSession::UpdateVisibilityForKeyboard(bool visible)
+{
+    if (specificCallback_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "specificCallback is nullptr.");
+        return;
+    }
+    if (specificCallback_->onUpdateAvoidAreaByType_ != nullptr) {
+        specificCallback_->onUpdateAvoidAreaByType_(GetPersistentId(), AvoidAreaType::TYPE_KEYBOARD);
+    }
+    if (GetWindowType() != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+        return;
+    }
+    if (specificCallback_->onUpdateKeyboardVisible_ != nullptr) {
+        specificCallback_->onUpdateKeyboardVisible_(GetSessionProperty()->GetDisplayId(), visible);
+    }
+    bool isLayoutFinished = false;
+    auto ret = isLastFrameLayoutFinishedFunc_(isLayoutFinished);
+    if (ret != WSError::WS_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "isLastFrameLayoutFinishedFunc failed, ret %{public}d", ret);
+        return;
+    }
+    if (isLayoutFinished) {
+        if (specificCallback_->onUpdateAvoidArea_ != nullptr) {
+            specificCallback_->onUpdateAvoidArea_(GetPersistentId());
+        }
+    } else {
+        dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA);
+    }
 }
 
 void SceneSession::GetCutoutAvoidArea(WSRect& rect, AvoidArea& avoidArea)
@@ -5772,6 +5793,7 @@ bool SceneSession::UpdateVisibilityInner(bool visibility)
         visibilityChangedDetectFunc_(GetCallingPid(), isVisible_, visibility);
     }
     isVisible_ = visibility;
+    UpdateVisibilityForKeyboard(isVisible_);
     if (updatePrivateStateAndNotifyFunc_ != nullptr) {
         updatePrivateStateAndNotifyFunc_(GetPersistentId());
     }
