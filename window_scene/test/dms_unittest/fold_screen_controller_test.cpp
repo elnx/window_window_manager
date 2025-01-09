@@ -123,6 +123,28 @@ namespace {
     }
 
     /**
+        * @tc.name: SetDisplayMode03
+        * @tc.desc: test function :SetDisplayMode
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, SetDisplayMode03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        ASSERT_NE(fsc_.foldScreenPolicy_, nullptr);
+        auto mode = fsc_.GetDisplayMode();
+        FoldDisplayMode displayMode = FoldDisplayMode::MAIN;
+        fsc_.SetDisplayMode(displayMode);
+        if (ssm_.IsFoldable()) {
+            ASSERT_EQ(fsc_.GetDisplayMode(), displayMode);
+            fsc_.SetDisplayMode(mode);
+        } else {
+            ASSERT_EQ(fsc_.GetDisplayMode(), FoldDisplayMode::UNKNOWN);
+        }
+    }
+
+    /**
      * @tc.name: LockDisplayStatus01
      * @tc.desc: test function :LockDisplayStatus
      * @tc.type: FUNC
@@ -150,6 +172,38 @@ namespace {
 
         fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
         bool locked = false;
+        fsc_.LockDisplayStatus(locked);
+        ASSERT_EQ((fsc_.foldScreenPolicy_)->lockDisplayStatus_, locked);
+    }
+
+    /**
+        * @tc.name: LockDisplayStatus03
+        * @tc.desc: test function :LockDisplayStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, LockDisplayStatus03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = nullptr;
+        bool locked = true;
+        fsc_.LockDisplayStatus(locked);
+        ASSERT_EQ(fsc_.foldScreenPolicy_, nullptr);
+    }
+
+    /**
+        * @tc.name: LockDisplayStatus04
+        * @tc.desc: test function :LockDisplayStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, LockDisplayStatus04, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        bool locked = true;
         fsc_.LockDisplayStatus(locked);
         ASSERT_EQ((fsc_.foldScreenPolicy_)->lockDisplayStatus_, locked);
     }
@@ -185,6 +239,66 @@ namespace {
     }
 
     /**
+        * @tc.name: GetDisplayMode
+        * @tc.desc: foldScreenPolicy_ is not nullptr
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetDisplayMode03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetDisplayMode();
+        ASSERT_NE(ret, FoldDisplayMode::MAIN);
+    }
+
+    /**
+        * @tc.name: GetDisplayMode
+        * @tc.desc: foldScreenPolicy_ is not nullptr
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetDisplayMode04, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetDisplayMode();
+        ASSERT_NE(ret, FoldDisplayMode::FULL);
+    }
+
+    /**
+        * @tc.name: GetDisplayMode
+        * @tc.desc: foldScreenPolicy_ is not nullptr
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetDisplayMode05, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetDisplayMode();
+        ASSERT_NE(ret, FoldDisplayMode::SUB);
+    }
+
+    /**
+        * @tc.name: GetDisplayMode
+        * @tc.desc: foldScreenPolicy_ is not nullptr
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetDisplayMode06, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetDisplayMode();
+        ASSERT_NE(ret, FoldDisplayMode::COORDINATION);
+    }
+
+    /**
      * @tc.name: GetFoldStatus
      * @tc.desc: test function :GetFoldStatus
      * @tc.type: FUNC
@@ -197,6 +311,156 @@ namespace {
         fsc_.foldScreenPolicy_ = nullptr;
         auto ret = fsc_.GetFoldStatus();
         ASSERT_EQ(ret, FoldStatus::UNKNOWN);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus01, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_EQ(ret, FoldStatus::UNKNOWN);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus02, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLDED);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::HALF_FOLD);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus04, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::EXPAND);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus05, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_EXPAND);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus06, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus07, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_HALF_FOLDED);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus08, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_EXPAND);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus09, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_HALF_FOLDED);
+    }
+
+    /**
+        * @tc.name: GetFoldStatus
+        * @tc.desc: test function :GetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, GetFoldStatus10, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        auto ret = fsc_.GetFoldStatus();
+        ASSERT_NE(ret, FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED);
     }
 
     /**
@@ -227,6 +491,72 @@ namespace {
         FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
 
         FoldStatus foldStatus = FoldStatus::HALF_FOLD;
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        fsc_.SetFoldStatus(foldStatus);
+        ASSERT_EQ(fsc_.GetFoldStatus(), foldStatus);
+    }
+
+    /**
+        * @tc.name: SetFoldStatus02
+        * @tc.desc: test function :SetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, SetFoldStatus03, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        FoldStatus foldStatus = FoldStatus::EXPAND;
+        fsc_.foldScreenPolicy_ = nullptr;
+        fsc_.SetFoldStatus(foldStatus);
+        ASSERT_EQ(fsc_.foldScreenPolicy_, nullptr);
+        ASSERT_EQ(fsc_.GetFoldStatus(), FoldStatus::UNKNOWN);
+    }
+
+    /**
+        * @tc.name: SetFoldStatus02
+        * @tc.desc: test function :SetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, SetFoldStatus04, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        FoldStatus foldStatus = FoldStatus::EXPAND;
+        fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
+        fsc_.SetFoldStatus(foldStatus);
+        ASSERT_EQ(fsc_.GetFoldStatus(), foldStatus);
+    }
+
+    /**
+        * @tc.name: SetFoldStatus02
+        * @tc.desc: test function :SetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, SetFoldStatus05, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        FoldStatus foldStatus = FoldStatus::FOLDED;
+        fsc_.foldScreenPolicy_ = nullptr;
+        fsc_.SetFoldStatus(foldStatus);
+        ASSERT_EQ(fsc_.foldScreenPolicy_, nullptr);
+        ASSERT_EQ(fsc_.GetFoldStatus(), FoldStatus::UNKNOWN);
+    }
+
+    /**
+        * @tc.name: SetFoldStatus02
+        * @tc.desc: test function :SetFoldStatus
+        * @tc.type: FUNC
+        */
+    HWTEST_F(FoldScreenControllerTest, SetFoldStatus06, Function | SmallTest | Level3)
+    {
+        std::recursive_mutex mutex;
+        FoldScreenController fsc_(mutex, std::shared_ptr<TaskScheduler>());
+
+        FoldStatus foldStatus = FoldStatus::FOLDED;
         fsc_.foldScreenPolicy_ = new FoldScreenPolicy();
         fsc_.SetFoldStatus(foldStatus);
         ASSERT_EQ(fsc_.GetFoldStatus(), foldStatus);
