@@ -513,7 +513,7 @@ void JsSceneSession::OnWindowDragHotArea(DisplayId displayId, uint32_t type, Siz
         WLOGFE("session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    WSRect rect = session->GetSessionTargetRect();
+    WSRect rect = session->GetSessionTargetRectByDisplayId(displayId);
     auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, displayId, type, reason, rect] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
