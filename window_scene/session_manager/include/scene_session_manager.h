@@ -574,6 +574,8 @@ public:
     WMError TerminateSessionByPersistentId(int32_t persistentId);
     void SetUserAuthPassed(bool isUserAuthPassed);
     bool IsUserAuthPassed() const;
+    WMError UIAbilityHasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+        bool& hasFloatingWindowForeground) override;
 
 protected:
     SceneSessionManager();
