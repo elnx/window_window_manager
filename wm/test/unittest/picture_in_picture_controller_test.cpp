@@ -1122,9 +1122,9 @@ HWTEST_F(PictureInPictureControllerTest, RegisterPipContentListenerWithType, Fun
     pipControl->pipOption_ = nullptr;
     std::shared_ptr callBack = nullptr;
     ASSERT_EQ(WMError::WM_ERROR_PIP_STATE_ABNORMALLY,
-    pipControl->RegisterPipContentListenerWithType("nodeUpdate",callBack));
+    pipControl->RegisterPipContentListenerWithType("nodeUpdate", callBack));
     pipControl->pipOption_ = option;
-    ASSERT_EQ(WMError::WM_OK, pipControl->RegisterPipContentListenerWithType("nodeUpdate",callBack));
+    ASSERT_EQ(WMError::WM_OK, pipControl->RegisterPipContentListenerWithType("nodeUpdate", callBack));
 }
 /**
 
@@ -1156,10 +1156,10 @@ HWTEST_F(PictureInPictureControllerTest, GetPipContentCallbackRef, Function | Sm
     sptr pipControl = new PictureInPictureController(option, mw, 100, nullptr);
     pipControl->pipOption_ = nullptr;
     std::shared_ptr callBack = nullptr;
-    pipControl->RegisterPipContentListenerWithType("nodeUpdate",callBack);
+    pipControl->RegisterPipContentListenerWithType("nodeUpdate", callBack);
     ASSERT_EQ(nullptr, pipControl->GetPipContentCallbackRef("nodeUpdate"));
     pipControl->pipOption_ = option;
-    pipControl->RegisterPipContentListenerWithType("nodeUpdate",callBack);
+    pipControl->RegisterPipContentListenerWithType("nodeUpdate", callBack);
     ASSERT_EQ(nullptr, pipControl->GetPipContentCallbackRef("nodeUpdate"));
 }
 /**
