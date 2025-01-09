@@ -2964,6 +2964,52 @@ void WindowSessionImpl::NotifyAfterBackground(bool needNotifyListeners, bool nee
     }
 }
 
+void WindowSessionImpl::NotifyAfterDidForeground(uint32_t reason)
+{
+    if (reason == static_cast<uint32_t>(WindowStateChangeReason::USER_SWITCH) ||
+        reason == static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL)) {
+        if (handler_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_IMMS, "handler is null");
+            return;
+        }
+        const char* const where = __func__;
+        handler_->PostTask([weak = wptr(this), where, this] {
+            auto window = weak.promote();
+            if (window == nullptr) {
+                TLOGI(WmsLogTag::WMS_LIFE, "%{pubic}s window is nullptr", where);
+                return;
+            }
+            TLOGI(WmsLogTag::WMS_LIFE, "%{pubic}s execute", where);
+            auto lifecycleListeners = GetListeners<IWindowLifeCycle>();
+            CALL_LIFECYCLE_LISTENER(AfterDidForeground, lifecycleListeners);
+        }, __func__, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    }
+    return;
+}
+
+void WindowSessionImpl::NotifyAfterDidBackground(uint32_t reason)
+{
+    if (reason == static_cast<uint32_t>(WindowStateChangeReason::USER_SWITCH) ||
+        reason == static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL)) {
+        if (handler_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_IMMS, "handler is null");
+            return;
+        }
+        const char* const where = __func__;
+        handler_->PostTask([weak = wptr(this), where, this] {
+            auto window = weak.promote();
+            if (window == nullptr) {
+                TLOGI(WmsLogTag::WMS_LIFE, "%{pubic}s window is nullptr", where);
+                return;
+            }
+            TLOGI(WmsLogTag::WMS_LIFE, "%{pubic}s execute", where);
+            auto lifecycleListeners = GetListeners<IWindowLifeCycle>();
+            CALL_LIFECYCLE_LISTENER(AfterDidBackground, lifecycleListeners);
+        }, __func__, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+    }
+    return;
+}
+
 static void RequestInputMethodCloseKeyboard(bool isNeedKeyboard, bool keepKeyboardFlag)
 {
     if (!isNeedKeyboard && !keepKeyboardFlag) {
