@@ -121,7 +121,7 @@ namespace {
 /**
  * @tc.name: SetGestureNavigationEnabled
  * @tc.desc: SceneSessionManager set gesture navigation enabled
- * @tc.type: FUNC
+ * @tc.type: FUNC  git 
  */
 HWTEST_F(SceneSessionManagerTest2, SetGestureNavigationEnabled, Function | SmallTest | Level3)
 {
