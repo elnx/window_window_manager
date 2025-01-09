@@ -259,6 +259,12 @@ void PcFoldScreenController::UnregisterFullScreenWaterfallModeChangeCallback()
     fullScreenWaterfallModeChangeCallback_ = nullptr;
 }
 
+void PcFoldScreenController::MaskingSupportEnterWaterfallMode()
+{
+    maskingSupportEnterWaterfall_ = true;
+    UpdateSupportEnterWaterfallMode();
+}
+
 void PcFoldScreenController::UpdateSupportEnterWaterfallMode()
 {
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "last: %{public}d, curr: %{public}d",
@@ -272,7 +278,8 @@ void PcFoldScreenController::UpdateSupportEnterWaterfallMode()
         return;
     }
     lastSupportEnterWaterfallMode_ = supportEnterWaterfallMode_;
-    sceneSession->sessionStage_->SetSupportEnterWaterfallMode(supportEnterWaterfallMode_);
+    sceneSession->sessionStage_->SetSupportEnterWaterfallMode(supportEnterWaterfallMode_ &&
+        !maskingSupportEnterWaterfall_);
 }
 
 void PcFoldScreenController::ExecuteFullScreenWaterfallModeChangeCallback()

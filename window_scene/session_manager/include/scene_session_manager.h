@@ -344,6 +344,7 @@ public:
 
     void SetRootSceneProcessBackEventFunc(const RootSceneProcessBackEventFunc& processBackEventFunc);
     void RegisterWindowChanged(const WindowChangedFunc& func);
+    WMError MaskingEnterWaterfallMode(int32_t persistentId);
 
     /*
      * Collaborator

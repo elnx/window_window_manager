@@ -6064,6 +6064,18 @@ void SceneSessionManager::RegisterWindowChanged(const WindowChangedFunc& func)
     WindowChangedFunc_ = func;
 }
 
+WMError SceneSessionManager::MaskingEnterWaterfallMode(int32_t persistentId)
+{
+    if (persistentId <= 0) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "param error.");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    TLOGI(WmsLogTag::WMS_LAYOUT, "persistentId: %{public}u", persistentId);
+    auto sceneSession = GetSceneSession(persistentId);
+    sceneSession->MaskingEnterWaterfallMode();
+    return WMError::WM_OK;
+}
+
 bool SceneSessionManager::JudgeNeedNotifyPrivacyInfo(DisplayId displayId,
     const std::unordered_set<std::string>& privacyBundles)
 {

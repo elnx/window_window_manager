@@ -1509,6 +1509,28 @@ HWTEST_F(SceneSessionManagerTest6, GetWindowStyleType, Function | SmallTest | Le
 }
 
 /**
+@tc.name: MaskingEnterWaterfallMode
+@tc.desc: MaskingEnterWaterfallMode
+@tc.type: FUNC
+*/
+HWTEST_F(SceneSessionManagerTest6, MaskingEnterWaterfallMode, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "testmasking";
+    info.bundleName_ = "testmasking";
+    info.windowType_ = static_cast<uint32_t>(WindowType::APP_WINDOW_BASE);
+    sptr sceneSession = sptr::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(sceneSession->GetPersistentId(), sceneSession));
+    auto result = ssm_->MaskingEnterWaterfallMode(sceneSession->GetPersistentId());
+    EXPECT_EQ(result, WMError::WM_OK);
+    result = ssm_->MaskingEnterWaterfallMode(0);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+}
+
+/**
  * @tc.name: TerminateSessionByPersistentId
  * @tc.desc: Success to terminate session by persistentId.
  * @tc.type: FUNC
