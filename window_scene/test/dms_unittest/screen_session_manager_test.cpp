@@ -2907,6 +2907,39 @@ HWTEST_F(ScreenSessionManagerTest, SwitchUser, Function | SmallTest | Level3)
 }
 
 /**
+ * @tc.name: SetScreenPrivacyMaskImage001
+ * @tc.desc: SetScreenPrivacyMaskImage001
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyMaskImage001, Function | SmallTest | Level3)
+{
+    ScreenId screenId = DEFAULT_SCREEN_ID;
+    auto ret = ssm_->SetScreenPrivacyMaskImage(screenId, nullptr);
+    ASSERT_EQ(ret, DMError::DM_OK);
+}
+
+/**
+ * @tc.name: SetScreenPrivacyMaskImage002
+ * @tc.desc: SetScreenPrivacyMaskImage002
+ * @tc.type: FUNC
+ */
+
+HWTEST_F(ScreenSessionManagerTest, SetScreenPrivacyMaskImage002, Function | SmallTest | Level3)
+{
+    ScreenId screenId = DEFAULT_SCREEN_ID;
+    const uint32_t color[1] = { 0x6f0000ff };
+    uint32_t colorLength = sizeof(color) /sizeof(color[0]);
+    Media::InitializationOptions opts;
+    opts.size.width = 1;
+    opts.size.heigth = 1;
+    opts.pixelFormat = Media::PixelFormat::RGBA_8888;
+    opts.alphaType = Media::AlphaType::IMAGE_ALPHA_TYPE_OPAQUE;
+    std::shared_ptr<Media::PixelMap> pixelMap = Media::PixelMap::Create(color, colorLength, opts);
+    auto ret = ssm_->SetScreenPrivacyMaskImage(screenId, pixelMap);
+    ASSERT_EQ(ret, DMError::DM_OK);
+}
+
+/**
  * @tc.name: ScbClientDeathCallback
  * @tc.desc: ScbClientDeathCallback
  * @tc.type: FUNC
