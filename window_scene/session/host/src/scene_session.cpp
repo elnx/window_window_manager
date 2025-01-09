@@ -568,7 +568,7 @@ WSError SceneSession::Disconnect(bool isFromClient, const std::string& identityT
 WSError SceneSession::DisconnectTask(bool isFromClient, bool isSaveSnapshot)
 {
     const char* const where = __func__;
-    PostTask([weakThis = wptr(this), isFromClient, isSaveSnapshot, where] THREAD_SAFETY_GUARD(SCENE_GUARD) {
+    PostTask([weakThis = wptr(this), isFromClient, isSaveSnapshot, where]() THREAD_SAFETY_GUARD(SCENE_GUARD) {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
@@ -3368,7 +3368,7 @@ std::string SceneSession::GetUpdatedIconPath() const
 void SceneSession::UpdateNativeVisibility(bool visible)
 {
     const char* const where = __func__;
-    PostTask([weakThis = wptr(this), visible, where] THREAD_SAFETY_GUARD(SCENE_GUARD) {
+    PostTask([weakThis = wptr(this), visible, where]() THREAD_SAFETY_GUARD(SCENE_GUARD) {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
@@ -6322,6 +6322,6 @@ void SceneSession::UpdateAllModalUIExtensions(const WSRect& globalRect)
         TLOGNI(WmsLogTag::WMS_UIEXT, "%{public}s: id: %{public}d, globalRect: %{public}s, parentTransX: %{public}d, "
             "parentTransY: %{public}d", where, session->GetPersistentId(), globalRect.ToString().c_str(),
             parentTransX, parentTransY);
-    }, __func__);
+    }, where);
 }
 } // namespace OHOS::Rosen
