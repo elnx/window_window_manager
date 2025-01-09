@@ -1823,4 +1823,9 @@ int32_t ScreenSession::GetApiVersion()
     lastRequestTime = currentTime;
     return apiVersion;
 }
+
+float ScreenSession::GetSensorRotation()
+{
+    return currentSensorRotation_;
+}
 } // namespace OHOS::Rosen
