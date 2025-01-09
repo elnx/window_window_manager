@@ -9975,7 +9975,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                 if (sceneSession->GetSessionInfo().screenId_ != SCREEN_ID_INVALID &&
                 sceneSession->GetSessionInfo().screenId_ != screenId) {
                     continue;
-            }
+                }
                 sceneSession->ResetSizeChangeReasonIfDirty();
                 sceneSession->ResetDirtyFlags();
                 if (WindowHelper::IsMainWindow(sceneSession->GetWindowType())) {
