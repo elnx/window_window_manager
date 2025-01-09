@@ -631,7 +631,7 @@ WSError SceneSession::UpdateActiveStatus(bool isActive)
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s isActive: %{public}d, state: %{public}u",
             where, session->isActive_, session->GetSessionState());
         return ret;
-    }, where + ":" + std::to_string(isActive));//error
+    }, "UpdateActiveStatus:" + std::to_string(isActive));//error
     return WSError::WS_OK;
 }
 
@@ -677,7 +677,7 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
             session->onSessionEvent_(static_cast<uint32_t>(event), session->sessionEventParam_);
         }
         return WSError::WS_OK;
-    }, where + ":" + std::to_string(static_cast<uint32_t>(event)));//error
+    }, "OnSessionEvent:" + std::to_string(static_cast<uint32_t>(event)));//error
     return WSError::WS_OK;
 }
 
@@ -2572,7 +2572,7 @@ WSError SceneSession::RequestSessionBack(bool needMoveToBackground)
         }
         session->backPressedFunc_(needMoveToBackground);
         return WSError::WS_OK;
-    }, where + ":" + std::to_string(needMoveToBackground));
+    }, "RequestSessionBack:" + std::to_string(needMoveToBackground));
     return WSError::WS_OK;
 }
 
@@ -3661,7 +3661,7 @@ WSError SceneSession::UpdateWindowSceneAfterCustomAnimation(bool isAdd)
             session->NotifyIsCustomAnimationPlaying(false);
         }
         return WSError::WS_OK;
-    }, where + ":" + std::to_string(isAdd));
+    }, "UpdateWindowSceneAfterCustomAnimation:" + std::to_string(isAdd));
     return WSError::WS_OK;
 }
 
