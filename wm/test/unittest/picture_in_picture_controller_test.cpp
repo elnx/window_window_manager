@@ -1120,7 +1120,7 @@ HWTEST_F(PictureInPictureControllerTest, RegisterPipContentListenerWithType, Fun
     sptr option = new PipOption();
     sptr pipControl = new PictureInPictureController(option, mw, 100, nullptr);
     pipControl->pipOption_ = nullptr;
-    std::shared_ptr callBack = nullptr;
+    std::shared_ptr<MockXComponentController> callBack = nullptr;
     ASSERT_EQ(WMError::WM_ERROR_PIP_STATE_ABNORMALLY,
     pipControl->RegisterPipContentListenerWithType("nodeUpdate", callBack));
     pipControl->pipOption_ = option;
@@ -1138,7 +1138,7 @@ HWTEST_F(PictureInPictureControllerTest, UnRegisterPipContentListenerWithType, F
     sptr option = new PipOption();
     sptr pipControl = new PictureInPictureController(option, mw, 100, nullptr);
     pipControl->pipOption_ = nullptr;
-    std::shared_ptr callBack = nullptr;
+    std::shared_ptr<MockXComponentController> callBack = nullptr;
     ASSERT_EQ(WMError::WM_ERROR_PIP_STATE_ABNORMALLY, pipControl->UnRegisterPipContentListenerWithType("nodeUpdate"));
     pipControl->pipOption_ = option;
     ASSERT_EQ(WMError::WM_OK, pipControl->UnRegisterPipContentListenerWithType("nodeUpdate"));
@@ -1155,7 +1155,7 @@ HWTEST_F(PictureInPictureControllerTest, GetPipContentCallbackRef, Function | Sm
     sptr option = new PipOption();
     sptr pipControl = new PictureInPictureController(option, mw, 100, nullptr);
     pipControl->pipOption_ = nullptr;
-    std::shared_ptr callBack = nullptr;
+    std::shared_ptr<MockXComponentController> callBack = nullptr;
     pipControl->RegisterPipContentListenerWithType("nodeUpdate", callBack);
     ASSERT_EQ(nullptr, pipControl->GetPipContentCallbackRef("nodeUpdate"));
     pipControl->pipOption_ = option;
@@ -1175,7 +1175,7 @@ HWTEST_F(PictureInPictureControllerTest, UpdateContentNodeRef, Function | SmallT
     sptr pipControl = new PictureInPictureController(option, mw, 100, nullptr);
     pipControl->pipOption_ = nullptr;
     napi_ref nodeRef = nullptr;
-    std::shared_ptr callBack = nullptr;
+    std::shared_ptr<MockXComponentController> callBack = nullptr;
     pipControl->UpdateContentNodeRef(nodeRef);
     pipControl->pipOption_ = option;
     pipControl->pipOption_->SetTypeNodeEnabled(true);
