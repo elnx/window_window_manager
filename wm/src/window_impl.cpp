@@ -1287,6 +1287,7 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         property_->SetParentId(parentId);
     } else {
         sptr<Window> parentWindow = nullptr;
+        std::lock_guard<std::mutex> lock(windowMapMutex_);
         for (const auto& winPair : windowMap_) {
             if (winPair.second.first == parentId) {
                 property_->SetParentId(parentId);
