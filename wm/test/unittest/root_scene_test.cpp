@@ -293,7 +293,7 @@ HWTEST_F(RootSceneTest, RegisterAvoidAreaChangeListener, Function | SmallTest | 
     ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
     listener = nullptr;
     ret = rootScene.RegisterAvoidAreaChangeListener(listener);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**
@@ -309,7 +309,7 @@ HWTEST_F(RootSceneTest, UnregisterAvoidAreaChangeListener, Function | SmallTest 
     ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
     listener = nullptr;
     ret = rootScene.UnregisterAvoidAreaChangeListener(listener);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**
@@ -340,7 +340,7 @@ HWTEST_F(RootSceneTest, GetAvoidAreaByType, Function | SmallTest | Level3)
     AvoidArea avoidArea;
 
     auto ret = rootScene.GetAvoidAreaByType(type, avoidArea);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    ASSERT_EQ(WMError::WM_DO_NOTHING, ret);
 }
 
 /**

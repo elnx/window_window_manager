@@ -31,8 +31,8 @@
 #include "singleton_container.h"
 
 #include "intention_event_manager.h"
-#include "window_manager_hilog.h"
 #include "sys_cap_util.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -253,13 +253,13 @@ void RootScene::SetUiDvsyncSwitch(bool dvsyncSwitch)
 
 WMError RootScene::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea, const Rect& rect)
 {
-    if (getSessionAvoidAreaByTypeCallback_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "getSessionAvoidAreaByTypeCallback is nullptr");
-        return WMError::WM_ERROR_NULLPTR;
-    }
     if (SysCapUtil::GetApiCompatibleVersion() < API_VERSION_16) {
         TLOGI(WmsLogTag::WMS_IMMS, "api version is not support");
         return WMError::WM_DO_NOTHING;
+    }
+    if (getSessionAvoidAreaByTypeCallback_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "getSessionAvoidAreaByTypeCallback is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
     }
     avoidArea = getSessionAvoidAreaByTypeCallback_(type);
     TLOGI(WmsLogTag::WMS_IMMS, "root scene type %{public}u area %{public}s", type, avoidArea.ToString().c_str());
@@ -283,13 +283,13 @@ void RootScene::RegisterUpdateRootSceneAvoidAreaCallback(UpdateRootSceneAvoidAre
 
 WMError RootScene::RegisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
     if (SysCapUtil::GetApiCompatibleVersion() < API_VERSION_16) {
         TLOGI(WmsLogTag::WMS_IMMS, "api version is not support");
         return WMError::WM_DO_NOTHING;
+    }
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
     }
     bool firstInserted = false;
     {
@@ -308,13 +308,13 @@ WMError RootScene::RegisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedL
 
 WMError RootScene::UnregisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener)
 {
-    if (listener == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "listener is null");
-        return WMError::WM_ERROR_NULLPTR;
-    }
     if (SysCapUtil::GetApiCompatibleVersion() < API_VERSION_16) {
         TLOGI(WmsLogTag::WMS_IMMS, "api version is not support");
         return WMError::WM_DO_NOTHING;
+    }
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "listener is null");
+        return WMError::WM_ERROR_NULLPTR;
     }
     TLOGI(WmsLogTag::WMS_IMMS, "unregister success");
     std::lock_guard<std::mutex> lock(mutex_);
