@@ -728,6 +728,23 @@ DMError AbstractScreenController::SetVirtualScreenSurface(ScreenId screenId, spt
     return DMError::DM_OK;
 }
 
+DMError AbstractScreenController::SetScreenPrivacyMaskImage(ScreenId screenId,
+    const std::shared_ptr<Media::PixelMap>& privacyMaskImg);
+{
+    WLOGFI("begin");
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    int32_t res = -1;
+    ScreenId rsScreenId;
+    if (screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
+        res = rsInterface_.SetScreenSecurityMask(screenId, privacyMaskImg);
+    }
+    if (res != 0) {
+        WLOGE("SetScreenPrivacyMaskImage failed in RenderService");
+        return DMError::DM_ERROR_RENDER_SERVICE_FAILED;
+    }
+    return DMError::DM_OK;
+}
+
 void AbstractScreenController::SetBuildInDefaultOrientation(Orientation orientation)
 {
     if (orientation >= Orientation::BEGIN && orientation <= Orientation::END) {

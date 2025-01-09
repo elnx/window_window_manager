@@ -230,6 +230,45 @@ DMError DisplayManagerProxy::SetVirtualScreenSurface(ScreenId screenId, sptr<IBu
     return static_cast<DMError>(reply.ReadInt32());
 }
 
+DMError DisplayManagerProxy::SetScreenPrivacyMaskImage(ScreenId screenId,
+    const std::shared_ptr<Media::PixelMap>& privacyMaskImg)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFW("SetScreenPrivacyMaskImage: remote is nullptr");
+        return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("SetScreenPrivacyMaskImage: WriteInterfaceToken failed");
+        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
+    }
+    if (privacyMaskImg != nullptr) {
+        if (!data.WriteBool(true) || !data.WriteParcelable(privacyMaskImg.get())) {
+            WLOGFW("SetScreenPrivacyMaskImage: Write privacyMaskImg failed");
+            return DMError::DM_ERROR_IPC_FAILED;
+        }
+    } else {
+        if (!data.WriteBool(false)) {
+            WLOGFW("SetScreenPrivacyMaskImage: Write privacyMaskImg failed");
+            return DMError::DM_ERROR_IPC_FAILED;
+        }
+    }
+    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
+        WLOGFW("SetScreenPrivacyMaskImage: Write screenId failed");
+        return DMError::DM_ERROR_IPC_FAILED;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_MASKIMAGE),
+        data, reply, option) != ERR_NONE) {
+    WLOGFW("SetScreenPrivacyMaskImage: SendRequest failed");
+    return DMError::DM_ERROR_IPC_FAILED;
+    }
+    return static_cast<DMError>(reply.ReadInt32());
+}
+
 DMError DisplayManagerProxy::SetOrientation(ScreenId screenId, Orientation orientation)
 {
     sptr<IRemoteObject> remote = Remote();
