@@ -2624,7 +2624,7 @@ void SceneSession::NotifySessionRectChange(const WSRect& rect,
             return;
         }
         if (session->sessionRectChangeFunc_) {
-            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::" + std::string(where));
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::NotifySessionRectChange");
             session->sessionRectChangeFunc_(rect, reason, displayId, rectAnimationConfig);
         }
     }, where + GetRectInfo(rect));
@@ -3008,7 +3008,7 @@ void SceneSession::NotifyFullScreenAfterThrowSlip(const WSRect& rect)
         session->onSessionEvent_(
             static_cast<uint32_t>(SessionEvent::EVENT_MAXIMIZE_WITHOUT_ANIMATION),
             SessionEventParam {rect.posX_, rect.posY_, rect.width_, rect.height_});
-    }, __func__);
+    }, where);
 }
 
 void SceneSession::OnMoveDragCallback(SizeChangeReason reason)
@@ -5245,7 +5245,7 @@ WSError SceneSession::SetAutoStartPiP(bool isAutoStart, uint32_t priority)
             return;
         }
         if (session->autoStartPiPStatusChangeFunc_) {
-            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::SetAutoStartPiP"); // error
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::SetAutoStartPiP"); 
             session->autoStartPiPStatusChangeFunc_(isAutoStart, priority);
         }
     }, where);
