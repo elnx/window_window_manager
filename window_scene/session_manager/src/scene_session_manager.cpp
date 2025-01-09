@@ -325,6 +325,8 @@ void SceneSessionManager::Init()
     }
     taskScheduler_->SetExportHandler(eventHandler_);
 
+    windowFocus_ = std::make_shared<WindowFocus>();
+
     listenerController_ = std::make_shared<SessionListenerController>();
 
     scbSessionHandler_ = sptr<ScbSessionHandler>::MakeSptr();
@@ -4612,7 +4614,7 @@ WMError SceneSessionManager::SetGestureNavigationEnabled(bool enable)
     return taskScheduler_->PostSyncTask(task, "SetGestureNavigationEnabled");
 }
 
-WSError SceneSessionManager::SetFocusedSessionId(int32_t persistentId)
+WSError SceneSessionManager::SetFocusedSessionId(int32_t persistentId, DisplayId displayId)
 {
     if (focusedSessionId_ == persistentId) {
         WLOGI("Focus scene not change, id: %{public}d", focusedSessionId_);
@@ -4620,11 +4622,14 @@ WSError SceneSessionManager::SetFocusedSessionId(int32_t persistentId)
     }
     lastFocusedSessionId_ = focusedSessionId_;
     focusedSessionId_ = persistentId;
+    windowFocus_->UpdateFocusedSessionId(displayId, persistentId);
     return WSError::WS_OK;
 }
 
-int32_t SceneSessionManager::GetFocusedSessionId() const
+int32_t SceneSessionManager::GetFocusedSessionId(DisplayId displayId) const
 {
+    int32_t focusedSessionId = windowFocus_->GetFocusedSessionId(displayId);
+    TLOGI(WmsLogTag::WMS_FOCUS, "id:%{public}d, newFocusId: ", focusedSessionId_, focusedSessionId);
     return focusedSessionId_;
 }
 
@@ -4635,6 +4640,8 @@ void SceneSessionManager::GetFocusWindowInfo(FocusChangeInfo& focusInfo)
         return;
     }
     auto task = [this, &focusInfo] {
+        int32_t focusedSessionId = windowFocus_->GetFocusedSessionId(displayId);
+        TLOGI(WmsLogTag::WMS_FOCUS, "id:%{public}d, newFocusId: ", focusedSessionId_, focusedSessionId);
         if (auto sceneSession = GetSceneSession(focusedSessionId_)) {
             TLOGND(WmsLogTag::WMS_FOCUS, "Get focus session info success");
             focusInfo.windowId_ = sceneSession->GetWindowId();
@@ -4998,7 +5005,14 @@ WSError SceneSessionManager::GetAllSessionDumpInfo(std::string& dumpInfo)
         DumpSessionInfo(session, oss);
         count++;
     }
-    oss << "Focus window: " << GetFocusedSessionId() << std::endl;
+    std::vector<std::pair<DisplayId, int32_t>> allWindowFocus = windowFocus_->GetAllFocusedSessionList();
+    
+    if(allWindowFocus.size() > 0) {
+        for (const auto& windowFocus : allWindowFocus) {
+            oss << "Display: " << windowFocus.first << "Focus window: " << windowFocus.second << std::endl;
+        }
+    }
+    
     oss << "Total window num: " << sceneSessionMapCopy.size() << std::endl;
     dumpInfo.append(oss.str());
     return WSError::WS_OK;
@@ -5473,6 +5487,11 @@ WSError SceneSessionManager::RequestSessionUnfocus(int32_t persistentId, FocusCh
         return WSError::WS_ERROR_INVALID_SESSION;
     }
     auto focusedSession = GetSceneSession(focusedSessionId_);
+    WindowFocusState windowFocusState = windowFocus_->GetWindowFocusState(displayId);
+
+    TLOGI(WmsLogTag::WMS_FOCUS, "GetWindowFocusState id: %{public}d, lastFocus: %{public}d, lastAppId: %{public}d", windowFocusState.focusedSessionId_, windowFocusState.lastFocusedSessionId_,windowFocusState.lastFocusedAppSessionId_);
+    TLOGI(WmsLogTag::WMS_FOCUS, "GetWindowFocusState id: %{public}d, lastFocus: %{public}d, lastAppId: %{public}d", focusedSessionId_, lastFocusedSessionId_,lastFocusedAppSessionId_);
+
     if (persistentId != focusedSessionId_ &&
         !(focusedSession && focusedSession->GetParentPersistentId() == persistentId)) {
         TLOGD(WmsLogTag::WMS_FOCUS, "session unfocused!");
@@ -5504,6 +5523,10 @@ WSError SceneSessionManager::RequestSessionUnfocus(int32_t persistentId, FocusCh
 WSError SceneSessionManager::RequestAllAppSessionUnfocusInner()
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "in");
+
+    int32_t focusedSessionId = windowFocus_->GetFocusedSessionId(displayId);
+    TLOGI(WmsLogTag::WMS_FOCUS, "GetFocusedSessionId %{public}s with focusedSessionId: %{public}d, newFocusId: %{public}d", focusedSessionId_, focusedSessionId);
+
     auto focusedSession = GetSceneSession(focusedSessionId_);
     if (!focusedSession) {
         TLOGE(WmsLogTag::WMS_FOCUS, "focused session is null");
@@ -5522,6 +5545,8 @@ WSError SceneSessionManager::RequestAllAppSessionUnfocusInner()
 
 WSError SceneSessionManager::RequestFocusBasicCheck(int32_t persistentId)
 {
+    int32_t focusedSessionId = windowFocus_->GetFocusedSessionId(displayId);
+    TLOGI(WmsLogTag::WMS_FOCUS, "GetFocusedSessionId %{public}s with focusedSessionId: %{public}d, newFocusId: %{public}d", focusedSessionId_, focusedSessionId);
     // basic focus rule
     if (persistentId == INVALID_SESSION_ID) {
         TLOGE(WmsLogTag::WMS_FOCUS, "id is invalid!");
@@ -6476,6 +6501,7 @@ __attribute__((no_sanitize("cfi"))) void SceneSessionManager::OnSessionStateChan
 void SceneSessionManager::ProcessFocusWhenForeground(sptr<SceneSession>& sceneSession)
 {
     auto persistentId = sceneSession->GetPersistentId();
+
     if (sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
         persistentId == focusedSessionId_) {
         if (needBlockNotifyFocusStatusUntilForeground_) {
@@ -8857,7 +8883,7 @@ void SceneSessionManager::ClearDisplayStatusBarTemporarilyFlags()
     }
 }
 
-WSError SceneSessionManager::GetFocusSessionToken(sptr<IRemoteObject>& token)
+WSError SceneSessionManager::GetFocusSessionToken(sptr<IRemoteObject>& token, DisplayId displayId)
 {
     const char* const where = __func__;
     if (!SessionPermission::IsSACalling()) {
@@ -8865,7 +8891,8 @@ WSError SceneSessionManager::GetFocusSessionToken(sptr<IRemoteObject>& token)
         return WSError::WS_ERROR_INVALID_PERMISSION;
     }
     auto task = [this, &token, where]() {
-        WLOGD("%{public}s with focusedSessionId: %{public}d", where, focusedSessionId_);
+        int32_t focusedSessionId = windowFocus_->GetFocusedSessionId(displayId);
+        TLOGI(WmsLogTag::WMS_FOCUS, "GetFocusedSessionId %{public}s with focusedSessionId: %{public}d, newFocusId: %{public}d", focusedSessionId_, focusedSessionId);
         auto sceneSession = GetSceneSession(focusedSessionId_);
         if (sceneSession) {
             token = sceneSession->GetAbilityToken();
@@ -8880,7 +8907,7 @@ WSError SceneSessionManager::GetFocusSessionToken(sptr<IRemoteObject>& token)
     return taskScheduler_->PostSyncTask(task, "GetFocusSessionToken");
 }
 
-WSError SceneSessionManager::GetFocusSessionElement(AppExecFwk::ElementName& element)
+WSError SceneSessionManager::GetFocusSessionElement(AppExecFwk::ElementName& element, DisplayId displayId)
 {
     AppExecFwk::RunningProcessInfo info;
     auto pid = IPCSkeleton::GetCallingRealPid();
@@ -8891,7 +8918,8 @@ WSError SceneSessionManager::GetFocusSessionElement(AppExecFwk::ElementName& ele
     }
     const char* const where = __func__;
     auto task = [this, &element, where]() {
-        WLOGD("%{public}s with focusedSessionId: %{public}d", where, focusedSessionId_);
+        int32_t focusedSessionId = windowFocus_->GetFocusedSessionId(displayId);
+        TLOGI(WmsLogTag::WMS_FOCUS, "GetFocusedSessionId %{public}s with focusedSessionId: %{public}d, newFocusId: %{public}d", focusedSessionId_, focusedSessionId);
         auto sceneSession = GetSceneSession(focusedSessionId_);
         if (sceneSession) {
             auto sessionInfo = sceneSession->GetSessionInfo();
@@ -9449,6 +9477,8 @@ void DisplayChangeListener::OnDisplayStateChange(DisplayId defaultDisplayId, spt
     const std::map<DisplayId, sptr<DisplayInfo>>& displayInfoMap, DisplayStateChangeType type)
 {
     WLOGFD("type: %{public}u", type);
+    TLOGI(WmsLogTag::WMS_FOCUS, "DisplayId: %{public}d, type: %{public}u, name: %{public}s", defaultDisplayId, type, displayInfo->GetName().c_str(), displayInfo->GetScreenId());
+
     switch (type) {
         case DisplayStateChangeType::VIRTUAL_PIXEL_RATIO_CHANGE: {
             SceneSessionManager::GetInstance().ProcessVirtualPixelRatioChange(defaultDisplayId,
@@ -10195,6 +10225,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                     item.second.rect_.ToString().c_str(), item.second.transX_, item.second.transY_,
                     item.second.needSync_, item.second.interactive_);
             }
+            // todo: 将焦点处理函数统一
             ProcessUpdateLastFocusedAppId(startingAppZOrderList);
             ProcessFocusZOrderChange(sessionMapDirty_);
             PostProcessFocus();
