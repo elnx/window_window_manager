@@ -58,7 +58,7 @@ sptr<AAFwk::SessionInfo> ExtensionSessionManager::SetAbilitySessionInfo(const sp
 
 sptr<ExtensionSession> ExtensionSessionManager::RequestExtensionSession(const SessionInfo& sessionInfo)
 {
-    auto task = [this, newSessionInfo = sessionInfo]() {
+    auto task = [this, newSessionInfo = sessionInfo]() mutable {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "RequestExtensionSession");
         if (!newSessionInfo.config_.isDensityFollowHost_) {
             newSessionInfo.config_.density_ = GetSystemDensity(newSessionInfo.config_.displayId_);
@@ -67,8 +67,7 @@ sptr<ExtensionSession> ExtensionSessionManager::RequestExtensionSession(const Se
         extensionSession->SetEventHandler(taskScheduler_->GetEventHandler(), nullptr);
         auto persistentId = extensionSession->GetPersistentId();
         if (persistentId == INVALID_SESSION_ID) {
-            extensionSession = nullptr;
-            return extensionSession;
+            return std::nullptr_t;
         }
         TLOGNI(WmsLogTag::WMS_UIEXT,
             "persistentId: %{public}d, bundleName: %{public}s, moduleName: %{public}s, abilityName: %{public}s, "
