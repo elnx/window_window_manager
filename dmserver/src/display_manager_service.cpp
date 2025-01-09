@@ -268,6 +268,19 @@ DMError DisplayManagerService::SetVirtualScreenSurface(ScreenId screenId, sptr<I
     return DMError::DM_ERROR_INVALID_CALLING;
 }
 
+DMError DisplayManagerService::SetScreenPrivacyMaskImage(ScreenId screenId,
+    const std::shared_ptr<Media::PixelMap>& privacyMaskImg)
+{
+    WLOGFI("SetScreenPrivacyMaskImage::ScreenId: %{public}" PRIu64 "", screenId);
+    CHECK_SCREEN_AND_RETURN(screenId, DMError::DM_ERROR_INVALID_PARAM);
+    if (Permission::CheckCallingPermission(SCREEN_CAPTURE_PERMISSION) ||
+        Permission::IsStartByHdcd()) {
+        return abstractScreenController_->SetScreenPrivacyMaskImage(screenId, privacyMaskImg);
+    }
+    WLOGFE("permission denied");
+    return DMError::DM_ERROR_INVALID_CALLING;
+}
+
 DMError DisplayManagerService::SetOrientation(ScreenId screenId, Orientation orientation)
 {
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
