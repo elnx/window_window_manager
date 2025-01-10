@@ -40,7 +40,7 @@ const int32_t TP_TYPE_POWER_CTRL = 18;
 const std::string FULL_TP = "0";
 const std::string MAIN_TP = "1";
 const std::string MAIN_TP_OFF = "1,1";
-const std::string FULL_TP_OFF = "0.1";
+const std::string FULL_TP_OFF = "0,1";
 #endif
 } // namespace
 
