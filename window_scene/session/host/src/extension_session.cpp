@@ -23,7 +23,7 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "ExtensionSession" };
-std::set<int32_t> g_extensionPersistentIdSet;
+std::unordered_set<int32_t> g_extensionPersistentIdSet;
 std::mutex g_extensionPersistentIdMutex;
 constexpr uint32_t EXTENSION_ID_FLAG = 0x40000000;
 constexpr uint32_t PID_LENGTH = 18;
@@ -166,7 +166,6 @@ ExtensionSession::ExtensionSession(const SessionInfo& info) : Session(info)
 {
     GeneratePersistentId(true, info.persistentId_);
     TryUpdateExtensionPersistentId(persistentId_);
-    dataHandler_ = std::make_shared<Extension::HostDataHandler>();
     TLOGD(WmsLogTag::WMS_UIEXT, "Create, bundle:%{public}s, module:%{public}s, ability:%{public}s, id:%{public}d.",
         info.bundleName_.c_str(), info.moduleName_.c_str(), info.abilityName_.c_str(), persistentId_);
 }
