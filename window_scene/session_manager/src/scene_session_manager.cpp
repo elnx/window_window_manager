@@ -2617,7 +2617,11 @@ WSError SceneSessionManager::RequestSceneSessionDestruction(const sptr<SceneSess
         sceneSession->GetCloseAbilityWantAndClean(sceneSessionInfo->want);
         if (sceneSessionInfo->resultCode == -1) {
             OHOS::AAFwk::Want want;
+            std::string keySessionId = sceneSessionInfo->want.GetStringParam(KEY_SESSION_ID);
+            want.SetParam(KEY_SESSION_ID, keySessionId);
             sceneSessionInfo->want = want;
+            TLOGNE(WmsLogTag::WMS_MAIN, "sceneSessionInfo.resultCode: %{public}d, keySessionId: %{public}s",
+                sceneSessionInfo->resultCode, keySessionId.c_str());
         }
         return RequestSceneSessionDestructionInner(sceneSession, sceneSessionInfo, needRemoveSession, isForceClean);
     };
