@@ -9973,7 +9973,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                     continue;
                 }
                 if (sceneSession->GetSessionInfo().screenId_ != SCREEN_ID_INVALID &&
-                sceneSession->GetSessionInfo().screenId_ != screenId) {
+                    sceneSession->GetSessionInfo().screenId_ != screenId) {
                     continue;
                 }
                 sceneSession->ResetSizeChangeReasonIfDirty();
