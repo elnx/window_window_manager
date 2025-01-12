@@ -118,7 +118,7 @@ const std::unordered_set<WindowType> INVALID_SCB_WINDOW_TYPE = {
     WindowType::WINDOW_TYPE_LAUNCHER_RECENT,
     WindowType::WINDOW_TYPE_LAUNCHER_DOCK
 };
-constexpr uint32_t MAX_SUB_WINDOW_LEVEL = 4;
+constexpr uint32_t MAX_SUB_WINDOW_LEVEL = 10;
 }
 uint32_t WindowSceneSessionImpl::maxFloatingWindowSize_ = 1920;
 std::mutex WindowSceneSessionImpl::keyboardPanelInfoChangeListenerMutex_;
@@ -151,19 +151,23 @@ sptr<WindowSessionImpl> WindowSceneSessionImpl::FindParentSessionByParentId(uint
         auto& window = pair.second;
         if (window && window->GetProperty() && window->GetWindowId() == parentId) {
             if (WindowHelper::IsMainWindow(window->GetType()) || WindowHelper::IsSystemWindow(window->GetType())) {
-                WLOGFD("Find parent, [parentName: %{public}s, parentId:%{public}u, selfPersistentId: %{public}d]",
+                TLOGD(WmsLogTag::WMS_SUB, "Find parent window [%{public}s, %{public}u, %{public}d]",
                     window->GetProperty()->GetWindowName().c_str(), parentId,
                     window->GetProperty()->GetPersistentId());
                 return window;
             } else if (WindowHelper::IsSubWindow(window->GetType()) &&
-                (IsSessionMainWindow(window->GetParentId()) || window->GetProperty()->GetExtensionFlag() ||
-                 VerifySubWindowLevel(window->GetParentId()))) {
+                       (IsSessionMainWindow(window->GetParentId()) ||
+                        window->GetProperty()->GetExtensionFlag() ||
+                        window->GetProperty()->GetSubWindowLevel() < MAX_SUB_WINDOW_LEVEL)) {
                 // subwindow's grandparent is mainwindow or subwindow's parent is an extension subwindow
+                TLOGD(WmsLogTag::WMS_SUB, "Find parent window [%{public}s, %{public}u, %{public}d]",
+                    window->GetProperty()->GetWindowName().c_str(), parentId,
+                    window->GetProperty()->GetPersistentId());
                 return window;
             }
         }
     }
-    WLOGFD("[WMSCom] Can not find parent window, id: %{public}d", parentId);
+    TLOGD(WmsLogTag::WMS_SUB, "Can not find parent window, id: %{public}d", parentId);
     return nullptr;
 }
 
@@ -194,19 +198,6 @@ bool WindowSceneSessionImpl::IsSessionMainWindow(uint32_t parentId)
     for (const auto& [_, pair] : windowSessionMap_) {
         auto& window = pair.second;
         if (window && window->GetWindowId() == parentId && WindowHelper::IsMainWindow(window->GetType())) {
-            return true;
-        }
-    }
-    return false;
-}
-
-bool WindowSceneSessionImpl::VerifySubWindowLevel(uint32_t parentId)
-{
-    std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
-    for (const auto& [_, pair] : windowSessionMap_) {
-        auto& window = pair.second;
-        if (window && window->GetWindowId() == parentId && window->GetProperty() &&
-            window->GetProperty()->GetSubWindowLevel() < MAX_SUB_WINDOW_LEVEL) {
             return true;
         }
     }
@@ -300,7 +291,8 @@ WMError WindowSceneSessionImpl::GetParentSessionAndVerify(bool isToast, sptr<Win
             property_->GetWindowName().c_str(), GetType());
         return WMError::WM_ERROR_NULLPTR;
     }
-    if (!isToast && parentSession->GetProperty()->GetSubWindowLevel() > 1 &&
+    if (!isToast && !parentSession->GetIsUIExtensionFlag() &&
+        parentSession->GetProperty()->GetSubWindowLevel() >= 1 &&
         !parentSession->IsPcOrPadCapabilityEnabled()) {
         TLOGE(WmsLogTag::WMS_SUB, "device not support");
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
@@ -354,7 +346,6 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
         // set parent persistentId
         property_->SetParentPersistentId(parentSession->GetPersistentId());
         property_->SetIsPcAppInPad(parentSession->GetProperty()->GetIsPcAppInPad());
-        property_->SetSubWindowLevel(parentSession->GetProperty()->GetSubWindowLevel() + 1);
         // creat sub session by parent session
         SingletonContainer::Get<WindowAdapter>().CreateAndConnectSpecificSession(iSessionStage, eventChannel,
             surfaceNode_, property_, persistentId, session, windowSystemConfig_, token);
@@ -405,16 +396,10 @@ WMError WindowSceneSessionImpl::CreateSystemWindow(WindowType type)
             property_->GetParentPersistentId(), type);
         auto mainWindow = FindMainWindowWithContext();
         property_->SetFloatingWindowAppType(mainWindow != nullptr ? true : false);
-        if (mainWindow != nullptr && mainWindow->GetProperty() != nullptr) {
-            property_->SetSubWindowLevel(mainWindow->GetProperty()->GetSubWindowLevel() + 1);
-        }
     } else if (type == WindowType::WINDOW_TYPE_DIALOG) {
         auto mainWindow = FindMainWindowWithContext();
         if (mainWindow != nullptr) {
             property_->SetParentPersistentId(mainWindow->GetPersistentId());
-            if (mainWindow->GetProperty() != nullptr) {
-                property_->SetSubWindowLevel(mainWindow->GetProperty()->GetSubWindowLevel() + 1);
-            }
             TLOGI(WmsLogTag::WMS_DIALOG, "The parentId, parentId:%{public}d", mainWindow->GetPersistentId());
         }
         WLOGFD("Cannot find main window to bind");
@@ -432,9 +417,6 @@ WMError WindowSceneSessionImpl::CreateSystemWindow(WindowType type)
         }
         // set parent persistentId
         property_->SetParentPersistentId(parentSession->GetPersistentId());
-        if (parentSession->GetProperty() != nullptr) {
-            property_->SetSubWindowLevel(parentSession->GetProperty()->GetSubWindowLevel() + 1);
-        }
     }
     return WMError::WM_OK;
 }
