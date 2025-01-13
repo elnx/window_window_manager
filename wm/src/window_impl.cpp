@@ -294,7 +294,7 @@ Rect WindowImpl::GetRequestRect() const
 
 WindowType WindowImpl::GetType() const
 {
-    return property_->GetWindowType();
+    return GetType();
 }
 
 WindowMode WindowImpl::GetMode() const
@@ -423,7 +423,7 @@ WMError WindowImpl::SetWindowType(WindowType type)
         AdjustWindowAnimationFlag();
         return WMError::WM_OK;
     }
-    if (property_->GetWindowType() != type) {
+    if (GetType() != type) {
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     return WMError::WM_OK;
@@ -1038,7 +1038,7 @@ WMError WindowImpl::SetFloatingMaximize(bool isEnter)
     }
 
     if (isEnter && GetMode() != WindowMode::WINDOW_MODE_FLOATING) {
-        if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+        if (WindowHelper::IsMainWindow(GetType())) {
             SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
         }
     }
@@ -1226,7 +1226,7 @@ void WindowImpl::SetSystemConfig()
         return;
     }
     if (SingletonContainer::Get<WindowAdapter>().GetSystemConfig(windowSystemConfig_) == WMError::WM_OK) {
-        if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+        if (WindowHelper::IsMainWindow(GetType())) {
             WLOGFD("get system decor enable:%{public}d", windowSystemConfig_.isSystemDecorEnable_);
             property_->SetDecorEnable(windowSystemConfig_.isSystemDecorEnable_);
             WLOGFD("get stretchable enable:%{public}d", windowSystemConfig_.isStretchable_);
@@ -1258,19 +1258,19 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         WLOGFE("WindowName(%{public}s) already exists.", name_.c_str());
         return WMError::WM_ERROR_REPEAT_OPERATION;
     }
-    if (CheckCameraFloatingWindowMultiCreated(property_->GetWindowType())) {
+    if (CheckCameraFloatingWindowMultiCreated(GetType())) {
         WLOGFE("Camera Floating Window already exists.");
         return WMError::WM_ERROR_REPEAT_OPERATION;
     }
     if (parentId == INVALID_WINDOW_ID) {
-        if (WindowHelper::IsSystemSubWindow(property_->GetWindowType()) ||
-            WindowHelper::IsSubWindow(property_->GetWindowType())) {
+        if (WindowHelper::IsSystemSubWindow(GetType()) ||
+            WindowHelper::IsSubWindow(GetType())) {
             return WMError::WM_ERROR_INVALID_PARENT;
         }
         return WMError::WM_OK;
     }
 
-    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_APP_COMPONENT) {
+    if (GetType() == WindowType::WINDOW_TYPE_APP_COMPONENT) {
         property_->SetParentId(parentId);
     } else {
         sptr<Window> parentWindow = nullptr;
@@ -1281,7 +1281,7 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
                 break;
             }
         }
-        if (WindowHelper::IsSystemSubWindow(property_->GetWindowType())) {
+        if (WindowHelper::IsSystemSubWindow(GetType())) {
             if (parentWindow == nullptr) {
                 return WMError::WM_ERROR_INVALID_PARENT;
             }
@@ -1306,7 +1306,7 @@ void WindowImpl::ChangePropertyByApiVersion()
     }
     // 10 ArkUI new framework support after API10
     if (version >= 10) {
-        if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+        if (WindowHelper::IsMainWindow(GetType())) {
             SystemBarProperty statusSystemBarProperty(true, 0x00FFFFFF, 0xFF000000);
             SystemBarProperty navigationSystemBarProperty(true, 0x00FFFFFF, 0xFF000000);
             property_->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, statusSystemBarProperty);
@@ -1348,13 +1348,13 @@ WMError WindowImpl::Create(uint32_t parentId, const std::shared_ptr<AbilityRunti
     InitAbilityInfo();
     SetSystemConfig();
 
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         GetConfigurationFromAbilityInfo();
     } else if (property_->GetWindowMode() == WindowMode::WINDOW_MODE_UNDEFINED) {
         property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     }
 
-    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_VOLUME_OVERLAY && surfaceNode_) {
+    if (GetType() == WindowType::WINDOW_TYPE_VOLUME_OVERLAY && surfaceNode_) {
         surfaceNode_->SetFrameGravity(Gravity::TOP_LEFT);
     }
 
@@ -1583,7 +1583,7 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener)
 
 bool WindowImpl::NeedToStopShowing()
 {
-    if (!WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (!WindowHelper::IsMainWindow(GetType())) {
         return false;
     }
     // show failed when current mode is not support or window only supports split mode and can show when locked
@@ -1605,7 +1605,7 @@ WMError WindowImpl::UpdateSurfaceNodeAfterCustomAnimation(bool isAdd)
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (!WindowHelper::IsSystemWindow(property_->GetWindowType())) {
+    if (!WindowHelper::IsSystemWindow(GetType())) {
         WLOGFE("only system window can set");
         return WMError::WM_ERROR_INVALID_OPERATION;
     }
@@ -1628,7 +1628,7 @@ void WindowImpl::AdjustWindowAnimationFlag(bool withAnimation)
 {
     // when show/hide with animation
     // use custom animation when transitionController exists; else use default animation
-    WindowType winType = property_->GetWindowType();
+    WindowType winType = GetType();
     bool isAppWindow = WindowHelper::IsAppWindow(winType);
     if (withAnimation && !isAppWindow && animationTransitionController_) {
         // use custom animation
@@ -1679,7 +1679,7 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
         return WMError::WM_OK;
     }
     if (state_ == WindowState::STATE_SHOWN) {
-        if (property_->GetWindowType() == WindowType::WINDOW_TYPE_DESKTOP) {
+        if (GetType() == WindowType::WINDOW_TYPE_DESKTOP) {
             SingletonContainer::Get<WindowAdapter>().MinimizeAllAppWindows(property_->GetDisplayId());
         } else {
             WLOGI("window is already shown id: %{public}u", property_->GetWindowId());
@@ -1740,7 +1740,7 @@ WMError WindowImpl::Hide(uint32_t reason, bool withAnimation, bool isFromInnerki
         return WMError::WM_OK;
     }
     WMError ret = WMError::WM_OK;
-    if (WindowHelper::IsSystemWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsSystemWindow(GetType())) {
         AdjustWindowAnimationFlag(withAnimation);
         // when show(true) with default, hide() with None, to adjust animationFlag to disabled default animation
         ret = UpdateProperty(PropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG);
@@ -1880,7 +1880,7 @@ WMError WindowImpl::SetBackgroundColor(uint32_t color)
     // 0xff000000: ARGB style, means Opaque color.
     const bool isAlphaZero = !(color & 0xff000000);
     auto abilityInfo = property_->GetAbilityInfo();
-    if (isAlphaZero && WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (isAlphaZero && WindowHelper::IsMainWindow(GetType())) {
         auto& reportInstance = SingletonContainer::Get<WindowInfoReporter>();
         reportInstance.ReportZeroOpacityInfoImmediately(abilityInfo.bundleName_,
             abilityInfo.abilityName_);
@@ -2095,7 +2095,7 @@ WMError WindowImpl::RaiseToAppTop()
         return WMError::WM_ERROR_INVALID_PARENT;
     }
 
-    if (!WindowHelper::IsSubWindow(property_->GetWindowType())) {
+    if (!WindowHelper::IsSubWindow(GetType())) {
         WLOGFE("Must be app sub window window!");
         return WMError::WM_ERROR_INVALID_CALLING;
     }
@@ -2117,7 +2117,7 @@ WMError WindowImpl::DisableAppWindowDecor()
         WLOGFE("disable app window decor permission denied!");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
-    if (!WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (!WindowHelper::IsMainWindow(GetType())) {
         WLOGFE("window decoration is invalid on sub window");
         return WMError::WM_ERROR_INVALID_OPERATION;
     }
@@ -2130,7 +2130,7 @@ WMError WindowImpl::DisableAppWindowDecor()
 bool WindowImpl::IsDecorEnable() const
 {
     bool enable = windowSystemConfig_.isSystemDecorEnable_ &&
-        WindowHelper::IsMainWindow(property_->GetWindowType());
+        WindowHelper::IsMainWindow(GetType());
     WLOGFD("get decor enable %{public}d", enable);
     return enable;
 }
@@ -2141,7 +2141,7 @@ WMError WindowImpl::Maximize()
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         return SetFullScreen(true);
     } else {
         WLOGI("Maximize fail, not main window");
@@ -2155,7 +2155,7 @@ WMError WindowImpl::MaximizeFloating()
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         return SetFloatingMaximize(true);
     } else {
         WLOGI("MaximizeFloating fail, not main window");
@@ -2170,7 +2170,7 @@ WMError WindowImpl::SetGlobalMaximizeMode(MaximizeMode mode)
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         SingletonContainer::Get<WindowAdapter>().SetMaximizeMode(mode);
         return WMError::WM_OK;
     } else {
@@ -2237,7 +2237,7 @@ WMError WindowImpl::NotifyWindowTransition(TransitionReason reason)
     fromInfo->SetWindowMode(property_->GetWindowMode());
     fromInfo->SetWindowRect(property_->GetWindowRect());
     fromInfo->SetAbilityToken(context_->GetToken());
-    fromInfo->SetWindowType(property_->GetWindowType());
+    fromInfo->SetWindowType(GetType());
     fromInfo->SetDisplayId(property_->GetDisplayId());
     fromInfo->SetTransitionReason(reason);
     return SingletonContainer::Get<WindowAdapter>().NotifyWindowTransition(fromInfo, toInfo);
@@ -2249,7 +2249,7 @@ WMError WindowImpl::Minimize()
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         if (context_ != nullptr) {
             WMError ret = NotifyWindowTransition(TransitionReason::MINIMIZE);
             if (ret != WMError::WM_OK) {
@@ -2269,7 +2269,7 @@ WMError WindowImpl::Recover()
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         if (property_->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING &&
             property_->GetMaximizeMode() == MaximizeMode::MODE_AVOID_SYSTEM_BAR) {
             SetFloatingMaximize(false);
@@ -2286,7 +2286,7 @@ WMError WindowImpl::Close()
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         auto abilityContext = AbilityRuntime::Context::ConvertTo<AbilityRuntime::AbilityContext>(context_);
         if (!abilityContext) {
             return Destroy();
@@ -2829,7 +2829,7 @@ void WindowImpl::PerformBack()
             TLOGNE(WmsLogTag::WMS_IMMS, "window is null");
             return;
         }
-        if (!WindowHelper::IsMainWindow(window->property_->GetWindowType())) {
+        if (!WindowHelper::IsMainWindow(window->GetType())) {
             WLOGD("it is not a main window");
             return;
         }
@@ -3472,7 +3472,7 @@ void WindowImpl::UpdateViewportConfig(const Rect& rect, const sptr<Display>& dis
 void WindowImpl::UpdateDecorEnable(bool needNotify)
 {
     WLOGFD("Start");
-    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType())) {
         bool enable = windowSystemConfig_.isSystemDecorEnable_ &&
             WindowHelper::IsWindowModeSupported(windowSystemConfig_.decorWindowModeSupportType_, GetMode());
         WLOGFD("Decor enable: %{public}d", static_cast<int32_t>(enable));
@@ -3557,8 +3557,8 @@ void WindowImpl::UpdateWindowState(WindowState state)
 WmErrorCode WindowImpl::UpdateWindowStateWhenShow()
 {
     state_ = WindowState::STATE_SHOWN;
-    if (WindowHelper::IsMainWindow(property_->GetWindowType()) ||
-        WindowHelper::IsSystemMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsMainWindow(GetType()) ||
+        WindowHelper::IsSystemMainWindow(GetType())) {
         // update subwindow subWindowState_ and notify subwindow shown or not
         UpdateSubWindowStateAndNotify(GetWindowId());
         NotifyAfterForeground();
@@ -3589,8 +3589,8 @@ WmErrorCode WindowImpl::UpdateWindowStateWhenShow()
 WmErrorCode WindowImpl::UpdateWindowStateWhenHide()
 {
     state_ = WindowState::STATE_HIDDEN;
-    if (WindowHelper::IsSystemMainWindow(property_->GetWindowType()) ||
-        WindowHelper::IsMainWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsSystemMainWindow(GetType()) ||
+        WindowHelper::IsMainWindow(GetType())) {
         // main window need to update subwindow subWindowState_ and notify subwindow shown or not
         UpdateSubWindowStateAndNotify(GetWindowId());
         NotifyAfterBackground();
@@ -3994,7 +3994,7 @@ Rect WindowImpl::GetSystemAlarmWindowDefaultSize(Rect defaultRect)
 
 void WindowImpl::SetDefaultOption()
 {
-    switch (property_->GetWindowType()) {
+    switch (GetType()) {
         case WindowType::WINDOW_TYPE_STATUS_BAR:
         case WindowType::WINDOW_TYPE_NAVIGATION_BAR:
         case WindowType::WINDOW_TYPE_VOLUME_OVERLAY:
@@ -4317,7 +4317,7 @@ WMError WindowImpl::NotifyMemoryLevel(int32_t level)
 
 bool WindowImpl::IsAllowHaveSystemSubWindow()
 {
-    auto windowType = property_->GetWindowType();
+    auto windowType = GetType();
     if (WindowHelper::IsSystemSubWindow(windowType) ||
         WindowHelper::IsSubWindow(windowType) ||
         windowType == WindowType::WINDOW_TYPE_DIALOG) {

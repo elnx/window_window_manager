@@ -246,7 +246,7 @@ void WindowSessionImpl::MakeSubOrDialogWindowDragableAndMoveble()
 {
     TLOGI(WmsLogTag::WMS_PC, "Called %{public}d.", GetPersistentId());
     if (IsPcOrPadCapabilityEnabled() && windowOption_ != nullptr) {
-        if (WindowHelper::IsSubWindow(property_->GetWindowType())) {
+        if (WindowHelper::IsSubWindow(GetType())) {
             TLOGI(WmsLogTag::WMS_PC, "create subwindow, title: %{public}s, decorEnable: %{public}d",
                 windowOption_->GetSubWindowTitle().c_str(), windowOption_->GetSubWindowDecorEnable());
             property_->SetDecorEnable(windowOption_->GetSubWindowDecorEnable());
@@ -254,7 +254,7 @@ void WindowSessionImpl::MakeSubOrDialogWindowDragableAndMoveble()
             UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED);
             subWindowTitle_ = windowOption_->GetSubWindowTitle();
         }
-        bool isDialog = WindowHelper::IsDialogWindow(property_->GetWindowType());
+        bool isDialog = WindowHelper::IsDialogWindow(GetType());
         if (isDialog) {
             bool dialogDecorEnable = windowOption_->GetDialogDecorEnable();
             property_->SetDecorEnable(dialogDecorEnable);
@@ -340,7 +340,7 @@ bool WindowSessionImpl::IsMainHandlerAvailable() const
 
 int32_t WindowSessionImpl::GetPersistentId() const
 {
-    return property_->GetPersistentId();
+    return GetPersistentId();
 }
 
 sptr<WindowSessionProperty> WindowSessionImpl::GetProperty() const
@@ -422,11 +422,11 @@ WMError WindowSessionImpl::WindowSessionCreateCheck()
     }
 
     // check if camera floating window is already exists
-    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA ||
-        property_->GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
+    if (GetType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA ||
+        GetType() == WindowType::WINDOW_TYPE_PIP) {
         for (const auto& item : windowSessionMap_) {
             if (item.second.second && item.second.second->property_ &&
-                item.second.second->property_->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
+                item.second.second->GetType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
                     WLOGFE("Camera floating window is already exists.");
                 return WMError::WM_ERROR_REPEAT_OPERATION;
             }
@@ -458,7 +458,7 @@ WMError WindowSessionImpl::Connect()
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
     sptr<ISessionStage> iSessionStage(this);
     auto windowEventChannel = sptr<WindowEventChannel>::MakeSptr(iSessionStage);
-    windowEventChannel->SetIsUIExtension(property_->GetWindowType() == WindowType::WINDOW_TYPE_UI_EXTENSION);
+    windowEventChannel->SetIsUIExtension(GetType() == WindowType::WINDOW_TYPE_UI_EXTENSION);
     windowEventChannel->SetUIExtensionUsage(property_->GetUIExtensionUsage());
     sptr<IWindowEventChannel> iWindowEventChannel(windowEventChannel);
     sptr<IRemoteObject> token = context_ ? context_->GetToken() : nullptr;
@@ -469,7 +469,7 @@ WMError WindowSessionImpl::Connect()
         iSessionStage, iWindowEventChannel, surfaceNode_, windowSystemConfig_, property_,
         token, identityToken_);
     TLOGI(WmsLogTag::WMS_LIFE, "Window Connect [name:%{public}s, id:%{public}d, type:%{public}u], ret:%{public}u",
-        property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType(), ret);
+        property_->GetWindowName().c_str(), GetPersistentId(), GetType(), ret);
     return static_cast<WMError>(ret);
 }
 
@@ -537,14 +537,14 @@ void WindowSessionImpl::UpdateSubWindowStateAndNotify(int32_t parentPersistentId
 WMError WindowSessionImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "name:%{public}s, id:%{public}d, type:%{public}u, reason:%{public}u, state:%{public}u",
-        property_->GetWindowName().c_str(), property_->GetPersistentId(), GetType(), reason, state_);
+        property_->GetWindowName().c_str(), GetPersistentId(), GetType(), reason, state_);
     if (IsWindowSessionInvalid()) {
         WLOGFE("session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (state_ == WindowState::STATE_SHOWN) {
         TLOGD(WmsLogTag::WMS_LIFE, "alreay shown [name:%{public}s, id:%{public}d, type: %{public}u]",
-            property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType());
+            property_->GetWindowName().c_str(), GetPersistentId(), GetType());
         NotifyAfterForeground(true, false);
         return WMError::WM_OK;
     }
@@ -575,7 +575,7 @@ WMError WindowSessionImpl::Hide(uint32_t reason, bool withAnimation, bool isFrom
     }
     if (state_ == WindowState::STATE_HIDDEN || state_ == WindowState::STATE_CREATED) {
         TLOGD(WmsLogTag::WMS_LIFE, "alreay hidden [name:%{public}s, id:%{public}d, type: %{public}u]",
-            property_->GetWindowName().c_str(), GetPersistentId(), property_->GetWindowType());
+            property_->GetWindowName().c_str(), GetPersistentId(), GetType());
         NotifyBackgroundFailed(WMError::WM_DO_NOTHING);
         return WMError::WM_OK;
     }
@@ -1634,7 +1634,7 @@ Rect WindowSessionImpl::GetRequestRect() const
 
 WindowType WindowSessionImpl::GetType() const
 {
-    return property_->GetWindowType();
+    return GetType();
 }
 
 const std::string& WindowSessionImpl::GetWindowName() const
@@ -1658,7 +1658,7 @@ WMError WindowSessionImpl::SetFocusable(bool isFocusable)
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     TLOGI(WmsLogTag::WMS_FOCUS, "set focusable: windowId=%{public}d, isFocusable=%{public}d",
-        property_->GetPersistentId(), isFocusable);
+        GetPersistentId(), isFocusable);
     property_->SetFocusable(isFocusable);
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
 }
@@ -1667,7 +1667,7 @@ bool WindowSessionImpl::GetFocusable() const
 {
     bool isFocusable = property_->GetFocusable();
     TLOGD(WmsLogTag::WMS_FOCUS, "get focusable: windowId=%{public}d, isFocusable=%{public}d",
-        property_->GetPersistentId(), isFocusable);
+        GetPersistentId(), isFocusable);
     return isFocusable;
 }
 
@@ -3216,7 +3216,7 @@ EnableIfSame<T, IScreenshotListener, std::vector<sptr<IScreenshotListener>>> Win
 
 WSError WindowSessionImpl::NotifyDestroy()
 {
-    if (WindowHelper::IsDialogWindow(property_->GetWindowType())) {
+    if (WindowHelper::IsDialogWindow(GetType())) {
         std::lock_guard<std::recursive_mutex> lockListener(dialogDeathRecipientListenerMutex_);
         auto dialogDeathRecipientListener = GetListeners<IDialogDeathRecipientListener>();
         for (auto& listener : dialogDeathRecipientListener) {
@@ -3224,7 +3224,7 @@ WSError WindowSessionImpl::NotifyDestroy()
                 listener->OnDialogDeathRecipient();
             }
         }
-    } else if (WindowHelper::IsSubWindow(property_->GetWindowType())) {
+    } else if (WindowHelper::IsSubWindow(GetType())) {
         if (property_->GetIsUIExtFirstSubWindow() && !isUIExtensionAbilityProcess_) {
             Destroy();
         }
