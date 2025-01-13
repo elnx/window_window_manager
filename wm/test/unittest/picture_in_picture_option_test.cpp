@@ -180,7 +180,7 @@ HWTEST_F(PictureInPictureOptionTest, TypeNodeRef, Function | SmallTest | Level2)
 HWTEST_F(PictureInPictureOptionTest, GetPipContentCallbackRef, Function | SmallTest | Level2)
 {
     sptr<PipOption> option = sptr<PipOption>::MakeSptr();
-    option->RegisterPipContentListenerWithType("nodeUpdate",nullptr);
+    option->RegisterPipContentListenerWithType("nodeUpdate", nullptr);
     ASSERT_EQ(option->GetPipContentCallbackRef("nodeUpdate"), nullptr);
 }
 

@@ -26,7 +26,7 @@ namespace {
     constexpr int32_t NUMBER_ONE = 1;
     constexpr int32_t NUMBER_TWO = 2;
     constexpr int32_t NUMBER_FOUR = 4;
-    const std::unordered_set<std::string> PIP_CONTENT_CALLBACK {"stateChange","nodeUpdate"};
+    const std::unordered_set<std::string> PIP_CONTENT_CALLBACK {"stateChange", "nodeUpdate"};
 }
 
 napi_valuetype GetType(napi_env env, napi_value value)

@@ -967,9 +967,9 @@ sptr<PipOption> option = new PipOption();
 sptr<PictureInPictureController> pipControl = new PictureInPictureController(option, mw, 100, nullptr);
 pipControl->pipOption_ = nullptr;
 ASSERT_EQ(WMError::WM_ERROR_PIP_STATE_ABNORMALLY,
-    pipControl->RegisterPipContentListenerWithType("nodeUpdate",nullptr));
+    pipControl->RegisterPipContentListenerWithType("nodeUpdate", nullptr));
 pipControl->pipOption_ = option;
-ASSERT_EQ(WMError::WM_OK, pipControl->RegisterPipContentListenerWithType("nodeUpdate",nullptr));
+ASSERT_EQ(WMError::WM_OK, pipControl->RegisterPipContentListenerWithType("nodeUpdate", nullptr));
 }
 
 /**
@@ -999,10 +999,10 @@ sptr<MockWindow> mw = new MockWindow();
 sptr<PipOption> option = new PipOption();
 sptr<PictureInPictureController> pipControl = new PictureInPictureController(option, mw, 100, nullptr);
 pipControl->pipOption_ = nullptr;
-pipControl->RegisterPipContentListenerWithType("nodeUpdate",nullptr);
+pipControl->RegisterPipContentListenerWithType("nodeUpdate", nullptr);
 ASSERT_EQ(nullptr, pipControl->GetPipContentCallbackRef("nodeUpdate"));
 pipControl->pipOption_ = option;
-pipControl->RegisterPipContentListenerWithType("nodeUpdate",nullptr);
+pipControl->RegisterPipContentListenerWithType("nodeUpdate", nullptr);
 ASSERT_EQ(nullptr, pipControl->GetPipContentCallbackRef("nodeUpdate"));
 }
 
