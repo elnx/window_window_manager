@@ -6624,7 +6624,11 @@ napi_value JsWindow::OnGetTitleButtonRect(napi_env env, napi_callback_info info)
 
 napi_value JsWindow::OnSetWindowContainerColor(napi_env env, napi_callback_info info)
 {
-    size_t argc = FOUR_PARAMS_SIZE;
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_DECOR, "set window container color permission denied!");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+    }
+	size_t argc = FOUR_PARAMS_SIZE;
     napi_value argv[FOUR_PARAMS_SIZE] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != 2) {  // 2: params num
