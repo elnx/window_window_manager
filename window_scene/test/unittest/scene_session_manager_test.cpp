@@ -589,9 +589,6 @@ HWTEST_F(SceneSessionManagerTest, FindMainWindowWithToken03, Function | SmallTes
  */
 HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog001, Function | SmallTest | Level3)
 {
-    SessionInfo dialogInfo;
-    dialogInfo.abilityName_ = "DialogWindows";
-    dialogInfo.bundleName_ = "DialogWindows";
     SessionInfo parentInfo;
     parentInfo.abilityName_ = "ParentWindows";
     parentInfo.bundleName_ = "ParentWindows";
@@ -600,17 +597,76 @@ HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog001, Function | Sm
     sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(parentInfo, nullptr);
     EXPECT_NE(parentSession, nullptr);
     ssm_->sceneSessionMap_.insert({ persistentId, parentSession });
+}
 
+/**
+ * @tc.name: UpdateParentSessionForDialog002
+ * @tc.desc: SceneSesionManager update parent session for dialog
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog002, Function | SmallTest | Level3)
+{
+    SessionInfo dialogInfo;
+    dialogInfo.abilityName_ = "DialogWindows";
+    dialogInfo.bundleName_ = "DialogWindows";
+
+    int32_t persistentId = 1005;
     sptr<SceneSession> dialogSession = sptr<SceneSession>::MakeSptr(dialogInfo, nullptr);
     EXPECT_NE(dialogSession, nullptr);
+}
 
+/**
+ * @tc.name: UpdateParentSessionForDialog003
+ * @tc.desc: SceneSesionManager update parent session for dialog
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog003, Function | SmallTest | Level3)
+{
+    SessionInfo dialogInfo;
+    dialogInfo.abilityName_ = "DialogWindows";
+    dialogInfo.bundleName_ = "DialogWindows";
+
+    int32_t persistentId = 1005;
+    sptr<SceneSession> dialogSession = sptr<SceneSession>::MakeSptr(dialogInfo, nullptr);
+    EXPECT_EQ(dialogSession->GetParentPersistentId(), persistentId);
+}
+
+/**
+ * @tc.name: UpdateParentSessionForDialog004
+ * @tc.desc: SceneSesionManager update parent session for dialog
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog004, Function | SmallTest | Level3)
+{
+    SessionInfo dialogInfo;
+    dialogInfo.abilityName_ = "DialogWindows";
+    dialogInfo.bundleName_ = "DialogWindows";
+    SessionInfo parentInfo;
+    parentInfo.abilityName_ = "ParentWindows";
+    parentInfo.bundleName_ = "ParentWindows";
+
+    int32_t persistentId = 1005;
+    sptr<SceneSession> dialogSession = sptr<SceneSession>::MakeSptr(dialogInfo, nullptr);
+    EXPECT_NE(dialogSession->GetParentSession(), nullptr);
+}
+
+/**
+ * @tc.name: UpdateParentSessionForDialog005
+ * @tc.desc: SceneSesionManager update parent session for dialog
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, UpdateParentSessionForDialog005, Function | SmallTest | Level3)
+{
+    SessionInfo dialogInfo;
+    dialogInfo.abilityName_ = "DialogWindows";
+    dialogInfo.bundleName_ = "DialogWindows";
+
+    int32_t persistentId = 1005;
+    sptr<SceneSession> dialogSession = sptr<SceneSession>::MakeSptr(dialogInfo, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetParentPersistentId(persistentId);
     property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-
     WSError result = ssm_->UpdateParentSessionForDialog(dialogSession, property);
-    EXPECT_EQ(dialogSession->GetParentPersistentId(), persistentId);
-    EXPECT_NE(dialogSession->GetParentSession(), nullptr);
     EXPECT_EQ(result, WSError::WS_OK);
 }
 
