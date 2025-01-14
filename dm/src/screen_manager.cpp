@@ -489,6 +489,43 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
     return ret;
 }
 
+DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId, DMRect mainScreenRegion,
+    ScreenId& screenGroupId)
+{
+    WLOGFI("Make mirror with region for screen: %{public}" PRIu64"", mainScreenId);
+    if (mirrorScreenId.size() > MAX_SCREEN_SIZE) {
+        WLOGFW("Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        return DMError::DM_ERROR_INVALID_PARAM;
+    }
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirror(mainScreenId, mirrorScreenId,
+        mainScreenRegion, screenGroupId);
+    if (screenGroupId == SCREEN_ID_INVALID) {
+        WLOGFE("create mirror failed");
+    }
+    return ret;
+}
+
+DMError ScreenManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId secondaryScreenId,
+    MultiScreenMode screenMode)
+{
+    WLOGFI("mainScreenId:%{public}" PRIu64",secondaryScreenId:%{public}" PRIu64",screenMode:%{public}u",
+        mainScreenId, secondaryScreenId, screenMode);
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetMultiScreenMode(mainScreenId,
+        secondaryScreenId, screenMode);
+    return ret;
+}
+
+DMError ScreenManager::SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
+    MultiScreenPositionOptions secondScreenOption)
+{
+    WLOGFI("mId:%{public}" PRIu64", X:%{public}u, Y:%{public}u,sId:%{public}" PRIu64", X:%{public}u, Y:%{public}u",
+        mainScreenOptions.screenId_, mainScreenOptions.startX_, mainScreenOptions.startY_,
+        secondScreenOption.screenId_, secondScreenOption.startX_, secondScreenOption.startY_);
+    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetMultiScreenRelativePosition(mainScreenOptions,
+        secondScreenOption);
+    return ret;
+}
+
 DMError ScreenManager::StopExpand(const std::vector<ScreenId>& expandScreenIds)
 {
     WLOGFD("Stop expand");

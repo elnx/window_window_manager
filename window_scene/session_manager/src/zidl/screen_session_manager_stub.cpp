@@ -253,6 +253,55 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             DMError ret = MakeMirror(mainScreenId, mirrorScreenId, screenGroupId);
             reply.WriteInt32(static_cast<int32_t>(ret));
             reply.WriteUint64(static_cast<uint64_t>(screenGroupId));
+            static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
+            static_cast<void>(reply.WriteUint64(static_cast<uint64_t>(screenGroupId)));
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SCREEN_MAKE_MIRROR_WITH_REGION: {
+            ScreenId mainScreenId = static_cast<ScreenId>(data.ReadUint64());
+            std::vector<ScreenId> mirrorScreenId;
+            if (!data.ReadUInt64Vector(&mirrorScreenId)) {
+                WLOGE("fail to receive mirror screen in stub. screen:%{public}" PRIu64"", mainScreenId);
+                break;
+            }
+            int32_t posX = data.ReadInt32();
+            int32_t posY = data.ReadInt32();
+            uint32_t width = data.ReadUint32();
+            uint32_t height = data.ReadUint32();
+            DMRect mainScreenRegion = { posX, posY, width, height };
+            ScreenId screenGroupId = INVALID_SCREEN_ID;
+            DMError ret = MakeMirror(mainScreenId, mirrorScreenId, mainScreenRegion, screenGroupId);
+            static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
+            static_cast<void>(reply.WriteUint64(static_cast<uint64_t>(screenGroupId)));
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_MULTI_SCREEN_MODE_SWITCH: {
+            ScreenId mainScreenId = static_cast<ScreenId>(data.ReadUint64());
+            ScreenId secondaryScreenId = static_cast<ScreenId>(data.ReadUint64());
+            MultiScreenMode screenMode = static_cast<MultiScreenMode>(data.ReadUint32());
+            DMError ret = SetMultiScreenMode(mainScreenId, secondaryScreenId, screenMode);
+            static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_SET_MULTI_SCREEN_POSITION: {
+            uint64_t mainScreenId = data.ReadUint64();
+            uint32_t mainScreenX = data.ReadUint32();
+            uint32_t mainScreenY = data.ReadUint32();
+            uint64_t secondaryScreenId = data.ReadUint64();
+            uint32_t secondaryScreenX = data.ReadUint32();
+            uint32_t secondaryScreenY = data.ReadUint32();
+            MultiScreenPositionOptions mainScreenOptions = {
+                .screenId_ = mainScreenId,
+                .startX_ = mainScreenX,
+                .startY_ = mainScreenY,
+            };
+            MultiScreenPositionOptions secondScreenOption = {
+                .screenId_ = secondaryScreenId,
+                .startX_ = secondaryScreenX,
+                .startY_ = secondaryScreenY,
+            };
+            DMError ret = SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
+            static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
             break;
         }
         case DisplayManagerMessage::TRANS_ID_SCREEN_STOP_MIRROR: {
