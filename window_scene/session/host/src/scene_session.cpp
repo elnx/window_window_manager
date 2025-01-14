@@ -68,6 +68,7 @@ constexpr float MINI_FLOAT_SCALE = 0.3f;
 constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
+constexpr int32_t MAX_LABEL_SIZE = 128;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -6277,6 +6278,39 @@ void SceneSession::UpdateAllModalUIExtensions(const WSRect& globalRect)
         TLOGNI(WmsLogTag::WMS_UIEXT, "%{public}s: id: %{public}d, globalRect: %{public}s, parentTransX: %{public}d, "
             "parentTransY: %{public}d", where, session->GetPersistentId(), globalRect.ToString().c_str(),
             parentTransX, parentTransY);
+    }, __func__);
+}
+
+WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
+    const std::shared_ptr<Media::PixelMap>& icon)
+{
+    TLOGI(WmsLogTag::WMS_MAIN, "in");
+    const char* const where = __func__;
+    if (label.empty() || label.length() > MAX_LABEL_SIZE) {
+        TLOGI(WmsLogTag::WMS_MAIN, "invaild label");
+        return WSError::WS_ERROR_SET_SESSION_LABEL_FAILED;
+    }
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    uint32_t callerToken = IPCSkeleton::GetCallingTokenID();
+    PostTask([weakThis = wptr(this), where, label, icon, callingPid, callerToken] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "session is null");
+            return;
+        }
+        const bool pidCheck = (callingPid != -1) && (callingPid == sceneSession->GetCallingPid());
+        if (!pidCheck &&
+            !SessionPermission::VerifyPermissionByCallerToken(callerToken,
+                PermissionConstants::PERMISSION_SET_ABILITY_INSTANCE_INFO)) {
+            TLOGNE(WmsLogTag::WMS_MAIN,
+                "The caller has not permission granted, callingPid_:%{public}d, callingPid:%{public}d",
+                sceneSession->GetCallingPid(), callingPid);
+            return WSError::WS_ERROR_INVALID_PERMISSION;
+        }
+        if (session->updateSessionLabelAndIconFunc_) {
+            session->updateSessionLabelAndIconFunc_(label, icon);
+        }
+        return WSError::WS_OK;
     }, __func__);
 }
 } // namespace OHOS::Rosen

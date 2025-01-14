@@ -1192,6 +1192,31 @@ HWTEST_F(SceneSessionLifecycleTest, NotifySessionExceptionInner, Function | Smal
     res = sceneSession->NotifySessionExceptionInner(abilitySessionInfo, needRemoveSession, false);
     ASSERT_EQ(res, WSError::WS_OK);
 }
+
+/**
+ * @tc.name: SetSessionLabelAndIcon
+ * @tc.desc: SetSessionLabelAndIcon
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLifecycleTest, SetSessionLabelAndIcon, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSessionLabelAndIcon";
+    info.bundleName_ = "SetSessionLabelAndIcon";
+    std::shared_ptr<Media::PixelMap> icon = std::make_shared<Media::PixelMap>();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_EQ(sceneSession->SetSessionLabelAndIcon("", icon),
+        WSError::WS_ERROR_SET_SESSION_LABEL_FAILED);
+
+    std::string label =
+        "11111111111111111111111111111111111111111111111111111111111111111"
+        "111111111111111111111111111111111111111111111111111111111111111"
+    ASSERT_EQ(sceneSession->SetSessionLabelAndIcon(label, icon),
+        WSError::WS_ERROR_SET_SESSION_LABEL_FAILED);
+
+    ASSERT_EQ(sceneSession->SetSessionLabelAndIcon("label name", icon),
+        WSError::WS_OK);
+}
 }
 }
 }
