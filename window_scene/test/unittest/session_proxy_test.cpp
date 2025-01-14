@@ -863,7 +863,7 @@ HWTEST_F(SessionProxyTest, GetIsMidScene, Function | SmallTest | Level2)
  */
 HWTEST_F(SessionProxyTest, SetSessionLabelAndIcon, Function | SmallTest | Level2)
 {
-    std::string label = "SetSessionLabelAndIcon":
+    std::string label = "SetSessionLabelAndIcon";
     std::shared_ptr<Media::PixelMap> icon = std::make_shared<Media::PixelMap>();
     sptr<SessionProxy> sProxy = sptr<SessionProxy>::MakeSptr(nullptr);
 

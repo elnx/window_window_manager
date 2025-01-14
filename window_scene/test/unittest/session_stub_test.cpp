@@ -819,7 +819,7 @@ HWTEST_F(SessionStubTest, HandleSetSessionLabelAndIcon01, Function | SmallTest |
     data.WriteParcelable(icon.get());
 
     auto res = session_->HandleSetSessionLabelAndIcon(data, reply);
-    ASSERT_EQ(res, ERR_INVALID_DATA);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -833,11 +833,11 @@ HWTEST_F(SessionStubTest, HandleSetSessionLabelAndIcon02, Function | SmallTest |
     MessageParcel reply;
     std::string label = "demo label";
     data.WriteString(label);
-    std::shared_ptr<Media::PixelMap> icon = std::make_shared<Media::PixelMap>();
+    std::shared_ptr<Media::PixelMap> icon = nullptr;
     data.WriteParcelable(icon.get());
 
     auto res = session_->HandleSetSessionLabelAndIcon(data, reply);
-    ASSERT_EQ(res, ERR_INVALID_DATA);
+    ASSERT_EQ(ERR_INVALID_DATA, res);
 }
 
 /**
@@ -851,7 +851,7 @@ HWTEST_F(SessionStubTest, HandleSetSessionLabelAndIcon03, Function | SmallTest |
     MessageParcel reply;
     std::string label = "demo label";
     data.WriteString(label);
-    const uint32_t color[] = {0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x08};
+    const uint32_t color[] = {0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80};
     uint32_t len = sizeof(color) / sizeof(color[0]);
     Media::InitializationOptions opts;
     opts.size.width = 2;

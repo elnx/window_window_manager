@@ -156,7 +156,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {SET_SUPPORT_WINDOW_MODES_CB,           ListenerFuncType::SET_SUPPORT_WINDOW_MODES_CB},
     {WINDOW_MOVING_CB,                      ListenerFuncType::WINDOW_MOVING_CB},
     {SESSION_LOCK_STATE_CHANGE_CB,          ListenerFuncType::SESSION_LOCK_STATE_CHANGE_CB},
-    {UPDATE_SESSION_LABEL_AND_ICON_CB,          ListenerFuncType::UPDATE_SESSION_LABEL_AND_ICON_CB},
+    {UPDATE_SESSION_LABEL_AND_ICON_CB,      ListenerFuncType::UPDATE_SESSION_LABEL_AND_ICON_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -5838,11 +5838,12 @@ napi_value JsSceneSession::OnSendContainerModalEvent(napi_env env, napi_callback
     return NapiGetUndefined(env);
 }
 
-void JsSceneSession::ProcessUpdateSessionLabelAndIconRegister() {
+void JsSceneSession::ProcessUpdateSessionLabelAndIconRegister()
+{
     TLOGD(WmsLogTag::WMS_MAIN, "in");
     const char* const where = __func__;
     NofitySessionLabelAndIconUpdatedFunc func = [weakThis = wptr(this), where](const std::string& label,
-    const std::shared_ptr<Media::PixelMap>& icon) {
+        const std::shared_ptr<Media::PixelMap>& icon) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_MAIN, "%{public}s jsSceneSession is null", where);

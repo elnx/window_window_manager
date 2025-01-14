@@ -1395,17 +1395,16 @@ int SessionStub::HandleSetSupportedWindowModes(MessageParcel& data, MessageParce
 
 int SessionStub::HandleSetSessionLabelAndIcon(MessageParcel& data, MessageParcel& reply)
 {
-    std::string label
+    std::string label;
     if (!data.ReadString(label)) {
         TLOGE(WmsLogTag::WMS_MAIN, "read label failed");
         return ERR_INVALID_DATA;
     }
     std::shared_ptr<Media::PixelMap> icon(data.ReadParcelable<Media::PixelMap>());
     if (icon == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "read is nullptr");
+        TLOGE(WmsLogTag::WMS_MAIN, "icon is nullptr");
         return ERR_INVALID_DATA;
     }
-    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "size: %{public}u", size);
     WSError errCode = SetSessionLabelAndIcon(label, icon);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;

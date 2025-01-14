@@ -6285,26 +6285,26 @@ WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
     const std::shared_ptr<Media::PixelMap>& icon)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "in");
-    const char* const where = __func__;
     if (label.empty() || label.length() > MAX_LABEL_SIZE) {
-        TLOGI(WmsLogTag::WMS_MAIN, "invaild label");
+        TLOGE(WmsLogTag::WMS_MAIN, "invalid label");
         return WSError::WS_ERROR_SET_SESSION_LABEL_FAILED;
     }
+    const char* const where = __func__;
     int32_t callingPid = IPCSkeleton::GetCallingPid();
     uint32_t callerToken = IPCSkeleton::GetCallingTokenID();
     PostTask([weakThis = wptr(this), where, label, icon, callingPid, callerToken] {
         auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_MAIN, "session is null");
-            return;
+        if (session == nullptr) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "session is nullptr");
+            return WSError::WS_ERROR_NULLPTR;
         }
-        const bool pidCheck = (callingPid != -1) && (callingPid == sceneSession->GetCallingPid());
+        const bool pidCheck = (callingPid != -1) && (callingPid == session->GetCallingPid());
         if (!pidCheck &&
             !SessionPermission::VerifyPermissionByCallerToken(callerToken,
                 PermissionConstants::PERMISSION_SET_ABILITY_INSTANCE_INFO)) {
             TLOGNE(WmsLogTag::WMS_MAIN,
                 "The caller has not permission granted, callingPid_:%{public}d, callingPid:%{public}d",
-                sceneSession->GetCallingPid(), callingPid);
+                session->GetCallingPid(), callingPid);
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
         if (session->updateSessionLabelAndIconFunc_) {
@@ -6312,5 +6312,6 @@ WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
         }
         return WSError::WS_OK;
     }, __func__);
+    return WSError::WS_OK;
 }
 } // namespace OHOS::Rosen
