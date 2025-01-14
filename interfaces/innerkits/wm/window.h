@@ -2973,7 +2973,31 @@ public:
         return trans;
     }
 
-     /**
+    /**
+     * @brief Show keyboard window
+     *
+     * @param mode keyboard will shown with special mode.
+     * @return WM_OK means window show success, others means failed.
+     */
+    virtual WMError ShowKeyboard(KeyboardViewMode mode)
+    {
+        return WMError::WM_OK;
+    }
+
+    
+
+    /**
+     * @brief change keyboard view mode
+     *
+     * @param mode keyboard will update to the special mode.
+     * @return WM_OK means view mode update success, others means failed.
+     */
+    virtual WMError ChangeKeyboardViewMode(KeyboardViewMode mode)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
      * @brief Register window highlight change listener.
      * 
      * @param listener IWindowHighlightChangeListener.
@@ -3009,6 +3033,7 @@ public:
      * @return True means the window is highlighted, false means the window is not highlighted.
      */
     virtual bool IsWindowHighlighted() { return false; }
+
 };
 }
 }

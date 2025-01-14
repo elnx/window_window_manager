@@ -88,6 +88,8 @@ enum class ListenerFuncType : uint32_t {
     SESSION_LOCK_STATE_CHANGE_CB,
     UPDATE_SESSION_LABEL_AND_ICON_CB,
     HIGHLIGHT_CHANGE_CB,
+    KEYBOARD_STATE_CHANGE_CB,
+    KEYBOARD_VIEW_MODE_CHANGE_CB,
 };
 
 class SceneSession;
@@ -322,6 +324,8 @@ private:
     void ProcessWindowMovingRegister();
     void ProcessUpdateSessionLabelAndIconRegister();
     void ProcessSetHighlightChangeRegister();
+    void ProcessKeyboardStateChangeRegister();
+    void ProcessKeyboardViewModeChangeRegister();
 
     /*
      * PC Window Layout
@@ -381,6 +385,8 @@ private:
     void OnWindowMoving(DisplayId displayId, int32_t pointerX, int32_t pointerY);
     void UpdateSessionLabelAndIcon(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon);
     void NotifyHighlightChange(bool isHighlight);
+    void OnKeyboardStateChange(const SessionState& state, const KeyboardViewMode& mode);
+    void OnKeyboardViewModeChange(const KeyboardViewMode& mode);
 
     /*
      * PC Window Layout

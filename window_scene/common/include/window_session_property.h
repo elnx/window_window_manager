@@ -244,6 +244,9 @@ public:
      * Keyboard
      */
     void SetIsSystemKeyboard(bool isSystemKeyboard);
+    bool IsSystemKeyboard() const;
+    void SetKeyboardViewMode(KeyboardViewMode mode);
+    KeyboardViewMode GetKeyboardViewMode() const;
 
     /*
      * Window focus
@@ -430,6 +433,7 @@ private:
      * Keyboard
      */
     bool isSystemKeyboard_ = false;
+    KeyboardViewMode KeyboardViewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
 
     /*
      * Window Immersive
