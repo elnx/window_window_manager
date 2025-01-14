@@ -281,7 +281,6 @@ HWTEST_F(SceneSessionManagerTest7, FlushUIParams02, Function | SmallTest | Level
     std::unordered_map<int32_t, SessionUIParam> uiParams;
     uiParams.clear();
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
     sceneSession->persistentId_ = 1;
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
