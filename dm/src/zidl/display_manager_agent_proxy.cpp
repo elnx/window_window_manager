@@ -141,6 +141,38 @@ void DisplayManagerAgentProxy::OnScreenDisconnect(ScreenId screenId)
     }
 }
 
+void DisplayManagerAgentProxy::OnScreenConnectForPowerMgr(ScreenId screenId,
+    ScreenConnectEvent event, PowerStateChangeReason reason)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFW("OnScreenConnect: remote is nullptr");
+        return;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_ASYNC);
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
+        WLOGFE("Write screenId failed");
+        return;
+    }
+    if (!data.WriteUint32(static_cast<uint32_t>(event))) {
+        WLOGFE("Write event failed");
+        return;
+    }
+    if (!data.WriteUint32(static_cast<uint32_t>(reason))) {
+        WLOGFE("Write reason failed");
+        return;
+    }
+    if (remote->SendRequest(TRANS_ID_ON_SCREEN_CONNECT_FOR_POWER_MGR, data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+    }
+}
+
 void DisplayManagerAgentProxy::OnScreenChange(const sptr<ScreenInfo>& screenInfo, ScreenChangeEvent event)
 {
     sptr<IRemoteObject> remote = Remote();

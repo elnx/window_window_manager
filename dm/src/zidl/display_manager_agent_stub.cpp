@@ -104,6 +104,9 @@ int32_t DisplayManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& d
             NotifyScreenModeChange(screenInfos);
             break;
         }
+        case TRANS_ID_ON_SCREEN_CONNECT_FOR_POWER_MGR: {
+            return ProcScreenConnectForPowerMgr(data);
+        }
         default: {
             WLOGFW("unknown transaction code %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -300,6 +303,15 @@ int32_t DisplayManagerAgentStub::ProcScreenMagneticStatechanged(MessageParcel& d
 {
     bool isMagneticState = data.ReadBool();
     NotifyScreenMagneticStateChanged(isMagneticState);
+    return 0;
+}
+
+int32_t DisplayManagerAgentStub::ProcScreenConnectForPowerMgr(MessageParcel& data)
+{
+    ScreenId screenId = static_cast<DisplayId>(data.ReadUint64());
+    ScreenConnectEvent event = static_cast<ScreenConnectEvent>(data.ReadUint32());
+    PowerStateChangeReason reason = static_cast<PowerStateChangeReason>(data.ReadUint32());
+    OnScreenConnectForPowerMgr(screenId, event, reason);
     return 0;
 }
 } // namespace OHOS::Rosen

@@ -215,6 +215,14 @@ enum class ScreenChangeEvent : uint32_t {
 };
 
 /**
+ * @brief Enumerates screen connect events.
+ */
+enum class ScreenConnectEvent : uint32_t {
+    CONNECT,
+    DISCONNECT,
+};
+
+/**
  * @brief Enumerates screen group change events.
  */
 enum class ScreenGroupChangeEvent : uint32_t {

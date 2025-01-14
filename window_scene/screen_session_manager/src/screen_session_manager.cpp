@@ -4956,6 +4956,21 @@ void ScreenSessionManager::NotifyScreenConnected(sptr<ScreenInfo> screenInfo)
     taskScheduler_->PostAsyncTask(task, "NotifyScreenConnected");
 }
 
+void ScreenSessionManager::NotifyScreenConnectedForPowerMgr(ScreenId screenId,
+    ScreenConnectEvent event, PowerStateChangeReason reason)
+{
+    if (screenId == SCREEN_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "error, screenId is invalid.");
+        return;
+    }
+    auto task = [=] {
+        TLOGNI(WmsLogTag::DMS, "screenId:%{public}" PRIu64", event:%{public}d, reason:%{public}d",
+            screenId, event, reason);
+        OnScreenConnectForPowerMgr(screenId, event, reason);
+    };
+    taskScheduler_->PostAsyncTask(task, "NotifyScreenConnectedForPowerMgr");
+}
+
 void ScreenSessionManager::NotifyScreenDisconnected(ScreenId screenId)
 {
     auto task = [=] {
@@ -5196,6 +5211,24 @@ void ScreenSessionManager::OnScreenConnect(const sptr<ScreenInfo> screenInfo)
         agent->OnScreenConnect(screenInfo);
     }
     NotifyScreenModeChange();
+}
+
+void ScreenSessionManager::OnScreenConnectForPowerMgr(ScreenId screenId,
+    ScreenConnectEvent event, PowerStateChangeReason reason)
+{
+    if (screenId == SCREEN_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "screenId is invalid");
+        return;
+    }
+    auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::SCREEN_CONNECT_EVENT_LISTENER);
+    if (agents.empty()) {
+        TLOGI(WmsLogTag::DMS, "agents empty");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "start");
+    for (auto& agent : agents) {
+        agent->OnScreenConnectForPowerMgr(screenId, event, reason);
+    }
 }
 
 void ScreenSessionManager::OnScreenDisconnect(ScreenId screenId)

@@ -50,6 +50,7 @@ private:
     int32_t ProcFoldAngleChanged(MessageParcel& data);
     int32_t ProcCaptureStatusChanged(MessageParcel& data);
     int32_t ProcScreenMagneticStatechanged(MessageParcel& data);
+    int32_t ProcScreenConnectForPowerMgr(MessageParcel& data);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_DISPLAY_MANAGER_AGENT_STUB_H

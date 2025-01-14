@@ -186,6 +186,8 @@ public:
 
     void NotifyScreenConnected(sptr<ScreenInfo> screenInfo);
     void NotifyScreenDisconnected(ScreenId screenId);
+    void NotifyScreenConnectedForPowerMgr(ScreenId screenId,
+        ScreenConnectEvent event, PowerStateChangeReason reason);
     void NotifyScreenGroupChanged(const sptr<ScreenInfo>& screenInfo, ScreenGroupChangeEvent event);
     void NotifyScreenGroupChanged(const std::vector<sptr<ScreenInfo>>& screenInfo, ScreenGroupChangeEvent event);
 
@@ -197,6 +199,8 @@ public:
 
     void OnScreenConnect(const sptr<ScreenInfo> screenInfo);
     void OnScreenDisconnect(ScreenId screenId);
+    void OnScreenConnectForPowerMgr(ScreenId screenId,
+        ScreenConnectEvent event, PowerStateChangeReason reason);
     void OnScreenGroupChange(const std::string& trigger,
         const sptr<ScreenInfo>& screenInfo, ScreenGroupChangeEvent groupEvent);
     void OnScreenGroupChange(const std::string& trigger,

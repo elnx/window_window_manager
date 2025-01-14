@@ -31,6 +31,8 @@ public:
     virtual void NotifyDisplayStateChanged(DisplayId id, DisplayState state) override;
     virtual void OnScreenConnect(sptr<ScreenInfo>) override;
     virtual void OnScreenDisconnect(ScreenId) override;
+    virtual void OnScreenConnectForPowerMgr(ScreenId screenId,
+        ScreenConnectEvent event, PowerStateChangeReason reason) override;
     virtual void OnScreenChange(const sptr<ScreenInfo>&, ScreenChangeEvent) override;
     virtual void OnScreenGroupChange(const std::string& trigger,
         const std::vector<sptr<ScreenInfo>>&, ScreenGroupChangeEvent) override;

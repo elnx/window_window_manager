@@ -42,6 +42,12 @@ public:
         virtual void OnDisconnect(ScreenId) = 0;
 
         /**
+         * @brief Notify when a screen is connected for powermgr.
+         */
+        virtual void OnScreenConnectForPowerMgr(ScreenId screenId,
+            ScreenConnectEvent event, PowerStateChangeReason reason) = 0;
+
+        /**
          * @brief Notify when state of the screen is changed.
          */
         virtual void OnChange(ScreenId) = 0;

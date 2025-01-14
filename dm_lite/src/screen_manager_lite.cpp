@@ -38,6 +38,8 @@ public:
     DMError UnregisterScreenListener(sptr<IScreenListener> listener);
     DMError RegisterDisplayManagerAgent();
     DMError UnregisterDisplayManagerAgent();
+    DMError RegisterDisplayManagerConnectAgent();
+    DMError UnregisterDisplayManagerConnectAgent();
     DMError RegisterScreenModeChangeListener(sptr<IScreenModeChangeListener> listener);
     DMError UnregisterScreenModeChangeListener(sptr<IScreenModeChangeListener> listener);
     DMError RegisterScreenModeChangeManagerAgent();
@@ -94,6 +96,22 @@ public:
         std::lock_guard<std::mutex> lock(pImpl_->mutex_);
         for (auto listener : pImpl_->screenListeners_) {
             listener->OnDisconnect(screenId);
+        }
+    };
+
+    void OnScreenConnectForPowerMgr(ScreenId screenId, ScreenConnectEvent event, PowerStateChangeReason reason)
+    {
+        if (screenId == SCREEN_ID_INVALID) {
+            WLOGFE("OnScreenConnect, screenId is invalid.");
+            return;
+        }
+        if (pImpl_ == nullptr) {
+            WLOGFE("OnScreenConnect, impl is nullptr.");
+            return;
+        }
+        std::lock_guard<std::mutex> lock(pImpl_->mutex_);
+        for (auto listener : pImpl_->screenListeners_) {
+            listener->OnScreenConnectForPowerMgr(screenId, event, reason);
         }
     };
 
@@ -178,6 +196,35 @@ DMError ScreenManagerLite::Impl::UnregisterDisplayManagerAgent()
         screenManagerListener_ = nullptr;
         if (unRegSucc != DMError::DM_OK) {
             WLOGFW("UnregisterDisplayManagerAgent failed!");
+        }
+    }
+    return unRegSucc;
+}
+
+DMError ScreenManagerLite::Impl::RegisterDisplayManagerConnectAgent()
+{
+    DMError regSucc = DMError::DM_OK;
+    if (screenManagerListener_ == nullptr) {
+        screenManagerListener_ = new ScreenManagerListener(this);
+        regSucc = SingletonContainer::Get<ScreenManagerAdapterLite>().RegisterDisplayManagerAgent(
+            screenManagerListener_, DisplayManagerAgentType::SCREEN_CONNECT_EVENT_LISTENER);
+        if (regSucc != DMError::DM_OK) {
+            screenManagerListener_ = nullptr;
+            WLOGFW("RegisterDisplayManagerConnectAgent failed !");
+        }
+    }
+    return regSucc;
+}
+
+DMError ScreenManagerLite::Impl::UnregisterDisplayManagerConnectAgent()
+{
+    DMError unRegSucc = DMError::DM_OK;
+    if (screenManagerListener_ != nullptr) {
+        unRegSucc = SingletonContainer::Get<ScreenManagerAdapterLite>().UnregisterDisplayManagerAgent(
+            screenManagerListener_, DisplayManagerAgentType::SCREEN_CONNECT_EVENT_LISTENER);
+        screenManagerListener_ = nullptr;
+        if (unRegSucc != DMError::DM_OK) {
+            WLOGFW("UnregisterDisplayManagerConnectAgent failed!");
         }
     }
     return unRegSucc;

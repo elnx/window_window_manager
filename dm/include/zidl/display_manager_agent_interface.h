@@ -41,6 +41,7 @@ enum class DisplayManagerAgentType : uint32_t {
     PRIVATE_WINDOW_LIST_LISTENER,
     SCREEN_MAGNETIC_STATE_CHANGED_LISTENER,
     SCREEN_MODE_CHANGE_EVENT_LISTENER,
+    SCREEN_CONNECT_EVENT_LISTENER,
     // add listener before
     DISPLAY_MANAGER_MAX_AGENT_TYPE,
 };
@@ -70,11 +71,14 @@ public:
         TRANS_ID_ON_PRIVATE_WINDOW_LIST,
         TRANS_ID_ON_SCREEN_MAGNETIC_STATE_CHANGED,
         TRANS_ID_ON_SCREEN_MODE_CHANGED,
+        TRANS_ID_ON_SCREEN_CONNECT_FOR_POWER_MGR,
     };
     virtual void NotifyDisplayPowerEvent(DisplayPowerEvent event, EventStatus status) = 0;
     virtual void NotifyDisplayStateChanged(DisplayId id, DisplayState state) = 0;
     virtual void OnScreenConnect(sptr<ScreenInfo>) = 0;
     virtual void OnScreenDisconnect(ScreenId) = 0;
+    virtual void OnScreenConnectForPowerMgr(ScreenId screenId,
+        ScreenConnectEvent event, PowerStateChangeReason reason) = 0;
     virtual void OnScreenChange(const sptr<ScreenInfo>&, ScreenChangeEvent) = 0;
     virtual void OnScreenGroupChange(const std::string& trigger,
         const std::vector<sptr<ScreenInfo>>&, ScreenGroupChangeEvent) = 0;
