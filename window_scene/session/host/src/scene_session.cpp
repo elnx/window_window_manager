@@ -6285,6 +6285,10 @@ WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
     const std::shared_ptr<Media::PixelMap>& icon)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "in");
+    if (!systemConfig_.IsPcWindow()) {
+        TLOGE(WmsLogTag::WMS_MAIN, "device not support");
+        return WSError::WS_ERROR_DEVICE_NOT_SUPPORT;
+    }
     if (label.empty() || label.length() > MAX_LABEL_SIZE) {
         TLOGE(WmsLogTag::WMS_MAIN, "invalid label");
         return WSError::WS_ERROR_SET_SESSION_LABEL_FAILED;
