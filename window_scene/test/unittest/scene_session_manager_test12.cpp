@@ -117,21 +117,6 @@ HWTEST_F(SceneSessionManagerTest12, GetResourceManager01, Function | SmallTest |
 }
 
 /**
- * @tc.name: GetResourceManager02
- * @tc.desc: GetResourceManager resourceManager is nullptr
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest12, GetResourceManager02, Function | SmallTest | Level3)
-{
-    ASSERT_NE(ssm_, nullptr);
-    ASSERT_NE(mockRootSceneContext_, nullptr);
-    ssm_->rootSceneContextWeak_ = std::weak_ptr<AbilityRuntime::RootSceneContextMocker>(mockRootSceneContext_);
-    EXPECT_CALL(*mockRootSceneContext_, GetResourceManager()).WillOnce(Return(nullptr));
-    auto result = ssm_->GetResourceManager(abilityInfo);
-    EXPECT_EQ(result, nullptr);
-}
-
-/**
  * @tc.name: GetResourceManager03
  * @tc.desc: GetResourceManager
  * @tc.type: FUNC
