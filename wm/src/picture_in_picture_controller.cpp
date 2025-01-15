@@ -786,7 +786,7 @@ void PictureInPictureController::NotifyStateChangeInner(napi_env env, PiPState s
     if (innerCallbackRef == nullptr) {
         return;
     }
-    napi_value value[] = { AbilityRuntime::CreateJsValue(env, static_cast<uint32_t>(state))};
+    napi_value value[] = {AbilityRuntime::CreateJsValue(env, static_cast<uint32_t>(state))};
     CallJsFunction(env, innerCallbackRef->GetNapiValue(), value, 1);
 }
 
