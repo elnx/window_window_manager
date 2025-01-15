@@ -499,6 +499,17 @@ enum class GestureBackType : uint8_t {
 };
 
 /**
+ * @brief WindowInfo filter Option
+ */
+enum class WindowInfoFilterOption : uint8_t {
+    ALL = 0,
+    EXCLUDE_SYSTEM = 1, // 确定是否反义
+    VISIBLE = 1 << 1,
+    FOREGROUND = 1 << 2,
+    INTERACTIVE = 1 << 3,
+};
+
+/**
  * @struct PointInfo.
  *
  * @brief point Info.
