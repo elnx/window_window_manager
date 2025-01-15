@@ -6289,7 +6289,7 @@ WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
     const bool pidCheck = (callingPid != -1) && (callingPid == GetCallingPid());
     if (!pidCheck ||
         !SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_SET_ABILITY_INSTANCE_INFO)) {
-        TLOGNE(WmsLogTag::WMS_MAIN,
+        TLOGE(WmsLogTag::WMS_MAIN,
             "The caller has not permission granted or not the same processs, "
             "callingPid_: %{public}d, callingPid: %{public}d, bundleName: %{public}s",
             GetCallingPid(), callingPid, GetSessionInfo().bundleName_.c_str());
