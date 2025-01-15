@@ -15,12 +15,12 @@
 
 #ifndef OHOS_PIP_OPTION_H
 #define OHOS_PIP_OPTION_H
+#include "js_runtime_utils.h"
 #include <refbase.h>
 #include <string>
 #include "xcomponent_controller.h"
 #include "napi/native_api.h"
 #include "wm_common.h"
-#include "js_runtime_utils.h"
 
 namespace OHOS {
 namespace Rosen {
