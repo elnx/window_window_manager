@@ -1750,7 +1750,7 @@ HWTEST_F(SceneSessionTest5, ActivateDragBySystem, Function | SmallTest | Level2)
  * enableDrag: false, dragActivated: true => false
  * enableDrag: true, dragActivated: false => false
  * enableDrag: false, dragActivated: false => false
- * 
+ *
  * @tc.name: CheckDragActivatedSettings
  * @tc.desc: CheckDragActivatedSettings
  * @tc.type: FUNC

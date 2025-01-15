@@ -4731,7 +4731,7 @@ WSError WindowSessionImpl::SetDragActivated(bool dragActivated)
 bool WindowSessionImpl::IsWindowDraggable()
 {
     bool isDragEnabled = GetProperty()->GetDragEnabled();
-    TLOGD(WmsLogTag::WMS_LAYOUT, "dragEnabled: %{public}d, dragActivate: %{public}d",
+    TLOGD(WmsLogTag::WMS_LAYOUT, "The window dragEnabled: %{public}d, dragActivate: %{public}d",
         isDragEnabled, dragActivated_);
     return isDragEnabled && dragActivated_;
 }

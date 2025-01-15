@@ -904,7 +904,7 @@ HWTEST_F(SceneSessionDirtyManagerTest, DumpRect, Function | SmallTest | Level2)
 /**
  * To test UpdatePointerAreas with different drag activated settings
  * To expect pointerChangeAreas changes when dragActivated and dragEnable both are true
- * 
+ *
  * @tc.name: CheckDragActivatedInUpdatePointerAreas
  * @tc.desc: CheckDragActivatedInUpdatePointerAreas
  * @tc.type: FUNC
