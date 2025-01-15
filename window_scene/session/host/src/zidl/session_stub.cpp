@@ -1402,7 +1402,7 @@ int SessionStub::HandleSetSessionLabelAndIcon(MessageParcel& data, MessageParcel
     }
     std::shared_ptr<Media::PixelMap> icon(data.ReadParcelable<Media::PixelMap>());
     if (icon == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN, "read is nullptr");
+        TLOGE(WmsLogTag::WMS_MAIN, "read icon failed");
         return ERR_INVALID_DATA;
     }
     WSError errCode = SetSessionLabelAndIcon(label, icon);

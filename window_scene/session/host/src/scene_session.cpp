@@ -6281,26 +6281,18 @@ void SceneSession::UpdateAllModalUIExtensions(const WSRect& globalRect)
     }, __func__);
 }
 
-bool SceneSession::IsSameProcess()
-{
-    int32_t callingPid = IPCSkeleton::GetCallingPid();
-    if (callingPid != -1 && callingPid == GetCallingPid()) {
-        return true;
-    }
-    TLOGW(WmsLogTag::WMS_MAIN,
-        "failed, callingPid_: %{public}d, callingPid: %{public}d, bundleName: %{public}s",
-        GetCallingPid(), callingPid, GetSessionInfo().bundleName_.c_str());
-    return false;
-}
-
 WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
     const std::shared_ptr<Media::PixelMap>& icon)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "in");
-    if (!IsSameProcess() ||
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    const bool pidCheck = (callingPid != -1) && (callingPid == GetCallingPid());
+    if (!pidCheck ||
         !SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_SET_ABILITY_INSTANCE_INFO)) {
         TLOGNE(WmsLogTag::WMS_MAIN,
-            "The caller has not permission granted or not the same processs");
+            "The caller has not permission granted or not the same processs, "
+            "callingPid_: %{public}d, callingPid: %{public}d, bundleName: %{public}s",
+            GetCallingPid(), callingPid, GetSessionInfo().bundleName_.c_str());
         return WSError::WS_ERROR_INVALID_PERMISSION;
     }
     if (!systemConfig_.IsPcWindow()) {
@@ -6321,7 +6313,7 @@ WSError SceneSession::SetSessionLabelAndIconInner(const std::string& label,
     PostTask([weakThis = wptr(this), where, label, icon] {
         auto session = weakThis.promote();
         if (session == nullptr) {
-            TLOGNE(WmsLogTag::WMS_MAIN, "session is nullptr");
+            TLOGNE(WmsLogTag::WMS_MAIN, "%{public}s session is nullptr", where);
             return WSError::WS_ERROR_NULLPTR;
         }
         if (session->updateSessionLabelAndIconFunc_) {
