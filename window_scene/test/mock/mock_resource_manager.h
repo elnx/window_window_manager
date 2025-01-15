@@ -30,7 +30,7 @@ public:
 
     MOCK_METHOD2(GetColorById, RState(uint32_t id, uint32_t& outValue));
     MOCK_METHOD3(GetMediaById, RState(uint32_t id, std::string& outValue, uint32_t density));
-    MOCK_METHOD2(AddResource, bool(const char* path, const uint32_t& selectedTypes));
+    MOCK_METHOD2(AddResource, bool(const char* path, const uint32_t& selectedType, bool forceReload = falses));
     MOCK_METHOD1(GetResConfig, void(ResConfig& resconfig));
     MOCK_METHOD2(GetStringById, RState(uint32_t id, std::string& outValue));
     MOCK_METHOD2(GetStringByName, RState(const char* name, std::string& outValue));
