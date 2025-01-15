@@ -188,7 +188,7 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleExtensionHostData(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_CONTAINER_MODAL_EVENT):
             return HandleSendContainerModalEvent(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_DRAG_ACTIVATED):
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_DRAG_ACTIVATED):
             return HandleSetDragActivated(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
