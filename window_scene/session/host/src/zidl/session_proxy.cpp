@@ -2283,7 +2283,7 @@ WSError SessionProxy::SetSessionLabelAndIcon(const std::string& label, const std
 {
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option(MessageOption::TF_ASYNC);
+    MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::WMS_MAIN, "writeInterfaceToken failed");
         return WSError::WS_ERROR_IPC_FAILED;

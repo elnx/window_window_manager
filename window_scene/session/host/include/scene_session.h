@@ -489,7 +489,9 @@ public:
     WSError UpdateRectChangeListenerRegistered(bool isRegister) override;
     WSError SetSessionLabelAndIcon(const std::string& label,
         const std::shared_ptr<Media::PixelMap>& icon) override;
-
+    WSError SetSessionLabelAndIconInner(const std::string& label,
+        const std::shared_ptr<Media::PixelMap>& icon);
+    bool IsSameProcess();
     /*
      * Window Decor
      */

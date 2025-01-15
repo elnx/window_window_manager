@@ -1802,11 +1802,6 @@ void Session::SetUpdateSessionIconListener(const NofitySessionIconUpdatedFunc& f
     updateSessionIconFunc_ = func;
 }
 
-void Session::SetUpdateSessionLabelAndIconListener(const NofitySessionLabelAndIconUpdatedFunc& func)
-{
-    updateSessionLabelAndIconFunc_ = func;
-}
-
 WSError Session::Clear(bool needStartCaller)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "id:%{public}d, needStartCaller:%{public}u", GetPersistentId(), needStartCaller);
@@ -3731,5 +3726,18 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scaleParam,
 bool Session::IsPcWindow() const
 {
     return systemConfig_.IsPcWindow();
+}
+
+void Session::SetUpdateSessionLabelAndIconListener(NofitySessionLabelAndIconUpdatedFunc&& func)
+{
+    const char* const where = __func__;
+    PostTask([weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "%{public}s session is null", where);
+            return;
+        }
+        session->updateSessionLabelAndIconFunc_ = std::move(func);
+    }, __func__);
 }
 } // namespace OHOS::Rosen

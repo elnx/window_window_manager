@@ -68,7 +68,7 @@ constexpr float MINI_FLOAT_SCALE = 0.3f;
 constexpr float MOVE_DRAG_POSITION_Z = 100.5f;
 constexpr DisplayId VIRTUAL_DISPLAY_ID = 999;
 constexpr int32_t SUPER_FOLD_DIVIDE_FACTOR = 2;
-constexpr int32_t MAX_LABEL_SIZE = 128;
+constexpr int32_t MAX_LABEL_SIZE = 1024;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -6281,10 +6281,28 @@ void SceneSession::UpdateAllModalUIExtensions(const WSRect& globalRect)
     }, __func__);
 }
 
+bool SceneSession::IsSameProcess()
+{
+    int32_t callingPid = IPCSkeleton::GetCallingPid();
+    if (callingPid != -1 && callingPid == GetCallingPid()) {
+        return true;
+    }
+    TLOGW(WmsLogTag::WMS_MAIN,
+        "failed, callingPid_: %{public}d, callingPid: %{public}d, bundleName: %{public}s",
+        GetCallingPid(), callingPid, GetSessionInfo().bundleName_.c_str());
+    return false;
+}
+
 WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
     const std::shared_ptr<Media::PixelMap>& icon)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "in");
+    if (!IsSameProcess() ||
+        !SessionPermission::VerifyCallingPermission(PermissionConstants::PERMISSION_SET_ABILITY_INSTANCE_INFO)) {
+        TLOGNE(WmsLogTag::WMS_MAIN,
+            "The caller has not permission granted or not the same processs");
+        return WSError::WS_ERROR_INVALID_PERMISSION;
+    }
     if (!systemConfig_.IsPcWindow()) {
         TLOGE(WmsLogTag::WMS_MAIN, "device not support");
         return WSError::WS_ERROR_DEVICE_NOT_SUPPORT;
@@ -6293,23 +6311,18 @@ WSError SceneSession::SetSessionLabelAndIcon(const std::string& label,
         TLOGE(WmsLogTag::WMS_MAIN, "invalid label");
         return WSError::WS_ERROR_SET_SESSION_LABEL_FAILED;
     }
+    return SetSessionLabelAndIconInner(label, icon);
+}
+
+WSError SceneSession::SetSessionLabelAndIconInner(const std::string& label,
+    const std::shared_ptr<Media::PixelMap>& icon)
+{
     const char* const where = __func__;
-    int32_t callingPid = IPCSkeleton::GetCallingPid();
-    uint32_t callerToken = IPCSkeleton::GetCallingTokenID();
-    PostTask([weakThis = wptr(this), where, label, icon, callingPid, callerToken] {
+    PostTask([weakThis = wptr(this), where, label, icon] {
         auto session = weakThis.promote();
         if (session == nullptr) {
             TLOGNE(WmsLogTag::WMS_MAIN, "session is nullptr");
             return WSError::WS_ERROR_NULLPTR;
-        }
-        const bool pidCheck = (callingPid != -1) && (callingPid == session->GetCallingPid());
-        if (!pidCheck &&
-            !SessionPermission::VerifyPermissionByCallerToken(callerToken,
-                PermissionConstants::PERMISSION_SET_ABILITY_INSTANCE_INFO)) {
-            TLOGNE(WmsLogTag::WMS_MAIN,
-                "The caller has not permission granted, callingPid_:%{public}d, callingPid:%{public}d",
-                session->GetCallingPid(), callingPid);
-            return WSError::WS_ERROR_INVALID_PERMISSION;
         }
         if (session->updateSessionLabelAndIconFunc_) {
             session->updateSessionLabelAndIconFunc_(label, icon);

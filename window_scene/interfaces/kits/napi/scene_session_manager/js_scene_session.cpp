@@ -5841,28 +5841,27 @@ napi_value JsSceneSession::OnSendContainerModalEvent(napi_env env, napi_callback
 void JsSceneSession::ProcessUpdateSessionLabelAndIconRegister()
 {
     TLOGD(WmsLogTag::WMS_MAIN, "in");
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_MAIN, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
     const char* const where = __func__;
-    NofitySessionLabelAndIconUpdatedFunc func = [weakThis = wptr(this), where](const std::string& label,
-        const std::shared_ptr<Media::PixelMap>& icon) {
+    session->SetUpdateSessionLabelAndIconListener([weakThis = wptr(this), where](const std::string& label,
+        const std::shared_ptr<Media::PixelMap>& icon){
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_MAIN, "%{public}s jsSceneSession is null", where);
             return;
         }
         jsSceneSession->UpdateSessionLabelAndIcon(label, icon);
-    };
-    auto session = weakSession_.promote();
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_MAIN,"session is nullptr, id:%{public}d", persistentId_);
-        return;
-    }
-    session->SetUpdateSessionLabelAndIconListener(func);
+    });
     TLOGD(WmsLogTag::WMS_MAIN, "success");
 }
 
 void JsSceneSession::UpdateSessionLabelAndIcon(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon)
 {
-    TLOGI(WmsLogTag::WMS_MAIN, "begin");
+    TLOGI(WmsLogTag::WMS_MAIN, "in");
     const char* const where = __func__;
     auto task = [weakThis = wptr(this), persistentId = persistentId_, label, icon, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
