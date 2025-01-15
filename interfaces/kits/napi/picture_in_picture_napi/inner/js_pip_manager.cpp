@@ -212,10 +212,10 @@ napi_value JsPipManager::OnSetPipNodeType(napi_env env, napi_callback_info info)
     }
     if (typeNode != nullptr && GetType(env, typeNode) != napi_undefined) {
         XComponentControllerErrorCode ret =
-                XComponentController::SetSurfaceCallbackMode(env, typeNode, markPip ?
-                SurfaceCallbackMode::PIP: SurfaceCallbackMode::DEFAULT);
+            XComponentController::SetSurfaceCallbackMode(env, typeNode, markPip ?
+            SurfaceCallbackMode::PIP: SurfaceCallbackMode::DEFAULT);
         TLOGI(WmsLogTag::WMS_PIP, "set surface mode, ret: %{public}u, isPip: %{public}d",
-              static_cast<uint32_t>(ret), static_cast<uint32_t>(markPip));
+            static_cast<uint32_t>(ret), static_cast<uint32_t>(markPip));
     }
     return NapiGetUndefined(env);
 }
