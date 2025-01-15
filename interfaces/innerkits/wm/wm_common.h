@@ -499,17 +499,6 @@ enum class GestureBackType : uint8_t {
 };
 
 /**
- * @brief WindowInfo filter Option
- */
-enum class WindowInfoFilterOption : uint8_t {
-    ALL = 0,
-    EXCLUDE_SYSTEM = 1, // 确定是否反义
-    VISIBLE = 1 << 1,
-    FOREGROUND = 1 << 2,
-    INTERACTIVE = 1 << 3,
-};
-
-/**
  * @struct PointInfo.
  *
  * @brief point Info.
@@ -1252,12 +1241,104 @@ struct TitleButtonRect {
 };
 
 /**
+ * @brief WindowInfo filter Option
+ */
+enum class WindowInfoFilterOption : uint8_t {
+    ALL = 0,
+    EXCLUDE_SYSTEM = 1, // 确定是否反义
+    VISIBLE = 1 << 1,
+    FOREGROUND = 1 << 2,
+    INTERACTIVE = 1 << 3,
+};
+
+/**
+ * @brief WindowInfo Type Option
+ */
+enum class WindowInfoTypeOption : uint8_t {
+    ALL = 0,
+    WINDOW_UI_INFO = 1,
+    WINDOW_DISPLAY_INFO = 1 << 1,
+    WINDOW_LAYOUT_INFO = 1 << 2,
+    WINDOW_METAINFO = 1 << 3,
+};
+
+/**
+ * @enum WindowVisibilityState
+ *
+ * @brief Visibility state of a window
+ */
+enum WindowVisibilityState : uint32_t {
+    WINDOW_VISIBILITY_STATE_NO_OCCLUSION = 0,
+    WINDOW_VISIBILITY_STATE_PARTICALLY_OCCLUSION,
+    WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION,
+    WINDOW_LAYER_STATE_MAX
+};
+
+/**
+ * @struct WindowInfo
+ *
+ * @brief Classified window info
+ */
+struct WindowInfo : public Parcelable {
+
+
+    WindowUIInfo windowUIInfo;
+    WindowDisplayInfo windowDisplayInfo;
+    WindowLayoutInfo windowLayoutInfo;
+    WindowMetaInfo windowMetaInfo;
+};
+
+/**
+ * @struct WindowUIInfo
+ *
+ * @brief Window UI info
+ */
+struct WindowUIInfo : public Parcelable {
+    bool Marshalling(Parcel& parcel) const override
+        { return parcel.WriteUint32(static_cast<uint32_t>(visibilityState)); }
+
+    static WindowUIInfo* Unmarshalling(Parcel& parcel)
+    {
+        WindowUIInfo* windowUIInfo = new WindowUIInfo;
+        if (!parcel.ReadUint32(windowUIInfo->visibilityState)) {
+            delete windowUIInfo;
+            return nullptr;
+        }
+        windowUIInfo->visibilityState = static_cast<WindowVisibilityState>(windowUIInfo->visibilityState);
+        return windowUIInfo;
+    }
+
+    WindowVisibilityState visibilityState = WINDOW_LAYER_STATE_MAX;
+};
+
+/**
+ * @struct WindowDisplayInfo
+ *
+ * @brief Window display info
+ */
+struct WindowDisplayInfo : public Parcelable {
+    bool Marshalling(Parcel& parcel) const override
+        { return parcel.WriteUint64(displayId); }
+
+    static WindowDisplayInfo* Unmarshalling(Parcel& parcel)
+    {
+        WindowUIInfo* WindowDisplayInfo = new WindowDisplayInfo;
+        if (!parcel.ReadUint64(WindowDisplayInfo->displayId)) {
+            delete WindowDisplayInfo;
+            return nullptr;
+        }
+    }
+
+    DisplayId displayId = DISPLAY_ID_INVALID;
+};
+
+/**
  * @struct WindowLayoutInfo
  *
  * @brief Layout info for all windows on the screen.
  */
 struct WindowLayoutInfo : public Parcelable {
-    Rect rect = { 0, 0, 0, 0 };
+    Rect rect = Rect::EMPTY_RECT;
 
     bool Marshalling(Parcel& parcel) const override
     {
@@ -1277,6 +1358,30 @@ struct WindowLayoutInfo : public Parcelable {
         }
         return windowLayoutInfo;
     }
+};
+
+/**
+ * @struct WindowMetaInfo
+ *
+ * @brief Window meta info
+ */
+struct WindowMetaInfo : public Parcelable {
+    bool Marshalling(Parcel& parcel) const override
+        { return parcel.WriteString(windowName) && parcel.WriteString(bundleName) && parcel.WriteString(abilityName); }
+    static WindowMetaInfo* Unmarshalling(Parcel& parcel)
+    {
+        WindowMetaInfo* windowMetaInfo = new WindowMetaInfo;
+        if (!parcel.ReadString(windowMetaInfo->windowName) ||
+            !parcel.ReadString(windowMetaInfo->bundleName) ||
+            !parcel.ReadString(windowMetaInfo->abilityName)) {
+            delete windowMetaInfo;
+            return nullptr;
+        }
+        return windowMetaInfo;
+    }
+    std::string windowName = "";
+    std::string bundleName = "";
+    std::string abilityName = "";
 };
 
 /**

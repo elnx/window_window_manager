@@ -286,10 +286,16 @@ inline const std::map<ApiModalityType, ModalityType> JS_TO_NATIVE_MODALITY_TYPE_
     { ApiModalityType::APPLICATION_MODALITY,    ModalityType::APPLICATION_MODALITY },
 };
 
-    napi_value CreateJsWindowLayoutInfoArrayObject(napi_env env, const std::vector<sptr<WindowLayoutInfo>>& infos);
+    napi_value CreateJsWindowInfoArrayObject(napi_env env, const std::vector<sptr<WindowInfo>>& infos);
+    napi_value CreateJsWindowInfoObject(napi_env env, const sptr<WindowInfo>& info);
+    napi_value CreateJsWindowUIInfoObject(napi_env env, const sptr<WindowUIInfo>& windowUIInfo);
+    napi_value CreateJsWindowDisplayInfoObject(napi_env env, const sptr<WindowDisplayInfo>& windowDisplayInfo);
     napi_value CreateJsWindowLayoutInfoObject(napi_env env, const sptr<WindowLayoutInfo>& info);
-    napi_value CreateJsWindowInfoArrayObject(napi_env env, const std::vector<sptr<WindowVisibilityInfo>>& infos);
-    napi_value CreateJsWindowInfoObject(napi_env env, const sptr<WindowVisibilityInfo>& window);
+    napi_value CreateJsWindowMetaInfoObject(napi_env env, const sptr<WindowMetaInfo>& windowMetaInfo);
+    napi_value CreateJsWindowLayoutInfoArrayObject(napi_env env, const std::vector<sptr<WindowLayoutInfo>>& infos);
+    napi_value CreateJsWindowVisibilityInfoArrayObject(napi_env env,
+        const std::vector<sptr<WindowVisibilityInfo>>& infos);
+    napi_value CreateJsWindowVisibilityInfoObject(napi_env env, const sptr<WindowVisibilityInfo>& window);
     napi_value GetRectAndConvertToJsValue(napi_env env, const Rect& rect);
     napi_value CreateJsWindowPropertiesObject(napi_env env, sptr<Window>& window, const Rect& drawableRect);
     napi_value CreateJsSystemBarPropertiesObject(napi_env env, sptr<Window>& window);
