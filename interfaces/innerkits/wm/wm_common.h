@@ -1360,7 +1360,7 @@ struct WindowMetaInfo : public Parcelable {
     static WindowMetaInfo* Unmarshalling(Parcel& parcel)
     {
         WindowMetaInfo* windowMetaInfo = new WindowMetaInfo;
-        if (!parcel.Readint32(windowMetaInfo->windowId) ||
+        if (!parcel.ReadInt32(windowMetaInfo->windowId) ||
             !parcel.ReadString(windowMetaInfo->windowName) ||
             !parcel.ReadString(windowMetaInfo->bundleName) ||
             !parcel.ReadString(windowMetaInfo->abilityName)) {
@@ -1369,7 +1369,7 @@ struct WindowMetaInfo : public Parcelable {
         }
         return windowMetaInfo;
     }
-    int32_t windowId = INVALID_SESSION_ID;
+    int32_t windowId = 0;
     std::string windowName = "";
     std::string bundleName = "";
     std::string abilityName = "";

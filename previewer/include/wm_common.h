@@ -926,7 +926,7 @@ struct WindowLayoutInfo : public Parcelable {
  */
 struct WindowMetaInfo : public Parcelable {
     bool Marshalling(Parcel& parcel) const override
-        { return parcel.Writeint32(windowId) &&
+        { return parcel.WriteInt32(windowId) &&
                  parcel.WriteString(windowName) &&
                  parcel.WriteString(bundleName) &&
                  parcel.WriteString(abilityName); }
@@ -942,7 +942,7 @@ struct WindowMetaInfo : public Parcelable {
         }
         return windowMetaInfo;
     }
-    int32_t windowId = INVALID_SESSION_ID;
+    int32_t windowId = 0;
     std::string windowName = "";
     std::string bundleName = "";
     std::string abilityName = "";
