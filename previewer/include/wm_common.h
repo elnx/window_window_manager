@@ -885,6 +885,7 @@ struct WindowDisplayInfo : public Parcelable {
             delete windowDisplayInfo;
             return nullptr;
         }
+        return windowDisplayInfo;
     }
 
     DisplayId displayId = DISPLAY_ID_INVALID;
