@@ -10381,10 +10381,31 @@ WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFil
     } // 有必要复制一个sceneSessionMap_吗
     auto task = [this, windowInfoFilterOption, windowInfoTypeOption, displayId, &infos]() {
         for (const auto& [_, sceneSession] : copySceneSessionMap) {
-            
+            if (sceneSession = = nullptr) {
+                continue;
+            }
+
         return WMError::WM_OK;
     };
     return taskScheduler_->PostSyncTask(task, __func__); // 是否需要同步
+}
+
+bool SceneSessionManager::FilterForListWindowInfo(WindowInfoFilterOption windowInfoFilterOption,
+    DisplayId displayId, const sptr<SceneSession>>& sceneSession)
+{
+    if (displayId != INVALID_DISPLAY_ID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
+        return false;
+    }
+    if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && ) {
+        return false;
+    }
+    if (windowInfoFilterOption & WindowInfoFilterOption::VISIBLE) {
+        return false;
+    }
+    if (windowInfoFilterOption & WindowInfoFilterOption::FOREGROUND) {
+        return false;
+    }
+    return true; // 用case吗
 }
 
 WMError SceneSessionManager::GetAllWindowLayoutInfo(DisplayId displayId,

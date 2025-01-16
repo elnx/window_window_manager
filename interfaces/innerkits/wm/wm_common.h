@@ -1248,7 +1248,6 @@ enum class WindowInfoFilterOption : uint8_t {
     EXCLUDE_SYSTEM = 1, // 确定是否反义
     VISIBLE = 1 << 1,
     FOREGROUND = 1 << 2,
-    INTERACTIVE = 1 << 3,
     END,
 };
 
