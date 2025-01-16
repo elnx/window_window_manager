@@ -1259,7 +1259,7 @@ enum class WindowInfoTypeOption : uint8_t {
     WINDOW_UI_INFO = 1,
     WINDOW_DISPLAY_INFO = 1 << 1,
     WINDOW_LAYOUT_INFO = 1 << 2,
-    WINDOW_METAINFO = 1 << 3,
+    WINDOW_META_INFO = 1 << 3,
     END,
 };
 
@@ -1372,7 +1372,8 @@ struct WindowMetaInfo : public Parcelable {
     static WindowMetaInfo* Unmarshalling(Parcel& parcel)
     {
         WindowMetaInfo* windowMetaInfo = new WindowMetaInfo;
-        if (!parcel.ReadString(windowMetaInfo->windowName) ||
+        if (!parcel.Readint32(windowMetaInfo->windowId) ||
+            !parcel.ReadString(windowMetaInfo->windowName) ||
             !parcel.ReadString(windowMetaInfo->bundleName) ||
             !parcel.ReadString(windowMetaInfo->abilityName)) {
             delete windowMetaInfo;
@@ -1380,6 +1381,7 @@ struct WindowMetaInfo : public Parcelable {
         }
         return windowMetaInfo;
     }
+    int32_t windowId = INVALID_SESSION_ID;
     std::string windowName = "";
     std::string bundleName = "";
     std::string abilityName = "";

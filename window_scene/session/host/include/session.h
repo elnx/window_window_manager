@@ -774,6 +774,14 @@ protected:
     std::atomic_bool mainUIStateDirty_ = false;
     static bool isScbCoreEnabled_;
 
+    /**
+     * Window Property
+     */
+    WindowUIInfo GetWindowUIInfoForWindowInfo() const;
+    WindowDisplayInfo GetWindowDisplayInfoForWindowInfo() const;
+    WindowLayoutInfo GetWindowLayoutInfoForWindowInfo() const;
+    WindowMetaInfo GetWindowMetaInfoForWindowInfo() const;
+
 private:
     void HandleDialogForeground();
     void HandleDialogBackground();

@@ -909,7 +909,7 @@ struct WindowDisplayInfo : public Parcelable {
  * @brief Layout info for all windows on the screen.
  */
 struct WindowLayoutInfo : public Parcelable {
-    Rect rect = { 0, 0, 0, 0 };
+    Rect rect = Rect::EMPTY_RECT;
 
     bool Marshalling(Parcel& parcel) const override
     {

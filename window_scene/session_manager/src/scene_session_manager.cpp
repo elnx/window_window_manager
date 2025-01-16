@@ -10387,8 +10387,21 @@ WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFil
             if (!FilterForListWindowInfo(windowInfoFilterOption, displayId, sceneSession)) {
                 continue
             }
-            if (windowInfoTypeOption)
-
+            auto windowInfo = sptr<WindowInfo>::MakeSptr();
+            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_UI_INFO) {
+                windowInfo->windowUIInfo = sceneSession->GetWindowUIInfoForWindowInfo();
+            }
+            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_DISPLAY_INFO) {
+                windowInfo->windowDisplayInfo = sceneSession->GetWindowDisplayInfoForWindowInfo();
+            }
+            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_LAYOUT_INFO) {
+                windowInfo->windowLayoutInfo = sceneSession->GetWindowLayoutInfoForWindowInfo();
+            }
+            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_META_INFO) {   
+                windowInfo->windowMetaInfo = sceneSession->GetWindowMetaInfoForWindowInfo();
+            }
+            infos.emplace_back(windowInfo);
+        }
         return WMError::WM_OK;
     };
     return taskScheduler_->PostSyncTask(task, __func__); // 是否需要同步
@@ -10400,7 +10413,7 @@ bool SceneSessionManager::FilterForListWindowInfo(WindowInfoFilterOption windowI
     if (displayId != INVALID_DISPLAY_ID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
         return false;
     }
-    if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && session->GetSessionInfo().isSystem_) {
+    if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && sceneSession->GetSessionInfo().isSystem_) {
         return false;
     }
     if ((windowInfoFilterOption & WindowInfoFilterOption::VISIBLE) &&
