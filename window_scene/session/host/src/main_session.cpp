@@ -15,12 +15,13 @@
 
 #include "session/host/include/main_session.h"
 
+#include <ipc_skeleton.h>
+
 #include "common/include/fold_screen_state_internel.h"
 #include "session_helper.h"
 #include "window_helper.h"
 #include "session/host/include/scene_persistent_storage.h"
 #include "common/include/session_permission.h"
-#include <ipc_skeleton.h>
 
 namespace OHOS::Rosen {
 namespace {
