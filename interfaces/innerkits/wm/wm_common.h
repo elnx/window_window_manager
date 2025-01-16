@@ -1276,20 +1276,6 @@ enum WindowVisibilityState : uint32_t {
 };
 
 /**
- * @struct WindowInfo
- *
- * @brief Classified window info
- */
-struct WindowInfo : public Parcelable {
-
-
-    WindowUIInfo windowUIInfo;
-    WindowDisplayInfo windowDisplayInfo;
-    WindowLayoutInfo windowLayoutInfo;
-    WindowMetaInfo windowMetaInfo;
-};
-
-/**
  * @struct WindowUIInfo
  *
  * @brief Window UI info
@@ -1385,6 +1371,20 @@ struct WindowMetaInfo : public Parcelable {
     std::string windowName = "";
     std::string bundleName = "";
     std::string abilityName = "";
+};
+
+/**
+ * @struct WindowInfo
+ *
+ * @brief Classified window info
+ */
+struct WindowInfo : public Parcelable {
+
+
+    WindowUIInfo windowUIInfo;
+    WindowDisplayInfo windowDisplayInfo;
+    WindowLayoutInfo windowLayoutInfo;
+    WindowMetaInfo windowMetaInfo;
 };
 
 /**
