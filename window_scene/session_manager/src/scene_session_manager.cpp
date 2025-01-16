@@ -10384,6 +10384,10 @@ WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFil
             if (sceneSession = = nullptr) {
                 continue;
             }
+            if (!FilterForListWindowInfo(windowInfoFilterOption, displayId, sceneSession)) {
+                continue
+            }
+            if (windowInfoTypeOption)
 
         return WMError::WM_OK;
     };
@@ -10396,13 +10400,16 @@ bool SceneSessionManager::FilterForListWindowInfo(WindowInfoFilterOption windowI
     if (displayId != INVALID_DISPLAY_ID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
         return false;
     }
-    if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && ) {
+    if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && session->GetSessionInfo().isSystem_) {
         return false;
     }
-    if (windowInfoFilterOption & WindowInfoFilterOption::VISIBLE) {
+    if ((windowInfoFilterOption & WindowInfoFilterOption::VISIBLE) &&
+        sceneSession->GetVisibilityState() == WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION) {
         return false;
     }
-    if (windowInfoFilterOption & WindowInfoFilterOption::FOREGROUND) {
+    bool isForeground = sceneSession->GetSessionState() == SessionState::STATE_FOREGROUND ||
+                        sceneSession->GetSessionState() == SessionState::STATE_ACTIVE;
+    if ((windowInfoFilterOption & WindowInfoFilterOption::FOREGROUND) && !isForeground) {
         return false;
     }
     return true; // 用case吗
