@@ -632,7 +632,7 @@ WSError SceneSession::SetMoveAvailableArea(DisplayId displayId)
     }
 
     DMError ret = display->GetAvailableArea(availableArea);
-    if (ret != Rosen::DMError::DM_OK) {
+    if (ret != DMError::DM_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to get available area, ret: %{public}d", ret);
         return WSError::WS_ERROR_INVALID_DISPLAY;
     }
@@ -678,7 +678,7 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s event: %{public}d", where, static_cast<int32_t>(event));
         session->UpdateWaterfallMode(event);
         if (event == SessionEvent::EVENT_START_MOVE) {
-            TLOGD(WmsLogTag::WMS_LAYOUT, "OnSessionEvent move");
+            TLOGD(WmsLogTag::WMS_LAYOUT, "OnSessionEvent move windowId: %{public}d", GetWindowId());
             if (!session->IsMovable()) {
                 return WSError::WS_OK;
             }
