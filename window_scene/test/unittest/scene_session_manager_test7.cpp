@@ -267,6 +267,31 @@ HWTEST_F(SceneSessionManagerTest7, FlushUIParams01, Function | SmallTest | Level
 }
 
 /**
+ * @tc.name: FlushUIParams02
+ * @tc.desc: FlushUIParams
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest7, FlushUIParams02, Function | SmallTest | Level3)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SceneSessionManagerTest7";
+    sessionInfo.abilityName_ = "FlushUIParams02";
+    sessionInfo.screenId_ = 1;
+    ScreenId screenId = 2;
+    std::unordered_map<int32_t, SessionUIParam> uiParams;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession->persistentId_ = 1;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
+    ASSERT_NE(ssm_->sceneSessionMap_.find(1), ssm_->sceneSessionMap_.end());
+    SessionUIParam sessionUIParam;
+    uiParams.insert(std::make_pair(1, sessionUIParam));
+    ssm_->FlushUIParams(screenId, std::move(uiParams));
+    screenId = 1;
+    ssm_->FlushUIParams(screenId, std::move(uiParams));
+}
+
+/**
  * @tc.name: RegisterIAbilityManagerCollaborator
  * @tc.desc: RegisterIAbilityManagerCollaborator
  * @tc.type: FUNC
