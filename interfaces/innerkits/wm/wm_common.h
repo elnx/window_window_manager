@@ -1310,9 +1310,9 @@ struct WindowDisplayInfo : public Parcelable {
 
     static WindowDisplayInfo* Unmarshalling(Parcel& parcel)
     {
-        WindowUIInfo* WindowDisplayInfo = new WindowDisplayInfo;
-        if (!parcel.ReadUint64(WindowDisplayInfo->displayId)) {
-            delete WindowDisplayInfo;
+        WindowDisplayInfo* windowDisplayInfo = new WindowDisplayInfo;
+        if (!parcel.ReadUint64(windowDisplayInfo->displayId)) {
+            delete windowDisplayInfo;
             return nullptr;
         }
     }
