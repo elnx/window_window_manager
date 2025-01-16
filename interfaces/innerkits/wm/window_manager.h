@@ -749,7 +749,7 @@ public:
      * @param displayId DisplayId of which display to get window layout infos.
      * @return WM_OK means get success, others means get failed.
      */
-    WMError GetWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) const;
+    WMError GetAllPWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) const;
 
     /**
      * @brief Get visibility window info.
