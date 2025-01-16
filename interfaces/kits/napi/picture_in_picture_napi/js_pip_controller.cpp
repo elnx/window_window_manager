@@ -208,7 +208,7 @@ napi_value JsPipController::OnUpdateContentNode(napi_env env, napi_callback_info
     napi_value argv[NUMBER_FOUR] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != NUMBER_ONE) {
-        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid:%{public}zu", argc);
         return NapiThrowInvalidParam(env, "Invalid args count, 1 arg is needed.");
     }
     napi_value typeNode = argv[0];
