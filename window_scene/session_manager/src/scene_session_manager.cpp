@@ -10371,6 +10371,22 @@ void SceneSessionManager::NotifyUpdateRectAfterLayout()
     taskScheduler_->PostAsyncTask(task, __func__);
 }
 
+WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFilterOption,
+    WindowInfoTypeOption windowInfoTypeOption, DisplayId displayId, std::vector<sptr<WindowInfo>>& infos)
+{
+    std::map<int32_t, sptr<SceneSession>> copySceneSessionMap;
+    {
+        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+        copySceneSessionMap = sceneSessionMap_;
+    } // 有必要复制一个sceneSessionMap_吗
+    auto task = [this, windowInfoFilterOption, windowInfoTypeOption, displayId, &infos]() {
+        for (const auto& [_, sceneSession] : copySceneSessionMap) {
+            
+        return WMError::WM_OK;
+    };
+    return taskScheduler_->PostSyncTask(task, __func__); // 是否需要同步
+}
+
 WMError SceneSessionManager::GetAllWindowLayoutInfo(DisplayId displayId,
     std::vector<sptr<WindowLayoutInfo>>& infos)
 {

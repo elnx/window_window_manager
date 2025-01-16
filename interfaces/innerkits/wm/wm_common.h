@@ -1249,6 +1249,7 @@ enum class WindowInfoFilterOption : uint8_t {
     VISIBLE = 1 << 1,
     FOREGROUND = 1 << 2,
     INTERACTIVE = 1 << 3,
+    END,
 };
 
 /**
@@ -1260,6 +1261,7 @@ enum class WindowInfoTypeOption : uint8_t {
     WINDOW_DISPLAY_INFO = 1 << 1,
     WINDOW_LAYOUT_INFO = 1 << 2,
     WINDOW_METAINFO = 1 << 3,
+    END,
 };
 
 /**

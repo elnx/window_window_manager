@@ -675,6 +675,7 @@ napi_value CreateJsWindowMetaInfoObject(napi_env env, const sptr<WindowMetaInfo>
 {
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, windowMetaInfo->windowId));
     napi_set_named_property(env, objValue, "windowName", CreateJsValue(env, windowMetaInfo->windowName));
     napi_set_named_property(env, objValue, "bundleName", CreateJsValue(env, windowMetaInfo->bundleName));
     napi_set_named_property(env, objValue, "abilityName", CreateJsValue(env, windowMetaInfo->abilityName));
