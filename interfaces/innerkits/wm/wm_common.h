@@ -1287,11 +1287,12 @@ struct WindowUIInfo : public Parcelable {
     static WindowUIInfo* Unmarshalling(Parcel& parcel)
     {
         WindowUIInfo* windowUIInfo = new WindowUIInfo;
-        if (!parcel.ReadUint32(windowUIInfo->visibilityState)) {
+        uint32_t visibilityState = 0;
+        if (!parcel.ReadUint32(visibilityState)) {
             delete windowUIInfo;
             return nullptr;
         }
-        windowUIInfo->visibilityState = static_cast<WindowVisibilityState>(windowUIInfo->visibilityState);
+        windowUIInfo->visibilityState = static_cast<WindowVisibilityState>(visibilityState);
         return windowUIInfo;
     }
 
