@@ -54,6 +54,7 @@
 #include "session/host/include/ability_info_manager.h"
 #include "session/host/include/multi_instance_manager.h"
 #include "session/host/include/pc_fold_screen_controller.h"
+#include "session/host/include/aps_monitor.h"
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
@@ -2911,6 +2912,8 @@ bool SceneSession::MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeR
 void SceneSession::OnThrowSlipAnimationStateChange(bool isAnimating)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT_PC, "status: %{public}d", isAnimating);
+    TLOGI(WmsLogTag::WMS_LAYOUT_PC, "SetApsScene WINDOW_THROW_SLIP %{public}d", isAnimating);
+    ApsMonitor::GetInstance().SetApsScene("WINDOW_THROW_SLIP", isAnimating);
     if (onThrowSlipAnimationStateChangeFunc_) {
         onThrowSlipAnimationStateChangeFunc_(isAnimating);
     }
