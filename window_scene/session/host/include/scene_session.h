@@ -105,8 +105,6 @@ using NotifyAvoidAreaChangeCallback = std::function<void(const sptr<AvoidArea>& 
 using NotifySetSupportedWindowModesFunc = std::function<void(
     std::vector<AppExecFwk::SupportWindowMode>&& supportedWindowModes)>;
 using GetStatusBarAvoidHeightFunc = std::function<void(WSRect& barArea)>;
-using NofitySessionLabelAndIconUpdatedFunc =
-    std::function<void(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
