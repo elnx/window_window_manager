@@ -69,6 +69,9 @@ public:
     void SetSessionLockState(bool isLockedState);
     bool GetSessionLockState() const;
     WSError SetSessionLabelAndIcon(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon) override;
+    void SetUpdateSessionLabelAndIconListener(NofitySessionLabelAndIconUpdatedFunc&& func) override;
+
+    NofitySessionLabelAndIconUpdatedFunc updateSessionLabelAndIconFunc_;
 
 protected:
     void UpdatePointerArea(const WSRect& rect) override;
