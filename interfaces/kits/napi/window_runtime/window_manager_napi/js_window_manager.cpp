@@ -41,6 +41,10 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindo
 const std::string PIP_WINDOW = "pip_window";
 constexpr size_t INDEX_ZERO = 0;
 constexpr size_t INDEX_ONE = 1;
+constexpr size_t INDEX_TWO = 2;
+constexpr size_t INDEX_THREE = 3;
+constexpr size_t INDEX_FOUR = 4;
+constexpr size_t ARGC_ZERO = 0;
 constexpr size_t ARGC_ONE = 1;
 constexpr size_t ARGC_TWO = 2;
 constexpr size_t ARGC_THREE = 3;
@@ -1217,7 +1221,7 @@ napi_value JsWindowManager::OnListWindowInfo(napi_env env, napi_callback_info in
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     WindowInfoTypeOption windowInfoTypeOption = WindowInfoTypeOption::ALL
-    if (argc > ARGC_ZERO && !ConvertFromJsValue(env, argv[INDEX_ZERO], windowInfoFilterOption)) {
+    if (argc > ARGC_ONE && !ConvertFromJsValue(env, argv[INDEX_ONE], windowInfoFilterOption)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to windowInfoFilterOption");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
