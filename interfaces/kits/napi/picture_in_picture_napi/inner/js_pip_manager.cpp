@@ -201,7 +201,7 @@ napi_value JsPipManager::OnSetPipNodeType(napi_env env, napi_callback_info info)
     napi_value argv[NUMBER_FOUR] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != NUMBER_TWO) {
-        TLOGE(WmsLogTag::WMS_PIP, "[NAPI]Argc count is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid:%{public}zu", argc);
         return NapiGetUndefined(env);
     }
     napi_value typeNode = argv[0];
@@ -214,7 +214,7 @@ napi_value JsPipManager::OnSetPipNodeType(napi_env env, napi_callback_info info)
         XComponentControllerErrorCode ret =
             XComponentController::SetSurfaceCallbackMode(env, typeNode, markPip ?
             SurfaceCallbackMode::PIP: SurfaceCallbackMode::DEFAULT);
-        TLOGI(WmsLogTag::WMS_PIP, "set surface mode, ret: %{public}u, isPip: %{public}d",
+        TLOGI(WmsLogTag::WMS_PIP, "set surface mode, ret:%{public}u, isPip:%{public}d",
             static_cast<uint32_t>(ret), static_cast<uint32_t>(markPip));
     }
     return NapiGetUndefined(env);
@@ -272,7 +272,7 @@ napi_value JsPipManager::OnRegisterCallback(napi_env env, napi_callback_info inf
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
         return NapiGetUndefined(env);
     }
-    TLOGI(WmsLogTag::WMS_PIP, "OnRegisterCallback to window: %{public}d", windowId);
+    TLOGI(WmsLogTag::WMS_PIP, "OnRegisterCallback to window:%{public}d", windowId);
     WMError errCode = pipController->RegisterPipContentListenerWithType(cbType, callbackRef);
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to registerCallback");
@@ -295,7 +295,7 @@ napi_value JsPipManager::OnUnregisterCallback(napi_env env, napi_callback_info i
     napi_value argv[NUMBER_FOUR] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != NUMBER_ONE) {
-        TLOGE(WmsLogTag::WMS_PIP, "Params count not match: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_PIP, "Params count not match:%{public}zu", argc);
         return NapiThrowInvalidParam(env);
     }
     std::string cbType;
@@ -318,13 +318,13 @@ napi_value JsPipManager::OnUnregisterCallback(napi_env env, napi_callback_info i
         TLOGE(WmsLogTag::WMS_PIP, "Failed to get pictureInPictureController");
         return NapiGetUndefined(env);
     }
-    TLOGI(WmsLogTag::WMS_PIP, "UnRegisterPipContentListenerWithType to window: %{public}d", windowId);
+    TLOGI(WmsLogTag::WMS_PIP, "UnRegisterPipContentListenerWithType to window:%{public}d", windowId);
     WMError errCode = pipController->UnRegisterPipContentListenerWithType(cbType);
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "Failed to set UnRegisterPipContentListenerWithType");
         return NapiGetUndefined(env);
     }
-    TLOGI(WmsLogTag::WMS_PIP, "unregister type %{public}s success!", cbType.c_str());
+    TLOGI(WmsLogTag::WMS_PIP, "unregister type:%{public}s success!", cbType.c_str());
     return NapiGetUndefined(env);
 }
 
