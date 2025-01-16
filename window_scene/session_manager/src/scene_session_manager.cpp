@@ -10374,18 +10374,18 @@ void SceneSessionManager::NotifyUpdateRectAfterLayout()
 WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFilterOption,
     WindowInfoTypeOption windowInfoTypeOption, DisplayId displayId, std::vector<sptr<WindowInfo>>& infos)
 {
-    std::map<int32_t, sptr<SceneSession>> copySceneSessionMap;
+    std::map<int32_t, sptr<SceneSession>> sceneSessionMapCopy;
     {
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
-        copySceneSessionMap = sceneSessionMap_;
+        sceneSessionMapCopy = sceneSessionMap_;
     } // 有必要复制一个sceneSessionMap_吗
-    auto task = [this, windowInfoFilterOption, windowInfoTypeOption, displayId, &infos]() {
-        for (const auto& [_, sceneSession] : copySceneSessionMap) {
-            if (sceneSession = = nullptr) {
+    auto task = [this, windowInfoFilterOption, windowInfoTypeOption, displayId, sceneSessionMapCopy, &infos]() {
+        for (const auto& [_, sceneSession] : sceneSessionMapCopy) {
+            if (sceneSession == nullptr) {
                 continue;
             }
             if (!FilterForListWindowInfo(windowInfoFilterOption, displayId, sceneSession)) {
-                continue
+                continue;
             }
             auto windowInfo = sptr<WindowInfo>::MakeSptr();
             if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_UI_INFO) {
@@ -10408,7 +10408,7 @@ WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFil
 }
 
 bool SceneSessionManager::FilterForListWindowInfo(WindowInfoFilterOption windowInfoFilterOption,
-    DisplayId displayId, const sptr<SceneSession>>& sceneSession)
+    DisplayId displayId, const sptr<SceneSession>& sceneSession)
 {
     if (displayId != INVALID_DISPLAY_ID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
         return false;
