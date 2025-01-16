@@ -678,7 +678,6 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s event: %{public}d", where, static_cast<int32_t>(event));
         session->UpdateWaterfallMode(event);
         if (event == SessionEvent::EVENT_START_MOVE) {
-            TLOGD(WmsLogTag::WMS_LAYOUT, "OnSessionEvent move windowId: %{public}d", GetWindowId());
             if (!session->IsMovable()) {
                 return WSError::WS_OK;
             }
