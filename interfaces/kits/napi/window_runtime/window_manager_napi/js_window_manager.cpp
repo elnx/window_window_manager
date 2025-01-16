@@ -1220,7 +1220,7 @@ napi_value JsWindowManager::OnListWindowInfo(napi_env env, napi_callback_info in
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to windowInfoFilterOption");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
-    WindowInfoTypeOption windowInfoTypeOption = WindowInfoTypeOption::ALL
+    WindowInfoTypeOption windowInfoTypeOption = WindowInfoTypeOption::ALL;
     if (argc > ARGC_ONE && !ConvertFromJsValue(env, argv[INDEX_ONE], windowInfoFilterOption)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to windowInfoFilterOption");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
