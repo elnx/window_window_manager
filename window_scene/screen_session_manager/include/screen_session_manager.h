@@ -310,6 +310,7 @@ public:
     bool GetSnapshotArea(Media::Rect &rect, DmErrorCode* errorCode, ScreenId &screenId);
     int32_t GetCameraStatus();
     int32_t GetCameraPosition();
+    int32_t GetCurrentInUseScreenNumber();
 
     VirtualScreenFlag GetVirtualScreenFlag(ScreenId screenId) override;
     DMError SetVirtualScreenFlag(ScreenId screenId, VirtualScreenFlag screenFlag) override;
@@ -600,6 +601,8 @@ private:
     DisplayState lastDisplayState_ { DisplayState::UNKNOWN };
     void SetMultiScreenOuterMode(sptr<ScreenSession>& innerSession, sptr<ScreenSession>& outerSession);
     void RecoveryMultiScreenNormalMode(sptr<ScreenSession>& innerSession, sptr<ScreenSession>& outerSession);
+    void ReportHandleScreenEvent(ScreenEvent screenEvent, ScreenCombination screenCombination);
+    int32_t connectNumber_ = 0;
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {
