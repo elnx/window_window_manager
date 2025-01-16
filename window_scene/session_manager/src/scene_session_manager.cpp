@@ -10410,7 +10410,7 @@ WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFil
 bool SceneSessionManager::FilterForListWindowInfo(WindowInfoFilterOption windowInfoFilterOption,
     DisplayId displayId, const sptr<SceneSession>& sceneSession)
 {
-    if (displayId != INVALID_DISPLAY_ID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
+    if (displayId != DISPLAY_ID_INVALID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
         return false;
     }
     if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && sceneSession->GetSessionInfo().isSystem_) {
