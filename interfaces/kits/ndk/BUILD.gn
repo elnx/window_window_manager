@@ -16,21 +16,23 @@ import("//build/ohos/ndk/ndk.gni")
 import("../../../windowmanager_aafwk.gni")
 
 ohos_ndk_headers("window_manager_header") {
-  dest_dir = "$ndk_headers_out_dir/window_manager"
-  sources = [
-    "oh_window_comm.h",
-    "oh_window_event_filter.h",
-  ]
+    dest_dir = "$ndk_headers_out_dir/window_manager"
+    sources = [
+        "oh_window_comm.h",
+        "oh_window_event_filter.h",
+        "oh_window.h",
+    ]
 }
 
 ohos_ndk_library("native_window_manager") {
-  output_name = "native_window_manager"
-  output_extension = "so"
-  ndk_description_file = "./libwm.ndk.json"
-  system_capability = "SystemCapability.Window.SessionManager"
-  system_capability_headers = [
-    "oh_window_comm.h",
-    "oh_window_event_filter.h",
-  ]
-  min_compact_version = "12"
+    output_name = "native_window_manager"
+    output_extension = "so"
+    ndk_description_file = "./libwm.ndk.json"
+    system_capability = "SystemCapability.Window.SessionManager"
+    system_capability_headers = [
+        "oh_window_comm.h",
+        "oh_window_event_filter.h",
+        "oh_window.h",
+    ]
+    min_compact_version = "12"
 }
