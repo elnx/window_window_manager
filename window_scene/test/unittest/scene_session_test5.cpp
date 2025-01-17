@@ -1725,6 +1725,18 @@ HWTEST_F(SceneSessionTest5, ActivateKeyboardAvoidArea01, Function | SmallTest | 
     sceneSession->ActivateKeyboardAvoidArea(true, false);
     ASSERT_EQ(true, sceneSession->IsKeyboardAvoidAreaActive());
 }
+
+/**
+ * @tc.name: GetResourceManager01
+ * @tc.desc: GetResourceManager context is nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetResourceManager01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto result = ssm_->GetResourceManager(abilityInfo);
+    EXPECT_EQ(result, nullptr);
+}
 }
 }
 }

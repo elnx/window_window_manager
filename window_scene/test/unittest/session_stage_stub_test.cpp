@@ -890,6 +890,18 @@ HWTEST_F(SessionStageStubTest, HandleSendContainerModalEvent, Function | SmallTe
     data.WriteString("value2");
     ASSERT_EQ(0, sessionStageStub_->HandleSendContainerModalEvent(data, reply));
 }
+
+/**
+ * @tc.name: GetResourceManager01
+ * @tc.desc: GetResourceManager context is nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetResourceManager01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto result = ssm_->GetResourceManager(abilityInfo);
+    EXPECT_EQ(result, nullptr);
+}
 }
 }
 }

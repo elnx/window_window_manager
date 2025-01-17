@@ -2389,6 +2389,18 @@ HWTEST_F(WindowSessionImplTest4, GetLayoutTransform, Function | SmallTest | Leve
     ASSERT_EQ(transform.scaleY_, layoutTransform.scaleY_);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
 }
+
+/**
+ * @tc.name: GetResourceManager01
+ * @tc.desc: GetResourceManager context is nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetResourceManager01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto result = ssm_->GetResourceManager(abilityInfo);
+    EXPECT_EQ(result, nullptr);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

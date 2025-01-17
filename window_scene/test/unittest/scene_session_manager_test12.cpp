@@ -1403,6 +1403,18 @@ HWTEST_F(SceneSessionManagerTest12, HasFloatingWindowForeground06, Function | Sm
     EXPECT_EQ(result, WMError::WM_OK);
     EXPECT_EQ(hasFloatWindowForeground, false);
 }
+
+/**
+ * @tc.name: GetResourceManager01
+ * @tc.desc: GetResourceManager context is nullptr
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetResourceManager01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto result = ssm_->GetResourceManager(abilityInfo);
+    EXPECT_EQ(result, nullptr);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
