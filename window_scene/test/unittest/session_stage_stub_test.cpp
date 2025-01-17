@@ -892,15 +892,18 @@ HWTEST_F(SessionStageStubTest, HandleSendContainerModalEvent, Function | SmallTe
 }
 
 /**
- * @tc.name: GetResourceManager01
- * @tc.desc: GetResourceManager context is nullptr
+ * @tc.name: HandleNotifyHighlightChange
+ * @tc.desc: test function : HandleNotifyHighlightChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest12, GetResourceManager01, Function | SmallTest | Level3)
+HWTEST_F(SessionStageStubTest, HandleNotifyHighlightChange, Function | SmallTest | Level1)
 {
-    ASSERT_NE(ssm_, nullptr);
-    auto result = ssm_->GetResourceManager(abilityInfo);
-    EXPECT_EQ(result, nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+ 
+    data.WriteBool(false);
+    ASSERT_TRUE((sessionStageStub_ != nullptr));
+    ASSERT_EQ(0, sessionStageStub_->HandleNotifyHighlightChange(data, reply));
 }
 }
 }
