@@ -9432,6 +9432,7 @@ void ScreenConnectionChangeListener::OnScreenDisconnected(const sptr<ScreenSessi
     }
 }
 
+
 void DisplayChangeListener::OnScreenshot(DisplayId displayId)
 {
     SceneSessionManager::GetInstance().OnScreenshot(displayId);
