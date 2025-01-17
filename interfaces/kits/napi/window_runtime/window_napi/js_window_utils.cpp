@@ -635,31 +635,51 @@ napi_value CreateJsWindowInfoObject(napi_env env, const sptr<WindowInfo>& window
 {
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
-    napi_set_named_property(env, objValue, "windowUIInfo", CreateJsWindowUIInfoObject(env, windowInfo->windowUIInfo));
+    napi_set_named_property(env, objValue, "windowUIInfo",
+                            GetWindowUIInfoAndConvertToJsValue(env, windowInfo->windowUIInfo));
     napi_set_named_property(env, objValue, "windowDisplayInfo",
-                            CreateJsWindowDisplayInfoObject(env, windowInfo->windowDisplayInfo));
+                            GetWindowDisplayInfoAndConvertToJsValue(env, windowInfo->windowDisplayInfo));
     napi_set_named_property(env, objValue, "windowLayoutInfo",
-                            CreateJsWindowLayoutInfoObject(env, windowInfo->windowLayoutInfo));
+                            GetWindowLayoutInfoAndConvertToJsValue(env, windowInfo->windowLayoutInfo));
     napi_set_named_property(env, objValue, "windowMetaInfo",
-                            CreateJsWindowMetaInfoObject(env, windowInfo->windowMetaInfo));
+                            GetWindowMetaInfoAndConvertToJsValue(env, windowInfo->windowMetaInfo));
     return objValue;
 }
 
-napi_value CreateJsWindowUIInfoObject(napi_env env, const sptr<WindowUIInfo>& windowUIInfo)
+napi_value GetWindowUIInfoAndConvertToJsValue(napi_env env, const WindowUIInfo& windowUIInfo)
 {
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
     napi_set_named_property(env, objValue, "visibilityState",
-                            CreateJsValue(env, static_cast<uint32_t>(windowUIInfo->visibilityState)));
+                            CreateJsValue(env, static_cast<uint32_t>(windowUIInfo.visibilityState)));
     return objValue;
 }
 
-napi_value CreateJsWindowDisplayInfoObject(napi_env env, const sptr<WindowDisplayInfo>& windowDisplayInfo)
+napi_value GetWindowDisplayInfoAndConvertToJsValue(napi_env env, const WindowDisplayInfo& windowDisplayInfo)
 {
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
     napi_set_named_property(env, objValue, "displayId",
-                            CreateJsValue(env, static_cast<int64_t>(windowDisplayInfo->displayId)));
+                            CreateJsValue(env, static_cast<int64_t>(windowDisplayInfo.displayId)));
+    return objValue;
+}
+
+napi_value GetWindowLayoutInfoAndConvertToJsValue(napi_env env, const WindowLayoutInfo& windowLayoutInfo)
+{
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "rect", GetRectAndConvertToJsValue(env, windowLayoutInfo.rect));
+    return objValue;
+}
+
+napi_value GetWindowMetaInfoAndConvertToJsValue(napi_env env, const WindowMetaInfo& windowMetaInfo)
+{
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, windowMetaInfo.windowId));
+    napi_set_named_property(env, objValue, "windowName", CreateJsValue(env, windowMetaInfo.windowName));
+    napi_set_named_property(env, objValue, "bundleName", CreateJsValue(env, windowMetaInfo.bundleName));
+    napi_set_named_property(env, objValue, "abilityName", CreateJsValue(env, windowMetaInfo.abilityName));
     return objValue;
 }
 
@@ -668,17 +688,6 @@ napi_value CreateJsWindowLayoutInfoObject(napi_env env, const sptr<WindowLayoutI
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
     napi_set_named_property(env, objValue, "rect", GetRectAndConvertToJsValue(env, windowLayoutInfo->rect));
-    return objValue;
-}
-
-napi_value CreateJsWindowMetaInfoObject(napi_env env, const sptr<WindowMetaInfo>& windowMetaInfo)
-{
-    napi_value objValue = nullptr;
-    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
-    napi_set_named_property(env, objValue, "windowId", CreateJsValue(env, windowMetaInfo->windowId));
-    napi_set_named_property(env, objValue, "windowName", CreateJsValue(env, windowMetaInfo->windowName));
-    napi_set_named_property(env, objValue, "bundleName", CreateJsValue(env, windowMetaInfo->bundleName));
-    napi_set_named_property(env, objValue, "abilityName", CreateJsValue(env, windowMetaInfo->abilityName));
     return objValue;
 }
 

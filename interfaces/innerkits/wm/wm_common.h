@@ -1331,8 +1331,10 @@ struct WindowLayoutInfo : public Parcelable {
 
     bool Marshalling(Parcel& parcel) const override
     {
-        return parcel.WriteInt32(rect.posX_) && parcel.WriteInt32(rect.posY_) &&
-               parcel.WriteUint32(rect.width_) && parcel.WriteUint32(rect.height_);
+        return parcel.WriteInt32(rect.posX_) &&
+               parcel.WriteInt32(rect.posY_) &&
+               parcel.WriteUint32(rect.width_) &&
+               parcel.WriteUint32(rect.height_);
     }
   
     static WindowLayoutInfo* Unmarshalling(Parcel& parcel)
@@ -1356,7 +1358,10 @@ struct WindowLayoutInfo : public Parcelable {
  */
 struct WindowMetaInfo : public Parcelable {
     bool Marshalling(Parcel& parcel) const override
-        { return parcel.WriteString(windowName) && parcel.WriteString(bundleName) && parcel.WriteString(abilityName); }
+        { return parcel.WriteInt32(windowId) &&
+                 parcel.WriteString(windowName) &&
+                 parcel.WriteString(bundleName) &&
+                 parcel.WriteString(abilityName); }
     static WindowMetaInfo* Unmarshalling(Parcel& parcel)
     {
         WindowMetaInfo* windowMetaInfo = new WindowMetaInfo;
@@ -1381,7 +1386,38 @@ struct WindowMetaInfo : public Parcelable {
  * @brief Classified window info
  */
 struct WindowInfo : public Parcelable {
+    bool Marshalling(Parcel& parcel) const override
+        { return parcel.WriteUint32(static_cast<uint32_t>(windowUIInfo.visibilityState)) &&
+                 parcel.WriteUint64(windowDisplayInfo.displayId) &&
+                 parcel.WriteInt32(windowLayoutInfo.rect.posX_) &&
+                 parcel.WriteInt32(windowLayoutInfo.rect.posY_) &&
+                 parcel.WriteUint32(windowLayoutInfo.rect.width_) &&
+                 parcel.WriteUint32(windowLayoutInfo.rect.height_) &&
+                 parcel.WriteInt32(windowMetaInfo.windowId) &&
+                 parcel.WriteString(windowMetaInfo.windowName) &&
+                 parcel.WriteString(windowMetaInfo.bundleName) &&
+                 parcel.WriteString(windowMetaInfo.abilityName); }
 
+    static WindowInfo* Unmarshalling(Parcel& parcel)
+    {
+        WindowInfo* windowInfo = new WindowInfo;
+        uint32_t visibilityState = 0;
+        if (!parcel.ReadUint32(visibilityState) ||
+            !parcel.ReadUint64(windowInfo->windowDisplayInfo.displayId) ||
+            !parcel.ReadInt32(windowInfo->windowLayoutInfo.rect.posX_) ||
+            !parcel.ReadInt32(windowInfo->windowLayoutInfo.rect.posY_) ||
+            !parcel.ReadUint32(windowInfo->windowLayoutInfo.rect.width_) ||
+            !parcel.ReadUint32(windowInfo->windowLayoutInfo.rect.height_) ||
+            !parcel.ReadInt32(windowInfo->windowMetaInfo.windowId) ||
+            !parcel.ReadString(windowInfo->windowMetaInfo.windowName) ||
+            !parcel.ReadString(windowInfo->windowMetaInfo.bundleName) ||
+            !parcel.ReadString(windowInfo->windowMetaInfo.abilityName)) {
+            delete windowInfo;
+            return nullptr;
+        }
+        windowInfo->windowUIInfo.visibilityState = static_cast<WindowVisibilityState>(visibilityState);
+        return windowInfo;
+    }
 
     WindowUIInfo windowUIInfo;
     WindowDisplayInfo windowDisplayInfo;

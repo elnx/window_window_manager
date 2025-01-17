@@ -990,7 +990,7 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
     return WSError::WS_OK;
 }
 
-DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect)
+DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
 {
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
@@ -3734,45 +3734,46 @@ bool Session::IsPcWindow() const
     return systemConfig_.IsPcWindow();
 }
 
-WindowUIInfo SceneSessionManager::GetWindowUIInfoForWindowInfo() const
+WindowUIInfo Session::GetWindowUIInfoForWindowInfo() const
 {
     WindowUIInfo windowUIInfo;
     windowUIInfo.visibilityState = GetVisibilityState();
-    return windowUIInfo
+    return windowUIInfo;
 }
 
-WindowDisplayInfo SceneSessionManager::GetWindowDisplayInfoForWindowInfo() const
+WindowDisplayInfo Session::GetWindowDisplayInfoForWindowInfo() const
 {
     WindowDisplayInfo windowDisplayInfo;
     if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED) {
-        windowDisplayInfo.displayId = TransformGlobalRectToRelativeRect(GetGlobalRect());
+        WSRect sessionGlobalRect = GetSessionGlobalRect();
+        windowDisplayInfo.displayId = TransformGlobalRectToRelativeRect(sessionGlobalRect);
     } else {
         windowDisplayInfo.displayId = GetSessionProperty()->GetDisplayId() ;
     }
-    return windowDisplayInfo
+    return windowDisplayInfo;
 }
 
-WindowLayoutInfo SceneSessionManager::GetWindowLayoutInfoForWindowInfo() const
+WindowLayoutInfo Session::GetWindowLayoutInfoForWindowInfo() const
 {
     WindowLayoutInfo windowLayoutInfo;
-    if (GetGlobalScaledRect(windowLayoutInfo.rect) != WM_OK) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "GetGlobalScaledRect failed");
-    }
+    WSRect sessionGlobalRect = GetSessionGlobalRect();
+    sessionGlobalRect.width_ *= GetScaleX();
+    sessionGlobalRect.height_ *= GetScaleY();
     if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED) {
-        WSRect transformedRect = GetSessionGlobalRect();
-        TransformGlobalRectToRelativeRect(transformedRect);
-        windowLayoutInfo.rect = { transformedRect.posX_, transformedRect.posY_,
-                                  transformedRect.width_, transformedRect.height_};
+        DisplayId displayId = TransformGlobalRectToRelativeRect(sessionGlobalRect);
     }
-    return windowLayoutInfo
+    windowLayoutInfo.rect = { sessionGlobalRect.posX_, sessionGlobalRect.posY_,
+                              sessionGlobalRect.width_, sessionGlobalRect.height_};
+    return windowLayoutInfo;
 }
 
-WindowMetaInfo SceneSessionManager::GetWindowMetaInfoForWindowInfo() const
+WindowMetaInfo Session::GetWindowMetaInfoForWindowInfo() const
 {
     WindowMetaInfo windowMetaInfo;
     windowMetaInfo.windowId = GetWindowId();
     windowMetaInfo.windowName = GetSessionProperty()->GetWindowName();
     windowMetaInfo.bundleName = GetSessionInfo().bundleName_;
     windowMetaInfo.abilityName = GetSessionInfo().abilityName_;
+    return windowMetaInfo;
 }
 } // namespace OHOS::Rosen

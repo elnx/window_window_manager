@@ -42,8 +42,6 @@ const std::string PIP_WINDOW = "pip_window";
 constexpr size_t INDEX_ZERO = 0;
 constexpr size_t INDEX_ONE = 1;
 constexpr size_t INDEX_TWO = 2;
-constexpr size_t INDEX_THREE = 3;
-constexpr size_t INDEX_FOUR = 4;
 constexpr size_t ARGC_ZERO = 0;
 constexpr size_t ARGC_ONE = 1;
 constexpr size_t ARGC_TWO = 2;
@@ -1215,16 +1213,18 @@ napi_value JsWindowManager::OnListWindowInfo(napi_env env, napi_callback_info in
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Argc is invalid: %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
-    WindowInfoFilterOption windowInfoFilterOption = WindowInfoFilterOption::ALL;
-    if (argc > ARGC_ZERO && !ConvertFromJsValue(env, argv[INDEX_ZERO], windowInfoFilterOption)) {
+    uint32_t windowInfoFilterOptionValue = static_cast<uint32_t>(WindowInfoFilterOption::ALL);
+    if (argc > ARGC_ZERO && !ConvertFromJsValue(env, argv[INDEX_ZERO], windowInfoFilterOptionValue)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to windowInfoFilterOption");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
-    WindowInfoTypeOption windowInfoTypeOption = WindowInfoTypeOption::ALL;
-    if (argc > ARGC_ONE && !ConvertFromJsValue(env, argv[INDEX_ONE], windowInfoFilterOption)) {
+    WindowInfoFilterOption windowInfoFilterOption = static_cast<WindowInfoFilterOption>(windowInfoFilterOptionValue);
+    uint32_t windowInfoTypeOptionValue = static_cast<uint32_t>(WindowInfoTypeOption::ALL);
+    if (argc > ARGC_ONE && !ConvertFromJsValue(env, argv[INDEX_ONE], windowInfoTypeOptionValue)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to windowInfoFilterOption");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
+    WindowInfoTypeOption windowInfoTypeOption = static_cast<WindowInfoTypeOption>(windowInfoTypeOptionValue);
     int64_t displayId = static_cast<int64_t>(DISPLAY_ID_INVALID);
     if (argc > ARGC_TWO) {
         if (!ConvertFromJsValue(env, argv[INDEX_TWO], displayId)) {
@@ -1253,6 +1253,7 @@ napi_value JsWindowManager::OnListWindowInfo(napi_env env, napi_callback_info in
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s failed", where);
         }
     };
+    return result;
 }
 
 napi_value JsWindowManager::OnGetAllWindowLayoutInfo(napi_env env, napi_callback_info info)

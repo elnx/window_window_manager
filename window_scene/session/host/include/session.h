@@ -567,7 +567,7 @@ public:
     std::optional<bool> GetClientDragEnable() const;
     std::shared_ptr<AppExecFwk::EventHandler> GetEventHandler() const;
     WSError UpdateClientDisplayId(DisplayId displayId);
-    DisplayId TransformGlobalRectToRelativeRect(WSRect& rect);
+    DisplayId TransformGlobalRectToRelativeRect(WSRect& rect) const;
     void UpdateClientRectPosYAndDisplayId(WSRect& rect);
 
     /*

@@ -10388,16 +10388,16 @@ WMError SceneSessionManager::ListWindowInfo(WindowInfoFilterOption windowInfoFil
                 continue;
             }
             auto windowInfo = sptr<WindowInfo>::MakeSptr();
-            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_UI_INFO) {
+            if (static_cast<uint8_t>(windowInfoTypeOption) & static_cast<uint8_t>(WindowInfoTypeOption::WINDOW_UI_INFO)) {
                 windowInfo->windowUIInfo = sceneSession->GetWindowUIInfoForWindowInfo();
             }
-            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_DISPLAY_INFO) {
+            if (static_cast<uint8_t>(windowInfoTypeOption) & static_cast<uint8_t>(WindowInfoTypeOption::WINDOW_DISPLAY_INFO)) {
                 windowInfo->windowDisplayInfo = sceneSession->GetWindowDisplayInfoForWindowInfo();
             }
-            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_LAYOUT_INFO) {
+            if (static_cast<uint8_t>(windowInfoTypeOption) & static_cast<uint8_t>(WindowInfoTypeOption::WINDOW_LAYOUT_INFO)) {
                 windowInfo->windowLayoutInfo = sceneSession->GetWindowLayoutInfoForWindowInfo();
             }
-            if (windowInfoTypeOption & WindowInfoTypeOption::WINDOW_META_INFO) {   
+            if (static_cast<uint8_t>(windowInfoTypeOption) & static_cast<uint8_t>(WindowInfoTypeOption::WINDOW_META_INFO)) {   
                 windowInfo->windowMetaInfo = sceneSession->GetWindowMetaInfoForWindowInfo();
             }
             infos.emplace_back(windowInfo);
@@ -10413,16 +10413,16 @@ bool SceneSessionManager::FilterForListWindowInfo(WindowInfoFilterOption windowI
     if (displayId != DISPLAY_ID_INVALID && sceneSession->GetSessionProperty()->GetDisplayId() != displayId) {
         return false;
     }
-    if ((windowInfoFilterOption & WindowInfoFilterOption::EXCLUDE_SYSTEM) && sceneSession->GetSessionInfo().isSystem_) {
+    if ((static_cast<uint8_t>(windowInfoFilterOption) & static_cast<uint8_t>(WindowInfoFilterOption::EXCLUDE_SYSTEM)) && sceneSession->GetSessionInfo().isSystem_) {
         return false;
     }
-    if ((windowInfoFilterOption & WindowInfoFilterOption::VISIBLE) &&
+    if ((static_cast<uint8_t>(windowInfoFilterOption) & static_cast<uint8_t>(WindowInfoFilterOption::VISIBLE)) &&
         sceneSession->GetVisibilityState() == WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION) {
         return false;
     }
     bool isForeground = sceneSession->GetSessionState() == SessionState::STATE_FOREGROUND ||
                         sceneSession->GetSessionState() == SessionState::STATE_ACTIVE;
-    if ((windowInfoFilterOption & WindowInfoFilterOption::FOREGROUND) && !isForeground) {
+    if ((static_cast<uint8_t>(windowInfoFilterOption) & static_cast<uint8_t>(WindowInfoFilterOption::FOREGROUND)) && !isForeground) {
         return false;
     }
     return true; // 用case吗
