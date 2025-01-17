@@ -94,6 +94,7 @@ using RequestVsyncFunc = std::function<void(const std::shared_ptr<VsyncCallback>
 using NotifyWindowMovingFunc = std::function<void(DisplayId displayId, int32_t pointerX, int32_t pointerY)>;
 using NofitySessionLabelAndIconUpdatedFunc =
     std::function<void(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon)>;
+using NotifyHighlightChangeFunc = std::function<void(bool isHighlight)>;
 
 class ILifecycleListener {
 public:
@@ -397,6 +398,9 @@ public:
     void NotifyUIRequestFocus();
     virtual void NotifyUILostFocus();
     WSError NotifyFocusStatus(bool isFocused);
+    virtual WSError UpdateHighlightStatus(bool isHighlight, bool isNotifyHighlightChange = true);
+    WSError NotifyHighlightChange(bool isHighlight);
+    void SetExclusivelyHighlighted(bool isExclusivelyHighlighted);
 
     /*
      * Multi Window
@@ -687,6 +691,7 @@ protected:
     NotifySystemSessionKeyEventFunc systemSessionKeyEventFunc_;
     NotifyContextTransparentFunc contextTransparentFunc_;
     NotifyFrameLayoutFinishFunc frameLayoutFinishFunc_;
+    NotifyHighlightChangeFunc highlightChangeFunc_;
 
     /*
      * Window LifeCycle
@@ -744,6 +749,7 @@ protected:
      */
     bool isFocused_ = false;
     bool blockingFocus_ {false};
+    bool isHighlight_ {false};
 
     uint32_t uiNodeId_ = 0;
     float aspectRatio_ = 0.0f;
