@@ -595,6 +595,14 @@ public:
     sptr<Session> GetMainOrFloatSession() const;
     bool IsPcWindow() const;
 
+    /**
+     * Window Property
+     */
+    WindowUIInfo GetWindowUIInfoForWindowInfo() const;
+    WindowDisplayInfo GetWindowDisplayInfoForWindowInfo() const;
+    WindowLayoutInfo GetWindowLayoutInfoForWindowInfo() const;
+    WindowMetaInfo GetWindowMetaInfoForWindowInfo() const;
+
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
     public:
