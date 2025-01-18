@@ -471,6 +471,22 @@ public:
      * @return True means window delay raise is enabled
      */
     virtual bool IsWindowDelayRaiseEnabled() const { return false; }
+
+    /**
+     * @brief Set whether to enable exclusively highlight.
+     *
+     * @param isExclusivelyHighlighted the value true means to exclusively highlight, and false means the opposite.
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError SetExclusivelyHighlighted(bool isExclusivelyHighlighted) { return WMError::WM_OK; }
+    
+    /**
+     * @brief Get highlight property of window.
+     *
+     * @return True means the window is highlighted, false means the window is not highlighted.
+     */
+    virtual bool IsWindowHighlighted() const { return false; }
+
 };
 }
 }
