@@ -1081,6 +1081,25 @@ HWTEST_F(SceneSessionManagerTest10, MinimizeMainSession, Function | SmallTest | 
     result = ssm_->MinimizeMainSession(sessionInfo.bundleName_, sessionInfo.appIndex_, 1);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, result);
 }
+
+/**
+ * @tc.name: 
+ * @tc.desc: 
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, , Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "MinimizeMainSessionBundle";
+    sessionInfo.abilityName_ = "MinimizeMainSessionAbility";
+    sessionInfo.appIndex_ = 0;
+    sessionInfo.windowType_ = 1;
+    sessionInfo.sessionState_ = SessionState::STATE_ACTIVE;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, result);
+}
 }  // namespace
 }
 }
