@@ -1083,22 +1083,26 @@ HWTEST_F(SceneSessionManagerTest10, MinimizeMainSession, Function | SmallTest | 
 }
 
 /**
- * @tc.name: 
- * @tc.desc: 
+ * @tc.name: GetKeyboardSession
+ * @tc.desc: GetKeyboardSession
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest10, , Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest11, GetKeyboardSession, Function | SmallTest | Level1)
 {
     ASSERT_NE(ssm_, nullptr);
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "MinimizeMainSessionBundle";
-    sessionInfo.abilityName_ = "MinimizeMainSessionAbility";
-    sessionInfo.appIndex_ = 0;
-    sessionInfo.windowType_ = 1;
-    sessionInfo.sessionState_ = SessionState::STATE_ACTIVE;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    constexpr DisplayId displayId = DISPLAY_ID_INVALID;
+    bool isSystemKeyboard = true;
+    ASSERT_EQ(nullptr, ssm->GetKeyboardSession(displayId, isSystemKeyboard));
 
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, result);
+    SessionInfo info;
+    info.bundleName_ = BUNDLE_NAME;
+    info.appInstanceKey_ = instanceKey;
+    info.isNewAppInstance_ = true;
+    sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCb);
+
+    ssm_->sceneSessionMap_.insert({ 1, sceneSession });
+    ASSERT_EQ(nullptr, ssm->GetKeyboardSession(displayId, isSystemKeyboard));
 }
 }  // namespace
 }
