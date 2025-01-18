@@ -115,6 +115,9 @@ constexpr uint32_t NUMBER_OF_PHYSICAL_SCREEN = 2;
 constexpr bool ADD_VOTE = true;
 constexpr bool REMOVE_VOTE = false;
 constexpr uint32_t OLED_60_HZ = 60;
+constexpr uint32_t EXTEND_WIDTH = 3120;
+constexpr uint32_t FOUR_K_HEIGHT = 2160;
+constexpr uint32_t FOUR_K_WIDTH = 3840;
 
 const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotate_policy", 0);
 constexpr int32_t FOLDABLE_DEVICE { 2 };
@@ -988,6 +991,7 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
     }
     if (clientProxy_ && g_isPcDevice) {
         RecoverMultiScreenInfoFromData(screenSession);
+        SetExtendedScreenFallbackPlan(screenId);
     }
     if (phyMirrorEnable) {
         NotifyScreenConnected(screenSession->ConvertToScreenInfo());
@@ -6803,6 +6807,7 @@ DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
     }
     if (screenMode == MultiScreenMode::SCREEN_MIRROR) {
         MultiScreenModeChange(mainScreenId, secondaryScreenId, "mirror");
+        SetExtendedScreenFallbackPlan(secondaryScreenId);
         sptr<ScreenSession> screenSession = GetScreenSession(secondaryScreenId);
         if (screenSession && screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
             MultiScreenPositionOptions defaultOptions = { GetDefaultScreenId(), 0, 0 };
@@ -6816,6 +6821,7 @@ DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
             lastScreenMirror = true;
         }
         MultiScreenModeChange(mainScreenId, secondaryScreenId, "extend");
+        SetExtendedScreenFallbackPlan(secondaryScreenId);
         if (screenSession && screenSession->GetScreenCombination() == ScreenCombination::SCREEN_EXTEND &&
             lastScreenMirror) {
             NotifyCaptureStatusChanged(false);
@@ -6825,6 +6831,117 @@ DMError ScreenSessionManager::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
     }
     NotifyScreenModeChange();
     return DMError::DM_OK;
+}
+
+void ScreenSessionManager::SetExtendedScreenFallbackPlan(ScreenId screenId)
+{
+    bool isSupportCapture = ScreenSceneConfig::IsSupportCapture();
+    if (!isSupportCapture) {
+        TLOGW(WmsLogTag::DMS, "SupportCapture is false");
+        return;
+    }
+    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+    if (screenSession ->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
+        RecoverExtendResolution(screenId);
+    } else if (screenSession ->GetScreenCombination() == ScreenCombination::SCREEN_EXTEND) {
+        AdjustExtendResolution(screenId);
+    } else {
+        TLOGE(WmsLogTag::DMS, "operate mode error");
+        return;
+    }
+    NotifyAndSetPhysicalScreenResolution(screenId);
+    return;
+}
+
+void ScreenSessionManager::NotifyAndSetPhysicalScreenResolution(ScreenId screenId)
+{
+    TLOGI(WmsLogTag::DMS, "Begin, screenId:%{public}" PRIu64"", screenId);
+    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null");
+        return;
+    }
+    screenSession->PropertyChange(screenSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    ScreenId rsScreenId;
+    if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
+        TLOGE(WmsLogTag::DMS, "No corresponding rsId.");
+        return;
+    }
+    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+    uint32_t screenAdjustWidth = screenProperty.GetBounds().rect_.GetWidth();
+    uint32_t screenAdjustHeight = screenProperty.GetBounds().rect_.GetHeight();
+    int32_t res = -1;
+    res = rsInterface_.SetPhysicalScreenResolution(rsScreenId, screenAdjustWidth, screenAdjustHeight);
+    if (res != StatusCode::SUCCESS) {
+        TLOGE(WmsLogTag::DMS, "RS SetPhysicalScreenResolution failed.");
+        screenEventTracker_.RecordEvent("SetPhysicalScreenResolution failed.");
+    } else {
+        screenEventTracker_.RecordEvent("SetPhysicalScreenResolution success.");
+    }
+    TLOGI(WmsLogTag::DMS, "Begin, screenId:%{public}" PRIu64 ", screenAdjustWidth:%{public}u,
+        screenAdjustHeight:%{public}u", screenId, screenAdjustWidth, screenAdjustHeight);
+}
+
+void ScreenSessionManager::AdjustExtendResolution(ScreenId screenId)
+{
+    TLOGI(WmsLogTag::DMS, "AdjustExtendResolution begin, screenId:%{public}" PRIu64"", screenId);
+    sptr<ScreenSession> secondaryScreenSession = GetScreenSession(screenId);
+    if (secondaryScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null");
+        return;
+    }
+    float offScreenPPIThreshold = static_cast<float>(ScreenSceneConfig::GetOffScreenPPIThreshold());
+    ScreenProperty secondaryScreenProperty = screenSession->GetScreenProperty();
+    uint32_t secondaryPhyScreenWidth = secondaryScreenProperty.GetBounds().rect_.GetWidth();
+    uint32_t secondaryPhyScreenHeight = secondaryScreenProperty.GetBounds().rect_.GetHeight();
+    float secondaryScreenPPI = secondaryScreenProperty.GetScreenRealPPI();
+    if (secondaryPhyScreenWidth > FOUR_K_WIDTH) {
+        auto screenBounds = RRect({ 0, 0, FOUR_K_WIDTH, FOUR_K_HEIGHT }, 0.0f, 0.0f);
+        secondaryScreenSession->UpdateBounds(screenBounds);
+        secondaryScreenSession->UpdatePhysicalTouchBounds(false);
+        TLOGI(WmsLogTag::DMS, "secondaryPhyScreenWidth > 4K, screenId:%{public}" PRIu64"", screenId);
+    } else if (secondaryPhyScreenWidth < EXTEND_WIDTH && secondaryScreenPPI < offScreenPPIThreshold) {
+        if (secondaryPhyScreenWidth == 0) {
+            TLOGE(WmsLogTag::DMS, "secondaryPhyScreenWidth is zero");
+            return;
+        }
+        float scale = static_cast<float>(EXTEND_WIDTH) / secondaryPhyScreenWidth;
+        uint32_t screenAdjustHeight = static_cast<int>(std::round(secondaryPhyScreenHeight * scale));
+        auto screenBounds = RRect({ 0, 0, EXTEND_WIDTH, screenAdjustHeight }, 0.0f, 0.0f);
+        secondaryScreenSession->UpdateBounds(screenBounds);
+        secondaryScreenSession->UpdatePhysicalTouchBounds(false);
+        secondaryScreenSession->UpdateCurrentOffScreenRendering(true);
+    }
+    TLOGI(WmsLogTag::DMS, "Begin, screenId:%{public}" PRIu64", was set to adjusted resolution", screenId);
+}
+
+void ScreenSessionManager::RecoverExtendResolution(ScreenId screenId)
+{
+    TLOGI(WmsLogTag::DMS, "RecoverExtendResolution begin, screenId:%{public}" PRIu64"", screenId);
+    sptr<ScreenSession> secondaryScreenSession = GetScreenSession(screenId);
+    if (secondaryScreenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null");
+        return;
+    }
+    ScreenProperty secondaryScreenProperty = screenSession->GetScreenProperty();
+    uint32_t secondaryScreenRealWidth = secondaryScreenProperty.GetScreenRealWidth();
+    uint32_t secondaryScreenRealHeight = secondaryScreenProperty.GetScreenRealHeight();
+    uint32_t secondaryPhyScreenWidth = secondaryScreenProperty.GetBounds().rect_.GetWidth();
+    uint32_t secondaryPhyScreenHeight = secondaryScreenProperty.GetBounds().rect_.GetHeight();
+    if (secondaryScreenProperty.GetCurrentOffScreenRendering() || secondaryPhyScreenWidth !=
+    secondaryScreenRealWidth || secondaryPhyScreenHeight != secondaryScreenRealHeight) {
+        auto screenBounds = RRect({ 0, 0, secondaryScreenRealWidth, secondaryScreenRealHeight }, 0.0f, 0.0f);
+        secondaryScreenSession->UpdateBounds(screenBounds);
+        secondaryScreenSession->UpdatePhysicalTouchBounds(false);
+        secondaryScreenSession->UpdateCurrentOffScreenRendering(false);
+        TLOGI(WmsLogTag::DMS, "Screen recover real resolution.");
+    }
+    std::ostringstream oss;
+    oss << "RecoverExtendResolution,screenId:" << screenId
+        << ",boundsWidth: " << secondaryScreenRealWidth
+        << ",boundsHeight: " << secondaryScreenRealHeight
+        << ",CurrentOffScreenRendering: " << secondaryScreenProperty.GetCurrentOffScreenRendering();
+    TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
 }
 
 DMError ScreenSessionManager::SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
