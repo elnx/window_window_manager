@@ -3770,4 +3770,46 @@ bool Session::IsPcWindow() const
 {
     return systemConfig_.IsPcWindow();
 }
+
+WindowUIInfo SceneSessionManager::GetWindowUIInfoForWindowInfo() const
+{
+    WindowUIInfo windowUIInfo;
+    windowUIInfo.visibilityState = GetVisibilityState();
+    return windowUIInfo
+}
+
+WindowDisplayInfo SceneSessionManager::GetWindowDisplayInfoForWindowInfo() const
+{
+    WindowDisplayInfo windowDisplayInfo;
+    if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED) {
+        windowDisplayInfo.displayId = TransformGlobalRectToRelativeRect(GetGlobalRect());
+    } else {
+        windowDisplayInfo.displayId = GetSessionProperty()->GetDisplayId() ;
+    }
+    return windowDisplayInfo
+}
+
+WindowLayoutInfo SceneSessionManager::GetWindowLayoutInfoForWindowInfo() const
+{
+    WindowLayoutInfo windowLayoutInfo;
+    if (GetGlobalScaledRect(windowLayoutInfo.rect) != WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "GetGlobalScaledRect failed");
+    }
+    if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED) {
+        WSRect transformedRect = GetSessionGlobalRect();
+        TransformGlobalRectToRelativeRect(transformedRect);
+        windowLayoutInfo.rect = { transformedRect.posX_, transformedRect.posY_,
+                                  transformedRect.width_, transformedRect.height_};
+    }
+    return windowLayoutInfo
+}
+
+WindowMetaInfo SceneSessionManager::GetWindowMetaInfoForWindowInfo() const
+{
+    WindowMetaInfo windowMetaInfo;
+    windowMetaInfo.windowId = GetWindowId();
+    windowMetaInfo.windowName = GetSessionProperty()->GetWindowName();
+    windowMetaInfo.bundleName = GetSessionInfo().bundleName_;
+    windowMetaInfo.abilityName = GetSessionInfo().abilityName_;
+}
 } // namespace OHOS::Rosen
