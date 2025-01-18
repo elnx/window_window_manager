@@ -41,21 +41,13 @@ public:
     void TearDown() override;
 };
 
-void SceneSessionLayoutTest::SetUpTestCase()
-{
-}
+void SceneSessionLayoutTest::SetUpTestCase() {}
 
-void SceneSessionLayoutTest::TearDownTestCase()
-{
-}
+void SceneSessionLayoutTest::TearDownTestCase() {}
 
-void SceneSessionLayoutTest::SetUp()
-{
-}
+void SceneSessionLayoutTest::SetUp() {}
 
-void SceneSessionLayoutTest::TearDown()
-{
-}
+void SceneSessionLayoutTest::TearDown() {}
 
 namespace {
 /**
@@ -75,12 +67,11 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRect01, Function | SmallTest | Level2)
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
 
     sceneSession->SetSessionProperty(property);
-    WSRect rect({1, 1, 1, 1});
+    WSRect rect({ 1, 1, 1, 1 });
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
     WSError result = sceneSession->UpdateRect(rect, reason, "SceneSessionLayoutTest");
     ASSERT_EQ(result, WSError::WS_OK);
 }
-
 
 /**
  * @tc.name: UpdateRect02
@@ -99,7 +90,7 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRect02, Function | SmallTest | Level2)
     property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
 
     sceneSession->SetSessionProperty(property);
-    WSRect rect({1, 1, 1, 1});
+    WSRect rect({ 1, 1, 1, 1 });
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
     WSError result = sceneSession->UpdateRect(rect, reason, "SceneSessionLayoutTest");
     ASSERT_EQ(result, WSError::WS_OK);
@@ -112,7 +103,7 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRect02, Function | SmallTest | Level2)
     result = sceneSession->UpdateRect(rect, reason, "SceneSessionLayoutTest");
     ASSERT_EQ(result, WSError::WS_OK);
 
-    WSRect rect2({0, 0, 0, 0});
+    WSRect rect2({ 0, 0, 0, 0 });
     result = sceneSession->UpdateRect(rect2, reason, "SceneSessionLayoutTest");
     ASSERT_EQ(result, WSError::WS_OK);
 }
@@ -180,9 +171,9 @@ HWTEST_F(SceneSessionLayoutTest, UpdateRectInner01, Function | SmallTest | Level
     sceneSession->SetForegroundInteractiveStatus(true);
 
     uiParam.needSync_ = true;
-    uiParam.rect_ = {0, 0, 1, 1};
+    uiParam.rect_ = { 0, 0, 1, 1 };
 
-    sceneSession->winRect_ = {1, 1, 1, 1};
+    sceneSession->winRect_ = { 1, 1, 1, 1 };
     sceneSession->isVisible_ = true;
     ASSERT_EQ(false, sceneSession->UpdateRectInner(uiParam, reason));
 }
@@ -207,9 +198,7 @@ HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRect, Function | SmallTest 
     session->reason_ = SizeChangeReason::DRAG;
     EXPECT_EQ(WSError::WS_OK, session->NotifyClientToUpdateRect("SceneSessionLayoutTest", nullptr));
 
-    UpdateAvoidAreaCallback func = [](const int32_t& persistentId) {
-        return;
-    };
+    UpdateAvoidAreaCallback func = [](const int32_t& persistentId) { return; };
     auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     specificCallback->onUpdateAvoidArea_ = func;
     session->specificCallback_ = specificCallback;
@@ -261,7 +250,7 @@ HWTEST_F(SceneSessionLayoutTest, CheckAspectRatioValid, Function | SmallTest | L
     EXPECT_EQ(WSError::WS_OK, session->SetAspectRatio(0.0f));
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    WindowLimits limits = {8, 1, 6, 1, 1, 1.0f, 1.0f};
+    WindowLimits limits = { 8, 1, 6, 1, 1, 1.0f, 1.0f };
     property->SetWindowLimits(limits);
     session->SetSessionProperty(property);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_PARAM, session->SetAspectRatio(0.1f));
@@ -309,15 +298,15 @@ HWTEST_F(SceneSessionLayoutTest, CheckAspectRatioValid02, Function | SmallTest |
 }
 
 /**
- * @tc.name: NotifyClientToUpdateRectTask
+ * @tc.name: NotifyClientToUpdateRectTask01
  * @tc.desc: NotifyClientToUpdateRectTask function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask01, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "NotifyClientToUpdateRectTask";
-    info.bundleName_ = "NotifyClientToUpdateRectTask";
+    info.abilityName_ = "NotifyClientToUpdateRectTask01";
+    info.bundleName_ = "NotifyClientToUpdateRectTask01";
     info.isSystem_ = true;
 
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -326,20 +315,20 @@ HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask, Function | SmallT
 
     session->Session::UpdateSizeChangeReason(SizeChangeReason::UNDEFINED);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
     session->Session::UpdateSizeChangeReason(SizeChangeReason::MOVE);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
     session->Session::UpdateSizeChangeReason(SizeChangeReason::DRAG_MOVE);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
     session->Session::UpdateSizeChangeReason(SizeChangeReason::RESIZE);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
     session->Session::UpdateSizeChangeReason(SizeChangeReason::RECOVER);
     EXPECT_EQ(session->reason_, SizeChangeReason::RECOVER);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
 
     session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
     session->moveDragController_->isStartDrag_ = true;
@@ -348,23 +337,60 @@ HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask, Function | SmallT
     session->isKeyboardPanelEnabled_ = true;
     info.windowType_ = static_cast<uint32_t>(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
     info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
 
     session->Session::UpdateSizeChangeReason(SizeChangeReason::UNDEFINED);
     EXPECT_EQ(WSError::WS_ERROR_REPEAT_OPERATION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
 
     session->Session::UpdateSizeChangeReason(SizeChangeReason::MOVE);
     info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
     session->Session::UpdateSizeChangeReason(SizeChangeReason::DRAG_MOVE);
     info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-        session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
+}
+
+/**
+ * @tc.name: NotifyClientToUpdateRectTask02
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask02, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyClientToUpdateRectTask02";
+    info.bundleName_ = "NotifyClientToUpdateRectTask02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->isActive_ = true;
+
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
+
+    sceneSession->SetSessionProperty(property);
+    sceneSession->SetSessionState(SessionState::STATE_ACTIVE);
+    auto result = sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr);
+    ASSERT_EQ(result, WSError::WS_OK);
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sceneSession->SetSessionProperty(property);
+    sceneSession->isKeyboardPanelEnabled_ = true;
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
+    sceneSession->isScbCoreEnabled_ = false;
+    ASSERT_EQ(WSError::WS_OK, sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr));
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
+    sceneSession->SetSessionProperty(property);
+    sceneSession->isKeyboardPanelEnabled_ = true;
+    ASSERT_EQ(WSError::WS_OK, sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr));
+
+    std::shared_ptr<RSTransaction> rs;
+    ASSERT_EQ(WSError::WS_OK, sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", rs));
 }
 
 /**
@@ -632,7 +658,6 @@ HWTEST_F(SceneSessionLayoutTest, AdjustRectByAspectRatio, Function | SmallTest |
     WSRect originalRect = { 0, 0, 0, 0 };
     ASSERT_EQ(false, sceneSession->AdjustRectByAspectRatio(originalRect));
 }
-
 } // namespace
-} // Rosen
-} // OHOS
+} // namespace Rosen
+} // namespace OHOS
