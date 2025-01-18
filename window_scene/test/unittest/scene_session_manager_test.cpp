@@ -2270,8 +2270,29 @@ HWTEST_F(SceneSessionManagerTest, GetRootMainWindowId, Function | SmallTest | Le
  */
 HWTEST_F(SceneSessionManagerTest, UpdateScreenLockStatusForApp, Function | SmallTest | Level3)
 {
-    auto result = ssm_->UpdateScreenLockStatusForApp("", true);
-    ASSERT_EQ(result, WMError::WM_OK);
+    SessionInfo info1;
+    info1.abilityName_ = "test1";
+    info1.bundleName_ = "test1";
+    info1.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
+    ASSERT_NE(nullptr, sceneSession1);
+    SessionInfo info2;
+    info2.abilityName_ = "test2";
+    info2.bundleName_ = "test2";
+    info2.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
+    ASSERT_NE(nullptr, sceneSession2);
+    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+    std::unordered_set<int32_t> sessionIdSet = {sceneSession1->GetPersistentId()};
+    for (auto i = 0; i < 500; i++) {
+        auto result = ssm_->UpdateScreenLockStatusForApp("test1", true);
+        ASSERT_EQ(result, WMError::WM_OK);
+        ssm_->releasedScreenLockMap_.clear();
+        ssm_->releasedScreenLockMap_.emplace("test1", sessionIdSet);
+        result = ssm_->UpdateScreenLockStatusForApp("test1", false);
+        ASSERT_EQ(result, WMError::WM_OK);
+    }
 }
 
 /**
