@@ -3,9 +3,9 @@
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *     http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -19,8 +19,8 @@
 #include "interfaces/include/ws_common.h"
 #include "wm_single_instance.h"
 
-namespace OHOS::Rosen{
-using SetSceneFunc = void (*)(std::string pkgName, std::string sceneName, uin32_t state);
+namespace OHOS::Rosen {
+using SetSceneFunc = void (*)(std::string pkgName, std::string sceneName, uint32_t state);
 
 class ApsMonitor {
 WM_DECLARE_SINGLE_INSTANCE_BASE(ApsMonitor);
