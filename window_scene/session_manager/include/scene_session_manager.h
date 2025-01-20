@@ -76,6 +76,7 @@ struct ComparedSessionInfo {
     int32_t appIndex_ = 0;
     uint32_t windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     bool isAtomicService_ = false;
+    std::string specifiedFlag_;
 };
 class SceneSession;
 struct SecSurfaceInfo;

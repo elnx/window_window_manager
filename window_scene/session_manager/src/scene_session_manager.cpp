@@ -1220,6 +1220,7 @@ sptr<SceneSession> SceneSessionManager::GetSceneSessionByName(const ComparedSess
         auto sceneSession = item.second;
         if (sceneSession->GetSessionInfo().bundleName_ != info.bundleName_ ||
             sceneSession->GetSessionInfo().appIndex_ != info.appIndex_ ||
+            sceneSession->GetSessionInfo().specifiedFlag_ != info.specifiedFlag_ ||
             sceneSession->GetSessionInfo().windowType_ != info.windowType_) {
             continue;
         }
