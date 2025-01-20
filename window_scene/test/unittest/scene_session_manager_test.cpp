@@ -2482,6 +2482,47 @@ HWTEST_F(SceneSessionManagerTest, GetAppDragResizeType, Function | SmallTest | L
     DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
     ASSERT_EQ(ssm_->GetAppDragResizeType(info.bundleName_, dragResizeType), WMError::WM_OK);
 }
+
+/**
+ * @tc.name: BuildCancelPointerEvent
+ * @tc.desc: test function : BuildCancelPointerEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, BuildCancelPointerEvent, Function | SmallTest | Level3)
+{
+    auto pointerEvent = MMI::PointerEvent::Create();
+    ssm_->BuildCancelPointerEvent(pointerEvent, 0, MMI::PointerEvent::POINTER_ACTION_DOWN, 2);
+    int32_t pointerId = 99999999;
+    ASSERT_EQ(pointerEvent->GetId(), pointerId);
+    ASSERT_EQ(pointerEvent->GetTargetWindowId(), 2);
+    ASSERT_EQ(pointerEvent->GetPointerId(), 0);
+    ASSERT_EQ(pointerEvent->GetPointerAction(), MMI::PointerEvent::POINTER_ACTION_CANCEL);
+    ASSERT_EQ(pointerEvent->GetSourceType(), MMMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+}
+
+/**
+ * @tc.name: SendCancelEventBeforeEraseSession
+ * @tc.desc: test function : SendCancelEventBeforeEraseSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, SendCancelEventBeforeEraseSession, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "SendCancelEventBeforeEraseSession";
+    info.bundleName_ = "SendCancelEventBeforeEraseSession";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    sceneSession->persistentId_ = 10;
+    sceneSession->SetFingerPointerDownStatus(0);
+    ssm_->SendCancelEventBeforeEraseSession(sceneSession);
+    auto fingerPointerDownStatusList = sceneSession->GetFingerPointerDownStatusList();
+    ASSERT_EQ(fingerPointerDownStatusList.size(), 0);
+    
+    sceneSession->SetMousePointerDownEventStatus(true);
+    ssm_->SendCancelEventBeforeEraseSession(sceneSession);
+    ASSERT_EQ(sceneSession->GetMousePointerDownEventStatus(), false);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
