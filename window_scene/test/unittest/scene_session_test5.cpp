@@ -377,6 +377,7 @@ HWTEST_F(SceneSessionTest5, RegisterLayoutFullScreenChangeCallback, Function | S
     ASSERT_NE(sceneSession->onLayoutFullScreenChangeFunc_, nullptr);
 }
 
+
 /**
  * @tc.name: OnDefaultDensityEnabled
  * @tc.desc: OnDefaultDensityEnabled function

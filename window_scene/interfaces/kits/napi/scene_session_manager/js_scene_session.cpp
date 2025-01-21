@@ -668,19 +668,19 @@ void JsSceneSession::ProcessLayoutFullScreenChangeRegister()
 {
     auto session = weakSession_.promote();
     if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT_PC, "session is nullptr, id:%{public}d", persistentId_);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "session is nullptr, id:%{public}d", persistentId_);
         return;
     }
-    const char* const where = __func__;
-    session->RegisterLayoutFullScreenChangeCallback([weakThis = wptr(this), where](bool isLayoutFullScreen) {
+ 
+    session->RegisterLayoutFullScreenChangeCallback([weakThis = wptr(this)](bool isLayoutFullScreen) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT_PC, "%{public}s jsSceneSession is null", where);
+            TLOGNE(WmsLogTag::WMS_LIFE, "ProcessLayoutFullScreenChangeRegister jsSceneSession is null");
             return;
         }
         jsSceneSession->OnLayoutFullScreenChange(isLayoutFullScreen);
     });
-    TLOGD(WmsLogTag::WMS_LAYOUT_PC, "success");
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Register success");
 }
 
 void JsSceneSession::OnLayoutFullScreenChange(bool isLayoutFullScreen)
