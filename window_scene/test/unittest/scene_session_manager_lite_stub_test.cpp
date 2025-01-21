@@ -209,10 +209,8 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
         int32_t appIndex, int32_t userId) override { return WMError::WM_OK; }
     WMError HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
         bool& hasFloatingShowing) override { return WMError::WM_OK; }
-    WMError LockSessionByAbilityInfo(const std::string& bundleName, const std::string& moduleName,
-        const std::string& abilityName, int32_t appIndex) override { return WMError::WM_OK; }
-    WMError UnlockSessionByAbilityInfo(const std::string& bundleName, const std::string& moduleName,
-        const std::string& abilityName, int32_t appIndex) override { return WMError::WM_OK; }
+    WMError LockedSessionByAbilityInfo(const AbilityInfoBase& abilityInfo, bool isLock) override
+    { return WMError::WM_OK; }
 };
 
 class SceneSessionManagerLiteStubTest : public testing::Test {
@@ -993,11 +991,11 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleMinimizeMainSession, Function | 
 }
 
 /**
- * @tc.name: HandleLockSessionByAbilityInfo
- * @tc.desc: test function : HandleLockSessionByAbilityInfo
+ * @tc.name: HandleLockedSessionByAbilityInfo
+ * @tc.desc: test function : HandleLockedSessionByAbilityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLiteStubTest, HandleLockSessionByAbilityInfo, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleLockedSessionByAbilityInfo, Function | SmallTest | Level1)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -1005,38 +1003,16 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleLockSessionByAbilityInfo, Functi
     std::string moduleName = "moduleName";
     std::string abilityName = "abilityName";
     int32_t appIndex = 0;
+    bool isLock = true;
 
     data.WriteString(bundleName);
     data.WriteString(moduleName);
     data.WriteString(abilityName);
     data.WriteInt32(appIndex);
+    data.WriteBool(isLock);
 
     auto res =
-        sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleLockSessionByAbilityInfo(data, reply);
-    EXPECT_EQ(ERR_NONE, res);
-}
-
-/**
- * @tc.name: HandleUnlockSessionByAbilityInfo
- * @tc.desc: test function : HandleUnlockSessionByAbilityInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerLiteStubTest, HandleUnlockSessionByAbilityInfo, Function | SmallTest | Level1)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    std::string bundleName = "appbundleName";
-    std::string moduleName = "moduleName";
-    std::string abilityName = "abilityName";
-    int32_t appIndex = 0;
-
-    data.WriteString(bundleName);
-    data.WriteString(moduleName);
-    data.WriteString(abilityName);
-    data.WriteInt32(appIndex);
-
-    auto res =
-        sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleUnlockSessionByAbilityInfo(data, reply);
+        sceneSessionManagerLiteStub_->SceneSessionManagerLiteStub::HandleLockedSessionByAbilityInfo(data, reply);
     EXPECT_EQ(ERR_NONE, res);
 }
 }
