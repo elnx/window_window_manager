@@ -430,6 +430,7 @@ napi_value CreateJsProcessOption(napi_env env, std::shared_ptr<AAFwk::ProcessOpt
 
     napi_set_named_property(env, objValue, "processMode", CreateJsValue(env, processMode));
     napi_set_named_property(env, objValue, "startupVisibility", CreateJsValue(env, startupVisibility));
+
     return objValue;
 }
 
