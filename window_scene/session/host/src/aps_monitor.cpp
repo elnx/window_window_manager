@@ -24,7 +24,7 @@ const std::string PKG_NAME = "com.ohos.sceneboard";
 
 WM_IMPLEMENT_SINGLE_INSTANCE(ApsMonitor);
 
-ApsMonitor::~ApsMonitor() 
+ApsMonitor::~ApsMonitor()
 {
     if (loadfilehandle_ != nullptr) {
         dlclose(loadfilehandle_);
