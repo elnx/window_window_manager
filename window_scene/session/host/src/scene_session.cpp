@@ -5545,6 +5545,19 @@ WSError SceneSession::OnLayoutFullScreenChange(bool isLayoutFullScreen)
     return WSError::WS_OK;
 }
 
+void SceneSession::RegisterLayoutFullScreenChangeCallback(NotifyLayoutFullScreenChangeFunc&& callback)
+{
+    auto task = [weakThis = wptr(this), callback = std::move(callback)] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "session is null");
+            return;
+        }
+        session->onLayoutFullScreenChangeFunc_ = std::move(callback);
+    };
+    PostTask(task, __func__);
+}
+
 WSError SceneSession::OnDefaultDensityEnabled(bool isDefaultDensityEnabled)
 {
     PostTask([weakThis = wptr(this), isDefaultDensityEnabled, where = __func__] {

@@ -372,7 +372,6 @@ HWTEST_F(SceneSessionTest5, RegisterLayoutFullScreenChangeCallback, Function | S
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->onLayoutFullScreenChangeFunc_ = nullptr;
     NotifyLayoutFullScreenChangeFunc func = [](bool isLayoutFullScreen) {};
-
     sceneSession->RegisterLayoutFullScreenChangeCallback(std::move(func));
     ASSERT_NE(sceneSession->onLayoutFullScreenChangeFunc_, nullptr);
 }
