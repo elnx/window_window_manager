@@ -52,6 +52,8 @@ WindowVisibilityInfo* WindowVisibilityInfo::Unmarshalling(Parcel& parcel)
     windowVisibilityInfo->windowStatus_ = static_cast<WindowStatus>(parcel.ReadUint32());
     windowVisibilityInfo->rect_ = { parcel.ReadInt32(), parcel.ReadInt32(), parcel.ReadUint32(), parcel.ReadUint32() };
     windowVisibilityInfo->bundleName_ = parcel.ReadString();
+    windowVisibilityInfo->abilityName_ = parcel.ReadString();
+    windowVisibilityInfo->isFocused_ = parcel.ReadBool();
     windowVisibilityInfo->appIndex_ = parcel.ReadInt32();
     windowVisibilityInfo->isSystem_ = parcel.ReadBool();
     return windowVisibilityInfo;
