@@ -140,7 +140,7 @@ ohos_shared_library("scene_session") {
     external_deps += [ "device_status:devicestatus_client" ]
     defines += [ "DEVICE_STATUS_ENABLE" ]
   }
-  
+
   if (defined(global_parts_info) &&
       defined(global_parts_info.graphic_graphic_2d_ext)) {
     external_deps += [ "graphic_2d_ext:libaps_client" ]
