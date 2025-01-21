@@ -1155,16 +1155,20 @@ WSError SceneSession::UpdateRect(const WSRect& rect, SizeChangeReason reason,
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "SceneSession::UpdateRect %d [%d, %d, %u, %u]",
             session->GetPersistentId(), rect.posX_, rect.posY_, rect.width_, rect.height_);
         // position change no need to notify client, since frame layout finish will notify
-        if (NearEqual(rect.width_, session->winRect_.width_) && NearEqual(rect.height_, session->winRect_.height_) &&
-            (session->reason_ != SizeChangeReason::DRAG_MOVE || !session->rectChangeListenerRegistered_)) {
-            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s: position change no need notify client id:%{public}d, "
-                "rect:%{public}s, preRect:%{public}s", where,
-                session->GetPersistentId(), rect.ToString().c_str(), session->winRect_.ToString().c_str());
-            session->winRect_ = rect;
+        if (NearEqual(rect.width_, session->winRect_.width_) && NearEqual(rect.height_, session->winRect_.height_)) {
+            if (session->reason_ == SizeChangeReason::DRAG_MOVE) {
+                session->winRect_ = rect;
+            } else {
+                TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s: position change no need notify client id:%{public}d, "
+                    "rect:%{public}s, preRect:%{public}s", where,
+                    session->GetPersistentId(), rect.ToString().c_str(), session->winRect_.ToString().c_str());
+                return;
+            }
         } else {
-            session->winRect_ = rect;
-            session->NotifyClientToUpdateRect(updateReason, rsTransaction);
+            WSRect newRect = { session->winRect_.posX_, session->winRect_.posY_, rect.width_, rect.height_ };
+            session->winRect_ = newRect;
         }
+        session->NotifyClientToUpdateRect(updateReason, rsTransaction);
         session->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
         TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s: id:%{public}d, reason:%{public}d %{public}s, "
             "rect:%{public}s, clientRect:%{public}s",
