@@ -989,7 +989,7 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
     return WSError::WS_OK;
 }
 
-DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect)
+DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
 {
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
@@ -3795,5 +3795,44 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scale, bool
 bool Session::IsPcWindow() const
 {
     return systemConfig_.IsPcWindow();
+}
+
+void Session::GetWindowUIInfoForWindowInfo(WindowUIInfo& windowUIInfo)
+{
+    windowUIInfo.visibilityState = GetVisibilityState();
+}
+
+void Session::GetWindowDisplayInfoForWindowInfo(WindowDisplayInfo& windowDisplayInfo)
+{
+    if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED) {
+        WSRect sessionGlobalRect = GetSessionGlobalRect();
+        windowDisplayInfo.displayId = TransformGlobalRectToRelativeRect(sessionGlobalRect);
+    } else {
+        windowDisplayInfo.displayId = GetSessionProperty()->GetDisplayId() ;
+    }
+}
+
+void Session::GetWindowLayoutInfoForWindowInfo(WindowLayoutInfo& windowLayoutInfo)
+{
+    WSRect sessionGlobalRect = GetSessionGlobalRect();
+    sessionGlobalRect.width_ *= GetScaleX();
+    sessionGlobalRect.height_ *= GetScaleY();
+    if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus() == SuperFoldStatus::HALF_FOLDED) {
+        TransformGlobalRectToRelativeRect(sessionGlobalRect);
+    }
+    windowLayoutInfo.rect = { sessionGlobalRect.posX_, sessionGlobalRect.posY_,
+                              sessionGlobalRect.width_, sessionGlobalRect.height_};
+}
+
+void Session::GetWindowMetaInfoForWindowInfo(WindowMetaInfo& windowMetaInfo)
+{
+    windowMetaInfo.windowId = GetWindowId();
+    if (GetSessionInfo().isSystem_) {
+        windowMetaInfo.windowName = GetSessionInfo().abilityName_;
+    } else {
+        windowMetaInfo.windowName = GetSessionProperty()->GetWindowName();
+    }
+    windowMetaInfo.bundleName = GetSessionInfo().bundleName_;
+    windowMetaInfo.abilityName = GetSessionInfo().abilityName_;
 }
 } // namespace OHOS::Rosen
