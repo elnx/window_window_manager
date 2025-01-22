@@ -536,6 +536,41 @@ struct DMRect {
         return {0, 0, 0, 0};
     }
 };
+
+/**
+ * @brief multi screen mode and position for recover external screen.
+ */
+struct MultiScreenInfo {
+    bool isMain;
+    MultiScreenMode multiScreenMode;
+    MultiScreenPositionOptions mainScreenOption;
+    MultiScreenPositionOptions secondaryScreenOption;
+};
+
+/**
+ * @brief base EDID of screen.
+ */
+struct baseEdid {
+    std::string modelName;
+    std::string manufacturerName;
+    std::string displayProductName;
+    std::string asciiText;
+    std::string displayProductSerialNumber;
+    uint8_t edid_minor;
+    uint8_t weekOfManufactureOrModelYearFlag;
+    uint16_t yearOfManufactureOrModelYear;
+    uint16_t productCode;
+    uint32_t serialNumber;
+    int32_t hScreenSize;  // Horizontal Screen Size in cm.
+    int32_t vScreenSize;
+    uint8_t bitsPerPrimaryColor;
+    uint8_t videoInputType;
+    uint8_t gamma;
+    uint8_t feature;
+    uint8_t colorCharacteristics[10];
+    uint8_t extensionFlag;
+    uint8_t checkSum;
+};
 }
 }
 #endif // OHOS_ROSEN_DM_COMMON_H
