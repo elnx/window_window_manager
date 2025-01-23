@@ -1542,7 +1542,12 @@ void SceneSession::UpdateSessionRectPosYFromClient(SizeChangeReason reason, Disp
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, input: %{public}s, reaslDisplayId: %{public}" PRIu64,
         GetPersistentId(), rect.ToString().c_str(), clientDisplayId_);
-    if (clientDisplayId_ != VIRTUAL_DISPLAY_ID) {
+
+    if (configDisplayId == DISPLAY_ID_INVALID) {
+        if (clientDisplayId_ != VIRTUAL_DISPLAY_ID) {
+            return;
+        }
+    } else if (configDisplayId != VIRTUAL_DISPLAY_ID) {
         return;
     }
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
