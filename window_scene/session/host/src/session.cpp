@@ -3806,4 +3806,14 @@ bool Session::IsPcWindow() const
 {
     return systemConfig_.IsPcWindow();
 }
+
+DisplayId Session::GetClientDisplayId() const
+{
+    return clientDisplayId_;
+}
+
+DisplayId Session::SetClientDisplayId(DisplayId displayid) const
+{
+    clientDisplayId_ = displayid;
+}
 } // namespace OHOS::Rosen
