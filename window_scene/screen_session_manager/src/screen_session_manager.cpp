@@ -3102,7 +3102,8 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
             TLOGI(WmsLogTag::DMS, "DisableCacheForRotation");
             RSInterfaces::GetInstance().DisableCacheForRotation();
             return;
-        } else if (screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY) {
+        } else if (screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY ||
+            screenPropertyChangeType == ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY_NOT_NOTIFY) {
             if (screenSession == nullptr) {
                 TLOGE(WmsLogTag::DMS, "fail, cannot find screen "
                     "%{public}" PRIu64"", screenId);
@@ -3114,7 +3115,9 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
                 std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
                 screenSession->UpdatePropertyOnly(bounds, rotation, GetFoldDisplayMode());
             }
-            NotifyDisplayChanged(displayInfo, DisplayChangeEvent::UPDATE_ROTATION);
+            if (screenPropertyChangeType != ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY_NOT_NOTIFY) {
+                NotifyDisplayChanged(displayInfo, DisplayChangeEvent::UPDATE_ROTATION);
+            }
             NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::UPDATE_ROTATION);
             return;
         }
