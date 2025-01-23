@@ -986,7 +986,7 @@ DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect)
     DisplayId updatedDisplayId = GetScreenId();
     if (WindowHelper::IsSubWindow(GetWindowType()) || WindowHelper::IsSystemWindow(GetWindowType())) {
         if (auto parentSession = GetParentSession()) {
-            updatedDisplayId = parentSession->GetRealDisplayId();
+            updatedDisplayId = parentSession->GetClientDisplayId();
         } else if (GetRealDisplayId() == VIRTUAL_DISPLAY_ID) {
             clientDisplayId_ = DEFAULT_DISPLAY_ID;
             updatedDisplayId = VIRTUAL_DISPLAY_ID;
