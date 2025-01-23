@@ -1515,11 +1515,11 @@ HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient01, Function | SmallTe
         { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
-    sceneSession->lastUpdatedDisplayId_ = 0;
+    sceneSession->clientDisplayId_ = 0;
     rect = {0, 100, 100, 100};
     sceneSession->UpdateSessionRectPosYFromClient(rect);
     EXPECT_EQ(rect.posY_, 100);
-    sceneSession->lastUpdatedDisplayId_ = 999;
+    sceneSession->clientDisplayId_ = 999;
     rect = {0, 100, 100, 100};
     auto rect2 = rect;
     sceneSession->UpdateSessionRectPosYFromClient(rect);

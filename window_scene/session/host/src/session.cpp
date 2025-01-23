@@ -976,7 +976,7 @@ WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
 
 WSError Session::UpdateClientDisplayId(DisplayId displayId)
 {
-    if (displayId == lastUpdatedDisplayId_) {
+    if (displayId == clientDisplayId_) {
         return WSError::WS_DO_NOTHING;
     }
     if (sessionStage_ == nullptr) {
@@ -984,22 +984,32 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
         return WSError::WS_ERROR_NULLPTR;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d move display %{public}" PRIu64 " from %{public}" PRIu64,
-          GetPersistentId(), displayId, lastUpdatedDisplayId_);
-    lastUpdatedDisplayId_ = displayId;
+          GetPersistentId(), displayId, clientDisplayId_);
+    clientDisplayId_ = displayId;
     sessionStage_->UpdateDisplayId(displayId);
     return WSError::WS_OK;
 }
 
 DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect)
 {
+    DisplayId updatedDisplayId = GetScreenId();
+    if (WindowHelper::IsSubWindow(GetWindowType()) || WindowHelper::IsSystemWindow(GetWindowType())) {
+        if (auto parentSession = GetParentSession()) {
+            updatedDisplayId = parentSession->GetRealDisplayId();
+        } else if (GetRealDisplayId() == VIRTUAL_DISPLAY_ID) {
+            clientDisplayId_ = DEFAULT_DISPLAY_ID;
+            updatedDisplayId = VIRTUAL_DISPLAY_ID;
+        }
+    }
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
     int32_t lowerScreenPosY =
         defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR + foldCreaseRect.height_;
     TLOGD(WmsLogTag::WMS_LAYOUT, "lowerScreenPosY: %{public}d", lowerScreenPosY);
-    DisplayId updatedDisplayId = GetScreenId();
     if (rect.posY_ >= lowerScreenPosY) {
-        updatedDisplayId = VIRTUAL_DISPLAY_ID;
+        if (WindowHelper::IsMainWindow(GetWindowType())) {
+            updatedDisplayId = VIRTUAL_DISPLAY_ID;
+        }
         rect.posY_ -= lowerScreenPosY;
     }
     return updatedDisplayId;
@@ -1016,6 +1026,10 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
         TLOGD(WmsLogTag::WMS_LAYOUT, "Error status");
         return;
     }
+    if (!PcFoldScreenManager::GetInstance().IsHalfFoldedDisplayId(GetScreenId())) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "displayId: %{public}" PRIu64 "not need", GetScreenId());
+        return;
+    }
     TLOGI(WmsLogTag::WMS_LAYOUT, "lastStatus: %{public}d, curStatus: %{public}d",
         lastScreenFoldStatus_, currScreenFoldStatus);
     if (currScreenFoldStatus == SuperFoldStatus::EXPANDED) {
@@ -1029,8 +1043,9 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
     auto updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
     auto ret = UpdateClientDisplayId(updatedDisplayId);
     lastScreenFoldStatus_ = currScreenFoldStatus;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "CalculatedRect: windowId: %{public}d, input: %{public}s, output: %{public}s,"
-        " result: %{public}d", GetPersistentId(), lastRect.ToString().c_str(), rect.ToString().c_str(), ret);
+    TLOGI(WmsLogTag::WMS_LAYOUT,"CalculatedRect: windowId: %{public}d, input: %{public}s, output: %{public}s,"
+        " result: %{public}d, realDisplayId: %{public}" PRIu64, GetPersistentId(), lastRect.ToString().c_str(),
+        rect.ToString().c_str(), ret, updatedDisplayId);
 }
 
 void Session::SetSingleHandTransform(const SingleHandTransform& transform)
@@ -1133,6 +1148,9 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     WindowHelper::IsUIExtensionWindow(GetWindowType()) ? UpdateRect(winRect_, SizeChangeReason::UNDEFINED, "Connect") :
         NotifyClientToUpdateRect("Connect", nullptr);
     NotifyConnect();
+    if (PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
+        property->SetDisplayId(clientDisplayId_);
+    }
     return WSError::WS_OK;
 }
 
@@ -3769,5 +3787,15 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scale, bool
 bool Session::IsPcWindow() const
 {
     return systemConfig_.IsPcWindow();
+}
+
+DisplayId Session::GetClientDisplayId() const
+{
+    return clientDisplayId_;
+}
+
+DisplayId Session::SetClientDisplayId(DisplayId displayid) const
+{
+    clientDisplayId_ = displayid;
 }
 } // namespace OHOS::Rosen

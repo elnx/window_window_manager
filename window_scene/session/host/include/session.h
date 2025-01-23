@@ -577,6 +577,8 @@ public:
     bool IsDragAccessible() const;
     void SetSingleHandTransform(const SingleHandTransform& transform);
     SingleHandTransform GetSingleHandTransform() const;
+    void SetClientDisplayId(Display displayId);
+    DisplayId GetClientDisplayId() const;
 
     /*
      * Screen Lock
@@ -734,7 +736,9 @@ protected:
     float clientPivotX_ = 0.0f;
     float clientPivotY_ = 0.0f;
     void SetClientScale(float scaleX, float scaleY, float pivotX, float pivotY);
-    DisplayId lastUpdatedDisplayId_ = 0;
+    DisplayId clientDisplayId_ = 0;
+    DisplayId configDisplayId_ = 0;
+    SizeChangeReason lastReason_ = SizeChangeReason::UNDEFINED;
     SuperFoldStatus lastScreenFoldStatus_ = SuperFoldStatus::UNKNOWN;
 
     /*
