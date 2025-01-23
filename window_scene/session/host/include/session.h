@@ -575,7 +575,7 @@ public:
     bool IsDragAccessible() const;
     void SetSingleHandTransform(const SingleHandTransform& transform);
     SingleHandTransform GetSingleHandTransform() const;
-    void SetClientDisplayId(DisplayId displayId);
+    void SetClientDisplayId(DisplayId displayId) const;
     DisplayId GetClientDisplayId() const;
 
     /*
