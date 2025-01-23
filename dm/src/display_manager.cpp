@@ -52,6 +52,7 @@ public:
     sptr<Display> GetDefaultDisplaySync();
     std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution();
     sptr<Display> GetDisplayById(DisplayId displayId);
+    sptr<Display> GetVisibleAreaDisplayById(DisplayId displayId);
     DMError HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow);
     bool ConvertScreenIdToRsScreenId(ScreenId screenId, ScreenId& rsScreenId);
     bool IsFoldable();
@@ -678,6 +679,46 @@ sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
     return displayMap_[displayId];
 }
 
+sptr<Display> DisplayManager::Impl::GetVisibleAreaDisplayById(DisplayId displayId)
+{
+    WLOGFD("GetVisibleAreaDisplayById start, displayId: %{public}" PRIu64" ", displayId);
+    auto currentTime = std::chrono::steady_clock::now();
+    {
+        std::lock_guard<std::recursive_mutex> lock(mutex_);
+        auto lastRequestIter = displayUptateTimeMap_.find(displayId);
+        static uint32_t getDisplayIntervalUs_ = (std::string(program_invocation_name) != "com.ohos.sceneboard")
+             ? APP_GET_DISPLAY_INTERVAL_US : SCB_GET_DISPLAY_INTERVAL_US;
+        if (displayId != DISPLAY_ID_INVALID && lastRequestIter != displayUptateTimeMap_.end()) {
+            auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestIter->second)
+                .count();
+            if (interval < getDisplayIntervalUs_) {
+                auto iter = displayMap_.find(displayId);
+                if (iter != displayMap_.end()) {
+                    WLOGFW("update display from cache, Id: %{public}" PRIu64" ", displayId);
+                    return displayMap_[displayId];
+                }
+            }
+        }
+    }
+    sptr<DisplayInfo> displayInfo =
+        SingletonContainer::Get<DisplayManagerAdapter>().GetVisibleAreaDisplayInfo(displayId);
+    if (displayInfo == nullptr) {
+        WLOGFW("display null id : %{public}" PRIu64" ", displayId);
+        return nullptr;
+    }
+
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (!UpdateDisplayInfoLocked(displayInfo)) {
+        displayMap_.erase(displayId);
+        // map erase函数删除不存在key行为安全
+        displayUptateTimeMap_.erase(displayId);
+        return nullptr;
+    }
+
+    displayUptateTimeMap_[displayId] = currentTime;
+    return displayMap_[displayId];
+}
+
 sptr<Display> DisplayManager::GetDisplayById(DisplayId displayId)
 {
     if (g_dmIsDestroyed) {
@@ -686,6 +727,16 @@ sptr<Display> DisplayManager::GetDisplayById(DisplayId displayId)
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     return pImpl_->GetDisplayById(displayId);
+}
+
+sptr<Display> DisplayManager::GetVisibleAreaDisplayById(DisplayId displayId)
+{
+    if (g_dmIsDestroyed) {
+        WLOGFI("DM has been destructed");
+        return nullptr;
+    }
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    return pImpl_->GetVisibleAreaDisplayById(displayId);
 }
 
 sptr<Display> DisplayManager::GetDisplayByScreen(ScreenId screenId)
