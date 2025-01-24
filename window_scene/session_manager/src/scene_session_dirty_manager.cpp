@@ -38,46 +38,6 @@ const std::string UPDATE_WINDOW_INFO_TASK = "UpdateWindowInfoTask";
 static int32_t g_screenRotationOffset = system::GetIntParameter<int32_t>("const.fold.screen_rotation.offset", 0);
 constexpr float ZORDER_UIEXTENSION_INDEX = 0.1;
 
-void AdjustMMIRotationFromDisplayMode(MMI::DisplayMode displayMode, MMI::Direction& rotation)
-{
-    if (displayMode == MMI::DisplayMode::FULL && g_screenRotationOffset != 0) {
-        switch (rotation) {
-            case MMI::DIRECTION0:
-                rotation = MMI::DIRECTION90;
-                break;
-            case MMI::DIRECTION90:
-                rotation = MMI::DIRECTION180;
-                break;
-            case MMI::DIRECTION180:
-                rotation = MMI::DIRECTION270;
-                break;
-            case MMI::DIRECTION270:
-                rotation = MMI::DIRECTION0;
-                break;
-            default:
-                rotation = MMI::DIRECTION0;
-                break;
-        }
-    } else if (displayMode == MMI::DisplayMode::MAIN && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
-        switch (rotation) {
-            case MMI::DIRECTION0:
-                rotation = MMI::DIRECTION270;
-                break;
-            case MMI::DIRECTION90:
-                rotation = MMI::DIRECTION0;
-                break;
-            case MMI::DIRECTION180:
-                rotation = MMI::DIRECTION90;
-                break;
-            case MMI::DIRECTION270:
-                rotation = MMI::DIRECTION180;
-                break;
-            default:
-                rotation = MMI::DIRECTION0;
-                break;
-        }
-    }
-}
 } // namespace
 
 static bool operator==(const MMI::Rect& left, const MMI::Rect& right)
@@ -85,7 +45,15 @@ static bool operator==(const MMI::Rect& left, const MMI::Rect& right)
     return ((left.x == right.x) && (left.y == right.y) && (left.width == right.width) && (left.height == right.height));
 }
 
-MMI::Direction ConvertDegreeToMMIRotation(float degree, MMI::DisplayMode displayMode)
+static bool operator!=(const MMI::Rect& a, const WSRect& b)
+{
+    if (a.x != b.posX_ || a.y != b.posY_ || a.width != b.width_ || a.height != b.height_) {
+        return true;
+    }
+    return false;
+}
+
+MMI::Direction ConvertDegreeToMMIRotation(float degree)
 {
     MMI::Direction rotation = MMI::DIRECTION0;
     if (NearEqual(degree, DIRECTION0)) {
@@ -97,7 +65,6 @@ MMI::Direction ConvertDegreeToMMIRotation(float degree, MMI::DisplayMode display
     } else if (NearEqual(degree, DIRECTION270)) {
         rotation = MMI::DIRECTION270;
     }
-    AdjustMMIRotationFromDisplayMode(displayMode, rotation);
     return rotation;
 }
 
@@ -150,15 +117,13 @@ void SceneSessionDirtyManager::CalNotRotateTransform(const sptr<SceneSession>& s
         return;
     }
     auto displayId = sessionProperty->GetDisplayId();
-    auto displayMode = Rosen::ScreenSessionManagerClient::GetInstance().GetFoldDisplayMode();
     std::map<ScreenId, ScreenProperty> screensProperties =
         Rosen::ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
     if (screensProperties.find(displayId) == screensProperties.end()) {
         return;
     }
     auto screenProperty = screensProperties[displayId];
-    MMI::Direction displayRotation = ConvertDegreeToMMIRotation(screenProperty.GetRotation(),
-        static_cast<MMI::DisplayMode>(displayMode));
+    MMI::Direction displayRotation = ConvertDegreeToMMIRotation(screenProperty.GetPhysicalRotation());
     float width = screenProperty.GetBounds().rect_.GetWidth();
     float height = screenProperty.GetBounds().rect_.GetHeight();
     Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
