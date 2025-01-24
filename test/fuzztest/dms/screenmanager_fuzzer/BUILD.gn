@@ -29,9 +29,7 @@ ohos_fuzztest("ScreenManagerFuzzTest") {
   ]
 
   sources = [ "screenmanager_fuzzer.cpp" ]
-  deps = [
-    "${window_base_path}/dm:libdm",
-  ]
+  deps = [ "${window_base_path}/dm:libdm" ]
   external_deps = [
     "c_utils:utils",
     "graphic_2d:librender_service_client",
