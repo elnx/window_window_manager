@@ -190,7 +190,7 @@ public:
     virtual bool IsTransparent() const override;
     virtual WMError SetBrightness(float brightness) override;
     virtual float GetBrightness() const override;
-    virtual WMError SetCallingWindow(uint32_t windowId) override;
+    virtual WMError ChangeCallingWindowId(uint32_t windowId) override;
     virtual WMError SetPrivacyMode(bool isPrivacyMode) override;
     virtual bool IsPrivacyMode() const override;
     virtual void SetSystemPrivacyMode(bool isSystemPrivacyMode) override;
@@ -343,7 +343,7 @@ public:
     /*
      * Keyboard
      */
-    WMError ShowKeyboard(KeyboardViewMode mode) override;
+    WMError ShowKeyboard(KeyboardViewMode mode, uint32_t callingWindowId = 0) override;
 
 private:
     template<typename T> WMError RegisterListener(std::vector<sptr<T>>& holder, const sptr<T>& listener);

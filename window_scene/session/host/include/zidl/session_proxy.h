@@ -33,6 +33,7 @@ public:
     WSError Background(bool isFromClient = false, const std::string& identityToken = "") override;
     WSError Disconnect(bool isFromClient = false, const std::string& identityToken = "") override;
     WSError Show(sptr<WindowSessionProperty> property) override;
+    WSError ShowKeyboard(sptr<WindowSessionProperty> property) override;
     WSError Hide() override;
     WSError Connect(const sptr<ISessionStage>& sessionStage, const sptr<IWindowEventChannel>& eventChannel,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode, SystemSessionConfig& systemConfig,
@@ -101,7 +102,7 @@ public:
         bool isExecuteDelayRaise = false) override;
     bool IsStartMoving() override;
     WSError UpdateRectChangeListenerRegistered(bool isRegister) override;
-    void SetCallingSessionId(uint32_t callingSessionId) override;
+    void ChangeCallingSessionId(uint32_t callingSessionId) override;
     void SetCustomDecorHeight(int32_t height) override;
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
     WSError ChangeKeyboardViewMode(KeyboardViewMode mode) override;

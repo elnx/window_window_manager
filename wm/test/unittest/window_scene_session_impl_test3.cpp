@@ -515,29 +515,31 @@ HWTEST_F(WindowSceneSessionImplTest3, SetDefaultProperty, Function | SmallTest |
 }
 
 /**
- * @tc.name: SetCallingWindow
- * @tc.desc: SetCallingWindow
+ * @tc.name: ChangeCallingWindowId
+ * @tc.desc: ChangeCallingWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest3, SetCallingWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSceneSessionImplTest3, ChangeCallingWindowId, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetCallingWindow");
+    option->SetWindowName("ChangeCallingWindowId");
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
 
     windowSceneSessionImpl->hostSession_ = nullptr;
-    auto ret = windowSceneSessionImpl->SetCallingWindow(0);
+    auto ret = windowSceneSessionImpl->ChangeCallingWindowId(0);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
 
     SessionInfo sessionInfo = { "CreateTestBundle0", "CreateTestModule0", "CreateTestAbility0" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     windowSceneSessionImpl->hostSession_ = session;
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    windowSceneSessionImpl->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
-    windowSceneSessionImpl->property_->SetPersistentId(1);
-    ret = windowSceneSessionImpl->SetCallingWindow(0);
-    EXPECT_EQ(WMError::WM_OK, ret);
-    EXPECT_EQ(0, windowSceneSessionImpl->property_->callingSessionId_);
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    windowSceneSessionImpl->property_->SetPersistentId(3);
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+
+    ASSERT_EQ(WMError::WM_OK, windowSceneSessionImpl->ChangeCallingWindowId(10));
+    ASSERT_EQ(10, windowSceneSessionImpl->property_->GetCallingSessionId());
 }
 
 /**
@@ -1682,6 +1684,31 @@ HWTEST_F(WindowSceneSessionImplTest3, Show03, Function | SmallTest | Level2)
     auto reason = static_cast<uint32_t>(WindowStateChangeReason::USER_SWITCH);
     auto ret = windowSceneSessionImpl->Show(reason, false, true);
     EXPECT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: ShowKeyboard
+ * @tc.desc: ShowKeyboard
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, ShowKeyboard, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    option->SetWindowName("ShowKeyboard");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSessionImpl);
+
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
+    windowSceneSessionImpl->property_->SetPersistentId(3);
+    windowSceneSessionImpl->hostSession_ = session;
+    windowSceneSessionImpl->state_ = WindowState::STATE_SHOWN;
+    windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+    EXPECT_EQ(WMError::WM_OK, windowSceneSessionImpl->ShowKeyboard(KeyboardViewMode::NON_IMMERSIVE_MODE, 10));
+    ASSERT_EQ(10, windowSceneSessionImpl->property_->GetCallingSessionId());
 }
 
 /**
