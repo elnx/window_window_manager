@@ -591,18 +591,6 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetDisplayInfo(DisplayId displayId)
     return displayManagerServiceProxy_->GetDisplayInfoById(displayId);
 }
 
-sptr<DisplayInfo> DisplayManagerAdapter::GetVisibleAreaDisplayInfo(DisplayId displayId)
-{
-    WLOGFD("DisplayManagerAdapter::GetVisibleAreaDisplayInfo enter, displayId: %{public}" PRIu64" ", displayId);
-    if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("screen id is invalid");
-        return nullptr;
-    }
-    INIT_PROXY_CHECK_RETURN(nullptr);
-
-    return displayManagerServiceProxy_->GetVisibleAreaDisplayInfoById(displayId);
-}
-
 sptr<CutoutInfo> DisplayManagerAdapter::GetCutoutInfo(DisplayId displayId)
 {
     WLOGFD("DisplayManagerAdapter::GetCutoutInfo");
