@@ -172,7 +172,7 @@ ExtensionSession::ExtensionSession(const SessionInfo& info) : Session(info)
 
 ExtensionSession::~ExtensionSession()
 {
-    TLOGI(WmsLogTag::WMS_UIEXT, "realease extension, id=%{public}d", persistentId_);
+    TLOGI(WmsLogTag::WMS_UIEXT, "release extension, id=%{public}d", persistentId_);
     RemoveExtensionPersistentId(persistentId_);
     if (windowEventChannel_ == nullptr) {
         TLOGE(WmsLogTag::WMS_UIEXT, "window event channel is null");
