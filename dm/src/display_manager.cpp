@@ -116,6 +116,7 @@ private:
     void Clear();
     std::string GetDisplayInfoSrting(sptr<DisplayInfo> displayInfo);
 
+    std::atomic<bool> needUpdateDisplayFromDMS_ = false;
     DisplayId defaultDisplayId_ = DISPLAY_ID_INVALID;
     std::map<DisplayId, sptr<Display>> displayMap_;
     std::map<DisplayId, std::chrono::steady_clock::time_point> displayUptateTimeMap_;
@@ -621,7 +622,7 @@ sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
         if (displayId != DISPLAY_ID_INVALID && lastRequestIter != displayUptateTimeMap_.end()) {
             auto interval = std::chrono::duration_cast<std::chrono::microseconds>(currentTime - lastRequestIter->second)
                 .count();
-            if (interval < MAX_INTERVAL_US) {
+            if (interval < MAX_INTERVAL_US && !needUpdateDisplayFromDMS_) {
                 auto iter = displayMap_.find(displayId);
                 if (iter != displayMap_.end()) {
                     WLOGFW("update display from cache, Id: %{public}" PRIu64" ", displayId);
@@ -643,7 +644,8 @@ sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
         displayUptateTimeMap_.erase(displayId);
         return nullptr;
     }
-
+    
+    needUpdateDisplayFromDMS_ = false;
     displayUptateTimeMap_[displayId] = currentTime;
     return displayMap_[displayId];
 }
@@ -1792,7 +1794,7 @@ void DisplayManager::Impl::NotifyDisplayStateChanged(DisplayId id, DisplayState 
 void DisplayManager::Impl::NotifyDisplayCreate(sptr<DisplayInfo> info)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    UpdateDisplayInfoLocked(info);
+    needUpdateDisplayFromDMS_ = true;
 }
 
 void DisplayManager::Impl::NotifyDisplayDestroy(DisplayId displayId)
@@ -1805,7 +1807,7 @@ void DisplayManager::Impl::NotifyDisplayDestroy(DisplayId displayId)
 void DisplayManager::Impl::NotifyDisplayChange(sptr<DisplayInfo> displayInfo)
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
-    UpdateDisplayInfoLocked(displayInfo);
+    needUpdateDisplayFromDMS_ = true;
 }
 
 bool DisplayManager::Impl::UpdateDisplayInfoLocked(sptr<DisplayInfo> displayInfo)
