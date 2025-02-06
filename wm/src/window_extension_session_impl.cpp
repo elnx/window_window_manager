@@ -167,12 +167,27 @@ void WindowExtensionSessionImpl::UpdateConfiguration(const std::shared_ptr<AppEx
     }
 }
 
-void WindowExtensionSessionImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
+void WindowExtensionSessionImpl::UpdateConfigurationForAll(
+    const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+    const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
-    WLOGD("notify scene ace update config");
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify scene ace update config");
     std::unique_lock<std::shared_mutex> lock(windowExtensionSessionMutex_);
     for (const auto& window : windowExtensionSessionSet_) {
-        window->UpdateConfiguration(configuration);
+        if (window != nullptr) {
+            bool isUpdateConfig = true;
+            if (auto context = window->GetContext()) {
+                for (const auto& ignoreCtx : ignoreWindowContexts) {
+                    if (context.get() == ignoreCtx.get()) {
+                        isUpdateConfig = false;
+                        break;
+                    }
+                }
+            }
+            if (isUpdateConfig) {
+                window->UpdateConfiguration(configuration);
+            }
+        }
     }
 }
 

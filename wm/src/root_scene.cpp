@@ -149,13 +149,25 @@ void RootScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configurat
     }
 }
 
-void RootScene::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
+void RootScene::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+    const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
-    WLOGFD("in");
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     if (staticRootScene_) {
-        staticRootScene_->UpdateConfiguration(configuration);
-        if (configurationUpdatedCallback_) {
-            configurationUpdatedCallback_(configuration);
+        bool isUpdateConfig = true;
+        if (auto context = staticRootScene_->GetContext()) {
+            for (const auto& ignoreCtx : ignoreWindowContexts) {
+                if (context.get() == ignoreCtx.get()) {
+                    isUpdateConfig = false;
+                    break;
+                }
+            }
+        }
+        if (isUpdateConfig) {
+            staticRootScene_->UpdateConfiguration(configuration);
+            if (configurationUpdatedCallback_) {
+                configurationUpdatedCallback_(configuration);
+            }
         }
     }
 }

@@ -77,7 +77,7 @@ sptr<Window> WindowImpl::Find(const std::string& name)
 
 const std::shared_ptr<AbilityRuntime::Context> WindowImpl::GetContext() const
 {
-    return nullptr;
+    return context_;
 }
 
 sptr<Window> WindowImpl::FindWindowById(uint32_t windowId)
@@ -112,12 +112,25 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
     return std::vector<sptr<Window>>();
 }
 
-void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
+void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+    const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
     std::lock_guard<std::mutex> lock(globalMutex_);
     for (const auto& winPair : windowMap_) {
-        auto window = winPair.second.second;
-        window->UpdateConfiguration(configuration);
+        if (auto window = winPair.second.second) {
+            bool isUpdateConfig = true;
+            if (auto context = window->GetContext()) {
+                for (const auto& ignoreCtx : ignoreWindowContexts) {
+                    if (context.get() == ignoreCtx.get()) {
+                        isUpdateConfig = false;
+                        break;
+                    }
+                }
+            }
+            if (isUpdateConfig) {
+                window->UpdateConfiguration(configuration);
+            }
+        }
     }
 }
 

@@ -269,11 +269,24 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
     return std::vector<sptr<Window>>(subWindowMap_[parentId].begin(), subWindowMap_[parentId].end());
 }
 
-void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
+void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+    const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
     for (const auto& winPair : windowMap_) {
-        auto window = winPair.second.second;
-        window->UpdateConfiguration(configuration);
+        if (auto window = winPair.second.second) {
+            bool isUpdateConfig = true;
+            if (auto context = window->GetContext()) {
+                for (const auto& ignoreCtx : ignoreWindowContexts) {
+                    if (context.get() == ignoreCtx.get()) {
+                        isUpdateConfig = false;
+                        break;
+                    }
+                }
+            }
+            if (isUpdateConfig) {
+                window->UpdateConfiguration(configuration);
+            }
+        }
     }
 }
 

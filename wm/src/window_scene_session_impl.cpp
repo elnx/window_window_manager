@@ -3111,13 +3111,26 @@ void WindowSceneSessionImpl::UpdateConfiguration(const std::shared_ptr<AppExecFw
     }
 }
 
-void WindowSceneSessionImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
+void WindowSceneSessionImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+    const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
     TLOGD(WmsLogTag::DEFAULT, "in");
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
     for (const auto& winPair : windowSessionMap_) {
-        auto window = winPair.second.second;
-        window->UpdateConfiguration(configuration);
+        if (auto window = winPair.second.second) {
+            bool isUpdateConfig = true;
+            if (auto context = window->GetContext()) {
+                for (const auto& ignoreCtx : ignoreWindowContexts) {
+                    if (context.get() == ignoreCtx.get()) {
+                        isUpdateConfig = false;
+                        break;
+                    }
+                }
+            }
+            if (isUpdateConfig) {
+                window->UpdateConfiguration(configuration);
+            }
+        }
     }
 }
 
