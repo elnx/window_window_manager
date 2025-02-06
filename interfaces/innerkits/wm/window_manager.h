@@ -670,13 +670,12 @@ public:
         std::vector<sptr<UnreliableWindowInfo>>& infos) const;
 
     /**
-     * @brief List window info.
+     * @brief Get window layout info.
      *
-     * @param windowInfoOption Option for selecting window info.
-     * @param infos Window info.
+     * @param infos window layout infos
      * @return WM_OK means get success, others means get failed.
      */
-    WMError ListWindowInfo(const WindowInfoOption& windowInfoOption, std::vector<sptr<WindowInfo>>& infos) const;
+    WMError GetAllWindowLayoutInfo(DisplayId displayId, std::vector<sptr<WindowLayoutInfo>>& infos) const;
 
     /**
      * @brief Get visibility window info.
