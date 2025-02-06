@@ -1791,7 +1791,7 @@ HWTEST_F(WindowSessionImplTest, AddSetUIContentTimeoutCheck_test, Function | Sma
     sptr<WindowSessionImpl> window2 = new (std::nothrow) WindowSessionImpl(option);
     ASSERT_NE(window2, nullptr);
     window2->AddSetUIContentTimeoutCheck();
-    EXPECT_EQ(WindowType::WINDOW_TYPE_UI_EXTENSION, window2->property_->GetWindowType());
+    EXPECT_EQ(WindowType::WINDOW_TYPE_UI_EXTENSION, window2->GetType());
 }
 
 /**
@@ -1946,7 +1946,7 @@ HWTEST_F(WindowSessionImplTest, AddSetUIExtensionDestroyTimeoutCheck, Function |
     option->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
     window->AddSetUIExtensionDestroyTimeoutCheck();
-    EXPECT_EQ(WindowType::WINDOW_TYPE_UI_EXTENSION, window->property_->GetWindowType());
+    EXPECT_EQ(WindowType::WINDOW_TYPE_UI_EXTENSION, window->GetType());
     EXPECT_EQ(window->startUIExtensionDestroyTimer_.load(), true);
 }
 

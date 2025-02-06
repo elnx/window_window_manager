@@ -118,7 +118,7 @@ HWTEST_F(WindowSceneSessionImplTest4, RegisterSessionRecoverListener, Function |
     sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, windowSceneSessionImpl);
     ASSERT_NE(nullptr, windowSceneSessionImpl->property_);
-    int32_t persistentId = windowSceneSessionImpl->property_->GetPersistentId();
+    int32_t persistentId = windowSceneSessionImpl->GetPersistentId();
     WindowAdapter& windowAdapter = SingletonContainer::Get<WindowAdapter>();
     windowSceneSessionImpl->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     windowSceneSessionImpl->RegisterSessionRecoverListener(true);
