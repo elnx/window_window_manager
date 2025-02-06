@@ -668,6 +668,16 @@ public:
      */
     WMError GetUnreliableWindowInfo(int32_t windowId,
         std::vector<sptr<UnreliableWindowInfo>>& infos) const;
+
+    /**
+     * @brief List window info.
+     *
+     * @param windowInfoOption Option for selecting window info.
+     * @param infos Window info.
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError ListWindowInfo(const WindowInfoOption& windowInfoOption, std::vector<sptr<WindowInfo>>& infos) const;
+
     /**
      * @brief Get visibility window info.
      *
