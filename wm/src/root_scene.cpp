@@ -149,6 +149,26 @@ void RootScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configurat
     }
 }
 
+void RootScene::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
+{
+    if (uiContent_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}d", GetWindowId());
+        return;
+    }
+    uiContent_->UpdateConfiguration(configuration, resourceManger);
+    if (configuration == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "config is null, winId: %{public}d", GetWindowId());
+        return;
+    }
+    std::string colorMode = configuration->GetItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE);
+    bool isDark = (colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_DARK);
+    if (!RSInterfaces::GetInstance().SetGlobalDarkColorMode(isDark)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "set dark color mode failed, winId: %{public}d, colorMode: %{public}s",
+            GetWindowId(), colorMode.c_str());
+    }
+}
+
 void RootScene::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
     const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {

@@ -265,6 +265,8 @@ public:
     void UpdateFocusStatus(bool focused);
     virtual bool IsFocused() const override;
     virtual void UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
+    void UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
+        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger) override;
     void UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type);
     void UpdateWindowState(WindowState state);
     WmErrorCode UpdateSubWindowStateAndNotify(uint32_t parentId);
