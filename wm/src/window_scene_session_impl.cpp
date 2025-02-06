@@ -1170,7 +1170,11 @@ WMError WindowSceneSessionImpl::Show(uint32_t reason, bool withAnimation, bool w
         // Add maintenance logs before the IPC process.
         TLOGD(WmsLogTag::WMS_LIFE, "Show session [name: %{public}s, id: %{public}d]",
             property_->GetWindowName().c_str(), GetPersistentId());
-        ret = static_cast<WMError>(hostSession->Show(property_));
+        if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
+            ret = static_cast<WMError>(hostSession->ShowKeyboard(property_));
+        } else {
+            ret = static_cast<WMError>(hostSession->Show(property_));
+        }
     } else {
         ret = WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -1193,15 +1197,22 @@ WMError WindowSceneSessionImpl::Show(uint32_t reason, bool withAnimation, bool w
     return ret;
 }
 
-WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardViewMode mode)
+WMError WindowSceneSessionImpl::ShowKeyboard(KeyboardViewMode mode, uint32_t callingSessionId)
 {
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Show keyboard with view mode: %{public}u", static_cast<uint32_t>(mode));
+    if (IsWindowSessionInvalid()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "keybaord show failed, session is invalid, name: %{public}s, id: %{public}d",
+            property_->GetWindowName().c_str(), GetPersistentId());
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Show keyboard with view mode: %{public}u, callingSessionId from %{public}d "
+        "to: %{public}d ", static_cast<uint32_t>(mode), property_->GetCallingSessionId(), callingSessionId);
     if (mode >= KeyboardViewMode::VIEW_MODE_END) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Invalid view mode: %{public}u. Use default view mode",
             static_cast<uint32_t>(mode));
         mode = KeyboardViewMode::NON_IMMERSIVE_MODE;
     }
     property_->SetKeyboardViewMode(mode);
+    property_->SetCallingSessionId(callingSessionId);
     return Show();
 }
 
@@ -3862,18 +3873,27 @@ WmErrorCode WindowSceneSessionImpl::KeepKeyboardOnFocus(bool keepKeyboardFlag)
     return WmErrorCode::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::SetCallingWindow(uint32_t callingSessionId)
+WMError WindowSceneSessionImpl::ChangeCallingWindowId(uint32_t callingSessionId)
 {
     if (IsWindowSessionInvalid()) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid!");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (callingSessionId != property_->GetCallingSessionId()) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "from %{public}d to: %{public}d",
-            property_->GetCallingSessionId(), callingSessionId);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, type: %{public}d, curCallingSessionId: %{public}u, "
+        "callingSessionId: %{public}u", property_->GetPersistentId(), GetType(),
+        property_->GetCallingSessionId(), callingSessionId);
+
+    WindowType type = GetType();
+    // only for the following conditions
+    if (type != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT ||
+        (!property_->IsSystemKeyboard() && state_ != WindowState::STATE_SHOWN)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "change calling window id failed, isSystemKeyboard: %{public}d, "
+            "type: %{public}d, state: %{public}d", property_->IsSystemKeyboard(), type, state_);
+        return WMError::WM_ERROR_INVALID_OPERATION;
     }
+
     if (auto hostSession = GetHostSession()) {
-        hostSession->SetCallingSessionId(callingSessionId);
+        hostSession->ChangeCallingSessionId(callingSessionId);
     }
     property_->SetCallingSessionId(callingSessionId);
     return WMError::WM_OK;

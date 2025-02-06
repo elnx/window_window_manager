@@ -2004,8 +2004,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetCallingWindowWindowStatus, Functi
     MessageParcel data;
     MessageParcel reply;
 
-    int32_t persistentId = 65535;
-    data.WriteInt32(persistentId);
+    uint32_t callingWindowId = 65535;
+    data.WriteUint32(callingWindowId);
 
     int res = stub_->HandleGetCallingWindowWindowStatus(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
@@ -2025,8 +2025,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetCallingWindowRect, Function | Sma
     MessageParcel data;
     MessageParcel reply;
 
-    int32_t persistentId = 65535;
-    data.WriteInt32(persistentId);
+    uint32_t callingWindowId = 65535;
+    data.WriteUint32(callingWindowId);
 
     int res = stub_->HandleGetCallingWindowRect(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);

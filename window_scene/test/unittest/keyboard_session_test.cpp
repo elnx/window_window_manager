@@ -146,6 +146,41 @@ HWTEST_F(KeyboardSessionTest, Show02, Function | SmallTest | Level1)
 }
 
 /**
+ * @tc.name: ShowKeyboard
+ * @tc.desc: test function : ShowKeyboard
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest, ShowKeyboard, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "ShowKeyboard";
+    info.bundleName_ = "ShowKeyboard";
+    sptr<SceneSession::SpecificSessionCallback> specificCb =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCb, nullptr);
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
+        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+    EXPECT_NE(keyboardCb, nullptr);
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+    ASSERT_TRUE((keyboardSession != nullptr));
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, property);
+
+    keyboardSession->isKeyboardPanelEnabled_ = true;
+    ASSERT_EQ(WSError::WS_OK, keyboardSession->ShowKeyboard(property));
+
+    keyboardSession->isKeyboardPanelEnabled_ = false;
+    ASSERT_EQ(WSError::WS_OK, keyboardSession->ShowKeyboard(property));
+
+    ASSERT_NE(nullptr, keyboardSession->property_);
+    KeyboardLayoutParams params;
+    params.gravity_ = WindowGravity::WINDOW_GRAVITY_FLOAT;
+    keyboardSession->property_->SetKeyboardLayoutParams(params);
+    ASSERT_NE(SessionGravity::SESSION_GRAVITY_BOTTOM, keyboardSession->GetKeyboardGravity());
+    ASSERT_EQ(WSError::WS_OK, keyboardSession->ShowKeyboard(property));
+}
+
+/**
  * @tc.name: Hide
  * @tc.desc: test function : Hide
  * @tc.type: FUNC
@@ -500,16 +535,47 @@ HWTEST_F(KeyboardSessionTest, OnKeyboardPanelUpdated, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: SetCallingSessionId
- * @tc.desc: SetCallingSessionId
+ * @tc.name: ChangeCallingSessionId
+ * @tc.desc: ChangeCallingSessionId
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, SetCallingSessionId, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, ChangeCallingSessionId, Function | SmallTest | Level1)
 {
-    WLOGFI("SetCallingSessionId begin!");
     SessionInfo info;
-    info.abilityName_ = "SetCallingSessionId";
-    info.bundleName_ = "SetCallingSessionId";
+    info.abilityName_ = "ChangeCallingSessionId";
+    info.bundleName_ = "ChangeCallingSessionId";
+    sptr<SceneSession::SpecificSessionCallback> specificCb =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCb, nullptr);
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
+        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+    EXPECT_NE(keyboardCb, nullptr);
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+    EXPECT_NE(keyboardSession, nullptr);
+
+    info.windowType_ = 1;
+    sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, specificCb);
+    EXPECT_NE(callingSession, nullptr);
+    ASSERT_NE(keyboardSession->keyboardCallback_, nullptr);
+    keyboardSession->keyboardCallback_->onGetSceneSession =
+        [callingSession](int32_t persistenId)->sptr<SceneSession> {
+            return callingSession;
+    };
+    keyboardSession->ChangeCallingSessionId(1);
+    ASSERT_EQ(keyboardSession->GetCallingSessionId(), 1);
+}
+
+/**
+ * @tc.name: HandleCallingSessionIdChange
+ * @tc.desc: HandleCallingSessionIdChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest, HandleCallingSessionIdChange, Function | SmallTest | Level1)
+{
+    WLOGFI("HandleCallingSessionIdChange begin!");
+    SessionInfo info;
+    info.abilityName_ = "HandleCallingSessionIdChange";
+    info.bundleName_ = "HandleCallingSessionIdChange";
     sptr<SceneSession::SpecificSessionCallback> specificCb =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCb, nullptr);
@@ -520,7 +586,7 @@ HWTEST_F(KeyboardSessionTest, SetCallingSessionId, Function | SmallTest | Level1
     EXPECT_NE(keyboardSession, nullptr);
 
     // keyboardCallback_->onGetSceneSession is nullptr, getCallingSession is nullptr
-    keyboardSession->SetCallingSessionId(0);
+    keyboardSession->HandleCallingSessionIdChange(0);
     ASSERT_EQ(keyboardSession->GetCallingSessionId(), INVALID_SESSION_ID);
 
     // getCallingSession is not nullptr
@@ -538,13 +604,13 @@ HWTEST_F(KeyboardSessionTest, SetCallingSessionId, Function | SmallTest | Level1
     keyboardSession->keyboardCallback_->onGetFocusedSessionId = []()->int32_t {
         return 100; // focusSession's persistentId is 100
     };
-    keyboardSession->SetCallingSessionId(0);
+    keyboardSession->HandleCallingSessionIdChange(0);
     ASSERT_EQ(keyboardSession->GetCallingSessionId(), 100); // 100 is callingSessionId
 
     ASSERT_NE(keyboardSession->property_, nullptr);
     keyboardSession->property_->SetCallingSessionId(INVALID_SESSION_ID);
     keyboardSession->keyboardCallback_->onCallingSessionIdChange = [](int32_t callingSessionid) {};
-    keyboardSession->SetCallingSessionId(100);
+    keyboardSession->HandleCallingSessionIdChange(100);
     ASSERT_EQ(keyboardSession->GetCallingSessionId(), 100); // 100 is callingSessionId
 }
 

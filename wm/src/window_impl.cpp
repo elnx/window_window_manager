@@ -1720,8 +1720,18 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
     return ret;
 }
 
-WMError WindowImpl::ShowKeyboard(KeyboardViewMode mode)
+WMError WindowImpl::ShowKeyboard(KeyboardViewMode mode, uint32_t callingWindowId)
 {
+    if (!IsWindowValid()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "keybaord show failed, window is invalid, name: %{public}s, id: %{public}d",
+            property_->GetWindowName().c_str(), property_->GetWindowId());
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (callingWindowId != property_->GetCallingWindow()) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "from %{public}d to: %{public}d",
+            property_->GetCallingWindow(), callingWindowId);
+    }
+    ChangeCallingWindowId(callingWindowId);
     return Show();
 }
 
@@ -1991,7 +2001,7 @@ float WindowImpl::GetBrightness() const
     return property_->GetBrightness();
 }
 
-WMError WindowImpl::SetCallingWindow(uint32_t windowId)
+WMError WindowImpl::ChangeCallingWindowId(uint32_t windowId)
 {
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;

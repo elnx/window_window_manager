@@ -1201,12 +1201,12 @@ public:
     virtual float GetBrightness() const { return 0.0f; }
 
     /**
-     * @brief Set calling window.
+     * @brief Change calling window id.
      *
      * @param windowId Window id.
-     * @return WM_OK means set success, others means set failed.
+     * @return WM_OK means change success, others means change failed.
      */
-    virtual WMError SetCallingWindow(uint32_t windowId) { return WMError::WM_OK; }
+    virtual WMError ChangeCallingWindowId(uint32_t windowId) { return WMError::WM_OK; }
 
     /**
      * @brief Set privacy mode of window.
@@ -2848,20 +2848,22 @@ public:
 
     /**
      * @brief get callingWindow windowStatus.
+     * @param callingWindowId
      * @param windowStatus
-     * @return WM_OK means set success, others means set Failed.
+     * @return WM_OK means get success, others means get failed.
      */
-    virtual WMError GetCallingWindowWindowStatus(WindowStatus& windowStatus) const
+    virtual WMError GetCallingWindowWindowStatus(uint32_t callingWindowId, WindowStatus& windowStatus) const
     {
         return WMError::WM_OK;
     }
 
     /**
      * @brief get callingWindow windowStatus
+     * @param callingWindowId
      * @param rect.
-     * @return WM_OK means set success, others means set failed
+     * @return WM_OK means get success, others means get failed.
      */
-    virtual WMError GetCallingWindowRect(Rect& rect) const
+    virtual WMError GetCallingWindowRect(uint32_t callingWindowId, Rect& rect) const
     {
         return WMError::WM_OK;
     }
@@ -3053,9 +3055,10 @@ public:
      * @brief Show keyboard window
      *
      * @param mode Keyboard will show with special mode.
+     * @param callingWindowId Calling window id.
      * @return WM_OK means window show success, others means failed.
      */
-    virtual WMError ShowKeyboard(KeyboardViewMode mode)
+    virtual WMError ShowKeyboard(KeyboardViewMode mode, uint32_t callingWindowId = 0)
     {
         return WMError::WM_OK;
     }
