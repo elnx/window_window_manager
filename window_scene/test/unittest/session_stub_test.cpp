@@ -14,6 +14,7 @@
  */
 
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
 #include <ipc_types.h>
 #include <pointer_event.h>
 #include "iremote_object_mocker.h"
@@ -398,6 +399,10 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest07, Function | SmallTest | Lev
     ASSERT_EQ(data.WriteInt32(1), true);
     res = session_->ProcessRemoteRequest(
         static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_NOTIFY_EXTENSION_EVENT_ASYNC), data, reply, option);
+    ASSERT_EQ(ERR_NONE, res);
+    ASSERT_EQ(data.WriteFloat(1.0f), true);
+    res = session_->ProcessRemoteRequest(
+        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_WINDOW_CORNER_RADIUS), data, reply, option);
     ASSERT_EQ(ERR_NONE, res);
 }
 
@@ -821,11 +826,11 @@ HWTEST_F(SessionStubTest, HandleNotifyFrameLayoutFinish, Function | SmallTest | 
 }
 
 /**
- * @tc.name: HandleChangeSessionVisibilityWithStatusBar
- * @tc.desc: sessionStub HandleChangeSessionVisibilityWithStatusBar
+ * @tc.name: HandleSyncSessionEvent
+ * @tc.desc: sessionStub HandleSyncSessionEvent
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStubTest, HandleChangeSessionVisibilityWithStatusBar, Function | SmallTest | Level2)
+HWTEST_F(SessionStubTest, HandleSyncSessionEvent, Function | SmallTest | Level2)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -947,6 +952,24 @@ HWTEST_F(SessionStubTest, HandleSetSessionLabelAndIcon03, Function | SmallTest |
 
     auto res = session_->HandleSetSessionLabelAndIcon(data, reply);
     ASSERT_EQ(ERR_NONE, res);
+}
+
+/**
+ * @tc.name: HandleGetCrossAxisState
+ * @tc.desc: HandleGetCrossAxisState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleGetCrossAxisState, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    sptr<SessionStubMocker> session = sptr<SessionStubMocker>::MakeSptr();
+    EXPECT_CALL(*session, GetCrossAxisState(_)).
+        WillOnce(DoAll(SetArgReferee<0>(CrossAxisState::STATE_CROSS), Return(WSError::WS_OK)));
+    session->HandleGetCrossAxisState(data, reply);
+    uint32_t state = 0;
+    reply.ReadUint32(state);
+    ASSERT_EQ(state, static_cast<uint32_t>(CrossAxisState::STATE_CROSS));
 }
 }
 } // namespace Rosen

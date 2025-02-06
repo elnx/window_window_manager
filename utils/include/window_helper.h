@@ -64,6 +64,11 @@ public:
         return IsSubWindow(type) && (windowFlags & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_TOAST));
     }
 
+    static inline bool IsModalWindow(uint32_t windowFlags)
+    {
+        return windowFlags & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
+    }
+
     static inline bool IsDialogWindow(WindowType type)
     {
         return type == WindowType::WINDOW_TYPE_DIALOG;
@@ -156,6 +161,12 @@ public:
         return WindowHelper::IsMainFullScreenWindow(type, mode) || type == WindowType::WINDOW_TYPE_KEYGUARD ||
             type == WindowType::WINDOW_TYPE_DESKTOP ||
             ((type == WindowType::WINDOW_TYPE_LAUNCHER_RECENT) && (mode == WindowMode::WINDOW_MODE_FULLSCREEN));
+    }
+
+    static inline bool IsInputWindow(WindowType type)
+    {
+        return (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT ||
+                type == WindowType::WINDOW_TYPE_INPUT_METHOD_STATUS_BAR);
     }
 
     static inline bool IsFullScreenWindow(WindowMode mode)
