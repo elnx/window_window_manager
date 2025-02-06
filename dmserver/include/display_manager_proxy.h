@@ -76,6 +76,7 @@ public:
     bool SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason) override;
     bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason) override;
     ScreenPowerState GetScreenPower(ScreenId dmsScreenId) override;
+    ScreenPowerState GetScreenPower() override;
     bool SetDisplayState(DisplayState state) override;
     bool TryToCancelScreenOff() override;
     std::vector<DisplayId> GetAllDisplayIds() override;

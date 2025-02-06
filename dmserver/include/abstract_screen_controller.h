@@ -75,6 +75,7 @@ public:
     void RemoveVirtualScreenFromGroup(std::vector<ScreenId> screens);
     bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason, bool needToNotify = true);
     ScreenPowerState GetScreenPower(ScreenId dmsScreenId) const;
+    ScreenPowerState GetScreenPower() const;
     DMError SetVirtualPixelRatio(ScreenId screenId, float virtualPixelRatio);
 
     // colorspace, gamut
