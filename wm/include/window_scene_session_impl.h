@@ -344,6 +344,7 @@ private:
     bool IsDefaultDensityEnabled();
     float GetMainWindowCustomDensity();
     float customDensity_ = UNDEFINED_DENSITY;
+    std::string specifiedColorMode_;
 
     /*
      * Sub Window
