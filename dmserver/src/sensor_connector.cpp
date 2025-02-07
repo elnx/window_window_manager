@@ -130,6 +130,10 @@ void GravitySensorSubscriber::HandleGravitySensorEventCallback(SensorEvent *even
     if (!CheckCallbackTimeInterval() || event == nullptr) {
         return;
     }
+    if (ScreenRotationController::IsScreenRotationLocked()) {
+        WLOGD("dms: IsScreenRotationLocked true");
+        return;
+    }
     if (event->sensorTypeId != SENSOR_TYPE_ID_GRAVITY) {
         WLOGE("dms: Orientation Sensor Callback is not SENSOR_TYPE_ID_GRAVITY");
         return;
