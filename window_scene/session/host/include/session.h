@@ -507,7 +507,6 @@ public:
     std::optional<bool> GetClientDragEnable() const;
     bool IsDragAccessible() const;
 
-
     /*
      * Starting Window
      */
