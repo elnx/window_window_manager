@@ -1084,6 +1084,123 @@ HWTEST_F(SceneSessionManagerTest10, MinimizeMainSession, Function | SmallTest | 
     result = ssm_->MinimizeMainSession(sessionInfo.bundleName_, sessionInfo.appIndex_, 1);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, result);
 }
+
+/**
+ * @tc.name: MinimizeMainSession
+ * @tc.desc: test MinimizeMainSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, MinimizeMainSession, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "MinimizeMainSessionBundle";
+    sessionInfo.abilityName_ = "MinimizeMainSessionAbility";
+    sessionInfo.appIndex_ = 0;
+    sessionInfo.windowType_ = 1;
+    sessionInfo.sessionState_ = SessionState::STATE_ACTIVE;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+
+    ssm_-> .emplace(1, sceneSession);
+    int userId = ssm_->currentUserId_.load();
+    auto result = ssm_->MinimizeMainSession(sessionInfo.bundleName_, sessionInfo.appIndex_, userId);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, result);
+
+    result = ssm_->Mi nimizeMainSession(sessionInfo.bundleName_, sessionInfo.appIndex_, 1);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, result);
+}
+
+void SceneSessionManagerTest10::InitTestSceneSessionForListWindowInfo()
+{
+    SessionInfo sessionInfo1;
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
+    sceneSession1->SetVisibilityState(WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
+    WSRect rect = { 0, 0, 100, 100 };
+    sceneSession1->SetSessionRect(rect);
+    sceneSession1->SetSessionGlobalRect(rect);
+    sceneSession1->SetSessionState(SessionState::STATE_FOREGROUND);
+    int32_t zOrder = 100;
+    sceneSession1->SetZOrder(zOrder);
+    sceneSession1->GetSessionProperty()->SetDisplayId(0);
+    ssm_->sceneSessionMap_.insert({ sceneSession1->GetPersistentId(), sceneSession1 });
+
+    SessionInfo sessionInfo2;
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
+    sceneSession2->SetVisibilityState(WINDOW_VISIBILITY_STATE_PARTICALLY_OCCLUSION);
+    WSRect rect = { 0, 0, 120, 120 };
+    sceneSession2->SetSessionRect(rect);
+    sceneSession2->SetSessionGlobalRect(rect);
+    sceneSession2->SetSessionState(SessionState::STATE_FOREGROUND);
+    int32_t zOrder = 101;
+    sceneSession2->SetZOrder(zOrder);
+    sceneSession2->GetSessionProperty()->SetDisplayId(0);
+    ssm_->sceneSessionMap_.insert({ sceneSession2->GetPersistentId(), sceneSession2 });
+
+    SessionInfo sessionInfo3;
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession3->SetVisibilityState(WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    WSRect rect = { 0, 100, 120, 120 };
+    sceneSession3->SetSessionRect(rect);
+    sceneSession3->SetSessionGlobalRect(rect);
+    sceneSession3->SetSessionState(SessionState::STATE_FOREGROUND);
+    int32_t zOrder = 102;
+    sceneSession3->SetZOrder(zOrder);
+    sceneSession3->GetSessionProperty()->SetDisplayId(0);
+    ssm_->sceneSessionMap_.insert({ sceneSession3->GetPersistentId(), sceneSession3 });
+
+    SessionInfo sessionInfo4;
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession4 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession4->SetVisibilityState(WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    WSRect rect = { 0, 3000, 120, 120 };
+    sceneSession4->SetSessionRect(rect);
+    sceneSession4->SetSessionGlobalRect(rect);
+    sceneSession4->SetSessionState(SessionState::STATE_FOREGROUND);
+    int32_t zOrder = 103;
+    sceneSession4->SetZOrder(zOrder);
+    sceneSession4->GetSessionProperty()->SetDisplayId(0);
+    ssm_->sceneSessionMap_.insert({ sceneSession4->GetPersistentId(), sceneSession4 });
+
+    SessionInfo sessionInfo5;
+    sessionInfo.isSystem_ = false;
+    sptr<SceneSession> sceneSession5 = sptr<SceneSession>::MakeSptr(sessionInfo5, nullptr);
+    sceneSession5->SetVisibilityState(WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
+    WSRect rect = { 0, 0, 100, 100 };
+    sceneSession5->SetSessionRect(rect);
+    sceneSession5->SetSessionGlobalRect(rect);
+    sceneSession5->SetSessionState(SessionState::STATE_BACKGROUND);
+    int32_t zOrder = 0;
+    sceneSession5->SetZOrder(zOrder);
+    sceneSession5->GetSessionProperty()->SetDisplayId(0);
+    ssm_->sceneSessionMap_.insert({ sceneSession5->GetPersistentId(), sceneSession5 });
+
+    SessionInfo sessionInfo6;
+    sessionInfo.isSystem_ = true;
+    sptr<SceneSession> sceneSession6 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession6->SetVisibilityState(WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    WSRect rect = { 0, 200, 120, 120 };
+    sceneSession6->SetSessionRect(rect);
+    sceneSession6->SetSessionGlobalRect(rect);
+    sceneSession6->SetSessionState(SessionState::STATE_FOREGROUND);
+    int32_t zOrder = 104;
+    sceneSession6->SetZOrder(zOrder);
+    sceneSession6->GetSessionProperty()->SetDisplayId(11);
+    ssm_->sceneSessionMap_.insert({ sceneSession6->GetPersistentId(), sceneSession6 });
+}
+
+/**
+ * @tc.name: ListWindowInfo01
+ * @tc.desc: test MinimizeMainSession
+ * @tc.type: FUNC
+ */
+ HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, Function | SmallTest | Level3)
+ {
+    InitTestSceneSessionForListWindowInfo();
+
+ }
 }  // namespace
 }
 }
