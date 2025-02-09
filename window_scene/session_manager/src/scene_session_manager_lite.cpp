@@ -279,4 +279,11 @@ WMError SceneSessionManagerLite::GetRootMainWindowId(int32_t persistentId, int32
 {
     return SceneSessionManager::GetInstance().GetRootMainWindowId(persistentId, hostWindowId);
 }
+
+WMError SceneSessionManagerLite::HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+    bool& hasOrNot)
+{
+    return SceneSessionManager::GetInstance().HasFloatingWindowForeground(abilityToken,
+        hasOrNot);
+}
 } // namespace OHOS::Rosen

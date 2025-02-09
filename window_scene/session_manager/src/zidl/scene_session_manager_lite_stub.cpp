@@ -129,6 +129,8 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
             return HandleNotifyAppUseControlList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_ROOT_MAIN_WINDOW_ID):
             return HandleGetRootMainWindowId(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_HAS_FLOAT_FOREGROUND):
+            return HandleHasFloatingWindowForeground(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -771,6 +773,27 @@ int SceneSessionManagerLiteStub::HandleGetRootMainWindowId(MessageParcel &data, 
     }
     if (!reply.WriteInt32(hostWindowId)) {
         TLOGE(WmsLogTag::WMS_MAIN, "Failed to WriteInt32 hostWindowId");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SceneSessionManagerLiteStub::HandleHasFloatingWindowForeground(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_SYSTEM, "in");
+    sptr<IRemoteObject> abilityToken = data.ReadRemoteObject();
+    if (!abilityToken) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "AbilityToken is null.");
+        return ERR_INVALID_DATA;
+    }
+    bool hasOrNot = false;
+    WMError errCode = HasFloatingWindowForeground(abilityToken, hasOrNot);
+    if (!reply.WriteBool(hasOrNot)) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Write hasOrNot failed.");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteUint32(static_cast<uint32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Write errCode failed.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;

@@ -83,6 +83,7 @@ public:
         TRANS_ID_NOTIFY_APP_USE_CONTROL_LIST,
         TRANS_ID_GET_ROOT_MAIN_WINDOW_ID,
         TRANS_ID_UI_EXTENSION_CREATION_CHECK,
+        TRANS_ID_HAS_FLOAT_FOREGROUND,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -143,6 +144,20 @@ public:
      * @param windowStates Window state list
      */
     virtual WSError GetMainWindowStatesByPid(int32_t pid, std::vector<MainWindowState>& windowStates) = 0;
+
+    /**
+     * @brief Query if there is float type window foreground of an abilityToken
+     *
+     * This function is used to query if there is float type window foreground of an ability
+     *
+     * @caller SA
+     * @permission SA permission
+     *
+     * @param abilityToken token of ability
+     * @param hasOrNot result for output
+     */
+    virtual WMError HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+        bool& hasOrNot) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_LITE_INTERFACE_H

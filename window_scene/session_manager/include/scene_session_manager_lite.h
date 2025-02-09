@@ -82,6 +82,8 @@ public:
     WSError NotifyAppUseControlList(ControlAppType type, int32_t userId,
         const std::vector<AppUseControlInfo>& controlList) override;
     WMError GetRootMainWindowId(int32_t persistentId, int32_t& hostWindowId) override;
+    WMError HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
+        bool& hasOrNot) override;
 
 protected:
     SceneSessionManagerLite() = default;
