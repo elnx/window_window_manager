@@ -2122,7 +2122,7 @@ WMError WindowSessionImpl::GetDecorHeight(int32_t& height)
     }
     if (height == -1) {
         height = 0;
-        WLOGFE("Get app window decor height failed");
+        TLOGD(WmsLogTag::WMS_DECOR, "Get app window decor height failed");
         return WMError::WM_OK;
     }
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
