@@ -174,10 +174,10 @@ void RootScene::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Conf
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     if (staticRootScene_) {
-        auto context = window->GetContext();
+        auto context = staticRootScene_->GetContext();
         if (context == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", staticRootScene_->GetWindowId());
-            continue;
+            return;
         }
         bool isUpdateConfig = true;
         for (const auto& ignoreCtx : ignoreWindowContexts) {
