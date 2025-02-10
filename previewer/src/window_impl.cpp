@@ -117,19 +117,25 @@ void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Con
 {
     std::lock_guard<std::mutex> lock(globalMutex_);
     for (const auto& winPair : windowMap_) {
-        if (auto window = winPair.second.second) {
-            bool isUpdateConfig = true;
-            if (auto context = window->GetContext()) {
-                for (const auto& ignoreCtx : ignoreWindowContexts) {
-                    if (context.get() == ignoreCtx.get()) {
-                        isUpdateConfig = false;
-                        break;
-                    }
-                }
+        auto window = winPair.second.second;
+        if (window == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is null");
+            continue;
+        }
+        auto context = window->GetContext();
+        if (context == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
+            continue;
+        }
+        bool isUpdateConfig = true;
+        for (const auto& ignoreCtx : ignoreWindowContexts) {
+            if (context.get() == ignoreCtx.get()) {
+                isUpdateConfig = false;
+                break;
             }
-            if (isUpdateConfig) {
-                window->UpdateConfiguration(configuration);
-            }
+        }
+        if (isUpdateConfig) {
+            window->UpdateConfiguration(configuration);
         }
     }
 }

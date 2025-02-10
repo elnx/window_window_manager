@@ -3140,19 +3140,25 @@ void WindowSceneSessionImpl::UpdateConfigurationForAll(const std::shared_ptr<App
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
     for (const auto& winPair : windowSessionMap_) {
-        if (auto window = winPair.second.second) {
-            bool isUpdateConfig = true;
-            if (auto context = window->GetContext()) {
-                for (const auto& ignoreCtx : ignoreWindowContexts) {
-                    if (context.get() == ignoreCtx.get()) {
-                        isUpdateConfig = false;
-                        break;
-                    }
-                }
+        auto window = winPair.second.second;
+        if (window == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is null");
+            continue;
+        }
+        auto context = window->GetContext();
+        if (context == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
+            continue;
+        }
+        bool isUpdateConfig = true;
+        for (const auto& ignoreCtx : ignoreWindowContexts) {
+            if (context.get() == ignoreCtx.get()) {
+                isUpdateConfig = false;
+                break;
             }
-            if (isUpdateConfig) {
-                window->UpdateConfiguration(configuration);
-            }
+        }
+        if (isUpdateConfig) {
+            window->UpdateConfiguration(configuration);
         }
     }
 }

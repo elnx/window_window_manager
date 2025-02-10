@@ -185,19 +185,24 @@ void WindowExtensionSessionImpl::UpdateConfigurationForAll(
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify scene ace update config");
     std::unique_lock<std::shared_mutex> lock(windowExtensionSessionMutex_);
     for (const auto& window : windowExtensionSessionSet_) {
-        if (window != nullptr) {
-            bool isUpdateConfig = true;
-            if (auto context = window->GetContext()) {
-                for (const auto& ignoreCtx : ignoreWindowContexts) {
-                    if (context.get() == ignoreCtx.get()) {
-                        isUpdateConfig = false;
-                        break;
-                    }
-                }
+        if (window == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is null");
+            continue;
+        }
+        auto context = window->GetContext();
+        if (context == nullptr) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
+            continue;
+        }
+        bool isUpdateConfig = true;
+        for (const auto& ignoreCtx : ignoreWindowContexts) {
+            if (context.get() == ignoreCtx.get()) {
+                isUpdateConfig = false;
+                break;
             }
-            if (isUpdateConfig) {
-                window->UpdateConfiguration(configuration);
-            }
+        }
+        if (isUpdateConfig) {
+            window->UpdateConfiguration(configuration);
         }
     }
 }
