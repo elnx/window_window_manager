@@ -1196,11 +1196,18 @@ void SceneSessionManagerTest10::InitTestSceneSessionForListWindowInfo()
  * @tc.desc: test MinimizeMainSession
  * @tc.type: FUNC
  */
- HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, Function | SmallTest | Level3)
- {
+HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, Function | SmallTest | Level3)
+{
     InitTestSceneSessionForListWindowInfo();
-
- }
+    std::vector<sptr<WindowInfo>> infos;
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = EXCLUDE_SYSTEM;
+    windowInfoOption.windowInfoTypeOption = ALL;
+    windowInfoOption.windowId = 0;
+    ListWindowInfo(windowInfoOption, infos);
+    ASSERT_EQ(infos.size(), 5);
+    ssm_->sceneSessionMap_.clear();
+}
 }  // namespace
 }
 }
