@@ -905,7 +905,7 @@ void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFw
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace winId: %{public}u", GetWindowId());
         uiContent_->UpdateConfiguration(configuration, resourceManger);
     } else {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}d", GetWindowId());
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
     }
 }
 

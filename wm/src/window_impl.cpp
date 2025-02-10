@@ -3442,11 +3442,11 @@ void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFw
     const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
 {
     if (uiContent_ != nullptr) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d", GetWindowId());
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u", GetWindowId());
         uiContent_->UpdateConfiguration(configuration, resourceManger);
     }
     if (subWindowMap_.count(GetWindowId()) == 0) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "no subWindow, winId: %{public}d", GetWindowId());
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "no subWindow, winId: %{public}u", GetWindowId());
         return;
     }
     for (auto& subWindow : subWindowMap_.at(GetWindowId())) {

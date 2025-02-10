@@ -105,6 +105,22 @@ HWTEST_F(RootSceneTest, UpdateConfiguration, Function | SmallTest | Level3)
 }
 
 /**
+ * @tc.name: UpdateConfigurationForSpecified
+ * @tc.desc: UpdateConfigurationForSpecified Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(RootSceneTest, UpdateConfigurationForSpecified, Function | SmallTest | Level3)
+{
+    RootScene rootScene;
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManger;
+
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    rootScene.UpdateConfigurationForSpecified(configuration, resourceManger);
+    ASSERT_EQ(1, rootScene.GetWindowId());
+}
+
+/**
  * @tc.name: UpdateConfigurationForAll
  * @tc.desc: UpdateConfigurationForAll Test
  * @tc.type: FUNC
