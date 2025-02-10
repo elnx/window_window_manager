@@ -17,6 +17,7 @@
 #include <gtest/gtest.h>
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "scene_board_judgement.h"
+#include "fold_screen_state_internel.h"
 
 // using namespace FRAME_TRACE;
 using namespace testing;
@@ -459,6 +460,9 @@ HWTEST_F(ScreenSessionTest, UpdateToInputManager, Function | SmallTest | Level2)
  */
 HWTEST_F(ScreenSessionTest, OptimizeSecondaryDisplayMode01, Function | SmallTest | Level2)
 {
+    if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        return;
+    }
     GTEST_LOG_(INFO) << "OptimizeSecondaryDisplayMode start";
     ScreenSessionConfig config = {
         .screenId = 100,

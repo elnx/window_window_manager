@@ -820,6 +820,7 @@ void ScreenSession::SetVirtualScreenFlag(VirtualScreenFlag screenFlag)
 
 void ScreenSession::UpdateTouchBoundsAndOffset(FoldDisplayMode foldDisplayMode)
 {
+    WLOGFI("foldDisplayMode: %{public}u", foldDisplayMode);
     property_.SetPhysicalTouchBounds(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice());
     property_.SetInputOffsetY(FoldScreenStateInternel::IsSecondaryDisplayFoldDevice(), foldDisplayMode);
 }

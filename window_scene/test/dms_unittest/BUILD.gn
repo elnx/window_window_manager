@@ -189,7 +189,10 @@ ohos_unittest("ws_screen_session_test") {
     "${window_base_path}/window_scene/session:screen_session",
   ]
 
-  external_deps = [ "c_utils:utils" ]
+  external_deps = [
+    "c_utils:utils",
+    "init:libbegetutil",
+  ]
 }
 
 ohos_unittest("ws_screen_session_ability_connection_test") {

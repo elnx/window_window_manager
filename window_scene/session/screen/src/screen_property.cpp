@@ -32,6 +32,9 @@ constexpr float SECONDARY_ROTATION_180 = 180.0F;
 constexpr float SECONDARY_ROTATION_270 = 270.0F;
 constexpr int32_t SECONDARY_MAIN_OFFSETY = -2176;
 constexpr int32_t SECONDARY_FULL_OFFSETY = 1136;
+constexpr float MAIN_STATUS_WIDTH = 1008;
+constexpr float FULL_STATUS_WIDTH = 2048;
+constexpr float SCREEN_HEIGHT = 2232;
 constexpr float EPSILON = 1e-6f;
 constexpr float PPI_TO_DPI = 1.6f;
 }
@@ -580,10 +583,24 @@ int32_t ScreenProperty::GetInputOffsetY()
     return inputOffsetY_;
 }
 
+static inline bool IsWidthHeightMatch(float width, float height, float targetWidth, float targetHeight)
+{
+    return (width == targetWidth && height == targetHeight) || (width == targetHeight && height == targetWidth);
+}
+
 void ScreenProperty::SetInputOffsetY(bool isSecondaryDevice, FoldDisplayMode foldDisplayMode)
 {
     inputOffsetY_ = 0;
     if (!isSecondaryDevice) {
+        return;
+    }
+    if (IsWidthHeightMatch(bounds_.rect_.GetWidth(), bounds_.rect_.GetHeight(),
+        MAIN_STATUS_WIDTH, SCREEN_HEIGHT)) {
+        foldDisplayMode = FoldDisplayMode::MAIN;
+    } else if (IsWidthHeightMatch(bounds_.rect_.GetWidth(), bounds_.rect_.GetHeight(),
+        FULL_STATUS_WIDTH, SCREEN_HEIGHT)) {
+        foldDisplayMode = FoldDisplayMode::FULL;
+    } else {
         return;
     }
     if (foldDisplayMode == FoldDisplayMode::FULL) {
