@@ -16,8 +16,12 @@
 #ifndef OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
 #define OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
 
+#include <animation/rs_symbol_animation.h>
+#include <animation/rs_animation_timing_curve.h>
+#include <animation/rs_animation_timing_protocol.h>
 #include <modifier/rs_property.h>
 #include <modifier/rs_property_modifier.h>
+#include <pipeline/rs_node_map.h>
 
 #include "display_manager.h"
 #include "session/host/include/session.h"
@@ -320,6 +324,8 @@ public:
     void RegisterMainModalTypeChangeCallback(NotifyMainModalTypeChangeFunc&& func);
     void RegisterSupportWindowModesCallback(NotifySetSupportedWindowModesFunc&& func);
     void CloneWindow(NodeId surfaceNodeId);
+    void AddSidebarMaskColorModifier();
+    void SetSidebarMaskColorModifier(bool needBlur);
 
     /*
      * PC Window Layout
@@ -1052,6 +1058,14 @@ private:
      * Window Property
      */
     NotifySetWindowCornerRadiusFunc onSetWindowCornerRadiusFunc_;
+
+    /*
+     * PC Window Sidebar Blur
+     */
+    uint32_t defaultMaskColor_ = 0xe5ffffff;
+    uint32_t snapshotMaskColor_ = 0xffe5e5e5;
+    std::shared_ptr<Rosen::RSAnimatableProperty<Rosen::RSColor>> maskColorValue_;
+    std::shared_ptr<Rosen::RSBehindWindowFilterMaskColorModifier> maskColor_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
