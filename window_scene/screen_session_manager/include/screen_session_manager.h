@@ -374,6 +374,7 @@ public:
     ScreenCombination GetScreenCombination(ScreenId screenId) override;
     void MultiScreenChangeOuter(const std::string& outerFlag);
     DMError SetScreenSkipProtectedWindow(const std::vector<ScreenId>& screenIds, bool isEnable) override;
+    void UpdateValidArea(ScreenId screenId, uint32_t validWidth, uint32_t validHeight);
 
 protected:
     ScreenSessionManager();
@@ -410,9 +411,8 @@ private:
     void PhyMirrorConnectWakeupScreen();
     bool IsScreenRestored(sptr<ScreenSession> screenSession);
     bool GetIsCurrentInUseById(ScreenId screenId);
-    bool GetMultiScreenInfo(MultiScreenMode& multiScreenMode,
-        MultiScreenPositionOptions& mainScreenOption, MultiScreenPositionOptions& secondaryScreenOption);
-    void RecoverMultiScreenInfoFromData(sptr<ScreenSession> screenSession);
+    bool GetMultiScreenInfo(MultiScreenInfo &info);
+    bool CheckMultiScreenInfo(MultiScreenInfo &info, sptr<ScreenSession> screenSession);
     void SetExtendedScreenFallbackPlan(ScreenId screenId);
     void HandleScreenConnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
     void HandleScreenDisconnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
@@ -420,6 +420,7 @@ private:
     void MultiScreenModeChange(ScreenId mainScreenId, ScreenId secondaryScreenId, const std::string& operateType);
     void SetClientInner();
     void RecoverMultiScreenMode();
+    void RecoverRestoredMultiScreenMode(sptr<ScreenSession> screenSession);
     void GetCurrentScreenPhyBounds(float& phyWidth, float& phyHeight, bool& isReset, const ScreenId& screenid);
 
     void NotifyDisplayStateChange(DisplayId defaultDisplayId, sptr<DisplayInfo> displayInfo,
