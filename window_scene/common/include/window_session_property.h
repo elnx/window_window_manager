@@ -206,6 +206,12 @@ public:
     void SetIsUIExtensionSubWindowFlag(bool isUIExtensionSubWindowFlag);
     bool GetIsUIExtensionSubWindowFlag() const;
 
+    /*
+     * Keyboard
+     */
+    void SetKeyboardViewMode(KeyboardViewMode mode);
+    KeyboardViewMode GetKeyboardViewMode() const;
+
 private:
     void setTouchHotAreasInner(const std::vector<Rect>& rects, std::vector<Rect>& touchHotAreas);
     bool MarshallingTouchHotAreasInner(const std::vector<Rect>& touchHotAreas, Parcel& parcel) const;
@@ -353,6 +359,11 @@ private:
     bool isExtensionFlag_ = false;
     bool isUIExtensionSubWindowFlag_ = false;
     WindowType parentWindowType_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+
+    /*
+     * Keyboard
+     */
+    KeyboardViewMode keyboardViewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
 };
 
 struct FreeMultiWindowConfig : public Parcelable {
