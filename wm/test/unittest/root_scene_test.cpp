@@ -21,6 +21,7 @@
 #include "root_scene.h"
 
 #include "app_mgr_client.h"
+#include "mock_uicontent.h"
 #include "singleton.h"
 #include "singleton_container.h"
 
@@ -115,7 +116,7 @@ HWTEST_F(RootSceneTest, UpdateConfigurationForSpecified, Function | SmallTest | 
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     std::shared_ptr<Global::Resource::ResourceManager> resourceManger;
 
-    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    rootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     rootScene.UpdateConfigurationForSpecified(configuration, resourceManger);
     ASSERT_EQ(1, rootScene.GetWindowId());
 }
