@@ -942,7 +942,6 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationForAll02, Function | SmallTest | Le
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
-
 /**
  * @tc.name: GetSurfaceNode01
  * @tc.desc: GetSurfaceNode01 Test
