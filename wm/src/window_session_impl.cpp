@@ -5063,6 +5063,7 @@ void WindowSessionImpl::UpdateExtensionConfig(const std::shared_ptr<AAFwk::Want>
         TLOGE(WmsLogTag::WMS_UIEXT, "null want ptr");
         return;
     }
+    
     const auto& configParam = want->GetParams();.GetWantParams(Extension::UIEXTENSION_CONFIG_FIELD);
     auto state = configParam.GetIntParam(Extension::CROSS_AXIS_FIELD, 0);
     if (IsValidCrossState(state)) {
