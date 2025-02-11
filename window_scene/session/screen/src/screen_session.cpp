@@ -289,11 +289,15 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     RRect bounds = property_.GetBounds();
     RRect phyBounds = property_.GetPhyBounds();
     displayInfo->name_ = name_;
+    displayInfo->SetWidth(bounds.rect_.GetWidth());
     if (isBScreenHalf_) {
-        displayInfo->SetWidth(bounds.rect_.GetWidth());
-        displayInfo->SetHeight(bounds.rect_.GetHeight() / HALF_SCREEN_PARAM);
+        std::vector<DMRect> creaseRects = screenProperty.GetCreaseRects();
+        if (creaseRects.size() > 0) {
+            displayInfo->SetHeight(creaseRects[0].posY_);
+        } else {
+            displayInfo->SetHeight(bounds.rect_.GetHeight() / HALF_SCREEN_PARAM);
+        }
     } else {
-        displayInfo->SetWidth(bounds.rect_.GetWidth());
         displayInfo->SetHeight(bounds.rect_.GetHeight());
     }
     displayInfo->SetPhysicalWidth(phyBounds.rect_.GetWidth());

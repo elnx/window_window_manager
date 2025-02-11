@@ -174,6 +174,16 @@ public:
         availableArea_ = area;
     }
 
+    std::vector<DMRect> GetCreaseRects()
+    {
+        return creaseRects_;
+    }
+
+    void SetCreaseRects(std::vector<DMRect> creaseRects)
+    {
+        creaseRects_ = creaseRects;
+    }
+
     RRect GetPhysicalTouchBounds();
 
     void SetPhysicalTouchBounds(bool isSecondaryDevice);
@@ -262,6 +272,7 @@ private:
     void UpdateYDpi();
     void CalculateXYDpi(uint32_t phyWidth, uint32_t phyHeight);
     DMRect availableArea_;
+    std::vector<DMRect> creaseRects_;
 
     RRect physicalTouchBounds_;
     int32_t inputOffsetX_ { 0 };
