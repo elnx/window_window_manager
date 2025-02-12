@@ -979,7 +979,7 @@ HWTEST_F(WindowSessionTest4, GetWindowDisplayInfoForWindowInfo01, Function | Sma
     sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
     int32_t zOrder = 100;
     sceneSession->SetZOrder(zOrder);
-    sceneSession->GetSessionProperty()->SetDisplayId(0);
+    sceneSession->GetSessionProperty()->SetDisplayId(11);
 
     WindowDisplayInfo windowDisplayInfo = sceneSession->GetWindowDisplayInfoForWindowInfo();
     ASSERT_EQ(windowDisplayInfo.displayId, sceneSession->GetSessionProperty()->GetDisplayId());
