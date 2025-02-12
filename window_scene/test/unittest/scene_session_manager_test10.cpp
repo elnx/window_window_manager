@@ -37,7 +37,7 @@ public:
     void TearDown() override;
     void InitTestSceneSession(DisplayId displayId, int32_t windowId, int32_t zOrder, bool visible, WSRect rect);
     void InitTestSceneSessionForListWindowInfo();
- 
+
     static sptr<SceneSessionManager> ssm_;
 private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
