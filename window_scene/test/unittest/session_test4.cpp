@@ -1037,11 +1037,11 @@ HWTEST_F(WindowSessionTest4, GetWindowMetaInfoForWindowInfo01, Function | SmallT
     sessionInfo1.abilityName_ = "abilityName1";
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
     sceneSession1->SetVisibilityState(WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
-    WSRect rect = { 200, 0, 100, 100 };
+    rect = { 200, 0, 100, 100 };
     sceneSession1->SetSessionRect(rect);
     sceneSession1->SetSessionGlobalRect(rect);
     sceneSession1->SetSessionState(SessionState::STATE_FOREGROUND);
-    int32_t zOrder = 100;
+    zOrder = 100;
     sceneSession1->SetZOrder(zOrder);
     sceneSession1->GetSessionProperty()->SetDisplayId(0);
 
