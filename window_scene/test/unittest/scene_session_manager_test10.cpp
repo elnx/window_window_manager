@@ -1176,7 +1176,7 @@ HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, Function | SmallTest | Lev
 {
     WindowInfoOption windowInfoOption;
     std::vector<sptr<WindowInfo>> infos;
-    ASSERT_EQ(ssm_->FilterForListWindowInfo(windowInfoOption, infos), WMError::WM_ERROR_INVALID_PERMISSION);
+    ASSERT_EQ(ssm_->ListWindowInfo(windowInfoOption, infos), WMError::WM_ERROR_INVALID_PERMISSION);
 }
 
 /**
