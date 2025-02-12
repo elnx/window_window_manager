@@ -104,7 +104,7 @@ void SceneSessionManagerTest10::InitTestSceneSession(DisplayId displayId,
 void SceneSessionManagerTest10::InitTestSceneSessionForListWindowInfo()
 {
     SessionInfo sessionInfo1;
-    sessionInfo.isSystem_ = false;
+    sessionInfo1.isSystem_ = false;
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo1, nullptr);
     sceneSession1->SetVisibilityState(WINDOW_VISIBILITY_STATE_TOTALLY_OCCUSION);
     WSRect rect = { 0, 0, 100, 100 };
