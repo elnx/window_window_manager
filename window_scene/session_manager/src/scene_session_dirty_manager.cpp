@@ -695,6 +695,19 @@ void SceneSessionDirtyManager::UpdateWindowFlags(DisplayId displayId, const sptr
             windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_UNTOUCHABLE;
         }
     }
+    sptr<WindowSessionProperty> windowSessionProperty = sceneSession->GetSessionProperty();
+    if (windowSessionProperty == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "GetSessionProperty is nullptr");
+        return;
+    }
+    if (windowSessionProperty->GetWindowFlags() &
+        static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_HANDWRITING)) {
+        windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_HANDWRITING;
+    }
+    if (windowSessionProperty->GetWindowFlags() &
+        static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_EXCLUDE_INJECT_EVENT)) {
+        windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_EXCLUDE_INJECT_EVENT;
+    }
 }
 
 std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyManager::GetWindowInfo(
@@ -748,9 +761,6 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
         .windowType = static_cast<int32_t>(windowType),
     };
     UpdateWindowFlags(displayId, sceneSession, windowInfo);
-    if (windowSessionProperty->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_HANDWRITING)) {
-        windowInfo.flags |= MMI::WindowInfo::FLAG_BIT_HANDWRITING;
-    }
     UpdatePrivacyMode(sceneSession, windowInfo);
     windowInfo.uiExtentionWindowInfo = GetSecSurfaceWindowinfoList(sceneSession, windowInfo, transform);
     return {windowInfo, pixelMap};

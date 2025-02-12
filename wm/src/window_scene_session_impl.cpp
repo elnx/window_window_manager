@@ -3060,6 +3060,10 @@ WMError WindowSceneSessionImpl::AddWindowFlag(WindowFlag flag)
         TLOGI(WmsLogTag::DEFAULT, "Can not set forbid split move, PersistentId: %{public}u", GetPersistentId());
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
+    if (flag == WindowFlag::WINDOW_FLAG_EXCLUDE_INJECT_EVENT && !SessionPermission::IsSystemCalling()) {
+        TLOGI(WmsLogTag::DEFAULT, "Can not set exclude inject event, PersistentId: %{public}u", GetPersistentId());
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
     uint32_t updateFlags = property_->GetWindowFlags() | (static_cast<uint32_t>(flag));
     return SetWindowFlags(updateFlags);
 }
