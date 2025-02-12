@@ -925,7 +925,7 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForAll01, Function | SmallTest | Le
  * @tc.desc: UpdateConfigurationForAll02 Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest2, UpdateConfigurationForAll02, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateConfigurationForAll02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
