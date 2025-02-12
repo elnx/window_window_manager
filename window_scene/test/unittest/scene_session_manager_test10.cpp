@@ -1168,6 +1168,18 @@ HWTEST_F(SceneSessionManagerTest10, MinimizeMainSession, Function | SmallTest | 
 }
 
 /**
+ * @tc.name: ListWindowInfo
+ * @tc.desc: WM_ERROR_INVALID_PERMISSION
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, Function | SmallTest | Level3)
+{
+    WindowInfoOption windowInfoOption;
+    std::vector<sptr<WindowInfo>>& infos;
+    ASSERT_EQ(ssm_->FilterForListWindowInfo(windowInfoOption, infos), WMError::WM_ERROR_INVALID_PERMISSION);
+}
+
+/**
  * @tc.name: FilterForListWindowInfo01
  * @tc.desc: ALL
  * @tc.type: FUNC
@@ -1193,7 +1205,7 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo01, Function | SmallT
 
 /**
  * @tc.name: FilterForListWindowInfo02
- * @tc.desc: ALL
+ * @tc.desc: EXCLUDE_SYSTEM
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo02, Function | SmallTest | Level3)
@@ -1211,13 +1223,13 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo02, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 5);
     ssm_->sceneSessionMap_.clear();
 }
 
 /**
  * @tc.name: FilterForListWindowInfo03
- * @tc.desc: ALL
+ * @tc.desc: VISIBLE
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo03, Function | SmallTest | Level3)
@@ -1235,13 +1247,13 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo03, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 4);
     ssm_->sceneSessionMap_.clear();
 }
 
 /**
  * @tc.name: FilterForListWindowInfo04
- * @tc.desc: ALL
+ * @tc.desc: FOREGROUND
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo04, Function | SmallTest | Level3)
@@ -1259,13 +1271,13 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo04, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 5);
     ssm_->sceneSessionMap_.clear();
 }
 
 /**
  * @tc.name: FilterForListWindowInfo05
- * @tc.desc: ALL
+ * @tc.desc: EXCLUDE_SYSTEM | VISIBLE
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo05, Function | SmallTest | Level3)
@@ -1283,13 +1295,13 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo05, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 3);
     ssm_->sceneSessionMap_.clear();
 }
 
 /**
  * @tc.name: FilterForListWindowInfo06
- * @tc.desc: ALL
+ * @tc.desc: EXCLUDE_SYSTEM | FOREGROUND
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo06, Function | SmallTest | Level3)
@@ -1308,13 +1320,13 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo06, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 4);
     ssm_->sceneSessionMap_.clear();
 }
 
 /**
  * @tc.name: FilterForListWindowInfo07
- * @tc.desc: ALL
+ * @tc.desc: FOREGROUND | VISIBLE
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo07, Function | SmallTest | Level3)
@@ -1332,13 +1344,13 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo07, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 4);
     ssm_->sceneSessionMap_.clear();
 }
 
 /**
  * @tc.name: FilterForListWindowInfo08
- * @tc.desc: ALL
+ * @tc.desc: displayId = 0
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo08, Function | SmallTest | Level3)
@@ -1356,7 +1368,7 @@ HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo08, Function | SmallT
             filterNum++;
         }
     }
-    ASSERT_EQ(filterNum, 6);
+    ASSERT_EQ(filterNum, 5);
     ssm_->sceneSessionMap_.clear();
 }
 }  // namespace
