@@ -1168,20 +1168,195 @@ HWTEST_F(SceneSessionManagerTest10, MinimizeMainSession, Function | SmallTest | 
 }
 
 /**
- * @tc.name: ListWindowInfo01
- * @tc.desc: test MinimizeMainSession
+ * @tc.name: FilterForListWindowInfo01
+ * @tc.desc: ALL
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest10, ListWindowInfo01, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo01, Function | SmallTest | Level3)
 {
+    ssm_->sceneSessionMap_.clear();
     InitTestSceneSessionForListWindowInfo();
-    std::vector<sptr<WindowInfo>> infos;
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::ALL;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo02
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo02, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
     WindowInfoOption windowInfoOption;
     windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::EXCLUDE_SYSTEM;
     windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
     windowInfoOption.windowId = 0;
-    ssm_->ListWindowInfo(windowInfoOption, infos);
-    ASSERT_EQ(infos.size(), 5);
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo03
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo03, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::VISIBLE;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo04
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo04, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::FOREGROUND;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo05
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo05, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::EXCLUDE_SYSTEM | WindowInfoFilterOption::VISIBLE;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo06
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo06, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::EXCLUDE_SYSTEM |
+        WindowInfoFilterOption::FOREGROUND;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo07
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo07, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::FOREGROUND | WindowInfoFilterOption::VISIBLE;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = DISPLAY_ID_INVALID;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
+    ssm_->sceneSessionMap_.clear();
+}
+
+/**
+ * @tc.name: FilterForListWindowInfo08
+ * @tc.desc: ALL
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest10, FilterForListWindowInfo08, Function | SmallTest | Level3)
+{
+    ssm_->sceneSessionMap_.clear();
+    InitTestSceneSessionForListWindowInfo();
+    WindowInfoOption windowInfoOption;
+    windowInfoOption.windowInfoFilterOption = WindowInfoFilterOption::ALL;
+    windowInfoOption.windowInfoTypeOption = WindowInfoTypeOption::ALL;
+    windowInfoOption.displayId = 0;
+    windowInfoOption.windowId = 0;
+    int32_t filterNum = 0;
+    for (const auto& [_, sceneSession] : ssm_->sceneSessionMap_) {
+        if (ssm_->FilterForListWindowInfo(windowInfoOption, sceneSession)) {
+            filterNum++;
+        }
+    }
+    ASSERT_EQ(filterNum, 6);
     ssm_->sceneSessionMap_.clear();
 }
 }  // namespace
