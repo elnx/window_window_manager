@@ -5825,7 +5825,7 @@ WSError SceneSessionManager::RequestFocusSpecificCheck(DisplayId displayId, cons
                 && focusedSession->IsAppSession()) {
                 TLOGD(WmsLogTag::WMS_FOCUS, "in split or floting , ok");
                 return WSError::WS_OK;
-            }IsSessionVisibleForeground
+            }
         }
         bool isBlockingType = focusedSession->IsAppSession() ||
             (focusedSession->GetSessionInfo().isSystem_ && focusedSession->GetBlockingFocus());
