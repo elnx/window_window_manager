@@ -1160,6 +1160,51 @@ HWTEST_F(SceneSessionManagerTest5, CheckSessionPropertyOnRecovery, Function | Sm
 }
 
 /**
+ * @tc.name: PutSnapshotToCache
+ * @tc.desc: PutSnapshotToCache
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, PutSnapshotToCache, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    info.persistentId_ = 30;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->snapshot_ = std::make_shared<Media::PixelMap>();
+    ssm_->PutSnapshotToCache(30);
+    ssm_->PutSnapshotToCache(31);
+    ssm_->PutSnapshotToCache(32);
+    ssm_->PutSnapshotToCache(33);
+    ASSERT_EQ(sceneSession->snapshot_, nullptr);
+}
+
+/**
+ * @tc.name: VisitSnapshotFromCache
+ * @tc.desc: VisitSnapshotFromCache
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest5, VisitSnapshotFromCache, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    SessionInfo info;
+    info.abilityName_ = "test1";
+    info.bundleName_ = "test2";
+    info.persistentId_ = 30;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->snapshot_ = std::make_shared<Media::PixelMap>();
+    ssm_->PutSnapshotToCache(31);
+    ssm_->PutSnapshotToCache(30);
+    ssm_->PutSnapshotToCache(32);
+    ssm_->VisitSnapshotFromCache(31);
+    ssm_->PutSnapshotToCache(33);
+    ASSERT_EQ(sceneSession->snapshot_, nullptr);
+}
+
+/**
  * @tc.name: RequestSceneSessionBackground
  * @tc.desc: RequestSceneSessionBackground
  * @tc.type: FUNC
