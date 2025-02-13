@@ -168,11 +168,11 @@ void WindowExtensionSessionImpl::UpdateConfiguration(const std::shared_ptr<AppEx
 
 void WindowExtensionSessionImpl::UpdateConfigurationForSpecified(
     const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
+    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
     if (auto uiContent = GetUIContentSharedPtr()) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u", GetWindowId());
-        uiContent->UpdateConfiguration(configuration, resourceManger);
+        uiContent->UpdateConfiguration(configuration, resourceManager);
     } else {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
     }

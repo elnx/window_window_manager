@@ -356,8 +356,8 @@ HWTEST_F(WindowSceneTest, UpdateConfigurationForSpecified, Function | SmallTest 
     std::shared_ptr<AbilityRuntime::AbilityContext> abilityContext = nullptr;
     ASSERT_EQ(WMError::WM_OK, scene->Init(displayId, abilityContext, listener));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManger;
-    scene->UpdateConfigurationForSpecified(configuration, resourceManger);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    scene->UpdateConfigurationForSpecified(configuration, resourceManager);
 }
 
 /**

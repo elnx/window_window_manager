@@ -80,7 +80,7 @@ public:
     static int32_t GetParentMainWindowId(int32_t windowId);
     virtual void UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
     void UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger) override;
+        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager) override;
     WMError NotifyMemoryLevel(int32_t level) override;
 
     virtual WMError AddWindowFlag(WindowFlag flag) override;

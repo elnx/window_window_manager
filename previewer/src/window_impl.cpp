@@ -899,11 +899,11 @@ void WindowImpl::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configura
 }
 
 void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
+    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
     if (uiContent_ != nullptr) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace winId: %{public}u", GetWindowId());
-        uiContent_->UpdateConfiguration(configuration, resourceManger);
+        uiContent_->UpdateConfiguration(configuration, resourceManager);
     } else {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
     }

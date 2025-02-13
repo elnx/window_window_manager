@@ -131,13 +131,13 @@ void WindowScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configur
 }
 
 void WindowScene::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
+    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
     if (mainWindow_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "main window is null");
         return;
     }
-    mainWindow_->UpdateConfigurationForSpecified(configuration, resourceManger);
+    mainWindow_->UpdateConfigurationForSpecified(configuration, resourceManager);
 }
 } // namespace Rosen
 } // namespace OHOS

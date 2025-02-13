@@ -3439,18 +3439,18 @@ void WindowImpl::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configura
 }
 
 void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
+    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
     if (uiContent_ != nullptr) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}u", GetWindowId());
-        uiContent_->UpdateConfiguration(configuration, resourceManger);
+        uiContent_->UpdateConfiguration(configuration, resourceManager);
     }
     if (subWindowMap_.count(GetWindowId()) == 0) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "no subWindow, winId: %{public}u", GetWindowId());
         return;
     }
     for (auto& subWindow : subWindowMap_.at(GetWindowId())) {
-        subWindow->UpdateConfigurationForSpecified(configuration, resourceManger);
+        subWindow->UpdateConfigurationForSpecified(configuration, resourceManager);
     }
 }
 

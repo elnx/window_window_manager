@@ -562,8 +562,8 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, Function | SmallTest 
     EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, subWindow->Create(window->GetWindowId()));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManger;
-    window->UpdateConfigurationForSpecified(configuration, resourceManger);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
 
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
@@ -571,7 +571,7 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, Function | SmallTest 
     Ace::UIContentMocker* subContent = reinterpret_cast<Ace::UIContentMocker*>(subWindow->uiContent_.get());
     EXPECT_CALL(*content, UpdateConfiguration(_, _));
     EXPECT_CALL(*subContent, UpdateConfiguration(_, _));
-    window->UpdateConfigurationForSpecified(configuration, resourceManger);
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_CALL(*content, Destroy());
     EXPECT_CALL(*subContent, Destroy());

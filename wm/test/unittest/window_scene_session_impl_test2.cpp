@@ -519,10 +519,10 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationForSpecified, Function 
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     int ret = 0;
     std::shared_ptr<AppExecFwk::Configuration> configuration;
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManger;
-    windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManger);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManager);
     windowSceneSession->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManger);
+    windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManager);
     ASSERT_EQ(ret, 0);
 }
 

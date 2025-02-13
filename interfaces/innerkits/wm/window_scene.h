@@ -141,10 +141,10 @@ public:
      * Update ability configuration for specified window.
      *
      * @param configuration the configuration of ability
-     * @param resourceManger the resource manager
+     * @param resourceManager the resource manager
      */
     void UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger);
+        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager);
 
     /**
      * Set main window system bar property

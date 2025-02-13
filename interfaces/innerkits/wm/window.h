@@ -1451,10 +1451,10 @@ public:
      * @brief Update Configuration.
      *
      * @param configuration Window configuration.
-     * @param resourceManger The resource manager
+     * @param resourceManager The resource manager
      */
     virtual void UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger) {}
+        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager) {}
 
     /**
      * @brief Update theme configuration.

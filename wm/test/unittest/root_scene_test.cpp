@@ -114,10 +114,10 @@ HWTEST_F(RootSceneTest, UpdateConfigurationForSpecified, Function | SmallTest | 
 {
     RootScene rootScene;
     std::shared_ptr<AppExecFwk::Configuration> configuration;
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManger;
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
 
     rootScene.uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    rootScene.UpdateConfigurationForSpecified(configuration, resourceManger);
+    rootScene.UpdateConfigurationForSpecified(configuration, resourceManager);
     ASSERT_EQ(1, rootScene.GetWindowId());
 }
 

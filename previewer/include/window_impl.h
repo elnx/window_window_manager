@@ -177,7 +177,7 @@ public:
     virtual int64_t GetVSyncPeriod() override;
     virtual void UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
     void UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger) override;
+        const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager) override;
     void UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
     void NotifyTouchDialogTarget(int32_t posX = 0, int32_t posY = 0) override;
     WMError SetUIContentByName(const std::string& contentInfo, napi_env env, napi_value storage,

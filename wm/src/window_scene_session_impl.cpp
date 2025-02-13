@@ -3115,11 +3115,11 @@ void WindowSceneSessionImpl::UpdateConfiguration(const std::shared_ptr<AppExecFw
 
 void WindowSceneSessionImpl::UpdateConfigurationForSpecified(
     const std::shared_ptr<AppExecFwk::Configuration>& configuration,
-    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManger)
+    const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
     if (auto uiContent = GetUIContentSharedPtr()) {
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "ace winId: %{public}u", GetWindowId());
-        uiContent->UpdateConfiguration(configuration, resourceManger);
+        uiContent->UpdateConfiguration(configuration, resourceManager);
     }
     if (configuration != nullptr) {
         specifiedColorMode_ = configuration->GetItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE);
@@ -3130,7 +3130,7 @@ void WindowSceneSessionImpl::UpdateConfigurationForSpecified(
         return;
     }
     for (auto& subWindowSession : subWindowSessionMap_.at(GetPersistentId())) {
-        subWindowSession->UpdateConfigurationForSpecified(configuration, resourceManger);
+        subWindowSession->UpdateConfigurationForSpecified(configuration, resourceManager);
     }
 }
 
