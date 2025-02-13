@@ -5931,7 +5931,7 @@ bool ScreenSessionManager::IsFoldable()
     }
 
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
-        return true;
+        return false;
     }
 
     if (!g_foldScreenFlag) {
