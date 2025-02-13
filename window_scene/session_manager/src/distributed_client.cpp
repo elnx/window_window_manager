@@ -163,10 +163,10 @@ bool DistributedClient::ReadMissionInfosFromParcel(Parcel& parcel,
 
 int32_t DistributedClient::SetMissionContinueState(int32_t missionId, const AAFwk::ContinueState& state)
 {
-    TLOGI(WmsLogTag::DEFAULT, "Mission id: %{public}d, state: %{public}d", missionId, state);
+    TLOGI(WmsLogTag::DEFAULT, "id:%{public}d,state:%{public}d", missionId, state);
     sptr<IRemoteObject> remote = GetDmsProxy();
     if (remote == nullptr) {
-        TLOGI(WmsLogTag::DEFAULT, "remote system ablity is null");
+        TLOGD(WmsLogTag::DEFAULT, "remote system ablity is null");
         return AAFwk::INVALID_PARAMETERS_ERR;
     }
     MessageParcel data;

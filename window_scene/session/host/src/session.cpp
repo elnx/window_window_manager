@@ -2568,7 +2568,7 @@ WSError Session::SetAppSupportPhoneInPc(bool isSupportPhone)
 
 WSError Session::SetIsPcAppInPad(bool enable)
 {
-    TLOGI(WmsLogTag::WMS_SCB, "SetIsPcAppInPad enable: %{public}d", enable);
+    TLOGD(WmsLogTag::WMS_SCB, "SetIsPcAppInPad enable: %{public}d", enable);
     auto property = GetSessionProperty();
     if (property == nullptr) {
         TLOGE(WmsLogTag::WMS_SCB, "id: %{public}d property is nullptr", persistentId_);
@@ -3214,7 +3214,7 @@ void Session::CreateWindowStateDetectTask(bool isAttach, WindowMode windowMode)
 
 void Session::SetBufferAvailable(bool bufferAvailable)
 {
-    WLOGFI("SetBufferAvailable: %{public}d", bufferAvailable);
+    WLOGFD("Set:%{public}d", bufferAvailable);
     if (bufferAvailableChangeFunc_) {
         bufferAvailableChangeFunc_(bufferAvailable);
     }

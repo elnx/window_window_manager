@@ -44,11 +44,11 @@ constexpr size_t ARGC_ONE = 1;
 
 napi_value JsScreenSession::Create(napi_env env, const sptr<ScreenSession>& screenSession)
 {
-    WLOGD("Create.");
+    TLOGND(WmsLogTag::DMS, "Create.");
     napi_value objValue = nullptr;
     napi_create_object(env, &objValue);
     if (objValue == nullptr) {
-        WLOGFE("[NAPI]Object is null!");
+        TLOGE(WmsLogTag::DMS, "[NAPI]Object is null!");
         return NapiGetUndefined(env);
     }
 
@@ -71,7 +71,7 @@ napi_value JsScreenSession::Create(napi_env env, const sptr<ScreenSession>& scre
 
 void JsScreenSession::Finalizer(napi_env env, void* data, void* hint)
 {
-    WLOGD("Finalizer.");
+    TLOGND(WmsLogTag::DMS, "Finalizer.");
     std::unique_ptr<JsScreenSession>(static_cast<JsScreenSession*>(data));
 }
 
@@ -106,7 +106,7 @@ JsScreenSession::JsScreenSession(napi_env env, const sptr<ScreenSession>& screen
 
 JsScreenSession::~JsScreenSession()
 {
-    WLOGI("~JsScreenSession");
+    TLOGNI(WmsLogTag::DMS, "~JsScreenSession");
 }
 
 napi_value JsScreenSession::LoadContent(napi_env env, napi_callback_info info)
@@ -185,25 +185,25 @@ napi_value JsScreenSession::SetScreenRotationLocked(napi_env env, napi_callback_
 
 napi_value JsScreenSession::OnSetScreenRotationLocked(napi_env env, napi_callback_info info)
 {
-    WLOGI("JsScreenSession::OnSetScreenRotationLocked is called");
+    TLOGNI(WmsLogTag::DMS, "JsScreenSession::OnSetScreenRotationLocked is called");
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1) {
-        WLOGFE("[NAPI]Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::DMS, "[NAPI]Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
     bool isLocked = true;
     napi_value nativeVal = argv[0];
     if (nativeVal == nullptr) {
-        WLOGFE("ConvertNativeValueTo isLocked failed!");
+        TLOGE(WmsLogTag::DMS, "ConvertNativeValueTo isLocked failed!");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
     napi_get_value_bool(env, nativeVal, &isLocked);
     if (screenSession_ == nullptr) {
-        WLOGFE("Failed to register screen change listener, session is null!");
+        TLOGE(WmsLogTag::DMS, "Failed to register screen change listener, session is null!");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
@@ -214,17 +214,17 @@ napi_value JsScreenSession::OnSetScreenRotationLocked(napi_env env, napi_callbac
                 SingletonContainer::Get<ScreenManager>().SetScreenRotationLockedFromJs(isLocked));
             if (res == DmErrorCode::DM_OK) {
                 task.Resolve(env, NapiGetUndefined(env));
-                WLOGFI("OnSetScreenRotationLocked success");
+                TLOGI(WmsLogTag::DMS, "OnSetScreenRotationLocked success");
             } else {
                 task.Reject(env, CreateJsError(env, static_cast<int32_t>(res),
                                                   "JsScreenSession::OnSetScreenRotationLocked failed."));
-                WLOGFE("OnSetScreenRotationLocked failed");
+                TLOGE(WmsLogTag::DMS, "OnSetScreenRotationLocked failed");
             }
         };
     napi_value result = nullptr;
     NapiAsyncTask::Schedule("JsScreenSession::OnSetScreenRotationLocked",
         env, CreateAsyncTaskWithLastParam(env, nullptr, nullptr, std::move(complete), &result));
-    WLOGFI("SetScreenRotationLocked %{public}u success.", static_cast<uint32_t>(isLocked));
+    TLOGI(WmsLogTag::DMS, "SetScreenRotationLocked %{public}u success.", static_cast<uint32_t>(isLocked));
     return result;
 }
 
@@ -265,17 +265,17 @@ napi_value JsScreenSession::OnSetTouchEnabled(napi_env env, napi_callback_info i
 void JsScreenSession::RegisterScreenChangeListener()
 {
     if (screenSession_ == nullptr) {
-        WLOGFE("Failed to register screen change listener, session is null!");
+        TLOGE(WmsLogTag::DMS, "Failed to register screen change listener, session is null!");
         return;
     }
 
     screenSession_->RegisterScreenChangeListener(this);
-    WLOGFI("register screen change listener success.");
+    TLOGI(WmsLogTag::DMS, "register screen change listener success.");
 }
 
 napi_value JsScreenSession::RegisterCallback(napi_env env, napi_callback_info info)
 {
-    WLOGD("Register callback.");
+    TLOGND(WmsLogTag::DMS, "Register callback.");
     JsScreenSession* me = CheckParamsAndGetThis<JsScreenSession>(env, info);
     return (me != nullptr) ? me->OnRegisterCallback(env, info) : nullptr;
 }
@@ -283,43 +283,43 @@ napi_value JsScreenSession::RegisterCallback(napi_env env, napi_callback_info in
 void JsScreenSession::UnRegisterScreenChangeListener()
 {
     if (screenSession_ == nullptr) {
-        WLOGFE("Failed to unregister screen change listener, session is null!");
+        TLOGE(WmsLogTag::DMS, "Failed to unregister screen change listener, session is null!");
         return;
     }
  
     screenSession_->UnregisterScreenChangeListener(this);
-    WLOGFI("unregister screen change listener success.");
+    TLOGI(WmsLogTag::DMS, "unregister screen change listener success.");
 }
 
 
 napi_value JsScreenSession::OnRegisterCallback(napi_env env, napi_callback_info info)
 {
-    WLOGI("On register callback.");
+    TLOGNI(WmsLogTag::DMS, "On register callback.");
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 2) { // 2: params num
-        WLOGFE("Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::DMS, "Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
 
     std::string callbackType;
     if (!ConvertFromJsValue(env, argv[0], callbackType)) {
-        WLOGFE("Failed to convert parameter to callback type.");
+        TLOGE(WmsLogTag::DMS, "Failed to convert parameter to callback type.");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
 
     napi_value callback = argv[1];
     if (!NapiIsCallable(env, callback)) {
-        WLOGFE("Failed to register callback, callback is not callable!");
+        TLOGE(WmsLogTag::DMS, "Failed to register callback, callback is not callable!");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
 
     if (mCallback_.count(callbackType)) {
-        WLOGFE("Failed to register callback, callback is already existed!");
+        TLOGE(WmsLogTag::DMS, "Failed to register callback, callback is already existed!");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_REPEAT_OPERATION)));
         return NapiGetUndefined(env);
     }
@@ -335,14 +335,14 @@ napi_value JsScreenSession::OnRegisterCallback(napi_env env, napi_callback_info 
 
 void JsScreenSession::CallJsCallback(const std::string& callbackType)
 {
-    WLOGI("Call js callback: %{public}s.", callbackType.c_str());
+    TLOGNI(WmsLogTag::DMS, "Call js callback: %{public}s.", callbackType.c_str());
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback is unregistered!");
+        TLOGE(WmsLogTag::DMS, "Callback is unregistered!");
         return;
     }
 
     if (callbackType == ON_DISCONNECTION_CALLBACK) {
-        WLOGFE("Call js callback %{public}s start", callbackType.c_str());
+        TLOGE(WmsLogTag::DMS, "Call js callback %{public}s start", callbackType.c_str());
         UnRegisterScreenChangeListener();
     }
 
@@ -351,18 +351,18 @@ void JsScreenSession::CallJsCallback(const std::string& callbackType)
     auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
         [jsCallbackRef, callbackType, screenSessionWeak](napi_env env, NapiAsyncTask& task, int32_t status) {
             if (jsCallbackRef == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
                 return;
             }
             auto method = jsCallbackRef->GetNapiValue();
             if (method == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, method is null!", callbackType.c_str());
                 return;
             }
             if (callbackType == ON_CONNECTION_CALLBACK || callbackType == ON_DISCONNECTION_CALLBACK) {
                 auto screenSession = screenSessionWeak.promote();
                 if (screenSession == nullptr) {
-                    WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+                    TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
                     return;
                 }
                 napi_value argv[] = { JsScreenUtils::CreateJsScreenProperty(
@@ -372,7 +372,7 @@ void JsScreenSession::CallJsCallback(const std::string& callbackType)
                 napi_value argv[] = {};
                 napi_call_function(env, NapiGetUndefined(env), method, 0, argv, nullptr);
             }
-            WLOGI("The js callback has been executed: %{public}s.", callbackType.c_str());
+            TLOGNI(WmsLogTag::DMS, "The js callback has been executed: %{public}s.", callbackType.c_str());
         });
 
     napi_ref callback = nullptr;
@@ -395,7 +395,7 @@ void JsScreenSession::OnSensorRotationChange(float sensorRotation, ScreenId scre
 {
     const std::string callbackType = ON_SENSOR_ROTATION_CHANGE_CALLBACK;
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
+        TLOGE(WmsLogTag::DMS, "Callback %{public}s is unregistered!", callbackType.c_str());
         return;
     }
 
@@ -404,17 +404,17 @@ void JsScreenSession::OnSensorRotationChange(float sensorRotation, ScreenId scre
     auto napiTask = [jsCallbackRef, callbackType, screenSessionWeak, sensorRotation, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnSensorRotationChange");
         if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
             return;
         }
         auto method = jsCallbackRef->GetNapiValue();
         if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, method is null!", callbackType.c_str());
             return;
         }
         auto screenSession = screenSessionWeak.promote();
         if (screenSession == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
             return;
         }
         napi_value argv[] = { CreateJsValue(env, sensorRotation) };
@@ -424,19 +424,19 @@ void JsScreenSession::OnSensorRotationChange(float sensorRotation, ScreenId scre
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
-            WLOGFE("OnSensorRotationChange: Failed to SendEvent.");
+            TLOGE(WmsLogTag::DMS, "OnSensorRotationChange: Failed to SendEvent.");
         }
     } else {
-        WLOGFE("OnSensorRotationChange: env is nullptr");
+        TLOGE(WmsLogTag::DMS, "OnSensorRotationChange: env is nullptr");
     }
 }
 
 void JsScreenSession::OnScreenOrientationChange(float screenOrientation, ScreenId screenId)
 {
     const std::string callbackType = ON_SCREEN_ORIENTATION_CHANGE_CALLBACK;
-    WLOGI("Call js callback: %{public}s.", callbackType.c_str());
+    TLOGNI(WmsLogTag::DMS, "Call js callback: %{public}s.", callbackType.c_str());
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
+        TLOGE(WmsLogTag::DMS, "Callback %{public}s is unregistered!", callbackType.c_str());
         return;
     }
 
@@ -446,17 +446,17 @@ void JsScreenSession::OnScreenOrientationChange(float screenOrientation, ScreenI
         [jsCallbackRef, callbackType, screenSessionWeak, screenOrientation](
             napi_env env, NapiAsyncTask& task, int32_t status) {
             if (jsCallbackRef == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
                 return;
             }
             auto method = jsCallbackRef->GetNapiValue();
             if (method == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, method is null!", callbackType.c_str());
                 return;
             }
             auto screenSession = screenSessionWeak.promote();
             if (screenSession == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
                 return;
             }
             napi_value argv[] = { CreateJsValue(env, screenOrientation) };
@@ -473,9 +473,9 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
     ScreenId screenId)
 {
     const std::string callbackType = ON_PROPERTY_CHANGE_CALLBACK;
-    WLOGD("Call js callback: %{public}s.", callbackType.c_str());
+    TLOGND(WmsLogTag::DMS, "Call js callback: %{public}s.", callbackType.c_str());
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
+        TLOGE(WmsLogTag::DMS, "Callback %{public}s is unregistered!", callbackType.c_str());
         return;
     }
 
@@ -484,17 +484,17 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
     auto napiTask = [jsCallbackRef, callbackType, screenSessionWeak, newProperty, reason, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnPropertyChange");
         if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
             return;
         }
         auto method = jsCallbackRef->GetNapiValue();
         if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, method is null!", callbackType.c_str());
             return;
         }
         auto screenSession = screenSessionWeak.promote();
         if (screenSession == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
             return;
         }
         napi_value propertyChangeReason = CreateJsValue(env, static_cast<int32_t>(reason));
@@ -505,18 +505,18 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
-            WLOGFE("OnPropertyChange: Failed to SendEvent.");
+            TLOGE(WmsLogTag::DMS, "OnPropertyChange: Failed to SendEvent.");
         }
     } else {
-        WLOGFE("OnPropertyChange: env is nullptr");
+        TLOGE(WmsLogTag::DMS, "OnPropertyChange: env is nullptr");
     }
 }
 
 void JsScreenSession::OnScreenDensityChange()
 {
-    WLOGD("Call js callback: screenDensityChange.");
+    TLOGND(WmsLogTag::DMS, "Call js callback: screenDensityChange.");
     if (mCallback_.count(ON_SCREEN_DENSITY_CHANGE) == 0) {
-        WLOGFE("Callback screenDensityChange is unregistered!");
+        TLOGE(WmsLogTag::DMS, "Callback screenDensityChange is unregistered!");
         return;
     }
 
@@ -526,17 +526,17 @@ void JsScreenSession::OnScreenDensityChange()
         [jsCallbackRef, screenSessionWeak](
             napi_env env, NapiAsyncTask& task, int32_t status) {
             if (jsCallbackRef == nullptr) {
-                WLOGFE("Call js callback screenDensityChange failed, jsCallbackRef is null!");
+                TLOGE(WmsLogTag::DMS, "Call js callback screenDensityChange failed, jsCallbackRef is null!");
                 return;
             }
             auto method = jsCallbackRef->GetNapiValue();
             if (method == nullptr) {
-                WLOGFE("Call js callback screenDensityChange failed, method is null!");
+                TLOGE(WmsLogTag::DMS, "Call js callback screenDensityChange failed, method is null!");
                 return;
             }
             auto screenSession = screenSessionWeak.promote();
             if (screenSession == nullptr) {
-                WLOGFE("Call js callback screenDensityChange failed, screenSession is null!");
+                TLOGE(WmsLogTag::DMS, "Call js callback screenDensityChange failed, screenSession is null!");
                 return;
             }
             napi_value argv[] = {};
@@ -553,9 +553,9 @@ void JsScreenSession::OnPowerStatusChange(DisplayPowerEvent event, EventStatus e
     PowerStateChangeReason reason)
 {
     const std::string callbackType = ON_POWER_STATUS_CHANGE_CALLBACK;
-    WLOGD("[UL_POWER]%{public}s.", callbackType.c_str());
+    TLOGND(WmsLogTag::DMS, "[UL_POWER]%{public}s.", callbackType.c_str());
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFW("[UL_POWER]%{public}s is unregistered!", callbackType.c_str());
+        TLOGW(WmsLogTag::DMS, "[UL_POWER]%{public}s is unregistered!", callbackType.c_str());
         return;
     }
     auto jsCallbackRef = mCallback_[callbackType];
@@ -563,17 +563,17 @@ void JsScreenSession::OnPowerStatusChange(DisplayPowerEvent event, EventStatus e
     auto asyncTask = [jsCallbackRef, callbackType, screenSessionWeak, event, eventStatus, reason, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnPowerStatusChange");
         if (jsCallbackRef == nullptr) {
-            WLOGFE("[UL_POWER]%{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "[UL_POWER]%{public}s failed, jsCallbackRef is null!", callbackType.c_str());
             return;
         }
         auto method = jsCallbackRef->GetNapiValue();
         if (method == nullptr) {
-            WLOGFE("[UL_POWER]%{public}s failed, method is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "[UL_POWER]%{public}s failed, method is null!", callbackType.c_str());
             return;
         }
         auto screenSession = screenSessionWeak.promote();
         if (screenSession == nullptr) {
-            WLOGFE("[UL_POWER]%{public}s failed, screenSession is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "[UL_POWER]%{public}s failed, screenSession is null!", callbackType.c_str());
             return;
         }
         napi_value displayPowerEvent = CreateJsValue(env, static_cast<int32_t>(event));
@@ -586,21 +586,21 @@ void JsScreenSession::OnPowerStatusChange(DisplayPowerEvent event, EventStatus e
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_vip);
         if (ret != napi_status::napi_ok) {
-            WLOGFE("OnPowerStatusChange: Failed to SendEvent.");
+            TLOGE(WmsLogTag::DMS, "OnPowerStatusChange: Failed to SendEvent.");
         } else {
-            WLOGFI("OnPowerStatusChange: Sucess to SendEvent.");
+            TLOGI(WmsLogTag::DMS, "OnPowerStatusChange: Sucess to SendEvent.");
         }
     } else {
-        WLOGFE("OnPowerStatusChange: env is nullptr");
+        TLOGE(WmsLogTag::DMS, "OnPowerStatusChange: env is nullptr");
     }
 }
 
 void JsScreenSession::OnScreenRotationLockedChange(bool isLocked, ScreenId screenId)
 {
     const std::string callbackType = ON_SCREEN_ROTATION_LOCKED_CHANGE;
-    WLOGD("Call js callback: %{public}s isLocked:%{public}u.", callbackType.c_str(), isLocked);
+    TLOGND(WmsLogTag::DMS, "Call js callback: %{public}s isLocked:%{public}u.", callbackType.c_str(), isLocked);
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
+        TLOGE(WmsLogTag::DMS, "Callback %{public}s is unregistered!", callbackType.c_str());
         return;
     }
 
@@ -608,12 +608,12 @@ void JsScreenSession::OnScreenRotationLockedChange(bool isLocked, ScreenId scree
     auto complete = std::make_unique<NapiAsyncTask::CompleteCallback>(
         [jsCallbackRef, callbackType, isLocked](napi_env env, NapiAsyncTask& task, int32_t status) {
             if (jsCallbackRef == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
                 return;
             }
             auto method = jsCallbackRef->GetNapiValue();
             if (method == nullptr) {
-                WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+                TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, method is null!", callbackType.c_str());
                 return;
             }
             napi_value argv[] = { CreateJsValue(env, isLocked) };
@@ -629,9 +629,9 @@ void JsScreenSession::OnScreenRotationLockedChange(bool isLocked, ScreenId scree
 void JsScreenSession::OnHoverStatusChange(int32_t hoverStatus, ScreenId screenId)
 {
     const std::string callbackType = ON_HOVER_STATUS_CHANGE_CALLBACK;
-    WLOGI("Call js callback: %{public}s.", callbackType.c_str());
+    TLOGNI(WmsLogTag::DMS, "Call js callback: %{public}s.", callbackType.c_str());
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFE("Callback %{public}s is unregistered!", callbackType.c_str());
+        TLOGE(WmsLogTag::DMS, "Callback %{public}s is unregistered!", callbackType.c_str());
         return;
     }
  
@@ -640,17 +640,17 @@ void JsScreenSession::OnHoverStatusChange(int32_t hoverStatus, ScreenId screenId
     auto napiTask = [jsCallbackRef, callbackType, screenSessionWeak, hoverStatus, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnHoverStatusChange");
         if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, jsCallbackRef is null!", callbackType.c_str());
             return;
         }
         auto method = jsCallbackRef->GetNapiValue();
         if (method == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, method is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, method is null!", callbackType.c_str());
             return;
         }
         auto screenSession = screenSessionWeak.promote();
         if (screenSession == nullptr) {
-            WLOGFE("Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
+            TLOGE(WmsLogTag::DMS, "Call js callback %{public}s failed, screenSession is null!", callbackType.c_str());
             return;
         }
         napi_value argv[] = { CreateJsValue(env, hoverStatus) };
@@ -659,10 +659,10 @@ void JsScreenSession::OnHoverStatusChange(int32_t hoverStatus, ScreenId screenId
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, napiTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
-            WLOGFE("OnHoverStatusChange: Failed to SendEvent.");
+            TLOGE(WmsLogTag::DMS, "OnHoverStatusChange: Failed to SendEvent.");
         }
     } else {
-        WLOGFE("OnHoverStatusChange: env is nullptr");
+        TLOGE(WmsLogTag::DMS, "OnHoverStatusChange: env is nullptr");
     }
 }
 
@@ -670,19 +670,19 @@ void JsScreenSession::OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, 
 {
     const std::string callbackType = ON_SCREEN_CAPTURE_NOTIFY;
     if (mCallback_.count(callbackType) == 0) {
-        WLOGFW("Callback is unregistered!");
+        TLOGW(WmsLogTag::DMS, "Callback is unregistered!");
         return;
     }
     auto jsCallbackRef = mCallback_[callbackType];
     auto asyncTask = [jsCallbackRef, callbackType, mainScreenId, uid, clientName, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnScreenCaptureNotify");
         if (jsCallbackRef == nullptr) {
-            WLOGFE("Call js callback failed, jsCallbackRef is null!");
+            TLOGE(WmsLogTag::DMS, "Call js callback failed, jsCallbackRef is null!");
             return;
         }
         auto method = jsCallbackRef->GetNapiValue();
         if (method == nullptr) {
-            WLOGFE("Call js callback failed, method is null!");
+            TLOGE(WmsLogTag::DMS, "Call js callback failed, method is null!");
             return;
         }
         napi_value mainId = CreateJsValue(env, static_cast<int64_t>(mainScreenId));
@@ -694,10 +694,10 @@ void JsScreenSession::OnScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, 
     if (env_ != nullptr) {
         napi_status ret = napi_send_event(env_, asyncTask, napi_eprio_immediate);
         if (ret != napi_status::napi_ok) {
-            WLOGFE("OnScreenCaptureNotify: Failed to SendEvent.");
+            TLOGE(WmsLogTag::DMS, "OnScreenCaptureNotify: Failed to SendEvent.");
         }
     } else {
-        WLOGFE("OnScreenCaptureNotify: env is nullptr");
+        TLOGE(WmsLogTag::DMS, "OnScreenCaptureNotify: env is nullptr");
     }
 }
 } // namespace OHOS::Rosen

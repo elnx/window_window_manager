@@ -65,7 +65,7 @@ std::string SysCapUtil::GetBundleName()
     if (iBundleMgr->GetBundleInfoForSelf(0, bundleInfo) == ERR_OK) {
         bundleName = bundleInfo.name;
     } else {
-        WLOGFW("Call for GetBundleInfoForSelf failed");
+        WLOGFW("failed");
     }
     return StringUtil::Trim(bundleName);
 }
@@ -88,7 +88,7 @@ uint32_t SysCapUtil::GetApiCompatibleVersion()
         WLOGFD("targetVersion: [%{public}u], apiCompatibleVersion: [%{public}u]", bundleInfo.targetVersion,
             apiCompatibleVersion);
     } else {
-        WLOGFW("Call for GetApiCompatibleVersion failed");
+        WLOGFW("failed");
     }
     return apiCompatibleVersion;
 }
