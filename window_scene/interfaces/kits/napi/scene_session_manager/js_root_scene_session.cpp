@@ -322,8 +322,8 @@ void JsRootSceneSession::VerifyCallerToken(SessionInfo& info)
 {
     auto callerSession = SceneSessionManager::GetInstance().GetSceneSession(info.callerPersistentId_);
     if (callerSession != nullptr) {
-        TLOGI(WmsLogTag::WMS_SCB,
-            "update isCalledRightlyByCallerId result is from :%{public}d to false", info.isCalledRightlyByCallerId_);
+        TLOGD(WmsLogTag::WMS_SCB,
+            "update isCalledRightlyByCallerId result is from %{public}d to false", info.isCalledRightlyByCallerId_);
         info.isCalledRightlyByCallerId_ = false;
     }
 }

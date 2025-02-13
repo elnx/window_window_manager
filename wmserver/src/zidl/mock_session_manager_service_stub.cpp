@@ -28,11 +28,11 @@ int32_t MockSessionManagerServiceStub::OnRemoteRequest(uint32_t code, MessagePar
     MessageOption& option)
 {
     if (data.ReadInterfaceToken() != GetDescriptor()) {
-        WLOGFE("InterfaceToken check failed");
+        TLOGE(WmsLogTag::DEFAULT, "Check failed");
         return ERR_TRANSACTION_FAILED;
     }
     auto msgId = static_cast<MockSessionManagerServiceMessage>(code);
-    WLOGFI("Receive MockSessionManagerServiceMessage = %{public}u", msgId);
+    TLOGD(WmsLogTag::DEFAULT, "Receive MockSessionManagerServiceMessage = %{public}u", msgId);
     switch (msgId) {
         case MockSessionManagerServiceMessage::TRANS_ID_GET_SESSION_MANAGER_SERVICE: {
             sptr<IRemoteObject> remoteObject = GetSessionManagerService();
@@ -67,7 +67,7 @@ int32_t MockSessionManagerServiceStub::OnRemoteRequest(uint32_t code, MessagePar
             break;
         }
         default:
-            WLOGFW("unknown transaction code %{public}d", code);
+            TLOGW(WmsLogTag::DEFAULT, "unknown code:%{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
     return ERR_NONE;
