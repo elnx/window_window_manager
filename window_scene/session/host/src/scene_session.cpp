@@ -3319,9 +3319,7 @@ WSError SceneSession::UpdateRectForDrag(const WSRect& rect)
         }
         sceneSession->winRect_ = rect;
         sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
-        if (sceneSession->reason_ == SizeChangeReason::DRAG_END) {
-            sceneSession->isDragEnd_ = true; // isDragEnd_ only reset by Vsync, not flushuiparam
-        }
+        sceneSession->isDrag_ = true; // isDrag only reset by Vsync, not flushuiparam
         return WSError::WS_OK;
     }, __func__);
 }
@@ -5543,7 +5541,9 @@ WSError SceneSession::UpdateSizeChangeReason(SizeChangeReason reason)
 void SceneSession::ResetSizeChangeReasonIfDirty()
 {
     if (IsDirtyWindow() && GetSizeChangeReason() != SizeChangeReason::DRAG &&
-        GetSizeChangeReason() != SizeChangeReason::DRAG_END) {
+        GetSizeChangeReason() != SizeChangeReason::DRAG_END &&
+        GetSizeChangeReason() != SizeChangeReason::DRAG_START &&
+        GetSizeChangeReason() != SizeChangeReason::DRAG_MOVE) {
         UpdateSizeChangeReason(SizeChangeReason::UNDEFINED);
     }
 }
@@ -5555,15 +5555,13 @@ bool SceneSession::IsDirtyWindow()
 
 bool SceneSession::IsDirtyDragWindow()
 {
-    return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT) || isDragEnd_;
+    return dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT) || isDrag_;
 }
 
 void SceneSession::ResetDirtyDragFlags()
 {
     dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT);
-    if (reason_ == SizeChangeReason::DRAG_END) {
-        isDragEnd_ = false;
-    }
+    isDrag_ = false;
 }
 
 void SceneSession::NotifyUILostFocus()
