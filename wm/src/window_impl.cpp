@@ -272,6 +272,8 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
 void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
     const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
+    std::unordered_set<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowCtxSet(
+        ignoreWindowContexts.begin(), ignoreWindowContexts.end());
     for (const auto& winPair : windowMap_) {
         auto window = winPair.second.second;
         if (window == nullptr) {
@@ -283,14 +285,7 @@ void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Con
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
             continue;
         }
-        bool isUpdateConfig = true;
-        for (const auto& ignoreCtx : ignoreWindowContexts) {
-            if (context.get() == ignoreCtx.get()) {
-                isUpdateConfig = false;
-                break;
-            }
-        }
-        if (isUpdateConfig) {
+        if (ignoreWindowCtxSet.count(context) == 0) {
             window->UpdateConfiguration(configuration);
         }
     }

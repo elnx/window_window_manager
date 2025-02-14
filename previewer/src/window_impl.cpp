@@ -15,6 +15,8 @@
 
 #include "window_impl.h"
 
+#include <unordered_set>
+
 #include "dm_common.h"
 #include "window_manager_hilog.h"
 #include "window_helper.h"
@@ -115,6 +117,8 @@ std::vector<sptr<Window>> WindowImpl::GetSubWindow(uint32_t parentId)
 void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
     const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
+    std::unordered_set<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowCtxSet(
+        ignoreWindowContexts.begin(), ignoreWindowContexts.end());
     std::lock_guard<std::mutex> lock(globalMutex_);
     for (const auto& winPair : windowMap_) {
         auto window = winPair.second.second;
@@ -127,14 +131,7 @@ void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Con
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
             continue;
         }
-        bool isUpdateConfig = true;
-        for (const auto& ignoreCtx : ignoreWindowContexts) {
-            if (context.get() == ignoreCtx.get()) {
-                isUpdateConfig = false;
-                break;
-            }
-        }
-        if (isUpdateConfig) {
+        if (ignoreWindowCtxSet.count(context) == 0) {
             window->UpdateConfiguration(configuration);
         }
     }
@@ -901,12 +898,12 @@ void WindowImpl::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configura
 void WindowImpl::UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
     const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager)
 {
-    if (uiContent_ != nullptr) {
-        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace winId: %{public}u", GetWindowId());
-        uiContent_->UpdateConfiguration(configuration, resourceManager);
-    } else {
+    if (uiContent_ == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
+        return;
     }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify ace winId: %{public}u", GetWindowId());
+    uiContent_->UpdateConfiguration(configuration, resourceManager);
 }
 
 void WindowImpl::UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)

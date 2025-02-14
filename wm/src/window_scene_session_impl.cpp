@@ -3138,6 +3138,8 @@ void WindowSceneSessionImpl::UpdateConfigurationForAll(const std::shared_ptr<App
     const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
+    std::unordered_set<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowCtxSet(
+        ignoreWindowContexts.begin(), ignoreWindowContexts.end());
     std::shared_lock<std::shared_mutex> lock(windowSessionMutex_);
     for (const auto& winPair : windowSessionMap_) {
         auto window = winPair.second.second;
@@ -3150,14 +3152,7 @@ void WindowSceneSessionImpl::UpdateConfigurationForAll(const std::shared_ptr<App
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
             continue;
         }
-        bool isUpdateConfig = true;
-        for (const auto& ignoreCtx : ignoreWindowContexts) {
-            if (context.get() == ignoreCtx.get()) {
-                isUpdateConfig = false;
-                break;
-            }
-        }
-        if (isUpdateConfig) {
+        if (ignoreWindowCtxSet.count(context) == 0) {
             window->UpdateConfiguration(configuration);
         }
     }

@@ -183,6 +183,8 @@ void WindowExtensionSessionImpl::UpdateConfigurationForAll(
     const std::vector<std::shared_ptr<AbilityRuntime::Context>>& ignoreWindowContexts)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "notify scene ace update config");
+    std::unordered_set<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowCtxSet(
+        ignoreWindowContexts.begin(), ignoreWindowContexts.end());
     std::unique_lock<std::shared_mutex> lock(windowExtensionSessionMutex_);
     for (const auto& window : windowExtensionSessionSet_) {
         if (window == nullptr) {
@@ -194,14 +196,7 @@ void WindowExtensionSessionImpl::UpdateConfigurationForAll(
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "context is null, winId: %{public}u", window->GetWindowId());
             continue;
         }
-        bool isUpdateConfig = true;
-        for (const auto& ignoreCtx : ignoreWindowContexts) {
-            if (context.get() == ignoreCtx.get()) {
-                isUpdateConfig = false;
-                break;
-            }
-        }
-        if (isUpdateConfig) {
+        if (ignoreWindowCtxSet.count(context) == 0) {
             window->UpdateConfiguration(configuration);
         }
     }
