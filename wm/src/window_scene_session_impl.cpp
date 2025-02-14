@@ -2024,9 +2024,9 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
         return WMError::WM_OK;
     }
 
+    // compatibleModeInPc support ignoreSafeArea
     if (IsPcOrPadFreeMultiWindowMode() && property_->GetCompatibleModeInPc()) {
-        TLOGI(WmsLogTag::WMS_IMMS, "isCompatibleModeInPc, not suppported");
-        return WMError::WM_OK;
+        return SetLayoutFullScreenByApiVersion(status);
     }
 
     bool preStatus = property_->IsLayoutFullScreen();
@@ -2126,6 +2126,8 @@ WMError WindowSceneSessionImpl::NotifySpecificWindowSessionProperty(WindowType t
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS);
         if (auto uiContent = GetUIContentSharedPtr()) {
             uiContent->SetStatusBarItemColor(property.contentColor_);
+            bool isCompatibleModeInPc = property_->GetCompatibleModeInPc();
+            XXXX;
         }
     } else if (type == WindowType::WINDOW_TYPE_NAVIGATION_BAR) {
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS);

@@ -2021,7 +2021,7 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         (GetSessionProperty()->GetAvoidAreaOption() & static_cast<uint32_t>(AvoidAreaOption::ENABLE_APP_SUB_WINDOW));
     bool isAvailableWindowType = WindowHelper::IsMainWindow(windowType) || isAvailableSystemWindow ||
                                  isAvailableAppSubWindow;
-    bool isAvailableDevice = systemConfig_.IsPhoneWindow() ||
+    bool isAvailableDevice = systemConfig_.IsPhoneWindow() || 
                              (systemConfig_.IsPadWindow() && !IsFreeMultiWindowMode());
     DisplayId displayId = sessionProperty->GetDisplayId();
     auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(displayId);
@@ -2041,6 +2041,21 @@ void SceneSession::GetSystemAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         int32_t floatingBarHeight = 32; // 32: floating windowBar Height
         avoidArea.topRect_.height_ = vpr * floatingBarHeight;
         avoidArea.topRect_.width_ = static_cast<uint32_t>(display->GetWidth());
+        return;
+    }
+    // compatibleMode app in pc, need hook topAvoidArea as statusBar in phone 
+    if (sessionProperty->GetCompatibleModeInPc()) {
+        float vpr = 3.5f; // 3.5f: default pixel ratio
+        auto display = DisplayManager::GetInstance().GetDefaultDisplay();
+        if (display == nullptr) {
+            TLOGE("display is null");
+            return;
+        }
+        vpr = display->GetVirtualPixelRatio();
+        avoidArea.topRect_.posX_ = rect.posX_;
+        avoidArea.topRect_.posY_ = rect.posY_;
+        avoidArea.topRect_.height_ = vpr * 40;
+        avoidArea.topRect_.width = rect.Width_;
         return;
     }
     std::vector<sptr<SceneSession>> statusBarVector;
@@ -2155,6 +2170,22 @@ void SceneSession::GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) con
         TLOGD(WmsLogTag::WMS_IMMS, "window mode pip return");
         return;
     }
+    auto sessionProperty = GetSessionProperty();
+    // compatibleMode app in pc need hook AI Navgation Bar
+    if (sessionProperty && sessionProperty->isCompatibleModeInPc()) {
+        float vpr = 3.5f; // 3.5f: default pixel ratio
+        auto display = DisplayManager::GetInstance().GetDefaultDisplay();
+        if (display == nullptr) {
+            TLOGE("display is null");
+            return;
+        }
+        vpr = display->GetVirtualPixelRatio();
+        avoidArea.topRect_.posX_ = rect.posX_;
+        avoidArea.topRect_.posY_ = rect.posY_ + rect.height_ - 28 * vpr;
+        avoidArea.topRect_.width_ = rect.width_;
+        avoidArea.topRect_.height_ = 28 * vpr;
+    }
+    
     WSRect barArea;
     if (specificCallback_ != nullptr && specificCallback_->onGetAINavigationBarArea_) {
         barArea = specificCallback_->onGetAINavigationBarArea_(GetSessionProperty()->GetDisplayId());
@@ -2187,6 +2218,11 @@ bool SceneSession::CheckGetAvoidAreaAvailable(AvoidAreaType type)
         TLOGE(WmsLogTag::WMS_IMMS, "session rect not equal to parent session rect");
     }
     if (WindowHelper::IsMainWindow(winType)) {
+        // compatibleMode app in pc,need use avoid Area
+        if (GetSessionProperty()->GetCompatibleModeInPc()) {
+            return true;
+        }
+
         if (mode == WindowMode::WINDOW_MODE_FLOATING && type != AvoidAreaType::TYPE_SYSTEM) {
             return false;
         }

@@ -1432,6 +1432,10 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
         uiContent_ = std::move(uiContent);
         WLOGFI("Initialized, isUIExtensionSubWindow:%{public}d, isUIExtensionAbilityProcess:%{public}d",
             uiContent_->IsUIExtensionSubWindow(), uiContent_->IsUIExtensionAbilityProcess());
+        // compatibleMode app in pc, need change decor title to float title bar
+        if (property->GetCompatibleModeInPc()) {
+            uiContent_->SetContainerModalTitleVisible(false, true);
+        }
     }
     RegisterWatchFocusActiveChangeCallback();
     return WMError::WM_OK;
