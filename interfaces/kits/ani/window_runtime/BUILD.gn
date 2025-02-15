@@ -73,8 +73,9 @@ ohos_shared_library("windowstageani_kit") {
 
 # abc generate
 generate_static_abc("window_stage_abc") {
-  arktsconfig = "foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/arktsconfig.json"
+  arktsconfig = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/arktsconfig.json"
   dst_file = "$target_out_dir/window_stage.abc"
+  out_puts = [ "$target_out_dir/window_stage.abc" ]
   timeout_limit = "120"
   extra_visibility = [ ":*" ]
 }
