@@ -27,14 +27,26 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowStage"};
 } // namespace
 
+static void GetStdString(ani_env *env, ani_string str, std::string &result) {
+    ani_size sz {};
+    env->String_GetUTF8Size(str, &sz);
+    result.resize(sz + 1);
+    env->String_GetUTF8SubString(str, 0, sz, result.data(), result.size(), &sz);
+}
+
 AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
     : windowScene_(windowScene)
 {
 }
-
-static ani_status WindowStageLoadContent(ani_env* env, ani_class cls, ani_object obj, ani_string content)
+void AniWindowStage::LoadContent(void* env, std::string content)
 {
-    return ANI_OK;
+    auto weakScene = windowScene_.lock();
+    sptr<Window> win = weakScene ? weakScene->GetMainWindow() : nullptr;
+    if (win == nullptr) {
+        WLOGFE("[NAPI]Get window failed");
+        return;
+    }
+    win->NapiSetUIContent(content, reinterpret_cast<napi_env>(env), nullptr);
 }
 
 ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene)
@@ -47,19 +59,13 @@ ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("LWindowStage;", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("L@ohos/window/window/WindowStage;", &cls)) != ANI_OK) {
         WLOGFE("[ANI] null env %{public}u", ret);
         return cls;
     }
-    std::array methods = {
-        ani_native_function {"loadContent", "Lstd/core/String;:J", reinterpret_cast<void *>(WindowStageLoadContent)},
-    };
-    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
-        WLOGFE("[ANI] bind fail %{public}u", ret);
-        return nullptr;
-    }
 
     std::unique_ptr<AniWindowStage> aniWindowStage = std::make_unique<AniWindowStage>(windowScene);
+    WLOGFI("[ANI] native obj %{public}p", aniWindowStage.get());
 
     ani_field contextField;
     if ((ret = env->Class_GetField(cls, "nativeWindowStage", &contextField)) != ANI_OK) {
@@ -84,4 +90,75 @@ ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene
 }  // namespace Rosen
 }  // namespace OHOS
 
+static ani_status WindowStageLoadContent(ani_env* env, ani_class cls, ani_object obj, ani_string content)
+{
+    using namespace OHOS::Rosen;
+    std::string contentStr;
+    OHOS::Rosen::GetStdString(env, content, contentStr);
+    WLOGFI("[ANI] loadcontent %{public}s", contentStr.c_str());
+    ani_field nativeObjName {};
+    ani_status ret;
+    if ((ret = env->Class_GetField(cls, "nativeWindowStage", &nativeObjName)) != ANI_OK) {
+        WLOGFE("[ANI] obj fetch field %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    ani_long nativeObj {};
+    if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
+        WLOGFE("[ANI] obj fetch long %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
+    windowStage->LoadContent(env, contentStr);
+    return ANI_OK;
+}
 
+static ani_object WindowStageCreate(ani_env* env, ani_long scene)
+{
+    using namespace OHOS::Rosen;
+    WLOGFI("[ANI] loadcontent %{public}lld", scene);
+    std::shared_ptr<WindowScene> scenePtr;
+    return CreateAniWindowStage(env, scenePtr); // just for test
+}
+
+extern "C" {
+ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
+{
+    using namespace OHOS::Rosen;
+    constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, OHOS::Rosen::HILOG_DOMAIN_WINDOW, "JsWindowStage"};
+    ani_status ret;
+    ani_env *env;
+    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
+        WLOGFE("[ANI] null env");
+        return ANI_NOT_FOUND;
+    }
+
+    ani_class cls = nullptr;
+    if ((ret = env->FindClass("L@ohos/window/window/WindowStage;", &cls)) != ANI_OK) {
+        WLOGFE("[ANI] null env %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    std::array methods = {
+        ani_native_function {"loadContent", "Lstd/core/String;:J", reinterpret_cast<void *>(WindowStageLoadContent)},
+    };
+    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
+        WLOGFE("[ANI] bind fail %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    *result = ANI_VERSION_1;
+
+    // just for test
+    ani_namespace ns;
+    if ((ret = env->FindNamespace("L@ohos/window/window;", &ns)) != ANI_OK) {
+        WLOGFE("[ANI] find ns %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    std::array functions = {
+        ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStage;", reinterpret_cast<void *>(WindowStageCreate)},
+    };
+    if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
+        WLOGFE("[ANI] bind ns func %{public}u", ret);
+        return ANI_NOT_FOUND;
+    }
+    return ANI_OK;
+}
+}

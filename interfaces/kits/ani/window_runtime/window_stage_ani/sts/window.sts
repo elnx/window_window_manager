@@ -14,14 +14,17 @@
  */
 
 export default namespace window {
+export native function CreateWindowStage(scene: long): WindowStage;
 
 export class WindowStage {
+    static { loadLibrary("windowstageani_kit") }
     constructor(nativeWindowStage: long) {
         this.nativeWindowStage = nativeWindowStage;
+        console.println(nativeWindowStage);
     }
     
     private nativeWindowStage : long;
 
-    public native loadContent(path: string): void;
+    public native loadContent(path: string): int;
 }
 }

@@ -29,6 +29,7 @@ namespace Rosen {
 class AniWindowStage {
 public:
     explicit AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene);
+    void LoadContent(void* env, std::string content);
 private:
     std::weak_ptr<WindowScene> windowScene_;
 };
