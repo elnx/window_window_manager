@@ -34,6 +34,8 @@ private:
     std::weak_ptr<WindowScene> windowScene_;
 };
 
+AniWindowStage* GetMeFromAniObj(void* aniObj);
+
 }  // namespace Rosen
 }  // namespace OHOS
 #endif  // OHOS_ANI_WINDOW_STAGE_H

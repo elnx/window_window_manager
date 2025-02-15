@@ -28,6 +28,14 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindo
 static std::map<ani_object, AniWindowStage*> localObjs; // used for free, ani has no destructor right now
 } // namespace
 
+AniWindowStage* GetMeFromAniObj(void* aniObj) {
+    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
+    if (obj == localObjs.end()) {
+        return nullptr;
+    }
+    return obj->second;
+}
+
 static void GetStdString(ani_env *env, ani_string str, std::string &result) {
     ani_size sz {};
     env->String_GetUTF8Size(str, &sz);
