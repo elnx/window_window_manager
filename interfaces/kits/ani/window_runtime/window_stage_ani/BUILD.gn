@@ -40,12 +40,14 @@ template("generate_and_build") {
 
   idlize_shared_library(target_name) {
     generated = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/generated"
+    classpath_prefix = "@ohos/window/WINDOWNativeModule/"
     relative_install_dir = "module/application"
     module_install_dir = "module/application"
-    source_sets = 
+    deps = 
         [ "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani:windowstageidl_sourceset" ]
     subsystem_name = "window"
     part_name = "window_manager"
+    version_script = "window.map"
   }
 }
 
