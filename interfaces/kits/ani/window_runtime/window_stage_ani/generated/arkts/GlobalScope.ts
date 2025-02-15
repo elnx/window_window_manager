@@ -17,7 +17,7 @@
 // WARNING! THIS FILE IS AUTO-GENERATED, DO NOT MAKE CHANGES, THEY WILL BE LOST ON NEXT GENERATION!
 
 import { GlobalScope_ohos_window } from "./OHGlobalScopeOhosWindowMaterialized"
-import { window, window_WindowType, window_WindowLayoutMode } from "./OHWindowNamespace"
+import { window, window_WindowType, window_WindowLayoutMode } from "./window"
 import { BaseContext } from "./OHBaseContextMaterialized"
 export function createWindow(config: window.Configuration, callback_?: ((result: window.Window) => void) | undefined): void {
     GlobalScope_ohos_window.createWindow(config, callback_)
