@@ -19,13 +19,13 @@ template("generate_and_build") {
   forward_variables_from(invoker, "*")
 
   # input-file
-  idlize_idl2peer(target_name) {
-    input_dir = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/idl/"
-    output = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani"
-    dirmode = "delete"
-    default_package = "window"
-    mode = "dts2peer"
-  }
+  #idlize_idl2peer(target_name) {
+  #  input_dir = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/idl/"
+  #  output = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani"
+  #  dirmode = "delete"
+  #  default_package = "window"
+  #  mode = "dts2peer"
+  #}
 
   ohos_source_set("windowstageidl_sourceset") {
     include_dirs = [
