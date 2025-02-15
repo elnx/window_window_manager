@@ -16,6 +16,7 @@
 #ifndef OHOS_ANI_WINDOW_STAGE_H
 #define OHOS_ANI_WINDOW_STAGE_H
 
+#include "ani.h"
 #include "window_scene.h"
 
 namespace OHOS {
@@ -26,15 +27,10 @@ namespace Rosen {
 #define WINDOW_EXPORT __attribute__((visibility("default")))
 #endif
 
-class AniWindowStage {
-public:
-    explicit AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene);
-    void LoadContent(void* env, std::string content);
-private:
-    std::weak_ptr<WindowScene> windowScene_;
-};
-
-AniWindowStage* GetMeFromAniObj(void* aniObj);
+ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene);
+/* window scene obj stored in ANI */
+std::weak_ptr<WindowScene> GetWindowSceneFromAniObj(void* aniObj);
+void DropWindowSceneByAni(ani_object obj);
 
 }  // namespace Rosen
 }  // namespace OHOS

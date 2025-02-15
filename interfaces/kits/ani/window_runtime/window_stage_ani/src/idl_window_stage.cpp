@@ -15,6 +15,7 @@
 
 #define KOALA_INTEROP_MODULE NotSpecifiedInteropModule
 #include "native/window.h"
+#include "ani_window_stage.h"
 
 OH_WINDOW_BaseContextHandle BaseContext_constructImpl() {
     return {};
