@@ -22,10 +22,16 @@ import { MaterializedBase } from "./MaterializedBase"
 import { Serializer } from "./peers/Serializer"
 import { unsafeCast } from "./shared/generated-utils"
 import { CallbackKind } from "./peers/CallbackKind"
-import { int32, float32 } from "@koalaui/common"
+import { int32, float32, int64 } from "@koalaui/common"
 import { WINDOWNativeModule } from "./WINDOWNativeModule"
 export namespace window {
     export class WindowInternal implements MaterializedBase,Window {
+        setNativeObj(nativeObj: long) {
+            this.nativeObj = nativeObj;
+            console.info(nativeObj);
+        }
+        private nativeObj : long;
+
         peer?: Finalizable | undefined
         public getPeer(): Finalizable | undefined {
             return this.peer
@@ -58,6 +64,6 @@ export namespace window {
 }
 export namespace window {
     export interface Window {
-        loadContent(path: string): void 
+        loadContent(path: string): void
     }
 }

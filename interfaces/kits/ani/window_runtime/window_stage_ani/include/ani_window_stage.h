@@ -27,10 +27,19 @@ namespace Rosen {
 #define WINDOW_EXPORT __attribute__((visibility("default")))
 #endif
 
+class AniWindowStage {
+public:
+    explicit AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene);
+    void LoadContent(void* env, std::string content);
+    std::weak_ptr<WindowScene> GetWindowScene() { return windowScene_; }
+private:
+    std::weak_ptr<WindowScene> windowScene_;
+};
+
 ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene);
 /* window scene obj stored in ANI */
-std::weak_ptr<WindowScene> GetWindowSceneFromAniObj(void* aniObj);
-void DropWindowSceneByAni(ani_object obj);
+AniWindowStage* GetWindowStageFromAni(void* aniObj);
+void DropWindowStageByAni(ani_object obj);
 
 }  // namespace Rosen
 }  // namespace OHOS

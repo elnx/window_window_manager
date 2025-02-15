@@ -28,10 +28,26 @@ namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowStage"};
 /* used for free, ani has no destructor right now, only free when aniObj freed */
-static std::map<ani_object, std::weak_ptr<WindowScene>*> localObjs;
+static std::map<ani_object, AniWindowStage*> localObjs;
 } // namespace
 
-void DropWindowSceneByAni(ani_object aniObj) {
+AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
+    : windowScene_(windowScene)
+{
+}
+
+void AniWindowStage::LoadContent(void* env, std::string content)
+{
+    auto weakScene = windowScene_.lock();
+    sptr<Window> win = weakScene ? weakScene->GetMainWindow() : nullptr;
+    if (win == nullptr) {
+        WLOGFE("[NAPI]Get window failed");
+        return;
+    }
+    win->NapiSetUIContent(content, reinterpret_cast<napi_env>(env), nullptr);
+}
+
+void DropWindowStageByAni(ani_object aniObj) {
     auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
     if (obj != localObjs.end()) {
         delete obj->second;
@@ -39,13 +55,12 @@ void DropWindowSceneByAni(ani_object aniObj) {
     localObjs.erase(obj);
 }
 
-std::weak_ptr<WindowScene> GetWindowSceneFromAniObj(void* aniObj) {
-    std::weak_ptr<WindowScene> windowScene;
+AniWindowStage* GetWindowStageFromAni(void* aniObj) {
     auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
     if (obj == localObjs.end()) {
-        return windowScene;
+        return nullptr;
     }
-    return *(obj->second);
+    return obj->second;
 }
 
 static void GetStdString(ani_env *env, ani_string str, std::string &result) {
@@ -56,6 +71,7 @@ static void GetStdString(ani_env *env, ani_string str, std::string &result) {
 }
 
 ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene)
+__attribute__((no_sanitize("cfi")))
 {
     if (env == nullptr) {
         WLOGFE("[ANI] null env");
@@ -70,8 +86,8 @@ ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene
         return cls;
     }
 
-    std::weak_ptr<WindowScene> *windowScenePtr = new(std::nothrow) std::weak_ptr<WindowScene>(windowScene);
-    WLOGFI("[ANI] native obj %{public}p", (windowScenePtr->lock()).get());
+    std::unique_ptr<AniWindowStage> windowStage = std::make_unique<AniWindowStage>(windowScene);
+    WLOGFI("[ANI] native obj %{public}p", windowStage.get());
 
     ani_field contextField;
     if ((ret = env->Class_GetField(cls, "nativeWindowStage", &contextField)) != ANI_OK) {
@@ -94,32 +110,29 @@ ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene
         WLOGFE("[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
-    env->Object_CallMethod_Void(obj, setObjFunc, windowScenePtr);
-    localObjs.insert(std::pair(obj, windowScenePtr));
+    env->Object_CallMethod_Void(obj, setObjFunc, windowStage.get());
+    localObjs.insert(std::pair(obj, windowStage.release()));
 
     return obj;
 }
 
-}  // namespace Rosen
-}  // namespace OHOS
-
-std::weak_ptr<WindowScene> GetWindowSceneFromEnv(ani_env* env, ani_class cls, ani_object obj) {
-    std::weak_ptr<WindowScene> windowScene {};
-    using namespace OHOS::Rosen;
+AniWindowStage* GetWindowStageFromEnv(ani_env* env, ani_class cls, ani_object obj) {
     ani_field nativeObjName {};
     ani_status ret;
     if ((ret = env->Class_GetField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
         WLOGFE("[ANI] obj fetch field %{public}u", ret);
-        return windowScene;
+        return nullptr;
     }
     ani_long nativeObj {};
     if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
         WLOGFE("[ANI] obj fetch long %{public}u", ret);
-        return windowScene;
+        return nullptr;
     }
-    windowScene = *reinterpret_cast<std::weak_ptr<WindowScene>*>(nativeObj);
-    return windowScene;
+    return reinterpret_cast<AniWindowStage*>(nativeObj);
 }
+}  // namespace Rosen
+}  // namespace OHOS
+
 
 static ani_status WindowStageLoadContent(ani_env* env, ani_class cls, ani_object obj, ani_string content)
 {
@@ -127,14 +140,8 @@ static ani_status WindowStageLoadContent(ani_env* env, ani_class cls, ani_object
     std::string contentStr;
     GetStdString(env, content, contentStr);
     WLOGFI("[ANI] loadcontent %{public}s", contentStr.c_str());
-    auto windowScene = GetWindowSceneFromEnv(env, cls, obj);
-    auto weakScene = windowScene.lock();
-    OHOS::sptr<Window> win = weakScene ? weakScene->GetMainWindow() : nullptr;
-    if (win == nullptr) {
-        WLOGFE("[NAPI]Get window failed");
-        return ANI_ERROR;
-    }
-    win->NapiSetUIContent(contentStr, reinterpret_cast<napi_env>(env), nullptr);
+    auto windowStage = GetWindowStageFromEnv(env, cls, obj);
+    windowStage->LoadContent(env, contentStr);
     return ANI_OK;
 }
 

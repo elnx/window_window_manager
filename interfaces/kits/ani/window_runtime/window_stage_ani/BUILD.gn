@@ -65,7 +65,8 @@ template("generate_and_build") {
       "napi:ace_napi",
     ]
     sources = [ "./src/idl_window_stage.cpp",
-                "./src/ani_window_stage.cpp" ]
+                "./src/ani_window_stage.cpp",
+                "./src/ani_window.cpp" ]
     subsystem_name = "window"
     part_name = "window_manager"
   }

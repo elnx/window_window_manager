@@ -42,7 +42,8 @@ ohos_shared_library("windowstageani_kit") {
     cfi_vcall_icall_only = true
     debug = false
   }
-  sources = [ "window_stage_ani/src/ani_window_stage.cpp" ]
+  sources = [ "window_stage_ani/src/ani_window_stage.cpp",
+              "window_stage_ani/src/ani_window.cpp" ]
 
   configs = [
     ":window_common_config",
