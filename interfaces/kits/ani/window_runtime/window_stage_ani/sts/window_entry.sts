@@ -1,6 +1,6 @@
-import { window } from '@ohos.window'
+import window from '@ohos.window'
 
 function main()
 {
-    console.log(window.WindowStage());
+    console.log(new window.WindowStage(0));
 }

@@ -13,8 +13,9 @@
  * limitations under the License.
  */
 
-namespace window {
-class WindowStage {
+export default namespace window {
+
+export class WindowStage {
     constructor(nativeWindowStage: long) {
         this.nativeWindowStage = nativeWindowStage;
     }
