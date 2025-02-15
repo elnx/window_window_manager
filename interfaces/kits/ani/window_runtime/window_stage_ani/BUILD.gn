@@ -15,6 +15,24 @@ import("//build/ohos.gni")
 import("//build/ohos/idlize/arkts_idlize.gni")
 import("//build/config/components/ets_frontend/ets2abc_config.gni")
 
+config("window_common_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [
+    "../../common",
+    "../../../../innerkits/wm",
+    "../../../../innerkits/dm",
+    "../../../../../wm/include",
+    "../../../../../utils/include",
+  ]
+}
+
+config("windowstage_ani_public_config") {
+  visibility = [ ":*" ]
+
+  include_dirs = [ "include" ]
+}
+
 template("generate_and_build") {
   forward_variables_from(invoker, "*")
 
@@ -28,12 +46,26 @@ template("generate_and_build") {
   #}
 
   ohos_source_set("windowstageidl_sourceset") {
+    visibility = [ ":*" ]
     include_dirs = [
+      "../../common",
+      "../../../../innerkits/wm",
+      "../../../../innerkits/dm",
+      "../../../../../wm/include",
+      "../../../../../utils/include",
       "./include",
       "./generated/"
     ]
 
-    sources = [ "./src/idl_window_stage.cpp" ]
+    external_deps = [
+      "ability_runtime:ability_manager",
+      "ability_runtime:runtime",
+      "c_utils:utils",
+      "hilog:libhilog",
+      "napi:ace_napi",
+    ]
+    sources = [ "./src/idl_window_stage.cpp",
+                "./src/ani_window_stage.cpp" ]
     subsystem_name = "window"
     part_name = "window_manager"
   }
@@ -43,8 +75,28 @@ template("generate_and_build") {
     classpath_prefix = "@ohos/window/WINDOWNativeModule/"
     relative_install_dir = "module/application"
     module_install_dir = "module/application"
-    deps = 
-        [ "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani:windowstageidl_sourceset" ]
+    deps = [
+      "../../../../../utils:libwmutil",
+      "../../../../../utils:libwmutil_base",
+      "../../../../../wm:libwm",
+      "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani:windowstageidl_sourceset",
+    ]
+
+    configs = [
+      ":window_common_config",
+      ":windowstage_ani_public_config",
+      "../../../../../resources/config/build:coverage_flags",
+    ]
+
+    public_configs = [ ":windowstage_ani_public_config" ]
+
+    external_deps = [
+      "ability_runtime:ability_manager",
+      "ability_runtime:runtime",
+      "c_utils:utils",
+      "hilog:libhilog",
+      "napi:ace_napi",
+    ]
     subsystem_name = "window"
     part_name = "window_manager"
     version_script = "window.map"

@@ -22,7 +22,7 @@ import { MaterializedBase } from "./MaterializedBase"
 import { Serializer } from "./peers/Serializer"
 import { unsafeCast } from "./shared/generated-utils"
 import { CallbackKind } from "./peers/CallbackKind"
-import { int32, float32 } from "@koalaui/common"
+import { int32, float32, int64 } from "@koalaui/common"
 import { WINDOWNativeModule } from "./WINDOWNativeModule"
 import { BaseContext } from "./OHBaseContextMaterialized"
 export namespace window {
@@ -122,6 +122,13 @@ export namespace window {
 }
 export namespace window {
     export class WindowInternal implements MaterializedBase,Window {
+        setNativeObj(nativeObj: int64) {
+            this.nativeObj = nativeObj;
+            console.info(nativeObj);
+        }
+        private nativeObj : int64;
+
+        public native loadContent(path: string): int;
         peer?: Finalizable | undefined
         public getPeer(): Finalizable | undefined {
             return this.peer
@@ -3159,13 +3166,13 @@ export namespace window {
 export namespace window {
     export interface TransitionContext {
         toWindow: window.Window
-        completeTransition(isCompleted: boolean): void 
+        completeTransition(isCompleted: boolean): void
     }
 }
 export namespace window {
     export interface TransitionController {
-        animationForShown(context: window.TransitionContext): void 
-        animationForHidden(context: window.TransitionContext): void 
+        animationForShown(context: window.TransitionContext): void
+        animationForHidden(context: window.TransitionContext): void
     }
 }
 export namespace window {
@@ -3257,206 +3264,206 @@ export enum window_MaximizePresentation {
 }
 export namespace window {
     export interface Window {
-        hide(callback_: (() => void)): void 
-        hide(): Promise<void> 
-        hideWithAnimation(callback_: (() => void)): void 
-        hideWithAnimation(): Promise<void> 
-        show(callback_: (() => void)): void 
-        show(): Promise<void> 
-        showWindow(callback_: (() => void)): void 
-        showWindow(): Promise<void> 
-        showWithAnimation(callback_: (() => void)): void 
-        showWithAnimation(): Promise<void> 
-        destroy(callback_: (() => void)): void 
-        destroy(): Promise<void> 
-        destroyWindow(callback_: (() => void)): void 
-        destroyWindow(): Promise<void> 
-        moveTo(x: number, y: number): Promise<void> 
-        moveTo(x: number, y: number, callback_: (() => void)): void 
-        moveWindowTo(x: number, y: number): Promise<void> 
-        moveWindowTo(x: number, y: number, callback_: (() => void)): void 
-        moveWindowToAsync(x: number, y: number): Promise<void> 
-        moveWindowToGlobal(x: number, y: number): Promise<void> 
-        resetSize(width: number, height: number): Promise<void> 
-        resetSize(width: number, height: number, callback_: (() => void)): void 
-        resize(width: number, height: number): Promise<void> 
-        resize(width: number, height: number, callback_: (() => void)): void 
-        resizeAsync(width: number, height: number): Promise<void> 
-        setWindowType(type: window_WindowType): Promise<void> 
-        setWindowType(type: window_WindowType, callback_: (() => void)): void 
-        setWindowMode(mode: window_WindowMode): Promise<void> 
-        setWindowMode(mode: window_WindowMode, callback_: (() => void)): void 
-        getProperties(callback_: ((result: window.WindowProperties) => void)): void 
-        getGlobalRect(): window.Rect 
-        getProperties(): Promise<window.WindowProperties> 
-        getWindowProperties(): window.WindowProperties 
-        getAvoidArea(type: window_AvoidAreaType, callback_: ((result: window.AvoidArea) => void)): void 
-        getAvoidArea(type: window_AvoidAreaType): Promise<window.AvoidArea> 
-        getWindowAvoidArea(type: window_AvoidAreaType): window.AvoidArea 
-        setFullScreen(isFullScreen: boolean, callback_: (() => void)): void 
-        setFullScreen(isFullScreen: boolean): Promise<void> 
-        setLayoutFullScreen(isLayoutFullScreen: boolean, callback_: (() => void)): void 
-        setLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void> 
-        setWindowLayoutFullScreen(isLayoutFullScreen: boolean, callback_: (() => void)): void 
-        setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void> 
-        setSystemBarEnable(names: Array<string>, callback_: (() => void)): void 
-        setSystemBarEnable(names: Array<string>): Promise<void> 
-        setWindowSystemBarEnable(names: Array<string>, callback_: (() => void)): void 
-        setWindowSystemBarEnable(names: Array<string>): Promise<void> 
-        setSpecificSystemBarEnabled(name: window.SpecificSystemBar, enable: boolean, enableAnimation?: boolean): Promise<void> 
-        setSystemBarProperties(systemBarProperties: window.SystemBarProperties, callback_: (() => void)): void 
-        setSystemBarProperties(systemBarProperties: window.SystemBarProperties): Promise<void> 
-        setWindowSystemBarProperties(systemBarProperties: window.SystemBarProperties, callback_: (() => void)): void 
-        setWindowSystemBarProperties(systemBarProperties: window.SystemBarProperties): Promise<void> 
-        getWindowSystemBarProperties(): window.SystemBarProperties 
-        setGestureBackEnabled(enabled: boolean): Promise<void> 
-        isGestureBackEnabled(): boolean 
-        setPreferredOrientation(orientation: window_Orientation): Promise<void> 
-        setPreferredOrientation(orientation: window_Orientation, callback_: (() => void)): void 
-        getPreferredOrientation(): window_Orientation 
-        loadContent(path: string, storage: LocalStorage, callback_: (() => void)): void 
-        loadContent(path: string, storage: LocalStorage): Promise<void> 
-        loadContent(path: string, callback_: (() => void)): void 
-        loadContent(path: string): Promise<void> 
-        setUIContent(path: string, callback_: (() => void)): void 
-        setUIContent(path: string): Promise<void> 
-        loadContentByName(name: string, storage: LocalStorage, callback_: (() => void)): void 
-        loadContentByName(name: string, callback_: (() => void)): void 
-        loadContentByName(name: string, storage?: LocalStorage): Promise<void> 
-        isShowing(callback_: ((result: boolean) => void)): void 
-        isShowing(): Promise<boolean> 
-        isWindowShowing(): boolean 
-        onWindowSizeChange(callback_: ((parameter: window.Size) => void)): void 
-        offWindowSizeChange(callback_?: ((parameter: window.Size) => void)): void 
-        onSystemAvoidAreaChange(callback_: ((parameter: window.AvoidArea) => void)): void 
-        offSystemAvoidAreaChange(callback_?: ((parameter: window.AvoidArea) => void)): void 
-        onAvoidAreaChange(callback_: ((parameter: window.AvoidAreaOptions) => void)): void 
-        offAvoidAreaChange(callback_?: ((parameter: window.AvoidAreaOptions) => void)): void 
-        onKeyboardHeightChange(callback_: ((parameter: number) => void)): void 
-        offKeyboardHeightChange(callback_?: ((parameter: number) => void)): void 
-        onTouchOutside(callback_: (() => void)): void 
-        offTouchOutside(callback_?: (() => void)): void 
-        onWindowVisibilityChange(callback_: ((parameter: boolean) => void)): void 
-        offWindowVisibilityChange(callback_?: ((parameter: boolean) => void)): void 
-        onNoInteractionDetected(timeout: number, callback_: (() => void)): void 
-        offNoInteractionDetected(callback_?: (() => void)): void 
-        onScreenshot(callback_: (() => void)): void 
-        offScreenshot(callback_?: (() => void)): void 
-        onDialogTargetTouch(callback_: (() => void)): void 
-        offDialogTargetTouch(callback_?: (() => void)): void 
-        onWindowEvent(callback_: ((parameter: window_WindowEventType) => void)): void 
-        offWindowEvent(callback_?: ((parameter: window_WindowEventType) => void)): void 
-        onWindowStatusChange(callback_: ((parameter: window_WindowStatusType) => void)): void 
-        offWindowStatusChange(callback_?: ((parameter: window_WindowStatusType) => void)): void 
-        onSubWindowClose(callback_: (() => void)): void 
-        offSubWindowClose(callback_?: (() => void)): void 
-        setDialogBackGestureEnabled(enabled: boolean): Promise<void> 
-        isSupportWideGamut(): Promise<boolean> 
-        isSupportWideGamut(callback_: ((result: boolean) => void)): void 
-        isWindowSupportWideGamut(): Promise<boolean> 
-        isWindowSupportWideGamut(callback_: ((result: boolean) => void)): void 
-        setColorSpace(colorSpace: window_ColorSpace): Promise<void> 
-        setColorSpace(colorSpace: window_ColorSpace, callback_: (() => void)): void 
-        setWindowColorSpace(colorSpace: window_ColorSpace): Promise<void> 
-        setWindowColorSpace(colorSpace: window_ColorSpace, callback_: (() => void)): void 
-        getColorSpace(): Promise<window_ColorSpace> 
-        getColorSpace(callback_: ((result: window_ColorSpace) => void)): void 
-        getWindowColorSpace(): window_ColorSpace 
-        setBackgroundColor(color: string): Promise<void> 
-        setBackgroundColor(color: string, callback_: (() => void)): void 
-        setWindowBackgroundColor(color: string): void 
-        setBrightness(brightness: number): Promise<void> 
-        setBrightness(brightness: number, callback_: (() => void)): void 
-        setTopmost(isTopmost: boolean): Promise<void> 
-        setWindowTopmost(isWindowTopmost: boolean): Promise<void> 
-        setWindowBrightness(brightness: number): Promise<void> 
-        setWindowBrightness(brightness: number, callback_: (() => void)): void 
-        setDimBehind(dimBehindValue: number, callback_: (() => void)): void 
-        setDimBehind(dimBehindValue: number): Promise<void> 
-        setFocusable(isFocusable: boolean): Promise<void> 
-        setFocusable(isFocusable: boolean, callback_: (() => void)): void 
-        setWindowFocusable(isFocusable: boolean): Promise<void> 
-        setWindowFocusable(isFocusable: boolean, callback_: (() => void)): void 
-        requestFocus(isFocused: boolean): Promise<void> 
-        setKeepScreenOn(isKeepScreenOn: boolean): Promise<void> 
-        setKeepScreenOn(isKeepScreenOn: boolean, callback_: (() => void)): void 
-        setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void> 
-        setWindowKeepScreenOn(isKeepScreenOn: boolean, callback_: (() => void)): void 
-        setWakeUpScreen(wakeUp: boolean): void 
-        setOutsideTouchable(touchable: boolean): Promise<void> 
-        setOutsideTouchable(touchable: boolean, callback_: (() => void)): void 
-        setPrivacyMode(isPrivacyMode: boolean): Promise<void> 
-        setPrivacyMode(isPrivacyMode: boolean, callback_: (() => void)): void 
-        setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void> 
-        setWindowPrivacyMode(isPrivacyMode: boolean, callback_: (() => void)): void 
-        setSnapshotSkip(isSkip: boolean): void 
-        setTouchable(isTouchable: boolean): Promise<void> 
-        setTouchable(isTouchable: boolean, callback_: (() => void)): void 
-        setWindowTouchable(isTouchable: boolean): Promise<void> 
-        setWindowTouchable(isTouchable: boolean, callback_: (() => void)): void 
-        setHandwritingFlag(enable: boolean): Promise<void> 
-        setForbidSplitMove(isForbidSplitMove: boolean, callback_: (() => void)): void 
-        setForbidSplitMove(isForbidSplitMove: boolean): Promise<void> 
-        opacity(opacity: number): void 
-        scale(scaleOptions: window.ScaleOptions): void 
-        rotate(rotateOptions: window.RotateOptions): void 
-        translate(translateOptions: window.TranslateOptions): void 
-        getTransitionController(): window.TransitionController 
-        setBlur(radius: number): void 
-        setBackdropBlur(radius: number): void 
-        setBackdropBlurStyle(blurStyle: window_BlurStyle): void 
-        setShadow(radius: number, color?: string, offsetX?: number, offsetY?: number): void 
-        setCornerRadius(cornerRadius: number): void 
-        raiseToAppTop(callback_: (() => void)): void 
-        raiseToAppTop(): Promise<void> 
-        setAspectRatio(ratio: number, callback_: (() => void)): void 
-        setAspectRatio(ratio: number): Promise<void> 
-        resetAspectRatio(callback_: (() => void)): void 
-        resetAspectRatio(): Promise<void> 
-        setWaterMarkFlag(enable: boolean, callback_: (() => void)): void 
-        setWaterMarkFlag(enable: boolean): Promise<void> 
-        raiseAboveTarget(windowId: number, callback_: (() => void)): void 
-        raiseAboveTarget(windowId: number): Promise<void> 
-        setRaiseByClickEnabled(enable: boolean, callback_: (() => void)): void 
-        setRaiseByClickEnabled(enable: boolean): Promise<void> 
-        minimize(callback_: (() => void)): void 
-        minimize(): Promise<void> 
-        maximize(presentation?: window_MaximizePresentation): Promise<void> 
-        setResizeByDragEnabled(enable: boolean, callback_: (() => void)): void 
-        setResizeByDragEnabled(enable: boolean): Promise<void> 
-        hideNonSystemFloatingWindows(shouldHide: boolean, callback_: (() => void)): void 
-        hideNonSystemFloatingWindows(shouldHide: boolean): Promise<void> 
-        getWindowLimits(): window.WindowLimits 
-        setWindowLimits(windowLimits: window.WindowLimits): Promise<window.WindowLimits> 
-        setSingleFrameComposerEnabled(enable: boolean): Promise<void> 
-        keepKeyboardOnFocus(keepKeyboardFlag: boolean): void 
-        recover(): Promise<void> 
-        restore(): Promise<void> 
-        setWindowDecorVisible(isVisible: boolean): void 
-        setSubWindowModal(isModal: boolean): Promise<void> 
-        setSubWindowModal(isModal: boolean, modalityType: window_ModalityType): Promise<void> 
-        setWindowDecorHeight(height: number): void 
-        getWindowDecorHeight(): number 
-        setTouchableAreas(rects: Array<window.Rect>): void 
-        getTitleButtonRect(): window.TitleButtonRect 
-        setTitleButtonVisible(isMaximizeVisible: boolean, isMinimizeVisible: boolean, isSplitVisible: boolean): void 
-        setWindowTitleButtonVisible(isMaximizeVisible: boolean, isMinimizeVisible: boolean): void 
-        enableLandscapeMultiWindow(): Promise<void> 
-        startMoving(): Promise<void> 
-        enableDrag(enable: boolean): Promise<void> 
-        disableLandscapeMultiWindow(): Promise<void> 
-        onWindowTitleButtonRectChange(callback_: ((parameter: window.TitleButtonRect) => void)): void 
-        offWindowTitleButtonRectChange(callback_?: ((parameter: window.TitleButtonRect) => void)): void 
-        setWindowMask(windowMask: Array<Array<number>>): Promise<void> 
-        onWindowRectChange(callback_: ((parameter: window.RectChangeOptions) => void)): void 
-        offWindowRectChange(callback_?: ((parameter: window.RectChangeOptions) => void)): void 
-        setWindowGrayScale(grayScale: number): Promise<void> 
-        setImmersiveModeEnabledState(enabled: boolean): void 
-        getImmersiveModeEnabledState(): boolean 
-        getWindowStatus(): window_WindowStatusType 
-        isFocused(): boolean 
-        createSubWindowWithOptions(name: string, options: window.SubWindowOptions): Promise<window.Window> 
-        setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void> 
+        hide(callback_: (() => void)): void
+        hide(): Promise<void>
+        hideWithAnimation(callback_: (() => void)): void
+        hideWithAnimation(): Promise<void>
+        show(callback_: (() => void)): void
+        show(): Promise<void>
+        showWindow(callback_: (() => void)): void
+        showWindow(): Promise<void>
+        showWithAnimation(callback_: (() => void)): void
+        showWithAnimation(): Promise<void>
+        destroy(callback_: (() => void)): void
+        destroy(): Promise<void>
+        destroyWindow(callback_: (() => void)): void
+        destroyWindow(): Promise<void>
+        moveTo(x: number, y: number): Promise<void>
+        moveTo(x: number, y: number, callback_: (() => void)): void
+        moveWindowTo(x: number, y: number): Promise<void>
+        moveWindowTo(x: number, y: number, callback_: (() => void)): void
+        moveWindowToAsync(x: number, y: number): Promise<void>
+        moveWindowToGlobal(x: number, y: number): Promise<void>
+        resetSize(width: number, height: number): Promise<void>
+        resetSize(width: number, height: number, callback_: (() => void)): void
+        resize(width: number, height: number): Promise<void>
+        resize(width: number, height: number, callback_: (() => void)): void
+        resizeAsync(width: number, height: number): Promise<void>
+        setWindowType(type: window_WindowType): Promise<void>
+        setWindowType(type: window_WindowType, callback_: (() => void)): void
+        setWindowMode(mode: window_WindowMode): Promise<void>
+        setWindowMode(mode: window_WindowMode, callback_: (() => void)): void
+        getProperties(callback_: ((result: window.WindowProperties) => void)): void
+        getGlobalRect(): window.Rect
+        getProperties(): Promise<window.WindowProperties>
+        getWindowProperties(): window.WindowProperties
+        getAvoidArea(type: window_AvoidAreaType, callback_: ((result: window.AvoidArea) => void)): void
+        getAvoidArea(type: window_AvoidAreaType): Promise<window.AvoidArea>
+        getWindowAvoidArea(type: window_AvoidAreaType): window.AvoidArea
+        setFullScreen(isFullScreen: boolean, callback_: (() => void)): void
+        setFullScreen(isFullScreen: boolean): Promise<void>
+        setLayoutFullScreen(isLayoutFullScreen: boolean, callback_: (() => void)): void
+        setLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void>
+        setWindowLayoutFullScreen(isLayoutFullScreen: boolean, callback_: (() => void)): void
+        setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void>
+        setSystemBarEnable(names: Array<string>, callback_: (() => void)): void
+        setSystemBarEnable(names: Array<string>): Promise<void>
+        setWindowSystemBarEnable(names: Array<string>, callback_: (() => void)): void
+        setWindowSystemBarEnable(names: Array<string>): Promise<void>
+        setSpecificSystemBarEnabled(name: window.SpecificSystemBar, enable: boolean, enableAnimation?: boolean): Promise<void>
+        setSystemBarProperties(systemBarProperties: window.SystemBarProperties, callback_: (() => void)): void
+        setSystemBarProperties(systemBarProperties: window.SystemBarProperties): Promise<void>
+        setWindowSystemBarProperties(systemBarProperties: window.SystemBarProperties, callback_: (() => void)): void
+        setWindowSystemBarProperties(systemBarProperties: window.SystemBarProperties): Promise<void>
+        getWindowSystemBarProperties(): window.SystemBarProperties
+        setGestureBackEnabled(enabled: boolean): Promise<void>
+        isGestureBackEnabled(): boolean
+        setPreferredOrientation(orientation: window_Orientation): Promise<void>
+        setPreferredOrientation(orientation: window_Orientation, callback_: (() => void)): void
+        getPreferredOrientation(): window_Orientation
+        loadContent(path: string, storage: LocalStorage, callback_: (() => void)): void
+        loadContent(path: string, storage: LocalStorage): Promise<void>
+        loadContent(path: string, callback_: (() => void)): void
+        loadContent(path: string): Promise<void>
+        setUIContent(path: string, callback_: (() => void)): void
+        setUIContent(path: string): Promise<void>
+        loadContentByName(name: string, storage: LocalStorage, callback_: (() => void)): void
+        loadContentByName(name: string, callback_: (() => void)): void
+        loadContentByName(name: string, storage?: LocalStorage): Promise<void>
+        isShowing(callback_: ((result: boolean) => void)): void
+        isShowing(): Promise<boolean>
+        isWindowShowing(): boolean
+        onWindowSizeChange(callback_: ((parameter: window.Size) => void)): void
+        offWindowSizeChange(callback_?: ((parameter: window.Size) => void)): void
+        onSystemAvoidAreaChange(callback_: ((parameter: window.AvoidArea) => void)): void
+        offSystemAvoidAreaChange(callback_?: ((parameter: window.AvoidArea) => void)): void
+        onAvoidAreaChange(callback_: ((parameter: window.AvoidAreaOptions) => void)): void
+        offAvoidAreaChange(callback_?: ((parameter: window.AvoidAreaOptions) => void)): void
+        onKeyboardHeightChange(callback_: ((parameter: number) => void)): void
+        offKeyboardHeightChange(callback_?: ((parameter: number) => void)): void
+        onTouchOutside(callback_: (() => void)): void
+        offTouchOutside(callback_?: (() => void)): void
+        onWindowVisibilityChange(callback_: ((parameter: boolean) => void)): void
+        offWindowVisibilityChange(callback_?: ((parameter: boolean) => void)): void
+        onNoInteractionDetected(timeout: number, callback_: (() => void)): void
+        offNoInteractionDetected(callback_?: (() => void)): void
+        onScreenshot(callback_: (() => void)): void
+        offScreenshot(callback_?: (() => void)): void
+        onDialogTargetTouch(callback_: (() => void)): void
+        offDialogTargetTouch(callback_?: (() => void)): void
+        onWindowEvent(callback_: ((parameter: window_WindowEventType) => void)): void
+        offWindowEvent(callback_?: ((parameter: window_WindowEventType) => void)): void
+        onWindowStatusChange(callback_: ((parameter: window_WindowStatusType) => void)): void
+        offWindowStatusChange(callback_?: ((parameter: window_WindowStatusType) => void)): void
+        onSubWindowClose(callback_: (() => void)): void
+        offSubWindowClose(callback_?: (() => void)): void
+        setDialogBackGestureEnabled(enabled: boolean): Promise<void>
+        isSupportWideGamut(): Promise<boolean>
+        isSupportWideGamut(callback_: ((result: boolean) => void)): void
+        isWindowSupportWideGamut(): Promise<boolean>
+        isWindowSupportWideGamut(callback_: ((result: boolean) => void)): void
+        setColorSpace(colorSpace: window_ColorSpace): Promise<void>
+        setColorSpace(colorSpace: window_ColorSpace, callback_: (() => void)): void
+        setWindowColorSpace(colorSpace: window_ColorSpace): Promise<void>
+        setWindowColorSpace(colorSpace: window_ColorSpace, callback_: (() => void)): void
+        getColorSpace(): Promise<window_ColorSpace>
+        getColorSpace(callback_: ((result: window_ColorSpace) => void)): void
+        getWindowColorSpace(): window_ColorSpace
+        setBackgroundColor(color: string): Promise<void>
+        setBackgroundColor(color: string, callback_: (() => void)): void
+        setWindowBackgroundColor(color: string): void
+        setBrightness(brightness: number): Promise<void>
+        setBrightness(brightness: number, callback_: (() => void)): void
+        setTopmost(isTopmost: boolean): Promise<void>
+        setWindowTopmost(isWindowTopmost: boolean): Promise<void>
+        setWindowBrightness(brightness: number): Promise<void>
+        setWindowBrightness(brightness: number, callback_: (() => void)): void
+        setDimBehind(dimBehindValue: number, callback_: (() => void)): void
+        setDimBehind(dimBehindValue: number): Promise<void>
+        setFocusable(isFocusable: boolean): Promise<void>
+        setFocusable(isFocusable: boolean, callback_: (() => void)): void
+        setWindowFocusable(isFocusable: boolean): Promise<void>
+        setWindowFocusable(isFocusable: boolean, callback_: (() => void)): void
+        requestFocus(isFocused: boolean): Promise<void>
+        setKeepScreenOn(isKeepScreenOn: boolean): Promise<void>
+        setKeepScreenOn(isKeepScreenOn: boolean, callback_: (() => void)): void
+        setWindowKeepScreenOn(isKeepScreenOn: boolean): Promise<void>
+        setWindowKeepScreenOn(isKeepScreenOn: boolean, callback_: (() => void)): void
+        setWakeUpScreen(wakeUp: boolean): void
+        setOutsideTouchable(touchable: boolean): Promise<void>
+        setOutsideTouchable(touchable: boolean, callback_: (() => void)): void
+        setPrivacyMode(isPrivacyMode: boolean): Promise<void>
+        setPrivacyMode(isPrivacyMode: boolean, callback_: (() => void)): void
+        setWindowPrivacyMode(isPrivacyMode: boolean): Promise<void>
+        setWindowPrivacyMode(isPrivacyMode: boolean, callback_: (() => void)): void
+        setSnapshotSkip(isSkip: boolean): void
+        setTouchable(isTouchable: boolean): Promise<void>
+        setTouchable(isTouchable: boolean, callback_: (() => void)): void
+        setWindowTouchable(isTouchable: boolean): Promise<void>
+        setWindowTouchable(isTouchable: boolean, callback_: (() => void)): void
+        setHandwritingFlag(enable: boolean): Promise<void>
+        setForbidSplitMove(isForbidSplitMove: boolean, callback_: (() => void)): void
+        setForbidSplitMove(isForbidSplitMove: boolean): Promise<void>
+        opacity(opacity: number): void
+        scale(scaleOptions: window.ScaleOptions): void
+        rotate(rotateOptions: window.RotateOptions): void
+        translate(translateOptions: window.TranslateOptions): void
+        getTransitionController(): window.TransitionController
+        setBlur(radius: number): void
+        setBackdropBlur(radius: number): void
+        setBackdropBlurStyle(blurStyle: window_BlurStyle): void
+        setShadow(radius: number, color?: string, offsetX?: number, offsetY?: number): void
+        setCornerRadius(cornerRadius: number): void
+        raiseToAppTop(callback_: (() => void)): void
+        raiseToAppTop(): Promise<void>
+        setAspectRatio(ratio: number, callback_: (() => void)): void
+        setAspectRatio(ratio: number): Promise<void>
+        resetAspectRatio(callback_: (() => void)): void
+        resetAspectRatio(): Promise<void>
+        setWaterMarkFlag(enable: boolean, callback_: (() => void)): void
+        setWaterMarkFlag(enable: boolean): Promise<void>
+        raiseAboveTarget(windowId: number, callback_: (() => void)): void
+        raiseAboveTarget(windowId: number): Promise<void>
+        setRaiseByClickEnabled(enable: boolean, callback_: (() => void)): void
+        setRaiseByClickEnabled(enable: boolean): Promise<void>
+        minimize(callback_: (() => void)): void
+        minimize(): Promise<void>
+        maximize(presentation?: window_MaximizePresentation): Promise<void>
+        setResizeByDragEnabled(enable: boolean, callback_: (() => void)): void
+        setResizeByDragEnabled(enable: boolean): Promise<void>
+        hideNonSystemFloatingWindows(shouldHide: boolean, callback_: (() => void)): void
+        hideNonSystemFloatingWindows(shouldHide: boolean): Promise<void>
+        getWindowLimits(): window.WindowLimits
+        setWindowLimits(windowLimits: window.WindowLimits): Promise<window.WindowLimits>
+        setSingleFrameComposerEnabled(enable: boolean): Promise<void>
+        keepKeyboardOnFocus(keepKeyboardFlag: boolean): void
+        recover(): Promise<void>
+        restore(): Promise<void>
+        setWindowDecorVisible(isVisible: boolean): void
+        setSubWindowModal(isModal: boolean): Promise<void>
+        setSubWindowModal(isModal: boolean, modalityType: window_ModalityType): Promise<void>
+        setWindowDecorHeight(height: number): void
+        getWindowDecorHeight(): number
+        setTouchableAreas(rects: Array<window.Rect>): void
+        getTitleButtonRect(): window.TitleButtonRect
+        setTitleButtonVisible(isMaximizeVisible: boolean, isMinimizeVisible: boolean, isSplitVisible: boolean): void
+        setWindowTitleButtonVisible(isMaximizeVisible: boolean, isMinimizeVisible: boolean): void
+        enableLandscapeMultiWindow(): Promise<void>
+        startMoving(): Promise<void>
+        enableDrag(enable: boolean): Promise<void>
+        disableLandscapeMultiWindow(): Promise<void>
+        onWindowTitleButtonRectChange(callback_: ((parameter: window.TitleButtonRect) => void)): void
+        offWindowTitleButtonRectChange(callback_?: ((parameter: window.TitleButtonRect) => void)): void
+        setWindowMask(windowMask: Array<Array<number>>): Promise<void>
+        onWindowRectChange(callback_: ((parameter: window.RectChangeOptions) => void)): void
+        offWindowRectChange(callback_?: ((parameter: window.RectChangeOptions) => void)): void
+        setWindowGrayScale(grayScale: number): Promise<void>
+        setImmersiveModeEnabledState(enabled: boolean): void
+        getImmersiveModeEnabledState(): boolean
+        getWindowStatus(): window_WindowStatusType
+        isFocused(): boolean
+        createSubWindowWithOptions(name: string, options: window.SubWindowOptions): Promise<window.Window>
+        setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void>
     }
 }
 export enum window_WindowStageEventType {
@@ -3482,27 +3489,27 @@ export namespace window {
 }
 export namespace window {
     export interface WindowStage {
-        getMainWindow(): Promise<window.Window> 
-        getMainWindow(callback_: ((result: window.Window) => void)): void 
-        getMainWindowSync(): window.Window 
-        createSubWindow(name: string): Promise<window.Window> 
-        createSubWindow(name: string, callback_: ((result: window.Window) => void)): void 
-        createSubWindowWithOptions(name: string, options: window.SubWindowOptions): Promise<window.Window> 
-        getSubWindow(): Promise<Array<window.Window>> 
-        getSubWindow(callback_: ((result: Array<window.Window>) => void)): void 
-        loadContent(path: string, storage: LocalStorage, callback_: (() => void)): void 
-        loadContent(path: string, storage?: LocalStorage): Promise<void> 
-        loadContent(path: string, callback_: (() => void)): void 
-        loadContentByName(name: string, storage: LocalStorage, callback_: (() => void)): void 
-        loadContentByName(name: string, callback_: (() => void)): void 
-        loadContentByName(name: string, storage?: LocalStorage): Promise<void> 
-        onWindowStageEvent(callback_: ((parameter: window_WindowStageEventType) => void)): void 
-        offWindowStageEvent(callback_?: ((parameter: window_WindowStageEventType) => void)): void 
-        onWindowStageClose(callback_: (() => void)): void 
-        offWindowStageClose(callback_?: (() => void)): void 
-        disableWindowDecor(): void 
-        setShowOnLockScreen(showOnLockScreen: boolean): void 
-        setDefaultDensityEnabled(enabled: boolean): void 
+        getMainWindow(): Promise<window.Window>
+        getMainWindow(callback_: ((result: window.Window) => void)): void
+        getMainWindowSync(): window.Window
+        createSubWindow(name: string): Promise<window.Window>
+        createSubWindow(name: string, callback_: ((result: window.Window) => void)): void
+        createSubWindowWithOptions(name: string, options: window.SubWindowOptions): Promise<window.Window>
+        getSubWindow(): Promise<Array<window.Window>>
+        getSubWindow(callback_: ((result: Array<window.Window>) => void)): void
+        loadContent(path: string, storage: LocalStorage, callback_: (() => void)): void
+        loadContent(path: string, storage?: LocalStorage): Promise<void>
+        loadContent(path: string, callback_: (() => void)): void
+        loadContentByName(name: string, storage: LocalStorage, callback_: (() => void)): void
+        loadContentByName(name: string, callback_: (() => void)): void
+        loadContentByName(name: string, storage?: LocalStorage): Promise<void>
+        onWindowStageEvent(callback_: ((parameter: window_WindowStageEventType) => void)): void
+        offWindowStageEvent(callback_?: ((parameter: window_WindowStageEventType) => void)): void
+        onWindowStageClose(callback_: (() => void)): void
+        offWindowStageClose(callback_?: (() => void)): void
+        disableWindowDecor(): void
+        setShowOnLockScreen(showOnLockScreen: boolean): void
+        setDefaultDensityEnabled(enabled: boolean): void
     }
 }
 export enum window_ExtensionWindowAttribute {

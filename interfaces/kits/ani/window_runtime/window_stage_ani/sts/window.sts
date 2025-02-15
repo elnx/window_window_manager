@@ -16,15 +16,20 @@
 export default namespace window {
 export native function CreateWindowStage(scene: long): WindowStage;
 
-export class WindowStage {
+export interface WindowStage {
+        loadContent(path: string): void
+}
+
+export class WindowStageInternal implements WindowStage {
     static { loadLibrary("windowstageani_kit") }
-    constructor(nativeWindowStage: long) {
-        this.nativeWindowStage = nativeWindowStage;
-        console.println(nativeWindowStage);
+    setNativeObj(nativeObj: long) {
+        this.nativeObj = nativeObj;
+        console.println(nativeObj);
     }
-    
-    private nativeWindowStage : long;
+
+    private nativeObj : long;
 
     public native loadContent(path: string): int;
+
 }
 }

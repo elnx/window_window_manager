@@ -25,6 +25,7 @@ namespace Rosen {
 
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowStage"};
+static std::map<ani_object, AniWindowStage*> localObjs; // used for free, ani has no destructor right now
 } // namespace
 
 static void GetStdString(ani_env *env, ani_string str, std::string &result) {
@@ -59,7 +60,7 @@ ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStage;", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
         WLOGFE("[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -74,15 +75,23 @@ ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene
     }
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_GetMethod(cls, "<ctor>", "J:V", &initFunc)) != ANI_OK) {
+    if ((ret = env->Class_GetMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
         WLOGFE("[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
     ani_object obj = nullptr;
-    if ((ret = env->Object_New(cls, initFunc, &obj, aniWindowStage.release())) != ANI_OK) {
+    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
         WLOGFE("[ANI] obj new fail %{public}u", ret);
         return nullptr;
     }
+    ani_method setObjFunc = nullptr;
+    if ((ret = env->Class_GetMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+        WLOGFE("[ANI] get ctor fail %{public}u", ret);
+        return nullptr;
+    }
+    AniWindowStage* aniWindowStagePtr = aniWindowStage.release();
+    env->Object_CallMethod_Void(obj, setObjFunc, aniWindowStagePtr);
+    localObjs.insert(std::pair(obj, aniWindowStagePtr));
 
     return obj;
 }
@@ -153,11 +162,11 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     std::array functions = {
-        ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStage;", reinterpret_cast<void *>(WindowStageCreate)},
+        ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStage;",
+            reinterpret_cast<void *>(WindowStageCreate)},
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         WLOGFE("[ANI] bind ns func %{public}u", ret);
-        return ANI_NOT_FOUND;
     }
     return ANI_OK;
 }
