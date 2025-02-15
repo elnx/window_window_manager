@@ -1,0 +1,822 @@
+package "window";
+import "./@ohos.base";
+import "./application/BaseContext";
+import "./@ohos.multimedia.image";
+import "./@ohos.rpc";
+import "./@ohos.app.ability.dialogRequest";
+import "./@ohos.arkui.UIContext";
+namespace window {
+
+    dictionary WindowType {
+
+        number TYPE_APP = 0;
+        [Deprecated]
+        number TYPE_SYSTEM_ALERT = 1;
+        [Deprecated]
+        number TYPE_INPUT_METHOD = 2;
+        number TYPE_STATUS_BAR = 3;
+        number TYPE_PANEL = 4;
+        number TYPE_KEYGUARD = 5;
+        number TYPE_VOLUME_OVERLAY = 6;
+        number TYPE_NAVIGATION_BAR = 7;
+        number TYPE_FLOAT = 8;
+        number TYPE_WALLPAPER = 9;
+        number TYPE_DESKTOP = 10;
+        number TYPE_LAUNCHER_RECENT = 11;
+        number TYPE_LAUNCHER_DOCK = 12;
+        number TYPE_VOICE_INTERACTION = 13;
+        number TYPE_POINTER = 14;
+        number TYPE_FLOAT_CAMERA = 15;
+        number TYPE_DIALOG = 16;
+        number TYPE_SCREENSHOT = 17;
+        number TYPE_SYSTEM_TOAST = 18;
+        number TYPE_DIVIDER = 19;
+        number TYPE_GLOBAL_SEARCH = 20;
+        number TYPE_HANDWRITE = 21;
+
+    };
+    dictionary AvoidAreaType {
+
+        number TYPE_SYSTEM = 0;
+        number TYPE_CUTOUT = 1;
+        number TYPE_SYSTEM_GESTURE = 2;
+        number TYPE_KEYBOARD = 3;
+        number TYPE_NAVIGATION_INDICATOR = 4;
+
+    };
+    dictionary WindowMode {
+
+        number UNDEFINED = 1;
+        number FULLSCREEN = 2;
+        number PRIMARY = 3;
+        number SECONDARY = 4;
+        number FLOATING = 5;
+
+    };
+    dictionary WindowLayoutMode {
+
+        number WINDOW_LAYOUT_MODE_CASCADE = 0;
+        number WINDOW_LAYOUT_MODE_TILE = 1;
+
+    };
+    dictionary WindowStatusType {
+
+        number UNDEFINED = 0;
+        number FULL_SCREEN = 1;
+        number MAXIMIZE = 2;
+        number MINIMIZE = 3;
+        number FLOATING = 4;
+        number SPLIT_SCREEN = 5;
+
+    };
+    [Entity=Interface]
+    interface SystemBarProperties {
+
+        [Optional]
+        attribute String statusBarColor;
+        [Optional]
+        attribute boolean isStatusBarLightIcon;
+        [Optional]
+        attribute String statusBarContentColor;
+        [Optional]
+        attribute String navigationBarColor;
+        [Optional]
+        attribute boolean isNavigationBarLightIcon;
+        [Optional]
+        attribute String navigationBarContentColor;
+        [Optional]
+        attribute boolean enableStatusBarAnimation;
+        [Optional]
+        attribute boolean enableNavigationBarAnimation;
+
+    };
+    [Entity=Interface, HandWrittenImplementation]
+    interface SystemBarStyle {
+
+        [Optional]
+        attribute String statusBarContentColor;
+
+    };
+    [Entity=Interface]
+    interface SystemBarRegionTint {
+
+        attribute WindowType type;
+        [Optional]
+        attribute boolean isEnable;
+        [Optional]
+        attribute Rect region;
+        [Optional]
+        attribute String backgroundColor;
+        [Optional]
+        attribute String contentColor;
+
+    };
+    [Entity=Interface]
+    interface SystemBarTintState {
+
+        attribute number displayId;
+        attribute sequence<SystemBarRegionTint> regionTint;
+
+    };
+    [Entity=Interface]
+    interface Rect {
+
+        attribute number left;
+        attribute number top;
+        attribute number width;
+        attribute number height;
+
+    };
+    [Entity=Interface]
+    interface AvoidArea {
+
+        attribute boolean visible;
+        attribute Rect leftRect;
+        attribute Rect topRect;
+        attribute Rect rightRect;
+        attribute Rect bottomRect;
+
+    };
+    [Entity=Interface]
+    interface Size {
+
+        attribute number width;
+        attribute number height;
+
+    };
+    [Entity=Interface]
+    interface WindowInfo {
+
+        attribute Rect rect;
+        attribute String bundleName;
+        attribute String abilityName;
+        attribute number windowId;
+        attribute WindowStatusType windowStatusType;
+
+    };
+    [Entity=Interface]
+    interface WindowProperties {
+
+        attribute Rect windowRect;
+        attribute Rect drawableRect;
+        attribute WindowType type;
+        attribute boolean isFullScreen;
+        attribute boolean isLayoutFullScreen;
+        attribute boolean focusable;
+        attribute boolean touchable;
+        attribute number brightness;
+        [Deprecated]
+        attribute number dimBehindValue;
+        attribute boolean isKeepScreenOn;
+        attribute boolean isPrivacyMode;
+        [Deprecated]
+        attribute boolean isRoundCorner;
+        attribute boolean isTransparent;
+        attribute number id;
+        [Optional]
+        attribute number displayId;
+
+    };
+    dictionary ColorSpace {
+
+        number DEFAULT = 0;
+        number WIDE_GAMUT = 1;
+
+    };
+    [Entity=Interface]
+    interface ScaleOptions {
+
+        [Optional]
+        attribute number x;
+        [Optional]
+        attribute number y;
+        [Optional]
+        attribute number pivotX;
+        [Optional]
+        attribute number pivotY;
+
+    };
+    [Entity=Interface]
+    interface RotateOptions {
+
+        [Optional]
+        attribute number x;
+        [Optional]
+        attribute number y;
+        [Optional]
+        attribute number z;
+        [Optional]
+        attribute number pivotX;
+        [Optional]
+        attribute number pivotY;
+
+    };
+    [Entity=Interface]
+    interface TranslateOptions {
+
+        [Optional]
+        attribute number x;
+        [Optional]
+        attribute number y;
+        [Optional]
+        attribute number z;
+
+    };
+    [Entity=Interface]
+    interface TransitionContext {
+
+        attribute Window toWindow;
+        void completeTransition(boolean isCompleted);
+
+    };
+    [Entity=Interface]
+    interface TransitionController {
+
+        void animationForShown(TransitionContext context);
+        void animationForHidden(TransitionContext context);
+
+    };
+    [Entity=Interface]
+    interface Configuration {
+
+        attribute String name;
+        attribute WindowType windowType;
+        [Optional]
+        attribute BaseContext ctx;
+        [Optional]
+        attribute number displayId;
+        [Optional]
+        attribute number parentId;
+        [Optional]
+        attribute boolean decorEnabled;
+        [Optional]
+        attribute String title;
+
+    };
+    [Entity=Interface]
+    interface WindowLimits {
+
+        [Optional]
+        attribute number maxWidth;
+        [Optional]
+        attribute number maxHeight;
+        [Optional]
+        attribute number minWidth;
+        [Optional]
+        attribute number minHeight;
+
+    };
+    [Entity=Interface]
+    interface TitleButtonRect {
+
+        attribute number right;
+        attribute number top;
+        attribute number width;
+        attribute number height;
+
+    };
+    [Entity=Interface]
+    interface RectChangeOptions {
+
+        attribute Rect rect;
+        attribute RectChangeReason reason;
+
+    };
+    [Entity=Interface]
+    interface AvoidAreaOptions {
+
+        attribute AvoidAreaType type;
+        attribute AvoidArea area;
+
+    };
+    dictionary RectChangeReason {
+
+        number UNDEFINED = 0;
+        number MAXIMIZE = 1;
+        number RECOVER = 2;
+        number MOVE = 3;
+        number DRAG = 4;
+        number DRAG_START = 5;
+        number DRAG_END = 6;
+
+    };
+    [Async, Synthetic]
+    callback AsyncCallback_Window_Void = void (Window result);
+    [Async, Synthetic]
+    callback AsyncCallback_Void = void ();
+    [Synthetic]
+    callback Callback_SystemBarTintState_Void = void (SystemBarTintState parameter);
+    [Synthetic]
+    callback Callback_Boolean_Void = void (boolean parameter);
+    dictionary Orientation {
+
+        number UNSPECIFIED = 0;
+        number PORTRAIT = 1;
+        number LANDSCAPE = 2;
+        number PORTRAIT_INVERTED = 3;
+        number LANDSCAPE_INVERTED = 4;
+        number AUTO_ROTATION = 5;
+        number AUTO_ROTATION_PORTRAIT = 6;
+        number AUTO_ROTATION_LANDSCAPE = 7;
+        number AUTO_ROTATION_RESTRICTED = 8;
+        number AUTO_ROTATION_PORTRAIT_RESTRICTED = 9;
+        number AUTO_ROTATION_LANDSCAPE_RESTRICTED = 10;
+        number LOCKED = 11;
+        number AUTO_ROTATION_UNSPECIFIED = 12;
+        number USER_ROTATION_PORTRAIT = 13;
+        number USER_ROTATION_LANDSCAPE = 14;
+        number USER_ROTATION_PORTRAIT_INVERTED = 15;
+        number USER_ROTATION_LANDSCAPE_INVERTED = 16;
+        number FOLLOW_DESKTOP = 17;
+
+    };
+    dictionary BlurStyle {
+
+        number OFF = 0;
+        number THIN = 1;
+        number REGULAR = 2;
+        number THICK = 3;
+
+    };
+    dictionary WindowEventType {
+
+        number WINDOW_SHOWN = 1;
+        number WINDOW_ACTIVE = 2;
+        number WINDOW_INACTIVE = 3;
+        number WINDOW_HIDDEN = 4;
+        number WINDOW_DESTROYED = 7;
+
+    };
+    dictionary MaximizePresentation {
+
+        number FOLLOW_APP_IMMERSIVE_SETTING = 0;
+        number EXIT_IMMERSIVE = 1;
+        number ENTER_IMMERSIVE = 2;
+        number ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER = 3;
+
+    };
+    typedef String SpecificSystemBar;
+    [Async, Synthetic]
+    callback AsyncCallback_WindowProperties_Void = void (WindowProperties result);
+    [Async, Synthetic]
+    callback AsyncCallback_AvoidArea_Void = void (AvoidArea result);
+    [Async, Synthetic]
+    callback AsyncCallback_Boolean_Void = void (boolean result);
+    [Synthetic]
+    callback Callback_Size_Void = void (Size parameter);
+    [Synthetic]
+    callback Callback_AvoidArea_Void = void (AvoidArea parameter);
+    [Synthetic]
+    callback Callback_AvoidAreaOptions_Void = void (AvoidAreaOptions parameter);
+    [Synthetic]
+    callback Callback_Number_Void = void (number parameter);
+    [Synthetic]
+    callback Callback_Void = void ();
+    [Synthetic]
+    callback Callback_WindowEventType_Void = void (WindowEventType parameter);
+    [Synthetic]
+    callback Callback_WindowStatusType_Void = void (WindowStatusType parameter);
+    [Async, Synthetic]
+    callback AsyncCallback_ColorSpace_Void = void (ColorSpace result);
+    [Async, Synthetic]
+    callback AsyncCallback_image_PixelMap_Void = void (image.PixelMap result);
+    [Synthetic]
+    callback Callback_TitleButtonRect_Void = void (TitleButtonRect parameter);
+    [Synthetic]
+    callback Callback_RectChangeOptions_Void = void (RectChangeOptions parameter);
+    [Entity=Interface]
+    interface Window {
+
+        void hide(AsyncCallback_Void callback_);
+        async void hide();
+        void hideWithAnimation(AsyncCallback_Void callback_);
+        async void hideWithAnimation();
+        [Deprecated]
+        void show(AsyncCallback_Void callback_);
+        [Deprecated]
+        async void show();
+        void showWindow(AsyncCallback_Void callback_);
+        async void showWindow();
+        void showWithAnimation(AsyncCallback_Void callback_);
+        async void showWithAnimation();
+        [Deprecated]
+        void destroy(AsyncCallback_Void callback_);
+        [Deprecated]
+        async void destroy();
+        void destroyWindow(AsyncCallback_Void callback_);
+        async void destroyWindow();
+        [Deprecated]
+        async void moveTo(number x, number y);
+        [Deprecated]
+        void moveTo(number x, number y, AsyncCallback_Void callback_);
+        async void moveWindowTo(number x, number y);
+        void moveWindowTo(number x, number y, AsyncCallback_Void callback_);
+        async void moveWindowToAsync(number x, number y);
+        async void moveWindowToGlobal(number x, number y);
+        [Deprecated]
+        async void resetSize(number width, number height);
+        [Deprecated]
+        void resetSize(number width, number height, AsyncCallback_Void callback_);
+        async void resize(number width, number height);
+        void resize(number width, number height, AsyncCallback_Void callback_);
+        async void resizeAsync(number width, number height);
+        [Deprecated]
+        async void setWindowType(WindowType type);
+        [Deprecated]
+        void setWindowType(WindowType type, AsyncCallback_Void callback_);
+        async void setWindowMode(WindowMode mode);
+        void setWindowMode(WindowMode mode, AsyncCallback_Void callback_);
+        [Deprecated]
+        void getProperties(AsyncCallback_WindowProperties_Void callback_);
+        Rect getGlobalRect();
+        [Deprecated]
+        async WindowProperties getProperties();
+        WindowProperties getWindowProperties();
+        [Deprecated]
+        void getAvoidArea(AvoidAreaType type, AsyncCallback_AvoidArea_Void callback_);
+        [Deprecated]
+        async AvoidArea getAvoidArea(AvoidAreaType type);
+        AvoidArea getWindowAvoidArea(AvoidAreaType type);
+        [Deprecated]
+        void setFullScreen(boolean isFullScreen, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void setFullScreen(boolean isFullScreen);
+        [Deprecated]
+        void setLayoutFullScreen(boolean isLayoutFullScreen, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void setLayoutFullScreen(boolean isLayoutFullScreen);
+        [Deprecated]
+        void setWindowLayoutFullScreen(boolean isLayoutFullScreen, AsyncCallback_Void callback_);
+        async void setWindowLayoutFullScreen(boolean isLayoutFullScreen);
+        [Deprecated]
+        void setSystemBarEnable(sequence<String> names, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void setSystemBarEnable(sequence<String> names);
+        [Deprecated]
+        void setWindowSystemBarEnable(sequence<String> names, AsyncCallback_Void callback_);
+        async void setWindowSystemBarEnable(sequence<String> names);
+        async void setSpecificSystemBarEnabled(SpecificSystemBar name, boolean enable, optional boolean enableAnimation);
+        [Deprecated]
+        void setSystemBarProperties(SystemBarProperties systemBarProperties, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void setSystemBarProperties(SystemBarProperties systemBarProperties);
+        [Deprecated]
+        void setWindowSystemBarProperties(SystemBarProperties systemBarProperties, AsyncCallback_Void callback_);
+        async void setWindowSystemBarProperties(SystemBarProperties systemBarProperties);
+        SystemBarProperties getWindowSystemBarProperties();
+        async void setGestureBackEnabled(boolean enabled);
+        boolean isGestureBackEnabled();
+        async void setPreferredOrientation(Orientation orientation);
+        void setPreferredOrientation(Orientation orientation, AsyncCallback_Void callback_);
+        Orientation getPreferredOrientation();
+        void loadContent(String path, LocalStorage storage, AsyncCallback_Void callback_);
+        async void loadContent(String path, LocalStorage storage);
+        [Deprecated]
+        void loadContent(String path, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void loadContent(String path);
+        UIContext getUIContext();
+        void setUIContent(String path, AsyncCallback_Void callback_);
+        async void setUIContent(String path);
+        void loadContentByName(String name, LocalStorage storage, AsyncCallback_Void callback_);
+        void loadContentByName(String name, AsyncCallback_Void callback_);
+        async void loadContentByName(String name, optional LocalStorage storage);
+        [Deprecated]
+        void isShowing(AsyncCallback_Boolean_Void callback_);
+        [Deprecated]
+        async boolean isShowing();
+        boolean isWindowShowing();
+        [DtsName="on", DtsTag="'windowSizeChange'"]
+        void onWindowSizeChange(Callback_Size_Void callback_);
+        [DtsName="off", DtsTag="'windowSizeChange'"]
+        void offWindowSizeChange(optional Callback_Size_Void callback_);
+        [Deprecated, DtsName="on", DtsTag="'systemAvoidAreaChange'"]
+        void onSystemAvoidAreaChange(Callback_AvoidArea_Void callback_);
+        [Deprecated, DtsName="off", DtsTag="'systemAvoidAreaChange'"]
+        void offSystemAvoidAreaChange(optional Callback_AvoidArea_Void callback_);
+        [DtsName="on", DtsTag="'avoidAreaChange'"]
+        void onAvoidAreaChange(Callback_AvoidAreaOptions_Void callback_);
+        [DtsName="off", DtsTag="'avoidAreaChange'"]
+        void offAvoidAreaChange(optional Callback_AvoidAreaOptions_Void callback_);
+        [DtsName="on", DtsTag="'keyboardHeightChange'"]
+        void onKeyboardHeightChange(Callback_Number_Void callback_);
+        [DtsName="off", DtsTag="'keyboardHeightChange'"]
+        void offKeyboardHeightChange(optional Callback_Number_Void callback_);
+        [DtsName="on", DtsTag="'touchOutside'"]
+        void onTouchOutside(Callback_Void callback_);
+        [DtsName="off", DtsTag="'touchOutside'"]
+        void offTouchOutside(optional Callback_Void callback_);
+        [DtsName="on", DtsTag="'windowVisibilityChange'"]
+        void onWindowVisibilityChange(Callback_Boolean_Void callback_);
+        [DtsName="off", DtsTag="'windowVisibilityChange'"]
+        void offWindowVisibilityChange(optional Callback_Boolean_Void callback_);
+        [DtsName="on", DtsTag="'noInteractionDetected'"]
+        void onNoInteractionDetected(number timeout, Callback_Void callback_);
+        [DtsName="off", DtsTag="'noInteractionDetected'"]
+        void offNoInteractionDetected(optional Callback_Void callback_);
+        [DtsName="on", DtsTag="'screenshot'"]
+        void onScreenshot(Callback_Void callback_);
+        [DtsName="off", DtsTag="'screenshot'"]
+        void offScreenshot(optional Callback_Void callback_);
+        [DtsName="on", DtsTag="'dialogTargetTouch'"]
+        void onDialogTargetTouch(Callback_Void callback_);
+        [DtsName="off", DtsTag="'dialogTargetTouch'"]
+        void offDialogTargetTouch(optional Callback_Void callback_);
+        [DtsName="on", DtsTag="'windowEvent'"]
+        void onWindowEvent(Callback_WindowEventType_Void callback_);
+        [DtsName="off", DtsTag="'windowEvent'"]
+        void offWindowEvent(optional Callback_WindowEventType_Void callback_);
+        [DtsName="on", DtsTag="'windowStatusChange'"]
+        void onWindowStatusChange(Callback_WindowStatusType_Void callback_);
+        [DtsName="off", DtsTag="'windowStatusChange'"]
+        void offWindowStatusChange(optional Callback_WindowStatusType_Void callback_);
+        [DtsName="on", DtsTag="'subWindowClose'"]
+        void onSubWindowClose(Callback_Void callback_);
+        [DtsName="off", DtsTag="'subWindowClose'"]
+        void offSubWindowClose(optional Callback_Void callback_);
+        async void bindDialogTarget(rpc.RemoteObject token, Callback_Void deathCallback);
+        void bindDialogTarget(rpc.RemoteObject token, Callback_Void deathCallback, AsyncCallback_Void callback_);
+        async void bindDialogTarget(dialogRequest.RequestInfo requestInfo, Callback_Void deathCallback);
+        void bindDialogTarget(dialogRequest.RequestInfo requestInfo, Callback_Void deathCallback, AsyncCallback_Void callback_);
+        async void setDialogBackGestureEnabled(boolean enabled);
+        [Deprecated]
+        async boolean isSupportWideGamut();
+        [Deprecated]
+        void isSupportWideGamut(AsyncCallback_Boolean_Void callback_);
+        async boolean isWindowSupportWideGamut();
+        void isWindowSupportWideGamut(AsyncCallback_Boolean_Void callback_);
+        [Deprecated]
+        async void setColorSpace(ColorSpace colorSpace);
+        [Deprecated]
+        void setColorSpace(ColorSpace colorSpace, AsyncCallback_Void callback_);
+        async void setWindowColorSpace(ColorSpace colorSpace);
+        void setWindowColorSpace(ColorSpace colorSpace, AsyncCallback_Void callback_);
+        [Deprecated]
+        async ColorSpace getColorSpace();
+        [Deprecated]
+        void getColorSpace(AsyncCallback_ColorSpace_Void callback_);
+        ColorSpace getWindowColorSpace();
+        [Deprecated]
+        async void setBackgroundColor(String color);
+        [Deprecated]
+        void setBackgroundColor(String color, AsyncCallback_Void callback_);
+        void setWindowBackgroundColor(String color);
+        [Deprecated]
+        async void setBrightness(number brightness);
+        [Deprecated]
+        void setBrightness(number brightness, AsyncCallback_Void callback_);
+        async void setTopmost(boolean isTopmost);
+        async void setWindowTopmost(boolean isWindowTopmost);
+        async void setWindowBrightness(number brightness);
+        void setWindowBrightness(number brightness, AsyncCallback_Void callback_);
+        [Deprecated]
+        void setDimBehind(number dimBehindValue, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void setDimBehind(number dimBehindValue);
+        [Deprecated]
+        async void setFocusable(boolean isFocusable);
+        [Deprecated]
+        void setFocusable(boolean isFocusable, AsyncCallback_Void callback_);
+        async void setWindowFocusable(boolean isFocusable);
+        void setWindowFocusable(boolean isFocusable, AsyncCallback_Void callback_);
+        async void requestFocus(boolean isFocused);
+        [Deprecated]
+        async void setKeepScreenOn(boolean isKeepScreenOn);
+        [Deprecated]
+        void setKeepScreenOn(boolean isKeepScreenOn, AsyncCallback_Void callback_);
+        async void setWindowKeepScreenOn(boolean isKeepScreenOn);
+        void setWindowKeepScreenOn(boolean isKeepScreenOn, AsyncCallback_Void callback_);
+        void setWakeUpScreen(boolean wakeUp);
+        [Deprecated]
+        async void setOutsideTouchable(boolean touchable);
+        [Deprecated]
+        void setOutsideTouchable(boolean touchable, AsyncCallback_Void callback_);
+        [Deprecated]
+        async void setPrivacyMode(boolean isPrivacyMode);
+        [Deprecated]
+        void setPrivacyMode(boolean isPrivacyMode, AsyncCallback_Void callback_);
+        async void setWindowPrivacyMode(boolean isPrivacyMode);
+        void setWindowPrivacyMode(boolean isPrivacyMode, AsyncCallback_Void callback_);
+        void setSnapshotSkip(boolean isSkip);
+        [Deprecated]
+        async void setTouchable(boolean isTouchable);
+        [Deprecated]
+        void setTouchable(boolean isTouchable, AsyncCallback_Void callback_);
+        async void setWindowTouchable(boolean isTouchable);
+        void setWindowTouchable(boolean isTouchable, AsyncCallback_Void callback_);
+        async void setHandwritingFlag(boolean enable);
+        void setForbidSplitMove(boolean isForbidSplitMove, AsyncCallback_Void callback_);
+        async void setForbidSplitMove(boolean isForbidSplitMove);
+        void snapshot(AsyncCallback_image_PixelMap_Void callback_);
+        async image.PixelMap snapshot();
+        void opacity(number opacity);
+        void scale(ScaleOptions scaleOptions);
+        void rotate(RotateOptions rotateOptions);
+        void translate(TranslateOptions translateOptions);
+        TransitionController getTransitionController();
+        void setBlur(number radius);
+        void setBackdropBlur(number radius);
+        void setBackdropBlurStyle(BlurStyle blurStyle);
+        void setShadow(number radius, optional String color, optional number offsetX, optional number offsetY);
+        void setCornerRadius(number cornerRadius);
+        void raiseToAppTop(AsyncCallback_Void callback_);
+        async void raiseToAppTop();
+        void setAspectRatio(number ratio, AsyncCallback_Void callback_);
+        async void setAspectRatio(number ratio);
+        void resetAspectRatio(AsyncCallback_Void callback_);
+        async void resetAspectRatio();
+        void setWaterMarkFlag(boolean enable, AsyncCallback_Void callback_);
+        async void setWaterMarkFlag(boolean enable);
+        void raiseAboveTarget(number windowId, AsyncCallback_Void callback_);
+        async void raiseAboveTarget(number windowId);
+        void setRaiseByClickEnabled(boolean enable, AsyncCallback_Void callback_);
+        async void setRaiseByClickEnabled(boolean enable);
+        void minimize(AsyncCallback_Void callback_);
+        async void minimize();
+        async void maximize(optional MaximizePresentation presentation);
+        void setResizeByDragEnabled(boolean enable, AsyncCallback_Void callback_);
+        async void setResizeByDragEnabled(boolean enable);
+        void hideNonSystemFloatingWindows(boolean shouldHide, AsyncCallback_Void callback_);
+        async void hideNonSystemFloatingWindows(boolean shouldHide);
+        WindowLimits getWindowLimits();
+        async WindowLimits setWindowLimits(WindowLimits windowLimits);
+        async void setSingleFrameComposerEnabled(boolean enable);
+        void keepKeyboardOnFocus(boolean keepKeyboardFlag);
+        async void recover();
+        async void restore();
+        void setWindowDecorVisible(boolean isVisible);
+        async void setSubWindowModal(boolean isModal);
+        async void setSubWindowModal(boolean isModal, ModalityType modalityType);
+        void setWindowDecorHeight(number height);
+        number getWindowDecorHeight();
+        void setTouchableAreas(sequence<Rect> rects);
+        TitleButtonRect getTitleButtonRect();
+        void setTitleButtonVisible(boolean isMaximizeVisible, boolean isMinimizeVisible, boolean isSplitVisible);
+        void setWindowTitleButtonVisible(boolean isMaximizeVisible, boolean isMinimizeVisible);
+        async void enableLandscapeMultiWindow();
+        async void startMoving();
+        async void enableDrag(boolean enable);
+        async void disableLandscapeMultiWindow();
+        [DtsName="on", DtsTag="'windowTitleButtonRectChange'"]
+        void onWindowTitleButtonRectChange(Callback_TitleButtonRect_Void callback_);
+        [DtsName="off", DtsTag="'windowTitleButtonRectChange'"]
+        void offWindowTitleButtonRectChange(optional Callback_TitleButtonRect_Void callback_);
+        async void setWindowMask(sequence<sequence<number>> windowMask);
+        [DtsName="on", DtsTag="'windowRectChange'"]
+        void onWindowRectChange(Callback_RectChangeOptions_Void callback_);
+        [DtsName="off", DtsTag="'windowRectChange'"]
+        void offWindowRectChange(optional Callback_RectChangeOptions_Void callback_);
+        async void setWindowGrayScale(number grayScale);
+        void setImmersiveModeEnabledState(boolean enabled);
+        boolean getImmersiveModeEnabledState();
+        WindowStatusType getWindowStatus();
+        boolean isFocused();
+        async Window createSubWindowWithOptions(String name, SubWindowOptions options);
+        async void setTitleAndDockHoverShown(optional boolean isTitleHoverShown, optional boolean isDockHoverShown);
+
+    };
+    dictionary WindowStageEventType {
+
+        number SHOWN = 1;
+        number ACTIVE = 2;
+        number INACTIVE = 3;
+        number HIDDEN = 4;
+        number RESUMED = 5;
+        number PAUSED = 6;
+
+    };
+    dictionary ModalityType {
+
+        number WINDOW_MODALITY = 0;
+        number APPLICATION_MODALITY = 1;
+
+    };
+    [Entity=Interface]
+    interface SubWindowOptions {
+
+        attribute String title;
+        attribute boolean decorEnabled;
+        [Optional]
+        attribute boolean isModal;
+        [Optional]
+        attribute boolean isTopmost;
+        [Optional]
+        attribute ModalityType modalityType;
+
+    };
+    [Async, Synthetic]
+    callback AsyncCallback_Array_Window_Void = void (sequence<Window> result);
+    [Synthetic]
+    callback Callback_WindowStageEventType_Void = void (WindowStageEventType parameter);
+    [Entity=Interface]
+    interface WindowStage {
+
+        async Window getMainWindow();
+        void getMainWindow(AsyncCallback_Window_Void callback_);
+        Window getMainWindowSync();
+        async Window createSubWindow(String name);
+        void createSubWindow(String name, AsyncCallback_Window_Void callback_);
+        async Window createSubWindowWithOptions(String name, SubWindowOptions options);
+        async sequence<Window> getSubWindow();
+        void getSubWindow(AsyncCallback_Array_Window_Void callback_);
+        void loadContent(String path, LocalStorage storage, AsyncCallback_Void callback_);
+        async void loadContent(String path, optional LocalStorage storage);
+        void loadContent(String path, AsyncCallback_Void callback_);
+        void loadContentByName(String name, LocalStorage storage, AsyncCallback_Void callback_);
+        void loadContentByName(String name, AsyncCallback_Void callback_);
+        async void loadContentByName(String name, optional LocalStorage storage);
+        [DtsName="on", DtsTag="0|eventType|'windowStageEvent'"]
+        void onWindowStageEvent(Callback_WindowStageEventType_Void callback_);
+        [DtsName="off", DtsTag="0|eventType|'windowStageEvent'"]
+        void offWindowStageEvent(optional Callback_WindowStageEventType_Void callback_);
+        [DtsName="on", DtsTag="0|eventType|'windowStageClose'"]
+        void onWindowStageClose(Callback_Void callback_);
+        [DtsName="off", DtsTag="0|eventType|'windowStageClose'"]
+        void offWindowStageClose(optional Callback_Void callback_);
+        void disableWindowDecor();
+        void setShowOnLockScreen(boolean showOnLockScreen);
+        void setDefaultDensityEnabled(boolean enabled);
+
+    };
+    dictionary ExtensionWindowAttribute {
+
+        number SYSTEM_WINDOW = 0;
+        number SUB_WINDOW = 1;
+
+    };
+    [Entity=Interface]
+    interface SystemWindowOptions {
+
+        attribute WindowType windowType;
+
+    };
+    [Entity=Interface]
+    interface ExtensionWindowConfig {
+
+        attribute String windowName;
+        attribute ExtensionWindowAttribute windowAttribute;
+        attribute Rect windowRect;
+        [Optional]
+        attribute SubWindowOptions subWindowOptions;
+        [Optional]
+        attribute SystemWindowOptions systemWindowOptions;
+
+    };
+
+};
+[GlobalScope]
+interface GlobalScope_ohos_window {
+
+    static void createWindow(Configuration config, AsyncCallback_Window_Void callback_);
+    static async Window createWindow(Configuration config);
+    [Deprecated]
+    static void create(String id, WindowType type, AsyncCallback_Window_Void callback_);
+    [Deprecated]
+    static async Window create(String id, WindowType type);
+    [Deprecated]
+    static async Window create(BaseContext ctx, String id, WindowType type);
+    [Deprecated]
+    static void create(BaseContext ctx, String id, WindowType type, AsyncCallback_Window_Void callback_);
+    [Deprecated]
+    static void find(String id, AsyncCallback_Window_Void callback_);
+    [Deprecated]
+    static async Window find(String id);
+    static Window findWindow(String name);
+    [Deprecated]
+    static void getTopWindow(AsyncCallback_Window_Void callback_);
+    [Deprecated]
+    static async Window getTopWindow();
+    [Deprecated]
+    static async Window getTopWindow(BaseContext ctx);
+    [Deprecated]
+    static void getTopWindow(BaseContext ctx, AsyncCallback_Window_Void callback_);
+    static void getLastWindow(BaseContext ctx, AsyncCallback_Window_Void callback_);
+    static async Window getLastWindow(BaseContext ctx);
+    static void minimizeAll(number id, AsyncCallback_Void callback_);
+    static async void minimizeAll(number id);
+    static void toggleShownStateForAllAppWindows(AsyncCallback_Void callback_);
+    static async void toggleShownStateForAllAppWindows();
+    static void setWindowLayoutMode(WindowLayoutMode mode, AsyncCallback_Void callback_);
+    static async void setWindowLayoutMode(WindowLayoutMode mode);
+    static void setGestureNavigationEnabled(boolean enable, AsyncCallback_Void callback_);
+    static async void setGestureNavigationEnabled(boolean enable);
+    static async void setWaterMarkImage(image.PixelMap pixelMap, boolean enable);
+    static void setWaterMarkImage(image.PixelMap pixelMap, boolean enable, AsyncCallback_Void callback_);
+    static async void shiftAppWindowFocus(number sourceWindowId, number targetWindowId);
+    static async sequence<WindowInfo> getVisibleWindowInfo();
+    static async image.PixelMap getSnapshot(number windowId);
+    static async sequence<Window> getWindowsByCoordinate(number displayId, optional number windowNumber, optional number x, optional number y);
+    [DtsName="on", DtsTag="'systemBarTintChange'"]
+    static void onSystemBarTintChange(Callback_SystemBarTintState_Void callback_);
+    [DtsName="off", DtsTag="'systemBarTintChange'"]
+    static void offSystemBarTintChange(optional Callback_SystemBarTintState_Void callback_);
+    [DtsName="on", DtsTag="'gestureNavigationEnabledChange'"]
+    static void onGestureNavigationEnabledChange(Callback_Boolean_Void callback_);
+    [DtsName="off", DtsTag="'gestureNavigationEnabledChange'"]
+    static void offGestureNavigationEnabledChange(optional Callback_Boolean_Void callback_);
+    [DtsName="on", DtsTag="'waterMarkFlagChange'"]
+    static void onWaterMarkFlagChange(Callback_Boolean_Void callback_);
+    [DtsName="off", DtsTag="'waterMarkFlagChange'"]
+    static void offWaterMarkFlagChange(optional Callback_Boolean_Void callback_);
+
+};

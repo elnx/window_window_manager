@@ -1,0 +1,60 @@
+# Copyright (c) 2025-2025 Huawei Device Co., Ltd.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//build/ohos.gni")
+import("//build/ohos/idlize/arkts_idlize.gni")
+import("//build/config/components/ets_frontend/ets2abc_config.gni")
+
+template("generate_and_build") {
+  forward_variables_from(invoker, "*")
+
+  # input-file
+  idlize_idl2peer(target_name) {
+    input_dir = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/idl/"
+    output = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani"
+    dirmode = "delete"
+    default_package = "window_manager"
+    mode = "idl2peer"
+  }
+
+  ohos_source_set("windowstageidl_sourceset") {
+    include_dirs = [
+      "./include",
+      "./generated/"
+    ]
+
+    sources = [ "./src/idl_window_stage.cpp" ]
+    subsystem_name = "window"
+    part_name = "window_manager"
+  }
+
+  idlize_shared_library(target_name) {
+    generated = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/generated"
+    relative_install_dir = "module/application"
+    module_install_dir = "module/application"
+    source_sets = 
+        [ "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani:windowstageidl_sourceset" ]
+    subsystem_name = "window"
+    part_name = "window_manager"
+  }
+}
+
+generate_and_build("window_stage_idl") {
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+  }
+}
+
