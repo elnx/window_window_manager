@@ -6220,22 +6220,22 @@ napi_value JsWindow::OnResetAspectRatio(napi_env env, napi_callback_info info)
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [weakToken = wptr<Window>(windowToken_), task = napiAsyncTask, where, env] {
-            auto weakWindow = weakToken.promote();
-            if (weakWindow == nullptr) {
-                task->Reject(env,
-                    JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "OnResetAspectRatio failed."));
-                return;
-            }
-            WMError ret = weakWindow->ResetAspectRatio();
-            if (ret == WMError::WM_OK) {
-                task->Resolve(env, NapiGetUndefined(env));
-            } else {
-                task->Reject(env, JsErrUtils::CreateJsError(env, ret, "ResetAspectRatio failed."));
-            }
-            TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s end, window [%{public}u, %{public}s] ret=%{public}d",
-                where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), ret);
-        };
+        auto weakWindow = weakToken.promote();
+        if (weakWindow == nullptr) {
+            task->Reject(env,
+                JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "OnResetAspectRatio failed."));
+            return;
+        }
+        WMError ret = weakWindow->ResetAspectRatio();
+        if (ret == WMError::WM_OK) {
+            task->Resolve(env, NapiGetUndefined(env));
+        } else {
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "ResetAspectRatio failed."));
+        }
+        TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s end, window [%{public}u, %{public}s] ret=%{public}d",
+            where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), ret);
+    };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
         napiAsyncTask->Reject(env,
             JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "failed to send event"));
