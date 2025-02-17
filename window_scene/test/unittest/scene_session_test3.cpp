@@ -779,6 +779,7 @@ HWTEST_F(SceneSessionTest3, SetSidebarMaskColorModifier, Function | SmallTest | 
     Rosen::RSColor colorOpen = session->maskColorValue_->Get();
     EXPECT_EQ(session->snapshotMaskColor_, colorOpen.AsArgbInt());
 }
+
 }
 }
 }
