@@ -249,6 +249,8 @@ void SceneInputManager::ConstructDisplayInfos(std::vector<MMI::DisplayInfo>& dis
             .physicalWidth = screenProperty.GetPhyWidth(),
             .physicalHeight = screenProperty.GetPhyHeight()
         };
+        TLOGI(WmsLogTag::WMS_EVENT, "validWidth:%{public}d validHeight:%{public}d fixedDirection:%{public}d",
+            displayInfo.validWidth, displayInfo.validHeight, displayInfo.fixedDirection);
         displayInfos.emplace_back(displayInfo);
     }
 }
