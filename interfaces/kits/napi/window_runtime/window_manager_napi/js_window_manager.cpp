@@ -1040,7 +1040,7 @@ napi_value JsWindowManager::OnSetWindowLayoutMode(napi_env env, napi_callback_in
     napi_value result = nullptr;
     const char* const where = __func__;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [env, task = napiAsyncTask, winLayoutMode] {
+    auto asyncTask = [env, task = napiAsyncTask, winLayoutMode, where] {
         WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
             SingletonContainer::Get<WindowManager>().SetWindowLayoutMode(winLayoutMode));
         if (ret == WmErrorCode::WM_OK) {

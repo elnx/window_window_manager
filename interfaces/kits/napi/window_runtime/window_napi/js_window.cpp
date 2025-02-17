@@ -5104,16 +5104,16 @@ napi_value JsWindow::OnGetColorSpace(napi_env env, napi_callback_info info)
             auto weakWindow = weakToken.promote();
             if (weakWindow == nullptr) {
                 WLOGFE("window is nullptr");
-                task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR));
+                task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR));
                 return;
             }
             if (errCode != WMError::WM_OK) {
-                task->Reject(env, JsErrUtils::CreateJsError(env, errCode));
+                task.Reject(env, JsErrUtils::CreateJsError(env, errCode));
                 WLOGFE("window is nullptr or get invalid param");
                 return;
             }
             ColorSpace colorSpace = weakWindow->GetColorSpace();
-            task->Resolve(env, CreateJsValue(env, static_cast<uint32_t>(colorSpace)));
+            task.Resolve(env, CreateJsValue(env, static_cast<uint32_t>(colorSpace)));
             WLOGI("%{public}s end, window [%{public}u, %{public}s] colorSpace=%{public}u",
                 where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(),
                 static_cast<uint32_t>(colorSpace));
@@ -5203,7 +5203,7 @@ napi_value JsWindow::OnSetForbidSplitMove(napi_env env, napi_callback_info info)
     auto asyncTask = [weakToken = wptr<Window>(windowToken_), task = napiAsyncTask, isForbidSplitMove, env] {
             auto weakWindow = weakToken.promote();
             if (weakWindow == nullptr) {
-                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
                     "Invalidate params."));
                 return;
             }
@@ -5216,9 +5216,9 @@ napi_value JsWindow::OnSetForbidSplitMove(napi_env env, napi_callback_info info)
                     weakWindow->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_FORBID_SPLIT_MOVE));
             }
             if (ret == WmErrorCode::WM_OK) {
-                task.Resolve(env, NapiGetUndefined(env));
+                task->Resolve(env, NapiGetUndefined(env));
             } else {
-                task.Reject(env, JsErrUtils::CreateJsError(env, ret, "Window OnSetForbidSplitMove failed."));
+                task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Window OnSetForbidSplitMove failed."));
             }
         };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
