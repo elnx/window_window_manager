@@ -4472,18 +4472,21 @@ napi_value JsWindow::OnSetResizeByDragEnabled(napi_env env, napi_callback_info i
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < 1 || argc > 2) { // 2: maximum params num
-        WLOGFE("Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Argc is invalid: %{public}zu", argc);
         errCode = WMError::WM_ERROR_INVALID_PARAM;
     }
     bool dragEnabled = true;
     if (errCode == WMError::WM_OK) {
         if (argv[0] == nullptr) {
-            WLOGFE("Failed to convert parameter to dragEnabled");
+            TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to dragEnabled");
             errCode = WMError::WM_ERROR_INVALID_PARAM;
         } else {
             CHECK_NAPI_RETCODE(errCode, WMError::WM_ERROR_INVALID_PARAM,
                 napi_get_value_bool(env, argv[0], &dragEnabled));
         }
+    }
+    if (errCode != WMError::WM_OK) {
+        return errCode;
     }
 
     napi_value lastParam = (argc <= 1) ? nullptr : (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
@@ -4493,14 +4496,9 @@ napi_value JsWindow::OnSetResizeByDragEnabled(napi_env env, napi_callback_info i
         auto weakWindow = weakToken.promote();
         WmErrorCode wmErrorCode;
         if (weakWindow == nullptr) {
-            WLOGFE("window is nullptr");
+            TLOGE(WmsLogTag::WMS_LAYOUT, "window is nullptr");
             wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(WMError::WM_ERROR_NULLPTR);
             task->Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode));
-            return;
-        }
-        if (errCode != WMError::WM_OK) {
-            wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(errCode);
-            task->Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode, "Invalidate params."));
             return;
         }
         WMError ret = weakWindow->SetResizeByDragEnabled(dragEnabled);
@@ -4510,7 +4508,7 @@ napi_value JsWindow::OnSetResizeByDragEnabled(napi_env env, napi_callback_info i
             wmErrorCode = WM_JS_TO_ERROR_CODE_MAP.at(ret);
             task->Reject(env, JsErrUtils::CreateJsError(env, wmErrorCode, "set dragEnabled failed"));
         }
-        WLOGI("Window [%{public}u, %{public}s] set dragEnabled end",
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] set dragEnabled end",
               weakWindow->GetWindowId(),
               weakWindow->GetWindowName().c_str());
     };
@@ -5201,26 +5199,26 @@ napi_value JsWindow::OnSetForbidSplitMove(napi_env env, napi_callback_info info)
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [weakToken = wptr<Window>(windowToken_), task = napiAsyncTask, isForbidSplitMove, env] {
-            auto weakWindow = weakToken.promote();
-            if (weakWindow == nullptr) {
-                task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "Invalidate params."));
-                return;
-            }
-            WmErrorCode ret;
-            if (isForbidSplitMove) {
-                ret = WM_JS_TO_ERROR_CODE_MAP.at(
-                    weakWindow->AddWindowFlag(WindowFlag::WINDOW_FLAG_FORBID_SPLIT_MOVE));
-            } else {
-                ret = WM_JS_TO_ERROR_CODE_MAP.at(
-                    weakWindow->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_FORBID_SPLIT_MOVE));
-            }
-            if (ret == WmErrorCode::WM_OK) {
-                task->Resolve(env, NapiGetUndefined(env));
-            } else {
-                task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Window OnSetForbidSplitMove failed."));
-            }
-        };
+        auto weakWindow = weakToken.promote();
+        if (weakWindow == nullptr) {
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                "Invalidate params."));
+            return;
+        }
+        WmErrorCode ret;
+        if (isForbidSplitMove) {
+            ret = WM_JS_TO_ERROR_CODE_MAP.at(
+                weakWindow->AddWindowFlag(WindowFlag::WINDOW_FLAG_FORBID_SPLIT_MOVE));
+        } else {
+            ret = WM_JS_TO_ERROR_CODE_MAP.at(
+                weakWindow->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_FORBID_SPLIT_MOVE));
+        }
+        if (ret == WmErrorCode::WM_OK) {
+            task->Resolve(env, NapiGetUndefined(env));
+        } else {
+            task->Reject(env, JsErrUtils::CreateJsError(env, ret, "Window OnSetForbidSplitMove failed."));
+        }
+    };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
         napiAsyncTask->Reject(env,
             JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "failed to send event"));
@@ -6202,17 +6200,17 @@ napi_value JsWindow::OnResetAspectRatio(napi_env env, napi_callback_info info)
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc > 1) {
-        WLOGFE("Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Argc is invalid: %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
 
     if (windowToken_ == nullptr) {
-        WLOGFE("WindowToken_ is nullptr");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "WindowToken_ is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 
     if (!WindowHelper::IsMainWindow(windowToken_->GetType())) {
-        WLOGFE("ResetAspectRatio is not allowed since window is main window");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "ResetAspectRatio is not allowed since window is main window");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
     }
 
@@ -6235,7 +6233,7 @@ napi_value JsWindow::OnResetAspectRatio(napi_env env, napi_callback_info info)
             } else {
                 task->Reject(env, JsErrUtils::CreateJsError(env, ret, "ResetAspectRatio failed."));
             }
-            WLOGI("%{public}s end, window [%{public}u, %{public}s] ret=%{public}d",
+            TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s end, window [%{public}u, %{public}s] ret=%{public}d",
                 where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), ret);
         };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {

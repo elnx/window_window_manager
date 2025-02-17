@@ -1045,7 +1045,7 @@ napi_value JsWindowManager::OnSetWindowLayoutMode(napi_env env, napi_callback_in
             SingletonContainer::Get<WindowManager>().SetWindowLayoutMode(winLayoutMode));
         if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
-            TLOGD(WmsLogTag::WMS_LAYOUT, "%{public}s success", where);
+            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s success", where);
         } else {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "SetWindowLayoutMode failed"));
         }
