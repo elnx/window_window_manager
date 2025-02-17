@@ -4486,7 +4486,7 @@ napi_value JsWindow::OnSetResizeByDragEnabled(napi_env env, napi_callback_info i
         }
     }
     if (errCode != WMError::WM_OK) {
-        return errCode;
+        return nullptr;
     }
 
     napi_value lastParam = (argc <= 1) ? nullptr : (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
