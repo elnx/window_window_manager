@@ -752,7 +752,7 @@ private:
     /*
      * Window Scene
      */
-    WSError NotifyWindowSSceneChange(bool isAttach) override { return WSError::WS_OK; }
+    WSError NotifyWindowSceneChange(bool isAttach) override { return WSError::WS_OK; }
 };
 } // namespace Rosen
 } // namespace OHOS
