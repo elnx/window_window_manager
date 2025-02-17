@@ -250,5 +250,9 @@ WMError WindowScene::NotifyMemoryLevel(int32_t level)
     return mainWindow->NotifyMemoryLevel(level);
 }
 
+void WindowScene::goResume()
+{
+    return;
+}
 } // namespace Rosen
 } // namespace OHOS
