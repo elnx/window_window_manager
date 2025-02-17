@@ -93,6 +93,7 @@ enum class PowerStateChangeReason : uint32_t {
     STATE_CHANGE_REASON_HIBERNATE = 45,
     STATE_CHANGE_REASON_EX_SCREEN_INIT = 46,
     STATE_CHANGE_REASON_ABNORMAL_SCREEN_CONNECT = 47,
+    STATE_CHANGE_REASON_ROLLBACK_HIBERNATE = 48,
     STATE_CHANGE_REASON_REMOTE = 100,
     STATE_CHANGE_REASON_UNKNOWN = 1000,
 };
@@ -479,12 +480,6 @@ struct MultiScreenPositionOptions {
     ScreenId screenId_;
     uint32_t startX_;
     uint32_t startY_;
-};
-
-struct MultiScreenInfo {
-    MultiScreenMode multiScreenMode;
-    MultiScreenPositionOptions mainScreenOption;
-    MultiScreenPositionOptions secondaryScreenOption;
 };
 
 /**
