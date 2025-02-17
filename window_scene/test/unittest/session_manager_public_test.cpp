@@ -31,7 +31,7 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
-class SessionManagerUTTest : public testing::Test {
+class SessionManagerPublicTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -41,21 +41,21 @@ private:
     std::shared_ptr<SessionManager> sm_;
 };
 
-void SessionManagerUTTest::SetUpTestCase()
+void SessionManagerPublicTest::SetUpTestCase()
 {
 }
 
-void SessionManagerUTTest::TearDownTestCase()
+void SessionManagerPublicTest::TearDownTestCase()
 {
 }
 
-void SessionManagerUTTest::SetUp()
+void SessionManagerPublicTest::SetUp()
 {
     sm_ = std::make_shared<SessionManager>();
     ASSERT_NE(nullptr, sm_);
 }
 
-void SessionManagerUTTest::TearDown()
+void SessionManagerPublicTest::TearDown()
 {
     sm_ = nullptr;
 }
@@ -66,7 +66,7 @@ namespace {
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnRemoteRequest, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnRemoteRequest, Function | SmallTest | Level2)
 {
     OHOS::MessageParcel data;
     OHOS::MessageParcel reply;
@@ -93,7 +93,7 @@ HWTEST_F(SessionManagerUTTest, OnRemoteRequest, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, GetSceneSessionManagerProxy, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, GetSceneSessionManagerProxy, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->Clear();
@@ -112,7 +112,7 @@ HWTEST_F(SessionManagerUTTest, GetSceneSessionManagerProxy, Function | SmallTest
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, ClearSessionManagerProxy, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, ClearSessionManagerProxy, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->ClearSessionManagerProxy();
@@ -129,7 +129,7 @@ HWTEST_F(SessionManagerUTTest, ClearSessionManagerProxy, Function | SmallTest | 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnWMSConnectionChangedCallback, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnWMSConnectionChangedCallback, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     bool funcInvoked = false;
@@ -147,7 +147,7 @@ HWTEST_F(SessionManagerUTTest, OnWMSConnectionChangedCallback, Function | SmallT
  * @tc.desc: wms disconnected
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnWMSConnectionChanged1, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnWMSConnectionChanged1, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sptr<ISessionManagerService> sessionManagerService;
@@ -167,7 +167,7 @@ HWTEST_F(SessionManagerUTTest, OnWMSConnectionChanged1, Function | SmallTest | L
  * @tc.desc: wms connected
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnWMSConnectionChanged2, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnWMSConnectionChanged2, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sptr<ISessionManagerService> sessionManagerService;
@@ -188,7 +188,7 @@ HWTEST_F(SessionManagerUTTest, OnWMSConnectionChanged2, Function | SmallTest | L
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RecoverSessionManagerService, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RecoverSessionManagerService, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     bool funcInvoked = false;
@@ -206,7 +206,7 @@ HWTEST_F(SessionManagerUTTest, RecoverSessionManagerService, Function | SmallTes
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RegisterUserSwitchListener, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RegisterUserSwitchListener, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->RegisterUserSwitchListener(nullptr);
@@ -221,7 +221,7 @@ HWTEST_F(SessionManagerUTTest, RegisterUserSwitchListener, Function | SmallTest 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnUserSwitch, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnUserSwitch, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->OnUserSwitch(nullptr);
@@ -239,7 +239,7 @@ HWTEST_F(SessionManagerUTTest, OnUserSwitch, Function | SmallTest | Level2)
  * @tc.desc: foundation died
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnRemoteDied1, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnRemoteDied1, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     FoundationDeathRecipient foundationDeathRecipient;
@@ -258,7 +258,7 @@ HWTEST_F(SessionManagerUTTest, OnRemoteDied1, Function | SmallTest | Level2)
  * @tc.desc: scb died
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnRemoteDied2, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnRemoteDied2, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     SSMDeathRecipient sSMDeathRecipient;
@@ -272,7 +272,7 @@ HWTEST_F(SessionManagerUTTest, OnRemoteDied2, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, OnFoundationDied, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, OnFoundationDied, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->OnFoundationDied();
@@ -289,7 +289,7 @@ HWTEST_F(SessionManagerUTTest, OnFoundationDied, Function | SmallTest | Level2)
  * @tc.desc: WMSConnectionChangedCallbackFunc is null
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RegisterWMSConnectionChangedListener, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RegisterWMSConnectionChangedListener, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     auto ret = sm_->RegisterWMSConnectionChangedListener(nullptr);
@@ -301,7 +301,7 @@ HWTEST_F(SessionManagerUTTest, RegisterWMSConnectionChangedListener, Function | 
  * @tc.desc: normal test
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RegisterWMSConnectionChangedListener1, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RegisterWMSConnectionChangedListener1, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->isRecoverListenerRegistered_ = true;
@@ -318,7 +318,7 @@ HWTEST_F(SessionManagerUTTest, RegisterWMSConnectionChangedListener1, Function |
  * @tc.desc: mockSessionManagerServiceProxy_ is null
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RegisterSMSRecoverListener1, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RegisterSMSRecoverListener1, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->isRecoverListenerRegistered_ = false;
@@ -332,7 +332,7 @@ HWTEST_F(SessionManagerUTTest, RegisterSMSRecoverListener1, Function | SmallTest
  * @tc.desc: normal test
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RegisterSMSRecoverListener2, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RegisterSMSRecoverListener2, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->isRecoverListenerRegistered_ = false;
@@ -346,7 +346,7 @@ HWTEST_F(SessionManagerUTTest, RegisterSMSRecoverListener2, Function | SmallTest
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, InitMockSMSProxy, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, InitMockSMSProxy, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     sm_->InitMockSMSProxy();
@@ -358,7 +358,7 @@ HWTEST_F(SessionManagerUTTest, InitMockSMSProxy, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SessionManagerUTTest, RegisterWindowManagerRecoverCallbackFunc, Function | SmallTest | Level2)
+HWTEST_F(SessionManagerPublicTest, RegisterWindowManagerRecoverCallbackFunc, Function | SmallTest | Level2)
 {
     ASSERT_NE(nullptr, sm_);
     auto testFunc = []() { return; };
