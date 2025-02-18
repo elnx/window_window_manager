@@ -222,20 +222,16 @@ sptr<IRemoteObject> JsWindowExtension::OnConnect(const AAFwk::Want& want)
         want.GetElement().GetAbilityName().c_str(), want.GetElement().GetAbilityName().c_str());
     WLOGI("called.");
     Extension::OnConnect(want);
-    napi_env env = jsRuntime_.GetNapiEnv();
-    std::unique_ptr<AbilityRuntime::NapiAsyncTask::CompleteCallback> complete =
-        std::make_unique<AbilityRuntime::NapiAsyncTask::CompleteCallback>(
-        [=] (napi_env env, AbilityRuntime::NapiAsyncTask& task, int32_t status) {
-            napi_env napiEnv = jsRuntime_.GetNapiEnv();
-            napi_value napiWant = OHOS::AppExecFwk::WrapWant(napiEnv, want);
-            napi_value argv[] = { napiWant };
-            CallJsMethod("onConnect", argv, AbilityRuntime::ArraySize(argv));
-        }
-    );
-    napi_ref callback = nullptr;
-    std::unique_ptr<AbilityRuntime::NapiAsyncTask::ExecuteCallback> execute = nullptr;
-    AbilityRuntime::NapiAsyncTask::Schedule("JsWindowExtension::OnConnect", env,
-        std::make_unique<AbilityRuntime::NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
+
+    auto jsCallback = [=] {
+        napi_env napiEnv = jsRuntime_.GetNapiEnv();
+        napi_value napiWant = OHOS::AppExecFwk::WrapWant(napiEnv, want);
+        napi_value argv[] = { napiWant };
+        CallJsMethod("onConnect", argv, AbilityRuntime::ArraySize(argv));
+    }
+    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "send event failed");
+    }
 
     if (!stub_) {
         WLOGFE("stub is nullptr.");
@@ -331,6 +327,23 @@ void JsWindowExtension::OnWindowCreated() const
     std::unique_ptr<AbilityRuntime::NapiAsyncTask::ExecuteCallback> execute = nullptr;
     AbilityRuntime::NapiAsyncTask::Schedule("JsWindowExtension::OnWindowCreated", env,
         std::make_unique<AbilityRuntime::NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
+    auto jsCallback = [=] {
+        auto window = stub_->GetWindow();
+        if (window == nullptr) {
+            WLOGFE("get window failed");
+            return;
+        }
+        napi_value value = CreateJsWindowObject(env, window);
+        if (value == nullptr) {
+            WLOGFE("Create js window failed");
+            return;
+        }
+        napi_value argv[] = { value };
+        CallJsMethod("onWindowReady", argv, AbilityRuntime::ArraySize(argv));
+    }
+    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "send event failed");
+    }
 }
 
 napi_valuetype GetType(napi_env env, napi_value value)
