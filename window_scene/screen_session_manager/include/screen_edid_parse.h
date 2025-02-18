@@ -30,7 +30,7 @@
 
 namespace OHOS {
 namespace Rosen {
-#if (defined(__aarch64__) || defined(__x86_64__))
+#if (defined(__aarch64__) || defined(__x86_64__) || defined(__loongarch_lp64))
 const std::string EDID_PARSE_SO_PATH = "/system/lib64/libedid_parse.z.so";
 #else
 const std::string EDID_PARSE_SO_PATH = "/system/lib/libedid_parse.z.so";
