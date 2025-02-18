@@ -304,29 +304,6 @@ void JsWindowExtension::OnStart(const AAFwk::Want& want, sptr<AAFwk::SessionInfo
 
 void JsWindowExtension::OnWindowCreated() const
 {
-    napi_env env = jsRuntime_.GetNapiEnv();
-    std::unique_ptr<AbilityRuntime::NapiAsyncTask::CompleteCallback> complete =
-        std::make_unique<AbilityRuntime::NapiAsyncTask::CompleteCallback>(
-        [=] (napi_env env, AbilityRuntime::NapiAsyncTask& task, int32_t status) {
-            auto window = stub_->GetWindow();
-            if (window == nullptr) {
-                WLOGFE("get window failed");
-                return;
-            }
-            napi_value value = CreateJsWindowObject(env, window);
-            if (value == nullptr) {
-                WLOGFE("Create js window failed");
-                return;
-            }
-            napi_value argv[] = { value };
-            CallJsMethod("onWindowReady", argv, AbilityRuntime::ArraySize(argv));
-        }
-    );
-
-    napi_ref callback = nullptr;
-    std::unique_ptr<AbilityRuntime::NapiAsyncTask::ExecuteCallback> execute = nullptr;
-    AbilityRuntime::NapiAsyncTask::Schedule("JsWindowExtension::OnWindowCreated", env,
-        std::make_unique<AbilityRuntime::NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
     auto jsCallback = [=] {
         auto window = stub_->GetWindow();
         if (window == nullptr) {
