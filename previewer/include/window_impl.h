@@ -224,6 +224,7 @@ public:
     virtual WMError SetRaiseByClickEnabled(bool raiseEnabled) override;
     virtual WMError RaiseAboveTarget(int32_t subWindowId) override;
     virtual WMError HideNonSystemFloatingWindows(bool shouldHide) override;
+    virtual WMError SetSkipSelfWhenShowOnVirtualScreen(bool isSkip) override;
     virtual WMError RegisterWindowVisibilityChangeListener(const WindowVisibilityListenerSptr& listener) override;
     virtual WMError UnregisterWindowVisibilityChangeListener(const WindowVisibilityListenerSptr& listener) override;
     virtual WMError RegisterSystemBarEnableListener(const sptr<IWindowSystemBarEnableListener>& listener) override;
