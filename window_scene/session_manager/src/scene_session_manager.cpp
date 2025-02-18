@@ -690,7 +690,7 @@ WSError SceneSessionManager::GetFreeMultiWindowEnableState(bool& enable)
 WSError SceneSessionManager::SetSessionContinueState(const sptr<IRemoteObject> &token,
     const ContinueState& continueState)
 {
-    TLOGI(WmsLogTag::DEFAULT, "Enter");
+    TLOGD(WmsLogTag::DEFAULT, "Enter");
     auto task = [this, token, continueState]() {
         sptr <SceneSession> sceneSession = FindSessionByToken(token);
         if (sceneSession == nullptr) {
@@ -700,7 +700,7 @@ WSError SceneSessionManager::SetSessionContinueState(const sptr<IRemoteObject> &
         sceneSession->SetSessionInfoContinueState(continueState);
         DistributedClient::GetInstance().SetMissionContinueState(sceneSession->GetPersistentId(),
             static_cast<AAFwk::ContinueState>(continueState));
-        TLOGI(WmsLogTag::DEFAULT, "SetSessionContinueState id:%{public}d, continueState:%{public}d",
+        TLOGNI(WmsLogTag::DEFAULT, "id:%{public}d,sessionContinueState:%{public}d",
             sceneSession->GetPersistentId(), continueState);
         return WSError::WS_OK;
     };
@@ -1988,7 +1988,7 @@ void SceneSessionManager::NotifySessionUpdate(const SessionInfo& sessionInfo, Ac
     info->toScreenId_ = sessionInfo.screenId_;
     info->fromScreenId_ = fromScreenId;
     ScreenSessionManagerClient::GetInstance().NotifyDisplayChangeInfoChanged(info);
-    WLOGFI("Notify ability %{public}s bundle %{public}s update,toScreen id: %{public}" PRIu64"",
+    WLOGFI("%{public}s,%{public}s update,toScreen id:%{public}" PRIu64"",
         info->abilityName_.c_str(), info->bundleName_.c_str(), info->toScreenId_);
 }
 
@@ -4588,9 +4588,13 @@ WSError SceneSessionManager::GetAllSessionDumpInfo(std::string& dumpInfo)
     }
     for (const auto& elem : sceneSessionMapCopy) {
         auto curSession = elem.second;
-        if (curSession == nullptr || (!curSession->GetSessionInfo().isSystem_ && (curSession->GetSessionState() <
-            SessionState::STATE_FOREGROUND || curSession->GetSessionState() > SessionState::STATE_BACKGROUND))) {
-            WLOGFW("Session is nullptr or session state is invalid, id: %{public}d, state: %{public}u",
+        if (curSession == nullptr) {
+            WLOGFW("nullptr");
+            continue;
+        }
+        if (!curSession->GetSessionInfo().isSystem_ && (curSession->GetSessionState() <
+            SessionState::STATE_FOREGROUND || curSession->GetSessionState() > SessionState::STATE_BACKGROUND)) {
+            WLOGFW("id:%{public}d,invalid state:%{public}u",
                 curSession->GetPersistentId(), curSession->GetSessionState());
             continue;
         }
@@ -4632,12 +4636,12 @@ void SceneSessionManager::DumpSessionElementInfo(const sptr<SceneSession>& sessi
     std::vector<std::string> resetParams;
     resetParams.assign(params.begin() + 2, params.end()); // 2: params num
     if (resetParams.empty()) {
-        WLOGI("do not dump ui info");
+        WLOGD("do not dump ui info");
         return;
     }
 
     if (!session->GetSessionInfo().isSystem_) {
-        WLOGFI("Dump normal session, not system");
+        WLOGFD("Dump normal session, not system");
         dumpInfoFuture_.ResetLock({});
         session->DumpSessionElementInfo(resetParams);
         std::vector<std::string> infos = dumpInfoFuture_.GetResult(2000); // 2000: wait for 2000ms
@@ -4645,7 +4649,7 @@ void SceneSessionManager::DumpSessionElementInfo(const sptr<SceneSession>& sessi
             dumpInfo.append(info).append("\n");
         }
     } else {
-        WLOGFI("Dump system session");
+        WLOGFD("Dump system session");
         std::vector<std::string> infos;
         dumpRootSceneFunc_(resetParams, infos);
         for (auto& info: infos) {
@@ -6909,16 +6913,16 @@ int SceneSessionManager::GetRemoteSessionInfo(const std::string& deviceId,
 bool SceneSessionManager::CheckIsRemote(const std::string& deviceId)
 {
     if (deviceId.empty()) {
-        WLOGFI("CheckIsRemote: deviceId is empty.");
+        WLOGFI("empty");
         return false;
     }
     std::string localDeviceId;
     if (!GetLocalDeviceId(localDeviceId)) {
-        WLOGFE("CheckIsRemote: get local deviceId failed");
+        WLOGFE("GetLocalDeviceId failed");
         return false;
     }
     if (localDeviceId == deviceId) {
-        WLOGFI("CheckIsRemote: deviceId is local.");
+        WLOGFI("local");
         return false;
     }
     WLOGFD("CheckIsRemote, deviceId = %{public}s", AnonymizeDeviceId(deviceId).c_str());
@@ -7341,12 +7345,12 @@ sptr<AAFwk::IAbilityManagerCollaborator> SceneSessionManager::GetCollaboratorByT
     std::shared_lock<std::shared_mutex> lock(collaboratorMapLock_);
     auto iter = collaboratorMap_.find(collaboratorType);
     if (iter == collaboratorMap_.end()) {
-        TLOGE(WmsLogTag::DEFAULT, "Fail to found collaborator with type: %{public}d", collaboratorType);
+        TLOGE(WmsLogTag::DEFAULT, "Failed,type:%{public}d", collaboratorType);
         return collaborator;
     }
     collaborator = iter->second;
     if (collaborator == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "Find collaborator type %{public}d, but value is nullptr!", collaboratorType);
+        TLOGE(WmsLogTag::DEFAULT, "Nullptr,type:%{public}d", collaboratorType);
     }
     return collaborator;
 }
@@ -8795,7 +8799,7 @@ WSError SceneSessionManager::NotifyStatusBarShowStatus(int32_t persistentId, boo
 
 WSError SceneSessionManager::NotifyAINavigationBarShowStatus(bool isVisible, WSRect barArea, uint64_t displayId)
 {
-    WLOGFI("isVisible: %{public}u, "
+    TLOGI(WmsLogTag::WMS_IMMS, "isVisible: %{public}u, "
         "area{%{public}d,%{public}d,%{public}d,%{public}d}, displayId: %{public}" PRIu64,
         isVisible, barArea.posX_, barArea.posY_, barArea.width_, barArea.height_, displayId);
     auto task = [this, isVisible, barArea, displayId]() {
@@ -8816,7 +8820,7 @@ WSError SceneSessionManager::NotifyAINavigationBarShowStatus(bool isVisible, WSR
             }
         }
         if (isNeedUpdate) {
-            WLOGFI("NotifyAINavigationBar inner: %{public}u, {%{public}d,%{public}d,%{public}d,%{public}d}",
+            TLOGI(WmsLogTag::WMS_IMMS, "NotifyAINavigationBar inner: %{public}u, {%{public}d,%{public}d,%{public}d,%{public}d}",
                 isVisible, barArea.posX_, barArea.posY_, barArea.width_, barArea.height_);
             for (auto persistentId : avoidAreaListenerSessionSet_) {
                 NotifySessionAINavigationBarChange(persistentId);
@@ -9213,28 +9217,28 @@ WSError SceneSessionManager::MoveSessionsToBackground(const std::vector<int32_t>
 bool SceneSessionManager::IsSessionClearable(sptr<SceneSession> scnSession)
 {
     if (scnSession == nullptr) {
-        WLOGFI("scnSession is nullptr");
+        TLOGD(WmsLogTag::DEFAULT, "scnSession is nullptr");
         return false;
     }
     SessionInfo sessionInfo = scnSession->GetSessionInfo();
     if (sessionInfo.abilityInfo == nullptr) {
-        WLOGFI("scnSession abilityInfo is nullptr");
+        TLOGD(WmsLogTag::DEFAULT, "scnSession abilityInfo is nullptr");
         return false;
     }
     if (sessionInfo.abilityInfo->excludeFromMissions && !scnSession->IsAnco()) {
-        WLOGFI("persistentId %{public}d is excludeFromMissions", scnSession->GetPersistentId());
+        TLOGD(WmsLogTag::DEFAULT, "persistentId %{public}d is excludeFromMissions", scnSession->GetPersistentId());
         return false;
     }
     if (sessionInfo.abilityInfo->unclearableMission) {
-        WLOGFI("persistentId %{public}d is unclearable", scnSession->GetPersistentId());
+        TLOGD(WmsLogTag::DEFAULT, "persistentId %{public}d is unclearable", scnSession->GetPersistentId());
         return false;
     }
     if (sessionInfo.isSystem_) {
-        WLOGFI("persistentId %{public}d is system app", scnSession->GetPersistentId());
+        TLOGD(WmsLogTag::DEFAULT, "persistentId %{public}d is system app", scnSession->GetPersistentId());
         return false;
     }
     if (sessionInfo.lockedState) {
-        WLOGFI("persistentId %{public}d is in lockedState", scnSession->GetPersistentId());
+        TLOGD(WmsLogTag::DEFAULT, "persistentId %{public}d is in lockedState", scnSession->GetPersistentId());
         return false;
     }
 

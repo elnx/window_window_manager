@@ -200,14 +200,14 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
 
 int SceneSessionManagerStub::HandleCreateAndConnectSpecificSession(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("run HandleCreateAndConnectSpecificSession!");
+    TLOGI(WmsLogTag::WMS_SUB, "Run");
     sptr<IRemoteObject> sessionStageObject = data.ReadRemoteObject();
     sptr<ISessionStage> sessionStage = iface_cast<ISessionStage>(sessionStageObject);
     sptr<IRemoteObject> eventChannelObject = data.ReadRemoteObject();
     sptr<IWindowEventChannel> eventChannel = iface_cast<IWindowEventChannel>(eventChannelObject);
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
     if (sessionStage == nullptr || eventChannel == nullptr || surfaceNode == nullptr) {
-        WLOGFE("Failed to read scene session stage object or event channel object!");
+        TLOGE(WmsLogTag::WMS_SUB, "Failed to read scene session stage object or event channel object!");
         return ERR_INVALID_DATA;
     }
 
@@ -215,14 +215,14 @@ int SceneSessionManagerStub::HandleCreateAndConnectSpecificSession(MessageParcel
     if (data.ReadBool()) {
         property = data.ReadStrongParcelable<WindowSessionProperty>();
     } else {
-        WLOGFW("Property not exist!");
+        TLOGW(WmsLogTag::WMS_SUB, "Property not exist!");
     }
 
     sptr<IRemoteObject> token = nullptr;
     if (property && property->GetTokenState()) {
         token = data.ReadRemoteObject();
     } else {
-        WLOGI("accept token is nullptr");
+        TLOGI(WmsLogTag::WMS_SUB, "accept token is nullptr");
     }
 
     auto persistentId = INVALID_SESSION_ID;
@@ -336,7 +336,7 @@ int SceneSessionManagerStub::HandleDestroyAndDisconnectSpcificSessionWithDetachC
 
 int SceneSessionManagerStub::HandleRequestFocusStatus(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("run");
+    TLOGI(WmsLogTag::WMS_FOCUS, "type: %{public}u", static_cast<uint32_t>(type));
     int32_t persistentId = data.ReadInt32();
     bool isFocused = data.ReadBool();
     WMError ret = RequestFocusStatus(persistentId, isFocused, true, FocusChangeReason::CLIENT_REQUEST);
@@ -347,7 +347,7 @@ int SceneSessionManagerStub::HandleRequestFocusStatus(MessageParcel& data, Messa
 int SceneSessionManagerStub::HandleRegisterWindowManagerAgent(MessageParcel& data, MessageParcel& reply)
 {
     auto type = static_cast<WindowManagerAgentType>(data.ReadUint32());
-    WLOGFI("run HandleRegisterWindowManagerAgent!, type=%{public}u", static_cast<uint32_t>(type));
+    TLOGI(WmsLogTag::DEFAULT, "type=%{public}u", static_cast<uint32_t>(type));
     sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
     sptr<IWindowManagerAgent> windowManagerAgentProxy =
         iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
@@ -359,7 +359,7 @@ int SceneSessionManagerStub::HandleRegisterWindowManagerAgent(MessageParcel& dat
 int SceneSessionManagerStub::HandleUnregisterWindowManagerAgent(MessageParcel& data, MessageParcel& reply)
 {
     auto type = static_cast<WindowManagerAgentType>(data.ReadUint32());
-    WLOGFI("run HandleUnregisterWindowManagerAgent!, type=%{public}u", static_cast<uint32_t>(type));
+    TLOGI(WmsLogTag::DEFAULT, "type=%{public}u", static_cast<uint32_t>(type));
     sptr<IRemoteObject> windowManagerAgentObject = data.ReadRemoteObject();
     sptr<IWindowManagerAgent> windowManagerAgentProxy =
         iface_cast<IWindowManagerAgent>(windowManagerAgentObject);
@@ -370,7 +370,7 @@ int SceneSessionManagerStub::HandleUnregisterWindowManagerAgent(MessageParcel& d
 
 int SceneSessionManagerStub::HandleGetFocusSessionInfo(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("run HandleGetFocusSessionInfo!");
+    TLOGI(WmsLogTag::WMS_FOCUS, "Run");
     FocusChangeInfo focusInfo;
     GetFocusWindowInfo(focusInfo);
     reply.WriteParcelable(&focusInfo);
@@ -472,7 +472,7 @@ int SceneSessionManagerStub::HandleUnRegisterSessionListener(MessageParcel& data
 
 int SceneSessionManagerStub::HandleGetSessionInfos(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("run HandleGetSessionInfos!");
+    TLOGD(WmsLogTag::DEFAULT, "Run");
     std::string deviceId = Str16ToStr8(data.ReadString16());
     int numMax = data.ReadInt32();
     std::vector<SessionInfoBean> missionInfos;
@@ -492,7 +492,7 @@ int SceneSessionManagerStub::HandleGetSessionInfos(MessageParcel& data, MessageP
 
 int SceneSessionManagerStub::HandleGetSessionInfo(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("run HandleGetSessionInfo!");
+    WLOGFD("run HandleGetSessionInfo!");
     SessionInfoBean info;
     std::string deviceId = Str16ToStr8(data.ReadString16());
     int32_t persistentId = data.ReadInt32();
@@ -621,7 +621,7 @@ int SceneSessionManagerStub::HandleCheckWindowId(MessageParcel& data, MessagePar
 
 int SceneSessionManagerStub::HandleSetGestureNavigationEnabled(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("run HandleSetGestureNavigationEnabled!");
+    TLOGD(WmsLogTag::DEFAULT, "Run");
     bool enable = data.ReadBool();
     const WMError &ret = SetGestureNavigaionEnabled(enable);
     reply.WriteInt32(static_cast<int32_t>(ret));
@@ -679,7 +679,7 @@ int SceneSessionManagerStub::HandleGetSessionDump(MessageParcel& data, MessagePa
     WSError errCode = GetSessionDumpInfo(params, dumpInfo);
     const char* info = dumpInfo.c_str();
     uint32_t infoSize = static_cast<uint32_t>(strlen(info));
-    WLOGFI("HandleGetSessionDump, infoSize: %{public}d", infoSize);
+    TLOGD(WmsLogTag::DEFAULT, "HandleGetSessionDump, infoSize: %{public}d", infoSize);
     reply.WriteUint32(infoSize);
     if (infoSize != 0) {
         if (!reply.WriteRawData(info, infoSize)) {
@@ -747,7 +747,7 @@ int SceneSessionManagerStub::HandleBindDialogTarget(MessageParcel& data, Message
 
 int SceneSessionManagerStub::HandleNotifyDumpInfoResult(MessageParcel& data, MessageParcel& reply)
 {
-    WLOGFI("HandleNotifyDumpInfoResult");
+    TLOGD(WmsLogTag::DEFAULT, "Enter");
     std::vector<std::string> info;
     uint32_t vectorSize = data.ReadUint32();
     if (vectorSize > MAX_VECTOR_SIZE) {

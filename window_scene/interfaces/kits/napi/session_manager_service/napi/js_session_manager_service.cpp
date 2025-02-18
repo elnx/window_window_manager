@@ -40,7 +40,7 @@ public:
 
     static void Finalizer(napi_env env, void* data, void* hint)
     {
-        WLOGI("Finalizer is called");
+        TLOGD(WmsLogTag::DEFAULT, "Called");
         std::unique_ptr<JsSessionManagerService>(static_cast<JsSessionManagerService*>(data));
     }
 
@@ -79,7 +79,7 @@ private:
 
 napi_value JsSessionManagerServiceInit(napi_env env, napi_value exportObj)
 {
-    WLOGI("JsSessionManagerServiceInit is called.");
+    TLOGD(WmsLogTag::DEFAULT, "Called");
     if (env == nullptr || exportObj == nullptr) {
         WLOGFE("JsSessionManagerServiceInit env or exportObj is nullptr");
         return nullptr;

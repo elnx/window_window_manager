@@ -436,7 +436,7 @@ void SessionManagerLite::RegisterSMSRecoverListener()
             return;
         }
         recoverListenerRegistered_ = true;
-        TLOGI(WmsLogTag::WMS_RECOVER, "Register recover listener");
+        TLOGD(WmsLogTag::WMS_RECOVER, "Register recover listener");
         smsRecoverListener_ = new SessionManagerServiceLiteRecoverListener();
         std::string identity = IPCSkeleton::ResetCallingIdentity();
         mockSessionManagerServiceProxy_->RegisterSMSLiteRecoverListener(smsRecoverListener_);
