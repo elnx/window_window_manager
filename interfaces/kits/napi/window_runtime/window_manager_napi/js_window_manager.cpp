@@ -1033,19 +1033,18 @@ napi_value JsWindowManager::OnSetWindowLayoutMode(napi_env env, napi_callback_in
         return NapiGetUndefined(env);
     }
 
-    TLOGI(WmsLogTag::WMS_LAYOUT, "LayoutMode=%{public}u, err=%{public}d", winLayoutMode, errCode);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "winLayoutMode: %{public}u, errCode: %{public}d", winLayoutMode, errCode);
     // 1: maximum params num; 1: index of callback
     napi_value lastParam = (argc <= 1) ? nullptr :
         ((argv[1] != nullptr && GetType(env, argv[1]) == napi_function) ? argv[1] : nullptr);
     napi_value result = nullptr;
-    const char* const where = __func__;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [env, task = napiAsyncTask, winLayoutMode, where] {
+    auto asyncTask = [env, task = napiAsyncTask, winLayoutMode, where = __func__] {
         WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
             SingletonContainer::Get<WindowManager>().SetWindowLayoutMode(winLayoutMode));
         if (ret == WmErrorCode::WM_OK) {
             task->Resolve(env, NapiGetUndefined(env));
-            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s success", where);
+            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s: success", where);
         } else {
             task->Reject(env, JsErrUtils::CreateJsError(env, ret, "SetWindowLayoutMode failed"));
         }
