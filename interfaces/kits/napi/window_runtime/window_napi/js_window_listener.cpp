@@ -264,23 +264,27 @@ void JsWindowListener::AfterDestroyed()
 void JsWindowListener::OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
     const std::shared_ptr<RSTransaction>& rsTransaction)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "OccupiedAreaChangeInfo, type: %{public}u, "
-        "input rect: [%{public}d, %{public}d, %{public}u, %{public}u]", static_cast<uint32_t>(info->type_),
+    WLOGI("OccupiedAreaChangeInfo, type: %{public}u, input rect: [%{public}d, %{public}d, %{public}u, %{public}u]",
+        static_cast<uint32_t>(info->type_),
         info->rect_.posX_, info->rect_.posY_, info->rect_.width_, info->rect_.height_);
     // js callback should run in js thread
-    const char* const where = __func__;
-    auto jsCallback = [self = weakRef_, info, env = env_, where] {
-        auto thisListener = self.promote();
-        if (thisListener == nullptr || env == nullptr) {
-            TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s, this listener or eng is nullptr", where);
-            return;
+    std::unique_ptr<NapiAsyncTask::CompleteCallback> complete = std::make_unique<NapiAsyncTask::CompleteCallback> (
+        [self = weakRef_, info, eng = env_] (napi_env env,
+            NapiAsyncTask& task, int32_t status) {
+            auto thisListener = self.promote();
+            if (thisListener == nullptr || eng == nullptr) {
+                WLOGFE("this listener or eng is nullptr");
+                return;
+            }
+            napi_value argv[] = {CreateJsValue(eng, info->rect_.height_)};
+            thisListener->CallJsMethod(KEYBOARD_HEIGHT_CHANGE_CB.c_str(), argv, ArraySize(argv));
         }
-        napi_value argv[] = {CreateJsValue(env, info->rect_.height_)};
-        thisListener->CallJsMethod(KEYBOARD_HEIGHT_CHANGE_CB.c_str(), argv, ArraySize(argv));
-    };
-    if (napi_status::napi_ok != napi_send_event(env_, jsCallback, napi_eprio_high)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "failed to send event");
-    }
+    );
+
+    napi_ref callback = nullptr;
+    std::unique_ptr<NapiAsyncTask::ExecuteCallback> execute = nullptr;
+    NapiAsyncTask::Schedule("JsWindowListener::OnSizeChange",
+        env_, std::make_unique<NapiAsyncTask>(callback, std::move(execute), std::move(complete)));
 }
 
 void JsWindowListener::OnTouchOutside() const
