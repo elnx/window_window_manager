@@ -7924,7 +7924,7 @@ WSError SceneSessionManager::TerminateSessionNew(
     int32_t callingPid = IPCSkeleton::GetCallingPid();
     uint32_t callerToken = IPCSkeleton::GetCallingTokenID();
     auto task = [this, info, needStartCaller, isFromBroker, callingPid, callerToken]() {
-        sptr<SceneSession> sceneSession = FindSessionByToken(info->sessionToken);
+        sptr<SceneSession> sceneSession = FindMainWindowWithToken(info->sessionToken);
         if (sceneSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "TerminateSessionNew:fail to find session by token.");
             return WSError::WS_ERROR_INVALID_PARAM;
@@ -9178,7 +9178,7 @@ WSError SceneSessionManager::PendingSessionToForeground(const sptr<IRemoteObject
     }
 
     return taskScheduler_->PostSyncTask([this, &token]() {
-        if (auto session = FindSessionByToken(token)) {
+        if (auto session = FindMainWindowWithToken(token)) {
             return session->PendingSessionToForeground();
         }
         TLOGNE(WmsLogTag::DEFAULT, "PendingForeground: fail to find token");
@@ -9190,7 +9190,7 @@ WSError SceneSessionManager::PendingSessionToBackgroundForDelegator(const sptr<I
     bool shouldBackToCaller)
 {
     return taskScheduler_->PostSyncTask([this, &token, shouldBackToCaller] {
-        if (auto session = FindSessionByToken(token)) {
+        if (auto session = FindMainWindowWithToken(token)) {
             return session->PendingSessionToBackgroundForDelegator(shouldBackToCaller);
         }
         TLOGNE(WmsLogTag::WMS_LIFE, "fail to find token");
