@@ -4689,6 +4689,8 @@ WMError SceneSession::ProcessUpdatePropertyByAction(const sptr<WindowSessionProp
             return HandleActionUpdateRaiseenabled(property, action);
         case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS):
             return HandleActionUpdateHideNonSystemFloatingWindows(property, action);
+        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SKIP_SELF_WHEN_SHOW_ON_VIRTUAL_SCREEN):
+            return HandleActionUpdateSkipSelfWhenShowOnVirtualScreen(property, action);
         case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO):
             return HandleActionUpdateTextfieldAvoidInfo(property, action);
         case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK):
@@ -4961,6 +4963,21 @@ WMError SceneSession::HandleActionUpdateHideNonSystemFloatingWindows(const sptr<
     if (currentProperty != nullptr) {
         NotifySessionChangeByActionNotifyManager(property, action);
         currentProperty->SetHideNonSystemFloatingWindows(property->GetHideNonSystemFloatingWindows());
+    }
+    return WMError::WM_OK;
+}
+
+WMError SceneSession::HandleActionUpdateSkipSelfWhenShowOnVirtualScreen(const sptr<WindowSessionProperty>& property,
+    WSPropertyChangeAction action)
+{
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Update property SkipSelfWhenShowOnVirtualScreen permission denied!");
+        return WMError::WM_OK;
+    }
+    auto currentProperty = GetSessionProperty();
+    if (currentProperty != nullptr) {
+        NotifySessionChangeByActionNotifyManager(property, action);
+        currentProperty->SetSkipSelfWhenShowOnVirtualScreen(property->GetSkipSelfWhenShowOnVirtualScreen());
     }
     return WMError::WM_OK;
 }

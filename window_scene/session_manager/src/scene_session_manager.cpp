@@ -4492,6 +4492,14 @@ void SceneSessionManager::HandleHideNonSystemFloatingWindows(const sptr<WindowSe
     }
 }
 
+void SceneSessionManager::HandleSkipSelfWhenShowOnVirtualScreen(const sptr<WindowSessionProperty>& property,
+    const sptr<SceneSession>& sceneSession)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, isSkip: %{public}d", sceneSession->GetPersistentId(),
+        sceneSession->GetHideNonSystemFloatingWindows());
+    SetSkipSelfWhenShowOnVirtualScreen(sceneSession->GetSurfaceNode(), sceneSession->GetHideNonSystemFloatingWindows());
+}
+
 void SceneSessionManager::UpdateForceHideState(const sptr<SceneSession>& sceneSession,
     const sptr<WindowSessionProperty>& property, bool add)
 {
@@ -6803,6 +6811,9 @@ void SceneSessionManager::RegisterSessionChangeByActionNotifyManagerFunc(sptr<Sc
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS:
                 HandleHideNonSystemFloatingWindows(property, sceneSession);
+                break;
+            case WSPropertyChangeAction::ACTION_UPDATE_SKIP_SELF_WHEN_SHOW_ON_VIRTUAL_SCREEN:
+                HandleSkipSelfWhenShowOnVirtualScreen(property, sceneSession);
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK:
                 FlushWindowInfoToMMI();

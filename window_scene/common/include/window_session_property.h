@@ -50,6 +50,7 @@ public:
     void SetTouchable(bool isTouchable);
     void SetDragEnabled(bool dragEnabled);
     void SetHideNonSystemFloatingWindows(bool hide);
+    void SetSkipSelfWhenShowOnVirtualScreen(bool isSkip);
     void SetForceHide(bool hide);
     void SetRaiseEnabled(bool raiseEnabled);
     void SetSystemCalling(bool isSystemCalling);
@@ -120,6 +121,7 @@ public:
     bool GetDragEnabled() const;
     bool GetTouchable() const;
     bool GetHideNonSystemFloatingWindows() const;
+    bool GetSkipSelfWhenShowOnVirtualScreen() const;
     bool GetForceHide() const;
     bool GetRaiseEnabled() const;
     bool GetSystemCalling() const;
@@ -295,6 +297,7 @@ private:
     bool WriteActionUpdateDragenabled(Parcel& parcel);
     bool WriteActionUpdateRaiseenabled(Parcel& parcel);
     bool WriteActionUpdateHideNonSystemFloatingWindows(Parcel& parcel);
+    bool WriteActionUpdateSkipSelfWhenShowOnVirtualScreen(Parcel& parcel);
     bool WriteActionUpdateTextfieldAvoidInfo(Parcel& parcel);
     bool WriteActionUpdateWindowMask(Parcel& parcel);
     bool WriteActionUpdateTopmost(Parcel& parcel);
@@ -323,6 +326,7 @@ private:
     void ReadActionUpdateDragenabled(Parcel& parcel);
     void ReadActionUpdateRaiseenabled(Parcel& parcel);
     void ReadActionUpdateHideNonSystemFloatingWindows(Parcel& parcel);
+    void ReadActionUpdateSkipSelfWhenShowOnVirtualScreen(Parcel& parcel);
     void ReadActionUpdateTextfieldAvoidInfo(Parcel& parcel);
     void ReadActionUpdateWindowMask(Parcel& parcel);
     void ReadActionUpdateTopmost(Parcel& parcel);
@@ -385,6 +389,7 @@ private:
     std::vector<Rect> touchHotAreas_;  // coordinates relative to window.
     KeyboardTouchHotAreas keyboardTouchHotAreas_;  // coordinates relative to window.
     bool hideNonSystemFloatingWindows_ = false;
+    bool skipSelfWhenShowOnVirtualScreen_ = false;
     bool forceHide_ = false;
     bool keepKeyboardFlag_ = false;
     uint32_t callingSessionId_ = INVALID_SESSION_ID;

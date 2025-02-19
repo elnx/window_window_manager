@@ -75,6 +75,8 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateRaiseenabled),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS),
         &WindowSessionProperty::WriteActionUpdateHideNonSystemFloatingWindows),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SKIP_SELF_WHEN_SHOW_ON_VIRTUAL_SCREEN),
+        &WindowSessionProperty::WriteActionUpdateSkipSelfWhenShowOnVirtualScreen),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO),
         &WindowSessionProperty::WriteActionUpdateTextfieldAvoidInfo),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK),
@@ -142,6 +144,8 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateRaiseenabled),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS),
         &WindowSessionProperty::ReadActionUpdateHideNonSystemFloatingWindows),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SKIP_SELF_WHEN_SHOW_ON_VIRTUAL_SCREEN),
+        &WindowSessionProperty::WriteActionUpdateSkipSelfWhenShowOnVirtualScreen),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO),
         &WindowSessionProperty::ReadActionUpdateTextfieldAvoidInfo),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK),
@@ -221,6 +225,11 @@ void WindowSessionProperty::SetDragEnabled(bool dragEnabled)
 void WindowSessionProperty::SetHideNonSystemFloatingWindows(bool hide)
 {
     hideNonSystemFloatingWindows_ = hide;
+}
+
+void WindowSessionProperty::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
+{
+    skipSelfWhenShowOnVirtualScreen_ = isSkip;
 }
 
 void WindowSessionProperty::SetForceHide(bool hide)
@@ -339,6 +348,11 @@ bool WindowSessionProperty::GetDragEnabled() const
 bool WindowSessionProperty::GetHideNonSystemFloatingWindows() const
 {
     return hideNonSystemFloatingWindows_;
+}
+
+bool WindowSessionProperty::GetSkipSelfWhenShowOnVirtualScreen() const
+{
+    return skipSelfWhenShowOnVirtualScreen_;
 }
 
 bool WindowSessionProperty::GetForceHide() const
@@ -1174,7 +1188,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteUint32(flags_) && parcel.WriteBool(raiseEnabled_) &&
         parcel.WriteBool(topmost_) && parcel.WriteBool(mainWindowTopmost_) &&
         parcel.WriteBool(isDecorEnable_) && parcel.WriteBool(dragEnabled_) &&
-        parcel.WriteBool(hideNonSystemFloatingWindows_) && parcel.WriteBool(forceHide_) &&
+        parcel.WriteBool(hideNonSystemFloatingWindows_) && parcel.WriteBool(skipSelfWhenShowOnVirtualScreen_) &&
+        parcel.WriteBool(forceHide_) &&
         MarshallingWindowLimits(parcel) && parcel.WriteFloat(brightness_) &&
         MarshallingSystemBarMap(parcel) && parcel.WriteUint32(animationFlag_) &&
         MarshallingPiPTemplateInfo(parcel) &&
@@ -1243,6 +1258,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetDecorEnable(parcel.ReadBool());
     property->SetDragEnabled(parcel.ReadBool());
     property->SetHideNonSystemFloatingWindows(parcel.ReadBool());
+    property->SetSkipSelfWhenShowOnVirtualScreen(parcel.ReadBool());
     property->SetForceHide(parcel.ReadBool());
     UnmarshallingWindowLimits(parcel, property);
     property->SetBrightness(parcel.ReadFloat());
@@ -1337,6 +1353,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     touchHotAreas_ = property->touchHotAreas_;
     keyboardTouchHotAreas_ = property->keyboardTouchHotAreas_;
     hideNonSystemFloatingWindows_ = property->hideNonSystemFloatingWindows_;
+    skipSelfWhenShowOnVirtualScreen_ = property->skipSelfWhenShowOnVirtualScreen_;
     forceHide_ = property->forceHide_;
     keepKeyboardFlag_ = property->keepKeyboardFlag_;
     callingSessionId_ = property->callingSessionId_;
@@ -1486,6 +1503,11 @@ bool WindowSessionProperty::WriteActionUpdateHideNonSystemFloatingWindows(Parcel
 {
     return parcel.WriteBool(hideNonSystemFloatingWindows_) &&
         parcel.WriteBool(isFloatingWindowAppType_) && parcel.WriteBool(forceHide_);
+}
+
+bool WindowSessionProperty::WriteActionUpdateSkipSelfWhenShowOnVirtualScreen(Parcel& parcel)
+{
+    return parcel.WriteBool(skipSelfWhenShowOnVirtualScreen_);
 }
 
 bool WindowSessionProperty::WriteActionUpdateTextfieldAvoidInfo(Parcel& parcel)
@@ -1641,6 +1663,11 @@ void WindowSessionProperty::ReadActionUpdateHideNonSystemFloatingWindows(Parcel&
     SetHideNonSystemFloatingWindows(parcel.ReadBool());
     SetFloatingWindowAppType(parcel.ReadBool());
     SetForceHide(parcel.ReadBool());
+}
+
+void WindowSessionProperty::ReadActionUpdateSkipSelfWhenShowOnVirtualScreen(Parcel& parcel)
+{
+    SetSkipSelfWhenShowOnVirtualScreen(parcel.ReadBool());
 }
 
 void WindowSessionProperty::ReadActionUpdateTextfieldAvoidInfo(Parcel& parcel)
