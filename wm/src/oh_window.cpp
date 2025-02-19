@@ -67,7 +67,7 @@ std::shared_ptr<OHOS::AppExecFwk::EventHandler> GetMainEventHandler()
 WindowManager_ErrorCode ShowWindowInner(int32_t windowId)
 {
     if (windowId <= ERROR_INVALID_WINDOW) {
-        TLOGE(WmsLogTag::WMS_LIFE, "windowId is invalid");
+        TLOGE(WmsLogTag::WMS_LIFE, "windowId is invalid, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
@@ -101,7 +101,7 @@ WindowManager_ErrorCode ShowWindowInner(int32_t windowId)
 WindowManager_ErrorCode IsWindowShownInner(int32_t windowId, bool* isShow)
 {
     if (windowId <= ERROR_INVALID_WINDOW || isShow == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "windowId is invalid or isShow is null");
+        TLOGE(WmsLogTag::WMS_LIFE, "windowId is invalid or isShow is null, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
