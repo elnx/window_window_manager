@@ -4495,10 +4495,14 @@ void SceneSessionManager::HandleHideNonSystemFloatingWindows(const sptr<WindowSe
 void SceneSessionManager::HandleSkipSelfWhenShowOnVirtualScreen(const sptr<WindowSessionProperty>& property,
     const sptr<SceneSession>& sceneSession)
 {
+    std::shared_ptr<RSSurfaceNode> surfaceNode = sceneSession->GetSurfaceNode();
+    if (!surfaceNode) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
+        return
+    }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, isSkip: %{public}d", sceneSession->GetPersistentId(),
         sceneSession->GetHideNonSystemFloatingWindows());
-    SetSkipSelfWhenShowOnVirtualScreen(sceneSession->GetSurfaceNode()->GetId(),
-        sceneSession->GetHideNonSystemFloatingWindows());
+    SetSkipSelfWhenShowOnVirtualScreen(surfaceNode->GetId(), sceneSession->GetHideNonSystemFloatingWindows());
 }
 
 void SceneSessionManager::UpdateForceHideState(const sptr<SceneSession>& sceneSession,
