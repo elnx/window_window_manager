@@ -615,6 +615,11 @@ public:
     WindowLayoutInfo GetWindowLayoutInfoForWindowInfo() const;
     WindowMetaInfo GetWindowMetaInfoForWindowInfo() const;
 
+    /**
+     * Window Scene
+     */
+    void NotifyWindowAttachStateChange(bool isAttach);
+
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
     public:

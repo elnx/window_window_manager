@@ -131,6 +131,7 @@ constexpr int32_t API_VERSION_16 = 16;
 uint32_t WindowSceneSessionImpl::maxFloatingWindowSize_ = 1920;
 std::mutex WindowSceneSessionImpl::keyboardPanelInfoChangeListenerMutex_;
 using WindowSessionImplMap = std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>;
+std::mutex WindowSceneSessionImpl::windowAttachStateChangeListenerMutex_;
 
 WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option) : WindowSessionImpl(option)
 {
@@ -4556,6 +4557,35 @@ WMError WindowSceneSessionImpl::RegisterKeyboardPanelInfoChangeListener(
     }
 
     return WMError::WM_OK;
+}
+
+WMError WindowSceneSessionImpl::RegisterWindowAttachStateChangeListener(
+    const sptr<IWindowAttachStateChangeListner>& listener)
+{
+    std::lock_guard<std::mutex> lockListener(windowAttachStateChangeListenerMutex_);
+    if (listener == nullptr) {
+        TLOGI(WmsLogTag::WMS_SUB, "id: %{public}d", GetPersistentId());
+        windowAttachStateChangeListener_ = listener;
+        return WMError::WM_OK;
+    }
+    TLOGE(WmsLogTag::WMS_SUB, "id: %{public}d listener already registered", GetPersistentId());
+    return WMError::WM_ERROR_INVALID_OPERATION;
+}
+
+WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach)
+{
+    TLOGI(WmsLogTag::WMS_SUB, "id: %{public}d", GetPersistentId());
+    if (!windowAttachStateChangeListener_) {
+        TLOGW(WmsLogTag::WMS_SUB, "listener is null");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+
+    if (isAttach) {
+        windowAttachStateChangeListener_->AfterAttachToFrameNode();
+    } else {
+        windowAttachStateChangeListener_->AfterDetachFromFrameNode();
+    }
+    return WSError::WS_OK;
 }
 
 WMError WindowSceneSessionImpl::UnregisterKeyboardPanelInfoChangeListener(
