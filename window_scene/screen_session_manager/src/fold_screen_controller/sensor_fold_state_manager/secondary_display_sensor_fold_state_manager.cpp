@@ -54,7 +54,7 @@ void SecondaryDisplaySensorFoldStateManager::HandleAngleOrHallChange(const std::
     const std::vector<uint16_t> &halls, sptr<FoldScreenPolicy> foldScreenPolicy)
 {
     FoldStatus nextState = GetNextFoldState(angles, halls);
-    RecordSecondaryFoldStatus(nextState, angles, halls);
+    RecordSecondaryFoldState(nextState, angles, halls);
     HandleSensorChange(nextState, angles, foldScreenPolicy);
     if (angles.size() != ANGLES_AXIS_SIZE) {
         TLOGE(WmsLogTag::DMS, "angles size is not right, angles size %{public}zu", angles.size());
