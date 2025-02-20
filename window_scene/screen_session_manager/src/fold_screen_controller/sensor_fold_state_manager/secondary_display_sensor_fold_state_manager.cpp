@@ -54,7 +54,6 @@ void SecondaryDisplaySensorFoldStateManager::HandleAngleOrHallChange(const std::
     const std::vector<uint16_t> &halls, sptr<FoldScreenPolicy> foldScreenPolicy)
 {
     FoldStatus nextState = GetNextFoldState(angles, halls);
-    RecordSecondaryFoldState(nextState, angles, halls);
     HandleSensorChange(nextState, angles, foldScreenPolicy);
     if (angles.size() != ANGLES_AXIS_SIZE) {
         TLOGE(WmsLogTag::DMS, "angles size is not right, angles size %{public}zu", angles.size());
@@ -227,20 +226,6 @@ void SecondaryDisplaySensorFoldStateManager::ReportSecondaryReflexion(int32_t cu
         "SENSOR_POSTURE", isSecondaryReflexion);
     if (ret != 0) {
         TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
-    }
-}
-
-void SecondaryDisplaySensorFoldStateManager::RecordSecondaryFoldState(FoldStatus nextState,
-    const std::vector<float> &angles, const std::vector<uint16_t> &halls)
-{
-    if (lastStatus_ == FoldStatus::UNKNOWN) {
-        lastStatus_ = nextState;
-    }
-    if (lastStatus_ != nextState) {
-        TLOGW(WmsLogTag::DMS, "oldStatus:%{public}u, nextStatus:%{public}u, %{public}s, %{public}s",
-            lastStatus_, nextState, FoldScreenStateInternel::TransVec2Str(angles, "angle").c_str(),
-            FoldScreenStateInternel::TransVec2Str(halls, "hall").c_str());
-        lastStatus_ = nextState;
     }
 }
 } // namespace OHOS::Rosen
