@@ -1013,18 +1013,13 @@ napi_value JsWindowManager::OnSetWindowLayoutMode(napi_env env, napi_callback_in
     }
     uint32_t winLayoutModeValue = 0;
     if (!ConvertFromJsValue(env, argv[0], winLayoutModeValue)) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to windowLayoutMode");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to winLayoutModeValue");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     WindowLayoutMode winLayoutMode = static_cast<WindowLayoutMode>(winLayoutModeValue);
     if (winLayoutMode != WindowLayoutMode::CASCADE && winLayoutMode != WindowLayoutMode::TILE) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "invalid winLayoutMode: %{public}u", winLayoutMode);
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Invalid winLayoutMode: %{public}u", winLayoutMode);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-    }
-    if (errCode == WmErrorCode::WM_ERROR_INVALID_PARAM) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "failed, Invalidate params.");
-        napi_throw(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_INVALID_PARAM));
-        return NapiGetUndefined(env);
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "winLayoutMode: %{public}u, errCode: %{public}d", winLayoutMode, errCode);
     // 1: maximum params num; 1: index of callback
