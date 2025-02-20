@@ -145,7 +145,7 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS),
         &WindowSessionProperty::ReadActionUpdateHideNonSystemFloatingWindows),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SKIP_SELF_WHEN_SHOW_ON_VIRTUAL_SCREEN),
-        &WindowSessionProperty::WriteActionUpdateSkipSelfWhenShowOnVirtualScreen),
+        &WindowSessionProperty::ReadActionUpdateSkipSelfWhenShowOnVirtualScreen),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO),
         &WindowSessionProperty::ReadActionUpdateTextfieldAvoidInfo),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK),
