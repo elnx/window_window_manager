@@ -36,7 +36,7 @@ constexpr uint8_t ANGLES_AXIS_SIZE = 3;
 constexpr float ANGLE_MIN_VAL = 0.0F;
 constexpr float GRL_HALF_FOLDED_MAX_THRESHOLD = 140.0F;
 constexpr float CLOSE_GRL_HALF_FOLDED_MIN_THRESHOLD = 70.0F;
-constexpr float OPEN_GRL_HALF_FOLDED_MIN_THRESHOLD = 25.0F;
+constexpr float OPEN_GRL_HALF_FOLDED_MIN_THRESHOLD = 45.0F;
 constexpr float GRL_HALF_FOLDED_BUFFER = 10.0F;
 constexpr float LARGER_BOUNDARY_FOR_GRL_THRESHOLD = 90.0F;
 constexpr int32_t LARGER_BOUNDARY_FLAG = 1;
@@ -54,9 +54,11 @@ void SecondaryDisplaySensorFoldStateManager::HandleAngleOrHallChange(const std::
     const std::vector<uint16_t> &halls, sptr<FoldScreenPolicy> foldScreenPolicy)
 {
     FoldStatus nextState = GetNextFoldState(angles, halls);
+    RecordSecondaryFoldStatus(nextState, angles, halls);
     HandleSensorChange(nextState, angles, foldScreenPolicy);
     if (angles.size() != ANGLES_AXIS_SIZE) {
         TLOGE(WmsLogTag::DMS, "angles size is not right, angles size %{public}zu", angles.size());
+        return;
     }
     bool isSecondaryReflexion = static_cast<bool>(angles[REFLEXION_VALUE]);
     if (isSecondaryReflexion) {
@@ -195,6 +197,7 @@ FoldStatus SecondaryDisplaySensorFoldStateManager::GetGlobalFoldState(FoldStatus
 
 FoldStatus SecondaryDisplaySensorFoldStateManager::GetFoldStateUnpower(const std::vector<uint16_t> &halls)
 {
+    TLOGW(WmsLogTag::DMS, "The screen is not currently lit");
     FoldStatus state = FoldStatus::UNKNOWN;
     int hall1 = halls[0];
     int hall2 = halls[1];
@@ -224,6 +227,20 @@ void SecondaryDisplaySensorFoldStateManager::ReportSecondaryReflexion(int32_t cu
         "SENSOR_POSTURE", isSecondaryReflexion);
     if (ret != 0) {
         TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
+    }
+}
+
+void SecondaryDisplaySensorFoldStateManager::RecordSecondaryFoldStatus(FoldStatus nextState, const std::vector<float> &angles
+    const std::vector<uint16_t> &halls)
+{
+    if (lastStatus == FoldStatus::UNKNOWN) {
+        lastStatus = nextState;
+    }
+    if (lastStatus != nextState) {
+        TLOGW(WmsLogTag::DMS, "oldStatus:%{public}u, nextStatus:%{public}u, %{public}s, %{public}s",
+            lastStatus, nextState, FoldScreenStateInternel::TransVec2Str(angles, "angle").c_str(),
+            FoldScreenStateInternel::TransVec2Str(halls, "hall").c_str());
+        lastStatus = nextState;
     }
 }
 } // namespace OHOS::Rosen
