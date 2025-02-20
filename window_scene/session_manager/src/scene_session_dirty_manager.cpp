@@ -731,7 +731,7 @@ std::pair<MMI::WindowInfo, std::shared_ptr<Media::PixelMap>> SceneSessionDirtyMa
     UpdateHotAreas(sceneSession, touchHotAreas, pointerHotAreas);
     auto pixelMap = windowSessionProperty->GetWindowMask();
     MMI::WindowInfo windowInfo = {
-        .id = windowId,
+        .id = windowId, 
         .pid = sceneSession->IsStartMoving() ? static_cast<int32_t>(getpid()) : pid,
         .uid = uid,
         .area = { windowRect.posX_ * singleHandData.scaleX + singleHandData.singleHandX,
