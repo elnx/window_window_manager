@@ -238,7 +238,7 @@ void SecondaryDisplaySensorFoldStateManager::RecordSecondaryFoldState(FoldStatus
     }
     if (lastStatus_ != nextState) {
         TLOGW(WmsLogTag::DMS, "oldStatus:%{public}u, nextStatus:%{public}u, %{public}s, %{public}s",
-            lastStatus, nextState, FoldScreenStateInternel::TransVec2Str(angles, "angle").c_str(),
+            lastStatus_, nextState, FoldScreenStateInternel::TransVec2Str(angles, "angle").c_str(),
             FoldScreenStateInternel::TransVec2Str(halls, "hall").c_str());
         lastStatus_ = nextState;
     }
