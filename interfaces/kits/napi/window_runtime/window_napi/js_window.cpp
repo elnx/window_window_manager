@@ -4649,7 +4649,7 @@ napi_value JsWindow::OnSetSkipSelfWhenShowOnVirtualScreen(napi_env env, napi_cal
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     napi_value result = nullptr;
-    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
     auto asyncTask = [weakToken = wptr<Window>(windowToken_), isSkip, env,
         task = napiAsyncTask, where = __func__] {
         auto window = weakToken.promote();
