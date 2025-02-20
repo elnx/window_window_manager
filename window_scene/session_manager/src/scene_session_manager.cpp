@@ -4502,7 +4502,7 @@ void SceneSessionManager::HandleSkipSelfWhenShowOnVirtualScreen(const sptr<Windo
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, isSkip: %{public}d", sceneSession->GetPersistentId(),
         sceneSession->GetHideNonSystemFloatingWindows());
-    SetSkipSelfWhenShowOnVirtualScreen(surfaceNode->GetId(), sceneSession->GetHideNonSystemFloatingWindows());
+    SetSkipSelfWhenShowOnVirtualScreen(surfaceNode->GetId(), sceneSession->GetSkipSelfWhenShowOnVirtualScreen());
 }
 
 void SceneSessionManager::UpdateForceHideState(const sptr<SceneSession>& sceneSession,
