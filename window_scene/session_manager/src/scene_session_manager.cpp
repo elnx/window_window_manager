@@ -4499,7 +4499,7 @@ void SceneSessionManager::HandleSkipSelfWhenShowOnVirtualScreen(const sptr<Windo
     std::shared_ptr<RSSurfaceNode> surfaceNode = sceneSession->GetSurfaceNode();
     if (!surfaceNode) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
-        return
+        return;
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, isSkip: %{public}d", sceneSession->GetPersistentId(),
         sceneSession->GetHideNonSystemFloatingWindows());
