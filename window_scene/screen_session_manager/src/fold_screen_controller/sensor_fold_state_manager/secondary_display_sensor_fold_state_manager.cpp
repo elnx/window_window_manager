@@ -230,8 +230,8 @@ void SecondaryDisplaySensorFoldStateManager::ReportSecondaryReflexion(int32_t cu
     }
 }
 
-void SecondaryDisplaySensorFoldStateManager::RecordSecondaryFoldStatus(FoldStatus nextState, const std::vector<float> &angles
-    const std::vector<uint16_t> &halls)
+void SecondaryDisplaySensorFoldStateManager::RecordSecondaryFoldState(FoldStatus nextState,
+    const std::vector<float> &angles, const std::vector<uint16_t> &halls)
 {
     if (lastStatus == FoldStatus::UNKNOWN) {
         lastStatus = nextState;
