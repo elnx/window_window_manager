@@ -671,7 +671,11 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
             static_cast<int32_t>(screenWidth) : rect.width_;
         newWinRect.height_ = rect.height_;
         newWinRect.posX_ = (gravity == SessionGravity::SESSION_GRAVITY_BOTTOM) ? 0 : rect.posX_;
-        newWinRect.posY_ = static_cast<int32_t>(screenHeight) - rect.height_;
+        if (IsSystemKeyboard()) {
+            newWinRect.posY_ = rect.posY_;
+        } else {
+            newWinRect.posY_ = static_cast<int32_t>(screenHeight) - rect.height_;
+        }
         newRequestRect= newWinRect;
     } else if (rect.width_ > 0 && rect.height_ > 0) {
         newWinRect = rect;
