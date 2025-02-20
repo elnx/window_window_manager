@@ -44,7 +44,7 @@ private:
     int32_t allowUserSensorForLargeFoldDeviceBC = 0;
     FoldStatus mNextStateAB = FoldStatus::UNKNOWN;
     FoldStatus mNextStateBC = FoldStatus::UNKNOWN;
-    FoldStatus lastStatus = FoldStatus::UNKNOWN;
+    FoldStatus lastStatus_ = FoldStatus::UNKNOWN;
 };
 } // namespace Rosen
 } // namespace OHOS
