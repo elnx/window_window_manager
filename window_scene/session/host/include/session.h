@@ -234,6 +234,20 @@ public:
         bool runInFfrt = false, float scaleParam = 0.0f, bool useCurWindow = false) const;
     void ResetSnapshot();
     void SaveSnapshot(bool useFfrt, bool needPersist = true);
+    Task saveSnapshotCallback_ = []() {};
+    void setSaveSnapshotCallback(const Task& task)
+    {
+        if (task) {
+            saveSnapshotCallback_ = task;
+        }
+    };
+    Task removeSnapshotCallback_ = []() {};
+    void setRemoveSnapshotCallback(const Task& task)
+    {
+        if (task) {
+            removeSnapshotCallback_ = task;
+        }
+    };
     SessionState GetSessionState() const;
     virtual void SetSessionState(SessionState state);
     void SetSessionInfoAncoSceneState(int32_t ancoSceneState);

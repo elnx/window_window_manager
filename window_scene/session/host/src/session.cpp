@@ -2406,10 +2406,11 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist)
             std::lock_guard<std::mutex> lock(session->snapshotMutex_);
             session->snapshot_ = pixelMap;
         }
+        session->saveSnapshotCallback_();
         if (!requirePersist) {
             return;
         }
-        session->scenePersistence_->SaveSnapshot(pixelMap);
+        session->scenePersistence_->SaveSnapshot(pixelMap, session->removeSnapshotCallback_);
     };
     if (!useFfrt) {
         task();
