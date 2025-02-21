@@ -601,33 +601,30 @@ WSError SceneSession::UpdateActiveStatus(bool isActive)
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
-            return WSError::WS_ERROR_DESTROYED_OBJECT;
+            return;
         }
         if (!session->IsSessionValid()) {
             TLOGNW(WmsLogTag::WMS_LIFE, "%{public}s Session is invalid, id: %{public}d state: %{public}u",
                 where, session->GetPersistentId(), session->GetSessionState());
-            return WSError::WS_ERROR_INVALID_SESSION;
+            return;
         }
         if (isActive == session->isActive_) {
             TLOGND(WmsLogTag::WMS_LIFE, "%{public}s Session active do not change: %{public}d",
                 where, isActive);
-            return WSError::WS_DO_NOTHING;
+            return;
         }
 
-        WSError ret = WSError::WS_DO_NOTHING;
         if (isActive && session->GetSessionState() == SessionState::STATE_FOREGROUND) {
             session->UpdateSessionState(SessionState::STATE_ACTIVE);
             session->isActive_ = isActive;
-            ret = WSError::WS_OK;
         }
         if (!isActive && session->GetSessionState() == SessionState::STATE_ACTIVE) {
             session->UpdateSessionState(SessionState::STATE_INACTIVE);
             session->isActive_ = isActive;
-            ret = WSError::WS_OK;
         }
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s isActive: %{public}d, state: %{public}u",
             where, session->isActive_, session->GetSessionState());
-        return ret;
+        return;
     }, std::string(__func__) + ":" + std::to_string(isActive));
     return WSError::WS_OK;
 }
