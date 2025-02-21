@@ -127,6 +127,10 @@ bool WindowInspector::ProcessArkUIInspectorMessage(const std::string& message, s
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "receive callback");
     nlohmann::json jsonMessage = nlohmann::json::parse(message, nullptr, false);
+    if (jsonMessage.is_discaeded()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "json::parse err");
+        return false;
+    }
     if (!jsonMessage.contains("method") || jsonMessage["method"].get<std::string>() != METHOD_NAME) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "received method err");
         return false;
