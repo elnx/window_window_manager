@@ -1312,7 +1312,7 @@ private:
      * Window Pattern
      */
     std::unique_ptr<LRUCache> snapshotLRUCache_;
-    std::size_t snapCapacity_;
+    std::size_t snapCapacity_ = 0;
 };
 } // namespace OHOS::Rosen
 
