@@ -988,6 +988,76 @@ namespace OHOS::Ace::NG::GeneratedModifier {
         out.append(") \n");
         appendGroupedLog(1, out);
     }
+    OH_WINDOW_AvoidArea GetWindowAvoidAreaImpl(Ark_Window peer,
+                                               OH_WINDOW_window_AvoidAreaType type)
+    {
+        if (!needGroupedLog(1))
+            return {};
+        string out("getWindowAvoidArea(");
+        WriteToString(&out, type);
+        out.append(") \n");
+        out.append("[return {}] \n");
+        appendGroupedLog(1, out);
+        return {};
+    }
+    void OnWindowEventImpl(Ark_Window peer,
+                           const WINDOW_Callback_WindowEventType_Void* callback_)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("onWindowEvent(");
+        WriteToString(&out, callback_);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void OffWindowEventImpl(Ark_Window peer,
+                            const Opt_WINDOW_Callback_WindowEventType_Void* callback_)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("offWindowEvent(");
+        WriteToString(&out, callback_);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void OnWindowSizeChangeImpl(Ark_Window peer,
+                                const WINDOW_Callback_Size_Void* callback_)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("onWindowSizeChange(");
+        WriteToString(&out, callback_);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void OffWindowSizeChangeImpl(Ark_Window peer,
+                                 const Opt_WINDOW_Callback_Size_Void* callback_)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("offWindowSizeChange(");
+        WriteToString(&out, callback_);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void DisableWindowDecorImpl(Ark_Window peer)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("disableWindowDecor(");
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void SetShowOnLockScreenImpl(Ark_Window peer,
+                                 OH_Boolean showOnLockScreen)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("setShowOnLockScreen(");
+        WriteToString(&out, showOnLockScreen);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
     } // WindowAccessor
     const GENERATED_ArkUIWindowAccessor* GetWindowAccessor()
     {
@@ -996,6 +1066,13 @@ namespace OHOS::Ace::NG::GeneratedModifier {
             WindowAccessor::CtorImpl,
             WindowAccessor::GetFinalizerImpl,
             WindowAccessor::LoadContentImpl,
+            WindowAccessor::GetWindowAvoidAreaImpl,
+            WindowAccessor::OnWindowEventImpl,
+            WindowAccessor::OffWindowEventImpl,
+            WindowAccessor::OnWindowSizeChangeImpl,
+            WindowAccessor::OffWindowSizeChangeImpl,
+            WindowAccessor::DisableWindowDecorImpl,
+            WindowAccessor::SetShowOnLockScreenImpl,
         };
         return &WindowAccessorImpl;
     }

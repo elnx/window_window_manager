@@ -24,4 +24,11 @@ export class WINDOWNativeModule {
     native static _Window_ctor(): KPointer 
     native static _Window_getFinalizer(): KPointer 
     native static _Window_loadContent(ptr: KPointer, path: KStringPtr): void 
+    native static _Window_getWindowAvoidArea(ptr: KPointer, type: KInt): KPointer 
+    native static _Window_onWindowEvent(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
+    native static _Window_offWindowEvent(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
+    native static _Window_onWindowSizeChange(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
+    native static _Window_offWindowSizeChange(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
+    native static _Window_disableWindowDecor(ptr: KPointer): void 
+    native static _Window_setShowOnLockScreen(ptr: KPointer, showOnLockScreen: KInt): void 
 }

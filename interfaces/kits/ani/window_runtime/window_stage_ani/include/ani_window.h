@@ -30,6 +30,7 @@ namespace Rosen {
 class AniWindow {
 public:
     explicit AniWindow(const sptr<Window>& window);
+    sptr<Window> GetWindow() { return windowToken_; }
 private:
     sptr<Window> windowToken_ = nullptr;
 };

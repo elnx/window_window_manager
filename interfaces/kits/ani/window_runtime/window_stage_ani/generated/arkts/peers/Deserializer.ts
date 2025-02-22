@@ -21,15 +21,82 @@ import { WINDOWNativeModule } from "#components"
 import { CallbackKind } from "./CallbackKind"
 import { TypeChecker } from "#components"
 import { KUint8ArrayPtr, NativeBuffer, InteropNativeModule } from "@koalaui/interop"
-import { window } from "./../window"
+import { window, window_WindowEventType, window_AvoidAreaType } from "./../window"
 
 export class Deserializer extends DeserializerBase {
      constructor(data: KUint8ArrayPtr, length: int32) {
         super(data, length)
     }
+    readRect(): window.Rect {
+        let valueDeserializer : Deserializer = this
+        const left_result : number = (valueDeserializer.readNumber() as number)
+        const top_result : number = (valueDeserializer.readNumber() as number)
+        const width_result : number = (valueDeserializer.readNumber() as number)
+        const height_result : number = (valueDeserializer.readNumber() as number)
+        let value : window.Rect = ({left: left_result,top: top_result,width: width_result,height: height_result} as window.Rect)
+        return value
+    }
+    readWINDOW_Callback_Size_Void(isSync: boolean = false): ((parameter: window.Size) => void) {
+        const _resource : CallbackResource = this.readCallbackResource()
+        const _call : KPointer = this.readPointer()
+        const _callSync : KPointer = this.readPointer()
+        return (parameter: window.Size):void => { 
+    const _argsSerializer : Serializer = Serializer.hold();
+    _argsSerializer.writeInt32(_resource.resourceId);
+    _argsSerializer.writePointer(_call);
+    _argsSerializer.writePointer(_callSync);
+    _argsSerializer.writeSize(parameter);
+    (isSync) ? (InteropNativeModule._CallCallbackSync(-646869686, _argsSerializer.asArray(), _argsSerializer.length())) : (InteropNativeModule._CallCallback(-646869686, _argsSerializer.asArray(), _argsSerializer.length()));
+    _argsSerializer.release();
+    return; }
+    }
+    readWINDOW_Callback_WindowEventType_Void(isSync: boolean = false): ((parameter: window_WindowEventType) => void) {
+        const _resource : CallbackResource = this.readCallbackResource()
+        const _call : KPointer = this.readPointer()
+        const _callSync : KPointer = this.readPointer()
+        return (parameter: window_WindowEventType):void => { 
+    const _argsSerializer : Serializer = Serializer.hold();
+    _argsSerializer.writeInt32(_resource.resourceId);
+    _argsSerializer.writePointer(_call);
+    _argsSerializer.writePointer(_callSync);
+    _argsSerializer.writeInt32((parameter.valueOf() as int32));
+    (isSync) ? (InteropNativeModule._CallCallbackSync(-87838217, _argsSerializer.asArray(), _argsSerializer.length())) : (InteropNativeModule._CallCallback(-87838217, _argsSerializer.asArray(), _argsSerializer.length()));
+    _argsSerializer.release();
+    return; }
+    }
+    readAvoidArea(): window.AvoidArea {
+        let valueDeserializer : Deserializer = this
+        const visible_result : boolean = valueDeserializer.readBoolean()
+        const leftRect_result : window.Rect = valueDeserializer.readRect()
+        const topRect_result : window.Rect = valueDeserializer.readRect()
+        const rightRect_result : window.Rect = valueDeserializer.readRect()
+        const bottomRect_result : window.Rect = valueDeserializer.readRect()
+        let value : window.AvoidArea = ({visible: visible_result,leftRect: leftRect_result,topRect: topRect_result,rightRect: rightRect_result,bottomRect: bottomRect_result} as window.AvoidArea)
+        return value
+    }
+    readWINDOW_Callback_Void(isSync: boolean = false): (() => void) {
+        const _resource : CallbackResource = this.readCallbackResource()
+        const _call : KPointer = this.readPointer()
+        const _callSync : KPointer = this.readPointer()
+        return ():void => { 
+    const _argsSerializer : Serializer = Serializer.hold();
+    _argsSerializer.writeInt32(_resource.resourceId);
+    _argsSerializer.writePointer(_call);
+    _argsSerializer.writePointer(_callSync);
+    (isSync) ? (InteropNativeModule._CallCallbackSync(-1867723152, _argsSerializer.asArray(), _argsSerializer.length())) : (InteropNativeModule._CallCallback(-1867723152, _argsSerializer.asArray(), _argsSerializer.length()));
+    _argsSerializer.release();
+    return; }
+    }
     readWindow(): window.Window {
         let valueDeserializer : Deserializer = this
         let ptr : KPointer = valueDeserializer.readPointer()
         return window.WindowInternal.fromPtr(ptr)
+    }
+    readSize(): window.Size {
+        let valueDeserializer : Deserializer = this
+        const width_result : number = (valueDeserializer.readNumber() as number)
+        const height_result : number = (valueDeserializer.readNumber() as number)
+        let value : window.Size = ({width: width_result,height: height_result} as window.Size)
+        return value
     }
 }

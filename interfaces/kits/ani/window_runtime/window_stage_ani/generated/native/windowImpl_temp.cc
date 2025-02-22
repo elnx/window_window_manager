@@ -23,3 +23,18 @@ void Window_destructImpl(OH_WINDOW_WindowHandle thiz) {
 }
 void Window_loadContentImpl(OH_NativePointer thisPtr, const OH_String* path) {
 }
+OH_WINDOW_AvoidArea Window_getWindowAvoidAreaImpl(OH_NativePointer thisPtr, OH_WINDOW_window_AvoidAreaType type) {
+    return {};
+}
+void Window_onWindowEventImpl(OH_NativePointer thisPtr, const WINDOW_Callback_WindowEventType_Void* callback_) {
+}
+void Window_offWindowEventImpl(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_WindowEventType_Void* callback_) {
+}
+void Window_onWindowSizeChangeImpl(OH_NativePointer thisPtr, const WINDOW_Callback_Size_Void* callback_) {
+}
+void Window_offWindowSizeChangeImpl(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_Size_Void* callback_) {
+}
+void Window_disableWindowDecorImpl(OH_NativePointer thisPtr) {
+}
+void Window_setShowOnLockScreenImpl(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen) {
+}

@@ -19,7 +19,7 @@ import { unsafeCast } from "./../shared/generated-utils"
 import { MaterializedBase } from "./../MaterializedBase"
 import { TypeChecker } from "#components"
 import { KUint8ArrayPtr, NativeBuffer, InteropNativeModule } from "@koalaui/interop"
-import { window } from "./../window"
+import { window, window_WindowEventType, window_AvoidAreaType } from "../window"
 export class Serializer extends SerializerBase {
     private static pool?: Array<Serializer> | undefined = undefined
     private static poolTop: int32 = -1
@@ -58,6 +58,30 @@ export class Serializer extends SerializerBase {
      constructor() {
         super()
     }
+    writeRect(value: window.Rect): void {
+        let valueSerializer : Serializer = this
+        const value_left  = value.left
+        valueSerializer.writeNumber(value_left)
+        const value_top  = value.top
+        valueSerializer.writeNumber(value_top)
+        const value_width  = value.width
+        valueSerializer.writeNumber(value_width)
+        const value_height  = value.height
+        valueSerializer.writeNumber(value_height)
+    }
+    writeAvoidArea(value: window.AvoidArea): void {
+        let valueSerializer : Serializer = this
+        const value_visible  = value.visible
+        valueSerializer.writeBoolean(value_visible)
+        const value_leftRect  = value.leftRect
+        valueSerializer.writeRect(value_leftRect)
+        const value_topRect  = value.topRect
+        valueSerializer.writeRect(value_topRect)
+        const value_rightRect  = value.rightRect
+        valueSerializer.writeRect(value_rightRect)
+        const value_bottomRect  = value.bottomRect
+        valueSerializer.writeRect(value_bottomRect)
+    }
     writeWindow(value: window.Window): void {
         let valueSerializer : Serializer = this
         if (TypeChecker.typeInstanceOf<MaterializedBase>(value, "peer"))
@@ -74,5 +98,12 @@ export class Serializer extends SerializerBase {
         {
             throw new Error("Value is not a MaterializedBase instance!")
         }
+    }
+    writeSize(value: window.Size): void {
+        let valueSerializer : Serializer = this
+        const value_width  = value.width
+        valueSerializer.writeNumber(value_width)
+        const value_height  = value.height
+        valueSerializer.writeNumber(value_height)
     }
 }

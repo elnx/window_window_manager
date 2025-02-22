@@ -191,13 +191,105 @@ typedef struct OH_AnyAPI {
     OH_Int32 version;
 } OH_AnyAPI;
 
+typedef struct OH_WINDOW_Rect OH_WINDOW_Rect;
+typedef struct Opt_Rect Opt_Rect;
+typedef struct WINDOW_Callback_Size_Void WINDOW_Callback_Size_Void;
+typedef struct Opt_WINDOW_Callback_Size_Void Opt_WINDOW_Callback_Size_Void;
+typedef struct WINDOW_Callback_WindowEventType_Void WINDOW_Callback_WindowEventType_Void;
+typedef struct Opt_WINDOW_Callback_WindowEventType_Void Opt_WINDOW_Callback_WindowEventType_Void;
+typedef struct OH_WINDOW_AvoidArea OH_WINDOW_AvoidArea;
+typedef struct Opt_AvoidArea Opt_AvoidArea;
+typedef struct WINDOW_Callback_Void WINDOW_Callback_Void;
+typedef struct Opt_WINDOW_Callback_Void Opt_WINDOW_Callback_Void;
 typedef struct WINDOW_WindowPeer WINDOW_WindowPeer;
 typedef struct WINDOW_WindowPeer* OH_WINDOW_Window;
 typedef struct Opt_Window Opt_Window;
+typedef struct OH_WINDOW_Size OH_WINDOW_Size;
+typedef struct Opt_Size Opt_Size;
+typedef struct OH_WINDOW_Callback OH_WINDOW_Callback;
+typedef struct Opt_Callback Opt_Callback;
+typedef enum OH_WINDOW_window_AvoidAreaType {
+    OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_SYSTEM = 0,
+    OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_CUTOUT = 1,
+    OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_SYSTEM_GESTURE = 2,
+    OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_KEYBOARD = 3,
+    OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_NAVIGATION_INDICATOR = 4,
+} OH_WINDOW_window_AvoidAreaType;
+typedef struct Opt_window_AvoidAreaType {
+    OH_Tag tag;
+    OH_WINDOW_window_AvoidAreaType value;
+} Opt_window_AvoidAreaType;
+typedef enum OH_WINDOW_window_WindowEventType {
+    OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_SHOWN = 1,
+    OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_ACTIVE = 2,
+    OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_INACTIVE = 3,
+    OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_HIDDEN = 4,
+    OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_DESTROYED = 7,
+} OH_WINDOW_window_WindowEventType;
+typedef struct Opt_window_WindowEventType {
+    OH_Tag tag;
+    OH_WINDOW_window_WindowEventType value;
+} Opt_window_WindowEventType;
 typedef struct Opt_Int32 {
     OH_Tag tag;
     OH_Int32 value;
 } Opt_Int32;
+typedef struct Opt_Number {
+    OH_Tag tag;
+    OH_Number value;
+} Opt_Number;
+typedef struct OH_WINDOW_Rect {
+    OH_Number left;
+    OH_Number top;
+    OH_Number width;
+    OH_Number height;
+} OH_WINDOW_Rect;
+typedef struct Opt_Rect {
+    OH_Tag tag;
+    OH_WINDOW_Rect value;
+} Opt_Rect;
+typedef struct Opt_Boolean {
+    OH_Tag tag;
+    OH_Boolean value;
+} Opt_Boolean;
+typedef struct WINDOW_Callback_Size_Void {
+    OH_WINDOW_CallbackResource resource;
+    void (*call)(const OH_Int32 resourceId, const OH_WINDOW_Size parameter);
+    void (*callSync)(OH_WINDOW_VMContext context, const OH_Int32 resourceId, const OH_WINDOW_Size parameter);
+} WINDOW_Callback_Size_Void;
+typedef struct Opt_WINDOW_Callback_Size_Void {
+    OH_Tag tag;
+    WINDOW_Callback_Size_Void value;
+} Opt_WINDOW_Callback_Size_Void;
+typedef struct WINDOW_Callback_WindowEventType_Void {
+    OH_WINDOW_CallbackResource resource;
+    void (*call)(const OH_Int32 resourceId, OH_WINDOW_window_WindowEventType parameter);
+    void (*callSync)(OH_WINDOW_VMContext context, const OH_Int32 resourceId, OH_WINDOW_window_WindowEventType parameter);
+} WINDOW_Callback_WindowEventType_Void;
+typedef struct Opt_WINDOW_Callback_WindowEventType_Void {
+    OH_Tag tag;
+    WINDOW_Callback_WindowEventType_Void value;
+} Opt_WINDOW_Callback_WindowEventType_Void;
+typedef struct OH_WINDOW_AvoidArea {
+    OH_Boolean visible;
+    OH_WINDOW_Rect leftRect;
+    OH_WINDOW_Rect topRect;
+    OH_WINDOW_Rect rightRect;
+    OH_WINDOW_Rect bottomRect;
+} OH_WINDOW_AvoidArea;
+typedef struct Opt_AvoidArea {
+    OH_Tag tag;
+    OH_WINDOW_AvoidArea value;
+} Opt_AvoidArea;
+typedef struct WINDOW_Callback_Void {
+    OH_WINDOW_CallbackResource resource;
+    void (*call)(const OH_Int32 resourceId);
+    void (*callSync)(OH_WINDOW_VMContext context, const OH_Int32 resourceId);
+} WINDOW_Callback_Void;
+typedef struct Opt_WINDOW_Callback_Void {
+    OH_Tag tag;
+    WINDOW_Callback_Void value;
+} Opt_WINDOW_Callback_Void;
 typedef struct Opt_String {
     OH_Tag tag;
     OH_String value;
@@ -206,12 +298,34 @@ typedef struct Opt_Window {
     OH_Tag tag;
     OH_WINDOW_Window value;
 } Opt_Window;
+typedef struct OH_WINDOW_Size {
+    OH_Number width;
+    OH_Number height;
+} OH_WINDOW_Size;
+typedef struct Opt_Size {
+    OH_Tag tag;
+    OH_WINDOW_Size value;
+} Opt_Size;
+typedef struct OH_WINDOW_Callback {
+    void *handle;
+} OH_WINDOW_Callback;
+typedef struct Opt_Callback {
+    OH_Tag tag;
+    OH_WINDOW_Callback value;
+} Opt_Callback;
 struct OH_WINDOW_WindowHandleOpaque;
 typedef struct OH_WINDOW_WindowHandleOpaque* OH_WINDOW_WindowHandle;
 typedef struct OH_WINDOW_WindowModifier {
     OH_WINDOW_WindowHandle (*construct)();
     void (*destruct)(OH_WINDOW_WindowHandle thiz);
     void (*loadContent)(OH_NativePointer thisPtr, const OH_String* path);
+    OH_WINDOW_AvoidArea (*getWindowAvoidArea)(OH_NativePointer thisPtr, OH_WINDOW_window_AvoidAreaType type);
+    void (*onWindowEvent)(OH_NativePointer thisPtr, const WINDOW_Callback_WindowEventType_Void* callback_);
+    void (*offWindowEvent)(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_WindowEventType_Void* callback_);
+    void (*onWindowSizeChange)(OH_NativePointer thisPtr, const WINDOW_Callback_Size_Void* callback_);
+    void (*offWindowSizeChange)(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_Size_Void* callback_);
+    void (*disableWindowDecor)(OH_NativePointer thisPtr);
+    void (*setShowOnLockScreen)(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen);
 } OH_WINDOW_WindowModifier;
 typedef struct OH_WINDOW_API {
     OH_Int32 version;

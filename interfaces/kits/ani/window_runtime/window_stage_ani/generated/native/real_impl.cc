@@ -969,6 +969,34 @@ namespace OHOS::Ace::NG::GeneratedModifier {
                          const OH_String* path)
     {
     }
+    OH_WINDOW_AvoidArea GetWindowAvoidAreaImpl(Ark_Window peer,
+                                               OH_WINDOW_window_AvoidAreaType type)
+    {
+        return {};
+    }
+    void OnWindowEventImpl(Ark_Window peer,
+                           const WINDOW_Callback_WindowEventType_Void* callback_)
+    {
+    }
+    void OffWindowEventImpl(Ark_Window peer,
+                            const Opt_WINDOW_Callback_WindowEventType_Void* callback_)
+    {
+    }
+    void OnWindowSizeChangeImpl(Ark_Window peer,
+                                const WINDOW_Callback_Size_Void* callback_)
+    {
+    }
+    void OffWindowSizeChangeImpl(Ark_Window peer,
+                                 const Opt_WINDOW_Callback_Size_Void* callback_)
+    {
+    }
+    void DisableWindowDecorImpl(Ark_Window peer)
+    {
+    }
+    void SetShowOnLockScreenImpl(Ark_Window peer,
+                                 OH_Boolean showOnLockScreen)
+    {
+    }
     } // WindowAccessor
     const GENERATED_ArkUIWindowAccessor* GetWindowAccessor()
     {
@@ -977,6 +1005,13 @@ namespace OHOS::Ace::NG::GeneratedModifier {
             WindowAccessor::CtorImpl,
             WindowAccessor::GetFinalizerImpl,
             WindowAccessor::LoadContentImpl,
+            WindowAccessor::GetWindowAvoidAreaImpl,
+            WindowAccessor::OnWindowEventImpl,
+            WindowAccessor::OffWindowEventImpl,
+            WindowAccessor::OnWindowSizeChangeImpl,
+            WindowAccessor::OffWindowSizeChangeImpl,
+            WindowAccessor::DisableWindowDecorImpl,
+            WindowAccessor::SetShowOnLockScreenImpl,
         };
         return &WindowAccessorImpl;
     }

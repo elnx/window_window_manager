@@ -17,8 +17,31 @@ import { CallbackKind } from "./CallbackKind"
 import { Deserializer } from "./Deserializer"
 import { int32, float32, int64 } from "@koalaui/common"
 import { ResourceHolder, KInt, KStringPtr, wrapSystemCallback, KPointer, RuntimeType } from "@koalaui/interop"
+import { window, window_WindowEventType } from "./../window"
 
+export function deserializeAndCallCallback_Size_Void(thisDeserializer: Deserializer): void {
+    const _resourceId : int32 = thisDeserializer.readInt32()
+    const _call  = (ResourceHolder.instance().get(_resourceId) as ((parameter: window.Size) => void))
+    let parameter : window.Size = thisDeserializer.readSize()
+    _call(parameter)
+}
+export function deserializeAndCallCallback_Void(thisDeserializer: Deserializer): void {
+    const _resourceId : int32 = thisDeserializer.readInt32()
+    const _call  = (ResourceHolder.instance().get(_resourceId) as (() => void))
+    _call()
+}
+export function deserializeAndCallCallback_WindowEventType_Void(thisDeserializer: Deserializer): void {
+    const _resourceId : int32 = thisDeserializer.readInt32()
+    const _call  = (ResourceHolder.instance().get(_resourceId) as ((parameter: window_WindowEventType) => void))
+    let parameter : window_WindowEventType = (thisDeserializer.readInt32() as window_WindowEventType)
+    _call(parameter)
+}
 export function deserializeAndCallCallback(thisDeserializer: Deserializer): void {
     const kind : int32 = thisDeserializer.readInt32()
+    switch (kind) {
+        case -646869686/*CallbackKind.Kind_Callback_Size_Void*/: return deserializeAndCallCallback_Size_Void(thisDeserializer);
+        case -1867723152/*CallbackKind.Kind_Callback_Void*/: return deserializeAndCallCallback_Void(thisDeserializer);
+        case -87838217/*CallbackKind.Kind_Callback_WindowEventType_Void*/: return deserializeAndCallCallback_WindowEventType_Void(thisDeserializer);
+    }
     console.log("Unknown callback kind")
 }
