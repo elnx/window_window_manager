@@ -2290,9 +2290,7 @@ public:
      */
     virtual WMError UnregisterDisplayIdChangeListener(
         const IDisplayIdChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-
-    virtual WMError RegisterCallingDisplayChangeListener() {}
-
+    
     /**
      * @brief Register system density change listener.
      *
@@ -2943,7 +2941,7 @@ public:
     }
 
     /**
-     * @brief get keyboard callingWindow info
+     * @brief Get keyboard callingWindow info
      * @param callingWindowInfo.
      * @return WM_OK means set success, others means set failed
      */
