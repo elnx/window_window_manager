@@ -130,6 +130,8 @@ WSError KeyboardSession::Hide()
                 sessionProperty->SetCallingSessionId(INVALID_WINDOW_ID);
             }
         }
+        sptr<SceneSession> callingSession = session->GetSceneSession(session->GetPersistentId());
+        callingSession->SetKeyboardSessionId(INVALID_SESSION_ID);
         return ret;
     }, "Hide");
     return WSError::WS_OK;
@@ -236,16 +238,20 @@ void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
             return;
         }
-        if (session->GetSceneSession(callingSessionId) == nullptr) {
+        sptr<SceneSession> callingSession = session->GetSceneSession(callingSessionId);
+        if (callingSession == nullptr) {
             uint32_t focusedSessionId = static_cast<uint32_t>(session->GetFocusedSessionId());
-            if (session->GetSceneSession(focusedSessionId) == nullptr) {
+            sptr<SceneSession> focusedSession = session->GetSceneSession(focusedSessionId);
+            if (focusedSession == nullptr) {
                 TLOGE(WmsLogTag::WMS_KEYBOARD, "Focused session is null, set id: %{public}d failed", focusedSessionId);
                 return;
             } else {
                 TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
+                callingSession = focusedSession;
                 callingSessionId = focusedSessionId;
             }
         }
+        callingSession->SetKeyboardSessionId(session->GetPersistentId());
         uint32_t curCallingSessionId = session->GetCallingSessionId();
         TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curCallingSessionId, callingSessionId);
         auto sessionProperty = session->GetSessionProperty();
@@ -419,6 +425,22 @@ void KeyboardSession::NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboard
     sessionStage_->NotifyKeyboardPanelInfoChange(keyboardPanelInfo);
 }
 
+void KeyboardSession::NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId)
+{
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, 
+            "Calling id: %{public}d, sessionStage_ is nullptr, notify calling display change failed",
+            callingWindowInfo.windowId_);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Notify calling display change start, calling id: %{public}d, newDisplayId: %{public}u",
+          callingWindowId, newDisplayId);
+    CallingWindowInfo callingWindowInfo;
+    callingWindowInfo.windowId_ = callingWindowId;
+    callingWindowInfo.displayId_ = newDisplayId;
+    sessionStage_->NotifyCallingDisplayChange(callingWindowInfo);
+}
+
 bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingSession, bool isCallingSessionFloating)
 {
     if (callingSession == nullptr) {
@@ -539,6 +561,7 @@ void KeyboardSession::RestoreCallingSession(const std::shared_ptr<RSTransaction>
         }
     }
     callingSession->SetOriPosYBeforeRaisedByKeyboard(0); // 0: default value
+    callingSession->SetKeyboardSessionId(INVALID_WINDOW_ID); // reset
 }
 
 // Use focused session id when calling session id is invalid.

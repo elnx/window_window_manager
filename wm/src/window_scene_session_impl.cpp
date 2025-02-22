@@ -4612,6 +4612,46 @@ void WindowSceneSessionImpl::NotifyKeyboardPanelInfoChange(const KeyboardPanelIn
     }
 }
 
+WMError WindowSceneSessionImpl::RegisterCallingDisplayChangeListener(
+    const sptr<ICallingDisplayChangeListener>& listener)
+{
+    std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, listener is null", GetPersistentId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    if (callingDisplayChangeListener_ == nullptr) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d register CallingDisplayChangeListener", GetPersistentId());
+        callingDisplayChangeListener_ = listener;
+    } else {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "CallingDisplayChangeListener already registered");
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
+    return WMError::WM_OK;
+}
+
+WMError WindowSessionImpl::UnregisterCallingDisplayChangeListener(
+    const sptr<ICallingDisplayChangeListener>& listener)
+{
+    std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
+    callingDisplayChangeListener_ = nullptr;
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, callingDisplayChangeListener is unRegistered", GetPersistentId());
+    
+    return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::NotifyCallingDisplayChange(const CallingWindowInfo& callingWindowInfo)
+{
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling display changed: %{public}d, new displayId: %{public}d",
+        callingWindowInfo.windowId_, callingWindowInfo.displayId_);
+    std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
+    if (callingDisplayChangeListener_ && callingDisplayChangeListener_.GetRefPtr()) {
+        callingDisplayChangeListener_->OnDisplayChanged(callingWindowInfo);
+    } else {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "CallingDisplayChangeListener is unRegistered");
+    }
+}
+
 WSError WindowSceneSessionImpl::UpdateDisplayId(DisplayId displayId)
 {
     bool displayIdChanged = property_->GetDisplayId() != displayId;

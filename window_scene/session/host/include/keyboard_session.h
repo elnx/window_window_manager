@@ -101,6 +101,7 @@ private:
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;
     NotifyKeyboarViewModeChangeFunc changeKeyboardViewModeFunc_;
+    void NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_KEYBOARD_SESSION_H

@@ -10289,6 +10289,17 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
     NotifySessionUpdate(sceneSession->GetSessionInfo(), ActionType::MOVE_DISPLAY, fromScreenId);
     sceneSession->NotifyDisplayMove(fromScreenId, screenId);
     sceneSession->UpdateDensity();
+
+    int32_t keyboardSessionId = sceneSession->GetKeyboardSessionId();
+    if (keyboardSessionId != INVALID_SESSION_ID) {
+        auto keyboardSession = GetSceneSession(keyboardSessionId);
+        if (keyboardSession != nullptr && keyboardSession->IsVisibleForeground()) {
+            keyboardSession->NotifyCallingDisplayChange(persistentId, screenId);
+        } else {
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, keyboardSessionId: %{public}d,"
+                "keyboardSession is null or keyboard is invisible", persistentId, keyboardSessionId);
+        }
+    }
     return WSError::WS_OK;
 }
 
@@ -11947,6 +11958,21 @@ WMError SceneSessionManager::GetCallingWindowRect(int32_t persistentId, Rect& re
     rect = {sessionRect.posX_, sessionRect.posY_, sessionRect.width_, sessionRect.height_};
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Get Rect persistentId: %{public}d, x: %{public}d, y: %{public}d, "
         "height: %{public}u, width: %{public}u", persistentId, rect.posX_, rect.posY_, rect.width_, rect.height_);
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::GetCallingWindowInfo(int32_t persistentId, CallingWindowInfo& callingWindowInfo)
+{
+    sptr<SceneSession> callingSession = GetSceneSession(persistentId);
+    if (callingSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is null");
+        return WMError::WS_ERROR_NULLPTR;
+    }
+    callingWindowInfo.windowId_ = persistentId;
+    callingWindowInfo.displayId_ = callingSession->GetSessionProperty()->GetDisplayId();
+    callingWindowInfo.callingPid_ = callingSession->GetCallingPid();
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetCallingWindowInfo: %{public}d, displayId: %{public}u, callingPid: %{public}d, "
+        "keyboardSessionId: %{public}d", persistentId, callingWindowInfo.displayId_, callingWindowInfo.callingPid_, callingSession->GetKeyboardSessionId());
     return WMError::WM_OK;
 }
 

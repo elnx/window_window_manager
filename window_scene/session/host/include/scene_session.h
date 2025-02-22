@@ -193,6 +193,10 @@ public:
     WSError OnLayoutFullScreenChange(bool isLayoutFullScreen) override;
     WSError RaiseToAppTop() override;
 
+    // bind keyboardSessionId to callingWindowSession
+    void SetKeyboardSessionId(int32_t keyboardSessionId);
+    int32_t GetKeyboardSessionId() { return INVALID_SESSION_ID; }
+
     /*
      * Window Recover
      */
@@ -1079,6 +1083,11 @@ private:
     uint32_t defaultMaskColor_ = 0xe5ffffff;
     uint32_t snapshotMaskColor_ = 0xffe5e5e5;
     std::shared_ptr<Rosen::RSAnimatableProperty<Rosen::RSColor>> maskColorValue_;
+
+    /*
+     * Keyboard
+     */
+     int32_t keyboardSessionId_ = INVALID_SESSION_ID;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
