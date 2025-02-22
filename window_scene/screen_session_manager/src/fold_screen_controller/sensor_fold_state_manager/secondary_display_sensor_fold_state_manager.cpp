@@ -61,16 +61,16 @@ void SecondaryDisplaySensorFoldStateManager::HandleAngleOrHallChange(const std::
     }
     bool isSecondaryReflexion = static_cast<bool>(angles[REFLEXION_VALUE]);
     if (isSecondaryReflexion) {
-        TLOGW(WmsLogTag::DMS, "SecondaryReflexion:%{public}d", isSecondaryReflexion);
+        TLOGW(WmsLogTag::DMS, "Secondary is reflexion");
+        isHasReflexioned = true;
         ReportSecondaryReflexion(static_cast<int32_t>(nextState), static_cast<int32_t>(nextState),
             isSecondaryReflexion);
-        auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
-        if (screenSession == nullptr) {
-            TLOGE(WmsLogTag::DMS, "screen session is null!");
-            return;
-        }
-        ScreenId screenId = screenSession->GetScreenId();
-        ScreenSessionManager::GetInstance().OnSecondaryReflexionChange(screenId, isSecondaryReflexion);
+        SendReflexionResult(isSecondaryReflexion);
+    }
+    if (isHasReflexioned && !isSecondaryReflexion) {
+        TLOGW(WmsLogTag::DMS, "Secondary recover from reflexion");
+        isHasReflexioned = false;
+        SendReflexionResult(isSecondaryReflexion);
     }
 }
 
@@ -227,5 +227,16 @@ void SecondaryDisplaySensorFoldStateManager::ReportSecondaryReflexion(int32_t cu
     if (ret != 0) {
         TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
     }
+}
+
+void SecondaryDisplaySensorFoldStateManager::SendReflexionResult(bool isSecondaryReflexion)
+{
+    auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screen session is null!");
+        return;
+    }
+    ScreenId screenId = screenSession->GetScreenId();
+    ScreenSessionManager::GetInstance().OnSecondaryReflexionChange(screenId, isSecondaryReflexion);
 }
 } // namespace OHOS::Rosen
