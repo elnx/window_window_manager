@@ -33,7 +33,7 @@ class TestCameraFloatWindowChangedListener : public ICameraFloatWindowChangedLis
 public:
     void OnCameraFloatWindowChange(uint32_t accessTokenId, bool isShowing) override
     {
-        WLOGI("TestCameraFloatWindowChangedListener [%{public}u, %{public}u]", accessTokenId, isShowing);
+        TLOGI(WmsLogTag::DEFAULT, "TestCameraFloatWindowChangedListener [%{public}u, %{public}u]", accessTokenId, isShowing);
     };
 };
 
@@ -41,7 +41,7 @@ class TestVisibilityChangedListener : public IVisibilityChangedListener {
 public:
     void OnWindowVisibilityChanged(const std::vector<sptr<WindowVisibilityInfo>>& windowVisibilityInfo) override
     {
-        WLOGI("TestVisibilityChangedListener");
+        TLOGI(WmsLogTag::DEFAULT, "TestVisibilityChangedListener");
     };
 };
 
@@ -49,7 +49,7 @@ class TestSystemBarChangedListener : public ISystemBarChangedListener {
 public:
     void OnSystemBarPropertyChange(DisplayId displayId, const SystemBarRegionTints& tints) override
     {
-        WLOGI("TestSystemBarChangedListener");
+        TLOGI(WmsLogTag::DEFAULT, "TestSystemBarChangedListener");
     };
 };
 
@@ -57,7 +57,7 @@ class TestWindowUpdateListener : public IWindowUpdateListener {
 public:
     void OnWindowUpdate(const std::vector<sptr<AccessibilityWindowInfo>>& infos, WindowUpdateType type) override
     {
-        WLOGI("TestWindowUpdateListener");
+        TLOGI(WmsLogTag::DEFAULT, "TestWindowUpdateListener");
     };
 };
 
@@ -65,7 +65,7 @@ class TestWindowModeChangedListener : public IWindowModeChangedListener {
 public:
     void OnWindowModeUpdate(WindowModeType mode) override
     {
-        WLOGI("TestWindowModeChangedListener");
+        TLOGI(WmsLogTag::DEFAULT, "TestWindowModeChangedListener");
     };
 };
 
@@ -73,7 +73,7 @@ class TestWaterMarkFlagChangeListener : public IWaterMarkFlagChangedListener {
 public:
     void OnWaterMarkFlagUpdate(bool showWaterMark) override
     {
-        WLOGI("TestWaterMarkFlagChangeListener");
+        TLOGI(WmsLogTag::DEFAULT, "TestWaterMarkFlagChangeListener");
     };
 };
 
@@ -81,7 +81,7 @@ class TestGestureNavigationEnabledChangedListener : public IGestureNavigationEna
 public:
     void OnGestureNavigationEnabledUpdate(bool enable) override
     {
-        WLOGI("TestGestureNavigationEnabledChangedListener");
+        TLOGI(WmsLogTag::DEFAULT, "TestGestureNavigationEnabledChangedListener");
     };
 };
 
@@ -1093,11 +1093,11 @@ HWTEST_F(WindowManagerTest, UnregisterDisplayInfoChangedListener, Function | Sma
 }
 
 /**
- * @tc.name: NotifyDisplayInfoChanged
- * @tc.desc: check NotifyDisplayInfoChanged
+ * @tc.name: NotifyDisplayInfoChange
+ * @tc.desc: check NotifyDisplayInfoChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, NotifyDisplayInfoChanged, Function | SmallTest | Level2)
+HWTEST_F(WindowManagerTest, NotifyDisplayInfoChange, Function | SmallTest | Level2)
 {
     sptr<IRemoteObject> targetToken = sptr<IRemoteObjectMocker>::MakeSptr();
     DisplayId displayId = 0;
@@ -1106,21 +1106,21 @@ HWTEST_F(WindowManagerTest, NotifyDisplayInfoChanged, Function | SmallTest | Lev
 
     auto& windowManager = WindowManager::GetInstance();
     windowManager.pImpl_->displayInfoChangedListeners_.clear();
-    windowManager.pImpl_->NotifyDisplayInfoChanged(targetToken, displayId, density, orientation);
+    windowManager.pImpl_->NotifyDisplayInfoChange(targetToken, displayId, density, orientation);
 
     sptr<IRemoteObject> targetToken2 = sptr<IRemoteObjectMocker>::MakeSptr();
     sptr<IDisplayInfoChangedListener> listener = sptr<TestDisplayInfoChangedListener>::MakeSptr();
 
     ASSERT_EQ(WMError::WM_OK, windowManager.RegisterDisplayInfoChangedListener(targetToken, listener));
     ASSERT_EQ(1, windowManager.pImpl_->displayInfoChangedListeners_.size());
-    windowManager.pImpl_->NotifyDisplayInfoChanged(targetToken, displayId, density, orientation);
+    windowManager.pImpl_->NotifyDisplayInfoChange(targetToken, displayId, density, orientation);
 
     ASSERT_EQ(WMError::WM_OK, windowManager.RegisterDisplayInfoChangedListener(targetToken2, listener));
     ASSERT_EQ(2, windowManager.pImpl_->displayInfoChangedListeners_.size());
-    windowManager.pImpl_->NotifyDisplayInfoChanged(targetToken, displayId, density, orientation);
-    windowManager.pImpl_->NotifyDisplayInfoChanged(targetToken2, displayId, density, orientation);
+    windowManager.pImpl_->NotifyDisplayInfoChange(targetToken, displayId, density, orientation);
+    windowManager.pImpl_->NotifyDisplayInfoChange(targetToken2, displayId, density, orientation);
     // no repeated notification is sent if parameters do not change
-    windowManager.pImpl_->NotifyDisplayInfoChanged(targetToken, displayId, density, orientation);
+    windowManager.pImpl_->NotifyDisplayInfoChange(targetToken, displayId, density, orientation);
 }
 
 /**
@@ -1330,41 +1330,14 @@ HWTEST_F(WindowManagerTest, NotifyDisplayInfoChange02, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: NotifyWMSDisconnected01
- * @tc.desc: check NotifyWMSDisconnected
+ * @tc.name: ShiftAppWindowFocus
+ * @tc.desc: check ShiftAppWindowFocus
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, NotifyWMSDisconnected01, Function | SmallTest | Level2)
+HWTEST_F(WindowManagerTest, ShiftAppWindowFocus, Function | SmallTest | Level2)
 {
     WMError ret = WindowManager::GetInstance().ShiftAppWindowFocus(0, 1);
     ASSERT_NE(WMError::WM_OK, ret);
-    WindowManager::GetInstance().pImpl_->NotifyWMSDisconnected(1, 2);
-}
-
-/**
- * @tc.name: NotifyFocused01
- * @tc.desc: check NotifyFocused
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, NotifyFocused01, Function | SmallTest | Level2)
-{
-    sptr<FocusChangeInfo> focusChangeInfo = sptr<FocusChangeInfo>::MakeSptr();
-    ASSERT_NE(focusChangeInfo, nullptr);
-
-    WindowManager::GetInstance().pImpl_->NotifyFocused(focusChangeInfo);
-}
-
-/**
- * @tc.name: NotifyUnfocused01
- * @tc.desc: check NotifyUnfocused
- * @tc.type: FUNC
- */
-HWTEST_F(WindowManagerTest, NotifyUnfocused01, Function | SmallTest | Level2)
-{
-    sptr<FocusChangeInfo> focusChangeInfo = sptr<FocusChangeInfo>::MakeSptr();
-    ASSERT_NE(focusChangeInfo, nullptr);
-
-    WindowManager::GetInstance().pImpl_->NotifyUnfocused(focusChangeInfo);
 }
 
 /**

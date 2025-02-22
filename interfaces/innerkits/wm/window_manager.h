@@ -17,18 +17,19 @@
 #define OHOS_ROSEN_WINDOW_MANAGER_H
 
 #include <memory>
-#include <mutex>
-#include <refbase.h>
 #include <vector>
+
+#include <refbase.h>
 #include <iremote_object.h>
-#include "wm_single_instance.h"
-#include "wm_common.h"
+
 #include "dm_common.h"
 #include "focus_change_info.h"
-#include "window_visibility_info.h"
-#include "window_drawing_content_info.h"
 #include "window.h"
+#include "window_drawing_content_info.h"
 #include "window_pid_visibility_info.h"
+#include "window_visibility_info.h"
+#include "wm_single_instance.h"
+#include "wm_common.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -517,8 +518,6 @@ public:
 class WindowManager {
 WM_DECLARE_SINGLE_INSTANCE_BASE(WindowManager);
 friend class WindowManagerAgent;
-friend class WMSDeathRecipient;
-friend class SSMDeathRecipient;
 public:
     /**
      * @brief Register WMS connection status changed listener.
@@ -1032,14 +1031,6 @@ public:
 private:
     WindowManager();
     ~WindowManager();
-    std::recursive_mutex mutex_;
-    class Impl;
-    std::unique_ptr<Impl> pImpl_;
-    bool destroyed_ = false;
-
-    void OnWMSConnectionChanged(int32_t userId, int32_t screenId, bool isConnected) const;
-    void UpdateFocusStatus(uint32_t windowId, const sptr<IRemoteObject>& abilityToken, WindowType windowType,
-        DisplayId displayId, bool focused) const;
     void UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const;
     void UpdateWindowModeTypeInfo(WindowModeType type) const;
     void UpdateSystemBarRegionTints(DisplayId displayId, const SystemBarRegionTints& tints) const;
@@ -1055,6 +1046,9 @@ private:
     void UpdateVisibleWindowNum(const std::vector<VisibleWindowNumInfo>& visibleWindowNumInfo);
     WMError NotifyWindowStyleChange(WindowStyleType type);
     void NotifyWindowPidVisibilityChanged(const sptr<WindowPidVisibilityInfo>& info) const;
+
+    class Impl;
+    std::unique_ptr<Impl> pImpl_;
 };
 } // namespace Rosen
 } // namespace OHOS
