@@ -5463,7 +5463,9 @@ WSError SceneSessionManager::RequestSessionUnfocus(int32_t persistentId, FocusCh
     if (CheckLastFocusedAppSessionFocus(focusedSession, nextSession)) {
         return WSError::WS_OK;
     }
-
+    if (nextSession && !nextSession->IsSessionForeground()) {
+        focusGroup->SetNeedBlockNotifyFocusStatusUntilForeground(true);
+    }
     return ShiftFocus(nextSession, reason);
 }
 
