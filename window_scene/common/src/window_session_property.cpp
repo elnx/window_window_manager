@@ -75,8 +75,6 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateRaiseenabled),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS),
         &WindowSessionProperty::WriteActionUpdateHideNonSystemFloatingWindows),
-    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SKIP_EVENT_ON_CAST_PLUS),
-        &WindowSessionProperty::WriteActionUpdateSkipEventOnCastPlus),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO),
         &WindowSessionProperty::WriteActionUpdateTextfieldAvoidInfo),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK),
@@ -144,8 +142,6 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateRaiseenabled),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS),
         &WindowSessionProperty::ReadActionUpdateHideNonSystemFloatingWindows),
-    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SKIP_EVENT_ON_CAST_PLUS),
-        &WindowSessionProperty::ReadActionUpdateSkipEventOnCastPlus),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO),
         &WindowSessionProperty::ReadActionUpdateTextfieldAvoidInfo),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK),
@@ -1188,8 +1184,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteUint32(flags_) && parcel.WriteBool(raiseEnabled_) &&
         parcel.WriteBool(topmost_) && parcel.WriteBool(mainWindowTopmost_) &&
         parcel.WriteBool(isDecorEnable_) && parcel.WriteBool(dragEnabled_) &&
-        parcel.WriteBool(hideNonSystemFloatingWindows_) && parcel.WriteBool(isSkipEventOnCastPlus_) &&
-        parcel.WriteBool(forceHide_) &&
+        parcel.WriteBool(hideNonSystemFloatingWindows_) && parcel.WriteBool(forceHide_) &&
         MarshallingWindowLimits(parcel) && parcel.WriteFloat(brightness_) &&
         MarshallingSystemBarMap(parcel) && parcel.WriteUint32(animationFlag_) &&
         MarshallingPiPTemplateInfo(parcel) &&
@@ -1258,7 +1253,6 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetDecorEnable(parcel.ReadBool());
     property->SetDragEnabled(parcel.ReadBool());
     property->SetHideNonSystemFloatingWindows(parcel.ReadBool());
-    property->SetSkipEventOnCastPlus_(parcel.ReadBool());
     property->SetForceHide(parcel.ReadBool());
     UnmarshallingWindowLimits(parcel, property);
     property->SetBrightness(parcel.ReadFloat());
@@ -1505,11 +1499,6 @@ bool WindowSessionProperty::WriteActionUpdateHideNonSystemFloatingWindows(Parcel
         parcel.WriteBool(isFloatingWindowAppType_) && parcel.WriteBool(forceHide_);
 }
 
-bool WindowSessionProperty::WriteActionUpdateSkipEventOnCastPlus(Parcel& parcel)
-{
-    return parcel.WriteBool(isSkipEventOnCastPlus_);
-}
-
 bool WindowSessionProperty::WriteActionUpdateTextfieldAvoidInfo(Parcel& parcel)
 {
     return parcel.WriteDouble(textFieldPositionY_) && parcel.WriteDouble(textFieldHeight_);
@@ -1656,13 +1645,6 @@ void WindowSessionProperty::ReadActionUpdateDragenabled(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateRaiseenabled(Parcel& parcel)
 {
     SetRaiseEnabled(parcel.ReadBool());
-}
-
-void WindowSessionProperty::ReadActionUpdateHideNonSystemFloatingWindows(Parcel& parcel)
-{
-    SetHideNonSystemFloatingWindows(parcel.ReadBool());
-    SetFloatingWindowAppType(parcel.ReadBool());
-    SetForceHide(parcel.ReadBool());
 }
 
 void WindowSessionProperty::ReadActionUpdateHideNonSystemFloatingWindows(Parcel& parcel)

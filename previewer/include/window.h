@@ -411,8 +411,7 @@ public:
      * @param modalityType ModalityType.
      * @return WMError
      */
-    virtual WMError 
-    (bool isModal, ModalityType modalityType = ModalityType::WINDOW_MODALITY)
+    virtual WMError SetSubWindowModal(bool isModal, ModalityType modalityType = ModalityType::WINDOW_MODALITY)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }

@@ -297,7 +297,6 @@ private:
     bool WriteActionUpdateDragenabled(Parcel& parcel);
     bool WriteActionUpdateRaiseenabled(Parcel& parcel);
     bool WriteActionUpdateHideNonSystemFloatingWindows(Parcel& parcel);
-    bool WriteActionUpdateSkipEventOnCastPlus(Parcel& parcel);
     bool WriteActionUpdateTextfieldAvoidInfo(Parcel& parcel);
     bool WriteActionUpdateWindowMask(Parcel& parcel);
     bool WriteActionUpdateTopmost(Parcel& parcel);
@@ -326,7 +325,6 @@ private:
     void ReadActionUpdateDragenabled(Parcel& parcel);
     void ReadActionUpdateRaiseenabled(Parcel& parcel);
     void ReadActionUpdateHideNonSystemFloatingWindows(Parcel& parcel);
-    void ReadActionUpdateSkipEventOnCastPlus(Parcel& parcel);
     void ReadActionUpdateTextfieldAvoidInfo(Parcel& parcel);
     void ReadActionUpdateWindowMask(Parcel& parcel);
     void ReadActionUpdateTopmost(Parcel& parcel);
