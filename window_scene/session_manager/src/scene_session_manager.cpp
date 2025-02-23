@@ -1570,7 +1570,7 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onSetSkipSelfWhenShowOnVirtualScreen_ = [this](uint64_t surfaceNodeId, bool isSkip) {
         this->SetSkipSelfWhenShowOnVirtualScreen(surfaceNodeId, isSkip);
     };
-    specificCb->onSetSkipEventOnCastPlus_ = [this](uint64_t surfaceNodeId, bool isSkip) {
+    specificCb->onSetSkipEventOnCastPlus_ = [this](int32_t windowId, bool isSkip) {
         this->SetSkipEventOnCastPlusInner(windowId, isSkip);
     };
     specificCb->onPiPStateChange_ = [this](const std::string& bundleName, bool isForeground) {
