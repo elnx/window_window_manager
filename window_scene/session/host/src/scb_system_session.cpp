@@ -222,7 +222,7 @@ void SCBSystemSession::SetSkipEventOnCastPlus(bool isSkip)
         }
         if (session->specificCallback_ != nullptr
             && session->specificCallback_->onSetSkipEventOnCastPlus_ != nullptr) {
-            session->specificCallback_->onSetSkipEventOnCastPlus_(GetPersistentId(), isSkip);
+            session->specificCallback_->onSetSkipEventOnCastPlus_(session->GetPersistentId(), isSkip);
         }
         return WSError::WS_OK;
     }, "SetSkipEventOnCastPlus");
