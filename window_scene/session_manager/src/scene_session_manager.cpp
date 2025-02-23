@@ -1612,7 +1612,7 @@ WMError SceneSessionManager::SetSkipEventOnCastPlus(int32_t windowId, bool isSki
     auto sceneSession = GetSceneSession(windowId);
     if (sceneSession == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Scenesession is nullptr, Wid:%{public}d", windowId);
-        return WSError::WS_ERROR_NULLPTR;
+        return WMError::WM_ERROR_NULLPTR;
     }
     sceneSession->GetSessionProperty()->SetSkipEventOnCastPlus(isSkip);
     FlushWindowInfoToMMI(true);
@@ -1624,7 +1624,7 @@ void SceneSessionManager::SetSkipEventOnCastPlusInner(int32_t windowId, bool isS
     auto sceneSession = GetSceneSession(windowId);
     if (sceneSession == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Scenesession is nullptr, Wid:%{public}d", windowId);
-        return WSError::WS_ERROR_NULLPTR;
+        return;
     }
     sceneSession->GetSessionProperty()->SetSkipEventOnCastPlus(isSkip);
     FlushWindowInfoToMMI(true);
