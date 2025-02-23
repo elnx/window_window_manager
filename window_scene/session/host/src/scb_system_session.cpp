@@ -210,6 +210,24 @@ void SCBSystemSession::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
     }, "SetSkipSelf");
 }
 
+void SCBSystemSession::SetSkipEventOnCastPlus(bool isSkip)
+{
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Set skip event on cast plus, wid: %{public}d, isSkip: %{public}d",
+            GetPersistentId(), isSkip);
+    PostTask([weakThis = wptr(this), isSkip]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        if (session->specificCallback_ != nullptr
+            && session->specificCallback_->onSetSkipEventOnCastPlus_ != nullptr) {
+            session->specificCallback_->onSetSkipEventOnCastPlus_(GetPersistentId(), isSkip);
+        }
+        return WSError::WS_OK;
+    }, "SetSkipEventOnCastPlus");
+}
+
 bool SCBSystemSession::IsVisibleForeground() const
 {
     return isVisible_;
