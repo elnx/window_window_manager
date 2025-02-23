@@ -1616,6 +1616,7 @@ WMError SceneSessionManager::SetSkipEventOnCastPlus(int32_t windowId, bool isSki
     }
     sceneSession->GetSessionProperty()->SetSkipEventOnCastPlus(isSkip);
     FlushWindowInfoToMMI(true);
+    return WMError::WM_OK;
 }
 
 void SceneSessionManager::SetSkipEventOnCastPlusInner(int32_t windowId, bool isSkip)
