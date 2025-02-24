@@ -289,9 +289,9 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             NotifyForegroundInteractiveStatus(interactive);
             break;
         }
-        case WindowMessage::TRANS_ID_NOTIFY_MMI_SA_SETUP_ADD_INPUT_WINDOW: {
+        case WindowMessage::TRANS_ID_NOTIFY_MMI_SERVICE_ONLINE: {
             uint32_t winId = data.ReadUint32();
-            NotifyMMISASetUpAddInputWindow(winId);
+            NotifyMMIServiceOnline(winId);
             break;
         }
         default:

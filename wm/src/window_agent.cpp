@@ -265,14 +265,14 @@ void WindowAgent::NotifyForegroundInteractiveStatus(bool interactive)
     window_->NotifyForegroundInteractiveStatus(interactive);
 }
 
-void WindowAgent::NotifyMMISASetUpAddInputWindow(uint32_t winId)
+void WindowAgent::NotifyMMIServiceOnline(uint32_t winId)
 {
     if (window_ == nullptr) {
-        WLOGFE("window_ is nullptr");
+        WLOGFE("window_ is nullptr, Id:%{public}u", winId);
         return;
     }
     TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
-    window_->NotifyMMISASetUpAddInputWindow(uint32_t winId);
+    window_->NotifyMMIServiceOnline(winId);
 }
 
 } // namespace Rosen
