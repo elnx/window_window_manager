@@ -290,7 +290,7 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             break;
         }
         case WindowMessage::TRANS_ID_NOTIFY_MMI_SA_SETUP_ADD_INPUT_WINDOW: {
-            uint32_t winId = 0;
+            uint32_t winId = data.ReadUint32();
             NotifyMMISASetUpAddInputWindow(winId);
             break;
         }

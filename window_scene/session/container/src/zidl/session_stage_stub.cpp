@@ -130,8 +130,6 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleUpdateWindowMode(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_FOREGROUND_INTERACTIVE_STATUS):
             return HandleNotifyForegroundInteractiveStatus(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_MMI_SA_SETUP_ADD_INPUT_WINDOW):
-            return HandleNotifyMMISASetUpAddInputWindow(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_MAXIMIZE_MODE_CHANGE):
             return HandleUpdateMaximizeMode(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_CLOSE_EXIST_PIP_WINDOW):
@@ -466,14 +464,6 @@ int SessionStageStub::HandleNotifyForegroundInteractiveStatus(MessageParcel& dat
     WLOGFD("NotifyForegroundInteractiveStatus!");
     bool interactive = data.ReadBool();
     NotifyForegroundInteractiveStatus(interactive);
-    return ERR_NONE;
-}
-
-int SessionStageStub::HandleNotifyMMISASetUpAddInputWindow(MessageParcel& data, MessageParcel& reply)
-{
-    WLOGFD("NotifyMMISASetUpAddInputWindow!");
-    uint32_t winId = data.ReadUint32();
-    NotifyMMISASetUpAddInputWindow(winId);
     return ERR_NONE;
 }
 
