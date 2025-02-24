@@ -1529,7 +1529,7 @@ HWTEST_F(SceneSessionTest, SetMainWindowTopmost, Function | SmallTest | Level2)
  */
 HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient01, Function | SmallTest | Level2)
 {
-    SessionInfo info; 
+    SessionInfo info;
     info.abilityName_ = "UpdateSessionRectPosYFromClient";
     info.bundleName_ = "UpdateSessionRectPosYFromClient";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
