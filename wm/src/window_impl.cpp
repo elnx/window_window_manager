@@ -1560,6 +1560,7 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener)
     }
 
     WLOGI("Window %{public}u Destroy", property_->GetWindowId());
+    WindowInspector::GetInstance().UnregisterGetWMSWindowListCallback(GetWindowId());
     WMError ret = WMError::WM_OK;
     if (needNotifyServer) {
         NotifyBeforeDestroy(GetWindowName());
