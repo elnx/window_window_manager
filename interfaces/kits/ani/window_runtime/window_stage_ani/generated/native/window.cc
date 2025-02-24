@@ -32,6 +32,7 @@ typedef enum CallbackKind {
     Kind_Callback_Size_Void = -646869686,
     Kind_Callback_Void = -1867723152,
     Kind_Callback_WindowEventType_Void = -87838217,
+    Kind_Callback_WindowStatusType_Void = -1741561873,
 } CallbackKind;
 
 OH_NativePointer getManagedCallbackCaller(CallbackKind kind);
@@ -130,6 +131,58 @@ inline OH_WINDOW_RuntimeType runtimeType(const Opt_Number& value)
     return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
 }
 template <>
+inline OH_WINDOW_RuntimeType runtimeType(const OH_Boolean& value)
+{
+    return INTEROP_RUNTIME_BOOLEAN;
+}
+template <>
+inline void WriteToString(std::string* result, const Opt_Boolean* value) {
+    result->append("{.tag=");
+    result->append(tagNameExact((OH_Tag)(value->tag)));
+    result->append(", .value=");
+    if (value->tag != INTEROP_TAG_UNDEFINED) {
+        WriteToString(result, value->value);
+    } else {
+        OH_Undefined undefined = { 0 };
+        WriteToString(result, undefined);
+    }
+    result->append("}");
+}
+template <>
+inline OH_WINDOW_RuntimeType runtimeType(const Opt_Boolean& value)
+{
+    return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
+}
+template <>
+inline OH_WINDOW_RuntimeType runtimeType(const OH_WINDOW_window_WindowType& value)
+{
+    return INTEROP_RUNTIME_NUMBER;
+}
+template <>
+inline void WriteToString(std::string* result, const OH_WINDOW_window_WindowType value) {
+    result->append("OH_WINDOW_window_WindowType(");
+    WriteToString(result, (OH_Int32) value);
+    result->append(")");
+}
+template <>
+inline void WriteToString(std::string* result, const Opt_window_WindowType* value) {
+    result->append("{.tag=");
+    result->append(tagNameExact((OH_Tag)(value->tag)));
+    result->append(", .value=");
+    if (value->tag != INTEROP_TAG_UNDEFINED) {
+        WriteToString(result, value->value);
+    } else {
+        OH_Undefined undefined = { 0 };
+        WriteToString(result, undefined);
+    }
+    result->append("}");
+}
+template <>
+inline OH_WINDOW_RuntimeType runtimeType(const Opt_window_WindowType& value)
+{
+    return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
+}
+template <>
 inline OH_WINDOW_RuntimeType runtimeType(const OH_WINDOW_Rect& value)
 {
     return INTEROP_RUNTIME_OBJECT;
@@ -173,17 +226,25 @@ inline OH_WINDOW_RuntimeType runtimeType(const Opt_Rect& value)
     return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
 }
 template <>
-inline OH_WINDOW_RuntimeType runtimeType(const OH_Boolean& value)
+inline OH_WINDOW_RuntimeType runtimeType(const WINDOW_Callback_WindowStatusType_Void& value)
 {
-    return INTEROP_RUNTIME_BOOLEAN;
+    return INTEROP_RUNTIME_OBJECT;
 }
 template <>
-inline void WriteToString(std::string* result, const Opt_Boolean* value) {
+inline void WriteToString(std::string* result, const WINDOW_Callback_WindowStatusType_Void* value) {
+    result->append("{");
+    result->append(".resource=");
+    WriteToString(result, &value->resource);
+    result->append(", .call=0");
+    result->append("}");
+}
+template <>
+inline void WriteToString(std::string* result, const Opt_WINDOW_Callback_WindowStatusType_Void* value) {
     result->append("{.tag=");
     result->append(tagNameExact((OH_Tag)(value->tag)));
     result->append(", .value=");
     if (value->tag != INTEROP_TAG_UNDEFINED) {
-        WriteToString(result, value->value);
+        WriteToString(result, &value->value);
     } else {
         OH_Undefined undefined = { 0 };
         WriteToString(result, undefined);
@@ -191,7 +252,94 @@ inline void WriteToString(std::string* result, const Opt_Boolean* value) {
     result->append("}");
 }
 template <>
-inline OH_WINDOW_RuntimeType runtimeType(const Opt_Boolean& value)
+inline OH_WINDOW_RuntimeType runtimeType(const Opt_WINDOW_Callback_WindowStatusType_Void& value)
+{
+    return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
+}
+template <>
+inline OH_WINDOW_RuntimeType runtimeType(const OH_WINDOW_WindowProperties& value)
+{
+    return INTEROP_RUNTIME_OBJECT;
+}
+template <>
+inline void WriteToString(std::string* result, const OH_WINDOW_WindowProperties* value) {
+    result->append("{");
+    // OH_WINDOW_Rect windowRect
+    result->append(".windowRect=");
+    WriteToString(result, &value->windowRect);
+    // OH_WINDOW_Rect drawableRect
+    result->append(", ");
+    result->append(".drawableRect=");
+    WriteToString(result, &value->drawableRect);
+    // OH_WINDOW_window_WindowType type
+    result->append(", ");
+    result->append(".type=");
+    WriteToString(result, value->type);
+    // OH_Boolean isFullScreen
+    result->append(", ");
+    result->append(".isFullScreen=");
+    WriteToString(result, value->isFullScreen);
+    // OH_Boolean isLayoutFullScreen
+    result->append(", ");
+    result->append(".isLayoutFullScreen=");
+    WriteToString(result, value->isLayoutFullScreen);
+    // OH_Boolean focusable
+    result->append(", ");
+    result->append(".focusable=");
+    WriteToString(result, value->focusable);
+    // OH_Boolean touchable
+    result->append(", ");
+    result->append(".touchable=");
+    WriteToString(result, value->touchable);
+    // OH_Number brightness
+    result->append(", ");
+    result->append(".brightness=");
+    WriteToString(result, &value->brightness);
+    // OH_Number dimBehindValue
+    result->append(", ");
+    result->append(".dimBehindValue=");
+    WriteToString(result, &value->dimBehindValue);
+    // OH_Boolean isKeepScreenOn
+    result->append(", ");
+    result->append(".isKeepScreenOn=");
+    WriteToString(result, value->isKeepScreenOn);
+    // OH_Boolean isPrivacyMode
+    result->append(", ");
+    result->append(".isPrivacyMode=");
+    WriteToString(result, value->isPrivacyMode);
+    // OH_Boolean isRoundCorner
+    result->append(", ");
+    result->append(".isRoundCorner=");
+    WriteToString(result, value->isRoundCorner);
+    // OH_Boolean isTransparent
+    result->append(", ");
+    result->append(".isTransparent=");
+    WriteToString(result, value->isTransparent);
+    // OH_Number id
+    result->append(", ");
+    result->append(".id=");
+    WriteToString(result, &value->id);
+    // OH_Number displayId
+    result->append(", ");
+    result->append(".displayId=");
+    WriteToString(result, &value->displayId);
+    result->append("}");
+}
+template <>
+inline void WriteToString(std::string* result, const Opt_WindowProperties* value) {
+    result->append("{.tag=");
+    result->append(tagNameExact((OH_Tag)(value->tag)));
+    result->append(", .value=");
+    if (value->tag != INTEROP_TAG_UNDEFINED) {
+        WriteToString(result, &value->value);
+    } else {
+        OH_Undefined undefined = { 0 };
+        WriteToString(result, undefined);
+    }
+    result->append("}");
+}
+template <>
+inline OH_WINDOW_RuntimeType runtimeType(const Opt_WindowProperties& value)
 {
     return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
 }
@@ -415,6 +563,35 @@ inline OH_WINDOW_RuntimeType runtimeType(const Opt_Window& value)
     return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
 }
 template <>
+inline OH_WINDOW_RuntimeType runtimeType(const OH_WINDOW_window_WindowStatusType& value)
+{
+    return INTEROP_RUNTIME_NUMBER;
+}
+template <>
+inline void WriteToString(std::string* result, const OH_WINDOW_window_WindowStatusType value) {
+    result->append("OH_WINDOW_window_WindowStatusType(");
+    WriteToString(result, (OH_Int32) value);
+    result->append(")");
+}
+template <>
+inline void WriteToString(std::string* result, const Opt_window_WindowStatusType* value) {
+    result->append("{.tag=");
+    result->append(tagNameExact((OH_Tag)(value->tag)));
+    result->append(", .value=");
+    if (value->tag != INTEROP_TAG_UNDEFINED) {
+        WriteToString(result, value->value);
+    } else {
+        OH_Undefined undefined = { 0 };
+        WriteToString(result, undefined);
+    }
+    result->append("}");
+}
+template <>
+inline OH_WINDOW_RuntimeType runtimeType(const Opt_window_WindowStatusType& value)
+{
+    return (value.tag != INTEROP_TAG_UNDEFINED) ? (INTEROP_RUNTIME_OBJECT) : (INTEROP_RUNTIME_UNDEFINED);
+}
+template <>
 inline OH_WINDOW_RuntimeType runtimeType(const OH_WINDOW_Size& value)
 {
     return INTEROP_RUNTIME_OBJECT;
@@ -522,6 +699,46 @@ class Serializer : public SerializerBase {
         const auto value_height = value.height;
         valueSerializer.writeNumber(value_height);
     }
+    void writeWindowProperties(OH_WINDOW_WindowProperties value)
+    {
+        Serializer& valueSerializer = *this;
+        const auto value_windowRect = value.windowRect;
+        valueSerializer.writeRect(value_windowRect);
+        const auto value_drawableRect = value.drawableRect;
+        valueSerializer.writeRect(value_drawableRect);
+        const auto value_type = value.type;
+        valueSerializer.writeInt32(static_cast<OH_WINDOW_window_WindowType>(value_type));
+        const auto value_isFullScreen = value.isFullScreen;
+        valueSerializer.writeBoolean(value_isFullScreen);
+        const auto value_isLayoutFullScreen = value.isLayoutFullScreen;
+        valueSerializer.writeBoolean(value_isLayoutFullScreen);
+        const auto value_focusable = value.focusable;
+        valueSerializer.writeBoolean(value_focusable);
+        const auto value_touchable = value.touchable;
+        valueSerializer.writeBoolean(value_touchable);
+        const auto value_brightness = value.brightness;
+        valueSerializer.writeNumber(value_brightness);
+        const auto value_dimBehindValue = value.dimBehindValue;
+        valueSerializer.writeNumber(value_dimBehindValue);
+        const auto value_isKeepScreenOn = value.isKeepScreenOn;
+        valueSerializer.writeBoolean(value_isKeepScreenOn);
+        const auto value_isPrivacyMode = value.isPrivacyMode;
+        valueSerializer.writeBoolean(value_isPrivacyMode);
+        const auto value_isRoundCorner = value.isRoundCorner;
+        valueSerializer.writeBoolean(value_isRoundCorner);
+        const auto value_isTransparent = value.isTransparent;
+        valueSerializer.writeBoolean(value_isTransparent);
+        const auto value_id = value.id;
+        valueSerializer.writeNumber(value_id);
+        const auto value_displayId = value.displayId;
+        OH_Int32 value_displayId_type = INTEROP_RUNTIME_UNDEFINED;
+        value_displayId_type = runtimeType(value_displayId);
+        valueSerializer.writeInt8(value_displayId_type);
+        if ((INTEROP_RUNTIME_UNDEFINED) != (value_displayId_type)) {
+            const auto value_displayId_value = value_displayId.value;
+            valueSerializer.writeNumber(value_displayId_value);
+        }
+    }
     void writeAvoidArea(OH_WINDOW_AvoidArea value)
     {
         Serializer& valueSerializer = *this;
@@ -565,6 +782,34 @@ class Deserializer : public DeserializerBase {
         value.height = static_cast<OH_Number>(valueDeserializer.readNumber());
         return value;
     }
+    OH_WINDOW_WindowProperties readWindowProperties()
+    {
+        OH_WINDOW_WindowProperties value = {};
+        Deserializer& valueDeserializer = *this;
+        value.windowRect = valueDeserializer.readRect();
+        value.drawableRect = valueDeserializer.readRect();
+        value.type = static_cast<OH_WINDOW_window_WindowType>(valueDeserializer.readInt32());
+        value.isFullScreen = valueDeserializer.readBoolean();
+        value.isLayoutFullScreen = valueDeserializer.readBoolean();
+        value.focusable = valueDeserializer.readBoolean();
+        value.touchable = valueDeserializer.readBoolean();
+        value.brightness = static_cast<OH_Number>(valueDeserializer.readNumber());
+        value.dimBehindValue = static_cast<OH_Number>(valueDeserializer.readNumber());
+        value.isKeepScreenOn = valueDeserializer.readBoolean();
+        value.isPrivacyMode = valueDeserializer.readBoolean();
+        value.isRoundCorner = valueDeserializer.readBoolean();
+        value.isTransparent = valueDeserializer.readBoolean();
+        value.id = static_cast<OH_Number>(valueDeserializer.readNumber());
+        const auto displayId_buf_runtimeType = static_cast<OH_WINDOW_RuntimeType>(valueDeserializer.readInt8());
+        Opt_Number displayId_buf = {};
+        displayId_buf.tag = displayId_buf_runtimeType == INTEROP_RUNTIME_UNDEFINED ? INTEROP_TAG_UNDEFINED : INTEROP_TAG_OBJECT;
+        if ((INTEROP_RUNTIME_UNDEFINED) != (displayId_buf_runtimeType))
+        {
+            displayId_buf.value = static_cast<OH_Number>(valueDeserializer.readNumber());
+        }
+        value.displayId = displayId_buf;
+        return value;
+    }
     OH_WINDOW_AvoidArea readAvoidArea()
     {
         OH_WINDOW_AvoidArea value = {};
@@ -601,6 +846,14 @@ void Window_onWindowSizeChangeImpl(OH_NativePointer thisPtr, const WINDOW_Callba
 void Window_offWindowSizeChangeImpl(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_Size_Void* callback_);
 void Window_disableWindowDecorImpl(OH_NativePointer thisPtr);
 void Window_setShowOnLockScreenImpl(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen);
+OH_Number Window_getWindowDecorHeightImpl(OH_NativePointer thisPtr);
+void Window_setWindowBackgroundColorImpl(OH_NativePointer thisPtr, const OH_String* color);
+void Window_setImmersiveModeEnabledStateImpl(OH_NativePointer thisPtr, OH_Boolean enabled);
+OH_WINDOW_WindowProperties Window_getWindowPropertiesImpl(OH_NativePointer thisPtr);
+void Window_setWindowDecorVisibleImpl(OH_NativePointer thisPtr, OH_Boolean isVisible);
+void Window_setWindowDecorHeightImpl(OH_NativePointer thisPtr, const OH_Number* height);
+void Window_onWindowStatusChangeImpl(OH_NativePointer thisPtr, const WINDOW_Callback_WindowStatusType_Void* callback_);
+void Window_offWindowStatusChangeImpl(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_WindowStatusType_Void* callback_);
 const OH_WINDOW_WindowModifier* OH_WINDOW_WindowModifierImpl() {
     const static OH_WINDOW_WindowModifier instance = {
         &Window_constructImpl,
@@ -613,6 +866,14 @@ const OH_WINDOW_WindowModifier* OH_WINDOW_WindowModifierImpl() {
         &Window_offWindowSizeChangeImpl,
         &Window_disableWindowDecorImpl,
         &Window_setShowOnLockScreenImpl,
+        &Window_getWindowDecorHeightImpl,
+        &Window_setWindowBackgroundColorImpl,
+        &Window_setImmersiveModeEnabledStateImpl,
+        &Window_getWindowPropertiesImpl,
+        &Window_setWindowDecorVisibleImpl,
+        &Window_setWindowDecorHeightImpl,
+        &Window_onWindowStatusChangeImpl,
+        &Window_offWindowStatusChangeImpl,
     };
     return &instance;
 }
@@ -690,6 +951,50 @@ void impl_Window_setShowOnLockScreen(OH_NativePointer thisPtr, OH_Boolean showOn
         GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->setShowOnLockScreen(thisPtr, showOnLockScreen);
 }
 KOALA_INTEROP_V2(Window_setShowOnLockScreen, OH_NativePointer, OH_Boolean)
+OH_Int32 impl_Window_getWindowDecorHeight(OH_NativePointer thisPtr) {
+        return GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->getWindowDecorHeight(thisPtr).i32;
+}
+KOALA_INTEROP_1(Window_getWindowDecorHeight, OH_Int32, OH_NativePointer)
+void impl_Window_setWindowBackgroundColor(OH_NativePointer thisPtr, const KStringPtr& color) {
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->setWindowBackgroundColor(thisPtr, (const OH_String*) (&color));
+}
+KOALA_INTEROP_V2(Window_setWindowBackgroundColor, OH_NativePointer, KStringPtr)
+void impl_Window_setImmersiveModeEnabledState(OH_NativePointer thisPtr, OH_Boolean enabled) {
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->setImmersiveModeEnabledState(thisPtr, enabled);
+}
+KOALA_INTEROP_V2(Window_setImmersiveModeEnabledState, OH_NativePointer, OH_Boolean)
+KInteropReturnBuffer impl_Window_getWindowProperties(OH_NativePointer thisPtr) {
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->getWindowProperties(thisPtr);
+        return {};
+}
+KOALA_INTEROP_1(Window_getWindowProperties, KInteropReturnBuffer, OH_NativePointer)
+void impl_Window_setWindowDecorVisible(OH_NativePointer thisPtr, OH_Boolean isVisible) {
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->setWindowDecorVisible(thisPtr, isVisible);
+}
+KOALA_INTEROP_V2(Window_setWindowDecorVisible, OH_NativePointer, OH_Boolean)
+void impl_Window_setWindowDecorHeight(OH_NativePointer thisPtr, KInteropNumber height) {
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->setWindowDecorHeight(thisPtr, (const OH_Number*) (&height));
+}
+KOALA_INTEROP_V2(Window_setWindowDecorHeight, OH_NativePointer, KInteropNumber)
+void impl_Window_onWindowStatusChange(OH_NativePointer thisPtr, uint8_t* thisArray, int32_t thisLength) {
+        Deserializer thisDeserializer(thisArray, thisLength);
+        WINDOW_Callback_WindowStatusType_Void callback__value = {thisDeserializer.readCallbackResource(), reinterpret_cast<void(*)(const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)>(thisDeserializer.readPointerOrDefault(reinterpret_cast<OH_NativePointer>(getManagedCallbackCaller(Kind_Callback_WindowStatusType_Void)))), reinterpret_cast<void(*)(OH_WINDOW_VMContext vmContext, const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)>(thisDeserializer.readPointerOrDefault(reinterpret_cast<OH_NativePointer>(getManagedCallbackCallerSync(Kind_Callback_WindowStatusType_Void))))};;
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->onWindowStatusChange(thisPtr, (const WINDOW_Callback_WindowStatusType_Void*)&callback__value);
+}
+KOALA_INTEROP_V3(Window_onWindowStatusChange, OH_NativePointer, uint8_t*, int32_t)
+void impl_Window_offWindowStatusChange(OH_NativePointer thisPtr, uint8_t* thisArray, int32_t thisLength) {
+        Deserializer thisDeserializer(thisArray, thisLength);
+        const auto callback__value_buf_runtimeType = static_cast<OH_WINDOW_RuntimeType>(thisDeserializer.readInt8());
+        Opt_WINDOW_Callback_WindowStatusType_Void callback__value_buf = {};
+        callback__value_buf.tag = callback__value_buf_runtimeType == INTEROP_RUNTIME_UNDEFINED ? INTEROP_TAG_UNDEFINED : INTEROP_TAG_OBJECT;
+        if ((INTEROP_RUNTIME_UNDEFINED) != (callback__value_buf_runtimeType))
+        {
+            callback__value_buf.value = {thisDeserializer.readCallbackResource(), reinterpret_cast<void(*)(const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)>(thisDeserializer.readPointerOrDefault(reinterpret_cast<OH_NativePointer>(getManagedCallbackCaller(Kind_Callback_WindowStatusType_Void)))), reinterpret_cast<void(*)(OH_WINDOW_VMContext vmContext, const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)>(thisDeserializer.readPointerOrDefault(reinterpret_cast<OH_NativePointer>(getManagedCallbackCallerSync(Kind_Callback_WindowStatusType_Void))))};
+        }
+        Opt_WINDOW_Callback_WindowStatusType_Void callback__value = callback__value_buf;;
+        GetWINDOWAPIImpl(WINDOW_API_VERSION)->Window()->offWindowStatusChange(thisPtr, (const Opt_WINDOW_Callback_WindowStatusType_Void*)&callback__value);
+}
+KOALA_INTEROP_V3(Window_offWindowStatusChange, OH_NativePointer, uint8_t*, int32_t)
 void deserializeAndCallCallback_Size_Void(uint8_t* thisArray, OH_Int32 thisLength)
 {
     Deserializer thisDeserializer = Deserializer(thisArray, thisLength);
@@ -742,12 +1047,31 @@ void deserializeAndCallSyncCallback_WindowEventType_Void(OH_WINDOW_VMContext vmC
     OH_WINDOW_window_WindowEventType parameter = static_cast<OH_WINDOW_window_WindowEventType>(thisDeserializer.readInt32());
     _callSync(vmContext, _resourceId, parameter);
 }
+void deserializeAndCallCallback_WindowStatusType_Void(uint8_t* thisArray, OH_Int32 thisLength)
+{
+    Deserializer thisDeserializer = Deserializer(thisArray, thisLength);
+    const OH_Int32 _resourceId = thisDeserializer.readInt32();
+    const auto _call = reinterpret_cast<void(*)(const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)>(thisDeserializer.readPointer());
+    thisDeserializer.readPointer();
+    OH_WINDOW_window_WindowStatusType parameter = static_cast<OH_WINDOW_window_WindowStatusType>(thisDeserializer.readInt32());
+    _call(_resourceId, parameter);
+}
+void deserializeAndCallSyncCallback_WindowStatusType_Void(OH_WINDOW_VMContext vmContext, uint8_t* thisArray, OH_Int32 thisLength)
+{
+    Deserializer thisDeserializer = Deserializer(thisArray, thisLength);
+    const OH_Int32 _resourceId = thisDeserializer.readInt32();
+    thisDeserializer.readPointer();
+    const auto _callSync = reinterpret_cast<void(*)(OH_WINDOW_VMContext vmContext, const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)>(thisDeserializer.readPointer());
+    OH_WINDOW_window_WindowStatusType parameter = static_cast<OH_WINDOW_window_WindowStatusType>(thisDeserializer.readInt32());
+    _callSync(vmContext, _resourceId, parameter);
+}
 void deserializeAndCallCallback(OH_Int32 kind, uint8_t* thisArray, OH_Int32 thisLength)
 {
     switch (kind) {
         case -646869686/*Kind_Callback_Size_Void*/: return deserializeAndCallCallback_Size_Void(thisArray, thisLength);
         case -1867723152/*Kind_Callback_Void*/: return deserializeAndCallCallback_Void(thisArray, thisLength);
         case -87838217/*Kind_Callback_WindowEventType_Void*/: return deserializeAndCallCallback_WindowEventType_Void(thisArray, thisLength);
+        case -1741561873/*Kind_Callback_WindowStatusType_Void*/: return deserializeAndCallCallback_WindowStatusType_Void(thisArray, thisLength);
     }
     printf("Unknown callback kind\n");
 }
@@ -757,6 +1081,7 @@ void deserializeAndCallCallbackSync(OH_WINDOW_VMContext vmContext, OH_Int32 kind
         case -646869686/*Kind_Callback_Size_Void*/: return deserializeAndCallSyncCallback_Size_Void(vmContext, thisArray, thisLength);
         case -1867723152/*Kind_Callback_Void*/: return deserializeAndCallSyncCallback_Void(vmContext, thisArray, thisLength);
         case -87838217/*Kind_Callback_WindowEventType_Void*/: return deserializeAndCallSyncCallback_WindowEventType_Void(vmContext, thisArray, thisLength);
+        case -1741561873/*Kind_Callback_WindowStatusType_Void*/: return deserializeAndCallSyncCallback_WindowStatusType_Void(vmContext, thisArray, thisLength);
     }
     printf("Unknown callback kind\n");
 }
@@ -818,12 +1143,33 @@ void callManagedCallback_WindowEventType_VoidSync(OH_WINDOW_VMContext vmContext,
     argsSerializer.writeInt32(static_cast<OH_WINDOW_window_WindowEventType>(parameter));
     KOALA_INTEROP_CALL_VOID(vmContext, 1, sizeof(_buffer), _buffer);
 }
+void callManagedCallback_WindowStatusType_Void(OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)
+{
+    CallbackBuffer _buffer = {{}, {}};
+    const OH_WINDOW_CallbackResource _callbackResource = {resourceId, holdManagedCallbackResource, releaseManagedCallbackResource};
+    _buffer.resourceHolder.holdCallbackResource(&_callbackResource);
+    Serializer argsSerializer = Serializer(_buffer.buffer, sizeof(_buffer.buffer), &(_buffer.resourceHolder));
+    argsSerializer.writeInt32(Kind_Callback_WindowStatusType_Void);
+    argsSerializer.writeInt32(resourceId);
+    argsSerializer.writeInt32(static_cast<OH_WINDOW_window_WindowStatusType>(parameter));
+    enqueueCallback(&_buffer);
+}
+void callManagedCallback_WindowStatusType_VoidSync(OH_WINDOW_VMContext vmContext, OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter)
+{
+    uint8_t _buffer[60 * 4];
+    Serializer argsSerializer = Serializer(_buffer, sizeof(_buffer), nullptr);
+    argsSerializer.writeInt32(Kind_Callback_WindowStatusType_Void);
+    argsSerializer.writeInt32(resourceId);
+    argsSerializer.writeInt32(static_cast<OH_WINDOW_window_WindowStatusType>(parameter));
+    KOALA_INTEROP_CALL_VOID(vmContext, 1, sizeof(_buffer), _buffer);
+}
 OH_NativePointer getManagedCallbackCaller(CallbackKind kind)
 {
     switch (kind) {
         case Kind_Callback_Size_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_Size_Void);
         case Kind_Callback_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_Void);
         case Kind_Callback_WindowEventType_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_WindowEventType_Void);
+        case Kind_Callback_WindowStatusType_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_WindowStatusType_Void);
     }
     return nullptr;
 }
@@ -833,6 +1179,7 @@ OH_NativePointer getManagedCallbackCallerSync(CallbackKind kind)
         case Kind_Callback_Size_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_Size_VoidSync);
         case Kind_Callback_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_VoidSync);
         case Kind_Callback_WindowEventType_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_WindowEventType_VoidSync);
+        case Kind_Callback_WindowStatusType_Void: return reinterpret_cast<OH_NativePointer>(callManagedCallback_WindowStatusType_VoidSync);
     }
     return nullptr;
 }

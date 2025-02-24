@@ -997,6 +997,38 @@ namespace OHOS::Ace::NG::GeneratedModifier {
                                  OH_Boolean showOnLockScreen)
     {
     }
+    OH_Int32 GetWindowDecorHeightImpl(Ark_Window peer)
+    {
+        return {};
+    }
+    void SetWindowBackgroundColorImpl(Ark_Window peer,
+                                      const OH_String* color)
+    {
+    }
+    void SetImmersiveModeEnabledStateImpl(Ark_Window peer,
+                                          OH_Boolean enabled)
+    {
+    }
+    OH_WINDOW_WindowProperties GetWindowPropertiesImpl(Ark_Window peer)
+    {
+        return {};
+    }
+    void SetWindowDecorVisibleImpl(Ark_Window peer,
+                                   OH_Boolean isVisible)
+    {
+    }
+    void SetWindowDecorHeightImpl(Ark_Window peer,
+                                  const OH_Number* height)
+    {
+    }
+    void OnWindowStatusChangeImpl(Ark_Window peer,
+                                  const WINDOW_Callback_WindowStatusType_Void* callback_)
+    {
+    }
+    void OffWindowStatusChangeImpl(Ark_Window peer,
+                                   const Opt_WINDOW_Callback_WindowStatusType_Void* callback_)
+    {
+    }
     } // WindowAccessor
     const GENERATED_ArkUIWindowAccessor* GetWindowAccessor()
     {
@@ -1012,6 +1044,14 @@ namespace OHOS::Ace::NG::GeneratedModifier {
             WindowAccessor::OffWindowSizeChangeImpl,
             WindowAccessor::DisableWindowDecorImpl,
             WindowAccessor::SetShowOnLockScreenImpl,
+            WindowAccessor::GetWindowDecorHeightImpl,
+            WindowAccessor::SetWindowBackgroundColorImpl,
+            WindowAccessor::SetImmersiveModeEnabledStateImpl,
+            WindowAccessor::GetWindowPropertiesImpl,
+            WindowAccessor::SetWindowDecorVisibleImpl,
+            WindowAccessor::SetWindowDecorHeightImpl,
+            WindowAccessor::OnWindowStatusChangeImpl,
+            WindowAccessor::OffWindowStatusChangeImpl,
         };
         return &WindowAccessorImpl;
     }

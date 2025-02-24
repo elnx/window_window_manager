@@ -19,7 +19,7 @@ import { unsafeCast } from "./../shared/generated-utils"
 import { MaterializedBase } from "./../MaterializedBase"
 import { TypeChecker } from "#components"
 import { KUint8ArrayPtr, NativeBuffer, InteropNativeModule } from "@koalaui/interop"
-import { window, window_WindowEventType, window_AvoidAreaType } from "../window"
+import { window_WindowType, window, window_WindowStatusType, window_WindowEventType, window_AvoidAreaType } from "./../window"
 export class Serializer extends SerializerBase {
     private static pool?: Array<Serializer> | undefined = undefined
     private static poolTop: int32 = -1
@@ -68,6 +68,45 @@ export class Serializer extends SerializerBase {
         valueSerializer.writeNumber(value_width)
         const value_height  = value.height
         valueSerializer.writeNumber(value_height)
+    }
+    writeWindowProperties(value: window.WindowProperties): void {
+        let valueSerializer : Serializer = this
+        const value_windowRect  = value.windowRect
+        valueSerializer.writeRect(value_windowRect)
+        const value_drawableRect  = value.drawableRect
+        valueSerializer.writeRect(value_drawableRect)
+        const value_type  = value.type
+        valueSerializer.writeInt32((value_type.valueOf() as int32))
+        const value_isFullScreen  = value.isFullScreen
+        valueSerializer.writeBoolean(value_isFullScreen)
+        const value_isLayoutFullScreen  = value.isLayoutFullScreen
+        valueSerializer.writeBoolean(value_isLayoutFullScreen)
+        const value_focusable  = value.focusable
+        valueSerializer.writeBoolean(value_focusable)
+        const value_touchable  = value.touchable
+        valueSerializer.writeBoolean(value_touchable)
+        const value_brightness  = value.brightness
+        valueSerializer.writeNumber(value_brightness)
+        const value_dimBehindValue  = value.dimBehindValue
+        valueSerializer.writeNumber(value_dimBehindValue)
+        const value_isKeepScreenOn  = value.isKeepScreenOn
+        valueSerializer.writeBoolean(value_isKeepScreenOn)
+        const value_isPrivacyMode  = value.isPrivacyMode
+        valueSerializer.writeBoolean(value_isPrivacyMode)
+        const value_isRoundCorner  = value.isRoundCorner
+        valueSerializer.writeBoolean(value_isRoundCorner)
+        const value_isTransparent  = value.isTransparent
+        valueSerializer.writeBoolean(value_isTransparent)
+        const value_id  = value.id
+        valueSerializer.writeNumber(value_id)
+        const value_displayId  = value.displayId
+        let value_displayId_type : int32 = RuntimeType.UNDEFINED
+        value_displayId_type = runtimeType(value_displayId)
+        valueSerializer.writeInt8(value_displayId_type as int32)
+        if ((RuntimeType.UNDEFINED) != (value_displayId_type)) {
+            const value_displayId_value  = value_displayId!
+            valueSerializer.writeNumber(value_displayId_value)
+        }
     }
     writeAvoidArea(value: window.AvoidArea): void {
         let valueSerializer : Serializer = this

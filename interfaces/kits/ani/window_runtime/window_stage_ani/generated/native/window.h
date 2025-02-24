@@ -193,6 +193,10 @@ typedef struct OH_AnyAPI {
 
 typedef struct OH_WINDOW_Rect OH_WINDOW_Rect;
 typedef struct Opt_Rect Opt_Rect;
+typedef struct WINDOW_Callback_WindowStatusType_Void WINDOW_Callback_WindowStatusType_Void;
+typedef struct Opt_WINDOW_Callback_WindowStatusType_Void Opt_WINDOW_Callback_WindowStatusType_Void;
+typedef struct OH_WINDOW_WindowProperties OH_WINDOW_WindowProperties;
+typedef struct Opt_WindowProperties Opt_WindowProperties;
 typedef struct WINDOW_Callback_Size_Void WINDOW_Callback_Size_Void;
 typedef struct Opt_WINDOW_Callback_Size_Void Opt_WINDOW_Callback_Size_Void;
 typedef struct WINDOW_Callback_WindowEventType_Void WINDOW_Callback_WindowEventType_Void;
@@ -208,6 +212,34 @@ typedef struct OH_WINDOW_Size OH_WINDOW_Size;
 typedef struct Opt_Size Opt_Size;
 typedef struct OH_WINDOW_Callback OH_WINDOW_Callback;
 typedef struct Opt_Callback Opt_Callback;
+typedef enum OH_WINDOW_window_WindowType {
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_APP = 0,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_SYSTEM_ALERT = 1,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_INPUT_METHOD = 2,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_STATUS_BAR = 3,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_PANEL = 4,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_KEYGUARD = 5,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_VOLUME_OVERLAY = 6,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_NAVIGATION_BAR = 7,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_FLOAT = 8,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_WALLPAPER = 9,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_DESKTOP = 10,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_LAUNCHER_RECENT = 11,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_LAUNCHER_DOCK = 12,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_VOICE_INTERACTION = 13,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_POINTER = 14,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_FLOAT_CAMERA = 15,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_DIALOG = 16,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_SCREENSHOT = 17,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_SYSTEM_TOAST = 18,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_DIVIDER = 19,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_GLOBAL_SEARCH = 20,
+    OH_WINDOW_WINDOW_WINDOW_TYPE_TYPE_HANDWRITE = 21,
+} OH_WINDOW_window_WindowType;
+typedef struct Opt_window_WindowType {
+    OH_Tag tag;
+    OH_WINDOW_window_WindowType value;
+} Opt_window_WindowType;
 typedef enum OH_WINDOW_window_AvoidAreaType {
     OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_SYSTEM = 0,
     OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_CUTOUT = 1,
@@ -219,6 +251,18 @@ typedef struct Opt_window_AvoidAreaType {
     OH_Tag tag;
     OH_WINDOW_window_AvoidAreaType value;
 } Opt_window_AvoidAreaType;
+typedef enum OH_WINDOW_window_WindowStatusType {
+    OH_WINDOW_WINDOW_WINDOW_STATUS_TYPE_UNDEFINED = 0,
+    OH_WINDOW_WINDOW_WINDOW_STATUS_TYPE_FULL_SCREEN = 1,
+    OH_WINDOW_WINDOW_WINDOW_STATUS_TYPE_MAXIMIZE = 2,
+    OH_WINDOW_WINDOW_WINDOW_STATUS_TYPE_MINIMIZE = 3,
+    OH_WINDOW_WINDOW_WINDOW_STATUS_TYPE_FLOATING = 4,
+    OH_WINDOW_WINDOW_WINDOW_STATUS_TYPE_SPLIT_SCREEN = 5,
+} OH_WINDOW_window_WindowStatusType;
+typedef struct Opt_window_WindowStatusType {
+    OH_Tag tag;
+    OH_WINDOW_window_WindowStatusType value;
+} Opt_window_WindowStatusType;
 typedef enum OH_WINDOW_window_WindowEventType {
     OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_SHOWN = 1,
     OH_WINDOW_WINDOW_WINDOW_EVENT_TYPE_WINDOW_ACTIVE = 2,
@@ -238,6 +282,10 @@ typedef struct Opt_Number {
     OH_Tag tag;
     OH_Number value;
 } Opt_Number;
+typedef struct Opt_Boolean {
+    OH_Tag tag;
+    OH_Boolean value;
+} Opt_Boolean;
 typedef struct OH_WINDOW_Rect {
     OH_Number left;
     OH_Number top;
@@ -248,10 +296,36 @@ typedef struct Opt_Rect {
     OH_Tag tag;
     OH_WINDOW_Rect value;
 } Opt_Rect;
-typedef struct Opt_Boolean {
+typedef struct WINDOW_Callback_WindowStatusType_Void {
+    OH_WINDOW_CallbackResource resource;
+    void (*call)(const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter);
+    void (*callSync)(OH_WINDOW_VMContext context, const OH_Int32 resourceId, OH_WINDOW_window_WindowStatusType parameter);
+} WINDOW_Callback_WindowStatusType_Void;
+typedef struct Opt_WINDOW_Callback_WindowStatusType_Void {
     OH_Tag tag;
-    OH_Boolean value;
-} Opt_Boolean;
+    WINDOW_Callback_WindowStatusType_Void value;
+} Opt_WINDOW_Callback_WindowStatusType_Void;
+typedef struct OH_WINDOW_WindowProperties {
+    OH_WINDOW_Rect windowRect;
+    OH_WINDOW_Rect drawableRect;
+    OH_WINDOW_window_WindowType type;
+    OH_Boolean isFullScreen;
+    OH_Boolean isLayoutFullScreen;
+    OH_Boolean focusable;
+    OH_Boolean touchable;
+    OH_Number brightness;
+    OH_Number dimBehindValue;
+    OH_Boolean isKeepScreenOn;
+    OH_Boolean isPrivacyMode;
+    OH_Boolean isRoundCorner;
+    OH_Boolean isTransparent;
+    OH_Number id;
+    Opt_Number displayId;
+} OH_WINDOW_WindowProperties;
+typedef struct Opt_WindowProperties {
+    OH_Tag tag;
+    OH_WINDOW_WindowProperties value;
+} Opt_WindowProperties;
 typedef struct WINDOW_Callback_Size_Void {
     OH_WINDOW_CallbackResource resource;
     void (*call)(const OH_Int32 resourceId, const OH_WINDOW_Size parameter);
@@ -326,6 +400,14 @@ typedef struct OH_WINDOW_WindowModifier {
     void (*offWindowSizeChange)(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_Size_Void* callback_);
     void (*disableWindowDecor)(OH_NativePointer thisPtr);
     void (*setShowOnLockScreen)(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen);
+    OH_Number (*getWindowDecorHeight)(OH_NativePointer thisPtr);
+    void (*setWindowBackgroundColor)(OH_NativePointer thisPtr, const OH_String* color);
+    void (*setImmersiveModeEnabledState)(OH_NativePointer thisPtr, OH_Boolean enabled);
+    OH_WINDOW_WindowProperties (*getWindowProperties)(OH_NativePointer thisPtr);
+    void (*setWindowDecorVisible)(OH_NativePointer thisPtr, OH_Boolean isVisible);
+    void (*setWindowDecorHeight)(OH_NativePointer thisPtr, const OH_Number* height);
+    void (*onWindowStatusChange)(OH_NativePointer thisPtr, const WINDOW_Callback_WindowStatusType_Void* callback_);
+    void (*offWindowStatusChange)(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_WindowStatusType_Void* callback_);
 } OH_WINDOW_WindowModifier;
 typedef struct OH_WINDOW_API {
     OH_Int32 version;

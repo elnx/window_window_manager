@@ -31,4 +31,12 @@ export class WINDOWNativeModule {
     native static _Window_offWindowSizeChange(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
     native static _Window_disableWindowDecor(ptr: KPointer): void 
     native static _Window_setShowOnLockScreen(ptr: KPointer, showOnLockScreen: KInt): void 
+    native static _Window_getWindowDecorHeight(ptr: KPointer): number 
+    native static _Window_setWindowBackgroundColor(ptr: KPointer, color: KStringPtr): void 
+    native static _Window_setImmersiveModeEnabledState(ptr: KPointer, enabled: KInt): void 
+    native static _Window_getWindowProperties(ptr: KPointer): KPointer 
+    native static _Window_setWindowDecorVisible(ptr: KPointer, isVisible: KInt): void 
+    native static _Window_setWindowDecorHeight(ptr: KPointer, height: number): void 
+    native static _Window_onWindowStatusChange(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
+    native static _Window_offWindowStatusChange(ptr: KPointer, thisArray: KUint8ArrayPtr, thisLength: int32): void 
 }

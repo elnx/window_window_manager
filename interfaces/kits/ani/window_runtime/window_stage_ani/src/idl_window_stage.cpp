@@ -18,6 +18,7 @@
 #include "ani_window_stage.h"
 #include "ani_window.h"
 #include "wm_common.h"
+#include "window_helper.h"
 
 
 // std::shared_ptr<WindowScene> getWindwoScene(OH_NativePointer thisPtr) {
@@ -70,4 +71,86 @@ void Window_disableWindowDecorImpl(OH_NativePointer thisPtr) {
 }
 void Window_setShowOnLockScreenImpl(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen) {
     std::shared_ptr<OHOS::Rosen::Window> window = getWindow(thisPtr);
+}
+OH_Number Window_getWindowDecorHeightImpl(OH_NativePointer thisPtr) {
+    int32_t height = 0;
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return OH_Number {.tag = 1, .i32 = 0};
+    }
+
+    OHOS::Rosen::WMError ret = idlWindow->GetWindow()->GetDecorHeight(height);
+    if (ret != OHOS::Rosen::WMError::WM_OK) {
+        if (ret == OHOS::Rosen::WMError::WM_ERROR_DEVICE_NOT_SUPPORT) {
+            return OH_Number {.tag = 1, .i32 = 0};
+        }
+        return OH_Number {.tag = 1, .i32 = 0};
+    }
+    return OH_Number {.tag = 1, .i32 = height};
+}
+void Window_setWindowBackgroundColorImpl(OH_NativePointer thisPtr, const OH_String* color) {
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return;
+    }
+
+    idlWindow->GetWindow()->SetBackgroundColor(std::string{color->chars, color->length});
+}
+void Window_setImmersiveModeEnabledStateImpl(OH_NativePointer thisPtr, OH_Boolean enabled) {
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return;
+    }
+
+    if (!OHOS::Rosen::WindowHelper::IsMainWindow(idlWindow->GetWindow()->GetType()) &&
+        !OHOS::Rosen::WindowHelper::IsSubWindow(idlWindow->GetWindow()->GetType())) {
+            return;
+    }
+
+    if (idlWindow->GetWindow()->IsPcOrPadFreeMultiWindowMode()) {
+        return;
+    }
+
+    idlWindow->GetWindow()->SetImmersiveModeEnabledState(static_cast<bool>(enabled));
+}
+OH_WINDOW_WindowProperties Window_getWindowPropertiesImpl(OH_NativePointer thisPtr) {
+    return {};
+}
+
+void Window_setWindowDecorVisibleImpl(OH_NativePointer thisPtr, OH_Boolean isVisible) {
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return;
+    }
+
+    idlWindow->GetWindow()->SetDecorVisible(isVisible);
+}
+
+void Window_setWindowDecorHeightImpl(OH_NativePointer thisPtr, const OH_Number* height) {
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return;
+    }
+
+    idlWindow->GetWindow()->SetDecorHeight(static_cast<int32_t>(height->i32));
+}
+
+void Window_onWindowStatusChangeImpl(OH_NativePointer thisPtr, const WINDOW_Callback_WindowStatusType_Void* callback_) {
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return;
+    }
+
+    OHOS::sptr<OHOS::Rosen::IWindowStatusChangeListener> listener {};
+    idlWindow->GetWindow()->RegisterWindowStatusChangeListener(listener);
+}
+
+void Window_offWindowStatusChangeImpl(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_WindowStatusType_Void* callback_) {
+    OHOS::Rosen::AniWindow* idlWindow = OHOS::Rosen::GetWindowObjectFromAni(thisPtr);
+    if (idlWindow == nullptr) {
+        return;
+    }
+
+    OHOS::sptr<OHOS::Rosen::IWindowStatusChangeListener> listener {};
+    idlWindow->GetWindow()->UnregisterWindowStatusChangeListener(listener);
 }

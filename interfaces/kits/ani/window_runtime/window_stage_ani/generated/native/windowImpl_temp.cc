@@ -38,3 +38,21 @@ void Window_disableWindowDecorImpl(OH_NativePointer thisPtr) {
 }
 void Window_setShowOnLockScreenImpl(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen) {
 }
+OH_Number Window_getWindowDecorHeightImpl(OH_NativePointer thisPtr) {
+    return {};
+}
+void Window_setWindowBackgroundColorImpl(OH_NativePointer thisPtr, const OH_String* color) {
+}
+void Window_setImmersiveModeEnabledStateImpl(OH_NativePointer thisPtr, OH_Boolean enabled) {
+}
+OH_WINDOW_WindowProperties Window_getWindowPropertiesImpl(OH_NativePointer thisPtr) {
+    return {};
+}
+void Window_setWindowDecorVisibleImpl(OH_NativePointer thisPtr, OH_Boolean isVisible) {
+}
+void Window_setWindowDecorHeightImpl(OH_NativePointer thisPtr, const OH_Number* height) {
+}
+void Window_onWindowStatusChangeImpl(OH_NativePointer thisPtr, const WINDOW_Callback_WindowStatusType_Void* callback_) {
+}
+void Window_offWindowStatusChangeImpl(OH_NativePointer thisPtr, const Opt_WINDOW_Callback_WindowStatusType_Void* callback_) {
+}

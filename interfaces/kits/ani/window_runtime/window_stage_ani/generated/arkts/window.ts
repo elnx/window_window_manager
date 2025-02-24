@@ -85,6 +85,42 @@ export namespace window {
             this.setShowOnLockScreen_serialize(showOnLockScreen_casted)
             return
         }
+        public getWindowDecorHeight(): number {
+            return this.getWindowDecorHeight_serialize()
+        }
+        public setWindowBackgroundColor(color: string): void {
+            const color_casted = color as (string)
+            this.setWindowBackgroundColor_serialize(color_casted)
+            return
+        }
+        public setImmersiveModeEnabledState(enabled: boolean): void {
+            const enabled_casted = enabled as (boolean)
+            this.setImmersiveModeEnabledState_serialize(enabled_casted)
+            return
+        }
+        public getWindowProperties(): window.WindowProperties {
+            return this.getWindowProperties_serialize()
+        }
+        public setWindowDecorVisible(isVisible: boolean): void {
+            const isVisible_casted = isVisible as (boolean)
+            this.setWindowDecorVisible_serialize(isVisible_casted)
+            return
+        }
+        public setWindowDecorHeight(height: number): void {
+            const height_casted = height as (number)
+            this.setWindowDecorHeight_serialize(height_casted)
+            return
+        }
+        public onWindowStatusChange(callback_: ((parameter: window_WindowStatusType) => void)): void {
+            const callback__casted = callback_ as (((parameter: window_WindowStatusType) => void))
+            this.onWindowStatusChange_serialize(callback__casted)
+            return
+        }
+        public offWindowStatusChange(callback_?: ((parameter: window_WindowStatusType) => void)): void {
+            const callback__casted = callback_ as (((parameter: window_WindowStatusType) => void) | undefined)
+            this.offWindowStatusChange_serialize(callback__casted)
+            return
+        }
         on(type: string, callback_: ((parameter: window_WindowEventType) => void)): void {
             throw new Error("TBD")
         }
@@ -140,6 +176,44 @@ export namespace window {
         private setShowOnLockScreen_serialize(showOnLockScreen: boolean): void {
             WINDOWNativeModule._Window_setShowOnLockScreen(this.peer!.ptr, showOnLockScreen ? 1 : 0)
         }
+        private getWindowDecorHeight_serialize(): number {
+            const retval  = WINDOWNativeModule._Window_getWindowDecorHeight(this.peer!.ptr)
+            return retval
+        }
+        private setWindowBackgroundColor_serialize(color: string): void {
+            WINDOWNativeModule._Window_setWindowBackgroundColor(this.peer!.ptr, color)
+        }
+        private setImmersiveModeEnabledState_serialize(enabled: boolean): void {
+            WINDOWNativeModule._Window_setImmersiveModeEnabledState(this.peer!.ptr, enabled ? 1 : 0)
+        }
+        private getWindowProperties_serialize(): window.WindowProperties {
+            const retval  = WINDOWNativeModule._Window_getWindowProperties(this.peer!.ptr)
+            throw new Error("Object deserialization is not implemented.")
+        }
+        private setWindowDecorVisible_serialize(isVisible: boolean): void {
+            WINDOWNativeModule._Window_setWindowDecorVisible(this.peer!.ptr, isVisible ? 1 : 0)
+        }
+        private setWindowDecorHeight_serialize(height: number): void {
+            WINDOWNativeModule._Window_setWindowDecorHeight(this.peer!.ptr, height)
+        }
+        private onWindowStatusChange_serialize(callback_: ((parameter: window_WindowStatusType) => void)): void {
+            const thisSerializer : Serializer = Serializer.hold()
+            thisSerializer.holdAndWriteCallback(callback_)
+            WINDOWNativeModule._Window_onWindowStatusChange(this.peer!.ptr, thisSerializer.asArray(), thisSerializer.length())
+            thisSerializer.release()
+        }
+        private offWindowStatusChange_serialize(callback_?: ((parameter: window_WindowStatusType) => void)): void {
+            const thisSerializer : Serializer = Serializer.hold()
+            let callback__type : int32 = RuntimeType.UNDEFINED
+            callback__type = runtimeType(callback_)
+            thisSerializer.writeInt8(callback__type as int32)
+            if ((RuntimeType.UNDEFINED) != (callback__type)) {
+                const callback__value  = callback_!
+                thisSerializer.holdAndWriteCallback(callback__value)
+            }
+            WINDOWNativeModule._Window_offWindowStatusChange(this.peer!.ptr, thisSerializer.asArray(), thisSerializer.length())
+            thisSerializer.release()
+        }
         public static fromPtr(ptr: KPointer): WindowInternal {
             const obj : WindowInternal = new WindowInternal()
             obj.peer = new Finalizable(ptr, WindowInternal.getFinalizer())
@@ -184,11 +258,59 @@ export namespace window {
         height: number
     }
 }
+export enum window_WindowStatusType {
+    UNDEFINED = 0,
+    FULL_SCREEN = 1,
+    MAXIMIZE = 2,
+    MINIMIZE = 3,
+    FLOATING = 4,
+    SPLIT_SCREEN = 5
+}
+export enum window_WindowType {
+    TYPE_APP = 0,
+    TYPE_SYSTEM_ALERT = 1,
+    TYPE_INPUT_METHOD = 2,
+    TYPE_STATUS_BAR = 3,
+    TYPE_PANEL = 4,
+    TYPE_KEYGUARD = 5,
+    TYPE_VOLUME_OVERLAY = 6,
+    TYPE_NAVIGATION_BAR = 7,
+    TYPE_FLOAT = 8,
+    TYPE_WALLPAPER = 9,
+    TYPE_DESKTOP = 10,
+    TYPE_LAUNCHER_RECENT = 11,
+    TYPE_LAUNCHER_DOCK = 12,
+    TYPE_VOICE_INTERACTION = 13,
+    TYPE_POINTER = 14,
+    TYPE_FLOAT_CAMERA = 15,
+    TYPE_DIALOG = 16,
+    TYPE_SCREENSHOT = 17,
+    TYPE_SYSTEM_TOAST = 18,
+    TYPE_DIVIDER = 19,
+    TYPE_GLOBAL_SEARCH = 20,
+    TYPE_HANDWRITE = 21
+}
+export namespace window {
+    export interface WindowProperties {
+        windowRect: window.Rect
+        drawableRect: window.Rect
+        type: window_WindowType
+        isFullScreen: boolean
+        isLayoutFullScreen: boolean
+        focusable: boolean
+        touchable: boolean
+        brightness: number
+        dimBehindValue: number
+        isKeepScreenOn: boolean
+        isPrivacyMode: boolean
+        isRoundCorner: boolean
+        isTransparent: boolean
+        id: number
+        displayId?: number
+    }
+}
 export namespace window {
     export interface Window {
-<<<<<<< HEAD
-        loadContent(path: string): void
-=======
         loadContent(path: string): void 
         getWindowAvoidArea(type: window_AvoidAreaType): window.AvoidArea 
         onWindowEvent(callback_: ((parameter: window_WindowEventType) => void)): void 
@@ -197,6 +319,13 @@ export namespace window {
         offWindowSizeChange(callback_?: ((parameter: window.Size) => void)): void 
         disableWindowDecor(): void 
         setShowOnLockScreen(showOnLockScreen: boolean): void 
->>>>>>> 993f85ed0 (接口IDL化)
+        getWindowDecorHeight(): number 
+        setWindowBackgroundColor(color: string): void 
+        setImmersiveModeEnabledState(enabled: boolean): void 
+        getWindowProperties(): window.WindowProperties 
+        setWindowDecorVisible(isVisible: boolean): void 
+        setWindowDecorHeight(height: number): void 
+        onWindowStatusChange(callback_: ((parameter: window_WindowStatusType) => void)): void 
+        offWindowStatusChange(callback_?: ((parameter: window_WindowStatusType) => void)): void 
     }
 }

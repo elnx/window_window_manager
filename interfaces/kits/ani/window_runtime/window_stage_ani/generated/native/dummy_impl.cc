@@ -1058,6 +1058,86 @@ namespace OHOS::Ace::NG::GeneratedModifier {
         out.append(") \n");
         appendGroupedLog(1, out);
     }
+    OH_Int32 GetWindowDecorHeightImpl(Ark_Window peer)
+    {
+        if (!needGroupedLog(1))
+            return 0;
+        string out("getWindowDecorHeight(");
+        out.append(") \n");
+        out.append("[return 0] \n");
+        appendGroupedLog(1, out);
+        return 0;
+    }
+    void SetWindowBackgroundColorImpl(Ark_Window peer,
+                                      const OH_String* color)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("setWindowBackgroundColor(");
+        WriteToString(&out, color);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void SetImmersiveModeEnabledStateImpl(Ark_Window peer,
+                                          OH_Boolean enabled)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("setImmersiveModeEnabledState(");
+        WriteToString(&out, enabled);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    OH_WINDOW_WindowProperties GetWindowPropertiesImpl(Ark_Window peer)
+    {
+        if (!needGroupedLog(1))
+            return {};
+        string out("getWindowProperties(");
+        out.append(") \n");
+        out.append("[return {}] \n");
+        appendGroupedLog(1, out);
+        return {};
+    }
+    void SetWindowDecorVisibleImpl(Ark_Window peer,
+                                   OH_Boolean isVisible)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("setWindowDecorVisible(");
+        WriteToString(&out, isVisible);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void SetWindowDecorHeightImpl(Ark_Window peer,
+                                  const OH_Number* height)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("setWindowDecorHeight(");
+        WriteToString(&out, height);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void OnWindowStatusChangeImpl(Ark_Window peer,
+                                  const WINDOW_Callback_WindowStatusType_Void* callback_)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("onWindowStatusChange(");
+        WriteToString(&out, callback_);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
+    void OffWindowStatusChangeImpl(Ark_Window peer,
+                                   const Opt_WINDOW_Callback_WindowStatusType_Void* callback_)
+    {
+        if (!needGroupedLog(1))
+            return;
+        string out("offWindowStatusChange(");
+        WriteToString(&out, callback_);
+        out.append(") \n");
+        appendGroupedLog(1, out);
+    }
     } // WindowAccessor
     const GENERATED_ArkUIWindowAccessor* GetWindowAccessor()
     {
@@ -1073,6 +1153,14 @@ namespace OHOS::Ace::NG::GeneratedModifier {
             WindowAccessor::OffWindowSizeChangeImpl,
             WindowAccessor::DisableWindowDecorImpl,
             WindowAccessor::SetShowOnLockScreenImpl,
+            WindowAccessor::GetWindowDecorHeightImpl,
+            WindowAccessor::SetWindowBackgroundColorImpl,
+            WindowAccessor::SetImmersiveModeEnabledStateImpl,
+            WindowAccessor::GetWindowPropertiesImpl,
+            WindowAccessor::SetWindowDecorVisibleImpl,
+            WindowAccessor::SetWindowDecorHeightImpl,
+            WindowAccessor::OnWindowStatusChangeImpl,
+            WindowAccessor::OffWindowStatusChangeImpl,
         };
         return &WindowAccessorImpl;
     }
