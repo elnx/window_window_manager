@@ -595,11 +595,11 @@ void WindowRoot::NotifyMMIServiceOnline()
 {
     TLOGD(WmsLogTag::WMS_EVENT, "called");
     for (const auto& [windowId, window] : windowNodeMap_) {
+        if (window == nullptr) {
+            WLOGFE("window is nullptr.");
+            return;
+        }
         if (window->startingWindowShown_ && !window->GetWindowToken()) {
-            if (window == nullptr) {
-                WLOGFE("window is nullptr.");
-                return;
-            }
             TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", windowId);
             window->GetWindowToken()->NotifyMMIServiceOnline(windowId);
         }
