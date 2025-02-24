@@ -134,7 +134,7 @@ ani_status AniCommonUtils::NewAniObject(ani_env *env, const std::string& cls, an
     return ret;
   }
   ani_method aniCtor;
-  ret = env->Class_GetMethod(aniClass, "<ctor>", "V:V", &aniCtor);
+  ret = env->Class_FindMethod(aniClass, "<ctor>", "V:V", &aniCtor);
   if (ret != ANI_OK) {
     return ret;
   }
@@ -146,10 +146,10 @@ ani_object AniCommonUtils::CreateWindowsProperties(ani_env *env, const sptr<Wind
     if (NewAniObject(env, "LWindowProperties", &windowProperties) != ANI_OK) {
       ani_ref ref {};
       env->GetUndefined(&ref);
-  
+
       return static_cast<ani_object>(ref);
     }
-  
+
     // windowRect
     Rect rect = window->GetRect();
     ani_object aniWindowRect = CreateAniRect(env, rect);
@@ -223,7 +223,7 @@ ani_object AniCommonUtils::CreateWindowsProperties(ani_env *env, const sptr<Wind
     // displayId
     uint32_t displayId = window->GetDisplayId();
     env->Object_SetFieldByName_Int(windowProperties, "displayId", displayId);
-  
+
     return windowProperties;
 }
 
@@ -358,7 +358,7 @@ bool AniCommonUtils::SetSystemBarPropertiesFromAni(ani_env *env,
 bool AniCommonUtils::SetSpecificSystemBarEnabled(ani_env *env,
                                           std::map<WindowType, SystemBarProperty> &systemBarProperties,
                                           ani_string aniName,
-                                          ani_boolean aniEnable, 
+                                          ani_boolean aniEnable,
                                           ani_boolean aniEnableAnimation) {
     std::string barName;
     GetStdString(env, aniName, barName);

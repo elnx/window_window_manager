@@ -104,7 +104,6 @@ export class WindowStageInternal implements WindowStage {
     public setShowOnLockScreen(showOnLockScreen: boolean): void {
         let ret = this.setShowOnLockScreen(this.nativeObj, showOnLockScreen);
     }
-
 }
 
 export interface WindowStage {

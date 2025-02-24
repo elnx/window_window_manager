@@ -25,7 +25,6 @@
 #include "permission.h"
 #include "window_scene.h"
 
-
 using OHOS::Rosen::WindowScene;
 
 namespace OHOS {
@@ -48,15 +47,12 @@ AniWindowStage::~AniWindowStage()
 
 void AniWindowStage::LoadContent(void* env, std::string content)
 {
-    WLOGFE("[NAPI]Get window failed1 %{public}p", this);
     auto weakScene = windowScene_.lock();
-    WLOGFE("[NAPI]Get window failed2 %{public}p", weakScene.get());
     sptr<Window> win = weakScene ? weakScene->GetMainWindow() : nullptr;
     if (win == nullptr) {
         WLOGFE("[NAPI]Get window failed");
         return;
     }
-    WLOGFE("[NAPI]Get window failed3");
     win->NapiSetUIContent(content, reinterpret_cast<napi_env>(env), nullptr);
 }
 
@@ -208,20 +204,6 @@ static ani_int SetShowOnLockScreen(ani_env* env, ani_class cls, ani_long nativeO
         ret = mainWindow->RemoveWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
     }
     return static_cast<ani_int>(ret);
-}
-
-static ani_int WindowStageLoadContent(ani_env* env, ani_class cls, ani_object obj, ani_string content)
-{
-    using namespace OHOS::Rosen;
-    std::string contentStr;
-    WLOGFI("[ANI] window stage created  0x%{public}p, %{public}p %{public}p",
-        reinterpret_cast<void*>(env), reinterpret_cast<void*>(cls), reinterpret_cast<void*>(obj));
-    OHOS::Rosen::AniCommonUtils::GetStdString(env, content, contentStr);
-    WLOGFI("[ANI] loadcontent %{public}s", contentStr.c_str());
-    auto windowStage = GetWindowStageFromEnv(env, cls, obj);
-    WLOGFI("[ANI] %{public}p", windowStage);
-    //windowStage->LoadContent(env, contentStr);
-    return (ani_int)0u;
 }
 
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)

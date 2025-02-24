@@ -95,10 +95,22 @@ ohos_shared_library("windowstageani_kit") {
 generate_static_abc("window_stage_abc") {
   arktsconfig = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/main.json"
   dst_file = "$target_out_dir/window_stage_ani.abc"
+  in_puts = ["./window_stage_ani/main.json",
+             "./window_stage_ani/sts/window.ets",
+             "./window_stage_ani/sts/window_entry.ets" ]
   out_puts = [ "$target_out_dir/window_stage_ani.abc" ]
-  timeout_limit = "120"
+#  is_boot_abc = true
+#  device_dst_file = "/system/etc/window/window_stage_ani.abc"
   extra_visibility = [ ":*" ]
 }
+
+#ohos_prebuild_etc("window_stage_etc") {
+#  source = "$target_out_dir/window_stage_ani.abc"
+#  deps = [ ":window_stage_abc" ]
+#  part_name = "window_manager"
+#  subsystem_name = "window"
+#  relative_install_dir = "window"
+#}
 
 group("window_stage_ani") {
   deps = [
