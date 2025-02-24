@@ -44,7 +44,7 @@ AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_ob
 {
     ani_field nativeObjName {};
     ani_status ret;
-    if ((ret = env->Class_GetField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
+    if ((ret = env->Class_FindField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
         WLOGFE("[ANI] obj fetch field %{public}u", ret);
         return nullptr;
     }
@@ -91,7 +91,7 @@ __attribute__((no_sanitize("cfi")))
     WLOGFI("[ANI] native obj %{public}p", aniWindow.get());
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_GetMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
         WLOGFE("[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -101,7 +101,7 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_GetMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
         WLOGFE("[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }

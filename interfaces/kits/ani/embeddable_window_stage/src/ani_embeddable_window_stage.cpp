@@ -80,13 +80,13 @@ ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> wind
     WLOGFI("[ANI] native obj %{public}p", aniEmbeddableWindowStage.get());
 
     ani_field contextField;
-    if ((ret = env->Class_GetField(cls, "nativeWindowStage", &contextField)) != ANI_OK) {
+    if ((ret = env->Class_FindField(cls, "nativeWindowStage", &contextField)) != ANI_OK) {
         WLOGFE("[ANI] get field fail %{public}u", ret);
         return nullptr;
     }
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_GetMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
         WLOGFE("[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -96,7 +96,7 @@ ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> wind
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_GetMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
         WLOGFE("[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -109,7 +109,7 @@ ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> wind
 AniEmbeddableWindowStage* GetEmbeddableWindowStageFromEnv(ani_env* env, ani_class cls, ani_object obj) {
     ani_field nativeObjName {};
     ani_status ret;
-    if ((ret = env->Class_GetField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
+    if ((ret = env->Class_FindField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
         WLOGFE("[ANI] obj fetch field %{public}u", ret);
         return nullptr;
     }

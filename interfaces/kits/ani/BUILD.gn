@@ -15,6 +15,6 @@ import("//build/ohos.gni")
 
 group("ani_packages") {
   deps = [
-    "embeddable_window_stage:embeddablewindowstage_idl",
+    "embeddable_window_stage:embeddable_window_stage_ani",
   ]
 }

@@ -1,13 +1,12 @@
 import window from '@ohos.window'
-import { BusinessError } from '@ohos.window'
+import { AsyncCallback } from '@ohos.window'
 
 loadLibrary("windowstageani_kit.z")
 
 function main()
 {
     let ws = window.CreateWindowStage(0);
-    console.println("main");
-    let callback = (err: BusinessError) => {
+    let callback:AsyncCallback = (err) => {
       if (err.code) {
         console.error(`Failed to load the content. Cause code: ${err.code}, message: ${err.message}`);
         return;
@@ -15,6 +14,7 @@ function main()
       console.info('Succeeded in loading the content.');
     }
     ws.loadContent("ohos.test", callback);
+    console.println("ok");
     window.getWindowDecorHeight();
     window.setWindowBackgroundColorSync("0xFFFFFF");
     window.setImmersiveModeEnabledState(false);

@@ -55,7 +55,7 @@ ani_status AniWindowListener::CallAniMethodVoid(ani_object object, const char* c
         return ret;
     }
     ani_method aniMethod;
-    ret = env_->Class_GetMethod(aniClass, method, signature, &aniMethod);
+    ret = env_->Class_FindMethod(aniClass, method, signature, &aniMethod);
     if (ret != ANI_OK) {
         return ret;
     }

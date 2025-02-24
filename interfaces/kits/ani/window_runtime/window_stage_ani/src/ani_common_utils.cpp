@@ -42,7 +42,7 @@ ani_status AniCommonUtils::NewAniObjectNoParams(ani_env* env, const char* cls, a
         return ret;
     }
     ani_method aniCtor;
-    ret = env->Class_GetMethod(aniClass, "<ctor>", "V:V", &aniCtor);
+    ret = env->Class_FindMethod(aniClass, "<ctor>", "V:V", &aniCtor);
     if (ret != ANI_OK) {
         return ret;
     }
@@ -57,7 +57,7 @@ ani_status AniCommonUtils::NewAniObject(ani_env* env, const char* cls, const cha
         return ret;
     }
     ani_method aniCtor;
-    ret = env->Class_GetMethod(aniClass, "<ctor>", signature, &aniCtor);
+    ret = env->Class_FindMethod(aniClass, "<ctor>", signature, &aniCtor);
     if (ret != ANI_OK) {
         return ret;
     }
