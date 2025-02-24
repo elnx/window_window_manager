@@ -139,7 +139,18 @@ void InputTransferStation::AddInputWindow(const sptr<Window>& window)
                     AppExecFwk::EventRunner::Create(INPUT_AND_VSYNC_THREAD));
             }
         }
-        MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(listener, eventHandler_);
+        // RK problems because of MMI SA setup after WMS
+        // different codes between Bzone and YZone
+        auto ret = -1;
+        int32_t waitMMISATimeStamp = 50;
+        while (ret < 0) {
+            ret = MMI::InputManager::GetInstance()->SetWindowInputEventConsumer(listener, eventHandler_);
+            if (ret < 0) {
+                TLOGE(WmsLogTag::WMS_EVENT, "SetWindowInputEventConsumer failed");
+                std::this_thread::sleep_for(std::chrono::milliseconds(waitMMISATimeStamp));
+            }
+        }
+        
         TLOGI(WmsLogTag::WMS_EVENT, "SetWindowInputEventConsumer success, windowid:%{public}u", windowId);
         inputListener_ = listener;
     }
