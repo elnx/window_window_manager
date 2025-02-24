@@ -2517,6 +2517,32 @@ AvoidArea SceneSession::GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType t
         std::swap(winRect.width_, winRect.height_);
     }
     TLOGI(WmsLogTag::WMS_IMMS, "rect change to: %{public}s", winRect.ToString().c_str());
+    std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVector();
+    AvoidArea avoidArea;
+    for (auto avoidSessionInfo : avoidSessionInfoVector) {
+        if (type == AvoidAreaType::TYPE_SYSTEM) {
+            auto SystemBarProperty = GetSystemBarProperty();
+            bool needCalculate = SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ &
+                                 SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].settingFlag_ &
+                                 SystemBarSettingFlag::ENABLE_SETTING;
+            bool isCurIsLand = GetSessionRect().width_ > GetSessionRect().height_;
+            bool isNextIsLand = winRect.width_ > winRect.height_;
+            if (!(isCurIsLand ^ isNextIsLand) || needCalculate && !avoidSessionInfo.first ||
+                !needCalculate && !isCurIsLand && isNextIsLand && avoidSessionInfo.first) {
+                TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u not calculate", GetPersistentId(), type);
+                continue;
+            }
+        } else if (!avoidSessionInfo.first) {
+            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u is invisible", GetPersistentId(), type);
+            continue;
+        }
+        CalculateAvoidAreaRect(winRect, avoidRect, avoidArea);
+    }
+    return avoidArea;
+}
+
+std::vector<std::pair<bool, WSRect>> SceneSession::GetAvoidRectVector()
+{
     std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector;
     switch (type) {
         case AvoidAreaType::TYPE_SYSTEM: {
@@ -2540,27 +2566,7 @@ AvoidArea SceneSession::GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType t
             break;
         }
     }
-    AvoidArea avoidArea;
-    for (auto avoidSessionInfo : avoidSessionInfoVector) {
-        if (type == AvoidAreaType::TYPE_SYSTEM) {
-            auto SystemBarProperty = GetSystemBarProperty();
-            bool needCalculate = SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ &
-                                 SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].settingFlag_ &
-                                 SystemBarSettingFlag::ENABLE_SETTING;
-            bool isCurIsLand = GetSessionRect().width_ > GetSessionRect().height_;
-            bool isNextIsLand = winRect.width_ > winRect.height_;
-            if (!(isCurIsLand ^ isNextIsLand) || needCalculate && !avoidSessionInfo.first ||
-                !needCalculate && !isCurIsLand && isNextIsLand && avoidSessionInfo.first) {
-                TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u not calculate", GetPersistentId(), type);
-                continue;
-            }
-        } else if (!avoidSessionInfo.first) {
-            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u is invisible", GetPersistentId(), type);
-            continue;
-        }
-        CalculateAvoidAreaRect(winRect, avoidRect, avoidArea);
-    }
-    return avoidArea;
+    return avoidSessionInfoVector;
 }
 
 WSError SceneSession::UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)

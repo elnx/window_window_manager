@@ -796,7 +796,8 @@ private:
     void GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) const;
     AvoidArea GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID);
-    AvoidAre GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType type);
+    AvoidArea GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType type);
+    std::vector<std::pair<bool, WSRect>> GetAvoidRectVector();
 
     /*
      * Window Lifecycle
