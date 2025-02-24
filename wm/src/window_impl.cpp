@@ -1495,6 +1495,13 @@ WMError WindowImpl::BindDialogTarget(sptr<IRemoteObject> targetToken)
     return ret;
 }
 
+void WindowImpl::ResetAddInputWindow(uint32_t winId)
+{
+    TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
+    sptr<Window> self(this);
+    InputTransferStation::GetInstance().AddInputWindow(self);
+}
+
 void WindowImpl::DestroyDialogWindow()
 {
     // remove from appDialogWindowMap_
@@ -3848,6 +3855,12 @@ void WindowImpl::NotifyForegroundInteractiveStatus(bool interactive)
     } else {
         NotifyAfterPaused();
     }
+}
+
+void WindowImpl::NotifyMMISASetUpAddInputWindow(uint32_t winId)
+{
+    TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
+    ResetAddInputWindow(winId);
 }
 
 void WindowImpl::TransformSurfaceNode(const Transform& trans)

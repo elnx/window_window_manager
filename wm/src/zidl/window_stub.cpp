@@ -289,6 +289,11 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             NotifyForegroundInteractiveStatus(interactive);
             break;
         }
+        case WindowMessage::TRANS_ID_NOTIFY_MMI_SA_SETUP_ADD_INPUT_WINDOW: {
+            uint32_t winId = 0;
+            NotifyMMISASetUpAddInputWindow(winId);
+            break;
+        }
         default:
             WLOGFW("unknown transaction code %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);

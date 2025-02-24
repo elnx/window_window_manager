@@ -591,6 +591,17 @@ WMError WindowRoot::ToggleShownStateForAllAppWindows()
     return res;
 }
 
+void WindowRoot::SendALLWindowNode()
+{
+    TLOGD(WmsLogTag::WMS_EVENT, "called");
+    for (auto& iter : windowNodeMap_) {
+        if (iter.second->startingWindowShown_ && !iter.second->GetWindowToken()) {
+            TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", iter.second->GetWindowId());
+            iter.second->GetWindowToken()->NotifyMMISASetUpAddInputWindow(iter.second->GetWindowId());
+        }
+    }
+}
+
 void WindowRoot::DestroyLeakStartingWindow()
 {
     TLOGD(WmsLogTag::WMS_STARTUP_PAGE, "called");
