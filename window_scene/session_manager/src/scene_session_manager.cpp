@@ -6531,7 +6531,7 @@ void SceneSessionManager::RegisterSetTopWindowBoundaryByIDFunc(SetTopWindowBound
 void SceneSessionManager::RegisterSingleHandContainerNode(const std::string& stringId)
 {
     if (getRSNodeByStringIDFunc_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "func is nullptr");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "getRSNodeByStringIDFunc is nullptr");
         return;
     }
     auto rsNode = getRSNodeByStringIDFunc_(stringId);
@@ -6540,8 +6540,13 @@ void SceneSessionManager::RegisterSingleHandContainerNode(const std::string& str
         return;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "get OneHandModeBox node, id: %{public}" PRIu64, rsNode->GetId());
-    setTopWindowBoundaryByIDFunc_(stringId);
     rsInterface_.SetWindowContainer(rsNode->GetId(), true);
+
+    if (setTopWindowBoundaryByIDFunc_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "setTopWindowBoundaryByIDFunc is nullptr");
+        return;
+    }
+    setTopWindowBoundaryByIDFunc_(stringId);
 }
 
 #ifdef SECURITY_COMPONENT_MANAGER_ENABLE
