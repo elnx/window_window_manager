@@ -2519,29 +2519,117 @@ AvoidArea SceneSession::GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType t
     TLOGI(WmsLogTag::WMS_IMMS, "rect change to: %{public}s", winRect.ToString().c_str());
     std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVector();
     AvoidArea avoidArea;
-    for (auto avoidSessionInfo : avoidSessionInfoVector) {
-        if (type == AvoidAreaType::TYPE_SYSTEM) {
-            auto SystemBarProperty = GetSystemBarProperty();
-            bool needCalculate = SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ &
-                                 SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].settingFlag_ &
-                                 SystemBarSettingFlag::ENABLE_SETTING;
-            bool isCurIsLand = GetSessionRect().width_ > GetSessionRect().height_;
-            bool isNextIsLand = winRect.width_ > winRect.height_;
-            if (!(isCurIsLand ^ isNextIsLand) || needCalculate && !avoidSessionInfo.first ||
-                !needCalculate && !isCurIsLand && isNextIsLand && avoidSessionInfo.first) {
-                TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u not calculate", GetPersistentId(), type);
-                continue;
-            }
-        } else if (!avoidSessionInfo.first) {
-            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u is invisible", GetPersistentId(), type);
-            continue;
+    switch (type) {
+        case AvoidAreaType::TYPE_SYSTEM: {
+            GetSystemAvoidAreaByRotation(rotation, winRect, avoidArea);
+            break;
         }
-        CalculateAvoidAreaRect(winRect, avoidRect, avoidArea);
+        case AvoidAreaType::TYPE_CUTOUT: {
+            GetCutoutAvoidAreaByRotation(rotation, winRect, avoidArea);
+            break;
+        }
+        case AvoidAreaType::TYPE_KEYBOARD: {
+            GetKeyboardAvoidAreaByRotation(rotation, winRect, avoidArea);
+            break;
+        }
+        case AvoidAreaType::TYPE_NAVIGATION_INDICATOR: {
+            GetAINavigationBarAreaByRotation(rotation, winRect, avoidArea);
+            break;
+        }
+        default: {
+            TLOGE(WmsLogTag::WMS_IMMS, "cannot find win %{public}d type %{public}u", GetPersistentId(), type);
+            break;
+        }
     }
     return avoidArea;
 }
 
-std::vector<std::pair<bool, WSRect>> SceneSession::GetAvoidRectVector()
+void SceneSession::GetSystemAvoidAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea)
+{
+    std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVectorByRotation(rotation);
+    AvoidArea avoidArea;
+    for (auto avoidSessionInfo : avoidSessionInfoVector) {
+        auto SystemBarProperty = GetSystemBarProperty();
+        bool needCalculate = SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ &
+                             SystemBarProperty[WindowType::WINDOW_TYPE_STATUS_BAR].settingFlag_ &
+                             SystemBarSettingFlag::ENABLE_SETTING;
+        bool isCurIsLand = GetSessionRect().width_ > GetSessionRect().height_;
+        bool isNextIsLand = rect.width_ > rect.height_;
+        if (!(isCurIsLand ^ isNextIsLand) || needCalculate && !avoidSessionInfo.first ||
+            !needCalculate && !isCurIsLand && isNextIsLand && avoidSessionInfo.first) {
+            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u avoid is empty", GetPersistentId(), type);
+            continue;
+        }
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s Cutout %{public}s",
+            rect.ToString().c_str(), avoidSessionInfo.second.ToString().c_str());
+        CalculateAvoidAreaRect(rect, avoidSessionInfo.second, avoidArea);
+    }
+}
+
+void SceneSession::GetCutoutAvoidAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea)
+{
+    std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVectorByRotation(rotation);
+    for (auto avoidSessionInfo : avoidSessionInfoVector) {
+        if (!avoidSessionInfo.first) {
+            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u avoid is empty", GetPersistentId(), type);
+            continue;
+        }
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s Cutout %{public}s",
+            rect.ToString().c_str(), avoidSessionInfo.second.ToString().c_str());
+        CalculateAvoidAreaRect(rect, avoidSessionInfo.second, avoidArea);
+    }
+}
+
+void SceneSession::GetKeyboardAvoidAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea)
+{
+    if (!keyboardAvoidAreaActive_) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, isSystemKeyboard: %{public}d, state: %{public}d, "
+            "gravity: %{public}d", GetPersistentId(), IsSystemKeyboard(), GetSessionState(), GetKeyboardGravity());
+        return;
+    }
+    if (Session::CheckEmptyKeyboardAvoidAreaIfNeeded()) {
+        TLOGD(WmsLogTag::WMS_IMMS, "Keyboard avoid area needs to be empty in floating mode");
+        return;
+    }
+    std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVectorByRotation(rotation);
+    for (auto avoidSessionInfo : avoidSessionInfoVector) {
+        if (!avoidSessionInfo.first) {
+            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u avoid is empty", GetPersistentId(), type);
+            continue;
+        }
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s Keyboard %{public}s",
+            rect.ToString().c_str(), avoidSessionInfo.second.ToString().c_str());
+        CalculateAvoidAreaRect(rect, avoidSessionInfo.second, avoidArea);
+    }
+}
+
+void SceneSession::GetAINavigationBarAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea)
+{
+    if (isDisplayStatusBarTemporarily_.load()) {
+        TLOGD(WmsLogTag::WMS_IMMS, "temporary show navigation bar, no need to avoid");
+        return;
+    }
+    if (Session::GetWindowMode() == WindowMode::WINDOW_MODE_PIP) {
+        TLOGD(WmsLogTag::WMS_IMMS, "window mode pip return");
+        return;
+    }
+    if (GetSessionProperty()->GetCompatibleModeInPc()) {
+        HookAvoidAreaInCompatibleMode(rect, avoidArea, AvoidAreaType::TYPE_NAVIGATION_INDICATOR);
+        return;
+    }
+    std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVectorByRotation(rotation);
+    for (auto avoidSessionInfo : avoidSessionInfoVector) {
+        if (!avoidSessionInfo.first) {
+            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}u avoid is empty", GetPersistentId(), type);
+            continue;
+        }
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s AI bar %{public}s",
+            rect.ToString().c_str(), avoidSessionInfo.second.ToString().c_str());
+        CalculateAvoidAreaRect(rect, avoidSessionInfo.second, avoidArea);
+    }
+}
+
+std::vector<std::pair<bool, WSRect>> SceneSession::GetAvoidRectVectorByRotation(int32_t rotation)
 {
     std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector;
     switch (type) {

@@ -794,10 +794,14 @@ private:
     void GetCutoutAvoidArea(WSRect& rect, AvoidArea& avoidArea);
     void GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea);
     void GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) const;
+    void GetSystemAvoidAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea);
+    void GetCutoutAvoidAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea);
+    void GetKeyboardAvoidAreaByRotation(int32_t rotation, WSRect& rect, AvoidArea& avoidArea);
+    void GetAINavigationBarAreaByRotation(int32_t rotation, WSRect rect, AvoidArea& avoidArea);
     AvoidArea GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID);
     AvoidArea GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType type);
-    std::vector<std::pair<bool, WSRect>> GetAvoidRectVector();
+    std::vector<std::pair<bool, WSRect>> GetAvoidRectVectorByRotation(int32_t rotation);
 
     /*
      * Window Lifecycle

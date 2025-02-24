@@ -1986,6 +1986,7 @@ WMError WindowSceneSessionImpl::GetAvoidAreasByRotation(int32_t rotation,
         avoidAreas[AvoidAreaType::TYPE_CUTOUT].ToString().c_str(),
         avoidAreas[AvoidAreaType::TYPE_KEYBOARD].ToString().c_str(),
         avoidAreas[AvoidAreaType::TYPE_NAVIGATION_INDICATOR].ToString().c_str());
+    return WMError::WM_OK;
 }
 
 WMError WindowSceneSessionImpl::NotifyWindowNeedAvoid(bool status)
