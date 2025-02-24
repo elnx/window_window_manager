@@ -2500,10 +2500,10 @@ WSError SceneSession::GetAvoidAreasByRotation(int32_t rotation, std::map<AvoidAr
         for (T avoidType = static_cast<T>(AvoidAreaType::TYPE_START);
             avoidType < static_cast<T>(AvoidAreaType::TYPE_END); avoidType++) {
             auto type = static_cast<AvoidAreaType>(avoidType);
-            auto area = session->GetAvoidAreaByRotation(rotation, type);
             if (type == AvoidAreaType::TYPE_SYSTEM_GESTURE) {
                 continue;
             }
+            auto area = session->GetAvoidAreaByRotation(rotation, type);
             avoidAreas[type] = area;
         }
         return WSError::WS_OK;
