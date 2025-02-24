@@ -14,11 +14,6 @@
  */
 
 export default namespace window {
-export native function CreateWindowStage(scene: long): WindowStage;
-
-export interface WindowStage {
-        loadContent(path: string): void
-}
 
 export class WindowStageInternal implements WindowStage {
     static { loadLibrary("windowstageani_kit") }
@@ -32,4 +27,10 @@ export class WindowStageInternal implements WindowStage {
     public native loadContent(path: string): int;
 
 }
+
+export interface WindowStage {
+        loadContent(path: string): int;
+}
+
+export native function CreateWindowStage(scene: long): WindowStage;
 }

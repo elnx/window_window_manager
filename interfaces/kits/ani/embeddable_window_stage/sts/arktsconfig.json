@@ -12,10 +12,10 @@
         "./window.sts"
       ]
     },
-    "outDir": "./cache",
+    "outDir": "../cache",
     "package": "@ohos"
   },
   "files": [
-    "window_entry.sts"
+    "main.ts"
   ]
 }
