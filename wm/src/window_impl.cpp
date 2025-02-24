@@ -4383,7 +4383,7 @@ WMError WindowImpl::SetTextFieldAvoidInfo(double textFieldPositionY, double text
     return WMError::WM_OK;
 }
 
-void WindowImpl::RegisterWindowInspectorCallback()
+void WindowImpl::RegisterWindowInspectorCallback();
 {
     auto getWMSWindowListCallback = [weakThis = wptr(this)]() -> std::optional<WindowListInfo> {
         if (auto window = weakThis.promote()) {
