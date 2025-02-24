@@ -409,7 +409,7 @@ private:
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
     void NotifyModeChange(WindowMode mode, bool hasDeco = true);
     void NotifyDragEvent(const PointInfo& point, DragEvent event);
-    void ResetAddInputWindow(uint32_t winId);
+    void ResetInputWindow(uint32_t winId);
     void DestroyDialogWindow();
     void DestroyFloatingWindow();
     void DestroySubWindow();
