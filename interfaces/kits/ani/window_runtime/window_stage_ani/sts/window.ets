@@ -16,7 +16,7 @@
 export default namespace window {
 
 export class WindowStageInternal implements WindowStage {
-    static { loadLibrary("windowstageani_kit") }
+    static { loadLibrary("windowstageani_kit.z") }
     setNativeObj(nativeObj: long) {
         this.nativeObj = nativeObj;
         console.println(nativeObj);
