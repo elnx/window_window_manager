@@ -250,9 +250,10 @@ WMError WindowScene::NotifyMemoryLevel(int32_t level)
     return mainWindow->NotifyMemoryLevel(level);
 }
 
-void WindowScene::goResume()
+WMError WindowScene:: GoResume()
 {
-    return;
+    TLOGI(WmsLogTag::WMS_MAIN, "WindowScene GoResume");
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS
