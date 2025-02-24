@@ -83,7 +83,7 @@ ohos_shared_library("windowstageani_kit") {
     "image_framework:image_native",
     "ipc:ipc_napi",
     "ipc:ipc_single",
-    "napi:ace_napi",
+    #"static_core:ani",
   ]
 
   innerapi_tags = [ "platformsdk" ]
@@ -93,7 +93,7 @@ ohos_shared_library("windowstageani_kit") {
 
 # abc generate
 generate_static_abc("window_stage_abc") {
-  arktsconfig = "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani/main.json"
+  arktsconfig = "./window_stage_ani/main.json"
   dst_file = "$target_out_dir/window_stage_ani.abc"
   in_puts = ["./window_stage_ani/main.json",
              "./window_stage_ani/sts/window.ets",
