@@ -12,12 +12,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+export class BusinessError extends Error {
+  code: number;
+}
 
-export default namespace window {
+namespace window {
 
 export class WindowStageInternal implements WindowStage {
-    static { loadLibrary("windowstageani_kit.z") }
-    setNativeObj(nativeObj: long) {
+    setNativeObj(nativeObj: long):void {
         this.nativeObj = nativeObj;
         console.println(nativeObj);
     }
@@ -26,11 +28,26 @@ export class WindowStageInternal implements WindowStage {
 
     public native loadContent(path: string): int;
 
+    public loadContent(path: string, callback: (err: BusinessError) => void): void {
+        console.println("loadContent");
+        let ret = this.loadContent(path);
+    }
+    public loadContentByName(name: string, callback: (err: BusinessError) => void): void {
+        let ret = this.loadContent(name);
+    }
 }
 
 export interface WindowStage {
-        loadContent(path: string): int;
+//    loadContent(path: string, storage: LocalStorage, callback: AsyncCallback): void;
+//    loadContent(path: string, storage?: LocalStorage): Promise<void>;
+    loadContent(path: string, callback: (err: BusinessError) => void): void;
+//    loadContentByName(name: string, storage: LocalStorage, callback: AsyncCallback): void;
+//    loadContentByName(name: string, storage?: LocalStorage): Promise<void>;
+    loadContentByName(name: string, callback: (err: BusinessError) => void): void;
 }
 
-export native function CreateWindowStage(scene: long): WindowStage;
+export native function CreateWindowStage(scene: long): WindowStageInternal;
+export function CreateWindowStageApi(scene: long): WindowStage { return CreateWindowStage(scene); }
 }
+
+export default window;

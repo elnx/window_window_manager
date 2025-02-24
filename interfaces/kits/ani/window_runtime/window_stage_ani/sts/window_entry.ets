@@ -1,9 +1,19 @@
 import window from '@ohos.window'
+import { BusinessError } from '@ohos.window'
+
+loadLibrary("windowstageani_kit.z")
 
 function main()
 {
-    new window.WindowStageInternal();
     let ws = window.CreateWindowStage(0);
-    console.log(ws.loadContent("ohos.test"));
+    console.println("main");
+    let callback = (err: BusinessError) => {
+      if (err.code) {
+        console.error(`Failed to load the content. Cause code: ${err.code}, message: ${err.message}`);
+        return;
+      }
+      console.info('Succeeded in loading the content.');
+    }
+    ws.loadContent("ohos.test", callback);
 }
 
