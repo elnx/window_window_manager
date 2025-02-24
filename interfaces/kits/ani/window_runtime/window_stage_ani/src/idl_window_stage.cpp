@@ -21,12 +21,21 @@
 #include "window_helper.h"
 
 
-// std::shared_ptr<WindowScene> getWindwoScene(OH_NativePointer thisPtr) {
-//     return nullptr;
-// }
+std::shared_ptr<OHOS::Rosen::WindowScene> getWindwoScene(OH_NativePointer thisPtr) {
+    return nullptr;
+}
 
 std::shared_ptr<OHOS::Rosen::Window> getWindow(OH_NativePointer thisPtr) {
     return nullptr;
+}
+
+OH_WINDOW_Rect ConvertToIdlWindowRect(OHOS::Rosen::Rect rect) {
+    OH_WINDOW_Rect windowRect;
+    windowRect.left.i32 = rect.posX_;
+    windowRect.top.i32 = rect.posY_;
+    windowRect.width.i32 = rect.width_;
+    windowRect.height.i32 = rect.height_;
+    return windowRect;
 }
 
 OH_WINDOW_WindowHandle Window_constructImpl() {
@@ -37,17 +46,16 @@ void Window_destructImpl(OH_WINDOW_WindowHandle thiz) {
 void Window_loadContentImpl(OH_NativePointer thisPtr, const OH_String* path) {
 }
 OH_WINDOW_AvoidArea Window_getWindowAvoidAreaImpl(OH_NativePointer thisPtr, OH_WINDOW_window_AvoidAreaType type) {
-    // std::shared_ptr<OHOS::Rosen::Window> window = getWindow(thisPtr);
-    // AvoidArea avoidArea;
-    // window->GetAvoidAreaByType(static_cast<AvoidAreaType>(avoidAreaType), avoidArea);
-    // OH_WINDOW_AvoidArea idlAvoidArea;
-    // idlAvoidArea.visible = type == OH_WINDOW_window_AvoidAreaType::OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_CUTOUT;
-    // idlAvoidArea.leftRect = avoidArea.leftRect;
-    // idlAvoidArea.rightRect = avoidArea.rightRect;
-    // idlAvoidArea.topRect = avoidArea.topRect;
-    // idlAvoidArea.bottomRect = avoidArea.bottomRect;
-    // return idlAvoidArea;
-    return {};
+    std::shared_ptr<OHOS::Rosen::Window> window = getWindow(thisPtr);
+    OHOS::Rosen::AvoidArea avoidArea;
+    window->GetAvoidAreaByType(static_cast<OHOS::Rosen::AvoidAreaType>(type), avoidArea);
+    OH_WINDOW_AvoidArea idlAvoidArea;
+    idlAvoidArea.visible = type == OH_WINDOW_window_AvoidAreaType::OH_WINDOW_WINDOW_AVOID_AREA_TYPE_TYPE_CUTOUT;
+    idlAvoidArea.leftRect = ConvertToIdlWindowRect(avoidArea.leftRect_);
+    idlAvoidArea.rightRect = ConvertToIdlWindowRect(avoidArea.rightRect_);
+    idlAvoidArea.topRect = ConvertToIdlWindowRect(avoidArea.topRect_);
+    idlAvoidArea.bottomRect = ConvertToIdlWindowRect(avoidArea.bottomRect_);
+    return idlAvoidArea;
 }
 void Window_onWindowEventImpl(OH_NativePointer thisPtr, const WINDOW_Callback_WindowEventType_Void* callback_) {
     std::shared_ptr<OHOS::Rosen::Window> window = getWindow(thisPtr);
@@ -70,7 +78,13 @@ void Window_disableWindowDecorImpl(OH_NativePointer thisPtr) {
     window->DisableAppWindowDecor();
 }
 void Window_setShowOnLockScreenImpl(OH_NativePointer thisPtr, OH_Boolean showOnLockScreen) {
-    std::shared_ptr<OHOS::Rosen::Window> window = getWindow(thisPtr);
+    std::shared_ptr<OHOS::Rosen::WindowScene> windowScene = getWindwoScene(thisPtr);
+    auto mainWindow = windowScene->GetMainWindow();
+    if (showOnLockScreen) {
+        mainWindow->AddWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
+    } else {
+        mainWindow->RemoveWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
+    }
 }
 OH_Number Window_getWindowDecorHeightImpl(OH_NativePointer thisPtr) {
     int32_t height = 0;
