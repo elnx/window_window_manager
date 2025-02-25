@@ -10337,7 +10337,7 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
 
     int32_t keyboardSessionId = sceneSession->GetKeyboardSessionId();
     if (keyboardSessionId != INVALID_SESSION_ID) {
-        auto keyboardSession = GetSceneSession(keyboardSessionId);
+        auto keyboardSession = dynamic_cast<KeyboardSession*>(GetSceneSession(keyboardSessionId));
         if (keyboardSession != nullptr && keyboardSession->IsVisibleForeground()) {
             keyboardSession->NotifyCallingDisplayChange(persistentId, screenId);
         } else {
