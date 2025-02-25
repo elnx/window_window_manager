@@ -600,12 +600,12 @@ void WindowRoot::NotifyMMIServiceOnline()
             WLOGFE("window is nullptr.");
             return;
         }
-        if (!window->GetWindowToken()) {
+        if (window->GetWindowToken()) {
             TLOGI(WmsLogTag::WMS_EVENT, "Id:%{public}u", windowId);
             window->GetWindowToken()->NotifyMMIServiceOnline(windowId);
-        }
-        else {
-            WLOGFE("token is nullptr.");
+        }else {
+            WLOGFE
+            ("token is nullptr.");
         }
     }
 }
