@@ -203,6 +203,7 @@ public:
     sptr<CutoutInfo> GetCutoutInfo(DisplayId displayId) override;
     DMError HasImmersiveWindow(ScreenId screenId, bool& immersive) override;
     void SetDisplayBoundary(const sptr<ScreenSession> screenSession);
+    void SetLowTemp(int32_t lowTemp);
 
     /**
      * On/Off screen
@@ -591,6 +592,15 @@ private:
     void SetExtendPixelRatio(const float& dpi);
     void CallRsSetScreenPowerStatusSyncForExtend(const std::vector<ScreenId>& screenIds, ScreenPowerStatus status);
     DisplayState lastDisplayState_ { DisplayState::UNKNOWN };
+
+    /**
+     * On/Off low temp mode
+     * 0 - Low temp mode.
+     * 1 - Non-low temp mode.
+     * -1 - Receive information incorrectly.
+     */
+    int32_t lowTemp_ { -1 };
+    std::mutex lowTempMutex_;
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {
