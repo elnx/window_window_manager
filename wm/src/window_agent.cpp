@@ -271,7 +271,7 @@ void WindowAgent::NotifyMMIServiceOnline(uint32_t winId)
         WLOGFE("window_ is nullptr, Id:%{public}u", winId);
         return;
     }
-    TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
+    TLOGI(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
     window_->NotifyMMIServiceOnline(winId);
 }
 

@@ -1497,7 +1497,7 @@ WMError WindowImpl::BindDialogTarget(sptr<IRemoteObject> targetToken)
 
 void WindowImpl::ResetInputWindow(uint32_t winId)
 {
-    TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
+    TLOGI(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
     InputTransferStation::GetInstance().AddInputWindow(this);
 }
 
@@ -3858,7 +3858,7 @@ void WindowImpl::NotifyForegroundInteractiveStatus(bool interactive)
 
 void WindowImpl::NotifyMMIServiceOnline(uint32_t winId)
 {
-    TLOGD(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
+    TLOGI(WmsLogTag::WMS_EVENT, "Id:%{public}u", winId);
     ResetInputWindow(winId);
 }
 
