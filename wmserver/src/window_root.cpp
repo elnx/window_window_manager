@@ -593,8 +593,9 @@ WMError WindowRoot::ToggleShownStateForAllAppWindows()
 
 void WindowRoot::NotifyMMIServiceOnline()
 {
-    TLOGI(WmsLogTag::WMS_EVENT, "called");
+    TLOGI(WmsLogTag::WMS_EVENT, "called1");
     for (const auto& [windowId, window] : windowNodeMap_) {
+        TLOGI(WmsLogTag::WMS_EVENT, "called2");
         if (window == nullptr) {
             WLOGFE("window is nullptr.");
             return;
