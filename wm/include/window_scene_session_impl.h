@@ -239,7 +239,6 @@ public:
      * keyboard
      */
     void NotifyCallingDisplayChange(const CallingWindowInfo& callingWindowInfo) override;
-
     /*
      * Window Immersive
      */
