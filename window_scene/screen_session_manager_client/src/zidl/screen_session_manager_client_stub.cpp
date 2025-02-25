@@ -108,6 +108,14 @@ void ScreenSessionManagerClientStub::InitScreenChangeMap()
         [this](MessageParcel& data, MessageParcel& reply) {
         return HandleOnSecondaryReflexionChanged(data, reply);
     };
+    HandleScreenChangeMap_[ScreenSessionManagerClientMessage::TRANS_ID_ON_CAMERA_BACKSELFIE_CHANGED] =
+        [this](MessageParcel& data, MessageParcel& reply) {
+        return HandleOnCameraBackSelfieChanged(data, reply);
+    };
+    HandleScreenChangeMap_[ScreenSessionManagerClientMessage::TRANS_ID_ON_EXTEND_SCREEN_CONNECT_STATUS_CHANGED] =
+        [this](MessageParcel& data, MessageParcel& reply) {
+        return HandleOnExtendScreenConnectStatusChanged(data, reply);
+    };
 }
 
 ScreenSessionManagerClientStub::ScreenSessionManagerClientStub()
@@ -325,6 +333,15 @@ int ScreenSessionManagerClientStub::HandleScreenCaptureNotify(MessageParcel& dat
     return ERR_NONE;
 }
 
+int ScreenSessionManagerClientStub::HandleOnCameraBackSelfieChanged(MessageParcel& data, MessageParcel& reply)
+{
+    WLOGD("HandleOnCameraBackSelfieChanged");
+    auto screenId = static_cast<ScreenId>(data.ReadUint64());
+    bool isCameraBackSelfie = data.ReadBool();
+    OnCameraBackSelfieChanged(screenId, isCameraBackSelfie);
+    return ERR_NONE;
+}
+
 int ScreenSessionManagerClientStub::HandleOnSuperFoldStatusChanged(MessageParcel& data, MessageParcel& reply)
 {
     auto screenId = static_cast<ScreenId>(data.ReadUint64());
@@ -342,6 +359,16 @@ int ScreenSessionManagerClientStub::HandleOnSecondaryReflexionChanged(MessagePar
     WLOGI("secondary reflexion screenId=%{public}" PRIu64", isSecondaryReflexion=%{public}d.",
         screenId, static_cast<uint32_t>(isSecondaryReflexion));
     OnSecondaryReflexionChanged(screenId, isSecondaryReflexion);
+    return ERR_NONE;
+}
+
+int ScreenSessionManagerClientStub::HandleOnExtendScreenConnectStatusChanged(MessageParcel& data, MessageParcel& reply)
+{
+    auto screenId = static_cast<ScreenId>(data.ReadUint64());
+    auto extendScreenConnectStatus = static_cast<ExtendScreenConnectStatus>(data.ReadUint32());
+    WLOGI("extendScreenConnectStatus screenId=%{public}" PRIu64", extendScreenConnectStatus=%{public}d.",
+        screenId, static_cast<uint32_t>(extendScreenConnectStatus));
+    OnExtendScreenConnectStatusChanged(screenId, extendScreenConnectStatus);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

@@ -270,6 +270,16 @@ void ScreenSessionManagerClient::OnScreenRotationLockedChanged(ScreenId screenId
     screenSession->SetScreenRotationLocked(isLocked);
 }
 
+void ScreenSessionManagerClient::OnCameraBackSelfieChanged(ScreenId screenId, bool isCameraBackSelfie)
+{
+    auto screenSession = GetScreenSession(screenId);
+    if (!screenSession) {
+        WLOGFE("screenSession is null");
+        return;
+    }
+    screenSession->HandleCameraBackSelfieChange(isCameraBackSelfie);
+}
+
 void ScreenSessionManagerClient::RegisterDisplayChangeListener(const sptr<IDisplayChangeListener>& listener)
 {
     displayChangeListener_ = listener;
@@ -579,6 +589,15 @@ SuperFoldStatus ScreenSessionManagerClient::GetSuperFoldStatus()
     return screenSessionManager_->GetSuperFoldStatus();
 }
 
+ExtendScreenConnectStatus ScreenSessionManagerClient::GetExtendScreenConnectStatus()
+{
+    if (!screenSessionManager_) {
+        WLOGFE("screenSessionManager_ is null");
+        return ExtendScreenConnectStatus::UNKNOWN;
+    }
+    return screenSessionManager_->GetExtendScreenConnectStatus();
+}
+
 std::shared_ptr<Media::PixelMap> ScreenSessionManagerClient::GetScreenSnapshot(ScreenId screenId,
     float scaleX, float scaleY)
 {
@@ -651,6 +670,15 @@ void ScreenSessionManagerClient::UpdateDisplayHookInfo(int32_t uid, bool enable,
     screenSessionManager_->UpdateDisplayHookInfo(uid, enable, hookInfo);
 }
 
+void ScreenSessionManagerClient::GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo)
+{
+    if (!screenSessionManager_) {
+        WLOGFE("screenSessionManager_ is null");
+        return;
+    }
+    screenSessionManager_->GetDisplayHookInfo(uid, hookInfo);
+}
+
 void ScreenSessionManagerClient::OnFoldStatusChangedReportUE(const std::vector<std::string>& screenFoldInfo)
 {
     if (displayChangeListener_) {
@@ -714,5 +742,18 @@ void ScreenSessionManagerClient::OnSecondaryReflexionChanged(ScreenId screenId, 
     }
     WLOGI("screenId=%{public}" PRIu64 " isSecondaryReflexion=%{public}d", screenId, isSecondaryReflexion);
     screenSession->SecondaryReflexionChange(screenId, isSecondaryReflexion);
+}
+
+void ScreenSessionManagerClient::OnExtendScreenConnectStatusChanged(ScreenId screenId,
+    ExtendScreenConnectStatus extendScreenConnectStatus)
+{
+    auto screenSession = GetScreenSession(GetDefaultScreenId());
+    if (!screenSession) {
+        WLOGFE("screenSession is null");
+        return;
+    }
+    WLOGI("screenId=%{public}" PRIu64 " extendScreenConnectStatus=%{public}d", screenId,
+        static_cast<uint32_t>(extendScreenConnectStatus));
+    screenSession->ExtendScreenConnectStatusChange(screenId, extendScreenConnectStatus);
 }
 } // namespace OHOS::Rosen

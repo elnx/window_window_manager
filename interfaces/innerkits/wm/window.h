@@ -2237,8 +2237,10 @@ public:
      *
      * @param isAutoStart true means auto start pip window when background, otherwise means the opposite.
      * @param priority 1 means height priority, 0 means low priority.
+     * @param width width means width of the video content.
+     * @param height height means height of the video content.
      */
-    virtual void SetAutoStartPiP(bool isAutoStart, uint32_t priority) {}
+    virtual void SetAutoStartPiP(bool isAutoStart, uint32_t priority, uint32_t width, uint32_t height) {}
 
     /**
      * @brief When get focused, keep the keyboard created by other windows, support system window and app subwindow.
@@ -2373,6 +2375,16 @@ public:
     }
 
     /**
+     * @brief Set Specific System Bar(include status bar and nav bar) Enable and Animation Properties
+     *
+     * @param systemBarEnable is system bar enabled
+     * @param systemBarEnableAnimation is animation enabled
+     * @param SystemBarProperty WINDOW_TYPE_STATUS_BAR or WINDOW_TYPE_NAVIGATION_BAR
+     */
+    virtual void UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
+        SystemBarProperty& property) {}
+
+    /**
      * @brief Set Specific System Bar(include status bar and nav bar) Property
      *
      * @param type WINDOW_TYPE_STATUS_BAR or WINDOW_TYPE_NAVIGATION_BAR
@@ -2404,6 +2416,20 @@ public:
      * @return WMError
      */
     virtual WMError GetSystemBarProperties(std::map<WindowType, SystemBarProperty>& properties)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Update System Bar (include status bar and nav bar) Properties by Flags
+     *
+     * @param systemBarProperties map of status bar and nav bar properties
+     * @param systemBarPropertyFlags map of status bar and nav bar properties to be changed
+     * @return WMError
+     */
+    virtual WMError UpdateSystemBarProperties(
+        const std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,
+        const std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags)
     {
         return WMError::WM_OK;
     }
