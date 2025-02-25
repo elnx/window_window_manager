@@ -5270,8 +5270,8 @@ void WindowSceneSessionImpl::UpdateNewSizeForPCWindow(const sptr<DisplayInfo>& i
         if (width > availableArea.width_) {
             width = availableArea.width_;
         }
-        if (height > (availableArea.height_ - statusBarHeight)) {
-            height = availableArea.height_ - statusBarHeight;
+        if (height > availableArea.height_) {
+            height = availableArea.height_;
         }
         bool needMove = top < static_cast<int32_t>(statusBarHeight) || left < 0 ||
             top > static_cast<int32_t>(availableArea.height_ - height) ||
