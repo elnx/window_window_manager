@@ -2290,7 +2290,7 @@ public:
      */
     virtual WMError UnregisterDisplayIdChangeListener(
         const IDisplayIdChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
-    
+
     /**
      * @brief Register system density change listener.
      *
