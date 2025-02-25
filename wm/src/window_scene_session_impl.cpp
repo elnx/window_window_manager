@@ -3951,7 +3951,7 @@ WMError WindowSceneSessionImpl::GetCallingWindowInfo(CallingWindowInfo& callingW
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (auto hostSession->GetHostSession()) {
-        hostSession->GetCallingWindowInfo(callingWindowInfo.windowId_, callingWindowInfo);
+        hostSession->GetCallingWindowInfo(callingWindowInfo);
     }
     return WMError::WM_OK;
 }

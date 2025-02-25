@@ -636,7 +636,7 @@ int SessionStageStub::HandleNotifyCallingDisplayChange(MessageParcel& data, Mess
     TLOGD(WmsLogTag::WMS_KEYBOARD, "HandleNotifyCallingDisplayChange!");
     sptr<CallingWindowInfo> callingWindowInfo = data.ReadParcelable<CallingWindowInfo>();
     if (callingWindowInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingDisplayChange is nullptr!");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "HandleNotifyCallingDisplayChange failed, callingWindowInfo is nullptr!");
         return ERR_INVALID_VALUE;
     }
     NotifyCallingDisplayChange(*callingWindowInfo);
