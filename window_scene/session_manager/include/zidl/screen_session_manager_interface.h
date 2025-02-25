@@ -202,6 +202,7 @@ public:
         *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
         return nullptr;
     }
+    virtual bool GetIsRealScreen(ScreenId screenId) { return false; }
 };
 } // namespace Rosen
 } // namespace OHOS

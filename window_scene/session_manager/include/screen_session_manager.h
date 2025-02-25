@@ -320,6 +320,7 @@ public:
     sptr<DisplayInfo> GetPrimaryDisplayInfo() override;
     std::shared_ptr<Media::PixelMap> GetDisplaySnapshotWithOption(const CaptureOption& captureOption,
         DmErrorCode* errorCode) override;
+    bool GetIsRealScreen(ScreenId screenId) override;
 
 protected:
     ScreenSessionManager();

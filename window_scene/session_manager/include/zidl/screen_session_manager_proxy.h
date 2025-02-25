@@ -185,6 +185,7 @@ public:
     std::shared_ptr<Media::PixelMap> GetDisplaySnapshotWithOption(const CaptureOption& captureOption,
         DmErrorCode* errorCode) override;
     sptr<DisplayInfo> GetPrimaryDisplayInfo() override;
+    bool GetIsRealScreen(ScreenId screenId) override;
 private:
     static inline BrokerDelegator<ScreenSessionManagerProxy> delegator_;
 };
