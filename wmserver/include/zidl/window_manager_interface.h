@@ -237,10 +237,6 @@ public:
     {
         return WMError::WM_OK;
     }
-    virtual WMError GetCallingWindowInfo(int32_t persistentId, CallingWindowInfo& callingWindowInfo)
-    {
-        return WMError::WM_OK;
-    }
     virtual WMError GetWindowModeType(WindowModeType& windowModeType)
     {
         return WMError::WM_OK;

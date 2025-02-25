@@ -207,8 +207,6 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleWatchFocusActiveChange(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SHIFT_APP_WINDOW_POINTER_EVENT):
             return HandleShiftAppWindowPointerEvent(data, reply);
-        case static_cast<uint32_t>(SceneSessionManager::TRANS_ID_GET_CALLING_WINDOW_INFO):
-            return HandleGetCallingWindowInfo(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1431,32 +1429,6 @@ int SceneSessionManagerStub::HandleGetCallingWindowRect(MessageParcel&data, Mess
     reply.WriteInt32(rect.posY_);
     reply.WriteUint32(rect.width_);
     reply.WriteUint32(rect.height_);
-    return ERR_NONE;
-}
-
-int HandleGetCallingWindowInfo(MessageParcel& data, MessageParcel& reply)
-{
-    TLOGD(WmsLogTag::WMS_KEYBOARD, "In!");
-    int32_t persistentId;
-    if (!data.ReadInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "read persistentId failed");
-        return ERR_INVALID_DATA;
-    }
-    CallingWindowInfo callingWindowInfo;
-    WMError ret = GetCallingWindowInfo(persistentId, callingWindowInfo);
-    reply.WriteInt32(static_cast<int32_t>(ret));
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to GetCallingWindowInfo(%{public}d)", persistentId);
-        return ERR_INVALID_DATA;
-    }
-    reply.WriteInt32(callingWindowInfo.windowId_);
-    reply.WriteInt32(callingWindowInfo.callingPid_);
-    reply.WriteUint64(callingWindowInfo.displayId_);
-    reply.WriteUint32(callingWindowInfo.windowStatus_);
-    reply.WriteInt32(callingWindowInfo.rect_.posX_);
-    reply.WriteInt32(callingWindowInfo.rect_.posY_);
-    reply.WriteUint32(callingWindowInfo.rect_.width_);
-    reply.WriteUint32(callingWindowInfo.rect_.height_);
     return ERR_NONE;
 }
 

@@ -3943,6 +3943,19 @@ WMError WindowSceneSessionImpl::SetCallingWindow(uint32_t callingSessionId)
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) const
+{
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (auto hostSession->GetHostSession()) {
+        hostSession->GetCallingWindowInfo(callingWindowInfo.windowId_, callingWindowInfo);
+    }
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::ChangeKeyboardViewMode(KeyboardViewMode mode)
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Start change keyboard view mode to %{public}u",
@@ -4636,7 +4649,7 @@ WMError WindowSessionImpl::UnregisterCallingDisplayChangeListener(
     std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
     callingDisplayChangeListener_ = nullptr;
     TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, callingDisplayChangeListener is unRegistered", GetPersistentId());
-    
+
     return WMError::WM_OK;
 }
 
@@ -4646,7 +4659,7 @@ void WindowSceneSessionImpl::NotifyCallingDisplayChange(const CallingWindowInfo&
         callingWindowInfo.windowId_, callingWindowInfo.displayId_);
     std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
     if (callingDisplayChangeListener_ && callingDisplayChangeListener_.GetRefPtr()) {
-        callingDisplayChangeListener_->OnDisplayChanged(callingWindowInfo);
+        callingDisplayChangeListener_.GetRefPtr()->OnDisplayChanged(callingWindowInfo);
     } else {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "CallingDisplayChangeListener is unRegistered");
     }

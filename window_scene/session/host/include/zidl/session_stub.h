@@ -117,6 +117,7 @@ private:
 
     // Keyboard
     int HandleChangeKeyboardViewMode(MessageParcel& data, MessageParcel& reply);
+    int HandleGetCallingWindowInfo(MessageParcel& data, MessageParcel& reply);
 
     // Window Property
     int HandleSetWindowCornerRadius(MessageParcel& data, MessageParcel& reply);

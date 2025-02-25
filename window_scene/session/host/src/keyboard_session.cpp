@@ -131,7 +131,11 @@ WSError KeyboardSession::Hide()
             }
         }
         sptr<SceneSession> callingSession = session->GetSceneSession(session->GetPersistentId());
-        callingSession->SetKeyboardSessionId(INVALID_SESSION_ID);
+        if (callingSession == nullptr) {
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "Reset keyboardSessionId failed, callingSession is null");
+        } else {
+            callingSession->SetKeyboardSessionId(INVALID_SESSION_ID);
+        }
         return ret;
     }, "Hide");
     return WSError::WS_OK;
@@ -779,6 +783,20 @@ WSError KeyboardSession::ChangeKeyboardViewMode(KeyboardViewMode mode)
         }
         return WSError::WS_OK;
     }, __func__);
+    return WSError::WS_OK;
+}
+
+WSError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
+{
+    sptr<SceneSession> callingSession = GetSceneSession(callingWindowInfo.windowId_);
+    if (callingSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, callingSession is null", callingWindowInfo.windowId_);
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    callingWindowInfo.displayId_ = callingSession->GetSessionProperty()->GetDisplayId();
+    callingWindowInfo.callingPid_ = callingSession->GetCallingPid();
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetCallingWindowInfo: %{public}d, displayId: %{public}u, callingPid: %{public}d, "
+        "keyboardSessionId: %{public}d", persistentId, callingWindowInfo.displayId_, callingWindowInfo.callingPid_, callingSession->GetKeyboardSessionId());
     return WSError::WS_OK;
 }
 

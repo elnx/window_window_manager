@@ -2344,43 +2344,6 @@ WMError SceneSessionManagerProxy::GetCallingWindowRect(int32_t persistentId, Rec
     return ret;
 }
 
-WMError SceneSessionManagerProxy::GetCallingWindowInfo(int32_t persistentId, CallingWindowInfo& callingWindowInfo)
-{
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "WriteInterfaceToken failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteInt32(persistentId)) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write windowId failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "remote is null");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManager::TRANS_ID_GET_CALLING_WINDOW_INFO),
-        data, reply, option) != ERR_NONE) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    auto ret = static_cast<WMError>(reply.ReadInt32());
-    if (ret == WMError::WM_OK) {
-        callingWindowInfo.windowId_ = reply.ReadInt32();
-        callingWindowInfo.callingPid_ = reply.ReadInt32();
-        callingWindowInfo.displayId_ = reply.ReadUint64();
-        callingWindowInfo.windowStatus_ = reply.ReadUint32();
-        callingWindowInfo.rect_.posX_ = reply.ReadInt32();
-        callingWindowInfo.rect_.posY_ = reply.ReadInt32();
-        callingWindowInfo.rect_.width_ = reply.ReadUint32();
-        callingWindowInfo.rect_.height_ = reply.ReadUint32();
-    }
-    return ret;
-}
-
 WMError SceneSessionManagerProxy::GetWindowModeType(WindowModeType& windowModeType)
 {
     MessageParcel data;

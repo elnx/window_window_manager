@@ -410,10 +410,12 @@ private:
     /**
      * Keyboard
      */
-    WMError RegisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener) override;
-    WMError UnregisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener) override;
+    WSError RegisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener) override;
+    WSError UnregisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener) override;
     sptr<ICallingDisplayChangeListener> callingDisplayChangeListener_ = nullptr;
     static std::mutex callingDisplayChangeListenerMutex_;
+
+    virtual WSError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) const override;
 };
 } // namespace Rosen
 } // namespace OHOS

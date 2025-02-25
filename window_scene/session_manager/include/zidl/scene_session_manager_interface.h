@@ -130,7 +130,6 @@ public:
         TRANS_ID_WATCH_GESTURE_CONSUME_RESULT,
         TRANS_ID_WATCH_FOCUS_ACTIVE_CHANGE,
         TRANS_ID_SHIFT_APP_WINDOW_POINTER_EVENT,
-        TRANS_ID_GET_CALLING_WINDOW_INFO,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -326,10 +325,6 @@ public:
         return WMError::WM_OK;
     }
     WMError GetCallingWindowRect(int32_t persistentId, Rect& rect) override
-    {
-        return WMError::WM_OK;
-    }
-    WMError GetCallingWindowInfo(int32_t persistentId, CallingWindowInfo& callingWindowInfo) override
     {
         return WMError::WM_OK;
     }

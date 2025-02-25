@@ -4848,16 +4848,6 @@ WMError WindowSessionImpl::GetCallingWindowRect(Rect& rect) const
     return SingletonContainer::Get<WindowAdapter>().GetCallingWindowRect(GetPersistentId(), rect);
 }
 
-WMError WindowSessionImpl::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) const
-{
-    TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
-    if (IsWindowSessionInvalid()) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid");
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-    return SingletonContainer::Get<WindowAdapter>().GetCallingWindowInfo(GetPersistentId(), callingWindowInfo);
-}
-
 void WindowSessionImpl::SetUiDvsyncSwitch(bool dvsyncSwitch)
 {
     if (vsyncStation_ == nullptr) {

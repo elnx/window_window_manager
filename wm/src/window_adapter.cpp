@@ -948,15 +948,6 @@ WMError WindowAdapter::GetCallingWindowRect(int32_t persistentId, Rect& rect)
     return static_cast<WMError>(wmsProxy->GetCallingWindowRect(persistentId, rect));
 }
 
-WMError WindowAdapter::GetCallingWindowInfo(int32_t persistentId, CallingWindowInfo& callingWindowInfo)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return static_cast<WMError>(wmsProxy->GetCallingWindowInfo(persistentId, callingWindowInfo));
-}
-
 WMError WindowAdapter::GetWindowModeType(WindowModeType& windowModeType)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);

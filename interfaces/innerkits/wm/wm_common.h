@@ -935,26 +935,25 @@ struct KeyboardPanelInfo : public Parcelable {
     int32_t windowId_ = 0;
     int32_t callingPid_ = -1;
     DisplayId displayId_ = 0;
-    WindowStatus windowStatus_ = WindowStatus::WINDOW_STATUS_UNDEFINED;
-    Rect rect_ = {0, 0, 0, 0};
 
     bool Marshalling(Parcel& parcel) const
     {
-        return parcel.WriteInt32(windowId_) && parcel.WriteInt32(callingPid_) && parcel.WriteUint64(displayId_) &&
-               parcel.WriteUint32(windowStatus_) && parcel.WriteInt32(rect_.posX_) && parcel.WriteInt32(rect_.posY_) &&
-               parcel.WriteUint32(rect_.width_) && parcel.WriteUint32(rect_.height_);
+        return parcel.WriteInt32(windowId_) && parcel.WriteInt32(callingPid_) && parcel.WriteUint64(displayId_);
     }
 
-    struct CallingWindowInfo* Unmarshalling(Parcel& parcel)
+    static CallingWindowInfo* Unmarshalling(Parcel& parcel)
     {
         CallingWindowInfo* callingWindowInfo = new(std::nothrow)CallingWindowInfo;
         if (callingWindowInfo == nullptr) {
             return nullptr;
         }
         bool res = parcel.ReadInt32(callingWindowInfo->windowId_) && parcel.ReadInt32(callingWindowInfo->callingPid_) &&
-                   parcel.ReadUint64(callingWindowInfo->displayId_) && parcel.ReadUint32(callingWindowInfo->windowStatus_) &&
-                   parcel.ReadInt32(callingWindowInfo->rect_.posX_) && parcel.ReadInt32(callingWindowInfo->rect_.posY_) &&
-                   parcel.ReadUint32(callingWindowInfo->rect_.width_) && parcel.ReadUint32(callingWindowInfo->rect_.height_)
+                   parcel.ReadUint64(callingWindowInfo->displayId_);
+        if (!res) {
+            delete callingWindowInfo;
+            return nullptr;
+        }
+        return callingWindowInfo;
     }
  };
 

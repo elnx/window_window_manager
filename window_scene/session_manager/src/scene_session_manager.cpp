@@ -11961,21 +11961,6 @@ WMError SceneSessionManager::GetCallingWindowRect(int32_t persistentId, Rect& re
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::GetCallingWindowInfo(int32_t persistentId, CallingWindowInfo& callingWindowInfo)
-{
-    sptr<SceneSession> callingSession = GetSceneSession(persistentId);
-    if (callingSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is null");
-        return WMError::WS_ERROR_NULLPTR;
-    }
-    callingWindowInfo.windowId_ = persistentId;
-    callingWindowInfo.displayId_ = callingSession->GetSessionProperty()->GetDisplayId();
-    callingWindowInfo.callingPid_ = callingSession->GetCallingPid();
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetCallingWindowInfo: %{public}d, displayId: %{public}u, callingPid: %{public}d, "
-        "keyboardSessionId: %{public}d", persistentId, callingWindowInfo.displayId_, callingWindowInfo.callingPid_, callingSession->GetKeyboardSessionId());
-    return WMError::WM_OK;
-}
-
 WMError SceneSessionManager::GetWindowModeType(WindowModeType& windowModeType)
 {
     if (!SessionPermission::IsSACalling()) {
