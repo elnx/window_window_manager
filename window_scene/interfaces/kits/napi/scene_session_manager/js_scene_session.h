@@ -80,12 +80,12 @@ enum class ListenerFuncType : uint32_t {
     TITLE_DOCK_HOVER_SHOW_CB,
     SET_WINDOW_RECT_AUTO_SAVE_CB,
     UPDATE_APP_USE_CONTROL_CB,
+    SET_SUPPORT_WINDOW_MODES_CB,
     RESTORE_MAIN_WINDOW_CB,
     UPDATE_SESSION_LABEL_AND_ICON_CB,
     KEYBOARD_STATE_CHANGE_CB,
     KEYBOARD_VIEW_MODE_CHANGE_CB,
     HIGHLIGHT_CHANGE_CB,
-    SET_SUPPORT_WINDOW_MODES_CB,
     SESSION_LOCK_STATE_CHANGE_CB,
 };
 
@@ -345,16 +345,15 @@ private:
     void NotifyFrameLayoutFinish();
     void OnSetWindowRectAutoSave(bool enabled);
     void OnUpdateAppUseControl(ControlAppType type, bool isNeedControl);
+    void UpdateSessionLabelAndIcon(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon);
+    void OnKeyboardStateChange(SessionState state, KeyboardViewMode mode);
+    void OnKeyboardViewModeChange(KeyboardViewMode mode);
+    void NotifyHighlightChange(bool isHighlight);
 
     /*
      * PC Window Layout
      */
     void OnSetSupportedWindowModes(std::vector<AppExecFwk::SupportWindowMode>&& supportedWindowModes);
-
-    void UpdateSessionLabelAndIcon(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon);
-    void OnKeyboardStateChange(SessionState state, KeyboardViewMode mode);
-    void OnKeyboardViewModeChange(KeyboardViewMode mode);
-    void NotifyHighlightChange(bool isHighlight);
 
     std::shared_ptr<NativeReference> GetJSCallback(const std::string& functionName);
 
