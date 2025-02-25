@@ -76,7 +76,7 @@ WSError SceneSessionManagerLite::GetSessionInfoByContinueSessionId(
     return SceneSessionManager::GetInstance().GetSessionInfoByContinueSessionId(continueSessionId, sessionInfo);
 }
 
-WSError SceneSessionManagerLite::RegisterSessionListener(const sptr<ISessionListener>& listener)
+WSError SceneSessionManagerLite::RegisterSessionListener(const sptr<ISessionListener>& listener, bool isRecover)
 {
     WLOGFD("run RegisterSessionListener");
     return SceneSessionManager::GetInstance().RegisterSessionListener(listener);
@@ -290,5 +290,10 @@ WMError SceneSessionManagerLite::HasFloatingWindowForeground(const sptr<IRemoteO
 {
     return SceneSessionManager::GetInstance().HasFloatingWindowForeground(abilityToken,
         hasOrNot);
+}
+
+WMError SceneSessionManagerLite::LockSessionByAbilityInfo(const AbilityInfoBase& abilityInfo, bool isLock)
+{
+    return SceneSessionManager::GetInstance().LockSessionByAbilityInfo(abilityInfo, isLock);
 }
 } // namespace OHOS::Rosen
