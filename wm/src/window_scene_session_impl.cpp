@@ -5250,6 +5250,7 @@ void WindowSceneSessionImpl::UpdateNewSizeForPCWindow(const sptr<DisplayInfo>& i
 {
     if (availableArea.IsUninitializedRect()) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "availableArea is uninitialized");
+        return;
     }
     if (GetWindowMode() != WindowMode::WINDOW_MODE_FLOATING) {
         TLOGI(WmsLogTag::WMS_LAYOUT_PC, "fullscreen could not update new size, Id: %{public}u", GetPersistentId());
