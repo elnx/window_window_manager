@@ -591,6 +591,24 @@ WMError WindowRoot::ToggleShownStateForAllAppWindows()
     return res;
 }
 
+void WindowRoot::NotifyMMIServiceOnline()
+{
+    TLOGI(WmsLogTag::WMS_EVENT, "called1");
+    for (const auto& [windowId, window] : windowNodeMap_) {
+        TLOGI(WmsLogTag::WMS_EVENT, "called2");
+        if (window == nullptr) {
+            WLOGFE("window is nullptr.");
+            return;
+        }
+        if (window->GetWindowToken()) {
+            TLOGI(WmsLogTag::WMS_EVENT, "Id:%{public}u", windowId);
+            window->GetWindowToken()->NotifyMMIServiceOnline(windowId);
+        }else {
+            WLOGFE("token is nullptr.");
+        }
+    }
+}
+
 void WindowRoot::DestroyLeakStartingWindow()
 {
     TLOGD(WmsLogTag::WMS_STARTUP_PAGE, "called");
