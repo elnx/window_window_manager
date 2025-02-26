@@ -15,8 +15,10 @@
 
 // gtest
 #include <gtest/gtest.h>
+#include "scene_board_judgement.h"
 #include "window_test_utils.h"
 #include "wm_common.h"
+
 using namespace testing;
 using namespace testing::ext;
 
@@ -76,6 +78,15 @@ HWTEST_F(WindowInputMethodTest, ShowKeyboard01, Function | MediumTest | Level3)
     };
     const sptr<Window>& fullWindow = Utils::CreateTestWindow(windowInfo);
     if (fullWindow == nullptr) {
+        return;
+    }
+    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
+        sleep(TEST_SLEEP_SECOND);
+        ASSERT_EQ(WMError::WM_OK, fullWindow->ShowKeyboard(KeyboardViewMode::DARK_IMMERSIVE_MODE));
+        sleep(TEST_SLEEP_SECOND);
+        ASSERT_EQ(WMError::WM_OK, fullWindow->ChangeKeyboardViewMode(KeyboardViewMode::DARK_IMMERSIVE_MODE));
+        sleep(TEST_SLEEP_SECOND);
+        fullWindow->Destroy();
         return;
     }
     ASSERT_EQ(WMError::WM_OK, fullWindow->ShowKeyboard(KeyboardViewMode::DARK_IMMERSIVE_MODE));

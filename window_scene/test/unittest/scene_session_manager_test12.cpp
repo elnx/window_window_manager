@@ -397,11 +397,11 @@ HWTEST_F(SceneSessionManagerTest12, DestroyAndDisconnectSpecificSessionInner02, 
     info.abilityName_ = "test1";
     info.bundleName_ = "test2";
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     std::vector<int32_t> recoveredPersistentIds = {0, 1, 2};
     ssm_->SetAlivePersistentIds(recoveredPersistentIds);
     property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    auto result = ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 }
 
 /**
@@ -499,18 +499,27 @@ HWTEST_F(SceneSessionManagerTest12, CheckModalSubWindowPermission02, Function | 
 HWTEST_F(SceneSessionManagerTest12, DestroyAndDisconnectSpecificSessionInner, Function | SmallTest | Level2)
 {
     sptr<ISession> session;
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(nullptr, property);
     std::vector<int32_t> recoveredPersistentIds = {0, 1, 2};
     ssm_->SetAlivePersistentIds(recoveredPersistentIds);
     ProcessShiftFocusFunc shiftFocusFunc_;
-    property->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
-    property->SetPersistentId(1);
-    ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    auto result = ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
-    property->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
+    SessionInfo sessionInfo;
+    sessionInfo.abilityName_ = "CreateKeyboardPanelSession04";
+    sessionInfo.bundleName_ = "CreateKeyboardPanelSession04";
+    auto sceneSession = sptr<SceneSessionMocker>::MakeSptr(sessionInfo, nullptr, nullptr);
+    sceneSession->GetSessionProperty()->SetPersistentId(1);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    ssm_->sceneSessionMap_.insert({ 1, sceneSession });
+    EXPECT_CALL(*sceneSession, Disconnect()).Times(2);
+
+    result = ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    ASSERT_EQ(result, WSError::WS_OK);
+
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_TOAST);
     ssm_->DestroyAndDisconnectSpecificSessionInner(1);
+    ASSERT_EQ(result, WSError::WS_OK);
 }
 
 /**
