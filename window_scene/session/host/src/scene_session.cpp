@@ -2488,7 +2488,8 @@ WSError SceneSession::GetAllAvoidAreas(std::map<AvoidAreaType, AvoidArea>& avoid
     }, __func__);
 }
 
-WSError SceneSession::GetAvoidAreasByRotation(int32_t rotation, std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+WSError SceneSession::GetAvoidAreasByRotation(int32_t rotation,
+    const WSRect rect, std::map<AvoidAreaType, AvoidArea>& avoidAreas)
 {
     return PostSyncTask([weakThis = wptr(this), rotation, &avoidAreas, where = __func__] {
         auto session = weakThis.promote();
@@ -2510,30 +2511,24 @@ WSError SceneSession::GetAvoidAreasByRotation(int32_t rotation, std::map<AvoidAr
     }, __func__);
 }
 
-AvoidArea SceneSession::GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType type)
+AvoidArea SceneSession::GetAvoidAreaByRotation(int32_t rotation, const WSRect rect, AvoidAreaType type)
 {
-    WSRect winRect = GetSessionRect();
-    if (std::abs(rotation) == 90 || std::abs(rotation) == 270) {
-        std::swap(winRect.width_, winRect.height_);
-    }
-    TLOGI(WmsLogTag::WMS_IMMS, "rect change to: %{public}s", winRect.ToString().c_str());
-    std::vector<std::pair<bool, WSRect>> avoidSessionInfoVector = GetAvoidRectVector();
     AvoidArea avoidArea;
     switch (type) {
         case AvoidAreaType::TYPE_SYSTEM: {
-            GetSystemAvoidAreaByRotation(rotation, winRect, avoidArea);
+            GetSystemAvoidAreaByRotation(rotation, rect, avoidArea);
             break;
         }
         case AvoidAreaType::TYPE_CUTOUT: {
-            GetCutoutAvoidAreaByRotation(rotation, winRect, avoidArea);
+            GetCutoutAvoidAreaByRotation(rotation, rect, avoidArea);
             break;
         }
         case AvoidAreaType::TYPE_KEYBOARD: {
-            GetKeyboardAvoidAreaByRotation(rotation, winRect, avoidArea);
+            GetKeyboardAvoidAreaByRotation(rotation, rect, avoidArea);
             break;
         }
         case AvoidAreaType::TYPE_NAVIGATION_INDICATOR: {
-            GetAINavigationBarAreaByRotation(rotation, winRect, avoidArea);
+            GetAINavigationBarAreaByRotation(rotation, rect, avoidArea);
             break;
         }
         default: {
