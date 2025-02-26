@@ -32,6 +32,7 @@ constexpr unsigned int POINTER_CHANGE_AREA_COUNT = 8;
 constexpr int POINTER_CHANGE_AREA_SIXTEEN = 16;
 constexpr int POINTER_CHANGE_AREA_DEFAULT = 0;
 constexpr int POINTER_CHANGE_AREA_FIVE = 5;
+constexpr int POINTER_CHANGE_AREA_FOUR = 4;
 constexpr unsigned int TRANSFORM_DATA_LEN = 9;
 constexpr int UPDATE_TASK_DURATION = 10;
 const std::string UPDATE_WINDOW_INFO_TASK = "UpdateWindowInfoTask";
@@ -636,12 +637,23 @@ void SceneSessionDirtyManager::UpdatePointerAreas(sptr<SceneSession> sceneSessio
         if (screenSession != nullptr) {
             vpr = screenSession->GetScreenProperty().GetDensity();
         }
-        int32_t pointerAreaFivePx = static_cast<int32_t>(POINTER_CHANGE_AREA_FIVE * vpr);
-        int32_t pointerAreaSixteenPx = static_cast<int32_t>(POINTER_CHANGE_AREA_SIXTEEN * vpr);
+        bool isMidScene = sceneSession->GetIsMidScene();
+        bool isAppMainWindowOrPip = sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW ||
+                                    sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_PIP;
+        int32_t pointerEdgeAreaPx = 0;
+        int32_t pointerCornerAreaPx = 0;
+        if (isAppMainWindowOrPip && !isMidScene) {
+            // hot area bigger than globalrect 4 vp
+            pointerEdgeAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_FIVE + POINTER_CHANGE_AREA_FOUR) * vpr);
+            pointerCornerAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_SIXTEEN + POINTER_CHANGE_AREA_FOUR)* vpr);
+        } else {
+            pointerEdgeAreaPx = static_cast<int32_t>(POINTER_CHANGE_AREA_FIVE * vpr);
+            pointerCornerAreaPx = static_cast<int32_t>(POINTER_CHANGE_AREA_SIXTEEN * vpr);
+        }
         if (sceneSession->GetSessionInfo().isSetPointerAreas_) {
             pointerChangeAreas = {POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
-                POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx, pointerAreaSixteenPx,
-                pointerAreaFivePx, pointerAreaSixteenPx, pointerAreaFivePx};
+                POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx, pointerCornerAreaPx,
+                pointerEdgeAreaPx, pointerCornerAreaPx, pointerEdgeAreaPx};
             return;
         }
         auto limits = sessionProperty->GetWindowLimits();
@@ -649,17 +661,17 @@ void SceneSessionDirtyManager::UpdatePointerAreas(sptr<SceneSession> sceneSessio
             " %{public}d, %{public}d, %{public}d", sceneSession->GetWindowName().c_str(), limits.minWidth_,
             limits.maxWidth_, limits.minHeight_, limits.maxHeight_);
         if (limits.minWidth_ == limits.maxWidth_ && limits.minHeight_ != limits.maxHeight_) {
-            pointerChangeAreas = {POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx,
+            pointerChangeAreas = {POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx,
                 POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
-                pointerAreaFivePx, POINTER_CHANGE_AREA_DEFAULT,  POINTER_CHANGE_AREA_DEFAULT};
+                pointerEdgeAreaPx, POINTER_CHANGE_AREA_DEFAULT,  POINTER_CHANGE_AREA_DEFAULT};
         } else if (limits.minWidth_ != limits.maxWidth_ && limits.minHeight_ == limits.maxHeight_) {
             pointerChangeAreas = {POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
-                POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx, POINTER_CHANGE_AREA_DEFAULT,
-                POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx};
+                POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx, POINTER_CHANGE_AREA_DEFAULT,
+                POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx};
         } else if (limits.minWidth_ != limits.maxWidth_ && limits.minHeight_ != limits.maxHeight_) {
-            pointerChangeAreas = {pointerAreaSixteenPx, pointerAreaFivePx,
-                pointerAreaSixteenPx, pointerAreaFivePx, pointerAreaSixteenPx,
-                pointerAreaFivePx, pointerAreaSixteenPx, pointerAreaFivePx};
+            pointerChangeAreas = {pointerCornerAreaPx, pointerEdgeAreaPx,
+                pointerCornerAreaPx, pointerEdgeAreaPx, pointerCornerAreaPx,
+                pointerEdgeAreaPx, pointerCornerAreaPx, pointerEdgeAreaPx};
         }
     } else {
         TLOGD(WmsLogTag::WMS_EVENT, "sceneSession is: %{public}d dragAccessible is false",
