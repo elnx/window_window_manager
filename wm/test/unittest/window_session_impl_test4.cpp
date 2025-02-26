@@ -765,6 +765,25 @@ HWTEST_F(WindowSessionImplTest4, SetPiPControlEvent, Function | SmallTest | Leve
 }
 
 /**
+ * @tc.name: NotifyPipWindowSizeChange
+ * @tc.desc: NotifyPipWindowSizeChange Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifyPipWindowSizeChange, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyPipWindowSizeChange start";
+    auto option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyPipWindowSizeChange");
+    auto window = sptr<WindowSessionImpl>::MakeSptr(option);
+    auto width = 1;
+    auto height = 2;
+    auto scale = 0.5;
+    WSError res = window->NotifyPipWindowSizeChange(width, height, scale);
+    ASSERT_EQ(res, WSError::WS_OK);
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifyPipWindowSizeChange end";
+}
+
+/**
  * @tc.name: SetUIContentInner
  * @tc.desc: SetUIContentInner Test
  * @tc.type: FUNC
