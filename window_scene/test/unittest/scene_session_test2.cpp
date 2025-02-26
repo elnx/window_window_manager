@@ -1080,6 +1080,27 @@ HWTEST_F(SceneSessionTest2, SetPiPControlEvent, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: NotifyPipWindowSizeChange
+ * @tc.desc: NotifyPipWindowSizeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest2, NotifyPipWindowSizeChange, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.abilityName_ = "NotifyPipWindowSizeChange";
+    info.bundleName_ = "NotifyPipWindowSizeChange";
+    auto sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+ 
+    WSError res = sceneSession->NotifyPipWindowSizeChange(1, 2, 0.5);
+    ASSERT_EQ(res, WSError::WS_ERROR_NULLPTR);
+    auto mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    sceneSession->sessionStage_ = mockSessionStage;
+    res = sceneSession->NotifyPipWindowSizeChange(1, 2, 0.5);
+    ASSERT_EQ(res, WSError::WS_OK);
+}
+
+/**
  * @tc.name: SetForceHideState
  * @tc.desc: SetForceHideState
  * @tc.type: FUNC
