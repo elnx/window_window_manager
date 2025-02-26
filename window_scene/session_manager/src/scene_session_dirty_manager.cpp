@@ -645,7 +645,7 @@ void SceneSessionDirtyManager::UpdatePointerAreas(sptr<SceneSession> sceneSessio
         if (isAppMainWindowOrPip && !isMidScene) {
             // hot area bigger than globalrect 4 vp
             pointerEdgeAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_FIVE + POINTER_CHANGE_AREA_FOUR) * vpr);
-            pointerCornerAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_SIXTEEN + POINTER_CHANGE_AREA_FOUR)* vpr);
+            pointerCornerAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_SIXTEEN + POINTER_CHANGE_AREA_FOUR) * vpr);
         } else {
             pointerEdgeAreaPx = static_cast<int32_t>(POINTER_CHANGE_AREA_FIVE * vpr);
             pointerCornerAreaPx = static_cast<int32_t>(POINTER_CHANGE_AREA_SIXTEEN * vpr);
