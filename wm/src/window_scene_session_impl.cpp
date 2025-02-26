@@ -1972,23 +1972,6 @@ WMError WindowSceneSessionImpl::GetAvoidAreaByType(AvoidAreaType type, AvoidArea
     return WMError::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::GetAvoidAreasByRotation(int32_t rotation,
-    std::map<AvoidAreaType, AvoidArea>& avoidAreas)
-{
-    if (IsWindowSessionInvalid()) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
-    auto hostSession = GetHostSession();
-    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_NULLPTR);
-    hostSession->GetAvoidAreasByRotation(rotation, avoidAreas);
-    TLOGI(WmsLogTag::WMS_IMMS, "win:%{public}u, avoidAreas: %{public}s, %{public}s, %{public}s, %{public}s",
-        GetWindowId(), avoidAreas[AvoidAreaType::TYPE_SYSTEM].ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_CUTOUT].ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_KEYBOARD].ToString().c_str(),
-        avoidAreas[AvoidAreaType::TYPE_NAVIGATION_INDICATOR].ToString().c_str());
-    return WMError::WM_OK;
-}
-
 WMError WindowSceneSessionImpl::NotifyWindowNeedAvoid(bool status)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "win %{public}u status %{public}d",

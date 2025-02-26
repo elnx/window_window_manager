@@ -975,15 +975,6 @@ public:
         const Rect& rect = Rect::EMPTY_RECT, int32_t apiVersion = API_VERSION_INVALID) { return WMError::WM_OK; }
 
     /**
-     * @brief Get the Avoid Area By Rotation
-     *
-     * @param rotation rotation direction
-     * @return WMError
-     */
-    virtual WMError GetAvoidAreasByRotation(int32_t rotation,
-        std::map<AvoidAreaType, AvoidArea>& avoidAreas) { return WMError::WM_OK; }
-
-    /**
      * @brief Set whether the system or app sub window can obtain area
      *
      * @param avoidAreaOption from low to high, the first bit means system window, the second bit means app sub window

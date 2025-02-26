@@ -136,8 +136,6 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleGetAvoidAreaByType(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_ALL_AVOID_AREAS):
             return HandleGetAllAvoidAreas(data, reply);
-        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_AVOID_AREAS_BY_ROTATION):
-            return HandleGetAvoidAreasByRotation(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_ASPECT_RATIO):
             return HandleSetAspectRatio(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_WINDOW_ANIMATION_FLAG):
@@ -929,26 +927,6 @@ int SessionStub::HandleGetAllAvoidAreas(MessageParcel& data, MessageParcel& repl
     TLOGD(WmsLogTag::WMS_IMMS, "in");
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     WSError errCode = GetAllAvoidAreas(avoidAreas);
-    reply.WriteUint32(avoidAreas.size());
-    for (const auto& [type, avoidArea] : avoidAreas) {
-        reply.WriteUint32(static_cast<uint32_t>(type));
-        reply.WriteParcelable(&avoidArea);
-    }
-    reply.WriteUint32(static_cast<uint32_t>(errCode));
-    return ERR_NONE;
-}
-
-int SessionStub::HandleGetAvoidAreasByRotation(MessageParcel& data, MessageParcel& reply)
-{
-    TLOGD(WmsLogTag::WMS_IMMS, "in");
-    int32_t rotation = 0;
-    if (!data.ReadInt32(typeId) ||
-        typeId >= static_cast<uint32_t>(AvoidAreaType::TYPE_END)) {
-        TLOGE(WmsLogTag::WMS_IMMS, "read typeId error");
-        return ERR_INVALID_DATA;
-    }
-    std::map<AvoidAreaType, AvoidArea> avoidAreas;
-    WSError errCode = GetAvoidAreasByRotation(rotation, avoidAreas);
     reply.WriteUint32(avoidAreas.size());
     for (const auto& [type, avoidArea] : avoidAreas) {
         reply.WriteUint32(static_cast<uint32_t>(type));
