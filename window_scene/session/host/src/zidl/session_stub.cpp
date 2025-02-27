@@ -1542,9 +1542,9 @@ int SessionStub::HandleGetCallingWindowInfo(MessageParcel& data, MessageParcel& 
     }
     CallingWindowInfo callingWindowInfo;
     callingWindowInfo.windowId_ = persistentId;
-    WSError ret = GetCallingWindowInfo(callingWindowInfo);
-    reply.WriteInt32(static_cast<WSError>(ret));
-    if (ret != WSError::WS_OK) {
+    WMError ret = GetCallingWindowInfo(callingWindowInfo);
+    reply.WriteInt32(static_cast<WMError>(ret));
+    if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, failed to GetCallingWindowInfo", persistentId);
         return ERR_INVALID_DATA;
     }

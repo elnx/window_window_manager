@@ -777,18 +777,18 @@ WSError KeyboardSession::ChangeKeyboardViewMode(KeyboardViewMode mode)
     return WSError::WS_OK;
 }
 
-WSError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
+WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
 {
     sptr<SceneSession> callingSession = GetSceneSession(callingWindowInfo.windowId_);
     if (callingSession == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, callingSession is null", callingWindowInfo.windowId_);
-        return WSError::WS_ERROR_NULLPTR;
+        return WMError::WM_ERROR_NULLPTR;
     }
     callingWindowInfo.displayId_ = callingSession->GetSessionProperty()->GetDisplayId();
     callingWindowInfo.callingPid_ = callingSession->GetCallingPid();
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetCallingWindowInfo: %{public}d, displayId: %{public}u, callingPid: %{public}d, "
-        "keyboardSessionId: %{public}d", persistentId, callingWindowInfo.displayId_, callingWindowInfo.callingPid_, callingSession->GetKeyboardSessionId());
-    return WSError::WS_OK;
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetCallingWindowInfo: %{public}d, displayId: %{public}lu, callingPid: %{public}d, ",
+          callingWindowInfo.windowId_, callingWindowInfo.displayId_, callingWindowInfo.callingPid_);
+    return WMError::WM_OK;
 }
 
 void KeyboardSession::NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaChangeInfo>& info)

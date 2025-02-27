@@ -1821,11 +1821,6 @@ void SceneSession::SetKeyboardSessionId(int32_t keyboardSessionId)
     keyboardSessionId_ = keyboardSessionId;
 }
 
-void SceneSession::GetKeyboardSessionId()
-{
-    return keyboardSessionId_;
-}
-
 /** @note @window.hierarchy */
 WSError SceneSession::RaiseAboveTarget(int32_t subWindowId)
 {

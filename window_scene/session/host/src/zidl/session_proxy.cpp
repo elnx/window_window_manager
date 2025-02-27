@@ -1920,13 +1920,13 @@ WMError SessionProxy::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
         TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    auto ret = static_cast<WSError>(reply.ReadInt32());
-    if (ret == WSError::WS_OK) {
+    auto ret = static_cast<WMError>(reply.ReadInt32());
+    if (ret == WMError::WM_OK) {
         callingWindowInfo.windowId_ = reply.ReadInt32();
         callingWindowInfo.callingPid_ = reply.ReadInt32();
         callingWindowInfo.displayId_ = reply.ReadUint64();
     }
-    return static_cast<WMError>(ret);
+    return ret;
 }
 
 void SessionProxy::SetCustomDecorHeight(int32_t height)

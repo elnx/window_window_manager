@@ -194,10 +194,6 @@ public:
     WSError OnLayoutFullScreenChange(bool isLayoutFullScreen) override;
     WSError RaiseToAppTop() override;
 
-    // bind keyboardSessionId to callingWindowSession
-    void SetKeyboardSessionId(int32_t keyboardSessionId);
-    int32_t GetKeyboardSessionId() { return INVALID_SESSION_ID; }
-
     /*
      * Window Recover
      */
