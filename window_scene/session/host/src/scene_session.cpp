@@ -1635,7 +1635,7 @@ void SceneSession::UpdateSessionRectPosYFromClient(SizeChangeReason reason, Disp
         rect.posY_ += lowerScreenPosY;
 
     } else {
-        rect.posY_ += defaultDisplayRect.posY_;
+        rect.posY_ += defaultDisplayRect.height_ ;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "winId: %{public}d, output: %{public}s", GetPersistentId(), rect.ToString().c_str());
 }
