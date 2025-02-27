@@ -1816,11 +1816,6 @@ WSError SceneSession::RaiseToAppTop()
     }, __func__);
 }
 
-void SceneSession::SetKeyboardSessionId(int32_t keyboardSessionId) 
-{
-    keyboardSessionId_ = keyboardSessionId;
-}
-
 /** @note @window.hierarchy */
 WSError SceneSession::RaiseAboveTarget(int32_t subWindowId)
 {
