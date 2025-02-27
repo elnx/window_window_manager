@@ -130,12 +130,6 @@ WSError KeyboardSession::Hide()
                 sessionProperty->SetCallingSessionId(INVALID_WINDOW_ID);
             }
         }
-        sptr<SceneSession> callingSession = session->GetSceneSession(session->GetPersistentId());
-        if (callingSession == nullptr) {
-            TLOGI(WmsLogTag::WMS_KEYBOARD, "Reset keyboardSessionId failed, callingSession is null");
-        } else {
-            callingSession->SetKeyboardSessionId(INVALID_SESSION_ID);
-        }
         return ret;
     }, "Hide");
     return WSError::WS_OK;
@@ -242,20 +236,16 @@ void KeyboardSession::SetCallingSessionId(uint32_t callingSessionId)
             TLOGE(WmsLogTag::WMS_KEYBOARD, "session is null");
             return;
         }
-        sptr<SceneSession> callingSession = session->GetSceneSession(callingSessionId);
-        if (callingSession == nullptr) {
+        if (session->GetSceneSession(callingSessionId) == nullptr) {
             uint32_t focusedSessionId = static_cast<uint32_t>(session->GetFocusedSessionId());
-            sptr<SceneSession> focusedSession = session->GetSceneSession(focusedSessionId);
-            if (focusedSession == nullptr) {
+            if (session->GetSceneSession(focusedSessionId) == nullptr) {
                 TLOGE(WmsLogTag::WMS_KEYBOARD, "Focused session is null, set id: %{public}d failed", focusedSessionId);
                 return;
             } else {
                 TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
-                callingSession = focusedSession;
                 callingSessionId = focusedSessionId;
             }
         }
-        callingSession->SetKeyboardSessionId(session->GetPersistentId());
         uint32_t curCallingSessionId = session->GetCallingSessionId();
         TLOGI(WmsLogTag::WMS_KEYBOARD, "curId: %{public}d, newId: %{public}d", curCallingSessionId, callingSessionId);
         auto sessionProperty = session->GetSessionProperty();
@@ -565,7 +555,6 @@ void KeyboardSession::RestoreCallingSession(const std::shared_ptr<RSTransaction>
         }
     }
     callingSession->SetOriPosYBeforeRaisedByKeyboard(0); // 0: default value
-    callingSession->SetKeyboardSessionId(INVALID_WINDOW_ID); // reset
 }
 
 // Use focused session id when calling session id is invalid.

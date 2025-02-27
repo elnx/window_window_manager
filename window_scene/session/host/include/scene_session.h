@@ -646,6 +646,7 @@ public:
     void ActivateKeyboardAvoidArea(bool active, bool recalculateAvoid);
     bool IsKeyboardAvoidAreaActive() const;
     virtual void SetKeyboardViewModeChangeListener(const NotifyKeyboarViewModeChangeFunc& func) {};
+    virtual void NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId) {}
 
     /*
      * Window Focus
@@ -1086,11 +1087,6 @@ private:
     uint32_t defaultMaskColor_ = 0xe5ffffff;
     uint32_t snapshotMaskColor_ = 0xffe5e5e5;
     std::shared_ptr<Rosen::RSAnimatableProperty<Rosen::RSColor>> maskColorValue_;
-
-    /*
-     * Keyboard
-     */
-     int32_t keyboardSessionId_ = INVALID_SESSION_ID;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

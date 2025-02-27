@@ -10335,15 +10335,10 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
     sceneSession->NotifyDisplayMove(fromScreenId, screenId);
     sceneSession->UpdateDensity();
 
-    int32_t keyboardSessionId = sceneSession->GetKeyboardSessionId();
-    if (keyboardSessionId != INVALID_SESSION_ID) {
-        auto keyboardSession = dynamic_cast<KeyboardSession*>(GetSceneSession(keyboardSessionId));
-        if (keyboardSession != nullptr && keyboardSession->IsVisibleForeground()) {
-            keyboardSession->NotifyCallingDisplayChange(persistentId, screenId);
-        } else {
-            TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, keyboardSessionId: %{public}d,"
-                "keyboardSession is null or keyboard is invisible", persistentId, keyboardSessionId);
-        }
+    auto keyboardSession = GetKeyboardSession(fromScreenId, false);
+    if (keyboardSession != nullptr && keyboardSession->GetCallingSessionId() == sceneSession->GetPersistentId() &&
+        keyboardSession->IsVisibleForeground()) {
+        keyboardSession->NotifyCallingDisplayChange(persistentId, screenId);
     }
     return WSError::WS_OK;
 }

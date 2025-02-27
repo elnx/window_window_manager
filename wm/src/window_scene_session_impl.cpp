@@ -133,6 +133,7 @@ uint32_t WindowSceneSessionImpl::maxFloatingWindowSize_ = 1920;
 std::mutex WindowSceneSessionImpl::keyboardPanelInfoChangeListenerMutex_;
 using WindowSessionImplMap = std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>;
 std::mutex WindowSceneSessionImpl::windowAttachStateChangeListenerMutex_;
+std::mutex WindowSceneSessionImpl::callingDisplayChangeListenerMutex_;
 
 WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option) : WindowSessionImpl(option)
 {
@@ -4030,7 +4031,7 @@ WMError WindowSceneSessionImpl::GetCallingWindowInfo(CallingWindowInfo& callingW
         TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if (auto hostSession->GetHostSession()) {
+    if (auto hostSession = GetHostSession()) {
         hostSession->GetCallingWindowInfo(callingWindowInfo);
     }
     return WMError::WM_OK;
@@ -4735,7 +4736,7 @@ WMError WindowSessionImpl::UnregisterCallingDisplayChangeListener(
 
 void WindowSceneSessionImpl::NotifyCallingDisplayChange(const CallingWindowInfo& callingWindowInfo)
 {
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling display changed: %{public}d, new displayId: %{public}d",
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling display changed: %{public}d, new displayId: %{public}lu",
         callingWindowInfo.windowId_, callingWindowInfo.displayId_);
     std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
     if (callingDisplayChangeListener_ && callingDisplayChangeListener_.GetRefPtr()) {

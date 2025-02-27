@@ -382,7 +382,7 @@ public:
     /**
      * Keyboard
      */
-    virtual WSError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) { return WSError::WS_OK; }
+    virtual WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 

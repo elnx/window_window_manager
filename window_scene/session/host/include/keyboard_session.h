@@ -70,7 +70,8 @@ public:
     void RecalculatePanelRectForAvoidArea(WSRect& panelRect) override;
     WSError ChangeKeyboardViewMode(KeyboardViewMode mode) override;
     void SetKeyboardViewModeChangeListener(const NotifyKeyboarViewModeChangeFunc& func) override;
-    WSError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) override;
+    WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) override;
+    void NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId) override;
 
 protected:
     void EnableCallingSessionAvoidArea() override;
@@ -102,7 +103,6 @@ private:
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;
     NotifyKeyboarViewModeChangeFunc changeKeyboardViewModeFunc_;
-    void NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId);
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_KEYBOARD_SESSION_H
