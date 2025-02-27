@@ -1627,16 +1627,15 @@ void SceneSession::UpdateSessionRectPosYFromClient(SizeChangeReason reason, Disp
     if (configDisplayId_ != VIRTUAL_DISPLAY_ID && clientDisplayId != VIRTUAL_DISPLAY_ID) {
         return;
     }
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
     if (rect.posY_ >= 0) {
-        const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
-            PcFoldScreenManager::GetInstance().GetDisplayRects();
         auto lowerScreenPosY =
             defaultDisplayRect.height_ - foldCreaseRect.height_ / SUPER_FOLD_DIVIDE_FACTOR + foldCreaseRect.height_;
-        if (rect.posY_ < lowerScreenPosY) {
-            rect.posY_ += lowerScreenPosY;
-        }
+        rect.posY_ += lowerScreenPosY;
+
     } else {
-        rect.posY_ += winRect_.posY_;
+        rect.posY_ += defaultDisplayRect.posY_;
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "winId: %{public}d, output: %{public}s", GetPersistentId(), rect.ToString().c_str());
 }
@@ -1653,6 +1652,12 @@ WSError SceneSession::UpdateSessionRect(
     }
     WSRect newRect = rect;
     UpdateSessionRectPosYFromClient(reason, moveConfiguration.displayId, newRect);
+    auto currScreenFoldStatus = PcFoldScreenManager::GetInstance().GetScreenFoldStatus();
+    if (!(currScreenFoldStatus == SuperFoldStatus::UNKNOWN || currScreenFoldStatus == SuperFoldStatus::FOLDED) &&
+        moveConfiguration.displayId == VIRTUAL_DISPLAY_ID) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "use default displayId");
+        moveConfiguration.displayId = DEFAULT_DISPLAY_ID;
+    }
     if (isGlobal && WindowHelper::IsSubWindow(Session::GetWindowType()) &&
         (systemConfig_.IsPhoneWindow() ||
          (systemConfig_.IsPadWindow() && !IsFreeMultiWindowMode()))) {
