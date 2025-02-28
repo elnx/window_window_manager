@@ -18,6 +18,7 @@
 
 #include "ani.h"
 #include "window.h"
+#include "ani_window_register_manager.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -31,13 +32,24 @@ class AniWindow {
 public:
     explicit AniWindow(const sptr<Window>& window);
     sptr<Window> GetWindow() { return windowToken_; }
+
+    /* window obj stored in ANI */
+    static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_object obj);
+
+    static ani_object GetWindowAvoidArea(ani_env* env, ani_class cls, ani_object obj, ani_int type);
+    static ani_object RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
+    static ani_object UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
+
 private:
+    ani_object OnGetWindowAvoidArea(ani_env* env, ani_int type);
+    ani_object OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
+    ani_object OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
+
     sptr<Window> windowToken_ = nullptr;
+    std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
 };
 
 ani_object CreateAniWindowObject(ani_env* env, sptr<Window>& window);
-/* window obj stored in ANI */
-AniWindow* GetWindowObjectFromAni(void* aniObj);
 void DropWindowObjectByAni(ani_object obj);
 
 }  // namespace Rosen

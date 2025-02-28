@@ -19,6 +19,7 @@
 #include "window_manager_hilog.h"
 
 #include "ani_window.h"
+#include "ani_common_utils.h"
 
 using OHOS::Rosen::WindowScene;
 
@@ -32,8 +33,24 @@ static std::map<ani_object, AniWindow*> localObjs;
 } // namespace
 
 AniWindow::AniWindow(const sptr<Window>& window)
-    : windowToken_(window) // callback not ready
+    : windowToken_(window), registerManager_(std::make_unique<AniWindowRegisterManager>())
 {
+}
+
+AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_object obj)
+{
+    ani_field nativeObjName {};
+    ani_status ret;
+    if ((ret = env->Class_GetField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
+        WLOGFE("[ANI] obj fetch field %{public}u", ret);
+        return nullptr;
+    }
+    ani_long nativeObj {};
+    if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
+        WLOGFE("[ANI] obj fetch long %{public}u", ret);
+        return nullptr;
+    }
+    return reinterpret_cast<AniWindow*>(nativeObj);
 }
 
 void DropWindowObjectByAni(ani_object aniObj) {
@@ -67,7 +84,15 @@ __attribute__((no_sanitize("cfi")))
         WLOGFE("[ANI] null env %{public}u", ret);
         return nullptr;
     }
-
+    std::array methods = {
+        ani_native_function {"getWindowAvoidArea", "L@ohos/window/window/AvoidAreaType;:L@ohos/window/window/AvoidArea", reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
+        ani_native_function {"on", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
+        ani_native_function {"off", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
+    };
+    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
+        WLOGFE("[ANI] bind fail %{public}u", ret);
+        return nullptr;
+    }
     std::unique_ptr<AniWindow> aniWindow = std::make_unique<AniWindow>(window);
     WLOGFI("[ANI] native obj %{public}p", aniWindow.get());
 
@@ -88,23 +113,60 @@ __attribute__((no_sanitize("cfi")))
     }
     env->Object_CallMethod_Void(obj, setObjFunc, aniWindow.get());
     localObjs.insert(std::pair(obj, aniWindow.release()));
-
     return obj;
 }
 
-AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_object obj) {
-    ani_field nativeObjName {};
-    ani_status ret;
-    if ((ret = env->Class_GetField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
-        WLOGFE("[ANI] obj fetch field %{public}u", ret);
-        return nullptr;
+ani_object AniWindow::GetWindowAvoidArea(ani_env* env, ani_class cls, ani_object obj, ani_int type)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    return aniWindow != nullptr ? aniWindow->OnGetWindowAvoidArea(env, type) : nullptr;
+}
+
+ani_object AniWindow::OnGetWindowAvoidArea(ani_env* env, ani_int type)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        return AniCommonUtils::AniThrowError(env, "window is nullptr");
     }
-    ani_long nativeObj {};
-    if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
-        WLOGFE("[ANI] obj fetch long %{public}u", ret);
-        return nullptr;
+    AvoidArea avoidArea;
+    window->GetAvoidAreaByType(static_cast<AvoidAreaType>(type), avoidArea);
+    return AniCommonUtils::CreateAniAvoidArea(env, avoidArea, static_cast<AvoidAreaType>(type));
+}
+
+ani_object AniWindow::RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    return aniWindow != nullptr ? aniWindow->OnRegisterWindowCallback(env, type, callback) : nullptr;
+}
+
+ani_object AniWindow::OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        return AniCommonUtils::AniThrowError(env, "window is nullptr");
     }
-    return reinterpret_cast<AniWindow*>(nativeObj);
+    std::string typeString;
+    AniCommonUtils::GetStdString(env, type, typeString);
+    registerManager_->RegisterListener(window, typeString, CaseType::CASE_WINDOW, env, callback);
+    return AniCommonUtils::CreateAniUndefined(env);
+}
+
+ani_object AniWindow::UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    return aniWindow != nullptr ? aniWindow->OnUnregisterWindowCallback(env, type, callback) : nullptr;
+}
+
+ani_object AniWindow::OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        return AniCommonUtils::AniThrowError(env, "window is nullptr");
+    }
+    std::string typeString;
+    AniCommonUtils::GetStdString(env, type, typeString);
+    registerManager_->UnregisterListener(window, typeString, CaseType::CASE_WINDOW, env, callback);
+    return AniCommonUtils::CreateAniUndefined(env);
 }
 }  // namespace Rosen
 }  // namespace OHOS

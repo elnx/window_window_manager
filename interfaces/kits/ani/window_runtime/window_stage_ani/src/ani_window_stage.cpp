@@ -145,6 +145,46 @@ static ani_status WindowStageLoadContent(ani_env* env, ani_class cls, ani_object
     return ANI_OK;
 }
 
+static ani_status DisableWindowDecor(ani_env* env, ani_class cls, ani_object obj)
+{
+    auto windowStage = OHOS::Rosen::GetWindowStageFromEnv(env, cls, obj);
+    if (windowStage == nullptr) {
+        return ANI_ERROR;
+    }
+    auto windowScene = windowStage->GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        return ANI_ERROR;
+    }
+    auto mainWindow = windowScene->GetMainWindow();
+    if (mainWindow == nullptr) {
+        return ANI_ERROR;
+    }
+    mainWindow->DisableAppWindowDecor();
+    return ANI_OK;
+}
+
+static ani_status SetShowOnLockScreen(ani_env* env, ani_class cls, ani_object obj, ani_boolean showOnLockScreen)
+{
+    auto windowStage = OHOS::Rosen::GetWindowStageFromEnv(env, cls, obj);
+    if (windowStage == nullptr) {
+        return ANI_ERROR;
+    }
+    auto windowScene = windowStage->GetWindowScene().lock();
+    if (windowScene == nullptr) {
+        return ANI_ERROR;
+    }
+    auto mainWindow = windowScene->GetMainWindow();
+    if (mainWindow == nullptr) {
+        return ANI_ERROR;
+    }
+    if (showOnLockScreen) {
+        mainWindow->AddWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
+    } else {
+        mainWindow->RemoveWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
+    }
+    return ANI_OK;
+}
+
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
     using namespace OHOS::Rosen;
@@ -172,6 +212,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
     std::array methods = {
         ani_native_function {"loadContent", "Lstd/core/String;:J", reinterpret_cast<void *>(WindowStageLoadContent)},
+        ani_native_function {"disableWindowDecor", "Lstd/core/String;:J", reinterpret_cast<void *>(DisableWindowDecor)},
+        ani_native_function {"setShowOnLockScreen", "Lstd/core/String;:J", reinterpret_cast<void *>(SetShowOnLockScreen)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         WLOGFE("[ANI] bind fail %{public}u", ret);
