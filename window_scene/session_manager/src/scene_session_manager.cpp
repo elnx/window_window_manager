@@ -10346,6 +10346,12 @@ WSError SceneSessionManager::UpdateSessionDisplayId(int32_t persistentId, uint64
     NotifySessionUpdate(sceneSession->GetSessionInfo(), ActionType::MOVE_DISPLAY, fromScreenId);
     sceneSession->NotifyDisplayMove(fromScreenId, screenId);
     sceneSession->UpdateDensity();
+
+    auto keyboardSession = GetKeyboardSession(fromScreenId, false);
+    if (keyboardSession != nullptr && keyboardSession->GetCallingSessionId() == sceneSession->GetPersistentId() &&
+        keyboardSession->IsVisibleForeground()) {
+        keyboardSession->NotifyCallingDisplayChange(persistentId, screenId);
+    }
     return WSError::WS_OK;
 }
 

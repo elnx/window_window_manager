@@ -642,6 +642,7 @@ public:
     void ActivateKeyboardAvoidArea(bool active, bool recalculateAvoid);
     bool IsKeyboardAvoidAreaActive() const;
     virtual void SetKeyboardViewModeChangeListener(const NotifyKeyboarViewModeChangeFunc& func) {};
+    virtual void NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId) {}
 
     /*
      * Window Focus

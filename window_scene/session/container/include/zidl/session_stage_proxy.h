@@ -91,6 +91,9 @@ public:
     void NotifyWindowCrossAxisChange(CrossAxisState state) override;
     WSError NotifyWindowAttachStateChange(bool isAttach) override;
 
+    // keyboard
+    void NotifyCallingDisplayChange(const CallingWindowInfo& callingWindowInfo) override;
+
 private:
     static inline BrokerDelegator<SessionStageProxy> delegator_;
 };

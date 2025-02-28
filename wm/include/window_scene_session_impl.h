@@ -236,6 +236,10 @@ public:
         const sptr<IWindowAttachStateChangeListner>& listener) override;
     WMError UnregisterWindowAttachStateChangeListener() override;
 
+    /**
+     * keyboard
+     */
+    void NotifyCallingDisplayChange(const CallingWindowInfo& callingWindowInfo) override;
     /*
      * Window Immersive
      */
@@ -413,6 +417,16 @@ private:
     static std::mutex windowAttachStateChangeListenerMutex_;
     sptr<IWindowAttachStateChangeListner> windowAttachStateChangeListener_;
     WSError NotifyWindowAttachStateChange(bool isAttach) override;
+
+    /**
+     * Keyboard
+     */
+    WMError RegisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener) override;
+    WMError UnregisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener) override;
+    sptr<ICallingDisplayChangeListener> callingDisplayChangeListener_ = nullptr;
+    static std::mutex callingDisplayChangeListenerMutex_;
+
+    virtual WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) const override;
 };
 } // namespace Rosen
 } // namespace OHOS

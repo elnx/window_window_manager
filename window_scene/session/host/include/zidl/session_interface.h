@@ -379,6 +379,11 @@ public:
     virtual WSError StartMovingWithCoordinate(int32_t offsetX, int32_t offsetY,
         int32_t pointerPosX, int32_t pointerPosY) { return WSError::WS_OK; }
     virtual WSError GetCrossAxisState(CrossAxisState& state) { return WSError::WS_OK; };
+
+    /**
+     * Keyboard
+     */
+    virtual WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 

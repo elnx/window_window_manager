@@ -76,6 +76,9 @@ enum class SessionStageInterfaceCode {
     TRANS_ID_NOTIFY_CROSS_AXIS,
     TRANS_ID_NOTIFY_PIPSIZE_CHANGE,
     TRANS_ID_NOTIFY_WINDOW_ATTACH_STATE_CHANGE,
+
+    // keyboard
+    TRANS_ID_NOTIFY_CALLING_DISPLAY_CHANGE,
 };
 }   // namespace Rosen
 }   // namespace OHOS

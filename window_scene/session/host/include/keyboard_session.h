@@ -70,6 +70,8 @@ public:
     void RecalculatePanelRectForAvoidArea(WSRect& panelRect) override;
     WSError ChangeKeyboardViewMode(KeyboardViewMode mode) override;
     void SetKeyboardViewModeChangeListener(const NotifyKeyboarViewModeChangeFunc& func) override;
+    WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) override;
+    void NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId) override;
 
 protected:
     void EnableCallingSessionAvoidArea() override;

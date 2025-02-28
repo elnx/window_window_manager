@@ -133,6 +133,7 @@ uint32_t WindowSceneSessionImpl::maxFloatingWindowSize_ = 1920;
 std::mutex WindowSceneSessionImpl::keyboardPanelInfoChangeListenerMutex_;
 using WindowSessionImplMap = std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>;
 std::mutex WindowSceneSessionImpl::windowAttachStateChangeListenerMutex_;
+std::mutex WindowSceneSessionImpl::callingDisplayChangeListenerMutex_;
 
 WindowSceneSessionImpl::WindowSceneSessionImpl(const sptr<WindowOption>& option) : WindowSessionImpl(option)
 {
@@ -4028,6 +4029,19 @@ WMError WindowSceneSessionImpl::SetCallingWindow(uint32_t callingSessionId)
     return WMError::WM_OK;
 }
 
+WMError WindowSceneSessionImpl::GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) const
+{
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d", GetPersistentId());
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (auto hostSession = GetHostSession()) {
+        hostSession->GetCallingWindowInfo(callingWindowInfo);
+    }
+    return WMError::WM_OK;
+}
+
 WMError WindowSceneSessionImpl::ChangeKeyboardViewMode(KeyboardViewMode mode)
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Start change keyboard view mode to %{public}u",
@@ -4710,6 +4724,46 @@ void WindowSceneSessionImpl::NotifyKeyboardPanelInfoChange(const KeyboardPanelIn
         keyboardPanelInfoChangeListeners_.GetRefPtr()->OnKeyboardPanelInfoChanged(keyboardPanelInfo);
     } else {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "listener is unRegistered");
+    }
+}
+
+WMError WindowSceneSessionImpl::RegisterCallingDisplayChangeListener(
+    const sptr<ICallingDisplayChangeListener>& listener)
+{
+    std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
+    if (listener == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, listener is null", GetPersistentId());
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    if (callingDisplayChangeListener_ == nullptr) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d register CallingDisplayChangeListener", GetPersistentId());
+        callingDisplayChangeListener_ = listener;
+    } else {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "CallingDisplayChangeListener already registered");
+        return WMError::WM_ERROR_INVALID_OPERATION;
+    }
+    return WMError::WM_OK;
+}
+
+WMError WindowSessionImpl::UnregisterCallingDisplayChangeListener(
+    const sptr<ICallingDisplayChangeListener>& listener)
+{
+    std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
+    callingDisplayChangeListener_ = nullptr;
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, callingDisplayChangeListener is unRegistered", GetPersistentId());
+
+    return WMError::WM_OK;
+}
+
+void WindowSceneSessionImpl::NotifyCallingDisplayChange(const CallingWindowInfo& callingWindowInfo)
+{
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling display changed: %{public}d, new displayId: %{public}lu",
+        callingWindowInfo.windowId_, callingWindowInfo.displayId_);
+    std::lock_guard<std::mutex> lockListener(callingDisplayChangeListenerMutex_);
+    if (callingDisplayChangeListener_ && callingDisplayChangeListener_.GetRefPtr()) {
+        callingDisplayChangeListener_.GetRefPtr()->OnDisplayChanged(callingWindowInfo);
+    } else {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "CallingDisplayChangeListener is unRegistered");
     }
 }
 

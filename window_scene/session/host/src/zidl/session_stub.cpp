@@ -246,6 +246,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleGetCrossAxisState(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_CONTAINER_MODAL_EVENT):
             return HandleContainerModalEvent(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_CALLING_WINDOW_INFO):
+            return HandleGetCallingWindowInfo(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1539,6 +1541,28 @@ int SessionStub::HandleContainerModalEvent(MessageParcel& data, MessageParcel& r
         return ERR_INVALID_DATA;
     }
     OnContainerModalEvent(eventName, eventValue);
+    return ERR_NONE;
+}
+
+int SessionStub::HandleGetCallingWindowInfo(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "In");
+    int32_t persistentId;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Read windowId failed.");
+        return ERR_INVALID_DATA;
+    }
+    CallingWindowInfo callingWindowInfo;
+    callingWindowInfo.windowId_ = persistentId;
+    WMError ret = GetCallingWindowInfo(callingWindowInfo);
+    reply.WriteInt32(static_cast<WMError>(ret));
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, failed to GetCallingWindowInfo", persistentId);
+        return ERR_INVALID_DATA;
+    }
+    reply.WriteInt32(callingWindowInfo.windowId_);
+    reply.WriteInt32(callingWindowInfo.callingPid_);
+    reply.WriteUint64(callingWindowInfo.displayId_);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

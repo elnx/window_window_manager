@@ -200,6 +200,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyPipSizeChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_WINDOW_ATTACH_STATE_CHANGE):
             return HandleNotifyWindowAttachStateChange(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_CALLING_DISPLAY_CHANGE):
+            return HandleNotifyCallingDisplayChange(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -626,6 +628,18 @@ int SessionStageStub::HandleNotifyKeyboardPanelInfoChange(MessageParcel& data, M
     }
     NotifyKeyboardPanelInfoChange(*keyboardPanelInfo);
 
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleNotifyCallingDisplayChange(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "HandleNotifyCallingDisplayChange!");
+    sptr<CallingWindowInfo> callingWindowInfo = data.ReadParcelable<CallingWindowInfo>();
+    if (callingWindowInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "HandleNotifyCallingDisplayChange failed, callingWindowInfo is nullptr!");
+        return ERR_INVALID_VALUE;
+    }
+    NotifyCallingDisplayChange(*callingWindowInfo);
     return ERR_NONE;
 }
 

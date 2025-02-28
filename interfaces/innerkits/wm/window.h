@@ -451,6 +451,17 @@ public:
 using IDisplayIdChangeListenerSptr = sptr<IDisplayIdChangeListener>;
 
 /**
+ * @class ICallingDisplayChangeListener
+ *
+ * @brief Listener to observe the callingWindow displayId changed.
+ */
+class ICallingDisplayChangeListener : virtual public RefBase {
+public:
+    virtual void OnDisplayChanged(CallingWindowInfo callingWindowInfo) {}
+};
+using ICallingDisplayChangeListenerSptr = sptr<ICallingDisplayChangeListener>;
+
+/**
  * @class ISystemDensityChangeListener
  *
  * @brief Listener to observe system density associated with the window changed.
@@ -2822,6 +2833,28 @@ public:
     }
 
     /**
+     * @brief Register calling window display id change listener.
+     * 
+     * @param listener ICallingDisplayChangeListener
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError RegisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Unregister calling window display id change listener.
+     * 
+     * @param listener ICallingDisplayChangeListener
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterCallingDisplayChangeListener(const sptr<ICallingDisplayChangeListener>& listener)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
      * @brief Get window by id
      *
      * @param windId window id
@@ -2929,6 +2962,16 @@ public:
      * @return WM_OK means set success, others means set failed
      */
     virtual WMError GetCallingWindowRect(Rect& rect) const
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Get keyboard callingWindow info
+     * @param callingWindowInfo.
+     * @return WM_OK means set success, others means set failed
+     */
+    virtual WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo) const
     {
         return WMError::WM_OK;
     }

@@ -419,6 +419,22 @@ void KeyboardSession::NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboard
     sessionStage_->NotifyKeyboardPanelInfoChange(keyboardPanelInfo);
 }
 
+void KeyboardSession::NotifyCallingDisplayChange(int32_t callingWindowId, DisplayId newDisplayId)
+{
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, 
+            "Calling id: %{public}d, sessionStage_ is nullptr, notify calling display change failed",
+            callingWindowInfo.windowId_);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Notify calling display change start, calling id: %{public}d, newDisplayId: %{public}u",
+          callingWindowId, newDisplayId);
+    CallingWindowInfo callingWindowInfo;
+    callingWindowInfo.windowId_ = callingWindowId;
+    callingWindowInfo.displayId_ = newDisplayId;
+    sessionStage_->NotifyCallingDisplayChange(callingWindowInfo);
+}
+
 bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingSession, bool isCallingSessionFloating)
 {
     if (callingSession == nullptr) {
@@ -759,6 +775,20 @@ WSError KeyboardSession::ChangeKeyboardViewMode(KeyboardViewMode mode)
         return WSError::WS_OK;
     }, __func__);
     return WSError::WS_OK;
+}
+
+WMError GetCallingWindowInfo(CallingWindowInfo& callingWindowInfo)
+{
+    sptr<SceneSession> callingSession = GetSceneSession(callingWindowInfo.windowId_);
+    if (callingSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, callingSession is null", callingWindowInfo.windowId_);
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    callingWindowInfo.displayId_ = callingSession->GetSessionProperty()->GetDisplayId();
+    callingWindowInfo.callingPid_ = callingSession->GetCallingPid();
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetCallingWindowInfo: %{public}d, displayId: %{public}lu, callingPid: %{public}d, ",
+          callingWindowInfo.windowId_, callingWindowInfo.displayId_, callingWindowInfo.callingPid_);
+    return WMError::WM_OK;
 }
 
 void KeyboardSession::NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaChangeInfo>& info)
