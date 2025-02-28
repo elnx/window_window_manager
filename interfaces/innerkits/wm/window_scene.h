@@ -170,6 +170,8 @@ public:
      */
     WMError NotifyMemoryLevel(int32_t level);
 
+    void GoResume();
+
 public:
     static const DisplayId DEFAULT_DISPLAY_ID = 0;
 
