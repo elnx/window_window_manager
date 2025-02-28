@@ -34,6 +34,7 @@ namespace Rosen {
 constexpr int POINTER_CHANGE_AREA_SIXTEEN = 16;
 constexpr int POINTER_CHANGE_AREA_DEFAULT = 0;
 constexpr int POINTER_CHANGE_AREA_FIVE = 5;
+constexpr int POINTER_CHANGE_AREA_FOUR = 4;
 static int32_t g_screenRotationOffset = system::GetIntParameter<int32_t>("const.fold.screen_rotation.offset", 0);
 class SceneSessionDirtyManagerTest : public testing::Test {
 public:
@@ -641,8 +642,8 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdatePointerAreas, Function | SmallTest 
     sceneSession->property_->SetDragEnabled(true);
     float vpr = 1.5f;
     sceneSession->property_->SetDisplayId(100);
-    int32_t pointerAreaFivePx = static_cast<int32_t>(POINTER_CHANGE_AREA_FIVE * vpr);
-    int32_t pointerAreaSixteenPx = static_cast<int32_t>(POINTER_CHANGE_AREA_SIXTEEN * vpr);
+    int32_t pointerEdgeAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_FIVE + POINTER_CHANGE_AREA_FOUR) * vpr);
+    int32_t pointerCornerAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_SIXTEEN + POINTER_CHANGE_AREA_FOUR) * vpr);
     WindowLimits limits;
     limits.maxHeight_ = 1;
     limits.minHeight_ = 0;
@@ -650,25 +651,25 @@ HWTEST_F(SceneSessionDirtyManagerTest, UpdatePointerAreas, Function | SmallTest 
     limits.minWidth_ = 0;
     sceneSession->property_->SetWindowLimits(limits);
     manager_->UpdatePointerAreas(sceneSession, pointerChangeAreas);
-    std::vector<int32_t> compare2 = {POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx,
+    std::vector<int32_t> compare2 = {POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx,
         POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
-        pointerAreaFivePx, POINTER_CHANGE_AREA_DEFAULT,  POINTER_CHANGE_AREA_DEFAULT};
+        pointerEdgeAreaPx, POINTER_CHANGE_AREA_DEFAULT,  POINTER_CHANGE_AREA_DEFAULT};
     ASSERT_EQ(compare2, pointerChangeAreas);
     limits.maxHeight_ = 0;
     limits.maxWidth_ = 1;
     sceneSession->property_->SetWindowLimits(limits);
     manager_->UpdatePointerAreas(sceneSession, pointerChangeAreas);
     std::vector<int32_t> compare3 = {POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
-        POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx, POINTER_CHANGE_AREA_DEFAULT,
-        POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx};
+        POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx, POINTER_CHANGE_AREA_DEFAULT,
+        POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx};
     ASSERT_EQ(compare3, pointerChangeAreas);
     limits.maxHeight_ = 1;
     sceneSession->property_->SetWindowLimits(limits);
     sceneSession->property_->displayId_ = 0;
     manager_->UpdatePointerAreas(sceneSession, pointerChangeAreas);
-    std::vector<int32_t> compare4 = pointerChangeAreas = {pointerAreaSixteenPx, pointerAreaFivePx,
-        pointerAreaSixteenPx, pointerAreaFivePx, pointerAreaSixteenPx,
-        pointerAreaFivePx, pointerAreaSixteenPx, pointerAreaFivePx};
+    std::vector<int32_t> compare4 = pointerChangeAreas = {pointerCornerAreaPx, pointerEdgeAreaPx,
+        pointerCornerAreaPx, pointerEdgeAreaPx, pointerCornerAreaPx,
+        pointerEdgeAreaPx, pointerCornerAreaPx, pointerEdgeAreaPx};
     ASSERT_EQ(compare4, pointerChangeAreas);
     manager_->UpdatePointerAreas(nullptr, pointerChangeAreas);
     ASSERT_EQ(compare4, pointerChangeAreas);
@@ -1079,7 +1080,7 @@ HWTEST_F(SceneSessionDirtyManagerTest, CheckDragActivatedInUpdatePointerAreas, F
     sceneSession->SetDragActivated(true);
     float vpr = 1.5f;
     sceneSession->property_->SetDisplayId(100);
-    int32_t pointerAreaFivePx = static_cast<int32_t>(POINTER_CHANGE_AREA_FIVE * vpr);
+    int32_t pointerEdgeAreaPx = static_cast<int32_t>((POINTER_CHANGE_AREA_FIVE + POINTER_CHANGE_AREA_FOUR) * vpr);
     WindowLimits limits;
     limits.maxHeight_ = 1;
     limits.minHeight_ = 0;
@@ -1087,9 +1088,9 @@ HWTEST_F(SceneSessionDirtyManagerTest, CheckDragActivatedInUpdatePointerAreas, F
     limits.minWidth_ = 0;
     sceneSession->property_->SetWindowLimits(limits);
     manager_->UpdatePointerAreas(sceneSession, pointerChangeAreas);
-    std::vector<int32_t> compare = {POINTER_CHANGE_AREA_DEFAULT, pointerAreaFivePx,
+    std::vector<int32_t> compare = {POINTER_CHANGE_AREA_DEFAULT, pointerEdgeAreaPx,
         POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT, POINTER_CHANGE_AREA_DEFAULT,
-        pointerAreaFivePx, POINTER_CHANGE_AREA_DEFAULT,  POINTER_CHANGE_AREA_DEFAULT};
+        pointerEdgeAreaPx, POINTER_CHANGE_AREA_DEFAULT,  POINTER_CHANGE_AREA_DEFAULT};
     ASSERT_EQ(compare, pointerChangeAreas);
 }
 
