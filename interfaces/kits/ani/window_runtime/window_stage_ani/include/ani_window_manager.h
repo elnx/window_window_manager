@@ -34,6 +34,7 @@ public:
     static ani_object GetLastWindow(ani_env* env, ani_class cls, ani_object obj, ani_object context);
 private:
     ani_object OnGetLastWindow(ani_env* env, ani_object context);
+    ani_object GetTopWindowTask(ani_env* env, void* contextPtr, bool newApi);
 };
 }  // namespace Rosen
 }  // namespace OHOS

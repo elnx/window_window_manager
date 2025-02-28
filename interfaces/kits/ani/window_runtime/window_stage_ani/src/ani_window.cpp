@@ -90,6 +90,7 @@ __attribute__((no_sanitize("cfi")))
     std::array methods = {
         ani_native_function {"getWindowAvoidArea", "L@ohos/window/window/AvoidAreaType;:L@ohos/window/window/AvoidArea", reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
         ani_native_function {"setWindowColorSpace", "L@ohos/window/window/ColorSpace;:V", reinterpret_cast<void *>(AniWindow::SetWindowColorSpace)},
+        ani_native_function {"setPreferredOrientation", "L@ohos/window/window/Orientation;:V", reinterpret_cast<void *>(AniWindow::SetPreferredOrientation)},
         ani_native_function {"on", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
         ani_native_function {"off", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
     };
@@ -151,6 +152,42 @@ ani_object AniWindow::OnSetWindowColorSpace(ani_env* env, ani_int colorSpace)
     }
     window->SetColorSpace(static_cast<ColorSpace>(colorSpace));
     return AniCommonUtils::CreateAniUndefined(env);
+}
+
+void AniWindow::SetPreferredOrientation(ani_env* env, ani_class cls, ani_object obj, ani_int orientation)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnSetPreferredOrientation(env, orientation);
+    }
+}
+
+void AniWindow::OnSetPreferredOrientation(ani_env* env, ani_int orientation)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        AniCommonUtils::AniThrowError(env, "window is nullptr");
+        return;
+    }
+    window->SetRequestedOrientation(static_cast<Orientation>(orientation));
+}
+
+void AniWindow::SetWindowPrivacyMode(ani_env* env, ani_class cls, ani_object obj, ani_boolean isPrivacyMode)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnSetWindowPrivacyMode(env, isPrivacyMode);
+    }
+}
+
+void AniWindow::OnSetWindowPrivacyMode(ani_env* env, ani_boolean isPrivacyMode)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        AniCommonUtils::AniThrowError(env, "window is nullptr");
+        return;
+    }
+    window->SetPrivacyMode(static_cast<bool>(isPrivacyMode));
 }
 
 ani_object AniWindow::RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)

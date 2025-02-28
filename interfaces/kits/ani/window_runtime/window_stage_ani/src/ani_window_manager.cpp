@@ -15,10 +15,13 @@
 
 #include "ani_window_manager.h"
 
+#include <ability.h>
+
 #include "ani.h"
 #include "window_scene.h"
 #include "window_manager_hilog.h"
 #include "ani_common_utils.h"
+#include "ani_window.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -56,7 +59,38 @@ ani_object AniWindowManager::OnGetLastWindow(ani_env* env, ani_object context)
     if (errCode != WMError::WM_OK) {
         return AniCommonUtils::AniThrowError(env, ""); // TODO
     }
-    return nullptr;
+    return GetTopWindowTask(env, contextPtr, true);
+}
+
+ani_object AniWindowManager::GetTopWindowTask(ani_env* env, void* contextPtr, bool newApi)
+{
+    struct TopWindowInfoList {
+        sptr<Window> window = nullptr;
+        AppExecFwk::Ability* ability = nullptr;
+        int32_t errorCode = 0;
+        std::string errMsg = "";
+    };
+    std::shared_ptr<TopWindowInfoList> lists = std::make_shared<TopWindowInfoList>();
+    bool isOldApi = AniCommonUtils::GetAPI7Ability(env, lists->ability);
+    if (isOldApi) {
+        if (lists->ability->GetWindow() == nullptr) {
+            lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
+                static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+            lists->errMsg = "FA mode can not get ability window";
+        }
+        auto window = Window::GetTopWindowWithId(lists->ability->GetWindow()->GetWindowId());
+        return CreateAniWindowObject(env, window);
+    } else {
+        auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr);
+        if (contextPtr == nullptr || context == nullptr) {
+            lists->errorCode = newApi ? static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY) :
+                static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+            lists->errMsg = "Stage mode without context";
+            return AniCommonUtils::AniThrowError(env, lists->errMsg);
+        }
+        auto window = Window::GetTopWindowWithContext(context->lock());
+        return CreateAniWindowObject(env, window);
+    }
 }
 }  // namespace Rosen
 }  // namespace OHOS
