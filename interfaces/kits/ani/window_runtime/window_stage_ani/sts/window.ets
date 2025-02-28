@@ -35,6 +35,7 @@ export class WindowStageInternal implements WindowStage {
     public loadContentByName(name: string, callback: (err: BusinessError) => void): void {
         let ret = this.loadContent(name);
     }
+
 }
 
 export interface WindowStage {

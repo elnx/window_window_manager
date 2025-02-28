@@ -14,11 +14,16 @@
  */
 
 
-#include "ani.h"
-#include "window_scene.h"
-#include "window_manager_hilog.h"
-
 #include "ani_window_stage.h"
+
+#include <memory>
+
+#include "ani.h"
+#include "ani_common_utils.h"
+#include "ani_window.h"
+#include "window_manager_hilog.h"
+#include "window_scene.h"
+
 
 using OHOS::Rosen::WindowScene;
 
@@ -47,6 +52,14 @@ void AniWindowStage::LoadContent(void* env, std::string content)
     win->NapiSetUIContent(content, reinterpret_cast<napi_env>(env), nullptr);
 }
 
+ani_object AniWindowStage::GetMainWindow(ani_env* env) {
+    std::shared_ptr<WindowScene> weakScene = windowScene_.lock();
+    // mainWindow transform to aniMainWindow
+    // ani_object aniMainWindow = weakScene->GetMainWindow();
+    ani_object aniMainWindow {};
+    return aniMainWindow;
+}
+
 void DropWindowStageByAni(ani_object aniObj) {
     auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
     if (obj != localObjs.end()) {
@@ -61,13 +74,6 @@ AniWindowStage* GetWindowStageFromAni(void* aniObj) {
         return nullptr;
     }
     return obj->second;
-}
-
-static void GetStdString(ani_env *env, ani_string str, std::string &result) {
-    ani_size sz {};
-    env->String_GetUTF8Size(str, &sz);
-    result.resize(sz + 1);
-    env->String_GetUTF8SubString(str, 0, sz, result.data(), result.size(), &sz);
 }
 
 ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene)
@@ -134,21 +140,6 @@ AniWindowStage* GetWindowStageFromEnv(ani_env* env, ani_class cls, ani_object ob
 }  // namespace Rosen
 }  // namespace OHOS
 
-
-static ani_int WindowStageLoadContent(ani_env* env, ani_class cls, ani_object obj, ani_string content)
-{
-    using namespace OHOS::Rosen;
-    std::string contentStr;
-    WLOGFI("[ANI] window stage created  0x%{public}p, %{public}p %{public}p",
-        reinterpret_cast<void*>(env), reinterpret_cast<void*>(cls), reinterpret_cast<void*>(obj));
-    GetStdString(env, content, contentStr);
-    WLOGFI("[ANI] loadcontent %{public}s", contentStr.c_str());
-    auto windowStage = GetWindowStageFromEnv(env, cls, obj);
-    WLOGFI("[ANI] %{public}p", windowStage);
-    //windowStage->LoadContent(env, contentStr);
-    return (ani_int)0u;
-}
-
 static ani_status DisableWindowDecor(ani_env* env, ani_class cls, ani_object obj)
 {
     auto windowStage = OHOS::Rosen::GetWindowStageFromEnv(env, cls, obj);
@@ -189,12 +180,34 @@ static ani_status SetShowOnLockScreen(ani_env* env, ani_class cls, ani_object ob
     return ANI_OK;
 }
 
+static ani_int WindowStageLoadContent(ani_env* env, ani_class cls, ani_object obj, ani_string content)
+{
+    using namespace OHOS::Rosen;
+    std::string contentStr;
+    WLOGFI("[ANI] window stage created  0x%{public}p, %{public}p %{public}p",
+        reinterpret_cast<void*>(env), reinterpret_cast<void*>(cls), reinterpret_cast<void*>(obj));
+    OHOS::Rosen::AniCommonUtils::GetStdString(env, content, contentStr);
+    WLOGFI("[ANI] loadcontent %{public}s", contentStr.c_str());
+    auto windowStage = GetWindowStageFromEnv(env, cls, obj);
+    WLOGFI("[ANI] %{public}p", windowStage);
+    //windowStage->LoadContent(env, contentStr);
+    return (ani_int)0u;
+}
+
 static ani_object WindowStageCreate(ani_env* env, ani_long scene)
 {
     using namespace OHOS::Rosen;
     WLOGFI("[ANI] create windowstage with scene 0x%{public}p %{public}lld", reinterpret_cast<void*>(env), scene);
     std::shared_ptr<WindowScene> scenePtr;
     return CreateAniWindowStage(env, scenePtr); // just for test
+}
+
+static ani_object WindowGetMainWindow(ani_env* env, ani_class cls, ani_object obj)
+{
+    using namespace OHOS::Rosen;
+    // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
+    AniWindowStage* windowStage= GetWindowStageFromEnv(env, cls, obj);
+    return windowStage->GetMainWindow(env);
 }
 
 extern "C" {
@@ -214,15 +227,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         WLOGFE("[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
-    std::array methods = {
-        ani_native_function {"loadContent", "Lstd/core/String;:I", reinterpret_cast<void *>(WindowStageLoadContent)},
-        ani_native_function {"disableWindowDecor", "Lstd/core/String;:J", reinterpret_cast<void *>(DisableWindowDecor)},
-        ani_native_function {"setShowOnLockScreen", "Lstd/core/String;:J", reinterpret_cast<void *>(SetShowOnLockScreen)},
-    };
-    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
-        WLOGFE("[ANI] bind fail %{public}u", ret);
-        return ANI_NOT_FOUND;
-    }
+
     *result = ANI_VERSION_1;
 
     // just for test
@@ -232,12 +237,20 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     std::array functions = {
+        ani_native_function {"loadContent", "Lstd/core/String;:I", reinterpret_cast<void *>(WindowStageLoadContent)},
+        ani_native_function {"disableWindowDecor", "Lstd/core/String;:J", reinterpret_cast<void *>(DisableWindowDecor)},
+        ani_native_function {"setShowOnLockScreen", "Lstd/core/String;:J", reinterpret_cast<void *>(SetShowOnLockScreen)},
         ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStageInternal;",
             reinterpret_cast<void *>(WindowStageCreate)},
+        ani_native_function {"getMainWindow", "J:L@ohos/window/window/WindowStageInternal;",
+            reinterpret_cast<void *>(WindowGetMainWindow)},
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         WLOGFE("[ANI] bind ns func %{public}u", ret);
+        return ANI_NOT_FOUND;
     }
+
+    OHOS::Rosen::ANI_Window_Constructor(vm, result);
     return ANI_OK;
 }
 }

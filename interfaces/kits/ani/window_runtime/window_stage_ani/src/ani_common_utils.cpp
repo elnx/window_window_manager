@@ -14,8 +14,18 @@
  */
 #include "ani_common_utils.h"
 
+#include <cstdint>
+#include <regex>
+
+#include "ani.h"
+#include "foundation/arkui/ace_engine/interfaces/inner_api/ace/ui_content.h"
+#include "window_manager_hilog.h"
+#include "wm_common.h"
+
 namespace OHOS {
 namespace Rosen {
+constexpr int32_t RGB_LENGTH = 6;
+
 void AniCommonUtils::GetStdString(ani_env *env, ani_string str, std::string &result)
 {
     ani_size sz {};
@@ -111,6 +121,261 @@ bool AniCommonUtils::GetAPI7Ability(ani_env* env, AppExecFwk::Ability* &ability)
 void AniCommonUtils::GetNativeContext(ani_env* env, ani_object nativeContext, void*& contextPtr, WMError& errCode)
 {
     // TODO
+}
+
+void AniCommonUtils::GetAniString(ani_env *env, const std::string &str, ani_string *result) {
+    env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
+}
+
+ani_status AniCommonUtils::NewAniObject(ani_env *env, const std::string& cls, ani_object* object) {
+  ani_class aniClass;
+  ani_status ret = env->FindClass(cls.c_str(), &aniClass);
+  if (ret != ANI_OK) {
+    return ret;
+  }
+  ani_method aniCtor;
+  ret = env->Class_GetMethod(aniClass, "<ctor>", "V:V", &aniCtor);
+  if (ret != ANI_OK) {
+    return ret;
+  }
+  return env->Object_New(aniClass, aniCtor, object);
+}
+
+ani_object AniCommonUtils::CreateWindowsProperties(ani_env *env, const sptr<Window> &window) {
+    ani_object windowProperties;
+    if (NewAniObject(env, "LWindowProperties", &windowProperties) != ANI_OK) {
+      ani_ref ref {};
+      env->GetUndefined(&ref);
+  
+      return static_cast<ani_object>(ref);
+    }
+  
+    // windowRect
+    Rect rect = window->GetRect();
+    ani_object aniWindowRect = CreateAniRect(env, rect);
+    env->Object_SetFieldByName_Ref(windowProperties, "windowRect", aniWindowRect);
+
+    // drawableRect
+    Ace::UIContent* uiContent = window->GetUIContent();
+    Rect drawableRect {};
+    if (uiContent == nullptr) {
+        // WLOGFW("uicontent is nullptr");
+    } else {
+        uiContent->GetWindowPaintSize(drawableRect);
+    }
+    ani_object aniDrawableRect = CreateAniRect(env, drawableRect);
+    env->Object_SetFieldByName_Ref(windowProperties, "drawableRect", aniDrawableRect);
+
+    // windowType
+    WindowType aniWindowType = window->GetType();
+    env->Object_SetFieldByName_Ref(windowProperties, "type", reinterpret_cast<ani_type>(aniWindowType));
+
+    // windowIsLayoutFullScreen
+    bool isLayotFullScreen = window->IsLayoutFullScreen();
+    env->Object_SetFieldByName_Boolean(windowProperties, "isLayoutFullScreen", static_cast<ani_boolean>(isLayotFullScreen));
+
+    // windowIsFullScreen
+    bool isFullScreen = window->IsFullScreen();
+    env->Object_SetFieldByName_Boolean(windowProperties, "isFullScreen", static_cast<ani_boolean>(isFullScreen));
+
+    // windowTouchable
+    bool windowTouchable = window->GetTouchable();
+    env->Object_SetFieldByName_Boolean(windowProperties, "touchable", static_cast<ani_boolean>(windowTouchable));
+
+    // windowFousable
+    bool windowFousable = window->GetFocusable();
+    env->Object_SetFieldByName_Boolean(windowProperties, "focusable", static_cast<ani_boolean>(windowFousable));
+
+    // windowName
+    std::string windowName = window->GetWindowName();
+    ani_string* aniWindowName {};
+    GetAniString(env, windowName, aniWindowName);
+    env->Object_SetFieldByName_Ref(windowProperties, "name", reinterpret_cast<ani_ref>(aniWindowName));
+
+    // windowIsPrivacyMode
+    bool windowIsPrivacyMode = window->IsPrivacyMode();
+    env->Object_SetFieldByName_Boolean(windowProperties, "isPrivacyMode", windowIsPrivacyMode);
+
+    // windowIsKeepScreenOn
+    bool windowIsKeepScreenOn = window->IsKeepScreenOn();
+    env->Object_SetFieldByName_Boolean(windowProperties, "focusable", windowIsKeepScreenOn);
+
+    // windowBrightness
+    float windowBrightness = window->GetBrightness();
+    env->Object_SetFieldByName_Float(windowProperties, "focusable", static_cast<ani_float>(windowBrightness));
+
+    // windowIsTransparent
+    bool isTransparent = window->IsTransparent();
+    env->Object_SetFieldByName_Boolean(windowProperties, "focusable", isTransparent);
+
+    // windowIsRoundCorner
+    bool windowIsRoundCorner {false};
+    env->Object_SetFieldByName_Boolean(windowProperties, "focusable", windowIsRoundCorner);
+
+    // windowDimBehindValue
+    int windowDimBehindValue {0};
+    env->Object_SetFieldByName_Int(windowProperties, "dimBehindValue", windowDimBehindValue);
+
+    // windowId
+    uint32_t windowId = window->GetWindowId();
+    env->Object_SetFieldByName_Int(windowProperties, "id", windowId);
+
+    // displayId
+    uint32_t displayId = window->GetDisplayId();
+    env->Object_SetFieldByName_Int(windowProperties, "displayId", displayId);
+  
+    return windowProperties;
+}
+
+uint32_t AniCommonUtils::GetColorFromAni(ani_env *env, ani_object aniObject,
+    const char *name, uint32_t defaultColor, bool& flag) {
+    ani_ref result;
+    env->Object_GetFieldByName_Ref(aniObject, name, &result);
+    ani_string aniColor = reinterpret_cast<ani_string>(result);
+    std::string colorStr;
+    GetStdString(env, aniColor, colorStr);
+    std::regex pattern("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$");
+    if (!std::regex_match(colorStr, pattern)) {
+        // WLOGFD("Invalid color input");
+        return defaultColor;
+    }
+    std::string color = colorStr.substr(1);
+    if (color.length() == RGB_LENGTH) {
+        color = "FF" + color; // ARGB
+    }
+    flag = true;
+    std::stringstream ss;
+    uint32_t hexColor;
+    ss << std::hex << color;
+    ss >> hexColor;
+    // WLOGI("Origin %{public}s, process %{public}s, final %{public}x",
+        // colorStr.c_str(), color.c_str(), hexColor);
+    return hexColor;
+}
+
+bool AniCommonUtils::SetWindowStatusBarContentColor(ani_env* env, ani_object aniObject,
+    std::map<WindowType, SystemBarProperty>& properties, std::map<WindowType, SystemBarPropertyFlag>& propertyFlags)
+{
+    auto statusProperty = properties[WindowType::WINDOW_TYPE_STATUS_BAR];
+    ani_ref aniStatusContentColor;
+    env->Object_GetFieldByName_Ref(aniObject, "statusBarContentColor", &aniStatusContentColor);
+    ani_boolean aniStatusIcon;
+    env->Object_GetFieldByName_Boolean(aniObject, "isStatusBarLightIcon", &aniStatusIcon);
+    // if (GetType(env, jsStatusContentColor) != napi_undefined) {
+        properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ =  GetColorFromAni(env,
+            aniObject, "statusBarContentColor", statusProperty.contentColor_,
+            propertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].contentColorFlag);
+    // } else if (GetType(env, jsStatusIcon) != napi_undefined) {
+        // bool isStatusBarLightIcon;
+        // if (!ConvertFromJsValue(env, aniStatusIcon, isStatusBarLightIcon)) {
+            // TLOGE(WmsLogTag::DEFAULT, "Convert status icon value failed");
+            // return false;
+        // }
+        if (aniStatusIcon) {
+            properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
+        } else {
+            properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_BLACK;
+        }
+        propertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].contentColorFlag = true;
+    // }
+    return true;
+}
+
+bool AniCommonUtils::SetWindowNavigationBarContentColor(ani_env* env, ani_object aniObject,
+    std::map<WindowType, SystemBarProperty>& properties, std::map<WindowType, SystemBarPropertyFlag>& propertyFlags)
+{
+    auto navProperty = properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR];
+    ani_ref aniNaviGationBarColor;
+    env->Object_GetFieldByName_Ref(aniObject, "navigationBarContentColor", &aniNaviGationBarColor);
+    ani_boolean aniNavigationIcon;
+    env->Object_GetFieldByName_Boolean(aniObject, "isNavigationBarLightIcon", &aniNavigationIcon);
+    // if (GetType(env, jsStatusContentColor) != napi_undefined) {
+        properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ =  GetColorFromAni(env,
+            aniObject, "navigationBarContentColor", navProperty.contentColor_,
+            propertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColorFlag);
+    // } else if (GetType(env, jsStatusIcon) != napi_undefined) {
+        // bool isStatusBarLightIcon;
+        // if (!ConvertFromJsValue(env, aniStatusIcon, isStatusBarLightIcon)) {
+            // TLOGE(WmsLogTag::DEFAULT, "Convert navigation icon value failed");
+            // return false;
+        // }
+      if (aniNavigationIcon) {
+          properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
+      } else {
+          properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_BLACK;
+      }
+      propertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColorFlag = true;
+    // }
+    return true;
+}
+
+bool AniCommonUtils::SetSystemBarPropertiesFromAni(ani_env *env,
+                                            std::map<WindowType, SystemBarProperty> &windowBarProperties,
+                                            std::map<WindowType, SystemBarPropertyFlag> &windowPropertyFlags,
+                                            const ani_object &aniProperties,
+                                            const sptr<Window>& window) {
+    auto statusProperty = window->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    auto navProperty = window->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_BAR);
+    windowBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR] = statusProperty;
+    windowBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR] = navProperty;
+    windowPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR] = SystemBarPropertyFlag();
+    windowPropertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR] = SystemBarPropertyFlag();
+
+    // statusBarColor
+    ani_int aniStatusBarColor = GetColorFromAni(env, aniProperties, "statusBarColor",
+        statusProperty.backgroundColor_, windowPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].backgroundColorFlag);
+    windowBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].backgroundColor_ =
+        static_cast<int32_t>(aniStatusBarColor);
+
+    // navigationBarColor
+    ani_int aniNaviGationBarColor = GetColorFromAni(env, aniProperties, "navigationBarColor",
+          navProperty.backgroundColor_, windowPropertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].backgroundColorFlag);
+    windowBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].backgroundColor_ =
+        static_cast<int32_t>(aniNaviGationBarColor);
+
+    // windowStatusBarContentColor
+    if (!SetWindowStatusBarContentColor(env, aniProperties, windowBarProperties, windowPropertyFlags) ||
+        !SetWindowNavigationBarContentColor(env, aniProperties, windowBarProperties, windowPropertyFlags)) {
+        return false;
+    }
+
+    ani_boolean aniEnableStatusBarAnimation;
+    env->Object_GetFieldByName_Boolean(aniProperties, "enableStatusBarAnimation", &aniEnableStatusBarAnimation);
+    if (static_cast<bool>(aniEnableStatusBarAnimation)) {
+        windowBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].enableAnimation_ = aniEnableStatusBarAnimation;
+        windowPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].enableAnimationFlag = true;
+    }
+
+    ani_boolean aniEnableNavigationBarAnimation;
+    env->Object_GetFieldByName_Boolean(aniProperties, "enableNavigationBarAnimation", &aniEnableNavigationBarAnimation);
+    if (static_cast<bool>(aniEnableNavigationBarAnimation)) {
+        windowBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enableAnimation_ = aniEnableNavigationBarAnimation;
+        windowPropertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enableAnimationFlag = true;
+    }
+    return true;
+}
+
+bool AniCommonUtils::SetSpecificSystemBarEnabled(ani_env *env,
+                                          std::map<WindowType, SystemBarProperty> &systemBarProperties,
+                                          ani_string aniName,
+                                          ani_boolean aniEnable, 
+                                          ani_boolean aniEnableAnimation) {
+    std::string barName;
+    GetStdString(env, aniName, barName);
+    bool enable = static_cast<bool>(aniEnable);
+    bool enableAnimation = static_cast<bool>(aniEnableAnimation);
+
+    if (barName.compare("status") == 0) {
+        systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ = enable;
+        systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].enableAnimation_ = enableAnimation;
+    } else if (barName.compare("navigation") == 0) {
+        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enable_ = enable;
+        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enableAnimation_ = enableAnimation;
+    } else if (barName.compare("navigationIndicator") == 0) {
+        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR].enable_ = enable;
+        systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_INDICATOR].enableAnimation_ = enableAnimation;
+    }
+    return true;
 }
 } // namespace Rosen
 } // namespace OHOS

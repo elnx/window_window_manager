@@ -15,5 +15,12 @@ function main()
       console.info('Succeeded in loading the content.');
     }
     ws.loadContent("ohos.test", callback);
+    window.getWindowDecorHeight();
+    window.setWindowBackgroundColorSync("0xFFFFFF");
+    window.setImmersiveModeEnabledState(false);
+    window.setWindowDecorVisible(false);
+    window.setWindowDecorHeight(100);
+    window.getWindowProperties();
+    console.log(ws.loadContent("ohos.test ok"));
 }
 

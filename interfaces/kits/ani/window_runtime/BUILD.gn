@@ -11,9 +11,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("//build/config/components/ets_frontend/ets2abc_config.gni")
 import("//build/ohos.gni")
 import("../../../../windowmanager_aafwk.gni")
-import("//build/config/components/ets_frontend/ets2abc_config.gni")
 
 config("window_common_config") {
   visibility = [ ":*" ]
@@ -91,7 +91,8 @@ generate_static_abc("window_stage_abc") {
 }
 
 group("window_stage_ani") {
-  deps = [ ":windowstageani_kit",
-           ":window_stage_abc" ]
+  deps = [
+    ":window_stage_abc",
+    ":windowstageani_kit",
+  ]
 }
-

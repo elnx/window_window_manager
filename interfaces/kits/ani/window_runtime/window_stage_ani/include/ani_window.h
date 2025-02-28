@@ -28,6 +28,7 @@ namespace Rosen {
 #define WINDOW_EXPORT __attribute__((visibility("default")))
 #endif
 
+
 class AniWindow {
 public:
     explicit AniWindow(const sptr<Window>& window);
@@ -40,6 +41,16 @@ public:
     static ani_object SetWindowColorSpace(ani_env* env, ani_class cls, ani_object obj, ani_int colorSpace);
     static ani_object RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
     static ani_object UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
+    ani_int GetWindowDecorHeight(ani_env* env);
+    void SetWindowBackgroundColorSync(ani_env* env, const std::string& color);
+    void SetImmersiveModeEnabledState(ani_env* env, bool enable);
+    void SetWindowDecorVisible(ani_env* env, bool isVisible);
+    void SetWindowDecorHeight(ani_env* env, ani_int height);
+    ani_object GetWindowPropertiesSync(ani_env* env);
+    ani_boolean IsWindowSupportWideGamut(ani_env* env);
+    void SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
+    void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
+    void SetSpecificSystemBarEnabled(ani_env* env, ani_string , ani_boolean enable, ani_boolean enableAnimation);
 
 private:
     ani_object OnGetWindowAvoidArea(ani_env* env, ani_int type);
@@ -51,9 +62,11 @@ private:
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
 };
 
+/* window obj stored in ANI */
+AniWindow* GetWindowObjectFromAni(void* aniObj);
 ani_object CreateAniWindowObject(ani_env* env, sptr<Window>& window);
 void DropWindowObjectByAni(ani_object obj);
-
+ani_status ANI_Window_Constructor(ani_vm *vm, uint32_t *result);
 }  // namespace Rosen
 }  // namespace OHOS
 #endif  // OHOS_ANI_WINDOW_H

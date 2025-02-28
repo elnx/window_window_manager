@@ -32,6 +32,8 @@ public:
     explicit AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene);
     void LoadContent(void* env, std::string content);
     std::weak_ptr<WindowScene> GetWindowScene() { return windowScene_; }
+    ani_object GetMainWindow(ani_env* env);
+    ani_boolean WindowIsWindowSupportWideGamut(ani_env* env, ani_class cls, ani_object obj);
 private:
     std::weak_ptr<WindowScene> windowScene_;
 };
