@@ -2135,6 +2135,16 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
     return;
 }
 
+void GetKeyboardOccupiedAreaWithRotation(int32_t persistentId, uint32_t rotation, std::vector<std::pair<bool, WSRect>>& avoidAreas)
+{
+    TLOGE(WmsLogTag::WMS_KEYBOARD, "GetKeyboardOccupiedAreaWithRotation begin");
+    if (specificCallback_ != nullptr && specificCallback_->onKeyboardRotationChange_) {
+        specificCallback_->onKeyboardRotationChange_(persistentId, rotation, avoidAreas);
+    } else {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to GetKeyboardOccupiedAreaWithRotation, specificCallback_ is nullptr");
+    }
+}
+
 void SceneSession::GetCutoutAvoidArea(WSRect& rect, AvoidArea& avoidArea)
 {
     auto display = DisplayManager::GetInstance().GetDisplayById(GetSessionProperty()->GetDisplayId());
