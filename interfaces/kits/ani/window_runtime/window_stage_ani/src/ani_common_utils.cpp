@@ -102,31 +102,15 @@ ani_object AniCommonUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
     return aniAvoidArea;
 }
 
-ani_object CreateAniRect(ani_env* env, const Rect& rect)
+bool AniCommonUtils::GetAPI7Ability(ani_env* env, AppExecFwk::Ability* &ability)
 {
-    ani_object aniRect;
-    if (AniCommonUtils::NewAniObjectNoParams(env, "L@ohos/window/window/Rect", &aniRect) != ANI_OK) {
-        return AniCommonUtils::CreateAniUndefined(env);
-    }
-    env->Object_SetFieldByName_Int(aniRect, "left", static_cast<ani_int>(rect.posX_));
-    env->Object_SetFieldByName_Int(aniRect, "top", static_cast<ani_int>(rect.posY_));
-    env->Object_SetFieldByName_Int(aniRect, "width", static_cast<ani_int>(rect.width_));
-    env->Object_SetFieldByName_Int(aniRect, "height", static_cast<ani_int>(rect.height_));
-    return aniRect;
+    // TODO
+    return true;
 }
 
-ani_object CrateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type)
+void AniCommonUtils::GetNativeContext(ani_env* env, ani_object nativeContext, void*& contextPtr, WMError& errCode)
 {
-    ani_object aniAvoidArea;
-    if (AniCommonUtils::NewAniObjectNoParams(env, "LAvoidArea", &aniAvoidArea) != ANI_OK) {
-        return AniCommonUtils::CreateAniUndefined(env);
-    }
-    env->Object_SetFieldByName_Boolean(aniAvoidArea, "visible", static_cast<ani_boolean>(type != AvoidAreaType::TYPE_CUTOUT));
-    env->Object_SetFieldByName_Ref(aniAvoidArea, "leftRect", CreateAniRect(env, avoidArea.leftRect_));
-    env->Object_SetFieldByName_Ref(aniAvoidArea, "topRect", CreateAniRect(env, avoidArea.topRect_));
-    env->Object_SetFieldByName_Ref(aniAvoidArea, "rightRect", CreateAniRect(env, avoidArea.rightRect_));
-    env->Object_SetFieldByName_Ref(aniAvoidArea, "bottomRect", CreateAniRect(env, avoidArea.bottomRect_));
-    return aniAvoidArea;
+    // TODO
 }
 } // namespace Rosen
 } // namespace OHOS

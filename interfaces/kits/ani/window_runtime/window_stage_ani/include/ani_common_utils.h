@@ -31,6 +31,8 @@ public:
     static ani_object AniThrowError(ani_env* env, const std::string errMsg);
     static ani_object CreateAniRect(ani_env* env, const Rect& rect);
     static ani_object CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type);
+    static bool GetAPI7Ability(ani_env* env, AppExecFwk::Ability* &ability);
+    static void GetNativeContext(ani_env* env, ani_object nativeContext, void*& contextPtr, WMError& errCode);
 };
 }
 }

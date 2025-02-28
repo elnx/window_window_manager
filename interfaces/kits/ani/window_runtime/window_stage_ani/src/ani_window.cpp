@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -27,7 +27,7 @@ namespace OHOS {
 namespace Rosen {
 
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowStage"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "AniWindow"};
 /* used for free, ani has no destructor right now, only free when aniObj freed */
 static std::map<ani_object, AniWindow*> localObjs;
 } // namespace
@@ -86,6 +86,7 @@ __attribute__((no_sanitize("cfi")))
     }
     std::array methods = {
         ani_native_function {"getWindowAvoidArea", "L@ohos/window/window/AvoidAreaType;:L@ohos/window/window/AvoidArea", reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
+        ani_native_function {"setWindowColorSpace", "L@ohos/window/window/ColorSpace;:V", reinterpret_cast<void *>(AniWindow::SetWindowColorSpace)},
         ani_native_function {"on", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
         ani_native_function {"off", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
     };
@@ -131,6 +132,22 @@ ani_object AniWindow::OnGetWindowAvoidArea(ani_env* env, ani_int type)
     AvoidArea avoidArea;
     window->GetAvoidAreaByType(static_cast<AvoidAreaType>(type), avoidArea);
     return AniCommonUtils::CreateAniAvoidArea(env, avoidArea, static_cast<AvoidAreaType>(type));
+}
+
+ani_object AniWindow::SetWindowColorSpace(ani_env* env, ani_class cls, ani_object obj, ani_int colorSpace)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    return aniWindow != nullptr ? aniWindow->OnSetWindowColorSpace(env, colorSpace) : nullptr;
+}
+
+ani_object AniWindow::OnSetWindowColorSpace(ani_env* env, ani_int colorSpace)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        return AniCommonUtils::AniThrowError(env, "window is nullptr");
+    }
+    window->SetColorSpace(static_cast<ColorSpace>(colorSpace));
+    return AniCommonUtils::CreateAniUndefined(env);
 }
 
 ani_object AniWindow::RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,11 +37,13 @@ public:
     static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_object obj);
 
     static ani_object GetWindowAvoidArea(ani_env* env, ani_class cls, ani_object obj, ani_int type);
+    static ani_object SetWindowColorSpace(ani_env* env, ani_class cls, ani_object obj, ani_int colorSpace);
     static ani_object RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
     static ani_object UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
 
 private:
     ani_object OnGetWindowAvoidArea(ani_env* env, ani_int type);
+    ani_object OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);
     ani_object OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     ani_object OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
 
