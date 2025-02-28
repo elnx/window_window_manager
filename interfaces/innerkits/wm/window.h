@@ -142,6 +142,16 @@ public:
      * @brief Notify caller that window is destroyed.
      */
     virtual void AfterDestroyed() {}
+    
+    /**
+     * @brief Notify caller that window is on the foreground.
+     */
+    virtual void AfterDidForeground() {}
+
+    /**
+     * @brief Notify caller that window is on the background.
+     */
+    virtual void AfterDidBackground() {}
 };
 
 /**
