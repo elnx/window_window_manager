@@ -105,6 +105,7 @@ public:
     virtual WMError SetSnapshotSkip(bool isSkip) override;
     virtual std::shared_ptr<Media::PixelMap> Snapshot() override;
     WMError SetTouchHotAreas(const std::vector<Rect>& rects) override;
+    WMError SetKeyboardTouchHotAreas(const KeyboardTouchHotAreas& hotAreas) override;
     virtual WmErrorCode KeepKeyboardOnFocus(bool keepKeyboardFlag) override;
     virtual WMError SetCallingWindow(uint32_t callingSessionId) override;
     WMError ChangeKeyboardViewMode(KeyboardViewMode mode) override;
@@ -190,12 +191,19 @@ public:
     WMError SetCustomDensity(float density) override;
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
 
-    /**
+    /*
      * Window Decor
      */
     WMError SetWindowTitle(const std::string& title) override;
     WMError Close() override;
     WMError CloseDirectly() override;
+
+    /*
+     * Window Scene
+     */
+    WMError RegisterWindowAttachStateChangeListener(
+        const sptr<IWindowAttachStateChangeListner>& listener) override;
+    WMError UnregisterWindowAttachStateChangeListener() override;
 
 protected:
     WMError CreateAndConnectSpecificSession();
@@ -288,6 +296,11 @@ private:
     bool gestureBackEnabled_ = true;
 
     /*
+     * Move Drag
+     */
+    bool CalcWindowShouldMove();
+    
+    /*
      * Window Property
      */
     void InitSystemSessionDragEnable();
@@ -311,6 +324,13 @@ private:
     std::unordered_map<int32_t, std::vector<bool>> eventMapTriggerByDisplay_;
     std::unordered_map<int32_t, std::vector<int32_t>> eventMapDeltaXByDisplay_;
     std::unordered_map<int32_t, std::vector<PointInfo>> downPointerByDisplay_;
+
+    /*
+     * Window Scene
+     */
+    static std::mutex windowAttachStateChangeListenerMutex_;
+    sptr<IWindowAttachStateChangeListner> windowAttachStateChangeListener_;
+    WSError NotifyWindowAttachStateChange(bool isAttach) override;
 };
 } // namespace Rosen
 } // namespace OHOS

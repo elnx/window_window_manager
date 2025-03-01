@@ -90,6 +90,7 @@ public:
     virtual bool SetSpecifiedScreenPower(ScreenId, ScreenPowerState, PowerStateChangeReason) override { return false; }
     virtual bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason) override { return false; }
     virtual ScreenPowerState GetScreenPower(ScreenId dmsScreenId) override { return ScreenPowerState::INVALID_STATE; }
+    virtual ScreenPowerState GetScreenPower() override { return ScreenPowerState::INVALID_STATE; }
     virtual bool SetDisplayState(DisplayState state) override { return false; }
     virtual DisplayState GetDisplayState(DisplayId displayId) override {return DisplayState::UNKNOWN; }
     virtual bool TryToCancelScreenOff() override { return false; }
@@ -131,7 +132,8 @@ public:
     virtual void DumpSpecialScreenInfo(ScreenId id, std::string& dumpInfo) {}
     // Fold Screen
     void SetFoldDisplayMode(const FoldDisplayMode displayMode) override {}
-    DMError SetFoldDisplayModeFromJs(const FoldDisplayMode displayMode) override { return DMError::DM_OK; }
+    DMError SetFoldDisplayModeFromJs(const FoldDisplayMode displayMode,
+        std::string reason = "") override { return DMError::DM_OK; }
 
     void SetDisplayScale(ScreenId screenId, float scaleX, float scaleY, float pivotX, float pivotY) override {}
 

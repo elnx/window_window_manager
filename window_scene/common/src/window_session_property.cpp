@@ -63,7 +63,9 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateAnimationFlag),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA),
         &WindowSessionProperty::WriteActionUpdateTouchHotArea),
-    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA),
+        &WindowSessionProperty::WriteActionUpdateKeyboardTouchHotArea),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE),
         &WindowSessionProperty::WriteActionUpdateDecorEnable),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS),
         &WindowSessionProperty::WriteActionUpdateWindowLimits),
@@ -126,7 +128,9 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateAnimationFlag),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA),
         &WindowSessionProperty::ReadActionUpdateTouchHotArea),
-    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA),
+        &WindowSessionProperty::ReadActionUpdateKeyboardTouchHotArea),
+    std::make_pair(static_cast<uint32_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE),
         &WindowSessionProperty::ReadActionUpdateDecorEnable),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS),
         &WindowSessionProperty::ReadActionUpdateWindowLimits),
@@ -534,6 +538,8 @@ void WindowSessionProperty::SetWindowState(WindowState state)
 void WindowSessionProperty::SetKeyboardLayoutParams(const KeyboardLayoutParams& params)
 {
     keyboardLayoutParams_.gravity_ = params.gravity_;
+    keyboardLayoutParams_.landscapeAvoidHeight_ = params.landscapeAvoidHeight_;
+    keyboardLayoutParams_.portraitAvoidHeight_ = params.portraitAvoidHeight_;
     keyboardLayoutParams_.LandscapeKeyboardRect_ = params.LandscapeKeyboardRect_;
     keyboardLayoutParams_.PortraitKeyboardRect_ = params.PortraitKeyboardRect_;
     keyboardLayoutParams_.LandscapePanelRect_ = params.LandscapePanelRect_;
@@ -594,19 +600,41 @@ bool WindowSessionProperty::IsFloatingWindowAppType() const
     return isFloatingWindowAppType_;
 }
 
+void WindowSessionProperty::SetTouchHotAreasInner(const std::vector<Rect>& rects, std::vector<Rect>& touchHotAreas)
+{
+    if (GetPersistentId() != 0 && rects != touchHotAreas) {
+        std::ostringstream oss;
+        for (const auto& rect : rects) {
+            oss << "[ " << rect.posX_ << " , " << rect.posY_ << " , " << rect.width_ << " , " << rect.height_ << "]";
+        }
+        TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d rects:%{public}s", GetPersistentId(), oss.str().c_str());
+    }
+    touchHotAreas = rects;
+}
+
 void WindowSessionProperty::SetTouchHotAreas(const std::vector<Rect>& rects)
 {
     {
+        std::lock_guard lock(touchHotAreasMutex_);
+        SetTouchHotAreasInner(rects, touchHotAreas_);
+    }
+    if (touchHotAreasChangeCallback_) {
+        touchHotAreasChangeCallback_();
+    }
+}
+
+void WindowSessionProperty::SetKeyboardTouchHotAreas(const KeyboardTouchHotAreas& keyboardTouchHotAreas)
+{
+    {
         std::lock_guard<std::mutex> lock(touchHotAreasMutex_);
-        if (GetPersistentId() != 0 && rects != touchHotAreas_) {
-            std::string rectStr;
-            for (const auto& rect : rects) {
-                rectStr = rectStr + " hot : [ " + std::to_string(rect.posX_) + " , " + std::to_string(rect.posY_) +
-                    " , " + std::to_string(rect.width_) + " , " + std::to_string(rect.height_) + "]";
-            }
-            TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d rects:%{public}s", GetPersistentId(), rectStr.c_str());
-        }
-        touchHotAreas_ = rects;
+        SetTouchHotAreasInner(
+            keyboardTouchHotAreas.landscapeKeyboardHotAreas_, keyboardTouchHotAreas_.landscapeKeyboardHotAreas_);
+        SetTouchHotAreasInner(
+            keyboardTouchHotAreas.portraitKeyboardHotAreas_, keyboardTouchHotAreas_.portraitKeyboardHotAreas_);
+        SetTouchHotAreasInner(
+            keyboardTouchHotAreas.landscapePanelHotAreas_, keyboardTouchHotAreas_.landscapePanelHotAreas_);
+        SetTouchHotAreasInner(
+            keyboardTouchHotAreas.portraitPanelHotAreas_, keyboardTouchHotAreas_.portraitPanelHotAreas_);
     }
     if (touchHotAreasChangeCallback_) {
         touchHotAreasChangeCallback_();
@@ -615,8 +643,14 @@ void WindowSessionProperty::SetTouchHotAreas(const std::vector<Rect>& rects)
 
 void WindowSessionProperty::GetTouchHotAreas(std::vector<Rect>& rects) const
 {
-    std::lock_guard<std::mutex> lock(touchHotAreasMutex_);
+    std::lock_guard lock(touchHotAreasMutex_);
     rects = touchHotAreas_;
+}
+
+KeyboardTouchHotAreas WindowSessionProperty::GetKeyboardTouchHotAreas() const
+{
+    std::lock_guard lock(touchHotAreasMutex_);
+    return keyboardTouchHotAreas_;
 }
 
 void WindowSessionProperty::KeepKeyboardOnFocus(bool keepKeyboardFlag)
@@ -722,34 +756,60 @@ void WindowSessionProperty::UnMarshallingSystemBarMap(Parcel& parcel, WindowSess
     }
 }
 
-bool WindowSessionProperty::MarshallingTouchHotAreas(Parcel& parcel) const
+bool WindowSessionProperty::MarshallingTouchHotAreasInner(const std::vector<Rect>& touchHotAreas, Parcel& parcel) const
 {
-    auto size = touchHotAreas_.size();
+    auto size = touchHotAreas.size();
     if (size > TOUCH_HOT_AREA_MAX_NUM) {
         return false;
     }
     if (!parcel.WriteUint32(static_cast<uint32_t>(size))) {
         return false;
     }
-    for (const auto& rect : touchHotAreas_) {
-        if (!(parcel.WriteInt32(rect.posX_) && parcel.WriteInt32(rect.posY_) &&
-            parcel.WriteUint32(rect.width_) && parcel.WriteUint32(rect.height_))) {
+    for (const auto& rect : touchHotAreas) {
+        if (!parcel.WriteInt32(rect.posX_) || !parcel.WriteInt32(rect.posY_) ||
+            !parcel.WriteUint32(rect.width_) || !parcel.WriteUint32(rect.height_)) {
             return false;
         }
     }
     return true;
 }
 
-void WindowSessionProperty::UnmarshallingTouchHotAreas(Parcel& parcel, WindowSessionProperty* property)
+bool WindowSessionProperty::MarshallingTouchHotAreas(Parcel& parcel) const
+{
+    return MarshallingTouchHotAreasInner(touchHotAreas_, parcel);
+}
+
+bool WindowSessionProperty::MarshallingKeyboardTouchHotAreas(Parcel& parcel) const
+{
+    return MarshallingTouchHotAreasInner(keyboardTouchHotAreas_.landscapeKeyboardHotAreas_, parcel) &&
+           MarshallingTouchHotAreasInner(keyboardTouchHotAreas_.portraitKeyboardHotAreas_, parcel) &&
+           MarshallingTouchHotAreasInner(keyboardTouchHotAreas_.landscapePanelHotAreas_, parcel) &&
+           MarshallingTouchHotAreasInner(keyboardTouchHotAreas_.portraitPanelHotAreas_, parcel);
+}
+
+void WindowSessionProperty::UnmarshallingTouchHotAreasInner(Parcel& parcel, std::vector<Rect>& touchHotAreas)
 {
     uint32_t size = parcel.ReadUint32();
     if (size > TOUCH_HOT_AREA_MAX_NUM) {
         return;
     }
     for (uint32_t i = 0; i < size; i++) {
-        property->touchHotAreas_.emplace_back(
+        touchHotAreas.emplace_back(
             Rect{ parcel.ReadInt32(), parcel.ReadInt32(), parcel.ReadUint32(), parcel.ReadUint32() });
     }
+}
+
+void WindowSessionProperty::UnmarshallingTouchHotAreas(Parcel& parcel, WindowSessionProperty* property)
+{
+    UnmarshallingTouchHotAreasInner(parcel, property->touchHotAreas_);
+}
+
+void WindowSessionProperty::UnmarshallingKeyboardTouchHotAreas(Parcel& parcel, WindowSessionProperty* property)
+{
+    UnmarshallingTouchHotAreasInner(parcel, property->keyboardTouchHotAreas_.landscapeKeyboardHotAreas_);
+    UnmarshallingTouchHotAreasInner(parcel, property->keyboardTouchHotAreas_.portraitKeyboardHotAreas_);
+    UnmarshallingTouchHotAreasInner(parcel, property->keyboardTouchHotAreas_.landscapePanelHotAreas_);
+    UnmarshallingTouchHotAreasInner(parcel, property->keyboardTouchHotAreas_.portraitPanelHotAreas_);
 }
 
 bool WindowSessionProperty::MarshallingPiPTemplateInfo(Parcel& parcel) const
@@ -1204,6 +1264,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     animationFlag_ = property->animationFlag_;
     isFloatingWindowAppType_ = property->isFloatingWindowAppType_;
     touchHotAreas_ = property->touchHotAreas_;
+    keyboardTouchHotAreas_ = property->keyboardTouchHotAreas_;
     isSystemCalling_ = property->isSystemCalling_;
     textFieldPositionY_ = property->textFieldPositionY_;
     textFieldHeight_ = property->textFieldHeight_;
@@ -1297,6 +1358,11 @@ bool WindowSessionProperty::WriteActionUpdateAnimationFlag(Parcel& parcel)
 bool WindowSessionProperty::WriteActionUpdateTouchHotArea(Parcel& parcel)
 {
     return MarshallingTouchHotAreas(parcel);
+}
+
+bool WindowSessionProperty::WriteActionUpdateKeyboardTouchHotArea(Parcel& parcel)
+{
+    return MarshallingKeyboardTouchHotAreas(parcel);
 }
 
 bool WindowSessionProperty::WriteActionUpdateDecorEnable(Parcel& parcel)
@@ -1441,6 +1507,11 @@ void WindowSessionProperty::ReadActionUpdateAnimationFlag(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateTouchHotArea(Parcel& parcel)
 {
     UnmarshallingTouchHotAreas(parcel, this);
+}
+
+void WindowSessionProperty::ReadActionUpdateKeyboardTouchHotArea(Parcel& parcel)
+{
+    UnmarshallingKeyboardTouchHotAreas(parcel, this);
 }
 
 void WindowSessionProperty::ReadActionUpdateDecorEnable(Parcel& parcel)
