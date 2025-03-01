@@ -9449,7 +9449,7 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(int32_t persistent
     }
     auto keyboardSession = GetKeyboardSession(sceneSessionProperty->GetDisplayId(), false);
     if (keyboardSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr or keyboardPanel is disabled");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr");
         return;
     }
     std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
