@@ -41,6 +41,9 @@ public:
     static ani_object SetWindowColorSpace(ani_env* env, ani_class cls, ani_object obj, ani_int colorSpace);
     static void SetPreferredOrientation(ani_env* env, ani_class cls, ani_object obj, ani_int orientation);
     static void SetWindowPrivacyMode(ani_env* env, ani_class cls, ani_object obj, ani_boolean isPrivacyMode);
+    static void Recover(ani_env* env, ani_class cls, ani_object obj);
+    static void SetWindowKeepScreenOn(ani_env* env, ani_class cls, ani_object obj, ani_boolean isKeepScreenOn);
+    static void SetWaterMarkFlag(ani_env* env, ani_class cls, ani_object obj, ani_boolean enable);
     static ani_object RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
     static ani_object UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
     ani_int GetWindowDecorHeight(ani_env* env);
@@ -59,6 +62,9 @@ private:
     ani_object OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);
     void OnSetPreferredOrientation(ani_env* env, ani_int orientation);
     void OnSetWindowPrivacyMode(ani_env* env, ani_boolean isPrivacyMode);
+    void OnRecover(ani_env* env);
+    void OnSetWindowKeepScreenOn(ani_env* env, ani_boolean isKeepScreenOn);
+    void OnSetWaterMarkFlag(ani_env* env, ani_boolean enable);
     ani_object OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     ani_object OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
 

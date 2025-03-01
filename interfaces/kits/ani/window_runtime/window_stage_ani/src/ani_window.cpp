@@ -87,17 +87,6 @@ __attribute__((no_sanitize("cfi")))
         WLOGFE("[ANI] null env %{public}u", ret);
         return nullptr;
     }
-    std::array methods = {
-        ani_native_function {"getWindowAvoidArea", "L@ohos/window/window/AvoidAreaType;:L@ohos/window/window/AvoidArea", reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
-        ani_native_function {"setWindowColorSpace", "L@ohos/window/window/ColorSpace;:V", reinterpret_cast<void *>(AniWindow::SetWindowColorSpace)},
-        ani_native_function {"setPreferredOrientation", "L@ohos/window/window/Orientation;:V", reinterpret_cast<void *>(AniWindow::SetPreferredOrientation)},
-        ani_native_function {"on", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
-        ani_native_function {"off", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
-    };
-    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
-        WLOGFE("[ANI] bind fail %{public}u", ret);
-        return nullptr;
-    }
     std::unique_ptr<AniWindow> aniWindow = std::make_unique<AniWindow>(window);
     WLOGFI("[ANI] native obj %{public}p", aniWindow.get());
 
@@ -188,6 +177,64 @@ void AniWindow::OnSetWindowPrivacyMode(ani_env* env, ani_boolean isPrivacyMode)
         return;
     }
     window->SetPrivacyMode(static_cast<bool>(isPrivacyMode));
+}
+
+void AniWindow::Recover(ani_env* env, ani_class cls, ani_object obj)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnRecover(env);
+    }
+}
+
+void AniWindow::OnRecover(ani_env* env)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        AniCommonUtils::AniThrowError(env, "window is nullptr");
+        return;
+    }
+    window->Recover(1);
+}
+
+void AniWindow::SetWindowKeepScreenOn(ani_env* env, ani_class cls, ani_object obj, ani_boolean isKeepScreenOn)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnSetWindowKeepScreenOn(env, isKeepScreenOn);
+    }
+}
+
+void AniWindow::OnSetWindowKeepScreenOn(ani_env* env, ani_boolean isKeepScreenOn)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        AniCommonUtils::AniThrowError(env, "window is nullptr");
+        return;
+    }
+    window->SetKeepScreenOn(static_cast<bool>(isKeepScreenOn));
+}
+
+void AniWindow::SetWaterMarkFlag(ani_env* env, ani_class cls, ani_object obj, ani_boolean enable)
+{
+    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    if (aniWindow != nullptr) {
+        aniWindow->OnSetWaterMarkFlag(env, enable);
+    }
+}
+
+void AniWindow::OnSetWaterMarkFlag(ani_env* env, ani_boolean enable)
+{
+    auto window = GetWindow();
+    if (window == nullptr) {
+        AniCommonUtils::AniThrowError(env, "window is nullptr");
+        return;
+    }
+    if (enable) {
+        window->AddWindowFlag(WindowFlag::WINDOW_FLAG_WATER_MARK);
+    } else {
+        window->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_WATER_MARK);
+    }
 }
 
 ani_object AniWindow::RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)
@@ -428,6 +475,15 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"setWindowLayoutFullScreen", "Lstd/core/Boolean;:J", reinterpret_cast<void *>(WindowSetWindowLayoutFullScreen)},
         ani_native_function {"setSystemBarProperties", "Lstd/core/Boolean;:J", reinterpret_cast<void *>(WindowSetSystemBarProperties)},
         ani_native_function {"setSpecificSystemBarEnabled", "Lstd/core/Boolean;:J", reinterpret_cast<void *>(WindowSetSpecificSystemBarEnabled)},
+        ani_native_function {"getWindowAvoidArea", "L@ohos/window/window/AvoidAreaType;:L@ohos/window/window/AvoidArea", reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
+        ani_native_function {"setWindowColorSpace", "L@ohos/window/window/ColorSpace;:V", reinterpret_cast<void *>(AniWindow::SetWindowColorSpace)},
+        ani_native_function {"setPreferredOrientation", "L@ohos/window/window/Orientation;:V", reinterpret_cast<void *>(AniWindow::SetPreferredOrientation)},
+        ani_native_function {"setWindowPrivacyMode", "Z:V", reinterpret_cast<void *>(AniWindow::SetWindowPrivacyMode)},
+        ani_native_function {"recover", "V:V", reinterpret_cast<void *>(AniWindow::Recover)},
+        ani_native_function {"setWindowKeepScreenOn", "Z:V", reinterpret_cast<void *>(AniWindow::SetWindowKeepScreenOn)},
+        ani_native_function {"setWaterMarkFlag", "Z:V", reinterpret_cast<void *>(AniWindow::SetWaterMarkFlag)},
+        ani_native_function {"on", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
+        ani_native_function {"off", "Lstd/core/String;L@ohos/window/Callback:V", reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         WLOGFE("[ANI] bind fail %{public}u", ret);
