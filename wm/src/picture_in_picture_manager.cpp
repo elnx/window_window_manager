@@ -252,10 +252,6 @@ void PictureInPictureManager::DoControlEvent(PiPControlType controlType, PiPCont
 void PictureInPictureManager::AutoStartPipWindow()
 {
     TLOGI(WmsLogTag::WMS_PIP, "in");
-    if (autoStartController_ == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "autoStartController_ is null");
-        return;
-    }
     auto autoStartController = autoStartController_.promote();
     if (autoStartController == nullptr) {
         TLOGE(WmsLogTag::WMS_PIP, "autoStartController is null");
@@ -282,12 +278,7 @@ void PictureInPictureManager::AutoStartPipWindow()
                 TLOGE(WmsLogTag::WMS_PIP, "GetNavController info error, %{public}d not registered", handleId);
                 return;
             }
-            auto wptrPipController = autoStartControllerMap_[handleId];
-            if (wptrPipController == nullptr) {
-                TLOGE(WmsLogTag::WMS_PIP, "wptrPipController is nullptr");
-                return;
-            }
-            auto pipController = wptrPipController.promote();
+            auto pipController = autoStartControllerMap_[handleId].promote();
             if (!pipController) {
                 TLOGE(WmsLogTag::WMS_PIP, "pipController is nullptr");
                 return;
