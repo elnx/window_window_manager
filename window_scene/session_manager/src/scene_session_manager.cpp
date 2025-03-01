@@ -1579,7 +1579,7 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onKeyboardRotationChange_ = [this](int32_t persistentId, uint32_t rotation,
         std::vector<std::pair<bool, WSRect>>& avoidAreas) {
         this->GetKeyboardOccupiedAreaWithRotation(persistentId, rotation, avoidAreas);
-    }
+    };
     return specificCb;
 }
 
@@ -9452,10 +9452,16 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(int32_t persistent
         TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr");
         return;
     }
-    std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
-    KeyboardLayoutParams keyboardLayoutParams = keyboardSession->GetKeyboardLayoutParams();
-    Rect nextRect;
+    
+    auto keyboardSessionProperty = keyboardSession->GetSessionProperty();
+    if (keyboardSessionProperty == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSessionProperty is nullptr");
+        return;
+    }
 
+    std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
+    KeyboardLayoutParams keyboardLayoutParams = keyboardSessionProperty->GetKeyboardLayoutParams();
+    Rect nextRect;
     if (rotation == 0 || rotation == 180 || rotation == 360) {
         nextRect = keyboardLayoutParams.PortraitPanelRect_;
     } else if (rotation == 90 || rotation == 270) {
