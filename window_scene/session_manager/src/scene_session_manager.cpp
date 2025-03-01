@@ -9439,35 +9439,28 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(int32_t persistent
 {
     auto sceneSession = GetSceneSession(persistentId);
     if (sceneSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "sceneSession is nullptr");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "sceneSession is nullptr,id: %{public}d", persistentId);
         return;
     }
+    
     auto sceneSessionProperty = sceneSession->GetSessionProperty();
-    if (sceneSessionProperty == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "sceneSessionProperty is nullptr");
-        return;
-    }
     auto keyboardSession = GetKeyboardSession(sceneSessionProperty->GetDisplayId(), false);
     if (keyboardSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr,id: %{public}d", persistentId);
         return;
     }
     
     auto keyboardSessionProperty = keyboardSession->GetSessionProperty();
-    if (keyboardSessionProperty == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSessionProperty is nullptr");
-        return;
-    }
 
     std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
-    KeyboardLayoutParams keyboardLayoutParams = keyboardSessionProperty->GetKeyboardLayoutParams();
+    const KeyboardLayoutParams keyboardLayoutParams = keyboardSessionProperty->GetKeyboardLayoutParams();
     Rect nextRect;
     if (rotation == 0 || rotation == 180 || rotation == 360) {
         nextRect = keyboardLayoutParams.PortraitPanelRect_;
     } else if (rotation == 90 || rotation == 270) {
         nextRect = keyboardLayoutParams.LandscapePanelRect_;
     } else {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Get keyboardOccupiedArea failed, rotation is invalid.id: %{public}d, rotation: %{public}u", persistentId, rotation);
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Rotation is invalid,id: %{public}d, rotation: %{public}u", persistentId, rotation);
         return;
     }
     keyboardOccupiedArea.second = {nextRect.posX_, nextRect.posY_, static_cast<int32_t>(nextRect.width_), static_cast<int32_t>(nextRect.height_)};
@@ -9477,7 +9470,7 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(int32_t persistent
         keyboardLayoutParams.gravity_ == WindowGravity::WINDOW_GRAVITY_FLOAT) {
         keyboardOccupiedArea.first = false;
     }
-    avoidAreas.push_back(keyboardOccupiedArea);
+    avoidAreas.emplace_back(keyboardOccupiedArea);
 }
 
 void SceneSessionManager::UpdateGestureBackEnabled(int32_t persistentId)

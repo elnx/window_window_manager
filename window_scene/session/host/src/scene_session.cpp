@@ -2141,7 +2141,7 @@ void SceneSession::GetKeyboardOccupiedAreaWithRotation(int32_t persistentId, uin
     if (specificCallback_ != nullptr && specificCallback_->onKeyboardRotationChange_) {
         specificCallback_->onKeyboardRotationChange_(persistentId, rotation, avoidAreas);
     } else {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to GetKeyboardOccupiedAreaWithRotation, specificCallback_ is nullptr");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to get keyboard occupied area, specificCallback_ is nullptr");
     }
 }
 
