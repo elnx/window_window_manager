@@ -2137,7 +2137,7 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
 
 void SceneSession::GetKeyboardOccupiedAreaWithRotation(int32_t persistentId, uint32_t rotation, std::vector<std::pair<bool, WSRect>>& avoidAreas)
 {
-    TLOGE(WmsLogTag::WMS_KEYBOARD, "GetKeyboardOccupiedAreaWithRotation begin");
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "GetKeyboardOccupiedAreaWithRotation begin");
     if (specificCallback_ != nullptr && specificCallback_->onKeyboardRotationChange_) {
         specificCallback_->onKeyboardRotationChange_(persistentId, rotation, avoidAreas);
     } else {
