@@ -9448,7 +9448,7 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(int32_t persistent
         return;
     }
     auto keyboardSession = GetKeyboardSession(sceneSessionProperty->GetDisplayId(), false);
-    if (keyboardSession == nullptr || !isKeyboardPanelEnabled_) {
+    if (keyboardSession == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr or keyboardPanel is disabled");
         return;
     }
