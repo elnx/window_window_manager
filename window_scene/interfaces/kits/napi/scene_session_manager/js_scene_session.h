@@ -87,6 +87,7 @@ enum class ListenerFuncType : uint32_t {
     HIGHLIGHT_CHANGE_CB,
     SET_SUPPORT_WINDOW_MODES_CB,
     SESSION_LOCK_STATE_CHANGE_CB,
+    FOLLOW_PARENT_RECT_CB,
 };
 
 class SceneSession;
@@ -289,6 +290,7 @@ private:
     void ProcessSetHighlightChangeRegister();
     void ProcessSessionLockStateChangeRegister();
     void OnSessionLockStateChange(bool isLockedState);
+    void ProcessFollowParentRectRegister();
 
     /*
      * PC Window Layout
@@ -349,6 +351,7 @@ private:
     void NotifyFrameLayoutFinish();
     void OnSetWindowRectAutoSave(bool enabled);
     void OnUpdateAppUseControl(ControlAppType type, bool isNeedControl);
+    void NotifyFollowParentRect(bool isFollow);
 
     /*
      * PC Window Layout

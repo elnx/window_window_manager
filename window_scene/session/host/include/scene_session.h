@@ -106,6 +106,8 @@ using NotifySetWindowRectAutoSaveFunc = std::function<void(bool enabled)>;
 using NotifySetSupportedWindowModesFunc = std::function<void(
     std::vector<AppExecFwk::SupportWindowMode>&& supportedWindowModes)>;
 using NotifySessionLockStateChangeCallback = std::function<void(bool isLockedState)>;
+using NotifyFollowParentRectFunc = std::function<void(bool isFollow)>;
+using GetSceneSessionByIdCallback = std::function<sptr<SceneSession>(int32_t sessionId)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -136,6 +138,7 @@ public:
         SetSkipSelfWhenShowOnVirtualScreenCallback onSetSkipSelfWhenShowOnVirtualScreen_;
         PiPStateChangeCallback onPiPStateChange_;
         UpdateGestureBackEnabledCallback onUpdateGestureBackEnabled_;
+        GetSceneSessionByIdCallback onGetSceneSessionByIdCallback_;
     };
 
     // callback for notify SceneBoard
@@ -190,6 +193,7 @@ public:
         uint32_t& screenWidth, uint32_t& screenHeight);
     void NotifyTargetScreenWidthAndHeight(bool isScreenAngleMismatch, uint32_t screenWidth,
         uint32_t screenHeight);
+    sptr<SceneSession> GetSceneSessionById(int32_t sessionId) const;
 
     WSError UpdateActiveStatus(bool isActive) override;
     WSError OnSessionEvent(SessionEvent event) override;
@@ -211,6 +215,8 @@ public:
     void NotifySingleHandTransformChange(const SingleHandTransform& singleHandTransform);
     WSRect GetSessionGlobalRectWithSingleHandScale();
     void SetWinRectWhenUpdateRect(const WSRect& rect);
+    void RegisterNotifySurfaceBoundsChangeFunc(int32_t sessionId, NotifySurfaceBoundsChangeFunc&& func) override;
+    void UnregisterNotifySurfaceBoundsChangeFunc(int32_t sessionId) override;
 
     virtual void OpenKeyboardSyncTransaction() {}
     virtual void CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRect,
@@ -573,6 +579,11 @@ public:
      * Window Layout
      */
     void ResetSizeChangeReasonIfDirty();
+    bool GetIsFollowParentLayout() const { return isFollowParentLayout_; }
+    sptr<MoveDragController> GetMoveDragController() const { return moveDragController_; }
+    void NotifyUpdateGravity();
+    void SetFollowParentRectFunc(NotifyFollowParentRectFunc&& func);
+    WSError SetFollowParentWindowLayoutEnabled(bool isFollow) override;
 
     /*
      * PC Window
@@ -655,6 +666,11 @@ protected:
      * Window Layout
      */
     NotifyDefaultDensityEnabledFunc onDefaultDensityEnabledFunc_;
+    std::mutex followParentRectFuncMutex_;
+    NotifyFollowParentRectFunc followParentRectFunc_ = nullptr;
+    std::mutex registerNotifySurfaceBoundsChangeMutex_;
+    std::unordered_map<int32_t, NotifySurfaceBoundsChangeFunc> notifySurfaceBoundsChangeFuncMap_;
+    bool isFollowParentLayout_ = false;
 
     /*
      * Window Lifecycle
@@ -920,6 +936,7 @@ private:
      * PC Window Layout
      */
     bool isLayoutFullScreen_ { false };
+    virtual void NotifySubAndDialogFollowRectChange(const WSRect& rect, bool isGlobal, bool needFlush) {};
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

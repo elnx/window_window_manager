@@ -402,6 +402,21 @@ void MainSession::RegisterSessionLockStateChangeCallback(NotifySessionLockStateC
     }, __func__);
 }
 
+void MainSession::NotifySubAndDialogFollowRectChange(const WSRect& rect)
+{
+    std::unordered_map<int32_t, NotifySurfaceBoundsChangeFunc> funcMap;
+    {
+        std::lock_guard lock(registerNotifySurfaceBoundsChangeMutex_);
+        funcMap = notifySurfaceBoundsChangeFuncMap_;
+    }
+    for (const auto& [sessionId, func] : funcMap) {
+        auto subSession = GetSceneSessionById(sessionId);
+        if (subSession && subSession->GetIsFollowParentLayout() && func) {
+            func(rect);
+        }
+    }
+}
+
 void MainSession::NotifySessionLockStateChange(bool isLockedState)
 {
     PostTask([weakThis = wptr(this), isLockedState] {
