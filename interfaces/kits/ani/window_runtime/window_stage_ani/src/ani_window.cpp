@@ -43,10 +43,15 @@ AniWindow::AniWindow(const sptr<Window>& window)
 {
 }
 
-AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_object obj)
+AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_object obj)
 {
-    ani_field nativeObjName {};
+    ani_class cls = nullptr;
     ani_status ret;
+    if ((ret = env->FindClass("L@ohos/window/window/Window;", &cls)) != ANI_OK) {
+        WLOGFE("[ANI] null env %{public}u", ret);
+        return nullptr;
+    }
+    ani_field nativeObjName {};
     if ((ret = env->Class_FindField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
         WLOGFE("[ANI] obj fetch field %{public}u", ret);
         return nullptr;
@@ -113,9 +118,9 @@ __attribute__((no_sanitize("cfi")))
     return obj;
 }
 
-ani_object AniWindow::GetWindowAvoidArea(ani_env* env, ani_class cls, ani_object obj, ani_int type)
+ani_object AniWindow::GetWindowAvoidArea(ani_env* env, ani_object obj, ani_int type)
 {
-    auto aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     return aniWindow != nullptr ? aniWindow->OnGetWindowAvoidArea(env, type) : nullptr;
 }
 
@@ -130,9 +135,9 @@ ani_object AniWindow::OnGetWindowAvoidArea(ani_env* env, ani_int type)
     return AniCommonUtils::CreateAniAvoidArea(env, avoidArea, static_cast<AvoidAreaType>(type));
 }
 
-ani_object AniWindow::SetWindowColorSpace(ani_env* env, ani_class cls, ani_object obj, ani_int colorSpace)
+ani_object AniWindow::SetWindowColorSpace(ani_env* env, ani_object obj, ani_int colorSpace)
 {
-    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = GetWindowObjectFromEnv(env, obj);
     return aniWindow != nullptr ? aniWindow->OnSetWindowColorSpace(env, colorSpace) : nullptr;
 }
 
@@ -146,9 +151,9 @@ ani_object AniWindow::OnSetWindowColorSpace(ani_env* env, ani_int colorSpace)
     return AniCommonUtils::CreateAniUndefined(env);
 }
 
-void AniWindow::SetPreferredOrientation(ani_env* env, ani_class cls, ani_object obj, ani_int orientation)
+void AniWindow::SetPreferredOrientation(ani_env* env, ani_object obj, ani_int orientation)
 {
-    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = GetWindowObjectFromEnv(env, obj);
     if (aniWindow != nullptr) {
         aniWindow->OnSetPreferredOrientation(env, orientation);
     }
@@ -164,9 +169,9 @@ void AniWindow::OnSetPreferredOrientation(ani_env* env, ani_int orientation)
     window->SetRequestedOrientation(static_cast<Orientation>(orientation));
 }
 
-void AniWindow::SetWindowPrivacyMode(ani_env* env, ani_class cls, ani_object obj, ani_boolean isPrivacyMode)
+void AniWindow::SetWindowPrivacyMode(ani_env* env, ani_object obj, ani_boolean isPrivacyMode)
 {
-    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = GetWindowObjectFromEnv(env, obj);
     if (aniWindow != nullptr) {
         aniWindow->OnSetWindowPrivacyMode(env, isPrivacyMode);
     }
@@ -182,9 +187,9 @@ void AniWindow::OnSetWindowPrivacyMode(ani_env* env, ani_boolean isPrivacyMode)
     window->SetPrivacyMode(static_cast<bool>(isPrivacyMode));
 }
 
-void AniWindow::Recover(ani_env* env, ani_class cls, ani_object obj)
+void AniWindow::Recover(ani_env* env, ani_object obj)
 {
-    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = GetWindowObjectFromEnv(env, obj);
     if (aniWindow != nullptr) {
         aniWindow->OnRecover(env);
     }
@@ -200,9 +205,9 @@ void AniWindow::OnRecover(ani_env* env)
     window->Recover(1);
 }
 
-void AniWindow::SetWindowKeepScreenOn(ani_env* env, ani_class cls, ani_object obj, ani_boolean isKeepScreenOn)
+void AniWindow::SetWindowKeepScreenOn(ani_env* env, ani_object obj, ani_boolean isKeepScreenOn)
 {
-    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = GetWindowObjectFromEnv(env, obj);
     if (aniWindow != nullptr) {
         aniWindow->OnSetWindowKeepScreenOn(env, isKeepScreenOn);
     }
@@ -218,9 +223,9 @@ void AniWindow::OnSetWindowKeepScreenOn(ani_env* env, ani_boolean isKeepScreenOn
     window->SetKeepScreenOn(static_cast<bool>(isKeepScreenOn));
 }
 
-void AniWindow::SetWaterMarkFlag(ani_env* env, ani_class cls, ani_object obj, ani_boolean enable)
+void AniWindow::SetWaterMarkFlag(ani_env* env, ani_object obj, ani_boolean enable)
 {
-    auto aniWindow = GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = GetWindowObjectFromEnv(env, obj);
     if (aniWindow != nullptr) {
         aniWindow->OnSetWaterMarkFlag(env, enable);
     }
@@ -240,9 +245,9 @@ void AniWindow::OnSetWaterMarkFlag(ani_env* env, ani_boolean enable)
     }
 }
 
-ani_object AniWindow::RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)
+ani_object AniWindow::RegisterWindowCallback(ani_env* env, ani_object obj, ani_string type, ani_ref callback)
 {
-    auto aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     return aniWindow != nullptr ? aniWindow->OnRegisterWindowCallback(env, type, callback) : nullptr;
 }
 
@@ -258,9 +263,9 @@ ani_object AniWindow::OnRegisterWindowCallback(ani_env* env, ani_string type, an
     return AniCommonUtils::CreateAniUndefined(env);
 }
 
-ani_object AniWindow::UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback)
+ani_object AniWindow::UnregisterWindowCallback(ani_env* env, ani_object obj, ani_string type, ani_ref callback)
 {
-    auto aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    auto aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     return aniWindow != nullptr ? aniWindow->OnUnregisterWindowCallback(env, type, callback) : nullptr;
 }
 
@@ -433,92 +438,92 @@ ani_object AniWindow::SetSpecificSystemBarEnabled(ani_env* env, ani_string name,
 }  // namespace Rosen
 }  // namespace OHOS
 
-static ani_int WindowGetWindowDecorHeight(ani_env* env, ani_class cls, ani_object obj)
+static ani_int WindowGetWindowDecorHeight(ani_env* env, ani_object obj)
 {
     using namespace OHOS::Rosen;
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     return aniWindow->GetWindowDecorHeight(env);
 }
 
-static ani_status WindowSetWindowBackgroundColorSync(ani_env* env, ani_class cls, ani_object obj, ani_string* color)
+static ani_status WindowSetWindowBackgroundColorSync(ani_env* env, ani_object obj, ani_string* color)
 {
     using namespace OHOS::Rosen;
     std::string colorStr;
     OHOS::Rosen::AniCommonUtils::GetStdString(env, *color, colorStr);
     WLOGFI("[ANI] SetWindowBackgroundColorSync %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetWindowBackgroundColorSync(env, colorStr);
     return ANI_OK;
 }
 
-static ani_status WindowSetImmersiveModeEnabledState(ani_env* env, ani_class cls, ani_object obj, ani_boolean enable)
+static ani_status WindowSetImmersiveModeEnabledState(ani_env* env, ani_object obj, ani_boolean enable)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetImmersiveModeEnabledState(env, static_cast<bool>(enable));
     return ANI_OK;
 }
 
-static ani_status WindowSetWindowDecorVisible(ani_env* env, ani_class cls, ani_object obj, ani_boolean isVisible)
+static ani_status WindowSetWindowDecorVisible(ani_env* env, ani_object obj, ani_boolean isVisible)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetImmersiveModeEnabledState(env, static_cast<bool>(isVisible));
     return ANI_OK;
 }
 
-static ani_status WindowSetWindowDecorHeight(ani_env* env, ani_class cls, ani_object obj, ani_int height)
+static ani_status WindowSetWindowDecorHeight(ani_env* env, ani_object obj, ani_int height)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetWindowDecorHeight(env, height);
     return ANI_OK;
 }
 
-static ani_object WindowGetWindowProperties(ani_env* env, ani_class cls, ani_object obj)
+static ani_object WindowGetWindowProperties(ani_env* env, ani_object obj)
 {
     using namespace OHOS::Rosen;
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     return aniWindow->GetWindowPropertiesSync(env);
 }
 
-static ani_boolean WindowIsWindowSupportWideGamut(ani_env* env, ani_class cls, ani_object obj)
+static ani_boolean WindowIsWindowSupportWideGamut(ani_env* env, ani_object obj)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     return aniWindow->IsWindowSupportWideGamut(env);
 }
 
-static ani_status WindowSetWindowLayoutFullScreen(ani_env* env, ani_class cls, ani_object obj,
+static ani_status WindowSetWindowLayoutFullScreen(ani_env* env, ani_object obj,
     ani_boolean isLayoutFullScreen)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetWindowLayoutFullScreen(env, isLayoutFullScreen);
     return ANI_OK;
 }
 
-static ani_status WindowSetSystemBarProperties(ani_env* env, ani_class cls, ani_object obj,
+static ani_status WindowSetSystemBarProperties(ani_env* env, ani_object obj,
     ani_object aniSystemBarProperties)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetSystemBarProperties(env, aniSystemBarProperties);
     return ANI_OK;
 }
 
-static ani_status WindowSetSpecificSystemBarEnabled(ani_env* env, ani_class cls, ani_object obj,
+static ani_status WindowSetSpecificSystemBarEnabled(ani_env* env, ani_object obj,
     ani_string name, ani_boolean enable, ani_boolean enableAnimation)
 {
     using namespace OHOS::Rosen;
     // WLOGFI("[ANI] loadcontent %{public}s", colorStr.c_str());
-    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, cls, obj);
+    AniWindow* aniWindow = OHOS::Rosen::AniWindow::GetWindowObjectFromEnv(env, obj);
     aniWindow->SetSpecificSystemBarEnabled(env, name, enable, enableAnimation);
     return ANI_OK;
 }

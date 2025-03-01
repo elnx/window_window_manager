@@ -35,17 +35,17 @@ public:
     sptr<Window> GetWindow() { return windowToken_; }
 
     /* window obj stored in ANI */
-    static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_class cls, ani_object obj);
+    static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_object obj);
 
-    static ani_object GetWindowAvoidArea(ani_env* env, ani_class cls, ani_object obj, ani_int type);
-    static ani_object SetWindowColorSpace(ani_env* env, ani_class cls, ani_object obj, ani_int colorSpace);
-    static void SetPreferredOrientation(ani_env* env, ani_class cls, ani_object obj, ani_int orientation);
-    static void SetWindowPrivacyMode(ani_env* env, ani_class cls, ani_object obj, ani_boolean isPrivacyMode);
-    static void Recover(ani_env* env, ani_class cls, ani_object obj);
-    static void SetWindowKeepScreenOn(ani_env* env, ani_class cls, ani_object obj, ani_boolean isKeepScreenOn);
-    static void SetWaterMarkFlag(ani_env* env, ani_class cls, ani_object obj, ani_boolean enable);
-    static ani_object RegisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
-    static ani_object UnregisterWindowCallback(ani_env* env, ani_class cls, ani_object obj, ani_string type, ani_ref callback);
+    static ani_object GetWindowAvoidArea(ani_env* env, ani_object obj, ani_int type);
+    static ani_object SetWindowColorSpace(ani_env* env, ani_object obj, ani_int colorSpace);
+    static void SetPreferredOrientation(ani_env* env, ani_object obj, ani_int orientation);
+    static void SetWindowPrivacyMode(ani_env* env, ani_object obj, ani_boolean isPrivacyMode);
+    static void Recover(ani_env* env, ani_object obj);
+    static void SetWindowKeepScreenOn(ani_env* env, ani_object obj, ani_boolean isKeepScreenOn);
+    static void SetWaterMarkFlag(ani_env* env, ani_object obj, ani_boolean enable);
+    static ani_object RegisterWindowCallback(ani_env* env, ani_object obj, ani_string type, ani_ref callback);
+    static ani_object UnregisterWindowCallback(ani_env* env, ani_object obj, ani_string type, ani_ref callback);
     ani_int GetWindowDecorHeight(ani_env* env);
     ani_object SetWindowBackgroundColorSync(ani_env* env, const std::string& color);
     ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
