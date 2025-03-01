@@ -1,0 +1,39 @@
+package ohos;
+namespace window {
+
+    [Entity=Interface]
+    interface Rect {
+
+        attribute number left;
+        attribute number top;
+        attribute number width;
+        attribute number height;
+
+    };
+    dictionary AvoidAreaType {
+
+        number TYPE_SYSTEM = 0;
+        number TYPE_CUTOUT = 1;
+        number TYPE_SYSTEM_GESTURE = 2;
+        number TYPE_KEYBOARD = 3;
+        number TYPE_NAVIGATION_INDICATOR = 4;
+
+    };
+    [Entity=Interface]
+    interface AvoidArea {
+
+        attribute boolean visible;
+        attribute Rect leftRect;
+        attribute Rect topRect;
+        attribute Rect rightRect;
+        attribute Rect bottomRect;
+
+    };
+    [Entity=Interface]
+    interface Window {
+
+        AvoidArea getWindowAvoidArea(AvoidAreaType type);
+
+    };
+
+};
