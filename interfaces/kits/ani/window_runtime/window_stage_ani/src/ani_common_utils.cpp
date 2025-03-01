@@ -24,6 +24,7 @@
 
 namespace OHOS {
 namespace Rosen {
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "AniUtils"};
 constexpr int32_t RGB_LENGTH = 6;
 
 void AniCommonUtils::GetStdString(ani_env *env, ani_string str, std::string &result)
@@ -142,11 +143,16 @@ ani_status AniCommonUtils::NewAniObject(ani_env *env, const std::string& cls, an
 }
 
 ani_object AniCommonUtils::CreateWindowsProperties(ani_env *env, const sptr<Window> &window) {
+    if (window == nullptr) {
+        WLOGFW("window is nullptr or get invalid param");
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return 0;
+    }
+
     ani_object windowProperties;
     if (NewAniObject(env, "LWindowProperties", &windowProperties) != ANI_OK) {
       ani_ref ref {};
       env->GetUndefined(&ref);
-
       return static_cast<ani_object>(ref);
     }
 
@@ -154,20 +160,31 @@ ani_object AniCommonUtils::CreateWindowsProperties(ani_env *env, const sptr<Wind
     Rect rect = window->GetRect();
     ani_object aniWindowRect = CreateAniRect(env, rect);
     env->Object_SetFieldByName_Ref(windowProperties, "windowRect", aniWindowRect);
+    if (aniWindowRect== nullptr) {
+        WLOGFE("GetWindowRect failed!");
+    }
 
     // drawableRect
     Ace::UIContent* uiContent = window->GetUIContent();
     Rect drawableRect {};
     if (uiContent == nullptr) {
-        // WLOGFW("uicontent is nullptr");
+        WLOGFW("uicontent is nullptr");
     } else {
         uiContent->GetWindowPaintSize(drawableRect);
     }
     ani_object aniDrawableRect = CreateAniRect(env, drawableRect);
     env->Object_SetFieldByName_Ref(windowProperties, "drawableRect", aniDrawableRect);
+    if (aniDrawableRect == nullptr) {
+        WLOGFE("GetDrawableRect failed!");
+    }
 
     // windowType
     WindowType aniWindowType = window->GetType();
+    // if (NATIVE_JS_TO_WINDOW_TYPE_MAP.count(type) != 0) {
+    //     napi_set_named_property(env, objValue, "type", CreateJsValue(env, NATIVE_JS_TO_WINDOW_TYPE_MAP.at(type)));
+    // } else {
+    //     napi_set_named_property(env, objValue, "type", CreateJsValue(env, type));
+    // }
     env->Object_SetFieldByName_Ref(windowProperties, "type", reinterpret_cast<ani_type>(aniWindowType));
 
     // windowIsLayoutFullScreen
@@ -224,7 +241,14 @@ ani_object AniCommonUtils::CreateWindowsProperties(ani_env *env, const sptr<Wind
     uint32_t displayId = window->GetDisplayId();
     env->Object_SetFieldByName_Int(windowProperties, "displayId", displayId);
 
-    return windowProperties;
+    WLOGI("Window [%{public}u, %{public}s] get properties end",
+        window->GetWindowId(), window->GetWindowName().c_str());
+    if (windowProperties != nullptr) {
+        return windowProperties;
+    } else {
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return 0;
+    }
 }
 
 uint32_t AniCommonUtils::GetColorFromAni(ani_env *env, ani_object aniObject,
@@ -236,7 +260,7 @@ uint32_t AniCommonUtils::GetColorFromAni(ani_env *env, ani_object aniObject,
     GetStdString(env, aniColor, colorStr);
     std::regex pattern("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{8})$");
     if (!std::regex_match(colorStr, pattern)) {
-        // WLOGFD("Invalid color input");
+        WLOGFD("Invalid color input");
         return defaultColor;
     }
     std::string color = colorStr.substr(1);
@@ -248,8 +272,8 @@ uint32_t AniCommonUtils::GetColorFromAni(ani_env *env, ani_object aniObject,
     uint32_t hexColor;
     ss << std::hex << color;
     ss >> hexColor;
-    // WLOGI("Origin %{public}s, process %{public}s, final %{public}x",
-        // colorStr.c_str(), color.c_str(), hexColor);
+    WLOGI("Origin %{public}s, process %{public}s, final %{public}x",
+        colorStr.c_str(), color.c_str(), hexColor);
     return hexColor;
 }
 
@@ -268,8 +292,8 @@ bool AniCommonUtils::SetWindowStatusBarContentColor(ani_env* env, ani_object ani
     // } else if (GetType(env, jsStatusIcon) != napi_undefined) {
         // bool isStatusBarLightIcon;
         // if (!ConvertFromJsValue(env, aniStatusIcon, isStatusBarLightIcon)) {
-            // TLOGE(WmsLogTag::DEFAULT, "Convert status icon value failed");
-            // return false;
+            TLOGE(WmsLogTag::DEFAULT, "Convert status icon value failed");
+            return false;
         // }
         if (aniStatusIcon) {
             properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
@@ -296,8 +320,8 @@ bool AniCommonUtils::SetWindowNavigationBarContentColor(ani_env* env, ani_object
     // } else if (GetType(env, jsStatusIcon) != napi_undefined) {
         // bool isStatusBarLightIcon;
         // if (!ConvertFromJsValue(env, aniStatusIcon, isStatusBarLightIcon)) {
-            // TLOGE(WmsLogTag::DEFAULT, "Convert navigation icon value failed");
-            // return false;
+            TLOGE(WmsLogTag::DEFAULT, "Convert navigation icon value failed");
+            return false;
         // }
       if (aniNavigationIcon) {
           properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_WHITE;

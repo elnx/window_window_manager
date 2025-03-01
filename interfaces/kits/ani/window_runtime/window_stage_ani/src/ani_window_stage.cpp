@@ -57,9 +57,12 @@ void AniWindowStage::LoadContent(void* env, std::string content)
 }
 
 ani_object AniWindowStage::GetMainWindow(ani_env* env) {
+    WLOGFD("[NAPI]GetMainWindow");
     std::shared_ptr<WindowScene> weakScene = windowScene_.lock();
     // mainWindow transform to aniMainWindow
     // ani_object aniMainWindow = weakScene->GetMainWindow();
+    // static_cast<WindowScene*>(weakScene->GetMainWindow());
+    // CreateAniWindowStage(env, reinterpret_cast<std::shared_ptr<WindowScene>>(weakScene->GetMainWindow()));
     ani_object aniMainWindow {};
     return aniMainWindow;
 }
@@ -104,6 +107,7 @@ __attribute__((no_sanitize("cfi")))
         return cls;
     }
 
+    // windowScene.GetRefPtr()
     std::unique_ptr<AniWindowStage> windowStage = std::make_unique<AniWindowStage>(windowScene);
     WLOGFI("[ANI] native obj %{public}p", windowStage.get());
 

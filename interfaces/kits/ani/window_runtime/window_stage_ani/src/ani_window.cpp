@@ -22,12 +22,15 @@
 #include "ani_window.h"
 #include "ani_common_utils.h"
 #include "window_scene.h"
+#include "window_manager.h"
 #include "window_manager_hilog.h"
 
 using OHOS::Rosen::WindowScene;
 
 namespace OHOS {
 namespace Rosen {
+constexpr int32_t MIN_DECOR_HEIGHT = 37;
+constexpr int32_t MAX_DECOR_HEIGHT = 112;
 
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "AniWindow"};
@@ -279,10 +282,10 @@ ani_int AniWindow::GetWindowDecorHeight(ani_env* env)
     WMError ret = windowToken_->GetDecorHeight(height);
     if (ret != WMError::WM_OK) {
         if (ret == WMError::WM_ERROR_DEVICE_NOT_SUPPORT) {
-            // return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+            // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
             return 0;
         }
-        // return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return 0;
     }
     WLOGI("Window [%{public}u, %{public}s] OnGetDecorHeight end, height = %{public}d",
@@ -290,49 +293,118 @@ ani_int AniWindow::GetWindowDecorHeight(ani_env* env)
     return static_cast<ani_int>(height);
 }
 
-void AniWindow::SetWindowBackgroundColorSync(ani_env* env, const std::string& color)
+ani_object AniWindow::SetWindowBackgroundColorSync(ani_env* env, const std::string& color)
 {
-    windowToken_->SetBackgroundColor(color);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetBackgroundColor(color));
+    if (ret == WmErrorCode::WM_OK) {
+        WLOGI("Window [%{public}u, %{public}s] set background color end",
+            windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+        return AniCommonUtils::CreateAniUndefined(env);
+    } else {
+        // return AniCommonUtils::AniThrowError(env, ret);
+        return 0;
+    }
 }
 
-void AniWindow::SetImmersiveModeEnabledState(ani_env* env, bool enable)
+ani_object AniWindow::SetImmersiveModeEnabledState(ani_env* env, bool enable)
 {
-    windowToken_->SetImmersiveModeEnabledState(static_cast<bool>(enable));
+    if (!WindowHelper::IsMainWindow(windowToken_->GetType()) &&
+        !WindowHelper::IsSubWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[NAPI]OnSetImmersiveModeEnabledState is not allowed since invalid window type");
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        return 0;
+    }
+    if (windowToken_->IsPcOrPadFreeMultiWindowMode()) {
+        TLOGE(WmsLogTag::WMS_IMMS, "device not support");
+        return AniCommonUtils::CreateAniUndefined(env);
+    }
+
+    TLOGI(WmsLogTag::WMS_IMMS, "[NAPI]OnSetImmersiveModeEnabledState to %{public}d", static_cast<int32_t>(enable));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetImmersiveModeEnabledState(static_cast<bool>(enable)));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "Window immersive mode set enabled failed, ret = %{public}d", ret);
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
+        return 0;
+    }
+
+    TLOGI(WmsLogTag::WMS_IMMS, "window [%{public}u, %{public}s] OnSetImmersiveModeEnabledState end",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+    return AniCommonUtils::CreateAniUndefined(env);
 }
 
-void AniWindow::SetWindowDecorVisible(ani_env* env, bool isVisible)
+ani_object AniWindow::SetWindowDecorVisible(ani_env* env, bool isVisible)
 {
-    windowToken_->SetDecorVisible(static_cast<bool>(isVisible));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetDecorVisible(static_cast<bool>(isVisible)));
+    if (ret != WmErrorCode::WM_OK) {
+        WLOGFE("Window decor set visible failed");
+        // return AniCommonUtils::AniThrowError(env, ret);
+        return 0;
+    }
+    WLOGI("Window [%{public}u, %{public}s] OnSetWindowDecorVisible end",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+    return AniCommonUtils::CreateAniUndefined(env);
 }
 
-void AniWindow::SetWindowDecorHeight(ani_env* env, ani_int height)
+ani_object AniWindow::SetWindowDecorHeight(ani_env* env, ani_int height)
 {
-    windowToken_->SetDecorHeight(static_cast<int32_t>(height));
-}
+    WLOGI("[ANI]SetWindowDecorHeight");
 
-// void AniWindow::OnWindowStatusChange(ani_env* env, ani_int height)
-// {
-//     windowToken_->SetDecorHeight(height);
-// }
+    if (height < MIN_DECOR_HEIGHT || height > MAX_DECOR_HEIGHT) {
+        WLOGFE("height should greater than 37 or smaller than 112");
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return 0;
+    }
+
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetDecorHeight(static_cast<int32_t>(height)));
+    if (ret != WmErrorCode::WM_OK) {
+        WLOGFE("Set window decor height failed");
+        // return AniCommonUtils::AniThrowError(env, ret);
+        return 0;
+    }
+    WLOGI("Window [%{public}u, %{public}s] OnSetDecorHeight end, height = %{public}d",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), height);
+    return AniCommonUtils::CreateAniUndefined(env);
+}
 
 ani_object AniWindow::GetWindowPropertiesSync(ani_env* env)
 {
+    WLOGD("GetProperties");
     return AniCommonUtils::CreateWindowsProperties(env, windowToken_);
 }
 
 ani_boolean AniWindow::IsWindowSupportWideGamut(ani_env* env) {
+    WLOGI("IsSupportWideGamut");
     return static_cast<ani_boolean>(windowToken_->IsSupportWideGamut());
 }
 
-void AniWindow::SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen) {
-    if (windowToken_->IsPcOrPadFreeMultiWindowMode()) {
-        return;
+ani_object AniWindow::SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen) {
+    TLOGD(WmsLogTag::WMS_IMMS, "SetWindowLayoutFullScreen");
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return 0;
     }
 
-    windowToken_->SetLayoutFullScreen(static_cast<bool>(isLayoutFullScreen));
+    if (windowToken_->IsPcOrPadFreeMultiWindowMode()) {
+        TLOGE(WmsLogTag::WMS_IMMS, "device not support");
+        return AniCommonUtils::CreateAniUndefined(env);
+    }
+
+    WMError ret = windowToken_->SetLayoutFullScreen(static_cast<bool>(isLayoutFullScreen));
+    if (ret != WMError::WM_OK) {
+        // what need to print?
+        // TLOGE(WmsLogTag::WMS_IMMS, "fullscreen set error");
+        return AniCommonUtils::CreateAniUndefined(env);
+    }
+    return 0;
 }
 
-void AniWindow::SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties) {
+ani_object AniWindow::SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties) {
+    TLOGD(WmsLogTag::WMS_IMMS, "SetSystemBarProperties");
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
+        return AniCommonUtils::CreateAniUndefined(env);
+    }
     std::map<WindowType, SystemBarProperty> properties;
     std::map<WindowType, SystemBarPropertyFlag> jsSystemBarPropertyFlags;
 
@@ -342,18 +414,21 @@ void AniWindow::SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProp
         // errCode = WMError::WM_ERROR_INVALID_PARAM;
     }
     // todo: callback
+    return 0;
 }
 
-void AniWindow::SetSpecificSystemBarEnabled(ani_env* env, ani_string name, ani_boolean enable,
+ani_object AniWindow::SetSpecificSystemBarEnabled(ani_env* env, ani_string name, ani_boolean enable,
     ani_boolean enableAnimation) {
+    WLOGI("SetSystemBarEnable");
     std::map<WindowType, SystemBarProperty> systemBarProperties;
     if (!AniCommonUtils::SetSpecificSystemBarEnabled(env, systemBarProperties, name, enable, enableAnimation)) {
         // TLOGE(WmsLogTag::WMS_IMMS, "invalid param or argc:%{public}zu", argc);
-        // return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
-        return;
+        // return AniCommonUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return 0;
     }
 
     // todo: callback
+    return 0;
 }
 }  // namespace Rosen
 }  // namespace OHOS
