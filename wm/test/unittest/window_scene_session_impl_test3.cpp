@@ -447,6 +447,27 @@ HWTEST_F(WindowSceneSessionImplTest3, AddWindowFlag05, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: AddWindowFlag06
+ * @tc.desc: AddWindowFlag
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest3, AddWindowFlag06, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("AddWindowFlag06");
+    sptr<WindowSceneSessionImpl> windowSceneSessionImpl = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    windowSceneSessionImpl->property_->SetPersistentId(10001);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    windowSceneSessionImpl->hostSession_ = session;
+
+    auto ret = windowSceneSessionImpl->AddWindowFlag(WindowFlag::WINDOW_FLAG_EXCLUDE_INJECT_EVENT);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_TRUE(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_EXCLUDE_INJECT_EVENT) &
+        windowSceneSessionImpl->GetWindowFlags());
+}
+
+/**
  * @tc.name: SetDefaultProperty
  * @tc.desc: SetDefaultProperty
  * @tc.type: FUNC

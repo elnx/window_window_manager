@@ -280,6 +280,7 @@ enum class WindowFlag : uint32_t {
     WINDOW_FLAG_IS_APPLICATION_MODAL = 1 << 8,
     WINDOW_FLAG_IS_TEXT_MENU = 1 << 9,
     WINDOW_FLAG_END = 1 << 10,
+    WINDOW_FLAG_EXCLUDE_INJECT_EVENT = 1 << 11,
 };
 
 /**

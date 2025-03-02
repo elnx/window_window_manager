@@ -833,6 +833,13 @@ napi_value JsWindow::SetHandwritingFlag(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnSetHandwritingFlag(env, info) : nullptr;
 }
 
+napi_value JsWindow::SetExcludeInjectEventFlag(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::DEFAULT, "[NAPI]");
+    JsWindow* me = CheckParamsAndGetThis<JsWindow>(env, info);
+    return (me != nullptr) ? me->OnSetExcludeInjectEventFlag(env, info) : nullptr;
+}
+
 napi_value JsWindow::SetAspectRatio(napi_env env, napi_callback_info info)
 {
     WLOGFI("[NAPI]");
@@ -6073,6 +6080,60 @@ napi_value JsWindow::OnSetHandwritingFlag(napi_env env, napi_callback_info info)
     return result;
 }
 
+napi_value JsWindow::OnSetExcludeInjectEventFlag(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = { nullptr };
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) {
+        TLOGE(WmsLogTag::DEFAULT, "Argc is invalid: %{public}zu", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    napi_value nativeBool = argv[0];
+    if (nativeBool == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Invalid window flag");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    bool isExcludeInjectEvent = false;
+    napi_get_value_bool(env, nativeBool, &isExcludeInjectEvent);
+    wptr<Window> weakToken(windowToken_);
+    std::shared_ptr<WmErrorCode> errCodePtr = std::make_shared<WmErrorCode>(WmErrorCode::WM_OK);
+    NapiAsyncTask::ExecuteCallback execute = [weakToken, isExcludeInjectEvent, errCodePtr] {
+        if (errCodePtr == nullptr) {
+            return;
+        }
+        auto weakWindow = weakToken.promote();
+        if (weakWindow == nullptr) {
+            *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+            return;
+        }
+        WMError ret = isExcludeInjectEvent ? weakWindow->AddWindowFlag(WindowFlag::WINDOW_FLAG_EXCLUDE_INJECT_EVENT) :
+            weakWindow->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_EXCLUDE_INJECT_EVENT);
+        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(ret);
+        TLOGI(WmsLogTag::DEFAULT, "Window [%{public}u, %{public}s] set exclude inject event flag end",
+            weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str());
+    };
+    NapiAsyncTask::CompleteCallback complete =
+        [weakToken, isExcludeInjectEvent, errCodePtr](napi_env env, NapiAsyncTask& task, int32_t status) {
+            if (errCodePtr == nullptr) {
+                task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
+                    "System abnormal."));
+                return;
+            }
+            if (*errCodePtr == WmErrorCode::WM_OK) {
+                task.Resolve(env, NapiGetUndefined(env));
+            } else {
+                task.Reject(env, JsErrUtils::CreateJsError(env, *errCodePtr, "SetExcludeInjectEventFlag failed."));
+            }
+        };
+
+    napi_value lastParam = (argc == 1) ? nullptr : (GetType(env, argv[1]) == napi_function ? argv[1] : nullptr);
+    napi_value result = nullptr;
+    NapiAsyncTask::Schedule("JsWindow::OnSetExcludeInjectEventFlag",
+        env, CreateAsyncTaskWithLastParam(env, lastParam, std::move(execute), std::move(complete), &result));
+    return result;
+}
+
 napi_value JsWindow::OnSetAspectRatio(napi_env env, napi_callback_info info)
 {
     WMError errCode = WMError::WM_OK;
@@ -7898,6 +7959,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
     BindNativeFunction(env, object, "isSystemAvoidAreaEnabled", moduleName, JsWindow::IsSystemAvoidAreaEnabled);
     BindNativeFunction(env, object, "setExclusivelyHighlighted", moduleName, JsWindow::SetExclusivelyHighlighted);
     BindNativeFunction(env, object, "isWindowHighlighted", moduleName, JsWindow::IsWindowHighlighted);
+    BindNativeFunction(env, object, "setExcludeInjectEventFlag", moduleName, JsWindow::SetExcludeInjectEventFlag);
 }
 }  // namespace Rosen
 }  // namespace OHOS
