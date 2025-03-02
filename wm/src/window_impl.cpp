@@ -861,9 +861,9 @@ std::shared_ptr<Media::PixelMap> WindowImpl::Snapshot()
         pixelMap = SingletonContainer::Get<WindowAdapter>().GetSnapshot(property_->GetWindowId());
     }
     if (pixelMap != nullptr) {
-        WLOGFD("WMS-Client Save WxH = %{public}dx%{public}d", pixelMap->GetWidth(), pixelMap->GetHeight());
+        WLOGFE("tanhong WMS-Client Save WxH = %{public}dx%{public}d", pixelMap->GetWidth(), pixelMap->GetHeight());
     } else {
-        WLOGFE("Failed to get pixelmap, return nullptr!");
+        WLOGFE("tanhong Failed to get pixelmap, return nullptr!");
     }
     return pixelMap;
 }
