@@ -33,6 +33,8 @@
 
 using namespace OHOS::Rosen;
 
+constexpr int32_t ERROR_INVALID_WINDOW = -1;
+
 namespace OHOS {
 namespace Rosen {
 namespace {
@@ -64,6 +66,10 @@ std::shared_ptr<OHOS::AppExecFwk::EventHandler> GetMainEventHandler()
 
 WindowManager_ErrorCode ShowWindowInner(int32_t windowId)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_LIFE, "windowId is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     WindowManager_ErrorCode ret = WindowManager_ErrorCode::OK;
     eventHandler->PostSyncTask([windowId, &ret] {
@@ -94,8 +100,8 @@ WindowManager_ErrorCode ShowWindowInner(int32_t windowId)
 
 WindowManager_ErrorCode IsWindowShownInner(int32_t windowId, bool* isShow)
 {
-    if (isShow == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE, "isShow is null");
+    if (windowId <= ERROR_INVALID_WINDOW || isShow == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "windowId is invalid or isShow is null, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
@@ -173,8 +179,8 @@ void TransformedToWindowManagerAvoidArea(const AvoidArea& allAvoidArea, WindowMa
 int32_t OH_WindowManager_GetWindowAvoidArea(
     int32_t windowId, WindowManager_AvoidAreaType type, WindowManager_AvoidArea* avoidArea)
 {
-    if (avoidArea == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "avoidArea is null, windowId:%{public}d", windowId);
+    if (windowId <= ERROR_INVALID_WINDOW || avoidArea == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "window is invalid or avoidArea is null, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
@@ -200,6 +206,10 @@ int32_t OH_WindowManager_GetWindowAvoidArea(
 
 int32_t OH_WindowManager_SetWindowStatusBarEnabled(int32_t windowId, bool enabled, bool enableAnimation)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_IMMS, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "eventHandler null, windowId:%{public}d", windowId);
@@ -231,6 +241,10 @@ int32_t OH_WindowManager_SetWindowStatusBarEnabled(int32_t windowId, bool enable
 
 int32_t OH_WindowManager_SetWindowStatusBarColor(int32_t windowId, int32_t color)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_IMMS, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "eventHandler null, windowId:%{public}d", windowId);
@@ -261,6 +275,10 @@ int32_t OH_WindowManager_SetWindowStatusBarColor(int32_t windowId, int32_t color
 
 int32_t OH_WindowManager_SetWindowNavigationBarEnabled(int32_t windowId, bool enabled, bool enableAnimation)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_IMMS, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "eventHandler null, windowId:%{public}d", windowId);
@@ -292,8 +310,8 @@ int32_t OH_WindowManager_SetWindowNavigationBarEnabled(int32_t windowId, bool en
 
 int32_t OH_WindowManager_Snapshot(int32_t windowId, OH_PixelmapNative* pixelMap)
 {
-    if (pixelMap == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "pixelMap is null, windowId:%{public}d", windowId);
+    if (windowId <= ERROR_INVALID_WINDOW || pixelMap == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid or pixelMap is null, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
@@ -316,8 +334,8 @@ int32_t OH_WindowManager_Snapshot(int32_t windowId, OH_PixelmapNative* pixelMap)
 
 int32_t OH_WindowManager_SetWindowBackgroundColor(int32_t windowId, const char* color)
 {
-    if (color == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "color is null, windowId:%{public}d", windowId);
+    if (windowId <= ERROR_INVALID_WINDOW || color == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid or color is null, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
@@ -340,6 +358,10 @@ int32_t OH_WindowManager_SetWindowBackgroundColor(int32_t windowId, const char* 
 
 int32_t OH_WindowManager_SetWindowBrightness(int32_t windowId, float brightness)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "eventHandler null, windowId:%{public}d", windowId);
@@ -360,6 +382,10 @@ int32_t OH_WindowManager_SetWindowBrightness(int32_t windowId, float brightness)
 
 int32_t OH_WindowManager_SetWindowKeepScreenOn(int32_t windowId, bool isKeepScreenOn)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "eventHandler null, windowId:%{public}d", windowId);
@@ -380,6 +406,10 @@ int32_t OH_WindowManager_SetWindowKeepScreenOn(int32_t windowId, bool isKeepScre
 
 int32_t OH_WindowManager_SetWindowPrivacyMode(int32_t windowId, bool isPrivacy)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "eventHandler null, windowId:%{public}d", windowId);
@@ -401,8 +431,8 @@ int32_t OH_WindowManager_SetWindowPrivacyMode(int32_t windowId, bool isPrivacy)
 int32_t OH_WindowManager_GetWindowProperties(
     int32_t windowId, WindowManager_WindowProperties* windowProperties)
 {
-    if (windowProperties == nullptr) {
-        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "windowProperties is null, windowId:%{public}d", windowId);
+    if (windowId <= ERROR_INVALID_WINDOW || windowProperties == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "window is invalid or windowProperties is null, windowId:%{public}d", windowId);
         return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
     }
     auto eventHandler = GetMainEventHandler();
@@ -449,6 +479,10 @@ int32_t OH_WindowManager_GetWindowProperties(
 
 int32_t OH_WindowManager_SetWindowTouchable(int32_t windowId, bool touchable)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_EVENT, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_EVENT, "eventHandler null, windowId:%{public}d", windowId);
@@ -469,6 +503,10 @@ int32_t OH_WindowManager_SetWindowTouchable(int32_t windowId, bool touchable)
 
 int32_t OH_WindowManager_SetWindowFocusable(int32_t windowId, bool isFocusable)
 {
+    if (windowId <= ERROR_INVALID_WINDOW) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "window is invalid, windowId:%{public}d", windowId);
+        return WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM;
+    }
     auto eventHandler = GetMainEventHandler();
     if (eventHandler == nullptr) {
         TLOGE(WmsLogTag::WMS_FOCUS, "eventHandler is null, windowId:%{public}d", windowId);
