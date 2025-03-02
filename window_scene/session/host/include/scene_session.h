@@ -801,7 +801,7 @@ private:
     void GetKeyboardAvoidAreaByRotation(int32_t rotation, const WSRect rect, AvoidArea& avoidArea);
     void GetAINavigationBarAreaByRotation(int32_t rotation, const WSRect rect, AvoidArea& avoidArea);
     AvoidArea GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType type);
-    std::vector<std::pair<bool, WSRect>> GetAvoidRectVectorByRotation(int32_t rotation);
+    void GetAvoidRectVectorByRotation(int32_t rotation, std::vector<std::pair<bool, WSRect>>& avoidInfoVector);
     AvoidArea GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID);
 
