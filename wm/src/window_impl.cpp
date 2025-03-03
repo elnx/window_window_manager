@@ -855,6 +855,7 @@ std::shared_ptr<Media::PixelMap> WindowImpl::Snapshot()
     std::shared_ptr<SurfaceCaptureFuture> callback = std::make_shared<SurfaceCaptureFuture>();
     auto isSucceeded = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode_, callback);
     std::shared_ptr<Media::PixelMap> pixelMap;
+    TLOGE(WmsLogTag::WMS_ATTRIBUTE, "tanhong isSucceeded: %{public}d", isSucceeded);
     if (isSucceeded) {
         pixelMap = callback->GetResult(2000); // wait for <= 2000ms
     } else {
