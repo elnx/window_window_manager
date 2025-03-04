@@ -194,6 +194,28 @@ WSRect MoveDragController::GetTargetRectByDisplayId(DisplayId displayId) const
             moveDragProperty_.targetRect_.height_};
 }
 
+void MoveDragController::UpdateSubWindowGravityWhenFollow(const sptr<MoveDragController>& followedController,
+    const std::shared_ptr<RSSurfaceNode>& surfaceNode)
+{
+    if (surfaceNode == nullptr || followedController == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "surfaceNode or followedController is null");
+        return;
+    }
+    auto type = followedController->GetAreaType();
+    if (type == AreaType::UNDEFINED) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "type undefined");
+        return;
+    }
+    Gravity dragGravity = GRAVITY_MAP.at(type);
+    if (dragGravity >= Gravity::TOP && dragGravity <= Gravity::BOTTOM_RIGHT) {
+        TLOGI(WmsLogTag::WMS_LAYOUT, "begin SetFrameGravity when follow, gravity:%{public}d, type:%{public}d",
+            dragGravity, type);
+        surfaceNode->SetFrameGravity(dragGravity);
+        RSTransaction::FlushImplicitTransaction();
+    }
+}
+
+/** @note @window.drag */
 void MoveDragController::InitMoveDragProperty()
 {
     moveDragProperty_ = {-1, -1, -1, -1, -1, -1, {0, 0, 0, 0}, {0, 0, 0, 0}};
@@ -224,6 +246,7 @@ void MoveDragController::InitCrossDisplayProperty(DisplayId displayId, uint64_t 
         moveDragStartDisplayId_, originalDisplayOffsetX_, originalDisplayOffsetY_);
 }
 
+/** @note @window.drag */
 void MoveDragController::ResetCrossMoveDragProperty()
 {
     moveDragProperty_ = {-1, -1, -1, -1, -1, -1, {0, 0, 0, 0}, {0, 0, 0, 0}};
@@ -256,6 +279,7 @@ void MoveDragController::SetOriginalMoveDragPos(int32_t pointerId, int32_t point
     moveDragProperty_.originalRect_ = winRect;
 }
 
+/** @note @window.drag */
 WSRect MoveDragController::GetFullScreenToFloatingRect(const WSRect& originalRect, const WSRect& windowRect)
 {
     if (moveTempProperty_.isEmpty()) {
@@ -382,6 +406,7 @@ bool MoveDragController::ConsumeMoveEvent(const std::shared_ptr<MMI::PointerEven
     return ret;
 }
 
+/** @note @window.drag */
 void MoveDragController::ProcessWindowDragHotAreaFunc(bool isSendHotAreaMessage, SizeChangeReason reason)
 {
     if (isSendHotAreaMessage) {
@@ -393,6 +418,7 @@ void MoveDragController::ProcessWindowDragHotAreaFunc(bool isSendHotAreaMessage,
     }
 }
 
+/** @note @window.drag */
 void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     const std::shared_ptr<RSSurfaceNode>& surfaceNode)
 {
@@ -411,6 +437,7 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
     }
 }
 
+/** @note @window.drag */
 void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
                                             SizeChangeReason reason)
 {
@@ -432,6 +459,7 @@ void MoveDragController::CalcDragTargetRect(const std::shared_ptr<MMI::PointerEv
         moveDragProperty_.targetRect_.ToString().c_str(), trans.first, trans.second);
 }
 
+/** @note @window.drag */
 bool MoveDragController::ConsumeDragEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     const WSRect& originalRect, const sptr<WindowSessionProperty> property, const SystemSessionConfig& sysConfig)
 {
@@ -879,6 +907,7 @@ bool MoveDragController::CalcMoveTargetRect(const std::shared_ptr<MMI::PointerEv
     return true;
 }
 
+/** @note @window.drag */
 bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     const WSRect& originalRect, const sptr<WindowSessionProperty> property, const SystemSessionConfig& sysConfig)
 {
@@ -925,6 +954,7 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
     return true;
 }
 
+/** @note @window.drag */
 WSRect MoveDragController::CalcFreeformTargetRect(AreaType type, int32_t tranX, int32_t tranY, WSRect originalRect)
 {
     WSRect targetRect = originalRect;
@@ -983,27 +1013,24 @@ WSRect MoveDragController::CalcFixedAspectRatioTargetRect(AreaType type, int32_t
     ConvertXYByAspectRatio(tranX, tranY, aspectRatio);
     FixTranslateByLimits(tranX, tranY);
     switch (type) {
+        // tranX and tranY is signed
         case AreaType::LEFT_TOP: {
             return {posX + tranX, posY + tranY, width - tranX, height - tranY};
         }
         case AreaType::RIGHT_TOP: {
-            return {posX, posY + (mainMoveAxis_ == AxisType::X_AXIS ? (-tranY) : (tranY)),
-                    width + (mainMoveAxis_ == AxisType::X_AXIS ? (tranX) : (-tranX)),
-                    height + (mainMoveAxis_ == AxisType::X_AXIS ? (tranY) : (-tranY))};
+            return {posX, posY + tranY, width + tranX, height - tranY};
         }
         case AreaType::RIGHT_BOTTOM: {
             return {posX, posY, width + tranX, height + tranY};
         }
         case AreaType::LEFT_BOTTOM: {
-            return {posX + (mainMoveAxis_ == AxisType::X_AXIS ? (tranX) : (-tranX)), posY,
-                    width - (mainMoveAxis_ == AxisType::X_AXIS ? (tranX) : (-tranX)),
-                    height - (mainMoveAxis_ == AxisType::X_AXIS ? (tranY) : (-tranY))};
+            return {posX + tranX, posY, width - tranX, height + tranY};
         }
         case AreaType::LEFT: {
-            return {posX + tranX, posY, width - tranX, height - tranY};
+            return {posX + tranX, posY, width - tranX, height + tranY};
         }
         case AreaType::TOP: {
-            return {posX, posY + tranY, width - tranX, height - tranY};
+            return {posX, posY + tranY, width + tranX, height - tranY};
         }
         case AreaType::RIGHT: {
             return {posX, posY, width + tranX, height + tranY};
@@ -1072,27 +1099,62 @@ void MoveDragController::CalcFixedAspectRatioTranslateLimits(AreaType type)
             maxW = maxH * aspectRatio_;
         }
     }
-    if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::LEFT)) {
-        minTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - maxW;
-        maxTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - minW;
-        minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
-        maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
-    } else if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::RIGHT)) {
-        minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
-        maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
-    } else if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::TOP)) {
-        minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
-        maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
-    } else if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::BOTTOM)) {
-        minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
-        maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+
+    const static std::map<AreaType, std::function<void(int32_t, int32_t, int32_t, int32_t)>> calcMinMaxTranMap = {
+        { AreaType::LEFT, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - maxW;
+            maxTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - minW;
+            minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+        }},
+        { AreaType::LEFT_TOP, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - maxW;
+            maxTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - minW;
+            minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
+            maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
+        }},
+        { AreaType::LEFT_BOTTOM, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - maxW;
+            maxTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - minW;
+            minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+        }},
+        { AreaType::RIGHT, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+        }},
+        { AreaType::RIGHT_TOP, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
+            maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
+        }},
+        { AreaType::RIGHT_BOTTOM, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+        }},
+        { AreaType::TOP, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
+            maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
+        }},
+        { AreaType::BOTTOM, [this](int32_t maxW, int32_t minW, int32_t maxH, int32_t minH) {
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+        }},
+    };
+    if (calcMinMaxTranMap.find(type) == calcMinMaxTranMap.end()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "not find type:%{public}d", type);
+        return;
     }
+    calcMinMaxTranMap.at(type)(maxW, minW, maxH, minH);
 }
 
 void MoveDragController::FixTranslateByLimits(int32_t& tranX, int32_t& tranY)
@@ -1126,14 +1188,34 @@ bool MoveDragController::InitMainAxis(AreaType type, int32_t tranX, int32_t tran
     return true;
 }
 
+int32_t MoveDragController::ConvertByAreaType(int32_t tran) const
+{
+    const static std::map<AreaType, int32_t> areaTypeMap = {
+        { AreaType::LEFT, NEGATIVE_CORRELATION },
+        { AreaType::RIGHT, POSITIVE_CORRELATION },
+        { AreaType::TOP, NEGATIVE_CORRELATION },
+        { AreaType::BOTTOM, POSITIVE_CORRELATION },
+        { AreaType::LEFT_TOP, POSITIVE_CORRELATION },
+        { AreaType::RIGHT_TOP, NEGATIVE_CORRELATION },
+        { AreaType::LEFT_BOTTOM, NEGATIVE_CORRELATION },
+        { AreaType::RIGHT_BOTTOM, POSITIVE_CORRELATION },
+    };
+    if (areaTypeMap.find(type_) == areaTypeMap.end()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "not find type:%{public}d", type_);
+        return tran;
+    }
+    return areaTypeMap.at(type_) * tran;
+}
+
 void MoveDragController::ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float aspectRatio)
 {
     if (mainMoveAxis_ == AxisType::X_AXIS) {
         ty = tx / aspectRatio;
+        ty = ConvertByAreaType(ty);
     } else if (mainMoveAxis_ == AxisType::Y_AXIS) {
         tx = ty * aspectRatio;
+        tx = ConvertByAreaType(tx);
     }
-    return;
 }
 
 void MoveDragController::InitDecorValue(const sptr<WindowSessionProperty> property,
@@ -1148,6 +1230,7 @@ void MoveDragController::InitDecorValue(const sptr<WindowSessionProperty> proper
         WindowHelper::IsWindowModeSupported(sysConfig.decorWindowModeSupportType_, property->GetWindowMode());
 }
 
+/** @note @window.drag */
 void MoveDragController::ProcessSessionRectChange(SizeChangeReason reason)
 {
     if (moveDragCallback_) {
@@ -1284,6 +1367,7 @@ void MoveDragController::HandleStartMovingWithCoordinate(int32_t offsetX, int32_
     ProcessSessionRectChange(SizeChangeReason::DRAG_END);
 }
 
+/** @note @window.drag */
 void MoveDragController::CalcFirstMoveTargetRect(const WSRect& windowRect, bool isFullToFloating)
 {
     if (!GetStartMoveFlag() || moveTempProperty_.isEmpty()) {
@@ -1346,6 +1430,7 @@ bool MoveDragController::CheckDragEventLegal(const std::shared_ptr<MMI::PointerE
     return true;
 }
 
+/** @note @window.drag */
 void MoveDragController::UpdateHotAreaType(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     int32_t pointerId = pointerEvent->GetPointerId();
@@ -1379,6 +1464,11 @@ int32_t MoveDragController::GetOriginalPointerPosX()
 int32_t MoveDragController::GetOriginalPointerPosY()
 {
     return moveDragProperty_.originalPointerPosY_;
+}
+
+int32_t MoveDragController::GetPointerType() const
+{
+    return moveDragProperty_.pointerType_;
 }
 
 void MoveDragController::SetWindowDragHotAreaFunc(const NotifyWindowDragHotAreaFunc& func)
