@@ -964,6 +964,18 @@ HWTEST_F(ScreenSessionManagerClientTest, GetSuperFoldStatus, Function | SmallTes
 }
 
 /**
+ * @tc.name: LockSuperFoldStateMachine
+ * @tc.desc: LockSuperFoldStateMachine test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, LockSuperFoldStateMachine, Function | SmallTest | Level2)
+{
+    bool isLocked = false;
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->LockSuperFoldStateMachine(isLocked);
+}
+
+/**
  * @tc.name: GetDefaultScreenId
  * @tc.desc: GetDefaultScreenId test
  * @tc.type: FUNC

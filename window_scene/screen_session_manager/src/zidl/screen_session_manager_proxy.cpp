@@ -2508,6 +2508,33 @@ SuperFoldStatus ScreenSessionManagerProxy::GetSuperFoldStatus()
     return static_cast<SuperFoldStatus>(reply.ReadUint32());
 }
 
+void ScreenSessionManagerProxy::LockSuperFoldStateMachine(bool isLocked)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFW("remote is null");
+        return;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return;
+    }
+    if (!data.WriteBool(isLocked)) {
+        WLOGFE("Write isLocked failed");
+        return;
+    }
+    if (remote->SendRequest(
+        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCENE_BOARD_LOCK_SUPER_FOLD_STATE_MACHINE),
+        data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+        return;
+    }
+}
+
 ExtendScreenConnectStatus ScreenSessionManagerProxy::GetExtendScreenConnectStatus()
 {
     sptr<IRemoteObject> remote = Remote();

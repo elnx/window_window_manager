@@ -619,6 +619,15 @@ SuperFoldStatus ScreenSessionManagerClient::GetSuperFoldStatus()
     return screenSessionManager_->GetSuperFoldStatus();
 }
 
+void ScreenSessionManagerClient::LockSuperFoldStateMachine(bool isLocked)
+{
+    if (!screenSessionManager_) {
+        WLOGFE("screenSessionManager_ is null");
+        return;
+    }
+    return screenSessionManager_->LockSuperFoldStateMachine(isLocked);
+}
+
 ExtendScreenConnectStatus ScreenSessionManagerClient::GetExtendScreenConnectStatus()
 {
     if (!screenSessionManager_) {
