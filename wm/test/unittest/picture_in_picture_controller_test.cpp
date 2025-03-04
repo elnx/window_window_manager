@@ -642,6 +642,27 @@ HWTEST_F(PictureInPictureControllerTest, DoControlEvent, Function | SmallTest | 
 }
 
 /**
+ * @tc.name: PipSizeChange
+ * @tc.desc: PipSizeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureControllerTest, PipSizeChange, Function | SmallTest | Level2)
+{
+    auto mw = sptr<MockWindow>::MakeSptr();
+    ASSERT_NE(nullptr, mw);
+    auto option = sptr<PipOption>::MakeSptr();
+    ASSERT_NE(nullptr, option);
+    auto pipControl = sptr<PictureInPictureController>::MakeSptr(option, mw, 100, nullptr);
+    sptr<IPiPControlObserver> listener = nullptr;
+ 
+    pipControl->pipOption_ = option;
+    pipControl->PipSizeChange(1, 2, 0.5);
+    pipControl->RegisterPiPControlObserver(listener);
+    pipControl->PipSizeChange(1, 2, 0.5);
+    ASSERT_EQ(0, pipControl->pipOption_->GetControlStatus().size());
+}
+
+/**
  * @tc.name: PreRestorePictureInPicture
  * @tc.desc: PreRestorePictureInPicture
  * @tc.type: FUNC

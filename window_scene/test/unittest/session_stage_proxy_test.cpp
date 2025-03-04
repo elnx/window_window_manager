@@ -512,6 +512,17 @@ HWTEST_F(SessionStageProxyTest, SetPiPControlEvent, Function | SmallTest | Level
 }
 
 /**
+ * @tc.name: NotifyPipWindowSizeChange
+ * @tc.desc: test function : NotifyPipWindowSizeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, NotifyPipWindowSizeChange, Function | SmallTest | Level3)
+{
+    ASSERT_TRUE((sessionStage_ != nullptr));
+    sessionStage_->NotifyPipWindowSizeChange(1, 2, 0.5);
+}
+
+/**
  * @tc.name: NotifyDisplayMove
  * @tc.desc: test function : NotifyDisplayMove
  * @tc.type: FUNC
