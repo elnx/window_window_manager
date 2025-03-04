@@ -2467,5 +2467,10 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
     return dstScreenshot;
 }
+
+DMError DisplayManager::SetSystemKeyboardOn(bool isOn)
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().SetSystemKeyboardOn(isOn);
+}
 } // namespace OHOS::Rosen
 

@@ -945,4 +945,10 @@ DMError ScreenManagerAdapter::SetScreenSkipProtectedWindow(const std::vector<Scr
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     return displayManagerServiceProxy_->SetScreenSkipProtectedWindow(screenIds, isEnable);
 }
+
+DMError DisplayManagerAdapter::SetSystemKeyboardOn(bool isOn)
+{
+    INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
+    return displayManagerServiceProxy_->SetSystemKeyboardOn(isOn);
+}
 } // namespace OHOS::Rosen
