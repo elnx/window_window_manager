@@ -6001,6 +6001,12 @@ void SceneSession::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
     return;
 }
 
+void SceneSession::SetSkipEventOnCastPlus(bool isSkip)
+{
+    TLOGW(WmsLogTag::WMS_ATTRIBUTE, "in sceneSession, do nothing");
+    return;
+}
+
 WMError SceneSession::SetUniqueDensityDpi(bool useUnique, float dpi)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "SceneSession set unique dpi: id=%{public}d, dpi=%{public}f",

@@ -207,6 +207,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleWatchFocusActiveChange(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SHIFT_APP_WINDOW_POINTER_EVENT):
             return HandleShiftAppWindowPointerEvent(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SKIP_EVENT_ON_CAST_PLUS):
+            return HandleSetSkipEventOnCastPlus(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1754,6 +1756,23 @@ int SceneSessionManagerStub::HandleShiftAppWindowPointerEvent(MessageParcel& dat
         return ERR_INVALID_DATA;
     }
     WMError errCode = ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId);
+    reply.WriteInt32(static_cast<int32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SceneSessionManagerStub::HandleSetSkipEventOnCastPlus(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t windowId = INVALID_WINDOW_ID;
+    if (!data.ReadInt32(windowId)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read windowId failed");
+        return ERR_INVALID_DATA;
+    }
+    bool isSkip = false;
+    if (!data.ReadBool(isSkip)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "read isSkip failed");
+        return ERR_INVALID_DATA;
+    }
+    WMError errCode = SetSkipEventOnCastPlus(windowId, isSkip);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }

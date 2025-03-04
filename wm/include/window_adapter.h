@@ -136,6 +136,7 @@ public:
     virtual WMError UpdateScreenLockStatusForApp(const std::string& bundleName, bool isRelease);
     virtual WMError NotifyWatchGestureConsumeResult(int32_t keyCode, bool isConsumed);
     virtual WMError NotifyWatchFocusActiveChange(bool isActive);
+    virtual WMError SetSkipEventOnCastPlus(int32_t windowId, bool isSkip);
 
     /*
      * Window Recover

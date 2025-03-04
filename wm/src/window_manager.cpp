@@ -1524,5 +1524,14 @@ WMError WindowManager::ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_
     }
     return ret;
 }
+
+WMError WindowManager::SetSkipEventOnCastPlus(int32_t windowId, bool isSkip)
+{
+    WMError ret = SingletonContainer::Get<WindowAdapter>().SetSkipEventOnCastPlus(windowId, isSkip);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
+    }
+    return ret;
+}
 } // namespace Rosen
 } // namespace OHOS

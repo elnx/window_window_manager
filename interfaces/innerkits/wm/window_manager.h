@@ -1029,6 +1029,15 @@ public:
      */
     WMError ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId);
 
+    /**
+     * @brief Skip the control event on cast plus.
+     *
+     * @param windowId Window id of the window which to skip the control event on cast plus.
+     * @param isSkip Whether to skip the control event on cast plus.
+     * @return WM_OK means set skip event on cast plus success, others means failed.
+     */
+    WMError SetSkipEventOnCastPlus(int32_t windowId, bool isSkip);
+
 private:
     WindowManager();
     ~WindowManager();
