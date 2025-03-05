@@ -420,6 +420,55 @@ HWTEST_F(WindowSceneSessionImplTest, CreateAndConnectSpecificSession09, Function
 }
 
 /**
+ * @tc.name: CreateAndConnectSpecificSession10
+ * @tc.desc: Test cases about text menu subwindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, CreateAndConnectSpecificSession10, Function | SmallTest | Level2)
+{
+    constexpr int parentId = 10000;
+    constexpr int displayId = 100;
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    option->SetWindowName("CreateAndConnectSpecificSession08");
+    option->SetParentId(parentId);
+
+    // scene session manager processing
+    option->SetIsUIExtFirstSubWindow(true);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    windowSceneSession->Create(abilityContext_, nullptr);
+    ASSERT_EQ(windowSceneSession->property_->GetParentPersistentId(), option->GetParentId());
+    // scene session manager processing
+    option->SetIsUIExtFirstSubWindow(false);
+    option->SetIsUIExtAnySubWindow(true);
+    option->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_TEXT_MENU);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ASSERT_NE(nullptr, windowSceneSession);
+    windowSceneSession->Create(abilityContext_, nullptr);
+    ASSERT_EQ(windowSceneSession->property_->GetParentPersistentId(), option->GetParentId());
+
+    sptr<WindowOption> mainOption = sptr<WindowOption>::MakeSptr();
+    mainOption->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainOption->SetDisplayId(displayId);
+    sptr<WindowSceneSessionImpl> mainWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    windowSceneSession->property_->SetPersistentId(parentId);
+    // window processing
+    option->SetIsUIExtFirstSubWindow(false);
+    option->SetIsUIExtAnySubWindow(true);
+    option->RemoveWindowFlag(WindowFlag::WINDOW_FLAG_IS_TEXT_MENU);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    windowSceneSession->windowSessionMap_["mainWindow"] = { parentId, mainWindow };
+    windowSceneSession->Create(abilityContext_, nullptr);
+    ASSERT_EQ(windowSceneSession->property_->GetDisplayId(), mainWindow->property_->GetDisplayId());
+    // window processing
+    option->SetIsUIExtAnySubWindow(false);
+    windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    windowSceneSession->windowSessionMap_["mainWindow"] = { parentId, mainWindow };
+    windowSceneSession->Create(abilityContext_, nullptr);
+    ASSERT_EQ(windowSceneSession->property_->GetDisplayId(), mainWindow->property_->GetDisplayId());
+}
+
+/**
  * @tc.name: RecoverAndReconnectSceneSession
  * @tc.desc: RecoverAndReconnectSceneSession
  * @tc.type: FUNC
