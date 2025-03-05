@@ -449,6 +449,24 @@ HWTEST_F(ScreenTest, GetDensityInCurResolution, Function | SmallTest | Level2)
     auto res = screen_->GetDensityInCurResolution(virtualPixelRatio);
     ASSERT_EQ(DMError::DM_OK, res);
 }
+
+/**
+ * @tc.name: SetDensityDpiDefault01
+ * @tc.desc: SetDensityDpiDefault
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenTest, SetDensityDpiDefault, Function | SmallTest | Level2)
+{
+    auto res = screen_->SetDensityDpiDefault(DOT_PER_INCH_MAXIMUM_VALUE + 1);
+    ASSERT_EQ(DMError::DM_ERROR_INVALID_PARAM, res);
+ 
+    res = screen_->SetDensityDpiDefault(100);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ASSERT_EQ(DMError::DM_OK, res);
+    } else {
+        ASSERT_NE(DMError::DM_OK, res);
+    }
+}
 }
 } // namespace Rosen
 } // namespace OHOS
