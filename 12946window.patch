@@ -1,0 +1,3348 @@
+diff --git a/bundle.json b/bundle.json
+index 9340df2dbe40538cc5fa36d0c7a90729d054c329..d5bbe88282e682dfa50e9f7367bd0df0977271b4 100755
+--- a/bundle.json
++++ b/bundle.json
+@@ -73,7 +73,8 @@
+           "libjpeg-turbo",
+           "libxml2",
+           "bounds_checking_function",
+-          "device_status"
++          "device_status",
++          "runtime_core"
+         ],
+         "third_party": [
+         ]
+@@ -87,6 +88,7 @@
+             "//foundation/window/window_manager/interfaces/kits/napi/extension_window:extensionwindow",
+             "//foundation/window/window_manager/interfaces/kits/napi/window_runtime/window_stage_napi:windowstage",
+             "//foundation/window/window_manager/interfaces/kits/napi:napi_packages",
++            "//foundation/window/window_manager/interfaces/kits/ani:ani_packages",
+             "//foundation/window/window_manager/interfaces/kits/cj:ffi_packages",
+             "//foundation/window/window_manager/resources:window_resources",
+             "//foundation/window/window_manager/window_scene/interfaces/kits/napi:window_scene_napi_packages"
+@@ -384,6 +386,15 @@
+               "header_base": "//foundation/window/window_manager/interfaces/kits/napi/window_runtime"
+             }
+           },
++          {
++            "type": "so",
++            "name": "//foundation/window/window_manager/interfaces/kits/ani/window_runtime:windowstageani_kit",
++            "header": {
++              "header_files": [
++              ],
++              "header_base": "//foundation/window/window_manager/interfaces/kits/ani/window_runtime/window_stage_ani"
++            }
++          },
+           {
+             "type": "so",
+             "name": "//foundation/window/window_manager/interfaces/kits/cj/window_runtime:cj_window_ffi",
+diff --git a/interfaces/innerkits/wm/window.h b/interfaces/innerkits/wm/window.h
+index c2864c831f4abfb68850fa3372bdc7ae979ff7c7..97232d53a9026e967a0d732089a30cf53b3f33ba 100644
+--- a/interfaces/innerkits/wm/window.h
++++ b/interfaces/innerkits/wm/window.h
+@@ -1405,6 +1405,12 @@ public:
+     {
+         return WMError::WM_OK;
+     }
++    virtual WMError NapiSetUIContent(const std::string& contentInfo, void* env, void* storage,
++        BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
++        AppExecFwk::Ability* ability = nullptr)
++    {
++        return WMError::WM_OK;
++    }
+     /**
+      * @brief set window ui content
+      *
+diff --git a/interfaces/kits/ani/BUILD.gn b/interfaces/kits/ani/BUILD.gn
+new file mode 100644
+index 0000000000000000000000000000000000000000..64f989bd952a5367a53611b9af94a0e3e4746ea7
+--- /dev/null
++++ b/interfaces/kits/ani/BUILD.gn
+@@ -0,0 +1,21 @@
++# Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++import("//build/ohos.gni")
++
++group("ani_packages") {
++  deps = [
++    "embeddable_window_stage:embeddable_window_stage_ani",
++    "window_runtime:window_stage_ani",
++  ]
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/BUILD.gn b/interfaces/kits/ani/embeddable_window_stage/BUILD.gn
+new file mode 100644
+index 0000000000000000000000000000000000000000..a652cfd1f9dba3669ec6b9e524ed61a0b624e8ea
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/BUILD.gn
+@@ -0,0 +1,116 @@
++# Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++import("//build/config/components/ets_frontend/ets2abc_config.gni")
++import("//build/ohos.gni")
++import("../../../../windowmanager_aafwk.gni")
++
++config("window_common_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [
++    "../common",
++    "../extension_window",
++    "../window_runtime/window_napi",
++    "../../../innerkits/wm",
++    "../../../innerkits/dm",
++    "../../../../utils/include",
++    "../../../../wm/include",
++    "../../../../wmserver/include",
++  ]
++}
++
++config("windowstage_ani_public_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [ "include" ]
++}
++
++# lib generate
++ohos_shared_library("embeddablewindowstageani_kit") {
++  branch_protector_ret = "pac_ret"
++  sanitize = {
++    cfi = true
++    cfi_cross_dso = true
++    cfi_vcall_icall_only = true
++    debug = false
++  }
++  sources = [
++    "src/ani_embeddable_window_stage.cpp",
++    "src/ani_extension_window.cpp",
++  ]
++
++  configs = [
++    ":window_common_config",
++    ":windowstage_ani_public_config",
++    "../../../../resources/config/build:coverage_flags",
++  ]
++
++  public_configs = [ ":windowstage_ani_public_config" ]
++
++  deps = [
++    "../../../../utils:libwmutil",
++    "../../../../utils:libwmutil_base",
++    "../../../../wm:libwm",
++  ]
++
++  external_deps = [
++    "ability_runtime:ability_manager",
++    "ability_runtime:runtime",
++    "c_utils:utils",
++    "eventhandler:libeventhandler",
++    "hilog:libhilog",
++    "hitrace:hitrace_meter",
++    "napi:ace_napi",
++    "runtime_core:ani",
++  ]
++
++  innerapi_tags = [ "platformsdk" ]
++  part_name = "window_manager"
++  subsystem_name = "window"
++}
++
++# abc generate
++generate_static_abc("extension_window_abc_ani") {
++  arktsconfig = "./uiExtension.json"
++  dst_file = "$target_out_dir/extension_window_ani.abc"
++  out_puts = [ "$target_out_dir/extension_window_ani.abc" ]
++  in_puts = [
++    "./uiExtension.json",
++    "./sts/uiExtension.ets",
++    "./sts/uiExtension_entry.ets",
++  ]
++  timeout_limit = "120"
++  extra_visibility = [ ":*" ]
++}
++
++generate_static_abc("extension_window_host_abc_ani") {
++  arktsconfig = "./uiExtensionHost.json"
++  dst_file = "$target_out_dir/extension_window_host_ani.abc"
++  out_puts = [ "$target_out_dir/extension_window_host_ani.abc" ]
++  in_puts = [
++    "./uiExtensionHost.json",
++    "./sts/uiExtensionHost.ets",
++    "./sts/uiExtensionHost_entry.ets",
++  ]
++  timeout_limit = "120"
++  extra_visibility = [ ":*" ]
++}
++
++group("embeddable_window_stage_ani") {
++  deps = [
++    ":embeddablewindowstageani_kit",
++    ":extension_window_abc_ani",
++    ":extension_window_host_abc_ani",
++  ]
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h b/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..da848496bb0101b54221e05fb66c2a853a6fdcce
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/include/ani_embeddable_window_stage.h
+@@ -0,0 +1,50 @@
++/*
++ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OHOS_ANI_EMBEDDABLE_WINDOW_STAGE_H
++#define OHOS_ANI_EMBEDDABLE_WINDOW_STAGE_H
++
++#include "ani.h"
++#include "session_info.h"
++#include "window.h"
++
++namespace OHOS {
++namespace Rosen {
++#ifdef _WIN32
++#define WINDOW_EXPORT __attribute__((dllexport))
++#else
++#define WINDOW_EXPORT __attribute__((visibility("default")))
++#endif
++
++class AniEmbeddableWindowStage {
++public:
++    explicit AniEmbeddableWindowStage(sptr<Rosen::Window> window, sptr<AAFwk::SessionInfo> sessionInfo);
++    void LoadContent(void* env, std::string content);
++    sptr<Window> GetWindowImpl() { return windowExtensionSessionImpl_; }
++    sptr<AAFwk::SessionInfo> GetSessionInfo() { return sessionInfo_; }
++private:
++    sptr<Window> windowExtensionSessionImpl_;
++    sptr<AAFwk::SessionInfo> sessionInfo_ = nullptr;
++};
++
++ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> window,
++    sptr<AAFwk::SessionInfo> sessionInfo);
++/* window scene obj stored in ANI */
++AniEmbeddableWindowStage* GetEmbeddableWindowStageFromAni(void* aniObj);
++void DropEmbeddableWindowStageByAni(ani_object obj);
++
++}  // namespace Rosen
++}  // namespace OHOS
++#endif  // OHOS_ANI_EMBEDDABLE_WINDOW_STAGE_H
+diff --git a/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window.h b/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..011d2c9fc439af4d235d5015841dc4f91520a7bd
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/include/ani_extension_window.h
+@@ -0,0 +1,48 @@
++/*
++ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OHOS_ANI_EXTENSION_WINDOW_H
++#define OHOS_ANI_EXTENSION_WINDOW_H
++
++#include "ani.h"
++#include "extension_window.h"
++#include "session_info.h"
++
++namespace OHOS {
++namespace Rosen {
++#ifdef _WIN32
++#define WINDOW_EXPORT __attribute__((dllexport))
++#else
++#define WINDOW_EXPORT __attribute__((visibility("default")))
++#endif
++
++class AniExtensionWindow {
++public:
++    explicit AniExtensionWindow(const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow, int32_t hostWindowId);
++    AniExtensionWindow(const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow,
++        sptr<AAFwk::SessionInfo> sessionInfo);
++    static ani_object CreateAniExtensionWindow(ani_env* env, sptr<Rosen::Window> window, int32_t hostWindowId);
++    WMError GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea);
++    WMError GetRect(Rect&);
++private:
++    bool WindowIsValid();
++    std::shared_ptr<Rosen::ExtensionWindow> extensionWindow_;
++    int32_t hostWindowId_ = 0;
++    sptr<AAFwk::SessionInfo> sessionInfo_ = nullptr;
++};
++
++}  // namespace Rosen
++}  // namespace OHOS
++#endif  // OHOS_ANI_EXTENSION_WINDOW_H
+diff --git a/interfaces/kits/ani/embeddable_window_stage/src/ani_embeddable_window_stage.cpp b/interfaces/kits/ani/embeddable_window_stage/src/ani_embeddable_window_stage.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..da93b47bd68e2fc6008ec64a72c82e3df1b78704
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/src/ani_embeddable_window_stage.cpp
+@@ -0,0 +1,144 @@
++/*
++ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++
++#include "ani.h"
++#include "window_manager_hilog.h"
++
++#include "ani_embeddable_window_stage.h"
++
++
++namespace OHOS {
++namespace Rosen {
++
++namespace {
++constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsWindowStage"};
++/* used for free, ani has no destructor right now, only free when aniObj freed */
++static std::map<ani_object, AniEmbeddableWindowStage*> localObjs;
++} // namespace
++
++AniEmbeddableWindowStage::AniEmbeddableWindowStage(sptr<Rosen::Window> window, sptr<AAFwk::SessionInfo> sessionInfo)
++    : windowExtensionSessionImpl_(window), sessionInfo_(sessionInfo) {}
++
++void AniEmbeddableWindowStage::LoadContent(void* env, std::string content)
++{
++}
++
++void DropEmbeddableWindowStageByAni(ani_object aniObj)
++{
++    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
++    if (obj != localObjs.end()) {
++        delete obj->second;
++    }
++    localObjs.erase(obj);
++}
++
++AniEmbeddableWindowStage* GetEmbeddableWindowStageFromAni(void* aniObj)
++{
++    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
++    if (obj == localObjs.end()) {
++        return nullptr;
++    }
++    return obj->second;
++}
++
++ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> window,
++    sptr<AAFwk::SessionInfo> sessionInfo)
++{
++    if (env == nullptr) {
++        WLOGFE("[ANI] null env");
++        return nullptr;
++    }
++    WLOGFD("[ANI] create wstage");
++
++    ani_status ret;
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return cls;
++    }
++
++    std::unique_ptr<AniEmbeddableWindowStage> aniEmbeddableWindowStage =
++        std::make_unique<AniEmbeddableWindowStage>(window, sessionInfo);
++    WLOGFI("[ANI] native obj %{public}p", aniEmbeddableWindowStage.get());
++
++    ani_field contextField;
++    if ((ret = env->Class_FindField(cls, "nativeWindowStage", &contextField)) != ANI_OK) {
++        WLOGFE("[ANI] get field fail %{public}u", ret);
++        return nullptr;
++    }
++
++    ani_method initFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_object obj = nullptr;
++    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
++        WLOGFE("[ANI] obj new fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_method setObjFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    env->Object_CallMethod_Void(obj, setObjFunc, aniEmbeddableWindowStage.get());
++    localObjs.insert(std::pair(obj, aniEmbeddableWindowStage.release()));
++
++    return obj;
++}
++
++AniEmbeddableWindowStage* GetEmbeddableWindowStageFromEnv(ani_env* env, ani_class cls, ani_object obj)
++{
++    ani_field nativeObjName {};
++    ani_status ret;
++    if ((ret = env->Class_FindField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
++        WLOGFE("[ANI] obj fetch field %{public}u", ret);
++        return nullptr;
++    }
++    ani_long nativeObj {};
++    if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
++        WLOGFE("[ANI] obj fetch long %{public}u", ret);
++        return nullptr;
++    }
++    return reinterpret_cast<AniEmbeddableWindowStage*>(nativeObj);
++}
++}  // namespace Rosen
++}  // namespace OHOS
++
++extern "C" {
++ANI_EXPORT ani_status ExtensionWindow_ANI_Constructor(ani_vm *vm, uint32_t *result);
++ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
++{
++    using namespace OHOS::Rosen;
++    constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, OHOS::Rosen::HILOG_DOMAIN_WINDOW, "AniExtWindow"};
++    ani_status ret;
++    ani_env *env;
++    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
++        WLOGFE("[ANI] null env");
++        return ANI_NOT_FOUND;
++    }
++
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowStage;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    *result = ANI_VERSION_1;
++
++    return ExtensionWindow_ANI_Constructor(vm, result);
++}
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/src/ani_extension_window.cpp b/interfaces/kits/ani/embeddable_window_stage/src/ani_extension_window.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..8b6b2bc72289ebbde1bb66349ec6d6e772deb759
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/src/ani_extension_window.cpp
+@@ -0,0 +1,262 @@
++/*
++ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++
++#include "ani.h"
++#include "window_manager_hilog.h"
++#include "extension_window_impl.h"
++
++#include "ani_extension_window.h"
++
++
++namespace OHOS {
++namespace Rosen {
++
++namespace {
++constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "AniExtWindow"};
++}
++
++AniExtensionWindow::AniExtensionWindow(const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow,
++    int32_t hostWindowId) : extensionWindow_(extensionWindow), hostWindowId_(hostWindowId)
++{
++        TLOGI(WmsLogTag::WMS_UIEXT, "%{public}d", hostWindowId_);
++}
++
++AniExtensionWindow::AniExtensionWindow(const std::shared_ptr<Rosen::ExtensionWindow> extensionWindow,
++    sptr<AAFwk::SessionInfo> sessionInfo)
++    : extensionWindow_(extensionWindow), hostWindowId_(-1), sessionInfo_(sessionInfo)
++{
++}
++
++ani_object AniExtensionWindow::CreateAniExtensionWindow(ani_env* env, sptr<Rosen::Window> window, int32_t hostWindowId)
++{
++    if (env == nullptr) {
++        TLOGE(WmsLogTag::WMS_UIEXT, "AniExtensionWindow env or window is nullptr");
++        return nullptr;
++    }
++
++    ani_status ret;
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/uiExtensionHost/uiExtensionHost/UIExtensionHostInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return cls;
++    }
++
++    std::shared_ptr<ExtensionWindow> extensionWindow = std::make_shared<ExtensionWindowImpl>(window);
++    std::unique_ptr<AniExtensionWindow> aniExtensionWindow =
++        std::make_unique<AniExtensionWindow>(extensionWindow, hostWindowId);
++    WLOGFI("[ANI] native obj %{public}p", aniExtensionWindow.get());
++
++    ani_field contextField;
++    if ((ret = env->Class_FindField(cls, "nativeObj", &contextField)) != ANI_OK) {
++        WLOGFE("[ANI] get field fail %{public}u", ret);
++        return nullptr;
++    }
++
++    ani_method initFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_object obj = nullptr;
++    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
++        WLOGFE("[ANI] obj new fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_method setObjFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(aniExtensionWindow.release()));
++    return obj;
++}
++
++WMError AniExtensionWindow::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea)
++{
++    if (!WindowIsValid()) {
++        WLOGFE("[ANI] window not available");
++        return WMError::WM_DO_NOTHING;
++    }
++    return extensionWindow_->GetAvoidAreaByType(type, avoidArea);
++}
++
++bool AniExtensionWindow::WindowIsValid()
++{
++    if (extensionWindow_ == nullptr) {
++        return false;
++    }
++    sptr<Rosen::Window> window = extensionWindow_->GetWindow();
++    if (window == nullptr) {
++        return false;
++    }
++    return true;
++}
++
++WMError AniExtensionWindow::GetRect(Rect& rect)
++{
++    if (!WindowIsValid()) {
++        WLOGFE("[ANI] window not available");
++        return WMError::WM_DO_NOTHING;
++    }
++    rect = extensionWindow_->GetWindow()->GetRect();
++    return WMError::WM_OK;
++}
++
++static ani_int ExtWindowSetRect(ani_env* env, ani_object obj, OHOS::Rosen::Rect& rect)
++{
++    ani_status ret {};
++    if ((ret = env->Object_SetFieldByName_Double(obj, "<property>left", rect.posX_)) != ANI_OK) {
++        WLOGFE("[ANI] set left field %{public}u", ret);
++        return (ani_int)WMError::WM_DO_NOTHING;
++    }
++    if ((ret = env->Object_SetFieldByName_Double(obj, "<property>top", rect.posY_)) != ANI_OK) {
++        WLOGFE("[ANI] set top field %{public}u", ret);
++        return (ani_int)WMError::WM_DO_NOTHING;
++    }
++    if ((ret = env->Object_SetFieldByName_Double(obj, "<property>width", rect.width_)) != ANI_OK) {
++        WLOGFE("[ANI] set width field %{public}u", ret);
++        return (ani_int)WMError::WM_DO_NOTHING;
++    }
++    if ((ret = env->Object_SetFieldByName_Double(obj, "<property>height", rect.height_)) != ANI_OK) {
++        WLOGFE("[ANI] set height field %{public}u", ret);
++        return (ani_int)WMError::WM_DO_NOTHING;
++    }
++    return (ani_int)WMError::WM_OK;
++}
++
++static ani_int ExtWindowSetRectMember(ani_env* env, ani_object obj, const char* member, OHOS::Rosen::Rect& rect)
++{
++    ani_status ret {};
++    ani_ref rectRef {};
++    if ((ret = env->Object_GetFieldByName_Ref(obj, member, &rectRef)) != ANI_OK) {
++        WLOGFE("[ANI] get field %{public}s %{public}u", member, ret);
++        return (ani_int)WMError::WM_DO_NOTHING;
++    };
++    return ExtWindowSetRect(env, (ani_object)rectRef, rect);
++}
++
++static ani_int ExtWindowGetProperties(ani_env* env, ani_object obj, ani_long nativeObj, ani_object propertyRef)
++{
++    WMError retCode = WMError::WM_OK;
++    AniExtensionWindow* aniExt = reinterpret_cast<AniExtensionWindow*>(nativeObj);
++    Rect rect {};
++    if ((retCode = aniExt->GetRect(rect)) != WMError::WM_OK) {
++        return (ani_int)retCode;
++    };
++    return ExtWindowSetRectMember(env, propertyRef, "<property>uiExtensionHostWindowProxyRect", rect);
++}
++
++static ani_int ExtWindowSetProperties(ani_env* env, ani_object obj, ani_long nativeObj, ani_object propertyRef)
++{
++    return (ani_int)WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
++}
++
++static ani_int ExtWindowGetWindowAvoidArea(ani_env* env, ani_object obj, ani_long win,
++    ani_int areaType, ani_object area)
++{
++    bool err = ((areaType > (int)AvoidAreaType::TYPE_NAVIGATION_INDICATOR) ||
++        (areaType < (int)AvoidAreaType::TYPE_SYSTEM));
++    if (err) {
++        return (ani_int)WMError::WM_ERROR_INVALID_PARAM;
++    }
++    AvoidArea avoidArea {};
++    ani_status ret {};
++    ret = env->Object_SetFieldByName_Boolean(area, "<property>visible", areaType != (int)AvoidAreaType::TYPE_CUTOUT);
++    if (ret != ANI_OK) {
++        WLOGFI("[ANI] set visible faild %{public}d", (int)ret);
++        return (ani_int)WMError::WM_DO_NOTHING;
++    }
++    AniExtensionWindow* winPtr = reinterpret_cast<AniExtensionWindow*>(win);
++    WMError retCode = winPtr->GetAvoidAreaByType((AvoidAreaType)areaType, avoidArea);
++    if (retCode != WMError::WM_OK) {
++        return (ani_int)retCode;
++    }
++    if ((retCode = (WMError)ExtWindowSetRectMember(env, area, "<property>leftRect", avoidArea.leftRect_)) !=
++        WMError::WM_OK) {
++        return (ani_int)retCode;
++    }
++    if ((retCode = (WMError)ExtWindowSetRectMember(env, area, "<property>rightRect", avoidArea.rightRect_)) !=
++        WMError::WM_OK) {
++        return (ani_int)retCode;
++    }
++    if ((retCode = (WMError)ExtWindowSetRectMember(env, area, "<property>topRect", avoidArea.topRect_)) !=
++        WMError::WM_OK) {
++        return (ani_int)retCode;
++    }
++    if ((retCode = (WMError)ExtWindowSetRectMember(env, area, "<property>bottomRect", avoidArea.bottomRect_)) !=
++        WMError::WM_OK) {
++        return (ani_int)retCode;
++    }
++    return (ani_int)WMError::WM_OK;
++}
++
++// test from ts
++ani_object createExtentionWindow(ani_env* env, ani_long win, ani_int hostId)
++{
++    WLOGFI("[ANI] create extwindow with window 0x%{public}p %{public}d", reinterpret_cast<void*>(win), hostId);
++    sptr<Rosen::Window> winPtr;
++    return AniExtensionWindow::CreateAniExtensionWindow(env, winPtr, (int32_t)hostId);
++}
++}
++} // namespace
++
++extern "C" {
++ANI_EXPORT ani_status ExtensionWindow_ANI_Constructor(ani_vm *vm, uint32_t *result)
++{
++    using namespace OHOS::Rosen;
++    constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, OHOS::Rosen::HILOG_DOMAIN_WINDOW, "AniExtWindow"};
++    ani_status ret;
++    ani_env *env;
++    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
++        WLOGFE("[ANI] null env");
++        return ANI_NOT_FOUND;
++    }
++
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/uiExtensionHost/uiExtensionHost/UIExtensionHostInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    std::array methods = {
++        ani_native_function {"getProperties", "JLstd/core/Object;:I", reinterpret_cast<void *>(ExtWindowGetProperties)},
++        ani_native_function {"setProperties", "JLstd/core/Object;:I", reinterpret_cast<void *>(ExtWindowSetProperties)},
++        ani_native_function {"getWindowAvoidArea", "JILstd/core/Object;:I",
++            reinterpret_cast<void *>(ExtWindowGetWindowAvoidArea)},
++    };
++
++    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
++        WLOGFE("[ANI] bind fail %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    *result = ANI_VERSION_1;
++
++    // test
++    ani_namespace ns;
++    if ((ret = env->FindNamespace("L@ohos/uiExtensionHost/uiExtensionHost;", &ns)) != ANI_OK) {
++        WLOGFE("[ANI] find ns %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    std::array functions = {
++        ani_native_function {"createExtentionWindow", nullptr, reinterpret_cast<void *>(createExtentionWindow)},
++    };
++    if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
++        WLOGFE("[ANI] bind ns func %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++
++    return ANI_OK;
++}
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/sts/uiExtension.ets b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtension.ets
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c07fbb0e33959d0301bf9eb92d3f30db9b4b7b7
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtension.ets
+@@ -0,0 +1,24 @@
++/*
++ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++class ExtensionWindow {
++    private nativeObj: long = 0;
++    private setNativeObj(nativeObj: long): void {
++        this.nativeObj = nativeObj;
++    }
++}
++
++export default ExtensionWindow;
++
+diff --git a/interfaces/kits/ani/embeddable_window_stage/sts/uiExtensionHost.ets b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtensionHost.ets
+new file mode 100644
+index 0000000000000000000000000000000000000000..3f144ab8c55892a702834054b957e4543eb7e8d8
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtensionHost.ets
+@@ -0,0 +1,312 @@
++/*
++ * Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ * http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++import window from '@ohos.window';
++
++interface Area { type: window.AvoidAreaType, area: window.AvoidArea }
++type Callback_Area = (data: Area) => void;
++type Callback_Size = (data: window.Size) => void;
++/**
++ * uiExtensionHost.
++ *
++ * @namespace uiExtensionHost
++ * @syscap SystemCapability.ArkUI.ArkUI.Full
++ * @systemapi
++ * @since 11
++ */
++namespace uiExtensionHost {
++  export native function createExtentionWindow(win: long, hostId: int): UIExtensionHostWindowProxy;
++  class UIERect implements window.Rect {
++    left: double;
++    top: double;
++    width: double;
++    height: double;
++  };
++  class UIEProperties implements UIExtensionHostWindowProxyProperties {
++    constructor() {
++        this.uiExtensionHostWindowProxyRect = new UIERect();
++    }
++    uiExtensionHostWindowProxyRect: window.Rect;
++  }
++  class UIEAvoidArea implements window.AvoidArea {
++    constructor() {
++        this.leftRect = new UIERect();
++        this.topRect = new UIERect();
++        this.rightRect = new UIERect();
++        this.bottomRect = new UIERect();
++    }
++    visible: boolean;
++    leftRect: window.Rect;
++    topRect: window.Rect;
++    rightRect: window.Rect;
++    bottomRect: window.Rect;
++  }
++  export class UIExtensionHostInternal implements UIExtensionHostWindowProxy {
++    static { loadLibrary("embeddablewindowstageani_kit.z") }
++    private nativeObj: long = 0;
++    private setNativeObj(nativeObj: long): void {
++        this.nativeObj = nativeObj;
++    }
++    private setAreaVisible(obj: window.AvoidArea, visible: boolean) {
++        obj.visible = visible;
++    }
++
++    public native getProperties(nativeObj: long, property: object): int;
++    public native setProperties(nativeObj: long, property: object): int;
++    public native getWindowAvoidArea(nativeObj: long, type: int, area: object): int;
++    public native onAvoidAreaChange(nativeObj: long, callback: Callback_Area): void;
++    public native offAvoidAreaChange(nativeObj: long, callback?: Callback_Area): void;
++    public native onWindowSizeChange(nativeObj: long, callback: Callback_Size): void;
++    public native offWindowSizeChange(nativeObj: long, callback?: Callback_Size): void;
++
++    get properties(): UIExtensionHostWindowProxyProperties {
++        let property = new UIEProperties();
++        let ret = this.getProperties(this.nativeObj, property as object);
++        return property;
++    }
++    set properties(property: UIExtensionHostWindowProxyProperties) {
++        this.setProperties(this.nativeObj, property as object);
++    }
++    on(type: 'avoidAreaChange' | 'windowSizeChange', callback: Callback_Size | Callback_Area): void {
++        if (type == 'avoidAreaChange') {
++            this.onAvoidAreaChange(this.nativeObj, callback as Callback_Area);
++        } else {
++            this.onWindowSizeChange(this.nativeObj, callback as Callback_Size);
++        }
++    }
++    off(type: 'windowSizeChange' | 'avoidAreaChange', callback?: Callback_Size | Callback_Area): void {
++        if (type == 'avoidAreaChange') {
++            this.offAvoidAreaChange(this.nativeObj, callback as Callback_Area);
++        } else {
++            this.offWindowSizeChange(this.nativeObj, callback as Callback_Size);
++        }
++    }
++    getWindowAvoidArea(type: window.AvoidAreaType): window.AvoidArea {
++        let area: window.AvoidArea = new UIEAvoidArea();
++        let ret = this.getWindowAvoidArea(this.nativeObj, type as int, area as object);
++        return area;
++    }
++  }
++  /**
++   * Transition Controller
++   *
++   * @interface UIExtensionHostWindowProxy
++   * @syscap SystemCapability.ArkUI.ArkUI.Full
++   * @systemapi
++   * @since 11
++   */
++  export interface UIExtensionHostWindowProxy {
++    /**
++     * Get the avoid area
++     *
++     * @param { window.AvoidAreaType } type - Type of the area
++     * @returns { window.AvoidArea } Area where the window cannot be displayed.
++     * @throws { BusinessError } 401 - Parameter error.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++    getWindowAvoidArea(type: window.AvoidAreaType): window.AvoidArea;
++
++    /**
++     * Register the callback of avoidAreaChange
++     *
++     * @param { 'avoidAreaChange' } type - The value is fixed at 'avoidAreaChange',
++     * indicating the event of changes to the avoid area.
++     * @param { Callback<{ type: window.AvoidAreaType, area: window.AvoidArea }> }
++     * callback - Callback used to return the area.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++
++    /**
++     * Register the callback of windowSizeChange
++     *
++     * @param { 'windowSizeChange' } type - The value is fixed at 'windowSizeChange',
++     * indicating the window size change event.
++     * @param { Callback<window.Size> } callback - Callback used to return the window size.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++    on(type: 'avoidAreaChange' | 'windowSizeChange', callback: Callback_Size | Callback_Area): void;
++
++    /**
++     * Unregister the callback of avoidAreaChange
++     *
++     * @param { 'avoidAreaChange' } type - The value is fixed at 'avoidAreaChange',
++     * indicating the event of changes to the avoid area.
++     * @param { Callback<{ type: window.AvoidAreaType, area: window.AvoidArea }> }
++     * callback - Callback used to return the area.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++
++    /**
++     * Unregister the callback of windowSizeChange
++     *
++     * @param { 'windowSizeChange' } type - The value is fixed at 'windowSizeChange',
++     * indicating the window size change event.
++     * @param { Callback<window.Size> } callback - Callback used to return the window size.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++    off(type: 'avoidAreaChange', callback?: Callback_Area): void;
++
++    /**
++     * The properties of the UIExtension window
++     *
++     * @type { UIExtensionHostWindowProxyProperties }
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++    properties: UIExtensionHostWindowProxyProperties;
++
++    /**
++     * Hide the non-secure windows
++     *
++     * @param { boolean } shouldHide - Hide the non-secure windows if true, otherwise means the opposite.
++     * @returns { Promise<void> } - The promise returned by the function.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++    /**
++     * Hide the non-secure windows.
++     * When called by modal UIExtension and shouldHide == false, the "ohos.permission.ALLOW_SHOW_NON_SECURE_WINDOWS"
++     * permission is required.
++     *
++     * @permission ohos.permission.ALLOW_SHOW_NON_SECURE_WINDOWS
++     * @param { boolean } shouldHide - Hide the non-secure windows if true, otherwise means the opposite.
++     * @returns { Promise<void> } - The promise returned by the function.
++     * @throws { BusinessError } 202 - Permission verification failed. A non-system application calls a system API.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @throws { BusinessError } 1300002 - Abnormal state. Possible causes:
++     * <br> 1. Permission denied. Interface caller does not have permission
++     * "ohos.permission.ALLOW_SHOW_NON_SECURE_WINDOWS".
++     * <br> 2. The UIExtension window proxy is abnormal.
++     * @throws { BusinessError } 1300003 - This window manager service works abnormally.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 12
++     */
++    //hideNonSecureWindows(shouldHide: boolean): Promise<void>;
++
++    /**
++     * Create sub window.
++     *
++     * @param { string } name - window name of sub window
++     * @param { window.SubWindowOptions } subWindowOptions - options of sub window creation
++     * @returns { Promise<window.Window> } Promise used to return the subwindow.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @throws { BusinessError } 801 - Capability not supported. Failed to call
++     * the API due to limited device capabilities.
++     * @throws { BusinessError } 1300002 - This window state is abnormal.
++     * @throws { BusinessError } 1300005 - This window proxy is abnormal.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @StageModelOnly
++     * @since 12
++     */
++     //createSubWindowWithOptions(name: string, subWindowOptions: window.SubWindowOptions): Promise<window.Window>;
++
++     /**
++     * Set the watermark flag on the UIExtension window
++     *
++     * @param { boolean } enable - Add water mark flag to the UIExtension window if true, or remove flag if false
++     * @returns { Promise<void> } - The promise returned by the function
++     * @throws { BusinessError } 1300002 - The UIExtension window proxy is abnormal.
++     * @throws { BusinessError } 1300003 - This window manager service works abnormally.
++     * @throws { BusinessError } 1300008 - The display device is abnormal.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 12
++     */
++    //setWaterMarkFlag(enable: boolean): Promise<void>;
++
++    /**
++     * Hide the display content when snapshot.
++     *
++     * @param { boolean } shouldHide - Hide the display content of UIExtensionAbility when the
++     * host application takes snapshots if true,
++     * otherwise means the opposite.
++     * @returns { Promise<void> } - The promise returned by the function.
++     * @throws { BusinessError } 202 - Permission verification failed. A non-system application calls a system API.
++     * @throws { BusinessError } 401 - Parameter error. Possible causes:
++     * <br> 1. Mandatory parameters are left unspecified.
++     * <br> 2. Incorrect parameters types.
++     * <br> 3. Parameter verification failed.
++     * @throws { BusinessError } 1300002 - Abnormal state. Possible causes:
++     * <br> 1. The UIExtension window proxy is abnormal.
++     * <br> 2. Not the UIExtensionAbility process calling.
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 13
++     */
++    //hidePrivacyContentForHost(shouldHide: boolean): Promise<void>;
++  }
++
++  /**
++   * Properties of UIExtension window
++   *
++   * @interface UIExtensionHostWindowProxyProperties
++   * @syscap SystemCapability.ArkUI.ArkUI.Full
++   * @systemapi
++   * @since 11
++   */
++  interface UIExtensionHostWindowProxyProperties {
++    /**
++     * The position and size of the UIExtension window
++     *
++     * @type { window.Rect }
++     * @syscap SystemCapability.ArkUI.ArkUI.Full
++     * @systemapi
++     * @since 11
++     */
++    uiExtensionHostWindowProxyRect: window.Rect;
++  }
++}
++
++export default uiExtensionHost;
+diff --git a/interfaces/kits/ani/embeddable_window_stage/sts/uiExtensionHost_entry.ets b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtensionHost_entry.ets
+new file mode 100644
+index 0000000000000000000000000000000000000000..d543ae51bc87523168e622a7c063d9e3d445e18c
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtensionHost_entry.ets
+@@ -0,0 +1,14 @@
++import uiExtensionHost from '@ohos.uiExtensionHost';
++import window from '@ohos.window';
++
++function main() {
++    loadLibrary('embeddablewindowstageani_kit.z')
++    let win = uiExtensionHost.createExtentionWindow(0, 0);
++    console.println('test <set> uiExtensionHostWindowProxyRect');
++
++    win.properties.uiExtensionHostWindowProxyRect.left = 99;
++    console.println('test <get> uiExtensionHostWindowProxyRect' + win.properties);
++
++    console.println('test getWindowAvoidArea CUT ' + win.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT).visible);
++    console.println('test getWindowAvoidArea SYS ' + win.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM).visible);
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/sts/uiExtension_entry.ets b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtension_entry.ets
+new file mode 100644
+index 0000000000000000000000000000000000000000..82417e58b82a1f6e674f2d06cd5d3baf197297e0
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/sts/uiExtension_entry.ets
+@@ -0,0 +1,2 @@
++function main() {
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/uiExtension.json b/interfaces/kits/ani/embeddable_window_stage/uiExtension.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..383efdf791b507feb72542868d0ee94b5523d7db
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/uiExtension.json
+@@ -0,0 +1,22 @@
++{
++  "compilerOptions": {
++    "baseUrl": "./sts",
++    "paths": {
++      "std": [
++        "../../../../../../../../arkcompiler/runtime_core/static_core/plugins/ets/stdlib/std"
++      ],
++      "escompat": [
++        "../../../../../../../../arkcompiler/runtime_core/static_core/plugins/ets/stdlib/escompat"
++      ],
++      "@ohos.window": [
++        "../../window_runtime/window_stage_ani/sts/window.ets"
++      ]
++    },
++    "outDir": "./cache/uiExtension",
++    "package": "@ohos.arkui"
++  },
++  "files": [
++    "./sts/uiExtension_entry.ets",
++    "./sts/uiExtension.ets"
++  ]
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/uiExtensionHost.json b/interfaces/kits/ani/embeddable_window_stage/uiExtensionHost.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..9614326cbb8f5c639ec8639ad838a01d2fae6fde
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/uiExtensionHost.json
+@@ -0,0 +1,25 @@
++{
++  "compilerOptions": {
++    "baseUrl": "./sts",
++    "paths": {
++      "std": [
++        "../../../../../../../../arkcompiler/runtime_core/static_core/plugins/ets/stdlib/std"
++      ],
++      "escompat": [
++        "../../../../../../../../arkcompiler/runtime_core/static_core/plugins/ets/stdlib/escompat"
++      ],
++      "@ohos.window": [
++        "../../window_runtime/window_stage_ani/sts/window.ets"
++      ],
++      "@ohos.uiExtensionHost": [
++        "./uiExtensionHost.ets"
++      ]
++    },
++    "outDir": "./cache/uiExtensionHost",
++    "package": "@ohos"
++  },
++  "files": [
++    "./sts/uiExtensionHost_entry.ets",
++    "./sts/uiExtensionHost.ets"
++  ]
++}
+diff --git a/interfaces/kits/ani/embeddable_window_stage/window.map b/interfaces/kits/ani/embeddable_window_stage/window.map
+new file mode 100644
+index 0000000000000000000000000000000000000000..3cc399abea16de135216a569e8adfd4ed19b79c9
+--- /dev/null
++++ b/interfaces/kits/ani/embeddable_window_stage/window.map
+@@ -0,0 +1,4 @@
++{
++  global:
++    EtsNapiOnLoad;
++};
+diff --git a/interfaces/kits/ani/window_runtime/BUILD.gn b/interfaces/kits/ani/window_runtime/BUILD.gn
+new file mode 100644
+index 0000000000000000000000000000000000000000..c929af6fd2748220af0cae2166fa0eebfd953f02
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/BUILD.gn
+@@ -0,0 +1,119 @@
++# Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++import("//build/config/components/ets_frontend/ets2abc_config.gni")
++import("//build/ohos.gni")
++import("../../../../windowmanager_aafwk.gni")
++
++config("window_common_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [
++    "../common",
++    "../../../innerkits/wm",
++    "../../../innerkits/dm",
++    "../../../../wm/include",
++    "../../../../utils/include",
++  ]
++}
++
++config("windowstage_kit_public_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [ "window_stage_ani/include" ]
++}
++
++# lib generate
++ohos_shared_library("windowstageani_kit") {
++  branch_protector_ret = "pac_ret"
++  sanitize = {
++    cfi = true
++    cfi_cross_dso = true
++    cfi_vcall_icall_only = true
++    debug = false
++  }
++  sources = [
++    "window_stage_ani/src/ani_common_utils.cpp",
++    "window_stage_ani/src/ani_window.cpp",
++    "window_stage_ani/src/ani_window_stage.cpp",
++  ]
++
++  configs = [
++    ":window_common_config",
++    ":windowstage_kit_public_config",
++    "../../../../resources/config/build:coverage_flags",
++  ]
++
++  public_configs = [ ":windowstage_kit_public_config" ]
++
++  deps = [
++    "../../../../utils:libwmutil",
++    "../../../../utils:libwmutil_base",
++    "../../../../wm:libwm",
++  ]
++
++  external_deps = [
++    "ability_runtime:ability_context_native",
++    "ability_runtime:ability_manager",
++    "ability_runtime:abilitykit_native",
++    "ability_runtime:runtime",
++    "access_token:libaccesstoken_sdk",
++    "ace_engine:ace_uicontent",
++    "bundle_framework:appexecfwk_base",
++    "c_utils:utils",
++    "eventhandler:libeventhandler",
++    "hilog:libhilog",
++    "hitrace:hitrace_meter",
++    "image_framework:image",
++    "image_framework:image_native",
++    "ipc:ipc_napi",
++    "ipc:ipc_single",
++    "napi:ace_napi",
++    "runtime_core:ani",
++  ]
++
++  innerapi_tags = [ "platformsdk" ]
++  part_name = "window_manager"
++  subsystem_name = "window"
++}
++
++# abc generate
++generate_static_abc("window_stage_abc") {
++  arktsconfig = "./window_stage_ani/main.json"
++  dst_file = "$target_out_dir/window_stage_ani.abc"
++  in_puts = [
++    "./window_stage_ani/main.json",
++    "./window_stage_ani/sts/window.ets",
++    "./window_stage_ani/sts/window_entry.ets",
++  ]
++  out_puts = [ "$target_out_dir/window_stage_ani.abc" ]
++
++  #  is_boot_abc = true
++  #  device_dst_file = "/system/etc/window/window_stage_ani.abc"
++  extra_visibility = [ ":*" ]
++}
++
++#ohos_prebuild_etc("window_stage_etc") {
++#  source = "$target_out_dir/window_stage_ani.abc"
++#  deps = [ ":window_stage_abc" ]
++#  part_name = "window_manager"
++#  subsystem_name = "window"
++#  relative_install_dir = "window"
++#}
++
++group("window_stage_ani") {
++  deps = [
++    ":window_stage_abc",
++    ":windowstageani_kit",
++  ]
++}
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/BUILD.gn b/interfaces/kits/ani/window_runtime/window_stage_ani/BUILD.gn
+new file mode 100644
+index 0000000000000000000000000000000000000000..46cde83ce9d4ad10da1b3038e6c6a34b81eb0762
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/BUILD.gn
+@@ -0,0 +1,117 @@
++# Copyright (c) 2025-2025 Huawei Device Co., Ltd.
++# Licensed under the Apache License, Version 2.0 (the "License");
++# you may not use this file except in compliance with the License.
++# You may obtain a copy of the License at
++#
++#     http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS,
++# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++# See the License for the specific language governing permissions and
++# limitations under the License.
++
++import("//build/config/components/ets_frontend/ets2abc_config.gni")
++import("//build/ohos.gni")
++import("//build/ohos/idlize/arkts_idlize.gni")
++
++config("window_common_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [
++    "../../common",
++    "../../../../innerkits/wm",
++    "../../../../innerkits/dm",
++    "../../../../../wm/include",
++    "../../../../../utils/include",
++  ]
++}
++
++config("windowstage_ani_public_config") {
++  visibility = [ ":*" ]
++
++  include_dirs = [ "include" ]
++}
++
++template("generate_and_build") {
++  forward_variables_from(invoker, "*")
++
++  # input-file
++  #idlize_idl2peer(target_name) {
++  #  input_dir = "./idl"
++  #  output = "./"
++  #  dirmode = "delete"
++  #  default_package = "window"
++  #  mode = "dts2peer"
++  #}
++
++  ohos_source_set("windowstageidl_sourceset") {
++    visibility = [ ":*" ]
++    include_dirs = [
++      "../../common",
++      "../../../../innerkits/wm",
++      "../../../../innerkits/dm",
++      "../../../../../wm/include",
++      "../../../../../utils/include",
++      "./include",
++      "./generated/",
++    ]
++
++    external_deps = [
++      "ability_runtime:ability_manager",
++      "ability_runtime:runtime",
++      "c_utils:utils",
++      "hilog:libhilog",
++      "napi:ace_napi",
++    ]
++    sources = [
++      "./src/ani_utils.cpp",
++      "./src/ani_window.cpp",
++      "./src/ani_window_stage.cpp",
++      "./src/idl_window_stage.cpp",
++    ]
++    subsystem_name = "window"
++    part_name = "window_manager"
++  }
++
++  idlize_shared_library(target_name) {
++    generated = "./generated"
++    classpath_prefix = "@ohos/window/WINDOWNativeModule/"
++    relative_install_dir = "module/application"
++    module_install_dir = "module/application"
++    deps = [
++      ":windowstageidl_sourceset",
++      "../../../../../utils:libwmutil",
++      "../../../../../utils:libwmutil_base",
++      "../../../../../wm:libwm",
++    ]
++
++    configs = [
++      ":window_common_config",
++      ":windowstage_ani_public_config",
++      "../../../../../resources/config/build:coverage_flags",
++    ]
++
++    public_configs = [ ":windowstage_ani_public_config" ]
++
++    external_deps = [
++      "ability_runtime:ability_manager",
++      "ability_runtime:runtime",
++      "c_utils:utils",
++      "hilog:libhilog",
++      "napi:ace_napi",
++    ]
++    subsystem_name = "window"
++    part_name = "window_manager"
++    version_script = "window.map"
++  }
++}
++
++generate_and_build("window_stage_idl") {
++  sanitize = {
++    cfi = true
++    cfi_cross_dso = true
++    cfi_vcall_icall_only = true
++    debug = false
++  }
++}
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_common_utils.h b/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_common_utils.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d7244d9dc129eb007eaebeb6dc4d279214ab5e1
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_common_utils.h
+@@ -0,0 +1,61 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OHOS_ANI_COMMON_UTILS_H
++#define OHOS_ANI_COMMON_UTILS_H
++
++#include <string>
++#include "ani.h"
++#include "window.h"
++
++namespace OHOS {
++namespace Rosen {
++class AniCommonUtils {
++public:
++    static void GetStdString(ani_env *env, ani_string str, std::string &result);
++    static ani_status NewAniObjectNoParams(ani_env* env, const char* cls, ani_object* object);
++    static ani_status NewAniObject(ani_env* env, const char* cls, const char* signature, ani_object* result, ...);
++    static ani_object CreateAniUndefined(ani_env* env);
++    static ani_object AniThrowError(ani_env* env, WMError error, std::string msg = "");
++    static ani_object AniThrowError(ani_env* env, WmErrorCode error, std::string msg = "");
++    static ani_object CreateAniRect(ani_env* env, const Rect& rect);
++    static ani_object CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type);
++    static bool GetAPI7Ability(ani_env* env, AppExecFwk::Ability* &ability);
++    static void GetNativeContext(ani_env* env, ani_object nativeContext, void*& contextPtr, WMError& errCode);
++    static void GetAniString(ani_env *env, const std::string &str, ani_string *result);
++    static ani_status NewAniObject(ani_env *env, const std::string& cls, ani_object* object);
++    static ani_object CreateWindowsProperties(ani_env *env, const sptr<Window> &window);
++    static uint32_t GetColorFromAni(ani_env *env, const char *name,
++        uint32_t defaultColor, bool& flag, const ani_object& aniObject);
++    static bool SetWindowStatusBarContentColor(ani_env* env, ani_object aniObject,
++        std::map<WindowType, SystemBarProperty>& properties, std::map<WindowType, SystemBarPropertyFlag>&
++        propertyFlags);
++    static bool SetWindowNavigationBarContentColor(ani_env* env, ani_object aniObject,
++        std::map<WindowType, SystemBarProperty>& properties, std::map<WindowType, SystemBarPropertyFlag>&
++        propertyFlags);
++    static bool SetSystemBarPropertiesFromAni(ani_env *env,
++        std::map<WindowType, SystemBarProperty> &windowBarProperties,
++        std::map<WindowType, SystemBarPropertyFlag> &windowPropertyFlags,
++        const ani_object &aniProperties,
++        const sptr<Window>& window);
++    static bool SetSpecificSystemBarEnabled(ani_env *env,
++        std::map<WindowType, SystemBarProperty> &systemBarProperties,
++        ani_string aniName,
++        ani_boolean aniEnable,
++        ani_boolean aniEnableAnimation);
++};
++}
++}
++#endif
+\ No newline at end of file
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h b/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..f69ebea454c50110c7dc67917b80ff87a2180b12
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window.h
+@@ -0,0 +1,62 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OHOS_ANI_WINDOW_H
++#define OHOS_ANI_WINDOW_H
++
++#include "ani.h"
++#include "window.h"
++
++namespace OHOS {
++namespace Rosen {
++#ifdef _WIN32
++#define WINDOW_EXPORT __attribute__((dllexport))
++#else
++#define WINDOW_EXPORT __attribute__((visibility("default")))
++#endif
++
++
++class AniWindow {
++public:
++    explicit AniWindow(const sptr<Window>& window);
++    explicit AniWindow(const std::shared_ptr<OHOS::Rosen::Window>& window);
++    sptr<Window> GetWindow() { return windowToken_; }
++
++    /* window obj stored in ANI */
++    static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_object obj);
++    
++    ani_int GetWindowDecorHeight(ani_env* env);
++    ani_object SetWindowBackgroundColorSync(ani_env* env, const std::string& color);
++    ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
++    ani_object SetWindowDecorVisible(ani_env* env, bool isVisible);
++    ani_object SetWindowDecorHeight(ani_env* env, ani_int height);
++    ani_object GetWindowPropertiesSync(ani_env* env);
++    ani_boolean IsWindowSupportWideGamut(ani_env* env);
++    ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
++    ani_object SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
++    ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable, ani_boolean enableAnimation);
++
++private:
++    sptr<Window> windowToken_ = nullptr;
++};
++
++/* window obj stored in ANI */
++AniWindow* GetWindowObjectFromAni(void* aniObj);
++ani_object CreateAniWindowObject(ani_env* env, sptr<Window>& window);
++void DropWindowObjectByAni(ani_object obj);
++ani_status ANI_Window_Constructor(ani_vm *vm, uint32_t *result);
++}  // namespace Rosen
++}  // namespace OHOS
++#endif  // OHOS_ANI_WINDOW_H
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_stage.h b/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_stage.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..5ea0791340c59d352a58204aab2b8575d10833e5
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/include/ani_window_stage.h
+@@ -0,0 +1,47 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef OHOS_ANI_WINDOW_STAGE_H
++#define OHOS_ANI_WINDOW_STAGE_H
++
++#include "ani.h"
++#include "window_scene.h"
++
++namespace OHOS {
++namespace Rosen {
++#ifdef _WIN32
++#define WINDOW_EXPORT __attribute__((dllexport))
++#else
++#define WINDOW_EXPORT __attribute__((visibility("default")))
++#endif
++
++class AniWindowStage {
++public:
++    explicit AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene);
++    ~AniWindowStage();
++    void LoadContent(void* env, std::string content);
++    std::weak_ptr<WindowScene> GetWindowScene() { return windowScene_; }
++    ani_object GetMainWindow(ani_env* env);
++    ani_boolean WindowIsWindowSupportWideGamut(ani_env* env, ani_class cls, ani_object obj);
++private:
++    std::weak_ptr<WindowScene> windowScene_;
++};
++
++ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene);
++AniWindowStage* GetWindowStageFromAni(void* aniObj);
++void DropWindowStageByAni(ani_object obj);
++}  // namespace Rosen
++}  // namespace OHOS
++#endif  // OHOS_ANI_WINDOW_STAGE_H
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/main.json b/interfaces/kits/ani/window_runtime/window_stage_ani/main.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..3787e636a5d1057afdce38ea90ed8d1d827f389a
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/main.json
+@@ -0,0 +1,22 @@
++{
++  "compilerOptions": {
++    "baseUrl": "./sts",
++    "paths": {
++      "std": [
++        "../../../../../../../../../arkcompiler/runtime_core/static_core/plugins/ets/stdlib/std"
++      ],
++      "escompat": [
++        "../../../../../../../../../arkcompiler/runtime_core/static_core/plugins/ets/stdlib/escompat"
++      ],
++      "@ohos.window": [
++        "./window.ets"
++      ]
++    },
++    "outDir": "./cache/window",
++    "package": "@ohos"
++  },
++  "files": [
++    "./sts/window_entry.ets",
++    "./sts/window.ets"
++  ]
++}
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_common_utils.cpp b/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_common_utils.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..bc0da92bac856463ec8e84c61759f3b4839e0d8e
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_common_utils.cpp
+@@ -0,0 +1,128 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++#include "ani_common_utils.h"
++
++#include <cstdint>
++#include <regex>
++#include "ani.h"
++
++#include "foundation/arkui/ace_engine/interfaces/inner_api/ace/ui_content.h"
++#include "window_manager_hilog.h"
++#include "wm_common.h"
++
++namespace OHOS {
++namespace Rosen {
++void AniCommonUtils::GetStdString(ani_env *env, ani_string str, std::string &result)
++{
++    ani_size sz {};
++    env->String_GetUTF8Size(str, &sz);
++    result.resize(sz + 1);
++    env->String_GetUTF8SubString(str, 0, sz, result.data(), result.size(), &sz);
++}
++
++ani_status AniCommonUtils::NewAniObjectNoParams(ani_env* env, const char* cls, ani_object* object)
++{
++    ani_class aniClass;
++    ani_status ret = env->FindClass(cls, &aniClass);
++    if (ret != ANI_OK) {
++        return ret;
++    }
++    ani_method aniCtor;
++    ret = env->Class_FindMethod(aniClass, "<ctor>", "V:V", &aniCtor);
++    if (ret != ANI_OK) {
++        return ret;
++    }
++    return env->Object_New(aniClass, aniCtor, object);
++}
++
++ani_status AniCommonUtils::NewAniObject(ani_env* env, const char* cls, const char* signature, ani_object* result, ...)
++{
++    ani_class aniClass;
++    ani_status ret = env->FindClass(cls, &aniClass);
++    if (ret != ANI_OK) {
++        return ret;
++    }
++    ani_method aniCtor;
++    ret = env->Class_FindMethod(aniClass, "<ctor>", signature, &aniCtor);
++    if (ret != ANI_OK) {
++        return ret;
++    }
++    va_list args;
++    va_start(args, result);
++    ani_status status = env->Object_New(aniClass, aniCtor, result, args);
++    va_end(args);
++    return status;
++}
++
++ani_object AniCommonUtils::CreateAniUndefined(ani_env* env)
++{
++    ani_ref aniRef;
++    env->GetUndefined(&aniRef);
++    return static_cast<ani_object>(aniRef);
++}
++
++ani_object AniCommonUtils::AniThrowError(ani_env* env, WMError error, std::string msg)
++{
++    return AniCommonUtils::CreateAniUndefined(env);
++}
++
++ani_object AniCommonUtils::AniThrowError(ani_env* env, WmErrorCode error, std::string msg)
++{
++    return AniCommonUtils::CreateAniUndefined(env);
++}
++
++ani_object AniCommonUtils::CreateAniRect(ani_env* env, const Rect& rect)
++{
++    ani_object aniRect;
++    if (AniCommonUtils::NewAniObjectNoParams(env, "L@ohos/window/window/Rect", &aniRect) != ANI_OK) {
++        return AniCommonUtils::CreateAniUndefined(env);
++    }
++    env->Object_SetFieldByName_Int(aniRect, "left", static_cast<ani_int>(rect.posX_));
++    env->Object_SetFieldByName_Int(aniRect, "top", static_cast<ani_int>(rect.posY_));
++    env->Object_SetFieldByName_Int(aniRect, "width", static_cast<ani_int>(rect.width_));
++    env->Object_SetFieldByName_Int(aniRect, "height", static_cast<ani_int>(rect.height_));
++    return aniRect;
++}
++
++ani_object AniCommonUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type)
++{
++    ani_object aniAvoidArea;
++    if (AniCommonUtils::NewAniObjectNoParams(env, "L@ohos/window/window/AvoidArea", &aniAvoidArea) != ANI_OK) {
++        return AniCommonUtils::CreateAniUndefined(env);
++    }
++    env->Object_SetFieldByName_Boolean(aniAvoidArea, "visible",
++        static_cast<ani_boolean>(type != AvoidAreaType::TYPE_CUTOUT));
++    env->Object_SetFieldByName_Ref(aniAvoidArea, "leftRect", CreateAniRect(env, avoidArea.leftRect_));
++    env->Object_SetFieldByName_Ref(aniAvoidArea, "topRect", CreateAniRect(env, avoidArea.topRect_));
++    env->Object_SetFieldByName_Ref(aniAvoidArea, "rightRect", CreateAniRect(env, avoidArea.rightRect_));
++    env->Object_SetFieldByName_Ref(aniAvoidArea, "bottomRect", CreateAniRect(env, avoidArea.bottomRect_));
++    return aniAvoidArea;
++}
++
++bool AniCommonUtils::GetAPI7Ability(ani_env* env, AppExecFwk::Ability* &ability)
++{
++    return true;
++}
++
++void AniCommonUtils::GetNativeContext(ani_env* env, ani_object nativeContext, void*& contextPtr, WMError& errCode)
++{
++}
++
++void AniCommonUtils::GetAniString(ani_env *env, const std::string &str, ani_string *result)
++{
++    env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
++}
++} // namespace Rosen
++} // namespace OHOS
+\ No newline at end of file
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window.cpp b/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..27a0e1c235b995ad5746f05a2cfa95fdb06dcab6
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window.cpp
+@@ -0,0 +1,273 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++
++#include "ani_window.h"
++
++#include <cstdint>
++#include <memory>
++
++#include "ani.h"
++#include "ani_common_utils.h"
++#include "window_helper.h"
++#include "window_scene.h"
++#include "window_manager.h"
++#include "window_manager_hilog.h"
++
++using OHOS::Rosen::WindowScene;
++
++namespace OHOS {
++namespace Rosen {
++namespace {
++constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "AniWindow"};
++/* used for free, ani has no destructor right now, only free when aniObj freed */
++static std::map<ani_object, AniWindow*> localObjs;
++} // namespace
++
++AniWindow::AniWindow(const sptr<Window>& window)
++    : windowToken_(window)
++{
++}
++
++AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_object obj)
++{
++    ani_class cls = nullptr;
++    ani_status ret;
++    if ((ret = env->FindClass("L@ohos/window/window/Window;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return nullptr;
++    }
++    ani_field nativeObjName {};
++    if ((ret = env->Class_FindField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
++        WLOGFE("[ANI] obj fetch field %{public}u", ret);
++        return nullptr;
++    }
++    ani_long nativeObj {};
++    if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
++        WLOGFE("[ANI] obj fetch long %{public}u", ret);
++        return nullptr;
++    }
++    return reinterpret_cast<AniWindow*>(nativeObj);
++}
++
++void DropWindowObjectByAni(ani_object aniObj)
++{
++    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
++    if (obj != localObjs.end()) {
++        delete obj->second;
++    }
++    localObjs.erase(obj);
++}
++
++AniWindow* GetWindowObjectFromAni(void* aniObj)
++{
++    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
++    if (obj == localObjs.end()) {
++        return nullptr;
++    }
++    return obj->second;
++}
++
++ani_object CreateAniWindowObject(ani_env* env, sptr<Window>& window)
++__attribute__((no_sanitize("cfi")))
++{
++    if (env == nullptr) {
++        WLOGFE("[ANI] null env");
++        return nullptr;
++    }
++    WLOGFD("[ANI] create window obj");
++
++    ani_status ret;
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return nullptr;
++    }
++    std::unique_ptr<AniWindow> aniWindow = std::make_unique<AniWindow>(window);
++    WLOGFI("[ANI] native obj %{public}p", aniWindow.get());
++
++    ani_method initFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_object obj = nullptr;
++    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
++        WLOGFE("[ANI] obj new fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_method setObjFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    env->Object_CallMethod_Void(obj, setObjFunc, aniWindow.get());
++    localObjs.insert(std::pair(obj, aniWindow.release()));
++    return obj;
++}
++
++ani_int AniWindow::GetWindowDecorHeight(ani_env* env)
++{
++    int32_t height {0};
++    wptr<Window> weakToken(windowToken_);
++    auto window = weakToken.promote();
++    if (window == nullptr) {
++        WLOGFE("window is nullptr");
++        return 0;
++    }
++    WMError ret = windowToken_->GetDecorHeight(height);
++    if (ret != WMError::WM_OK) {
++        if (ret == WMError::WM_ERROR_DEVICE_NOT_SUPPORT) {
++            return 0;
++        }
++        return 0;
++    }
++    WLOGI("Window [%{public}u, %{public}s] OnGetDecorHeight end, height = %{public}d",
++        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), height);
++    return static_cast<ani_int>(height);
++}
++
++ani_object AniWindow::SetWindowBackgroundColorSync(ani_env* env, const std::string& color)
++{
++    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetBackgroundColor(color));
++    if (ret == WmErrorCode::WM_OK) {
++        WLOGI("Window [%{public}u, %{public}s] set background color end",
++            windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
++        return AniCommonUtils::CreateAniUndefined(env);
++    } else {
++        return AniCommonUtils::AniThrowError(env, ret);
++    }
++}
++}  // namespace Rosen
++}  // namespace OHOS
++
++static ani_int WindowGetWindowDecorHeight(ani_env* env, ani_object obj, ani_long nativeObj)
++{
++    using namespace OHOS::Rosen;
++    WLOGI("[ANI]GetWindowDecorHeight");
++    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
++    return aniWindow->GetWindowDecorHeight(env);
++}
++
++static ani_int WindowSetWindowBackgroundColorSync(ani_env* env, ani_object obj, ani_long nativeObj, ani_string color)
++{
++    using namespace OHOS::Rosen;
++    std::string colorStr;
++    OHOS::Rosen::AniCommonUtils::GetStdString(env, color, colorStr);
++    WLOGFI("[ANI] SetWindowBackgroundColorSync %{public}s", colorStr.c_str());
++    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
++    aniWindow->SetWindowBackgroundColorSync(env, colorStr);
++    return ANI_OK;
++}
++
++ani_object CreateAniWindow(ani_env* env, OHOS::sptr<OHOS::Rosen::Window>& window)
++__attribute__((no_sanitize("cfi")))
++{
++    using namespace OHOS::Rosen;
++    if (env == nullptr) {
++        WLOGFE("[ANI] null env");
++        return nullptr;
++    }
++    WLOGFD("[ANI] create wstage");
++
++    ani_status ret;
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return cls;
++    }
++
++    std::unique_ptr<AniWindow> uniqueWindow = std::make_unique<AniWindow>(window);
++    WLOGFI("[ANI] native obj %{public}p", uniqueWindow.get());
++
++    ani_field contextField;
++    if ((ret = env->Class_FindField(cls, "nativeObj", &contextField)) != ANI_OK) {
++        WLOGFE("[ANI] get field fail %{public}u", ret);
++        return nullptr;
++    }
++
++    ani_method initFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_object obj = nullptr;
++    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
++        WLOGFE("[ANI] obj new fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_method setObjFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(uniqueWindow.get()));
++    localObjs.insert(std::pair(obj, uniqueWindow.release()));
++
++    WLOGFI("[ANI] window stage created  %{public}p", reinterpret_cast<void*>(obj));
++    return obj;
++}
++
++
++static ani_object WindowCreate(ani_env* env, ani_long window)
++{
++    using namespace OHOS::Rosen;
++    WLOGFI("[ANI] create window with scene 0x%{public}p %{public}d", reinterpret_cast<void*>(env), (int32_t)window);
++    OHOS::sptr<Window> windowPtr;
++    return CreateAniWindow(env, windowPtr); // just for test
++}
++
++ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
++{
++    using namespace OHOS::Rosen;
++    constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, OHOS::Rosen::HILOG_DOMAIN_WINDOW, "JsWindowStage"};
++    ani_status ret;
++    ani_env *env;
++    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
++        WLOGFE("[ANI] null env");
++        return ANI_NOT_FOUND;
++    }
++
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    std::array methods = {
++        ani_native_function {"getWindowDecorHeight", "J:I", reinterpret_cast<void *>(WindowGetWindowDecorHeight)},
++        ani_native_function {"setWindowBackgroundColorSync", "JLstd/core/String;:I",
++            reinterpret_cast<void *>(WindowSetWindowBackgroundColorSync)},
++    };
++    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
++        WLOGFE("[ANI] bind window method fail %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    *result = ANI_VERSION_1;
++
++    // just for test
++    ani_namespace ns;
++    if ((ret = env->FindNamespace("L@ohos/window/window;", &ns)) != ANI_OK) {
++        WLOGFE("[ANI] find ns %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    std::array functions = {
++        ani_native_function {"CreateWindow", "J:L@ohos/window/window/WindowInternal;",
++            reinterpret_cast<void *>(WindowCreate)},
++    };
++    if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
++        WLOGFE("[ANI] bind ns window func %{public}u", ret);
++    }
++    return ANI_OK;
++}
+\ No newline at end of file
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp b/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp
+new file mode 100644
+index 0000000000000000000000000000000000000000..9761f563a329b919c422cb04fb8d58531d149e1e
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp
+@@ -0,0 +1,266 @@
++/*
++ * Copyright (c) 2025 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++
++#include "ani_window_stage.h"
++
++#include <memory>
++
++#include "ani.h"
++#include "ani_window.h"
++#include "window_manager_hilog.h"
++#include "permission.h"
++#include "window_scene.h"
++
++using OHOS::Rosen::WindowScene;
++
++namespace OHOS {
++namespace Rosen {
++
++namespace {
++constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "AniWindowStage"};
++/* used for free, ani has no destructor right now, only free when aniObj freed */
++static std::map<ani_object, AniWindowStage*> localObjs;
++} // namespace
++
++AniWindowStage::AniWindowStage(const std::shared_ptr<Rosen::WindowScene>& windowScene)
++    : windowScene_(windowScene)
++{
++}
++AniWindowStage::~AniWindowStage()
++{
++    WLOGFE("Ani WindowStage died");
++}
++
++void AniWindowStage::LoadContent(void* env, std::string content)
++{
++    auto weakScene = windowScene_.lock();
++    sptr<Window> win = weakScene ? weakScene->GetMainWindow() : nullptr;
++    if (win == nullptr) {
++        WLOGFE("[NAPI]Get window failed");
++        return;
++    }
++    win->NapiSetUIContent(content, reinterpret_cast<void*>(env), nullptr);
++}
++
++ani_object AniWindowStage::GetMainWindow(ani_env* env)
++{
++    std::shared_ptr<WindowScene> weakScene = windowScene_.lock();
++    ani_object aniMainWindow = CreateAniWindowStage(env, weakScene);
++    return aniMainWindow;
++}
++
++void DropWindowStageByAni(ani_object aniObj)
++{
++    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
++    if (obj != localObjs.end()) {
++        delete obj->second;
++    }
++    localObjs.erase(obj);
++}
++
++AniWindowStage* GetWindowStageFromAni(void* aniObj)
++{
++    auto obj = localObjs.find(reinterpret_cast<ani_object>(aniObj));
++    if (obj == localObjs.end()) {
++        return nullptr;
++    }
++    return obj->second;
++}
++
++static void GetStdString(ani_env *env, ani_string str, std::string &result)
++{
++    ani_size sz {};
++    env->String_GetUTF8Size(str, &sz);
++    result.resize(sz + 1);
++    env->String_GetUTF8SubString(str, 0, sz, result.data(), result.size(), &sz);
++    result.resize(sz);
++}
++
++ani_object CreateAniWindowStage(ani_env* env, std::shared_ptr<Rosen::WindowScene>& windowScene)
++__attribute__((no_sanitize("cfi")))
++{
++    if (env == nullptr) {
++        WLOGFE("[ANI] null env");
++        return nullptr;
++    }
++    WLOGFD("[ANI] create wstage");
++
++    ani_status ret;
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] null env %{public}u", ret);
++        return cls;
++    }
++
++    std::unique_ptr<AniWindowStage> windowStage = std::make_unique<AniWindowStage>(windowScene);
++    WLOGFI("[ANI] native obj %{public}p", windowStage.get());
++
++    ani_field contextField;
++    if ((ret = env->Class_FindField(cls, "nativeObj", &contextField)) != ANI_OK) {
++        WLOGFE("[ANI] get field fail %{public}u", ret);
++        return nullptr;
++    }
++
++    ani_method initFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_object obj = nullptr;
++    if ((ret = env->Object_New(cls, initFunc, &obj)) != ANI_OK) {
++        WLOGFE("[ANI] obj new fail %{public}u", ret);
++        return nullptr;
++    }
++    ani_method setObjFunc = nullptr;
++    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
++        WLOGFE("[ANI] get ctor fail %{public}u", ret);
++        return nullptr;
++    }
++    env->Object_CallMethod_Void(obj, setObjFunc, reinterpret_cast<ani_long>(windowStage.get()));
++    localObjs.insert(std::pair(obj, windowStage.release()));
++
++    WLOGFI("[ANI] window stage created  %{public}p", reinterpret_cast<void*>(obj));
++    return obj;
++}
++
++AniWindowStage* GetWindowStageFromEnv(ani_env* env, ani_class cls, ani_object obj)
++{
++    ani_field nativeObjName {};
++    ani_status ret;
++    if ((ret = env->Class_FindField(cls, "nativeObj", &nativeObjName)) != ANI_OK) {
++        WLOGFE("[ANI] obj fetch field %{public}u", ret);
++        return nullptr;
++    }
++    ani_long nativeObj {};
++    if ((ret = env->Object_GetField_Long(obj, nativeObjName, &nativeObj)) != ANI_OK) {
++        WLOGFE("[ANI] obj fetch long %{public}u", ret);
++        return nullptr;
++    }
++    return reinterpret_cast<AniWindowStage*>(nativeObj);
++}
++}  // namespace Rosen
++}  // namespace OHOS
++
++
++static ani_int WindowStageLoadContent(ani_env* env, ani_object obj,
++    ani_long nativeObj, ani_string content)
++{
++    using namespace OHOS::Rosen;
++    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
++    std::string contentStr;
++    GetStdString(env, content, contentStr);
++    WLOGFI("[ANI] loadcontent 0x%{public}p: %{public}s", windowStage, contentStr.c_str());
++    windowStage->LoadContent(env, contentStr);
++    return (ani_int)0u;
++}
++
++static ani_int DisableWindowDecor(ani_env* env, ani_object obj, ani_long nativeObj)
++{
++    using namespace OHOS::Rosen;
++    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
++    auto windowScene = windowStage->GetWindowScene().lock();
++    if (windowScene == nullptr) {
++        return static_cast<ani_int>(WMError::WM_DO_NOTHING);
++    }
++    auto mainWindow = windowScene->GetMainWindow();
++    if (mainWindow == nullptr) {
++        return static_cast<ani_int>(WMError::WM_DO_NOTHING);
++    }
++    return static_cast<ani_int>(mainWindow->DisableAppWindowDecor());
++}
++
++static ani_int SetShowOnLockScreen(ani_env* env, ani_class cls, ani_long nativeObj,
++    ani_boolean showOnLockScreen)
++{
++    using namespace OHOS::Rosen;
++    if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd()) {
++        WLOGFE("set show on lock screen permission denied!");
++        return static_cast<ani_int>(WMError::WM_ERROR_NOT_SYSTEM_APP);
++    }
++    AniWindowStage* windowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
++    auto windowScene = windowStage->GetWindowScene().lock();
++    if (windowScene == nullptr) {
++        return static_cast<ani_int>(WMError::WM_DO_NOTHING);
++    }
++    auto mainWindow = windowScene->GetMainWindow();
++    if (mainWindow == nullptr) {
++        return static_cast<ani_int>(WMError::WM_DO_NOTHING);
++    }
++    WMError ret;
++    if (showOnLockScreen) {
++        ret = mainWindow->AddWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
++    } else {
++        ret = mainWindow->RemoveWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
++    }
++    return static_cast<ani_int>(ret);
++}
++
++static ani_object WindowStageCreate(ani_env* env, ani_long scene)
++{
++    using namespace OHOS::Rosen;
++    WLOGFI("[ANI] create windowstage with scene 0x%{public}p %{public}d", reinterpret_cast<void*>(env),
++        (int32_t)scene);
++    std::shared_ptr<WindowScene> scenePtr;
++    return CreateAniWindowStage(env, scenePtr); // just for test
++}
++
++extern "C" {
++ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
++{
++    using namespace OHOS::Rosen;
++    constexpr OHOS::HiviewDFX::HiLogLabel LABEL = {LOG_CORE, OHOS::Rosen::HILOG_DOMAIN_WINDOW, "AniWindowStage"};
++    ani_status ret;
++    ani_env *env;
++    if ((ret = vm->GetEnv(ANI_VERSION_1, &env)) != ANI_OK) {
++        WLOGFE("[ANI] null env");
++        return ANI_NOT_FOUND;
++    }
++
++    ani_class cls = nullptr;
++    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
++        WLOGFE("[ANI] can't find class %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    std::array methods = {
++        ani_native_function {"loadContent", "JLstd/core/String;:I", reinterpret_cast<void *>(WindowStageLoadContent)},
++        ani_native_function {"disableWindowDecor", "J:I", reinterpret_cast<void *>(DisableWindowDecor)},
++        ani_native_function {"setShowOnLockScreen", "JZ:I", reinterpret_cast<void *>(SetShowOnLockScreen)},
++    };
++    if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
++        WLOGFE("[ANI] bind fail %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    *result = ANI_VERSION_1;
++
++    // just for test
++    ani_namespace ns;
++    if ((ret = env->FindNamespace("L@ohos/window/window;", &ns)) != ANI_OK) {
++        WLOGFE("[ANI] find ns %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++    std::array functions = {
++        ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStageInternal;",
++            reinterpret_cast<void *>(WindowStageCreate)},
++    };
++    if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
++        WLOGFE("[ANI] bind ns func %{public}u", ret);
++        return ANI_NOT_FOUND;
++    }
++
++    OHOS::Rosen::ANI_Window_Constructor(vm, result);
++    return ANI_OK;
++}
++}
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/sts/window.ets b/interfaces/kits/ani/window_runtime/window_stage_ani/sts/window.ets
+new file mode 100644
+index 0000000000000000000000000000000000000000..8e0238830239f94f407eee0ff694f88721fc4307
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/sts/window.ets
+@@ -0,0 +1,718 @@
++/*
++ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++export class BusinessError extends Error {
++  code: number;
++}
++export type AsyncCallback = (err: BusinessError) => void;
++export abstract class BaseContext {
++  stageMode: boolean;
++}
++
++namespace window {
++  export interface Size {
++    /**
++     * The width of the window.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * The width of the window.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @since 10
++     */
++    /**
++     * The width of the window.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 11
++     */
++    width: number;
++
++    /**
++     * The height of the window.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * The height of the window.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @since 10
++     */
++    /**
++     * The height of the window.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 11
++     */
++    height: number;
++  }
++  export enum AvoidAreaType {
++    /**
++     * Default area of the system
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * Default area of the system
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Default area of the system
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    TYPE_SYSTEM,
++
++    /**
++     * Notch
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * Notch
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Notch
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    TYPE_CUTOUT,
++
++    /**
++     * Area for system gesture
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 9
++     */
++    /**
++     * Area for system gesture
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Area for system gesture
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    TYPE_SYSTEM_GESTURE,
++
++    /**
++     * Area for keyboard
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 9
++     */
++    /**
++     * Area for keyboard
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Area for keyboard
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    TYPE_KEYBOARD,
++
++    /**
++     * Area for navigation indicator
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Area for navigation indicator
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    TYPE_NAVIGATION_INDICATOR
++  }
++  export interface AvoidArea {
++    /**
++     * Whether avoidArea is visible on screen
++     *
++     * @type { boolean }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 9
++     */
++    /**
++     * Whether avoidArea is visible on screen
++     *
++     * @type { boolean }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    visible: boolean;
++
++    /**
++     * Rectangle on the left of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * Rectangle on the left of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Rectangle on the left of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    leftRect: Rect;
++
++    /**
++     * Rectangle on the top of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * Rectangle on the top of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Rectangle on the top of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    topRect: Rect;
++
++    /**
++     * Rectangle on the right of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * Rectangle on the right of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Rectangle on the right of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    rightRect: Rect;
++
++    /**
++     * Rectangle on the bottom of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * Rectangle on the bottom of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @atomicservice
++     * @since 11
++     */
++    /**
++     * Rectangle on the bottom of the screen
++     *
++     * @type { Rect }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 12
++     */
++    bottomRect: Rect;
++  }
++
++  export interface Rect {
++    /**
++     * The left of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * The left of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @since 10
++     */
++    /**
++     * The left of the Rect.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 11
++     */
++    left: number;
++
++    /**
++     * The top of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * The top of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @since 10
++     */
++    /**
++     * The top of the Rect.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 11
++     */
++    top: number;
++
++    /**
++     * The width of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * The width of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @since 10
++     */
++    /**
++     * The width of the Rect.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 11
++     */
++    width: number;
++
++    /**
++     * The height of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @since 7
++     */
++    /**
++     * The height of the Rect.
++     *
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @since 10
++     */
++    /**
++     * The height of the Rect.
++     *
++     * @type { number }
++     * @syscap SystemCapability.WindowManager.WindowManager.Core
++     * @crossplatform
++     * @atomicservice
++     * @since 11
++     */
++    height: number;
++  }
++//enum WMError {
++    const WMError_WM_OK = 0
++    const WMError_WM_DO_NOTHING = 1
++    const WMError_WM_ERROR_NO_MEM = 2
++    const WMError_WM_ERROR_DESTROYED_OBJECT = 3
++    const WMError_WM_ERROR_INVALID_WINDOW = 4
++    const WMError_WM_ERROR_INVALID_WINDOW_MODE_OR_SIZE = 5
++    const WMError_WM_ERROR_INVALID_OPERATION = 6
++    const WMError_WM_ERROR_INVALID_PERMISSION = 7
++    const WMError_WM_ERROR_NOT_SYSTEM_APP = 8
++    const WMError_WM_ERROR_NO_REMOTE_ANIMATION = 9
++    const WMError_WM_ERROR_INVALID_DISPLAY = 10
++    const WMError_WM_ERROR_INVALID_PARENT = 11
++    const WMError_WM_ERROR_OPER_FULLSCREEN_FAILED = 12
++    const WMError_WM_ERROR_REPEAT_OPERATION = 13
++    const WMError_WM_ERROR_INVALID_SESSION = 14
++    const WMError_WM_ERROR_INVALID_CALLING = 15
++    const WMError_WM_ERROR_SYSTEM_ABNORMALLY = 16
++
++    const WMError_WM_ERROR_DEVICE_NOT_SUPPORT = 801 // the value do not change.It is defined on all system
++
++    const WMError_WM_ERROR_NEED_REPORT_BASE = 1000 // error code > 1000 means need report
++    const WMError_WM_ERROR_NULLPTR = 1001
++    const WMError_WM_ERROR_INVALID_TYPE = 1002
++    const WMError_WM_ERROR_INVALID_PARAM = 1003
++    const WMError_WM_ERROR_SAMGR = 1004
++    const WMError_WM_ERROR_IPC_FAILED = 1005
++    const WMError_WM_ERROR_NEED_REPORT_END = 1006
++    const WMError_WM_ERROR_START_ABILITY_FAILED = 1007
++    const WMError_WM_ERROR_PIP_DESTROY_FAILED = 1008
++    const WMError_WM_ERROR_PIP_STATE_ABNORMALLY = 1009
++    const WMError_WM_ERROR_PIP_CREATE_FAILED = 1010
++    const WMError_WM_ERROR_PIP_INTERNAL_ERROR = 1011
++    const WMError_WM_ERROR_PIP_REPEAT_OPERATION = 1012
++//}
++
++//enum WmErrorCode {
++    const WmErrorCode_WM_OK = 0
++    const WmErrorCode_WM_ERROR_NO_PERMISSION = 201
++    const WmErrorCode_WM_ERROR_NOT_SYSTEM_APP = 202
++    const WmErrorCode_WM_ERROR_INVALID_PARAM = 401
++    const WmErrorCode_WM_ERROR_DEVICE_NOT_SUPPORT = 801
++    const WmErrorCode_WM_ERROR_REPEAT_OPERATION = 1300001
++    const WmErrorCode_WM_ERROR_STATE_ABNORMALLY = 1300002
++    const WmErrorCode_WM_ERROR_SYSTEM_ABNORMALLY = 1300003
++    const WmErrorCode_WM_ERROR_INVALID_CALLING = 1300004
++    const WmErrorCode_WM_ERROR_STAGE_ABNORMALLY = 1300005
++    const WmErrorCode_WM_ERROR_CONTEXT_ABNORMALLY = 1300006
++    const WmErrorCode_WM_ERROR_START_ABILITY_FAILED = 1300007
++    const WmErrorCode_WM_ERROR_INVALID_DISPLAY = 1300008
++    const WmErrorCode_WM_ERROR_INVALID_PARENT = 1300009
++    const WmErrorCode_WM_ERROR_OPER_FULLSCREEN_FAILED = 1300010
++    const WmErrorCode_WM_ERROR_PIP_DESTROY_FAILED = 1300011
++    const WmErrorCode_WM_ERROR_PIP_STATE_ABNORMALLY = 1300012
++    const WmErrorCode_WM_ERROR_PIP_CREATE_FAILED = 1300013
++    const WmErrorCode_WM_ERROR_PIP_INTERNAL_ERROR = 1300014
++    const WmErrorCode_WM_ERROR_PIP_REPEAT_OPERATION = 1300015
++//}
++
++export enum window_ColorSpace {
++    DEFAULT = 0,
++    WIDE_GAMUT = 1
++}
++
++export enum MaximizePresentation {
++    FOLLOW_APP_IMMERSIVE_SETTING = 0,
++    EXIT_IMMERSIVE = 1,
++    ENTER_IMMERSIVE = 2,
++    ENTER_IMMERSIVE_DISABLE_TITLE_AND_DOCK_HOVER = 3
++}
++
++export enum WindowStatusType {
++    UNDEFINED = 0,
++    FULL_SCREEN = 1,
++    MAXIMIZE = 2,
++    MINIMIZE = 3,
++    FLOATING = 4,
++    SPLIT_SCREEN = 5
++}
++
++export enum WindowStageEventType {
++    SHOWN = 1,
++    ACTIVE = 2,
++    INACTIVE = 3,
++    HIDDEN = 4,
++    RESUMED = 5,
++    PAUSED = 6
++}
++
++export enum WindowType {
++    TYPE_APP = 0,
++    TYPE_SYSTEM_ALERT = 1,
++    TYPE_INPUT_METHOD = 2,
++    TYPE_STATUS_BAR = 3,
++    TYPE_PANEL = 4,
++    TYPE_KEYGUARD = 5,
++    TYPE_VOLUME_OVERLAY = 6,
++    TYPE_NAVIGATION_BAR = 7,
++    TYPE_FLOAT = 8,
++    TYPE_WALLPAPER = 9,
++    TYPE_DESKTOP = 10,
++    TYPE_LAUNCHER_RECENT = 11,
++    TYPE_LAUNCHER_DOCK = 12,
++    TYPE_VOICE_INTERACTION = 13,
++    TYPE_POINTER = 14,
++    TYPE_FLOAT_CAMERA = 15,
++    TYPE_DIALOG = 16,
++    TYPE_SCREENSHOT = 17,
++    TYPE_SYSTEM_TOAST = 18,
++    TYPE_DIVIDER = 19,
++    TYPE_GLOBAL_SEARCH = 20,
++    TYPE_HANDWRITE = 21
++}
++
++export enum Orientation {
++    UNSPECIFIED = 0,
++    PORTRAIT = 1,
++    LANDSCAPE = 2,
++    PORTRAIT_INVERTED = 3,
++    LANDSCAPE_INVERTED = 4,
++    AUTO_ROTATION = 5,
++    AUTO_ROTATION_PORTRAIT = 6,
++    AUTO_ROTATION_LANDSCAPE = 7,
++    AUTO_ROTATION_RESTRICTED = 8,
++    AUTO_ROTATION_PORTRAIT_RESTRICTED = 9,
++    AUTO_ROTATION_LANDSCAPE_RESTRICTED = 10,
++    LOCKED = 11,
++    AUTO_ROTATION_UNSPECIFIED = 12,
++    USER_ROTATION_PORTRAIT = 13,
++    USER_ROTATION_LANDSCAPE = 14,
++    USER_ROTATION_PORTRAIT_INVERTED = 15,
++    USER_ROTATION_LANDSCAPE_INVERTED = 16,
++    FOLLOW_DESKTOP = 17
++}
++
++export enum WindowEventType {
++    WINDOW_SHOWN = 1,
++    WINDOW_ACTIVE = 2,
++    WINDOW_INACTIVE = 3,
++    WINDOW_HIDDEN = 4,
++    WINDOW_DESTROYED = 7
++}
++
++export enum WindowMode {
++    UNDEFINED = 1,
++    FULLSCREEN = 2,
++    PRIMARY = 3,
++    SECONDARY = 4,
++    FLOATING = 5
++}
++
++export enum ModalityType {
++    WINDOW_MODALITY = 0,
++    APPLICATION_MODALITY = 1
++}
++
++export interface SystemBarProperties {
++    statusBarColor?: string;
++    isStatusBarLightIcon?: boolean;
++    statusBarContentColor?: string;
++    navigationBarColor?: string;
++    isNavigationBarLightIcon?: boolean;
++    navigationBarContentColor?: string;
++    enableStatusBarAnimation?: boolean;
++    enableNavigationBarAnimation?: boolean;
++}
++
++export interface WindowProperties {
++    windowRect: Rect;
++    drawableRect: Rect;
++    type: WindowType;
++    isFullScreen: boolean;
++    isLayoutFullScreen: boolean;
++    focusable: boolean;
++    touchable: boolean;
++    brightness: number;
++    dimBehindValue: number;
++    isKeepScreenOn: boolean;
++    isPrivacyMode: boolean;
++    isRoundCorner: boolean;
++    isTransparent: boolean;
++    id: number;
++    displayId?: number;
++}
++
++export interface MoveConfiguration {
++    displayId?: number;
++}
++
++export interface WindowDensityInfo {
++    systemDensity: number;
++    defaultDensity: number;
++    customDensity: number;
++}
++
++export interface AvoidAreaOptions {
++    type: AvoidAreaType;
++    area: AvoidArea;
++}
++
++export interface TransitionContext {
++    toWindow: Window;
++    completeTransition(isCompleted: boolean): void;
++}
++
++export interface TransitionController {
++    animationForShown(context: window.TransitionContext): void;
++    animationForHidden(context: window.TransitionContext): void;
++}
++
++export interface WindowLimits {
++    maxWidth?: number;
++    maxHeight?: number;
++    minWidth?: number;
++    minHeight?: number;
++}
++
++export class WindowStageInternal implements WindowStage {
++    static { loadLibrary('windowstageani_kit.z') }
++    setNativeObj(nativeObj: long):void {
++        this.nativeObj = nativeObj;
++        console.println(nativeObj);
++    }
++
++    private nativeObj : long;
++
++    public native loadContent(nativeObj:long, path: String): int;
++    public native disableWindowDecor(nativeObj:long): int;
++    public native setShowOnLockScreen(nativeObj:long, showOnLockScreen: boolean): int;
++
++    public loadContent(path: string, callback: AsyncCallback): void {
++        let ret = this.loadContent(this.nativeObj, String(path));
++        console.println(ret)
++    }
++    public loadContentByName(name: string, callback: AsyncCallback): void {
++        let ret = this.loadContent(this.nativeObj, name);
++    }
++    public disableWindowDecor(): void {
++        let ret = this.disableWindowDecor(this.nativeObj);
++    }
++    public setShowOnLockScreen(showOnLockScreen: boolean): void {
++        let ret = this.setShowOnLockScreen(this.nativeObj, showOnLockScreen);
++    }
++}
++
++export interface WindowStage {
++    loadContent(path: string, callback: AsyncCallback): void;
++    loadContentByName(name: string, callback: AsyncCallback): void;
++}
++
++export class WindowInternal implements Window {
++    static { loadLibrary('windowstageani_kit.z') }
++    private nativeObj: long;
++
++    public setNativeObj(nativeObj: long): void {
++        this.nativeObj = nativeObj;
++        console.println(nativeObj);
++    }
++
++    private native getWindowDecorHeight(nativeObj:long): int;
++    public native setWindowBackgroundColorSync(nativeObj: long, color: string): int;
++    private native getWindowAvoidAreaInternal(nativeObj: long, type: AvoidAreaType): AvoidArea;
++    private native getLastWindowInternal(nativeObj: long, ctx: BaseContext): Window;
++    private native setPreferredOrientationInternal(nativeObj: long, orientation: Orientation): void;
++    private native setWindowPrivacyModeInternal(isPrivacyMode: boolean): void;
++
++    public getWindowDecorHeight(): int {
++       let ret = this.getWindowDecorHeight(this.nativeObj);
++       console.println(ret);
++       return ret;
++    }
++
++    public getWindowAvoidArea(type: AvoidAreaType): AvoidArea {
++        return this.getWindowAvoidAreaInternal(this.nativeObj, type);
++    }
++
++    public getLastWindow(ctx: BaseContext): Promise<Window> {
++        return new Promise<Window>((resolve: (window: Window) => void, reject: (error: BusinessError) => void ) => {
++        });
++    }
++
++    public getLastWindow(ctx: BaseContext, callback: AsyncCallback): void {
++    }
++
++    public setPreferredOrientation(orientation: Orientation, callback: AsyncCallback): void {
++    }
++
++    public setWindowPrivacyMode(isPrivacyMode: boolean, callback: AsyncCallback): void {
++    }
++
++    public setWindowBackgroundColorSync(color: string): int {
++       let ret = this.setWindowBackgroundColorSync(this.nativeObj, color);
++       console.println(ret);
++       return ret;
++    }
++}
++
++export interface Window {
++    getWindowDecorHeight(): int;
++    setWindowBackgroundColorSync(color: string): int;
++    getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
++    getLastWindow(ctx: BaseContext): Promise<Window>;
++    getLastWindow(ctx: BaseContext, callback: AsyncCallback): void;
++    setPreferredOrientation(orientation: Orientation, callback: AsyncCallback): void;
++    setWindowPrivacyMode(isPrivacyMode: boolean, callback: AsyncCallback): void;
++}
++
++export native function CreateWindowStage(scene: long): WindowStageInternal;
++export function CreateWindowStageApi(scene: long): WindowStage { return CreateWindowStage(scene); }
++export native function CreateWindow(window: long): WindowInternal;
++}
++
++export default window;
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/sts/window_entry.ets b/interfaces/kits/ani/window_runtime/window_stage_ani/sts/window_entry.ets
+new file mode 100644
+index 0000000000000000000000000000000000000000..490c9e598b7805c06e5f7373d6870f87e1235a16
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/sts/window_entry.ets
+@@ -0,0 +1,21 @@
++import window from '@ohos.window'
++import { AsyncCallback } from '@ohos.window'
++
++function main() {
++    loadLibrary('windowstageani_kit.z')
++    let ws = window.CreateWindowStage(0);
++    let callback:AsyncCallback = (err) => {
++      if (err.code) {
++        console.error(`Failed to load the content. Cause code: ${err.code}, message: ${err.message}`);
++        return;
++      }
++      console.info('Succeeded in loading the content.');
++    }
++    ws.loadContent('ohos.test', callback);
++
++    let w = window.CreateWindow(0);
++    w.getWindowDecorHeight();
++    w.setWindowBackgroundColorSync('0xFFFFFF');
++    console.println('ok');
++}
++
+diff --git a/interfaces/kits/ani/window_runtime/window_stage_ani/window.map b/interfaces/kits/ani/window_runtime/window_stage_ani/window.map
+new file mode 100644
+index 0000000000000000000000000000000000000000..3cc399abea16de135216a569e8adfd4ed19b79c9
+--- /dev/null
++++ b/interfaces/kits/ani/window_runtime/window_stage_ani/window.map
+@@ -0,0 +1,4 @@
++{
++  global:
++    EtsNapiOnLoad;
++};
+diff --git a/interfaces/kits/cj/window_runtime/window_stage_impl.cpp b/interfaces/kits/cj/window_runtime/window_stage_impl.cpp
+index 93aeaae4cd5ed8439c94552faa5fd196d64f06ab..884b078fb59f4ab068061fc87f0f59edec1d5c43 100644
+--- a/interfaces/kits/cj/window_runtime/window_stage_impl.cpp
++++ b/interfaces/kits/cj/window_runtime/window_stage_impl.cpp
+@@ -126,7 +126,7 @@ int32_t CJWindowStageImpl::OnLoadContent(const std::string &contexUrl,
+     if (isLoadedByName) {
+         ret = window->SetUIContentByName(contexUrl, nullptr, nullptr);
+     } else {
+-        ret = window->NapiSetUIContent(contexUrl, nullptr, nullptr);
++        ret = window->NapiSetUIContent(contexUrl, (napi_env)nullptr, (napi_value)nullptr);
+     }
+     TLOGI(WmsLogTag::WMS_DIALOG,
+         "[WindowStage] LoadContent [%{public}u, %{public}s] load content end, ret = %{public}d",
+diff --git a/window_scene/session/host/include/extension_session.h b/window_scene/session/host/include/extension_session.h
+index 565a099e07cd71e99a39a841517331863f261899..c42742d6b751999eff03d546abd9efd64fbefdb8 100644
+--- a/window_scene/session/host/include/extension_session.h
++++ b/window_scene/session/host/include/extension_session.h
+@@ -46,7 +46,7 @@ class ChannelDeathRecipient : public IRemoteObject::DeathRecipient {
+ public:
+     explicit ChannelDeathRecipient(const sptr<WindowEventChannelListener>& listener): listener_(listener) {}
+     virtual void OnRemoteDied(const wptr<IRemoteObject>& wptrDeath) override;
+-    
++
+ private:
+     sptr<WindowEventChannelListener> listener_ = nullptr;
+ };
+diff --git a/wm/include/window_session_impl.h b/wm/include/window_session_impl.h
+index 4eb52a399972bd3d133daa588376b860eb9c2bd9..c002c4f251349525b779fa9474a0748be69c0fb6 100644
+--- a/wm/include/window_session_impl.h
++++ b/wm/include/window_session_impl.h
+@@ -78,6 +78,8 @@ public:
+     WMError Hide(uint32_t reason = 0, bool withAnimation = false, bool isFromInnerkits = true) override;
+     WMError Destroy() override;
+     virtual WMError Destroy(bool needNotifyServer, bool needClearListener = true);
++    WMError NapiSetUIContent(const std::string& contentInfo, void* env, void* storage,
++        BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability) override;
+     WMError NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
+         BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability) override;
+     WMError SetUIContentByName(const std::string& contentInfo, napi_env env, napi_value storage,
+@@ -468,11 +470,18 @@ private:
+     void NotifyAfterResumed();
+     void NotifyAfterPaused();
+ 
++    std::unique_ptr<Ace::UIContent> UIContentCreate(AppExecFwk::Ability* ability, void* env, int isAni);
++    Ace::UIContentErrorCode UIContentInitByName(Ace::UIContent*, const std::string&, void* storage, int isAni);
++    template<typename T>
++    Ace::UIContentErrorCode UIContentInit(Ace::UIContent*, T contentInfo, void* storage, int isAni);
++    Ace::UIContentErrorCode UIContentRestore(Ace::UIContent*, const std::string& contentInfo, void* storage,
++        Ace::ContentInfoType infoType, int isAni);
+     WMError InitUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
+         WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
+-        OHOS::Ace::UIContentErrorCode& aceRet);
++        OHOS::Ace::UIContentErrorCode& aceRet, int isAni = 0);
+     WMError SetUIContentInner(const std::string& contentInfo, napi_env env, napi_value storage,
+-        WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability);
++        WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
++        int isAni = 0);
+     std::shared_ptr<std::vector<uint8_t>> GetAbcContent(const std::string& abcPath);
+     inline void DestroyExistUIContent();
+     std::string GetRestoredRouterStack();
+diff --git a/wm/src/window_session_impl.cpp b/wm/src/window_session_impl.cpp
+index 8f70c87248a59f81f81697e48ed0bef80a037a16..2c63f023d34f0e1743cd73f21c6234b7a740831d 100644
+--- a/wm/src/window_session_impl.cpp
++++ b/wm/src/window_session_impl.cpp
+@@ -1225,6 +1225,14 @@ void WindowSessionImpl::UpdateTitleButtonVisibility()
+     }
+ }
+ 
++WMError WindowSessionImpl::NapiSetUIContent(const std::string& contentInfo, void* env, void* storage,
++    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
++{
++    return SetUIContentInner(contentInfo, (napi_env)env, (napi_value)storage,
++        type == BackupAndRestoreType::NONE ? WindowSetUIContentType::DEFAULT : WindowSetUIContentType::RESTORE,
++        type, ability, 1u);
++}
++
+ WMError WindowSessionImpl::NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
+     BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
+ {
+@@ -1254,13 +1262,53 @@ void WindowSessionImpl::DestroyExistUIContent()
+     }
+ }
+ 
++std::unique_ptr<Ace::UIContent> WindowSessionImpl::UIContentCreate(AppExecFwk::Ability* ability, void* env, int isAni)
++{
++    if (isAni) {
++        return  ability != nullptr ? Ace::UIContent::Create(ability) :
++            Ace::UIContent::CreateWithAniEnv(context_.get(), reinterpret_cast<ani_env*>(env));
++    } else {
++        return  ability != nullptr ? Ace::UIContent::Create(ability) :
++            Ace::UIContent::Create(context_.get(), reinterpret_cast<NativeEngine*>(env));
++    }
++}
++Ace::UIContentErrorCode WindowSessionImpl::UIContentInitByName(Ace::UIContent* uiContent,
++    const std::string& contentInfo, void* storage, int isAni)
++{
++    if (isAni) {
++        return uiContent->InitializeByNameWithAniStorage(this, contentInfo, (ani_object)storage);
++    } else {
++        return uiContent->InitializeByName(this, contentInfo, (napi_value)storage);
++    }
++}
++
++template<typename T>
++Ace::UIContentErrorCode WindowSessionImpl::UIContentInit(Ace::UIContent* uiContent, T contentInfo,
++    void* storage, int isAni)
++{
++    if (isAni) {
++        return uiContent->InitializeWithAniStorage(this, contentInfo, (ani_object)storage);
++    } else {
++        return uiContent->Initialize(this, contentInfo, (napi_value)storage);
++    }
++}
++
++Ace::UIContentErrorCode WindowSessionImpl::UIContentRestore(Ace::UIContent* uiContent, const std::string& contentInfo,
++    void* storage, Ace::ContentInfoType infoType, int isAni)
++{
++    if (isAni) {
++        return uiContent->Restore(this, contentInfo, (ani_object)storage, infoType);
++    } else {
++        return uiContent->Restore(this, contentInfo, (napi_value)storage, infoType);
++    }
++}
++
+ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
+     WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
+-    OHOS::Ace::UIContentErrorCode& aceRet)
++    OHOS::Ace::UIContentErrorCode& aceRet, int isAni)
+ {
+     DestroyExistUIContent();
+-    std::unique_ptr<Ace::UIContent> uiContent = ability != nullptr ? Ace::UIContent::Create(ability) :
+-        Ace::UIContent::Create(context_.get(), reinterpret_cast<NativeEngine*>(env));
++    std::unique_ptr<Ace::UIContent> uiContent = UIContentCreate(ability, (void*)env, isAni);
+     if (uiContent == nullptr) {
+         TLOGE(WmsLogTag::WMS_LIFE, "uiContent nullptr id: %{public}d", GetPersistentId());
+         return WMError::WM_ERROR_NULLPTR;
+@@ -1275,24 +1323,24 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
+             } else {
+                 auto routerStack = GetRestoredRouterStack();
+                 auto type = GetAceContentInfoType(BackupAndRestoreType::RESOURCESCHEDULE_RECOVERY);
+-                if (!routerStack.empty() &&
+-                    uiContent->Restore(this, routerStack, storage, type) == Ace::UIContentErrorCode::NO_ERRORS) {
++                if (!routerStack.empty() && UIContentRestore(uiContent.get(), routerStack, (void*)storage, type,
++                    isAni) == Ace::UIContentErrorCode::NO_ERRORS) {
+                     TLOGI(WmsLogTag::WMS_LIFE, "Restore router stack succeed.");
+                     break;
+                 }
+             }
+-            aceRet = uiContent->Initialize(this, contentInfo, storage);
++            aceRet = UIContentInit(uiContent.get(), contentInfo, (void*)storage, isAni);
+             break;
+         }
+         case WindowSetUIContentType::RESTORE:
+-            aceRet = uiContent->Restore(this, contentInfo, storage, GetAceContentInfoType(restoreType));
++            aceRet = UIContentRestore(uiContent.get(), contentInfo, (void*)storage,
++                GetAceContentInfoType(restoreType), isAni);
+             break;
+         case WindowSetUIContentType::BY_NAME:
+-            aceRet = uiContent->InitializeByName(this, contentInfo, storage);
++            aceRet = UIContentInitByName(uiContent.get(), contentInfo, (void*)storage, isAni);
+             break;
+         case WindowSetUIContentType::BY_ABC:
+-            auto abcContent = GetAbcContent(contentInfo);
+-            aceRet = uiContent->Initialize(this, abcContent, storage);
++            aceRet = UIContentInit(uiContent.get(), GetAbcContent(contentInfo), (void*)storage, isAni);
+             break;
+     }
+     // make uiContent available after Initialize/Restore
+@@ -1306,7 +1354,8 @@ WMError WindowSessionImpl::InitUIContent(const std::string& contentInfo, napi_en
+ }
+ 
+ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, napi_env env, napi_value storage,
+-    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability)
++    WindowSetUIContentType setUIContentType, BackupAndRestoreType restoreType, AppExecFwk::Ability* ability,
++    int isAni)
+ {
+     TLOGI(WmsLogTag::WMS_LIFE, "%{public}s state:%{public}u", contentInfo.c_str(), state_);
+     if (IsWindowSessionInvalid()) {
+@@ -1315,7 +1364,8 @@ WMError WindowSessionImpl::SetUIContentInner(const std::string& contentInfo, nap
+         return WMError::WM_ERROR_INVALID_WINDOW;
+     }
+     OHOS::Ace::UIContentErrorCode aceRet = OHOS::Ace::UIContentErrorCode::NO_ERRORS;
+-    WMError initUIContentRet = InitUIContent(contentInfo, env, storage, setUIContentType, restoreType, ability, aceRet);
++    WMError initUIContentRet = InitUIContent(contentInfo, env, storage, setUIContentType, restoreType, ability, aceRet,
++        isAni);
+     if (initUIContentRet != WMError::WM_OK) {
+         TLOGE(WmsLogTag::WMS_LIFE, "Init UIContent fail, ret:%{public}u", initUIContentRet);
+         return initUIContentRet;
+@@ -1596,7 +1646,7 @@ WMError WindowSessionImpl::SetResizeByDragEnabled(bool dragEnabled)
+         TLOGE(WmsLogTag::DEFAULT, "Session is invalid");
+         return WMError::WM_ERROR_INVALID_WINDOW;
+     }
+-    
++
+     WLOGFD("%{public}d", dragEnabled);
+     if (IsWindowSessionInvalid()) {
+         return WMError::WM_ERROR_INVALID_WINDOW;
+diff --git a/wm/test/unittest/window_session_impl_test2.cpp b/wm/test/unittest/window_session_impl_test2.cpp
+index 989664ea0aa5975a699c2c009303efd9a3ae7b27..4e5e01643c75d3628090413ed4978aa399615a5e 100644
+--- a/wm/test/unittest/window_session_impl_test2.cpp
++++ b/wm/test/unittest/window_session_impl_test2.cpp
+@@ -806,7 +806,7 @@ HWTEST_F(WindowSessionImplTest2, WindowSessionCreateCheck, Function | SmallTest
+     int32_t nullWindowTestId = 1001;
+     int32_t displayId = 1003;
+     int32_t cameraId = 1004;
+-    
++
+     window->windowSessionMap_.clear();
+     window->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT_CAMERA);
+     window->windowSessionMap_.insert(
+@@ -938,10 +938,10 @@ HWTEST_F(WindowSessionImplTest2, SetRequestedOrientation, Function | SmallTest |
+     ASSERT_NE(window, nullptr);
+     window->property_->SetRequestedOrientation(Orientation::BEGIN);
+     window->SetRequestedOrientation(Orientation::END);
+-    
++
+     window->property_->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
+     window->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
+-    
++
+     window->property_->SetRequestedOrientation(Orientation::BEGIN);
+     window->SetRequestedOrientation(Orientation::BEGIN);
+     window->Destroy();
+@@ -956,7 +956,7 @@ HWTEST_F(WindowSessionImplTest2, GetContentInfo, Function | SmallTest | Level2)
+ {
+     auto window = GetTestWindowImpl("GetContentInfo");
+     ASSERT_NE(window, nullptr);
+-    
++
+     ASSERT_EQ(window->GetContentInfo(BackupAndRestoreType::CONTINUATION), "");
+     ASSERT_EQ(window->GetContentInfo(BackupAndRestoreType::APP_RECOVERY), "");
+     ASSERT_EQ(window->GetContentInfo(BackupAndRestoreType::NONE), "");
+@@ -1937,8 +1937,8 @@ HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0100, Function | SmallTe
+     ASSERT_NE(window, nullptr);
+     std::string routerStack = "stackInfo:{}";
+     EXPECT_EQ(window->SetRestoredRouterStack(routerStack), WMError::WM_OK);
+-    EXPECT_EQ(window->NapiSetUIContent("info", nullptr, nullptr, BackupAndRestoreType::NONE, nullptr, nullptr),
+-        WMError::WM_ERROR_INVALID_WINDOW);
++    EXPECT_EQ(window->NapiSetUIContent("info", (napi_env)nullptr, (napi_value)nullptr, BackupAndRestoreType::NONE,
++        nullptr, nullptr), WMError::WM_ERROR_INVALID_WINDOW);
+ }
+ }
+ } // namespace Rosen
+diff --git a/wm/test/unittest/window_session_impl_test4.cpp b/wm/test/unittest/window_session_impl_test4.cpp
+index e723bd85a76a23feba797d27fa7dce49251ba764..3dbc5f1c1909b68a4e0600c3609d9cfd31dbf1ab 100644
+--- a/wm/test/unittest/window_session_impl_test4.cpp
++++ b/wm/test/unittest/window_session_impl_test4.cpp
+@@ -932,8 +932,8 @@ HWTEST_F(WindowSessionImplTest4, NapiSetUIContent, Function | SmallTest | Level2
+ 
+     window->SetUIContentByName(url, nullptr, nullptr, nullptr);
+     window->SetUIContentByAbc(url, nullptr, nullptr, nullptr);
+-    WMError res1 = window->NapiSetUIContent(url, nullptr, nullptr, BackupAndRestoreType::CONTINUATION,
+-        nullptr, ability);
++    WMError res1 = window->NapiSetUIContent(url, (napi_env)nullptr, (napi_value)nullptr,
++        BackupAndRestoreType::CONTINUATION, nullptr, ability);
+     ASSERT_EQ(res1, WMError::WM_ERROR_INVALID_WINDOW);
+ }
+ 
