@@ -23,6 +23,8 @@
 #include <common_event_publish_info.h>
 
 #include "dm_common.h"
+#include "common_event_subscriber.h"
+#include "screen_session_manager.h"
 
 namespace OHOS::Rosen {
 class ScreenSessionPublish {
@@ -32,10 +34,21 @@ public:
     void PublishCastPlugInEvent();
     void PublishCastPlugOutEvent();
     void PublishDisplayRotationEvent(const ScreenId &screenId, const Rotation &displayRotation);
+    void PublishSmartNotificationEvent(const std::string &faultDesc, const std::string &faultSuggest);
+    bool RegisterLowTempSubscriber();
+    bool UnRegisterLowTempSubscriber();
 
 private:
     explicit ScreenSessionPublish() = default;
     ~ScreenSessionPublish() = default;
+
+    class EventSubscriber : public EventFwk::CommonEventSubscriber {
+    public:
+        EventSubscriber(const EventFwk::CommonEventSubscribeInfo& info)
+            : EventFwk::CommonEventSubscriber(info) {}
+        ~EventSubscriber() = default;
+        void OnReceiveEvent(const EventFwk::CommonEventData& data) override;
+    };
 
     int32_t PublishEvents(const EventFwk::CommonEventData &eventData, std::string bundleName = "");
     void PublishCastPluggedEvent(const bool &isEnable);

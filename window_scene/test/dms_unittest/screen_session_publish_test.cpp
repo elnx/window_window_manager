@@ -30,7 +30,11 @@ const std::string CAST_PLUG_IN_FLAG_DATA = "1";
 const std::string CAST_PLUG_OUT_FLAG_DATA = "0";
 const std::string COMMON_EVENT_DISPLAY_ROTATION_CHANGED = "custom.event.display_rotation_changed";
 const std::string COMMON_EVENT_CAST_PLUGGED_CHANGED = "custom.event.cast_plugged_changed";
+const std::string COMMON_EVENT_SMART_NOTIFICATION = "hicare.event.SMART_NOTIFICATION";
+const std::string COMMON_EVENT_LOW_TEMP_WARNING = "usual.event.thermal.LOW_TEMP_WARNING";
 constexpr int32_t PUBLISH_FAILURE = -1;
+const std::string fAULT_DESCRIPTION = "842003014";
+const std::string fAULT_SUGGESTION = "542003014";
 }
 
 class ScreenSessionPublishTest : public testing::Test {
@@ -141,6 +145,47 @@ HWTEST_F(ScreenSessionPublishTest, PublishDisplayRotationEvent, Function | Small
     screenSessionPublish.cesWantMap_.insert(std::make_pair(COMMON_EVENT_DISPLAY_ROTATION_CHANGED, want));
     screenSessionPublish.PublishDisplayRotationEvent(screenId, displayRotation);
     ASSERT_EQ(screenSessionPublish.cesWantMap_.size(), 2);
+}
+
+/**
+ * @tc.name: PublishSmartNotificationEvent
+ * @tc.desc: PublishSmartNotificationEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionPublishTest, PublishSmartNotificationEvent, Function | SmallTest | Level3)
+{
+    auto screenSessionPublish = ScreenSessionPublish::GetInstance();
+    screenSessionPublish.cesWantMap_.clear();
+    ScreenSessionPublish.PublishSmartNotificationEvent(fAULT_DESCRIPTION, fAULT_SUGGESTION);
+    ASSERT_EQ(screenSessionPublish.cesWantMap_.size(), 1);
+
+    screenSessionPublish.cesWantMap_.clear();
+    sptr<EventFwk::Want> want = new (std::nothrow) EventFwk::Want();
+    screenSessionPublish.cesWantMap_.insert(std::make_pair(COMMON_EVENT_SMART_NOTIFICATION, want));
+    ScreenSessionPublish.PublishSmartNotificationEvent(fAULT_DESCRIPTION, fAULT_SUGGESTION);
+    ASSERT_EQ(screenSessionPublish.cesWantMap_.size(), 1);
+}
+
+/**
+ * @tc.name: RegisterLowTempSubscriber
+ * @tc.desc: RegisterLowTempSubscriber
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionPublishTest, RegisterLowTempSubscriber, Function | SmallTest | Level3)
+{
+    auto screenSessionPublish = ScreenSessionPublish::GetInstance();
+    ASSERT_EQ(ScreenSessionPublish.RegisterLowTempSubscriber(), true);
+}
+
+/**
+ * @tc.name: UnRegisterLowTempSubscriber
+ * @tc.desc: UnRegisterLowTempSubscriber
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionPublishTest, UnRegisterLowTempSubscriber, Function | SmallTest | Level3)
+{
+    auto screenSessionPublish = ScreenSessionPublish::GetInstance();
+    ASSERT_EQ(ScreenSessionPublish.UnRegisterLowTempSubscriber(), true);
 }
 }
 } // namespace Rosen
