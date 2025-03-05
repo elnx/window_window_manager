@@ -448,13 +448,6 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             static_cast<void>(reply.WriteInt32(static_cast<int32_t>(ret)));
             break;
         }
-        case DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_PIXEL_RATIO_DEFAULT: {
-            ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
-            float virtualPixelRatio = data.ReadFloat();
-            DMError ret = SetVirtualPixelRatioDefault(screenId, virtualPixelRatio);
-            reply.WriteInt32(static_cast<int32_t>(ret));
-            break;
-        }
         case DisplayManagerMessage::TRANS_ID_SET_RESOLUTION: {
             ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
             uint32_t width = data.ReadUint32();
