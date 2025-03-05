@@ -26,6 +26,7 @@
 #include "mission_snapshot.h"
 #include "session_info.h"
 #include "zidl/window_manager_lite_interface.h"
+#include "session_lifecycle_listener_interface.h"
 namespace OHOS::Media {
 class PixelMap;
 } // namespace OHOS::Media
@@ -86,6 +87,9 @@ public:
         TRANS_ID_MINIMIZE_MAIN_SESSION,
         TRANS_ID_LOCK_SESSION_BY_ABILITY_INFO,
         TRANS_ID_HAS_FLOAT_FOREGROUND,
+        TRANS_ID_REGISTER_SESSION_LIFECYCLE_LISTENER_BY_ID,
+        TRANS_ID_REGISTER_SESSION_LIFECYCLE_LISTENER_BY_BUNDLE,
+        TRANS_ID_UNREGISTER_SESSION_LIFECYCLE_LISTENER,
     };
 
     /*
@@ -192,6 +196,14 @@ public:
      */
     virtual WMError HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
         bool& hasOrNot) = 0;
+
+    virtual WMError RegisterSessionLifecycleListenerById(
+        const sptr<ISessionLifecycleListener>& listener, const std::vector<int32_t>& persistentIdList) = 0;
+
+    virtual WMError RegisterSessionLifecycleListenerByBundle(
+        const sptr<ISessionLifecycleListener>& listener, const std::vector<std::string>& bundleNameList) = 0;
+
+    virtual WMError UnregisterSessionLifecycleListener(const sptr<ISessionLifecycleListener>& listener) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_LITE_INTERFACE_H

@@ -301,4 +301,21 @@ WMError SceneSessionManagerLite::HasFloatingWindowForeground(const sptr<IRemoteO
     return SceneSessionManager::GetInstance().HasFloatingWindowForeground(abilityToken,
         hasOrNot);
 }
+
+WMError RegisterSessionLifecycleListenerById(const sptr<ISessionLifecycleListener>& listener,
+    const std::vector<int32_t>& persistentIdList)
+{
+    return SceneSessionManager::GetInstance().RegisterSessionLifecycleListener(listener, persistentIdList);
+}
+
+WMError RegisterSessionLifecycleListenerByBundle(const sptr<ISessionLifecycleListener>& listener,
+    const std::vector<std::string>& bundleNameList)
+{
+    return SceneSessionManager::GetInstance().RegisterSessionLifecycleListener(listener, bundleNameList);
+}
+
+WMError UnregisterSessionLifecycleListener(const sptr<ISessionLifecycleListener>& listener)
+{
+    return SceneSessionManager::GetInstance().UnregisterSessionLifecycleListener(listener);
+}
 } // namespace OHOS::Rosen
