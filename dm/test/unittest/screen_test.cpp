@@ -28,6 +28,9 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+    constexpr uint32_t SLEEP_TIME_US = 100000;
+}
 using Mocker = SingletonMocker<ScreenManagerAdapter, MockScreenManagerAdapter>;
 class ScreenTest : public testing::Test {
 public:
@@ -64,6 +67,7 @@ void ScreenTest::SetUp()
 
 void ScreenTest::TearDown()
 {
+    usleep(SLEEP_TIME_US);
 }
 
 namespace {
