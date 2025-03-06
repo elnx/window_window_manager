@@ -1543,5 +1543,14 @@ WMError WindowManager::RequestFocus(int32_t persistentId, bool isFocused,
     }
     return ret;
 }
+
+WMError WindowManager::MiniMizeByWindowId(const std::vector<int32_t>& windowId)
+{
+    WMError ret = SingletonContainer::Get<WindowAdapter>().MiniMizeByWindowId(windowId);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_PC, "failed");
+    }
+    return ret;
+}
 } // namespace Rosen
 } // namespace OHOS
