@@ -1963,8 +1963,7 @@ enum class WindowFocusChangeReason : int32_t {
 
 enum class WindowInfoKey: uint32_t {
     START = 0,
-    INVALID = START,
-    WINDOW_ID,
+    WINDOW_ID = START,
     BUNDLE_NAME,
     ABILITY_NAME,
     APP_INDEX,

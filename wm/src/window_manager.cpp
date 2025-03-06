@@ -1548,18 +1548,28 @@ WMError RegisterWindowInfoChangeCallback(std::unordered_set<WindowInfoKey> obser
                                          std::unordered_set<WindowInfoKey> interestInfo,
                                          std::function<void(std::unordered_map<WindowInfoKey,sptr<void>>)> callback)
 {
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowInfoOption: %{public}u %{public}u %{public}" PRIu64" %{public}d",)
-    int32_t curReason = static_cast<int32_t>(reason);
-    int32_t reasonStart = static_cast<int32_t>(FocusChangeReason::DEFAULT);
-    int32_t reasonEnd = static_cast<int32_t>(FocusChangeReason::MAX);
-    if (curReason < reasonStart || curReason > reasonEnd) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "could not find focus reason");
-        return WMError::WM_ERROR_INVALID_PARAM;
+    std::string observedInfoForLog = "observedInfo: ";
+    for (const auto& info : observedInfo) {
+        if (info < WindowInfoKey::START || info > WindowInfoKey::END) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid observedInfo: %{public}d", info);
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+        observedInfoForLog += std::to_string(item) + ", ";
     }
-    WMError ret = SingletonContainer::Get<WindowAdapter>().RequestFocusStatusBySA(persistentId,
-        isFocused, byForeground, static_cast<FocusChangeReason>(curReason));
+    std::string interestInfoForLog = "interestInfo: ";
+    for (const auto& info : interestInfo) {
+        if (info < WindowInfoKey::START || info > WindowInfoKey::END) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid interestInfo: %{public}d", info);
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+        observedInfoForLog += std::to_string(item) + ", ";
+        interestInfoForLog += std::to_string(item) + ", ";
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s%{public}s", observedInfoForLog, interestInfoForLog);
+    WMError ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowInfoChangeCallback(observedInfo,
+        interestInfo, callback);
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_FOCUS, "failed");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
     }
     return ret;
 }

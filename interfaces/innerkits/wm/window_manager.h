@@ -510,6 +510,21 @@ public:
 };
 
 /**
+ * @class IWindowInfoChangedListener
+ *
+ * @brief Listener to observe observed variable changed.
+ */
+class IWindowInfoChangedListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window variable changed.
+     *
+     * @param WindowInfoMap Window variable info.
+     */
+    virtual void OnWindowInfoChanged(std::unordered_map<WindowInfoKey,sptr<void>> WindowInfoMap) = 0;
+};
+
+/**
  * @class WindowManager
  *
  * @brief WindowManager used to manage window.
