@@ -1807,6 +1807,21 @@ HWTEST_F(ScreenSessionManagerProxyTest, GetSuperFoldStatus, Function | SmallTest
 }
 
 /**
+ * @tc.name: LockSuperFoldStateMachine
+ * @tc.desc: LockSuperFoldStateMachine
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerProxyTest, LockSuperFoldStateMachine, Function | SmallTest | Level1)
+{
+    bool isLocked = false;
+    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
+    sptr<IRemoteObject> impl = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
+    sptr<ScreenSessionManagerProxy> screenSessionManagerProxy = new ScreenSessionManagerProxy(impl);
+    ASSERT_NE(screenSessionManagerProxy, nullptr);
+    screenSessionManagerProxy->LockSuperFoldStateMachine(isLocked);
+}
+
+/**
  * @tc.name: GetCurrentFoldCreaseRegion
  * @tc.desc: GetCurrentFoldCreaseRegion
  * @tc.type: FUNC
