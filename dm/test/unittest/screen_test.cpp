@@ -449,6 +449,17 @@ HWTEST_F(ScreenTest, GetDensityInCurResolution, Function | SmallTest | Level2)
     auto res = screen_->GetDensityInCurResolution(virtualPixelRatio);
     ASSERT_EQ(DMError::DM_OK, res);
 }
+
+/**
+ * @tc.name: GetSerialNumber
+ * @tc.desc: GetSerialNumber
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenTest, GetSerialNumber, Function | SmallTest | Level2)
+{
+    auto res = screen_->GetSerialNumber();
+    ASSERT_EQ(res, "");
+}
 }
 } // namespace Rosen
 } // namespace OHOS
