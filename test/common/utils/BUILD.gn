@@ -38,6 +38,7 @@ ohos_static_library("libtestutil") {
     "graphic_surface:surface",
     "hilog:libhilog",
     "image_framework:image_native",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"

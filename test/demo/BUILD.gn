@@ -39,6 +39,7 @@ ohos_executable("demo_mirror_screen_listener") {
     "c_utils:utils",
     "graphic_2d:librender_service_base",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"
@@ -60,6 +61,7 @@ ohos_executable("demo_screenshot_listener") {
     "c_utils:utils",
     "hilog:libhilog",
     "image_framework:image_native",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"
@@ -87,6 +89,7 @@ ohos_executable("demo_snapshot_virtual_screen") {
     "c_utils:utils",
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"
@@ -110,6 +113,7 @@ ohos_executable("demo_system_sub_window") {
     "c_utils:utils",
     "graphic_2d:librender_service_base",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"
@@ -125,6 +129,7 @@ ohos_executable("demo_freeze_display") {
     "c_utils:utils",
     "hilog:libhilog",
     "image_framework:image_native",
+    "ipc:ipc_core",
   ]
   part_name = "window_manager"
   subsystem_name = "window"
@@ -164,6 +169,7 @@ ohos_executable("demo_visible_window_num_listener") {
     "c_utils:utils",
     "graphic_2d:librender_service_base",
     "hilog:libhilog",
+    "ipc:ipc_core",
   ]
 
   part_name = "window_manager"

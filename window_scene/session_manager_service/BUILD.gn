@@ -50,6 +50,7 @@ ohos_shared_library("session_manager_service") {
     "graphic_2d:librender_service_client",
     "hilog:libhilog",
     "ipc:ipc_single",
+    "libxml2:libxml2",
     "samgr:samgr_proxy",
   ]
 
