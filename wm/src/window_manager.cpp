@@ -1543,5 +1543,25 @@ WMError WindowManager::RequestFocus(int32_t persistentId, bool isFocused,
     }
     return ret;
 }
+
+WMError RegisterWindowInfoChangeCallback(std::unordered_set<WindowInfoKey> observedInfo,
+                                         std::unordered_set<WindowInfoKey> interestInfo,
+                                         std::function<void(std::unordered_map<WindowInfoKey,sptr<void>>)> callback)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "windowInfoOption: %{public}u %{public}u %{public}" PRIu64" %{public}d",)
+    int32_t curReason = static_cast<int32_t>(reason);
+    int32_t reasonStart = static_cast<int32_t>(FocusChangeReason::DEFAULT);
+    int32_t reasonEnd = static_cast<int32_t>(FocusChangeReason::MAX);
+    if (curReason < reasonStart || curReason > reasonEnd) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "could not find focus reason");
+        return WMError::WM_ERROR_INVALID_PARAM;
+    }
+    WMError ret = SingletonContainer::Get<WindowAdapter>().RequestFocusStatusBySA(persistentId,
+        isFocused, byForeground, static_cast<FocusChangeReason>(curReason));
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "failed");
+    }
+    return ret;
+}
 } // namespace Rosen
 } // namespace OHOS

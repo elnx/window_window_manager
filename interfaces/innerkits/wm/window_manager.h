@@ -733,6 +733,9 @@ public:
      */
     WMError UnregisterWindowPidVisibilityChangedListener(const sptr<IWindowPidVisibilityChangedListener>& listener);
 
+    
+
+
     /**
      * @brief notify display information change.
      *
@@ -1040,6 +1043,18 @@ public:
      */
     WMError RequestFocus(int32_t persistentId, bool isFocused = true,
         bool byForeground = true, WindowFocusChangeReason reason = WindowFocusChangeReason::SA_REQUEST);
+
+    /**
+     * @brief Register window info change Callback
+     *
+     * @param observedInfo Which variables are be observed, trigger the callback when the variables change.
+     * @param interestInfo Which variables are be interested, when observedInfo changed
+     * @param callback true if by foreground, otherwise false, default is true
+     * @return WM_OK means request focus success, others means failed.
+     */
+    WMError RegisterWindowInfoChangeCallback(
+        std::unordered_set<WindowInfoKey> observedInfo, std::unordered_set<WindowInfoKey> interestInfo,
+        std::function<void(std::unordered_map<WindowInfoKey,sptr<void>>)> callback);
 
 private:
     WindowManager();

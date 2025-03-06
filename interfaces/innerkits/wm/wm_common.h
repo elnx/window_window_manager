@@ -1960,6 +1960,17 @@ enum class WindowFocusChangeReason : int32_t {
      */
     MAX,
 };
+
+enum class WindowInfoKey: uint32_t {
+    START = 0,
+    INVALID = START,
+    WINDOW_ID,
+    BUNDLE_NAME,
+    ABILITY_NAME,
+    APP_INDEX,
+    VISIBILITY_STATE,
+    END = VISIBILITY_STATE,
+};
 }
 }
 #endif // OHOS_ROSEN_WM_COMMON_H
