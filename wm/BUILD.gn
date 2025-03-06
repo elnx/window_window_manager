@@ -90,6 +90,8 @@ ohos_static_library("libwm_static") {
     "src/zidl/pattern_detach_callback_stub.cpp",
     "src/zidl/window_manager_agent_stub.cpp",
     "src/zidl/window_stub.cpp",
+    "src/window_input_intercept.cpp",
+    "src/window_input_intercept_client.cpp"
   ]
 
   configs = [
@@ -228,6 +230,8 @@ ohos_shared_library("libwm") {
     "src/zidl/pattern_detach_callback_stub.cpp",
     "src/zidl/window_manager_agent_stub.cpp",
     "src/zidl/window_stub.cpp",
+    "src/window_input_intercept.cpp",
+    "src/window_input_intercept_client.cpp"
   ]
 
   configs = [
