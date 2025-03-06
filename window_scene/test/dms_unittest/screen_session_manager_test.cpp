@@ -1157,6 +1157,19 @@ HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: GetVisibleAreaDisplayInfoById
+ * @tc.desc: GetVisibleAreaDisplayInfoById virtual screen
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetDisplayInfoById, Function | SmallTest | Level3)
+{
+    sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "GetVisibleAreaDisplayInfoById";
+    ASSERT_EQ(ssm_->GetVisibleAreaDisplayInfoById(1), nullptr);
+}
+
+/**
  * @tc.name: GetDisplayInfoByScreen
  * @tc.desc: GetDisplayInfoByScreen virtual screen
  * @tc.type: FUNC
