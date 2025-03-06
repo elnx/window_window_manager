@@ -108,6 +108,7 @@ public:
     virtual std::shared_ptr<Media::PixelMap> GetDisplaySnapshotWithOption(const CaptureOption& captureOption,
         DmErrorCode* errorCode = nullptr);
     virtual sptr<DisplayInfo> GetPrimaryDisplayInfo();
+    virtual DMError SetSystemKeyboardOn(bool isOn = false);
 
 private:
     static inline SingletonDelegator<DisplayManagerAdapter> delegator;

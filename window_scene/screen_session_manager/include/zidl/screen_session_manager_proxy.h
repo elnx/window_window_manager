@@ -213,6 +213,7 @@ public:
     ScreenCombination GetScreenCombination(ScreenId screenId) override;
     DMError SetScreenSkipProtectedWindow(const std::vector<ScreenId>& screenIds, bool isEnable) override;
     bool GetIsRealScreen(ScreenId screenId) override;
+    virtual DMError SetSystemKeyboardOn(bool isOn = false) override;
 
 private:
     static inline BrokerDelegator<ScreenSessionManagerProxy> delegator_;

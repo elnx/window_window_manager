@@ -835,6 +835,15 @@ public:
      */
     std::shared_ptr<Media::PixelMap> GetScreenshotWithOption(const CaptureOption& captureOption,
         const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
+    
+    /**
+     * @brief Set System Keyboard is on or off.
+     *
+     * @param isOn system keyboard is on, default is false.
+     * @return DM_OK means set system keyboard on is success.
+     */
+    DMError SetSystemKeyboardOn(bool isOn = false);
+
 private:
     DisplayManager();
     ~DisplayManager();
