@@ -9699,7 +9699,7 @@ WSError SceneSessionManager::UpdateSessionWindowVisibilityListener(int32_t persi
             windowVisibilityListenerSessionSet_.insert(persistentId);
             sceneSession->NotifyWindowVisibility();
         } else {
-            windowVisibilityListenerSessionSet_.erase(persistentId);
+            windowVisibilityListenerSessionSet_.erase(persistentI d);
         }
         return WSError::WS_OK;
     }, __func__);
