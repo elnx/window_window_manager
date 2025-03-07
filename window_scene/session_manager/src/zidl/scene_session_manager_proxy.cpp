@@ -2974,7 +2974,7 @@ WMError SceneSessionManagerProxy::MiniMizeByWindowId(const std::vector<int32_t>&
 {
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option; 
+    MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::WMS_PC, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;

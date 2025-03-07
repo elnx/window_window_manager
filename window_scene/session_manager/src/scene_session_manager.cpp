@@ -13289,26 +13289,26 @@ void SceneSessionManager::RemoveLifeCycleTaskByPersistentId(int32_t persistentId
     sceneSession->RemoveLifeCycleTask(taskType);
 }
 
-WSError SceneSessionManager::MiniMizeByWindowId(const std::vector<int32_t>& windowId)
+WMError SceneSessionManager::MiniMizeByWindowId(const std::vector<int32_t>& windowId)
 {
-    WLOGFI("MinimizeByWindowId");
     if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
-        TLOGE(WmsLogTag::WMS_LIFE, "The caller is neither a system app nor an SA.");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "The caller is neither a system app nor an SA.");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
     if (windowId.empty()) {
-        TLOGE(WmsLogTag::WMS_LIFE, "The vector of windowid is empty.");
+        TLOGE(WmsLogTag::WMS_SYSTEM, "The vector of windowid is empty.");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     taskScheduler_->PostSyncTask([this, windowId, where = __func__]() {
         for (const auto& persistentId : windowId) {
             auto sceneSession = GetSceneSession(persistentId);
             if (sceneSession == nullptr) {
-                WLOGFE("could not find the window, persistentId:%{public}d", persistentId);
+                TLOGE(WmsLogTag::WMS_SYSTEM, "could not find the window, persistentId:%{public}d",persistentId);
                 continue;
+            } else {
+                sceneSession->OnSessionEvent(SessionEvent::EVENT_MINIMIZE);
+                TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s, id:%{public}d", where, persistentId);
             }
-            sceneSession->OnSessionEvent(SessionEvent::EVENT_MINIMIZE);
-            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s, id:%{public}d", where, persistentId)
         }
     }, __func__);
     return WMError::WM_OK;

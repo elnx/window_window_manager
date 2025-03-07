@@ -2442,8 +2442,6 @@ HWTEST_F(SceneSessionManagerStubTest, HandleMiniMizeByWindowId, Function | Small
     int res = stub_->HandleMiniMizeByWindowId(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
-
-
 }
 }
 }

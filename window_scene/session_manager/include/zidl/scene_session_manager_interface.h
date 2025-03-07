@@ -373,7 +373,6 @@ public:
     WMError HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
         bool& hasOrNot) override { return WMError::WM_OK; }
     WMError MiniMizeByWindowId(const std::vector<int32_t>& windowId) override { return WMError::WM_OK; }
-    
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_INTERFACE_H

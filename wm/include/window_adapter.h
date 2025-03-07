@@ -140,7 +140,6 @@ public:
     virtual WMError NotifyWatchFocusActiveChange(bool isActive);
     virtual WMError MiniMizeByWindowId(const std::vector<int32_t>& windowId);
 
-
     /*
      * Window Recover
      */

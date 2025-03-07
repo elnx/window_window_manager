@@ -1795,7 +1795,7 @@ int SceneSessionManagerStub::HandleShiftAppWindowPointerEvent(MessageParcel& dat
 int SceneSessionManagerStub::HandleMiniMizeByWindowId(MessageParcel& data, MessageParcel& reply)
 {
     std::vector<int32_t> windowId;
-    if (!data.ReadInt32Vector(&winddowId)) {
+    if (!data.ReadInt32Vector(&windowId)) {
         TLOGE(WmsLogTag::WMS_PC, "read winddowId failed");
         return ERR_INVALID_DATA;
     }
@@ -1803,6 +1803,4 @@ int SceneSessionManagerStub::HandleMiniMizeByWindowId(MessageParcel& data, Messa
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
-
-
 } // namespace OHOS::Rosen
