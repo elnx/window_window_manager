@@ -570,6 +570,10 @@ void DisplayManagerLite::Impl::OnRemoteDied()
     WLOGFI("dms is died");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     displayManagerListener_ = nullptr;
+    screenMagneticStateListenerAgent_ = nullptr;
+    displayStateAgent_ = nullptr;
+    displayModeListenerAgent_ = nullptr;
+    foldStatusListenerAgent_ = nullptr;
 }
 
 void DisplayManagerLite::OnRemoteDied()
