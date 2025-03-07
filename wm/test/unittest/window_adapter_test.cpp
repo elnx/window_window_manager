@@ -881,7 +881,7 @@ HWTEST_F(WindowAdapterTest, MiniMizeByWindowId, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
     std::vector<int32_t> windowId;
-    auto err = windowAdapter.MiniMizeByWindowId(&windowId);
+    auto err = windowAdapter.MiniMizeByWindowId(windowId);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, err);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
