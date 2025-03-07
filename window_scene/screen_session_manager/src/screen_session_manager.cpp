@@ -236,6 +236,11 @@ void ScreenSessionManager::HandleFoldScreenPowerInit()
 #endif
 }
 
+bool ScreenSessionManager::IsSupportCoordination()
+{
+    return !FoldScreenStateInternel::IsDualDisplayFoldDevce() || IS_COORDINATION_SUPPORT;
+}
+
 void ScreenSessionManager::FoldScreenPowerInit()
 {
 #ifdef FOLD_ABILITY_ENABLE
@@ -254,7 +259,7 @@ void ScreenSessionManager::FoldScreenPowerInit()
         if (currentScreenId == SCREEN_ID_FULL) {
             TLOGI(WmsLogTag::DMS, "ScreenSessionManager Fold Screen Power Full animation Init 1.");
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF_FAKE);
-            if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() || IS_COORDINATION_SUPPORT) {
+            if (IsSupportCoordination()) {
                 rsInterface_.SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(timeStamp));
@@ -262,7 +267,7 @@ void ScreenSessionManager::FoldScreenPowerInit()
 #ifdef TP_FEATURE_ENABLE
             rsInterface_.SetTpFeatureConfig(tpType, fullTpChange.c_str());
 #endif
-            if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() || IS_COORDINATION_SUPPORT) {
+            if (IsSupportCoordination()) {
                 rsInterface_.SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
             }
             foldScreenController_->AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, REMOVE_DISPLAY_MODE);
@@ -270,7 +275,7 @@ void ScreenSessionManager::FoldScreenPowerInit()
         } else if (currentScreenId == SCREEN_ID_MAIN) {
             TLOGI(WmsLogTag::DMS, "ScreenSessionManager Fold Screen Power Main animation Init 3.");
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF_FAKE);
-            if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() || IS_COORDINATION_SUPPORT) {
+            if (IsSupportCoordination()) {
                 rsInterface_.SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_ON);
             }
             std::this_thread::sleep_for(std::chrono::milliseconds(timeStamp));
@@ -278,7 +283,7 @@ void ScreenSessionManager::FoldScreenPowerInit()
 #ifdef TP_FEATURE_ENABLE
             rsInterface_.SetTpFeatureConfig(tpType, mainTpChange.c_str());
 #endif
-            if (!FoldScreenStateInternel::IsDualDisplayFoldDevice() || IS_COORDINATION_SUPPORT) {
+            if (IsSupportCoordination()) {
                 rsInterface_.SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF);
             }
             foldScreenController_->AddOrRemoveDisplayNodeToTree(SCREEN_ID_FULL, REMOVE_DISPLAY_MODE);
@@ -3088,6 +3093,21 @@ void ScreenSessionManager::SetScreenPowerForFold(ScreenPowerStatus status)
 
 void ScreenSessionManager::SetScreenPowerForFold(ScreenId screenId, ScreenPowerStatus status)
 {
+    if (status == ScreenPowerStatus::POWER_STATUS_OFF) {
+        TLOGI(WmsLogTag::DMS, "before get.");
+        ScreenPowerStatus preStatus = rsInterface_.GetScreenPowerStatus(screenId);
+        TLOGI(WmsLogTag::DMS, "after get.");
+        if (preStatus == ScreenPowerStatus::POWER_STATUS_ON_ADVANCED) {
+            TLOGW(WmsLogTag::DMS, "prepare set power status %{public}u, \
+                curStatus is %{public}u, set power status %{public}u first",
+                ScreenPowerStatus::POWER_STATUS_OFF,
+                ScreenPowerStatus::POWER_STATUS_ON_ADVANCED,
+                ScreenPowerStatus::POWER_STATUS_ON
+            );
+            rsInterface_.SetScreenPowerStatus(screenId, ScreenPowerStatus::POWER_STATUS_ON);
+            TLOGI(WmsLogTag::DMS, "after set.");
+        }
+    }
     rsInterface_.SetScreenPowerStatus(screenId, status);
 }
 
