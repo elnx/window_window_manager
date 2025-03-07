@@ -1435,6 +1435,13 @@ void SceneSession::SetSessionRectChangeCallback(const NotifySessionRectChangeFun
             if (rect.width_ == 0 && rect.height_ == 0) {
                 reason = SizeChangeReason::MOVE;
             }
+            if (session->GetClientDisplayId() == VIRTUAL_DISPLAY_ID){
+                const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+                    PcFoldScreenManager::GetInstance().GetDisplayRects();
+                rect.posY_ += defaultDisplayRect.height_ + foldCreaseRect.height_;
+            }
+            TLOGND(WmsLogTag::WMS_LAYOUT, "%{public}s, winName:%{public}s, reason:%{public}d, rect:%{public}s",
+                where, session->GetWindowName(), reason, rect.ToString().c_str());
             auto rectAnimationConfig = session->GetRequestRectAnimationConfig();
             session->sessionRectChangeFunc_(rect, reason, DISPLAY_ID_INVALID, rectAnimationConfig);
         }
