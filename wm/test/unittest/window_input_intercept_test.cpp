@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Copyright (c) 2021 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,11 +15,8 @@
 
 #include <gtest/gtest.h>
 #include <cstdint>
-#define private public
 #include "window_input_intercept.h"
-#undef private
 #include "window_input_intercept_consumer.h"
-
 
 using namespace testing;
 using namespace testing::ext;
@@ -39,13 +36,11 @@ public:
     std::shared_ptr<MMI::PointerEvent> pointerEvent_ = nullptr;
 };
 
-void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::KeyEvent> &keyEvent)
-{
+void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::KeyEvent> &keyEvent){
     keyEventResult_ = keyEvent;
 }
 
-void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::PointerEvent> &pointerEvent)
-{
+void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::PointerEvent> &pointerEvent){
     pointerEvent_ = pointerEvent;
 }
 
@@ -55,38 +50,11 @@ public:
     void TearDown() override;
 };
 
-
-void WindowInputInterceptTest::SetUp()
-{
-    WindowInputIntercept::GetInstance().inputIntercept_.clear();
+void WindowInputInterceptTest::SetUp() {
+    WindowInputIntercept::GetInstance().UnRegisterInputEventIntercept(DEVICE_ID);
 }
 
 void WindowInputInterceptTest::TearDown() {}
-
-/**
- * @tc.name: RegisterInputEventIntercept
- * @tc.desc: RegisterInputEventIntercept
- * @tc.type: FUNC
- */
-HWTEST_F(WindowInputInterceptTest, RegisterInputEventIntercept, Function | SmallTest | Level2)
-{
-    std::shared_ptr<WindowInputInterceptConsumer> consumer = std::make_shared<WindowInputInterceptConsumer>();
-    WindowInputIntercept::GetInstance().RegisterInputEventIntercept(DEVICE_ID, consumer);
-    EXPECT_EQ(1,  WindowInputIntercept::GetInstance().inputIntercept_.size());
-}
-
-/**
- * @tc.name: RegisterInputEventIntercept
- * @tc.desc: RegisterInputEventIntercept
- * @tc.type: FUNC
- */
-HWTEST_F(WindowInputInterceptTest, UnRegisterInputEventIntercept, Function | SmallTest | Level2)
-{
-    std::shared_ptr<WindowInputInterceptConsumer> consumer = std::make_shared<WindowInputInterceptConsumer>();
-    WindowInputIntercept::GetInstance().RegisterInputEventIntercept(DEVICE_ID, consumer);
-    WindowInputIntercept::GetInstance().UnRegisterInputEventIntercept(DEVICE_ID);
-    EXPECT_EQ(0,  WindowInputIntercept::GetInstance().inputIntercept_.size());
-}
 
 /**
  * @tc.name: IsInputIntercept01
@@ -101,6 +69,9 @@ HWTEST_F(WindowInputInterceptTest, IsInputIntercept01, Function | SmallTest | Le
     keyEvent->SetDeviceId(DEVICE_ID);
     EXPECT_TRUE(WindowInputIntercept::GetInstance().IsInputIntercept(keyEvent));
     EXPECT_EQ(DEVICE_ID, consumer->keyEventResult_->GetDeviceId());
+
+    WindowInputIntercept::GetInstance().UnRegisterInputEventIntercept(DEVICE_ID);
+    EXPECT_FALSE(WindowInputIntercept::GetInstance().IsInputIntercept(keyEvent));
 }
 
 /**
