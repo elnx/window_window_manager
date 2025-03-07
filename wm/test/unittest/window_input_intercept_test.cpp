@@ -39,11 +39,13 @@ public:
     std::shared_ptr<MMI::PointerEvent> pointerEvent_ = nullptr;
 };
 
-void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::KeyEvent> &keyEvent){
+void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::KeyEvent> &keyEvent)
+{
     keyEventResult_ = keyEvent;
 }
 
-void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::PointerEvent> &pointerEvent){
+void WindowInputInterceptConsumer::OnInputEvent(const std::shared_ptr<MMI::PointerEvent> &pointerEvent)
+{
     pointerEvent_ = pointerEvent;
 }
 
@@ -54,7 +56,8 @@ public:
 };
 
 
-void WindowInputInterceptTest::SetUp() {
+void WindowInputInterceptTest::SetUp()
+{
     WindowInputIntercept::GetInstance().inputIntercept_.clear();
 }
 

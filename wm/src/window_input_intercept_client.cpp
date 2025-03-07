@@ -21,7 +21,7 @@ namespace OHOS {
 namespace Rosen {
 
 void WindowInputInterceptClient::RegisterInputEventIntercept(const int32_t deviceId,
-     const std::shared_ptr<IInputEventInterceptConsumer> &consumer)
+    const std::shared_ptr<IInputEventInterceptConsumer> &consumer)
 {
     WindowInputIntercept::GetInstance().RegisterInputEventIntercept(deviceId, consumer);
 }
