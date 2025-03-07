@@ -483,6 +483,11 @@ bool SceneSessionDirtyManager::GetLastConstrainedModalUIExtInfo(const sptr<Scene
         return false;
     }
     auto surfaceNodeId = surfaceNode->GetId();
+    if (auto mainHandler = Session::GetMainHandler()) {
+        mainHandler->PostTask([surfaceNode = std::move(surfaceNode)]() mutable {
+            surfaceNode.reset();
+        });
+    }
     {
         std::shared_lock<std::shared_mutex> lock(constrainedModalUIExtInfoMutex_);
         auto iter = constrainedModalUIExtInfoMap_.find(surfaceNodeId);
