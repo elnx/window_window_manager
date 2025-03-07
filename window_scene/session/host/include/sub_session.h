@@ -53,6 +53,8 @@ protected:
     bool IsTopmost() const override;
     bool IsModal() const override;
     bool IsApplicationModal() const override;
+    WSError SetSubWindowZLevel(int32_t zLevel) override;
+    int32_t GetSubWindowZLevel() const override;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SUB_SESSION_H

@@ -92,6 +92,7 @@ enum class ListenerFuncType : uint32_t {
     SET_WINDOW_CORNER_RADIUS_CB,
     HIGHLIGHT_CHANGE_CB,
     FOLLOW_PARENT_RECT_CB,
+    Z_LEVEL_CHANGE_CB,
 };
 
 class SceneSession;
@@ -311,6 +312,7 @@ private:
     void ProcessSessionTouchableChangeRegister();
     void ProcessSessionTopmostChangeRegister();
     void ProcessMainWindowTopmostChangeRegister();
+    void ProcessSubWindowZLevelChangeRegister();
     void ProcessSubModalTypeChangeRegister();
     void ProcessMainModalTypeChangeRegister();
     void RegisterThrowSlipAnimationStateChangeCallback();
@@ -378,6 +380,7 @@ private:
     void OnSessionTouchableChange(bool touchable);
     void OnSessionTopmostChange(bool topmost);
     void OnMainWindowTopmostChange(bool isTopmost);
+    void OnSubSessionZLevelChange(int32_t zLevel);
     void OnSubModalTypeChange(SubWindowModalType subWindowModalType);
     void OnMainModalTypeChange(bool isModal);
     void OnThrowSlipAnimationStateChange(bool isAnimating);
