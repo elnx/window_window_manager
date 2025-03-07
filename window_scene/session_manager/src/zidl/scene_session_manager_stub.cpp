@@ -1792,14 +1792,14 @@ int SceneSessionManagerStub::HandleShiftAppWindowPointerEvent(MessageParcel& dat
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleMinimizeByWindowId(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleMiniMizeByWindowId(MessageParcel& data, MessageParcel& reply)
 {
-    std::vector<int32_t> winddowId;
+    std::vector<int32_t> windowId;
     if (!data.ReadInt32Vector(&winddowId)) {
         TLOGE(WmsLogTag::WMS_PC, "read winddowId failed");
         return ERR_INVALID_DATA;
     }
-    WMError errCode = MinimizeByWindowId(winddowId);
+    WMError errCode = MiniMizeByWindowId(windowId);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }

@@ -1045,7 +1045,6 @@ public:
      * @brief Minimize window within the vector of windowid, Only main window and subwindow.
      *
      * @param WindowId window id which to minimize
-     * @param isRelease True means screen lock, false means reLock screen lock
      * @return WM_OK means window minimize event success, others means failed.
      */
     WMError MiniMizeByWindowId(const std::vector<int32_t>& windowId);

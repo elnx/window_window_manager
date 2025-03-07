@@ -2979,7 +2979,7 @@ WMError SceneSessionManagerProxy::MiniMizeByWindowId(const std::vector<int32_t>&
         TLOGE(WmsLogTag::WMS_PC, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32Vector(sourcePersistentId)) {
+    if (!data.WriteInt32Vector(windowId)) {
         TLOGE(WmsLogTag::WMS_PC, "Write int32Vector failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }

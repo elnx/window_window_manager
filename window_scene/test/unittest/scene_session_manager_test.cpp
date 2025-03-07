@@ -2499,6 +2499,18 @@ HWTEST_F(SceneSessionManagerTest, BuildCancelPointerEvent, Function | SmallTest 
     ASSERT_EQ(pointerEvent->GetPointerAction(), MMI::PointerEvent::POINTER_ACTION_CANCEL);
     ASSERT_EQ(pointerEvent->GetSourceType(), MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
 }
+
+/**
+ * @tc.name: MiniMizeByWindowId
+ * @tc.desc: test function : MiniMizeByWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, MiniMizeByWindowId, Function | SmallTest | Level3)
+{
+    std::vector<int32_t> windowId;
+    WMError res = ssm_->MiniMizeByWindowId(&windowId);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

@@ -2427,6 +2427,23 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetAppDragResizeType, Function | Sma
     int res = stub_->HandleGetAppDragResizeType(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
+
+/**
+ * @tc.name: HandleMiniMizeByWindowId
+ * @tc.desc: test HandleMiniMizeByWindowId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleMiniMizeByWindowId, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    std::vector<int32_t> windowId;
+    data.WriteInt32Vector(&windowId);
+    int res = stub_->HandleMiniMizeByWindowId(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
+
+
 }
 }
 }

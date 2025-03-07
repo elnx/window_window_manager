@@ -1108,7 +1108,7 @@ WMError WindowAdapter::MiniMizeByWindowId(const std::vector<int32_t>& windowId)
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->MinimizeByWindowId(windowId);
+    return wmsProxy->MiniMizeByWindowId(windowId);
 }
 } // namespace Rosen
 } // namespace OHOS
