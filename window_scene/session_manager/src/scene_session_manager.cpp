@@ -13299,7 +13299,7 @@ WMError SceneSessionManager::MiniMizeByWindowId(const std::vector<int32_t>& wind
         TLOGE(WmsLogTag::WMS_SYSTEM, "The vector of windowid is empty.");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-    taskScheduler_->PostSyncTask([this, windowId, where = __func__]() {
+    taskScheduler_->PostAsyncTask([this, windowId, where = __func__]() {
         for (const auto& persistentId : windowId) {
             auto sceneSession = GetSceneSession(persistentId);
             if (sceneSession == nullptr) {
