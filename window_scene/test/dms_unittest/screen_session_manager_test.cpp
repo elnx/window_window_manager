@@ -3876,6 +3876,30 @@ HWTEST_F(ScreenSessionManagerTest, UnregisterSettingWireCastObserver, Function |
     ssm_->screenSessionMap_[id] = newSession;
     ssm_->UnregisterSettingWireCastObserver(id);
 }
+
+/**
+ * @tc.name: SetSystemKeyboardOn
+ * @tc.desc: SetSystemKeyboardOn with true as parameter
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetSystemKeyboardOn01, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto ret = ssm_->SetSystemKeyboardOn(true);
+    ASSERT_EQ(ret, DMError::DM_OK);
+}
+ 
+/**
+ * @tc.name: SetSystemKeyboardOn
+ * @tc.desc: SetSystemKeyboardOn with false as parameter
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetSystemKeyboardOn02, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    auto ret = ssm_->SetSystemKeyboardOn(false);
+    ASSERT_EQ(ret, DMError::DM_OK);
+}
 }
 } // namespace Rosen
 } // namespace OHOS
