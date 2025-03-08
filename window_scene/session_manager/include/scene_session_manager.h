@@ -623,6 +623,7 @@ public:
     void GetMainSessionByAbilityInfo(const AbilityInfoBase& abilityInfo,
         std::vector<sptr<SceneSession>>& mainSessions) const;
     WMError LockSessionByAbilityInfo(const AbilityInfoBase& abilityInfo, bool isLock);
+    WMError MinimizeByWindowId(const std::vector<int32_t>& windowIds) override;
 
     /*
      * Window Pattern
