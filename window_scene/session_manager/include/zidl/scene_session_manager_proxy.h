@@ -144,6 +144,7 @@ public:
     WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType) override;
     WMError ShiftAppWindowPointerEvent(int32_t sourcePersistentId, int32_t targetPersistentId) override;
     WMError MiniMizeByWindowId(const std::vector<int32_t>& windowId) override;
+    WMError GetWindowUIType(WindowUIType& windowUIType) override;
 
 private:
     template<typename T>
