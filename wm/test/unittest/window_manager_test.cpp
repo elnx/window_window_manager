@@ -1628,11 +1628,11 @@ HWTEST_F(WindowManagerTest, RequestFocus, Function | SmallTest | Level2)
  * @tc.desc: Check MinimizeByWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(WindowManagerTest, MiniMizeByWindowId, Function | SmallTest | Level2)
+HWTEST_F(WindowManagerTest, MinimizeByWindowId, Function | SmallTest | Level2)
 {
     auto& windowManager = WindowManager::GetInstance();
-    std::vector<int32_t> windowId;
-    WMError ret = windowManager.MiniMizeByWindowId(windowId);
+    std::vector<int32_t> windowIds;
+    WMError ret = windowManager.MinimizeByWindowId(windowIds);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 }
 

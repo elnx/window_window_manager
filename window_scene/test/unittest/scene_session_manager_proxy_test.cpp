@@ -1427,12 +1427,12 @@ HWTEST_F(sceneSessionManagerProxyTest, GetWindowModeType, Function | SmallTest |
     ASSERT_EQ(WMError::WM_ERROR_IPC_FAILED, res);
 }
 
-HWTEST_F(sceneSessionManagerProxyTest, MiniMizeByWindowId, Function | SmallTest | Level2)
+HWTEST_F(sceneSessionManagerProxyTest, MinimizeByWindowId, Function | SmallTest | Level2)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     auto sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-    std::vector<int32_t> windowId;
-    WMError res = sceneSessionManagerProxy->MiniMizeByWindowId(windowId);
+    std::vector<int32_t> windowIds;
+    WMError res = sceneSessionManagerProxy->MinimizeByWindowId(windowIds);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
 }
 }  // namespace

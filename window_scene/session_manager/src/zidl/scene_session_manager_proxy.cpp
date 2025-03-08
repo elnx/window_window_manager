@@ -2970,7 +2970,7 @@ WMError SceneSessionManagerProxy::ShiftAppWindowPointerEvent(int32_t sourcePersi
     return static_cast<WMError>(reply.ReadInt32());
 }
 
-WMError SceneSessionManagerProxy::MiniMizeByWindowId(const std::vector<int32_t>& windowId)
+WMError SceneSessionManagerProxy::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2979,7 +2979,7 @@ WMError SceneSessionManagerProxy::MiniMizeByWindowId(const std::vector<int32_t>&
         TLOGE(WmsLogTag::WMS_LIFE, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32Vector(windowId)) {
+    if (!data.WriteInt32Vector(windowIds)) {
         TLOGE(WmsLogTag::WMS_LIFE, "Write int32Vector failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
@@ -2988,7 +2988,7 @@ WMError SceneSessionManagerProxy::MiniMizeByWindowId(const std::vector<int32_t>&
         TLOGE(WmsLogTag::WMS_LIFE, "Remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_MINI_MIZE_BY_WINDOW_ID),
+    if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_MINIMIZE_BY_WINDOW_ID),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_LIFE, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;

@@ -1544,9 +1544,9 @@ WMError WindowManager::RequestFocus(int32_t persistentId, bool isFocused,
     return ret;
 }
 
-WMError WindowManager::MiniMizeByWindowId(const std::vector<int32_t>& windowId)
+WMError WindowManager::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
 {
-    WMError ret = SingletonContainer::Get<WindowAdapter>().MiniMizeByWindowId(windowId);
+    WMError ret = SingletonContainer::Get<WindowAdapter>().MinimizeByWindowId(windowIds);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PC, "failed");
     }

@@ -131,7 +131,7 @@ public:
         TRANS_ID_WATCH_FOCUS_ACTIVE_CHANGE,
         TRANS_ID_SHIFT_APP_WINDOW_POINTER_EVENT,
         TRANS_ID_REQUEST_FOCUS_STATUS_BY_SA,
-        TRANS_ID_MINI_MIZE_BY_WINDOW_ID,
+        TRANS_ID_MINIMIZE_BY_WINDOW_ID,
         TRANS_ID_GET_WINDOW_UI_TYPE,
     };
 
@@ -290,7 +290,7 @@ public:
     void SetMaximizeMode(MaximizeMode maximizeMode) override {}
     MaximizeMode GetMaximizeMode() override { return MaximizeMode::MODE_AVOID_SYSTEM_BAR; }
     void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID) override {}
-    WMError MiniMizeByWindowId(const std::vector<int32_t>& windowId) override { return WMError::WM_OK; }
+    WMError MinimizeByWindowId(const std::vector<int32_t>& windowIds) override { return WMError::WM_OK; }
 
     /**
      * @brief Raise a window to screen top by id of window.

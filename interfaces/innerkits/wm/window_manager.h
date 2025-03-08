@@ -1042,12 +1042,12 @@ public:
         bool byForeground = true, WindowFocusChangeReason reason = WindowFocusChangeReason::SA_REQUEST);
 
      /**
-     * @brief Minimize window within the vector of windowid, Only main window and subwindow.
+     * @brief Minimize window within the vector of windowid, Only main window.
      *
      * @param WindowId window id which to minimize
      * @return WM_OK means window minimize event success, others means failed.
      */
-    WMError MiniMizeByWindowId(const std::vector<int32_t>& windowId);
+    WMError MinimizeByWindowId(const std::vector<int32_t>& windowIds);
 
 private:
     WindowManager();

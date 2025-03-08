@@ -877,11 +877,11 @@ HWTEST_F(WindowAdapterTest, GetAppDragResizeType, Function | SmallTest | Level2)
  * @tc.desc: WindowAdapter/GetAppDragResizeType
  * @tc.type: FUNC
  */
-HWTEST_F(WindowAdapterTest, MiniMizeByWindowId, Function | SmallTest | Level2)
+HWTEST_F(WindowAdapterTest, MinimizeByWindowId, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
-    std::vector<int32_t> windowId;
-    auto err = windowAdapter.MiniMizeByWindowId(windowId);
+    std::vector<int32_t> windowIds;
+    auto err = windowAdapter.MinimizeByWindowId(windowIds);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, err);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
