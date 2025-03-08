@@ -2985,7 +2985,7 @@ WMError SceneSessionManagerProxy::MiniMizeByWindowId(const std::vector<int32_t>&
     }
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        TLOGE(WmsLogTag::WMS_LIFE "Remote is null");
+        TLOGE(WmsLogTag::WMS_LIFE, "Remote is null");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (remote->SendRequest(static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_MINI_MIZE_BY_WINDOW_ID),
@@ -3003,11 +3003,6 @@ WMError SceneSessionManagerProxy::GetWindowUIType(WindowUIType& windowUIType)
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::WMS_PC, "Write interfaceToken failed");
-        return WMError::WM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteInt32Vector(windowId)) {
-        TLOGE(WmsLogTag::WMS_PC, "Write int32Vector failed");
-        TLOGE(WmsLogTag::WMS_MULTI_WINDOW, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();
