@@ -12415,7 +12415,9 @@ WMError SceneSessionManager::MakeScreenFoldData(const std::vector<std::string>& 
         OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
         "FOCUS_WINDOW",
         OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
-        "BUNDLE_NAME", element.GetURI(),
+        "PID", getpid(),
+        "UID", getuid(),
+        "BUNDLE_NAME", sceneSession->GetSessionInfo().bundleName_,
         "WINDOW_TYPE", static_cast<uint32_t>(sceneSession->GetWindowType()));
     if (ret_z != 0) {
         TLOGE(WmsLogTag::DMS, "Write FOCUS_WINDOW HiSysEvent error, ret_z: %{public}d.", ret_z);
@@ -13013,6 +13015,12 @@ WMError SceneSessionManager::RelockScreenLockForApp(const std::string& bundleNam
 WMError SceneSessionManager::IsPcWindow(bool& isPcWindow)
 {
     isPcWindow = systemConfig_.IsPcWindow();
+    return WMError::WM_OK;
+}
+
+WMError SceneSessionManager::GetWindowUIType(WindowUIType& windowUIType)
+{
+    windowUIType = systemConfig_.windowUIType_;
     return WMError::WM_OK;
 }
 
