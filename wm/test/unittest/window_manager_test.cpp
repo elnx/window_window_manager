@@ -1611,7 +1611,7 @@ HWTEST_F(WindowManagerTest, MiniMizeByWindowId, Function | SmallTest | Level2)
 {
     auto& windowManager = WindowManager::GetInstance();
     std::vector<int32_t> windowId;
-    WMError ret = windowManager.MiniMizeByWindowId(&windowId);
+    WMError ret = windowManager.MiniMizeByWindowId(windowId);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
 }
 

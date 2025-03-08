@@ -2508,7 +2508,7 @@ HWTEST_F(SceneSessionManagerTest, BuildCancelPointerEvent, Function | SmallTest 
 HWTEST_F(SceneSessionManagerTest, MiniMizeByWindowId, Function | SmallTest | Level3)
 {
     std::vector<int32_t> windowId;
-    WMError res = ssm_->MiniMizeByWindowId(&windowId);
+    WMError res = ssm_->MiniMizeByWindowId(windowId);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
 }
 }

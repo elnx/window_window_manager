@@ -1432,7 +1432,7 @@ HWTEST_F(sceneSessionManagerProxyTest, MiniMizeByWindowId, Function | SmallTest 
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     auto sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
     std::vector<int32_t> windowId;
-    WMError res = sceneSessionManagerProxy->MiniMizeByWindowId(&windowId);
+    WMError res = sceneSessionManagerProxy->MiniMizeByWindowId(windowId);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
 }
 }  // namespace

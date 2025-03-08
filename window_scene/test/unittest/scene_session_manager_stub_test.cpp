@@ -2438,7 +2438,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleMiniMizeByWindowId, Function | Small
     MessageParcel data;
     MessageParcel reply;
     std::vector<int32_t> windowId;
-    data.WriteInt32Vector(&windowId);
+    data.WriteInt32Vector(windowId);
     int res = stub_->HandleMiniMizeByWindowId(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
