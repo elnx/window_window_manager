@@ -6994,7 +6994,24 @@ void SceneSession::SetSidebarMaskColorModifier(bool needBlur)
 
 void SceneSession::NotifyWindowAttachStateListenerRegistered(bool registered)
 {
-    SetNeedNotifyAttachState(registered);
+    needNotifyAttachState_.store(registered);
+    if (!registered) {
+        TLOGD(WmsLogTag::WMS_LIFE, "unregistered, do not need notify");
+        return;
+    }
+    
+    PostTask([weakThis = wptr(this), where = __func__] {
+        auto session = weakThis.promote();
+        if (session == nullptr) {
+            TLOGND(WmsLogTag::WMS_LIFE, "%{public}s session is null", where);
+            return;
+        }
+        if (session->needNotifyAttachState_.load() && session->sessionStage_) {
+            TLOGND(WmsLogTag::WMS_PATTERN, "%{public}s id:%{public}d, isAttach:%{public}d", where,
+                session->GetPersistentId(), session->isAttach_.load());
+            session->sessionStage_->NotifyWindowAttachStateChange(session->isAttach_.load());
+        }
+    }, __func__);
 }
 
 void SceneSession::NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& panelRect)
