@@ -248,7 +248,7 @@ static napi_value CreatePipTemplateInfo(napi_env env, const sptr<SceneSession>& 
     return pipTemplateInfoValue;
 }
 
-static void SetWindowSizeAndPosition(napi_env env, napi_value objValue, const sptr<SceneSession>& session)
+static void ParseMetadataConfiguration(napi_env env, napi_value objValue, const sptr<SceneSession>& session)
 {
     auto abilityInfo = session->GetSessionInfo().abilityInfo;
     if (!abilityInfo) {
@@ -276,6 +276,12 @@ static void SetWindowSizeAndPosition(napi_env env, napi_value objValue, const sp
             if (item.value.size() > 0) {
                 TLOGI(WmsLogTag::WMS_LAYOUT_PC, "ohos.ability.window.top=%{public}s", item.value.c_str());
                 napi_set_named_property(env, objValue, "windowTop", CreateJsValue(env, item.value));
+            }
+        } else if (item.name == "ohos.ability.window.isMaximize") {
+            if (item.value.size() > 0) {
+                TLOGI(WmsLogTag::WMS_LAYOUT_PC, "ohos.ability.window.isMaximize=%{public}s", item.value.c_str());
+                bool isMaximize = (item.value == "true");
+                napi_set_named_property(env, objValue, "isMaximize", CreateJsValue(env, isMaximize));
             }
         }
     }
@@ -315,7 +321,7 @@ napi_value JsSceneSession::Create(napi_env env, const sptr<SceneSession>& sessio
         CreateJsValue(env, static_cast<int32_t>(session->IsSystemKeyboard())));
     napi_set_named_property(env, objValue, "bundleName",
         CreateJsValue(env, session->GetSessionInfo().bundleName_));
-    SetWindowSizeAndPosition(env, objValue, session);
+    ParseMetadataConfiguration(env, objValue, session);
     sptr<WindowSessionProperty> sessionProperty = session->GetSessionProperty();
     if (sessionProperty != nullptr) {
         napi_set_named_property(env, objValue, "screenId",
