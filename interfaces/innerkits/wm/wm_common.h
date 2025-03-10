@@ -335,6 +335,16 @@ enum class ControlAppType : uint8_t {
 };
 
 /**
+ * @brief Enumerates flag of ControlFlag.
+ */
+enum class ControlFlag : uint32_t {
+    DEFAULT = 0,
+    CONTROL_FLAG_MAIN = 1,
+    CONTROL_FLAG_RECENT = 1 << 1,
+    ALL_CONTROL = CONTROL_FLAG_MAIN | CONTROL_FLAG_RECENT,
+};
+
+/**
  * @brief Enumerates flag of multiWindowUIType.
  */
 enum class WindowUIType : uint8_t {

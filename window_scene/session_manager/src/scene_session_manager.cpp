@@ -9125,7 +9125,11 @@ WSError SceneSessionManager::NotifyAppUseControlList(
                 continue;
             }
             for (const auto& session : mainSessions) {
-                session->NotifyUpdateAppUseControl(type, appUseControlInfo.isNeedControl_);
+                SceneSession::ControlInfo controlInfo = {
+                    .isNeedControl = appUseControlInfo.isNeedControl_,
+                    .controlFlag = appUseControlInfo.controlFlag_
+                };
+                session->NotifyUpdateAppUseControl(type, controlInfo);
             }
             mainSessions.clear();
         }
