@@ -9587,7 +9587,6 @@ void SceneSessionManager::GetKeyboardOccupiedAreaWithRotation(int32_t persistent
     }
     
     auto keyboardSessionProperty = keyboardSession->GetSessionProperty();
-
     std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
     const KeyboardLayoutParams keyboardLayoutParams = keyboardSessionProperty->GetKeyboardLayoutParams();
     Rect nextRect;
