@@ -5319,6 +5319,7 @@ void WindowSceneSessionImpl::UpdateNewSizeForPCWindow(const sptr<DisplayInfo>& i
 {
     if (availableArea.IsUninitializedRect()) {
         TLOGE(WmsLogTag::WMS_LAYOUT_PC, "availableArea is uninitialized");
+        return;
     }
     if (GetWindowMode() != WindowMode::WINDOW_MODE_FLOATING || property_->GetCompatibleModeInPc()) {
         TLOGI(WmsLogTag::WMS_LAYOUT_PC, "fullscreen or compatible mode could not update new size, Id: %{public}u",
@@ -5339,8 +5340,8 @@ void WindowSceneSessionImpl::UpdateNewSizeForPCWindow(const sptr<DisplayInfo>& i
         if (width > availableArea.width_) {
             width = availableArea.width_;
         }
-        if (height > (availableArea.height_ - statusBarHeight)) {
-            height = availableArea.height_ - statusBarHeight;
+        if (height > availableArea.height_) {
+            height = availableArea.height_;
         }
         bool needMove = top < static_cast<int32_t>(statusBarHeight) || left < 0 ||
             top > static_cast<int32_t>(availableArea.height_ - height) ||
