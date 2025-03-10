@@ -4235,10 +4235,19 @@ void SceneSessionManager::HandleUserSwitch(const UserSwitchEventType type, const
         TLOGNI(WmsLogTag::WMS_MULTI_USER,
                "%{public}s: currentUserId: %{public}d, switchEventType: %{public}u, isUserActive: %{public}u",
                where, currentUserId_.load(), type, isUserActive);
-        if (type == UserSwitchEventType::SWITCHING) {
-            HandleUserSwitching(isUserActive);
-        } else {
-            HandleUserSwitched(isUserActive);
+        switch (type) {
+            case UserSwitchEventType::SWITCHING: {
+                HandleUserSwitching(isUserActive);
+                break;
+            }
+            case UserSwitchEventType::SWITCHED: {
+                HandleUserSwitched(isUserActive);
+                break;
+            }
+            default: {
+                TLOGNW(WmsLogTag::WMS_MULTI_USER, "%{public}s: invalid switchEventType: %{public}u", where, type);
+                break;
+            }
         }
         return WSError::WS_OK;
     }, __func__);
