@@ -5355,5 +5355,12 @@ bool WindowSessionImpl::IsSubWindowMaximizeSupported() const
     }
     return false;
 }
+
+WSError WindowSessionImpl::GetClientVpr(float& clientVpr)
+{
+    TLOGW(WmsLogTag::WMS_UIEXT, "meikun GetClientVpr: %{public}f", virtualPixelRatio_);
+    clientVpr = virtualPixelRatio_;
+    return WSError::WS_OK;
+}
 } // namespace Rosen
 } // namespace OHOS
