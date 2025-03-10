@@ -2092,6 +2092,11 @@ sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& s
 {
     auto task = [this, sessionInfo, property, where = __func__] {
         if (auto session = GetSceneSessionBySessionInfo(sessionInfo)) {
+            if (PcFoldScreenManager::GetInstance().IsPcFoldDevice() && session->GetScreenId() == VIRTUAL_DISPLAY_ID &&
+                session->GetSessionProperty()->GetDisplayId() == VIRTUAL_DISPLAY_ID) {
+                session->SetScreenId(sessionInfo.screenId_);
+                session->GetSessionProperty()->SetDisplayId(sessionInfo.screenId_);
+            }
             NotifySessionUpdate(sessionInfo, ActionType::SINGLE_START);
             return session;
         }
