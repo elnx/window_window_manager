@@ -13336,8 +13336,8 @@ void SceneSessionManager::RemoveLifeCycleTaskByPersistentId(int32_t persistentId
 
 WMError SceneSessionManager::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
 {
-    if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
-        TLOGE(WmsLogTag::WMS_SYSTEM, "The caller is neither a system app nor an SA.");
+    if (!SessionPermission::IsShellCall() && !SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "The caller is neither Shell nor an SA.");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
     if (windowIds.empty()) {
