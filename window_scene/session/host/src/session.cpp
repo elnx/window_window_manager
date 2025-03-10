@@ -124,6 +124,11 @@ void Session::SetEventHandler(const std::shared_ptr<AppExecFwk::EventHandler>& h
     exportHandler_ = exportHandler;
 }
 
+std::shared_ptr<AppExecFwk::EventHandler> Session::GetMainHandler()
+{
+    return mainHandler_;
+}
+
 void Session::PostTask(Task&& task, const std::string& name, int64_t delayTime)
 {
     if (!handler_ || handler_->GetEventRunner()->IsCurrentRunnerThread()) {
