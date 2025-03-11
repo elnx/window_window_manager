@@ -1591,6 +1591,12 @@ WSError SceneSession::UpdateSessionRect(
     }
     WSRect newRect = rect;
     UpdateSessionRectPosYFromClient(reason, moveConfiguration.displayId, newRect);
+    auto currScreenFoldStatus = PcFoldScreenManager::GetInstance().GetScreenFoldStatus();
+    if (!(currScreenFoldStatus == SuperFoldStatus::UNKNOWN || currScreenFoldStatus == SuperFoldStatus::FOLDED) &&
+        moveConfiguration.displayId == VIRTUAL_DISPLAY_ID) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "use default displayId");
+        moveConfiguration.displayId = DEFAULT_DISPLAY_ID;
+    }
     if (isGlobal && WindowHelper::IsSubWindow(Session::GetWindowType()) &&
         (systemConfig_.IsPhoneWindow() ||
          (systemConfig_.IsPadWindow() && !IsFreeMultiWindowMode()))) {
