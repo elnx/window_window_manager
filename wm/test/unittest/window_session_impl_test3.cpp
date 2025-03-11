@@ -332,12 +332,6 @@ HWTEST_F(WindowSessionImplTest3, SetWindowModal, Function | SmallTest | Level2)
     ASSERT_EQ(WMError::WM_OK, ret);
     ret = window_->SetWindowModal(false);
     ASSERT_EQ(WMError::WM_OK, ret);
-
-    window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
-    ret = window_->SetWindowModal(true);
-    ASSERT_EQ(WMError::WM_OK, ret);
-    ret = window_->SetWindowModal(false);
-    ASSERT_EQ(WMError::WM_OK, ret);
     
     window_->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_END);
     ret = window_->SetWindowModal(true);
