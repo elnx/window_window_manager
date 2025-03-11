@@ -200,10 +200,13 @@ HWTEST_F(FoldScreenSensorManagerTest, TriggerDisplaySwitch, Function | SmallTest
 
     mgr.registerPosture_ = true;
     mgr.TriggerDisplaySwitch();
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        EXPECT_EQ(mgr.globalAngle, 25);
-    } else {
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        EXPECT_EQ(mgr.globalAngle, 85);
+    } else if (!SceneBoardJudgement::IsSceneBoardEnabled() ||
+        FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         EXPECT_NE(mgr.globalAngle, 25);
+    } else {
+        EXPECT_EQ(mgr.globalAngle, 25);
     }
     usleep(SLEEP_TIME_US);
 }
