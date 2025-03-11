@@ -2317,6 +2317,16 @@ void DisplayManager::SetVirtualScreenBlackList(ScreenId screenId, std::vector<ui
     SingletonContainer::Get<DisplayManagerAdapter>().SetVirtualScreenBlackList(screenId, windowIdList, surfaceIdList);
 }
 
+void DisplayManager::SetVirtualDisplayMuteFlag(ScreenId screenId, bool muteFlag)
+{
+    return pImpl_->SetVirtualDisplayMuteFlag(screenId, muteFlag);
+}
+
+void DisplayManager::Impl::SetVirtualDisplayMuteFlag(ScreenId screenId, bool muteFlag)
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().SetVirtualDisplayMuteFlag(screenId, muteFlag);
+}
+
 void DisplayManager::DisablePowerOffRenderControl(ScreenId screenId)
 {
     SingletonContainer::Get<DisplayManagerAdapter>().DisablePowerOffRenderControl(screenId);
