@@ -1741,7 +1741,12 @@ void DisplayManager::Impl::NotifyDisplayModeChanged(FoldDisplayMode displayMode)
     auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDefaultDisplayInfo();
     NotifyDisplayChange(displayInfo);
     for (auto& listener : displayModeListeners) {
-        listener->OnDisplayModeChanged(displayMode);
+        if (std::string(program_invocation_name) != "com.ohos.sceneboard" &&
+            displayMode == FoldDisplayMode::GLOBAL_FULL) {
+            listener->OnDisplayModeChanged(FoldDisplayMode::FULL);
+        } else {
+            listener->OnDisplayModeChanged(displayMode);
+        }
     }
 }
 
