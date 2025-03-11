@@ -936,6 +936,12 @@ int SceneSessionManagerLiteStub::HandleNotifyAppUseControlList(MessageParcel& da
             TLOGE(WmsLogTag::WMS_LIFE, "Read controlList failed");
             return ERR_INVALID_DATA;
         }
+        uint32_t controlFlag = 0;
+        if (!data.ReadUint32(controlFlag) || controlFlag > static_cast<uint32_t>(ControlFlag::ALL_CONTROL)) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Read controlFlag failed");
+            return ERR_INVALID_DATA;
+        }
+        controlList[i].controlFlag_ = static_cast<ControlFlag>(controlFlag);
     }
 
     WSError ret = NotifyAppUseControlList(type, userId, controlList);

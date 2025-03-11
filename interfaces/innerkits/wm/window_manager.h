@@ -289,7 +289,8 @@ struct AppUseControlInfo : public Parcelable {
     {
         return parcel.WriteString(bundleName_) &&
                parcel.WriteInt32(appIndex_) &&
-               parcel.WriteBool(isNeedControl_);
+               parcel.WriteBool(isNeedControl_) &&
+               parcel.WriteUint32(static_cast<uint32_t>(controlFlag_));
     }
 
     /**
@@ -307,12 +308,18 @@ struct AppUseControlInfo : public Parcelable {
             delete info;
             return nullptr;
         }
+        uint32_t controlFlag = 0;
+        if (!parcel.ReadUint32(controlFlag) || controlFlag > static_cast<uint32_t>(ControlFlag::ALL_CONTROL)) {
+            delete info;
+            return nullptr;
+        }
         return info;
     }
 
     std::string bundleName_ = "";
     int32_t appIndex_ = 0;
     bool isNeedControl_ = false;
+    ControlFlag controlFlag_ = ControlFlag::DEFAULT;
 };
 
 /**
