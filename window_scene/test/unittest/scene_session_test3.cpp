@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include <application_context.h>
 #include <gtest/gtest.h>
 
 #include "display_manager.h"
@@ -727,61 +728,115 @@ HWTEST_F(SceneSessionTest3, SetWindowCornerRadius, Function | SmallTest | Level2
 }
 
 /**
- * @tc.name: AddSidebarMaskColorModifier
- * @tc.desc: AddSidebarMaskColorModifier
+ * @tc.name: AddSidebarBlur
+ * @tc.desc: AddSidebarBlur
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, AddSidebarMaskColorModifier, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, AddSidebarBlur, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "AddSidebarMaskColorModifier";
-    info.bundleName_ = "AddSidebarMaskColorModifier";
+    info.abilityName_ = "AddSidebarBlur";
+    info.bundleName_ = "AddSidebarBlur";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
      
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
-    session->AddSidebarMaskColorModifier();
+    session->AddSidebarBlur();
     EXPECT_EQ(nullptr, session->GetSurfaceNode());
-    EXPECT_EQ(nullptr, session->maskColorValue_);
+    EXPECT_EQ(nullptr, session->blurRadiusValue_);
+    EXPECT_EQ(nullptr, session->blurSaturationValue_);
+    EXPECT_EQ(nullptr, session->blurBrightnessValue_);
+    EXPECT_EQ(nullptr, session->blurMaskColorValue_);
     
     session->surfaceNode_ = surfaceNode;
-    session->AddSidebarMaskColorModifier();
+    session->AddSidebarBlur();
     EXPECT_NE(nullptr, session->GetSurfaceNode());
-    EXPECT_NE(nullptr, session->maskColorValue_);
+    EXPECT_NE(nullptr, session->blurRadiusValue_);
+    EXPECT_NE(nullptr, session->blurSaturationValue_);
+    EXPECT_NE(nullptr, session->blurBrightnessValue_);
+    EXPECT_NE(nullptr, session->blurMaskColorValue_);
 }
 
 /**
- * @tc.name: SetSidebarMaskColorModifier
- * @tc.desc: SetSidebarMaskColorModifier
+ * @tc.name: SetSidebarBlur
+ * @tc.desc: SetSidebarBlur
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, SetSidebarMaskColorModifier, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, SetSidebarBlur, Function | SmallTest | Level2)
 {
     SessionInfo info;
-    info.abilityName_ = "SetSidebarMaskColorModifier";
-    info.bundleName_ = "SetSidebarMaskColorModifier";
+    info.abilityName_ = "SetSidebarBlur";
+    info.bundleName_ = "SetSidebarBlur";
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(session, nullptr);
      
     struct RSSurfaceNodeConfig config;
     std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
-    session->AddSidebarMaskColorModifier();
+    session->AddSidebarBlur();
     EXPECT_EQ(nullptr, session->GetSurfaceNode());
-    EXPECT_EQ(nullptr, session->maskColorValue_);
+    EXPECT_EQ(nullptr, session->blurRadiusValue_);
+    EXPECT_EQ(nullptr, session->blurSaturationValue_);
+    EXPECT_EQ(nullptr, session->blurBrightnessValue_);
+    EXPECT_EQ(nullptr, session->blurMaskColorValue_);
     
     session->surfaceNode_ = surfaceNode;
-    session->AddSidebarMaskColorModifier();
+    session->AddSidebarBlur();
     EXPECT_NE(nullptr, session->GetSurfaceNode());
-    EXPECT_NE(nullptr, session->maskColorValue_);
+    EXPECT_NE(nullptr, session->blurRadiusValue_);
+    EXPECT_NE(nullptr, session->blurSaturationValue_);
+    EXPECT_NE(nullptr, session->blurBrightnessValue_);
+    EXPECT_NE(nullptr, session->blurMaskColorValue_);
     
-    session->SetSidebarMaskColorModifier(false);
-    Rosen::RSColor colorClose = session->maskColorValue_->Get();
-    EXPECT_EQ(session->defaultMaskColor_, colorClose.AsArgbInt());
+    std::shared_ptr<AbilityRuntime::ApplicationContext> appContext =
+        AbilityRuntime::Context::GetApplicationContext();
+    EXPECT_NE(nullptr, appContext);
+    std::shared_ptr<AppExecFwk::Configuration> config = appContext->GetConfiguration();
+    EXPECT_NE(nullptr, config);
+
+    config->AddItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE,
+        AppExecFwk::ConfigurationInner::COLOR_MODE_DARK);
+    session->SetSidebarBlur(false);
+    float radiusCloseDark = session->blurRadiusValue_->Get();
+    float saturationCloseDark = session->blurSaturationValue_->Get();
+    float brightnessCloseDark = session->blurBrightnessValue_->Get();
+    Rosen::RSColor colorCloseDark = session->blurMaskColorValue_->Get();
+    EXPECT_EQ(SIDEBAR_BLUR_NUMBER_ZERO, radiusCloseDark);
+    EXPECT_EQ(SIDEBAR_BLUR_NUMBER_ZERO, saturationCloseDark);
+    EXPECT_EQ(SIDEBAR_BLUR_NUMBER_ZERO, brightnessCloseDark);
+    EXPECT_EQ(SIDEBAR_SNAPSHOT_MASKCOLOR_DARK, colorCloseDark.AsArgbInt());
     
-    session->SetSidebarMaskColorModifier(true);
-    Rosen::RSColor colorOpen = session->maskColorValue_->Get();
-    EXPECT_EQ(session->snapshotMaskColor_, colorOpen.AsArgbInt());
+    session->SetSidebarBlur(true);
+    float radiusOpenDark = session->blurRadiusValue_->Get();
+    float saturationOpenDark = session->blurSaturationValue_->Get();
+    float brightnessOpenDark = session->blurBrightnessValue_->Get();
+    Rosen::RSColor colorOpenDark = session->blurMaskColorValue_->Get();
+    EXPECT_EQ(SIDEBAR_DEFAULT_RADIUS_DARK, radiusOpenDark);
+    EXPECT_EQ(SIDEBAR_DEFAULT_SATURATION_DARK, saturationOpenDark);
+    EXPECT_EQ(SIDEBAR_DEFAULT_BRIGHTNESS_DARK, brightnessOpenDark);
+    EXPECT_EQ(SIDEBAR_DEFAULT_MASKCOLOR_DARK, colorOpenDark.AsArgbInt());
+
+    config->AddItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE,
+        AppExecFwk::ConfigurationInner::COLOR_MODE_LIGHT);
+    session->SetSidebarBlur(false);
+    float radiusCloseLight = session->blurRadiusValue_->Get();
+    float saturationCloseLight = session->blurSaturationValue_->Get();
+    float brightnessCloseLight = session->blurBrightnessValue_->Get();
+    Rosen::RSColor colorCloseLight = session->blurMaskColorValue_->Get();
+    EXPECT_EQ(SIDEBAR_BLUR_NUMBER_ZERO, radiusCloseLight);
+    EXPECT_EQ(SIDEBAR_BLUR_NUMBER_ZERO, saturationCloseLight);
+    EXPECT_EQ(SIDEBAR_BLUR_NUMBER_ZERO, brightnessCloseLight);
+    EXPECT_EQ(SIDEBAR_SNAPSHOT_MASKCOLOR_LIGHT, colorCloseLight.AsArgbInt());
+    
+    session->SetSidebarBlur(true);
+    float radiusOpenLight = session->blurRadiusValue_->Get();
+    float saturationOpenLight = session->blurSaturationValue_->Get();
+    float brightnessOpenLight = session->blurBrightnessValue_->Get();
+    Rosen::RSColor colorOpenLight = session->blurMaskColorValue_->Get();
+    EXPECT_EQ(SIDEBAR_DEFAULT_RADIUS_LIGHT, radiusOpenLight);
+    EXPECT_EQ(SIDEBAR_DEFAULT_SATURATION_LIGHT, saturationOpenLight);
+    EXPECT_EQ(SIDEBAR_DEFAULT_BRIGHTNESS_LIGHT, brightnessOpenLight);
+    EXPECT_EQ(SIDEBAR_DEFAULT_MASKCOLOR_LIGHT, colorOpenLight.AsArgbInt());
 }
 
 /**
