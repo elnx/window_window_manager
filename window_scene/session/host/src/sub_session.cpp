@@ -254,7 +254,7 @@ bool SubSession::IsVisibleForeground() const
     return Session::IsVisibleForeground();
 }
 
-WSError SetSubWindowZLevel(int32_t zLevel)
+WSError SubSession::SetSubWindowZLevel(int32_t zLevel)
 {
     PostTask([weakThis = wptr(this), zLevel]() {
         auto session = weakThis.promote();
@@ -273,7 +273,7 @@ WSError SetSubWindowZLevel(int32_t zLevel)
     return WSError::WS_OK;
 }
 
-int32_t GetSubWindowZLevel() const
+int32_t SubSession::GetSubWindowZLevel() const
 {
     int32_t zLevel = 0;
     auto sessionProperty = GetSessionProperty();
