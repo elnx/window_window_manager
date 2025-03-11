@@ -7716,6 +7716,22 @@ void ScreenSessionManager::SetVirtualScreenBlackList(ScreenId screenId, std::vec
     rsInterface_.SetVirtualScreenBlackList(rsScreenId, surfaceNodeIdsToRS);
 }
 
+void ScreenSessionManager::SetVirtualDisplayMuteFlag(ScreenId screenId, bool muteFlag)
+{
+    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::DMS, "permission denied!");
+        return;
+    }
+    ScreenId rsScreenId = SCREEN_ID_INVALID;
+    if (!ConvertScreenIdToRsScreenId(screenId, rsScreenId)) {
+        TLOGE(WmsLogTag::DMS, "No corresponding rsId");
+        return;
+    }
+    TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 "rsScreenId: %{public}" PRIu64 " muteFlag: %{public}d", screenId,
+        rsScreenId, muteFlag);
+    rsInterface_.SetVirtualDisplayMuteFlag(rsScreenId, muteFlag);
+}
+
 void ScreenSessionManager::DisablePowerOffRenderControl(ScreenId screenId)
 {
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
