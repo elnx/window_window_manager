@@ -1550,5 +1550,35 @@ WMError WindowManager::RequestFocus(int32_t persistentId, bool isFocused,
     }
     return ret;
 }
+
+WMError RegisterWindowInfoChangeCallback(std::unordered_set<WindowInfoKey> observedInfo,
+                                         std::unordered_set<WindowInfoKey> interestInfo,
+                                         std::function<void(std::unordered_map<WindowInfoKey,sptr<void>>)> callback)
+{
+    std::string observedInfoForLog = "observedInfo: ";
+    for (const auto& info : observedInfo) {
+        if (info < WindowInfoKey::START || info > WindowInfoKey::END) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid observedInfo: %{public}d", info);
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+        observedInfoForLog += std::to_string(item) + ", ";
+    }
+    std::string interestInfoForLog = "interestInfo: ";
+    for (const auto& info : interestInfo) {
+        if (info < WindowInfoKey::START || info > WindowInfoKey::END) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Invalid interestInfo: %{public}d", info);
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+        observedInfoForLog += std::to_string(item) + ", ";
+        interestInfoForLog += std::to_string(item) + ", ";
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s%{public}s", observedInfoForLog, interestInfoForLog);
+    WMError ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowInfoChangeCallback(observedInfo,
+        interestInfo, callback);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "failed");
+    }
+    return ret;
+}
 } // namespace Rosen
 } // namespace OHOS
