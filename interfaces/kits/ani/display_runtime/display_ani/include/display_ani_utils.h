@@ -43,7 +43,8 @@ static ani_status NewAniObjectNoParams(ani_env* env, ani_class cls, ani_object* 
 
 static ani_object CreateAniUndefined(ani_env* env);
 
-static void CreateAniArrayInt(ani_env* env, ani_size size, ani_array_int *aniArray, std::vector<uint32_t> vec);
+static void CreateAniArrayEnum(ani_env* env, ani_size size, ani_array_ref *aniArray, std::vector<uint32_t> vec,
+                               const char *enumName);
 };
 }
 }

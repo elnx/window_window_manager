@@ -128,10 +128,17 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     env->String_NewUTF8(info->GetName().data(), stringLength, &str);
     env->Object_SetFieldByName_Ref(obj, "name", str);
     env->Object_SetFieldByName_Boolean(obj, "alive", info->GetAliveStatus());
+    ani_enum stateEnum;
+    env->FindEnum("L@ohos/display/display/DisplayState", &stateEnum);
+    ani_enum_item stateEnumItem;
     if (NATIVE_TO_JS_DISPLAY_STATE_MAP.count(info->GetDisplayState()) != 0) {
-        env->Object_SetFieldByName_Int(obj, "state", static_cast<uint32_t>(info->GetDisplayState()));
+        // Please replace it with GetEnumItemByValue_Int if suppored in the future.
+        env->Enum_GetEnumItemByIndex(stateEnum, static_cast<ani_size>(info->GetDisplayState()), &stateEnumItem);
+        env->Object_SetFieldByName_Ref(obj, "state", stateEnumItem);
     } else {
-        env->Object_SetFieldByName_Int(obj, "state", 0);
+        // Please replace it with GetEnumItemByValue_Int if suppored in the future.
+        env->Enum_GetEnumItemByIndex(stateEnum, 0, &stateEnumItem);
+        env->Object_SetFieldByName_Ref(obj, "state", stateEnum);
     }
     env->Object_SetFieldByName_Int(obj, "refreshRate", info->GetRefreshRate());
     env->Object_SetFieldByName_Int(obj, "rotation", static_cast<uint32_t>(info->GetRotation()));
@@ -140,7 +147,12 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     env->Object_SetFieldByName_Int(obj, "availableWidth", info->GetAvailableWidth());
     env->Object_SetFieldByName_Int(obj, "availableHeight", info->GetAvailableHeight());
     env->Object_SetFieldByName_Float(obj, "densityDPI", info->GetVirtualPixelRatio() * DOT_PER_INCH);
-    env->Object_SetFieldByName_Int(obj, "orientation", static_cast<uint32_t>(info->GetDisplayOrientation()));
+    ani_enum orientationEnum;
+    env->FindEnum("L@ohos/display/display/Orientation", &orientationEnum);
+    ani_enum_item orientationEnumItem;
+    // Please replace it with GetEnumItemByValue_Int if suppored in the future.
+    env->Enum_GetEnumItemByIndex(orientationEnum, static_cast<ani_size>(info->GetDisplayOrientation()), &orientationEnumItem);
+    env->Object_SetFieldByName_Ref(obj, "orientation", orientationEnum);
     env->Object_SetFieldByName_Float(obj, "densityPixels", info->GetVirtualPixelRatio());
     env->Object_SetFieldByName_Float(obj, "scaledDensity", info->GetVirtualPixelRatio());
     env->Object_SetFieldByName_Float(obj, "xDPI", info->GetXDpi());
@@ -148,15 +160,15 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     auto colorSpaces = info->GetColorSpaces();
     auto hdrFormats = info->GetHdrFormats();
     if (colorSpaces.size() != 0) {
-        ani_array_int colorSpacesAni;
-        CreateAniArrayInt(env, colorSpaces.size(), &colorSpacesAni, colorSpaces);
+        ani_array_ref colorSpacesAni;
+        CreateAniArrayEnum(env, colorSpaces.size(), &colorSpacesAni, colorSpaces, "L@ohos/display/display/ColorSpace");
         if (ANI_OK != env->Object_SetFieldByName_Ref(obj, "colorSpaces", static_cast<ani_ref>(colorSpacesAni))) {
             TLOGE(WmsLogTag::DMS, "[ANI] Array set colorSpaces field error");
         }
     }
     if (hdrFormats.size() != 0) {
-        ani_array_int hdrFormatsAni;
-        CreateAniArrayInt(env, hdrFormats.size(), &hdrFormatsAni, hdrFormats);
+        ani_array_ref hdrFormatsAni;
+        CreateAniArrayEnum(env, hdrFormats.size(), &hdrFormatsAni, hdrFormats, "L@ohos/display/display/HDRFormat");
         if (ANI_OK != env->Object_SetFieldByName_Ref(obj, "hdrFormats", static_cast<ani_ref>(hdrFormatsAni))) {
             TLOGE(WmsLogTag::DMS, "[ANI] Array set hdrFormats field error");
         }
@@ -164,14 +176,19 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     return ANI_OK;
 }
 
-void DisplayAniUtils::CreateAniArrayInt(ani_env* env, ani_size size, ani_array_int *aniArray, std::vector<uint32_t> vec)
+void DisplayAniUtils::CreateAniArrayEnum(ani_env* env, ani_size size, ani_array_ref *aniArray, std::vector<uint32_t> vec, 
+                                         const char *enumName)
 {
-    if (ANI_OK != env->Array_New_Int(size, aniArray)) {
+    ani_enum enumType;
+    env->FindEnum(enumName, &enumType);
+    if (ANI_OK != env->Array_New_Ref(enumType, size, nullptr, aniArray)) {
         TLOGE(WmsLogTag::DMS, "[ANI] create colorSpace array error");
     }
-    ani_int* aniArrayBuf = reinterpret_cast<ani_int *>(vec.data());
-    if (ANI_OK != env->Array_SetRegion_Int(*aniArray, 0, size, aniArrayBuf)) {
-        TLOGE(WmsLogTag::DMS, "[ANI] Array set region int error");
+    for (uint32_t index = 0; index < vec.size(); ++index) {
+        // Please replace it with GetEnumItemByValue_Int if suppored in the future.
+        ani_enum_item enumItem;
+        env->Enum_GetEnumItemByIndex(enumType, vec[index], &enumItem);
+        env->Array_Set_Ref(*aniArray, index, enumItem);
     }
 }
 

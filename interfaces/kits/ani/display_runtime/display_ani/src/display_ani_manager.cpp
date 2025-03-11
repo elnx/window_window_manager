@@ -54,11 +54,16 @@ void DisplayManagerAni::setAniEnv(ani_env* env)
     env_ = env;
 }
 
-ani_int DisplayManagerAni::getFoldDisplayModeAni(ani_env* env)
+ani_enum_item DisplayManagerAni::getFoldDisplayModeAni(ani_env* env)
 {
     auto mode = SingletonContainer::Get<DisplayManager>().GetFoldDisplayMode();
     TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", getFoldDisplayMode = %{public}u", mode);
-    return static_cast<ani_int>(mode);
+    // Better replace it with Enum_GetEnumItemByValue if supported in future
+    ani_enum modeEnum;
+    env->FindEnum("L@ohos/display/display/FoldDisplayMode", &modeEnum);
+    ani_enum_item modeEnumItem;
+    env->Enum_GetEnumItemByIndex(modeEnum, static_cast<ani_size>(mode), &modeEnumItem);
+    return modeEnumItem;
 }
  
 ani_boolean DisplayManagerAni::isFoldableAni(ani_env* env)
@@ -68,11 +73,16 @@ ani_boolean DisplayManagerAni::isFoldableAni(ani_env* env)
     return static_cast<ani_boolean>(foldable);
 }
  
-ani_int DisplayManagerAni::getFoldStatus(ani_env* env)
+ani_enum_item DisplayManagerAni::getFoldStatus(ani_env* env)
 {
     auto status = SingletonContainer::Get<DisplayManager>().GetFoldStatus();
     TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", getFoldStatus = %{public}u", status);
-    return static_cast<ani_int>(status);
+    // Better replace it with Enum_GetEnumItemByValue if supported in future
+    ani_enum statusEnum;
+    env->FindEnum("L@ohos/display/display/FoldStatus", &statusEnum);
+    ani_enum_item statusEnumItem;
+    env->Enum_GetEnumItemByIndex(statusEnum, static_cast<ani_size>(status), &statusEnumItem);
+    return statusEnumItem;
 }
  
 ani_object DisplayManagerAni::getCurrentFoldCreaseRegion(ani_env* env, ani_object obj)
