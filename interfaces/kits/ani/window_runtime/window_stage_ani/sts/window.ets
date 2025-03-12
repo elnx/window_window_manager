@@ -779,7 +779,7 @@ export interface WindowProperties {
      * @since 12
      */
     drawableRect: Rect;
-    
+
     /**
      * Window type
      *
@@ -1164,10 +1164,8 @@ export class WindowStageInternal implements WindowStage {
                 return window;
             }).then((ret: NullishType) => {
                 resolve(ret as Window);
-                return false;
             }).catch((err: NullishType) => {
                 reject(err as BusinessError);
-                return false;
             });
         });
     }
@@ -1201,11 +1199,12 @@ export class WindowInternal implements Window {
     }
 
     private native getWindowDecorHeight(nativeObj:long): int;
-    private native setWindowBackgroundColorSync(nativeObj: long, color: string): int;
+    private native setWindowBackgroundColor(nativeObj: long, color: string): int;
     private native setImmersiveModeEnabledState(nativeObj: long, enable: boolean): int;
     private native setWindowDecorVisible(nativeObj: long, isVisible: boolean): int;
     private native setWindowDecorHeight(nativeObj: long, height: int): int;
     private native getWindowProperties(nativeObj: long): WindowProperties;
+    private native getProperties(nativeObj: long): WindowProperties;
     private native isWindowSupportWideGamut(nativeObj: long): boolean;
     private native setWindowLayoutFullScreen(nativeObj: long, isLayoutFullScreen: boolean): int;
     private native setSystemBarProperties(nativeObj: long, systemBarProperties: SystemBarProperties): int;
@@ -1238,8 +1237,8 @@ export class WindowInternal implements Window {
        return ret;
     }
 
-    public setWindowBackgroundColorSync(color: string): int {
-       let ret = this.setWindowBackgroundColorSync(this.nativeObj, color);
+    public setWindowBackgroundColor(color: string): int {
+       let ret = this.setWindowBackgroundColor(this.nativeObj, color);
        return ret;
     }
 
@@ -1263,6 +1262,31 @@ export class WindowInternal implements Window {
         return windowProperties ;
     }
 
+    public getProperties(): Promise<WindowProperties> {
+        return new Promise<WindowProperties>((resolve: (value: WindowProperties) => void,
+            reject: (error: BusinessError) => void ) => {
+            taskpool.execute((): WindowProperties => {
+                let res = this.getProperties(this.nativeObj);
+                return res;
+            }).then((ret: NullishType) => {
+                resolve(ret as WindowProperties);
+            }).catch((err: NullishType) => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public getProperties(callback: AsyncCallback<WindowProperties>): void {
+        taskpool.execute((): WindowProperties => {
+            let res = this.getProperties(this.nativeObj);
+            return res;
+        }).then((ret: NullishType) => {
+            callback(new BusinessError(), ret as WindowProperties);
+        }).catch((err: NullishType) => {
+            callback(new BusinessError(), new WindowPropertiesInternal());
+        });
+    }
+
     public isWindowSupportWideGamut(): Promise<boolean> {
         return new Promise<boolean>((resolve: (value: boolean) => void, reject: (error: BusinessError) => void ) => {
             taskpool.execute((): boolean => {
@@ -1270,10 +1294,8 @@ export class WindowInternal implements Window {
                 return res;
             }).then((ret: NullishType) => {
                 resolve(ret as boolean);
-                return false;
             }).catch((err: NullishType) => {
                 reject(err as BusinessError);
-                return false;
             });
         });
     }
@@ -1296,10 +1318,8 @@ export class WindowInternal implements Window {
                 return res;
             }).then((ret: NullishType) => {
                 resolve(ret as int);
-                return false;
             }).catch((err: NullishType) => {
                 reject(err as BusinessError);
-                return false;
             });
         });
     }
@@ -1322,10 +1342,8 @@ export class WindowInternal implements Window {
                 return res;
             }).then((ret: NullishType) => {
                 resolve(ret as int);
-                return false;
             }).catch((err: NullishType) => {
                 reject(err as BusinessError);
-                return false;
             });
         });
     }
@@ -1348,10 +1366,8 @@ export class WindowInternal implements Window {
                 return res;
             }).then((ret: NullishType) => {
                 resolve(ret as int);
-                return false;
             }).catch((err: NullishType) => {
                 reject(err as BusinessError);
-                return false;
             });
         });
     }
@@ -1628,11 +1644,13 @@ export class WindowInternal implements Window {
 
 export interface Window {
     getWindowDecorHeight(): int;
-    setWindowBackgroundColorSync(color: string): int;
+    setWindowBackgroundColor(color: string): int;
     setImmersiveModeEnabledState(enable: boolean): int;
     setWindowDecorVisible(isVisible: boolean): int;
     setWindowDecorHeight(height: int): int;
     getWindowProperties(): WindowProperties;
+    getProperties():Promise<WindowProperties>;
+    getProperties(callback: AsyncCallback<WindowProperties>):void;
     isWindowSupportWideGamut(): Promise<boolean>;
     isWindowSupportWideGamut(callback: AsyncCallback<boolean>): void;
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<int>;
