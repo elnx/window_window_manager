@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
- #include "ani_window_manager.h"
+#include "ani_window_manager.h"
  
 #include <ability.h>
  
