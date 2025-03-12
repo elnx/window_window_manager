@@ -19,6 +19,8 @@
 #include <map>
 #include <sstream>
 #include <string>
+#include <unordered_set>
+#include <any>
 
 #include <float.h>
 
@@ -969,17 +971,19 @@ struct WindowMetaInfo : public Parcelable {
     std::string windowName;
     std::string bundleName;
     std::string abilityName;
+    int32_t appIndex;
 
     bool Marshalling(Parcel& parcel) const override
     {
         return parcel.WriteInt32(windowId) && parcel.WriteString(windowName) && parcel.WriteString(bundleName) &&
-               parcel.WriteString(abilityName);
+               parcel.WriteString(abilityName) && parcel.WriteInt32(appIndex);
     }
     static WindowMetaInfo* Unmarshalling(Parcel& parcel)
     {
         WindowMetaInfo* windowMetaInfo = new WindowMetaInfo();
         if (!parcel.ReadInt32(windowMetaInfo->windowId) || !parcel.ReadString(windowMetaInfo->windowName) ||
-            !parcel.ReadString(windowMetaInfo->bundleName) || !parcel.ReadString(windowMetaInfo->abilityName)) {
+            !parcel.ReadString(windowMetaInfo->bundleName) || !parcel.ReadString(windowMetaInfo->abilityName)
+            !parcel.ReadInt32(WindowMetaInfo->appIndex)) {
             delete windowMetaInfo;
             return nullptr;
         }
@@ -1198,6 +1202,19 @@ enum class BackupAndRestoreType : int32_t {
     CONTINUATION = 1,               // distribute
     APP_RECOVERY = 2,               // app recovery
     RESOURCESCHEDULE_RECOVERY = 3,  // app is killed due to resource schedule
+};
+
+/**
+ * @brief Windowinfokey
+ */
+enum class WindowInfoKey : int32_t {
+    START = 0,
+    WINDOW_ID = START,
+    BUNDLE_NAME,
+    ABILITY_NAME,
+    APP_INDEX,
+    VISIBILITY_STATE,
+    END = VISIBILITY_STATE,
 };
 }
 }
