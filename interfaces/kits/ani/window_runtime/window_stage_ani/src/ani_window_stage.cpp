@@ -218,6 +218,7 @@ static ani_int SetShowOnLockScreen(ani_env* env, ani_class cls, ani_long nativeO
     } else {
         ret = mainWindow->RemoveWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
     }
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] Succeed in setting show lock screen")
     return static_cast<ani_int>(ret);
 }
 
