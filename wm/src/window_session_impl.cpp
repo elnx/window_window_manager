@@ -3924,9 +3924,19 @@ void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, 
           GetPersistentId(), GetWindowName().c_str(), type, avoidArea->ToString().c_str());
     std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
     auto avoidAreaChangeListeners = GetListeners<IAvoidAreaChangedListener>();
+    auto newAvoidArea = *avoidArea;
+    if ((WindowHelper::IsUIExtensionWindow(window->GetType()) &&
+         WindowHelper::IsSystemWindow(window->GetParentWindowType() ||
+        WindowHelper::IsSystemWindow())) &&
+        GetTargetAPIVersion() < API_VERSION_18) {
+            AvoidArea emptyAvoidArea;
+            newAvoidArea = emptyAvoidArea;
+            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d type %{public}d api %{public}d not supported",
+                GetPersistentId(), window->GetType(), GetTargetAPIVersion());
+        }
     for (auto& listener : avoidAreaChangeListeners) {
         if (listener != nullptr) {
-            listener->OnAvoidAreaChanged(*avoidArea, type);
+            listener->OnAvoidAreaChanged(newAvoidArea, type);
         }
     }
 }
