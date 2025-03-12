@@ -13,12 +13,12 @@
  * limitations under the License.
  */
 
- #ifndef OHOS_ANI_WINDOW_MANAGER_H
- #define OHOS_ANI_WINDOW_MANAGER_H
- 
- #include "ani.h"
- #include "ani_window_register_manager.h"
- #include "window.h"
+#ifndef OHOS_ANI_WINDOW_MANAGER_H
+#define OHOS_ANI_WINDOW_MANAGER_H
+
+#include "ani.h"
+#include "ani_window_register_manager.h"
+#include "window.h"
  
 namespace OHOS {
 namespace Rosen {

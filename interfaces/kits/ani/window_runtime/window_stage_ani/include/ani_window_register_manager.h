@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
- #ifndef OHOS_ANI_WINDOW_REGISTER_MANAGER_H
- #define OHOS_ANI_WINDOW_REGISTER_MANAGER_H
- #include
- #include
- #include "ani_window_listener.h"
- #include "refbase.h"
- #include "window.h"
- namespace OHOS {
- namespace Rosen {
- enum class RegisterListenerType : uint32_t {
+#ifndef OHOS_ANI_WINDOW_REGISTER_MANAGER_H
+#define OHOS_ANI_WINDOW_REGISTER_MANAGER_H
+#include
+#include
+#include "ani_window_listener.h"
+#include "refbase.h"
+#include "window.h"
+namespace OHOS {
+namespace Rosen {
+enum class RegisterListenerType : uint32_t {
     SYSTEM_BAR_TINT_CHANGE_CB,
     GESTURE_NAVIGATION_ENABLED_CHANGE_CB,
     WATER_MARK_FLAG_CHANGE_CB,
@@ -44,17 +44,17 @@
     SUB_WINDOW_CLOSE_CB,
     WINDOW_STAGE_EVENT_CB,
     WINDOW_STAGE_CLOSE_CB,
- };
+};
  
- class AniWindowRegisterManager {
- public:
+class AniWindowRegisterManager {
+public:
     AniWindowRegisterManager();
     ~AniWindowRegisterManager();
     WmErrorCode RegisterListener(sptr window, std::string type,
     CaseType caseType, ani_env* env, ani_ref callback);
     WmErrorCode UnregisterListener(sptr window, std::string type,
     CaseType caseType, ani_env* env, ani_ref callback);
- private:
+private:
     bool IsCallbackRegistered(ani_env* env, std::string type, ani_ref jsListenerObject);
     WmErrorCode ProcessWindowChangeRegister(sptr listener, sptr window, bool isRegister,
         ani_env* env);
@@ -99,8 +99,8 @@
         ani_env* env);
     std::map<std::string, std::map<ani_ref, sptr>> jsCbMap_;
     std::mutex mtx_;
- };
- } // namespace Rosen
- } // namespace OHOS
+};
+} // namespace Rosen
+} // namespace OHOS
  
- #endif
+#endif
