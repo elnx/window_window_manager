@@ -25,15 +25,23 @@
 
 namespace OHOS {
 namespace Rosen {
-ani_status AniWindowUtils::GetStdString(ani_env *env, ani_string str, std::string &result)
+ani_status AniWindowUtils::GetStdString(ani_env *env, ani_string ani_str, std::string &result)
 {
-    ani_size size{};
-    ani_status ret = env->String_GetUTF8Size(str, &size);
+    ani_size strSize;
+    ani_status ret = env->String_GetUTF8Size(ani_str, &strSize);
     if (ret != ANI_OK) {
         return ret;
     }
-    result.resize(size + 1);
-    return env->String_GetUTF8SubString(str, 0, size, result.data(), result.size(), &size);
+    std::vector<char> buffer(strSize + 1);
+    char* utf8_buffer = buffer.data();
+    ani_size bytes_written = 0;
+    ret = env->String_GetUTF8(ani_str, utf8_buffer, strSize + 1, &bytes_written);
+    if (ret != ANI_OK) {
+        return ret;
+    }
+    utf8_buffer[bytes_written] = '\0'; 
+    result = std::string(utf8_buffer); 
+    return ret;
 }
 
 ani_status AniWindowUtils::GetStdStringVector(ani_env* env, ani_object ary, std::vector<std::string>& result)
@@ -171,6 +179,31 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
     return aniAvoidArea;
 }
 
+ani_status AniWindowUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
+    const char* fn, const char* signature, ...)
+{
+    ani_status ret = ANI_OK;
+    ani_namespace aniNamespace{};
+    if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find ns %{public}d", ret);
+        return ret;
+    }
+    ani_function func{};
+    if ((ret = env->Namespace_FindFunction(aniNamespace, fn, signature, &func)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find callBack %{public}d", ret);
+        return ret;
+    }
+    va_list args;
+    va_start(args, signature);
+    if ((ret = env->Function_Call_Void_V(func, args)) != ANI_OK) {
+        va_end(args);
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find callBack %{public}d", ret);
+        return ret;
+    }
+    va_end(args);
+    return ret;
+}
+
 ani_status AniWindowUtils::CallAniMethodVoid(ani_env *env, ani_object object, const char* cls,
     const char* method, const char* signature, ...)
 {
@@ -181,9 +214,9 @@ ani_status AniWindowUtils::CallAniMethodVoid(ani_env *env, ani_object object, co
         return ret;
     }
     ani_method aniMethod;
-    ret = env->Class_FindMethod(aniClass, method, signature, &aniMethod);
+    ret = env->Class_FindMethod(aniClass, method, nullptr, &aniMethod);
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] method:%{public}s not found", method);
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]2 class:%{public}s method:%{public}s not found, ret%{public}d", cls, method, ret);
         return ret;
     }
     va_list args;
@@ -556,5 +589,27 @@ bool AniWindowUtils::SetSpecificSystemBarEnabled(ani_env* env,
     }
     return true;
 }
+
+void* AniWindowUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
+{
+    ani_long nativeContextLong;
+    ani_class cls = nullptr;
+    ani_field contextField = nullptr;
+    ani_status status = ANI_ERROR;
+    if ((status = env->FindClass("Lapplication/UIAbilityContext/UIAbilityContext;", &cls)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,  "status : %{public}d", status);
+        return nullptr;
+    }
+    if ((status = env->Class_FindField(cls, "nativeContext", &contextField)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,  "status : %{public}d", status);
+        return nullptr;
+    }
+    if ((status = env->Object_GetField_Long(aniObj, contextField, &nativeContextLong)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,  "status : %{public}d", status);
+        return nullptr;
+    }
+    return (void*)nativeContextLong;
+}
+
 } // namespace Rosen
 } // namespace OHOS
