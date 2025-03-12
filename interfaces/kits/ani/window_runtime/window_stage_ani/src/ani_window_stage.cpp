@@ -20,6 +20,7 @@
 
 #include "ani.h"
 #include "ani_window.h"
+#include "ani_window_manager.h"
 #include "ani_window_utils.h"
 #include "window_manager_hilog.h"
 #include "permission.h"
@@ -280,11 +281,13 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     std::array functions = {
         ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStageInternal;",
             reinterpret_cast<void *>(WindowStageCreate)},
+        ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind ns func %{public}u", ret);
         return ANI_NOT_FOUND;
     }
+    AniWindowManager::AniWindowManagerInit(env, ns);
 
     OHOS::Rosen::ANI_Window_Constructor(vm, result);
     return ANI_OK;
