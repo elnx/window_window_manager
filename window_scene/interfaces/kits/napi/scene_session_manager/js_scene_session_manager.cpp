@@ -2624,7 +2624,7 @@ napi_value JsSceneSessionManager::OnNotifySingleHandInfoChange(napi_env env, nap
         return NapiGetUndefined(env);
     }
     WSRect singleHandRect;
-    if (!ConvertFromJsValue(env, argv[ARG_INDEX_TWO], singleHandRect)) {
+    if (!ConvertSexxionRectInfoFromJs(env, argv[ARG_INDEX_TWO], singleHandRect)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to orginRect");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
