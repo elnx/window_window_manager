@@ -70,6 +70,11 @@ public:
             (windowFlags & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL));
     }
 
+    static inline bool IsTextMenuSubWindow(WindowType type, uint32_t windowFlags)
+    {
+        return IsSubWindow(type) && (windowFlags & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_TEXT_MENU));
+    }
+
     static inline bool IsDialogWindow(WindowType type)
     {
         return type == WindowType::WINDOW_TYPE_DIALOG;
