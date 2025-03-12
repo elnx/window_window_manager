@@ -162,38 +162,38 @@ public:
         ani_boolean aniEnableAnimation);
 
 private:
-    static void SetSystemPropertiesWindowRect(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesDrawableRect(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowType(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowIsLayoutFullScreen(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowIsFullScreen(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowTouchable(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowFousable(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowName(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowIsPrivacyMode(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowIsKeepScreenOn(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowBrightness(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowIsTransparent(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertieswindowIsRoundCorner(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesWindowDimBehindValue(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertieswindowId(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
-    static void SetSystemPropertiesdisplayId(ani_env* env,
-        const sptr<Window>& window, ani_object& systemProperties);
+    static void SetSystemPropertiesWindowRect(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesDrawableRect(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowType(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowIsLayoutFullScreen(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowIsFullScreen(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowTouchable(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowFousable(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowName(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowIsPrivacyMode(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowIsKeepScreenOn(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowBrightness(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowIsTransparent(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertieswindowIsRoundCorner(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesWindowDimBehindValue(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertieswindowId(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
+    static void SetSystemPropertiesdisplayId(ani_env* env, const sptr<Window>& window,
+        ani_object& systemProperties, const char* clsName);
 };
 }
 }
