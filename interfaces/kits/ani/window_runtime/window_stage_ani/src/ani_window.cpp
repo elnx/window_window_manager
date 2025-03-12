@@ -20,6 +20,7 @@
 #include <memory>
 
 #include "ani.h"
+#include "ani_err_utils.h"
 #include "ani_window_utils.h"
 #include "window_helper.h"
 #include "window_scene.h"
@@ -596,6 +597,7 @@ ani_object AniWindow::SetImmersiveModeEnabledState(ani_env* env, bool enable)
 ani_object AniWindow::SetWindowDecorVisible(ani_env* env, bool isVisible)
 {
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetDecorVisible(static_cast<bool>(isVisible)));
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI] OnSetWindowDecorVisible to %{public}d", static_cast<int32_t>(isVisible));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Window decor set visible failed");
         return AniWindowUtils::AniThrowError(env, ret);
@@ -627,8 +629,30 @@ ani_object AniWindow::GetWindowPropertiesSync(ani_env* env)
     return AniWindowUtils::CreateWindowsProperties(env, windowToken_);
 }
 
+ani_object AniWindow::GetPropertiesSync(ani_env* env)
+{
+    wptr weakToken(windowToken_);
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI]");
+    auto weakWindow = weakToken.promote();
+    if (weakWindow == nullptr) {
+    TLOGE(WmsLogTag::WMS_IMMS, "[ANI] windowToken_ is nullptr");
+    return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+
+    auto objValue = AniWindowUtils::CreateWindowsProperties(env, weakWindow);
+    if (objValue == nullptr) {
+        AniErrUtils::ThrowBusinessError(env, WMError::WM_ERROR_NULLPTR,
+            "[ANI] Window get properties failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI] Window [%{public}u, %{public}s] get properties end",
+        weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str());
+    return objValue;
+}
+
 ani_boolean AniWindow::IsWindowSupportWideGamut(ani_env* env)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     return static_cast<ani_boolean>(windowToken_->IsSupportWideGamut());
 }
 
@@ -685,7 +709,7 @@ ani_object AniWindow::SetSpecificSystemBarEnabled(ani_env* env, ani_string name,
 static ani_int WindowGetWindowDecorHeight(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
@@ -698,6 +722,7 @@ static ani_int WindowSetWindowBackgroundColorSync(ani_env* env, ani_object obj, 
     ani_string color)
 {
     using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     std::string colorStr;
     OHOS::Rosen::AniWindowUtils::GetStdString(env, color, colorStr);
     TLOGD(WmsLogTag::DEFAULT, "[ANI] SetWindowBackgroundColorSync %{public}s", colorStr.c_str());
@@ -715,7 +740,7 @@ static ani_int WindowSetImmersiveModeEnabledState(ani_env* env, ani_object obj,
     ani_long nativeObj, ani_boolean enable)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::WMS_IMMS, "[ANI]");
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "[ANI] windowToken_ is nullptr");
@@ -728,20 +753,20 @@ static ani_int WindowSetImmersiveModeEnabledState(ani_env* env, ani_object obj,
 static ani_int WindowSetWindowDecorVisible(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isVisible)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
         return ANI_ERROR;
     }
-    aniWindow->SetImmersiveModeEnabledState(env, static_cast<bool>(isVisible));
+    aniWindow->SetWindowDecorVisible(env, static_cast<bool>(isVisible));
     return ANI_OK;
 }
 
 static ani_int WindowSetWindowDecorHeight(ani_env* env, ani_object obj, ani_long nativeObj, ani_int height)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
@@ -751,11 +776,10 @@ static ani_int WindowSetWindowDecorHeight(ani_env* env, ani_object obj, ani_long
     return ANI_OK;
 }
 
-// need to setting interface
 static ani_object WindowGetWindowProperties(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
@@ -764,10 +788,22 @@ static ani_object WindowGetWindowProperties(ani_env* env, ani_object obj, ani_lo
     return aniWindow->GetWindowPropertiesSync(env);
 }
 
+static ani_object WindowGetProperties(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+    TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
+    return ani_object {};
+    }
+    return aniWindow->GetPropertiesSync(env);
+}
+
 static ani_boolean WindowIsWindowSupportWideGamut(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
@@ -780,7 +816,7 @@ static ani_int WindowSetWindowLayoutFullScreen(ani_env* env, ani_object obj,
     ani_long nativeObj, ani_boolean isLayoutFullScreen)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::WMS_IMMS, "[ANI]");
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
@@ -794,7 +830,7 @@ static ani_int WindowSetSystemBarProperties(ani_env* env, ani_object obj,
     ani_long nativeObj, ani_object aniSystemBarProperties)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::WMS_IMMS, "[ANI]");
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "[ANI] windowToken_ is nullptr");
@@ -808,7 +844,7 @@ static ani_int WindowSetSpecificSystemBarEnabled(ani_env* env, ani_object obj, a
     ani_string name, ani_boolean enable, ani_boolean enableAnimation)
 {
     using namespace OHOS::Rosen;
-    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
     if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
@@ -901,7 +937,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
     std::array methods = {
         ani_native_function {"getWindowDecorHeight", "J:I",
             reinterpret_cast<void *>(WindowGetWindowDecorHeight)},
-        ani_native_function {"setWindowBackgroundColorSync", "JLstd/core/String;:I",
+        ani_native_function {"setWindowBackgroundColor", "JLstd/core/String;:I",
             reinterpret_cast<void *>(WindowSetWindowBackgroundColorSync)},
         ani_native_function {"setImmersiveModeEnabledState", "JZ:I",
             reinterpret_cast<void *>(WindowSetImmersiveModeEnabledState)},
@@ -911,6 +947,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowSetWindowDecorHeight)},
         ani_native_function {"getWindowProperties", "J:L@ohos/window/window/WindowProperties;",
             reinterpret_cast<void *>(WindowGetWindowProperties)},
+        ani_native_function {"getProperties", "J:L@ohos/window/window/WindowProperties;",
+            reinterpret_cast<void *>(WindowGetProperties)},
         ani_native_function {"isWindowSupportWideGamut", "J:Z",
             reinterpret_cast<void *>(WindowIsWindowSupportWideGamut)},
         ani_native_function {"setWindowLayoutFullScreen", "JZ:I",
