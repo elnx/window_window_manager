@@ -3,7 +3,6 @@ import {
   AsyncCallbackVoid,
   BaseContext,
   LocalStorage,
-  Callback,
   BusinessError,
   UIContext,
 } from '@ohos.window';
@@ -74,13 +73,13 @@ function main() {
 
     w.getWindowDecorHeight();
     w.setWindowBackgroundColorSync('0xFFFFFF');
-    w.setColorSpace(window.ColorSpace.DEFAULT).then((ret: int) => {
+    w.setWindowColorSpace(window.ColorSpace.DEFAULT).then((ret: int) => {
       console.println('[ANI] in ret:' + ret);
     }).catch((e: NullishType) => {
       let err = e as BusinessError;
       console.println('[ANI] in code:' + err?.code + ' err:' + err?.message);
     });
-    w.setColorSpace(window.ColorSpace.DEFAULT, (err) => {
+    w.setWindowColorSpace(window.ColorSpace.DEFAULT, (err) => {
       console.println('[ANI] setColorSpace err:' + err);
     });
     w.setPreferredOrientation(window.Orientation.UNSPECIFIED);
@@ -101,13 +100,13 @@ function main() {
     let avoidArea = w.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
     console.println('[ANI] avoidArea:' + JSON.stringify(avoidArea));
     w.setWaterMarkFlag(true);
-    let cb = new Callback<window.WindowEventType | window.Size | window.WindowStatusType>();
-    w.on('windowEvent', cb);
-    w.off('windowEvent', cb);
-    w.on('windowSizeChange', cb);
-    w.off('windowSizeChange', cb);
-    w.on('windowStatusChange', cb);
-    w.off('windowStatusChange', cb);
+    //let cb = new Callback<window.WindowEventType | window.Size | window.WindowStatusType>();
+    //w.on('windowEvent', cb);
+    //w.off('windowEvent', cb);
+    //w.on('windowSizeChange', cb);
+    //w.off('windowSizeChange', cb);
+    //w.on('windowStatusChange', cb);
+    //w.off('windowStatusChange', cb);
 
     w.setImmersiveModeEnabledState(false);
     w.setWindowDecorVisible(false);
