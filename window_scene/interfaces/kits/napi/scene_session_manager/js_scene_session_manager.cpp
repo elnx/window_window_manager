@@ -257,7 +257,7 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::SetStatusBarAvoidHeight);
     BindNativeFunction(env, exportObj, "cloneWindow", moduleName,
         JsSceneSessionManager::CloneWindow);
-    BindNativeFunction(env, exportObj, "RegisterSingleHandContainerNode", moduleName,
+    BindNativeFunction(env, exportObj, "registerSingleHandContainerNode", moduleName,
         JsSceneSessionManager::RegisterSingleHandContainerNode);
     return NapiGetUndefined(env);
 }
@@ -2614,17 +2614,17 @@ napi_value JsSceneSessionManager::OnNotifySingleHandInfoChange(napi_env env, nap
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
-    std::string str;
-    if (!ConvertFromJsValue(env, argv[ARG_INDEX_TWO], str)) {
+    std::string singleHandModeStr;
+    if (!ConvertFromJsValue(env, argv[ARG_INDEX_TWO], singleHandModeStr)) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "Failed to convert parameter to singleHandMode");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     SingleHandMode singleHandMode = SingleHandMode::MIDDLE;
-    if (str == "left") {
+    if (singleHandModeStr == "left") {
         singleHandMode = SingleHandMode::LEFT;
-    } else if (str == "right") {
+    } else if (singleHandModeStr == "right") {
         singleHandMode = SingleHandMode::RIGHT;
     }
     SceneSessionManager::GetInstance().NotifySingleHandInfoChange(
