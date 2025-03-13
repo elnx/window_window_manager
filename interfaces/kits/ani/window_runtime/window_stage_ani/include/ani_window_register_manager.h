@@ -15,11 +15,13 @@
 
 #ifndef OHOS_ANI_WINDOW_REGISTER_MANAGER_H
 #define OHOS_ANI_WINDOW_REGISTER_MANAGER_H
-#include
-#include
+
+#include <map>
+#include <mutex>
 #include "ani_window_listener.h"
 #include "refbase.h"
 #include "window.h"
+
 namespace OHOS {
 namespace Rosen {
 enum class RegisterListenerType : uint32_t {
@@ -50,54 +52,54 @@ class AniWindowRegisterManager {
 public:
     AniWindowRegisterManager();
     ~AniWindowRegisterManager();
-    WmErrorCode RegisterListener(sptr window, std::string type,
+    WmErrorCode RegisterListener(sptr<Window> window, std::string type,
     CaseType caseType, ani_env* env, ani_ref callback);
-    WmErrorCode UnregisterListener(sptr window, std::string type,
+    WmErrorCode UnregisterListener(sptr<Window> window, std::string type,
     CaseType caseType, ani_env* env, ani_ref callback);
 private:
     bool IsCallbackRegistered(ani_env* env, std::string type, ani_ref jsListenerObject);
-    WmErrorCode ProcessWindowChangeRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessWindowChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
         ani_env* env);
-    WmErrorCode ProcessSystemAvoidAreaChangeRegister(sptr listener, sptr window,
+    WmErrorCode ProcessSystemAvoidAreaChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessAvoidAreaChangeRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessAvoidAreaChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
         ani_env* env);
-    WmErrorCode ProcessLifeCycleEventRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessLifeCycleEventRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
         ani_env* env);
-    WmErrorCode ProcessOccupiedAreaChangeRegister(sptr listener, sptr window,
+    WmErrorCode ProcessOccupiedAreaChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessSystemBarChangeRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessSystemBarChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
       ani_env* env);
-    WmErrorCode ProcessTouchOutsideRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessTouchOutsideRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
        ani_env* env);
-    WmErrorCode ProcessScreenshotRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessScreenshotRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
       ani_env* env);
-    WmErrorCode ProcessDialogTargetTouchRegister(sptr listener, sptr window, bool isRegister,
+    WmErrorCode ProcessDialogTargetTouchRegister(sptr<AniWindowListener> listener, sptr<Window> window, bool isRegister,
         ani_env* env);
-    WmErrorCode ProcessDialogDeathRecipientRegister(sptr listener, sptr window,
+    WmErrorCode ProcessDialogDeathRecipientRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessGestureNavigationEnabledChangeRegister(sptr listener,
-        sptr window, bool isRegister, ani_env* env);
-    WmErrorCode ProcessWaterMarkFlagChangeRegister(sptr listener,
-        sptr window, bool isRegister, ani_env* env);
-    WmErrorCode ProcessWindowVisibilityChangeRegister(sptr listener, sptr window,
+    WmErrorCode ProcessGestureNavigationEnabledChangeRegister(sptr<AniWindowListener> listener,
+        sptr<Window> window, bool isRegister, ani_env* env);
+    WmErrorCode ProcessWaterMarkFlagChangeRegister(sptr<AniWindowListener> listener,
+        sptr<Window> window, bool isRegister, ani_env* env);
+    WmErrorCode ProcessWindowVisibilityChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessWindowNoInteractionRegister(sptr listener, sptr window,
+    WmErrorCode ProcessWindowNoInteractionRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessWindowStatusChangeRegister(sptr listener, sptr window,
+    WmErrorCode ProcessWindowStatusChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessWindowTitleButtonRectChangeRegister(sptr listener, sptr window,
+    WmErrorCode ProcessWindowTitleButtonRectChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessWindowRectChangeRegister(sptr listener, sptr window,
+    WmErrorCode ProcessWindowRectChangeRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessSubWindowCloseRegister(sptr listener, sptr window,
+    WmErrorCode ProcessSubWindowCloseRegister(sptr<AniWindowListener> listener, sptr<Window> window,
         bool isRegister, ani_env* env);
-    WmErrorCode ProcessMainWindowCloseRegister(const sptr& listener, const sptr& window,
+    WmErrorCode ProcessMainWindowCloseRegister(const sptr<AniWindowListener>& listener, const sptr<Window>& window,
         bool isRegister, ani_env* env);
     WmErrorCode ProcessListener(RegisterListenerType registerListenerType, CaseType caseType,
-        const sptr& windowManagerListener, const sptr& window, bool isRegister,
+        const sptr<AniWindowListener>& windowManagerListener, const sptr<Window>& window, bool isRegister,
         ani_env* env);
-    std::map<std::string, std::map<ani_ref, sptr>> jsCbMap_;
+    std::map<std::string, std::map<ani_ref, sptr<AniWindowListener>>> jsCbMap_;
     std::mutex mtx_;
 };
 } // namespace Rosen
