@@ -1072,7 +1072,7 @@ WSError SessionProxy::OnNeedAvoid(bool status)
     return static_cast<WSError>(ret);
 }
 
-AvoidArea SessionProxy::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect, int32_t apiVersion)
+AvoidArea SessionProxy::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rect)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -1089,10 +1089,6 @@ AvoidArea SessionProxy::GetAvoidAreaByType(AvoidAreaType type, const WSRect& rec
     if (!data.WriteInt32(rect.posX_) || !data.WriteInt32(rect.posY_) ||
         !data.WriteInt32(rect.width_) || !data.WriteInt32(rect.height_)) {
         TLOGE(WmsLogTag::WMS_IMMS, "write rect error");
-        return avoidArea;
-    }
-    if (!data.WriteInt32(apiVersion)) {
-        TLOGE(WmsLogTag::WMS_IMMS, "write api version error");
         return avoidArea;
     }
 
