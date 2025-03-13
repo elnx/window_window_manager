@@ -3924,7 +3924,7 @@ void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, 
     AvoidArea emptyAvoidArea;
     bool isUIExtensionWithSystemWindowHost =
         WindowHelper::IsUIExtensionWindow(GetType()) &&
-        WindowHelper::IsSystemWindow(GetParentWindowType());
+        WindowHelper::IsSystemWindow(GetParentWindowType());   // api 18 isolation for UIE on system  host window
     AvoidArea newAvoidArea = isUIExtensionWithSystemWindowHost &&
                              GetTargetAPIVersion() < API_VERSION_18 ?
                              emptyAvoidArea : *avoidArea;
