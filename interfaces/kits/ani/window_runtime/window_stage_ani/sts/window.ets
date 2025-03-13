@@ -24,8 +24,6 @@ export type WindowStatusCallback = (data:window.WindowStatusType) => void;
 export class BaseContext {
   stageMode: boolean;
 }
-export class Callback<T> {
-}
 export class LocalStorage {
 }
 export class UIContext {
