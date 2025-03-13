@@ -117,6 +117,32 @@ ani_object AniWindowUtils::AniThrowError(ani_env* env, WmErrorCode errorCode, co
     return AniWindowUtils::CreateAniUndefined(env);
 }
 
+ani_object AniWindowUtils::CreateAniSize(ani_env* env, int32_t width, int32_t height)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("L@ohos/window/window/SizeInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniRect;
+    ret = env->Object_New(aniClass, aniCtor, &aniRect);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, aniRect, aniClass, "<set>width", nullptr, ani_int(width));
+    CallAniMethodVoid(env, aniRect, aniClass, "<set>height", nullptr, ani_int(height));
+    return aniRect;
+}
+
 ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
@@ -195,12 +221,12 @@ ani_status AniWindowUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
     }
     va_list args;
     va_start(args, signature);
-    if ((ret = env->Function_Call_Void_V(func, args)) != ANI_OK) {
-        va_end(args);
-        TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find callBack %{public}d", ret);
+    ret = env->Function_Call_Void_V(func, argc);
+    va_end(args);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]canot run callBack %{public}d", ret);
         return ret;
     }
-    va_end(args);
     return ret;
 }
 
