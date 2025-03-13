@@ -506,6 +506,67 @@ bool IsJsObjNameUndefind(napi_env env, napi_value jsObjName, int32_t& objName)
     return true;
 }
 
+bool ConvertSessionRectInfoFromJs(napi_env env, napi_value jsObject, WSRect& rect)
+{
+    napi_value jsPosX = nullptr;
+    napi_get_named_property(env, jsObject, "posX_", &jsLeftName);
+    napi_value jsPosY = nullptr;
+    napi_get_named_property(env, jsObject, "posY_", &jsLeftName);
+    napi_value jswidth = nullptr;
+    napi_get_named_property(env, jsObject, "width_", &jsLeftName);
+    napi_value jsHeight = nullptr;
+    napi_get_named_property(env, jsObject, "height_", &jsLeftName);
+
+    if (!IsJsObjNameUndefind(env, jsPosX, rect.posX_)) {
+        return false;
+    }
+
+    if (!IsJsObjNameUndefind(env, jsPosY, rect.posY_)) {
+        return false;
+    }
+
+    if (!IsJsObjNameUndefind(env, jswidth, rect.width_)) {
+        return false;
+    }
+
+    if (!IsJsObjNameUndefind(env, jsHeight, rect.height_)) {
+        return false;
+    }
+    return true;
+}
+
+bool ConvertSingleHandScreenInfoFromJs(napi_env env, napi_value jsObject, SingleHandScreenInfo& singleHandHandScreenInfo)
+{
+    napi_value jsScaleRatio = nullptr;
+    napi_get_named_property(env, jsObject, "scaleRatio", &jsScaleRatio);
+    napi_value jsPosX = nullptr;
+    napi_get_named_property(env, jsObject, "scalePosX", &jsPosX);
+    napi_value jsPosY = nullptr;
+    napi_get_named_property(env, jsObject, "scalePosY", &jsPosY);
+    napi_value jsSingleHandMode = nullptr;
+    napi_get_named_property(env, jsObject, "singleHandMode", &jsSingleHandMode);
+
+    if (!ConvertFromJsValue(env, jsScaleRatio, singleHandHandScreenInfo.scaleRatio)) {
+        return false;
+    }
+
+    if (!ConvertFromJsValue(env, jsPosX, singleHandHandScreenInfo.scalePosX)) {
+        return false;
+    }
+
+    if (!ConvertFromJsValue(env, jsPosY, singleHandHandScreenInfo.scalePosY)) {
+        return false;
+    }
+
+    int32_t singleHandmode = 0;
+    if (!ConvertFromJsValue(env, jsSingleHandMode, singleHandmode)) {
+        return false;
+    }
+    SingleHandScreenInfo.mode = static_cast<SingleHandMode>(singleHandmode);
+    return true;
+}
+
+
 bool ConvertRectInfoFromJs(napi_env env, napi_value jsObject, WSRect& rect)
 {
     napi_value jsLeftName = nullptr;
