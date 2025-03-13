@@ -18,10 +18,11 @@ export class BusinessError extends Error {
 }
 export type AsyncCallback<T> = (err: BusinessError, data: T) => void;
 export type AsyncCallbackVoid = (err: BusinessError) => void;
+export type WindowEventCallback = (data: window.WindowEventType) => void;
+export type WindowSizeCallback = (data: window.Size) => void;
+export type WindowStatusCallback = (data:window.WindowStatusType) => void;
 export class BaseContext {
   stageMode: boolean;
-}
-export class Callback<T> {
 }
 export class LocalStorage {
 }
@@ -425,6 +426,11 @@ namespace window {
     top: double;
     width: double;
     height: double;
+  }
+
+  export class SizeInternal implements Size {
+    width:double;
+    height:double;
   }
 
 //enum WMError {
@@ -1135,21 +1141,22 @@ export class WindowStageInternal implements WindowStage {
     private nativeObj : long;
 
     public native loadContent(nativeObj:long, path: String): int;
-    public native disableWindowDecor(nativeObj:long): int;
-    public native setShowOnLockScreen(nativeObj:long, showOnLockScreen: boolean): int;
+    public native disableWindowDecorSync(nativeObj:long): void;
+    public native setShowOnLockScreenSync(nativeObj:long, showOnLockScreen: boolean): void;
     public native getMainWindowSync(nativeObj: long): Window;
 
     public loadContent(path: string, callback: AsyncCallbackVoid): void {
         let ret = this.loadContent(this.nativeObj, String(path));
+        callback(new BusinessError());
     }
     public loadContentByName(name: string, callback: AsyncCallbackVoid): void {
         let ret = this.loadContent(this.nativeObj, name);
     }
     public disableWindowDecor(): void {
-        let ret = this.disableWindowDecor(this.nativeObj);
+        this.disableWindowDecorSync(this.nativeObj);
     }
     public setShowOnLockScreen(showOnLockScreen: boolean): void {
-        let ret = this.setShowOnLockScreen(this.nativeObj, showOnLockScreen);
+        this.setShowOnLockScreenSync(this.nativeObj, showOnLockScreen);
     }
 
     public getMainWindowSync(): Window {
@@ -1189,6 +1196,8 @@ export interface WindowStage {
     getMainWindowSync(): Window;
     getMainWindow(): Promise<Window>;
     getMainWindow(callback: AsyncCallback<Window>): void;
+    disableWindowDecor():void;
+    setShowOnLocScreen(showOnLockScreen: boolean):void;
 }
 
 export class WindowInternal implements Window {
@@ -1210,13 +1219,8 @@ export class WindowInternal implements Window {
     private native setWindowLayoutFullScreen(nativeObj: long, isLayoutFullScreen: boolean): int;
     private native setSystemBarProperties(nativeObj: long, systemBarProperties: SystemBarProperties): int;
     private native setSpecificSystemBarEnabled(nativeObj: long, name: String, enable: boolean, enableAnimation: boolean): int;
-    private native getWindowAvoidAreaInternal(nativeObj: long, type: AvoidAreaType): AvoidArea;
-    private native getLastWindowInternal(nativeObj: long, ctx: BaseContext): Window;
-    private native setPreferredOrientationInternal(nativeObj: long, orientation: Orientation): void;
-    private native setWindowPrivacyModeInternal(isPrivacyMode: boolean): void;
 
-    private native setColorSpaceSync(nativeObj: long, colorSpace: int): void;
-    private native getLastWindowSync(nativeObj: long, ctx: BaseContext): Window;
+    private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): void;
     private native setPreferredOrientationSync(nativeObj: long, orientation: int): void;
     private native setWindowPrivacyModeSync(nativeObj: long, isPrivacyMode: boolean): void;
     private native recoverSync(nativeObj: long): void;
@@ -1229,9 +1233,9 @@ export class WindowInternal implements Window {
     private native getWindowAvoidAreaSync(nativeObj: long, type: int): AvoidArea;
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: Callback<WindowEventType | Size | WindowStatusType>): void;
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
     private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: Callback<WindowEventType | Size | WindowStatusType>): void;
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
 
     public getWindowDecorHeight(): int {
        let ret = this.getWindowDecorHeight(this.nativeObj);
@@ -1356,10 +1360,10 @@ export class WindowInternal implements Window {
         });
     }
 
-    public setColorSpace(colorSpace: ColorSpace): Promise<int> {
+    public setWindowColorSpace(colorSpace: ColorSpace): Promise<int> {
         return new Promise<int>((resolve: (value: int) => void, reject: (error: BusinessError) => void ) => {
             taskpool.execute((): int => {
-                this.setColorSpaceSync(this.nativeObj, colorSpace as int);
+                this.setWindowColorSpaceSync(this.nativeObj, colorSpace as int);
                 return WindowInternal.DEFAULT_RET_VAL;
             }).then((ret: NullishType) => {
                 resolve(ret as int);
@@ -1369,36 +1373,14 @@ export class WindowInternal implements Window {
         });
     }
 
-    public setColorSpace(colorSpace: ColorSpace, callback: AsyncCallbackVoid): void {
+    public setWindowColorSpace(colorSpace: ColorSpace, callback: AsyncCallbackVoid): void {
         taskpool.execute((): int => {
-            this.setColorSpaceSync(this.nativeObj, colorSpace as int);
+            this.setWindowColorSpaceSync(this.nativeObj, colorSpace as int);
             return WindowInternal.DEFAULT_RET_VAL;
         }).then((ret: NullishType) => {
             callback(new BusinessError());
         }).catch((err: NullishType) => {
             callback(err as BusinessError);
-        });
-    }
-
-    public getLastWindow(ctx: BaseContext): Promise<Window> {
-        return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
-            taskpool.execute((): Window => {
-                return this.getLastWindowSync(this.nativeObj, ctx);
-            }).then((ret: NullishType) => {
-                resolve(ret as Window);
-            }).catch((err: NullishType) => {
-                reject(err as BusinessError);
-            });
-        });
-    }
-
-    public getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>): void {
-        taskpool.execute((): Window => {
-            return this.getLastWindowSync(this.nativeObj, ctx);
-        }).then((ret: NullishType) => {
-            callback(new BusinessError(), ret as Window);
-        }).catch((err: NullishType) => {
-            //callback(err as BusinessError, undefined);
         });
     }
 
@@ -1616,12 +1598,12 @@ export class WindowInternal implements Window {
     }
 
     public on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: Callback<WindowEventType | Size | WindowStatusType>): void {
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void {
         this.onSync(this.nativeObj, type, callback);
     }
 
     public off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: Callback<WindowEventType | Size | WindowStatusType>): void {
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void {
         this.offSync(this.nativeObj, type, callback);
     }
 }
@@ -1640,10 +1622,8 @@ export interface Window {
     setSystemBarProperties(systemBarProperties: SystemBarProperties): Promise<int>;
     setSystemBarProperties(systemBarProperties: SystemBarProperties, callback: AsyncCallbackVoid): void;
     setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation: boolean): Promise<int>;
-    setColorSpace(colorSpace: ColorSpace): Promise<int>;
-    setColorSpace(colorSpace: ColorSpace, callback: AsyncCallbackVoid): void;
-    getLastWindow(ctx: BaseContext): Promise<Window>;
-    getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>): void;
+    setWindowColorSpace(colorSpace: ColorSpace): Promise<int>;
+    setWindowColorSpace(colorSpace: ColorSpace, callback: AsyncCallbackVoid): void;
     setPreferredOrientation(orientation: Orientation): Promise<int>;
     setPreferredOrientation(orientation: Orientation, callback: AsyncCallbackVoid): void;
     setWindowPrivacyMode(isPrivacyMode: boolean): Promise<int>;
@@ -1664,14 +1644,58 @@ export interface Window {
     setWaterMarkFlag(enable: boolean): Promise<int>;
     setWaterMarkFlag(enable: boolean, callback: AsyncCallbackVoid): void;
     on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: Callback<WindowEventType | Size | WindowStatusType>): void;
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
     off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: Callback<WindowEventType | Size | WindowStatusType>): void;
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
 export function CreateWindowStageApi(scene: long): WindowStage { return CreateWindowStage(scene); }
 export native function CreateWindow(window: long): WindowInternal;
+
+let nativeObj: long;
+function setNativeObj(nativeObj: long):void {
+    nativeObj = nativeObj;
+}
+ 
+native function getLastWindowSync(nativeObj: long, ctx: BaseContext): Window;
+ 
+export function getLastWindow(ctx: BaseContext): Promise<Window> {
+  return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void ) => {
+      taskpool.execute((): Window => {
+          return getLastWindowSync(nativeObj, ctx);
+      }).then((ret: NullishType) => {
+          resolve(ret as Window);
+      }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+      });
+  }); 
+}
+ 
+export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>): void {
+    taskpool.execute((): Window => {
+        return getLastWindowSync(nativeObj, ctx);
+    }).then((ret: NullishType) => {
+        callback(new BusinessError(), ret as Window);
+    }).catch((err: NullishType) => {
+        callback(err as BusinessError, new WindowInternal());
+    });
+}
+ 
+function runWindowEventCallBack(cb: object, cbArg: int): void {
+    const func = cb as (cbArg: WindowEventType) => void;
+    func(cbArg as WindowEventType);
+}
+ 
+function runWindowSizeCallBack(cb: object, cbArg: object): void {
+    const func = cb as (cbArg: Size) => void;
+    func(cbArg as Size);
+}
+ 
+function runWindowStatusCallBack(cb: object, cbArg: int): void {
+    const func = cb as (cbArg: WindowStatusType) => void;
+    func(cbArg as WindowStatusType);
+}
 }
 
 export default window;
