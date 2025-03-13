@@ -1414,7 +1414,6 @@ export class WindowInternal implements Window {
         }).then((ret: NullishType) => {
             callback(new BusinessError(), ret as Window);
         }).catch((err: NullishType) => {
-            //callback(err as BusinessError, undefined);
         });
     }
 

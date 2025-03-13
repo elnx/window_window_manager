@@ -103,13 +103,13 @@ ani_object AniWindowUtils::CreateAniUndefined(ani_env* env)
     return static_cast<ani_object>(aniRef);
 }
 
-ani_object AniWindowUtils::AniThrowError(ani_env* env, WMError errorCode, const std::string& msg)
+ani_object AniWindowUtils::AniThrowError(ani_env* env, WMError errorCode, std::string msg)
 {
     AniErrUtils::ThrowBusinessError(env, errorCode, msg);
     return AniWindowUtils::CreateAniUndefined(env);
 }
 
-ani_object AniWindowUtils::AniThrowError(ani_env* env, WmErrorCode errorCode, const std::string& msg)
+ani_object AniWindowUtils::AniThrowError(ani_env* env, WmErrorCode errorCode, std::string msg)
 {
     AniErrUtils::ThrowBusinessError(env, errorCode, msg);
     return AniWindowUtils::CreateAniUndefined(env);
@@ -252,7 +252,7 @@ void AniWindowUtils::SetSystemPropertiesDrawableRect(ani_env* env, const sptr<Wi
         return;
     }
 
-    CallAniMethodVoid(env, systemProperties, clsName, "<set>drawableRect", nullptr, aniWindowRect);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>drawableRect", nullptr, aniDrawableRect);
 }
 
 void AniWindowUtils::SetSystemPropertiesWindowType(ani_env* env, const sptr<Window>& window,
@@ -325,7 +325,7 @@ void AniWindowUtils::SetSystemPropertiesWindowBrightness(ani_env* env, const spt
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     float windowBrightness = window->GetBrightness();
     CallAniMethodVoid(env, systemProperties, clsName, "<set>brightness", nullptr,
-        static_cast<ani_boolean>(windowBrightness));
+        static_cast<ani_float>(windowBrightness));
 }
 
 
@@ -340,7 +340,7 @@ void AniWindowUtils::SetSystemPropertiesWindowIsTransparent(ani_env* env, const 
 
 
 void AniWindowUtils::SetSystemPropertieswindowIsRoundCorner(ani_env* env, const sptr<Window>& window,
-    cani_object& systemProperties, const char* clsName)
+    ani_object& systemProperties, const char* clsName)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool windowIsRoundCorner {false};
@@ -355,7 +355,7 @@ void AniWindowUtils::SetSystemPropertiesWindowDimBehindValue(ani_env* env, const
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     int windowDimBehindValue {0};
     CallAniMethodVoid(env, systemProperties, clsName, "<set>dimBehindValue", nullptr,
-        static_cast<ani_boolean>(windowDimBehindValue));
+        static_cast<ani_int>(windowDimBehindValue));
 }
 
 
@@ -365,7 +365,7 @@ void AniWindowUtils::SetSystemPropertieswindowId(ani_env* env, const sptr<Window
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     uint32_t windowId = window->GetWindowId();
     CallAniMethodVoid(env, systemProperties, clsName, "<set>id", nullptr,
-        static_cast<ani_boolean>(windowIsPrivacyMode));
+        static_cast<ani_int>(windowId));
 }
 
 void AniWindowUtils::SetSystemPropertiesdisplayId(ani_env* env, const sptr<Window>& window,
@@ -374,7 +374,7 @@ void AniWindowUtils::SetSystemPropertiesdisplayId(ani_env* env, const sptr<Windo
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     uint32_t displayId = window->GetDisplayId();
     CallAniMethodVoid(env, systemProperties, clsName, "<set>displayId", nullptr,
-        static_cast<ani_boolean>(displayId));
+        static_cast<ani_int>(displayId));
 }
 
 ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const sptr<Window>& window)
@@ -385,7 +385,7 @@ ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const sptr<Wind
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 
-    static const char* className = "L@ohos/window/window/WindowPropertiesInternal";
+    static const char* clsName = "L@ohos/window/window/WindowPropertiesInternal;";
     ani_object aniSystemProperties;
     NewAniObjectNoParams(env, clsName, &aniSystemProperties);
     SetSystemPropertiesWindowRect(env, window, aniSystemProperties, clsName);
