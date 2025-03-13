@@ -636,6 +636,5 @@ void* AniWindowUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
     }
     return (void*)nativeContextLong;
 }
-
 } // namespace Rosen
 } // namespace OHOS
