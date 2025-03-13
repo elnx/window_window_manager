@@ -52,30 +52,30 @@ const std::string SUB_WINDOW_CLOSE_CB = "subWindowClose";
 const std::string WINDOW_STAGE_CLOSE_CB = "windowStageClose";
 
 class AniWindowListener : public IWindowChangeListener,
-                        public ISystemBarChangedListener,
-                        public IAvoidAreaChangedListener,
-                        public IWindowLifeCycle,
-                        public IOccupiedAreaChangeListener,
-                        public ITouchOutsideListener,
-                        public IScreenshotListener,
-                        public IDialogTargetTouchListener,
-                        public IDialogDeathRecipientListener,
-                        public IWaterMarkFlagChangedListener,
-                        public IGestureNavigationEnabledChangedListener,
-                        public IWindowVisibilityChangedListener,
-                        public IWindowTitleButtonRectChangedListener,
-                        public IWindowStatusChangeListener,
-                        public IWindowNoInteractionListener,
-                        public IWindowRectChangeListener,
-                        public IMainWindowCloseListener,
-                        public ISubWindowCloseListener {
+                         public ISystemBarChangedListener,
+                         public IAvoidAreaChangedListener,
+                         public IWindowLifeCycle,
+                         public IOccupiedAreaChangeListener,
+                         public ITouchOutsideListener,
+                         public IScreenshotListener,
+                         public IDialogTargetTouchListener,
+                         public IDialogDeathRecipientListener,
+                         public IWaterMarkFlagChangedListener,
+                         public IGestureNavigationEnabledChangedListener,
+                         public IWindowVisibilityChangedListener,
+                         public IWindowTitleButtonRectChangedListener,
+                         public IWindowStatusChangeListener,
+                         public IWindowNoInteractionListener,
+                         public IWindowRectChangeListener,
+                         public IMainWindowCloseListener,
+                         public ISubWindowCloseListener {
 public:
     AniWindowListener(ani_env* env, ani_ref callback, CaseType caseType)
-    : env_(env), aniCallBack_(callback), caseType_(caseType), weakRef_(wptr (this)) {}
+    : env_(env), aniCallBack_(callback), caseType_(caseType), weakRef_(wptr<AniWindowListener> (this)) {}
     ~AniWindowListener();
     void OnSystemBarPropertyChange(DisplayId displayId, const SystemBarRegionTints& tints) override;
     void OnSizeChange(Rect rect, WindowSizeChangeReason reason,
-    const std::shared_ptr& rsTransaction = nullptr) override;
+    const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
     void OnModeChange(WindowMode mode, bool hasDeco) override;
     void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type) override;
     void AfterForeground() override;
@@ -85,8 +85,8 @@ public:
     void AfterResumed() override;
     void AfterPaused() override;
     void AfterDestroyed() override;
-    void OnSizeChange(const sptr& info,
-    const std::shared_ptr& rsTransaction = nullptr) override;
+    void OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
+    const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
     void OnTouchOutside() const override;
     void OnScreenshot() override;
     void OnDialogTargetTouch() const override;
