@@ -3919,14 +3919,22 @@ EnableIfSame<T, IAvoidAreaChangedListener,
 
 void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, AvoidAreaType type)
 {
-    TLOGI(WmsLogTag::WMS_IMMS,
-          "win [%{public}d %{public}s] type %{public}d area %{public}s",
-          GetPersistentId(), GetWindowName().c_str(), type, avoidArea->ToString().c_str());
     std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
     auto avoidAreaChangeListeners = GetListeners<IAvoidAreaChangedListener>();
+    AvoidArea emptyAvoidArea;
+    bool isUIExtensionWithSystemWindowHost =
+        WindowHelper::IsUIExtensionWindow(GetType()) &&
+        WindowHelper::IsSystemWindow(GetParentWindowType());
+    AvoidArea newAvoidArea = isUIExtensionWithSystemWindowHost &&
+                             GetTargetAPIVersion() < API_VERSION_18 ?
+                             emptyAvoidArea : *avoidArea;
+    TLOGI(WmsLogTag::WMS_IMMS,
+          "win [%{public}d %{public}s] type %{public}d area %{public}s new area %{public}s",
+          GetPersistentId(), GetWindowName().c_str(), type,
+          avoidArea->ToString().c_str(), newAvoidArea.ToString.c_str());
     for (auto& listener : avoidAreaChangeListeners) {
         if (listener != nullptr) {
-            listener->OnAvoidAreaChanged(*avoidArea, type);
+            listener->OnAvoidAreaChanged(newAvoidArea, type);
         }
     }
 }
