@@ -631,7 +631,7 @@ ani_object AniWindow::GetWindowPropertiesSync(ani_env* env)
 
 ani_object AniWindow::GetPropertiesSync(ani_env* env)
 {
-    wptr weakToken(windowToken_);
+    wptr<Window> weakToken(windowToken_);
     TLOGI(WmsLogTag::WMS_IMMS, "[ANI]");
     auto weakWindow = weakToken.promote();
     if (weakWindow == nullptr) {
