@@ -165,8 +165,6 @@ AniWindowStage* GetWindowStageFromEnv(ani_env* env, ani_class cls, ani_object ob
     }
     return reinterpret_cast<AniWindowStage*>(nativeObj);
 }
-}  // namespace Rosen
-}  // namespace OHOS
 
 void AniWindowStage::DisableWindowDecor(ani_env* env, ani_object obj, ani_long nativeObj)
 {
@@ -231,6 +229,8 @@ void AniWindowStage::OnSetShowOnLockScreen(ani_env* env, ani_boolean showOnLockS
         mainWindow->RemoveWindowFlag(OHOS::Rosen::WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
     }
 }
+} // namespace Rosen
+} // namespace OHOS
 
 static ani_int WindowStageLoadContent(ani_env* env, ani_object obj,
     ani_long nativeObj, ani_string content)
@@ -283,8 +283,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
     std::array methods = {
         ani_native_function {"loadContent", "JLstd/core/String;:I", reinterpret_cast<void *>(WindowStageLoadContent)},
-        ani_native_function {"disableWindowDecorSync", "nullptr", reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
-        ani_native_function {"setShowOnLockScreenSync", "nullptr", reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
+        ani_native_function {"disableWindowDecorSync", nullptr, reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
+        ani_native_function {"setShowOnLockScreenSync", nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
         ani_native_function {"getMainWindowSync", "J:L@ohos/window/window/Window;",
             reinterpret_cast<void *>(WindowGetMainWindow)},
     };
