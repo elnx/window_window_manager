@@ -73,7 +73,7 @@ function main() {
 
 
     w.getWindowDecorHeight();
-    w.setWindowBackgroundColorSync('0xFFFFFF');
+    w.setWindowBackgroundColor('0xFFFFFF');
     w.setColorSpace(window.ColorSpace.DEFAULT).then((ret: int) => {
       console.println('[ANI] in ret:' + ret);
     }).catch((e: NullishType) => {

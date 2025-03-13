@@ -13,9 +13,12 @@
  * limitations under the License.
  */
 #include "ani_window_utils.h"
+
 #include <iomanip>
 #include <regex>
 #include <sstream>
+
+#include "ani.h"
 #include "ani_err_utils.h"
 #include "ani_window.h"
 #include "bundle_constants.h"
@@ -25,8 +28,9 @@
 
 namespace OHOS {
 namespace Rosen {
-ani_status AniWindowUtils::GetStdString(ani_env *env, ani_string str, std::string &result)
+ani_status AniWindowUtils::GetStdString(ani_env* env, ani_string str, std::string& result)
 {
+    TLOGD(WmsLogTag::DEFAULT, "[ANI]");
     ani_size size{};
     ani_status ret = env->String_GetUTF8Size(str, &size);
     if (ret != ANI_OK) {
@@ -61,11 +65,13 @@ ani_status AniWindowUtils::NewAniObjectNoParams(ani_env* env, const char* cls, a
     ani_class aniClass;
     ani_status ret = env->FindClass(cls, &aniClass);
     if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Find class failed");
         return ret;
     }
     ani_method aniCtor;
     ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
     if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Find class constructor failed");
         return ret;
     }
     return env->Object_New(aniClass, aniCtor, object);
@@ -127,7 +133,7 @@ ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
     ani_object aniRect;
     ret = env->Object_New(aniClass, aniCtor, &aniRect);
     if (ret != ANI_OK) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
     CallAniMethodVoid(env, aniRect, aniClass, "<set>left", nullptr, ani_int(rect.posX_));
@@ -220,178 +226,197 @@ ani_status AniWindowUtils::GetAniString(ani_env* env, const std::string& str, an
     return env->String_NewUTF8(str.c_str(), static_cast<ani_size>(str.size()), result);
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowRect(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowRect(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
     Rect rect = window->GetRect();
     ani_object aniWindowRect = CreateAniRect(env, rect);
-    env->Object_SetPropertyByName_Ref(systemProperties, "windowRect", aniWindowRect);
-    if (aniWindowRect== nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "GetWindowRect failed!");
-    }
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>windowRect", nullptr, aniWindowRect);
 }
 
-void AniWindowUtils::SetSystemPropertiesDrawableRect(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesDrawableRect(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     Ace::UIContent* uiContent = window->GetUIContent();
-    Rect drawableRect {};
+    Rect drawableRect = g_emptyRect;
     if (uiContent == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "uicontent is nullptr");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] uicontent is nullptr");
     } else {
         uiContent->GetWindowPaintSize(drawableRect);
     }
+
     ani_object aniDrawableRect = CreateAniRect(env, drawableRect);
-    env->Object_SetPropertyByName_Ref(systemProperties, "drawableRect", aniDrawableRect);
     if (aniDrawableRect == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "GetDrawableRect failed!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] GetDrawableRect failed!");
+        return;
     }
+
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>drawableRect", nullptr, aniDrawableRect);
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowType(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowType(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     WindowType aniWindowType = window->GetType();
-    env->Object_SetPropertyByName_Ref(systemProperties, "type", reinterpret_cast<ani_type>(aniWindowType));
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>type", nullptr,
+        reinterpret_cast<ani_type>(aniWindowType));
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowIsLayoutFullScreen(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowIsLayoutFullScreen(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool isLayotFullScreen = window->IsLayoutFullScreen();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "isLayoutFullScreen",
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>isLayoutFullScreen", nullptr,
         static_cast<ani_boolean>(isLayotFullScreen));
 }
 
 
-void AniWindowUtils::SetSystemPropertiesWindowIsFullScreen(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowIsFullScreen(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool isFullScreen = window->IsFullScreen();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "isFullScreen",
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>IsFullScreen", nullptr,
         static_cast<ani_boolean>(isFullScreen));
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowTouchable(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowTouchable(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool windowTouchable = window->GetTouchable();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "touchable",
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>touchable", nullptr,
         static_cast<ani_boolean>(windowTouchable));
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowFousable(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowFousable(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool windowFousable = window->GetFocusable();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "focusable",
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>focusable", nullptr,
         static_cast<ani_boolean>(windowFousable));
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowName(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowIsPrivacyMode(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
-    std::string windowName = window->GetWindowName();
-    ani_string* aniWindowName {};
-    GetAniString(env, windowName, aniWindowName);
-    env->Object_SetPropertyByName_Ref(systemProperties, "name", reinterpret_cast<ani_ref>(aniWindowName));
-}
-
-
-void AniWindowUtils::SetSystemPropertiesWindowIsPrivacyMode(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
-{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool windowIsPrivacyMode = window->IsPrivacyMode();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "isPrivacyMode", windowIsPrivacyMode);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>isPrivacyMode", nullptr,
+        static_cast<ani_boolean>(windowIsPrivacyMode));
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowIsKeepScreenOn(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowIsKeepScreenOn(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool windowIsKeepScreenOn = window->IsKeepScreenOn();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "focusable", windowIsKeepScreenOn);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>isKeepScreenOn", nullptr,
+        static_cast<ani_boolean>(windowIsKeepScreenOn));
 }
 
-void AniWindowUtils::SetSystemPropertiesWindowBrightness(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowBrightness(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     float windowBrightness = window->GetBrightness();
-    env->Object_SetPropertyByName_Float(systemProperties, "brightness", static_cast<ani_float>(windowBrightness));
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>brightness", nullptr,
+        static_cast<ani_float>(windowBrightness));
 }
 
 
-void AniWindowUtils::SetSystemPropertiesWindowIsTransparent(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowIsTransparent(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool isTransparent = window->IsTransparent();
-    env->Object_SetPropertyByName_Boolean(systemProperties, "isTransparent", isTransparent);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>isTransparent", nullptr,
+        static_cast<ani_boolean>(isTransparent));
 }
 
 
-void AniWindowUtils::SetSystemPropertieswindowIsRoundCorner(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertieswindowIsRoundCorner(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     bool windowIsRoundCorner {false};
-    env->Object_SetPropertyByName_Boolean(systemProperties, "isRoundCorner", windowIsRoundCorner);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>isRoundCorner", nullptr,
+        static_cast<ani_boolean>(windowIsRoundCorner));
 }
 
 
-void AniWindowUtils::SetSystemPropertiesWindowDimBehindValue(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesWindowDimBehindValue(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     int windowDimBehindValue {0};
-    env->Object_SetPropertyByName_Int(systemProperties, "dimBehindValue", windowDimBehindValue);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>dimBehindValue", nullptr,
+        static_cast<ani_int>(windowDimBehindValue));
 }
 
 
-void AniWindowUtils::SetSystemPropertieswindowId(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertieswindowId(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     uint32_t windowId = window->GetWindowId();
-    env->Object_SetPropertyByName_Int(systemProperties, "id", windowId);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>id", nullptr,
+        static_cast<ani_int>(windowId));
 }
 
-void AniWindowUtils::SetSystemPropertiesdisplayId(ani_env* env,
-    const sptr<Window>& window, ani_object& systemProperties)
+void AniWindowUtils::SetSystemPropertiesdisplayId(ani_env* env, const sptr<Window>& window,
+    ani_object& systemProperties, const char* clsName)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     uint32_t displayId = window->GetDisplayId();
-    env->Object_SetPropertyByName_Int(systemProperties, "displayId", displayId);
+    CallAniMethodVoid(env, systemProperties, clsName, "<set>displayId", nullptr,
+        static_cast<ani_int>(displayId));
 }
 
 ani_object AniWindowUtils::CreateWindowsProperties(ani_env* env, const sptr<Window>& window)
 {
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     if (window == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "window is nullptr or get invalid param");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 
-    static const char* className = "Lani_interface/SystemBarPropertiesInner";
+    static const char* clsName = "L@ohos/window/window/WindowPropertiesInternal;";
     ani_object aniSystemProperties;
-    NewAniObjectNoParams(env, className, &aniSystemProperties);
-    SetSystemPropertiesWindowRect(env, window, aniSystemProperties);
-    SetSystemPropertiesDrawableRect(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowType(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowIsLayoutFullScreen(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowIsFullScreen(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowTouchable(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowFousable(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowName(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowIsPrivacyMode(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowIsKeepScreenOn(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowBrightness(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowIsTransparent(env, window, aniSystemProperties);
-    SetSystemPropertieswindowIsRoundCorner(env, window, aniSystemProperties);
-    SetSystemPropertiesWindowDimBehindValue(env, window, aniSystemProperties);
-    SetSystemPropertieswindowId(env, window, aniSystemProperties);
-    SetSystemPropertiesdisplayId(env, window, aniSystemProperties);
+    NewAniObjectNoParams(env, clsName, &aniSystemProperties);
+    SetSystemPropertiesWindowRect(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesDrawableRect(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowType(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowIsLayoutFullScreen(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowIsFullScreen(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowTouchable(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowFousable(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowIsPrivacyMode(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowIsKeepScreenOn(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowBrightness(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowIsTransparent(env, window, aniSystemProperties, clsName);
+    SetSystemPropertieswindowIsRoundCorner(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesWindowDimBehindValue(env, window, aniSystemProperties, clsName);
+    SetSystemPropertieswindowId(env, window, aniSystemProperties, clsName);
+    SetSystemPropertiesdisplayId(env, window, aniSystemProperties, clsName);
 
-    TLOGI(WmsLogTag::DEFAULT, "Window [%{public}u, %{public}s] get properties end", window->GetWindowId(),
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] Window [%{public}u, %{public}s] get properties end", window->GetWindowId(),
         window->GetWindowName().c_str());
-    if (aniSystemProperties!= nullptr) {
-        return aniSystemProperties;
-    } else {
+    if (aniSystemProperties == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] AniSystemProperties is nullptr");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
+
+    return aniSystemProperties;
+}
+
+ani_object AniWindowUtils::CreateProperties(ani_env* env, const sptr<Window>& window)
+{
+    return {};
 }
 
 uint32_t AniWindowUtils::GetColorFromAni(ani_env* env,
