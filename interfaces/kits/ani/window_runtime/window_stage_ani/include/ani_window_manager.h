@@ -23,9 +23,9 @@
 namespace OHOS {
 namespace Rosen {
 #ifdef _WIN32
-#define WINDOW_EXPORT attribute((dllexport))
+#define WINDOW_EXPORT __attribute__((dllexport))
 #else
-#define WINDOW_EXPORT attribute((visibility("default")))
+#define WINDOW_EXPORT __attribute__((visibility("default")))
 #endif
 
 class AniWindowManager {
