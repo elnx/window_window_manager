@@ -221,7 +221,7 @@ ani_status AniWindowUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
     }
     va_list args;
     va_start(args, signature);
-    ret = env->Function_Call_Void_V(func, argc);
+    ret = env->Function_Call_Void_V(func, args);
     va_end(args);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot run callBack %{public}d", ret);
