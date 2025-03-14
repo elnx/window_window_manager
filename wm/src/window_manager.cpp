@@ -101,8 +101,10 @@ void WindowManager::Impl::NotifyWMSConnected(int32_t userId, int32_t screenId)
     TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS connected [userId:%{public}d; screenId:%{public}d]", userId, screenId);
     sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         wmsConnectionChangedListener = wmsConnectionChangedListener_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     if (wmsConnectionChangedListener != nullptr) {
         wmsConnectionChangedListener->OnConnected(userId, screenId);
@@ -114,8 +116,10 @@ void WindowManager::Impl::NotifyWMSDisconnected(int32_t userId, int32_t screenId
     TLOGI(WmsLogTag::WMS_MULTI_USER, "WMS disconnected [userId:%{public}d; screenId:%{public}d]", userId, screenId);
     sptr<IWMSConnectionChangedListener> wmsConnectionChangedListener;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         wmsConnectionChangedListener = wmsConnectionChangedListener_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     if (wmsConnectionChangedListener != nullptr) {
         wmsConnectionChangedListener->OnDisconnected(userId, screenId);
@@ -129,8 +133,10 @@ void WindowManager::Impl::NotifyFocused(const sptr<FocusChangeInfo>& focusChange
         static_cast<uint32_t>(focusChangeInfo->windowType_));
     std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         focusChangeListeners = focusChangedListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     WLOGFD("NotifyFocused listeners: %{public}zu", focusChangeListeners.size());
     for (auto& listener : focusChangeListeners) {
@@ -145,8 +151,10 @@ void WindowManager::Impl::NotifyUnfocused(const sptr<FocusChangeInfo>& focusChan
         static_cast<uint32_t>(focusChangeInfo->windowType_));
     std::vector<sptr<IFocusChangedListener>> focusChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         focusChangeListeners = focusChangedListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     WLOGFD("NotifyUnfocused listeners: %{public}zu", focusChangeListeners.size());
     for (auto& listener : focusChangeListeners) {
@@ -160,8 +168,10 @@ void WindowManager::Impl::NotifyWindowModeChange(WindowModeType type)
         static_cast<uint8_t>(type));
     std::vector<sptr<IWindowModeChangedListener>> windowModeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         windowModeListeners = windowModeListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto &listener : windowModeListeners) {
         listener->OnWindowModeUpdate(type);
@@ -179,8 +189,10 @@ void WindowManager::Impl::NotifySystemBarChanged(DisplayId displayId, const Syst
     }
     std::vector<sptr<ISystemBarChangedListener>> systemBarChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         systemBarChangeListeners = systemBarChangedListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : systemBarChangeListeners) {
         listener->OnSystemBarPropertyChange(displayId, tints);
@@ -214,8 +226,10 @@ void WindowManager::Impl::NotifyAccessibilityWindowInfo(const std::vector<sptr<A
 
     std::vector<sptr<IWindowUpdateListener>> windowUpdateListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         windowUpdateListeners = windowUpdateListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : windowUpdateListeners) {
         listener->OnWindowUpdate(infos, type);
@@ -227,8 +241,10 @@ void WindowManager::Impl::NotifyWindowVisibilityInfoChanged(
 {
     std::vector<sptr<IVisibilityChangedListener>> visibilityChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         visibilityChangeListeners = windowVisibilityListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : visibilityChangeListeners) {
         WLOGD("Notify WindowVisibilityInfo to caller");
@@ -241,8 +257,10 @@ void WindowManager::Impl::NotifyWindowDrawingContentInfoChanged(
 {
     std::vector<sptr<IDrawingContentChangedListener>> windowDrawingContentChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         windowDrawingContentChangeListeners = windowDrawingContentListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : windowDrawingContentChangeListeners) {
         WLOGFD("Notify windowDrawingContentInfo to caller");
@@ -256,8 +274,10 @@ void WindowManager::Impl::UpdateCameraFloatWindowStatus(uint32_t accessTokenId, 
         "Camera float window, accessTokenId = %{private}u, isShowing = %{public}u", accessTokenId, isShowing);
     std::vector<sptr<ICameraFloatWindowChangedListener>> cameraFloatWindowChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         cameraFloatWindowChangeListeners = cameraFloatWindowChangedListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : cameraFloatWindowChangeListeners) {
         listener->OnCameraFloatWindowChange(accessTokenId, isShowing);
@@ -269,8 +289,10 @@ void WindowManager::Impl::NotifyWaterMarkFlagChangedResult(bool showWaterMark)
     WLOGFI("Notify water mark flag changed result, showWaterMark = %{public}d", showWaterMark);
     std::vector<sptr<IWaterMarkFlagChangedListener>> waterMarkFlagChangeListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         waterMarkFlagChangeListeners = waterMarkFlagChangeListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : waterMarkFlagChangeListeners) {
         listener->OnWaterMarkFlagUpdate(showWaterMark);
@@ -282,8 +304,10 @@ void WindowManager::Impl::NotifyGestureNavigationEnabledResult(bool enable)
     WLOGFI("Notify gesture navigation enable result, enable = %{public}d", enable);
     std::vector<sptr<IGestureNavigationEnabledChangedListener>> gestureNavigationEnabledListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         gestureNavigationEnabledListeners = gestureNavigationEnabledListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : gestureNavigationEnabledListeners) {
         listener->OnGestureNavigationEnabledUpdate(enable);
@@ -295,8 +319,10 @@ void WindowManager::Impl::NotifyVisibleWindowNumChanged(
 {
     std::vector<sptr<IVisibleWindowNumChangedListener>> visibleWindowNumChangedListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         visibleWindowNumChangedListeners = visibleWindowNumChangedListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto& listener : visibleWindowNumChangedListeners) {
         if (listener == nullptr) {
@@ -312,13 +338,16 @@ void WindowManager::Impl::NotifyDisplayInfoChanged(const sptr<IRemoteObject>& to
     auto iter = displayInfoChangedListeners_.end();
     std::vector<sptr<WindowDisplayChangeAdapter>> displayInfoChangedListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         iter = displayInfoChangedListeners_.find(token);
         if (iter == displayInfoChangedListeners_.end()) {
             TLOGI(WmsLogTag::DMS, "can not find token in listener list, need not notify the change of display info");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return;
         }
         displayInfoChangedListeners = iter->second;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
 
     for (auto& listener : displayInfoChangedListeners) {
@@ -332,8 +361,10 @@ void WindowManager::Impl::NotifyWindowStyleChange(WindowStyleType type)
           static_cast<uint8_t>(type));
     std::vector<sptr<IWindowStyleChangedListener>> windowStyleListeners;
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         windowStyleListeners = windowStyleListeners_;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     for (auto &listener : windowStyleListeners) {
         TLOGI(WmsLogTag::WMS_MAIN, "WindowStyleChange type: %{public}d",
@@ -358,8 +389,10 @@ int32_t WindowChecker::CheckWindowId(int32_t windowId) const
 
 WindowManager::~WindowManager()
 {
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     destroyed_ = true;
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
 }
 
 WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConnectionChangedListener>& listener)
@@ -375,12 +408,15 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
     }
     TLOGI(WmsLogTag::WMS_MULTI_USER, "Register enter");
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
         if (pImpl_->wmsConnectionChangedListener_) {
             TLOGI(WmsLogTag::WMS_MULTI_USER, "wmsConnectionChangedListener is already registered, do nothing");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->wmsConnectionChangedListener_ = listener;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     auto ret = SingletonContainer::Get<WindowAdapter>().RegisterWMSConnectionChangedListener(
         [this](int32_t userId, int32_t screenId, bool isConnected) {
@@ -395,8 +431,10 @@ WMError WindowManager::RegisterWMSConnectionChangedListener(const sptr<IWMSConne
 WMError WindowManager::UnregisterWMSConnectionChangedListener()
 {
     TLOGI(WmsLogTag::WMS_MULTI_USER, "Unregister enter");
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     pImpl_->wmsConnectionChangedListener_ = nullptr;
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return WMError::WM_OK;
 }
 
@@ -407,6 +445,7 @@ WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedList
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->focusChangedListenerAgent_ == nullptr) {
@@ -421,10 +460,12 @@ WMError WindowManager::RegisterFocusChangedListener(const sptr<IFocusChangedList
         auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
         if (iter != pImpl_->focusChangedListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->focusChangedListeners_.push_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -435,10 +476,12 @@ WMError WindowManager::UnregisterFocusChangedListener(const sptr<IFocusChangedLi
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->focusChangedListeners_.begin(), pImpl_->focusChangedListeners_.end(), listener);
     if (iter == pImpl_->focusChangedListeners_.end()) {
         WLOGFE("could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->focusChangedListeners_.erase(iter);
@@ -450,6 +493,7 @@ WMError WindowManager::UnregisterFocusChangedListener(const sptr<IFocusChangedLi
             pImpl_->focusChangedListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -460,6 +504,7 @@ WMError WindowManager::RegisterWindowModeChangedListener(const sptr<IWindowModeC
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowModeListenerAgent_ == nullptr) {
@@ -470,14 +515,17 @@ WMError WindowManager::RegisterWindowModeChangedListener(const sptr<IWindowModeC
     if (ret != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
         pImpl_->windowModeListenerAgent_ = nullptr;
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return ret;
     }
     auto iter = std::find(pImpl_->windowModeListeners_.begin(), pImpl_->windowModeListeners_.end(), listener);
     if (iter != pImpl_->windowModeListeners_.end()) {
         TLOGW(WmsLogTag::WMS_MAIN, "Listener is already registered.");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->windowModeListeners_.push_back(listener);
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -488,10 +536,12 @@ WMError WindowManager::UnregisterWindowModeChangedListener(const sptr<IWindowMod
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->windowModeListeners_.begin(), pImpl_->windowModeListeners_.end(), listener);
     if (iter == pImpl_->windowModeListeners_.end()) {
         TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->windowModeListeners_.erase(iter);
@@ -503,6 +553,7 @@ WMError WindowManager::UnregisterWindowModeChangedListener(const sptr<IWindowMod
             pImpl_->windowModeListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -513,6 +564,7 @@ WMError WindowManager::RegisterSystemBarChangedListener(const sptr<ISystemBarCha
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->systemBarChangedListenerAgent_ == nullptr) {
@@ -528,10 +580,12 @@ WMError WindowManager::RegisterSystemBarChangedListener(const sptr<ISystemBarCha
             listener);
         if (iter != pImpl_->systemBarChangedListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->systemBarChangedListeners_.push_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -542,11 +596,13 @@ WMError WindowManager::UnregisterSystemBarChangedListener(const sptr<ISystemBarC
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->systemBarChangedListeners_.begin(), pImpl_->systemBarChangedListeners_.end(),
         listener);
     if (iter == pImpl_->systemBarChangedListeners_.end()) {
         WLOGFE("could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->systemBarChangedListeners_.erase(iter);
@@ -558,6 +614,7 @@ WMError WindowManager::UnregisterSystemBarChangedListener(const sptr<ISystemBarC
             pImpl_->systemBarChangedListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -589,6 +646,8 @@ WMError WindowManager::RegisterWindowUpdateListener(const sptr<IWindowUpdateList
         WLOGFE("listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowUpdateListenerAgent_ == nullptr) {
@@ -603,10 +662,12 @@ WMError WindowManager::RegisterWindowUpdateListener(const sptr<IWindowUpdateList
         auto iter = std::find(pImpl_->windowUpdateListeners_.begin(), pImpl_->windowUpdateListeners_.end(), listener);
         if (iter != pImpl_->windowUpdateListeners_.end()) {
             WLOGI("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->windowUpdateListeners_.emplace_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -616,10 +677,13 @@ WMError WindowManager::UnregisterWindowUpdateListener(const sptr<IWindowUpdateLi
         WLOGFE("listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->windowUpdateListeners_.begin(), pImpl_->windowUpdateListeners_.end(), listener);
     if (iter == pImpl_->windowUpdateListeners_.end()) {
         WLOGFE("could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->windowUpdateListeners_.erase(iter);
@@ -631,6 +695,7 @@ WMError WindowManager::UnregisterWindowUpdateListener(const sptr<IWindowUpdateLi
             pImpl_->windowUpdateListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -640,6 +705,8 @@ WMError WindowManager::RegisterVisibilityChangedListener(const sptr<IVisibilityC
         WLOGFE("listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowVisibilityListenerAgent_ == nullptr) {
@@ -656,10 +723,12 @@ WMError WindowManager::RegisterVisibilityChangedListener(const sptr<IVisibilityC
             listener);
         if (iter != pImpl_->windowVisibilityListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->windowVisibilityListeners_.emplace_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -669,6 +738,8 @@ WMError WindowManager::UnregisterVisibilityChangedListener(const sptr<IVisibilit
         WLOGFE("listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     pImpl_->windowVisibilityListeners_.erase(std::remove_if(pImpl_->windowVisibilityListeners_.begin(),
         pImpl_->windowVisibilityListeners_.end(), [listener](sptr<IVisibilityChangedListener> registeredListener) {
@@ -684,6 +755,7 @@ WMError WindowManager::UnregisterVisibilityChangedListener(const sptr<IVisibilit
             pImpl_->windowVisibilityListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -694,6 +766,7 @@ WMError WindowManager::RegisterCameraFloatWindowChangedListener(const sptr<ICame
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->cameraFloatWindowChangedListenerAgent_ == nullptr) {
@@ -710,10 +783,12 @@ WMError WindowManager::RegisterCameraFloatWindowChangedListener(const sptr<ICame
             pImpl_->cameraFloatWindowChangedListeners_.end(), listener);
         if (iter != pImpl_->cameraFloatWindowChangedListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->cameraFloatWindowChangedListeners_.push_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -725,11 +800,13 @@ WMError WindowManager::UnregisterCameraFloatWindowChangedListener(
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->cameraFloatWindowChangedListeners_.begin(),
         pImpl_->cameraFloatWindowChangedListeners_.end(), listener);
     if (iter == pImpl_->cameraFloatWindowChangedListeners_.end()) {
         WLOGFE("could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->cameraFloatWindowChangedListeners_.erase(iter);
@@ -743,6 +820,7 @@ WMError WindowManager::UnregisterCameraFloatWindowChangedListener(
             pImpl_->cameraFloatWindowChangedListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -753,6 +831,7 @@ WMError WindowManager::RegisterWaterMarkFlagChangedListener(const sptr<IWaterMar
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->waterMarkFlagChangeAgent_ == nullptr) {
@@ -769,11 +848,13 @@ WMError WindowManager::RegisterWaterMarkFlagChangedListener(const sptr<IWaterMar
             pImpl_->waterMarkFlagChangeListeners_.end(), listener);
         if (iter != pImpl_->waterMarkFlagChangeListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->waterMarkFlagChangeListeners_.push_back(listener);
     }
     WLOGFD("Try to registerWaterMarkFlagChangedListener && result : %{public}u", static_cast<uint32_t>(ret));
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -784,11 +865,13 @@ WMError WindowManager::UnregisterWaterMarkFlagChangedListener(const sptr<IWaterM
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->waterMarkFlagChangeListeners_.begin(),
         pImpl_->waterMarkFlagChangeListeners_.end(), listener);
     if (iter == pImpl_->waterMarkFlagChangeListeners_.end()) {
         WLOGFE("could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
     pImpl_->waterMarkFlagChangeListeners_.erase(iter);
@@ -803,6 +886,7 @@ WMError WindowManager::UnregisterWaterMarkFlagChangedListener(const sptr<IWaterM
         }
     }
     WLOGFD("Try to unregisterWaterMarkFlagChangedListener && result : %{public}u", static_cast<uint32_t>(ret));
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -814,6 +898,7 @@ WMError WindowManager::RegisterGestureNavigationEnabledChangedListener(
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->gestureNavigationEnabledAgent_ == nullptr) {
@@ -835,12 +920,14 @@ WMError WindowManager::RegisterGestureNavigationEnabledChangedListener(
             pImpl_->gestureNavigationEnabledListeners_.end(), listener);
         if (iter != pImpl_->gestureNavigationEnabledListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->gestureNavigationEnabledListeners_.push_back(listener);
     }
     WLOGFD("Try to registerGestureNavigationEnabledChangedListener and result is %{public}u",
         static_cast<uint32_t>(ret));
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -852,11 +939,13 @@ WMError WindowManager::UnregisterGestureNavigationEnabledChangedListener(
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->gestureNavigationEnabledListeners_.begin(),
         pImpl_->gestureNavigationEnabledListeners_.end(), listener);
     if (iter == pImpl_->gestureNavigationEnabledListeners_.end()) {
         WLOGFE("could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_ERROR_INVALID_PARAM;
     }
     pImpl_->gestureNavigationEnabledListeners_.erase(iter);
@@ -872,6 +961,7 @@ WMError WindowManager::UnregisterGestureNavigationEnabledChangedListener(
     }
     WLOGFD("Try to unregisterGestureNavigationEnabledChangedListener and result is %{public}u",
         static_cast<uint32_t>(ret));
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -893,6 +983,8 @@ WMError WindowManager::RegisterDisplayInfoChangedListener(const sptr<IRemoteObje
         TLOGE(WmsLogTag::DMS, "create listener adapter failed.");
         return WMError::WM_ERROR_NO_MEM;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = pImpl_->displayInfoChangedListeners_.find(token);
     if (iter == pImpl_->displayInfoChangedListeners_.end()) {
@@ -909,6 +1001,7 @@ WMError WindowManager::RegisterDisplayInfoChangedListener(const sptr<IRemoteObje
         }
     }
     TLOGD(WmsLogTag::DMS, "try to registerDisplayInfoChangedListener success");
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return WMError::WM_OK;
 }
 
@@ -925,6 +1018,7 @@ WMError WindowManager::UnregisterDisplayInfoChangedListener(const sptr<IRemoteOb
         return WMError::WM_ERROR_NULLPTR;
     }
 
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = pImpl_->displayInfoChangedListeners_.find(token);
     if (iter == pImpl_->displayInfoChangedListeners_.end()) {
@@ -944,6 +1038,7 @@ WMError WindowManager::UnregisterDisplayInfoChangedListener(const sptr<IRemoteOb
         }
     }
     TLOGD(WmsLogTag::DMS, "try to unregisterDisplayInfoChangedListener success");
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return WMError::WM_OK;
 }
 
@@ -1145,6 +1240,8 @@ WMError WindowManager::RegisterDrawingContentChangedListener(const sptr<IDrawing
         WLOGFE("listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowDrawingContentListenerAgent_ == nullptr) {
@@ -1161,10 +1258,12 @@ WMError WindowManager::RegisterDrawingContentChangedListener(const sptr<IDrawing
             pImpl_->windowDrawingContentListeners_.end(), listener);
         if (iter != pImpl_->windowDrawingContentListeners_.end()) {
             WLOGFW("Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->windowDrawingContentListeners_.emplace_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -1174,6 +1273,8 @@ WMError WindowManager::UnregisterDrawingContentChangedListener(const sptr<IDrawi
         WLOGFE("listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     pImpl_->windowDrawingContentListeners_.erase(std::remove_if(pImpl_->windowDrawingContentListeners_.begin(),
         pImpl_->windowDrawingContentListeners_.end(),
@@ -1189,6 +1290,7 @@ WMError WindowManager::UnregisterDrawingContentChangedListener(const sptr<IDrawi
             pImpl_->windowDrawingContentListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -1207,6 +1309,8 @@ WMError WindowManager::RegisterVisibleWindowNumChangedListener(const sptr<IVisib
         TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     WMError ret = WMError::WM_OK;
     if (pImpl_->visibleWindowNumChangedListenerAgent_ == nullptr) {
@@ -1223,10 +1327,12 @@ WMError WindowManager::RegisterVisibleWindowNumChangedListener(const sptr<IVisib
             pImpl_->visibleWindowNumChangedListeners_.end(), listener);
         if (iter != pImpl_->visibleWindowNumChangedListeners_.end()) {
             TLOGE(WmsLogTag::WMS_MAIN, "Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->visibleWindowNumChangedListeners_.emplace_back(listener);
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -1241,11 +1347,14 @@ WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVis
         TLOGE(WmsLogTag::WMS_MAIN, "listener could not be null");
         return WMError::WM_ERROR_NULLPTR;
     }
+
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
     std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
     auto iter = std::find(pImpl_->visibleWindowNumChangedListeners_.begin(),
         pImpl_->visibleWindowNumChangedListeners_.end(), listener);
     if (iter == pImpl_->visibleWindowNumChangedListeners_.end()) {
         TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         return WMError::WM_OK;
     }
 
@@ -1258,6 +1367,7 @@ WMError WindowManager::UnregisterVisibleWindowNumChangedListener(const sptr<IVis
             pImpl_->visibleWindowNumChangedListenerAgent_ = nullptr;
         }
     }
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     return ret;
 }
 
@@ -1275,6 +1385,7 @@ WMError WindowManager::RegisterWindowStyleChangedListener(const sptr<IWindowStyl
         return WMError::WM_ERROR_NULLPTR;
     }
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         if (pImpl_->windowStyleListenerAgent_ == nullptr) {
             pImpl_->windowStyleListenerAgent_ = new WindowManagerAgent();
@@ -1282,21 +1393,25 @@ WMError WindowManager::RegisterWindowStyleChangedListener(const sptr<IWindowStyl
         auto iter = std::find(pImpl_->windowStyleListeners_.begin(), pImpl_->windowStyleListeners_.end(), listener);
         if (iter != pImpl_->windowStyleListeners_.end()) {
             TLOGW(WmsLogTag::WMS_MAIN, "Listener is already registered.");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->windowStyleListeners_.push_back(listener);
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     WMError ret = WMError::WM_OK;
     ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, pImpl_->windowStyleListenerAgent_);
     if (ret != WMError::WM_OK) {
         TLOGW(WmsLogTag::WMS_MAIN, "RegisterWindowManagerAgent failed!");
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         pImpl_->windowStyleListenerAgent_ = nullptr;
         auto iter = std::find(pImpl_->windowStyleListeners_.begin(), pImpl_->windowStyleListeners_.end(), listener);
         if (iter != pImpl_->windowStyleListeners_.end()) {
             pImpl_->windowStyleListeners_.erase(iter);
         }
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     return ret;
 }
@@ -1309,21 +1424,26 @@ WMError WindowManager::UnregisterWindowStyleChangedListener(const sptr<IWindowSt
         return WMError::WM_ERROR_NULLPTR;
     }
     {
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
         std::lock_guard<std::recursive_mutex> lock(mutex_);
         auto iter = std::find(pImpl_->windowStyleListeners_.begin(), pImpl_->windowStyleListeners_.end(), listener);
         if (iter == pImpl_->windowStyleListeners_.end()) {
             TLOGE(WmsLogTag::WMS_MAIN, "could not find this listener");
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
             return WMError::WM_OK;
         }
         pImpl_->windowStyleListeners_.erase(iter);
+        TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
     }
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowStyleListeners_.empty() && pImpl_->windowStyleListenerAgent_ != nullptr) {
         ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
             WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_STYLE, pImpl_->windowStyleListenerAgent_);
         if (ret == WMError::WM_OK) {
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, start");
             std::lock_guard<std::recursive_mutex> lock(mutex_);
             pImpl_->windowStyleListenerAgent_ = nullptr;
+            TLOGI(WmsLogTag::WMS_MULTI_USER, "test_mutex, end");
         }
     }
     return ret;
