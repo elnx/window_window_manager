@@ -143,4 +143,97 @@ do { \
     } \
 } while (0)
 
+enum class WmsLogTag : uint8_t {
+    DEFAULT = 0,               // C04200
+    DMS,                       // C04201
+    WMS_MAIN,                  // C04202
+    WMS_SUB,                   // C04203
+    WMS_SCB,                   // C04204
+    WMS_DIALOG,                // C04205
+    WMS_SYSTEM,                // C04206
+    WMS_FOCUS,                 // C04207
+    WMS_LAYOUT,                // C04208
+    WMS_IMMS,                  // C04209
+    WMS_LIFE,                  // C0420A
+    WMS_KEYBOARD,              // C0420B
+    WMS_EVENT,                 // C0420C
+    WMS_UIEXT,                 // C0420D
+    WMS_PIP,                   // C0420E
+    WMS_RECOVER,               // C0420F
+    WMS_MULTI_USER,            // C04210
+    WMS_TOAST,                 // C04211
+    WMS_MULTI_WINDOW,          // C04212
+    WMS_INPUT_KEY_FLOW,        // C04213
+    WMS_PIPELINE,              // C04214
+    WMS_HIERARCHY,             // C04215
+    WMS_PATTERN,               // C04216
+    WMS_ATTRIBUTE,             // C04217
+    WMS_PC,                    // C04218
+    WMS_DECOR,                 // C04219
+    WMS_LAYOUT_PC,             // C0421A
+    WMS_STARTUP_PAGE,          // C0421B
+    WMS_COMPAT,                // C0421C
+    END = 256,                 // Last one, do not use
+};
+
+const std::unordered_map<WmsLogTag, const char *> DOMAIN_CONTENTS_MAP = {
+    { WmsLogTag::DEFAULT, "WMS" },
+    { WmsLogTag::DMS, "DMS" },
+    { WmsLogTag::WMS_MAIN, "WMSMain" },
+    { WmsLogTag::WMS_SUB, "WMSSub" },
+    { WmsLogTag::WMS_SCB, "WMSScb" },
+    { WmsLogTag::WMS_DIALOG, "WMSDialog" },
+    { WmsLogTag::WMS_SYSTEM, "WMSSystem" },
+    { WmsLogTag::WMS_FOCUS, "WMSFocus" },
+    { WmsLogTag::WMS_LAYOUT, "WMSLayout" },
+    { WmsLogTag::WMS_IMMS, "WMSImms" },
+    { WmsLogTag::WMS_LIFE, "WMSLife" },
+    { WmsLogTag::WMS_KEYBOARD, "WMSKeyboard" },
+    { WmsLogTag::WMS_EVENT, "WMSEvent" },
+    { WmsLogTag::WMS_UIEXT, "WMSUiext" },
+    { WmsLogTag::WMS_PIP, "WMSPiP" },
+    { WmsLogTag::WMS_RECOVER, "WMSRecover" },
+    { WmsLogTag::WMS_MULTI_USER, "WMSMultiUser" },
+    { WmsLogTag::WMS_TOAST, "WMSToast" },
+    { WmsLogTag::WMS_MULTI_WINDOW, "WMSMultiWindow" },
+    { WmsLogTag::WMS_INPUT_KEY_FLOW, "InputKeyFlow" },
+    { WmsLogTag::WMS_PIPELINE, "WMSPipeLine" },
+    { WmsLogTag::WMS_HIERARCHY, "WMSHierarchy" },
+    { WmsLogTag::WMS_PATTERN, "WMSPattern" },
+    { WmsLogTag::WMS_ATTRIBUTE, "WMSAttribute" },
+    { WmsLogTag::WMS_PC, "WMSPc" },
+    { WmsLogTag::WMS_DECOR, "WMSDecor" },
+    { WmsLogTag::WMS_LAYOUT_PC, "WMSLayoutPc" },
+    { WmsLogTag::WMS_STARTUP_PAGE, "WMSStartupPage" },
+    { WmsLogTag::WMS_COMPAT, "WMSCompat" },
+};
+constexpr unsigned int HILOG_DOMAIN_WINDOW = 0xD004200;
+
+#define C_W_FUNC __func__
+
+#ifdef IS_RELEASE_VERSION
+#define WMS_FILE_NAME ""
+#else
+#define WMS_FILE_NAME (__builtin_strrchr(__FILE_NAME__, '/') ?   \
+                       __builtin_strrchr(__FILE_NAME__, '/') + 1 : __FILE_NAME__)
+#endif
+
+#define FMT_PREFIX "[%{public}s] %{public}s: "
+
+#define FMT_PREFIX_NO_FUNC "[%{public}s]: "
+
+#define PRINT_TLOG(level, tag, ...)                                                                     \
+    do {                                                                                                \
+        uint32_t hilogDomain = HILOG_DOMAIN_WINDOW + static_cast<uint32_t>(tag);                        \
+        const char *domainContent = DOMAIN_CONTENTS_MAP.count(tag) ? DOMAIN_CONTENTS_MAP.at(tag) : "";  \
+        HILOG_IMPL(LOG_CORE, level, hilogDomain, domainContent, ##__VA_ARGS__);                         \
+    } while (0)
+
+#define TLOGI(tag, fmt, ...) \
+PRINT_TLOG(LOG_INFO, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+#define TLOGW(tag, fmt, ...) \
+PRINT_TLOG(LOG_WARN, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+#define TLOGE(tag, fmt, ...) \
+PRINT_TLOG(LOG_ERROR, tag, FMT_PREFIX fmt, WMS_FILE_NAME, C_W_FUNC, ##__VA_ARGS__)
+
 #endif

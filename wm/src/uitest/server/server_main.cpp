@@ -44,7 +44,7 @@
 #include "ui_input.h"
 #include "ui_model.h"
 #include "extension_executor.h"
-
+#include "window_manager_hilog.h"
 #include "oh_window.h"
 
 using namespace std;
@@ -91,7 +91,8 @@ namespace OHOS::uitest {
     /* *Print to the console of this shell process. */
     static inline void PrintToConsole(string_view message)
     {
-        std::cout << message << std::endl;
+        // std::cout << message << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", message.data());
     }
 
     static int32_t GetParam(int32_t argc, char *argv[], string_view optstring, string_view usage,
@@ -127,6 +128,7 @@ namespace OHOS::uitest {
 
     static void DumpLayoutImpl(const DumpOption &option, bool initController, ApiCallErr &err)
     {
+        TLOGE(WmsLogTag::DEFAULT, "DumpLayoutImpl");
         ofstream fout;
         fout.open(option.savePath_, ios::out | ios::binary);
         if (!fout) {
@@ -150,9 +152,11 @@ namespace OHOS::uitest {
 
     static int32_t DumpLayout(int32_t argc, char *argv[])
     {
+        TLOGE(WmsLogTag::DEFAULT, "DumpLayout");
+        TLOGE(WmsLogTag::DEFAULT, "DumpLayout %{public}s", argv[1]);
         DumpOption option;
         auto ts = to_string(GetCurrentMicroseconds());
-        auto savePath = "/data/local/tmp/layout_" + ts + ".json";
+        auto savePath = "/data/storage/el1/base/layout_" + ts + ".json";
         map<char, string> params;
         if (GetParam(argc, argv, "p:w:b:m:ia", HELP_MSG, params) == EXIT_FAILURE) {
             return EXIT_FAILURE;
@@ -243,7 +247,7 @@ namespace OHOS::uitest {
             LOG_E("Failed to daemonize current process");
             return EXIT_FAILURE;
         }
-        LOG_I("Server starting up");
+        TLOGE(WmsLogTag::DEFAULT, "Server starting up");
         UiDriver::RegisterController(make_unique<SysUiController>());
         // accept remopte dump request during deamon running (initController=false)
         ApiTransactor::SetBroadcastCommandHandler([] (const OHOS::AAFwk::Want &cmd, ApiCallErr &err) {
@@ -254,9 +258,8 @@ namespace OHOS::uitest {
         });
         if (token == "singleness") {
             ExecuteExtension(VERSION, argc, argv);
-            LOG_I("Server exit");
+            TLOGE(WmsLogTag::DEFAULT, "Server exit");
             ApiTransactor::UnsetBroadcastCommandHandler();
-            _Exit(0);
             return 0;
         }
         ApiTransactor apiTransactServer(true);
@@ -267,7 +270,6 @@ namespace OHOS::uitest {
         if (!apiTransactServer.InitAndConnectPeer(transalatedToken, apiHandler)) {
             LOG_E("Failed to initialize server");
             ApiTransactor::UnsetBroadcastCommandHandler();
-            _Exit(0);
             return EXIT_FAILURE;
         }
         mutex mtx;
@@ -276,12 +278,11 @@ namespace OHOS::uitest {
         apiTransactServer.SetDeathCallback([&condVar]() {
             condVar.notify_one();
         });
-        LOG_I("UiTest-daemon running, pid=%{public}d", getpid());
+        TLOGE(WmsLogTag::DEFAULT, "UiTest-daemon running, pid=%{public}d", getpid());
         condVar.wait(lock);
-        LOG_I("Server exit");
+        TLOGE(WmsLogTag::DEFAULT, "Server exit");
         apiTransactServer.Finalize();
         ApiTransactor::UnsetBroadcastCommandHandler();
-        _Exit(0);
         return 0;
     }
 
@@ -320,7 +321,8 @@ namespace OHOS::uitest {
     static int32_t UiInput(int32_t argc, char *argv[])
     {
         if ((size_t)argc < INDEX_FOUR) {
-            std::cout << "Missing parameter. \n" << std::endl;
+            // std::cout << "Missing parameter. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Missing parameter. \n");
             PrintInputMessage();
             return EXIT_FAILURE;
         }
@@ -333,40 +335,118 @@ namespace OHOS::uitest {
         return UiActionInput(argc, argv);
     }
 
+
+//     template <UiAttr kAttr, typename T> static unique_ptr<WidgetSelector> GenericOnAttrBuilder(char *argv[])
+//     {
+//         // always create and return a new selector
+//         auto selector = make_unique<WidgetSelector>();
+//         string testValue = "";
+//         if constexpr (std::is_same<string, T>::value) {
+//             testValue = ReadCallArg<string>(in, INDEX_ZERO);
+//         } else if constexpr (std::is_same<bool, T>::value) { // bool testValue can be defaulted to true
+//             testValue = ReadCallArg<bool>(in, INDEX_ZERO, true) ? "true" : "false";
+//         } else {
+//             testValue = to_string(ReadCallArg<T>(in, INDEX_ZERO));
+//         }
+//         auto matchPattern = ReadCallArg<uint8_t>(in, INDEX_ONE, ValueMatchPattern::EQ); // match pattern argument
+//         if (matchPattern == ValueMatchPattern::REG_EXP || matchPattern == ValueMatchPattern::REG_EXP_ICASE) {
+//             out.exception_.code_ = NO_ERROR;
+//             out.exception_ = CheckRegExp(testValue);
+//         }
+//         if (out.exception_.code_ != NO_ERROR) {
+//             return;
+//         }
+//         auto matcher = WidgetMatchModel(kAttr, testValue, static_cast<ValueMatchPattern>(matchPattern));
+//         selector->AddMatcher(matcher);
+//         return selector;
+//     }
+    int32_t FindComponentByText(int32_t argc, char *argv[], UiDriver &driver, UiOpArgs uiOpArgs)
+    {
+        std::string key = argv[INDEX_THREE];
+        auto selector = make_unique<WidgetSelector>();
+        auto matchPattern = atoi(argv[INDEX_FOUR]); // match pattern argument
+        auto matcher = WidgetMatchModel(UiAttr::TEXT, key, static_cast<ValueMatchPattern>(matchPattern));
+        selector->AddMatcher(matcher);
+        vector<unique_ptr<Widget>> recv;
+        auto err = ApiCallErr(NO_ERROR);
+        driver.FindWidgets(*selector, recv, err);
+        for (auto &widget : recv) {
+            TLOGE(WmsLogTag::DEFAULT, " FindComponentByText %{public}s", widget->ToStr().c_str());
+        }
+        TLOGE(WmsLogTag::DEFAULT, " FindComponentByText");
+        return EXIT_SUCCESS;
+    }
+
+    int32_t UiFindInput(int32_t argc, char *argv[])
+    {
+        // 1 uitest 2 uiInput 3 TouchOp 4 5 from_point 6 7 to_point 8 velocity
+        auto driver = UiDriver();
+        UiOpArgs uiOpArgs;
+        string opt(argv[2]);
+        if (opt == "text") {
+            return FindComponentByText(argc, argv, driver, uiOpArgs);
+        } else {
+            // std::cout << "Invalid parameters. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Invalid parameters. \n");
+            PrintInputMessage();
+            return EXIT_FAILURE;
+        }
+    }
+
+    static int32_t UiFind(int32_t argc, char *argv[])
+    {
+        if ((size_t)argc < INDEX_FOUR) {
+            // std::cout << "Missing parameter. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Missing parameter. \n");
+            PrintInputMessage();
+            return EXIT_FAILURE;
+        }
+        if ((string)argv[THREE] == "help") {
+            PrintInputMessage();
+            return OHOS::ERR_OK;
+        }
+        auto controller = make_unique<SysUiController>();
+        UiDriver::RegisterController(move(controller));
+        return UiFindInput(argc, argv);
+    }
+
     static int32_t main(int32_t argc, char *argv[])
     {
         if ((size_t)argc < INDEX_TWO) {
             PrintToConsole("Missing argument");
             PrintToConsole(HELP_MSG);
-            _Exit(EXIT_FAILURE);
+            return (EXIT_FAILURE);
         }
         string command(argv[1]);
         if (command == "dumpLayout") {
-            _Exit(DumpLayout(argc, argv));
+            return (DumpLayout(argc, argv));
         } else if (command == "start-daemon") {
             string_view token = argc < 3 ? "" : argv[2];
-            _Exit(StartDaemon(token, argc - THREE, argv + THREE));
+            return (StartDaemon(token, argc - THREE, argv + THREE));
         } else if (command == "screenCap") {
-            _Exit(ScreenCap(argc, argv));
+            return (ScreenCap(argc, argv));
         } else if (command == "uiRecord") {
-            _Exit(UiRecord(argc, argv));
+            return (UiRecord(argc, argv));
         } else if (command == "uiInput") {
-            _Exit(UiInput(argc, argv));
+            return (UiInput(argc, argv));
+        } else if (command == "uiFind") {
+            return (UiFind(argc, argv));
         } else if (command == "--version") {
             PrintToConsole(VERSION);
-            _Exit(EXIT_SUCCESS);
+            return (EXIT_SUCCESS);
         } else if (command == "help") {
             PrintToConsole(HELP_MSG);
-            _Exit(EXIT_SUCCESS);
+            return (EXIT_SUCCESS);
         } else {
             PrintToConsole("Illegal argument: " + command);
             PrintToConsole(HELP_MSG);
-            _Exit(EXIT_FAILURE);
+            return (EXIT_FAILURE);
         }
     }
 }
 
 int32_t OH_WindowManager_Main(int32_t argc, char *argv[])
 {
+    TLOGE(WmsLogTag::DEFAULT, "OH_WindowManager_Main %{public}s", argv[1]);
     return OHOS::uitest::main(argc, argv);
 }

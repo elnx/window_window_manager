@@ -28,6 +28,8 @@ namespace OHOS::uitest {
 
         bool Initialize(ApiCallErr &error) override;
 
+        void DeInitialize() override;
+
         void GetUiWindows(std::vector<Window> &out) override;
 
         bool GetWidgetsInWindow(const Window &winInfo, unique_ptr<ElementNodeIterator> &elementIterator,

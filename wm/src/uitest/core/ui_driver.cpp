@@ -185,6 +185,7 @@ namespace OHOS::uitest {
                 delete buf;
             }
         }
+        uiController_->DeInitialize();
     }
 
     static unique_ptr<Widget> CloneFreeWidget(const Widget &from, const string &selectDesc)

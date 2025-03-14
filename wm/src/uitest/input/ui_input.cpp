@@ -23,14 +23,16 @@ namespace OHOS::uitest {
     void CheckSwipeVelocityPps(UiOpArgs& args)
     {
         if (args.swipeVelocityPps_ < args.minSwipeVelocityPps_ || args.swipeVelocityPps_ > args.maxSwipeVelocityPps_) {
-            std::cout << "The swipe velocity out of range, the default value will be used. \n" << std::endl;
+            // std::cout << "The swipe velocity out of range, the default value will be used. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "The swipe velocity out of range, the default value will be used. \n");
             args.swipeVelocityPps_ = args.defaultSwipeVelocityPps_;
         }
     }
     bool CheckParams(int32_t argc, size_t want)
     {
         if ((size_t)argc < want) {
-            std::cout << "Missing parameter. \n" << std::endl;
+            // std::cout << "Missing parameter. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Missing parameter. \n");
             PrintInputMessage();
             return false;
         }
@@ -49,11 +51,13 @@ namespace OHOS::uitest {
         "keyEvent <keyID_0> <keyID_1> [keyID_2]                                           keyID_2 default to None \n"
         "inputText <x> <y> <text>                                         inputText at the target coordinate point\n"
         "text <text>                                           input text at the location where is already focused\n";
-        std::cout << usage << std::endl;
+        // std::cout << usage << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", usage.data());
     }
     bool ParameterRedundancy()
     {
-        std::cout << " Too many parameters. \n" << std::endl;
+        // std::cout << " Too many parameters. \n" << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " Too many parameters. \n");
         PrintInputMessage();
         return EXIT_FAILURE;
     }
@@ -78,7 +82,8 @@ namespace OHOS::uitest {
                 from.py_ = to.py_ + screenSize.py_ / INDEX_FOUR;
                 return true;
             default:
-                std::cout << "Illegal argument: " + std::to_string(direction) << std::endl;
+                // std::cout << "Illegal argument: " + std::to_string(direction) << std::endl;
+                TLOGE(WmsLogTag::DEFAULT, "Illegal argument");
                 PrintInputMessage();
                 return false;
         }
@@ -90,7 +95,8 @@ namespace OHOS::uitest {
         auto to_x = atoi(argv[FIVE]);
         auto to_y = atoi(argv[SIX]);
         if (from_x <= 0 || from_y <= 0 || to_x <= 0 || to_y <= 0) {
-            std::cout << "Please confirm that the coordinate values are correct. \n" << std::endl;
+            // std::cout << "Please confirm that the coordinate values are correct. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Please confirm that the coordinate values are correct. \n");
             PrintInputMessage();
             return false;
         }
@@ -103,7 +109,8 @@ namespace OHOS::uitest {
         auto from_x = atoi(argv[THREE]);
         auto from_y = atoi(argv[FOUR]);
         if (from_x <= 0 || from_y <= 0) {
-            std::cout << "Please confirm that the coordinate values are correct. \n" << std::endl;
+            // std::cout << "Please confirm that the coordinate values are correct. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Please confirm that the coordinate values are correct. \n");
             PrintInputMessage();
             return false;
         }
@@ -116,7 +123,8 @@ namespace OHOS::uitest {
         const int32_t distanceY = to.py_ - from.py_;
         const uint32_t distance = sqrt(distanceX * distanceX + distanceY * distanceY);
         if (stepLength <= 0 || stepLength > distance) {
-            std::cout << "The stepLen is out of range" << std::endl;
+            // std::cout << "The stepLen is out of range" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "The stepLen is out of range");
             return EXIT_FAILURE;
         } else {
             uiOpArgs.swipeStepsCounts_ = distance / stepLength;
@@ -164,7 +172,8 @@ namespace OHOS::uitest {
         CheckSwipeVelocityPps(uiOpArgs);
         auto touch = GenericSwipe(op, from, to);
         driver.PerformTouch(touch, uiOpArgs, exception_);
-        std::cout << exception_.message_ << std::endl;
+        // std::cout << exception_.message_ << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", exception_.message_.data());
         return EXIT_SUCCESS;
     }
     int32_t SwipeActionInput(int32_t argc, char *argv[], UiDriver &driver, UiOpArgs uiOpArgs)
@@ -191,7 +200,8 @@ namespace OHOS::uitest {
         CheckSwipeVelocityPps(uiOpArgs);
         auto touch = GenericSwipe(op, from, to);
         driver.PerformTouch(touch, uiOpArgs, exception_);
-        std::cout << exception_.message_ << std::endl;
+        // std::cout << exception_.message_ << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", exception_.message_.data());
         return EXIT_SUCCESS;
     }
     int32_t KeyEventActionInput(int32_t argc, char *argv[], UiDriver &driver, UiOpArgs uiOpArgs)
@@ -223,29 +233,33 @@ namespace OHOS::uitest {
                 return ParameterRedundancy();
             }
         } else {
-            std::cout << "Invalid parameters. \n" << std::endl;
+            // std::cout << "Invalid parameters. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Invalid parameters. \n");
             PrintInputMessage();
             return EXIT_FAILURE;
         }
-        std::cout << exception_.message_ << std::endl;
+        // std::cout << exception_.message_ << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", exception_.message_.data());
         return EXIT_SUCCESS;
     }
     int32_t TextActionInput(int32_t argc, char *argv[], UiDriver &driver, UiOpArgs uiOpArgs)
     {
         if ((size_t)argc != INDEX_FOUR) {
-            std::cout << "The number of parameters is incorrect. \n" << std::endl;
+            // std::cout << "The number of parameters is incorrect. \n" << std::endl;
             PrintInputMessage();
             return EXIT_FAILURE;
         }
         auto text = argv[THREE];
         driver.InputText(text, exception_);
-        std::cout << exception_.message_ << std::endl;
+        // std::cout << exception_.message_ << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", exception_.message_.data());
         return EXIT_SUCCESS;
     }
     int32_t TextActionInputWithPoint(int32_t argc, char *argv[], UiDriver &driver, UiOpArgs uiOpArgs)
     {
         if ((size_t)argc != INDEX_SIX) {
-            std::cout << "The number of parameters is incorrect. \n" << std::endl;
+            // std::cout << "The number of parameters is incorrect. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "The number of parameters is incorrect. \n");
             PrintInputMessage();
             return EXIT_FAILURE;
         }
@@ -259,13 +273,15 @@ namespace OHOS::uitest {
         static constexpr uint32_t focusTimeMs = 500;
         driver.DelayMs(focusTimeMs);
         driver.InputText(text, exception_);
-        std::cout << exception_.message_ << std::endl;
+        // std::cout << exception_.message_ << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", exception_.message_.data());
         return EXIT_SUCCESS;
     }
     int32_t ClickActionInput(int32_t argc, char *argv[], UiDriver &driver, UiOpArgs uiOpArgs)
     {
         if ((size_t)argc != INDEX_FIVE) {
-            std::cout << "The number of parameters is incorrect. \n" << std::endl;
+            // std::cout << "The number of parameters is incorrect. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "The number of parameters is incorrect. \n");
             PrintInputMessage();
             return EXIT_FAILURE;
         }
@@ -281,7 +297,8 @@ namespace OHOS::uitest {
         }
         auto touch = GenericClick(op, point);
         driver.PerformTouch(touch, uiOpArgs, exception_);
-        std::cout << exception_.message_ << std::endl;
+        // std::cout << exception_.message_ << std::endl;
+        TLOGE(WmsLogTag::DEFAULT, " %{public}s", exception_.message_.data());
         return EXIT_SUCCESS;
     }
     int32_t UiActionInput(int32_t argc, char *argv[])
@@ -306,7 +323,8 @@ namespace OHOS::uitest {
         } else if (opt == "text") {
             return TextActionInput(argc, argv, driver, uiOpArgs);
         } else {
-            std::cout << "Invalid parameters. \n" << std::endl;
+            // std::cout << "Invalid parameters. \n" << std::endl;
+            TLOGE(WmsLogTag::DEFAULT, "Invalid parameters. \n");
             PrintInputMessage();
             return EXIT_FAILURE;
         }

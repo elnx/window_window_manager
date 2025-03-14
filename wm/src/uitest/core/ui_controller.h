@@ -51,6 +51,8 @@ namespace OHOS::uitest {
             return true;
         };
 
+        virtual void DeInitialize() { };
+
         virtual void GetUiWindows(std::vector<Window> &out){};
 
         virtual bool GetWidgetsInWindow(const Window &winInfo, unique_ptr<ElementNodeIterator> &elementIterator,

@@ -197,15 +197,15 @@ namespace OHOS::uitest {
     void UiEventMonitor::OnAccessibilityEvent(const AccessibilityEventInfo &eventInfo)
     {
         auto eventType = eventInfo.GetEventType();
-        LOG_D("OnEvent:0x%{public}x", eventType);
+        TLOGE(WmsLogTag::DEFAULT, "OnEvent:0x%{public}x", eventType);
         auto capturedEvent = GetWatchedEvent(eventInfo);
         if (eventType == Accessibility::EventType::TYPE_VIEW_SCROLLED_START) {
-            LOG_I("Capture scroll begin");
+            TLOGE(WmsLogTag::DEFAULT, "Capture scroll begin");
             scrollCompelete_.store(false);
             lastScrollBeginEventMillis_.store(GetCurrentMillisecond());
         }
         if (eventType == Accessibility::EventType::TYPE_VIEW_SCROLLED_EVENT) {
-            LOG_I("Capture scroll end");
+            TLOGE(WmsLogTag::DEFAULT, "Capture scroll end");
             scrollCompelete_.store(true);
         }
         if (capturedEvent != "undefine") {
@@ -249,7 +249,7 @@ namespace OHOS::uitest {
             this_thread::sleep_for(chrono::milliseconds(sliceMs));
             currentMs = GetCurrentMillisecond();
         }
-        LOG_E("wait for scrollEnd event timeout.");
+        TLOGE(WmsLogTag::DEFAULT, "wait for scrollEnd event timeout.");
         scrollCompelete_.store(true);
         return;
     }
@@ -283,6 +283,11 @@ namespace OHOS::uitest {
         return this->ConnectToSysAbility(error);
     }
 
+    void SysUiController::DeInitialize()
+    {
+        this->DisConnectFromSysAbility();
+    }
+
     static Rect GetVisibleRect(Rect windowBounds, Accessibility::Rect nodeBounds)
     {
         auto leftX = nodeBounds.GetLeftTopXScreenPostion();
@@ -303,12 +308,12 @@ namespace OHOS::uitest {
         info.decoratorEnabled_ = node.IsDecorEnable();
         // get bundle name by root node
         AccessibilityElementInfo element;
-        LOG_D("Start Get Bundle Name by WindowId %{public}d", node.GetWindowId());
+        TLOGE(WmsLogTag::DEFAULT, "Start Get Bundle Name by WindowId %{public}d %{public}lu", node.GetWindowId(), sizeof(AccessibilityElementInfo));
         if (AccessibilityUITestAbility::GetInstance()->GetRootByWindow(node, element) != RET_OK) {
-            LOG_E("Failed Get Bundle Name by WindowId %{public}d", node.GetWindowId());
+            TLOGE(WmsLogTag::DEFAULT, "Failed Get Bundle Name by WindowId %{public}d", node.GetWindowId());
         } else {
             std::string app = element.GetBundleName();
-            LOG_I("End Get Bundle Name by WindowId %{public}d, app is %{public}s", node.GetWindowId(), app.data());
+            TLOGE(WmsLogTag::DEFAULT, "End Get Bundle Name by WindowId %{public}d, app is %{public}s", node.GetWindowId(), app.data());
             info.bundleName_ = app;
             const auto foreAbility = AAFwk::AbilityManagerClient::GetInstance()->GetTopAbility();
             info.abilityName_ = (app == foreAbility.GetBundleName()) ? foreAbility.GetAbilityName() : "";
@@ -340,6 +345,7 @@ namespace OHOS::uitest {
 
     static bool GetAamsWindowInfos(vector<AccessibilityWindowInfo> &windows)
     {
+        TLOGE(WmsLogTag::DEFAULT, "GetAamsWindowInfos");
         auto ability = AccessibilityUITestAbility::GetInstance();
         g_monitorInstance_->WaitScrollCompelete();
         if (ability->GetWindows(windows) != RET_OK) {
@@ -354,18 +360,19 @@ namespace OHOS::uitest {
 
     void SysUiController::GetUiWindows(std::vector<Window> &out)
     {
+        TLOGE(WmsLogTag::DEFAULT, "GetUiWindows");
         std::lock_guard<std::mutex> dumpLocker(dumpMtx); // disallow concurrent dumpUi
         ApiCallErr error = ApiCallErr(NO_ERROR);
         if (!connected_ && !ConnectToSysAbility(error)) {
-            LOG_E("%{public}s", error.message_.c_str());
+            TLOGE(WmsLogTag::DEFAULT, "%{public}s", error.message_.c_str());
             return;
         }
         vector<AccessibilityWindowInfo> windows;
-        LOG_D("Get Window root info");
+        TLOGE(WmsLogTag::DEFAULT, "Get Window root info");
         if (!GetAamsWindowInfos(windows)) {
             return;
         }
-        LOG_D("End Get Window root info");
+        TLOGE(WmsLogTag::DEFAULT, "End Get Window root info");
         auto screenSize = GetDisplaySize();
         auto screenRect = Rect(0, screenSize.px_, 0, screenSize.py_);
         std::vector<Rect> overplays;
@@ -374,11 +381,11 @@ namespace OHOS::uitest {
             Rect winRectInScreen = GetVisibleRect(screenRect, win.GetRectInScreen());
             Rect visibleArea = winRectInScreen;
             if (!RectAlgorithm::ComputeMaxVisibleRegion(winRectInScreen, overplays, visibleArea)) {
-                LOG_I("window is covered, windowId : %{public}d, layer is %{public}d", win.GetWindowId(),
+                TLOGE(WmsLogTag::DEFAULT, "window is covered, windowId : %{public}d, layer is %{public}d", win.GetWindowId(),
                       win.GetWindowLayer());
                 continue;
             }
-            LOG_I("window is visible, windowId: %{public}d, active: %{public}d, focus: %{public}d, layer: %{public}d",
+            TLOGE(WmsLogTag::DEFAULT, "window is visible, windowId: %{public}d, active: %{public}d, focus: %{public}d, layer: %{public}d",
                 win.GetWindowId(), win.IsActive(), win.IsFocused(), win.GetWindowLayer());
             Window winWrapper{win.GetWindowId()};
             InflateWindowInfo(win, winWrapper);
@@ -403,27 +410,29 @@ namespace OHOS::uitest {
             LOG_W("Connect to AccessibilityUITestAbility failed");
             return false;
         }
+        // AccessibilitySystemAbilityClient::GetInstance().RegisterElementOperator(winInfo.id_, );
         std::vector<AccessibilityElementInfo> elementInfos;
         AccessibilityWindowInfo window;
-        LOG_D("Get Window by WindowId %{public}d", winInfo.id_);
+        TLOGE(WmsLogTag::DEFAULT, "Get Window by WindowId %{public}d", winInfo.id_);
         if (AccessibilityUITestAbility::GetInstance()->GetWindow(winInfo.id_, window) != RET_OK) {
-            LOG_E("GetWindowInfo failed, windowId: %{public}d", winInfo.id_);
+            TLOGE(WmsLogTag::DEFAULT, "GetWindowInfo failed, windowId: %{public}d", winInfo.id_);
             return false;
         }
-        LOG_D("Start Get nodes from window by WindowId %{public}d", winInfo.id_);
+        TLOGE(WmsLogTag::DEFAULT, "Start Get nodes from window by WindowId %{public}d %{public}s %{public}s",
+            winInfo.id_, winInfo.bundleName_.c_str(), winInfo.abilityName_.c_str());
         auto ret = RET_ERR_FAILED;
         auto ability = AccessibilityUITestAbility::GetInstance();
         if (mode == AamsWorkMode::FASTGETNODE) {
-            LOG_D("GetRootByWindowBatch in reduced mode");
+            TLOGE(WmsLogTag::DEFAULT, "GetRootByWindowBatch in reduced mode");
             ret = ability->GetRootByWindowBatch(window, elementInfos, false, true);
         } else {
             ret = ability->GetRootByWindowBatch(window, elementInfos);
         }
         if (ret != RET_OK) {
-            LOG_E("GetRootByWindowBatch failed, windowId: %{public}d", winInfo.id_);
+            TLOGE(WmsLogTag::DEFAULT, "GetRootByWindowBatch failed, windowId: %{public}d", winInfo.id_);
             return false;
         } else {
-            LOG_I("End Get nodes from window by WindowId %{public}d, node size is %{public}zu, appId: %{public}s",
+            TLOGE(WmsLogTag::DEFAULT, "End Get nodes from window by WindowId %{public}d, node size is %{public}zu, appId: %{public}s",
                   winInfo.id_, elementInfos.size(), winInfo.bundleName_.data());
             elementIterator = std::make_unique<ElementNodeIteratorImpl>(elementInfos);
         }
@@ -458,7 +467,7 @@ namespace OHOS::uitest {
         pinterItem1.SetPressed(fingerStatus[currentFinger].first);
         SetItemByType(pinterItem1, events);
         event.UpdatePointerItem(currentFinger, pinterItem1);
-        LOG_D("Add touchItem, finger:%{public}d, pressed:%{public}d, location:%{public}d, %{public}d",
+        TLOGE(WmsLogTag::DEFAULT, "Add touchItem, finger:%{public}d, pressed:%{public}d, location:%{public}d, %{public}d",
             currentFinger, fingerStatus[currentFinger].first, fingerStatus[currentFinger].second.px_,
             fingerStatus[currentFinger].second.py_);
         // update pinterItem of other fingers which in pressed state.
@@ -477,7 +486,7 @@ namespace OHOS::uitest {
                 pinterItem.SetPressed(true);
                 SetItemByType(pinterItem, events);
                 event.UpdatePointerItem(index, pinterItem);
-                LOG_D("Add touchItem, finger:%{public}d, pressed:%{public}d, location:%{public}d, %{public}d",
+                TLOGE(WmsLogTag::DEFAULT, "Add touchItem, finger:%{public}d, pressed:%{public}d, location:%{public}d, %{public}d",
                     index, fingerStatus[index].first, fingerStatus[index].second.px_,
                     fingerStatus[index].second.py_);
             }
@@ -494,7 +503,7 @@ namespace OHOS::uitest {
             for (uint32_t finger = 0; finger < events.GetFingers(); finger++) {
                 auto pointerEvent = PointerEvent::Create();
                 if (pointerEvent == nullptr) {
-                    LOG_E("Creat PointerEvent failed.");
+                    TLOGE(WmsLogTag::DEFAULT, "Creat PointerEvent failed.");
                     return;
                 }
                 bool isPressed = (events.At(finger, step).stage_ == ActionStage::DOWN) ||
@@ -524,7 +533,7 @@ namespace OHOS::uitest {
                 pointerEvent->SetSourceType(PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
                 pointerEvent->SetTargetDisplayId(defaultDisplayId);
                 InputManager::GetInstance()->SimulateInputEvent(pointerEvent, false);
-                LOG_D("Inject touchEvent");
+                TLOGE(WmsLogTag::DEFAULT, "Inject touchEvent");
                 if (events.At(finger, step).holdMs_ > 0) {
                     this_thread::sleep_for(chrono::milliseconds(events.At(finger, step).holdMs_));
                 }
@@ -543,7 +552,7 @@ namespace OHOS::uitest {
         item.SetRawDisplayY(event.point_.py_);
         item.SetPressed(false);
         item.SetDownTime(0);
-        LOG_D("Inject mouseEvent, pressed:%{public}d, location:%{public}d, %{public}d",
+        TLOGE(WmsLogTag::DEFAULT, "Inject mouseEvent, pressed:%{public}d, location:%{public}d, %{public}d",
             event.stage_ == ActionStage::DOWN, event.point_.px_, event.point_.py_);
     }
 
@@ -605,7 +614,7 @@ namespace OHOS::uitest {
         pointerEvent->AddPointerItem(item);
         if (!downKeys_.empty()) {
             for (auto key : downKeys_) {
-                LOG_D("SetPressedKey %{public}d", key);
+                TLOGE(WmsLogTag::DEFAULT, "SetPressedKey %{public}d", key);
             }
             pointerEvent->SetPressedKeys(downKeys_);
         }
@@ -635,7 +644,7 @@ namespace OHOS::uitest {
             }
             auto keyEvent = OHOS::MMI::KeyEvent::Create();
             if (keyEvent == nullptr) {
-                LOG_E("Creat KeyEvent failed.");
+                TLOGE(WmsLogTag::DEFAULT, "Creat KeyEvent failed.");
                 return;
             }
             if (event.stage_ == ActionStage::UP) {
@@ -652,7 +661,7 @@ namespace OHOS::uitest {
                 keyItem.SetPressed(false);
                 keyEvent->AddKeyItem(keyItem);
                 InputManager::GetInstance()->SimulateInputEvent(keyEvent);
-                LOG_D("Inject keyEvent up, keycode:%{public}d", event.code_);
+                TLOGE(WmsLogTag::DEFAULT, "Inject keyEvent up, keycode:%{public}d", event.code_);
             } else {
                 downKeys_.push_back(event.code_);
                 for (auto downKey : downKeys_) {
@@ -664,7 +673,7 @@ namespace OHOS::uitest {
                     keyEvent->AddKeyItem(keyItem);
                 }
                 InputManager::GetInstance()->SimulateInputEvent(keyEvent);
-                LOG_D("Inject keyEvent down, keycode:%{public}d", event.code_);
+                TLOGE(WmsLogTag::DEFAULT, "Inject keyEvent down, keycode:%{public}d", event.code_);
                 if (event.holdMs_ > 0) {
                     this_thread::sleep_for(chrono::milliseconds(event.holdMs_));
                 }
@@ -684,7 +693,7 @@ namespace OHOS::uitest {
         };
         int32_t ret1 = InputManager::GetInstance()->GetDeviceIds(getDeviceIdsCallback);
         if (ret1 != RET_OK) {
-            LOG_E("Get device ids failed");
+            TLOGE(WmsLogTag::DEFAULT, "Get device ids failed");
             return false;
         }
         const int32_t touchPadTag = 1 << 3;
@@ -695,7 +704,7 @@ namespace OHOS::uitest {
             };
             int32_t ret2 = MMI::InputManager::GetInstance()->GetDevice(inputDeviceId, getDeviceCallback);
             if (ret2 != RET_OK || inputDevice == nullptr) {
-                LOG_E("Get device failed");
+                TLOGE(WmsLogTag::DEFAULT, "Get device failed");
                 continue;
             }
             if (inputDevice->GetType() & touchPadTag) {
@@ -711,7 +720,7 @@ namespace OHOS::uitest {
         for (auto &event : events) {
             auto pointerEvent = PointerEvent::Create();
             if (pointerEvent == nullptr) {
-                LOG_E("Creat PointerEvent failed.");
+                TLOGE(WmsLogTag::DEFAULT, "Creat PointerEvent failed.");
                 return;
             }
             pointerEvent->SetPointerId(0);
@@ -736,7 +745,7 @@ namespace OHOS::uitest {
             DisplayManager &displayMgr = DisplayManager::GetInstance();
             pointerEvent->SetTargetDisplayId(displayMgr.GetDefaultDisplayId());
             InputManager::GetInstance()->SimulateInputEvent(pointerEvent, false);
-            LOG_D("Inject touchEvent");
+            TLOGE(WmsLogTag::DEFAULT, "Inject touchEvent");
             if (event.holdMs > 0) {
                 this_thread::sleep_for(chrono::milliseconds(event.holdMs));
             }
@@ -838,7 +847,7 @@ namespace OHOS::uitest {
         unique_lock<mutex> uLock(mtx);
         std::shared_ptr<condition_variable> condition = make_shared<condition_variable>();
         auto onConnectCallback = [condition]() {
-            LOG_I("Success connect to AccessibilityUITestAbility");
+            TLOGE(WmsLogTag::DEFAULT, "Success connect to AccessibilityUITestAbility");
             condition->notify_all();
         };
         auto onDisConnectCallback = [this]() { this->connected_ = false; };
@@ -853,7 +862,7 @@ namespace OHOS::uitest {
             return false;
         }
         auto ret = ability->Connect();
-        LOG_I("Connect to AAMS, result: %{public}d", ret);
+        TLOGE(WmsLogTag::DEFAULT, "Connect to AAMS, result: %{public}d", ret);
         if (ret != RET_OK) {
             error = ApiCallErr(ERR_INITIALIZE_FAILED, "Can not connect to AAMS");
             if (ret == RET_ERR_CONNECTION_EXIST) {
@@ -865,7 +874,7 @@ namespace OHOS::uitest {
         }
         const auto timeout = chrono::milliseconds(7000);
         if (condition->wait_for(uLock, timeout) == cv_status::timeout) {
-            LOG_E("Wait connection to AccessibilityUITestAbility timed out");
+            TLOGE(WmsLogTag::DEFAULT, "Wait connection to AccessibilityUITestAbility timed out");
             error = ApiCallErr(ERR_INITIALIZE_FAILED, "Can not connect to AAMS, RET_TIMEOUT");
             return false;
         }
@@ -893,19 +902,19 @@ namespace OHOS::uitest {
         unique_lock<mutex> uLock(mtx);
         condition_variable condition;
         auto onDisConnectCallback = [&condition]() {
-            LOG_I("Success disconnect from AccessibilityUITestAbility");
+            TLOGE(WmsLogTag::DEFAULT, "Success disconnect from AccessibilityUITestAbility");
             condition.notify_all();
         };
         g_monitorInstance_->SetOnAbilityDisConnectCallback(onDisConnectCallback);
         auto ability = AccessibilityUITestAbility::GetInstance();
-        LOG_I("Start disconnect from AccessibilityUITestAbility");
+        TLOGE(WmsLogTag::DEFAULT, "Start disconnect from AccessibilityUITestAbility");
         if (ability->Disconnect() != RET_OK) {
-            LOG_E("Failed to disconnect from AccessibilityUITestAbility");
+            TLOGE(WmsLogTag::DEFAULT, "Failed to disconnect from AccessibilityUITestAbility");
             return;
         }
         const auto timeout = chrono::milliseconds(200);
         if (condition.wait_for(uLock, timeout) == cv_status::timeout) {
-            LOG_E("Wait disconnection from AccessibilityUITestAbility timed out");
+            TLOGE(WmsLogTag::DEFAULT, "Wait disconnection from AccessibilityUITestAbility timed out");
             return;
         }
     }
@@ -914,7 +923,7 @@ namespace OHOS::uitest {
     {
         auto display = DisplayManager::GetInstance().GetDefaultDisplay();
         if (display == nullptr) {
-            LOG_E("DisplayManager init fail");
+            TLOGE(WmsLogTag::DEFAULT, "DisplayManager init fail");
             return;
         }
         auto screenId = display->GetScreenId();
@@ -926,7 +935,7 @@ namespace OHOS::uitest {
         }
         auto screen = screenMgr.GetScreenById(screenId);
         if (screen == nullptr) {
-            LOG_E("ScreenManager init fail");
+            TLOGE(WmsLogTag::DEFAULT, "ScreenManager init fail");
             return;
         }
         switch (rotation) {
@@ -951,7 +960,7 @@ namespace OHOS::uitest {
     {
         auto display = DisplayManager::GetInstance().GetDefaultDisplay();
         if (display == nullptr) {
-            LOG_E("DisplayManager init fail");
+            TLOGE(WmsLogTag::DEFAULT, "DisplayManager init fail");
             return DisplayRotation::ROTATION_0;
         }
         auto rotation = (DisplayRotation)display->GetRotation();
@@ -968,12 +977,12 @@ namespace OHOS::uitest {
     {
         auto display = DisplayManager::GetInstance().GetDefaultDisplay();
         if (display == nullptr) {
-            LOG_E("DisplayManager init fail");
+            TLOGE(WmsLogTag::DEFAULT, "DisplayManager init fail");
             return {0, 0};
         }
         auto width = display->GetWidth();
         auto height = display->GetHeight();
-        LOG_D("GetDisplaysize, width: %{public}d, height: %{public}d", width, height);
+        TLOGE(WmsLogTag::DEFAULT, "GetDisplaysize, width: %{public}d, height: %{public}d", width, height);
         Point result(width, height);
         return result;
     }
@@ -982,7 +991,7 @@ namespace OHOS::uitest {
     {
         auto display = DisplayManager::GetInstance().GetDefaultDisplay();
         if (display == nullptr) {
-            LOG_E("DisplayManager init fail");
+            TLOGE(WmsLogTag::DEFAULT, "DisplayManager init fail");
             return {0, 0};
         }
         auto rate = display->GetVirtualPixelRatio();
@@ -1046,7 +1055,7 @@ namespace OHOS::uitest {
         constexpr auto delayMs = 2000;
         this_thread::sleep_for(chrono::milliseconds(delayMs));
         if (sam == nullptr) {
-            LOG_E("Get samgr failed");
+            TLOGE(WmsLogTag::DEFAULT, "Get samgr failed");
             return;
         }
         auto remoteObject = sam->CheckSystemAbility(OHOS::DFX_HI_DUMPER_SERVICE_ABILITY_ID);
@@ -1055,23 +1064,23 @@ namespace OHOS::uitest {
             lock.lock();
             sptr<OnSaLoadCallback> loadCallback = new OnSaLoadCallback(lock);
             if (sam->LoadSystemAbility(OHOS::DFX_HI_DUMPER_SERVICE_ABILITY_ID, loadCallback) != ERR_OK) {
-                LOG_E("Schedule LoadSystemAbility failed");
+                TLOGE(WmsLogTag::DEFAULT, "Schedule LoadSystemAbility failed");
                 lock.unlock();
                 return;
             }
-            LOG_E("Schedule LoadSystemAbility succeed");
+            TLOGE(WmsLogTag::DEFAULT, "Schedule LoadSystemAbility succeed");
             lock.unlock();
             remoteObject = loadCallback->GetSaObject();
-            LOG_E("LoadSystemAbility callbacked, result = %{public}s", remoteObject == nullptr ? "FAIL" : "SUCCESS");
+            TLOGE(WmsLogTag::DEFAULT, "LoadSystemAbility callbacked, result = %{public}s", remoteObject == nullptr ? "FAIL" : "SUCCESS");
         }
         if (remoteObject == nullptr) {
-            LOG_E("remoteObject is null");
+            TLOGE(WmsLogTag::DEFAULT, "remoteObject is null");
             return;
         }
         // run dump command
         sptr<IDumpBroker> client = iface_cast<IDumpBroker>(remoteObject);
         if (client == nullptr) {
-            LOG_E("IDumpBroker converts failed");
+            TLOGE(WmsLogTag::DEFAULT, "IDumpBroker converts failed");
             return;
         }
         auto fd = memfd_create("dummy_file", 2);
