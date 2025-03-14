@@ -228,7 +228,7 @@ void SecondaryDisplaySensorFoldStateManager::ReportSecondaryReflexion(int32_t cu
         TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
     }
 }
- 
+
 void SecondaryDisplaySensorFoldStateManager::SendReflexionResult(bool isSecondaryReflexion)
 {
     auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
