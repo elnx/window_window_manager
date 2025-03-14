@@ -3506,9 +3506,9 @@ std::shared_ptr<Media::PixelMap> WindowSceneSessionImpl::Snapshot()
     }
     pixelMap = callback->GetResult(2000); // wait for <= 2000ms
     if (pixelMap != nullptr) {
-        WLOGFD("Snapshot succeed, save WxH = %{public}dx%{public}d", pixelMap->GetWidth(), pixelMap->GetHeight());
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "tanhong Snapshot succeed, save WxH = %{public}dx%{public}d", pixelMap->GetWidth(), pixelMap->GetHeight());
     } else {
-        WLOGFE("Failed to get pixelmap, return nullptr!");
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "tanhong Failed to get pixelmap, return nullptr!");
     }
     return pixelMap;
 }
