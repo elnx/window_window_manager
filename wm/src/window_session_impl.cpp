@@ -3931,7 +3931,7 @@ void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, 
     TLOGI(WmsLogTag::WMS_IMMS,
           "win [%{public}d %{public}s] type %{public}d area %{public}s new area %{public}s",
           GetPersistentId(), GetWindowName().c_str(), type,
-          avoidArea->ToString().c_str(), newAvoidArea.ToString.c_str());
+          avoidArea->ToString().c_str(), newAvoidArea.ToString().c_str());
     for (auto& listener : avoidAreaChangeListeners) {
         if (listener != nullptr) {
             listener->OnAvoidAreaChanged(newAvoidArea, type);
