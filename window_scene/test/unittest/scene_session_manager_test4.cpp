@@ -731,11 +731,11 @@ HWTEST_F(SceneSessionManagerTest4, GetImmersiveState02, Function | SmallTest | L
 }
 
 /**
- * @tc.name: UpdateSessionDisplayId
+ * @tc.name: UpdateSessionDisplayId01
  * @tc.desc: UpdateSessionDisplayId
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest4, UpdateSessionDisplayId, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest4, UpdateSessionDisplayId01, Function | SmallTest | Level3)
 {
     ASSERT_NE(nullptr, ssm_);
     auto result = ssm_->UpdateSessionDisplayId(0, 0);
@@ -749,6 +749,62 @@ HWTEST_F(SceneSessionManagerTest4, UpdateSessionDisplayId, Function | SmallTest 
     sceneSession->sessionInfo_.screenId_ = 6;
     result = ssm_->UpdateSessionDisplayId(1, 2);
     EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: UpdateSessionDisplayId02
+ * @tc.desc: UpdateSessionDisplayId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, UpdateSessionDisplayId02, Function | SmallTest | Level3)
+{
+    ASSERT_NE(nullptr, ssm_);
+    auto result = ssm_->UpdateSessionDisplayId(0, 0);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_WINDOW);
+
+    SessionInfo info;
+    info.abilityName_ = "UpdateSessionDisplayId02";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    ssm_->sceneSessionMap_.insert(std::make_pair(200, sceneSession));
+    sceneSession->sessionInfo_.screenId_ = 100;
+    
+    sptr<SceneSession> keyboardSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(keyboardSession, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(property, nullptr);
+    property->isSystemKeyboard_ = false;
+    property->callingSessionId_ = 200;
+    keyboardSession->property_ = property;
+    ssm_->sceneSessionMap_.insert(std::make_pair(201, sceneSession));
+    
+    result = ssm_->UpdateSessionDisplayId(200, 2);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
+
+/**
+ * @tc.name: GetCallingWindowInfo01
+ * @tc.desc: GetCallingWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest4, GetCallingWindowInfo01, Function | SmallTest | Level3)
+{
+    CallingWindowInfo callingWindowInfo;
+    callingWindowInfo.userId_ = 500;
+    WMError ret = ssm_->GetCallingWindowInfo(callingWindowInfo);
+    ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+
+    callingWindowInfo.userId_ = getuid();
+    ret = ssm_->GetCallingWindowInfo(callingWindowInfo);
+    ASSERT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    SessionInfo info;
+    info.abilityName_ = "GetCallingWindowInfo01";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    callingWindowInfo.windowId_ = sceneSession->sessionInfo.persistentId_;
+    ret = ssm_->GetCallingWindowInfo(callingWindowInfo);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
 }
 
 /**
