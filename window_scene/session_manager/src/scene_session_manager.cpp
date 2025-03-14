@@ -1642,6 +1642,7 @@ void SceneSessionManager::SetSkipSelfWhenShowOnVirtualScreen(uint64_t surfaceNod
         }
     }
     rsInterface_.SetVirtualScreenBlackList(INVALID_SCREEN_ID, skipSurfaceNodeIds_);
+    FlushWindowInfoToMMI();
 }
 
 sptr<KeyboardSession::KeyboardSessionCallback> SceneSessionManager::CreateKeyboardSessionCallback()
@@ -4712,6 +4713,20 @@ void SceneSessionManager::HandleHideNonSystemFloatingWindows(const sptr<WindowSe
     }
 }
 
+void SceneSessionManager::HandleSkipSelfWhenShowOnVirtualScreen(const sptr<WindowSessionProperty>& property,
+    const sptr<SceneSession>& sceneSession)
+{
+    std::shared_ptr<RSSurfaceNode> surfaceNode = sceneSession->GetSurfaceNode();
+    if (!surfaceNode) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "surfaceNode_ is null");
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, isSkip: %{public}d", sceneSession->GetPersistentId(),
+        sceneSession->GetSessionProperty()->GetSkipSelfWhenShowOnVirtualScreen());
+    SetSkipSelfWhenShowOnVirtualScreen(surfaceNode->GetId(),
+        sceneSession->GetSessionProperty()->GetSkipSelfWhenShowOnVirtualScreen());
+}
+
 void SceneSessionManager::UpdateForceHideState(const sptr<SceneSession>& sceneSession,
     const sptr<WindowSessionProperty>& property, bool add)
 {
@@ -7075,6 +7090,9 @@ void SceneSessionManager::RegisterSessionChangeByActionNotifyManagerFunc(sptr<Sc
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS:
                 HandleHideNonSystemFloatingWindows(property, sceneSession);
+                break;
+            case WSPropertyChangeAction::ACTION_UPDATE_SKIP_SELF_WHEN_SHOW_ON_VIRTUAL_SCREEN:
+                HandleSkipSelfWhenShowOnVirtualScreen(property, sceneSession);
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK:
                 FlushWindowInfoToMMI();

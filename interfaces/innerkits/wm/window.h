@@ -2190,6 +2190,14 @@ public:
     virtual WMError HideNonSystemFloatingWindows(bool shouldHide) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Set skip self when show on virtual screen.
+     *
+     * @param isSkip true means the window should skip self when show on virtual screen, otherwise means the opposite.
+     * @return Errorcode of window.
+     */
+    virtual WMError SetSkipSelfWhenShowOnVirtualScreen(bool isSkip) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
      * @brief Is floating window of app type or not.
      *
      * @return True means floating window of app type, false means the opposite.

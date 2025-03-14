@@ -1196,6 +1196,11 @@ WMError WindowImpl::HideNonSystemFloatingWindows(bool shouldHide)
     return WMError::WM_OK;
 }
 
+WMError WindowImpl::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
+{
+    return WMError::WM_OK;
+}
+
 WMError WindowImpl::RegisterWindowVisibilityChangeListener(const WindowVisibilityListenerSptr& listener)
 {
     return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;

@@ -849,6 +849,8 @@ private:
     float GetDisplayBrightness() const;
     void HandleHideNonSystemFloatingWindows(const sptr<WindowSessionProperty>& property,
         const sptr<SceneSession>& sceneSession);
+    void HandleSkipSelfWhenShowOnVirtualScreen(const sptr<WindowSessionProperty>& property,
+            const sptr<SceneSession>& sceneSession);
     void UpdateForceHideState(const sptr<SceneSession>& sceneSession, const sptr<WindowSessionProperty>& property,
         bool add);
     void NotifyWindowInfoChange(int32_t persistentId, WindowUpdateType type);
