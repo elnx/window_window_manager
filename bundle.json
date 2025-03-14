@@ -81,9 +81,12 @@
           "libjpeg-turbo",
           "libxml2",
           "bounds_checking_function",
-          "device_status"
+          "device_status",
+          "json",
+          "hidumper"
         ],
         "third_party": [
+          "libpng"
         ]
       },
       "build": {

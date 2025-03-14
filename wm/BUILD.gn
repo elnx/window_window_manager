@@ -14,6 +14,8 @@
 import("//build/ohos.gni")
 import("../windowmanager_aafwk.gni")
 
+source_root = "src/uitest"
+
 config("libwm_private_config") {
   visibility = [ ":*" ]
 
@@ -32,6 +34,18 @@ config("libwm_public_config") {
     "../interfaces/innerkits/wm",
     "../utils/include",
     "../window_scene",
+  ]
+}
+
+config("uitest_common_configs") {
+  include_dirs = [
+    #"//third_party/json/single_include/nlohmann",
+    #"$base_root/foundation/mutimodalinput/input/interfaces",
+  ]
+  cflags = [
+    "-Wfloat-equal",
+    "-Wformat=2",
+    "-Wshadow",
   ]
 }
 
@@ -428,11 +442,37 @@ ohos_shared_library("libwm_ndk") {
   sources = [
     "src/oh_window.cpp",
     "src/oh_window_event_filter.cpp",
+    "${source_root}/server/element_node_iterator_impl.cpp",
+    "${source_root}/server/server_main.cpp",
+    "${source_root}/server/system_ui_controller.cpp",
+  ]
+
+  include_dirs += [
+    "${source_root}/core",
+    "${source_root}/connection",
+    "${source_root}/record",
+    "${source_root}/addon",
+    "${source_root}/input",
   ]
 
   deps = [
     ":libwm",
+    "../dm:libdm",
     "${window_base_path}/utils:libwmutil_base",
+  ]
+
+  # static link the uitest_core as server end
+  deps += [
+    ":uitest_addon",
+    ":uitest_core",
+    ":uitest_input",
+    ":uitest_ipc",
+    ":uitest_record",
+  ]
+
+  #dependencies for screencap
+  public_external_deps = [
+    "libpng:libpng",
   ]
 
   innerapi_tags = [ "ndk" ]
@@ -448,6 +488,212 @@ ohos_shared_library("libwm_ndk") {
     "input:libmmi-client",
     "input:oh_input_manager",
     "ipc:ipc_core",
+  ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "accessibility:accessibility_common",
+    "accessibility:accessibleability",
+    "image_framework:image_native",
+    "ipc:ipc_single",
+  ]
+
+  external_deps += [
+    "hidumper:hidumper_client",
+    "hidumper:hidumperservice_cpu_source",
+    "samgr:samgr_proxy",
+  ]
+  defines = [ "HIDUMPER_ENABLED" ]
+
+  part_name = "window_manager"
+  subsystem_name = "window"
+}
+
+common_external_deps = [
+  "c_utils:utils",
+  "hilog:libhilog",
+]
+
+ohos_static_library("uitest_addon") {
+  branch_protector_ret = "pac_ret"
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+    integer_overflow = true
+    ubsan = true
+    boundary_sanitize = true
+  }
+  configs = [ ":uitest_common_configs" ]
+  sources = [
+    "${source_root}/addon/extension_executor.cpp",
+    "${source_root}/addon/screen_copy.cpp",
+  ]
+  include_dirs = [
+    "${source_root}/core",
+    "${source_root}/record",
+  ]
+  deps = [
+    ":uitest_core",
+    ":libwm",
+    "../dm:libdm",
+  ]
+  external_deps = [
+    "graphic_2d:librender_service_base",
+    "image_framework:image_native",
+    "input:libmmi-client",
+    "ipc:ipc_single",
+    "json:nlohmann_json_static",
+    "libjpeg-turbo:turbojpeg_static",
+  ]
+  external_deps += common_external_deps
+
+  part_name = "window_manager"
+  subsystem_name = "window"
+
+  defines = [
+    "__OHOS__=1",
+    "LOG_TAG=\"UiTestKit_Addon\"",
+  ]
+}
+
+ohos_static_library("uitest_core") {
+  branch_protector_ret = "pac_ret"
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+    integer_overflow = true
+    ubsan = true
+    boundary_sanitize = true
+  }
+  use_exceptions = true
+  configs = [ ":uitest_common_configs" ]
+  sources = [
+    "${source_root}/core/dump_handler.cpp",
+    "${source_root}/core/frontend_api_handler.cpp",
+    "${source_root}/core/rect_algorithm.cpp",
+    "${source_root}/core/select_strategy.cpp",
+    "${source_root}/core/ui_action.cpp",
+    "${source_root}/core/ui_driver.cpp",
+    "${source_root}/core/ui_model.cpp",
+    "${source_root}/core/widget_operator.cpp",
+    "${source_root}/core/widget_selector.cpp",
+    "${source_root}/core/window_operator.cpp",
+  ]
+  external_deps = [
+    "hilog:libhilog",
+    "json:nlohmann_json_static",
+  ]
+  defines = [
+    "__OHOS__=1",
+    "LOG_TAG=\"UiTestKit_Base\"",
+  ]
+
+  part_name = "window_manager"
+  subsystem_name = "window"
+}
+
+ohos_static_library("uitest_input") {
+  branch_protector_ret = "pac_ret"
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+    integer_overflow = true
+    ubsan = true
+    boundary_sanitize = true
+  }
+  use_exceptions = true
+  configs = [ ":uitest_common_configs" ]
+  sources = [ "${source_root}/input/ui_input.cpp" ]
+  deps = [ ":uitest_core" ]
+  defines = [
+    "__OHOS__=1",
+    "LOG_TAG=\"UiTestKit_Input\"",
+  ]
+  include_dirs = [ "${source_root}/core" ]
+  external_deps = [
+    "hilog:libhilog",
+    "json:nlohmann_json_static",
+  ]
+  part_name = "window_manager"
+  subsystem_name = "window"
+}
+
+ohos_static_library("uitest_ipc") {
+  branch_protector_ret = "pac_ret"
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+    integer_overflow = true
+    ubsan = true
+    boundary_sanitize = true
+  }
+  configs = [ ":uitest_common_configs" ]
+  sources = [ "${source_root}/connection/ipc_transactor.cpp" ]
+  include_dirs = [ "${source_root}/core" ]
+  ## deps = [ "${source_root}/../testserver/src:test_server_client" ]
+  external_deps = [
+    "ability_base:want",
+    "common_event_service:cesfwk_innerkits",
+    "ipc:ipc_core",
+    "samgr:samgr_proxy",
+    "json:nlohmann_json_static",
+  ]
+
+  external_deps += common_external_deps
+
+  part_name = "window_manager"
+  subsystem_name = "window"
+
+  defines = [
+    "__OHOS__=1",
+    "LOG_TAG=\"UiTestKit_Conn\"",
+  ]
+}
+
+ohos_static_library("uitest_record") {
+  branch_protector_ret = "pac_ret"
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+    integer_overflow = true
+    ubsan = true
+    boundary_sanitize = true
+  }
+  use_exceptions = true
+  configs = [ ":uitest_common_configs" ]
+  sources = [
+    "${source_root}/record/external_calls.cpp",
+    "${source_root}/record/find_widget.cpp",
+    "${source_root}/record/keyevent_tracker.cpp",
+    "${source_root}/record/least_square_impl.cpp",
+    "${source_root}/record/matrix3.cpp",
+    "${source_root}/record/pointer_info.cpp",
+    "${source_root}/record/pointer_tracker.cpp",
+    "${source_root}/record/ui_record.cpp",
+    "${source_root}/record/velocity_tracker.cpp",
+  ]
+  deps = [ ":uitest_core" ]
+  defines = [
+    "__OHOS__=1",
+    "LOG_TAG=\"UiTestKit_Base\"",
+  ]
+  include_dirs = [ "${source_root}/core" ]
+  external_deps = [
+    "ability_base:want",
+    "ability_runtime:ability_manager",
+    "hilog:libhilog",
+    "input:libmmi-client",
+    "ipc:ipc_single",
   ]
 
   part_name = "window_manager"

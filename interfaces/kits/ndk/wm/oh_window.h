@@ -240,6 +240,20 @@ int32_t OH_WindowManager_SetWindowTouchable(int32_t windowId, bool touchable);
  */
 int32_t OH_WindowManager_SetWindowFocusable(int32_t windowId, bool isFocusable);
 
+/**
+ * @brief Set Main.
+ *
+ * @param argc WindowId when window is created.
+ * @param argv Window can be focused or not.
+ * @return Returns the result code.
+ *         {@link OK} the function call is successful.
+ *         {@link WINDOW_MANAGER_ERRORCODE_INVALID_PARAM} parameter error.
+ *         {@link WINDOW_MANAGER_ERRORCODE_STATE_ABNORMAL} this window state is abnormal.
+ *         {@link WINDOW_MANAGER_ERRORCODE_SYSTEM_ABNORMAL} the window manager service works abnormally.
+ * @since 16
+ */
+int32_t OH_WindowManager_Main(int32_t argc, char *argv[]);
+
 #ifdef __cplusplus
 }
 #endif
