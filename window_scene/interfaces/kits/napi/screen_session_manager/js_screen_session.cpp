@@ -752,12 +752,12 @@ void JsScreenSession::OnSecondaryReflexionChange(ScreenId screenId, bool isSecon
     auto asyncTask = [jsCallbackRef, callbackType, screenId, isSecondaryReflexion, env = env_]() {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "jsScreenSession::OnSecondaryReflexionChange");
         if (jsCallbackRef == nullptr) {
-            TLOGNE(WmsLogTag::DMS, "Call js callback failed, jsCallbackRef is null!");
+            WLOGFE("Call js callback failed, jsCallbackRef is null!");
             return;
         }
         auto method = jsCallbackRef->GetNapiValue();
         if (method == nullptr) {
-            TLOGNE(WmsLogTag::DMS, "Call js callback failed, method is null!");
+            WLOGFE("Call js callback failed, method is null!");
             return;
         }
         napi_value id = CreateJsValue(env, static_cast<int64_t>(screenId));

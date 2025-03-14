@@ -541,6 +541,7 @@ void ScreenSessionManagerClientProxy::OnFoldStatusChangedReportUE(const std::vec
         return;
     }
 }
+
 void ScreenSessionManagerClientProxy::ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid,
     const std::string& clientName)
 {
@@ -607,7 +608,7 @@ void ScreenSessionManagerClientProxy::OnSecondaryReflexionChanged(ScreenId scree
     }
     MessageParcel data;
     MessageParcel reply;
-    MessageOption option(MessageOption::TF_SYNC);
+    MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         WLOGFE("WriteInterfaceToken failed");
         return;
@@ -617,7 +618,7 @@ void ScreenSessionManagerClientProxy::OnSecondaryReflexionChanged(ScreenId scree
         return;
     }
     if (!data.WriteBool(isSecondaryReflexion)) {
-        WLOGFE("Write secondaryReflexion failed");
+        WLOGFE("Write isSecondaryReflexion failed");
         return;
     }
     if (remote->SendRequest(
