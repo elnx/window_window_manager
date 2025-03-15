@@ -7270,7 +7270,7 @@ void SceneSession::NotifyKeyboardAnimationCompleted(bool isShowAnimation, const 
             TLOGND(WmsLogTag::WMS_KEYBOARD, "keyboard did hide listener is not registered");
             return;
         }
-    
+
         KeyboardPanelInfo keyboardPanelInfo;
         keyboardPanelInfo.rect_ = SessionHelper::TransferToRect(panelRect);
         keyboardPanelInfo.isShowing_ = isShowAnimation;
@@ -7415,5 +7415,43 @@ void SceneSession::NotifyUpdateFlagCallback(NotifyUpdateFlagFunc&& func)
         TLOGND(WmsLogTag::WMS_MAIN, "%{public}s id: %{public}d specifiedFlag: %{public}s", where,
             session->GetPersistentId(), session->sessionInfo_.specifiedFlag_.c_str());
     }, __func__);
+}
+
+WSError SceneSession::UpdateRotationChangeRegistered(int32_t persistentId, bool isRegister)
+{
+    PostTask([weakThis = wptr(this), persistentId, isRegister, where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "session is null");
+            return WSError::WS_ERROR_INVALID_SESSION;
+        }
+        if (session->onUpdateRotationChangeFunc_) {
+            session->onUpdateRotationChangeFunc_(persistentId, isRegister);
+        } else {
+            TLOGE(WmsLogTag::WMS_ROTATION, "onUpdateRotationChangeFunc_ is null");
+        }
+    }, __func__);
+    return WSError::WS_OK;
+}
+
+void SceneSession::RegisterUpdateRotationChangeListener(NotifyRotationChangeFunc&& callback)
+{
+    PostTask([weakThis = wptr(this), callback = std::move(callback)] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "session is null");
+            return;
+        }
+        session->onUpdateRotationChangeFunc_ = callback;
+    }, __func__);
+}
+
+RotationChangeResult SceneSession::NotifyRotationChange(const RotationChangeInfo& rotationChangeInfo)
+{
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "sessionStage_ is null");
+        return { RectType::RELATIVE_TO_SCREEN, { 0, 0, 0, 0, }};
+    }
+    return sessionStage_->NotifyRotationChange(rotationChangeInfo);
 }
 } // namespace OHOS::Rosen

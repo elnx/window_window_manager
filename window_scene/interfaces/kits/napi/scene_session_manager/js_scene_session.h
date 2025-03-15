@@ -95,6 +95,7 @@ enum class ListenerFuncType : uint32_t {
     SET_PARENT_SESSION_CB,
     UPDATE_FLAG_CB,
     Z_LEVEL_CHANGE_CB,
+    SESSION_ROTATION_CHANGE_CB,
 };
 
 class SceneSession;
@@ -122,6 +123,7 @@ private:
     void ProcessPendingSessionToForegroundRegister();
     void ProcessPendingSessionToBackgroundForDelegatorRegister();
     void ProcessSessionLockStateChangeRegister();
+    void ProcessRotationChange();
     void OnSessionLockStateChange(bool isLockedState);
     sptr<SceneSession> GenSceneSession(SessionInfo& info);
     void PendingSessionActivation(SessionInfo& info);
@@ -219,6 +221,7 @@ private:
     static napi_value ThrowSlipDirectly(napi_env env, napi_callback_info info);
     static napi_value AddSidebarBlur(napi_env env, napi_callback_info info);
     static napi_value SetSidebarBlur(napi_env env, napi_callback_info info);
+    static napi_value NotifyRotationChange(napi_env env, napi_callback_info info);
 
     napi_value OnActivateDragBySystem(napi_env env, napi_callback_info info);
     napi_value OnRegisterCallback(napi_env env, napi_callback_info info);
@@ -297,6 +300,7 @@ private:
     napi_value OnThrowSlipDirectly(napi_env env, napi_callback_info info);
     napi_value OnAddSidebarBlur(napi_env env, napi_callback_info info);
     napi_value OnSetSidebarBlur(napi_env env, napi_callback_info info);
+    napi_value OnNotifyRotationChange(napi_env env, napi_callback_info info);
 
     bool IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject);
     void ProcessChangeSessionVisibilityWithStatusBarRegister();
@@ -427,6 +431,7 @@ private:
     void OnKeyboardViewModeChange(KeyboardViewMode mode);
     void NotifyHighlightChange(bool isHighlight);
     void NotifyFollowParentRect(bool isFollow);
+    void OnRotationChange(int32_t persistentId, bool isRegister);
 
     /*
      * Window Property
