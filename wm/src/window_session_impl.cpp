@@ -3921,16 +3921,12 @@ void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, 
 {
     std::lock_guard<std::recursive_mutex> lockListener(avoidAreaChangeListenerMutex_);
     auto avoidAreaChangeListeners = GetListeners<IAvoidAreaChangedListener>();
-    AvoidArea emptyAvoidArea;
     bool isUIExtensionWithSystemWindowHost =
-        WindowHelper::IsUIExtensionWindow(GetType()) &&
-        WindowHelper::IsSystemWindow(GetParentWindowType());   // api 18 isolation for UIE on system  host window
-    AvoidArea newAvoidArea = isUIExtensionWithSystemWindowHost &&
-                             GetTargetAPIVersion() < API_VERSION_18 ?
-                             emptyAvoidArea : *avoidArea;
-    TLOGI(WmsLogTag::WMS_IMMS,
-          "win [%{public}d %{public}s] type %{public}d area %{public}s new area %{public}s",
-          GetPersistentId(), GetWindowName().c_str(), type,
+         WindowHelper::IsUIExtensionWindow(GetType()) && WindowHelper::IsSystemWindow(GetParentWindowType());
+    AvoidArea newAvoidArea = (isUIExtensionWithSystemWindowHost && GetTargetAPIVersion()) < API_VERSION_18 ?
+                             AvoidArea() : *avoidArea; // UI Extension api 18 isolation
+    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d api %{public}u type %{public}d area %{public}s new area %{public}s",
+          GetPersistentId(), GetTargetAPIVersion(), type,
           avoidArea->ToString().c_str(), newAvoidArea.ToString().c_str());
     for (auto& listener : avoidAreaChangeListeners) {
         if (listener != nullptr) {
