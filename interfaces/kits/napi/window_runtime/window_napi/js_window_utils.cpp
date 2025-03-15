@@ -674,6 +674,17 @@ napi_value CreateJsSystemBarRegionTintArrayObject(napi_env env, const SystemBarR
     return objValue;
 }
 
+napi_value CreateRotationChangeInfoObject(napi_env env, const RotationChangeInfo& info)
+{
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "type", CreateJsValue(env, static_cast<uint32_t>(info.type)));
+    napi_set_named_property(env, objValue, "orientation", CreateJsValue(env, info.orientation));
+    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env, static_cast<uint32_t>(info.displayId)));
+    napi_set_named_property(env, objValue, "displayRect", GetRectAndConvertToJsValue(env, info.displayRect)));
+    return objValue;
+}
+
 bool GetSystemBarStatus(napi_env env, napi_callback_info info,
     std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,
     std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarpropertyFlags)
@@ -1195,6 +1206,73 @@ bool ParseRectAnimationConfig(napi_env env, napi_value jsObject, RectAnimationCo
     return true;
 }
 
+bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect)
+{
+    napi_value jsPosX_ = nullptr, jsPosY_ = nullptr, jsWidth_ = nullptr, jsHeight_ = nullptr;
+    napi_get_named_property(env, jsObject, "left", &jsPosX_);
+    napi_get_named_property(env, jsObject, "top", &jsPosY_);
+    napi_get_named_property(env, jsObject, "width", &jsWidth_);
+    napi_get_named_property(env, jsObject, "height", &jsHeight_);
+
+    if (GetType(env, jsPosX_) != napi_undefined) {
+        int32_t posX_;
+        if (!ConvertFromJsValue(env, jsPosX_, posX_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert parameter to posX_");
+            return false;
+        }
+        displayRect.posX_ = posX_;
+    }
+    if (GetType(env, jsPosY_) != napi_undefined) {
+        int32_t posY_;
+        if (!ConvertFromJsValue(env, jsPosY_, posY_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert parameter to posY_");
+            return false;
+        }
+        displayRect.posY_ = posY_;
+    }
+    if (GetType(env, jsWidth_) != napi_undefined) {
+        int32_t width_;
+        if (!ConvertFromJsValue(env, jsWidth_, width_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert parameter to width_");
+            return false;
+        }
+        displayRect.width_ = width_;
+    }
+    if (GetType(env, jsHeight_) != napi_undefined) {
+        int32_t height_;
+        if (!ConvertFromJsValue(env, jsHeight_, height_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert parameter to height_");
+            return false;
+        }
+        displayRect.height_ = height_;
+    }
+    return true;
+}
+
+bool GetRotationResultFromJs(napi_env env, napi_value jsObject, RotationChangeResult& rotationChangeResult)
+{
+    napi_value jsRectType = nullptr, jsWindowRect = nullptr;
+    napi_get_named_property(env, jsObject, "rectType", &jsRecType);
+    napi_get_named_property(env, jsObject, "windowRect", &jsWindowRect);
+    if (GetType(env, jsRectType) != napi_undefined) {
+        uint32_t rectType;
+        if (!ConvertFromJsValue(env, jsRectType, rectType)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert parameter to rectType");
+            return false;
+        }
+        rotationChangeResult.rectType = static_cast<RectType>(rectType);
+    }
+    if (GetType(env, jsWindowRect) != napi_undefined) {
+        Rect windowRect;
+        if (!ConvertRectFromJsValue(env, jsWindowRect, windowRect)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert parameter to windowRect");
+            return false;
+        }
+        rotationChangeResult.windowRect = windowRect;
+    }
+    return true;
+}
+
 napi_value ExtensionWindowAttributeInit(napi_env env)
 {
     if (env == nullptr) {
@@ -1263,6 +1341,30 @@ napi_value ModalityTypeInit(napi_env env)
         CreateJsValue(env, ApiModalityType::WINDOW_MODALITY));
     napi_set_named_property(env, objValue, "APPLICATION_MODALITY",
         CreateJsValue(env, ApiModalityType::APPLICATION_MODALITY));
+    return objValue;
+}
+
+napi_value RotationChangeTypeInit(napi_env env)
+{
+    CHECK_NAPI_ENV_RETURN_IF_NULL(env);
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "WINDOW_WILL_ROTATE",
+        CreateJsValue(env, static_cast<uint32_t>(RotationChangeType::WINDOW_WILL_ROTATE)));
+    napi_set_named_property(env, objValue, "WINDOW_DID_ROTATE",
+        CreateJsValue(env, static_cast<uint32_t>(RotationChangeType::WINDOW_DID_ROTATE)));
+    return objValue;
+}
+
+napi_value RectTypeInit(napi_env env)
+{
+    CHECK_NAPI_ENV_RETURN_IF_NULL(env);
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_set_named_property(env, objValue, "RELATIVE_TO_SCREEN",
+        CreateJsValue(env, static_cast<uint32_t>(RectType::RELATIVE_TO_SCREEN)));
+    napi_set_named_property(env, objValue, "RELATIVE_TO_PARENT_WINDOW",
+        CreateJsValue(env, static_cast<uint32_t>(RectType::RELATIVE_TO_PARENT_WINDOW)));
     return objValue;
 }
 

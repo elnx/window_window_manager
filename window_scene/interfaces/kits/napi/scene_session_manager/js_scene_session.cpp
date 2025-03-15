@@ -94,6 +94,7 @@ const std::string HIGHLIGHT_CHANGE_CB = "highlightChange";
 const std::string SET_PARENT_SESSION_CB = "setParentSession";
 const std::string UPDATE_FLAG_CB = "updateFlag";
 const std::string Z_LEVEL_CHANGE_CB = "zLevelChange";
+const std::string SESSION_ROTATION_CHANGE_CB = "sessionRotationChange";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -175,6 +176,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {SET_PARENT_SESSION_CB,                 ListenerFuncType::SET_PARENT_SESSION_CB},
     {UPDATE_FLAG_CB,                        ListenerFuncType::UPDATE_FLAG_CB},
     {Z_LEVEL_CHANGE_CB,                     ListenerFuncType::Z_LEVEL_CHANGE_CB},
+    {SESSION_ROTATION_CHANGE_CB,            ListenerFuncType::SESSION_ROTATION_CHANGE_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -433,6 +435,7 @@ void JsSceneSession::BindNativeMethod(napi_env env, napi_value objValue, const c
     BindNativeFunction(env, objValue, "setSnapshotSkip", moduleName, JsSceneSession::SetSnapshotSkip);
     BindNativeFunction(env, objValue, "addSidebarBlur", moduleName, JsSceneSession::AddSidebarBlur);
     BindNativeFunction(env, objValue, "setSidebarBlur", moduleName, JsSceneSession::SetSidebarBlur);
+    BindNativeFunction(env, objValue, "notifyRotationChange", moduleName, JsSceneSession::NotifyRotationChange);
 }
 
 void JsSceneSession::BindNativeMethodForKeyboard(napi_env env, napi_value objValue, const char* moduleName)
@@ -2687,6 +2690,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_FLAG_CB):
             ProcessUpdateFlagRegister();
             break;
+        case static_cast<uint32_t>(ListenerFuncType::SESSION_ROTATION_CHANGE_CB):
+            ProcessRotationChange();
+            break;
         default:
             break;
     }
@@ -4936,6 +4942,13 @@ napi_value JsSceneSession::RequestHideKeyboard(napi_env env, napi_callback_info 
     return (me != nullptr) ? me->OnRequestHideKeyboard(env, info) : nullptr;
 }
 
+napi_value JsSceneSession::NotifyRotationChange(napi_env env, napi_callback_info info)
+{
+    WLOGFD("[NAPI]");
+    JsSceneSession* me = CheckParamsAndGetThis<JsSceneSession>(env, info);
+    return (me != nullptr) ? me->OnNotifyRotationChange(env, info) : nullptr;
+}
+
 napi_value JsSceneSession::OnRequestHideKeyboard(napi_env env, napi_callback_info info)
 {
     WLOGFI("[NAPI]");
@@ -6238,6 +6251,85 @@ napi_value JsSceneSession::OnSendContainerModalEvent(napi_env env, napi_callback
     }
     session->SendContainerModalEvent(eventName, eventValue);
     return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnNotifyRotationChange(napi_env env, napi_callback_info info)
+{
+    size_t argc = ARGC_FOUR;
+    napi_value argv[ARGC_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != ARGC_ONE) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Argc count is invalid: %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+                                      "Input parameter is missing or invalid"));
+        return NapiGetUndefined(env);
+    }
+    RotationChangeInfo rotationChangeInfo;
+    napi_value rotationChangeInfoObj = argv[0];
+    if (rotationChangeInfoObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to get rotationChangeInfoObj");
+        return NapiGetUndefined(env);
+    }
+    if (!ConvertInfoFromJsValue(env, rotationChangeInfoObj, rotationChangeInfo)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to rotationChangeInfo");
+        return NapiGetUndefined(env);
+    }
+
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    RotationChangeResult rotationChangeResult = session->NotifyRotationChange(rotationChangeInfo);
+    TLOGI(WmsLogTag::WMS_ROTATION, "return type: %{public}d, rect: [%{public}d, %{public}d, %{public}d, %{public}d]",
+        static_cast<uint32_t>(rotationChangeResult.rectType), rotationChangeResult.windowRect.posX_,
+        rotationChangeResult.windowRect.posY_, rotationChangeResult.windowRect.width_,
+        rotationChangeResult.windowRect.height_);
+    napi_value rotationChangeResultObj = ConvertResultToJsValue(env, rotationChangeResult);
+    if (rotationChangeResultObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert rotationChangeResult to js value");
+        return NapiGetUndefined(env);
+    }
+    return rotationChangeResultObj;
+}
+
+void JsSceneSession::ProcessRotationChange()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "session is nullptr");
+        return;
+    }
+    session->RegisterUpdateRotationChangeListener([weakThis = wptr(this)](int32_t persistentId, bool isRegister) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_ROTATION, "jsSceneSession is null");
+            return;
+        }
+        jsSceneSession->OnRotationChange(persistentId, isRegister);
+    });
+}
+
+void JsSceneSession::OnRotationChange(int32_t persistentId, bool isRegister)
+{
+    TLOGI(WmsLogTag::WMS_ROTATION, "persistentId: %{public}d, isRegister: %{public}u", persistentId, isRegister);
+    auto task = [weakThis = wptr(this), persistentId, isRegister, env = env_] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "jsSceneSession id: %{public}d is destroyed", persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(SESSION_ROTATION_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "jsCallBack is nullptr");
+            return;
+        }
+        napi_value jsSessionPersistentId = CreateJsValue(env, persistentId);
+        napi_value jsSessionRegister = CreateJsValue(env, isRegister);
+        napi_value argv[] = { jsSessionPersistentId, jsSessionRegister };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    }
+    taskScheduler_->PostMainThreadTask(task, __func__);
 }
 
 void JsSceneSession::ProcessUpdateSessionLabelAndIconRegister()
