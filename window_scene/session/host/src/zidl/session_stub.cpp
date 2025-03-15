@@ -260,6 +260,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleGetIsHighlighted(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_FOLLOW_PARENT_MULTI_SCREEN_POLICY):
             return HandleNotifyFollowParentMultiScreenPolicy(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_UPDATE_ROTATION_CHANGE):
+            return HandleUpdateRotationChangeListenerRegistered(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1644,6 +1646,23 @@ int SessionStub::HandleNotifyFollowParentMultiScreenPolicy(MessageParcel& data, 
     }
     TLOGD(WmsLogTag::WMS_SUB, "enabled: %{public}d", enabled);
     NotifyFollowParentMultiScreenPolicy(enabled);
+    return ERR_NONE;
+}
+
+int SessionStub::HandleUpdateRotationChangeListenerRegistered(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t persistentId = 0;
+    if (!data.ReadInt32(persistentId)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read persistentId failed");
+        return ERR_INVALID_DATA;
+    }
+    bool isRegister = false;
+    if (!data.ReadBool(isRegister)) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "read isRegister failed");
+        return ERR_INVALID_DATA;
+    }
+    WSError errCode = UpdateRotationChangeRegistered(persistentId, isRegister);
+    reply.WriteUint32(errCode);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen
