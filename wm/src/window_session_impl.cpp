@@ -3923,7 +3923,7 @@ void WindowSessionImpl::NotifyAvoidAreaChange(const sptr<AvoidArea>& avoidArea, 
     auto avoidAreaChangeListeners = GetListeners<IAvoidAreaChangedListener>();
     bool isUIExtensionWithSystemWindowHost =
          WindowHelper::IsUIExtensionWindow(GetType()) && WindowHelper::IsSystemWindow(GetParentWindowType());
-    AvoidArea newAvoidArea = (isUIExtensionWithSystemWindowHost && GetTargetAPIVersion()) < API_VERSION_18 ?
+    AvoidArea newAvoidArea = (isUIExtensionWithSystemWindowHost && GetTargetAPIVersion() < API_VERSION_18) ?
                              AvoidArea() : *avoidArea; // UI Extension api 18 isolation
     TLOGI(WmsLogTag::WMS_IMMS, "win %{public}d api %{public}u type %{public}d area %{public}s new area %{public}s",
           GetPersistentId(), GetTargetAPIVersion(), type,
