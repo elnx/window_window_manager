@@ -1670,6 +1670,58 @@ napi_value CreateJsSystemBarPropertyArrayObject(
     return arrayValue;
 }
 
+napi_value ConvertResultToJsValue(napi_env env, RotationChangeRersult& rotationChangeResult)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to get object");
+        return NapiGetUndefined(env);
+    }
+    napi_set_named_property(env, objValue, "rectType",
+        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType)));
+    napi_set_named_property(env, objValue, "windowRect",
+        CreateJsSessionRect(env, static_cast<uint32_t>(rotationChangeResult.windowRect)));
+    return objValue;
+}
+
+napi_value CreateJsRotationChangeResultMapObject(napi_env env, const int32_t persistentId,
+        const RotationChangeRersult& rotationChangeResult)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to get object");
+        return NapiGetUndefined(env);
+    }
+    napi_set_named_property(env, objValue, "persistentId", CreateJsValue(env, persistentId));
+    napi_set_named_property(env, objValue, "rectType",
+        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType)));
+    napi_set_named_property(env, objValue, "windowRect",
+        CreateJsSessionRect(env, static_cast<uint32_t>(rotationChangeResult.windowRect)));
+    return objValue;
+}
+
+napi_value CreateResultMapToJsValue(napi_env env,
+    const std::unordered_map<int32_t, RotationChangeResult>& rotationChangeResultMap)
+{
+    if (rotationChangeResultMap.empty()) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "rotationChangeResultMap is empty");
+        return nullptr;
+    }
+    napi_value arrayValue = nullptr;
+    napi_create_array_with_length(env, rotationChangeResultMap.size(), &arrayValue);
+    if (arrayValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to create napi array");
+        return NapiGetUndefined(env);
+    }
+    uint32_t index = 0;
+    for (auto iter : rotationChangeResultMap) {
+        napi_set_element(env, arrayValue, index++, CreateJsRotationChangeResultMapObject(env, iter.first, iter.second));
+    }
+    return arrayValue;
+}
+
 static void SetTypeProperty(napi_value object, napi_env env, const std::string& name, JsSessionType type)
 {
     napi_set_named_property(env, object, name.c_str(), CreateJsValue(env, static_cast<int32_t>(type)));
