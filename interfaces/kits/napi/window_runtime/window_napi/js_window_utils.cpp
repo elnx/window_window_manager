@@ -1208,7 +1208,10 @@ bool ParseRectAnimationConfig(napi_env env, napi_value jsObject, RectAnimationCo
 
 bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect)
 {
-    napi_value jsPosX_ = nullptr, jsPosY_ = nullptr, jsWidth_ = nullptr, jsHeight_ = nullptr;
+    napi_value jsPosX_ = nullptr;
+    napi_value jsPosY_ = nullptr;
+    napi_value jsWidth_ = nullptr;
+    napi_value jsHeight_ = nullptr;
     napi_get_named_property(env, jsObject, "left", &jsPosX_);
     napi_get_named_property(env, jsObject, "top", &jsPosY_);
     napi_get_named_property(env, jsObject, "width", &jsWidth_);
@@ -1251,7 +1254,8 @@ bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect
 
 bool GetRotationResultFromJs(napi_env env, napi_value jsObject, RotationChangeResult& rotationChangeResult)
 {
-    napi_value jsRectType = nullptr, jsWindowRect = nullptr;
+    napi_value jsRectType = nullptr;
+    napi_value jsWindowRect = nullptr;
     napi_get_named_property(env, jsObject, "rectType", &jsRecType);
     napi_get_named_property(env, jsObject, "windowRect", &jsWindowRect);
     if (GetType(env, jsRectType) != napi_undefined) {

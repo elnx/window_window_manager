@@ -789,22 +789,23 @@ void JsWindowListener::OnRotationChange(const RotationChangeInfo& rotationChange
             TLOGE(WmsLogTag::WMS_ROTATION, "this listener or env is nullptr");
             return;
         }
+        HandleScope handleScope(env);
         napi_value rotationInfoObj = CreateRotationChangeInfoObject(env, rotationChangeInfo);
         if (rotationInfoObj == nullptr) {
-            TLOGE(WmsLogTag::WMS_ROTATION, "fail to create js object");
+            TLOGE(WmsLogTag::WMS_ROTATION, "failed to create js object");
             return;
         }
         napi_value argv[] = { rotationInfoObj };
         napi_value rotationChangeResultObj = thisListener->CallJsMethod(WINDOW_ROTATION_CHANGE_CB.c_str(), argv,
             ArraySize(argv));
-        if (rotationChangeResultObj == nullptr) {
+        if (rotationChangeResultObj != nullptr) {
             GetRotationResultFromJs(env, rotationChangeResultObj, rotationChangeResult);
         }
     };
 
-    if (!eventHandler_) {
+    if (!eventHandler_|| eventHandler_->GetEventRunner()->IsCurrentRunnerThread()) {
         TLOGE(WmsLogTag::WMS_ROTATION, "get main event handler failed!");
-        return;
+        return jsCallback();
     }
     eventHandler_->PostSyncTask(jsCallback, "wms:JsWindowListener::OnRotationChange",
         AppExecFwk::EventQueue::Priority::IMMEDIATE);

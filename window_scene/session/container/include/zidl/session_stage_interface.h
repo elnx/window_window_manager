@@ -255,7 +255,7 @@ public:
     virtual void NotifyKeyboardAnimationCompleted(const KeyboardPanelInfo& keyboardPanelInfo) {}
     virtual RotationChangeResult NotifyRotationChange(const RotationChangeInfo& rotationChangeInfo)
     {
-        return { RectType::RELATIVE_TO_SCREEN, { 0, 0, 0, 0, }};
+        return { RectType::RELATIVE_TO_SCREEN, { 0, 0, 0, 0, } };
     }
 };
 } // namespace OHOS::Rosen
