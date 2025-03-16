@@ -6305,7 +6305,7 @@ napi_value JsSceneSession::OnNotifyRotationChange(napi_env env, napi_callback_in
      }
     std::unordered_map<int32_t, RotationChangeResult> rotationChangeResultMap =
         GetRotationChangeResult(activeSceneSessionMapCopy, rotationChangeInfo);
-    napi_value rotationChangeResultObj = CreateResultToJsValue(env, rotationChangeResultMap);
+    napi_value rotationChangeResultObj = CreateResultMapToJsValue(env, rotationChangeResultMap);
     if (rotationChangeResultObj == nullptr) {
         TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert rotationChangeResult to js value");
         return NapiGetUndefined(env);

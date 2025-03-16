@@ -2749,7 +2749,7 @@ WSError SessionProxy::UpdateRotationChangeRegistered(int32_t persistentId, bool 
         TLOGE(WmsLogTag::WMS_ROTATION, "Write persistentId failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    if (!data.WriteBool(persisisRegisterentId)) {
+    if (!data.WriteBool(isRegister)) {
         TLOGE(WmsLogTag::WMS_ROTATION, "Write isRegister failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
