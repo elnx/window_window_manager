@@ -931,10 +931,57 @@ bool ConvertRotateAnimationConfigFromJs(napi_env env, napi_value value, RotateAn
     }
     return true;
 }
+bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect)
+{
+    napi_value jsPosX_ = nullptr;
+    napi_value jsPosY_ = nullptr;
+    napi_value jsWidth_ = nullptr;
+    napi_value jsHeight_ = nullptr;
+    napi_get_named_property(env, jsObject, "posX_", &jsPosX_);
+    napi_get_named_property(env, jsObject, "posY_", &jsPosY_);
+    napi_get_named_property(env, jsObject, "width_", &jsWidth_);
+    napi_get_named_property(env, jsObject, "height_", &jsHeight_);
+    if (GetType(env, jsPosX_) != napi_undefined) {
+        int32_t posX_;
+        if (!ConvertFromJsValue(env, jsPosX_, posX_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to posX_");
+            return false;
+        }
+        displayRect.posX_ = posX_;
+    }
+    if (GetType(env, jsPosY_) != napi_undefined) {
+        int32_t posY_;
+        if (!ConvertFromJsValue(env, jsPosY_, posY_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to posY_");
+            return false;
+        }
+        displayRect.posY_ = posY_;
+    }
+    if (GetType(env, jsWidth_) != napi_undefined) {
+        int32_t width_;
+        if (!ConvertFromJsValue(env, jsWidth_, width_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to width_");
+            return false;
+        }
+        displayRect.width_ = width_;
+    }
+    if (GetType(env, jsHeight_) != napi_undefined) {
+        int32_t height_;
+        if (!ConvertFromJsValue(env, jsHeight_, height_)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to height_");
+            return false;
+        }
+        displayRect.height_ = height_;
+    }
+    return true;
+}
 
 bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInfo& rotationChangeInfo)
 {
-    napi_value jsType = nullptr, jsOrientation = nullptr, jsDisplayId = nullptr, jsDisplayRect = nullptr;
+    napi_value jsType = nullptr;
+    napi_value jsOrientation = nullptr;
+    napi_value jsDisplayId = nullptr;
+    napi_value jsDisplayRect = nullptr;
     napi_get_named_property(env, jsObject, "type", &jsType);
     napi_get_named_property(env, jsObject, "orientation", &jsOrientation);
     napi_get_named_property(env, jsObject, "displayId", &jsDisplayId);
@@ -976,12 +1023,13 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
 
 bool ConvertResultFromJsValue(napi_env env, napi_value jsObject, RotationChangeResult& rotationChangeResult)
 {
-    napi_value jsRectType = nullptr, jsWindowRect = nullptr;
+    napi_value jsRectType = nullptr;
+    napi_value jsWindowRect = nullptr;
     napi_get_named_property(env, jsObject, "rectType", &jsRectType);
     napi_get_named_property(env, jsObject, "windowRect", &jsWindowRect);
     if (GetType(env, jsRectType) != napi_undefined) {
         uint32_t rectType;
-        if (!ConvertFromJsValue(env, jsRectType, type)) {
+        if (!ConvertFromJsValue(env, jsRectType, rectType)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to rectType");
             return false;
         }
@@ -1749,6 +1797,43 @@ napi_value ConvertResultToJsValue(napi_env env, RotationChangeRersult& rotationC
     napi_set_named_property(env, objValue, "windowRect",
         CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.windowRect)));
     return objValue;
+}
+
+napi_value CreateJsRotationChangeResultMapObject(napi_env env, const int32_t persistentId,
+        const RotationChangeRersult& rotationChangeResult)
+{
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to get object");
+        return NapiGetUndefined(env);
+    }
+    napi_set_named_property(env, objValue, "persistentId", CreateJsValue(env, persistentId));
+    napi_set_named_property(env, objValue, "rectType",
+        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType)));
+    napi_set_named_property(env, objValue, "windowRect",
+        CreateJsSessionRect(env, static_cast<uint32_t>(rotationChangeResult.windowRect)));
+    return objValue;
+}
+
+napi_value CreateResultMapToJsValue(napi_env env,
+    const std::unordered_map<int32_t, RotationChangeResult>& rotationChangeResultMap)
+{
+    if (rotationChangeResultMap.empty()) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "rotationChangeResultMap is empty");
+        return nullptr;
+    }
+    napi_value arrayValue = nullptr;
+    napi_create_array_with_length(env, rotationChangeResultMap.size(), &arrayValue);
+    if (arrayValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Failed to create napi array");
+        return NapiGetUndefined(env);
+    }
+    uint32_t index = 0;
+    for (auto iter : rotationChangeResultMap) {
+        napi_set_element(env, arrayValue, index++, CreateJsRotationChangeResultMapObject(env, iter.first, iter.second));
+    }
+    return arrayValue;
 }
 
 static void SetTypeProperty(napi_value object, napi_env env, const std::string& name, JsSessionType type)

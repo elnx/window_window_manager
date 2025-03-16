@@ -691,7 +691,7 @@ public:
      *
      */
     virtual void OnRotationChange(const RotationChangeInfo& rotationChangeInfo,
-        RotationChangeResult rotationChangeResult) {}
+        RotationChangeResult& rotationChangeResult) {}
 };
 
 static WMError DefaultCreateErrCode = WMError::WM_OK;

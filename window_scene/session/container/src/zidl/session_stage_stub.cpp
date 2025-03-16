@@ -889,7 +889,7 @@ int SessionStageStub::HandleNotifyRotationChange(MessageParcel& data, MessagePar
         TLOGE(WmsLogTag::WMS_ROTATION, "read rect failed");
         return ERR_INVALID_DATA;
     }
-    RotationChangeInfo rotationChangeInfo = {static_cast<RotationChangeType>(type), orientation, displayId, rect };
+    RotationChangeInfo rotationChangeInfo = { static_cast<RotationChangeType>(type), orientation, displayId, rect };
     RotationChangeResult rotationChangeResult = NotifyRotationChange(rotationChangeInfo);
     if (rotationChangeInfo.type == RotationChangeType::WINDOW_DID_ROTATE) {
         TLOGI(WmsLogTag::WMS_ROTATION, "WINDOW_DID_ROTATE return");

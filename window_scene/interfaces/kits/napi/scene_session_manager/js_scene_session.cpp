@@ -94,7 +94,6 @@ const std::string HIGHLIGHT_CHANGE_CB = "highlightChange";
 const std::string SET_PARENT_SESSION_CB = "setParentSession";
 const std::string UPDATE_FLAG_CB = "updateFlag";
 const std::string Z_LEVEL_CHANGE_CB = "zLevelChange";
-const std::string SESSION_ROTATION_CHANGE_CB = "sessionRotationChange";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -2689,9 +2688,6 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_FLAG_CB):
             ProcessUpdateFlagRegister();
-            break;
-        case static_cast<uint32_t>(ListenerFuncType::SESSION_ROTATION_CHANGE_CB):
-            ProcessRotationChange();
             break;
         default:
             break;
@@ -6253,6 +6249,28 @@ napi_value JsSceneSession::OnSendContainerModalEvent(napi_env env, napi_callback
     return NapiGetUndefined(env);
 }
 
+static std::unordered_map<int32_t, RotationChangeResult> GetRotationChangeResult(
+    const std::vector<sptr<SceneSession>>& activeSceneSessionMapCopy, const RotationChangeInfo& rotationChangeInfo)
+{
+    std::unordered_map<int32_t, RotationChangeResult> rotationChangeResultMap;
+    for (const auto& curSession : activeSceneSessionMapCopy) {
+        if (curSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "sesison is nullptr");
+            continue;
+        }
+        RotationChangeResult rotationChangeResult = curSession->NotifyRotationChange(rotationChangeInfo);
+        TLOGI(WmsLogTag::WMS_ROTATION, "persistentId: %{public}d, type: %{public}d," +
+            " rect: [%{public}d, %{public}d, %{public}d, %{public}d]", curSession->GetPersistentId(),
+            static_cast<uint32_t>(rotationChangeResult.rectType), rotationChangeResult.windowRect.posX_,
+            rotationChangeResult.windowRect.posY_, rotationChangeResult.windowRect.width_,
+            rotationChangeResult.windowRect.height_);
+        if (rotationChangeResult.windowRect.width_ != 0 && rotationChangeResult.windowRect.height_ != 0) {
+            rotationChangeResultMap[curSession->GetPersistentId()] = rotationChangeResult;
+        }
+    }
+    return rotationChangeResultMap;
+}
+
 napi_value JsSceneSession::OnNotifyRotationChange(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_FOUR;
@@ -6274,18 +6292,20 @@ napi_value JsSceneSession::OnNotifyRotationChange(napi_env env, napi_callback_in
         TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to rotationChangeInfo");
         return NapiGetUndefined(env);
     }
+    TLOGI(WmsLogTag::WMS_ROTATION, "info type: %{public}d, rect: [%{public}d, %{public}d, %{public}d, %{public}d]",
+        static_cast<uint32_t>(rotationChangeInfo.type), rotationChangeInfo.displayRect.posX_,
+        rotationChangeInfo.displayRect.posY_, rotationChangeInfo.displayRect.width_,
+        rotationChangeInfo.displayRect.height_);
 
-    auto session = weakSession_.promote();
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_ROTATION, "session is nullptr, id:%{public}d", persistentId_);
-        return NapiGetUndefined(env);
-    }
-    RotationChangeResult rotationChangeResult = session->NotifyRotationChange(rotationChangeInfo);
-    TLOGI(WmsLogTag::WMS_ROTATION, "return type: %{public}d, rect: [%{public}d, %{public}d, %{public}d, %{public}d]",
-        static_cast<uint32_t>(rotationChangeResult.rectType), rotationChangeResult.windowRect.posX_,
-        rotationChangeResult.windowRect.posY_, rotationChangeResult.windowRect.width_,
-        rotationChangeResult.windowRect.height_);
-    napi_value rotationChangeResultObj = ConvertResultToJsValue(env, rotationChangeResult);
+    std::vector<sptr<SceneSession>> activeSceneSessionMapCopy =
+        SceneSessionManager::GetInstance().GetActiveSceneSessionCopy();
+     if (activeSceneSessionMapCopy.empty()) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "activeSceneSessionMapCopy empty");
+        return NapiGetUndefined(env);;
+     }
+    std::unordered_map<int32_t, RotationChangeResult> rotationChangeResultMap =
+        GetRotationChangeResult(activeSceneSessionMapCopy, rotationChangeInfo);
+    napi_value rotationChangeResultObj = CreateResultToJsValue(env, rotationChangeResultMap);
     if (rotationChangeResultObj == nullptr) {
         TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert rotationChangeResult to js value");
         return NapiGetUndefined(env);
