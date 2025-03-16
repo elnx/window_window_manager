@@ -864,6 +864,14 @@ private:
     void GetCutoutAvoidArea(WSRect& rect, AvoidArea& avoidArea);
     void GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea);
     void GetAINavigationBarArea(WSRect rect, AvoidArea& avoidArea) const;
+    WSError GetAvoidAreasByRotation(int32_t rotation, const WSRect rect,
+        std::map<AvoidAreaType, AvoidArea>& avoidAreas);
+    void GetSystemAvoidAreaByRotation(int32_t rotation, const WSRect rect, AvoidArea& avoidArea);
+    void GetCutoutAvoidAreaByRotation(int32_t rotation, const WSRect rect, AvoidArea& avoidArea);
+    void GetKeyboardAvoidAreaByRotation(int32_t rotation, const WSRect rect, AvoidArea& avoidArea);
+    void GetAINavigationBarAreaByRotation(int32_t rotation, const WSRect rect, AvoidArea& avoidArea);
+    AvoidArea GetAvoidAreaByRotation(int32_t rotation, AvoidAreaType type);
+    void GetAvoidRectVectorByRotation(int32_t rotation, std::vector<std::pair<bool, WSRect>>& avoidInfoVector);
     AvoidArea GetAvoidAreaByTypeInner(AvoidAreaType type, const WSRect& rect = WSRect::EMPTY_RECT,
         int32_t apiVersion = API_VERSION_INVALID);
 
