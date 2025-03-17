@@ -119,6 +119,9 @@ private:
     int HandleContainerModalEvent(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateFlag(MessageParcel& data, MessageParcel& reply);
 
+    // PC Fold Screen
+    int HandleGetWaterfallMode(MessageParcel& data, MessageParcel& reply);
+
     // Keyboard
     int HandleChangeKeyboardViewMode(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardDidShowRegistered(MessageParcel& data, MessageParcel& reply);
@@ -128,6 +131,10 @@ private:
     int HandleSetWindowCornerRadius(MessageParcel& data, MessageParcel& reply);
     // Layout
     int HandleGetCrossAxisState(MessageParcel& data, MessageParcel& reply);
+
+    // KeyFrame
+    int HandleKeyFrameAnimateEnd(MessageParcel& data, MessageParcel& reply);
+    int HandleUpdateKeyFrameCloneNode(MessageParcel& data, MessageParcel& reply);
 
     int ProcessRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option);
 

@@ -141,6 +141,11 @@ public:
     WSError GetCrossAxisState(CrossAxisState& state) override;
 
     /*
+     * PC Fold Screen
+     */
+    WSError GetWaterfallMode(bool& isWaterfallMode) override;
+
+    /*
      * PC Window
      */
     WSError StartMovingWithCoordinate(int32_t offsetX, int32_t offsetY,
@@ -157,6 +162,9 @@ public:
      * Window layout
      */
     WSError SetFollowParentWindowLayoutEnabled(bool isFollow) override;
+    WSError KeyFrameAnimateEnd() override;
+    WSError UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode,
+        std::shared_ptr<RSTransaction>& rsTransaction) override;
 
 private:
     static inline BrokerDelegator<SessionProxy> delegator_;

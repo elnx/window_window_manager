@@ -112,6 +112,7 @@ static const int NOTIFY_EVENT_FOR_DUAL_FAILED = 0;
 static const int NOTIFY_EVENT_FOR_DUAL_SUCESS = 1;
 static const int NO_NEED_NOTIFY_EVENT_FOR_DUAL = 2;
 static bool g_isPcDevice = false;
+static float g_extendScreenDpiCoef = 0.85f;
 static uint32_t g_internalWidth = 3120;
 const unsigned int XCOLLIE_TIMEOUT_10S = 10;
 constexpr int32_t CAST_WIRED_PROJECTION_START = 1005;
@@ -132,7 +133,8 @@ const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotat
 constexpr int32_t FOLDABLE_DEVICE { 2 };
 constexpr float DEFAULT_PIVOT = 0.5f;
 constexpr float DEFAULT_SCALE = 1.0f;
-constexpr float EXTEND_SCREEN_DPI_PARAMETER = 0.85f;
+constexpr float EXTEND_SCREEN_DPI_MIN_PARAMETER = 0.85f;
+constexpr float EXTEND_SCREEN_DPI_MAX_PARAMETER = 1.00f;
 static const constexpr char* SET_SETTING_DPI_KEY {"default_display_dpi"};
 const std::vector<std::string> ROTATION_DEFAULT = {"0", "1", "2", "3"};
 const std::vector<std::string> ORIENTATION_DEFAULT = {"0", "1", "2", "3"};
@@ -150,6 +152,8 @@ const bool IS_COORDINATION_SUPPORT =
 const std::string FAULT_DESCRIPTION = "842003014";
 const std::string FAULT_SUGGESTION = "542003014";
 constexpr uint32_t COMMON_EVENT_SERVICE_ID = 3299;
+const std::set<std::string> packageNames {
+};
 
 // based on the bundle_util
 inline int32_t GetUserIdByCallingUid()
@@ -2293,12 +2297,12 @@ void ScreenSessionManager::InitExtendScreenDensity(sptr<ScreenSession> session, 
     float extendDensity = screenSession->GetScreenProperty().GetDensity();
     float curResolution = screenSession->GetScreenProperty().GetDensityInCurResolution();
     TLOGW(WmsLogTag::DMS, "extendDensity = %{public}f", extendDensity);
-    session->SetVirtualPixelRatio(extendDensity * EXTEND_SCREEN_DPI_PARAMETER);
-    session->SetDefaultDensity(extendDensity * EXTEND_SCREEN_DPI_PARAMETER);
+    session->SetVirtualPixelRatio(extendDensity * g_extendScreenDpiCoef);
+    session->SetDefaultDensity(extendDensity * g_extendScreenDpiCoef);
     session->SetDensityInCurResolution(curResolution);
     ScreenId screenId = session->GetScreenId();
-    property.SetVirtualPixelRatio(extendDensity * EXTEND_SCREEN_DPI_PARAMETER);
-    property.SetDefaultDensity(extendDensity* EXTEND_SCREEN_DPI_PARAMETER);
+    property.SetVirtualPixelRatio(extendDensity * g_extendScreenDpiCoef);
+    property.SetDefaultDensity(extendDensity* g_extendScreenDpiCoef);
     property.SetDensityInCurResolution(curResolution);
     {
         std::lock_guard<std::recursive_mutex> lock_phy(phyScreenPropMapMutex_);
@@ -3250,6 +3254,7 @@ void ScreenSessionManager::BootFinishedCallback(const char *key, const char *val
         that.SetDpiFromSettingData();
         that.SetDisplayState(DisplayState::ON);
         that.RegisterSettingDpiObserver();
+        that.RegisterSettingExtendScreenDpiObserver();
         if (that.foldScreenPowerInit_ != nullptr) {
             that.foldScreenPowerInit_();
         }
@@ -3329,7 +3334,7 @@ void ScreenSessionManager::SetDpiFromSettingData()
         ScreenId defaultScreenId = GetDefaultScreenId();
         SetVirtualPixelRatio(defaultScreenId, dpi);
         if (g_isPcDevice) {
-            SetExtendPixelRatio(dpi * EXTEND_SCREEN_DPI_PARAMETER);
+            SetExtendPixelRatio(dpi * g_extendScreenDpiCoef);
         }
     } else {
         TLOGE(WmsLogTag::DMS, "setting dpi error, settingDpi: %{public}d", settingDpi);
@@ -5951,6 +5956,12 @@ sptr<CutoutInfo> ScreenSessionManager::GetCutoutInfo(DisplayId displayId)
     return screenCutoutController_ ? screenCutoutController_->GetScreenCutoutInfo(displayId) : nullptr;
 }
 
+sptr<CutoutInfo> ScreenSessionManager::GetCutoutInfoWithRotation(DisplayId displayId, int32_t rotation)
+{
+    DmsXcollie dmsXcollie("DMS:GetCutoutInfoWithRotation", XCOLLIE_TIMEOUT_10S);
+    return screenCutoutController_ ? screenCutoutController_->GetCutoutInfoWithRotation(displayId, rotation) : nullptr;
+}
+
 DMError ScreenSessionManager::HasImmersiveWindow(ScreenId screenId, bool& immersive)
 {
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
@@ -6450,6 +6461,15 @@ FoldDisplayMode ScreenSessionManager::GetFoldDisplayMode()
         TLOGD(WmsLogTag::DMS, "foldScreenController_ is null");
         return FoldDisplayMode::UNKNOWN;
     }
+    if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        std::string bundleName = SysCapUtil::GetBundleName();
+        TLOGI(WmsLogTag::DMS, "bundleName: %{public}s", bundleName.c_str());
+        auto it = packageNames.find(bundleName);
+        if (it != packageNames.end()) {
+            TLOGI(WmsLogTag::DMS, "MAIN");
+            return FoldDisplayMode::MAIN;
+        }
+    }
     return foldScreenController_->GetDisplayMode();
 #else
     return FoldDisplayMode::UNKNOWN;
@@ -6474,6 +6494,15 @@ bool ScreenSessionManager::IsFoldable()
     if (foldScreenController_ == nullptr) {
         TLOGI(WmsLogTag::DMS, "foldScreenController_ is null");
         return false;
+    }
+    if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        std::string bundleName = SysCapUtil::GetBundleName();
+        TLOGI(WmsLogTag::DMS, "bundleName: %{public}s", bundleName.c_str());
+        auto it = packageNames.find(bundleName);
+        if (it != packageNames.end()) {
+            TLOGI(WmsLogTag::DMS, "enter false");
+            return false;
+        }
     }
     return foldScreenController_->IsFoldable();
 #else
@@ -6537,6 +6566,15 @@ FoldStatus ScreenSessionManager::GetFoldStatus()
     if (foldScreenController_ == nullptr) {
         TLOGI(WmsLogTag::DMS, "foldScreenController_ is null");
         return FoldStatus::UNKNOWN;
+    }
+    if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        std::string bundleName = SysCapUtil::GetBundleName();
+        TLOGI(WmsLogTag::DMS, "bundleName: %{public}s", bundleName.c_str());
+        auto it = packageNames.find(bundleName);
+        if (it != packageNames.end()) {
+            TLOGI(WmsLogTag::DMS, "UNKNOWN");
+            return FoldStatus::UNKNOWN;
+        }
     }
     return foldScreenController_->GetFoldStatus();
 #else
@@ -6792,16 +6830,14 @@ void ScreenSessionManager::RefreshMirrorScreenRegion(ScreenId screenId)
         TLOGE(WmsLogTag::DMS, "can not get screen session");
         return;
     }
-    if (screenSession->GetName() == "CastEngine" || screenSession->GetName() == "Cooperation") {
-        DMRect mainScreenRegion = {0, 0, 0, 0};
-        foldScreenController_->SetMainScreenRegion(mainScreenRegion);
-        ScreenId rsScreenId = SCREEN_ID_INVALID;
-        if (!ConvertScreenIdToRsScreenId(screenId, rsScreenId)) {
-            TLOGE(WmsLogTag::DMS, "Screen: %{public}" PRIu64" convert to rs id failed", screenId);
-        } else {
-            screenSession->SetMirrorScreenRegion(rsScreenId, mainScreenRegion);
-            screenSession->EnableMirrorScreenRegion();
-        }
+    DMRect mainScreenRegion = {0, 0, 0, 0};
+    foldScreenController_->SetMainScreenRegion(mainScreenRegion);
+    ScreenId rsScreenId = SCREEN_ID_INVALID;
+    if (!ConvertScreenIdToRsScreenId(screenId, rsScreenId)) {
+        TLOGE(WmsLogTag::DMS, "Screen: %{public}" PRIu64" convert to rs id failed", screenId);
+    } else {
+        screenSession->SetMirrorScreenRegion(rsScreenId, mainScreenRegion);
+        screenSession->EnableMirrorScreenRegion();
     }
 #endif
 }
@@ -7819,16 +7855,16 @@ nlohmann::ordered_json ScreenSessionManager::GetCapabilityJson(FoldStatus foldSt
     return capabilityInfo;
 }
 
-std::string ScreenSessionManager::GetDisplayCapability()
+DMError ScreenSessionManager::GetDisplayCapability(std::string& capabilitInfo)
 {
     if (g_foldScreenFlag) {
         if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
-            return GetSecondaryDisplayCapability();
+            return GetSecondaryDisplayCapability(capabilitInfo);
         }
-        return GetFoldableDeviceCapability();
+        return GetFoldableDeviceCapability(capabilitInfo);
     }
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
-        return GetSuperFoldCapability();
+        return GetSuperFoldCapability(capabilitInfo);
     }
 
     std::vector<std::string> orientation = ORIENTATION_DEFAULT;
@@ -7841,10 +7877,11 @@ std::string ScreenSessionManager::GetDisplayCapability()
         ROTATION_DEFAULT, orientation);
     jsonDisplayCapabilityList["capability"].push_back(std::move(capabilityInfo));
 
-    return jsonDisplayCapabilityList.dump();
+    capabilitInfo = jsonDisplayCapabilityList.dump();
+    return DMError::DM_OK;
 }
 
-std::string ScreenSessionManager::GetSecondaryDisplayCapability()
+DMError ScreenSessionManager::GetSecondaryDisplayCapability(std::string& capabilitInfo)
 {
     nlohmann::ordered_json jsonDisplayCapabilityList;
     jsonDisplayCapabilityList["capability"] = nlohmann::json::array();
@@ -7863,11 +7900,11 @@ std::string ScreenSessionManager::GetSecondaryDisplayCapability()
         FoldDisplayMode::FULL, ROTATION_DEFAULT, orientation);
     jsonDisplayCapabilityList["capability"].push_back(std::move(gCapability));
 
-    std::string jsonStr = jsonDisplayCapabilityList.dump();
-    return jsonStr;
+    capabilitInfo = jsonDisplayCapabilityList.dump();
+    return DMError::DM_OK;
 }
 
-std::string ScreenSessionManager::GetFoldableDeviceCapability()
+DMError ScreenSessionManager::GetFoldableDeviceCapability(std::string& capabilitInfo)
 {
     nlohmann::ordered_json jsonDisplayCapabilityList;
     jsonDisplayCapabilityList["capability"] = nlohmann::json::array();
@@ -7886,11 +7923,11 @@ std::string ScreenSessionManager::GetFoldableDeviceCapability()
         ROTATION_DEFAULT, ORIENTATION_DEFAULT);
     jsonDisplayCapabilityList["capability"].push_back(std::move(foldCapabilityInfo));
 
-    std::string jsonStr = jsonDisplayCapabilityList.dump();
-    return jsonStr;
+    capabilitInfo = jsonDisplayCapabilityList.dump();
+    return DMError::DM_OK;
 }
 
-std::string ScreenSessionManager::GetSuperFoldCapability()
+DMError ScreenSessionManager::GetSuperFoldCapability(std::string& capabilitInfo)
 {
     nlohmann::ordered_json jsonDisplayCapabilityList;
     jsonDisplayCapabilityList["capability"] = nlohmann::json::array();
@@ -7905,8 +7942,8 @@ std::string ScreenSessionManager::GetSuperFoldCapability()
         ROTATION_DEFAULT, ORIENTATION_DEFAULT);
     jsonDisplayCapabilityList["capability"].push_back(std::move(halfFoldCapabilityInfo));
 
-    std::string jsonStr = jsonDisplayCapabilityList.dump();
-    return jsonStr;
+    capabilitInfo = jsonDisplayCapabilityList.dump();
+    return DMError::DM_OK;
 }
 
 bool ScreenSessionManager::SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus)
@@ -8724,5 +8761,28 @@ bool ScreenSessionManager::BlockScreenWaitPictureFrameByCV(bool isStartDream)
         return true;
     }
     return isStartDream ? pictureFrameReady_ : pictureFrameBreak_;
+}
+
+void ScreenSessionManager::RegisterSettingExtendScreenDpiObserver()
+{
+    TLOGI(WmsLogTag::DMS, "Register Setting Extend Dpi Observer");
+    SettingObserver::UpdateFunc updateFunc = [&](const std::string& key) { SetExtendScreenDpi(); };
+    ScreenSettingHelper::RegisterSettingExtendScreenDpiObserver(updateFunc);
+}
+
+void ScreenSessionManager::SetExtendScreenDpi()
+{
+    bool extendScreenDpi;
+    bool ret = ScreenSettingHelper::GetSettingExtendScreenDpi(extendScreenDpi);
+    if (!ret) {
+        TLOGE(WmsLogTag::DMS, "get setting extend screen dpi failed");
+    }
+    if (extendScreenDpi) {
+        g_extendScreenDpiCoef = EXTEND_SCREEN_DPI_MAX_PARAMETER;
+    } else {
+        g_extendScreenDpiCoef = EXTEND_SCREEN_DPI_MIN_PARAMETER;
+    }
+    SetDpiFromSettingData();
+    TLOGI(WmsLogTag::DMS, "get setting extend screen dpi is : %{public}f", g_extendScreenDpiCoef);
 }
 } // namespace OHOS::Rosen

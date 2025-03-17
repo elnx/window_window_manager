@@ -2122,6 +2122,37 @@ sptr<CutoutInfo> ScreenSessionManagerProxy::GetCutoutInfo(DisplayId displayId)
     return info;
 }
 
+sptr<CutoutInfo> ScreenSessionManagerProxy::GetCutoutInfoWithRotation(DisplayId displayId, int32_t rotation)
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::DMS, "remote is null!");
+        return nullptr;
+    }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::DMS, "with rotation : failed!");
+        return nullptr;
+    }
+    if (!data.WriteUint64(displayId)) {
+        TLOGE(WmsLogTag::DMS, "write displayId failed!");
+        return nullptr;
+    }
+    if (!data.WriteInt32(rotation)) {
+        TLOGE(WmsLogTag::DMS, "write rotation failed!");
+        return nullptr;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO_WITH_ROTATION),
+        data, reply, option) != ERR_NONE) {
+        TLOGW(WmsLogTag::DMS, "GetCutoutInfoWithRotation failed");
+        return nullptr;
+    }
+    sptr<CutoutInfo> info = reply.ReadParcelable<CutoutInfo>();
+    return info;
+}
+
 DMError ScreenSessionManagerProxy::HasImmersiveWindow(ScreenId screenId, bool& immersive)
 {
     sptr<IRemoteObject> remote = Remote();
@@ -3696,12 +3727,12 @@ std::vector<DisplayPhysicalResolution> ScreenSessionManagerProxy::GetAllDisplayP
     return allPhysicalSize;
 }
 
-std::string ScreenSessionManagerProxy::GetDisplayCapability()
+DMError ScreenSessionManagerProxy::GetDisplayCapability(std::string& capabilitInfo)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         TLOGE(WmsLogTag::DMS, "remote is nullptr");
-        return std::string {};
+        return DMError::DM_ERROR_IPC_FAILED;
     }
 
     MessageParcel data;
@@ -3709,14 +3740,17 @@ std::string ScreenSessionManagerProxy::GetDisplayCapability()
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::DMS, "WriteInterfaceToken failed");
-        return std::string {};
+        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_CAPABILITY),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::DMS, "SendRequest failed");
-        return std::string {};
+        return DMError::DM_ERROR_IPC_FAILED;
     }
-    return reply.ReadString();
+
+    DMError ret = static_cast<DMError>(reply.ReadInt32());
+    capabilitInfo = reply.ReadString();
+    return ret;
 }
 
 bool ScreenSessionManagerProxy::SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus)

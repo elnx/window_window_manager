@@ -59,7 +59,6 @@ public:
     bool IsFoldable();
     bool IsCaptured();
     FoldStatus GetFoldStatus();
-    std::string GetDisplayCapability();
     FoldDisplayMode GetFoldDisplayMode();
     FoldDisplayMode GetFoldDisplayModeForExternal();
     void SetFoldDisplayMode(const FoldDisplayMode);
@@ -101,6 +100,8 @@ public:
     DMError SetVirtualScreenSecurityExemption(ScreenId screenId, uint32_t pid, std::vector<uint64_t>& windowIdList);
     sptr<Display> GetPrimaryDisplaySync();
     void OnRemoteDied();
+    sptr<CutoutInfo> GetCutoutInfoWithRotation(Rotation rotation);
+    
 private:
     void ClearDisplayStateCallback();
     void ClearFoldStatusCallback();
@@ -1050,16 +1051,6 @@ FoldStatus DisplayManager::GetFoldStatus()
 FoldStatus DisplayManager::Impl::GetFoldStatus()
 {
     return SingletonContainer::Get<DisplayManagerAdapter>().GetFoldStatus();
-}
-
-std::string DisplayManager::GetDisplayCapability()
-{
-    return pImpl_->GetDisplayCapability();
-}
-
-std::string DisplayManager::Impl::GetDisplayCapability()
-{
-    return SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayCapability();
 }
 
 FoldDisplayMode DisplayManager::GetFoldDisplayMode()
@@ -2466,6 +2457,22 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     }
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
     return dstScreenshot;
+}
+
+sptr<CutoutInfo> DisplayManager::GetCutoutInfoWithRotation(Rotation rotation)
+{
+    return pImpl_->GetCutoutInfoWithRotation(rotation);
+}
+
+sptr<CutoutInfo> DisplayManager::Impl::GetCutoutInfoWithRotation(Rotation rotation)
+{
+    int32_t rotationNum = static_cast<int32_t>(rotation);
+    auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDefaultDisplayInfo();
+    if (displayInfo == nullptr) {
+        return nullptr;
+    }
+    auto displayId = displayInfo->GetDisplayId();
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfoWithRotation(displayId, rotationNum);
 }
 } // namespace OHOS::Rosen
 
