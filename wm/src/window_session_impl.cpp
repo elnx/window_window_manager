@@ -159,6 +159,7 @@ std::unordered_map<int32_t, std::vector<sptr<IWaterfallModeChangeListener>>>
     WindowSessionImpl::waterfallModeChangeListeners_;
 std::mutex WindowSessionImpl::windowRotationChangeListenerMutex_;
 
+std::mutex WindowSessionImpl::windowRotationChangeListenerMutex_;
 std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>> WindowSessionImpl::windowSessionMap_;
 std::shared_mutex WindowSessionImpl::windowSessionMutex_;
 std::set<sptr<WindowSessionImpl>> WindowSessionImpl::windowExtensionSessionSet_;
@@ -5670,6 +5671,78 @@ void WindowSessionImpl::NotifyClientWindowSize()
         sptr<DisplayInfo> displayInfo = display ? display->GetDisplayInfo() : nullptr;
         UpdateViewportConfig(windowRect, WindowSizeChangeReason::UNDEFINED, nullptr, displayInfo);
     }
+}
+
+void WindowSessionImpl::UpdateFloatingWindowSizeBySizeLimits(uint32_t& width, uint32_t& height)
+{
+    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
+        TLOGW(WmsLogTag::WMS_ROTATION, "float camera window");
+        return;
+    }
+    const auto& sizeLimits = property_->GetWindowLimits();
+    if (!WindowHelper::IsSystemWindow(property_->GetWindowType()) ||
+        property_->GetWindowType() == WindowType::WINDOW_TYPE_DIALOG) {
+        width = std::max(sizeLimits.minWidth_, width);
+        height = std::max(sizeLimits.minHeight_, height);
+    }
+    width = std::min(sizeLimits.maxWidth_, width);
+    height = std::min(sizeLimits.maxHeight_, height);
+    if (height == 0){
+        return;
+    }
+    float curRatio = static_cast<float>(width) / static_cast<float>(height);
+    if (!WindowHelper::IsMainFloatingWindow(property_->GetWindowType(), GetWindowMode()) ||
+        (!MathHelper::GreatNotEqual(sizeLimits.minRatio_, curRatio) &&
+        !MathHelper::GreatNotEqual(curRatio, sizeLimits.maxRatio_))) {
+        return;
+    }
+    float newRatio = curRatio < sizeLimits.minRatio_ ? sizeLimits.minRatio_ : sizeLimits.maxRatio_;
+    if (!MathHelper::NearZero(newRatio)) {
+        return;
+    }
+    if (sizeLimits.maxWidth_ == sizeLimits.minWidth_) {
+        height = static_cast<uint32_t>(static_cast<float>(width) / newRatio);
+        return;
+    }
+    if (sizeLimits.maxHeight_ == sizeLimits.minHeight_) {
+        width = static_cast<uint32_t>(static_cast<float>(height) / newRatio);
+        return;
+    }
+}
+
+void WindowSessionImpl::CheckWindowRect(Rect& windowRect)
+{
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "window session is invalid");
+        windowRect.width_ = 0;
+        windowRect.height_ = 0;
+        return;
+    }
+    if (property_->GetWindowType() == WindowType::WINDOW_TYPE_PIP) {
+        TLOGE(WmsLogTag::WMS_ROTATION, "Unsupported pip window");
+        windowRect.width_ = 0;
+        windowRect.height_ = 0;
+        return;
+    }
+    const auto& mainWindowRect = GetRequestRect();
+    auto mainWindow = FindMainWindowWithContext();
+    if (WindowHelper::IsSubWindow(GetType()) && mainWindow != nullptr) {
+        if (mainWindowRect.width_ < windowRect.height_ && mainWindowRect.height_ < windowRect.height_) {
+            TLOGW(WmsLogTag::WMS_ROTATION, "window rect too big");
+            windowRect.width_ = 0;
+            windowRect.height_ = 0;
+            return;
+        }
+    }
+    if (property_->GetWindowType() != WindowType::WINDOW_TYPE_FLOAT &&
+        property_->GetWindowType() != WindowType::WINDOW_TYPE_PANEL &&
+        property_->GetWindowMode() != WindowMode::WINDOW_MODE_FLOATING) {
+        TLOGW(WmsLogTag::WMS_ROTATION, "Unsupported full screen window");
+        windowRect.width_ = 0;
+        windowRect.height_ = 0;
+        return;
+    }
+    UpdateFloatingWindowSizeBySizeLimits(windowRect.width_, windowRect.height_);
 }
 
 WMError WindowSessionImpl::CheckMultiWindowRect(uint32_t& width, uint32_t& height)
