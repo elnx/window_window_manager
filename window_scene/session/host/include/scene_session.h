@@ -492,7 +492,7 @@ public:
      */
     void RegisterRequestedOrientationChangeCallback(NotifyReqOrientationChangeFunc&& callback);
     void RegisterUpdateRotationChangeListener(NotifyRotationChangeFunc&& callback);
-    WSError UpdateRotationChangeListener(int32_t persistentId, bool isRegister);
+    WSError UpdateRotationChangeRegistered(int32_t persistentId, bool isRegister) override;
     RotationChangeResult NotifyRotationChange(const RotationChangeInfo& rotationChangeInfo);
     bool isRotationChangeCallbackRegistered = false;
 
