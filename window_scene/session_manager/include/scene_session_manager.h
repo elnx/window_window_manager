@@ -447,10 +447,15 @@ public:
      * Window Layout
      */
     SingleHandTransform GetNormalSingleHandTransform() const;
-    void NotifySingleHandInfoChange(float singleHandScaleX, float singleHandScaleY, SingleHandMode singleHandMode);
+    SingleHandScreenInfo GetSingleHandScreenInfo() const;
+    WSRect GetOriginRect() const;
+    WSRect GetSingleHandRect() const;
+    void NotifySingleHandInfoChange(SingleHandScreenInfo singleHandScreenInfo, WSRect originRect,
+        WSRect singleHandRect);
     void RegisterGetRSNodeByStringIDFunc(GetRSNodeByStringIDFunc&& func);
     void RegisterSetTopWindowBoundaryByIDFunc(SetTopWindowBoundaryByIDFunc&& func);
     void RegisterSingleHandContainerNode(const std::string& stringId);
+    const SingleHandCompatibleModeConfig& GetSingleHandCompatibleModeConfig() const;
 
     /*
      * Multi Window
@@ -982,9 +987,14 @@ private:
      * Window Layout
      */
     SingleHandTransform singleHandTransform_;
+    WSRect originRect_;
+    WSRect singleHandRect_;
+    SingleHandScreenInfo singleHandScreenInfo_;
     GetRSNodeByStringIDFunc getRSNodeByStringIDFunc_;
     SetTopWindowBoundaryByIDFunc setTopWindowBoundaryByIDFunc_;
+    SingleHandCompatibleModeConfig singleHandCompatibleModeConfig_;
     bool GetDisplaySizeById(DisplayId displayId, int32_t& displayWidth, int32_t& displayHeight);
+    void ConfigSingleHandCompatibleMode(const WindowSceneConfig::ConfigItem& configItem);
 
     /*
      * Window Pipeline
