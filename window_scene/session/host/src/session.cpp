@@ -18,6 +18,7 @@
 #include <regex>
 
 #include "ability_info.h"
+#include "fold_screen_state_internel.h"
 #include "input_manager.h"
 #include "key_event.h"
 #include "pointer_event.h"
@@ -2916,6 +2917,30 @@ WSError Session::PcAppInPadNormalClose()
     return sessionStage_->PcAppInPadNormalClose();
 }
 
+void Session::UpdateIsSplitOrFullScreen()
+{
+    if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice() || !WindowHelper::IsMainWindow(GetWindowType())) {
+        return;
+    }
+    bool isSplitOrFullScreenNew = false;
+    WindowMode mode = GetSessionProperty()->GetWindowMode();
+    DisplayId displayId = GetSessionProperty()->GetDisplayId();
+    TLOGI(WmsLogTag::WMS_MAIN, "id:%{public}d, mode:%{public}d, displayId:%{public}" PRIu64 ", visible:%{public}d",
+        GetPersistentId(), mode, displayId, isVisible_);
+    if (PcFoldScreenManager::GetInstance().GetScreenFoldStatus(displayId) == SuperFoldStatus::EXPANDED &&
+        (mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY ||
+        mode == WindowMode::WINDOW_MODE_FULLSCREEN) && isVisible_) {
+        isSplitOrFullScreenNew = true;
+    } else {
+        isSplitOrFullScreenNew = false;
+    }
+    if (isSplitOrFullScreenNew != isSplitOrFullScreen_) {
+        ScreenSessionManagerClient::GetInstance().ChangeFullScreenSceneList(displayId, GetPersistentId(),
+            isSplitOrFullScreenNew);
+        isSplitOrFullScreen_ = isSplitOrFullScreenNew;
+    }
+}
+
 WSError Session::UpdateWindowMode(WindowMode mode)
 {
     WLOGFD("Session update window mode, id: %{public}d, mode: %{public}d", GetPersistentId(),
@@ -2926,10 +2951,12 @@ WSError Session::UpdateWindowMode(WindowMode mode)
         return WSError::WS_ERROR_INVALID_SESSION;
     } else if (state_ == SessionState::STATE_DISCONNECT) {
         GetSessionProperty()->SetWindowMode(mode);
+        UpdateIsSplitOrFullScreen();
         GetSessionProperty()->SetIsNeedUpdateWindowMode(true);
         UpdateGestureBackEnabled();
     } else {
         GetSessionProperty()->SetWindowMode(mode);
+        UpdateIsSplitOrFullScreen();
         if (mode == WindowMode::WINDOW_MODE_SPLIT_PRIMARY || mode == WindowMode::WINDOW_MODE_SPLIT_SECONDARY) {
             GetSessionProperty()->SetMaximizeMode(MaximizeMode::MODE_RECOVER);
         }

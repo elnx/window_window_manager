@@ -176,6 +176,7 @@ public:
     void SetSessionSnapshotListener(const NotifySessionSnapshotFunc& func);
     WSError TerminateSessionNew(const sptr<AAFwk::SessionInfo> info, bool needStartCaller, bool isFromBroker);
     WSError TerminateSessionTotal(const sptr<AAFwk::SessionInfo> info, TerminateType terminateType);
+    void UpdateIsSplitOrFullScreen();
 
     /*
      * App Use Control
@@ -891,6 +892,7 @@ private:
     std::shared_ptr<AppExecFwk::EventHandler> handler_;
     std::shared_ptr<AppExecFwk::EventHandler> exportHandler_;
     std::function<bool()> isScreenLockedCallback_;
+    bool isSplitOrFullScreen_ = false;
 
     sptr<WindowSessionProperty> property_;
 

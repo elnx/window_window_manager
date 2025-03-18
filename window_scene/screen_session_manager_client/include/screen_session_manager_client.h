@@ -104,6 +104,7 @@ public:
 
     void UpdateDisplayScale(ScreenId id, float scaleX, float scaleY, float pivotX, float pivotY, float translateX,
                             float translateY);
+    void ChangeFullScreenSceneList(ScreenId screenId, int32_t persistentId, bool shouldAdd);
 protected:
     ScreenSessionManagerClient() = default;
     virtual ~ScreenSessionManagerClient() = default;
@@ -129,6 +130,7 @@ private:
 
     void SetDisplayNodeScreenId(ScreenId screenId, ScreenId displayNodeScreenId) override;
     void ScreenCaptureNotify(ScreenId mainScreenId, int32_t uid, const std::string& clientName) override;
+    void SetDisplayNodeFullScreenNode(ScreenId screenId, bool isFull);
 
     void NotifyScreenConnect(const sptr<ScreenSession>& screenSession);
     void NotifyScreenDisconnect(const sptr<ScreenSession>& screenSession);
@@ -137,6 +139,7 @@ private:
     mutable std::mutex screenSessionMapMutex_;
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMap_;
     std::map<ScreenId, sptr<ScreenSession>> extraScreenSessionMap_;
+    std::unordered_map<ScreenId, std::unordered_set<uint32_t>> fullSceneMap_;
     std::function<void()> switchingToAnotherUserFunc_ = nullptr;
 
     sptr<IScreenSessionManager> screenSessionManager_;

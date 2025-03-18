@@ -534,7 +534,7 @@ void PcFoldScreenManager::RegisterFoldScreenStatusChangeCallback(int32_t persist
     TLOGI(WmsLogTag::WMS_LAYOUT, "id: %{public}d", persistentId);
     std::unique_lock<std::mutex> lock(callbackMutex_);
     auto [_, result] = foldScreenStatusChangeCallbacks_.insert_or_assign(persistentId, func);
-    if (result) {
+    if (!result) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "callback has registered");
     }
 }
@@ -573,7 +573,7 @@ void PcFoldScreenManager::RegisterSystemKeyboardStatusChangeCallback(int32_t per
     TLOGI(WmsLogTag::WMS_LAYOUT_PC, "id: %{public}d", persistentId);
     std::unique_lock<std::mutex> lock(callbackMutex_);
     auto [_, result] = systemKeyboardStatusChangeCallbacks_.insert_or_assign(persistentId, func);
-    if (result) {
+    if (!result) {
         TLOGW(WmsLogTag::WMS_LAYOUT_PC, "callback has registered");
     }
 }
