@@ -136,6 +136,16 @@ struct DetectTaskInfo {
     DetectTaskState taskState = DetectTaskState::NO_TASK;
 };
 
+enum class TimeoutStage {
+    STAGE_ATTACH,
+    STAGE_DETACH
+};
+
+const std::map<TimeoutStage, std::string> TIMEOUT_TASK_NAME_MAP = {
+    {TimeoutStage::STAGE_ATTACH, "wms::ReportWindowTimeout_attach"},
+    {TimeoutStage::STAGE_DETACH, "wms::ReportWindowTimeout_detach"}
+};
+
 class Session : public SessionStub {
 public:
     friend class HidumpController;
@@ -647,6 +657,11 @@ public:
      */
     void SetBorderUnoccupied(bool borderUnoccupied = false);
     bool GetBorderUnoccupied() const;
+
+    /*
+     * Specific Window
+     */
+    void SetWindowAnimationDuration(int32_t duration);
     
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
@@ -865,6 +880,8 @@ private:
     bool ShouldCreateDetectTask(bool isAttach, WindowMode windowMode) const;
     bool ShouldCreateDetectTaskInRecent(bool newShowRecent, bool oldShowRecent, bool isAttach) const;
     void CreateDetectStateTask(bool isAttach, WindowMode windowMode);
+    void ReportWindowTimeout(TimeoutStage stage);   // only report for specific window
+    bool IsSpecificWindow() const;
 
     /*
      * Window Rotate Animation
@@ -982,6 +999,11 @@ private:
      * Window Pattern
      */
     bool borderUnoccupied_ = false;
+
+    /*
+     * Specific Window
+     */
+    int32_t windowAnimationDuration_;
 };
 } // namespace OHOS::Rosen
 

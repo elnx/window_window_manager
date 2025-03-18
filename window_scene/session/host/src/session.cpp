@@ -1300,6 +1300,7 @@ WSError Session::Foreground(sptr<WindowSessionProperty> property, bool isFromCli
 
     isTerminating_ = false;
     isNeedSyncSessionRect_ = true;
+    ReportWindowTimeout(TimeoutStage::STAGE_ATTACH);
     return WSError::WS_OK;
 }
 
@@ -1372,6 +1373,7 @@ WSError Session::Background(bool isFromClient, const std::string& identityToken)
     UpdateSessionState(SessionState::STATE_BACKGROUND);
     SetIsPendingToBackgroundState(false);
     NotifyBackground();
+    ReportWindowTimeout(TimeoutStage::STAGE_DETACH);
     return WSError::WS_OK;
 }
 
@@ -1587,6 +1589,10 @@ void Session::SetIsActivatedAfterScreenLocked(bool isActivatedAfterScreenLocked)
 void Session::SetAttachState(bool isAttach, WindowMode windowMode)
 {
     isAttach_ = isAttach;
+    if (handler_ && IsSpecificWindow()) {
+        handler_->RemoveTask(TIMEOUT_TASK_NAME_MAP.at(isAttach_ ? TimeoutStage::STAGE_ATTACH :
+            TimeoutStage::STAGE_DETACH));
+    }
     PostTask([weakThis = wptr(this), isAttach]() {
         auto session = weakThis.promote();
         if (session == nullptr) {
@@ -4030,5 +4036,63 @@ void Session::SetBorderUnoccupied(bool borderUnoccupied)
 bool Session::GetBorderUnoccupied() const
 {
     return borderUnoccupied_;
+}
+
+void Session::SetWindowAnimationDuration(int32_t duration)
+{
+    windowAnimationDuration_ = duration;
+}
+
+bool Session::IsSpecificWindow() const
+{
+    WindowType type = GetWindowType();
+    return !(type == WindowType::APP_MAIN_WINDOW_BASE ||
+        type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT ||
+        type == WindowType::WINDOW_TYPE_PANEL ||
+        type == WindowType::WINDOW_TYPE_UI_EXTENSION);
+}
+
+void Session::ReportWindowTimeout(TimeoutStage stage)
+{
+    const int32_t THRESHOLD = 20;
+    if (!IsSpecificWindow()) {
+        TLOGD(WmsLogTag::DEFAULT, "not specific window");
+        return;
+    }
+    // if configured animation, don't report
+    if (windowAnimationDuration_) {
+        TLOGD(WmsLogTag::DEFAULT, "window configured animation, don't report");
+        return;
+    }
+    if (!handler_) {
+        TLOGE(WmsLogTag::DEFAULT, "handler is null");
+        return;
+    }
+    handler_->RemoveTask(TIMEOUT_TASK_NAME_MAP.at(stage == TimeoutStage::STAGE_ATTACH ?
+        TimeoutStage::STAGE_DETACH : TimeoutStage::STAGE_ATTACH));
+    auto task = [weakThis = wptr(this), stage]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNI(WmsLogTag::DEFAULT, "session is null.");
+            return;
+        }
+        bool isAttach = session->GetAttachState();
+        if ((isAttach && stage == TimeoutStage::STAGE_ATTACH) ||
+            (!isAttach && stage == TimeoutStage::STAGE_DETACH)
+        ) {
+            TLOGND(WmsLogTag::DEFAULT, "detached or attached in time");
+            return;
+        }
+        WindowLifeCycleReportInfo reportInfo {
+            session->GetSessionInfo().bundleName_,
+            static_cast<int32_t>(session->GetPersistentId()),
+            static_cast<int32_t>(session->GetWindowType()),
+            static_cast<int32_t>(session->GetWindowMode()),
+            static_cast<int32_t>(session->GetSessionProperty()->GetWindowFlags()),
+            static_cast<int32_t>(stage)
+        };
+        WindowInfoReporter::GetInstance().ReportSpecWindowLifeCycleChange(reportInfo);
+    };
+    handler_->PostTask(task, TIMEOUT_TASK_NAME_MAP.at(stage), THRESHOLD);
 }
 } // namespace OHOS::Rosen
