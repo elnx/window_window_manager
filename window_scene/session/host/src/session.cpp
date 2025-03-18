@@ -1054,7 +1054,7 @@ void Session::UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& 
     lastScreenFoldStatus_ = currScreenFoldStatus;
     configDisplayId_ = DISPLAY_ID_INVALID;
     TLOGI(WmsLogTag::WMS_LAYOUT, "CalculatedRect: winId: %{public}d, input: %{public}s, output: %{public}s,"
-        " clientDisplayId: %{public}" PRIu64, ", reason: %{public}u", GetPersistentId(), lastRect.ToString().c_str(),
+        " clientDisplayId: %{public}" PRIu64 ", reason: %{public}u", GetPersistentId(), lastRect.ToString().c_str(),
         rect.ToString().c_str(), updatedDisplayId, reason);
 }
 
