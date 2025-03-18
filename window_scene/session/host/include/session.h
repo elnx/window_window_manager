@@ -605,7 +605,7 @@ public:
     std::shared_ptr<AppExecFwk::EventHandler> GetEventHandler() const;
     WSError UpdateClientDisplayId(DisplayId displayId);
     DisplayId TransformGlobalRectToRelativeRect(WSRect& rect) const;
-    void UpdateClientRectPosYAndDisplayId(WSRect& rect);
+    void UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& rect);
     bool IsDragAccessible() const;
     void SetSingleHandTransform(const SingleHandTransform& transform);
     SingleHandTransform GetSingleHandTransform() const;
