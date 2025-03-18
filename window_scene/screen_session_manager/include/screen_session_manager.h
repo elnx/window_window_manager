@@ -598,11 +598,13 @@ private:
     sptr<FoldScreenController> foldScreenController_;
 
     bool isDensityDpiLoad_ = false;
+    bool isSupportApplicationDpi_ = false;
     float densityDpi_ { 1.0f };
     float subDensityDpi_ { 1.0f };
     std::atomic<uint32_t> cachedSettingDpi_ {0};
 
     uint32_t defaultDpi {0};
+    uint32_t applicationDefaultDpi {0};
     uint32_t extendDefaultDpi_ {0};
     uint32_t defaultDeviceRotationOffset_ { 0 };
     std::atomic<ExtendScreenConnectStatus> extendScreenConnectStatus_ = ExtendScreenConnectStatus::UNKNOWN;
