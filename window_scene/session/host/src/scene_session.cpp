@@ -3169,10 +3169,12 @@ void SceneSession::HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect,
             auto movingPair = std::make_pair(pcFoldScreenController_->GetMovingTimingProtocol(),
                 pcFoldScreenController_->GetMovingTimingCurve());
             SetSurfaceBoundsWithAnimation(movingPair, globalRect, nullptr, isGlobal);
-        } else if (reason != SizeChangeReason::DRAG_START) {
+        } else {
             SetSurfaceBounds(globalRect, isGlobal, needFlush);
         }
         pcFoldScreenController_->RecordMoveRects(rect);
+    } else if (reason != SizeChangeReason::DRAG_START) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "Drag-start event doesn't set surface bounds")
     } else {
         SetSurfaceBounds(globalRect, isGlobal, needFlush);
     }
@@ -3659,7 +3661,13 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
             }
             auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
             if (screenSession == nullptr) {
+                movedSurfaceNode->SetIsCrossNode(false);
                 TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+                continue;
+            }
+            if (screenSession->GetDisplayNode() == nullptr) {
+                movedSurfaceNode->SetIsCrossNode(false);
+                TLOGD(WmsLogTag::WMS_LAYOUT, "DisplayNode is null");
                 continue;
             }
             if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::VIRTUAL) {
