@@ -295,6 +295,10 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
         if (!hasToastFlag) {
             AddSubWindowMapForExtensionWindow();
         }
+        if (windowSystemConfig_.maxFloatingWindowSize_ != UINT32_MAX) {
+            maxFloatingWindowSize_ = windowSystemConfig_.maxFloatingWindowSize_;
+            TLOGD(WmsLogTag::WMS_LAYOUT, "UIExt maxFloatingWindowSize_: %{public}u", maxFloatingWindowSize_);
+        }
     } else if (WindowHelper::IsSubWindow(type)) {
         sptr<WindowSessionImpl> parentSession = nullptr;
         auto ret = GetParentSessionAndVerify(hasToastFlag, parentSession);
@@ -329,6 +333,7 @@ WMError WindowSceneSessionImpl::CreateAndConnectSpecificSession()
             surfaceNode_, property_, persistentId, session, windowSystemConfig_, token);
         if (windowSystemConfig_.maxFloatingWindowSize_ != UINT32_MAX) {
             maxFloatingWindowSize_ = windowSystemConfig_.maxFloatingWindowSize_;
+            TLOGD(WmsLogTag::WMS_LAYOUT, "system window maxFloatingWindowSize_: %{public}u", maxFloatingWindowSize_);
         }
     }
     property_->SetPersistentId(persistentId);
@@ -493,6 +498,7 @@ void WindowSceneSessionImpl::UpdateWindowState()
     if (WindowHelper::IsMainWindow(windowType)) {
         if (windowSystemConfig_.maxFloatingWindowSize_ != UINT32_MAX) {
             maxFloatingWindowSize_ = windowSystemConfig_.maxFloatingWindowSize_;
+            TLOGD(WmsLogTag::WMS_LAYOUT, "main window maxFloatingWindowSize_: %{public}u", maxFloatingWindowSize_);
         }
         if (property_->GetIsNeedUpdateWindowMode()) {
             WLOGFI("UpdateWindowMode %{public}u mode %{public}u",
@@ -1082,8 +1088,9 @@ WindowLimits WindowSceneSessionImpl::GetSystemSizeLimits(uint32_t displayWidth,
         systemLimits.minHeight_ = static_cast<uint32_t>(MIN_FLOATING_HEIGHT * vpr);
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "maxWidth: %{public}u, minWidth: %{public}u, maxHeight: %{public}u, "
-        "minHeight: %{public}u", systemLimits.maxWidth_, systemLimits.minWidth_,
-        systemLimits.maxHeight_, systemLimits.minHeight_);
+        "minHeight: %{public}u, maxFloatingWindowSize_:%{public}u, vpr: %{public}f",
+        systemLimits.maxWidth_, systemLimits.minWidth_, systemLimits.maxHeight_, systemLimits.minHeight_,
+        maxFloatingWindowSize_, vpr);
     return systemLimits;
 }
 
