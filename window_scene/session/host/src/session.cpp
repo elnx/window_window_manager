@@ -989,8 +989,6 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
 
 DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
 {
-    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
-        PcFoldScreenManager::GetInstance().GetDisplayRects();
     int32_t virtualDisplayPosY = PcFoldScreenManager::GetInstance().GetVirtualDisplayPosY();
     TLOGI(WmsLogTag::WMS_LAYOUT, "virtualDisplayPosY: %{public}d", virtualDisplayPosY);
     auto screenHeight = PcFoldScreenManager::GetInstance().GetScreenHeight();
