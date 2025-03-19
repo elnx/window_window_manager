@@ -981,19 +981,17 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
 
 DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
 {
-    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
-        PcFoldScreenManager::GetInstance().GetDisplayRects();
-    int32_t lowerScreenPosY = defaultDisplayRect.height_ + foldCreaseRect.height_;
-    TLOGI(WmsLogTag::WMS_LAYOUT, "lowerScreenPosY: %{public}d", lowerScreenPosY);
-    auto screenHeight = defaultDisplayRect.height_ + foldCreaseRect.height_ + virtualDisplayRect.height_;
+    int32_t virtualDisplayPosY = PcFoldScreenManager::GetInstance().GetVirtualDisplayPosY();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "virtualDisplayPosY: %{public}d", virtualDisplayPosY);
+    auto screenHeight = PcFoldScreenManager::GetInstance().GetScreenHeight();
     if (rect.posY_ > screenHeight) {
-        rect.posY_ -= lowerScreenPosY;
+        rect.posY_ -= virtualDisplayPosY;
         return clientDisplayId_;
     }
     DisplayId updatedDisplayId = DEFAULT_DISPLAY_ID;
-    if (rect.posY_ >= lowerScreenPosY) {
+    if (rect.posY_ >= virtualDisplayPosY) {
         updatedDisplayId = VIRTUAL_DISPLAY_ID;
-        rect.posY_ -= lowerScreenPosY;
+        rect.posY_ -= virtualDisplayPosY;
     }
     return updatedDisplayId;
 }
@@ -1018,7 +1016,7 @@ void Session::TransformRelativeRectToGlobalRect(WSRect& rect) const
     }
 }
 
-void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
+void Session::UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& rect)
 {
     if (GetSessionProperty()->IsSystemKeyboard()) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "skip update SystemKeyboard: %{public}d", GetPersistentId());
@@ -1055,13 +1053,19 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
         return;
     }
     WSRect lastRect = rect;
-    auto updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
-    auto ret = UpdateClientDisplayId(updatedDisplayId);
+    auto updatedDisplayId = DISPLAY_ID_INVALID;
+    if (reason != SizeChangeReason::DRAG_MOVE) {
+        updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
+        UpdateClientDisplayId(updatedDisplayId);
+    } else {
+        rect.posY_ = GetClientDisplayId() != VIRTUAL_DISPLAY_ID ? rect.posY_ :
+            rect.posY_- PcFoldScreenManager::GetInstance().GetVirtualDisplayPosY();
+    }
     lastScreenFoldStatus_ = currScreenFoldStatus;
     configDisplayId_ = DISPLAY_ID_INVALID;
     TLOGI(WmsLogTag::WMS_LAYOUT, "CalculatedRect: winId: %{public}d, input: %{public}s, output: %{public}s,"
-        " result: %{public}d, clientDisplayId: %{public}" PRIu64, GetPersistentId(), lastRect.ToString().c_str(),
-        rect.ToString().c_str(), ret, updatedDisplayId);
+        " clientDisplayId: %{public}" PRIu64 ", reason: %{public}u", GetPersistentId(), lastRect.ToString().c_str(),
+        rect.ToString().c_str(), updatedDisplayId, reason);
 }
 
 void Session::SetSingleHandTransform(const SingleHandTransform& transform)
@@ -1111,7 +1115,7 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         WSRect updatedRect = rect;
-        UpdateClientRectPosYAndDisplayId(updatedRect);
+        UpdateClientRectPosYAndDisplayId(reason, updatedRect);
         sessionStage_->UpdateRect(updatedRect, reason, config, avoidAreas);
         SetClientRect(rect);
         RectCheckProcess();
