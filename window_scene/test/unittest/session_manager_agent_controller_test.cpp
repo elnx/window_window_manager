@@ -238,6 +238,18 @@ HWTEST_F(SessionManagerAgentControllerTest, NotifyWindowStyleChange, Function | 
         windowManagerAgent, type, pid));
 }
 
+/**
+ * @tc.name: NotifyCallingWindowDisplayChanged
+ * @tc.desc: NotifyCallingWindowDisplayChanged Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionManagerAgentControllerTest, NotifyCallingWindowDisplayChanged, Function | SmallTest | Level3)
+{
+    CallingWindowInfo callingWindowInfo;
+    callingWindowInfo.windowId_ = 99;
+    SessionManagerAgentController::GetInstance().NotifyCallingWindowDisplayChanged(callingWindowInfo);
+    ASSERT_EQ(callingWindowInfo.windowId_, 99);
+}
 } // namespace Rosen
 } // namespace OHOS
 

@@ -1130,5 +1130,58 @@ HWTEST_F(WindowManagerLiteTest, UnregisterWindowUpdateListener01, Function | Sma
     windowManager.pImpl_->windowUpdateListenerAgent_ = oldWindowManagerAgent;
     windowManager.pImpl_->windowUpdateListeners_ = oldListeners;
 }
+
+/**
+ * @tc.name: RegisterWindowUpdateListener01
+ * @tc.desc: check RegisterWindowUpdateListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, RegisterCallingWindowDisplayChangedListener, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManagerLite::GetInstance();
+    WMError ret = windowManager.RegisterCallingWindowDisplayChangedListener(nullptr);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    sptr<IKeyboardCallingWindowDisplayChangedListener> listener = sptr<IKeyboardCallingWindowDisplayChangedListener>::MakeSptr();
+    ret = windowManager.RegisterCallingWindowDisplayChangedListener(listener);
+    ASSERT_EQ(WMError::WM_OK, ret);
+
+    ret = windowManager.RegisterCallingWindowDisplayChangedListener(listener);
+    ASSERT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: RegisterWindowUpdateListener01
+ * @tc.desc: check RegisterWindowUpdateListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, UnregisterCallingWindowDisplayChangedListener, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManagerLite::GetInstance();
+    WMError ret = windowManager.UnregisterCallingWindowDisplayChangedListener(nullptr);
+    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+
+    sptr<IKeyboardCallingWindowDisplayChangedListener> listener = sptr<IKeyboardCallingWindowDisplayChangedListener>::MakeSptr();
+    ret = windowManager.UnregisterCallingWindowDisplayChangedListener(listener);
+    ASSERT_EQ(WMError::WM_OK, ret);
+
+    ret = windowManager.RegisterCallingWindowDisplayChangedListener(listener);
+    ASSERT_EQ(WMError::WM_OK, ret);
+
+    ret = windowManager.UnregisterCallingWindowDisplayChangedListener(listener);
+    ASSERT_EQ(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: NotifyCallingWindowDisplayChanged
+ * @tc.desc: check NotifyCallingWindowDisplayChanged
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowManagerLiteTest, NotifyCallingWindowDisplayChanged, Function | SmallTest | Level2)
+{
+    auto& windowManager = WindowManagerLite::GetInstance();
+    CallingWindowInfo callingWindowInfo;
+    windowManager->NotifyCallingWindowDisplayChanged(callingWindowInfo);
+}
 } // namespace
 } // namespace OHOS::Rosen
