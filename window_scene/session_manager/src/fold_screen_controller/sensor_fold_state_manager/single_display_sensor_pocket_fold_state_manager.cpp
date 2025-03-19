@@ -116,11 +116,12 @@ void SingleDisplaySensorPocketFoldStateManager::SetCameraFoldStrategy(float angl
 {
     FoldStatus currentState = GetCurrentState();
 
-    if (angle >= CAMERA_MAX_VAL) {
+    if (angle >= CAMERA_MAX_VAL || currentHall_ == HALL_FOLDED_THRESHOLD) {
         if (isInCameraFoldStrategy_ != false) {
             isInCameraFoldStrategy_ = false;
-            TLOGI(WmsLogTag::DMS, "Disable CameraFoldStrategy, angle: %{public}f, currentFoldState: %{public}d. ",
-                angle, currentState);
+            TLOGI(WmsLogTag::DMS, "Disable CameraFoldStrategy, "
+                "angle: %{public}f, currentHall_: %{public}d, currentFoldState: %{public}d. ",
+                angle, currentHall_, currentState);
         }
         return;
     }
@@ -283,6 +284,9 @@ void SingleDisplaySensorPocketFoldStateManager::HandleTentChange(bool isTent,
         foldScreenPolicy->ChangeOnTentMode(FoldStatus::FOLDED);
         ScreenRotationProperty::HandleHoverStatusEventInput(DeviceHoverStatus::TENT_STATUS);
     } else {
+        if (hall == HALL_FOLDED_THRESHOLD) {
+            currentHall_ = ANGLE_MIN_VAL;
+        }
         FoldStatus nextState = FoldStatus::UNKNOWN;
         if (hall == -1) {
             nextState = GetNextFoldState(currentAngle_, currentHall_);
@@ -292,7 +296,8 @@ void SingleDisplaySensorPocketFoldStateManager::HandleTentChange(bool isTent,
         HandleSensorChange(nextState, currentAngle_, foldScreenPolicy);
         ReportTentStatusChange(ReportTentModeStatus::NORMAL_EXIT_TENT_MODE);
         foldScreenPolicy->ChangeOffTentMode();
-        ScreenRotationProperty::HandleHoverStatusEventInput(DeviceHoverStatus::TENT_STATUS_CANCEL);
+        ScreenRotationProperty::HandleHoverStatusEventInput(DeviceHoverStatus::TENT_STATUS_CANCEL,
+            hall == HALL_THRESHOLD ? false : true);
     }
 }
 
@@ -321,7 +326,8 @@ void SingleDisplaySensorPocketFoldStateManager::TentModeHandleSensorChange(float
         HandleSensorChange(nextState, angle, foldScreenPolicy);
         TLOGI(WmsLogTag::DMS, "exit tent mode. angle: %{public}f, hall: %{public}d", angle, hall);
         SetTentMode(false);
-        ScreenRotationProperty::HandleHoverStatusEventInput(DeviceHoverStatus::TENT_STATUS_CANCEL);
+        ScreenRotationProperty::HandleHoverStatusEventInput(DeviceHoverStatus::TENT_STATUS_CANCEL,
+            hall == HALL_THRESHOLD ? false : true);
     }
 }
 
