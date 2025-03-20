@@ -584,27 +584,24 @@ WSRect MoveDragController::CalcFixedAspectRatioTargetRect(AreaType type, int32_t
     TLOGD(WmsLogTag::WMS_LAYOUT, "ratio:%{public}f, areaType:%{public}u", aspectRatio, type);
     ConvertXYByAspectRatio(tranX, tranY, aspectRatio);
     switch (type) {
+        // tranX and tranY is signed
         case AreaType::LEFT_TOP: {
             return { posX + tranX, posY + tranY, width - tranX, height - tranY };
         }
         case AreaType::RIGHT_TOP: {
-            return { posX, posY + (mainMoveAxis_ == AxisType::X_AXIS ? (-tranY) : (tranY)),
-                     width + (mainMoveAxis_ == AxisType::X_AXIS ? (tranX) : (-tranX)),
-                     height + (mainMoveAxis_ == AxisType::X_AXIS ? (tranY) : (-tranY)) };
+            return { posX, posY + tranY, width + tranX, height - tranY };
         }
         case AreaType::RIGHT_BOTTOM: {
             return { posX, posY, width + tranX, height + tranY };
         }
         case AreaType::LEFT_BOTTOM: {
-            return { posX + (mainMoveAxis_ == AxisType::X_AXIS ? (tranX) : (-tranX)), posY,
-                     width - (mainMoveAxis_ == AxisType::X_AXIS ? (tranX) : (-tranX)),
-                     height - (mainMoveAxis_ == AxisType::X_AXIS ? (tranY) : (-tranY)) };
+            return { posX + tranX, posY, width - tranX, height + tranY };
         }
         case AreaType::LEFT: {
-            return { posX + tranX, posY, width - tranX, height - tranY };
+            return { posX + tranX, posY, width - tranX, height + tranY };
         }
         case AreaType::TOP: {
-            return { posX, posY + tranY, width - tranX, height - tranY };
+            return { posX, posY + tranY, width + tranX, height - tranY };
         }
         case AreaType::RIGHT: {
             return { posX, posY, width + tranX, height + tranY };
@@ -668,24 +665,37 @@ void MoveDragController::CalcFixedAspectRatioTranslateLimits(AreaType type, Axis
             maxW = maxH / aspectRatio_;
         }
     }
-
-    TLOGD(WmsLogTag::WMS_LAYOUT, "areaType:%{public}u, axisType:%{public}d", type, axis);
-    if (axis == AxisType::X_AXIS) {
-        if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::LEFT)) {
+    switch (type) {
+        case AreaType::LEFT:
+        case AreaType::LEFT_BOTTOM:
             minTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - maxW;
             maxTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - minW;
-        } else if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::RIGHT)) {
-            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
-        }
-    } else if (axis == AxisType::Y_AXIS) {
-        if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::TOP)) {
-            minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
-            maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
-        } else if (static_cast<uint32_t>(type) & static_cast<uint32_t>(AreaType::BOTTOM)) {
             minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
             maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
-        }
+            break;
+        case AreaType::LEFT_TOP:
+            minTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - maxW;
+            maxTranX_ = static_cast<int32_t>(moveDragProperty_.originalRect_.width_) - minW;
+            minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
+            maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
+            break;
+        case AreaType::RIGHT:
+        case AreaType::RIGHT_BOTTOM:
+        case AreaType::BOTTOM:
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = minH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            maxTranY_ = maxH - static_cast<int32_t>(moveDragProperty_.originalRect_.height_);
+            break;
+        case AreaType::RIGHT_TOP:
+        case AreaType::TOP:
+            minTranX_ = minW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            maxTranX_ = maxW - static_cast<int32_t>(moveDragProperty_.originalRect_.width_);
+            minTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - maxH;
+            maxTranY_ = static_cast<int32_t>(moveDragProperty_.originalRect_.height_) - minH;
+            break;
+        default:
+            break;
     }
 }
 
@@ -720,14 +730,34 @@ bool MoveDragController::InitMainAxis(AreaType type, int32_t tranX, int32_t tran
     return true;
 }
 
+int32_t MoveDragController::ConvertByAreaType(int32_t tran) const
+{
+    const static std::map<AreaType, int32_t> areaTypeMap = {
+        { AreaType::LEFT, NEGATIVE_CORRELATION },
+        { AreaType::RIGHT, POSITIVE_CORRELATION },
+        { AreaType::TOP, NEGATIVE_CORRELATION },
+        { AreaType::BOTTOM, POSITIVE_CORRELATION },
+        { AreaType::LEFT_TOP, POSITIVE_CORRELATION },
+        { AreaType::RIGHT_TOP, NEGATIVE_CORRELATION },
+        { AreaType::LEFT_BOTTOM, NEGATIVE_CORRELATION },
+        { AreaType::RIGHT_BOTTOM, POSITIVE_CORRELATION },
+    }
+    if (areaTypeMap.find(type_) == areaTypeMap.end()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "not find type:%{public}d", type_);
+        return tran;
+    }
+    return areaTypeMap.at(type_) * tran;
+}
+
 void MoveDragController::ConvertXYByAspectRatio(int32_t& tx, int32_t& ty, float aspectRatio)
 {
     if (mainMoveAxis_ == AxisType::X_AXIS) {
         ty = tx / aspectRatio;
+        ty = ConvertByAreaType(ty);
     } else if (mainMoveAxis_ == AxisType::Y_AXIS) {
         tx = ty * aspectRatio;
+        tx = ConvertByAreaType(tx);
     }
-    return;
 }
 
 void MoveDragController::InitDecorValue(const sptr<WindowSessionProperty> property,
