@@ -1279,6 +1279,42 @@ HWTEST_F(ScreenSessionManagerClientTest, NotifyFoldToExpandCompletion02, Functio
 }
 
 /**
+ * @tc.name: SetDisplayNodeFullScreenNode01
+ * @tc.desc: SetDisplayNodeFullScreenNode test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, SetDisplayNodeFullScreenNode, Function | SmallTest | Level2)
+{
+    DisplayId screenId = 3123123;
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    screenSessionManagerClient_->screenSessionMap_[screenId] = session;
+    screenSessionManagerClient_->SetDisplayNodeFullScreenNode(screenId + 1, true);
+    screenSessionManagerClient_->SetDisplayNodeFullScreenNode(screenId, true);
+    RSDisplayNodeConfig config;
+    session->displayNode_ = std::make_shared<RSDisplayNode>(config);
+    screenSessionManagerClient_->SetDisplayNodeFullScreenNode(screenId, true);
+    ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+}
+
+/**
+ * @tc.name: ChangeFullScreenSceneList01
+ * @tc.desc: ChangeFullScreenSceneList test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, ChangeFullScreenSceneList, Function | SmallTest | Level2)
+{
+    ScreenId screenId = 1232123;
+    int32_t persistentId = 232;
+    screenSessionManagerClient_->fullSceneMap_[screenId].clear();
+    screenSessionManagerClient_->ChangeFullScreenSceneList(screenId, persistentId, true);
+    ASSERT_NE(screenSessionManagerClient_->fullSceneMap_[screenId].size(), 0);
+    screenSessionManagerClient_->ChangeFullScreenSceneList(screenId, persistentId, false);
+    ASSERT_EQ(screenSessionManagerClient_->fullSceneMap_[screenId].size(), 0);
+}
+
+
+
+/**
  * @tc.name: OnPowerStatusChanged02
  * @tc.desc: OnPowerStatusChanged test
  * @tc.type: FUNC
