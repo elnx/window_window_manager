@@ -75,7 +75,7 @@ HWTEST_F(SceneSessionTest3, NotifyClientToUpdateRectTask, Function | SmallTest |
     SessionInfo info;
     info.abilityName_ = "NotifyClientToUpdateRectTask";
     info.bundleName_ = "NotifyClientToUpdateRectTask";
-    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr);
+    sptr<SceneSession> sceneSession = new (std::nothrow) SceneSession(info, nullptr); 
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->isActive_ = true;
 
@@ -136,8 +136,7 @@ HWTEST_F(SceneSessionTest3, BindDialogSessionTarget1, Function | SmallTest | Lev
     result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 
-    sceneSession->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
-    sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession1->onBindDialogTarget_ = [](const sptr<SceneSession>&) {};
     result = sceneSession->BindDialogSessionTarget(sceneSession1);
     ASSERT_EQ(result, WSError::WS_OK);
 }
@@ -660,7 +659,7 @@ HWTEST_F(SceneSessionTest3, SetWindowRectAutoSaveCallback, Function | SmallTest 
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->property_ = windowSessionProperty;
 
-    NotifySetWindowRectAutoSaveFunc func1 = [](bool enabled, bool isSaveBySpecifiedFlag) {
+    NotifySetWindowRectAutoSaveFunc func1 = [](bool enabled) {
         return;
     };
     sceneSession->SetWindowRectAutoSaveCallback(std::move(func1));
@@ -1127,7 +1126,7 @@ HWTEST_F(SceneSessionTest3, AddExtensionTokenInfo, Function | SmallTest | Level2
     info.abilityName_ = "AddExtensionTokenInfo";
     info.bundleName_ = "AddExtensionTokenInfo";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->AddExtensionTokenInfo(tokenInfo);
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1162,7 +1161,7 @@ HWTEST_F(SceneSessionTest3, OnNotifyAboveLockScreen, Function | SmallTest | Leve
     info.abilityName_ = "OnNotifyAboveLockScreen";
     info.bundleName_ = "OnNotifyAboveLockScreen";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->OnNotifyAboveLockScreen();
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->CheckExtensionOnLockScreenToClose();
@@ -1182,8 +1181,27 @@ HWTEST_F(SceneSessionTest3, CloseExtensionSync, Function | SmallTest | Level2)
     info.abilityName_ = "CloseExtensionSync";
     info.bundleName_ = "CloseExtensionSync";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->CloseExtensionSync(tokenInfo);
+    EXPECT_NE(sceneSession, nullptr);
+}
+
+/**
+ * @tc.name: NotifyTargetScreenWidthAndHeight
+ * @tc.desc: NotifyTargetScreenWidthAndHeight
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest3, NotifyTargetScreenWidthAndHeight, Function | SmallTest | Level2)
+{
+    uint32_t screenWidth = 10;
+    uint32_t screenHeight = 10;
+    bool isScreenAngleMismatch = true;
+    SessionInfo info;
+    info.abilityName_ = "NotifyTargetScreenWidthAndHeight";
+    info.bundleName_ = "NotifyTargetScreenWidthAndHeight";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    
+    sceneSession->NotifyTargetScreenWidthAndHeight(isScreenAngleMismatch, screenWidth, screenHeight);
     EXPECT_NE(sceneSession, nullptr);
 }
 
@@ -1199,7 +1217,7 @@ HWTEST_F(SceneSessionTest3, SetIsStatusBarVisible, Function | SmallTest | Level2
     info.abilityName_ = "SetIsStatusBarVisible";
     info.bundleName_ = "SetIsStatusBarVisible";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->SetIsStatusBarVisible(isVisible);
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1216,7 +1234,7 @@ HWTEST_F(SceneSessionTest3, GetAllAvoidAreas, Function | SmallTest | Level2)
     info.abilityName_ = "GetAllAvoidAreas";
     info.bundleName_ = "GetAllAvoidAreas";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     auto res = sceneSession->GetAllAvoidAreas(avoidAreas);
     EXPECT_EQ(res, WSError::WS_OK);
 }
@@ -1235,7 +1253,7 @@ HWTEST_F(SceneSessionTest3, NotifyPipWindowSizeChange, Function | SmallTest | Le
     info.abilityName_ = "NotifyPipWindowSizeChange";
     info.bundleName_ = "NotifyPipWindowSizeChange";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     auto res = sceneSession->NotifyPipWindowSizeChange(width, height, scale);
     EXPECT_EQ(res, WSError::WS_ERROR_NULLPTR);
 }
@@ -1253,7 +1271,7 @@ HWTEST_F(SceneSessionTest3, SendPointEventForMoveDrag, Function | SmallTest | Le
     info.abilityName_ = "SendPointEventForMoveDrag";
     info.bundleName_ = "SendPointEventForMoveDrag";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     auto res = sceneSession->SendPointEventForMoveDrag(pointerEvent, isExecuteDelayRaise);
     EXPECT_EQ(res, WSError::WS_OK);
 }
@@ -1269,7 +1287,7 @@ HWTEST_F(SceneSessionTest3, DisallowActivationFromPendingBackground, Function | 
     info.abilityName_ = "DisallowActivationFromPendingBackground";
     info.bundleName_ = "DisallowActivationFromPendingBackground";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     auto res = sceneSession->DisallowActivationFromPendingBackground(true, true, true, true);
     EXPECT_EQ(res, false);
 }
@@ -1286,7 +1304,7 @@ HWTEST_F(SceneSessionTest3, UpdateFullScreenWaterfallMode, Function | SmallTest 
     info.abilityName_ = "UpdateFullScreenWaterfallMode";
     info.bundleName_ = "UpdateFullScreenWaterfallMode";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->UpdateFullScreenWaterfallMode(isWaterfallMode);
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1302,7 +1320,7 @@ HWTEST_F(SceneSessionTest3, RegisterFullScreenWaterfallModeChangeCallback, Funct
     info.abilityName_ = "RegisterFullScreenWaterfallModeChangeCallback";
     info.bundleName_ = "RegisterFullScreenWaterfallModeChangeCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     std::function<void(bool isWaterfallMode)> func = [](bool isWaterfallMode) {
         return;
     };
@@ -1321,7 +1339,7 @@ HWTEST_F(SceneSessionTest3, RegisterThrowSlipAnimationStateChangeCallback, Funct
     info.abilityName_ = "RegisterThrowSlipAnimationStateChangeCallback";
     info.bundleName_ = "RegisterThrowSlipAnimationStateChangeCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     std::function<void(bool isAnimating)> func = [](bool isAnimating) {
         return;
     };
@@ -1340,7 +1358,7 @@ HWTEST_F(SceneSessionTest3, MaskSupportEnterWaterfallMode, Function | SmallTest 
     info.abilityName_ = "MaskSupportEnterWaterfallMode";
     info.bundleName_ = "MaskSupportEnterWaterfallMode";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->MaskSupportEnterWaterfallMode();
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->pcFoldScreenController_ = nullptr;
@@ -1364,25 +1382,6 @@ HWTEST_F(SceneSessionTest3, HandleActionUpdateMainWindowTopmost, Function | Smal
     sceneSession->property_ = windowSessionProperty;
 
     auto res = sceneSession->HandleActionUpdateMainWindowTopmost(windowSessionProperty, action);
-    EXPECT_EQ(res, WMError::WM_OK);
-}
-
-/**
- * @tc.name: HandleActionUpdateSubWindowZLevel
- * @tc.desc: HandleActionUpdateSubWindowZLevel
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, HandleActionUpdateSubWindowZLevel, Function | SmallTest | Level2)
-{
-    WSPropertyChangeAction action = WSPropertyChangeAction::ACTION_UPDATE_SUB_WINDOW_Z_LEVEL;
-    SessionInfo info;
-    info.abilityName_ = "HandleActionUpdateSubWindowZLevel";
-    info.bundleName_ = "HandleActionUpdateSubWindowZLevel";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    sceneSession->property_ = windowSessionProperty;
-
-    auto res = sceneSession->HandleActionUpdateSubWindowZLevel(windowSessionProperty, action);
     EXPECT_EQ(res, WMError::WM_OK);
 }
 
@@ -1435,7 +1434,7 @@ HWTEST_F(SceneSessionTest3, RegisterSetLandscapeMultiWindowFunc, Function | Smal
     info.abilityName_ = "RegisterSetLandscapeMultiWindowFunc";
     info.bundleName_ = "RegisterSetLandscapeMultiWindowFunc";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     std::function<void(bool isLandscapeMultiWindow)> func = [](bool isLandscapeMultiWindow) {
         return;
     };
@@ -1473,7 +1472,7 @@ HWTEST_F(SceneSessionTest3, RequestHideKeyboard, Function | SmallTest | Level2)
     info.abilityName_ = "RequestHideKeyboard";
     info.bundleName_ = "RequestHideKeyboard";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->RequestHideKeyboard(isAppColdStart);
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1490,7 +1489,7 @@ HWTEST_F(SceneSessionTest3, SetStartingWindowExitAnimationFlag, Function | Small
     info.abilityName_ = "SetStartingWindowExitAnimationFlag";
     info.bundleName_ = "SetStartingWindowExitAnimationFlag";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->SetStartingWindowExitAnimationFlag(enable);
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1507,7 +1506,7 @@ HWTEST_F(SceneSessionTest3, SetSkipSelfWhenShowOnVirtualScreen, Function | Small
     info.abilityName_ = "SetSkipSelfWhenShowOnVirtualScreen";
     info.bundleName_ = "SetSkipSelfWhenShowOnVirtualScreen";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
+    
     sceneSession->SetSkipSelfWhenShowOnVirtualScreen(isSkip);
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1524,7 +1523,7 @@ HWTEST_F(SceneSessionTest3, RegisterRequestedOrientationChangeCallback, Function
     info.bundleName_ = "RegisterRequestedOrientationChangeCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    std::function<void(uint32_t orientation, bool needAnimation)> func = [](uint32_t orientation, bool needAnimation) {
+    std::function<void(uint32_t orientation)> func = [](uint32_t orientation) {
         return;
     };
     sceneSession->RegisterRequestedOrientationChangeCallback(std::move(func));
@@ -1562,124 +1561,6 @@ HWTEST_F(SceneSessionTest3, IsShowOnLockScreen, Function | SmallTest | Level2)
 
     sceneSession->property_ = nullptr;
     EXPECT_FALSE(sceneSession->IsShowOnLockScreen(2000));
-}
-
-/**
- * @tc.name: NotifySetParentSession
- * @tc.desc: NotifySetParentSession
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, NotifySetParentSession, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifySetParentSession";
-    info.bundleName_ = "NotifySetParentSession";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    int32_t oldParentWindowId = 1;
-    int32_t newParentWindowId = 2;
-    auto res = sceneSession->NotifySetParentSession(oldParentWindowId, newParentWindowId);
-    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
-}
-
-/**
- * @tc.name: UpdateSubWindowLevel
- * @tc.desc: UpdateSubWindowLevel
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, UpdateSubWindowLevel, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "UpdateSubWindowLevel";
-    info.bundleName_ = "UpdateSubWindowLevel";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    uint32_t subWindowLevel = 10;
-    EXPECT_NE(subWindowLevel, sceneSession->GetSessionProperty()->GetSubWindowLevel());
-    sceneSession->UpdateSubWindowLevel(subWindowLevel);
-    EXPECT_EQ(subWindowLevel, sceneSession->GetSessionProperty()->GetSubWindowLevel());
-}
-
-/**
- * @tc.name: GetMaxSubWindowLevel
- * @tc.desc: GetMaxSubWindowLevel
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, GetMaxSubWindowLevel, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "GetMaxSubWindowLevel";
-    info.bundleName_ = "GetMaxSubWindowLevel";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_EQ(1, sceneSession->GetMaxSubWindowLevel());
-}
-
-/**
- * @tc.name: NotifyUpdateFlagCallback
- * @tc.desc: NotifyUpdateFlagCallback
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, NotifyUpdateFlagCallback, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyUpdateFlagCallback";
-    info.bundleName_ = "NotifyUpdateFlagCallback";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-
-    NotifyUpdateFlagFunc func1 = [](const std::string& flag) {
-        return;
-    };
-    sceneSession->NotifyUpdateFlagCallback(std::move(func1));
-    ASSERT_NE(nullptr, sceneSession->onUpdateFlagFunc_);
-}
-
-/**
- * @tc.name: GetKeyboardOccupiedAreaWithRotation1
- * @tc.desc: GetKeyboardOccupiedAreaWithRotation
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, GetKeyboardOccupiedAreaWithRotation1, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "GetKeyboardOccupiedAreaWithRotation";
-    info.bundleName_ = "GetKeyboardOccupiedAreaWithRotation";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->specificCallback_ = nullptr;
-
-    int32_t persistentId = 1;
-    uint32_t rotation = 90;
-    std::vector<std::pair<bool, WSRect>> avoidAreas;
-    std::pair<bool, WSRect> keyboardOccupiedArea = {false, {0, 0, 0, 0}};
-    avoidAreas.emplace_back(keyboardOccupiedArea);
-    sceneSession->GetKeyboardOccupiedAreaWithRotation(persistentId, rotation, avoidAreas);
-    uint32_t areaSize = static_cast<uint32_t>(avoidAreas.size());
-    ASSERT_EQ(1, areaSize);
-    ASSERT_EQ(false, avoidAreas[0].first);
-}
-
-/**
- * @tc.name: GetKeyboardOccupiedAreaWithRotation2
- * @tc.desc: GetKeyboardOccupiedAreaWithRotation
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest3, GetKeyboardOccupiedAreaWithRotation2, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "GetKeyboardOccupiedAreaWithRotation";
-    info.bundleName_ = "GetKeyboardOccupiedAreaWithRotation";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sptr<SceneSession::SpecificSessionCallback> specificCallback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sceneSession->specificCallback_ = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sceneSession->specificCallback_->onKeyboardRotationChange_ = nullptr;
-
-    int32_t persistentId = 1;
-    uint32_t rotation = 90;
-    std::vector<std::pair<bool, WSRect>> avoidAreas;
-    std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
-    avoidAreas.emplace_back(keyboardOccupiedArea);
-    sceneSession->GetKeyboardOccupiedAreaWithRotation(persistentId, rotation, avoidAreas);
-    uint32_t areaSize = static_cast<uint32_t>(avoidAreas.size());
-    ASSERT_EQ(1, areaSize);
-    ASSERT_EQ(true, avoidAreas[0].first);
 }
 }
 }
