@@ -947,9 +947,13 @@ void WindowSceneSessionImpl::ConsumePointerEvent(const std::shared_ptr<MMI::Poin
         ConsumePointerEventInner(pointerEvent, pointerItem, false);
         return;
     }
-    std::shared_ptr<MMI::PointerEvent> pointerEventBackup = std::shared_ptr<MMI::PointerEvent>(*pointerEvent);
+    if (pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN) {
+        pointerEventBackup = std::make_sharedMMI::PointerEvent(*pointerEvent);
+    } else {
+        pointerEventBackup = pointerEvent;
+    }
     if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->ProcessPointerEvent(pointerEvent,
+        uiContent->ProcessPointerEvent(pointerEventBackup,
             [weakThis = wptr(this), pointerEventBackup, pointerItem](bool isHitTargetDraggable) mutable {
                 auto window = weakThis.promote();
                 if (window == nullptr) {
