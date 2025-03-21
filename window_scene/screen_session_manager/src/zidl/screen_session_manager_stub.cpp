@@ -720,6 +720,10 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             reply.WriteBool(IsFoldable());
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_SCENE_BOARD_IS_DEVICE_FOLDABLE: {
+            reply.WriteBool(IsDeviceFoldable());
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_SCENE_BOARD_GET_FOLD_STATUS: {
             static_cast<void>(reply.WriteUint32(static_cast<uint32_t>(GetFoldStatus())));
             break;

@@ -259,6 +259,7 @@ public:
     FoldDisplayMode GetFoldDisplayMode() override;
 
     bool IsFoldable() override;
+    bool IsDeviceFoldable() override;
     bool IsCaptured() override;
 
     FoldStatus GetFoldStatus() override;
@@ -519,6 +520,7 @@ private:
      */
     void SetGotScreenOffAndWakeUpBlock();
     void WakeUpPictureFrameBlock(DisplayEvent event);
+    bool IsFoldableExceptForDual();
 
     class ScreenIdManager {
     friend class ScreenSessionGroup;

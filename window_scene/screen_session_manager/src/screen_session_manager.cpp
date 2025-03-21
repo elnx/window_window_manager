@@ -6475,14 +6475,8 @@ FoldDisplayMode ScreenSessionManager::GetFoldDisplayMode()
 #endif
 }
 
-bool ScreenSessionManager::IsFoldable()
+bool ScreenSessionManager::IsFoldableExceptForDual()
 {
-#ifdef FOLD_ABILITY_ENABLE
-    // Most applications do not adapt to Lem rotation and are temporarily treated as non fold device
-    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
-        return false;
-    }
-
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         return true;
     }
@@ -6498,6 +6492,28 @@ bool ScreenSessionManager::IsFoldable()
         return false;
     }
     return foldScreenController_->IsFoldable();
+}
+
+bool ScreenSessionManager::IsFoldable()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    // Most applications do not adapt to Lem rotation and are temporarily treated as non fold device
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        return false;
+    }
+    return IsFoldableExceptForDual();
+#else
+    return false;
+#endif
+}
+
+bool ScreenSessionManager::IsDeviceFoldable()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        return true;
+    }
+    return IsFoldableExceptForDual();
 #else
     return false;
 #endif

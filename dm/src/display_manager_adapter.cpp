@@ -663,6 +663,13 @@ bool DisplayManagerAdapter::IsFoldable()
     return displayManagerServiceProxy_->IsFoldable();
 }
 
+bool DisplayManagerAdapter::IsDeviceFoldable()
+{
+    INIT_PROXY_CHECK_RETURN(false);
+
+    return displayManagerServiceProxy_->IsDeviceFoldable();
+}
+
 bool DisplayManagerAdapter::IsCaptured()
 {
     INIT_PROXY_CHECK_RETURN(false);
