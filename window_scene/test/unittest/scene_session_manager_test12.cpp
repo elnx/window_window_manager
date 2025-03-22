@@ -1602,11 +1602,11 @@ HWTEST_F(SceneSessionManagerTest12, RemoveHighlightSessionIds, Function | SmallT
 }
 
 /**
- * @tc.name: UpdateSessionCrossAxisState
- * @tc.desc: test function : UpdateSessionCrossAxisState
+ * @tc.name: UpdateSessionWithFoldStateChange
+ * @tc.desc: test function : UpdateSessionWithFoldStateChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest12, UpdateSessionCrossAxisState, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest12, UpdateSessionWithFoldStateChange, Function | SmallTest | Level3)
 {
     SessionInfo info;
     info.abilityName_ = "test1";
@@ -1615,7 +1615,7 @@ HWTEST_F(SceneSessionManagerTest12, UpdateSessionCrossAxisState, Function | Smal
     sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
     ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     EXPECT_CALL(*sceneSession, UpdateCrossAxis()).Times(1);
-    ssm_->UpdateSessionCrossAxisState(10, SuperFoldStatus::EXPANDED, SuperFoldStatus::FOLDED);
+    ssm_->UpdateSessionWithFoldStateChange(10, SuperFoldStatus::EXPANDED, SuperFoldStatus::FOLDED);
 }
 
 /**

@@ -6683,6 +6683,7 @@ bool SceneSession::UpdateVisibilityInner(bool visibility)
         visibilityChangedDetectFunc_(GetCallingPid(), isVisible_, visibility);
     }
     isVisible_ = visibility;
+    UpdateIsSplitOrFullScreen();
     if (updatePrivateStateAndNotifyFunc_ != nullptr) {
         updatePrivateStateAndNotifyFunc_(GetPersistentId());
     }

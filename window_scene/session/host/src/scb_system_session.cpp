@@ -37,6 +37,10 @@ SCBSystemSession::SCBSystemSession(const SessionInfo& info, const sptr<SpecificS
         config.surfaceWindowType = SurfaceWindowType::SYSTEM_SCB_WINDOW;
         surfaceNode_ = Rosen::RSSurfaceNode::Create(config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE);
         SetIsUseControlSession(info.isUseControlSession);
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "window type %{public}d", static_cast<int32_t>(GetWindowType()));
+        if (GetWindowType() == WindowType::WINDOW_TYPE_WALLPAPER) {
+            surfaceNode_->SetUIFirstSwitch(RSUIFirstSwitch::FORCE_ENABLE_WALLPAPER);
+        }
     }
     WLOGFD("Create SCBSystemSession");
 }

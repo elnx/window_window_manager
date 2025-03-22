@@ -152,6 +152,7 @@ void ScreenSessionManagerClient::OnScreenConnectionChanged(SessionOption option,
         };
         config.property = screenSessionManager_->GetScreenProperty(option.screenId_);
         config.displayNode = screenSessionManager_->GetDisplayNode(option.screenId_);
+        config.displayNode->SetIsSplitOrFullScreen(false);
         sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
         screenSession->SetScreenCombination(screenSessionManager_->GetScreenCombination(option.screenId_));
         {
@@ -840,5 +841,37 @@ void ScreenSessionManagerClient::UpdatePropertyWhenSwitchUser(const sptr <Screen
         ScreenPropertyChangeType::UNSPECIFIED);
     screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation,
         ScreenPropertyChangeType::UNSPECIFIED);
+}
+
+void ScreenSessionManagerClient::SetDisplayNodeFullScreenNode(ScreenId screenId, bool isFull)
+{
+    TLOGI(WmsLogTag::DMS, "screenId %{public}" PRIu64 ", is full %{public}d", screenId, isFull);
+    auto screenSession = GetScreenSession(screenId);
+    if (!screenSession) {
+        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        return;
+    }
+    auto rsNode = screenSession->GetDisplayNode();
+    if (!rsNode) {
+        TLOGE(WmsLogTag::DMS, "rsNode is null");
+        return;
+    }
+    rsNode->SetIsSplitOrFullScreen(isFull);
+}
+
+void ScreenSessionManagerClient::ChangeFullScreenSceneList(ScreenId screenId, int32_t persistentId, bool shouldAdd)
+{
+    if (shouldAdd) {
+        if (fullSceneMap_[screenId].size() == 0) {
+            SetDisplayNodeFullScreenNode(screenId, shouldAdd);
+        }
+        fullSceneMap_[screenId].emplace(persistentId);
+    } else {
+        fullSceneMap_[screenId].erase(persistentId);
+        if (fullSceneMap_[screenId].size() == 0) {
+            SetDisplayNodeFullScreenNode(screenId, shouldAdd);
+        }
+    }
+    TLOGI(WmsLogTag::DMS, "size %{public}zu", fullSceneMap_.size());
 }
 } // namespace OHOS::Rosen

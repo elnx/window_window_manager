@@ -287,6 +287,18 @@ HWTEST_F(WindowSessionTest4, CreateDetectStateTask004, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: UpdateIsSplitOrFullScreen001
+ * @tc.desc: UpdateIsSplitOrFullScreen001
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, UpdateIsSplitOrFullScreen, Function | SmallTest | Level2)
+{
+    // is useless on phone
+    session_->UpdateIsSplitOrFullScreen();
+    ASSERT_NE(session_, nullptr);
+}
+
+/**
  * @tc.name: GetAttachState001
  * @tc.desc: GetAttachState001
  * @tc.type: FUNC
