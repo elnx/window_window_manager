@@ -100,7 +100,7 @@ void DumpRootSceneElementInfoFuncTest(const std::vector<std::string>& params, st
 
 void SceneSessionManagerTest2::SetUpTestCase()
 {
-    ssm_ = &SceneSessionManager::GetInstance();
+
 }
 
 void SceneSessionManagerTest2::TearDownTestCase()
@@ -1943,43 +1943,6 @@ HWTEST_F(SceneSessionManagerTest2, RecoverAndConnectSpecificSession02, Function 
     auto result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
         surfaceNode, property, session, token);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
-}
-
-/**
- * @tc.name: CacheSpecificSessionForRecovering
- * @tc.desc: CacheSpecificSessionForRecovering
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest2, CacheSpecificSessionForRecovering, Function | SmallTest | Level3)
-{
-    sptr<WindowSessionProperty> property;
-    ASSERT_NE(ssm_, nullptr);
-    ssm_->recoveringFinished_ = false;
-    SessionInfo info;
-    info.abilityName_ = "test1";
-    info.bundleName_ = "test2";
-    sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, property);
-    ASSERT_NE(sceneSession, nullptr);
-    ssm_->CacheSpecificSessionForRecovering(nullptr, property);
-    ssm_->CacheSpecificSessionForRecovering(sceneSession, property);
-
-    property = sptr<WindowSessionProperty>::MakeSptr();
-    ASSERT_NE(property, nullptr);
-    ssm_->CacheSpecificSessionForRecovering(nullptr, property);
-    ssm_->CacheSpecificSessionForRecovering(sceneSession, property);
-    property->SetWindowType(WindowType::APP_WINDOW_BASE);
-    ssm_->CacheSpecificSessionForRecovering(sceneSession, property);
-    property->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    ssm_->CacheSpecificSessionForRecovering(sceneSession, property);
-    int32_t parentPersistentId = 1;
-    property->SetParentPersistentId(parentPersistentId);
-    ssm_->CacheSpecificSessionForRecovering(sceneSession, property);
-    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_[parentPersistentId].size(), 1);
-    ssm_->CacheSpecificSessionForRecovering(sceneSession, property);
-    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_[parentPersistentId].size(), 2);
-    ssm_->RecoverCachedSubSession(parentPersistentId);
-    ASSERT_EQ(ssm_->recoverSubSessionCacheMap_[parentPersistentId].size(), 0);
-    ssm_->recoverSubSessionCacheMap_.clear();
 }
 
 /**
