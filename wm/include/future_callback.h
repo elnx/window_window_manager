@@ -30,10 +30,16 @@ public:
     Rect GetMoveToAsyncResult(long timeOut); // unit: ms
     void ResetResizeLock();
     void ResetMoveToLock();
-    
+
+    // rotation change
+    RotationChangeResult GetRotationResult(long timeout);
+    void ResetRotationResultLock();
+    void OnUpdateRotationResult(const RotationChangeResult rotationChangeResult);
+
 private:
     RunnableFuture<Rect> resizeFuture_{};
     RunnableFuture<Rect> moveToFuture_{};
+    RunnableFuture<RotationChangeResult> getRotationResultFuture_{};
 };
 } // namespace Rosen
 } // namespace OHOS

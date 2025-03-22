@@ -547,6 +547,7 @@ protected:
     std::atomic_bool isDragTaskPostDone_ = true;
     void FlushLayoutSize(int32_t width, int32_t height) override;
     sptr<FutureCallback> layoutCallback_ = nullptr;
+    sptr<FutureCallback> getRotationResultFuture_ = nullptr;
     void UpdateVirtualPixelRatio(const sptr<Display>& display);
     WMError GetVirtualPixelRatio(float& vpr);
     void SetCurrentTransform(const Transform& transform);
@@ -818,6 +819,11 @@ private:
      * Window Scene
      */
     WSError NotifyWindowAttachStateChange(bool isAttach) override { return WSError::WS_OK; }
+
+    /*
+     * Window Rotation
+     */
+    void NotifyRotationChangeResult(const RotationChangeResult rotationChangeResult) override;
 
     /*
      * keyboard
