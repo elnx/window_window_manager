@@ -80,11 +80,11 @@ void ScreenSessionManagerTest::TearDown()
 
 namespace {
 /**
- * @tc.name: RegisterDisplayManagerAgent
+ * @tc.name: RegisterDisplayManagerAgent001
  * @tc.desc: RegisterDisplayManagerAgent test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, RegisterDisplayManagerAgent, Function | SmallTest | Level3)
+HWTEST_F(ScreenSessionManagerTest, RegisterDisplayManagerAgent001, Function | SmallTest | Level3)
 {
     sptr<IDisplayManagerAgent> displayManagerAgent = new DisplayManagerAgentDefault();
     DisplayManagerAgentType type = DisplayManagerAgentType::SCREEN_EVENT_LISTENER;
