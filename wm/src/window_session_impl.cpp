@@ -566,7 +566,7 @@ bool WindowSessionImpl::NotifyOnKeyPreImeEvent(const std::shared_ptr<MMI::KeyEve
     return PreNotifyKeyEvent(keyEvent);
 }
 
-void WindowSessionImpl::GetSubWidnows(int32_t parentPersistentId, std::vector<sptr<WindowSessionImpl>>& subWindows)
+void WindowSessionImpl::GetSubWindows(int32_t parentPersistentId, std::vector<sptr<WindowSessionImpl>>& subWindows)
 {
     std::lock_guard<std::recursive_mutex> lock(subWindowSessionMutex_);
     auto iter = subWindowSessionMap_.find(parentPersistentId);
@@ -580,7 +580,7 @@ void WindowSessionImpl::GetSubWidnows(int32_t parentPersistentId, std::vector<sp
 void WindowSessionImpl::UpdateSubWindowStateAndNotify(int32_t parentPersistentId, const WindowState newState)
 {
     std::vector<sptr<WindowSessionImpl>> subWindows;
-    GetSubWidnows(parentPersistentId, subWindows);
+    GetSubWindows(parentPersistentId, subWindows);
     if (subWindows.empty()) {
         TLOGD(WmsLogTag::WMS_SUB, "parent window: %{public}d, its subWindowMap is empty", parentPersistentId);
         return;
@@ -710,7 +710,7 @@ void WindowSessionImpl::DestroySubWindow()
     }
     // remove from subWindowMap_ when destroy parent window
     std::vector<sptr<WindowSessionImpl>> subWindows;
-    GetSubWidnows(persistentId, subWindows);
+    GetSubWindows(persistentId, subWindows);
     for (auto iter = subWindows.begin(); iter != subWindows.end(); iter = subWindows.begin()) {
         auto subWindow = *iter;
         if (subWindow == nullptr) {
@@ -1184,7 +1184,7 @@ sptr<WindowSessionImpl> WindowSessionImpl::FindExtensionWindowWithContext()
 void WindowSessionImpl::SetUniqueVirtualPixelRatioForSub(bool useUniqueDensity, float virtualPixelRatio)
 {
     std::vector<sptr<WindowSessionImpl>> subWindows;
-    GetSubWidnows(GetPersistentId(), subWindows);
+    GetSubWindows(GetPersistentId(), subWindows);
     for (auto& subWindowSession : subWindows) {
         if (subWindowSession != nullptr) {
             subWindowSession->SetUniqueVirtualPixelRatio(useUniqueDensity, virtualPixelRatio);
@@ -5815,7 +5815,7 @@ void WindowSessionImpl::UpdateSubWindowLevel(uint32_t subWindowLevel)
 {
     property_->SetSubWindowLevel(subWindowLevel);
     std::vector<sptr<WindowSessionImpl>> subWindows;
-    GetSubWidnows(GetPersistentId(), subWindows);
+    GetSubWindows(GetPersistentId(), subWindows);
     for (auto& subWindow : subWindows) {
         if (subWindow != nullptr) {
             subWindow->UpdateSubWindowLevel(subWindowLevel + 1);
