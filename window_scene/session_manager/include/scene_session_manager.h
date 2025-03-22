@@ -960,6 +960,7 @@ private:
      * Window Lifecycle
      */
     NotifyAppUseControlListFunc notifyAppUseControlListFunc_;
+    bool GetIconFromDesk(const SessionInfo& sessionInfo, std::string& startupPagePath) const;
 };
 } // namespace OHOS::Rosen
 
