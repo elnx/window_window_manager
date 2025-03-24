@@ -3831,7 +3831,7 @@ void SceneSession::HandleSubSessionSurfaceNode(bool isAdd)
             AddSurfaceNodeToScreen();
             SetSurfaceBounds(targetRect, true, true);
         } else {
-            RemoveSufaceNodeFromScreen();
+            RemoveSurfaceNodeFromScreen();
             SetSurfaceBounds(targetRect, false, false);
             {
                 std::lock_guard<std::mutex> lock(displayIdSetDuringMoveToMutex_);

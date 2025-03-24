@@ -470,7 +470,7 @@ void SubSession::AddSurfaceNodeToScreen()
     RSTransaction::FlushImplicitTransaction();
 }
 
-void SubSession::RemoveSufaceNodeFromScreen()
+void SubSession::RemoveSurfaceNodeFromScreen()
 {
     auto currSurfacedNode = GetSurfaceNodeForMoveDrag();
     if (currSurfacedNode == nullptr) {

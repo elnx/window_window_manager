@@ -1078,7 +1078,7 @@ private:
     void UpdateSessionRectPosYFromClient(SizeChangeReason reason, DisplayId& configDisplayId, WSRect& rect);
     void HandleSubSessionSurfaceNode(bool isAdd);
     virtual void AddSurfaceNodeToScreen() {}
-    virtual void RemoveSufaceNodeFromScreen() {}
+    virtual void RemoveSurfaceNodeFromScreen() {}
 
     /*
      * Window Decor
