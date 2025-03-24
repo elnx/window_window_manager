@@ -1,4 +1,4 @@
-# Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -131,6 +131,8 @@ ohos_unittest("wm_window_manager_lite_test") {
 ohos_unittest("wm_window_impl_test") {
   module_out_path = module_out_path
 
+  include_dirs = [ "${dmserver_gen_path}" ]
+
   sources = [ "window_impl_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
@@ -145,6 +147,8 @@ ohos_unittest("wm_window_impl_test") {
 
 ohos_unittest("wm_window_impl_test2") {
   module_out_path = module_out_path
+
+  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "window_impl_test2.cpp" ]
 
@@ -164,6 +168,8 @@ ohos_unittest("wm_window_impl_test2") {
 ohos_unittest("wm_window_impl_test3") {
   module_out_path = module_out_path
 
+  include_dirs = [ "${dmserver_gen_path}" ]
+
   sources = [ "window_impl_test3.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
@@ -178,6 +184,8 @@ ohos_unittest("wm_window_impl_test3") {
 
 ohos_unittest("wm_window_impl_test5") {
   module_out_path = module_out_path
+
+  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "window_impl_test5.cpp" ]
 
@@ -312,6 +320,8 @@ ohos_unittest("wm_window_session_impl_layout_test") {
 
 ohos_unittest("wm_window_effect_test") {
   module_out_path = module_out_path
+
+  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "window_effect_test.cpp" ]
 
@@ -786,6 +796,8 @@ config("wm_unittest_common_public_config") {
     "//base/global/resource_management/interfaces/inner_api/include",
     "//third_party/node/deps/icu-small/source/common",
     "${ability_runtime_inner_api_path}/ability_manager/include",
+
+    "${dmserver_gen_path}",
   ]
 }
 

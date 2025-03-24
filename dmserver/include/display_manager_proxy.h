@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,18 +18,19 @@
 
 #include "display_manager_interface.h"
 
-#include "dm_common.h"
-
-#include "screen.h"
-
 #include <iremote_proxy.h>
+#include "dm_common.h"
+#include "screen.h"
+#include "display_manager_ipc_proxy.h"
 
 namespace OHOS::Rosen {
 class DisplayManagerProxy : public IRemoteProxy<IDisplayManager> {
 public:
-    explicit DisplayManagerProxy(const sptr<IRemoteObject> &impl)
-        : IRemoteProxy<IDisplayManager>(impl) {};
-    ~DisplayManagerProxy() {};
+    explicit DisplayManagerProxy(const sptr<IRemoteObject> &impl) : IRemoteProxy<IDisplayManager>(impl)
+    {
+        displayManagerIpcProxy_ = new DisplayManagerIpcProxy(impl);
+    }
+    ~DisplayManagerProxy() override = default;
 
     sptr<DisplayInfo> GetDefaultDisplayInfo() override;
     sptr<DisplayInfo> GetDisplayInfoById(DisplayId displayId) override;
@@ -104,6 +105,8 @@ public:
     std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution() override;
 private:
     static inline BrokerDelegator<DisplayManagerProxy> delegator_;
+    sptr<DisplayManagerIpcProxy> displayManagerIpcProxy_;
+    int32_t dmError_ = 0;
 };
 } // namespace OHOS::Rosen
 
