@@ -1,4 +1,4 @@
-# Copyright (c) 2022 Huawei Device Co., Ltd.
+# Copyright (c) 2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -11,6 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import("//build/config/components/idl_tool/idl.gni")
 import("//build/ohos.gni")
 import("../windowmanager_aafwk.gni")
 
@@ -19,11 +20,88 @@ config("libdms_private_config") {
   include_dirs = [
     "../dm/include",
     "../interfaces/innerkits/dm",
+    "${target_gen_dir}",
   ]
 }
 
 config("libdms_public_config") {
   include_dirs = [ "include" ]
+}
+
+idl_gen_interface("display_manager_interface") {
+  sources = [ "IDisplayManagerIpc.idl" ]
+  log_domainid = "0xD003900"
+  log_tag = "IDisplayManagerIpc"
+  part_name = "window_manager"
+  subsystem_name = "window"
+}
+
+ohos_source_set("display_manager_ipc_stub") {
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    debug = false
+  }
+  idl_gen_files = get_target_outputs(":display_manager_interface")
+  sources = []
+  sources += filter_include(idl_gen_files, [ "*_stub.cpp" ])
+  configs = [ ":libdms_private_config" ]
+  deps = [
+    ":display_manager_interface",
+    "${window_base_path}/utils:libwmutil_base",
+    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
+    "../utils:libwmutil",
+  ]
+  external_deps = [
+    "c_utils:utils",
+    "config_policy:configpolicy_util",
+    "eventhandler:libeventhandler",
+    "graphic_2d:librender_service_base",
+    "graphic_2d:librender_service_client",
+    "graphic_surface:surface",
+    "hilog:libhilog",
+    "hitrace:hitrace_meter",
+    "ipc:ipc_single",
+    "libxml2:libxml2",
+    "safwk:system_ability_fwk",
+    "samgr:samgr_proxy",
+  ]
+  part_name = "window_manager"
+  subsystem_name = "window"
+}
+
+ohos_source_set("display_manager_ipc_proxy") {
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    debug = false
+  }
+  idl_gen_files = get_target_outputs(":display_manager_interface")
+  sources = []
+  sources += filter_include(idl_gen_files, [ "*_proxy.cpp" ])
+  configs = [ ":libdms_private_config" ]
+  deps = [
+    ":display_manager_interface",
+    "${window_base_path}/utils:libwmutil_base",
+    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
+    "../utils:libwmutil",
+  ]
+  external_deps = [
+    "c_utils:utils",
+    "config_policy:configpolicy_util",
+    "eventhandler:libeventhandler",
+    "graphic_2d:librender_service_base",
+    "graphic_2d:librender_service_client",
+    "graphic_surface:surface",
+    "hilog:libhilog",
+    "hitrace:hitrace_meter",
+    "ipc:ipc_single",
+    "libxml2:libxml2",
+    "safwk:system_ability_fwk",
+    "samgr:samgr_proxy",
+  ]
+  part_name = "window_manager"
+  subsystem_name = "window"
 }
 
 ohos_shared_library("libdms") {
@@ -44,6 +122,7 @@ ohos_shared_library("libdms") {
     "src/display_dumper.cpp",
     "src/display_manager_agent_controller.cpp",
     "src/display_manager_config.cpp",
+    "src/display_manager_ipc_service.cpp",
     "src/display_manager_service.cpp",
     "src/display_manager_service_inner.cpp",
     "src/display_manager_stub.cpp",
@@ -61,6 +140,7 @@ ohos_shared_library("libdms") {
   public_configs = [ ":libdms_public_config" ]
 
   deps = [
+    ":display_manager_ipc_stub",
     "${window_base_path}/utils:libwmutil_base",
     "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
     "../utils:libwmutil",

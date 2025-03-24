@@ -109,7 +109,7 @@ bool MakeMirrorWithVirtualScreenFuzzTest(const uint8_t *data, size_t size)
     screenManager.UnregisterScreenListener(screenListener);
 
     std::string name = "screen";
-    VirtualScreenOption option = { name };
+    VirtualScreenOption option(name);
     startPos += GetObject<uint32_t>(option.width_, data + startPos, size - startPos);
     startPos += GetObject<uint32_t>(option.height_, data + startPos, size - startPos);
     startPos += GetObject<float>(option.density_, data + startPos, size - startPos);
@@ -150,7 +150,7 @@ bool MakeExpandWithVirtualScreenFuzzTest(const uint8_t *data, size_t size)
     screenManager.UnregisterScreenListener(screenListener);
 
     std::string name = "screen";
-    VirtualScreenOption option = { name };
+    VirtualScreenOption option(name);
     startPos += GetObject<uint32_t>(option.width_, data + startPos, size - startPos);
     startPos += GetObject<uint32_t>(option.height_, data + startPos, size - startPos);
     startPos += GetObject<float>(option.density_, data + startPos, size - startPos);
@@ -189,7 +189,7 @@ bool CreateAndDestroyVirtualScreenFuzzTest(const uint8_t *data, size_t size)
     screenManager.RegisterScreenGroupListener(screenGroupListener);
 
     std::string name = "screen";
-    VirtualScreenOption option = { name };
+    VirtualScreenOption option(name);
     startPos += GetObject<uint32_t>(option.width_, data + startPos, size - startPos);
     startPos += GetObject<uint32_t>(option.height_, data + startPos, size - startPos);
     startPos += GetObject<float>(option.density_, data + startPos, size - startPos);

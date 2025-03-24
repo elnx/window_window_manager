@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,6 +26,13 @@ namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerProxy"};
 }
+
+#define DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError) do { \
+    if (FAILED(errCode)) { \
+        return DMError::DM_ERROR_IPC_FAILED; \
+    } \
+    return static_cast<DMError>(dmError); \
+} while (0)
 
 sptr<DisplayInfo> DisplayManagerProxy::GetDefaultDisplayInfo()
 {
@@ -156,142 +163,36 @@ sptr<DisplayInfo> DisplayManagerProxy::GetDisplayInfoByScreen(ScreenId screenId)
 ScreenId DisplayManagerProxy::CreateVirtualScreen(VirtualScreenOption virtualOption,
     const sptr<IRemoteObject>& displayManagerAgent)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("CreateVirtualScreen: remote is nullptr");
-        return SCREEN_ID_INVALID;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("CreateVirtualScreen: WriteInterfaceToken failed");
-        return SCREEN_ID_INVALID;
-    }
-    bool res = data.WriteString(virtualOption.name_) && data.WriteUint32(virtualOption.width_) &&
-        data.WriteUint32(virtualOption.height_) && data.WriteFloat(virtualOption.density_) &&
-        data.WriteInt32(virtualOption.flags_) && data.WriteBool(virtualOption.isForShot_) &&
-        data.WriteUInt64Vector(virtualOption.missionIds_);
-    if (virtualOption.surface_ != nullptr && virtualOption.surface_->GetProducer() != nullptr) {
-        res = res &&
-            data.WriteBool(true) &&
-            data.WriteRemoteObject(virtualOption.surface_->GetProducer()->AsObject());
+    ErrCode errCode;
+    ScreenId screenId = 0;
+    if (virtualOption.surface_ && virtualOption.surface_->GetProducer()) {
+        errCode = displayManagerIpcProxy_->CreateVirtualScreen(virtualOption, displayManagerAgent, screenId,
+            virtualOption.surface_->GetProducer());
     } else {
-        WLOGFW("CreateVirtualScreen: surface is nullptr");
-        res = res && data.WriteBool(false);
+        errCode = displayManagerIpcProxy_->CreateVirtualScreen(virtualOption, displayManagerAgent, screenId);
     }
-    if (displayManagerAgent != nullptr) {
-        res = res &&
-            data.WriteRemoteObject(displayManagerAgent);
+    if (FAILED(errCode)) {
+        return 0;
     }
-    if (!res) {
-        WLOGFE("Write data failed");
-        return SCREEN_ID_INVALID;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_CREATE_VIRTUAL_SCREEN),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("CreateVirtualScreen: SendRequest failed");
-        return SCREEN_ID_INVALID;
-    }
-
-    ScreenId screenId = static_cast<ScreenId>(reply.ReadUint64());
-    WLOGFI("CreateVirtualScreen %" PRIu64"", screenId);
     return screenId;
 }
 
 DMError DisplayManagerProxy::DestroyVirtualScreen(ScreenId screenId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DestroyVirtualScreen: remote is nullptr");
-        return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("DestroyVirtualScreen: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFW("DestroyVirtualScreen: WriteUint64 screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_DESTROY_VIRTUAL_SCREEN),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DestroyVirtualScreen: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->DestroyVirtualScreen(screenId, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetVirtualScreenSurface(ScreenId screenId, sptr<IBufferProducer> surface)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("SetVirtualScreenSurface: remote is nullptr");
-        return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("SetVirtualScreenSurface: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    bool res = data.WriteUint64(static_cast<uint64_t>(screenId));
-    if (surface != nullptr) {
-        res = res &&
-            data.WriteBool(true) &&
-            data.WriteRemoteObject(surface->AsObject());
-    } else {
-        WLOGFW("SetVirtualScreenSurface: surface is nullptr");
-        res = res && data.WriteBool(false);
-    }
-    if (!res) {
-        WLOGFW("SetVirtualScreenSurface: Write screenId/surface failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_SCREEN_SURFACE),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("SetVirtualScreenSurface: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetVirtualScreenSurface(screenId, surface, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetOrientation(ScreenId screenId, Orientation orientation)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("fail to set orientation: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("fail to set orientation: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFW("fail to set orientation: Write screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(orientation))) {
-        WLOGFW("fail to set orientation: Write orientation failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_ORIENTATION),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("fail to set orientation: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetOrientation(screenId, static_cast<uint32_t>(orientation), dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 std::shared_ptr<Media::PixelMap> DisplayManagerProxy::GetDisplaySnapshot(DisplayId displayId,
@@ -337,186 +238,49 @@ std::shared_ptr<Media::PixelMap> DisplayManagerProxy::GetDisplaySnapshot(Display
 DMError DisplayManagerProxy::GetScreenSupportedColorGamuts(ScreenId screenId,
     std::vector<ScreenColorGamut>& colorGamuts)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::GetScreenSupportedColorGamuts: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
+    std::vector<uint32_t> colorGamutsOut;
+    ErrCode errCode = displayManagerIpcProxy_->GetScreenSupportedColorGamuts(screenId, colorGamutsOut, dmError_);
+    for (auto colorGamut : colorGamutsOut) {
+        colorGamuts.push_back(static_cast<ScreenColorGamut>(colorGamut));
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFW("DisplayManagerProxy::GetScreenSupportedColorGamuts: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFW("DisplayManagerProxy::GetScreenSupportedColorGamuts: WriteUint64 screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_GET_SUPPORTED_COLOR_GAMUTS),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DisplayManagerProxy::GetScreenSupportedColorGamuts: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    if (ret != DMError::DM_OK) {
-        return ret;
-    }
-    MarshallingHelper::UnmarshallingVectorObj<ScreenColorGamut>(reply, colorGamuts,
-        [](Parcel& parcel, ScreenColorGamut& color) {
-            uint32_t value;
-            bool res = parcel.ReadUint32(value);
-            color = static_cast<ScreenColorGamut>(value);
-            return res;
-        }
-    );
-    return ret;
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::GetScreenColorGamut(ScreenId screenId, ScreenColorGamut& colorGamut)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::GetScreenColorGamut: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFW("DisplayManagerProxy::GetScreenColorGamut: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFW("DisplayManagerProxy::GetScreenColorGamut: WriteUint64 uint64_t failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_GET_COLOR_GAMUT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DisplayManagerProxy::GetScreenColorGamut: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    if (ret != DMError::DM_OK) {
-        return ret;
-    }
-    colorGamut = static_cast<ScreenColorGamut>(reply.ReadUint32());
-    return ret;
+    uint32_t colorGamutOut;
+    ErrCode errCode = displayManagerIpcProxy_->GetScreenColorGamut(screenId, colorGamutOut, dmError_);
+    colorGamut = static_cast<ScreenColorGamut>(colorGamutOut);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetScreenColorGamut(ScreenId screenId, int32_t colorGamutIdx)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorGamut: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorGamut: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId)) || !data.WriteInt32(colorGamutIdx)) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorGamut: Write failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_GAMUT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorGamut: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetScreenColorGamut(screenId, colorGamutIdx, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::GetScreenGamutMap(ScreenId screenId, ScreenGamutMap& gamutMap)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::GetScreenGamutMap: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFW("DisplayManagerProxy::GetScreenGamutMap: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFW("DisplayManagerProxy::GetScreenGamutMap: WriteUint64 screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_GET_GAMUT_MAP),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DisplayManagerProxy::GetScreenGamutMap: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    if (ret != DMError::DM_OK) {
-        return ret;
-    }
-    gamutMap = static_cast<ScreenGamutMap>(reply.ReadUint32());
-    return ret;
+    uint32_t gamutMapOut;
+    ErrCode errCode = displayManagerIpcProxy_->GetScreenGamutMap(screenId, gamutMapOut, dmError_);
+    gamutMap = static_cast<ScreenGamutMap>(gamutMapOut);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetScreenGamutMap(ScreenId screenId, ScreenGamutMap gamutMap)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::SetScreenGamutMap: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFW("DisplayManagerProxy::SetScreenGamutMap: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId)) || !data.WriteUint32(static_cast<uint32_t>(gamutMap))) {
-        WLOGFW("DisplayManagerProxy::SetScreenGamutMap: Writ failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_SET_GAMUT_MAP),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DisplayManagerProxy::SetScreenGamutMap: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetScreenGamutMap(screenId, static_cast<uint32_t>(gamutMap), dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetScreenColorTransform(ScreenId screenId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorTransform: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorTransform: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorTransform: WriteUint64 screenId failed");
+    ErrCode errCode = displayManagerIpcProxy_->SetScreenColorTransform(screenId);
+    if (FAILED(errCode)) {
         return DMError::DM_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_SET_COLOR_TRANSFORM),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("DisplayManagerProxy::SetScreenColorTransform: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    return DMError::DM_OK;
 }
 
 DMError DisplayManagerProxy::GetPixelFormat(ScreenId screenId, GraphicPixelFormat& pixelFormat)
@@ -542,7 +306,7 @@ DMError DisplayManagerProxy::GetPixelFormat(ScreenId screenId, GraphicPixelForma
         data, reply, option) != ERR_NONE) {
         WLOGFW("GetPixelFormat: SendRequest failed");
         return DMError::DM_ERROR_IPC_FAILED;
-    }
+        }
     DMError ret = static_cast<DMError>(reply.ReadInt32());
     if (ret != DMError::DM_OK) {
         return ret;
@@ -778,71 +542,17 @@ DMError DisplayManagerProxy::SetScreenColorSpace(ScreenId screenId, GraphicCM_Co
 DMError DisplayManagerProxy::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
     DisplayManagerAgentType type)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("RegisterDisplayManagerAgent: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-
-    if (!data.WriteRemoteObject(displayManagerAgent->AsObject())) {
-        WLOGFE("Write IDisplayManagerAgent failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (!data.WriteUint32(static_cast<uint32_t>(type))) {
-        WLOGFE("Write DisplayManagerAgent type failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_REGISTER_DISPLAY_MANAGER_AGENT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->RegisterDisplayManagerAgent(displayManagerAgent,
+        static_cast<uint32_t>(type), dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::UnregisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
     DisplayManagerAgentType type)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("UnregisterDisplayManagerAgent: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-
-    if (!data.WriteRemoteObject(displayManagerAgent->AsObject())) {
-        WLOGFE("Write IWindowManagerAgent failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (!data.WriteUint32(static_cast<uint32_t>(type))) {
-        WLOGFE("Write DisplayManagerAgent type failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_UNREGISTER_DISPLAY_MANAGER_AGENT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->UnregisterDisplayManagerAgent(displayManagerAgent,
+        static_cast<uint32_t>(type), dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 bool DisplayManagerProxy::WakeUpBegin(PowerStateChangeReason reason)
@@ -874,270 +584,80 @@ bool DisplayManagerProxy::WakeUpBegin(PowerStateChangeReason reason)
 
 bool DisplayManagerProxy::WakeUpEnd()
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]WakeUpEnd: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_WAKE_UP_END),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->WakeUpEnd(isSucc);
+    return isSucc;
 }
 
 bool DisplayManagerProxy::SuspendBegin(PowerStateChangeReason reason)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]SuspendBegin: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(reason))) {
-        WLOGFE("[UL_POWER]Write PowerStateChangeReason failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SUSPEND_BEGIN),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->SuspendBegin(static_cast<uint32_t>(reason), isSucc);
+    return isSucc;
 }
 
 bool DisplayManagerProxy::SuspendEnd()
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]SuspendEnd: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SUSPEND_END),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->SuspendEnd(isSucc);
+    return isSucc;
 }
 
 bool DisplayManagerProxy::SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]SetScreenPowerForAll: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(state))) {
-        WLOGFE("[UL_POWER]Write ScreenPowerState failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(reason))) {
-        WLOGFE("[UL_POWER]Write PowerStateChangeReason failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREEN_POWER_FOR_ALL),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->SetScreenPowerForAll(static_cast<uint32_t>(state), static_cast<uint32_t>(reason),
+        isSucc);
+    return isSucc;
 }
 
 bool DisplayManagerProxy::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]SetSpecifiedScreenPower: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(screenId))) {
-        WLOGFE("[UL_POWER]Write ScreenId failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(state))) {
-        WLOGFE("[UL_POWER]Write ScreenPowerState failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(reason))) {
-        WLOGFE("[UL_POWER]Write PowerStateChangeReason failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SPECIFIED_SCREEN_POWER),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->SetSpecifiedScreenPower(screenId, static_cast<uint32_t>(state),
+        static_cast<uint32_t>(reason), isSucc);
+    return isSucc;
 }
 
 ScreenPowerState DisplayManagerProxy::GetScreenPower(ScreenId dmsScreenId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetScreenPower: remote is nullptr");
+    uint32_t screenPowerState;
+    ErrCode errCode = displayManagerIpcProxy_->GetScreenPower(dmsScreenId, screenPowerState);
+    if (FAILED(errCode)) {
         return ScreenPowerState::INVALID_STATE;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return ScreenPowerState::INVALID_STATE;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(dmsScreenId))) {
-        WLOGFE("Write dmsScreenId failed");
-        return ScreenPowerState::INVALID_STATE;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_SCREEN_POWER),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("SendRequest failed");
-        return ScreenPowerState::INVALID_STATE;
-    }
-    return static_cast<ScreenPowerState>(reply.ReadUint32());
+    return static_cast<ScreenPowerState>(screenPowerState);
 }
 
 bool DisplayManagerProxy::SetDisplayState(DisplayState state)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]SetDisplayState: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(state))) {
-        WLOGFE("[UL_POWER]Write DisplayState failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_DISPLAY_STATE),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->SetDisplayState(static_cast<uint32_t>(state), isSucc);
+    return isSucc;
 }
 
 DisplayState DisplayManagerProxy::GetDisplayState(DisplayId displayId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetDisplayState: remote is nullptr");
+    uint32_t displayState;
+    ErrCode errCode = displayManagerIpcProxy_->GetDisplayState(displayId, displayState);
+    if (FAILED(errCode)) {
         return DisplayState::UNKNOWN;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DisplayState::UNKNOWN;
-    }
-    if (!data.WriteUint64(displayId)) {
-        WLOGFE("Write displayId failed");
-        return DisplayState::UNKNOWN;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_STATE),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("SendRequest failed");
-        return DisplayState::UNKNOWN;
-    }
-    return static_cast<DisplayState>(reply.ReadUint32());
+    return static_cast<DisplayState>(displayState);
 }
 
 bool DisplayManagerProxy::TryToCancelScreenOff()
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]TryToCancelScreenOff: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_TRY_TO_CANCEL_SCREEN_OFF),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->TryToCancelScreenOff(isSucc);
+    return isSucc;
 }
 
 std::vector<DisplayId> DisplayManagerProxy::GetAllDisplayIds()
 {
-    std::vector<DisplayId> allDisplayIds;
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetAllDisplayIds: remote is nullptr");
-        return allDisplayIds;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return allDisplayIds;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_ALL_DISPLAYIDS),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("SendRequest failed");
-        return allDisplayIds;
-    }
-    reply.ReadUInt64Vector(&allDisplayIds);
-    return allDisplayIds;
+    std::vector<DisplayId> displayIds;
+    (void)displayManagerIpcProxy_->GetAllDisplayIds(displayIds);
+    return displayIds;
 }
 
 sptr<CutoutInfo> DisplayManagerProxy::GetCutoutInfo(DisplayId displayId)
@@ -1235,148 +755,33 @@ DMError DisplayManagerProxy::RemoveSurfaceNodeFromDisplay(DisplayId displayId,
 
 DMError DisplayManagerProxy::HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("HasPrivateWindow: remote is nullptr");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (!data.WriteUint64(displayId)) {
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_HAS_PRIVATE_WINDOW),
-        data, reply, option) != ERR_NONE) {
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    hasPrivateWindow = reply.ReadBool();
-    return ret;
+    ErrCode errCode = displayManagerIpcProxy_->HasPrivateWindow(displayId, hasPrivateWindow, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 void DisplayManagerProxy::NotifyDisplayEvent(DisplayEvent event)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("NotifyDisplayEvent: remote is nullptr");
-        return;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return;
-    }
-    if (!data.WriteUint32(static_cast<uint32_t>(event))) {
-        WLOGFE("[UL_POWER]Write DisplayEvent failed");
-        return;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_NOTIFY_DISPLAY_EVENT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return;
-    }
+    (void)displayManagerIpcProxy_->NotifyDisplayEvent(static_cast<uint32_t>(event));
 }
 
 bool DisplayManagerProxy::SetFreeze(std::vector<DisplayId> displayIds, bool isFreeze)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("SetFreeze: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return false;
-    }
-    if (!data.WriteUInt64Vector(displayIds)) {
-        WLOGFE("set freeze fail: write displayId failed.");
-        return false;
-    }
-    if (!data.WriteBool(isFreeze)) {
-        WLOGFE("set freeze fail: write freeze flag failed.");
-        return false;
-    }
-
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_FREEZE_EVENT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return false;
-    }
-    return true;
+    bool isSucc = false;
+    (void)displayManagerIpcProxy_->SetFreeze(displayIds, isFreeze, isSucc);
+    return isSucc;
 }
 
 DMError DisplayManagerProxy::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> mirrorScreenId,
                                         ScreenId& screenGroupId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("create mirror fail: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("create mirror fail: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    bool res = data.WriteUint64(static_cast<uint64_t>(mainScreenId)) &&
-        data.WriteUInt64Vector(mirrorScreenId);
-    if (!res) {
-        WLOGFE("create mirror fail: data write failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_MAKE_MIRROR),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("create mirror fail: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    screenGroupId = static_cast<ScreenId>(reply.ReadUint64());
-    return ret;
+    ErrCode errCode = displayManagerIpcProxy_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("StopMirror fail: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("StopMirror fail: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    bool res = data.WriteUInt64Vector(mirrorScreenIds);
-    if (!res) {
-        WLOGFE("StopMirror fail: data write failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_STOP_MIRROR),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("StopMirror fail: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->StopMirror(mirrorScreenIds, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 sptr<ScreenInfo> DisplayManagerProxy::GetScreenInfoById(ScreenId screenId)
@@ -1512,318 +917,68 @@ DMError DisplayManagerProxy::MakeExpand(std::vector<ScreenId> screenId, std::vec
 
 DMError DisplayManagerProxy::StopExpand(const std::vector<ScreenId>& expandScreenIds)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("StopExpand fail: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("StopExpand fail: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    bool res = data.WriteUInt64Vector(expandScreenIds);
-    if (!res) {
-        WLOGFE("StopExpand fail: data write failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_STOP_EXPAND),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("StopExpand fail: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->StopExpand(expandScreenIds, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 void DisplayManagerProxy::RemoveVirtualScreenFromGroup(std::vector<ScreenId> screens)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("cancel make mirror or expand fail: remote is null");
-        return;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option(MessageOption::TF_ASYNC);
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("cancel make mirror or expand fail: WriteInterfaceToken failed");
-        return;
-    }
-    bool res = data.WriteUInt64Vector(screens);
-    if (!res) {
-        WLOGFE("cancel make mirror or expand fail: write screens failed.");
-        return;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(
-        DisplayManagerMessage::TRANS_ID_REMOVE_VIRTUAL_SCREEN_FROM_SCREEN_GROUP),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("cancel make mirror or expand fail: SendRequest failed");
-    }
+    (void)displayManagerIpcProxy_->RemoveVirtualScreenFromGroup(screens);
 }
 
 DMError DisplayManagerProxy::SetScreenActiveMode(ScreenId screenId, uint32_t modeId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("SetScreenActiveMode: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("SetScreenActiveMode: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(screenId) || !data.WriteUint32(modeId)) {
-        WLOGFE("SetScreenActiveMode: write screenId/modeId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREEN_ACTIVE_MODE),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SetScreenActiveMode: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetScreenActiveMode(screenId, modeId, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetVirtualPixelRatio(ScreenId screenId, float virtualPixelRatio)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("SetVirtualPixelRatio: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(screenId) || !data.WriteFloat(virtualPixelRatio)) {
-        WLOGFE("write screenId/modeId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_PIXEL_RATIO),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetVirtualPixelRatio(screenId, virtualPixelRatio, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetResolution(ScreenId screenId, uint32_t width, uint32_t height, float virtualPixelRatio)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("SetResolution: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(screenId) || !data.WriteUint32(width) ||
-        !data.WriteUint32(height) || !data.WriteFloat(virtualPixelRatio)) {
-        WLOGFE("write screenId/width/height/virtualPixelRatio failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_RESOLUTION),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetResolution(screenId, width, height, virtualPixelRatio, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::GetDensityInCurResolution(ScreenId screenId, float& virtualPixelRatio)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetDensityInCurResolution: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(screenId)) {
-        WLOGFE("write screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DENSITY_IN_CURRENT_RESOLUTION),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    virtualPixelRatio = reply.ReadFloat();
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->GetDensityInCurResolution(screenId, virtualPixelRatio, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::IsScreenRotationLocked(bool& isLocked)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_IS_SCREEN_ROTATION_LOCKED),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    isLocked = reply.ReadBool();
-    return ret;
+    ErrCode errCode = displayManagerIpcProxy_->IsScreenRotationLocked(isLocked, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetScreenRotationLocked(bool isLocked)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteBool(isLocked)) {
-        WLOGFE("write isLocked failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREEN_ROTATION_LOCKED),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetScreenRotationLocked(isLocked, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::SetScreenRotationLockedFromJs(bool isLocked)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteBool(isLocked)) {
-        WLOGFE("write isLocked failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_SCREEN_ROTATION_LOCKED_FROM_JS),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->SetScreenRotationLockedFromJs(isLocked, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height)
 {
-    WLOGFI("DisplayManagerProxy::ResizeVirtualScreen: ENTER");
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("DisplayManagerProxy::ResizeVirtualScreen: remote is nullptr");
-        return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("DisplayManagerProxy::ResizeVirtualScreen: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUint64(static_cast<uint64_t>(screenId))) {
-        WLOGFE("DisplayManagerProxy::ResizeVirtualScreen: WriteUnit64 screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteUint32(width)) {
-        WLOGFE("DisplayManagerProxy::ResizeVirtualScreen: WriteUnit32 width failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteUint32(height)) {
-        WLOGFE("DisplayManagerProxy::ResizeVirtualScreen: WriteUnit32 height failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_RESIZE_VIRTUAL_SCREEN),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("DisplayManagerProxy::ResizeVirtualScreen fail: SendRequest failed");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->ResizeVirtualScreen(screenId, width, height, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
     std::vector<DisplayId>& displayIds)
 {
-    WLOGFI("DisplayManagerProxy::MakeUniqueScreen");
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("make unique screen failed: remote is null");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("MakeUniqueScreen writeInterfaceToken failed");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    if (!data.WriteUint32(screenIds.size())) {
-        WLOGFE("MakeUniqueScreen write screenIds size failed");
-        return DMError::DM_ERROR_INVALID_PARAM;
-    }
-    bool res = data.WriteUInt64Vector(screenIds);
-    if (!res) {
-        WLOGFE("MakeUniqueScreen fail: write screens failed");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    if (remote->SendRequest(
-        static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCENE_BOARD_MAKE_UNIQUE_SCREEN),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("MakeUniqueScreen fail: SendRequest failed");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-    reply.ReadUInt64Vector(&displayIds);
-    return static_cast<DMError>(reply.ReadInt32());
+    ErrCode errCode = displayManagerIpcProxy_->MakeUniqueScreen(screenIds, displayIds, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 std::vector<DisplayPhysicalResolution> DisplayManagerProxy::GetAllDisplayPhysicalResolution()

@@ -28,6 +28,7 @@ multimedia_path = "//foundation/multimedia/image_framework"
 multimodalinput_path = "//foundation/multimodalinput"
 sensor_path = "//base/sensors/sensor"
 accessibility_path = "//foundation/barrierfree/accessibility"
+dmserver_gen_path = "${root_gen_dir}/foundation/window/window_manager/dmserver"
 
 declare_args() {
   device_status_enable = true
