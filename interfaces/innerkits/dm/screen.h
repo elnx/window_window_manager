@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,21 +24,10 @@
 
 #include "dm_common.h"
 #include "noncopyable.h"
+#include "virtual_screen_option.h"
 
 namespace OHOS::Rosen {
 class ScreenInfo;
-
-struct VirtualScreenOption {
-    std::string name_;
-    uint32_t width_;
-    uint32_t height_;
-    float density_;
-    sptr<Surface> surface_;
-    int32_t flags_;
-    bool isForShot_ {true};
-    std::vector<uint64_t> missionIds_ {};
-    VirtualScreenType virtualScreenType_ {VirtualScreenType::UNKNOWN};
-};
 
 class Screen : public RefBase {
 friend class ScreenManager;

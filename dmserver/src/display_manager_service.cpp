@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -15,7 +15,6 @@
 
 #include "display_manager_service.h"
 
-#include <cinttypes>
 #include <hitrace_meter.h>
 #include <ipc_skeleton.h>
 #include <iservice_registry.h>
@@ -38,8 +37,6 @@ const std::string SCREEN_CAPTURE_PERMISSION = "ohos.permission.CAPTURE_SCREEN";
 const std::string ACCESS_VIRTUAL_SCREEN_PERMISSION = "ohos.permission.ACCESS_VIRTUAL_SCREEN";
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerService)
-const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false :
-    SystemAbility::MakeAndRegisterAbility(&SingletonContainer::Get<DisplayManagerService>());
 
 #define CHECK_SCREEN_AND_RETURN(screenId, ret) \
     do { \
@@ -49,8 +46,8 @@ const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false 
         } \
     } while (false)
 
-DisplayManagerService::DisplayManagerService() : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true),
-    abstractDisplayController_(new AbstractDisplayController(mutex_,
+DisplayManagerService::DisplayManagerService()
+    : abstractDisplayController_(new AbstractDisplayController(mutex_,
         std::bind(&DisplayManagerService::NotifyDisplayStateChange, this,
             std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4))),
     abstractScreenController_(new AbstractScreenController(mutex_)),
@@ -69,22 +66,6 @@ int DisplayManagerService::Dump(int fd, const std::vector<std::u16string>& args)
         displayDumper_ = new DisplayDumper(abstractDisplayController_, abstractScreenController_, mutex_);
     }
     return static_cast<int>(displayDumper_->Dump(fd, args));
-}
-
-void DisplayManagerService::OnStart()
-{
-    WLOGFI("start");
-    if (!Init()) {
-        WLOGFE("Init failed");
-        return;
-    }
-    sptr<DisplayManagerService> dms = this;
-    dms->IncStrongRef(nullptr);
-    if (!Publish(sptr<DisplayManagerService>(this))) {
-        WLOGFE("Publish failed");
-    }
-    SetDisplayState(DisplayState::ON);
-    WLOGFI("end");
 }
 
 bool DisplayManagerService::Init()
@@ -255,7 +236,7 @@ DMError DisplayManagerService::DestroyVirtualScreen(ScreenId screenId)
     bool isCallingByThirdParty = Permission::CheckCallingPermission(ACCESS_VIRTUAL_SCREEN_PERMISSION);
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd() &&
         !isCallingByThirdParty) {
-        WLOGFE("destory virtual screen permission denied!");
+        WLOGFE("destroy virtual screen permission denied!");
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
     if (!accessTokenIdMaps_.isExistAndRemove(screenId, IPCSkeleton::GetCallingTokenID())) {
@@ -376,11 +357,6 @@ DMError DisplayManagerService::SetScreenColorTransform(ScreenId screenId)
     return abstractScreenController_->SetScreenColorTransform(screenId);
 }
 
-void DisplayManagerService::OnStop()
-{
-    WLOGFI("ready to stop display service.");
-}
-
 DMError DisplayManagerService::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
     DisplayManagerAgentType type)
 {
@@ -456,7 +432,8 @@ bool DisplayManagerService::SuspendEnd()
         EventStatus::END);
 }
 
-bool DisplayManagerService::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
+bool DisplayManagerService::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state,
+    PowerStateChangeReason reason)
 {
     WLOGFE("[UL_POWER]DMS not support SetSpecifiedScreenPower: screen:%{public}" PRIu64 ", state:%{public}u",
         screenId, state);

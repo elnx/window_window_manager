@@ -1,4 +1,4 @@
-# Copyright (c) 2022 Huawei Device Co., Ltd.
+# Copyright (c) 2022-2025 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -164,6 +164,8 @@ ohos_unittest("utils_surface_draw_test") {
 
   sources = [ "surface_draw_test.cpp" ]
 
+  include_dirs = [ "${dmserver_gen_path}" ]
+
   deps = [ ":utils_unittest_common" ]
 
   external_deps = [
@@ -308,6 +310,7 @@ config("utils_unittest_common_public_config") {
     "../../../wm/include",
     "../../../dm/include",
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_base/include",
+    "${dmserver_gen_path}",
   ]
 }
 

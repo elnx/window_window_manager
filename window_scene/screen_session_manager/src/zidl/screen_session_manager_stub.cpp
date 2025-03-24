@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,7 +19,6 @@
 #include "dm_common.h"
 #include <ipc_skeleton.h>
 #include "transaction/rs_marshalling_helper.h"
-
 #include "marshalling_helper.h"
 
 namespace OHOS::Rosen {
@@ -221,17 +220,16 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
                 surface = Surface::CreateSurfaceAsProducer(bp);
             }
             sptr<IRemoteObject> virtualScreenAgent = data.ReadRemoteObject();
-            VirtualScreenOption virScrOption = {
-                .name_ = name,
-                .width_ = width,
-                .height_ = height,
-                .density_ = density,
-                .surface_ = surface,
-                .flags_ = flags,
-                .isForShot_ = isForShot,
-                .missionIds_ = missionIds,
-                .virtualScreenType_ = virtualScreenType
-            };
+            VirtualScreenOption virScrOption;
+            virScrOption.name_ = name;
+            virScrOption.width_ = width;
+            virScrOption.height_ = height;
+            virScrOption.density_ = density;
+            virScrOption.surface_ = surface;
+            virScrOption.flags_ = flags;
+            virScrOption.isForShot_ = isForShot;
+            virScrOption.missionIds_ = missionIds;
+            virScrOption.virtualScreenType_ = virtualScreenType;
             ScreenId screenId = CreateVirtualScreen(virScrOption, virtualScreenAgent);
             static_cast<void>(reply.WriteUint64(static_cast<uint64_t>(screenId)));
             break;

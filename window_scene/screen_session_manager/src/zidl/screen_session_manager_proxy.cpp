@@ -14,7 +14,6 @@
  */
 
 #include "zidl/screen_session_manager_proxy.h"
-
 #include "marshalling_helper.h"
 
 namespace OHOS::Rosen {
@@ -886,7 +885,8 @@ bool OHOS::Rosen::ScreenSessionManagerProxy::SetDisplayState(DisplayState state)
     return reply.ReadBool();
 }
 
-bool OHOS::Rosen::ScreenSessionManagerProxy::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state, PowerStateChangeReason reason)
+bool OHOS::Rosen::ScreenSessionManagerProxy::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowerState state,
+    PowerStateChangeReason reason)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -2572,7 +2572,7 @@ bool ScreenSessionManagerProxy::IsOrientationNeedChanged()
         WLOGFW("remote is null");
         return false;
     }
- 
+
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
@@ -3587,7 +3587,7 @@ void ScreenSessionManagerProxy::SetVirtualDisplayMuteFlag(ScreenId screenId, boo
         WLOGFE("Write muteFlag failed");
         return;
     }
-    
+
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_VIRTUAL_DISPLAY_MUTE_FLAG),
         data, reply, option) != ERR_NONE) {
         WLOGFE("SendRequest failed");

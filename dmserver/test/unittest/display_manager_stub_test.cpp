@@ -23,7 +23,7 @@
 
 #include "iconsumer_surface.h"
 #include <surface.h>
-#include "display_manager_interface.h"
+#include "idisplay_manager.h"
 
 using namespace testing;
 using namespace testing::ext;

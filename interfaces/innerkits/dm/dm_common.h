@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,6 +19,7 @@
 #include <refbase.h>
 #include <string>
 #include <map>
+#include "point.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -496,13 +497,6 @@ enum class VirtualScreenType: uint32_t {
     HICAR,
 };
 
-struct Point {
-    int32_t posX_;
-    int32_t posY_;
-    Point() : posX_(0), posY_(0) {};
-    Point(int32_t posX, int32_t posY) : posX_(posX), posY_(posY) {};
-};
-
 struct SupportedScreenModes : public RefBase {
     uint32_t id_;
     uint32_t width_;
@@ -532,15 +526,6 @@ struct MultiScreenPositionOptions {
     ScreenId screenId_;
     uint32_t startX_;
     uint32_t startY_;
-};
-
-/**
- * @brief fold display physical resolution
- */
-struct DisplayPhysicalResolution {
-    FoldDisplayMode foldDisplayMode_;
-    uint32_t physicalWidth_;
-    uint32_t physicalHeight_;
 };
 
 /**

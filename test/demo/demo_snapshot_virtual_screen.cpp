@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -38,18 +38,21 @@ const std::string FILE_NAME = "/data/local/tmp/snapshot_virtual_screen";
 static ScreenId mainId;
 static ScreenId virtualScreenId;
 
-static VirtualScreenOption InitOption(ScreenId mainId, SurfaceReader& surfaceReader)
+static sptr<VirtualScreenOption> InitOption(ScreenId mainId, SurfaceReader& surfaceReader)
 {
     auto defaultScreen = ScreenManager::GetInstance().GetScreenById(mainId);
-    VirtualScreenOption option = {
-        .name_ = "virtualScreen",
-        .width_ = defaultScreen->GetWidth(),
-        .height_ = defaultScreen->GetHeight(),
-        .density_ = DEFAULT_DENSITY,
-        .surface_ = surfaceReader.GetSurface(),
-        .flags_ = 0,
-        .isForShot_ = true,
-    };
+    sptr<VirtualScreenOption> option = new VirtualScreenOption();
+    if (option == nullptr) {
+        return option;
+    }
+
+    option->name_ = "virtualScreen";
+    option->width_ = defaultScreen->GetWidth();
+    option->height_ = defaultScreen->GetHeight();
+    option->density_ = DEFAULT_DENSITY;
+    option->surface_ = surfaceReader.GetSurface();
+    option->flags_ = 0;
+    option->isForShot_ = true;
     return option;
 }
 
@@ -60,8 +63,13 @@ static bool InitMirror(SurfaceReader& surfaceReader)
         std::cout<< "get default display id failed!" << std::endl;
         return false;
     }
-    VirtualScreenOption option = InitOption(mainId, surfaceReader);
-    virtualScreenId = ScreenManager::GetInstance().CreateVirtualScreen(option);
+
+    sptr<VirtualScreenOption> option = InitOption(mainId, surfaceReader);
+    if (option == nullptr) {
+        return false;
+    }
+
+    virtualScreenId = ScreenManager::GetInstance().CreateVirtualScreen(*option);
     std::vector<ScreenId> mirrorIds;
     mirrorIds.push_back(virtualScreenId);
     ScreenId screenGroupId = static_cast<ScreenId>(1);

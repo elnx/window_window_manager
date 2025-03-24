@@ -22,7 +22,7 @@
 #include "message_option.h"
 #include "message_parcel.h"
 #include "marshalling_helper.h"
-#include "display_manager_interface.h"
+#include "idisplay_manager.h"
 #include "screen_session_manager_stub.h"
 #include "screensessionmgrstubagent_fuzzer.h"
 
@@ -38,7 +38,7 @@ bool DoSomethingInterestingWithMyAPI(const uint8_t* data, size_t size)
     if (data == nullptr || size < DATA_MIN_SIZE) {
         return false;
     }
-    
+
     MessageParcel parcel;
     MessageParcel reply;
     MessageOption option;
