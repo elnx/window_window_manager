@@ -77,10 +77,6 @@ void ProcessStatusBarEnabledChangeFuncTest(bool enable)
 {
 }
 
-void DumpRootSceneElementInfoFuncTest(const std::vector<std::string>& params, std::vector<std::string>& infos)
-{
-}
-
 void SceneSessionManagerTest5::SetUpTestCase()
 {
     ssm_ = &SceneSessionManager::GetInstance();

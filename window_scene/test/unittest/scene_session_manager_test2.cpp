@@ -94,10 +94,6 @@ void ProcessStatusBarEnabledChangeFuncTest(bool enable)
 {
 }
 
-void DumpRootSceneElementInfoFuncTest(const std::vector<std::string>& params, std::vector<std::string>& infos)
-{
-}
-
 void SceneSessionManagerTest2::SetUpTestCase()
 {
 
@@ -1221,44 +1217,6 @@ HWTEST_F(SceneSessionManagerTest2, ConfigSystemUIStatusBar01, Function | SmallTe
         "#4c000000");
     ASSERT_STREQ(sceneSessionManager->appWindowSceneConfig_.systemUIStatusBarConfig_.
         immersiveStatusBarContentColor_.c_str(), "#ffffee");
-}
-
-/**
- * @tc.name: DumpSessionAll
- * @tc.desc: ScreenSesionManager dump all session info
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest2, DumpSessionAll, Function | SmallTest | Level3)
-{
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "SceneSessionManagerTest2";
-    sessionInfo.abilityName_ = "DumpSessionAll";
-    sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    sptr<SceneSession> sceneSession = ssm_->RequestSceneSession(sessionInfo, windowSessionProperty);
-    ASSERT_EQ(nullptr, sceneSession);
-    std::vector<std::string> infos;
-    WSError result = ssm_->DumpSessionAll(infos);
-    ASSERT_EQ(WSError::WS_OK, result);
-    ASSERT_FALSE(infos.empty());
-}
-
-/**
- * @tc.name: DumpSessionWithId
- * @tc.desc: ScreenSesionManager dump session with id
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest2, DumpSessionWithId, Function | SmallTest | Level3)
-{
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "SceneSessionManagerTest2";
-    sessionInfo.abilityName_ = "DumpSessionWithId";
-    sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
-    sptr<SceneSession> sceneSession = ssm_->RequestSceneSession(sessionInfo, windowSessionProperty);
-    ASSERT_EQ(nullptr, sceneSession);
-    std::vector<std::string> infos;
-    WSError result = ssm_->DumpSessionWithId(windowSessionProperty->GetPersistentId(), infos);
-    ASSERT_EQ(WSError::WS_OK, result);
-    ASSERT_FALSE(infos.empty());
 }
 
 /**

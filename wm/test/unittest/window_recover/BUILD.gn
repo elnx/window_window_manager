@@ -19,14 +19,23 @@ wm_unittest_common = "../:wm_unittest_common"
 
 ohos_unittest("wm_window_recover_manager_test") {
   module_out_path = module_out_path
+  include_dirs = [ "${window_base_path}/test/common/utils/include/" ]
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    cfi_vcall_icall_only = true
+    debug = false
+  }
   sources = [
     "window_recover_manager_test.cpp",
   ]
-  deps = [ wm_unittest_common ]
+  deps = [
+    wm_unittest_common,
+    "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
+  ]
   external_deps = [
-    "ability_runtime:app_context",
     "c_utils:utils",
-    "eventhandler:libeventhandler",
     "hilog:libhilog",
+    "init:libbegetutil",
   ]
 }

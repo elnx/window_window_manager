@@ -20,10 +20,22 @@ ws_unittest_common = "../:ws_unittest_common"
 ohos_unittest("ws_window_recover_session_test") {
   module_out_path = module_out_path
   sources = [ "window_recover_session_test.cpp" ]
+  cflags_cc = [ "-Wno-thread-safety" ]
   include_dirs = [ "${window_base_path}/window_scene/session/host/include" ]
-  deps = [ ws_unittest_common ]
+  deps = [
+    ws_unittest_common,
+    "${window_base_path}/test/common/utils:libtestutil",
+  ]
   external_deps = [
+    "ability_base:configuration",
+    "ability_base:session_info",
+    "ability_runtime:ability_context_native",
+    "ability_runtime:mission_info",
+    "bundle_framework:appexecfwk_base",
+    "bundle_framework:appexecfwk_core",
     "c_utils:utils",
+    "eventhandler:libeventhandler",
     "hilog:libhilog",
+    "relational_store:native_rdb",
   ]
 }

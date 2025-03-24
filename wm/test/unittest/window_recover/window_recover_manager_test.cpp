@@ -105,7 +105,7 @@ HWTEST_F(WindowRecoverManagerTest, RegisterSessionRecoverListener, Function | Sm
  * @tc.desc: WindowAdapter/RecoverAndReconnectSceneSession
  * @tc.type: FUNC
  */
-HWTEST_F(WindowRecoverManagerTest, RecoverAndReconnectSceneSession, Function | SmallTest | Level2)
+HWTEST_F(WindowRecoverManagerTest, RecoverAndReconnectSceneSession01, Function | SmallTest | Level2)
 {
     WindowAdapter windowAdapter;
     sptr<ISessionStage> iSessionStage;
@@ -133,7 +133,7 @@ HWTEST_F(WindowRecoverManagerTest, RecoverAndReconnectSceneSession, Function | S
  * @tc.desc: RecoverAndReconnectSceneSession
  * @tc.type: FUNC
  */
-HWTEST_F(WindowRecoverManagerTest, RecoverAndReconnectSceneSession, Function | SmallTest | Level2)
+HWTEST_F(WindowRecoverManagerTest, RecoverAndReconnectSceneSession02, Function | SmallTest | Level2)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("RecoverAndReconnectSceneSession");

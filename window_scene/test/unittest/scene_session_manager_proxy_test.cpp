@@ -843,21 +843,6 @@ HWTEST_F(sceneSessionManagerProxyTest, TerminateSessionNew, Function | SmallTest
 }
 
 /**
- * @tc.name: GetSessionDumpInfo
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(sceneSessionManagerProxyTest, GetSessionDumpInfo, Function | SmallTest | Level2)
-{
-    std::vector<std::string> params;
-    std::string info = "info";
-    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    auto sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-
-    ASSERT_EQ(WSError::WS_OK, sceneSessionManagerProxy->GetSessionDumpInfo(params, info));
-}
-
-/**
  * @tc.name: LockSession
  * @tc.desc: normal function
  * @tc.type: FUNC

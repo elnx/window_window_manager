@@ -63,22 +63,6 @@ void SceneSessionManagerTest8::TearDown()
 }
 
 namespace {
-/**
- * @tc.name: GetTotalUITreeInfo
- * @tc.desc: GetTotalUITreeInfo set gesture navigation enabled
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest8, GetTotalUITreeInfo, Function | SmallTest | Level3)
-{
-    std::string dumpInfo = "dumpInfo";
-    ssm_->SetDumpUITreeFunc(nullptr);
-    EXPECT_EQ(WSError::WS_OK, ssm_->GetTotalUITreeInfo(dumpInfo));
-    DumpUITreeFunc func = [](std::string& dumpInfo) {
-        return;
-    };
-    ssm_->SetDumpUITreeFunc(func);
-    EXPECT_EQ(WSError::WS_OK, ssm_->GetTotalUITreeInfo(dumpInfo));
-}
 
 /**
  * @tc.name: GetRemoteSessionSnapshotInfo

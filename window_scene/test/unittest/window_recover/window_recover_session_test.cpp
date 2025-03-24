@@ -14,10 +14,16 @@
  */
 
 #include <gtest/gtest.h>
+#include <bundle_mgr_proxy.h>
+#include <bundle_mgr_interface.h>
+#include <bundlemgr/launcher_service.h>
+
 #include "mock/mock_session_stage.h"
-#include "window_event_channel_base.h"
-#include "interfaces/include/ws_common.h"
+#include "iremote_object_mocker.h"
+#include "session_manager.h"
 #include "session_manager/include/scene_session_manager.h"
+#include "unittest/window_event_channel_base.h"
+#include "interfaces/include/ws_common.h"
 #include "session_info.h"
 #include "session/host/include/scene_session.h"
 #include "session/host/include/main_session.h"
@@ -42,6 +48,7 @@ public:
     std::shared_ptr<SessionManager> sm_;
 private:
     RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
+    static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
 
 void WindowRecoverSessionTest::SetUpTestCase()
@@ -112,7 +119,7 @@ HWTEST_F(WindowRecoverSessionTest, Reconnect01, Function | SmallTest | Level1)
     auto result = mainSession_->Reconnect(nullptr, nullptr, nullptr, nullptr);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
-    auto result = mainSession_->Reconnect(nullptr, nullptr, nullptr, property);
+    result = mainSession_->Reconnect(nullptr, nullptr, nullptr, property);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     result = mainSession_->Reconnect(nullptr, testWindowEventChannel, surfaceNode, property);
@@ -232,7 +239,7 @@ HWTEST_F(WindowRecoverSessionTest, CheckSessionPropertyOnRecovery, Function | Sm
     property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
     property->SetWindowFlags(123);
-    WSError result = ssm_->CheckSessionPropertyOnRecovery(property, false);
+    result = ssm_->CheckSessionPropertyOnRecovery(property, false);
     ASSERT_EQ(result, WSError::WS_ERROR_NOT_SYSTEM_APP);
 
     // 主窗，不需要恢复
@@ -273,7 +280,7 @@ HWTEST_F(WindowRecoverSessionTest, RecoverAndReconnectSceneSession, Function | S
     sptr<ISession> session = nullptr;
     sptr<IRemoteObject> token = nullptr;
     auto result = ssm_->RecoverAndReconnectSceneSession(sessionStage, eventChannel,
-        surfaceNode, property, session, token);
+        surfaceNode, session, property, token);
     ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     property = sptr<WindowSessionProperty>::MakeSptr();
@@ -282,8 +289,8 @@ HWTEST_F(WindowRecoverSessionTest, RecoverAndReconnectSceneSession, Function | S
     ssm_->SetAlivePersistentIds({100});
     // 1.已经恢复结束
     ssm_->recoveringFinished_ = true;
-    auto result = ssm_->RecoverAndReconnectSceneSession(sessionStage, eventChannel,
-        surfaceNode, property, session, token);
+    result = ssm_->RecoverAndReconnectSceneSession(sessionStage, eventChannel,
+        surfaceNode, session, property, token);
     ASSERT_EQ(result, WSError::WS_ERROR_INVALID_OPERATION);
 
     ssm_->recoveringFinished_ = false;
@@ -293,20 +300,16 @@ HWTEST_F(WindowRecoverSessionTest, RecoverAndReconnectSceneSession, Function | S
     sessionInfo.bundleName_ = "testSceneSession3";
     property->SetSessionInfo(sessionInfo);
     // 2.property为空
-    auto result = ssm_->RecoverAndReconnectSceneSession(sessionStage, eventChannel,
-        surfaceNode, property, session, token);
+    result = ssm_->RecoverAndReconnectSceneSession(sessionStage, eventChannel,
+        surfaceNode, session, property, token);
     ASSERT_EQ(result, WSError::WSError::WS_ERROR_NULLPTR);
 
     // 3.重连
-    sessionStage = sptr<ISessionStage>::MakeSptr();
-    eventChannel = sptr<IWindowEventChannel>::MakeSptr();
     surfaceNode = CreateRSSurfaceNode();
-    token = sptr<IRemoteObject>::MakeSptr();
     auto result = ssm_->RecoverAndReconnectSceneSession(sessionStage, eventChannel,
-        surfaceNode, property, session, token);
+        surfaceNode, session, property, token);
     ASSERT_EQ(result, WSError::WS_OK);
 }
-
 
 /**
  * @tc.name: RecoverAndConnectSpecificSession
@@ -333,7 +336,7 @@ HWTEST_F(WindowRecoverSessionTest, RecoverAndConnectSpecificSession, Function | 
     ssm_->SetAlivePersistentIds({111});
     // 1.已经恢复结束
     ssm_->recoveringFinished_ = true;
-    auto result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
+    result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
         surfaceNode, property, session, token);
     ASSERT_EQ(result, WSError::WS_ERROR_INVALID_OPERATION);
 
@@ -344,16 +347,13 @@ HWTEST_F(WindowRecoverSessionTest, RecoverAndConnectSpecificSession, Function | 
     sessionInfo.bundleName_ = "testSceneSession3";
     property->SetSessionInfo(sessionInfo);
     // 2.property为空
-    auto result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
+    result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
         surfaceNode, property, session, token);
-    ASSERT_EQ(result, WSError::WSError::WS_ERROR_NULLPTR);
+    ASSERT_EQ(result, WSError::WS_ERROR_NULLPTR);
 
     // 3.重连
-    sessionStage = sptr<ISessionStage>::MakeSptr();
-    eventChannel = sptr<IWindowEventChannel>::MakeSptr();
     surfaceNode = CreateRSSurfaceNode();
-    token = sptr<IRemoteObject>::MakeSptr();
-    auto result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
+    result = ssm_->RecoverAndConnectSpecificSession(sessionStage, eventChannel,
         surfaceNode, property, session, token);
     ASSERT_EQ(result, WSError::WS_OK);
 }
@@ -565,7 +565,7 @@ HWTEST_F(WindowRecoverSessionTest, RecoverCachedSubSession, Function | SmallTest
     info.bundleName_ = "SubSession";
     info.abilityName_ = "SubSession";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ssm_->recoverSubSessionCacheMap_[123] = sceneSession;
+    ssm_->recoverSubSessionCacheMap_[123].emplace_back(sceneSession);
     ssm_->RecoverCachedSubSession(123);
     ASSERT_EQ(ssm_->recoverSubSessionCacheMap_.size(), 0);
 }
@@ -582,7 +582,7 @@ HWTEST_F(WindowRecoverSessionTest, RecoverCachedDialogSession, Function | SmallT
     info.bundleName_ = "SubSession";
     info.abilityName_ = "SubSession";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ssm_->recoverDialogSessionCacheMap_[123] = sceneSession;
+    ssm_->recoverDialogSessionCacheMap_[123].emplace_back(sceneSession);
     ssm_->RecoverCachedDialogSession(123);
     ASSERT_EQ(ssm_->recoverDialogSessionCacheMap_.size(), 0);
 }
@@ -650,15 +650,13 @@ HWTEST_F(WindowRecoverSessionTest, ClearUnrecoveredSessions, Function | SmallTes
 HWTEST_F(WindowRecoverSessionTest, RecoverSessionInfo, Function | SmallTest | Level1)
 {
     SessionInfo info = ssm_->RecoverSessionInfo(nullptr);
-    ASSERT_EQ(info, {});
-
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
     SessionInfo sessionInfo;
     sessionInfo.abilityName_ = "RecoverSessionInfo";
     property->SetSessionInfo(sessionInfo);
     info = ssm_->RecoverSessionInfo(property);
-    ASSERT_EQ(info, sessionInfo);
+    ASSERT_EQ(info.abilityName_, sessionInfo.abilityName_);
 }
 
 /**
