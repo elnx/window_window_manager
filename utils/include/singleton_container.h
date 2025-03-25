@@ -21,6 +21,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <mutex>
 
 #include "wm_single_instance.h"
 namespace OHOS {
@@ -68,6 +69,8 @@ private:
 
     virtual ~SingletonContainer();
 
+    void AddSingletonImpl(const std::string& name, void* instance);
+
     struct Singleton {
         void* value;
         int32_t refCount;
@@ -76,6 +79,7 @@ private:
     std::map<int32_t, SingletonContainer::Singleton> singletonMap;
     std::map<int32_t, std::set<int32_t>> dependencySetMap;
     bool destroyed_ { false };
+    std::mutex containerOperateMutex_;
 };
 } // namespace Rosen
 } // namespace OHOS
