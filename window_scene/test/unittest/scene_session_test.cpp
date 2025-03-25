@@ -65,7 +65,7 @@ namespace {
  * @tc.desc: SetGlobalMaximizeMode
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetGlobalMaximizeMode01";
@@ -82,7 +82,7 @@ HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level
  * @tc.desc: GetGlobalMaximizeMode
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GetGlobalMaximizeMode01";
@@ -100,7 +100,7 @@ HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level
  * @tc.desc: GlobalMaximizeMode MODE_AVOID_SYSTEM_BAR
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GlobalMaximizeMode01";
@@ -122,7 +122,7 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
  * @tc.desc: GlobalMaximizeMode MODE_FULL_FILL
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GlobalMaximizeMode02";
@@ -143,7 +143,7 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
  * @tc.desc: SetAndGetPipTemplateInfo Test
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -187,7 +187,7 @@ HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, Function | S
  * @tc.desc: SetZOrder
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetZOrder01";
@@ -240,7 +240,7 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
  * @tc.desc: SetTurnScreenOn
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn01";
@@ -256,7 +256,7 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
  * @tc.desc: SetTurnScreenOn
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn02";
@@ -272,7 +272,7 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
  * @tc.desc: UpdateWindowAnimationFlag true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateWindowAnimationFlag01";
@@ -428,7 +428,7 @@ HWTEST_F(SceneSessionTest, SetDefaultRequestedOrientation, Function | SmallTest 
  * @tc.desc: IsKeepScreenOn true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "IsKeepScreenOn01";
@@ -460,7 +460,7 @@ HWTEST_F(SceneSessionTest, IsKeepScreenOn02, Function | SmallTest | Level2)
  * @tc.desc: IsAppSession true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppSession01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsAppSession01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "IsAppSession01";
@@ -511,7 +511,7 @@ HWTEST_F(SceneSessionTest, IsAppSession02, Function | SmallTest | Level2)
  * @tc.desc: IsAppOrLowerSystemSession true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -612,7 +612,7 @@ HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp01, Function | SmallTest | Lev
  * @tc.desc: IsSystemSessionAboveApp false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "HighZOrder05";

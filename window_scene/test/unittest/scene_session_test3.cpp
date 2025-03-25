@@ -147,7 +147,7 @@ HWTEST_F(SceneSessionTest3, BindDialogSessionTarget1, Function | SmallTest | Lev
  * @tc.desc: test RegisterBindDialogSessionCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, RegisterBindDialogSessionCallback1, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, RegisterBindDialogSessionCallback1, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "RegisterBindDialogSessionCallback1";
@@ -182,7 +182,7 @@ HWTEST_F(SceneSessionTest3, ClearSpecificSessionCbMap1, Function | SmallTest | L
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, IsMovableWindowType, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, IsMovableWindowType, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "IsMovableWindowType";
@@ -199,7 +199,7 @@ HWTEST_F(SceneSessionTest3, IsMovableWindowType, Function | SmallTest | Level2)
  * @tc.desc: check func SetBlank
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, SetBlank, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, SetBlank, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetBlank";
@@ -217,7 +217,7 @@ HWTEST_F(SceneSessionTest3, SetBlank, Function | SmallTest | Level2)
  * @tc.desc: check func GetBlank
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, GetBlank, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, GetBlank, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GetBlank";
@@ -235,7 +235,7 @@ HWTEST_F(SceneSessionTest3, GetBlank, Function | SmallTest | Level2)
  * @tc.desc: check func SetBufferAvailableCallbackEnable
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, SetBufferAvailableCallbackEnable, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, SetBufferAvailableCallbackEnable, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetBufferAvailableCallbackEnable";
@@ -348,7 +348,7 @@ HWTEST_F(SceneSessionTest3, UpdateScaleInner, Function | SmallTest | Level2)
  * @tc.desc: check func UpdateZOrderInner
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, UpdateZOrderInner, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, UpdateZOrderInner, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateZOrderInner";
@@ -368,7 +368,7 @@ HWTEST_F(SceneSessionTest3, UpdateZOrderInner, Function | SmallTest | Level2)
  * @tc.desc: GetSubWindowModalType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, GetSubWindowModalType02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, GetSubWindowModalType02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "ModalType2";
@@ -387,7 +387,7 @@ HWTEST_F(SceneSessionTest3, GetSubWindowModalType02, Function | SmallTest | Leve
  * @tc.desc: GetSubWindowModalType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, GetSubWindowModalType03, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, GetSubWindowModalType03, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "ModalType3";
@@ -406,7 +406,7 @@ HWTEST_F(SceneSessionTest3, GetSubWindowModalType03, Function | SmallTest | Leve
  * @tc.desc: GetSubWindowModalType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, GetSubWindowModalType04, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, GetSubWindowModalType04, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "ModalType4";
@@ -447,7 +447,7 @@ HWTEST_F(SceneSessionTest3, RegisterDefaultAnimationFlagChangeCallback, Function
  * @tc.desc: SetMainWindowTopmostChangeCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, SetMainWindowTopmostChangeCallback, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, SetMainWindowTopmostChangeCallback, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetMainWindowTopmostChangeCallback";
@@ -511,7 +511,7 @@ HWTEST_F(SceneSessionTest3, SetAdjustKeyboardLayoutCallback, Function | SmallTes
  * @tc.desc: get main window move flag, test IsStartMoving
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, IsStartMoving, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, IsStartMoving, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "IsStartMoving";
@@ -553,7 +553,7 @@ HWTEST_F(SceneSessionTest3, SetCompatibleWindowSizeInPc, Function | SmallTest | 
  * @tc.desc: SetAppSupportPhoneInPc
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, SetAppSupportPhoneInPc, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, SetAppSupportPhoneInPc, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetAppSupportPhoneInPc";
@@ -593,7 +593,7 @@ HWTEST_F(SceneSessionTest3, CompatibleFullScreenRecover, Function | SmallTest | 
  * @tc.desc: SetIsMidScene
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, SetIsMidScene, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, SetIsMidScene, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetIsMidScene";
@@ -1209,7 +1209,7 @@ HWTEST_F(SceneSessionTest3, SetIsStatusBarVisible, Function | SmallTest | Level2
  * @tc.desc: GetAllAvoidAreas
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest3, GetAllAvoidAreas, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest3, GetAllAvoidAreas, Function | SmallTest | Level0)
 {
     std::map<AvoidAreaType, AvoidArea> avoidAreas;
     SessionInfo info;

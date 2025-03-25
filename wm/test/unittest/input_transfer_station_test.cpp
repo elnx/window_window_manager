@@ -103,7 +103,7 @@ HWTEST_F(InputTransferStationTest, RemoveInputWindow, Function | SmallTest | Lev
  * @tc.desc: OnInputEvent keyEvent
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, OnInputEvent1, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, OnInputEvent1, Function | SmallTest | Level0)
 {
     auto keyEvent = MMI::KeyEvent::Create();
     if (!keyEvent || !listener) {
@@ -144,7 +144,7 @@ HWTEST_F(InputTransferStationTest, OnInputEvent2, Function | SmallTest | Level2)
  * @tc.desc: OnInputEvent pointerEvent
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, OnInputEvent3, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, OnInputEvent3, Function | SmallTest | Level0)
 {
     auto pointerEvent = MMI::PointerEvent::Create();
     if (!pointerEvent || !listener) {
@@ -172,7 +172,7 @@ HWTEST_F(InputTransferStationTest, OnInputEvent3, Function | SmallTest | Level2)
  * @tc.desc: GetInputChannel
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, GetInputChannel, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, GetInputChannel, Function | SmallTest | Level0)
 {
     InputTransferStation::GetInstance().destroyed_ = true;
     auto channel = InputTransferStation::GetInstance().GetInputChannel(0);

@@ -69,7 +69,7 @@ namespace {
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Foreground01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Foreground01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Foreground01";
@@ -110,7 +110,7 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground01, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Foreground02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Foreground02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Foreground02";
@@ -134,7 +134,7 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground02, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Foreground03, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Foreground03, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Foreground03";
@@ -159,7 +159,7 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground03, Function | SmallTest | Level2)
  * @tc.desc: Foreground04 function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Foreground04, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Foreground04, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Foreground04";
@@ -181,7 +181,7 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground04, Function | SmallTest | Level2)
  * @tc.desc: Foreground05 function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Foreground05, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Foreground05, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Foreground05";
@@ -213,7 +213,7 @@ HWTEST_F(SceneSessionLifecycleTest, Foreground05, Function | SmallTest | Level2)
  * @tc.desc: Foreground06 function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Foreground06, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Foreground06, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Foreground06";
@@ -288,7 +288,7 @@ HWTEST_F(SceneSessionLifecycleTest, Background01, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, Background02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, Background02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Background02";
@@ -384,7 +384,7 @@ HWTEST_F(SceneSessionLifecycleTest, BackgroundTask01, Function | SmallTest | Lev
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionLifecycleTest, BackgroundTask02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionLifecycleTest, BackgroundTask02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "BackgroundTask02";
