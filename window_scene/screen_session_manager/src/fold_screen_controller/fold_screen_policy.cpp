@@ -63,6 +63,21 @@ void FoldScreenPolicy::SetFoldStatus(FoldStatus foldStatus)
     lastFoldStatus_ = foldStatus;
 }
 
+std::chrono::steady_clock::time_point FoldScreenPolicy::GetStartTimePoint()
+{
+    return startTimePoint_;
+}
+
+bool FoldScreenPolicy::GetIsRSReportCallback()
+{
+    return isRSReportCallback_;
+}
+
+void FoldScreenPolicy::SetIsRSReportCallback(bool isRSReportCallback)
+{
+    isRSReportCallback_ = isRSReportCallback;
+}
+
 void FoldScreenPolicy::ClearState()
 {
     currentDisplayMode_ = FoldDisplayMode::UNKNOWN;

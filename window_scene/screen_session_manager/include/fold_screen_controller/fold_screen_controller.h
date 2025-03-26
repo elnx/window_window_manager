@@ -58,6 +58,9 @@ public:
     Drawing::Rect GetScreenSnapshotRect();
     void SetMainScreenRegion(DMRect& mainScreenRegion);
     bool GetCameraMode();
+    std::chrono::steady_clock::time_point GetStartTimePoint();
+    bool GetIsRSReportCallback();
+    void SetIsRSReportCallback(bool isRSReportCallback);
     /*
      *    Avoid fold to expand process queues public interface
      */

@@ -313,4 +313,19 @@ void FoldScreenController::SetMainScreenRegion(DMRect& mainScreenRegion)
     }
     foldScreenPolicy_->SetMainScreenRegion(mainScreenRegion);
 }
+
+std::chrono::steady_clock::time_point FoldScreenController::GetStartTimePoint()
+{
+    return foldScreenPolicy_->GetStartTimePoint();
+}
+
+bool FoldScreenController::GetIsRSReportCallback()
+{
+    return foldScreenPolicy_->GetIsRSReportCallback();
+}
+
+void FoldScreenController::SetIsRSReportCallback(bool isRSReportCallback)
+{
+    foldScreenPolicy_->SetIsRSReportCallback(isRSReportCallback);
+}
 } // namespace OHOS::Rosen
