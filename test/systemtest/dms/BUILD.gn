@@ -29,8 +29,6 @@ group("systemtest") {
     ":dms_screen_manager_test",
     ":dms_screenshot_test",
   ]
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 }
 
 ohos_systemtest("dms_private_window_test") {

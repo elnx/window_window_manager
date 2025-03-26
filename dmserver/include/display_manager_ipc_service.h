@@ -30,6 +30,21 @@ public:
     void OnStart() override;
     void OnStop() override;
 
+    ErrCode GetDefaultDisplayInfo(
+        sptr<DisplayInfo>& displayInfo) override;
+
+    ErrCode GetDisplayInfoById(
+        uint64_t displayId,
+        sptr<DisplayInfo>& displayInfo) override;
+
+    ErrCode GetVisibleAreaDisplayInfoById(
+        uint64_t displayId,
+        sptr<DisplayInfo>& displayInfo) override;
+
+    ErrCode GetDisplayInfoByScreen(
+        uint64_t screenId,
+        sptr<DisplayInfo>& displayInfo) override;
+
     ErrCode CreateVirtualScreen(
         const VirtualScreenOption& virtualOption,
         const sptr<IRemoteObject>& displayManagerAgent,
@@ -54,6 +69,12 @@ public:
         uint64_t screenId,
         uint32_t orientation,
         int32_t& dmError) override;
+
+    ErrCode GetDisplaySnapshot(
+        uint64_t displayId,
+        int32_t& errorCode,
+        bool isUseDma,
+        std::shared_ptr<PixelMap>& pixelMap) override;
 
     ErrCode GetScreenSupportedColorGamuts(
         uint64_t screenId,
@@ -134,7 +155,11 @@ public:
         bool& isSucc) override;
 
     ErrCode GetAllDisplayIds(
-        std::vector<uint64_t>& displayIds) override;
+    std::vector<uint64_t>& displayIds) override;
+
+    ErrCode GetCutoutInfo(
+        uint64_t displayId,
+        sptr<CutoutInfo>& cutoutInfo) override;
 
     ErrCode HasPrivateWindow(
         uint64_t displayId,
@@ -157,6 +182,18 @@ public:
 
     ErrCode StopMirror(
         const std::vector<uint64_t>& mirrorScreenIds,
+        int32_t& dmError) override;
+
+    ErrCode GetScreenInfoById(
+        uint64_t screenId,
+        sptr<ScreenInfo>& screenInfo) override;
+
+    ErrCode GetScreenGroupInfoById(
+        uint64_t screenId,
+        sptr<ScreenGroupInfo>& screenGroupInfo) override;
+
+    ErrCode GetAllScreenInfos(
+        std::vector<sptr<ScreenInfo>>& screenInfos,
         int32_t& dmError) override;
 
     ErrCode StopExpand(

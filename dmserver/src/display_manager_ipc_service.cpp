@@ -26,6 +26,42 @@ void DisplayManagerIpcService::OnStop()
     displayManagerService_->OnStop();
 }
 
+ErrCode DisplayManagerIpcService::GetDefaultDisplayInfo(sptr<DisplayInfo>& displayInfo)
+{
+    displayInfo = displayManagerService_->GetDefaultDisplayInfo();
+    if (displayInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::GetDisplayInfoById(uint64_t displayId, sptr<DisplayInfo>& displayInfo)
+{
+    displayInfo = displayManagerService_->GetDisplayInfoById(displayId);
+    if (displayInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::GetVisibleAreaDisplayInfoById(uint64_t displayId, sptr<DisplayInfo>& displayInfo)
+{
+    displayInfo = displayManagerService_->GetVisibleAreaDisplayInfoById(displayId);
+    if (displayInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::GetDisplayInfoByScreen(uint64_t screenId, sptr<DisplayInfo>& displayInfo)
+{
+    displayInfo = displayManagerService_->GetDisplayInfoByScreen(screenId);
+    if (displayInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
 ErrCode DisplayManagerIpcService::CreateVirtualScreen(const VirtualScreenOption& virtualOption,
     const sptr<IRemoteObject>& displayManagerAgent, uint64_t& screenId)
 {
@@ -64,8 +100,20 @@ ErrCode DisplayManagerIpcService::SetOrientation(uint64_t screenId, uint32_t ori
     return ERR_OK;
 }
 
+ErrCode DisplayManagerIpcService::GetDisplaySnapshot(uint64_t displayId, int32_t& errorCode, bool isUseDma,
+    std::shared_ptr<PixelMap>& pixelMap)
+{
+    DmErrorCode errorCodeOut = DmErrorCode::DM_OK;
+    pixelMap = displayManagerService_->GetDisplaySnapshot(displayId, &errorCodeOut, isUseDma);
+    errorCode = static_cast<int32_t>(errorCodeOut);
+    if (pixelMap == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
 ErrCode DisplayManagerIpcService::GetScreenSupportedColorGamuts(uint64_t screenId, std::vector<uint32_t>& colorGamuts,
-    int32_t& dmError)
+                                                                int32_t& dmError)
 {
     std::vector<ScreenColorGamut> colorGamutsOut;
     dmError = static_cast<int32_t>(displayManagerService_->GetScreenSupportedColorGamuts(screenId, colorGamutsOut));
@@ -195,6 +243,15 @@ ErrCode DisplayManagerIpcService::GetAllDisplayIds(std::vector<uint64_t>& displa
     return ERR_OK;
 }
 
+ErrCode DisplayManagerIpcService::GetCutoutInfo(uint64_t displayId, sptr<CutoutInfo>& cutoutInfo)
+{
+    cutoutInfo = displayManagerService_->GetCutoutInfo(displayId);
+    if (cutoutInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
 ErrCode DisplayManagerIpcService::HasPrivateWindow(uint64_t displayId, bool& hasPrivateWindow, int32_t& dmError)
 {
     dmError = static_cast<int32_t>(displayManagerService_->HasPrivateWindow(displayId, hasPrivateWindow));
@@ -223,6 +280,30 @@ ErrCode DisplayManagerIpcService::MakeMirror(uint64_t mainScreenId, const std::v
 ErrCode DisplayManagerIpcService::StopMirror(const std::vector<uint64_t>& mirrorScreenIds, int32_t& dmError)
 {
     dmError = static_cast<int32_t>(displayManagerService_->StopMirror(mirrorScreenIds));
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::GetScreenInfoById(uint64_t screenId, sptr<ScreenInfo>& screenInfo)
+{
+    screenInfo = displayManagerService_->GetScreenInfoById(screenId);
+    if (screenInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::GetScreenGroupInfoById(uint64_t screenId, sptr<ScreenGroupInfo>& screenGroupInfo)
+{
+    screenGroupInfo = displayManagerService_->GetScreenGroupInfoById(screenId);
+    if (screenGroupInfo == nullptr) {
+        return ERR_INVALID_DATA;
+    }
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos, int32_t& dmError)
+{
+    dmError = static_cast<int32_t>(displayManagerService_->GetAllScreenInfos(screenInfos));
     return ERR_OK;
 }
 
