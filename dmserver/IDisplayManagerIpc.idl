@@ -15,16 +15,19 @@
 
 sequenceable OHOS.IRemoteObject;
 sequenceable OHOS.Media.PixelMap;
-sequenceable OHOS.Rosen.CutoutInfo;
+sequenceable OHOS.Rosen.DisplayInfo;
 sequenceable OHOS.Rosen.VirtualScreenOption;
+sequenceable OHOS.Rosen.CutoutInfo;
+sequenceable OHOS.Rosen.ScreenInfo;
+sequenceable OHOS.Rosen.ScreenGroupInfo;
 interface OHOS.IBufferProducer;
 interface zidl..OHOS.Rosen.IDisplayManagerAgent;
 
 interface OHOS.Rosen.IDisplayManagerIpc {
-    // sptr<DisplayInfo> GetDefaultDisplayInfo();
-    // sptr<DisplayInfo> GetDisplayInfoById([in] unsigned long displayId);
-    // sptr<DisplayInfo> GetVisibleAreaDisplayInfoById([in] unsigned long displayId);
-    // sptr<DisplayInfo> GetDisplayInfoByScreen([in] unsigned long screenId);
+    void GetDefaultDisplayInfo([out] sptr<DisplayInfo> displayInfo);
+    void GetDisplayInfoById([in] unsigned long displayId, [out] sptr<DisplayInfo> displayInfo);
+    void GetVisibleAreaDisplayInfoById([in] unsigned long displayId, [out] sptr<DisplayInfo> displayInfo);
+    void GetDisplayInfoByScreen([in] unsigned long screenId, [out] sptr<DisplayInfo> displayInfo);
     void CreateVirtualScreen([in] VirtualScreenOption virtualOption, [in] IRemoteObject displayManagerAgent,
         [out] unsigned long screenId);
     void CreateVirtualScreen([in] VirtualScreenOption virtualOption, [in] IRemoteObject displayManagerAgent,
@@ -32,7 +35,8 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void DestroyVirtualScreen([in] unsigned long screenId, [out] int dmError);
     void SetVirtualScreenSurface([in] unsigned long screenId, [in] IBufferProducer surface, [out] int dmError);
     void SetOrientation([in] unsigned long screenId, [in] unsigned int orientation, [out] int dmError);
-    // std::shared_ptr<Media::PixelMap> GetDisplaySnapshot([in] unsigned long displayId, DmErrorCode* errorCode, boolean isUseDma);
+    void GetDisplaySnapshot([in] unsigned long displayId, [out] int errorCode, [in] boolean isUseDma,
+        [out] sharedptr<PixelMap> pixelMap);
     void GetScreenSupportedColorGamuts([in] unsigned long screenId, [out] unsigned int[] colorGamuts,
         [out] int dmError);
     void GetScreenColorGamut([in] unsigned long screenId, [out] unsigned int colorGamut, [out] int dmError);
@@ -64,7 +68,7 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void GetDisplayState([in] unsigned long displayId, [out] unsigned int displayState);
     void TryToCancelScreenOff([out] boolean isSucc);
     void GetAllDisplayIds([out] unsigned long[] displayIds);
-    // sptr<CutoutInfo> GetCutoutInfo([in] unsigned long displayId);
+    void GetCutoutInfo([in] unsigned long displayId, [out] sptr<CutoutInfo> cutoutInfo);
     // void AddSurfaceNodeToDisplay([in] unsigned long displayId, std::shared_ptr<class RSSurfaceNode>& surfaceNode, boolean onTop, [out] int dmError);
     // void RemoveSurfaceNodeFromDisplay([in] unsigned long displayId, std::shared_ptr<class RSSurfaceNode>& surfaceNode, [out] int dmError);
     void HasPrivateWindow([in] unsigned long displayId, [out] boolean hasPrivateWindow, [out] int dmError);
@@ -73,9 +77,9 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void MakeMirror([in] unsigned long mainScreenId, [in] unsigned long[] mirrorScreenId,
         [out] unsigned long screenGroupId, [out] int dmError);
     void StopMirror([in] unsigned long[] mirrorScreenIds, [out] int dmError);
-    // sptr<ScreenInfo> GetScreenInfoById([in] unsigned long screenId);
-    // sptr<ScreenGroupInfo> GetScreenGroupInfoById([in] unsigned long screenId);
-    // void GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos, [out] int dmError);
+    void GetScreenInfoById([in] unsigned long screenId, [out] sptr<ScreenInfo> screenInfo);
+    void GetScreenGroupInfoById([in] unsigned long screenId, [out] sptr<ScreenGroupInfo> screenGroupInfo);
+    void GetAllScreenInfos([out] sptr<ScreenInfo>[] screenInfos, [out] int dmError);
     // void MakeExpand([in] unsigned long[] screenId, [in] Point[] startPoint, [out] unsigned long screenGroupId, [out] int dmError);
     void StopExpand([in] unsigned long[] expandScreenIds, [out] int dmError);
     void RemoveVirtualScreenFromGroup([in] unsigned long[] screens);

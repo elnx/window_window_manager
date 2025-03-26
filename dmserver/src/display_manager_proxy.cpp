@@ -36,128 +36,42 @@ constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "Displa
 
 sptr<DisplayInfo> DisplayManagerProxy::GetDefaultDisplayInfo()
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetDefaultDisplayInfo: remote is nullptr");
+    sptr<DisplayInfo> displayInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetDefaultDisplayInfo(displayInfo);
+    if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetDefaultDisplayInfo: WriteInterfaceToken failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DEFAULT_DISPLAY_INFO),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetDefaultDisplayInfo: SendRequest failed");
-        return nullptr;
-    }
-    sptr<DisplayInfo> info = reply.ReadParcelable<DisplayInfo>();
-    if (info == nullptr) {
-        WLOGFW("DisplayManagerProxy::GetDefaultDisplayInfo SendRequest nullptr.");
-    }
-    return info;
+    return displayInfo;
 }
 
 sptr<DisplayInfo> DisplayManagerProxy::GetDisplayInfoById(DisplayId displayId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetDisplayInfoById: remote is nullptr");
+    sptr<DisplayInfo> displayInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetDisplayInfoById(displayId, displayInfo);
+    if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetDisplayInfoById: WriteInterfaceToken failed");
-        return nullptr;
-    }
-    if (!data.WriteUint64(displayId)) {
-        WLOGFW("GetDisplayInfoById: WriteUint64 displayId failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_BY_ID),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetDisplayInfoById: SendRequest failed");
-        return nullptr;
-    }
-
-    sptr<DisplayInfo> info = reply.ReadParcelable<DisplayInfo>();
-    if (info == nullptr) {
-        WLOGFW("DisplayManagerProxy::GetDisplayInfoById SendRequest nullptr.");
-        return nullptr;
-    }
-    return info;
+    return displayInfo;
 }
 
 sptr<DisplayInfo> DisplayManagerProxy::GetVisibleAreaDisplayInfoById(DisplayId displayId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("remote is nullptr");
+    sptr<DisplayInfo> displayInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetVisibleAreaDisplayInfoById(displayId, displayInfo);
+    if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return nullptr;
-    }
-    if (!data.WriteUint64(displayId)) {
-        WLOGFW("WriteUint64 displayId failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_VISIBLE_AREA_DISPLAY_INFO_BY_ID),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("SendRequest failed");
-        return nullptr;
-    }
-
-    sptr<DisplayInfo> info = reply.ReadParcelable<DisplayInfo>();
-    if (info == nullptr) {
-        WLOGFW("SendRequest nullptr.");
-        return nullptr;
-    }
-    return info;
+    return displayInfo;
 }
 
 sptr<DisplayInfo> DisplayManagerProxy::GetDisplayInfoByScreen(ScreenId screenId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFE("fail to get displayInfo by screenId: remote is null");
+    sptr<DisplayInfo> displayInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetDisplayInfoByScreen(screenId, displayInfo);
+    if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("fail to get displayInfo by screenId: WriteInterfaceToken failed");
-        return nullptr;
-    }
-    if (!data.WriteUint64(screenId)) {
-        WLOGFW("fail to get displayInfo by screenId: WriteUint64 displayId failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_BY_SCREEN),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("fail to get displayInfo by screenId: SendRequest failed");
-        return nullptr;
-    }
-
-    sptr<DisplayInfo> info = reply.ReadParcelable<DisplayInfo>();
-    if (info == nullptr) {
-        WLOGFW("fail to get displayInfo by screenId: SendRequest null");
-        return nullptr;
-    }
-    return info;
+    return displayInfo;
 }
 
 ScreenId DisplayManagerProxy::CreateVirtualScreen(VirtualScreenOption virtualOption,
@@ -198,38 +112,13 @@ DMError DisplayManagerProxy::SetOrientation(ScreenId screenId, Orientation orien
 std::shared_ptr<Media::PixelMap> DisplayManagerProxy::GetDisplaySnapshot(DisplayId displayId,
     DmErrorCode* errorCode, bool isUseDma)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetDisplaySnapshot: remote is nullptr");
-        return nullptr;
+    int32_t errorCodeOut = 0;
+    std::shared_ptr<Media::PixelMap> pixelMap;
+    ErrCode errCode = displayManagerIpcProxy_->GetDisplaySnapshot(displayId, errorCodeOut, isUseDma, pixelMap);
+    if (errorCode != nullptr) {
+        *errorCode = static_cast<DmErrorCode>(errorCodeOut);
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetDisplaySnapshot: WriteInterfaceToken failed");
-        return nullptr;
-    }
-
-    if (!data.WriteUint64(displayId)) {
-        WLOGFE("Write displayId failed");
-        return nullptr;
-    }
-
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetDisplaySnapshot: SendRequest failed");
-        return nullptr;
-    }
-
-    std::shared_ptr<Media::PixelMap> pixelMap(reply.ReadParcelable<Media::PixelMap>());
-    DmErrorCode replyErrorCode = static_cast<DmErrorCode>(reply.ReadInt32());
-    if (errorCode) {
-        *errorCode = replyErrorCode;
-    }
-    if (pixelMap == nullptr) {
-        WLOGFW("DisplayManagerProxy::GetDisplaySnapshot SendRequest nullptr.");
+    if (FAILED(errCode) || pixelMap == nullptr) {
         return nullptr;
     }
     return pixelMap;
@@ -662,29 +551,12 @@ std::vector<DisplayId> DisplayManagerProxy::GetAllDisplayIds()
 
 sptr<CutoutInfo> DisplayManagerProxy::GetCutoutInfo(DisplayId displayId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetCutoutInfo: remote is null");
+    sptr<CutoutInfo> cutoutInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetCutoutInfo(displayId, cutoutInfo);
+    if (FAILED(errCode) || cutoutInfo == nullptr) {
         return nullptr;
     }
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetCutoutInfo: GetCutoutInfo failed");
-        return nullptr;
-    }
-    if (!data.WriteUint64(displayId)) {
-        WLOGFE("GetCutoutInfo: write displayId failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetCutoutInfo: GetCutoutInfo failed");
-        return nullptr;
-    }
-    sptr<CutoutInfo> info = reply.ReadParcelable<CutoutInfo>();
-    return info;
+    return cutoutInfo;
 }
 
 DMError DisplayManagerProxy::AddSurfaceNodeToDisplay(DisplayId displayId,
@@ -786,97 +658,28 @@ DMError DisplayManagerProxy::StopMirror(const std::vector<ScreenId>& mirrorScree
 
 sptr<ScreenInfo> DisplayManagerProxy::GetScreenInfoById(ScreenId screenId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetScreenInfoById: remote is nullptr");
+    sptr<ScreenInfo> screenInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetScreenInfoById(screenId, screenInfo);
+    if (FAILED(errCode) || screenInfo == nullptr) {
         return nullptr;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetScreenInfoById: WriteInterfaceToken failed");
-        return nullptr;
-    }
-    if (!data.WriteUint64(screenId)) {
-        WLOGFE("GetScreenInfoById: Write screenId failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_SCREEN_INFO_BY_ID),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetScreenInfoById: SendRequest failed");
-        return nullptr;
-    }
-
-    sptr<ScreenInfo> info = reply.ReadStrongParcelable<ScreenInfo>();
-    if (info == nullptr) {
-        WLOGFW("GetScreenInfoById SendRequest nullptr.");
-        return nullptr;
-    }
-    for (auto& mode : info->GetModes()) {
-        WLOGFI("info modes is id: %{public}u, width: %{public}u, height: %{public}u, refreshRate: %{public}u",
-            mode->id_, mode->width_, mode->height_, mode->refreshRate_);
-    }
-    return info;
+    return screenInfo;
 }
 
 sptr<ScreenGroupInfo> DisplayManagerProxy::GetScreenGroupInfoById(ScreenId screenId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetScreenGroupInfoById: remote is nullptr");
+    sptr<ScreenGroupInfo> screenGroupInfo;
+    ErrCode errCode = displayManagerIpcProxy_->GetScreenGroupInfoById(screenId, screenGroupInfo);
+    if (FAILED(errCode) || screenGroupInfo == nullptr) {
         return nullptr;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetScreenGroupInfoById: WriteInterfaceToken failed");
-        return nullptr;
-    }
-    if (!data.WriteUint64(screenId)) {
-        WLOGFE("GetScreenGroupInfoById: Write screenId failed");
-        return nullptr;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_SCREEN_GROUP_INFO_BY_ID),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetScreenGroupInfoById: SendRequest failed");
-        return nullptr;
-    }
-
-    sptr<ScreenGroupInfo> info = reply.ReadStrongParcelable<ScreenGroupInfo>();
-    if (info == nullptr) {
-        WLOGFW("GetScreenGroupInfoById SendRequest nullptr.");
-        return nullptr;
-    }
-    return info;
+    return screenGroupInfo;
 }
 
 DMError DisplayManagerProxy::GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("GetAllScreenInfos: remote is nullptr");
-        return DMError::DM_ERROR_NULLPTR;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("GetAllScreenInfos: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_ALL_SCREEN_INFOS),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("GetAllScreenInfos: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    static_cast<void>(MarshallingHelper::UnmarshallingVectorParcelableObj<ScreenInfo>(reply, screenInfos));
-    return ret;
+    ErrCode errCode = displayManagerIpcProxy_->GetAllScreenInfos(screenInfos, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoint,
