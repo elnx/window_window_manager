@@ -731,7 +731,7 @@ HWTEST_F(WindowLayoutTest, ResizeDataRoute, Function | MediumTest | Level3)
  * @tc.desc: test AdjustRectByAspectRatio
  * @tc.type: FUNC
  */
-HWTEST_F(WindowLayoutTest, AdjustRectByAspectRatio, Function | MediumTest | Level0)
+HWTEST_F(WindowLayoutTest, AdjustRectByAspectRatio, Function | MediumTest | Level1)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "### WindowLayoutTest::AdjustRectByAspectRatio begin ###");
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();

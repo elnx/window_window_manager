@@ -307,7 +307,7 @@ HWTEST_F(WindowExtensionSessionImplTest, MoveTo01, Function | SmallTest | Level3
  * @tc.desc: MoveTo
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, MoveTo02, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, MoveTo02, Function | SmallTest | Level0)
 {
     SessionInfo sessionInfo;
     window_->hostSession_ = new(std::nothrow) SessionMocker(sessionInfo);
@@ -497,7 +497,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyTransferComponentDataSync02, Func
  * @tc.desc: RegisterTransferComponentDataForResultListener Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, RegisterTransferComponentDataForResultListen01, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, RegisterTransferComponentDataForResultListen01, Function | SmallTest | Level0)
 {
     NotifyTransferComponentDataForResultFunc func;
     window_->RegisterTransferComponentDataForResultListener(func);
@@ -509,7 +509,7 @@ HWTEST_F(WindowExtensionSessionImplTest, RegisterTransferComponentDataForResultL
  * @tc.desc: RegisterTransferComponentDataForResultListener Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, RegisterTransferComponentDataForResultListen02, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, RegisterTransferComponentDataForResultListen02, Function | SmallTest | Level0)
 {
     SessionInfo sessionInfo;
     window_->hostSession_ = new(std::nothrow) SessionMocker(sessionInfo);
@@ -549,7 +549,7 @@ HWTEST_F(WindowExtensionSessionImplTest, TriggerBindModalUIExtension02, Function
  * @tc.desc: SetPrivacyMode Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, SetPrivacyMode01, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, SetPrivacyMode01, Function | SmallTest | Level0)
 {
     ASSERT_EQ(WMError::WM_OK, window_->SetPrivacyMode(false));
     ASSERT_FALSE(window_->extensionWindowFlags_.privacyModeFlag);
@@ -607,7 +607,7 @@ HWTEST_F(WindowExtensionSessionImplTest, SetPrivacyMod04, Function | SmallTest |
  * @tc.desc: SetPrivacyMod05
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, SetPrivacyMod05, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, SetPrivacyMod05, Function | SmallTest | Level0)
 {
     struct RSSurfaceNodeConfig config;
     window_->surfaceNode_ = RSSurfaceNode::Create(config);
@@ -618,7 +618,7 @@ HWTEST_F(WindowExtensionSessionImplTest, SetPrivacyMod05, Function | SmallTest |
     ASSERT_NE(WMError::WM_OK, window_->SetPrivacyMode(true));
 }
 
-HWTEST_F(WindowExtensionSessionImplTest, HidePrivacyContentForHost, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, HidePrivacyContentForHost, Function | SmallTest | Level0)
 {
     struct RSSurfaceNodeConfig config;
     window_->surfaceNode_ = RSSurfaceNode::Create(config);
@@ -1245,7 +1245,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyDisplayInfoChange2, Function | Sm
  * @tc.desc: NotifyAccessibilityChildTreeRegister Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityChildTreeRegister01, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityChildTreeRegister01, Function | SmallTest | Level0)
 {
     uint32_t windowId = 0;
     int32_t treeId = 0;
@@ -1270,7 +1270,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityChildTreeRegister01,
  * @tc.desc: NotifyAccessibilityChildTreeUnregister Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityChildTreeUnregister01, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityChildTreeUnregister01, Function | SmallTest | Level0)
 {
     window_->uiContent_ = nullptr;
     ASSERT_EQ(WSError::WS_OK, window_->NotifyAccessibilityChildTreeUnregister());
@@ -1289,7 +1289,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityChildTreeUnregister0
  * @tc.desc: NotifyAccessibilityDumpChildInfo Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityDumpChildInfo01, Function | SmallTest | Level3)
+HWTEST_F(WindowExtensionSessionImplTest, NotifyAccessibilityDumpChildInfo01, Function | SmallTest | Level0)
 {
     std::vector<std::string> params;
     std::vector<std::string> info;

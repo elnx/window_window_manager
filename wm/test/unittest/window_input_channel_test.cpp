@@ -168,7 +168,7 @@ HWTEST_F(WindowInputChannelTest, DispatchKeyEventCallback, Function | SmallTest 
  * @tc.desc: GetWindowRect
  * @tc.type: FUNC
  */
-HWTEST_F(WindowInputChannelTest, GetWindowRect, Function | SmallTest | Level2)
+HWTEST_F(WindowInputChannelTest, GetWindowRect, Function | SmallTest | Level0)
 {
     sptr<WindowInputChannel> inputChannel = new WindowInputChannel(window_);
     ASSERT_NE(inputChannel, nullptr);

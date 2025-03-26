@@ -101,7 +101,7 @@ HWTEST_F(KeyboardSessionTest, GetKeyboardGravity, Function | SmallTest | Level1)
  * @tc.desc: test function : Show
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, Show01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, Show01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Show01";
@@ -130,7 +130,7 @@ HWTEST_F(KeyboardSessionTest, Show01, Function | SmallTest | Level1)
  * @tc.desc: test function : Show
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, Show02, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, Show02, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Show02";
@@ -175,7 +175,7 @@ HWTEST_F(KeyboardSessionTest, Show03, Function | SmallTest | Level1)
  * @tc.desc: test function : Hide
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, Hide, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, Hide, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Hide";
@@ -197,7 +197,7 @@ HWTEST_F(KeyboardSessionTest, Hide, Function | SmallTest | Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, Disconnect, Function | SmallTest | Level2)
+HWTEST_F(KeyboardSessionTest, Disconnect, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Disconnect";
@@ -535,7 +535,7 @@ HWTEST_F(KeyboardSessionTest, UpdateCallingSessionIdAndPosition, Function | Smal
  * @tc.desc: GetFocusedSessionId
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, GetFocusedSessionId, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, GetFocusedSessionId, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GetFocusedSessionId";
@@ -691,7 +691,7 @@ HWTEST_F(KeyboardSessionTest, SetCallingSessionId02, Function | SmallTest | Leve
  * @tc.desc: GetCallingSessionId
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, GetCallingSessionId, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, GetCallingSessionId, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GetCallingSessionId";
@@ -707,7 +707,7 @@ HWTEST_F(KeyboardSessionTest, GetCallingSessionId, Function | SmallTest | Level1
  * @tc.desc: GetCallingSessionId01
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, GetCallingSessionId01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest, GetCallingSessionId01, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GetCallingSessionId";

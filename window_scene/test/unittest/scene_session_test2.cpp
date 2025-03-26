@@ -372,7 +372,7 @@ HWTEST_F(SceneSessionTest2, UpdateSizeChangeReason01, Function | SmallTest | Lev
  * @tc.desc: SetMinimizedFlagByUserSwitch/IsMinimizedByUserSwitch Test
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetMinimizedFlagByUserSwitch, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetMinimizedFlagByUserSwitch, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetMinimizedFlagByUserSwitch";
@@ -470,7 +470,7 @@ HWTEST_F(SceneSessionTest2, UpdatePiPControlStatus, Function | SmallTest | Level
  * @tc.desc: SetScale
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetScale, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetScale, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetScale";
@@ -491,7 +491,7 @@ HWTEST_F(SceneSessionTest2, SetScale, Function | SmallTest | Level2)
  * @tc.desc: SetIsDisplayStatusBarTemporarily
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetIsDisplayStatusBarTemporarily, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetIsDisplayStatusBarTemporarily, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetIsDisplayStatusBarTemporarily";
@@ -509,7 +509,7 @@ HWTEST_F(SceneSessionTest2, SetIsDisplayStatusBarTemporarily, Function | SmallTe
  * @tc.desc: UpdateAvoidArea
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, UpdateAvoidArea, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, UpdateAvoidArea, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateAvoidArea";
@@ -557,7 +557,7 @@ HWTEST_F(SceneSessionTest2, ChangeSessionVisibilityWithStatusBar, Function | Sma
  * @tc.desc: SetShouldHideNonSecureWindows
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetShouldHideNonSecureWindows, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetShouldHideNonSecureWindows, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetShouldHideNonSecureWindows";
@@ -747,7 +747,7 @@ HWTEST_F(SceneSessionTest2, NotifyTouchOutside, Function | SmallTest | Level2)
  * @tc.desc: CheckTouchOutsideCallbackRegistered
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, CheckTouchOutsideCallbackRegistered, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, CheckTouchOutsideCallbackRegistered, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "CheckTouchOutsideCallbackRegistered";
@@ -968,7 +968,7 @@ HWTEST_F(SceneSessionTest2, SetSelfToken, Function | SmallTest | Level2)
  * @tc.desc: SetLastSafeRect
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetLastSafeRect, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetLastSafeRect, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetLastSafeRect";
@@ -1026,7 +1026,7 @@ HWTEST_F(SceneSessionTest2, GetSessionTargetRectByDisplayId, Function | SmallTes
  * @tc.desc: SetPipActionEvent
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetPipActionEvent, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetPipActionEvent, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetPipActionEvent";
@@ -1079,7 +1079,7 @@ HWTEST_F(SceneSessionTest2, SetPiPControlEvent, Function | SmallTest | Level2)
  * @tc.desc: SetForceHideState
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, SetForceHideState, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, SetForceHideState, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetForceHideState";
@@ -1184,7 +1184,7 @@ HWTEST_F(SceneSessionTest2, SetAutoStartPiPStatusChangeCallback, Function | Smal
  * @tc.desc: RaiseAppMainWindowToTop
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest2, RaiseAppMainWindowToTop, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest2, RaiseAppMainWindowToTop, Function | SmallTest | Level0)
 {
     SessionInfo info;
     info.abilityName_ = "RaiseAppMainWindowToTop";
