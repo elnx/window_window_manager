@@ -252,6 +252,22 @@ ErrCode DisplayManagerIpcService::GetCutoutInfo(uint64_t displayId, sptr<CutoutI
     return ERR_OK;
 }
 
+ErrCode DisplayManagerIpcService::AddSurfaceNodeToDisplay(uint64_t displayId,
+    const std::shared_ptr<DmRsSurfaceNode>& dmRsSurfaceNode, int32_t& dmError)
+{
+    std::shared_ptr<RSSurfaceNode> surfaceNode = dmRsSurfaceNode->GetSurfaceNode();
+    dmError = static_cast<int32_t>(displayManagerService_->AddSurfaceNodeToDisplay(displayId, surfaceNode, true));
+    return ERR_OK;
+}
+
+ErrCode DisplayManagerIpcService::RemoveSurfaceNodeFromDisplay(uint64_t displayId,
+    const std::shared_ptr<DmRsSurfaceNode>& dmRsSurfaceNode, int32_t& dmError)
+{
+    std::shared_ptr<RSSurfaceNode> surfaceNode = dmRsSurfaceNode->GetSurfaceNode();
+    dmError = static_cast<int32_t>(displayManagerService_->RemoveSurfaceNodeFromDisplay(displayId, surfaceNode));
+    return ERR_OK;
+}
+
 ErrCode DisplayManagerIpcService::HasPrivateWindow(uint64_t displayId, bool& hasPrivateWindow, int32_t& dmError)
 {
     dmError = static_cast<int32_t>(displayManagerService_->HasPrivateWindow(displayId, hasPrivateWindow));

@@ -18,6 +18,7 @@ sequenceable OHOS.Media.PixelMap;
 sequenceable OHOS.Rosen.DisplayInfo;
 sequenceable OHOS.Rosen.VirtualScreenOption;
 sequenceable OHOS.Rosen.CutoutInfo;
+sequenceable OHOS.Rosen.DmRsSurfaceNode;
 sequenceable OHOS.Rosen.ScreenInfo;
 sequenceable OHOS.Rosen.ScreenGroupInfo;
 sequenceable OHOS.Rosen.Point;
@@ -45,14 +46,6 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void GetScreenGamutMap([in] unsigned long screenId, [out] unsigned int gamutMap, [out] int dmError);
     void SetScreenGamutMap([in] unsigned long screenId, [in] unsigned int gamutMap, [out] int dmError);
     void SetScreenColorTransform([in] unsigned long screenId);
-    // void GetPixelFormat([in] unsigned long screenId, [out] unsigned int pixelFormat, [out] int dmError);
-    // void SetPixelFormat([in] unsigned long screenId, [in] unsigned int pixelFormat, [out] int dmError);
-    // void GetSupportedHDRFormats([in] unsigned long screenId, [out] unsigned int[] hdrFormats, [out] int dmError);
-    // void GetScreenHDRFormat([in] unsigned long screenId, [out] unsigned int hdrFormat, [out] int dmError);
-    // void SetScreenHDRFormat([in] unsigned long screenId, [in] int modeIdx, [out] int dmError);
-    // void GetSupportedColorSpaces([in] unsigned long screenId, [out] unsigned int[] colorSpaces, [out] int dmError);
-    // void GetScreenColorSpace([in] unsigned long screenId, [out] unsigned int colorSpace, [out] int dmError);
-    // void SetScreenColorSpace([in] unsigned long screenId, [in] unsigned int colorSpace, [out] int dmError);
     void RegisterDisplayManagerAgent([in] IDisplayManagerAgent displayManagerAgent, [in] unsigned int type,
         [out] int dmError);
     void UnregisterDisplayManagerAgent([in] IDisplayManagerAgent displayManagerAgent, [in] unsigned int type,
@@ -70,8 +63,10 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void TryToCancelScreenOff([out] boolean isSucc);
     void GetAllDisplayIds([out] unsigned long[] displayIds);
     void GetCutoutInfo([in] unsigned long displayId, [out] sptr<CutoutInfo> cutoutInfo);
-    // void AddSurfaceNodeToDisplay([in] unsigned long displayId, std::shared_ptr<class RSSurfaceNode>& surfaceNode, boolean onTop, [out] int dmError);
-    // void RemoveSurfaceNodeFromDisplay([in] unsigned long displayId, std::shared_ptr<class RSSurfaceNode>& surfaceNode, [out] int dmError);
+    void AddSurfaceNodeToDisplay([in] unsigned long displayId, [in] sharedptr<DmRsSurfaceNode> dmRsSurfaceNode,
+        [out] int dmError);
+    void RemoveSurfaceNodeFromDisplay([in] unsigned long displayId, [in] sharedptr<DmRsSurfaceNode> dmRsSurfaceNode,
+        [out] int dmError);
     void HasPrivateWindow([in] unsigned long displayId, [out] boolean hasPrivateWindow, [out] int dmError);
     void NotifyDisplayEvent([in] unsigned int displayEvent);
     void SetFreeze([in] unsigned long[] displayIds, [in] boolean isFreeze, [out] boolean isSucc);

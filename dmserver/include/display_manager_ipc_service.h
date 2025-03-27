@@ -161,6 +161,16 @@ public:
         uint64_t displayId,
         sptr<CutoutInfo>& cutoutInfo) override;
 
+    ErrCode AddSurfaceNodeToDisplay(
+        uint64_t displayId,
+        const std::shared_ptr<DmRsSurfaceNode>& dmRsSurfaceNode,
+        int32_t& dmError) override;
+
+    ErrCode RemoveSurfaceNodeFromDisplay(
+        uint64_t displayId,
+        const std::shared_ptr<DmRsSurfaceNode>& dmRsSurfaceNode,
+        int32_t& dmError) override;
+
     ErrCode HasPrivateWindow(
         uint64_t displayId,
         bool& hasPrivateWindow,

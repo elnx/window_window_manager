@@ -16,6 +16,7 @@
 #include "display_manager_proxy.h"
 
 #include <cinttypes>
+#include <memory>
 #include <ipc_types.h>
 #include <parcel.h>
 #include <ui/rs_surface_node.h>
@@ -562,67 +563,18 @@ sptr<CutoutInfo> DisplayManagerProxy::GetCutoutInfo(DisplayId displayId)
 DMError DisplayManagerProxy::AddSurfaceNodeToDisplay(DisplayId displayId,
     std::shared_ptr<class RSSurfaceNode>& surfaceNode, bool onTop)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("AddSurfaceNodeToDisplay: remote is nullptr");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteUint64(displayId)) {
-        WLOGFE("write displayId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (surfaceNode == nullptr || !surfaceNode->Marshalling(data)) {
-        WLOGFE("Write windowProperty failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_ADD_SURFACE_NODE),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("Send request failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadUint32());
-    return ret;
+    (void)onTop;
+    std::shared_ptr<DmRsSurfaceNode> dmRsSurfaceNode = std::make_shared<DmRsSurfaceNode>(surfaceNode);
+    ErrCode errCode = displayManagerIpcProxy_->AddSurfaceNodeToDisplay(displayId, dmRsSurfaceNode, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::RemoveSurfaceNodeFromDisplay(DisplayId displayId,
     std::shared_ptr<class RSSurfaceNode>& surfaceNode)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("RemoveSurfaceNodeFromDisplay: remote is nullptr");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (!data.WriteUint64(displayId)) {
-        WLOGFE("write displayId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (surfaceNode == nullptr || !surfaceNode->Marshalling(data)) {
-        WLOGFE("Write windowProperty failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_REMOVE_SURFACE_NODE),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("Send request failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadUint32());
-    return ret;
+    std::shared_ptr<DmRsSurfaceNode> dmRsSurfaceNode = std::make_shared<DmRsSurfaceNode>(surfaceNode);
+    ErrCode errCode = displayManagerIpcProxy_->RemoveSurfaceNodeFromDisplay(displayId, dmRsSurfaceNode, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow)
