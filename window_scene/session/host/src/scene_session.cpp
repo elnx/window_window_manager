@@ -2508,6 +2508,7 @@ WSError SceneSession::TransferPointerEvent(const std::shared_ptr<MMI::PointerEve
                 moveDragController_->ConsumeDragEvent(pointerEvent, winRect_, property, systemConfig_)) {
                 auto surfaceNode = GetSurfaceNode();
                 moveDragController_->UpdateGravityWhenDrag(pointerEvent, surfaceNode);
+                NotifyUpdateGravity();
                 PresentFoucusIfNeed(pointerEvent->GetPointerAction());
                 pointerEvent->MarkProcessed();
                 return WSError::WS_OK;
@@ -2542,6 +2543,26 @@ WSError SceneSession::TransferPointerEvent(const std::shared_ptr<MMI::PointerEve
         pointerEvent->AddPointerItem(pointerItem);
     }
     return Session::TransferPointerEvent(pointerEvent, needNotifyClient);
+}
+
+void SceneSession::NotifyUpdateGravity()
+{
+    std::unordered_map<int32_t, NotifySurfaceBoundsChangeFunc> funcMap;
+    {
+        std::lock_guard lock(registerNotifySurfaceBoundsChangeMutex_);
+        funcMap = notifySurfaceBoundsChangeFuncMap_;
+    }
+    for (const auto& [sessionId, _] : funcMap) {
+        auto subSession = GetSceneSessionById(sessionId);
+        if (!subSession || !subSession->GetIsFollowParentLayout()) {
+            return;
+        }
+        auto surfaceNode = subSession->GetSurfaceNode();
+        auto subController = subSession->GetMoveDragController();
+        if (subController && surfaceNode) {
+            subController->UpdateSubWindowGravityWhenFollow(moveDragController_, surfaceNode);
+        }
+    }
 }
 
 bool SceneSession::IsMovableWindowType()
@@ -2896,9 +2917,11 @@ void SceneSession::OnMoveDragCallback(const SizeChangeReason& reason)
         NotifySessionRectChange(rect, reason);
         moveDragController_->SetMoveInputBarFlag(false);
         OnSessionEvent(SessionEvent::EVENT_END_MOVE);
+        SetUIFirstSwitch(RSUIFirstSwitch::NONE);
     }
     if (reason == SizeChangeReason::DRAG_START) {
         OnSessionEvent(SessionEvent::EVENT_DRAG_START);
+        SetUIFirstSwitch(RSUIFirstSwitch::FORCE_DISABLE);
     }
 }
 
@@ -2956,6 +2979,7 @@ void SceneSession::SetSurfaceBounds(const WSRect& rect)
     }
     auto surfaceNode = GetSurfaceNode();
     auto leashWinSurfaceNode = GetLeashWinSurfaceNode();
+    NotifySubAndDialogFollowRectChange(rect, isGlobal, needFlush);
     if (surfaceNode && leashWinSurfaceNode) {
         leashWinSurfaceNode->SetBounds(rect.posX_, rect.posY_, rect.width_, rect.height_);
         leashWinSurfaceNode->SetFrame(rect.posX_, rect.posY_, rect.width_, rect.height_);
@@ -5862,5 +5886,90 @@ WSError SceneSession::SetCurrentRotation(int32_t currentRotation)
         return WSError::WS_ERROR_NULLPTR;
     }
     return sessionStage_->SetCurrentRotation(currentRotation);
+}
+
+void SceneSession::RegisterNotifySurfaceBoundsChangeFunc(int32_t sessionId, NotifySurfaceBoundsChangeFunc&& func)
+{
+    std::lock_guard lock(registerNotifySurfaceBoundsChangeMutex_);
+    if (!func) {
+        TLOGE(WmsLogTag::WMS_SUB, "func is null");
+        return;
+    }
+    notifySurfaceBoundsChangeFuncMap_[sessionId] = func;
+}
+
+void SceneSession::UnregisterNotifySurfaceBoundsChangeFunc(int32_t sessionId)
+{
+    std::lock_guard lock(registerNotifySurfaceBoundsChangeMutex_);
+    notifySurfaceBoundsChangeFuncMap_.erase(sessionId);
+}
+
+sptr<SceneSession> SceneSession::GetSceneSessionById(int32_t sessionId) const
+{
+    if (specificCallback_ == nullptr || specificCallback_->onGetSceneSessionByIdCallback_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "specificCallback or onGetSceneSessionByIdCallback is null");
+        return nullptr;
+    }
+    return specificCallback_->onGetSceneSessionByIdCallback_(sessionId);
+}
+
+void SceneSession::SetFollowParentRectFunc(NotifyFollowParentRectFunc&& func)
+{
+    if (!func) {
+        TLOGW(WmsLogTag::WMS_SUB, "func is null");
+        return;
+    }
+    func(isFollowParentLayout_);
+    std::lock_guard lock(followParentRectFuncMutex_);
+    followParentRectFunc_ = func;
+}
+
+WSError SceneSession::SetFollowParentWindowLayoutEnabled(bool isFollow)
+{
+    auto property = GetSessionProperty();
+    if (!property) {
+        TLOGE(WmsLogTag::WMS_SUB, "property is null");
+        return WSError::WS_ERROR_INVALID_OPERATION;
+    }
+    // only support sub window and dialog
+    if (!WindowHelper::IsSubWindow(property->GetWindowType()) &&
+        !WindowHelper::IsDialogWindow(property->GetWindowType())) {
+        TLOGE(WmsLogTag::WMS_SUB, "only sub window and dialog is valid");
+        return WSError::WS_ERROR_INVALID_OPERATION;
+    }
+    // only support first level window
+    if (property->GetSubWindowLevel() > 1) {
+        TLOGW(WmsLogTag::WMS_SUB, "not surppot more than 1 level window");
+        return WSError::WS_ERROR_INVALID_OPERATION;
+    }
+    isFollowParentLayout_ = isFollow;
+    {
+        std::lock_guard lock(followParentRectFuncMutex_);
+        if (!followParentRectFunc_) {
+            TLOGW(WmsLogTag::WMS_SUB, "func is null");
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        followParentRectFunc_(isFollow);
+    }
+
+    // if parent is null, don't need follow move drag
+    if (!parentSession_) {
+        TLOGW(WmsLogTag::WMS_SUB, "parent is null");
+        return WSError::WS_OK;
+    }
+    if (!isFollow) {
+        parentSession_->UnregisterNotifySurfaceBoundsChangeFunc(GetPersistentId());
+        return WSError::WS_OK;
+    }
+    auto task =  [weak = wptr<SceneSession>(this)](const WSRect& rect) {
+        auto session = weak.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SUB, "session has been destroy");
+            return;
+        }
+        session->SetSurfaceBounds(rect);
+    };
+    parentSession_->RegisterNotifySurfaceBoundsChangeFunc(GetPersistentId(), std::move(task));
+    return WSError::WS_OK;
 }
 } // namespace OHOS::Rosen

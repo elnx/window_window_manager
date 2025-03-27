@@ -65,6 +65,9 @@ public:
     void SetWindowDragHotAreaFunc(const NotifyWindowDragHotAreaFunc& func);
     void UpdateGravityWhenDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode);
+    void UpdateSubWindowGravityWhenFollow(const sptr<MoveDragController>& followedController,
+        const std::shared_ptr<RSSurfaceNode>& surfaceNode);
+    AreaType GetAreaType() const { return type_; };
     void OnLostFocus();
     bool GetMoveInputBarFlag();
     DisplayId GetMoveInputBarStartDisplayId();
