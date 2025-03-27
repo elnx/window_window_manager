@@ -91,6 +91,7 @@ const std::string STATUS_EXPAND = "-y";
 const std::string STATUS_FOLD = "-p";
 const std::string SETTING_LOCKED_KEY = "settings.general.accelerometer_rotation_status";
 const ScreenId SCREEN_ID_DEFAULT = 0;
+const ScreenId RS_ID_DEFAULT = 0;
 const ScreenId SCREEN_ID_FULL = 0;
 const ScreenId SCREEN_ID_MAIN = 5;
 const ScreenId SCREEN_ID_PC_MAIN = 9;
@@ -3393,7 +3394,16 @@ void ScreenSessionManager::SetDpiFromSettingData()
         && cachedSettingDpi_ != settingDpi) {
         cachedSettingDpi_ = settingDpi;
         float dpi = static_cast<float>(settingDpi) / BASELINE_DENSITY;
-        ScreenId defaultScreenId = GetDefaultScreenId();
+        ScreenId defaultScreenId = SCREEN_ID_INVALID;
+        if (g_isPcDevice) {
+            defaultScreenId = screenIdManager_.ConvertToSmsScreenId(RS_ID_DEFAULT);
+            if (defaultScreenId == SCREEN_ID_INVALID) {
+                TLOGE(WmsLogTag::DMS, "get defaultScreenId for rsId fail");
+                defaultScreenId = GetDefaultScreenId();
+            }
+        } else {
+            defaultScreenId = GetDefaultScreenId();
+        }
         SetVirtualPixelRatio(defaultScreenId, dpi);
         if (g_isPcDevice) {
             SetExtendPixelRatio(dpi * g_extendScreenDpiCoef_);
