@@ -1420,6 +1420,25 @@ HWTEST_F(SceneSessionTest4, GetAvoidAreaBytype, Function | SmallTest | Level2)
         ASSERT_EQ(avoidArea.topRect_.posX_, 0);
     }
 }
+
+/**
+ * @tc.name: UpdatePiPTemplateInfoTest
+ * @tc.desc: UpdatePiPTemplateInfo function test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest4, UpdatePiPTemplateInfoTest, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdatePiPTemplateInfo";
+    info.bundleName_ = "UpdatePiPTemplateInfo";
+    sptr<SceneSession> sceneSession = sptr<MainSession>::MakeSptr(info, nullptr);
+    sceneSession->isTerminating_ = false;
+    auto cb = [](PiPTemplateInfo& pipTemplateInfo) {};
+    sceneSession->SetUpdatePiPTemplateInfoCallback(cb);
+    PiPTemplateInfo templateInfo;
+    auto result = sceneSession->UpdatePiPTemplateInfo(templateInfo);
+    ASSERT_EQ(result, WSError::WS_OK);
+}
 }
 }
 }

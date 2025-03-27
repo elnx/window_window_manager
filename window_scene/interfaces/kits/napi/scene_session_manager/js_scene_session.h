@@ -95,6 +95,7 @@ enum class ListenerFuncType : uint32_t {
     SET_PARENT_SESSION_CB,
     UPDATE_FLAG_CB,
     Z_LEVEL_CHANGE_CB,
+    UPDATE_PIP_TEMPLATE_INFO_CB,
 };
 
 class SceneSession;
@@ -352,6 +353,7 @@ private:
     void ProcessKeyboardViewModeChangeRegister();
     void ProcessSetHighlightChangeRegister();
     void ProcessFollowParentRectRegister();
+    void ProcessUpdatePiPTemplateInfoRegister();
 
     /*
      * Window Property
@@ -427,6 +429,7 @@ private:
     void OnKeyboardViewModeChange(KeyboardViewMode mode);
     void NotifyHighlightChange(bool isHighlight);
     void NotifyFollowParentRect(bool isFollow);
+    void OnUpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo);
 
     /*
      * Window Property
