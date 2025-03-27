@@ -16,7 +16,6 @@
 #ifndef OHOS_ROSEN_DISPLAY_MANAGER_AGENT_INTERFACE_H
 #define OHOS_ROSEN_DISPLAY_MANAGER_AGENT_INTERFACE_H
 
-#include <iremote_broker.h>
 #include "idisplay_manager_agent.h"
 
 namespace OHOS {

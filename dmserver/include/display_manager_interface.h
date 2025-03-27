@@ -29,6 +29,7 @@
 #include "screen_info.h"
 #include "screen_group_info.h"
 #include "display_manager_interface_code.h"
+#include "display_physical_resolution.h"
 #include "zidl/display_manager_agent_interface.h"
 
 namespace OHOS::Rosen {

@@ -399,4 +399,11 @@ ErrCode DisplayManagerIpcService::MakeUniqueScreen(const std::vector<uint64_t>& 
     dmError = static_cast<int32_t>(displayManagerService_->MakeUniqueScreen(screenIds, displayIds));
     return ERR_OK;
 }
+
+ErrCode DisplayManagerIpcService::GetAllDisplayPhysicalResolution(
+    std::vector<DisplayPhysicalResolution>& displayPhysicalResolutions)
+{
+    displayPhysicalResolutions = displayManagerService_->GetAllDisplayPhysicalResolution();
+    return ERR_OK;
+}
 } // namespace OHOS::Rosen

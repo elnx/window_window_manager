@@ -28,6 +28,7 @@
 #include "wm_single_instance.h"
 #include "screenshot_info.h"
 #include "display_change_info.h"
+#include "display_physical_resolution.h"
 
 namespace OHOS::Rosen {
 /**
@@ -836,7 +837,7 @@ public:
      */
     std::shared_ptr<Media::PixelMap> GetScreenshotWithOption(const CaptureOption& captureOption,
         const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
-    
+
     /**
      * @brief Get CutoutInfo with rotation
      *
@@ -844,7 +845,7 @@ public:
      * @return CutoutInfo object of default screen.
      */
     sptr<CutoutInfo> GetCutoutInfoWithRotation(Rotation rotation);
-    
+
 private:
     DisplayManager();
     ~DisplayManager();

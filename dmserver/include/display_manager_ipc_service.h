@@ -264,6 +264,9 @@ public:
         std::vector<uint64_t>& displayIds,
         int32_t& dmError) override;
 
+    ErrCode GetAllDisplayPhysicalResolution(
+        std::vector<DisplayPhysicalResolution>& displayPhysicalResolutions) override;
+
 private:
     sptr<DisplayManagerService> displayManagerService_;
 };

@@ -22,6 +22,7 @@ sequenceable OHOS.Rosen.DmRsSurfaceNode;
 sequenceable OHOS.Rosen.ScreenInfo;
 sequenceable OHOS.Rosen.ScreenGroupInfo;
 sequenceable OHOS.Rosen.Point;
+sequenceable OHOS.Rosen.DisplayPhysicalResolution;
 interface OHOS.IBufferProducer;
 interface zidl..OHOS.Rosen.IDisplayManagerAgent;
 
@@ -91,5 +92,5 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void ResizeVirtualScreen([in] unsigned long screenId, [in] unsigned int width, [in] unsigned int height,
         [out] int dmError);
     void MakeUniqueScreen([in] unsigned long[] screenIds, [out] unsigned long[] displayIds, [out] int dmError);
-    // void GetAllDisplayPhysicalResolution([out] DisplayPhysicalResolution[] displayPhysicalResolutions);
+    void GetAllDisplayPhysicalResolution([out] DisplayPhysicalResolution[] displayPhysicalResolutions);
 }
