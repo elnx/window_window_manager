@@ -307,6 +307,13 @@ ErrCode DisplayManagerIpcService::GetAllScreenInfos(std::vector<sptr<ScreenInfo>
     return ERR_OK;
 }
 
+ErrCode DisplayManagerIpcService::MakeExpand(const std::vector<uint64_t>& screenId,
+    const std::vector<Point>& startPoint, uint64_t& screenGroupId, int32_t& dmError)
+{
+    dmError = static_cast<int32_t>(displayManagerService_->MakeExpand(screenId, startPoint, screenGroupId));
+    return ERR_OK;
+}
+
 ErrCode DisplayManagerIpcService::StopExpand(const std::vector<uint64_t>& expandScreenIds, int32_t& dmError)
 {
     dmError = static_cast<int32_t>(displayManagerService_->StopExpand(expandScreenIds));

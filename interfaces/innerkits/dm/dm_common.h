@@ -19,6 +19,7 @@
 #include <refbase.h>
 #include <string>
 #include <map>
+#include "point.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -494,13 +495,6 @@ enum class VirtualScreenType: uint32_t {
     SCREEN_RECORDING,
     SUPER_DESKTOP,
     HICAR,
-};
-
-struct Point {
-    int32_t posX_;
-    int32_t posY_;
-    Point() : posX_(0), posY_(0) {};
-    Point(int32_t posX, int32_t posY) : posX_(posX), posY_(posY) {};
 };
 
 struct SupportedScreenModes : public RefBase {

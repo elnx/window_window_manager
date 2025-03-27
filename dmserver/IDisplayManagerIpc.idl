@@ -20,6 +20,7 @@ sequenceable OHOS.Rosen.VirtualScreenOption;
 sequenceable OHOS.Rosen.CutoutInfo;
 sequenceable OHOS.Rosen.ScreenInfo;
 sequenceable OHOS.Rosen.ScreenGroupInfo;
+sequenceable OHOS.Rosen.Point;
 interface OHOS.IBufferProducer;
 interface zidl..OHOS.Rosen.IDisplayManagerAgent;
 
@@ -80,7 +81,8 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void GetScreenInfoById([in] unsigned long screenId, [out] sptr<ScreenInfo> screenInfo);
     void GetScreenGroupInfoById([in] unsigned long screenId, [out] sptr<ScreenGroupInfo> screenGroupInfo);
     void GetAllScreenInfos([out] sptr<ScreenInfo>[] screenInfos, [out] int dmError);
-    // void MakeExpand([in] unsigned long[] screenId, [in] Point[] startPoint, [out] unsigned long screenGroupId, [out] int dmError);
+    void MakeExpand([in] unsigned long[] screenId, [in] Point[] startPoint, [out] unsigned long screenGroupId,
+        [out] int dmError);
     void StopExpand([in] unsigned long[] expandScreenIds, [out] int dmError);
     void RemoveVirtualScreenFromGroup([in] unsigned long[] screens);
     void SetScreenActiveMode([in] unsigned long screenId, [in] unsigned int modeId, [out] int dmError);
