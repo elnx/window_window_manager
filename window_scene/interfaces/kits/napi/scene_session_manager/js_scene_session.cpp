@@ -96,6 +96,7 @@ const std::string HIGHLIGHT_CHANGE_CB = "highlightChange";
 const std::string SET_PARENT_SESSION_CB = "setParentSession";
 const std::string UPDATE_FLAG_CB = "updateFlag";
 const std::string Z_LEVEL_CHANGE_CB = "zLevelChange";
+const std::string REMOVE_SCB_SCENE_SESSION_AFTER_DESTRUCT_CB = "removeScbSceneSessionAfterDestruct";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -182,6 +183,8 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {Z_LEVEL_CHANGE_CB,                     ListenerFuncType::Z_LEVEL_CHANGE_CB},
     {PIP_DEFAULT_WINDOW_SIZE_TYPE_CHANGE_CB,
         ListenerFuncType::PIP_DEFAULT_WINDOW_SIZE_TYPE_CHANGE_CB},
+    {REMOVE_SCB_SCENE_SESSION_AFTER_DESTRUCT_CB,
+        ListenerFuncType::REMOVE_SCB_SCENE_SESSION_AFTER_DESTRUCT_CB}
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -2763,6 +2766,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_FLAG_CB):
             ProcessUpdateFlagRegister();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::REMOVE_SCB_SCENE_SESSION_AFTER_DESTRUCT_CB):
+            ProcessRemoveScbSceneSessionAfterDestructegister();
             break;
         default:
             break;
@@ -6898,6 +6904,45 @@ void JsSceneSession::OnUpdateFlag(const std::string& flag)
         napi_value argv[] = { jsFlag };
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     }, __func__);
+}
+
+void JsSceneSession::ProcessRemoveScbSceneSessionAfterDestructegister()
+{
+     auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
+        return;
+    }
+    const char* const where = __func__;
+    session->SetRemoveScbSceneSessionAfterDestructListener([weakThis = wptr(this), where]() {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsSceneSession is null", where);
+            return;
+        }
+        jsSceneSession->OnRemoveScbSceneSessionAfterDestruct();
+    });
+}
+
+void JsSceneSession::OnRemoveScbSceneSessionAfterDestruct()
+{
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_,
+                 displayId, type, reason, rect, where] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
+                where, persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(REMOVE_SCB_SCENE_SESSION_AFTER_DESTRUCT_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsCallBack is nullptr.", where);
+            return;
+        }
+        napi_value argv[] = {};
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), 0, argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, "OnRemoveScbSceneSessionAfterDestruct");
 }
 
 napi_value JsSceneSession::OnSetCurrentRotation(napi_env env, napi_callback_info info)

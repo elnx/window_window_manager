@@ -97,6 +97,7 @@ enum class ListenerFuncType : uint32_t {
     Z_LEVEL_CHANGE_CB,
     SESSION_GET_TARGET_ORIENTATION_CONFIG_INFO_CB,
     PIP_DEFAULT_WINDOW_SIZE_TYPE_CHANGE_CB,
+    REMOVE_SCB_SCENE_SESSION_AFTER_DESTRUCT_CB,
 };
 
 class SceneSession;
@@ -136,6 +137,8 @@ private:
     void OnSessionException(const SessionInfo& info, const ExceptionInfo& exceptionInfo, bool startFail);
     void PendingSessionToForeground(const SessionInfo& info);
     void PendingSessionToBackgroundForDelegator(const SessionInfo& info, bool shouldBackToCaller);
+    void ProcessRemoveScbSceneSessionAfterDestructegister();
+    void OnRemoveScbSceneSessionAfterDestruct();
     static napi_value SetTemporarilyShowWhenLocked(napi_env env, napi_callback_info info);
 
     static napi_value ActivateDragBySystem(napi_env env, napi_callback_info info);
