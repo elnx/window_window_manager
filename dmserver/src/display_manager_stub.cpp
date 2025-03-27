@@ -39,37 +39,6 @@ int32_t DisplayManagerStub::OnRemoteRequest(uint32_t code, MessageParcel &data, 
     }
     DisplayManagerMessage msgId = static_cast<DisplayManagerMessage>(code);
     switch (msgId) {
-        case DisplayManagerMessage::TRANS_ID_GET_DEFAULT_DISPLAY_INFO: {
-            auto info = GetDefaultDisplayInfo();
-            reply.WriteParcelable(info);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_BY_ID: {
-            DisplayId displayId = data.ReadUint64();
-            auto info = GetDisplayInfoById(displayId);
-            reply.WriteParcelable(info);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_VISIBLE_AREA_DISPLAY_INFO_BY_ID: {
-            DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
-            auto info = GetVisibleAreaDisplayInfoById(displayId);
-            reply.WriteParcelable(info);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_BY_SCREEN: {
-            ScreenId screenId = data.ReadUint64();
-            auto info = GetDisplayInfoByScreen(screenId);
-            reply.WriteParcelable(info);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_SNAPSHOT: {
-            DisplayId displayId = data.ReadUint64();
-            DmErrorCode errorCode = DmErrorCode::DM_OK;
-            std::shared_ptr<Media::PixelMap> displaySnapshot = GetDisplaySnapshot(displayId, &errorCode);
-            reply.WriteParcelable(displaySnapshot == nullptr ? nullptr : displaySnapshot.get());
-            reply.WriteInt32(static_cast<int32_t>(errorCode));
-            break;
-        }
         case DisplayManagerMessage::TRANS_ID_SET_SCREEN_BRIGHTNESS: {
             uint64_t screenId = data.ReadUint64();
             uint32_t level = data.ReadUint64();
@@ -79,66 +48,6 @@ int32_t DisplayManagerStub::OnRemoteRequest(uint32_t code, MessageParcel &data, 
         case DisplayManagerMessage::TRANS_ID_GET_SCREEN_BRIGHTNESS: {
             uint64_t screenId = data.ReadUint64();
             reply.WriteUint32(GetScreenBrightness(screenId));
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_SCREEN_INFO_BY_ID: {
-            ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
-            auto screenInfo = GetScreenInfoById(screenId);
-            reply.WriteStrongParcelable(screenInfo);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_SCREEN_GROUP_INFO_BY_ID: {
-            ScreenId screenId = static_cast<ScreenId>(data.ReadUint64());
-            auto screenGroupInfo = GetScreenGroupInfoById(screenId);
-            reply.WriteStrongParcelable(screenGroupInfo);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_ALL_SCREEN_INFOS: {
-            std::vector<sptr<ScreenInfo>> screenInfos;
-            DMError ret  = GetAllScreenInfos(screenInfos);
-            reply.WriteInt32(static_cast<int32_t>(ret));
-            if (!MarshallingHelper::MarshallingVectorParcelableObj<ScreenInfo>(reply, screenInfos)) {
-                WLOGE("fail to marshalling screenInfos in stub.");
-            }
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_SCREEN_MAKE_EXPAND: {
-            std::vector<ScreenId> screenId;
-            if (!data.ReadUInt64Vector(&screenId)) {
-                WLOGE("fail to receive expand screen in stub.");
-                break;
-            }
-            std::vector<Point> startPoint;
-            if (!MarshallingHelper::UnmarshallingVectorObj<Point>(data, startPoint, [](Parcel& parcel, Point& point) {
-                    return parcel.ReadInt32(point.posX_) && parcel.ReadInt32(point.posY_);
-                })) {
-                WLOGE("fail to receive startPoint in stub.");
-                break;
-            }
-            ScreenId screenGroupId = INVALID_SCREEN_ID;
-            DMError ret = MakeExpand(screenId, startPoint, screenGroupId);
-            reply.WriteInt32(static_cast<int32_t>(ret));
-            reply.WriteUint64(static_cast<uint64_t>(screenGroupId));
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO: {
-            DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
-            sptr<CutoutInfo> cutoutInfo = GetCutoutInfo(displayId);
-            reply.WriteParcelable(cutoutInfo);
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_ADD_SURFACE_NODE: {
-            DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
-            std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
-            auto ret = AddSurfaceNodeToDisplay(displayId, surfaceNode, true);
-            reply.WriteUint32(static_cast<uint32_t>(ret));
-            break;
-        }
-        case DisplayManagerMessage::TRANS_ID_REMOVE_SURFACE_NODE: {
-            DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
-            std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Unmarshalling(data);
-            auto ret = RemoveSurfaceNodeFromDisplay(displayId, surfaceNode);
-            reply.WriteUint32(static_cast<uint32_t>(ret));
             break;
         }
         case DisplayManagerMessage::TRANS_ID_GET_ALL_PHYSICAL_DISPLAY_RESOLUTION: {
