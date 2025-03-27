@@ -683,39 +683,10 @@ DMError DisplayManagerProxy::GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& sc
 }
 
 DMError DisplayManagerProxy::MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoint,
-                                        ScreenId& screenGroupId)
+    ScreenId& screenGroupId)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("MakeExpand: remote is null");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("MakeExpand: WriteInterfaceToken failed");
-        return DMError::DM_ERROR_WRITE_INTERFACE_TOKEN_FAILED;
-    }
-    if (!data.WriteUInt64Vector(screenId)) {
-        WLOGFE("MakeExpand: write screenId failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (!MarshallingHelper::MarshallingVectorObj<Point>(data, startPoint, [](Parcel& parcel, const Point& point) {
-            return parcel.WriteInt32(point.posX_) && parcel.WriteInt32(point.posY_);
-        })) {
-        WLOGFE("MakeExpand: write startPoint failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCREEN_MAKE_EXPAND),
-        data, reply, option) != ERR_NONE) {
-        WLOGFE("MakeExpand: SendRequest failed");
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    screenGroupId = static_cast<ScreenId>(reply.ReadUint64());
-    return ret;
+    ErrCode errCode = displayManagerIpcProxy_ ->MakeExpand(screenId, startPoint, screenGroupId, dmError_);
+    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
 DMError DisplayManagerProxy::StopExpand(const std::vector<ScreenId>& expandScreenIds)

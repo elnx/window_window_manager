@@ -196,6 +196,12 @@ public:
         std::vector<sptr<ScreenInfo>>& screenInfos,
         int32_t& dmError) override;
 
+    ErrCode MakeExpand(
+        const std::vector<uint64_t>& screenId,
+        const std::vector<Point>& startPoint,
+        uint64_t& screenGroupId,
+        int32_t& dmError) override;
+
     ErrCode StopExpand(
         const std::vector<uint64_t>& expandScreenIds,
         int32_t& dmError) override;
