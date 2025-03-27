@@ -529,15 +529,6 @@ struct MultiScreenPositionOptions {
 };
 
 /**
- * @brief fold display physical resolution
- */
-struct DisplayPhysicalResolution {
-    FoldDisplayMode foldDisplayMode_;
-    uint32_t physicalWidth_;
-    uint32_t physicalHeight_;
-};
-
-/**
  * @brief scrollable param
  */
 struct ScrollableParam {

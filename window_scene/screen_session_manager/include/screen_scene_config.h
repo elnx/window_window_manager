@@ -21,6 +21,7 @@
 
 #include "cutout_info.h"
 #include "xml_config_base.h"
+#include "display_physical_resolution.h"
 #include "libxml/parser.h"
 
 namespace OHOS::Rosen {

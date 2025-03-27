@@ -30,7 +30,7 @@ config("libdms_public_config") {
 
 idl_gen_interface("display_manager_interface") {
   sources = [ "IDisplayManagerIpc.idl" ]
-  log_domainid = "0xD003900"
+  log_domainid = "0xD004201"
   log_tag = "IDisplayManagerIpc"
   part_name = "window_manager"
   subsystem_name = "window"

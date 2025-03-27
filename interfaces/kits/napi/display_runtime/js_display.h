@@ -23,6 +23,7 @@
 #include "cutout_info.h"
 #include "display.h"
 #include "dm_common.h"
+#include "display_physical_resolution.h"
 
 namespace OHOS {
 namespace Rosen {
