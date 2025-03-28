@@ -43,9 +43,8 @@ DECLARE_SYSTEM_ABILITY(DisplayManagerService);
 WM_DECLARE_SINGLE_INSTANCE_BASE(DisplayManagerService);
 
 public:
+    bool Init();
     int Dump(int fd, const std::vector<std::u16string>& args) override;
-    void OnStart() override;
-    void OnStop() override;
     ScreenId CreateVirtualScreen(VirtualScreenOption option,
         const sptr<IRemoteObject>& displayManagerAgent) override;
     DMError DestroyVirtualScreen(ScreenId screenId) override;
@@ -123,8 +122,6 @@ public:
 
 private:
     DisplayManagerService();
-    ~DisplayManagerService() = default;
-    bool Init();
     void NotifyDisplayStateChange(DisplayId defaultDisplayId, sptr<DisplayInfo> displayInfo,
         const std::map<DisplayId, sptr<DisplayInfo>>& displayInfoMap, DisplayStateChangeType type);
     void NotifyScreenshot(DisplayId displayId);
@@ -133,7 +130,6 @@ private:
     void ConfigureWaterfallDisplayCompressionParams();
 
     std::recursive_mutex mutex_;
-    static inline SingletonDelegator<DisplayManagerService> delegator_;
     sptr<AbstractDisplayController> abstractDisplayController_;
     sptr<AbstractScreenController> abstractScreenController_;
     sptr<DisplayPowerController> displayPowerController_;

@@ -48,8 +48,8 @@ const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false 
         } \
     } while (false)
 
-DisplayManagerService::DisplayManagerService() : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true),
-    abstractDisplayController_(new AbstractDisplayController(mutex_,
+DisplayManagerService::DisplayManagerService()
+    : abstractDisplayController_(new AbstractDisplayController(mutex_,
         std::bind(&DisplayManagerService::NotifyDisplayStateChange, this,
             std::placeholders::_1, std::placeholders::_2, std::placeholders::_3, std::placeholders::_4))),
     abstractScreenController_(new AbstractScreenController(mutex_)),
@@ -68,22 +68,6 @@ int DisplayManagerService::Dump(int fd, const std::vector<std::u16string>& args)
         displayDumper_ = new DisplayDumper(abstractDisplayController_, abstractScreenController_, mutex_);
     }
     return static_cast<int>(displayDumper_->Dump(fd, args));
-}
-
-void DisplayManagerService::OnStart()
-{
-    WLOGFI("start");
-    if (!Init()) {
-        WLOGFE("Init failed");
-        return;
-    }
-    sptr<DisplayManagerService> dms = this;
-    dms->IncStrongRef(nullptr);
-    if (!Publish(sptr<DisplayManagerService>(this))) {
-        WLOGFE("Publish failed");
-    }
-    SetDisplayState(DisplayState::ON);
-    WLOGFI("end");
 }
 
 bool DisplayManagerService::Init()
@@ -364,11 +348,6 @@ DMError DisplayManagerService::SetScreenColorTransform(ScreenId screenId)
     WLOGFI("SetScreenColorTransform::ScreenId: %{public}" PRIu64 "", screenId);
     CHECK_SCREEN_AND_RETURN(screenId, DMError::DM_ERROR_INVALID_PARAM);
     return abstractScreenController_->SetScreenColorTransform(screenId);
-}
-
-void DisplayManagerService::OnStop()
-{
-    WLOGFI("ready to stop display service.");
 }
 
 DMError DisplayManagerService::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
