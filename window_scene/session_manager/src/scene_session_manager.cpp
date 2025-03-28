@@ -3319,8 +3319,6 @@ void SceneSessionManager::UpdateRecoverPropertyForSuperFold(const sptr<WindowSes
     TLOGD(WmsLogTag::WMS_RECOVER,
         "WindowRect: %{public}s, RequestRect: %{public}s, DisplayId: %{public}d",
         recoverWindowRect.ToString().c_str(), recoverRequestRect.ToString().c_str(),
-        recoverWindowRect.posX_, recoverWindowRect.posY_, recoverWindowRect.width_, recoverWindowRect.height_,
-        recoverRequestRect.posX_, recoverRequestRect.posY_, recoverRequestRect.width_, recoverRequestRect.height_,
         static_cast<uint32_t>(property->GetDisplayId()));
     
     auto foldCrease = foldCreaseRegion->GetCreaseRects().front();
@@ -3332,8 +3330,6 @@ void SceneSessionManager::UpdateRecoverPropertyForSuperFold(const sptr<WindowSes
     TLOGD(WmsLogTag::WMS_RECOVER,
         "WindowRect: %{public}s, RequestRect: %{public}s, DisplayId: %{public}d",
         recoverWindowRect.ToString().c_str(), recoverRequestRect.ToString().c_str(),
-        recoverWindowRect.posX_, recoverWindowRect.posY_, recoverWindowRect.width_, recoverWindowRect.height_,
-        recoverRequestRect.posX_, recoverRequestRect.posY_, recoverRequestRect.width_, recoverRequestRect.height_,
         static_cast<uint32_t>(property->GetDisplayId()));
 }
 
