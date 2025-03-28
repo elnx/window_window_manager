@@ -1585,7 +1585,6 @@ struct WindowMetaInfo : public Parcelable {
     int32_t appIndex = 0;
     int32_t pid = -1;
 
-
     bool Marshalling(Parcel& parcel) const override
     {
         return parcel.WriteInt32(windowId) && parcel.WriteString(windowName) && parcel.WriteString(bundleName) &&

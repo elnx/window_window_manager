@@ -552,7 +552,7 @@ int SceneSessionManagerLiteStub::HandleGetAllFocusSessionInfo(MessageParcel& dat
     TLOGI(WmsLogTag::WMS_FOCUS, "run");
     std::vector<sptr<FocusChangeInfo>> focusInfos;
     WMError errCode = GetAllFocusWindowInfo(focusInfos);
-    if (!MarshallingHelper::MarshallingVectorParcelableObj<WindowInfo>(reply, focusInfos)) {
+    if (!MarshallingHelper::MarshallingVectorParcelableObj<FocusChangeInfo>(reply, focusInfos)) {
         TLOGE(WmsLogTag::WMS_FOCUS, "write focus window infos failed");
         return ERR_INVALID_DATA;
     }
