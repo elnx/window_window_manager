@@ -1114,7 +1114,7 @@ void WindowSessionImpl::GetTitleButtonVisible(bool& hideMaximizeButton, bool& hi
     hideCloseButton = hideCloseButton || (!windowTitleVisibleFlags_.isCloseVisible);
 }
 
-void WindowSessionImpl::UpdateDensity()
+void WindowSessionImpl::UpdateDensity(bool updateFromHost)
 {
     auto preRect = GetRect();
     UpdateViewportConfig(preRect, WindowSizeChangeReason::UNDEFINED);
@@ -1133,12 +1133,12 @@ void WindowSessionImpl::SetUniqueVirtualPixelRatio(bool useUniqueDensity, float 
         float oldVirtualPixelRatio = virtualPixelRatio_;
         virtualPixelRatio_ = virtualPixelRatio;
         if (!MathHelper::NearZero(oldVirtualPixelRatio - virtualPixelRatio)) {
-            UpdateDensity();
+            UpdateDensity(false);
             SetUniqueVirtualPixelRatioForSub(useUniqueDensity, virtualPixelRatio);
         }
     } else {
         if (oldUseUniqueDensity) {
-            UpdateDensity();
+            UpdateDensity(false);
             SetUniqueVirtualPixelRatioForSub(useUniqueDensity, virtualPixelRatio);
         }
     }

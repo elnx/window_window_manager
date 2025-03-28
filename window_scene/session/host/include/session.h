@@ -305,7 +305,7 @@ public:
     virtual WSError UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason reason,
         const std::string& updateReason, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,
         const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
-    WSError UpdateDensity();
+    WSError UpdateDensity(bool updateFromHost);
     WSError UpdateOrientation();
     virtual bool IsDragMoving() const { return false; }
     virtual bool IsDragZooming() const { return false; }

@@ -244,7 +244,7 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
     return static_cast<WSError>(ret);
 }
 
-void SessionStageProxy::UpdateDensity()
+void SessionStageProxy::UpdateDensity(bool updateFromHost)
 {
     MessageParcel data;
     MessageParcel reply;
