@@ -4165,6 +4165,21 @@ bool WindowSceneSessionImpl::IsKeepScreenOn() const
     return property_->IsKeepScreenOn();
 }
 
+WMError WindowSceneSessionImpl::SetViewKeepScreenOn(bool keepScreenOn)
+{
+    if (IsWindowSessionInvalid()) {
+        WLOGFE("session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    property_->SetKeepScreenOn(keepScreenOn);
+    return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON);
+}
+
+bool WindowSceneSessionImpl::IsViewKeepScreenOn() const
+{
+    return property_->IsViewKeepScreenOn();
+}
+
 WMError WindowSceneSessionImpl::SetTransform(const Transform& trans)
 {
     TLOGI(WmsLogTag::DEFAULT, "Id: %{public}d", property_->GetPersistentId());

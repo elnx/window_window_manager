@@ -169,6 +169,21 @@ public:
     bool IsKeepScreenOn() const;
 
     /**
+     * @brief Set the view screen always on
+     *
+     * @param keepScreenOn
+     * @return WMError
+     */
+    virtual WMError SetViewKeepScreenOn(bool keepScreenOn);
+
+    /**
+     * @brief Get the view screen is always on or not.
+     *
+     * @return True means view screen is always on, false means the opposite.
+     */
+    virtual bool IsViewKeepScreenOn();
+
+    /**
      * @brief Set screen on.
      *
      * @param turnScreenOn mark the window to turn the screen on or not.

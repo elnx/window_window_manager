@@ -126,6 +126,16 @@ void WindowOption::SetKeepScreenOn(bool keepScreenOn)
     keepScreenOn_ = keepScreenOn;
 }
 
+void WindowOption::SetViewKeepScreenOn(bool keepScreenOn)
+{
+    viewKeepScreenOn_ = keepScreenOn;
+}
+
+bool WindowOption::IsViewKeepScreenOn() const
+{
+    return viewKeepScreenOn_;
+}
+
 void WindowOption::SetCallingWindow(uint32_t windowId)
 {
     callingWindow_ = windowId;

@@ -516,6 +516,16 @@ bool WindowSessionProperty::IsKeepScreenOn() const
     return keepScreenOn_;
 }
 
+void WindowSessionProperty::SetViewKeepScreenOn(bool keepScreenOn)
+{
+    viewKeepScreenOn_ = keepScreenOn;
+}
+
+bool WindowSessionProperty::IsViewKeepScreenOn() const
+{
+    return viewKeepScreenOn_;
+}
+
 void WindowSessionProperty::SetAccessTokenId(uint32_t accessTokenId)
 {
     accessTokenId_ = accessTokenId;
