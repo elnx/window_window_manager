@@ -6929,7 +6929,7 @@ void JsSceneSession::OnRemoveScbSceneSessionAfterDestruct()
     const char* const where = __func__;
     auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
-        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+        if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
                 where, persistentId);
             return;
