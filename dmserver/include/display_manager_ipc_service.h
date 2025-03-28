@@ -17,9 +17,10 @@
 #define FOUNDATION_DMSERVER_DISPLAY_MANAGER_IPC_SERVICE_H
 
 #include <system_ability.h>
+#include <system_ability_definition.h>
+#include <errors.h>
 #include "display_manager_ipc_stub.h"
 #include "display_manager_service.h"
-#include "errors.h"
 
 namespace OHOS::Rosen {
 class DisplayManagerIpcService : public SystemAbility, public DisplayManagerIpcStub {
@@ -268,7 +269,10 @@ public:
         std::vector<DisplayPhysicalResolution>& displayPhysicalResolutions) override;
 
 private:
-    sptr<DisplayManagerService> displayManagerService_;
+    DisplayManagerIpcService() : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true) {}
+
+    static inline SingletonDelegator<DisplayManagerIpcService> delegator_;
+    DisplayManagerService &displayManagerService_ = DisplayManagerService::GetInstance();
 };
 } // namespace OHOS::Rosen
 #endif // FOUNDATION_DMSERVER_DISPLAY_MANAGER_IPC_SERVICE_H

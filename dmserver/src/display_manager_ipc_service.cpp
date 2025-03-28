@@ -13,22 +13,40 @@
  * limitations under the License.
  */
 
+#include "scene_board_judgement.h"
 #include "display_manager_ipc_service.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
+WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerIpcService)
+const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false :
+    SystemAbility::MakeAndRegisterAbility(&SingletonContainer::Get<DisplayManagerIpcService>());
+
 void DisplayManagerIpcService::OnStart()
 {
-    displayManagerService_->OnStart();
+    WLOGFI("start");
+    if (!displayManagerService_.Init()) {
+        WLOGFE("Init failed");
+        return;
+    }
+    sptr<DisplayManagerIpcService> dms = this;
+    dms->IncStrongRef(nullptr);
+    if (!Publish(sptr<DisplayManagerIpcService>(this))) {
+        WLOGFE("Publish failed");
+    }
+    displayManagerService_.SetDisplayState(DisplayState::ON);
+    WLOGFI("end");
+    WLOGFI("REGISTER_RESULT: %{public}u", REGISTER_RESULT);
 }
 
 void DisplayManagerIpcService::OnStop()
 {
-    displayManagerService_->OnStop();
+    WLOGFI("ready to stop display service.");
 }
 
 ErrCode DisplayManagerIpcService::GetDefaultDisplayInfo(sptr<DisplayInfo>& displayInfo)
 {
-    displayInfo = displayManagerService_->GetDefaultDisplayInfo();
+    displayInfo = displayManagerService_.GetDefaultDisplayInfo();
     if (displayInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -37,7 +55,7 @@ ErrCode DisplayManagerIpcService::GetDefaultDisplayInfo(sptr<DisplayInfo>& displ
 
 ErrCode DisplayManagerIpcService::GetDisplayInfoById(uint64_t displayId, sptr<DisplayInfo>& displayInfo)
 {
-    displayInfo = displayManagerService_->GetDisplayInfoById(displayId);
+    displayInfo = displayManagerService_.GetDisplayInfoById(displayId);
     if (displayInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -46,7 +64,7 @@ ErrCode DisplayManagerIpcService::GetDisplayInfoById(uint64_t displayId, sptr<Di
 
 ErrCode DisplayManagerIpcService::GetVisibleAreaDisplayInfoById(uint64_t displayId, sptr<DisplayInfo>& displayInfo)
 {
-    displayInfo = displayManagerService_->GetVisibleAreaDisplayInfoById(displayId);
+    displayInfo = displayManagerService_.GetVisibleAreaDisplayInfoById(displayId);
     if (displayInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -55,7 +73,7 @@ ErrCode DisplayManagerIpcService::GetVisibleAreaDisplayInfoById(uint64_t display
 
 ErrCode DisplayManagerIpcService::GetDisplayInfoByScreen(uint64_t screenId, sptr<DisplayInfo>& displayInfo)
 {
-    displayInfo = displayManagerService_->GetDisplayInfoByScreen(screenId);
+    displayInfo = displayManagerService_.GetDisplayInfoByScreen(screenId);
     if (displayInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -65,7 +83,7 @@ ErrCode DisplayManagerIpcService::GetDisplayInfoByScreen(uint64_t screenId, sptr
 ErrCode DisplayManagerIpcService::CreateVirtualScreen(const VirtualScreenOption& virtualOption,
     const sptr<IRemoteObject>& displayManagerAgent, uint64_t& screenId)
 {
-    screenId = displayManagerService_->CreateVirtualScreen(virtualOption, displayManagerAgent);
+    screenId = displayManagerService_.CreateVirtualScreen(virtualOption, displayManagerAgent);
     return  ERR_OK;
 }
 
@@ -76,26 +94,26 @@ ErrCode DisplayManagerIpcService::CreateVirtualScreen(const VirtualScreenOption&
     VirtualScreenOption virtualOptionCopy = virtualOption;
     sptr<IBufferProducer> surfaceCopy = surface;
     virtualOptionCopy.surface_ = Surface::CreateSurfaceAsProducer(surfaceCopy);
-    screenId = displayManagerService_->CreateVirtualScreen(virtualOptionCopy, displayManagerAgent);
+    screenId = displayManagerService_.CreateVirtualScreen(virtualOptionCopy, displayManagerAgent);
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::DestroyVirtualScreen(uint64_t screenId, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->DestroyVirtualScreen(screenId));
+    dmError = static_cast<int32_t>(displayManagerService_.DestroyVirtualScreen(screenId));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetVirtualScreenSurface(uint64_t screenId, const sptr<IBufferProducer>& surface,
     int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetVirtualScreenSurface(screenId, surface));
+    dmError = static_cast<int32_t>(displayManagerService_.SetVirtualScreenSurface(screenId, surface));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetOrientation(uint64_t screenId, uint32_t orientation, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetOrientation(screenId,
+    dmError = static_cast<int32_t>(displayManagerService_.SetOrientation(screenId,
         static_cast<Orientation>(orientation)));
     return ERR_OK;
 }
@@ -104,7 +122,7 @@ ErrCode DisplayManagerIpcService::GetDisplaySnapshot(uint64_t displayId, int32_t
     std::shared_ptr<PixelMap>& pixelMap)
 {
     DmErrorCode errorCodeOut = DmErrorCode::DM_OK;
-    pixelMap = displayManagerService_->GetDisplaySnapshot(displayId, &errorCodeOut, isUseDma);
+    pixelMap = displayManagerService_.GetDisplaySnapshot(displayId, &errorCodeOut, isUseDma);
     errorCode = static_cast<int32_t>(errorCodeOut);
     if (pixelMap == nullptr) {
         return ERR_INVALID_DATA;
@@ -116,7 +134,7 @@ ErrCode DisplayManagerIpcService::GetScreenSupportedColorGamuts(uint64_t screenI
                                                                 int32_t& dmError)
 {
     std::vector<ScreenColorGamut> colorGamutsOut;
-    dmError = static_cast<int32_t>(displayManagerService_->GetScreenSupportedColorGamuts(screenId, colorGamutsOut));
+    dmError = static_cast<int32_t>(displayManagerService_.GetScreenSupportedColorGamuts(screenId, colorGamutsOut));
     for (auto& colorGamut : colorGamutsOut) {
         colorGamuts.push_back(static_cast<uint32_t>(colorGamut));
     }
@@ -126,42 +144,42 @@ ErrCode DisplayManagerIpcService::GetScreenSupportedColorGamuts(uint64_t screenI
 ErrCode DisplayManagerIpcService::GetScreenColorGamut(uint64_t screenId, uint32_t& colorGamut, int32_t& dmError)
 {
     ScreenColorGamut colorGamutOut;
-    dmError = static_cast<int32_t>(displayManagerService_->GetScreenColorGamut(screenId, colorGamutOut));
+    dmError = static_cast<int32_t>(displayManagerService_.GetScreenColorGamut(screenId, colorGamutOut));
     colorGamut = static_cast<uint32_t>(colorGamutOut);
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenColorGamut(uint64_t screenId, int32_t colorGamutIdx, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetScreenColorGamut(screenId, colorGamutIdx));
+    dmError = static_cast<int32_t>(displayManagerService_.SetScreenColorGamut(screenId, colorGamutIdx));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetScreenGamutMap(uint64_t screenId, uint32_t& gamutMap, int32_t& dmError)
 {
     ScreenGamutMap gamutMapOut;
-    dmError = static_cast<int32_t>(displayManagerService_->GetScreenGamutMap(screenId, gamutMapOut));
+    dmError = static_cast<int32_t>(displayManagerService_.GetScreenGamutMap(screenId, gamutMapOut));
     gamutMap = static_cast<uint32_t>(gamutMapOut);
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenGamutMap(uint64_t screenId, uint32_t gamutMap, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetScreenGamutMap(screenId,
+    dmError = static_cast<int32_t>(displayManagerService_.SetScreenGamutMap(screenId,
         static_cast<ScreenGamutMap>(gamutMap)));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenColorTransform(uint64_t screenId)
 {
-    (void)displayManagerService_->SetScreenColorTransform(screenId);
+    (void)displayManagerService_.SetScreenColorTransform(screenId);
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
     uint32_t type, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->RegisterDisplayManagerAgent(displayManagerAgent,
+    dmError = static_cast<int32_t>(displayManagerService_.RegisterDisplayManagerAgent(displayManagerAgent,
         static_cast<DisplayManagerAgentType>(type)));
     return ERR_OK;
 }
@@ -169,38 +187,38 @@ ErrCode DisplayManagerIpcService::RegisterDisplayManagerAgent(const sptr<IDispla
 ErrCode DisplayManagerIpcService::UnregisterDisplayManagerAgent(const sptr<IDisplayManagerAgent>& displayManagerAgent,
     uint32_t type, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->UnregisterDisplayManagerAgent(displayManagerAgent,
+    dmError = static_cast<int32_t>(displayManagerService_.UnregisterDisplayManagerAgent(displayManagerAgent,
         static_cast<DisplayManagerAgentType>(type)));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::WakeUpBegin(uint32_t reason, bool& isSucc)
 {
-    isSucc = displayManagerService_->WakeUpBegin(static_cast<PowerStateChangeReason>(reason));
+    isSucc = displayManagerService_.WakeUpBegin(static_cast<PowerStateChangeReason>(reason));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::WakeUpEnd(bool& isSucc)
 {
-    isSucc = displayManagerService_->WakeUpEnd();
+    isSucc = displayManagerService_.WakeUpEnd();
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SuspendBegin(uint32_t reason, bool& isSucc)
 {
-    isSucc = displayManagerService_->SuspendBegin(static_cast<PowerStateChangeReason>(reason));
+    isSucc = displayManagerService_.SuspendBegin(static_cast<PowerStateChangeReason>(reason));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SuspendEnd(bool& isSucc)
 {
-    isSucc = displayManagerService_->SuspendEnd();
+    isSucc = displayManagerService_.SuspendEnd();
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenPowerForAll(uint32_t screenPowerState, uint32_t reason, bool& isSucc)
 {
-    isSucc = displayManagerService_->SetScreenPowerForAll(static_cast<ScreenPowerState>(screenPowerState),
+    isSucc = displayManagerService_.SetScreenPowerForAll(static_cast<ScreenPowerState>(screenPowerState),
         static_cast<PowerStateChangeReason>(reason));
     return ERR_OK;
 }
@@ -208,44 +226,44 @@ ErrCode DisplayManagerIpcService::SetScreenPowerForAll(uint32_t screenPowerState
 ErrCode DisplayManagerIpcService::SetSpecifiedScreenPower(uint64_t screenId, uint32_t screenPowerState, uint32_t
     reason, bool& isSucc)
 {
-    isSucc = displayManagerService_->SetSpecifiedScreenPower(screenId, static_cast<ScreenPowerState>(screenPowerState),
+    isSucc = displayManagerService_.SetSpecifiedScreenPower(screenId, static_cast<ScreenPowerState>(screenPowerState),
         static_cast<PowerStateChangeReason>(reason));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetScreenPower(uint64_t dmsScreenId, uint32_t& screenPowerState)
 {
-    screenPowerState = static_cast<uint32_t>(displayManagerService_->GetScreenPower(dmsScreenId));
+    screenPowerState = static_cast<uint32_t>(displayManagerService_.GetScreenPower(dmsScreenId));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetDisplayState(uint32_t displayState, bool& isSucc)
 {
-    isSucc = displayManagerService_->SetDisplayState(static_cast<DisplayState>(displayState));
+    isSucc = displayManagerService_.SetDisplayState(static_cast<DisplayState>(displayState));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetDisplayState(uint64_t displayId, uint32_t& displayState)
 {
-    displayState = static_cast<uint32_t>(displayManagerService_->GetDisplayState(displayId));
+    displayState = static_cast<uint32_t>(displayManagerService_.GetDisplayState(displayId));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::TryToCancelScreenOff(bool& isSucc)
 {
-    isSucc = displayManagerService_->TryToCancelScreenOff();
+    isSucc = displayManagerService_.TryToCancelScreenOff();
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetAllDisplayIds(std::vector<uint64_t>& displayIds)
 {
-    displayIds = displayManagerService_->GetAllDisplayIds();
+    displayIds = displayManagerService_.GetAllDisplayIds();
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetCutoutInfo(uint64_t displayId, sptr<CutoutInfo>& cutoutInfo)
 {
-    cutoutInfo = displayManagerService_->GetCutoutInfo(displayId);
+    cutoutInfo = displayManagerService_.GetCutoutInfo(displayId);
     if (cutoutInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -256,7 +274,7 @@ ErrCode DisplayManagerIpcService::AddSurfaceNodeToDisplay(uint64_t displayId,
     const std::shared_ptr<DmRsSurfaceNode>& dmRsSurfaceNode, int32_t& dmError)
 {
     std::shared_ptr<RSSurfaceNode> surfaceNode = dmRsSurfaceNode->GetSurfaceNode();
-    dmError = static_cast<int32_t>(displayManagerService_->AddSurfaceNodeToDisplay(displayId, surfaceNode, true));
+    dmError = static_cast<int32_t>(displayManagerService_.AddSurfaceNodeToDisplay(displayId, surfaceNode, true));
     return ERR_OK;
 }
 
@@ -264,44 +282,44 @@ ErrCode DisplayManagerIpcService::RemoveSurfaceNodeFromDisplay(uint64_t displayI
     const std::shared_ptr<DmRsSurfaceNode>& dmRsSurfaceNode, int32_t& dmError)
 {
     std::shared_ptr<RSSurfaceNode> surfaceNode = dmRsSurfaceNode->GetSurfaceNode();
-    dmError = static_cast<int32_t>(displayManagerService_->RemoveSurfaceNodeFromDisplay(displayId, surfaceNode));
+    dmError = static_cast<int32_t>(displayManagerService_.RemoveSurfaceNodeFromDisplay(displayId, surfaceNode));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::HasPrivateWindow(uint64_t displayId, bool& hasPrivateWindow, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->HasPrivateWindow(displayId, hasPrivateWindow));
+    dmError = static_cast<int32_t>(displayManagerService_.HasPrivateWindow(displayId, hasPrivateWindow));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::NotifyDisplayEvent(uint32_t displayEvent)
 {
-    displayManagerService_->NotifyDisplayEvent(static_cast<DisplayEvent>(displayEvent));
+    displayManagerService_.NotifyDisplayEvent(static_cast<DisplayEvent>(displayEvent));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetFreeze(const std::vector<uint64_t>& displayIds, bool isFreeze, bool& isSucc)
 {
-    isSucc = displayManagerService_->SetFreeze(displayIds, isFreeze);
+    isSucc = displayManagerService_.SetFreeze(displayIds, isFreeze);
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::MakeMirror(uint64_t mainScreenId, const std::vector<uint64_t>& mirrorScreenId,
     uint64_t& screenGroupId, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId));
+    dmError = static_cast<int32_t>(displayManagerService_.MakeMirror(mainScreenId, mirrorScreenId, screenGroupId));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::StopMirror(const std::vector<uint64_t>& mirrorScreenIds, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->StopMirror(mirrorScreenIds));
+    dmError = static_cast<int32_t>(displayManagerService_.StopMirror(mirrorScreenIds));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetScreenInfoById(uint64_t screenId, sptr<ScreenInfo>& screenInfo)
 {
-    screenInfo = displayManagerService_->GetScreenInfoById(screenId);
+    screenInfo = displayManagerService_.GetScreenInfoById(screenId);
     if (screenInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -310,7 +328,7 @@ ErrCode DisplayManagerIpcService::GetScreenInfoById(uint64_t screenId, sptr<Scre
 
 ErrCode DisplayManagerIpcService::GetScreenGroupInfoById(uint64_t screenId, sptr<ScreenGroupInfo>& screenGroupInfo)
 {
-    screenGroupInfo = displayManagerService_->GetScreenGroupInfoById(screenId);
+    screenGroupInfo = displayManagerService_.GetScreenGroupInfoById(screenId);
     if (screenGroupInfo == nullptr) {
         return ERR_INVALID_DATA;
     }
@@ -319,91 +337,91 @@ ErrCode DisplayManagerIpcService::GetScreenGroupInfoById(uint64_t screenId, sptr
 
 ErrCode DisplayManagerIpcService::GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->GetAllScreenInfos(screenInfos));
+    dmError = static_cast<int32_t>(displayManagerService_.GetAllScreenInfos(screenInfos));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::MakeExpand(const std::vector<uint64_t>& screenId,
     const std::vector<Point>& startPoint, uint64_t& screenGroupId, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->MakeExpand(screenId, startPoint, screenGroupId));
+    dmError = static_cast<int32_t>(displayManagerService_.MakeExpand(screenId, startPoint, screenGroupId));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::StopExpand(const std::vector<uint64_t>& expandScreenIds, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->StopExpand(expandScreenIds));
+    dmError = static_cast<int32_t>(displayManagerService_.StopExpand(expandScreenIds));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::RemoveVirtualScreenFromGroup(const std::vector<uint64_t>& screens)
 {
-    displayManagerService_->RemoveVirtualScreenFromGroup(screens);
+    displayManagerService_.RemoveVirtualScreenFromGroup(screens);
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenActiveMode(uint64_t screenId, uint32_t modeId, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetScreenActiveMode(screenId, modeId));
+    dmError = static_cast<int32_t>(displayManagerService_.SetScreenActiveMode(screenId, modeId));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetVirtualPixelRatio(uint64_t screenId, float virtualPixelRatio, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetVirtualPixelRatio(screenId, virtualPixelRatio));
+    dmError = static_cast<int32_t>(displayManagerService_.SetVirtualPixelRatio(screenId, virtualPixelRatio));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetResolution(uint64_t screenId, uint32_t width, uint32_t height,
     float virtualPixelRatio, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetResolution(screenId, width, height, virtualPixelRatio));
+    dmError = static_cast<int32_t>(displayManagerService_.SetResolution(screenId, width, height, virtualPixelRatio));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetDensityInCurResolution(uint64_t screenId, float& virtualPixelRatio,
     int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->GetDensityInCurResolution(screenId, virtualPixelRatio));
+    dmError = static_cast<int32_t>(displayManagerService_.GetDensityInCurResolution(screenId, virtualPixelRatio));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::IsScreenRotationLocked(bool& isLocked, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->IsScreenRotationLocked(isLocked));
+    dmError = static_cast<int32_t>(displayManagerService_.IsScreenRotationLocked(isLocked));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenRotationLocked(bool isLocked, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetScreenRotationLocked(isLocked));
+    dmError = static_cast<int32_t>(displayManagerService_.SetScreenRotationLocked(isLocked));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::SetScreenRotationLockedFromJs(bool isLocked, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->SetScreenRotationLockedFromJs(isLocked));
+    dmError = static_cast<int32_t>(displayManagerService_.SetScreenRotationLockedFromJs(isLocked));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::ResizeVirtualScreen(uint64_t screenId, uint32_t width, uint32_t height,
     int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->ResizeVirtualScreen(screenId, width, height));
+    dmError = static_cast<int32_t>(displayManagerService_.ResizeVirtualScreen(screenId, width, height));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::MakeUniqueScreen(const std::vector<uint64_t>& screenIds,
     std::vector<uint64_t>& displayIds, int32_t& dmError)
 {
-    dmError = static_cast<int32_t>(displayManagerService_->MakeUniqueScreen(screenIds, displayIds));
+    dmError = static_cast<int32_t>(displayManagerService_.MakeUniqueScreen(screenIds, displayIds));
     return ERR_OK;
 }
 
 ErrCode DisplayManagerIpcService::GetAllDisplayPhysicalResolution(
     std::vector<DisplayPhysicalResolution>& displayPhysicalResolutions)
 {
-    displayPhysicalResolutions = displayManagerService_->GetAllDisplayPhysicalResolution();
+    displayPhysicalResolutions = displayManagerService_.GetAllDisplayPhysicalResolution();
     return ERR_OK;
 }
 } // namespace OHOS::Rosen
