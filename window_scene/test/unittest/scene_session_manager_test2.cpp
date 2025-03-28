@@ -1458,6 +1458,19 @@ HWTEST_F(SceneSessionManagerTest2, GetFocusWindowInfo2, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetAllFocusWindowInfo
+ * @tc.desc: test function : GetAllFocusWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest2, GetAllFocusWindowInfo, TestSize.Level1)
+{
+    ASSERT_NE(nullptr, ssm_);
+    std::vector<sptr<FocusChangeInfo>> focusInfos;
+    WMError result = ssm_->GetAllFocusWindowInfo(focusInfos);
+    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PERMISSION);
+}
+
+/**
  * @tc.name: SetSessionLabel
  * @tc.desc: Test if pip window can be created;
  * @tc.type: FUNC

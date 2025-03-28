@@ -415,6 +415,23 @@ HWTEST_F(sceneSessionManagerProxyTest, GetFocusWindowInfo, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetAllFocusWindowInfo
+ * @tc.desc: test function : GetAllFocusWindowInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(sceneSessionManagerProxyTest, GetAllFocusWindowInfo, TestSize.Level1)
+{
+    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
+        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
+    EXPECT_NE(sceneSessionManagerProxy, nullptr);
+
+    std::vector<sptr<FocusChangeInfo>> focusInfos;
+    sceneSessionManagerProxy->GetAllFocusWindowInfo(focusInfos);
+    EXPECT_NE(sceneSessionManagerProxy, nullptr);
+}
+
+/**
  * @tc.name: SetSessionIcon
  * @tc.desc: normal function
  * @tc.type: FUNC
