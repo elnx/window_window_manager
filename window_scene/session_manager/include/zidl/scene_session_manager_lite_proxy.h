@@ -17,8 +17,8 @@
 #define OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_LITE_PROXY_H
 
 #include <iremote_proxy.h>
-
 #include "session_manager/include/zidl/scene_session_manager_lite_interface.h"
+#include "focus_change_info.h"
 
 namespace OHOS::Rosen {
 class SceneSessionManagerLiteProxy : public IRemoteProxy<ISceneSessionManagerLite> {
@@ -63,6 +63,7 @@ public:
     WSError ClearSession(int32_t persistentId) override;
     WSError ClearAllSessions() override;
     void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID) override;
+    WMError GetAllFocusWindowInfo(std::vector<sptr<FocusChangeInfo>>& focusInfos) override;
     WMError RegisterWindowManagerAgent(WindowManagerAgentType type,
         const sptr<IWindowManagerAgent>& windowManagerAgent) override;
     WMError UnregisterWindowManagerAgent(WindowManagerAgentType type,

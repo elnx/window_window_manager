@@ -209,6 +209,15 @@ void WindowAdapterLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId
     }
 }
 
+WMError WindowAdapterLite::GetAllFocusWindowInfo(std::vector<sptr<FocusChangeInfo>>& focusInfos)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    TLOGD(WmsLogTag::WMS_FOCUS, "get all focus window info");
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->GetAllFocusWindowInfo(focusInfos);
+}
+
 WMError WindowAdapterLite::GetWindowModeType(WindowModeType& windowModeType)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);

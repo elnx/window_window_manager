@@ -173,6 +173,11 @@ void SceneSessionManagerLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo, Dis
     return SceneSessionManager::GetInstance().GetFocusWindowInfo(focusInfo, displayId);
 }
 
+WMError SceneSessionManagerLite::GetAllFocusWindowInfo(std::vector<sptr<FocusChangeInfo>>& focusInfos)
+{
+    return SceneSessionManager::GetInstance().GetAllFocusWindowInfo(focusInfos);
+}
+
 WMError SceneSessionManagerLite::RegisterWindowManagerAgent(WindowManagerAgentType type,
     const sptr<IWindowManagerAgent>& windowManagerAgent)
 {
