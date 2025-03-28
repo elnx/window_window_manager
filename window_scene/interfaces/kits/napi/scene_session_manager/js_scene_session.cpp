@@ -6908,7 +6908,7 @@ void JsSceneSession::OnUpdateFlag(const std::string& flag)
 
 void JsSceneSession::ProcessRemoveScbSceneSessionAfterDestructegister()
 {
-     auto session = weakSession_.promote();
+    auto session = weakSession_.promote();
     if (session == nullptr) {
         TLOGE(WmsLogTag::WMS_LIFE, "session is nullptr, id:%{public}d", persistentId_);
         return;
@@ -6926,8 +6926,8 @@ void JsSceneSession::ProcessRemoveScbSceneSessionAfterDestructegister()
 
 void JsSceneSession::OnRemoveScbSceneSessionAfterDestruct()
 {
-    auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_,
-                 displayId, type, reason, rect, where] {
+    const char* const where = __func__;
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, env = env_, where] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
