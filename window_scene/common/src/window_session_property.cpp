@@ -31,6 +31,8 @@ const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFun
         &WindowSessionProperty::WriteActionUpdateTurnScreenOn),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON),
         &WindowSessionProperty::WriteActionUpdateKeepScreenOn),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON),
+        &WindowSessionProperty::WriteActionUpdateKeepScreenOn),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE),
         &WindowSessionProperty::WriteActionUpdateFocusable),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE),
@@ -100,6 +102,8 @@ const std::map<uint64_t, HandlReadPropertyFunc> WindowSessionProperty::readFuncM
         &WindowSessionProperty::ReadActionUpdateTurnScreenOn),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON),
         &WindowSessionProperty::ReadActionUpdateKeepScreenOn),
+    std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON),
+        &WindowSessionProperty::ReadActionUpdateViewKeepScreenOn),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE),
         &WindowSessionProperty::ReadActionUpdateFocusable),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE),
@@ -1310,6 +1314,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetTokenState(parcel.ReadBool());
     property->SetTurnScreenOn(parcel.ReadBool());
     property->SetKeepScreenOn(parcel.ReadBool());
+    property->SetViewKeepScreenOn(parcel.ReadBool());
     property->SetPrivacyMode(parcel.ReadBool());
     property->SetSystemPrivacyMode(parcel.ReadBool());
     property->SetSnapshotSkip(parcel.ReadBool());
@@ -1493,6 +1498,11 @@ bool WindowSessionProperty::WriteActionUpdateKeepScreenOn(Parcel& parcel)
     return parcel.WriteBool(keepScreenOn_);
 }
 
+bool WindowSessionProperty::WriteActionUpdateViewKeepScreenOn(Parcel& parcel)
+{
+    return parcel.WriteBool(viewKeepScreenOn_);
+}
+
 bool WindowSessionProperty::WriteActionUpdateFocusable(Parcel& parcel)
 {
     return parcel.WriteBool(focusable_);
@@ -1650,6 +1660,11 @@ void WindowSessionProperty::ReadActionUpdateTurnScreenOn(Parcel& parcel)
 void WindowSessionProperty::ReadActionUpdateKeepScreenOn(Parcel& parcel)
 {
     SetKeepScreenOn(parcel.ReadBool());
+}
+
+void WindowSessionProperty::ReadActionUpdateViewKeepScreenOn(Parcel& parcel)
+{
+    SetViewKeepScreenOn(parcel.ReadBool());
 }
 
 void WindowSessionProperty::ReadActionUpdateFocusable(Parcel& parcel)

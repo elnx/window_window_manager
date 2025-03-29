@@ -608,6 +608,7 @@ private:
     WindowTag windowTag_;
     WindowSessionType sessionType_ { WindowSessionType::SCENE_SESSION };
     bool keepScreenOn_ = false;
+    bool viewKeepScreenOn_ = false;
     bool turnScreenOn_ = false;
     bool isMainHandlerAvailable_ = true;
     float brightness_ = UNDEFINED_BRIGHTNESS;

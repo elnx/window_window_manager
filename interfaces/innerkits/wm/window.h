@@ -1302,7 +1302,7 @@ public:
      * @param keepScreenOn
      * @return WMError
      */
-    virtual WMError SetViewKeepScreenOn(bool keepScreenOn) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    virtual WMError SetViewKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
 
     /**
      * @brief Get the view screen is always on or not.

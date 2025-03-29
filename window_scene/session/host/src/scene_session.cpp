@@ -4094,13 +4094,13 @@ bool SceneSession::IsKeepScreenOn() const
 
 WSError SceneSession::SetViewKeepScreenOn(bool keepScreenOn)
 {
-    GetSessionProperty()->SetKeepScreenOn(keepScreenOn);
+    GetSessionProperty()->SetViewKeepScreenOn(keepScreenOn);
     return WSError::WS_OK;
 }
 
 bool SceneSession::IsViewKeepScreenOn() const
 {
-    return GetSessionProperty()->IsKeepScreenOn();
+    return GetSessionProperty()->IsViewKeepScreenOn();
 }
 
 void SceneSession::SaveUpdatedIcon(const std::shared_ptr<Media::PixelMap>& icon)
@@ -5362,7 +5362,7 @@ WMError SceneSession::HandleActionUpdateKeepScreenOn(const sptr<WindowSessionPro
 WMError SceneSession::HandleActionUpdateViewKeepScreenOn(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
-    SetKeepScreenOn(property->IsKeepScreenOn());
+    SetViewKeepScreenOn(property->IsViewKeepScreenOn());
     NotifySessionChangeByActionNotifyManager(property, action);
     return WMError::WM_OK;
 }
