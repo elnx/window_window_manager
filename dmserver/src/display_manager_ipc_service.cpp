@@ -131,7 +131,7 @@ ErrCode DisplayManagerIpcService::GetDisplaySnapshot(uint64_t displayId, int32_t
 }
 
 ErrCode DisplayManagerIpcService::GetScreenSupportedColorGamuts(uint64_t screenId, std::vector<uint32_t>& colorGamuts,
-                                                                int32_t& dmError)
+    int32_t& dmError)
 {
     std::vector<ScreenColorGamut> colorGamutsOut;
     dmError = static_cast<int32_t>(displayManagerService_.GetScreenSupportedColorGamuts(screenId, colorGamutsOut));

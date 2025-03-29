@@ -37,9 +37,11 @@ idl_gen_interface("display_manager_interface") {
 }
 
 ohos_source_set("display_manager_ipc_stub") {
+  branch_protector_ret = "pac_ret"
   sanitize = {
     cfi = true
     cfi_cross_dso = true
+    cfi_vcall_icall_only = true
     debug = false
   }
   idl_gen_files = get_target_outputs(":display_manager_interface")
@@ -71,9 +73,11 @@ ohos_source_set("display_manager_ipc_stub") {
 }
 
 ohos_source_set("display_manager_ipc_proxy") {
+  branch_protector_ret = "pac_ret"
   sanitize = {
     cfi = true
     cfi_cross_dso = true
+    cfi_vcall_icall_only = true
     debug = false
   }
   idl_gen_files = get_target_outputs(":display_manager_interface")
