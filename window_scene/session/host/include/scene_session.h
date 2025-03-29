@@ -860,6 +860,20 @@ private:
      * PC Window Layout
      */
     bool isLayoutFullScreen_ { false };
+    bool displayChangedByMoveDrag_ = false;
+    bool isDefaultDensityEnabled_ = false;
+    WSRect tempRect_ = { 0, 0, 0, 0 };  // need not sync to service, only for calculate
+    WSError UpdateDensity();
+    WSRect GetCreaseRegion(CreaseRegionName regionName) const;
+    void UpdateSuperFoldThreshold(DMRect& availableArea, int32_t& topThreshold, int32_t& bottomThreshold);
+    void UpdateNewSizeForPCWindow();
+    bool CalcNewWindowRectIfNeed(DMRect& availableArea, float newVpr, WSRect& winRect);
+    void CalcNewClientRectForSuperFold(WSRect& rect);
+    void SaveLastDensity();
+    void SetTempRect(WSRect rect)
+    {
+        tempRect_ = rect;
+    }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H

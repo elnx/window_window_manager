@@ -65,6 +65,10 @@ public:
     void UpdateGravityWhenDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         const std::shared_ptr<RSSurfaceNode>& surfaceNode);
     void OnLostFocus();
+    int32_t GetLastMovePointerPosX() const;
+    void SetLastMovePointerPosX(int32_t lastMovePointerPosX);
+    bool IsMoveDragHotAreaCrossDisplay() const;
+    void SetMoveDragHotAreaCrossDisplay(bool isMoveDragHotAreaCrossDisplay);
 
 private:
     struct MoveDragProperty {
@@ -179,6 +183,9 @@ private:
         {AreaType::RIGHT_BOTTOM,  Gravity::TOP_LEFT},
         {AreaType::LEFT_BOTTOM,   Gravity::TOP_RIGHT}
     };
+
+    int32_t lastMovePointerPosX_ = -1;
+    bool isMoveDragHotAreaCrossDisplay_ = false;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_MOVE_DRAG_CONTROLLER_H
