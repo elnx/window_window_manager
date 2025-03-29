@@ -201,8 +201,6 @@ public:
     virtual WMError SetWindowGravity(WindowGravity gravity, uint32_t percent) = 0;
     virtual WMError SetKeepScreenOn(bool keepScreenOn) = 0;
     virtual bool IsKeepScreenOn() const = 0;
-    virtual WMError SetViewKeepScreenOn(bool keepScreenOn) = 0;
-    virtual bool IsViewKeepScreenOn() const = 0;
     virtual WMError SetTurnScreenOn(bool turnScreenOn) = 0;
     virtual bool IsTurnScreenOn() const = 0;
     virtual WMError SetBackgroundColor(const std::string& color) = 0;
