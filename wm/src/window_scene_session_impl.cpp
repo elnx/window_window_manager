@@ -4171,7 +4171,7 @@ WMError WindowSceneSessionImpl::SetViewKeepScreenOn(bool keepScreenOn)
         WLOGFE("session is invalid");
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    property_->SetKeepScreenOn(keepScreenOn);
+    property_->SetViewKeepScreenOn(keepScreenOn);
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON);
 }
 
