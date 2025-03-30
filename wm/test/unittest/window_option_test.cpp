@@ -332,10 +332,10 @@ HWTEST_F(WindowOptionTest, KeepScreenOn, TestSize.Level1)
  * @tc.desc: viewKeepScreenOn setter/getter test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowOptionTest, KeepScreenOn, TestSize.Level1)
+HWTEST_F(WindowOptionTest, ViewKeepScreenOn, TestSize.Level1)
 {
     sptr<WindowOption> option = new WindowOption();
-    option->SetVIewKeepScreenOn(true);
+    option->SetViewKeepScreenOn(true);
     ASSERT_EQ(true, option->IsViewKeepScreenOn());
     option->SetViewKeepScreenOn(false);
     ASSERT_EQ(false, option->IsViewKeepScreenOn());

@@ -5362,6 +5362,8 @@ WMError SceneSession::HandleActionUpdateKeepScreenOn(const sptr<WindowSessionPro
 WMError SceneSession::HandleActionUpdateViewKeepScreenOn(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "id: %{public}d, boolean: %{public}u",
+        GetPersistentId(), property->IsViewKeepScreenOn());
     SetViewKeepScreenOn(property->IsViewKeepScreenOn());
     NotifySessionChangeByActionNotifyManager(property, action);
     return WMError::WM_OK;
