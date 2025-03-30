@@ -92,7 +92,7 @@ const std::string KEYBOARD_VIEW_MODE_CHANGE_CB = "keyboardViewModeChange";
 const std::string SET_WINDOW_CORNER_RADIUS_CB = "setWindowCornerRadius";
 const std::string HIGHLIGHT_CHANGE_CB = "highlightChange";
 const std::string SET_PARENT_SESSION_CB = "setParentSession";
-const std::string UPDATE_FLAG_CB = "updateFlag";
+const std::string UPDATE_FLAG_CB = "updateSpecifiedFlag";
 const std::string Z_LEVEL_CHANGE_CB = "zLevelChange";
 
 constexpr int ARG_COUNT_1 = 1;
