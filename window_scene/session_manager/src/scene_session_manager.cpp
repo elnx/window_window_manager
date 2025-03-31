@@ -5151,7 +5151,7 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
             // reset ipc identity
             std::string identity = IPCSkeleton::ResetCallingIdentity();
             screenLock = PowerMgr::PowerMgrClient::GetInstance().CreateRunningLock(
-                screenLockPrefix + +std::to_string(sceneSession->GetPersistentId()),
+                screenLockPrefix + std::to_string(sceneSession->GetPersistentId()),
                 PowerMgr::RunningLockType::RUNNINGLOCK_SCREEN);
             // set ipc identity to raw
             IPCSkeleton::SetCallingIdentity(identity);
