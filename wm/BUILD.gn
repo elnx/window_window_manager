@@ -138,6 +138,7 @@ ohos_static_library("libwm_static") {
     "ipc:ipc_single",
     "napi:ace_napi",
     "samgr:samgr_proxy",
+    "runtime_core:ani",
   ]
 
   defines = []
@@ -281,6 +282,7 @@ ohos_shared_library("libwm") {
     "ipc:ipc_single",
     "napi:ace_napi",
     "samgr:samgr_proxy",
+    "runtime_core:ani",
   ]
 
   defines = []
