@@ -5136,26 +5136,26 @@ void SceneSessionManager::HandleTurnScreenOn(const sptr<SceneSession>& sceneSess
 #endif
 }
 
-void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSession, bool requireLock)
+void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSession, bool requireLock,
+    std::shared_ptr<PowerMgr::RunningLock>& screenLock)
 {
 #ifdef POWER_MANAGER_ENABLE
     wptr<SceneSession> weakSceneSession(sceneSession);
-    auto task = [this, weakSceneSession, requireLock]() {
+    auto task = [this, weakSceneSession, requireLock, &screenLock]() {
         auto sceneSession = weakSceneSession.promote();
         if (sceneSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "session is invalid");
             return;
         }
-        if (requireLock && sceneSession->keepScreenLock_ == nullptr) {
+        if (requireLock && screenLock == nullptr) {
             // reset ipc identity
             std::string identity = IPCSkeleton::ResetCallingIdentity();
-            sceneSession->keepScreenLock_ =
-                PowerMgr::PowerMgrClient::GetInstance().CreateRunningLock(sceneSession->GetWindowName(),
-                PowerMgr::RunningLockType::RUNNINGLOCK_SCREEN);
+            screenLock = PowerMgr::PowerMgrClient::GetInstance().CreateRunningLock(
+                sceneSession->GetWindowName(), PowerMgr::RunningLockType::RUNNINGLOCK_SCREEN);
             // set ipc identity to raw
             IPCSkeleton::SetCallingIdentity(identity);
         }
-        if (sceneSession->keepScreenLock_ == nullptr) {
+        if (screenLock == nullptr) {
             return;
         }
         auto currScreenId = sceneSession->GetSessionInfo().screenId_;
@@ -5172,9 +5172,9 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
         ErrCode res;
         std::string identity = IPCSkeleton::ResetCallingIdentity();
         if (shouldLock) {
-            res = sceneSession->keepScreenLock_->Lock();
+            res = screenLock->Lock();
         } else {
-            res = sceneSession->keepScreenLock_->UnLock();
+            res = screenLock->UnLock();
         }
         // set ipc identity to raw
         IPCSkeleton::SetCallingIdentity(identity);
@@ -5189,67 +5189,14 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
 #endif
 }
 
-void SceneSessionManager::HandleViewKeepScreenOn(const sptr<SceneSession>& sceneSession, bool requireLock)
-{
-#ifdef POWER_MANAGER_ENABLE
-    wptr<SceneSession> weakSceneSession(sceneSession);
-    auto task = [this, weakSceneSession, requireLock]() {
-        auto sceneSession = weakSceneSession.promote();
-        if (sceneSession == nullptr) {
-            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "session is invalid");
-            return;
-        }
-        if (requireLock && sceneSession->viewKeepScreenLock_ == nullptr) {
-            // reset ipc identity
-            std::string identity = IPCSkeleton::ResetCallingIdentity();
-            sceneSession->viewKeepScreenLock_ =
-                PowerMgr::PowerMgrClient::GetInstance().CreateRunningLock(sceneSession->GetWindowName(),
-                PowerMgr::RunningLockType::RUNNINGLOCK_SCREEN);
-            // set ipc identity to raw
-            IPCSkeleton::SetCallingIdentity(identity);
-        }
-        if (sceneSession->viewKeepScreenLock_ == nullptr) {
-            return;
-        }
-        auto currScreenId = sceneSession->GetSessionInfo().screenId_;
-        auto sourceMode = ScreenSourceMode::SCREEN_ALONE;
-        if (auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(currScreenId)) {
-            sourceMode = screenSession->GetSourceMode();
-        }
-        bool shouldLock = requireLock && IsSessionVisibleForeground(sceneSession) && sourceMode != ScreenSourceMode::SCREEN_UNIQUE;
-        TLOGNI(WmsLogTag::WMS_ATTRIBUTE,
-            "view keep screen on: [%{public}s, %{public}d, %{public}d, %{public}d, %{public}d, %{public}" PRIu64 ", %{public}d]",
-            sceneSession->GetWindowName().c_str(), sceneSession->GetSessionState(),
-            sceneSession->IsVisible(), requireLock, shouldLock, currScreenId, sourceMode);
-        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:HandleViewKeepScreenOn");
-        ErrCode res;
-        std::string identity = IPCSkeleton::ResetCallingIdentity();
-        if (shouldLock) {
-            res = sceneSession->viewKeepScreenLock_->Lock();
-        } else {
-            res = sceneSession->viewKeepScreenLock_->UnLock();
-        }
-        // set ipc identity to raw
-        IPCSkeleton::SetCallingIdentity(identity);
-        if (res != ERR_OK) {
-            TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "handle keep screen running lock failed: [operation: %{public}d, "
-                "err: %{public}d]", requireLock, res);
-        }
-    };
-    taskScheduler_->PostAsyncTask(task, "HandleViewKeepScreenOn");
-#else
-    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Can not found the sub system of PowerMgr");
-#endif
-}
-
 bool SceneSessionManager::NotifyVisibleChange(int32_t persistentId)
 {
     auto sceneSession = GetSceneSession(persistentId);
     if (sceneSession == nullptr) {
         return false;
     }
-    HandleKeepScreenOn(sceneSession, sceneSession->IsKeepScreenOn());
-    HandleViewKeepScreenOn(sceneSession, sceneSession->IsViewKeepScreenOn());
+    HandleKeepScreenOn(sceneSession, sceneSession->IsKeepScreenOn(), sceneSession->keepScreenLock_);
+    HandleKeepScreenOn(sceneSession, sceneSession->IsViewKeepScreenOn(), sceneSession->viewKeepScreenLock_);
     return true;
 }
 
@@ -7479,10 +7426,10 @@ void SceneSessionManager::RegisterSessionChangeByActionNotifyManagerFunc(sptr<Sc
         }
         switch (action) {
             case WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON:
-                HandleKeepScreenOn(sceneSession, property->IsKeepScreenOn());
+                HandleKeepScreenOn(sceneSession, property->IsKeepScreenOn(), sceneSession->keepScreenLock_);
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON:
-                HandleViewKeepScreenOn(sceneSession, property->IsViewKeepScreenOn());
+                HandleKeepScreenOn(sceneSession, property->IsViewKeepScreenOn(), sceneSession->viewKeepScreenLock_);
                 break;
             case WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE:
             case WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE:
@@ -7541,8 +7488,8 @@ __attribute__((no_sanitize("cfi"))) void SceneSessionManager::OnSessionStateChan
             }
             UpdateForceHideState(sceneSession, sceneSession->GetSessionProperty(), true);
             NotifyWindowInfoChange(persistentId, WindowUpdateType::WINDOW_UPDATE_ADDED);
-            HandleKeepScreenOn(sceneSession, sceneSession->IsKeepScreenOn());
-            HandleViewKeepScreenOn(sceneSession, sceneSession->IsViewKeepScreenOn());
+            HandleKeepScreenOn(sceneSession, sceneSession->IsKeepScreenOn(), sceneSession->keepScreenLock_);
+            HandleKeepScreenOn(sceneSession, sceneSession->IsViewKeepScreenOn(), sceneSession->viewKeepScreenLock_);
             UpdatePrivateStateAndNotify(persistentId);
             if (sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
                 ProcessSubSessionForeground(sceneSession);
@@ -7553,8 +7500,8 @@ __attribute__((no_sanitize("cfi"))) void SceneSessionManager::OnSessionStateChan
             RequestSessionUnfocus(persistentId, FocusChangeReason::APP_BACKGROUND);
             UpdateForceHideState(sceneSession, sceneSession->GetSessionProperty(), false);
             NotifyWindowInfoChange(persistentId, WindowUpdateType::WINDOW_UPDATE_REMOVED);
-            HandleKeepScreenOn(sceneSession, false);
-            HandleViewKeepScreenOn(sceneSession, false);
+            HandleKeepScreenOn(sceneSession, false, sceneSession->keepScreenLock_);
+            HandleKeepScreenOn(sceneSession, false, sceneSession->viewKeepScreenLock_);
             UpdatePrivateStateAndNotify(persistentId);
             if (sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
                 ProcessSubSessionBackground(sceneSession);
@@ -7751,8 +7698,8 @@ void SceneSessionManager::ProcessSubSessionForeground(sptr<SceneSession>& sceneS
         }
         RequestSessionFocus(subSession->GetPersistentId(), true);
         NotifyWindowInfoChange(subSession->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_ADDED);
-        HandleKeepScreenOn(subSession, subSession->IsKeepScreenOn());
-        HandleViewKeepScreenOn(subSession, subSession->IsViewKeepScreenOn());
+        HandleKeepScreenOn(subSession, subSession->IsKeepScreenOn(), subSession->keepScreenLock_);
+        HandleKeepScreenOn(subSession, subSession->IsViewKeepScreenOn(), subSession->viewKeepScreenLock_);
     }
 
     for (const auto& modal : modalVec) {
@@ -7784,8 +7731,8 @@ void SceneSessionManager::ProcessSubSessionForeground(sptr<SceneSession>& sceneS
             focusGroup->SetNeedBlockNotifyUnfocusStatus(false);
             NotifyFocusStatus(modalSession, true, focusGroup);
         }
-        HandleKeepScreenOn(modalSession, modalSession->IsKeepScreenOn());
-        HandleViewKeepScreenOn(modalSession, modalSession->IsViewKeepScreenOn());
+        HandleKeepScreenOn(modalSession, modalSession->IsKeepScreenOn(), modalSession->keepScreenLock_);
+        HandleKeepScreenOn(modalSession, modalSession->IsViewKeepScreenOn(), modalSession->viewKeepScreenLock_);
     }
 }
 
@@ -7887,8 +7834,8 @@ void SceneSessionManager::ProcessSubSessionBackground(sptr<SceneSession>& sceneS
             continue;
         }
         NotifyWindowInfoChange(subSession->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_REMOVED);
-        HandleKeepScreenOn(subSession, false);
-        HandleViewKeepScreenOn(subSession, false);
+        HandleKeepScreenOn(subSession, false, subSession->keepScreenLock_);
+        HandleKeepScreenOn(subSession, false, subSession->viewKeepScreenLock_);
         UpdatePrivateStateAndNotify(subSession->GetPersistentId());
     }
     std::vector<sptr<Session>> dialogVec = sceneSession->GetDialogVector();
@@ -7903,8 +7850,8 @@ void SceneSessionManager::ProcessSubSessionBackground(sptr<SceneSession>& sceneS
             continue;
         }
         NotifyWindowInfoChange(dialog->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_REMOVED);
-        HandleKeepScreenOn(dialogSession, false);
-        HandleViewKeepScreenOn(dialogSession, false);
+        HandleKeepScreenOn(dialogSession, false, dialogSession->keepScreenLock_);
+        HandleKeepScreenOn(dialogSession, false, dialogSession->viewKeepScreenLock_);
         UpdatePrivateStateAndNotify(dialog->GetPersistentId());
     }
     for (const auto& toastSession : sceneSession->GetToastSession()) {
@@ -7918,8 +7865,8 @@ void SceneSessionManager::ProcessSubSessionBackground(sptr<SceneSession>& sceneS
             continue;
         }
         NotifyWindowInfoChange(toastSession->GetPersistentId(), WindowUpdateType::WINDOW_UPDATE_REMOVED);
-        HandleKeepScreenOn(toastSession, false);
-        HandleViewKeepScreenOn(toastSession, false);
+        HandleKeepScreenOn(toastSession, false, toastSession->keepScreenLock_);
+        HandleKeepScreenOn(toastSession, false, toastSession->viewKeepScreenLock_);
         UpdatePrivateStateAndNotify(toastSession->GetPersistentId());
         toastSession->SetActive(false);
         toastSession->BackgroundTask();
@@ -11479,7 +11426,8 @@ void SceneSessionManager::PostProcessProperty(uint32_t dirty)
         }
         TLOGD(WmsLogTag::WMS_PIPELINE, "id: %{public}d", session->GetPersistentId());
         UpdateForceHideState(session, session->GetSessionProperty(), true);
-        HandleKeepScreenOn(session, session->IsKeepScreenOn());
+        HandleKeepScreenOn(session, session->IsKeepScreenOn(), session->keepScreenLock_);
+        HandleKeepScreenOn(session, session->IsViewKeepScreenOn(), session->viewKeepScreenLock_);
         HandleViewKeepScreenOn(session, session->IsViewKeepScreenOn());
         UpdatePrivateStateAndNotify(session->GetPersistentId());
         if (session->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
