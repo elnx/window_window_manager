@@ -1,17 +1,17 @@
 /*
-* Copyright (c) 2025 Huawei Device Co., Ltd.
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-*     http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
-*/
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <gtest/gtest.h>
 #include <pointer_event.h>
@@ -62,10 +62,10 @@ void SceneSessionTest7::TearDown()
 namespace {
 
 /**
-* @tc.name: CheckExtensionOnLockScreenToClose
-* @tc.desc: CheckExtensionOnLockScreenToClose
-* @tc.type: FUNC
-*/
+ * @tc.name: CheckExtensionOnLockScreenToClose
+ * @tc.desc: CheckExtensionOnLockScreenToClose
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, CheckExtensionOnLockScreenToClose, TestSize.Level2)
 {
     SessionInfo info;
@@ -85,10 +85,10 @@ HWTEST_F(SceneSessionTest7, CheckExtensionOnLockScreenToClose, TestSize.Level2)
 }
 
 /**
-* @tc.name: CloseExtensionSync
-* @tc.desc: CloseExtensionSync
-* @tc.type: FUNC
-*/
+ * @tc.name: CloseExtensionSync
+ * @tc.desc: CloseExtensionSync
+ * @tc.type: FUNC
+  */
 HWTEST_F(SceneSessionTest7, CloseExtensionSync, TestSize.Level2)
 {
     SessionInfo info;
@@ -116,10 +116,10 @@ HWTEST_F(SceneSessionTest7, CloseExtensionSync, TestSize.Level2)
 }
 
 /**
-* @tc.name: Foreground
-* @tc.desc: Foreground
-* @tc.type: FUNC
-*/
+ * @tc.name: Foreground
+ * @tc.desc: Foreground
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, Foreground, TestSize.Level2)
 {
     SessionInfo info;
@@ -148,10 +148,10 @@ HWTEST_F(SceneSessionTest7, Foreground, TestSize.Level2)
 }
 
 /**
-* @tc.name: CalcRectForStatusBar
-* @tc.desc: CalcRectForStatusBar
-* @tc.type: FUNC
-*/
+ * @tc.name: CalcRectForStatusBar
+ * @tc.desc: CalcRectForStatusBar
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, CalcRectForStatusBar, TestSize.Level2)
 {
     SessionInfo info;
@@ -180,10 +180,10 @@ HWTEST_F(SceneSessionTest7, CalcRectForStatusBar, TestSize.Level2)
 }
 
 /**
-* @tc.name: SetMoveAvailableArea
-* @tc.desc: SetMoveAvailableArea
-* @tc.type: FUNC
-*/
+ * @tc.name: SetMoveAvailableArea
+ * @tc.desc: SetMoveAvailableArea
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, SetMoveAvailableArea, TestSize.Level2)
 {
     SessionInfo info;
@@ -196,10 +196,10 @@ HWTEST_F(SceneSessionTest7, SetMoveAvailableArea, TestSize.Level2)
 }
 
 /**
-* @tc.name: GetScreenWidthAndHeightFromServer
-* @tc.desc: GetScreenWidthAndHeightFromServer
-* @tc.type: FUNC
-*/
+ * @tc.name: GetScreenWidthAndHeightFromServer
+ * @tc.desc: GetScreenWidthAndHeightFromServer
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, GetScreenWidthAndHeightFromServer, TestSize.Level2)
 {
     SessionInfo info;
@@ -229,10 +229,10 @@ HWTEST_F(SceneSessionTest7, GetScreenWidthAndHeightFromServer, TestSize.Level2)
 }
 
 /**
-* @tc.name: UpdateSessionRectPosYFromClient
-* @tc.desc: UpdateSessionRectPosYFromClient
-* @tc.type: FUNC
-*/
+ * @tc.name: UpdateSessionRectPosYFromClient
+ * @tc.desc: UpdateSessionRectPosYFromClient
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, UpdateSessionRectPosYFromClient, TestSize.Level2)
 {
     SessionInfo info;
@@ -250,10 +250,10 @@ HWTEST_F(SceneSessionTest7, UpdateSessionRectPosYFromClient, TestSize.Level2)
 }
 
 /**
-* @tc.name: GetAINavigationBarArea
-* @tc.desc: GetAINavigationBarArea
-* @tc.type: FUNC
-*/
+ * @tc.name: GetAINavigationBarArea
+ * @tc.desc: GetAINavigationBarArea
+ * @tc.type: FUNC
+ */
 HWTEST_F(SceneSessionTest7, GetAINavigationBarArea, TestSize.Level2)
 {
     SessionInfo info;
