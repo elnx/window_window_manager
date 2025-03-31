@@ -11428,7 +11428,6 @@ void SceneSessionManager::PostProcessProperty(uint32_t dirty)
         UpdateForceHideState(session, session->GetSessionProperty(), true);
         HandleKeepScreenOn(session, session->IsKeepScreenOn(), session->keepScreenLock_);
         HandleKeepScreenOn(session, session->IsViewKeepScreenOn(), session->viewKeepScreenLock_);
-        HandleViewKeepScreenOn(session, session->IsViewKeepScreenOn());
         UpdatePrivateStateAndNotify(session->GetPersistentId());
         if (session->GetWindowType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
             ProcessSubSessionForeground(session);
