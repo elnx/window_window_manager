@@ -5245,7 +5245,6 @@ WMError SceneSession::HandleUpdatePropertyByAction(const sptr<WindowSessionPrope
     return ProcessUpdatePropertyByAction(property, action);
 }
 
-
 WMError SceneSession::ProcessUpdatePropertyByAction(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
