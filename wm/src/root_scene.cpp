@@ -289,7 +289,7 @@ WMError RootScene::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea, 
         return WMError::WM_ERROR_NULLPTR;
     }
     if (apiVersion != API_VERSION_INVALID && apiVersion < API_VERSION_18) {
-        TLOGI(WmsLogTag::WMS_IMMS, "api version not supported");
+        TLOGI(WmsLogTag::WMS_IMMS, "UIE api version %{public}d not supported", apiVersion);
         return WMError::WM_DO_NOTHING;
     }
     avoidArea = getSessionAvoidAreaByTypeCallback_(type);

@@ -2277,11 +2277,9 @@ WMError WindowSceneSessionImpl::GetSubWindowZLevel(int32_t& zLevel)
 WMError WindowSceneSessionImpl::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea,
     const Rect& rect, int32_t apiVersion)
 {
-    apiVersion = apiVersion == API_VERSION_INVALID ?
-        static_cast<int32_t>(SysCapUtil::GetApiCompatibleVersion()) : apiVersion;
+    apiVersion = apiVersion == API_VERSION_INVALID ? static_cast<int32_t>(GetTargetAPIVersion()) : apiVersion;
     if (apiVersion < API_VERSION_18 && WindowHelper::IsSystemWindow(property_->GetWindowType())) {
-        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}d api version not supported",
-            GetWindowId(), type);
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u type %{public}d api version not supported", GetWindowId(), type);
         return WMError::WM_OK;
     }
     if (IsWindowSessionInvalid()) {
