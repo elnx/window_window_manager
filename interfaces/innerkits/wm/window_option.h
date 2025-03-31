@@ -169,17 +169,16 @@ public:
     bool IsKeepScreenOn() const;
 
     /**
-     * @brief Set the view screen always on
+     * @brief Set view keep screen on.
      *
-     * @param keepScreenOn
-     * @return WMError
+     * @param keepScreenOn The view keep screen on or not.
      */
     void SetViewKeepScreenOn(bool keepScreenOn);
 
     /**
-     * @brief Get the view screen is always on or not.
+     * @brief Is view keep screen on.
      *
-     * @return True means view screen is always on, false means the opposite.
+     * @return Return true means the view would keep screen on, otherwise not.
      */
     bool IsViewKeepScreenOn() const;
 
