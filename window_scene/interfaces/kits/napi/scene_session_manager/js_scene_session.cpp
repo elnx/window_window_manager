@@ -5186,7 +5186,8 @@ napi_value JsSceneSession::OnNotifyPipOcclusionChange(napi_env env, napi_callbac
     }
     TLOGI(WmsLogTag::WMS_PIP, "persistId:%{public}d, occluded:%{public}d", persistentId_, occluded);
     // Maybe expand with session visibility&state change
-    SceneSessionManager::GetInstance().HandleKeepScreenOn(session, !occluded);
+    SceneSessionManager::GetInstance().HandleKeepScreenOn(session, !occluded, session->keepScreenLock_);
+    SceneSessionManager::GetInstance().HandleKeepScreenOn(session, !occluded, session->viewKeepScreenLock_);
     return NapiGetUndefined(env);
 }
 
