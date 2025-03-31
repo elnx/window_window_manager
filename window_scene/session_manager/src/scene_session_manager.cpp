@@ -5150,8 +5150,12 @@ void SceneSessionManager::HandleKeepScreenOn(const sptr<SceneSession>& sceneSess
         if (requireLock && screenLock == nullptr) {
             // reset ipc identity
             std::string identity = IPCSkeleton::ResetCallingIdentity();
+            std::string screenLockName = "windowLock_" + std::to_string(sceneSession->GetPersistentId());
+            if (screenLock == sceneSession->viewKeepScreenLock_) {
+                screenLockName = "viewLock_" + std::to_string(sceneSession->GetPersistentId());
+            }
             screenLock = PowerMgr::PowerMgrClient::GetInstance().CreateRunningLock(
-                sceneSession->GetWindowName(), PowerMgr::RunningLockType::RUNNINGLOCK_SCREEN);
+                screenLockName, PowerMgr::RunningLockType::RUNNINGLOCK_SCREEN);
             // set ipc identity to raw
             IPCSkeleton::SetCallingIdentity(identity);
         }

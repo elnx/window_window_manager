@@ -4170,7 +4170,7 @@ WMError WindowSceneSessionImpl::SetViewKeepScreenOn(bool keepScreenOn)
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "id: %{public}d, boolean: %{public}u", GetPersistentId(), keepScreenOn);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "id: %{public}d, enabled: %{public}u", GetPersistentId(), keepScreenOn);
     property_->SetViewKeepScreenOn(keepScreenOn);
     return UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON);
 }
