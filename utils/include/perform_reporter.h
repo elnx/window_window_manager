@@ -48,6 +48,25 @@ struct WindowProfileInfo {
     int32_t windowSceneMode = -1;
 };
 
+enum class KeyboardLifeCycleException {
+    ANIM_SYNC_EXCEPTION,
+    CREATE_EXCEPTION,
+};
+
+const std::map<KeyboardLifeCycleException, std::string> KEYBOARD_LIFE_CYCLE_EXCEPTION_MAP = {
+    {KeyboardLifeCycleException::ANIM_SYNC_EXCEPTION, "ANIM_SYNC_EXCEPTION"},
+    {KeyboardLifeCycleException::CREATE_EXCEPTION, "CREATE_EXCEPTION"}
+};
+
+struct WindowLifeCycleReportInfo {
+    std::string bundleName;
+    int32_t windowId;
+    int32_t windowType;
+    int32_t windowMode;
+    int32_t windowFlag;
+    std::string timeoutStage;
+};
+
 class PerformReporter {
 public:
     PerformReporter(const std::string& tag, const std::vector<int64_t>& timeSpiltsMs, uint32_t reportInterval = 50);
@@ -95,6 +114,8 @@ public:
     int32_t ReportUIExtensionException(int32_t exceptionType, int32_t pid, int32_t persistentId,
         const std::string& uiextInfo);
     int32_t ReportEventDispatchException(int32_t exceptionType, int32_t pid, const std::string& flushInfo);
+    int32_t ReportKeyboardLifeCycleException(int32_t windowId, KeyboardLifeCycleException subType, std::string& msg);
+    int32_t ReportSpecWindowLifeCycleChange(WindowLifeCycleReportInfo reportInfo);
 
 private:
     void UpdateReportInfo(FullInfoMap& infoMap, const std::string& bundleName,
