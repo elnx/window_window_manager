@@ -30,6 +30,7 @@ ohos_shared_library("pip_napi") {
   sources = [
     "js_pip_manager.cpp",
     "js_pip_module.cpp",
+    "../js_pip_window_listener.cpp"
   ]
 
   configs = [
