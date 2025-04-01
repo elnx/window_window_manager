@@ -14,6 +14,7 @@
  */
 
 import window from '@ohos.window';
+import { Callback } from '@ohos.base'
 
 /**
  * uiExtensionHost.
@@ -29,6 +30,9 @@ namespace uiExtensionHost {
   // internal class and function
   export type CallbackSize = (size: window.Size) => void;
   export type CallbackArea = (area: window.AvoidAreaOptions) => void;
+
+  const WMS_UIEXT: int = 0xC0420D;
+  const WMS_UIEXT_TAG: string = "WMSUiext";
 
   function callBack(fn: object, fnArg: object): void {
       let f = fn as (d: object) => void;
@@ -96,16 +100,16 @@ namespace uiExtensionHost {
     set properties(property: UIExtensionHostWindowProxyProperties) {
         this.setProperties(this.nativeObj, property as object);
     }
-    public on(type: 'avoidAreaChange' | 'windowSizeChange', callback: CallbackSize | CallbackArea) : void {
+    public on<T>(type: string, callback: Callback<T>): void {
         if (type == 'avoidAreaChange') {
             let area = new UIEAreaAndType();
             this.onAvoidAreaChange(this.nativeObj, callback as object, area as object);
         } else {
-            let size: window.Size = new UIESize();
+            let size = new UIESize();
             this.onWindowSizeChange(this.nativeObj, callback as object, size as object);
         }
     }
-    public off(type: 'windowSizeChange' | 'avoidAreaChange', callback?: CallbackArea | CallbackSize): void {
+    public off<T>(type: string, callback?: Callback<T>): void {
         if (type == 'avoidAreaChange') {
             this.offAvoidAreaChange(this.nativeObj, callback);
         } else {
@@ -128,8 +132,8 @@ namespace uiExtensionHost {
    */
   export interface UIExtensionHostWindowProxy {
     getWindowAvoidArea(type: window.AvoidAreaType): window.AvoidArea;
-    on(type: 'avoidAreaChange' | 'windowSizeChange', callback: CallbackSize | CallbackArea): void;
-    off(type: 'avoidAreaChange' | 'windowSizeChange', callback?: CallbackArea | CallbackSize): void;
+    on<T>(type: string, callback: Callback<T>): void;
+    off<T>(type: string, callback?: Callback<T>): void;
     properties: UIExtensionHostWindowProxyProperties;
   }
 
