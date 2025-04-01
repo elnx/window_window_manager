@@ -118,6 +118,7 @@ group("unittest") {
     "window_pattern:window_pattern_starting_window_rdb_test",
     "window_pattern:window_pattern_starting_window_test",
     "window_recover:ws_window_recover_session_test",
+    "window_focus:unittest",
   ]
 
   if (window_manager_use_sceneboard) {
@@ -1709,6 +1710,7 @@ ohos_static_library("ws_unittest_common") {
     "ui_extension:*",
     "window_pattern:*",
     "window_recover:*",
+    "window_focus:*",
   ]
   testonly = true
 
