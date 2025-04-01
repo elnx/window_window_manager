@@ -284,7 +284,7 @@ WmErrorCode JsPipManager::RegisterListenerWithType(napi_env env, const std::stri
     }
     WmErrorCode ret = RegisterListener(type, pipWindowListener);
     if (ret != WmErrorCode::WM_OK) {
-        TLOGE(WmsLogTag::WMS_PIP, "Unregister type %{public}s failed", type.c_str());
+        TLOGE(WmsLogTag::WMS_PIP, "register type %{public}s failed", type.c_str());
         return ret;
     }
     TLOGI(WmsLogTag::WMS_PIP, "Register type %{public}s success! callback map size: %{public}zu",
@@ -436,7 +436,8 @@ WmErrorCode JsPipManager::UnRegisterListener(const std::string& type,
             break;
         }
         default:
-            break;
+            TLOGE(WmsLogTag::WMS_PIP, "Failed to match ListenerType");
+            return WmErrorCode::WM_ERROR_INVALID_PARAM;
     }
     return WmErrorCode::WM_OK;
 }
