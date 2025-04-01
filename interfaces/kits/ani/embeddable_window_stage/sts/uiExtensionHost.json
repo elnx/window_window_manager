@@ -13,6 +13,15 @@
       ],
       "@ohos.uiExtensionHost": [
         "./uiExtensionHost.ets"
+      ],
+      "application/BaseContext":[
+        "../../../../../../../../interface/sdk-js/api/application/BaseContext.d.ets"
+      ],
+      "@ohos.base": [
+        "../../../../../../../../interface/sdk-js/api/@ohos.base.d.ets"
+      ],
+      "@ohos.hilog": [
+        "../../../../../../../../interface/sdk-js/api/@ohos.hilog.d.ets"
       ]
     },
     "outDir": "./cache/uiExtensionHost",
