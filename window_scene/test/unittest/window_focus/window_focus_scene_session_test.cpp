@@ -12,29 +12,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
-#include "window_helper.h"
-#include "display_manager.h"
-#include "pointer_event.h"
-
 #include <gtest/gtest.h>
-#include "key_event.h"
 #include "session/host/include/scene_session.h"
-#include "session/host/include/sub_session.h"
-#include "session/host/include/system_session.h"
-#include "session/host/include/main_session.h"
+#include "window_helper.h"
 #include "wm_common.h"
-#include "mock/mock_session_stage.h"
-#include "input_event.h"
-#include <pointer_event.h>
-#include <ui/rs_surface_node.h>
 
 using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
-constexpr int WAIT_ASYNC_US = 1000000;
-class SceneSessionTest : public testing::Test {
+class WindowFocusSceneSessionTest : public testing::Test {
 public:
     static void SetUpTestCase();
     static void TearDownTestCase();
@@ -42,19 +29,19 @@ public:
     void TearDown() override;
 };
 
-void SceneSessionTest::SetUpTestCase()
+void WindowFocusSceneSessionTest::SetUpTestCase()
 {
 }
 
-void SceneSessionTest::TearDownTestCase()
+void WindowFocusSceneSessionTest::TearDownTestCase()
 {
 }
 
-void SceneSessionTest::SetUp()
+void WindowFocusSceneSessionTest::SetUp()
 {
 }
 
-void SceneSessionTest::TearDown()
+void WindowFocusSceneSessionTest::TearDown()
 {
 }
 
@@ -65,7 +52,7 @@ namespace {
  * @tc.desc: IsAppSession true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppSession01, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsAppSession01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsAppSession01";
@@ -81,7 +68,7 @@ HWTEST_F(SceneSessionTest, IsAppSession01, TestSize.Level1)
  * @tc.desc: IsAppSession false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppSession02, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsAppSession02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsAppSession02";
@@ -116,7 +103,7 @@ HWTEST_F(SceneSessionTest, IsAppSession02, TestSize.Level1)
  * @tc.desc: IsAppOrLowerSystemSession true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession01, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsAppOrLowerSystemSession01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -133,7 +120,7 @@ HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession01, TestSize.Level1)
  * @tc.desc: IsAppOrLowerSystemSession false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession02, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsAppOrLowerSystemSession02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background02";
@@ -169,7 +156,7 @@ HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession02, TestSize.Level1)
  * @tc.desc: IsSystemSessionAboveApp true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp01, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsSystemSessionAboveApp01, TestSize.Level1)
 {
     SessionInfo info1;
     info1.abilityName_ = "HighZOrder01";
@@ -217,7 +204,7 @@ HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp01, TestSize.Level1)
  * @tc.desc: IsSystemSessionAboveApp false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp02, TestSize.Level1)
+HWTEST_F(WindowFocusSceneSessionTest, IsSystemSessionAboveApp02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "HighZOrder05";
