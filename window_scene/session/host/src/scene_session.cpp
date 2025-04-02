@@ -108,6 +108,9 @@ SceneSession::SceneSession(const SessionInfo& info, const sptr<SpecificSessionCa
 SceneSession::~SceneSession()
 {
     TLOGI(WmsLogTag::WMS_LIFE, "id: %{public}d", GetPersistentId());
+    if (SessioniHelper::IsMainWindow(GetWindowType()) && notifySceneSessionDestructFunc_) {
+        notifySceneSessionDestructFunc_(GetPersistentId());
+    }
 }
 
 WSError SceneSession::ConnectInner(const sptr<ISessionStage>& sessionStage,
@@ -7917,5 +7920,10 @@ WSError SceneSession::SetCurrentRotation(int32_t currentRotation)
         return WSError::WS_ERROR_NULLPTR;
     }
     return sessionStage_->SetCurrentRotation(currentRotation);
+}
+
+void SceneSession::SetSceneSessionDestructNotifyManagerFunc(NotifySceneSessionDestructFunc&& func)
+{
+    notifySceneSessionDestructFunc_ = std::move(func);
 }
 } // namespace OHOS::Rosen
