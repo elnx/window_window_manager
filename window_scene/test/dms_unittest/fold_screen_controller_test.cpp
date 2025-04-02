@@ -594,6 +594,88 @@ namespace {
             ASSERT_EQ(ssm_.foldScreenController_->GetTentMode(), true);
         }
     }
+
+    /**
+     * @tc.name: GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull
+     * @tc.desc: FoldScreenControllerTest_001
+     * @tc.type: Test GetModeMatchStatu method when foldScreenPolicy_ is null
+     */
+    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull, TestSize.Level0)
+    {
+        //Arrange
+        std::recursive_mutex displayInfoMutex;
+        auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
+        FoldScreenController foldScreenController(displayInfoMutex, screenPowerTaskScheduler);
+
+        //Act
+        auto result = foldScreenController.GetModeMatchStatus();
+
+        //Assert
+        EXPECT_EQ(result, FoldDisplayMode::UNKNOWN);
+    }
+
+    /**
+     * @tc.name: GetModeMatchStatus_ShouldReturnMode_WhenFoldScreenPolicyIsNoNull
+     * @tc.desc: FoldScreenControllerTest_002
+     * @tc.type: Test GetModeMatchStatu method when foldScreenPolicy_ is not null
+     */
+    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyIsNotNull, TestSize.Level0)
+    {
+        //Arrange
+        std::recursive_mutex displayInfoMutex;
+        auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
+        FoldScreenController foldScreenController(displayInfoMutex, screenPowerTaskScheduler);
+
+        //Set a mock foldScreenPolicy_
+        auto foldScreenPolicy = sptr<FoldScreenPolicy>::MakeSptr();
+        foldScreenController.foldScreenPolicy_ = foldScreenPolicy;
+
+        //Act
+        auto result = foldScreenController.GetModeMatchStatus();
+
+        //Assert
+        EXPECT_EQ(result, foldScreenPolicy->GetModeMatchStatus());
+    }
+
+    /**
+     * @tc.name: GetScreenSnapshotRect_NullPolicy
+     * @tc.desc: test function :GetScreenSnapshotRect
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, GetScreenSnapshotRect_NullPolicy, TestSize.Level1)
+    {
+        std::recursive_mutex mutex;
+        auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
+        FoldScreenController controller(mutex, screenPowerTaskScheduler);
+
+        Drawing::Rect expectedRect = {0, 0, 0, 0};
+        Drawing::Rect actualRect = controller.GetScreenSnapshotRect();
+
+        EXPECT_EQ(expectedRect.left_, actualRect.left_);
+        EXPECT_EQ(expectedRect.top_, actualRect.top_);
+        EXPECT_EQ(expectedRect.right_, actualRect.right_);
+        EXPECT_EQ(expectedRect.bottom_, actualRect.bottom_);
+    }
+
+    /**
+     * @tc.name: GetScreenSnapshotRect_ValidPolicy
+     * @tc.desc: test function :GetScreenSnapshotRect
+     * @tc.type: FUNC
+     */
+    HWTEST_F(FoldScreenControllerTest, GetScreenSnapshotRect_ValidPolicy, TestSize.Level1)
+    {
+        std::recursive_mutex mutex;
+        auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
+        FoldScreenController controller(mutex, screenPowerTaskScheduler);
+        auto mockPolicy = sptr<FoldScreenPolicy>::MakeSptr();
+        controller.foldScreenPolicy_ = mockPolicy;
+        Drawing::Rect expectedRect = {0, 0, 0, 0};
+        Drawing::Rect actualRect = controller.GetScreenSnapshotRect();
+        EXPECT_EQ(expectedRect.left_, actualRect.left_);
+        EXPECT_EQ(expectedRect.top_, actualRect.top_);
+        EXPECT_EQ(expectedRect.right_, actualRect.right_);
+        EXPECT_EQ(expectedRect.bottom_, actualRect.bottom_);
+    }
 }
 } // namespace Rosen
 } // namespace OHOS
