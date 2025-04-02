@@ -57,6 +57,8 @@ ohos_unittest("dm_display_test") {
 ohos_unittest("dm_display_change_unit_test") {
   module_out_path = module_out_path
 
+  include_dirs = [ "${dmserver_gen_path}" ]
+
   sources = [ "display_change_unit_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
@@ -70,6 +72,8 @@ ohos_unittest("dm_display_change_unit_test") {
 ohos_unittest("dm_display_power_unit_test") {
   module_out_path = module_out_path
 
+  include_dirs = [ "${dmserver_gen_path}" ]
+
   sources = [ "display_power_unit_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
@@ -82,6 +86,8 @@ ohos_unittest("dm_display_power_unit_test") {
 
 ohos_unittest("dm_screenshot_test") {
   module_out_path = module_out_path
+
+  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "screenshot_test.cpp" ]
 
@@ -149,6 +155,8 @@ ohos_unittest("dm_screen_test") {
 
 ohos_unittest("dm_screen_group_test") {
   module_out_path = module_out_path
+
+  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "screen_group_test.cpp" ]
 

@@ -44,6 +44,11 @@ void DisplayManagerIpcService::OnStop()
     WLOGFI("ready to stop display service.");
 }
 
+int DisplayManagerIpcService::Dump(int fd, const std::vector<std::u16string>& args)
+{
+    return displayManagerService_.Dump(fd, args);
+}
+
 ErrCode DisplayManagerIpcService::GetDefaultDisplayInfo(sptr<DisplayInfo>& displayInfo)
 {
     displayInfo = displayManagerService_.GetDefaultDisplayInfo();
@@ -401,20 +406,6 @@ ErrCode DisplayManagerIpcService::SetScreenRotationLocked(bool isLocked, int32_t
 ErrCode DisplayManagerIpcService::SetScreenRotationLockedFromJs(bool isLocked, int32_t& dmError)
 {
     dmError = static_cast<int32_t>(displayManagerService_.SetScreenRotationLockedFromJs(isLocked));
-    return ERR_OK;
-}
-
-ErrCode DisplayManagerIpcService::ResizeVirtualScreen(uint64_t screenId, uint32_t width, uint32_t height,
-    int32_t& dmError)
-{
-    dmError = static_cast<int32_t>(displayManagerService_.ResizeVirtualScreen(screenId, width, height));
-    return ERR_OK;
-}
-
-ErrCode DisplayManagerIpcService::MakeUniqueScreen(const std::vector<uint64_t>& screenIds,
-    std::vector<uint64_t>& displayIds, int32_t& dmError)
-{
-    dmError = static_cast<int32_t>(displayManagerService_.MakeUniqueScreen(screenIds, displayIds));
     return ERR_OK;
 }
 

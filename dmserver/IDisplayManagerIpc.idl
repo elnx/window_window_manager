@@ -89,8 +89,5 @@ interface OHOS.Rosen.IDisplayManagerIpc {
     void IsScreenRotationLocked([out] boolean isLocked, [out] int dmError);
     void SetScreenRotationLocked([in] boolean isLocked, [out] int dmError);
     void SetScreenRotationLockedFromJs([in] boolean isLocked, [out] int dmError);
-    void ResizeVirtualScreen([in] unsigned long screenId, [in] unsigned int width, [in] unsigned int height,
-        [out] int dmError);
-    void MakeUniqueScreen([in] unsigned long[] screenIds, [out] unsigned long[] displayIds, [out] int dmError);
     void GetAllDisplayPhysicalResolution([out] DisplayPhysicalResolution[] displayPhysicalResolutions);
 }

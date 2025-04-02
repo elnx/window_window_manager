@@ -30,6 +30,7 @@ WM_DECLARE_SINGLE_INSTANCE_BASE(DisplayManagerIpcService);
 public:
     void OnStart() override;
     void OnStop() override;
+    int Dump(int fd, const std::vector<std::u16string> &args) override;
 
     ErrCode GetDefaultDisplayInfo(
         sptr<DisplayInfo>& displayInfo) override;
@@ -252,17 +253,6 @@ public:
 
     ErrCode SetScreenRotationLockedFromJs(
         bool isLocked,
-        int32_t& dmError) override;
-
-    ErrCode ResizeVirtualScreen(
-        uint64_t screenId,
-        uint32_t width,
-        uint32_t height,
-        int32_t& dmError) override;
-
-    ErrCode MakeUniqueScreen(
-        const std::vector<uint64_t>& screenIds,
-        std::vector<uint64_t>& displayIds,
         int32_t& dmError) override;
 
     ErrCode GetAllDisplayPhysicalResolution(
