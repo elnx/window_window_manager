@@ -15,7 +15,6 @@
 
 #include "display_manager_service.h"
 
-#include <cinttypes>
 #include <hitrace_meter.h>
 #include <ipc_skeleton.h>
 #include <iservice_registry.h>
@@ -38,8 +37,6 @@ const std::string SCREEN_CAPTURE_PERMISSION = "ohos.permission.CAPTURE_SCREEN";
 const std::string ACCESS_VIRTUAL_SCREEN_PERMISSION = "ohos.permission.ACCESS_VIRTUAL_SCREEN";
 }
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerService)
-const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false :
-    SystemAbility::MakeAndRegisterAbility(&SingletonContainer::Get<DisplayManagerService>());
 
 #define CHECK_SCREEN_AND_RETURN(screenId, ret) \
     do { \
@@ -239,7 +236,7 @@ DMError DisplayManagerService::DestroyVirtualScreen(ScreenId screenId)
     bool isCallingByThirdParty = Permission::CheckCallingPermission(ACCESS_VIRTUAL_SCREEN_PERMISSION);
     if (!Permission::IsSystemCalling() && !Permission::IsStartByHdcd() &&
         !isCallingByThirdParty) {
-        WLOGFE("destory virtual screen permission denied!");
+        WLOGFE("destroy virtual screen permission denied!");
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
     if (!accessTokenIdMaps_.isExistAndRemove(screenId, IPCSkeleton::GetCallingTokenID())) {

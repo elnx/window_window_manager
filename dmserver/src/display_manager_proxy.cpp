@@ -694,19 +694,6 @@ DMError DisplayManagerProxy::SetScreenRotationLockedFromJs(bool isLocked)
     DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
 }
 
-DMError DisplayManagerProxy::ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height)
-{
-    ErrCode errCode = displayManagerIpcProxy_->ResizeVirtualScreen(screenId, width, height, dmError_);
-    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
-}
-
-DMError DisplayManagerProxy::MakeUniqueScreen(const std::vector<ScreenId>& screenIds,
-    std::vector<DisplayId>& displayIds)
-{
-    ErrCode errCode = displayManagerIpcProxy_->MakeUniqueScreen(screenIds, displayIds, dmError_);
-    DISPLAY_MANAGER_PROXY_CHECK_RETURN(errCode, dmError_);
-}
-
 std::vector<DisplayPhysicalResolution> DisplayManagerProxy::GetAllDisplayPhysicalResolution()
 {
     std::vector<DisplayPhysicalResolution> displayPhysicalResolutions;

@@ -27,9 +27,12 @@ class DisplayManagerIpcService : public SystemAbility, public DisplayManagerIpcS
 DECLARE_SYSTEM_ABILITY(DisplayManagerIpcService);
 WM_DECLARE_SINGLE_INSTANCE_BASE(DisplayManagerIpcService);
 
-public:
+protected:
     void OnStart() override;
     void OnStop() override;
+
+public:
+    int Dump(int fd, const std::vector<std::u16string>& args) override;
 
     ErrCode GetDefaultDisplayInfo(
         sptr<DisplayInfo>& displayInfo) override;
@@ -254,25 +257,14 @@ public:
         bool isLocked,
         int32_t& dmError) override;
 
-    ErrCode ResizeVirtualScreen(
-        uint64_t screenId,
-        uint32_t width,
-        uint32_t height,
-        int32_t& dmError) override;
-
-    ErrCode MakeUniqueScreen(
-        const std::vector<uint64_t>& screenIds,
-        std::vector<uint64_t>& displayIds,
-        int32_t& dmError) override;
-
     ErrCode GetAllDisplayPhysicalResolution(
         std::vector<DisplayPhysicalResolution>& displayPhysicalResolutions) override;
 
 private:
-    DisplayManagerIpcService() : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true) {}
+    DisplayManagerIpcService();
 
     static inline SingletonDelegator<DisplayManagerIpcService> delegator_;
-    DisplayManagerService &displayManagerService_ = DisplayManagerService::GetInstance();
+    DisplayManagerService &displayManagerService_;
 };
 } // namespace OHOS::Rosen
 #endif // FOUNDATION_DMSERVER_DISPLAY_MANAGER_IPC_SERVICE_H
