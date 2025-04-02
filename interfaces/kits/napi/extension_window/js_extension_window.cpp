@@ -131,6 +131,124 @@ napi_value JsExtensionWindow::CreateJsExtensionWindowObject(napi_env env, sptr<R
         JsExtensionWindow::SetPreferredOrientation);
     BindNativeFunction(env, objValue, "getPreferredOrientation", moduleName,
         JsExtensionWindow::GetPreferredOrientation);
+    
+    BindNativeFunction(env, objValue, "startMoving", moduleName, JsExtensionWindow::StartMoving);
+    BindNativeFunction(env, objValue, "stopMoving", moduleName, JsExtensionWindow::StopMoving);
+    BindNativeFunction(env, objValue, "show", moduleName, JsExtensionWindow::Show);
+    BindNativeFunction(env, objValue, "showWithAnimation", moduleName, JsExtensionWindow::ShowWithAnimation);
+    BindNativeFunction(env, objValue, "destroy", moduleName, JsExtensionWindow::Destroy);
+    BindNativeFunction(env, objValue, "hide", moduleName, JsExtensionWindow::Hide);
+    BindNativeFunction(env, objValue, "hideWithAnimation", moduleName, JsExtensionWindow::HideWithAnimation);
+    BindNativeFunction(env, objValue, "recover", moduleName, JsExtensionWindow::Recover);
+    BindNativeFunction(env, objValue, "restore", moduleName, JsExtensionWindow::Restore);
+    BindNativeFunction(env, objValue, "moveTo", moduleName, JsExtensionWindow::MoveTo);
+    BindNativeFunction(env, objValue, "moveWindowToAsync", moduleName, JsExtensionWindow::MoveWindowToAsync);
+    BindNativeFunction(env, objValue, "moveWindowToGlobal", moduleName, JsExtensionWindow::MoveWindowToGlobal);
+    BindNativeFunction(env, objValue, "resetSize", moduleName, JsExtensionWindow::ResetSize);
+    BindNativeFunction(env, objValue, "resizeAsync", moduleName, JsExtensionWindow::ResizeAsync);
+    BindNativeFunction(env, objValue, "setWindowType", moduleName, JsExtensionWindow::SetWindowType);
+    BindNativeFunction(env, objValue, "setWindowMode", moduleName, JsExtensionWindow::SetWindowMode);
+    BindNativeFunction(env, objValue, "getProperties", moduleName, JsExtensionWindow::AtomicGetProperties);
+    BindNativeFunction(env, objValue, "bindDialogTarget", moduleName, JsExtensionWindow::BindDialogTarget);
+    BindNativeFunction(env, objValue, "setDialogBackGestureEnabled", moduleName,
+        JsExtensionWindow::SetDialogBackGestureEnabled);
+    BindNativeFunction(env, objValue, "setFullScreen", moduleName, JsExtensionWindow::SetFullScreen);
+    BindNativeFunction(env, objValue, "setLayoutFullScreen", moduleName, JsExtensionWindow::SetLayoutFullScreen);
+    BindNativeFunction(env, objValue, "setTitleAndDockHoverShown", moduleName,
+        JsExtensionWindow::SetTitleAndDockHoverShown);
+    BindNativeFunction(env, objValue, "setSystemBarEnable", moduleName, JsExtensionWindow::SetSystemBarEnable);
+    BindNativeFunction(env, objValue, "setSystemBarProperties", moduleName, JsExtensionWindow::SetSystemBarProperties);
+    BindNativeFunction(env, objValue, "getWindowSystemBarProperties", moduleName,
+        JsExtensionWindow::GetWindowSystemBarProperties);
+    BindNativeFunction(env, objValue, "setWindowSystemBarProperties", moduleName,
+        JsExtensionWindow::SetWindowSystemBarProperties);
+    BindNativeFunction(env, objValue, "setStatusBarColor", moduleName, JsExtensionWindow::SetStatusBarColor);
+    BindNativeFunction(env, objValue, "getStatusBarProperty", moduleName, JsExtensionWindow::GetStatusBarProperty);
+    BindNativeFunction(env, objValue, "isShowing", moduleName, JsExtensionWindow::IsShowing);
+    BindNativeFunction(env, objValue, "isWindowShowing", moduleName, JsExtensionWindow::IsWindowShowing);
+    BindNativeFunction(env, objValue, "isSupportWideGamut", moduleName, JsExtensionWindow::IsSupportWideGamut);
+    BindNativeFunction(env, objValue, "setColorSpace", moduleName, JsExtensionWindow::SetColorSpace);
+    BindNativeFunction(env, objValue, "getColorSpace", moduleName, JsExtensionWindow::GetColorSpace);
+    BindNativeFunction(env, objValue, "setBackgroundColor", moduleName, JsExtensionWindow::SetBackgroundColor);
+    BindNativeFunction(env, objValue, "setBrightness", moduleName, JsExtensionWindow::SetBrightness);
+    BindNativeFunction(env, objValue, "setTopmost", moduleName, JsExtensionWindow::SetTopmost);
+    BindNativeFunction(env, objValue, "setWindowTopmost", moduleName, JsExtensionWindow::SetWindowTopmost);
+    BindNativeFunction(env, objValue, "setDimBehind", moduleName, JsExtensionWindow::SetDimBehind);
+    BindNativeFunction(env, objValue, "setFocusable", moduleName, JsExtensionWindow::SetFocusable);
+    BindNativeFunction(env, objValue, "setWindowFocusable", moduleName, JsExtensionWindow::SetWindowFocusable);
+    BindNativeFunction(env, objValue, "setKeepScreenOn", moduleName, JsExtensionWindow::SetKeepScreenOn);
+    BindNativeFunction(env, objValue, "setWakeUpScreen", moduleName, JsExtensionWindow::SetWakeUpScreen);
+    BindNativeFunction(env, objValue, "setOutsideTouchable", moduleName, JsExtensionWindow::SetOutsideTouchable);
+    BindNativeFunction(env, objValue, "setPrivacyMode", moduleName, JsExtensionWindow::SetPrivacyMode);
+    BindNativeFunction(env, objValue, "setTouchable", moduleName, JsExtensionWindow::SetTouchable);
+    BindNativeFunction(env, objValue, "setTouchableAreas", moduleName, JsExtensionWindow::SetTouchableAreas);
+    BindNativeFunction(env, objValue, "setWindowTouchable", moduleName, JsExtensionWindow::SetWindowTouchable);
+    BindNativeFunction(env, objValue, "setSnapshotSkip", moduleName, JsExtensionWindow::SetSnapshotSkip);
+    BindNativeFunction(env, objValue, "raiseToAppTop", moduleName, JsExtensionWindow::RaiseToAppTop);
+    BindNativeFunction(env, objValue, "setForbidSplitMove", moduleName, JsExtensionWindow::SetForbidSplitMove);
+    BindNativeFunction(env, objValue, "opacity", moduleName, JsExtensionWindow::Opacity);
+    BindNativeFunction(env, objValue, "scale", moduleName, JsExtensionWindow::Scale);
+    BindNativeFunction(env, objValue, "rotate", moduleName, JsExtensionWindow::Rotate);
+    BindNativeFunction(env, objValue, "translate", moduleName, JsExtensionWindow::Translate);
+    BindNativeFunction(env, objValue, "getTransitionController", moduleName,
+        JsExtensionWindow::GetTransitionController);
+    BindNativeFunction(env, objValue, "snapshot", moduleName, JsExtensionWindow::Snapshot);
+    BindNativeFunction(env, objValue, "setCornerRadius", moduleName, JsExtensionWindow::SetCornerRadius);
+    BindNativeFunction(env, objValue, "setWindowCornerRadius", moduleName, JsExtensionWindow::SetWindowCornerRadius);
+    BindNativeFunction(env, objValue, "getWindowCornerRadius", moduleName, JsExtensionWindow::GetWindowCornerRadius);
+    BindNativeFunction(env, objValue, "setShadow", moduleName, JsExtensionWindow::SetShadow);
+    BindNativeFunction(env, objValue, "setWindowShadowRadius", moduleName, JsExtensionWindow::SetWindowShadowRadius);
+    BindNativeFunction(env, objValue, "setBlur", moduleName, JsExtensionWindow::SetBlur);
+    BindNativeFunction(env, objValue, "setBackdropBlur", moduleName, JsExtensionWindow::SetBackdropBlur);
+    BindNativeFunction(env, objValue, "setBackdropBlurStyle", moduleName, JsExtensionWindow::SetBackdropBlurStyle);
+    BindNativeFunction(env, objValue, "setAspectRatio", moduleName, JsExtensionWindow::SetAspectRatio);
+    BindNativeFunction(env, objValue, "resetAspectRatio", moduleName, JsExtensionWindow::ResetAspectRatio);
+    BindNativeFunction(env, objValue, "setWaterMarkFlag", moduleName,
+        JsExtensionWindow::SetWaterMarkFlagForAtomicService);
+    BindNativeFunction(env, objValue, "setHandwritingFlag", moduleName, JsExtensionWindow::SetHandwritingFlag);
+    BindNativeFunction(env, objValue, "minimize", moduleName, JsExtensionWindow::Minimize);
+    BindNativeFunction(env, objValue, "maximize", moduleName, JsExtensionWindow::Maximize);
+    BindNativeFunction(env, objValue, "setResizeByDragEnabled", moduleName, JsExtensionWindow::SetResizeByDragEnabled);
+    BindNativeFunction(env, objValue, "setRaiseByClickEnabled", moduleName, JsExtensionWindow::SetRaiseByClickEnabled);
+    BindNativeFunction(env, objValue, "raiseAboveTarget", moduleName, JsExtensionWindow::RaiseAboveTarget);
+    BindNativeFunction(env, objValue, "hideNonSystemFloatingWindows", moduleName,
+        JsExtensionWindow::HideNonSystemFloatingWindows);
+    BindNativeFunction(env, objValue, "keepKeyboardOnFocus", moduleName, JsExtensionWindow::KeepKeyboardOnFocus);
+    BindNativeFunction(env, objValue, "setWindowLimits", moduleName, JsExtensionWindow::SetWindowLimits);
+    BindNativeFunction(env, objValue, "getWindowLimits", moduleName, JsExtensionWindow::GetWindowLimits);
+    BindNativeFunction(env, objValue, "setSingleFrameComposerEnabled", moduleName,
+        JsExtensionWindow::SetSingleFrameComposerEnabled);
+    BindNativeFunction(env, objValue, "enableLandscapeMultiWindow", moduleName,
+        JsExtensionWindow::EnableLandscapeMultiWindow);
+    BindNativeFunction(env, objValue, "disableLandscapeMultiWindow", moduleName,
+        JsExtensionWindow::DisableLandscapeMultiWindow);
+    BindNativeFunction(env, objValue, "setWindowTitle", moduleName, JsExtensionWindow::SetWindowTitle);
+    BindNativeFunction(env, objValue, "setWindowDecorVisible", moduleName, JsExtensionWindow::SetWindowDecorVisible);
+    BindNativeFunction(env, objValue, "setWindowTitleMoveEnabled", moduleName,
+        JsExtensionWindow::SetWindowTitleMoveEnabled);
+    BindNativeFunction(env, objValue, "setSubWindowModal", moduleName, JsExtensionWindow::SetSubWindowModal);
+    BindNativeFunction(env, objValue, "enableDrag", moduleName, JsExtensionWindow::EnableDrag);
+    BindNativeFunction(env, objValue, "setWindowDecorHeight", moduleName, JsExtensionWindow::SetWindowDecorHeight);
+    BindNativeFunction(env, objValue, "getWindowDecorHeight", moduleName, JsExtensionWindow::GetWindowDecorHeight);
+    BindNativeFunction(env, objValue, "setDecorButtonStyle", moduleName, JsExtensionWindow::SetDecorButtonStyle);
+    BindNativeFunction(env, objValue, "getDecorButtonStyle", moduleName, JsExtensionWindow::GetDecorButtonStyle);
+    BindNativeFunction(env, objValue, "getTitleButtonRect", moduleName, JsExtensionWindow::GetTitleButtonRect);
+    BindNativeFunction(env, objValue, "setWindowTitleButtonVisible", moduleName,
+        JsExtensionWindow::SetWindowTitleButtonVisible);
+    BindNativeFunction(env, objValue, "setWindowMask", moduleName, JsExtensionWindow::SetWindowMask);
+    BindNativeFunction(env, objValue, "setTitleButtonVisible", moduleName, JsExtensionWindow::SetTitleButtonVisible);
+    BindNativeFunction(env, objValue, "setWindowGrayScale", moduleName, JsExtensionWindow::SetWindowGrayScale);
+    BindNativeFunction(env, objValue, "getWindowStatus", moduleName, JsExtensionWindow::GetWindowStatus);
+    BindNativeFunction(env, objValue, "requestFocus", moduleName, JsExtensionWindow::RequestFocus);
+    BindNativeFunction(env, objValue, "getWindowDensityInfo", moduleName, JsExtensionWindow::GetWindowDensityInfo);
+    BindNativeFunction(env, objValue, "setSystemAvoidAreaEnabled", moduleName,
+        JsExtensionWindow::SetSystemAvoidAreaEnabled);
+    BindNativeFunction(env, objValue, "isSystemAvoidAreaEnabled", moduleName,
+        JsExtensionWindow::IsSystemAvoidAreaEnabled);
+    BindNativeFunction(env, objValue, "getWindowColorSpace", moduleName, JsExtensionWindow::GetWindowColorSpace);
+    BindNativeFunction(env, objValue, "isFocused", moduleName, JsExtensionWindow::IsFocused);
+    BindNativeFunction(env, objValue, "isWindowSupportWideGamut", moduleName,
+        JsExtensionWindow::IsWindowSupportWideGamut);
     return objValue;
 }
 
@@ -307,6 +425,619 @@ napi_value JsExtensionWindow::OccupyEvents(napi_env env, napi_callback_info info
     return (me != nullptr) ? me->OnOccupyEvents(env, info) : nullptr;
 }
 
+napi_value JsExtensionWindow::StartMoving(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::StopMoving(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Show(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::ShowWithAnimation(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Destroy(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Hide(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::HideWithAnimation(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Recover(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Restore(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::MoveTo(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::MoveWindowToAsync(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::MoveWindowToGlobal(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::ResetSize(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::ResizeAsync(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowType(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowMode(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::AtomicGetProperties(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::BindDialogTarget(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetDialogBackGestureEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetFullScreen(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetLayoutFullScreen(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetTitleAndDockHoverShown(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetSystemBarEnable(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetSystemBarProperties(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowSystemBarProperties(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowSystemBarProperties(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetStatusBarColor(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetStatusBarProperty(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::IsShowing(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::IsWindowShowing(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::IsSupportWideGamut(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetColorSpace(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetColorSpace(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetBackgroundColor(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetBrightness(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetTopmost(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowTopmost(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetDimBehind(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetFocusable(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowFocusable(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetKeepScreenOn(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWakeUpScreen(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetOutsideTouchable(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetPrivacyMode(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetTouchable(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetTouchableAreas(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowTouchable(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetSnapshotSkip(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::RaiseToAppTop(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetForbidSplitMove(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Opacity(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Scale(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Rotate(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Translate(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetTransitionController(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Snapshot(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetCornerRadius(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowCornerRadius(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowCornerRadius(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetShadow(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowShadowRadius(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetBlur(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetBackdropBlur(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetBackdropBlurStyle(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetAspectRatio(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::ResetAspectRatio(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWaterMarkFlagForAtomicService(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetHandwritingFlag(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Minimize(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::Maximize(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetResizeByDragEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetRaiseByClickEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::RaiseAboveTarget(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::HideNonSystemFloatingWindows(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::KeepKeyboardOnFocus(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowLimits(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowLimits(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetSingleFrameComposerEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::EnableLandscapeMultiWindow(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::DisableLandscapeMultiWindow(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowTitle(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowDecorVisible(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowTitleMoveEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetSubWindowModal(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::EnableDrag(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowDecorHeight(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowDecorHeight(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetDecorButtonStyle(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetDecorButtonStyle(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetTitleButtonRect(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowTitleButtonVisible(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+
+napi_value JsExtensionWindow::SetWindowMask(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetTitleButtonVisible(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetWindowGrayScale(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowStatus(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::RequestFocus(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowDensityInfo(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::SetSystemAvoidAreaEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::IsSystemAvoidAreaEnabled(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::GetWindowColorSpace(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnGetWindowColorSpace(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::IsFocused(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnIsFocused(env, info) : nullptr;
+}
+
+napi_value JsExtensionWindow::IsWindowSupportWideGamut(napi_env env, napi_callback_info info)
+{
+    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
+    return (me != nullptr) ? me->OnIsWindowSupportWideGamut(env, info) : nullptr;
+}
+
 napi_valuetype GetType(napi_env env, napi_value value)
 {
     napi_valuetype res = napi_undefined;
@@ -377,7 +1108,32 @@ napi_value JsExtensionWindow::OnSetWindowBrightness(napi_env env, napi_callback_
 
 napi_value JsExtensionWindow::OnGetUIContext(napi_env env, napi_callback_info info)
 {
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc >= 1) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "Argc is invalid: %{public}zu, expect zero params", argc);
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    sptr<Window> window = extensionWindow_->GetWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "window is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    auto uicontent = window->GetUIContent();
+    if (uicontent == nullptr) {
+        TLOGW(WmsLogTag::WMS_UIEXT, "uicontent is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    napi_value uiContext = uicontent->GetUINapiContext();
+    if (uiContext == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "uiContext obtained from jsEngine is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    } else {
+        return uiContext;
+    }
 }
 
 napi_value JsExtensionWindow::OnSetPreferredOrientation(napi_env env, napi_callback_info info)
@@ -1069,5 +1825,82 @@ napi_value JsExtensionWindow::OnOccupyEvents(napi_env env, napi_callback_info in
     return NapiGetUndefined(env);
 }
 
+napi_value JsExtensionWindow::OnGetWindowColorSpace(napi_env env, napi_callback_info info)
+{
+    sptr<Window> window = extensionWindow_->GetWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "window is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    ColorSpace colorSpace = window->GetColorSpace();
+    TLOGI(WmsLogTag::WMS_UIEXT, "end, window [%{public}u, %{public}s] colorSpace=%{public}u",
+        window->GetWindowId(), window->GetWindowName().c_str(), static_cast<uint32_t>(colorSpace));
+
+    return CreateJsValue(env, static_cast<uint32_t>(colorSpace));
+}
+
+napi_value JsExtensionWindow::OnIsFocused(napi_env env, napi_callback_info info)
+{
+    sptr<Window> window = extensionWindow_->GetWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "window is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    bool isFocused = window->IsFocused();
+    TLOGI(WmsLogTag::WMS_FOCUS, "end, window [%{public}u, %{public}s] isFocused=%{public}u",
+        window->GetWindowId(), window->GetWindowName().c_str(), isFocused);
+    return CreateJsValue(env, isFocused);
+}
+
+napi_value JsExtensionWindow::OnIsWindowSupportWideGamut(napi_env env, napi_callback_info info)
+{
+    const char* const where = __func__;
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    napi_value lastParam = (argc == 0) ? nullptr :
+        ((argv[0] != nullptr && GetType(env, argv[0]) == napi_function) ? argv[0] : nullptr);
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
+    auto asyncTask = [weakToken = wptr<Window>(extensionWindow_->GetWindow()), where, env, task = napiAsyncTask] {
+        auto weakWindow = weakToken.promote();
+        if (weakWindow == nullptr) {
+            TLOGNE(WmsLogTag::WMS_IMMS, "window is nullptr");
+            task->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY)));
+            return;
+        }
+        bool flag = weakWindow->IsSupportWideGamut();
+        task->Resolve(env, CreateJsValue(env, flag));
+        TLOGNI(WmsLogTag::WMS_IMMS, "%{public}s end, window [%{public}u, %{public}s] ret=%{public}u",
+            where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), flag);
+    };
+    if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
+        TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
+        napiAsyncTask->Reject(env, CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "failed to send event"));
+    }
+    return result;
+}
+
+napi_value JsExtensionWindow::OnUnsupportSyncCall(napi_env env, napi_callback_info info)
+{
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+}
+
+napi_value JsExtensionWindow::OnUnsupportAsyncCall(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    auto asyncTask = [env, task = napiAsyncTask]() {
+        task->Reject(env,
+            CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT)));
+    };
+    if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
+        napiAsyncTask->Reject(env, CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "send event failed"));
+    }
+    return result;
+}
 }  // namespace Rosen
 }  // namespace OHOS
