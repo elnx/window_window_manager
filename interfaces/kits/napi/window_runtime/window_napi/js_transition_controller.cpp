@@ -22,6 +22,7 @@
 #include "js_window.h"
 #include "permission.h"
 #include "js_err_utils.h"
+#include <hitrace_meter.h>
 
 namespace OHOS {
 namespace Rosen {
@@ -155,6 +156,7 @@ void JsTransitionController::AnimationForShown()
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env_, lastParam, &result);
     auto asyncTask = [self = weakRef_, task = napiAsyncTask]() {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsTransitionController::AnimationForShown");
         auto thisController = self.promote();
         if (thisController == nullptr) {
             TLOGE(WmsLogTag::WMS_ANIMATION, "this transition Controller is null!");
@@ -196,6 +198,7 @@ void JsTransitionController::AnimationForHidden()
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env_, lastParam, &result);
     auto asyncTask = [self = weakRef_, task = napiAsyncTask]() {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsTransitionController::AnimationForHidden");
         auto thisController = self.promote();
         if (thisController == nullptr) {
             TLOGE(WmsLogTag::WMS_ANIMATION, "this transition Controller is null!");
