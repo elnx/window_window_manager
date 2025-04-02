@@ -600,7 +600,7 @@ namespace {
      * @tc.desc: FoldScreenControllerTest_001
      * @tc.type: Test GetModeMatchStatu method when foldScreenPolicy_ is null
      */
-    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull, TestSize.Level0)
+    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull, TestSize.Level1)
     {
         //Arrange
         std::recursive_mutex displayInfoMutex;
@@ -619,7 +619,8 @@ namespace {
      * @tc.desc: FoldScreenControllerTest_002
      * @tc.type: Test GetModeMatchStatu method when foldScreenPolicy_ is not null
      */
-    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyIsNotNull, TestSize.Level0)
+    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyIsNotNull,
+        TestSize.Level1)
     {
         //Arrange
         std::recursive_mutex displayInfoMutex;
