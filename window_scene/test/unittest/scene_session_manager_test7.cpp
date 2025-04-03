@@ -1043,7 +1043,7 @@ HWTEST_F(SceneSessionManagerTest7, ProcessBackEvent05, TestSize.Level1)
  * @tc.desc: GetWindowVisibilityChangeInfo
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest7, GetWindowVisibilityChangeInfo, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest7, GetWindowVisibilityChangeInfo, TestSize.Level0)
 {
     std::vector<std::pair<uint64_t, WindowVisibilityState>> currVisibleData;
     std::vector<std::pair<uint64_t, WindowVisibilityState>> visibilitychangeInfos;
