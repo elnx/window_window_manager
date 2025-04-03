@@ -1214,6 +1214,8 @@ export class WindowInternal implements Window {
         this.nativeObj = nativeObj;
     }
 
+    private native resize(nativeObj: long, width: int, height: int): int;
+
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
     private native setImmersiveModeEnabledState(nativeObj: long, enable: boolean): int;
@@ -1243,6 +1245,10 @@ export class WindowInternal implements Window {
     private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
         callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
 
+    public resize(width: int, height: int): int {
+      return this.resize(this.nativeObj, width, height);
+    }
+  
     public getWindowDecorHeight(): number {
        let ret = this.getWindowDecorHeight(this.nativeObj);
        return ret;
@@ -1627,6 +1633,7 @@ export class WindowInternal implements Window {
 }
 
 export interface Window {
+    resize(width: int, height: int): int;
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string): void;
     setBackgroundColor(color: string): Promise<void>;
