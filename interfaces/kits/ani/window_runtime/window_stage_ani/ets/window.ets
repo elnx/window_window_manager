@@ -1214,6 +1214,15 @@ export class WindowInternal implements Window {
         this.nativeObj = nativeObj;
     }
 
+    private native resize(nativeObj: long, width: int, height: int): int;
+    // private native moveWindowTo(nativeObj: long, nativeObj: long): int;
+    // private native resize(nativeObj: long): UIContext;
+    // private native moveWindowTo(nativeObj: long): UIContext;
+    // private native startMoving(nativeObj: long): UIContext;
+    // private native getWindowStatus(nativeObj: long): UIContext;
+    // private native startMoving(nativeObj: long): UIContext;
+    // private native getGlobalRect(nativeObj: long): UIContext;
+
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
     private native setImmersiveModeEnabledState(nativeObj: long, enable: boolean): int;
@@ -1243,6 +1252,12 @@ export class WindowInternal implements Window {
     private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
         callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
 
+    private native resize(nativeObj: long, width: int, height: int): int {
+      return this.Resize(this.nativeObj, width, height);
+    }
+
+
+  
     public getWindowDecorHeight(): number {
        let ret = this.getWindowDecorHeight(this.nativeObj);
        return ret;
