@@ -31,7 +31,6 @@
 #include "wm_common.h"
 #include "wm_common_inner.h"
 #include "window_manager.h"
-#include <hitrace_meter.h>
 
 namespace OHOS {
 namespace Rosen {
