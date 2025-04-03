@@ -29,14 +29,14 @@ config("libdms_public_config") {
 }
 
 idl_gen_interface("display_manager_interface") {
-  sources = [ "IDisplayManagerIpc.idl" ]
+  sources = [ "IDisplayManager.idl" ]
   log_domainid = "0xD004201"
   log_tag = "IDisplayManagerIpc"
   part_name = "window_manager"
   subsystem_name = "window"
 }
 
-ohos_source_set("display_manager_ipc_stub") {
+ohos_source_set("display_manager_stub") {
   branch_protector_ret = "pac_ret"
   sanitize = {
     cfi = true
@@ -72,7 +72,7 @@ ohos_source_set("display_manager_ipc_stub") {
   subsystem_name = "window"
 }
 
-ohos_source_set("display_manager_ipc_proxy") {
+ohos_source_set("display_manager_proxy") {
   branch_protector_ret = "pac_ret"
   sanitize = {
     cfi = true
@@ -129,7 +129,6 @@ ohos_shared_library("libdms") {
     "src/display_manager_ipc_service.cpp",
     "src/display_manager_service.cpp",
     "src/display_manager_service_inner.cpp",
-    "src/display_manager_stub.cpp",
     "src/display_power_controller.cpp",
     "src/screen_rotation_controller.cpp",
     "src/sensor_connector.cpp",
@@ -144,7 +143,7 @@ ohos_shared_library("libdms") {
   public_configs = [ ":libdms_public_config" ]
 
   deps = [
-    ":display_manager_ipc_stub",
+    ":display_manager_stub",
     "${window_base_path}/utils:libwmutil_base",
     "${window_base_path}/window_scene/interfaces/innerkits:libwsutils",
     "../utils:libwmutil",

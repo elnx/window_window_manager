@@ -26,7 +26,7 @@ sequenceable OHOS.Rosen.DisplayPhysicalResolution;
 interface OHOS.IBufferProducer;
 interface zidl..OHOS.Rosen.IDisplayManagerAgent;
 
-interface OHOS.Rosen.IDisplayManagerIpc {
+interface OHOS.Rosen.IDisplayManager {
     void GetDefaultDisplayInfo([out] sptr<DisplayInfo> displayInfo);
     void GetDisplayInfoById([in] unsigned long displayId, [out] sptr<DisplayInfo> displayInfo);
     void GetVisibleAreaDisplayInfoById([in] unsigned long displayId, [out] sptr<DisplayInfo> displayInfo);

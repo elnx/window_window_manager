@@ -19,11 +19,11 @@
 #include <system_ability.h>
 #include <system_ability_definition.h>
 #include <errors.h>
-#include "display_manager_ipc_stub.h"
+#include "display_manager_stub.h"
 #include "display_manager_service.h"
 
 namespace OHOS::Rosen {
-class DisplayManagerIpcService : public SystemAbility, public DisplayManagerIpcStub {
+class DisplayManagerIpcService : public SystemAbility, public DisplayManagerStub {
 DECLARE_SYSTEM_ABILITY(DisplayManagerIpcService);
 WM_DECLARE_SINGLE_INSTANCE_BASE(DisplayManagerIpcService);
 

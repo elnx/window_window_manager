@@ -53,12 +53,12 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetDefaultDisplayInfo()
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDefaultDisplayInfo();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDefaultDisplayInfo();
     }
 
     sptr<DisplayInfo> displayInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDefaultDisplayInfo(displayInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetDefaultDisplayInfo(displayInfo);
     if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
@@ -69,12 +69,12 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetDisplayInfoByScreenId(ScreenId scree
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDisplayInfoByScreen(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDisplayInfoByScreen(screenId);
     }
 
     sptr<DisplayInfo> displayInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDisplayInfoByScreen(screenId, displayInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetDisplayInfoByScreen(screenId, displayInfo);
     if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
@@ -86,13 +86,13 @@ std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetDisplaySnapshot(Displ
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDisplaySnapshot(displayId, errorCode, isUseDma);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDisplaySnapshot(displayId, errorCode, isUseDma);
     }
 
     int32_t errorCodeOut = 0;
     std::shared_ptr<Media::PixelMap> pixelMap;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDisplaySnapshot(displayId, errorCodeOut, isUseDma, pixelMap);
+    ErrCode errCode = displayManagerServiceProxy_->GetDisplaySnapshot(displayId, errorCodeOut, isUseDma, pixelMap);
     if (errorCode != nullptr) {
         *errorCode = static_cast<DmErrorCode>(errorCodeOut);
     }
@@ -106,8 +106,8 @@ std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetSnapshotByPicker(Medi
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetSnapshotByPicker(rect, errorCode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetSnapshotByPicker(rect, errorCode);
     }
 
     *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -119,12 +119,12 @@ DMError ScreenManagerAdapter::GetScreenSupportedColorGamuts(ScreenId screenId,
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenSupportedColorGamuts(screenId, colorGamuts);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenSupportedColorGamuts(screenId, colorGamuts);
     }
 
     std::vector<uint32_t> colorGamutsOut;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetScreenSupportedColorGamuts(screenId, colorGamutsOut, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->GetScreenSupportedColorGamuts(screenId, colorGamutsOut, dmError_);
     for (auto colorGamut : colorGamutsOut) {
         colorGamuts.push_back(static_cast<ScreenColorGamut>(colorGamut));
     }
@@ -135,12 +135,12 @@ DMError ScreenManagerAdapter::GetScreenColorGamut(ScreenId screenId, ScreenColor
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenColorGamut(screenId, colorGamut);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenColorGamut(screenId, colorGamut);
     }
 
     uint32_t colorGamutOut;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetScreenColorGamut(screenId, colorGamutOut, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->GetScreenColorGamut(screenId, colorGamutOut, dmError_);
     colorGamut = static_cast<ScreenColorGamut>(colorGamutOut);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -149,11 +149,11 @@ DMError ScreenManagerAdapter::SetScreenColorGamut(ScreenId screenId, int32_t col
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenColorGamut(screenId, colorGamutIdx);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenColorGamut(screenId, colorGamutIdx);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetScreenColorGamut(screenId, colorGamutIdx, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->SetScreenColorGamut(screenId, colorGamutIdx, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -161,12 +161,12 @@ DMError ScreenManagerAdapter::GetScreenGamutMap(ScreenId screenId, ScreenGamutMa
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenGamutMap(screenId, gamutMap);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenGamutMap(screenId, gamutMap);
     }
 
     uint32_t gamutMapOut;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetScreenGamutMap(screenId, gamutMapOut, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->GetScreenGamutMap(screenId, gamutMapOut, dmError_);
     gamutMap = static_cast<ScreenGamutMap>(gamutMapOut);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -175,11 +175,11 @@ DMError ScreenManagerAdapter::SetScreenGamutMap(ScreenId screenId, ScreenGamutMa
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenGamutMap(screenId, gamutMap);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenGamutMap(screenId, gamutMap);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetScreenGamutMap(screenId, static_cast<uint32_t>(gamutMap),
+    ErrCode errCode = displayManagerServiceProxy_->SetScreenGamutMap(screenId, static_cast<uint32_t>(gamutMap),
         dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -188,11 +188,11 @@ DMError ScreenManagerAdapter::SetScreenColorTransform(ScreenId screenId)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenColorTransform(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenColorTransform(screenId);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetScreenColorTransform(screenId);
+    ErrCode errCode = displayManagerServiceProxy_->SetScreenColorTransform(screenId);
     if (FAILED(errCode)) {
         return DMError::DM_ERROR_IPC_FAILED;
     }
@@ -204,8 +204,8 @@ DMError ScreenManagerAdapter::GetPixelFormat(ScreenId screenId, GraphicPixelForm
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::GetPixelFormat");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetPixelFormat(screenId, pixelFormat);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetPixelFormat(screenId, pixelFormat);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -216,8 +216,8 @@ DMError ScreenManagerAdapter::SetPixelFormat(ScreenId screenId, GraphicPixelForm
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::SetPixelFormat");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetPixelFormat(screenId, pixelFormat);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetPixelFormat(screenId, pixelFormat);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -229,8 +229,8 @@ DMError ScreenManagerAdapter::GetSupportedHDRFormats(ScreenId screenId,
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::GetSupportedHDRFormats");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetSupportedHDRFormats(screenId, hdrFormats);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetSupportedHDRFormats(screenId, hdrFormats);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -241,8 +241,8 @@ DMError ScreenManagerAdapter::GetScreenHDRFormat(ScreenId screenId, ScreenHDRFor
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::GetScreenHDRFormat");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenHDRFormat(screenId, hdrFormat);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenHDRFormat(screenId, hdrFormat);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -253,8 +253,8 @@ DMError ScreenManagerAdapter::SetScreenHDRFormat(ScreenId screenId, int32_t mode
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::SetScreenHDRFormat");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenHDRFormat(screenId, modeIdx);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenHDRFormat(screenId, modeIdx);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -266,8 +266,8 @@ DMError ScreenManagerAdapter::GetSupportedColorSpaces(ScreenId screenId,
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::GetSupportedColorSpaces");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetSupportedColorSpaces(screenId, colorSpaces);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetSupportedColorSpaces(screenId, colorSpaces);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -279,8 +279,8 @@ DMError ScreenManagerAdapter::GetScreenColorSpace(ScreenId screenId,
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::GetScreenColorSpace");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenColorSpace(screenId, colorSpace);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenColorSpace(screenId, colorSpace);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -292,8 +292,8 @@ DMError ScreenManagerAdapter::SetScreenColorSpace(ScreenId screenId,
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("ScreenManagerAdapter::SetScreenColorSpace");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenColorSpace(screenId, colorSpace);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenColorSpace(screenId, colorSpace);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -331,17 +331,17 @@ ScreenId ScreenManagerAdapter::CreateVirtualScreen(VirtualScreenOption option,
     INIT_PROXY_CHECK_RETURN(SCREEN_ID_INVALID);
 
     WLOGFI("DisplayManagerAdapter::CreateVirtualScreen");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->CreateVirtualScreen(option, displayManagerAgent->AsObject());
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->CreateVirtualScreen(option, displayManagerAgent->AsObject());
     }
 
     ErrCode errCode;
     ScreenId screenId = 0;
     if (option.surface_ && option.surface_->GetProducer()) {
-        errCode = displayManagerIpcServiceProxy_->CreateVirtualScreen(option, displayManagerAgent->AsObject(),
+        errCode = displayManagerServiceProxy_->CreateVirtualScreen(option, displayManagerAgent->AsObject(),
             screenId, option.surface_->GetProducer());
     } else {
-        errCode = displayManagerIpcServiceProxy_->CreateVirtualScreen(option, displayManagerAgent->AsObject(),
+        errCode = displayManagerServiceProxy_->CreateVirtualScreen(option, displayManagerAgent->AsObject(),
             screenId);
     }
     if (FAILED(errCode)) {
@@ -355,11 +355,11 @@ DMError ScreenManagerAdapter::DestroyVirtualScreen(ScreenId screenId)
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     WLOGFI("DisplayManagerAdapter::DestroyVirtualScreen");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->DestroyVirtualScreen(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->DestroyVirtualScreen(screenId);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->DestroyVirtualScreen(screenId, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->DestroyVirtualScreen(screenId, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -372,11 +372,11 @@ DMError ScreenManagerAdapter::SetVirtualScreenSurface(ScreenId screenId, sptr<Su
         return DMError::DM_ERROR_NULLPTR;
     }
     WLOGFI("DisplayManagerAdapter::SetVirtualScreenSurface");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualScreenSurface(screenId, surface->GetProducer());
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualScreenSurface(screenId, surface->GetProducer());
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetVirtualScreenSurface(screenId, surface->GetProducer(),
+    ErrCode errCode = displayManagerServiceProxy_->SetVirtualScreenSurface(screenId, surface->GetProducer(),
         dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -384,8 +384,8 @@ DMError ScreenManagerAdapter::SetVirtualScreenSurface(ScreenId screenId, sptr<Su
 DMError ScreenManagerAdapter::AddVirtualScreenBlockList(const std::vector<int32_t>& persistentIds)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->AddVirtualScreenBlockList(persistentIds);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->AddVirtualScreenBlockList(persistentIds);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -394,8 +394,8 @@ DMError ScreenManagerAdapter::AddVirtualScreenBlockList(const std::vector<int32_
 DMError ScreenManagerAdapter::RemoveVirtualScreenBlockList(const std::vector<int32_t>& persistentIds)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->RemoveVirtualScreenBlockList(persistentIds);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->RemoveVirtualScreenBlockList(persistentIds);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -406,8 +406,8 @@ DMError ScreenManagerAdapter::SetScreenPrivacyMaskImage(ScreenId screenId,
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     WLOGFI("DisplayManagerAdapter::SetScreenPrivacyMaskImage");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenPrivacyMaskImage(screenId, privacyMaskImg);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenPrivacyMaskImage(screenId, privacyMaskImg);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -417,8 +417,8 @@ DMError ScreenManagerAdapter::SetVirtualMirrorScreenCanvasRotation(ScreenId scre
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     WLOGFI("DisplayManagerAdapter::SetVirtualMirrorScreenCanvasRotation");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualMirrorScreenCanvasRotation(screenId, canvasRotation);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualMirrorScreenCanvasRotation(screenId, canvasRotation);
     }
 
     return DMError::DM_OK;
@@ -428,8 +428,8 @@ DMError ScreenManagerAdapter::SetVirtualMirrorScreenScaleMode(ScreenId screenId,
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     WLOGFI("DisplayManagerAdapter::SetVirtualMirrorScreenScaleMode");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualMirrorScreenScaleMode(screenId, scaleMode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualMirrorScreenScaleMode(screenId, scaleMode);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -439,11 +439,11 @@ DMError ScreenManagerAdapter::SetScreenRotationLocked(bool isLocked)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     WLOGFI("DisplayManagerAdapter::SetScreenRotationLocked");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenRotationLocked(isLocked);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenRotationLocked(isLocked);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetScreenRotationLocked(isLocked, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->SetScreenRotationLocked(isLocked, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -451,11 +451,11 @@ DMError ScreenManagerAdapter::SetScreenRotationLockedFromJs(bool isLocked)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     WLOGFI("DisplayManagerAdapter::SetScreenRotationLockedFromJs");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenRotationLockedFromJs(isLocked);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenRotationLockedFromJs(isLocked);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetScreenRotationLockedFromJs(isLocked, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->SetScreenRotationLockedFromJs(isLocked, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -463,11 +463,11 @@ DMError ScreenManagerAdapter::IsScreenRotationLocked(bool& isLocked)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     WLOGFI("DisplayManagerAdapter::IsScreenRotationLocked");
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->IsScreenRotationLocked(isLocked);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->IsScreenRotationLocked(isLocked);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->IsScreenRotationLocked(isLocked, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->IsScreenRotationLocked(isLocked, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -475,12 +475,12 @@ bool ScreenManagerAdapter::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowe
     PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetSpecifiedScreenPower(screenId, state, reason);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetSpecifiedScreenPower(screenId, state, reason);
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->SetSpecifiedScreenPower(screenId, static_cast<uint32_t>(state),
+    (void)displayManagerServiceProxy_->SetSpecifiedScreenPower(screenId, static_cast<uint32_t>(state),
         static_cast<uint32_t>(reason), isSucc);
     return isSucc;
 }
@@ -488,12 +488,12 @@ bool ScreenManagerAdapter::SetSpecifiedScreenPower(ScreenId screenId, ScreenPowe
 bool ScreenManagerAdapter::SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenPowerForAll(state, reason);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenPowerForAll(state, reason);
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->SetScreenPowerForAll(static_cast<uint32_t>(state),
+    (void)displayManagerServiceProxy_->SetScreenPowerForAll(static_cast<uint32_t>(state),
         static_cast<uint32_t>(reason), isSucc);
     return isSucc;
 }
@@ -501,12 +501,12 @@ bool ScreenManagerAdapter::SetScreenPowerForAll(ScreenPowerState state, PowerSta
 ScreenPowerState ScreenManagerAdapter::GetScreenPower(ScreenId dmsScreenId)
 {
     INIT_PROXY_CHECK_RETURN(ScreenPowerState::INVALID_STATE);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenPower(dmsScreenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenPower(dmsScreenId);
     }
 
     uint32_t screenPowerState;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetScreenPower(dmsScreenId, screenPowerState);
+    ErrCode errCode = displayManagerServiceProxy_->GetScreenPower(dmsScreenId, screenPowerState);
     if (FAILED(errCode)) {
         return ScreenPowerState::INVALID_STATE;
     }
@@ -516,8 +516,8 @@ ScreenPowerState ScreenManagerAdapter::GetScreenPower(ScreenId dmsScreenId)
 ScreenPowerState ScreenManagerAdapter::GetScreenPower()
 {
     INIT_PROXY_CHECK_RETURN(ScreenPowerState::INVALID_STATE);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenPower();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenPower();
     }
 
     return ScreenPowerState::INVALID_STATE;
@@ -527,11 +527,11 @@ DMError ScreenManagerAdapter::SetOrientation(ScreenId screenId, Orientation orie
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetOrientation(screenId, orientation);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetOrientation(screenId, orientation);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetOrientation(screenId, static_cast<uint32_t>(orientation),
+    ErrCode errCode = displayManagerServiceProxy_->SetOrientation(screenId, static_cast<uint32_t>(orientation),
         dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -541,11 +541,11 @@ DMError BaseAdapter::RegisterDisplayManagerAgent(const sptr<IDisplayManagerAgent
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent, type);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent, type);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent,
+    ErrCode errCode = displayManagerServiceProxy_->RegisterDisplayManagerAgent(displayManagerAgent,
         static_cast<uint32_t>(type), dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -555,11 +555,11 @@ DMError BaseAdapter::UnregisterDisplayManagerAgent(const sptr<IDisplayManagerAge
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->UnregisterDisplayManagerAgent(displayManagerAgent, type);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->UnregisterDisplayManagerAgent(displayManagerAgent, type);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->UnregisterDisplayManagerAgent(displayManagerAgent,
+    ErrCode errCode = displayManagerServiceProxy_->UnregisterDisplayManagerAgent(displayManagerAgent,
         static_cast<uint32_t>(type), dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -568,8 +568,8 @@ bool DisplayManagerAdapter::WakeUpBegin(PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->WakeUpBegin(reason);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->WakeUpBegin(reason);
     }
 
     return false;
@@ -579,12 +579,12 @@ bool DisplayManagerAdapter::WakeUpEnd()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->WakeUpEnd();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->WakeUpEnd();
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->WakeUpEnd(isSucc);
+    (void)displayManagerServiceProxy_->WakeUpEnd(isSucc);
     return isSucc;
 }
 
@@ -592,12 +592,12 @@ bool DisplayManagerAdapter::SuspendBegin(PowerStateChangeReason reason)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SuspendBegin(reason);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SuspendBegin(reason);
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->SuspendBegin(static_cast<uint32_t>(reason), isSucc);
+    (void)displayManagerServiceProxy_->SuspendBegin(static_cast<uint32_t>(reason), isSucc);
     return isSucc;
 }
 
@@ -605,12 +605,12 @@ bool DisplayManagerAdapter::SuspendEnd()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SuspendEnd();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SuspendEnd();
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->SuspendEnd(isSucc);
+    (void)displayManagerServiceProxy_->SuspendEnd(isSucc);
     return isSucc;
 }
 
@@ -618,8 +618,8 @@ ScreenId DisplayManagerAdapter::GetInternalScreenId()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetInternalScreenId();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetInternalScreenId();
     }
 
     return SCREEN_ID_INVALID;
@@ -630,8 +630,8 @@ bool DisplayManagerAdapter::SetScreenPowerById(ScreenId screenId, ScreenPowerSta
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenPowerById(screenId, state, reason);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenPowerById(screenId, state, reason);
     }
 
     return false;
@@ -641,12 +641,12 @@ bool DisplayManagerAdapter::SetDisplayState(DisplayState state)
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetDisplayState(state);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetDisplayState(state);
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->SetDisplayState(static_cast<uint32_t>(state), isSucc);
+    (void)displayManagerServiceProxy_->SetDisplayState(static_cast<uint32_t>(state), isSucc);
     return isSucc;
 }
 
@@ -654,12 +654,12 @@ DisplayState DisplayManagerAdapter::GetDisplayState(DisplayId displayId)
 {
     INIT_PROXY_CHECK_RETURN(DisplayState::UNKNOWN);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDisplayState(displayId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDisplayState(displayId);
     }
 
     uint32_t displayState;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDisplayState(displayId, displayState);
+    ErrCode errCode = displayManagerServiceProxy_->GetDisplayState(displayId, displayState);
     if (FAILED(errCode)) {
         return DisplayState::UNKNOWN;
     }
@@ -670,12 +670,12 @@ bool DisplayManagerAdapter::TryToCancelScreenOff()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->TryToCancelScreenOff();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->TryToCancelScreenOff();
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->TryToCancelScreenOff(isSucc);
+    (void)displayManagerServiceProxy_->TryToCancelScreenOff(isSucc);
     return isSucc;
 }
 
@@ -683,10 +683,10 @@ void DisplayManagerAdapter::NotifyDisplayEvent(DisplayEvent event)
 {
     INIT_PROXY_CHECK_RETURN();
 
-    if (displayManagerServiceProxy_) {
-        displayManagerServiceProxy_->NotifyDisplayEvent(event);
+    if (screenSessionManagerServiceProxy_) {
+        screenSessionManagerServiceProxy_->NotifyDisplayEvent(event);
     } else {
-        (void)displayManagerIpcServiceProxy_->NotifyDisplayEvent(static_cast<uint32_t>(event));
+        (void)displayManagerServiceProxy_->NotifyDisplayEvent(static_cast<uint32_t>(event));
     }
 }
 
@@ -694,12 +694,12 @@ bool DisplayManagerAdapter::SetFreeze(std::vector<DisplayId> displayIds, bool is
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetFreeze(displayIds, isFreeze);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetFreeze(displayIds, isFreeze);
     }
 
     bool isSucc = false;
-    (void)displayManagerIpcServiceProxy_->SetFreeze(displayIds, isFreeze, isSucc);
+    (void)displayManagerServiceProxy_->SetFreeze(displayIds, isFreeze, isSucc);
     return isSucc;
 }
 
@@ -721,14 +721,14 @@ bool BaseAdapter::InitDMSProxy()
         }
 
         if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-            displayManagerServiceProxy_ = iface_cast<IScreenSessionManager>(remoteObject);
-            if ((!displayManagerServiceProxy_) || (!displayManagerServiceProxy_->AsObject())) {
+            screenSessionManagerServiceProxy_ = iface_cast<IScreenSessionManager>(remoteObject);
+            if ((!screenSessionManagerServiceProxy_) || (!screenSessionManagerServiceProxy_->AsObject())) {
                 WLOGFW("Failed to get system display manager services");
                 return false;
             }
         } else {
-            displayManagerIpcServiceProxy_ = iface_cast<IDisplayManagerIpc>(remoteObject);
-            if ((!displayManagerIpcServiceProxy_) || (!displayManagerIpcServiceProxy_->AsObject())) {
+            displayManagerServiceProxy_ = iface_cast<IDisplayManager>(remoteObject);
+            if ((!displayManagerServiceProxy_) || (!displayManagerServiceProxy_->AsObject())) {
                 WLOGFW("Failed to get system display manager ipc services");
                 return false;
             }
@@ -780,19 +780,19 @@ BaseAdapter::~BaseAdapter()
     WLOGFI("destroy!");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     Clear();
+    screenSessionManagerServiceProxy_ = nullptr;
     displayManagerServiceProxy_ = nullptr;
-    displayManagerIpcServiceProxy_ = nullptr;
 }
 
 void BaseAdapter::Clear()
 {
     WLOGFD("Clear!");
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if ((screenSessionManagerServiceProxy_ != nullptr) && (screenSessionManagerServiceProxy_->AsObject() != nullptr)) {
+        screenSessionManagerServiceProxy_->AsObject()->RemoveDeathRecipient(dmsDeath_);
+    }
     if ((displayManagerServiceProxy_ != nullptr) && (displayManagerServiceProxy_->AsObject() != nullptr)) {
         displayManagerServiceProxy_->AsObject()->RemoveDeathRecipient(dmsDeath_);
-    }
-    if ((displayManagerIpcServiceProxy_ != nullptr) && (displayManagerIpcServiceProxy_->AsObject() != nullptr)) {
-        displayManagerIpcServiceProxy_->AsObject()->RemoveDeathRecipient(dmsDeath_);
     }
     isProxyValid_ = false;
 }
@@ -802,11 +802,11 @@ DMError ScreenManagerAdapter::MakeMirror(ScreenId mainScreenId, std::vector<Scre
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, screenGroupId, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -815,8 +815,8 @@ DMError ScreenManagerAdapter::MakeMirrorForRecord(ScreenId mainScreenId, std::ve
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->MakeMirrorForRecord(mainScreenId, mirrorScreenId, screenGroupId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->MakeMirrorForRecord(mainScreenId, mirrorScreenId, screenGroupId);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -827,8 +827,9 @@ DMError ScreenManagerAdapter::MakeMirror(ScreenId mainScreenId, std::vector<Scre
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, mainScreenRegion, screenGroupId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->MakeMirror(mainScreenId, mirrorScreenId, mainScreenRegion,
+            screenGroupId);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -839,8 +840,8 @@ DMError ScreenManagerAdapter::SetMultiScreenMode(ScreenId mainScreenId, ScreenId
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetMultiScreenMode(mainScreenId, secondaryScreenId, screenMode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetMultiScreenMode(mainScreenId, secondaryScreenId, screenMode);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -851,8 +852,8 @@ DMError ScreenManagerAdapter::SetMultiScreenRelativePosition(MultiScreenPosition
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetMultiScreenRelativePosition(mainScreenOptions, secondScreenOption);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -862,11 +863,11 @@ DMError ScreenManagerAdapter::StopMirror(const std::vector<ScreenId>& mirrorScre
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->StopMirror(mirrorScreenIds);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->StopMirror(mirrorScreenIds);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->StopMirror(mirrorScreenIds, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->StopMirror(mirrorScreenIds, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -874,8 +875,8 @@ DMError ScreenManagerAdapter::DisableMirror(bool disableOrNot)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->DisableMirror(disableOrNot);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->DisableMirror(disableOrNot);
     }
 
     return DMError::DM_ERROR_INVALID_PERMISSION;
@@ -890,10 +891,10 @@ sptr<ScreenInfo> ScreenManagerAdapter::GetScreenInfo(ScreenId screenId)
     INIT_PROXY_CHECK_RETURN(nullptr);
 
     sptr<ScreenInfo> screenInfo;
-    if (displayManagerServiceProxy_) {
-        screenInfo = displayManagerServiceProxy_->GetScreenInfoById(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        screenInfo = screenSessionManagerServiceProxy_->GetScreenInfoById(screenId);
     } else {
-        ErrCode errCode = displayManagerIpcServiceProxy_->GetScreenInfoById(screenId, screenInfo);
+        ErrCode errCode = displayManagerServiceProxy_->GetScreenInfoById(screenId, screenInfo);
         if (FAILED(errCode) || screenInfo == nullptr) {
             return nullptr;
         }
@@ -906,12 +907,12 @@ std::vector<DisplayId> DisplayManagerAdapter::GetAllDisplayIds()
     WLOGFD("DisplayManagerAdapter::GetAllDisplayIds enter");
     INIT_PROXY_CHECK_RETURN(std::vector<DisplayId>());
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetAllDisplayIds();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetAllDisplayIds();
     }
 
     std::vector<DisplayId> displayIds;
-    (void)displayManagerIpcServiceProxy_->GetAllDisplayIds(displayIds);
+    (void)displayManagerServiceProxy_->GetAllDisplayIds(displayIds);
     return displayIds;
 }
 
@@ -919,11 +920,11 @@ DMError DisplayManagerAdapter::HasPrivateWindow(DisplayId displayId, bool& hasPr
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->HasPrivateWindow(displayId, hasPrivateWindow);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->HasPrivateWindow(displayId, hasPrivateWindow);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->HasPrivateWindow(displayId, hasPrivateWindow, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->HasPrivateWindow(displayId, hasPrivateWindow, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -931,8 +932,8 @@ bool DisplayManagerAdapter::ConvertScreenIdToRsScreenId(ScreenId screenId, Scree
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->ConvertScreenIdToRsScreenId(screenId, rsScreenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->ConvertScreenIdToRsScreenId(screenId, rsScreenId);
     }
 
     return false;
@@ -942,8 +943,8 @@ DMError DisplayManagerAdapter::HasImmersiveWindow(ScreenId screenId, bool& immer
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->HasImmersiveWindow(screenId, immersive);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->HasImmersiveWindow(screenId, immersive);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -958,12 +959,12 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetDisplayInfo(DisplayId displayId)
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDisplayInfoById(displayId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDisplayInfoById(displayId);
     }
 
     sptr<DisplayInfo> displayInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDisplayInfoById(displayId, displayInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetDisplayInfoById(displayId, displayInfo);
     if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
@@ -979,12 +980,12 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetVisibleAreaDisplayInfoById(DisplayId
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetVisibleAreaDisplayInfoById(displayId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetVisibleAreaDisplayInfoById(displayId);
     }
 
     sptr<DisplayInfo> displayInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetVisibleAreaDisplayInfoById(displayId, displayInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetVisibleAreaDisplayInfoById(displayId, displayInfo);
     if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
@@ -999,12 +1000,12 @@ sptr<CutoutInfo> DisplayManagerAdapter::GetCutoutInfo(DisplayId displayId)
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetCutoutInfo(displayId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetCutoutInfo(displayId);
     }
 
     sptr<CutoutInfo> cutoutInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetCutoutInfo(displayId, cutoutInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetCutoutInfo(displayId, cutoutInfo);
     if (FAILED(errCode) || cutoutInfo == nullptr) {
         return nullptr;
     }
@@ -1020,8 +1021,8 @@ sptr<CutoutInfo> DisplayManagerAdapter::GetCutoutInfoWithRotation(DisplayId disp
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetCutoutInfoWithRotation(displayId, rotation);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetCutoutInfoWithRotation(displayId, rotation);
     }
 
     return nullptr;
@@ -1035,12 +1036,12 @@ DMError DisplayManagerAdapter::AddSurfaceNodeToDisplay(DisplayId displayId,
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->AddSurfaceNodeToDisplay(displayId, surfaceNode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->AddSurfaceNodeToDisplay(displayId, surfaceNode);
     }
 
     std::shared_ptr<DmRsSurfaceNode> dmRsSurfaceNode = std::make_shared<DmRsSurfaceNode>(surfaceNode);
-    ErrCode errCode = displayManagerIpcServiceProxy_->AddSurfaceNodeToDisplay(displayId, dmRsSurfaceNode, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->AddSurfaceNodeToDisplay(displayId, dmRsSurfaceNode, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1052,12 +1053,12 @@ DMError DisplayManagerAdapter::RemoveSurfaceNodeFromDisplay(DisplayId displayId,
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->RemoveSurfaceNodeFromDisplay(displayId, surfaceNode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->RemoveSurfaceNodeFromDisplay(displayId, surfaceNode);
     }
 
     std::shared_ptr<DmRsSurfaceNode> dmRsSurfaceNode = std::make_shared<DmRsSurfaceNode>(surfaceNode);
-    ErrCode errCode = displayManagerIpcServiceProxy_->RemoveSurfaceNodeFromDisplay(displayId, dmRsSurfaceNode,
+    ErrCode errCode = displayManagerServiceProxy_->RemoveSurfaceNodeFromDisplay(displayId, dmRsSurfaceNode,
         dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -1066,8 +1067,8 @@ bool DisplayManagerAdapter::IsFoldable()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->IsFoldable();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->IsFoldable();
     }
 
     return false;
@@ -1077,8 +1078,8 @@ bool DisplayManagerAdapter::IsCaptured()
 {
     INIT_PROXY_CHECK_RETURN(false);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->IsCaptured();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->IsCaptured();
     }
 
     return false;
@@ -1088,8 +1089,8 @@ FoldStatus DisplayManagerAdapter::GetFoldStatus()
 {
     INIT_PROXY_CHECK_RETURN(FoldStatus::UNKNOWN);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetFoldStatus();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetFoldStatus();
     }
 
     return FoldStatus::UNKNOWN;
@@ -1099,8 +1100,8 @@ FoldDisplayMode DisplayManagerAdapter::GetFoldDisplayMode()
 {
     INIT_PROXY_CHECK_RETURN(FoldDisplayMode::UNKNOWN);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetFoldDisplayMode();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetFoldDisplayMode();
     }
 
     return FoldDisplayMode::UNKNOWN;
@@ -1110,8 +1111,8 @@ void DisplayManagerAdapter::SetFoldDisplayMode(const FoldDisplayMode mode)
 {
     INIT_PROXY_CHECK_RETURN();
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetFoldDisplayMode(mode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetFoldDisplayMode(mode);
     }
 }
 
@@ -1119,8 +1120,8 @@ DMError DisplayManagerAdapter::SetFoldDisplayModeFromJs(const FoldDisplayMode mo
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetFoldDisplayModeFromJs(mode, reason);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetFoldDisplayModeFromJs(mode, reason);
     }
 
     return DMError::DM_OK;
@@ -1131,8 +1132,8 @@ void DisplayManagerAdapter::SetDisplayScale(ScreenId screenId,
 {
     INIT_PROXY_CHECK_RETURN();
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
     }
 }
 
@@ -1140,8 +1141,8 @@ void DisplayManagerAdapter::SetFoldStatusLocked(bool locked)
 {
     INIT_PROXY_CHECK_RETURN();
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetFoldStatusLocked(locked);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetFoldStatusLocked(locked);
     }
 }
 
@@ -1149,8 +1150,8 @@ DMError DisplayManagerAdapter::SetFoldStatusLockedFromJs(bool locked)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetFoldStatusLockedFromJs(locked);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetFoldStatusLockedFromJs(locked);
     }
 
     return DMError::DM_OK;
@@ -1160,8 +1161,8 @@ sptr<FoldCreaseRegion> DisplayManagerAdapter::GetCurrentFoldCreaseRegion()
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetCurrentFoldCreaseRegion();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetCurrentFoldCreaseRegion();
     }
 
     return nullptr;
@@ -1175,12 +1176,12 @@ sptr<ScreenGroupInfo> ScreenManagerAdapter::GetScreenGroupInfoById(ScreenId scre
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenGroupInfoById(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenGroupInfoById(screenId);
     }
 
     sptr<ScreenGroupInfo> screenGroupInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetScreenGroupInfoById(screenId, screenGroupInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetScreenGroupInfoById(screenId, screenGroupInfo);
     if (FAILED(errCode) || screenGroupInfo == nullptr) {
         return nullptr;
     }
@@ -1191,11 +1192,11 @@ DMError ScreenManagerAdapter::GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& s
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetAllScreenInfos(screenInfos);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetAllScreenInfos(screenInfos);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetAllScreenInfos(screenInfos, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->GetAllScreenInfos(screenInfos, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1204,11 +1205,11 @@ DMError ScreenManagerAdapter::MakeExpand(std::vector<ScreenId> screenId, std::ve
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->MakeExpand(screenId, startPoint, screenGroupId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->MakeExpand(screenId, startPoint, screenGroupId);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->MakeExpand(screenId, startPoint, screenGroupId, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->MakeExpand(screenId, startPoint, screenGroupId, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1216,11 +1217,11 @@ DMError ScreenManagerAdapter::StopExpand(const std::vector<ScreenId>& expandScre
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->StopExpand(expandScreenIds);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->StopExpand(expandScreenIds);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->StopExpand(expandScreenIds, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->StopExpand(expandScreenIds, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1229,10 +1230,10 @@ void ScreenManagerAdapter::RemoveVirtualScreenFromGroup(std::vector<ScreenId> sc
 {
     INIT_PROXY_CHECK_RETURN();
 
-    if (displayManagerServiceProxy_) {
-        displayManagerServiceProxy_->RemoveVirtualScreenFromGroup(screens);
+    if (screenSessionManagerServiceProxy_) {
+        screenSessionManagerServiceProxy_->RemoveVirtualScreenFromGroup(screens);
     } else {
-        (void)displayManagerIpcServiceProxy_->RemoveVirtualScreenFromGroup(screens);
+        (void)displayManagerServiceProxy_->RemoveVirtualScreenFromGroup(screens);
     }
 }
 
@@ -1240,11 +1241,11 @@ DMError ScreenManagerAdapter::SetScreenActiveMode(ScreenId screenId, uint32_t mo
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenActiveMode(screenId, modeId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenActiveMode(screenId, modeId);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetScreenActiveMode(screenId, modeId, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->SetScreenActiveMode(screenId, modeId, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1252,11 +1253,11 @@ DMError ScreenManagerAdapter::SetVirtualPixelRatio(ScreenId screenId, float virt
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualPixelRatio(screenId, virtualPixelRatio);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualPixelRatio(screenId, virtualPixelRatio);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetVirtualPixelRatio(screenId, virtualPixelRatio, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->SetVirtualPixelRatio(screenId, virtualPixelRatio, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1264,8 +1265,8 @@ DMError ScreenManagerAdapter::SetVirtualPixelRatioSystem(ScreenId screenId, floa
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualPixelRatioSystem(screenId, virtualPixelRatio);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualPixelRatioSystem(screenId, virtualPixelRatio);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1275,8 +1276,8 @@ DMError ScreenManagerAdapter::SetDefaultDensityDpi(ScreenId screenId, float virt
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetDefaultDensityDpi(screenId, virtualPixelRatio);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetDefaultDensityDpi(screenId, virtualPixelRatio);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1286,11 +1287,11 @@ DMError ScreenManagerAdapter::SetResolution(ScreenId screenId, uint32_t width, u
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetResolution(screenId, width, height, virtualPixelRatio);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetResolution(screenId, width, height, virtualPixelRatio);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->SetResolution(screenId, width, height, virtualPixelRatio,
+    ErrCode errCode = displayManagerServiceProxy_->SetResolution(screenId, width, height, virtualPixelRatio,
         dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
@@ -1299,11 +1300,11 @@ DMError ScreenManagerAdapter::GetDensityInCurResolution(ScreenId screenId, float
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDensityInCurResolution(screenId, virtualPixelRatio);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDensityInCurResolution(screenId, virtualPixelRatio);
     }
 
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDensityInCurResolution(screenId, virtualPixelRatio, dmError_);
+    ErrCode errCode = displayManagerServiceProxy_->GetDensityInCurResolution(screenId, virtualPixelRatio, dmError_);
     DISPLAY_MANAGER_ADAPTER_CHECK_RETURN(errCode, dmError_);
 }
 
@@ -1311,8 +1312,8 @@ DMError ScreenManagerAdapter::ResizeVirtualScreen(ScreenId screenId, uint32_t wi
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->ResizeVirtualScreen(screenId, width, height);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->ResizeVirtualScreen(screenId, width, height);
     }
 
     return DMError::DM_OK;
@@ -1323,8 +1324,8 @@ DMError ScreenManagerAdapter::MakeUniqueScreen(const std::vector<ScreenId>& scre
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->MakeUniqueScreen(screenIds, displayIds);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->MakeUniqueScreen(screenIds, displayIds);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1338,8 +1339,8 @@ DMError DisplayManagerAdapter::GetAvailableArea(DisplayId displayId, DMRect& are
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetAvailableArea(displayId, area);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetAvailableArea(displayId, area);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1353,8 +1354,8 @@ DMError DisplayManagerAdapter::GetExpandAvailableArea(DisplayId displayId, DMRec
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetExpandAvailableArea(displayId, area);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetExpandAvailableArea(displayId, area);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1368,8 +1369,8 @@ VirtualScreenFlag ScreenManagerAdapter::GetVirtualScreenFlag(ScreenId screenId)
         return VirtualScreenFlag::DEFAULT;
     }
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetVirtualScreenFlag(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetVirtualScreenFlag(screenId);
     }
 
     return VirtualScreenFlag::DEFAULT;
@@ -1385,8 +1386,8 @@ DMError ScreenManagerAdapter::SetVirtualScreenFlag(ScreenId screenId, VirtualScr
     if (screenFlag < VirtualScreenFlag::DEFAULT || screenFlag >= VirtualScreenFlag::MAX) {
         return DMError::DM_ERROR_INVALID_PARAM;
     }
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualScreenFlag(screenId, screenFlag);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualScreenFlag(screenId, screenFlag);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1396,8 +1397,8 @@ DMError ScreenManagerAdapter::SetVirtualScreenRefreshRate(ScreenId screenId, uin
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualScreenRefreshRate(screenId, refreshInterval);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualScreenRefreshRate(screenId, refreshInterval);
     }
 
     return DMError::DM_OK;
@@ -1407,32 +1408,32 @@ void DisplayManagerAdapter::SetVirtualScreenBlackList(ScreenId screenId, std::ve
     std::vector<uint64_t> surfaceIdList)
 {
     INIT_PROXY_CHECK_RETURN();
-    if (displayManagerServiceProxy_) {
-        displayManagerServiceProxy_->SetVirtualScreenBlackList(screenId, windowIdList, surfaceIdList);
+    if (screenSessionManagerServiceProxy_) {
+        screenSessionManagerServiceProxy_->SetVirtualScreenBlackList(screenId, windowIdList, surfaceIdList);
     }
 }
 
 void DisplayManagerAdapter::SetVirtualDisplayMuteFlag(ScreenId screenId, bool muteFlag)
 {
     INIT_PROXY_CHECK_RETURN();
-    if (displayManagerServiceProxy_) {
-        displayManagerServiceProxy_->SetVirtualDisplayMuteFlag(screenId, muteFlag);
+    if (screenSessionManagerServiceProxy_) {
+        screenSessionManagerServiceProxy_->SetVirtualDisplayMuteFlag(screenId, muteFlag);
     }
 }
 
 void DisplayManagerAdapter::DisablePowerOffRenderControl(ScreenId screenId)
 {
     INIT_PROXY_CHECK_RETURN();
-    if (displayManagerServiceProxy_) {
-        displayManagerServiceProxy_->DisablePowerOffRenderControl(screenId);
+    if (screenSessionManagerServiceProxy_) {
+        screenSessionManagerServiceProxy_->DisablePowerOffRenderControl(screenId);
     }
 }
 
 DMError DisplayManagerAdapter::ProxyForFreeze(const std::set<int32_t>& pidList, bool isProxy)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->ProxyForFreeze(pidList, isProxy);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->ProxyForFreeze(pidList, isProxy);
     }
 
     return DMError::DM_OK;
@@ -1441,8 +1442,8 @@ DMError DisplayManagerAdapter::ProxyForFreeze(const std::set<int32_t>& pidList, 
 DMError DisplayManagerAdapter::ResetAllFreezeStatus()
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->ResetAllFreezeStatus();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->ResetAllFreezeStatus();
     }
 
     return DMError::DM_OK;
@@ -1451,20 +1452,20 @@ DMError DisplayManagerAdapter::ResetAllFreezeStatus()
 std::vector<DisplayPhysicalResolution> DisplayManagerAdapter::GetAllDisplayPhysicalResolution()
 {
     INIT_PROXY_CHECK_RETURN(std::vector<DisplayPhysicalResolution>{});
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetAllDisplayPhysicalResolution();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetAllDisplayPhysicalResolution();
     }
 
     std::vector<DisplayPhysicalResolution> displayPhysicalResolutions;
-    (void)displayManagerIpcServiceProxy_->GetAllDisplayPhysicalResolution(displayPhysicalResolutions);
+    (void)displayManagerServiceProxy_->GetAllDisplayPhysicalResolution(displayPhysicalResolutions);
     return displayPhysicalResolutions;
 }
 
 DMError DisplayManagerAdapter::GetDisplayCapability(std::string& capabilitInfo)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDisplayCapability(capabilitInfo);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDisplayCapability(capabilitInfo);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1474,8 +1475,8 @@ DMError DisplayManagerAdapter::SetVirtualScreenSecurityExemption(ScreenId screen
     std::vector<uint64_t>& windowIdList)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualScreenSecurityExemption(screenId, pid, windowIdList);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualScreenSecurityExemption(screenId, pid, windowIdList);
     }
 
     return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1484,8 +1485,8 @@ DMError DisplayManagerAdapter::SetVirtualScreenSecurityExemption(ScreenId screen
 bool ScreenManagerAdapter::SetVirtualScreenStatus(ScreenId screenId, VirtualScreenStatus screenStatus)
 {
     INIT_PROXY_CHECK_RETURN(false);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualScreenStatus(screenId, screenStatus);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualScreenStatus(screenId, screenStatus);
     }
 
     return false;
@@ -1495,8 +1496,8 @@ DMError ScreenManagerAdapter::SetVirtualScreenMaxRefreshRate(ScreenId id, uint32
     uint32_t& actualRefreshRate)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetVirtualScreenMaxRefreshRate(id, refreshRate, actualRefreshRate);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetVirtualScreenMaxRefreshRate(id, refreshRate, actualRefreshRate);
     }
 
     return DMError::DM_OK;
@@ -1506,8 +1507,8 @@ std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetScreenCapture(const C
     DmErrorCode* errorCode)
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetScreenCapture(captureOption, errorCode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetScreenCapture(captureOption, errorCode);
     }
 
     *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1517,12 +1518,12 @@ std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetScreenCapture(const C
 sptr<DisplayInfo> DisplayManagerAdapter::GetPrimaryDisplayInfo()
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetPrimaryDisplayInfo();
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetPrimaryDisplayInfo();
     }
 
     sptr<DisplayInfo> displayInfo;
-    ErrCode errCode = displayManagerIpcServiceProxy_->GetDefaultDisplayInfo(displayInfo);
+    ErrCode errCode = displayManagerServiceProxy_->GetDefaultDisplayInfo(displayInfo);
     if (FAILED(errCode) || displayInfo == nullptr) {
         return nullptr;
     }
@@ -1533,8 +1534,8 @@ std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetDisplaySnapshotWithOp
     DmErrorCode* errorCode)
 {
     INIT_PROXY_CHECK_RETURN(nullptr);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->GetDisplaySnapshotWithOption(captureOption, errorCode);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->GetDisplaySnapshotWithOption(captureOption, errorCode);
     }
 
     *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
@@ -1544,8 +1545,8 @@ std::shared_ptr<Media::PixelMap> DisplayManagerAdapter::GetDisplaySnapshotWithOp
 DMError ScreenManagerAdapter::SetScreenSkipProtectedWindow(const std::vector<ScreenId>& screenIds, bool isEnable)
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
-    if (displayManagerServiceProxy_) {
-        return displayManagerServiceProxy_->SetScreenSkipProtectedWindow(screenIds, isEnable);
+    if (screenSessionManagerServiceProxy_) {
+        return screenSessionManagerServiceProxy_->SetScreenSkipProtectedWindow(screenIds, isEnable);
     }
 
     return DMError::DM_OK;

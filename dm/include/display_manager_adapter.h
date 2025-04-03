@@ -23,10 +23,11 @@
 #include "screen.h"
 #include "screen_group.h"
 #include "dm_common.h"
-#include "display_manager_interface.h"
 #include "fold_screen_info.h"
 #include "singleton_delegator.h"
-#include "idisplay_manager_ipc.h"
+#include "idisplay_manager.h"
+#include "zidl/screen_session_manager_interface.h"
+#include "zidl/display_manager_agent_interface.h"
 
 namespace OHOS::Rosen {
 class BaseAdapter {
@@ -40,8 +41,8 @@ public:
 protected:
     bool InitDMSProxy();
     std::recursive_mutex mutex_;
+    sptr<IScreenSessionManager> screenSessionManagerServiceProxy_ = nullptr;
     sptr<IDisplayManager> displayManagerServiceProxy_ = nullptr;
-    sptr<IDisplayManagerIpc> displayManagerIpcServiceProxy_ = nullptr;
     sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
     bool isProxyValid_  = false;
     int32_t dmError_ = 0;
