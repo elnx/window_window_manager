@@ -595,6 +595,7 @@ namespace {
             ssm_.foldScreenController_->OnTentModeChanged(isTentMode);
             ASSERT_EQ(ssm_.foldScreenController_->GetTentMode(), true);
         }
+        return;
     }
 }
 } // namespace Rosen
