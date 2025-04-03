@@ -751,6 +751,8 @@ namespace {
 
         //Assert
         EXPECT_TRUE(g_errLog.find("foldScreenPolicy_ is null") == std::string::npos);
+
+        
     }
 }
 } // namespace Rosen
