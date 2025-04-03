@@ -1132,7 +1132,7 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
     return WSError::WS_OK;
 }
 
-WSError Session::UpdateDensity()
+WSError Session::UpdateDensity(bool updateFromHost)
 {
     WLOGFI("session update density: id: %{public}d.", GetPersistentId());
     if (!IsSessionValid()) {
@@ -1141,7 +1141,7 @@ WSError Session::UpdateDensity()
         return WSError::WS_ERROR_INVALID_SESSION;
     }
     if (sessionStage_ != nullptr) {
-        sessionStage_->UpdateDensity();
+        sessionStage_->UpdateDensity(updateFromHost);
     } else {
         WLOGFE("Session::UpdateDensity sessionStage_ is nullptr");
         return WSError::WS_ERROR_NULLPTR;

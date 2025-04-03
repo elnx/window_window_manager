@@ -1396,7 +1396,7 @@ WMError WindowSceneSessionImpl::Show(uint32_t reason, bool withAnimation, bool w
     float density = GetVirtualPixelRatio(displayInfo);
     if (!MathHelper::NearZero(virtualPixelRatio_ - density) ||
         !MathHelper::NearZero(property_->GetLastLimitsVpr() - density)) {
-        UpdateDensityInner(displayInfo);
+        UpdateDensityInner(displayInfo, false);
     }
 
     WMError ret = UpdateAnimationFlagProperty(withAnimation);
@@ -4934,7 +4934,7 @@ WMError WindowSceneSessionImpl::SetDefaultDensityEnabled(bool enabled)
             continue;
         }
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "Id=%{public}d UpdateDensity", window->GetWindowId());
-        window->UpdateDensity();
+        window->UpdateDensity(false);
     }
     return WMError::WM_OK;
 }
@@ -5066,16 +5066,18 @@ WMError WindowSceneSessionImpl::SetFollowParentMultiScreenPolicy(bool enabled)
     return WMError::WM_OK;
 }
 
-void WindowSceneSessionImpl::UpdateDensity()
+void WindowSceneSessionImpl::UpdateDensity(bool updateFromHost)
 {
-    UpdateDensityInner(nullptr);
+    UpdateDensityInner(nullptr, updateFromHost);
 }
 
-void WindowSceneSessionImpl::UpdateDensityInner(const sptr<DisplayInfo>& info)
+void WindowSceneSessionImpl::UpdateDensityInner(const sptr<DisplayInfo>& info, bool updateFromHost)
 {
     if (!userLimitsSet_) {
         UpdateWindowSizeLimits();
-        UpdateNewSize();
+        if (!updateFromHost) {
+            UpdateNewSize();
+        }
         WMError ret = UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         if (ret != WMError::WM_OK) {
             WLOGFE("update window proeprty failed! id: %{public}u.", GetWindowId());
@@ -5709,7 +5711,7 @@ WMError WindowSceneSessionImpl::SetCustomDensity(float density)
     }
     isDefaultDensityEnabled_ = false;
     customDensity_ = density;
-    UpdateDensity();
+    UpdateDensity(false);
 
     return WMError::WM_OK;
 }

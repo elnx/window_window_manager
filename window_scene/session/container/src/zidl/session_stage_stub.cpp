@@ -298,7 +298,7 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
 int SessionStageStub::HandleUpdateDensity(MessageParcel& data, MessageParcel& reply)
 {
     WLOGFD("UpdateDensity!");
-    UpdateDensity();
+    UpdateDensity(true);
     return ERR_NONE;
 }
 

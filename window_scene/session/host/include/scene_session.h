@@ -365,7 +365,7 @@ public:
     void AddRSNodeModifier(bool isDark, const std::shared_ptr<RSBaseNode>& rsNode);
     void SetSidebarBlur(bool isDefaultSidebarBlur);
     void ModifyRSAnimatableProperty(bool isDefaultSidebarBlur, bool isDark);
-    WSError UpdateDensity();
+    WSError UpdateDensity(bool updateFromHost);
     void UpdateNewSizeForPCWindow();
     bool CalcNewWindowRectIfNeed(DMRect& availableArea, float newVpr, WSRect& winRect);
     void CalcNewClientRectForSuperFold(WSRect& rect);

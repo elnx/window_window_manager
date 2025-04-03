@@ -7760,7 +7760,7 @@ void SceneSession::NotifyKeyboardDidHideRegistered(bool registered)
     isKeyboardDidHideRegistered_.store(registered);
 }
 
-WSError SceneSession::UpdateDensity()
+WSError SceneSession::UpdateDensity(bool updateFromHost)
 {
     if (systemConfig_.IsPcWindow() && WindowHelper::IsAppWindow(GetWindowType()) &&
         Session::GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING && !isDefaultDensityEnabled_) {
@@ -7768,7 +7768,7 @@ WSError SceneSession::UpdateDensity()
     }
     SetTempRect({ 0, 0, 0, 0 });
     SaveLastDensity();
-    return Session::UpdateDensity();
+    return Session::UpdateDensity(updateFromHost);
 }
 
 void SceneSession::UpdateNewSizeForPCWindow()
@@ -7800,9 +7800,10 @@ void SceneSession::UpdateNewSizeForPCWindow()
         }
         float newVpr = display->GetVirtualPixelRatio();
         if (CalcNewWindowRectIfNeed(availableArea, newVpr, winRect)) {
+            NotifySessionRectChange(winRect, SizeChangeReason::UPDATE_DPI_SYNC);
             CalcNewClientRectForSuperFold(winRect);
             sessionStage_->UpdateRect(winRect, SizeChangeReason::UPDATE_DPI_SYNC);
-            NotifySessionRectChange(winRect, SizeChangeReason::UPDATE_DPI_SYNC);
+            winRect_ = winRect;
             TLOGI(WmsLogTag::WMS_LAYOUT_PC, "left: %{public}d, top: %{public}d, width: %{public}u, "
                 "height: %{public}u, Id: %{public}u, displayId: %{public}" PRIu64, winRect.posX_, winRect.posY_,
                 winRect.width_, winRect.height_, GetPersistentId(), GetDisplayId());
