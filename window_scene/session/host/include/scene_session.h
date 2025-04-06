@@ -62,7 +62,7 @@ using NotifySessionPiPControlStatusChangeFunc = std::function<void(WsPiPControlT
     WsPiPControlStatus status)>;
 using NotifyAutoStartPiPStatusChangeFunc = std::function<void(bool isAutoStart, uint32_t priority,
     uint32_t width, uint32_t height)>;
-using NotifyUpdatePiPDefaultWindowSizeTypeFunc = std::function<void(uint32_t defaultWindowSizeType)>;
+using NotifyUpdatePiPTemplateInfoFunc = std::function<void(PiPTemplateInfo& pipTemplateInfo)>;
 using NotifySessionEventFunc = std::function<void(int32_t eventId, SessionEventParam param)>;
 using NotifySessionTopmostChangeFunc = std::function<void(const bool topmost)>;
 using NotifySubSessionZLevelChangeFunc = std::function<void(const int32_t zLevel)>;
@@ -126,6 +126,7 @@ using GetSceneSessionByIdCallback = std::function<sptr<SceneSession>(int32_t ses
 using NotifySetParentSessionFunc = std::function<void(int32_t oldParentWindowId, int32_t newParentWindowId)>;
 using NotifyUpdateFlagFunc = std::function<void(const std::string& flag)>;
 using NotifyRotationChangeFunc = std::function<void(int32_t persistentId, bool isRegister)>;
+using NotifyHookSceneSessionActivationFunc = std::function<void(const sptr<SceneSession>& session, bool isNewWant)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -286,8 +287,8 @@ public:
     WSError UpdatePiPRect(const Rect& rect, SizeChangeReason reason) override;
     WSError UpdatePiPControlStatus(WsPiPControlType controlType, WsPiPControlStatus status) override;
     WSError SetAutoStartPiP(bool isAutoStart, uint32_t priority, uint32_t width, uint32_t height) override;
-    void SetUpdatePiPDefaultWindowSizeTypeCallback(const NotifyUpdatePiPDefaultWindowSizeTypeFunc& func);
-    WSError UpdatePiPDefaultWindowSizeType(uint32_t defaultWindowSizeType) override;
+    void SetUpdatePiPTemplateInfoCallback(NotifyUpdatePiPTemplateInfoFunc&& func);
+    WSError UpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo) override;
     void NotifyPiPWindowPrepareClose() override;
     void SetSessionPiPControlStatusChangeCallback(const NotifySessionPiPControlStatusChangeFunc& func);
     void SetAutoStartPiPStatusChangeCallback(const NotifyAutoStartPiPStatusChangeFunc& func);
@@ -362,8 +363,8 @@ public:
     void CloneWindow(NodeId surfaceNodeId, bool needOffScreen);
     void AddSidebarBlur();
     void AddRSNodeModifier(bool isDark, const std::shared_ptr<RSBaseNode>& rsNode);
-    void SetSidebarBlur(bool isDefaultSidebarBlur);
-    void ModifyRSAnimatableProperty(bool isDefaultSidebarBlur, bool isDark);
+    void SetSidebarBlur(bool isDefaultSidebarBlur, bool isNeedAnimation);
+    void ModifyRSAnimatableProperty(bool isDefaultSidebarBlur, bool isDark, bool isNeedAnimation);
     WSError UpdateDensity();
     void UpdateNewSizeForPCWindow();
     bool CalcNewWindowRectIfNeed(DMRect& availableArea, float newVpr, WSRect& winRect);
@@ -373,6 +374,8 @@ public:
     WSRect GetCreaseRegion(CreaseRegionName regionName) const;
     virtual bool IsFollowParentMultiScreenPolicy() const { return false; }
     void NotifyUpdateFlagCallback(NotifyUpdateFlagFunc&& func);
+    void SetSidebarBlurMaximize(bool isMaximize);
+    void ModifyRSAnimatablePropertyMaximize(bool isMaximize, bool isDark);
 
     /*
      * PC Window Layout
@@ -553,6 +556,9 @@ public:
     virtual void NotifySessionLockStateChange(bool isLockedState) {}
     virtual void SetUpdateSessionLabelAndIconListener(NofitySessionLabelAndIconUpdatedFunc&& func) {}
     bool UpdateInteractiveInner(bool interactive);
+    void SetIsAbilityHook(bool isAbilityHook);
+    bool GetIsAbilityHook() const;
+    void HookSceneSessionActivation(NotifyHookSceneSessionActivationFunc&& func);
 
     void SendPointerEventToUI(std::shared_ptr<MMI::PointerEvent> pointerEvent);
     bool SendKeyEventToUI(std::shared_ptr<MMI::KeyEvent> keyEvent, bool isPreImeEvent = false);
@@ -583,6 +589,7 @@ public:
     static uint32_t GetWindowDragHotAreaType(DisplayId displayId, uint32_t type, int32_t pointerX, int32_t pointerY);
     static void AddOrUpdateWindowDragHotArea(DisplayId displayId, uint32_t type, const WSRect& area);
     WSError UpdateRectChangeListenerRegistered(bool isRegister) override;
+    WMError NotifyDisableDelegatorChange() override;
 
     /*
      * Window Decor
@@ -1050,8 +1057,8 @@ private:
      */
     NotifySessionPiPControlStatusChangeFunc sessionPiPControlStatusChangeFunc_;
     NotifyAutoStartPiPStatusChangeFunc autoStartPiPStatusChangeFunc_;
-    NotifyUpdatePiPDefaultWindowSizeTypeFunc updatePiPDefaultWindowSizeTypeCallbackFunc_;
-    PiPTemplateInfo pipTemplateInfo_ = {0, 0, {}};
+    NotifyUpdatePiPTemplateInfoFunc updatePiPTemplateInfoCallbackFunc_;
+    PiPTemplateInfo pipTemplateInfo_ = {};
 
     NotifyForceSplitFunc forceSplitFunc_;
     UpdatePrivateStateAndNotifyFunc updatePrivateStateAndNotifyFunc_;
@@ -1228,6 +1235,12 @@ private:
     std::shared_ptr<Rosen::RSAnimatableProperty<float>> blurSaturationValue_;
     std::shared_ptr<Rosen::RSAnimatableProperty<float>> blurBrightnessValue_;
     std::shared_ptr<Rosen::RSAnimatableProperty<Rosen::RSColor>> blurMaskColorValue_;
+
+   /*
+    * Window Lifecycle
+    */
+    bool isAbilityHook_ = false;
+    NotifyHookSceneSessionActivationFunc hookSceneSessionActivationFunc_;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SCENE_SESSION_H
