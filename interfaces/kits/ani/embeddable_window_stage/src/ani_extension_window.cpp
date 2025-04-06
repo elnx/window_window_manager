@@ -14,6 +14,7 @@
  */
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "ani_extension_window.h"
 #include "ani_extension_window_register_manager.h"
 #include "extension_window_impl.h"
@@ -49,7 +50,8 @@ ani_object AniExtensionWindow::CreateAniExtensionWindow(ani_env* env, sptr<Rosen
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/uiExtensionHost/uiExtensionHost/UIExtensionHostInternal;", &cls)) != ANI_OK) {
+    auto classTypeUIExtensionHostInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "uiExtensionHost", "uiExtensionHost", "UIExtensionHostInternal"});
+    if ((ret = env->FindClass(classTypeUIExtensionHostInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -66,7 +68,10 @@ ani_object AniExtensionWindow::CreateAniExtensionWindow(ani_env* env, sptr<Rosen
     }
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -76,7 +81,10 @@ ani_object AniExtensionWindow::CreateAniExtensionWindow(ani_env* env, sptr<Rosen
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    arkts::ani_signature::SignatureBuilder setNativeObjSigBuilder;
+    setNativeObjSigBuilder.AddLong();
+    auto setNativeObjSignature = setNativeObjSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", setNativeObjSignature.c_str(), &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -319,23 +327,62 @@ ani_object createExtentionWindow(ani_env* env, ani_long win, ani_int hostId)
 
 extern "C" {
 using namespace OHOS::Rosen;
+arkts::ani_signature::SignatureBuilder ExtWindowGetPropertiesSigBuilder;
+ExtWindowGetPropertiesSigBuilder.AddLong();
+ExtWindowGetPropertiesSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowGetPropertiesSigBuilder.SetReturnInt();
+auto ExtWindowGetPropertiesSignature = ExtWindowGetPropertiesSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowSetPropertiesSigBuilder;
+ExtWindowSetPropertiesSigBuilder.AddLong();
+ExtWindowSetPropertiesSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowSetPropertiesSigBuilder.SetReturnInt();
+auto ExtWindowSetPropertiesSignature = ExtWindowSetPropertiesSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowGetWindowAvoidAreaSigBuilder;
+ExtWindowGetWindowAvoidAreaSigBuilder.AddLong();
+ExtWindowGetWindowAvoidAreaSigBuilder.AddInt();
+ExtWindowGetWindowAvoidAreaSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowGetWindowAvoidAreaSigBuilder.SetReturnInt();
+auto ExtWindowGetWindowAvoidAreaSignature = ExtWindowGetWindowAvoidAreaSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowSetWaterMarkFlagSigBuilder;
+ExtWindowSetWaterMarkFlagSigBuilder.AddLong();
+ExtWindowSetWaterMarkFlagSigBuilder.AddBoolean();
+auto ExtWindowSetWaterMarkFlagSignature = ExtWindowSetWaterMarkFlagSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowHidePrivacyContentForHostSigBuilder;
+ExtWindowHidePrivacyContentForHostSigBuilder.AddLong();
+ExtWindowHidePrivacyContentForHostSigBuilder.AddBoolean();
+auto ExtWindowHidePrivacyContentForHostSignature = ExtWindowHidePrivacyContentForHostSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowOnAvoidAreaChangeSigBuilder;
+ExtWindowOnAvoidAreaChangeSigBuilder.AddLong();
+ExtWindowOnAvoidAreaChangeSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowOnAvoidAreaChangeSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowOnAvoidAreaChangeSigBuilder.SetReturnInt();
+auto ExtWindowOnAvoidAreaChangeSignature = ExtWindowOnAvoidAreaChangeSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowOnWindowSizeChangeSigBuilder;
+ExtWindowOnWindowSizeChangeSigBuilder.AddLong();
+ExtWindowOnWindowSizeChangeSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowOnWindowSizeChangeSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowOnWindowSizeChangeSigBuilder.SetReturnInt();
+auto ExtWindowOnWindowSizeChangeSignature = ExtWindowOnWindowSizeChangeSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowOffAvoidAreaChangeSigBuilder;
+ExtWindowOffAvoidAreaChangeSigBuilder.AddLong();
+ExtWindowOffAvoidAreaChangeSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowOffAvoidAreaChangeSigBuilder.SetReturnInt();
+auto ExtWindowOffAvoidAreaChangeSignature = ExtWindowOffAvoidAreaChangeSigBuilder.BuildSignatureDescriptor();
+arkts::ani_signature::SignatureBuilder ExtWindowOffWindowSizeChangeSigBuilder;
+ExtWindowOffWindowSizeChangeSigBuilder.AddLong();
+ExtWindowOffWindowSizeChangeSigBuilder.AddClass({"std", "core", "Object"});
+ExtWindowOffWindowSizeChangeSigBuilder.SetReturnInt();
+auto ExtWindowOffWindowSizeChangeSignature = ExtWindowOffWindowSizeChangeSigBuilder.BuildSignatureDescriptor();
 std::array extensionWindowNativeMethods = {
-    ani_native_function {"getProperties", "JLstd/core/Object;:I", reinterpret_cast<void *>(ExtWindowGetProperties)},
-    ani_native_function {"setProperties", "JLstd/core/Object;:I", reinterpret_cast<void *>(ExtWindowSetProperties)},
-    ani_native_function {"getWindowAvoidArea", "JILstd/core/Object;:I",
-        reinterpret_cast<void *>(ExtWindowGetWindowAvoidArea)},
-    ani_native_function {"setWaterMarkFlag", "JZ:V",
-        reinterpret_cast<void *>(ExtWindowSetWaterMarkFlag)},
-    ani_native_function {"hidePrivacyContentForHost", "JZ:V",
-        reinterpret_cast<void *>(ExtWindowHidePrivacyContentForHost)},
-    ani_native_function {"onAvoidAreaChange", "JLstd/core/Object;Lstd/core/Object;:I",
-        reinterpret_cast<void *>(ExtWindowOnAvoidAreaChange)},
-    ani_native_function {"onWindowSizeChange", "JLstd/core/Object;Lstd/core/Object;:I",
-        reinterpret_cast<void *>(ExtWindowOnWindowSizeChange)},
-    ani_native_function {"offAvoidAreaChange", "JLstd/core/Object;:I",
-        reinterpret_cast<void *>(ExtWindowOffAvoidAreaChange)},
-    ani_native_function {"offWindowSizeChange", "JLstd/core/Object;:I",
-        reinterpret_cast<void *>(ExtWindowOffWindowSizeChange)},
+        ani_native_function{ "getProperties", ExtWindowGetPropertiesSignature.c_str(), reinterpret_cast<void*>(ExtWindowGetProperties) },
+    ani_native_function{ "setProperties", ExtWindowSetPropertiesSignature.c_str(), reinterpret_cast<void*>(ExtWindowSetProperties) },
+    ani_native_function{ "getWindowAvoidArea", ExtWindowGetWindowAvoidAreaSignature.c_str(), reinterpret_cast<void*>(ExtWindowGetWindowAvoidArea) },
+    ani_native_function{ "setWaterMarkFlag", ExtWindowSetWaterMarkFlagSignature.c_str(), reinterpret_cast<void*>(ExtWindowSetWaterMarkFlag) },
+    ani_native_function{ "hidePrivacyContentForHost", ExtWindowHidePrivacyContentForHostSignature.c_str(), reinterpret_cast<void*>(ExtWindowHidePrivacyContentForHost) },
+    ani_native_function{ "onAvoidAreaChange", ExtWindowOnAvoidAreaChangeSignature.c_str(), reinterpret_cast<void*>(ExtWindowOnAvoidAreaChange) },
+    ani_native_function{ "onWindowSizeChange", ExtWindowOnWindowSizeChangeSignature.c_str(), reinterpret_cast<void*>(ExtWindowOnWindowSizeChange) },
+    ani_native_function{ "offAvoidAreaChange", ExtWindowOffAvoidAreaChangeSignature.c_str(), reinterpret_cast<void*>(ExtWindowOffAvoidAreaChange) },
+    ani_native_function{ "offWindowSizeChange", ExtWindowOffWindowSizeChangeSignature.c_str(), reinterpret_cast<void*>(ExtWindowOffWindowSizeChange) },
     };
 ANI_EXPORT ani_status ExtensionWindow_ANI_Constructor(ani_vm *vm, uint32_t *result)
 {
@@ -349,7 +396,8 @@ ANI_EXPORT ani_status ExtensionWindow_ANI_Constructor(ani_vm *vm, uint32_t *resu
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/uiExtensionHost/uiExtensionHost/UIExtensionHostInternal;", &cls)) != ANI_OK) {
+    auto classTypeUIExtensionHostInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "uiExtensionHost", "uiExtensionHost", "UIExtensionHostInternal"});
+    if ((ret = env->FindClass(classTypeUIExtensionHostInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -363,7 +411,8 @@ ANI_EXPORT ani_status ExtensionWindow_ANI_Constructor(ani_vm *vm, uint32_t *resu
 
     // test
     ani_namespace ns;
-    if ((ret = env->FindNamespace("L@ohos/uiExtensionHost/uiExtensionHost;", &ns)) != ANI_OK) {
+    auto namespaceTypeuiExtensionHost = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "uiExtensionHost", "uiExtensionHost"});
+    if ((ret = env->FindNamespace(namespaceTypeuiExtensionHost.Descriptor().c_str(), &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] find ns %{public}u", ret);
         return ANI_NOT_FOUND;
     }

@@ -16,6 +16,7 @@
 #include <hitrace_meter.h>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "screen_ani_utils.h"
 #include "screen.h"
 #include "singleton_container.h"
@@ -63,11 +64,13 @@ ani_status ScreenAniUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
     TLOGI(WmsLogTag::DEFAULT, "[ANI]CallAniFunctionVoid begin");
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
+    // Pls replace manually
     if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find ns %{public}d", ret);
         return ret;
     }
     ani_function func{};
+    // Pls replace manually
     if ((ret = env->Namespace_FindFunction(aniNamespace, fn, signature, &func)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find callBack %{public}d", ret);
         return ret;

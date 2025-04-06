@@ -16,6 +16,7 @@
 #include <algorithm>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "singleton_container.h"
 #include "window_manager_hilog.h"
 #include "dm_common.h"
@@ -185,7 +186,10 @@ ani_status ScreenManagerAni::initScreenManagerAni(ani_namespace screenNameSpace,
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_function setObjFunc = nullptr;
-    ani_status ret = env->Namespace_FindFunction(screenNameSpace, "setScreenMgrRef", "J:V", &setObjFunc);
+    arkts::ani_signature::SignatureBuilder setScreenMgrRefSigBuilder;
+    setScreenMgrRefSigBuilder.AddLong();
+    auto setScreenMgrRefSignature = setScreenMgrRefSigBuilder.BuildSignatureDescriptor();
+    ani_status ret = env->Namespace_FindFunction(screenNameSpace, "setScreenMgrRef", setScreenMgrRefSignature.c_str(), &setObjFunc);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find setNativeObj func fail %{public}u", ret);
         return ret;
@@ -211,11 +215,16 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("L@ohos/screen/screen;", &nsp)) != ANI_OK) {
+    auto namespaceTypescreen = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "screen", "screen"});
+    if ((ret = env->FindNamespace(namespaceTypescreen.Descriptor().c_str(), &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
     ScreenManagerAni::initScreenManagerAni(nsp, env);
+    arkts::ani_signature::SignatureBuilder WindowCreateSigBuilder;
+    WindowCreateSigBuilder.AddLong();
+    WindowCreateSigBuilder.SetReturnClass("@ohos.window.window.WindowInternal");
+    auto WindowCreateSignature = WindowCreateSigBuilder.BuildSignatureDescriptor();
     std::array funcs = {
         ani_native_function {"syncOn", nullptr,
             reinterpret_cast<void *>(ScreenManagerAni::registerCallback)},

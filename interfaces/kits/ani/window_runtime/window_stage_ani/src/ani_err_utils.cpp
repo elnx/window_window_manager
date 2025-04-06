@@ -14,6 +14,7 @@
  */
 
 #include "ani_err_utils.h"
+#include <ani_signature_builder.h>
 #include "ani_window_utils.h"
 #include "window_manager_hilog.h"
 
@@ -216,13 +217,17 @@ ani_status AniErrUtils::CreateBusinessError(ani_env* env, int32_t error, std::st
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] in2");
     ani_class aniClass;
-    ani_status status = env->FindClass("L@ohos/window/window/BusinessErrorInternal;", &aniClass);
+    auto classTypeBusinessErrorInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "BusinessErrorInternal"});
+    ani_status status = env->FindClass(classTypeBusinessErrorInternal.Descriptor().c_str(), &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     ani_method aniCtor;
-    status = env->Class_FindMethod(aniClass, "<ctor>", ":V", &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    status = env->Class_FindMethod(aniClass, methodCtor.c_str(), methodCtorSignature.c_str(), &aniCtor);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found, status:%{public}d", static_cast<int32_t>(status));
         return status;

@@ -20,6 +20,7 @@
 #include <memory>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "ani_err_utils.h"
 #include "ani_window_utils.h"
 #include "window_helper.h"
@@ -48,7 +49,8 @@ AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_object obj)
 {
     ani_class cls = nullptr;
     ani_status ret;
-    if ((ret = env->FindClass("L@ohos/window/window/Window;", &cls)) != ANI_OK) {
+    auto classTypeWindow = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "Window"});
+    if ((ret = env->FindClass(classTypeWindow.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]null env %{public}u", ret);
         return nullptr;
     }
@@ -499,7 +501,8 @@ __attribute__((no_sanitize("cfi")))
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowInternal;", &cls)) != ANI_OK) {
+    auto classTypeWindowInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowInternal"});
+    if ((ret = env->FindClass(classTypeWindowInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return nullptr;
     }
@@ -507,7 +510,10 @@ __attribute__((no_sanitize("cfi")))
     TLOGD(WmsLogTag::DEFAULT, "[ANI] native obj %{public}p", aniWindow.get());
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -517,7 +523,10 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    arkts::ani_signature::SignatureBuilder setNativeObjSigBuilder;
+    setNativeObjSigBuilder.AddLong();
+    auto setNativeObjSignature = setNativeObjSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", setNativeObjSignature.c_str(), &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -948,7 +957,8 @@ __attribute__((no_sanitize("cfi")))
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowInternal;", &cls)) != ANI_OK) {
+    auto classTypeWindowInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowInternal"});
+    if ((ret = env->FindClass(classTypeWindowInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -963,7 +973,10 @@ __attribute__((no_sanitize("cfi")))
     }
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &initFunc)) != ANI_OK) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -973,7 +986,10 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    arkts::ani_signature::SignatureBuilder setNativeObjSigBuilder;
+    setNativeObjSigBuilder.AddLong();
+    auto setNativeObjSignature = setNativeObjSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", setNativeObjSignature.c_str(), &setObjFunc)) != ANI_OK) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -1012,61 +1028,76 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowInternal;", &cls)) != ANI_OK) {
+    auto classTypeWindowInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowInternal"});
+    if ((ret = env->FindClass(classTypeWindowInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
+    arkts::ani_signature::SignatureBuilder WindowGetWindowDecorHeightSigBuilder;
+    WindowGetWindowDecorHeightSigBuilder.AddLong();
+    WindowGetWindowDecorHeightSigBuilder.SetReturnDouble();
+    auto WindowGetWindowDecorHeightSignature = WindowGetWindowDecorHeightSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetWindowBackgroundColorSigBuilder;
+    WindowSetWindowBackgroundColorSigBuilder.AddLong();
+    WindowSetWindowBackgroundColorSigBuilder.AddClass({"std", "core", "String"});
+    WindowSetWindowBackgroundColorSigBuilder.SetReturnInt();
+    auto WindowSetWindowBackgroundColorSignature = WindowSetWindowBackgroundColorSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetImmersiveModeEnabledStateSigBuilder;
+    WindowSetImmersiveModeEnabledStateSigBuilder.AddLong();
+    WindowSetImmersiveModeEnabledStateSigBuilder.AddBoolean();
+    WindowSetImmersiveModeEnabledStateSigBuilder.SetReturnInt();
+    auto WindowSetImmersiveModeEnabledStateSignature = WindowSetImmersiveModeEnabledStateSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetWindowDecorVisibleSigBuilder;
+    WindowSetWindowDecorVisibleSigBuilder.AddLong();
+    WindowSetWindowDecorVisibleSigBuilder.AddBoolean();
+    WindowSetWindowDecorVisibleSigBuilder.SetReturnInt();
+    auto WindowSetWindowDecorVisibleSignature = WindowSetWindowDecorVisibleSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetWindowDecorHeightSigBuilder;
+    WindowSetWindowDecorHeightSigBuilder.AddLong();
+    WindowSetWindowDecorHeightSigBuilder.AddDouble();
+    WindowSetWindowDecorHeightSigBuilder.SetReturnInt();
+    auto WindowSetWindowDecorHeightSignature = WindowSetWindowDecorHeightSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowGetWindowPropertiesSigBuilder;
+    WindowGetWindowPropertiesSigBuilder.AddLong();
+    WindowGetWindowPropertiesSigBuilder.SetReturnClass("@ohos.window.window.WindowProperties");
+    auto WindowGetWindowPropertiesSignature = WindowGetWindowPropertiesSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowGetWindowPropertiesSigBuilder;
+    WindowGetWindowPropertiesSigBuilder.AddLong();
+    WindowGetWindowPropertiesSigBuilder.SetReturnClass("@ohos.window.window.WindowProperties");
+    auto WindowGetWindowPropertiesSignature = WindowGetWindowPropertiesSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowIsWindowSupportWideGamutSigBuilder;
+    WindowIsWindowSupportWideGamutSigBuilder.AddLong();
+    WindowIsWindowSupportWideGamutSigBuilder.SetReturnBoolean();
+    auto WindowIsWindowSupportWideGamutSignature = WindowIsWindowSupportWideGamutSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetWindowLayoutFullScreenSigBuilder;
+    WindowSetWindowLayoutFullScreenSigBuilder.AddLong();
+    WindowSetWindowLayoutFullScreenSigBuilder.AddBoolean();
+    WindowSetWindowLayoutFullScreenSigBuilder.SetReturnInt();
+    auto WindowSetWindowLayoutFullScreenSignature = WindowSetWindowLayoutFullScreenSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetSystemBarPropertiesSigBuilder;
+    WindowSetSystemBarPropertiesSigBuilder.AddLong();
+    WindowSetSystemBarPropertiesSigBuilder.AddClass({"@ohos", "window", "window", "SystemBarProperties"});
+    WindowSetSystemBarPropertiesSigBuilder.SetReturnInt();
+    auto WindowSetSystemBarPropertiesSignature = WindowSetSystemBarPropertiesSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowSetSpecificSystemBarEnabledSigBuilder;
+    WindowSetSpecificSystemBarEnabledSigBuilder.AddLong();
+    WindowSetSpecificSystemBarEnabledSigBuilder.AddClass({"std", "core", "String"});
+    WindowSetSpecificSystemBarEnabledSigBuilder.AddBoolean();
+    WindowSetSpecificSystemBarEnabledSigBuilder.AddBoolean();
+    WindowSetSpecificSystemBarEnabledSigBuilder.SetReturnInt();
+    auto WindowSetSpecificSystemBarEnabledSignature = WindowSetSpecificSystemBarEnabledSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function {"getWindowDecorHeight", "J:D",
-            reinterpret_cast<void *>(WindowGetWindowDecorHeight)},
-        ani_native_function {"setWindowBackgroundColor", "JLstd/core/String;:I",
-            reinterpret_cast<void *>(WindowSetWindowBackgroundColor)},
-        ani_native_function {"setImmersiveModeEnabledState", "JZ:I",
-            reinterpret_cast<void *>(WindowSetImmersiveModeEnabledState)},
-        ani_native_function {"setWindowDecorVisible", "JZ:I",
-            reinterpret_cast<void *>(WindowSetWindowDecorVisible)},
-        ani_native_function {"setWindowDecorHeight", "JD:I",
-            reinterpret_cast<void *>(WindowSetWindowDecorHeight)},
-        ani_native_function {"getWindowProperties", "J:L@ohos/window/window/WindowProperties;",
-            reinterpret_cast<void *>(WindowGetWindowProperties)},
-        ani_native_function {"getProperties", "J:L@ohos/window/window/WindowProperties;",
-            reinterpret_cast<void *>(WindowGetWindowProperties)},
-        ani_native_function {"isWindowSupportWideGamut", "J:Z",
-            reinterpret_cast<void *>(WindowIsWindowSupportWideGamut)},
-        ani_native_function {"setWindowLayoutFullScreen", "JZ:I",
-            reinterpret_cast<void *>(WindowSetWindowLayoutFullScreen)},
-        ani_native_function {"setWindowSystemBarProperties", "JL@ohos/window/window/SystemBarProperties;:I",
-            reinterpret_cast<void *>(WindowSetSystemBarProperties)},
-        ani_native_function {"setSpecificSystemBarEnabled", "JLstd/core/String;ZZ:I",
-            reinterpret_cast<void *>(WindowSetSpecificSystemBarEnabled)},
-        ani_native_function {"setWindowColorSpaceSync", "JI:V",
-            reinterpret_cast<void *>(AniWindow::SetWindowColorSpace)},
-        ani_native_function {"setPreferredOrientationSync", "JI:V",
-            reinterpret_cast<void *>(AniWindow::SetPreferredOrientation)},
-        ani_native_function {"setWindowPrivacyModeSync", "JZ:V",
-            reinterpret_cast<void *>(AniWindow::SetWindowPrivacyMode)},
-        ani_native_function {"recoverSync", "J:V",
-            reinterpret_cast<void *>(AniWindow::Recover)},
-        ani_native_function {"setUIContentSync", "JLstd/core/String;:V",
-            reinterpret_cast<void *>(AniWindow::SetUIContent)},
-        ani_native_function {"loadContentSync", "JLstd/core/String;:V",
-            reinterpret_cast<void *>(AniWindow::LoadContent)},
-        ani_native_function {"loadContentSync", "JLstd/core/String;L@ohos/window/LocalStorage;:V",
-            reinterpret_cast<void *>(AniWindow::LoadContentNew)},
-        ani_native_function {"setWindowKeepScreenOnSync", "JZ:V",
-            reinterpret_cast<void *>(AniWindow::SetWindowKeepScreenOn)},
-        ani_native_function {"setWindowSystemBarEnableSync", "JLescompat/Array;:V",
-            reinterpret_cast<void *>(AniWindow::SetWindowSystemBarEnable)},
-        ani_native_function {"getUIContextSync", "J:L@ohos/window/UIContext;",
-            reinterpret_cast<void *>(AniWindow::GetUIContext)},
-        ani_native_function {"getWindowAvoidAreaSync", "JI:L@ohos/window/window/AvoidArea;",
-            reinterpret_cast<void *>(AniWindow::GetWindowAvoidArea)},
-        ani_native_function {"setWaterMarkFlagSync", "JZ:V",
-            reinterpret_cast<void *>(AniWindow::SetWaterMarkFlag)},
-        ani_native_function {"onSync", nullptr,
-            reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
-        ani_native_function {"offSync", nullptr,
-            reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
+                ani_native_function{ "getWindowDecorHeight", WindowGetWindowDecorHeightSignature.c_str(), reinterpret_cast<void*>(WindowGetWindowDecorHeight) },
+        ani_native_function{ "setWindowBackgroundColor", WindowSetWindowBackgroundColorSignature.c_str(), reinterpret_cast<void*>(WindowSetWindowBackgroundColor) },
+        ani_native_function{ "setImmersiveModeEnabledState", WindowSetImmersiveModeEnabledStateSignature.c_str(), reinterpret_cast<void*>(WindowSetImmersiveModeEnabledState) },
+        ani_native_function{ "setWindowDecorVisible", WindowSetWindowDecorVisibleSignature.c_str(), reinterpret_cast<void*>(WindowSetWindowDecorVisible) },
+        ani_native_function{ "setWindowDecorHeight", WindowSetWindowDecorHeightSignature.c_str(), reinterpret_cast<void*>(WindowSetWindowDecorHeight) },
+        ani_native_function{ "getWindowProperties", WindowGetWindowPropertiesSignature.c_str(), reinterpret_cast<void*>(WindowGetWindowProperties) },
+        ani_native_function{ "getProperties", WindowGetWindowPropertiesSignature.c_str(), reinterpret_cast<void*>(WindowGetWindowProperties) },
+        ani_native_function{ "isWindowSupportWideGamut", WindowIsWindowSupportWideGamutSignature.c_str(), reinterpret_cast<void*>(WindowIsWindowSupportWideGamut) },
+        ani_native_function{ "setWindowLayoutFullScreen", WindowSetWindowLayoutFullScreenSignature.c_str(), reinterpret_cast<void*>(WindowSetWindowLayoutFullScreen) },
+        ani_native_function{ "setWindowSystemBarProperties", WindowSetSystemBarPropertiesSignature.c_str(), reinterpret_cast<void*>(WindowSetSystemBarProperties) },
+        ani_native_function{ "setSpecificSystemBarEnabled", WindowSetSpecificSystemBarEnabledSignature.c_str(), reinterpret_cast<void*>(WindowSetSpecificSystemBarEnabled) },
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u", ret);
@@ -1075,13 +1106,17 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
     *result = ANI_VERSION_1;
 
     ani_namespace ns;
-    if ((ret = env->FindNamespace("L@ohos/window/window;", &ns)) != ANI_OK) {
+    auto namespaceTypewindow = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "window", "window"});
+    if ((ret = env->FindNamespace(namespaceTypewindow.Descriptor().c_str(), &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find ns %{public}u", ret);
         return ANI_NOT_FOUND;
     }
+    arkts::ani_signature::SignatureBuilder WindowCreateSigBuilder;
+    WindowCreateSigBuilder.AddLong();
+    WindowCreateSigBuilder.SetReturnClass("@ohos.window.window.WindowInternal");
+    auto WindowCreateSignature = WindowCreateSigBuilder.BuildSignatureDescriptor();
     std::array functions = {
-        ani_native_function {"CreateWindow", "J:L@ohos/window/window/WindowInternal;",
-            reinterpret_cast<void *>(WindowCreate)},
+                ani_native_function{ "CreateWindow", WindowCreateSignature.c_str(), reinterpret_cast<void*>(WindowCreate) },
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind ns window func %{public}u", ret);

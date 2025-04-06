@@ -17,6 +17,7 @@
 
 #include <hitrace_meter.h>
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "event_handler.h"
 #include "event_runner.h"
 #include "window_manager_hilog.h"
@@ -62,11 +63,16 @@ void AniExtensionWindowListener::CallBack()
     ani_status ret {};
     ani_function fn {};
     ani_namespace ns {};
-    if ((ret = env_->FindNamespace("L@ohos/uiExtensionHost/uiExtensionHost;", &ns)) != ANI_OK) {
+    auto namespaceTypeuiExtensionHost = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "uiExtensionHost", "uiExtensionHost"});
+    if ((ret = env_->FindNamespace(namespaceTypeuiExtensionHost.Descriptor().c_str(), &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]canot find ns %{public}d", ret);
         return;
     }
-    if ((ret = env_->Namespace_FindFunction(ns, "callBack", "Lstd/core/Object;Lstd/core/Object;:V", &fn)) != ANI_OK) {
+    arkts::ani_signature::SignatureBuilder callBackSigBuilder;
+    callBackSigBuilder.AddClass({"std", "core", "Object"});
+    callBackSigBuilder.AddClass({"std", "core", "Object"});
+    auto callBackSignature = callBackSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env_->Namespace_FindFunction(ns, "callBack", callBackSignature.c_str(), &fn)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI]canot find callBack %{public}d", ret);
         return;
     }

@@ -19,6 +19,7 @@
 #include <sstream>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "ani_err_utils.h"
 #include "ani_window.h"
 #include "bundle_constants.h"
@@ -70,13 +71,15 @@ ani_status AniWindowUtils::GetStdStringVector(ani_env* env, ani_object ary, std:
 ani_status AniWindowUtils::NewAniObjectNoParams(ani_env* env, const char* cls, ani_object* object)
 {
     ani_class aniClass;
+    // Pls replace manually
     ani_status ret = env->FindClass(cls, &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Find class failed");
         return ret;
     }
     ani_method aniCtor;
-    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    ret = env->Class_FindMethod(aniClass, methodCtor.c_str(), nullptr, &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Find class constructor failed");
         return ret;
@@ -87,13 +90,15 @@ ani_status AniWindowUtils::NewAniObjectNoParams(ani_env* env, const char* cls, a
 ani_status AniWindowUtils::NewAniObject(ani_env* env, const char* cls, const char* signature, ani_object* result, ...)
 {
     ani_class aniClass;
+    // Pls replace manually
     ani_status ret = env->FindClass(cls, &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found, ret:%{public}d", static_cast<int32_t>(ret));
         return ret;
     }
     ani_method aniCtor;
-    ret = env->Class_FindMethod(aniClass, "<ctor>", signature, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    ret = env->Class_FindMethod(aniClass, methodCtor.c_str(), signature, &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] method not found, ret:%{public}d", static_cast<int32_t>(ret));
         return ret;
@@ -132,13 +137,15 @@ ani_object AniWindowUtils::CreateAniSize(ani_env* env, int32_t width, int32_t he
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/SizeInternal;", &aniClass);
+    auto classTypeSizeInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "SizeInternal"});
+    ani_status ret = env->FindClass(classTypeSizeInternal.Descriptor().c_str(), &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_method aniCtor;
-    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    ret = env->Class_FindMethod(aniClass, methodCtor.c_str(), nullptr, &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -158,13 +165,15 @@ ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/RectInternal;", &aniClass);
+    auto classTypeRectInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "RectInternal"});
+    ani_status ret = env->FindClass(classTypeRectInternal.Descriptor().c_str(), &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_method aniCtor;
-    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    ret = env->Class_FindMethod(aniClass, methodCtor.c_str(), nullptr, &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -186,13 +195,15 @@ ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avo
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_class aniClass;
-    ani_status ret = env->FindClass("L@ohos/window/window/AvoidAreaInternal;", &aniClass);
+    auto classTypeAvoidAreaInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "AvoidAreaInternal"});
+    ani_status ret = env->FindClass(classTypeAvoidAreaInternal.Descriptor().c_str(), &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
         return AniWindowUtils::CreateAniUndefined(env);
     }
     ani_method aniCtor;
-    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    ret = env->Class_FindMethod(aniClass, methodCtor.c_str(), nullptr, &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
         return AniWindowUtils::CreateAniUndefined(env);
@@ -221,11 +232,13 @@ ani_status AniWindowUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
 {
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
+    // Pls replace manually
     if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find ns %{public}d", ret);
         return ret;
     }
     ani_function func{};
+    // Pls replace manually
     if ((ret = env->Namespace_FindFunction(aniNamespace, fn, signature, &func)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find callBack %{public}d", ret);
         return ret;
@@ -245,12 +258,14 @@ ani_status AniWindowUtils::CallAniMethodVoid(ani_env *env, ani_object object, co
     const char* method, const char* signature, ...)
 {
     ani_class aniClass;
+    // Pls replace manually
     ani_status ret = env->FindClass(cls, &aniClass);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class:%{public}s not found", cls);
         return ret;
     }
     ani_method aniMethod;
+    // Pls replace manually
     ret = env->Class_FindMethod(aniClass, method, nullptr, &aniMethod);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]2 class:%{public}s method:%{public}s not found, ret:%{public}d",
@@ -271,6 +286,7 @@ ani_status AniWindowUtils::CallAniMethodVoid(ani_env *env, ani_object object, an
     const char* method, const char* signature, ...)
 {
     ani_method aniMethod;
+    // Pls replace manually
     ani_status ret = env->Class_FindMethod(cls, method, signature, &aniMethod);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] method:%{public}s not found", method);
@@ -707,7 +723,8 @@ void* AniWindowUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
     ani_class cls = nullptr;
     ani_field contextField = nullptr;
     ani_status status = ANI_ERROR;
-    if ((status = env->FindClass("Lapplication/UIAbilityContext/UIAbilityContext;", &cls)) != ANI_OK) {
+    auto classTypeUIAbilityContext = arkts::ani_signature::Builder::BuildClass({"application", "UIAbilityContext", "UIAbilityContext"});
+    if ((status = env->FindClass(classTypeUIAbilityContext.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT,  "[ANI] find class fail, status : %{public}d", status);
         return nullptr;
     }

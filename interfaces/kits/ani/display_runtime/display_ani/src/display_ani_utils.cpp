@@ -16,6 +16,7 @@
 #include <hitrace_meter.h>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "display_ani_utils.h"
 #include "display_ani.h"
 #include "display_info.h"
@@ -170,7 +171,8 @@ ani_status DisplayAniUtils::GetStdString(ani_env *env, ani_string ani_str, std::
 ani_status DisplayAniUtils::NewAniObject(ani_env* env, ani_class cls, const char *signature, ani_object* result, ...)
 {
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(cls, "<ctor>", signature, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    auto ret = env->Class_FindMethod(cls, methodCtor.c_str(), signature, &aniCtor);
     if (ret != ANI_OK) {
         return ret;
     }
@@ -184,7 +186,10 @@ ani_status DisplayAniUtils::NewAniObject(ani_env* env, ani_class cls, const char
 ani_status DisplayAniUtils::NewAniObjectNoParams(ani_env* env, ani_class cls, ani_object* object)
 {
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(cls, "<ctor>", ":V", &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    auto ret = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] find ctor method fail");
         return ret;
@@ -210,11 +215,13 @@ ani_status DisplayAniUtils::CallAniFunctionVoid(ani_env *env, const char* ns,
     TLOGI(WmsLogTag::DEFAULT, "[ANI]CallAniFunctionVoid begin");
     ani_status ret = ANI_OK;
     ani_namespace aniNamespace{};
+    // Pls replace manually
     if ((ret = env->FindNamespace(ns, &aniNamespace)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find ns %{public}d", ret);
         return ret;
     }
     ani_function func{};
+    // Pls replace manually
     if ((ret = env->Namespace_FindFunction(aniNamespace, fn, signature, &func)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]canot find callBack %{public}d", ret);
         return ret;

@@ -15,6 +15,7 @@
 #include <hitrace_meter.h>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "display_ani.h"
 #include "display_info.h"
 #include "display.h"
@@ -81,7 +82,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("L@ohos/display/display;", &nsp)) != ANI_OK) {
+    auto namespaceTypedisplay = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "display", "display"});
+    if ((ret = env->FindNamespace(namespaceTypedisplay.Descriptor().c_str(), &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
@@ -110,7 +112,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class displayCls = nullptr;
-    if ((ret = env->FindClass("L@ohos/display/display/DisplayImpl;", &displayCls)) != ANI_OK) {
+    auto classTypeDisplayImpl = arkts::ani_signature::Builder::BuildClass({"@ohos", "display", "display", "DisplayImpl"});
+    if ((ret = env->FindClass(classTypeDisplayImpl.Descriptor().c_str(), &displayCls)) != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }

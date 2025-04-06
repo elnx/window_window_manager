@@ -16,6 +16,7 @@
 #include <algorithm>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "display_ani_listener.h"
 #include "display_ani.h"
 #include "display_ani_manager.h"
@@ -40,7 +41,10 @@ ani_status DisplayManagerAni::initDisplayManagerAni(ani_namespace displayNameSpa
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_function setObjFunc = nullptr;
-    ani_status ret = env->Namespace_FindFunction(displayNameSpace, "setDisplayMgrRef", "J:V", &setObjFunc);
+    arkts::ani_signature::SignatureBuilder setDisplayMgrRefSigBuilder;
+    setDisplayMgrRefSigBuilder.AddLong();
+    auto setDisplayMgrRefSignature = setDisplayMgrRefSigBuilder.BuildSignatureDescriptor();
+    ani_status ret = env->Namespace_FindFunction(displayNameSpace, "setDisplayMgrRef", setDisplayMgrRefSignature.c_str(), &setObjFunc);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find setNativeObj func fail %{public}u", ret);
         return ret;

@@ -16,6 +16,7 @@
 #include "ani_scene_session_manager.h"
 #include "ani_scene_session_utils.h"
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "root_scene.h"
 #include "wm_common.h"
 #include "window_manager_hilog.h"
@@ -28,7 +29,10 @@ ani_status AniSceneSessionManager::Init(ani_env* env, ani_namespace nsp)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI] AniSceneSessionManager Init");
     ani_function setObjFunc = nullptr;
-    ani_status ret = env->Namespace_FindFunction(nsp, "setSceneSessionManagerRef", "J:V", &setObjFunc);
+    arkts::ani_signature::SignatureBuilder setSceneSessionManagerRefSigBuilder;
+    setSceneSessionManagerRefSigBuilder.AddLong();
+    auto setSceneSessionManagerRefSignature = setSceneSessionManagerRefSigBuilder.BuildSignatureDescriptor();
+    ani_status ret = env->Namespace_FindFunction(nsp, "setSceneSessionManagerRef", setSceneSessionManagerRefSignature.c_str(), &setObjFunc);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find setSceneSessionManagerRef func fail %{public}u", ret);
         return ret;
@@ -79,7 +83,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("L@ohos/sceneSessionManager/sceneSessionManager;", &nsp)) != ANI_OK) {
+    auto namespaceTypesceneSessionManager = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "sceneSessionManager", "sceneSessionManager"});
+    if ((ret = env->FindNamespace(namespaceTypesceneSessionManager.Descriptor().c_str(), &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
