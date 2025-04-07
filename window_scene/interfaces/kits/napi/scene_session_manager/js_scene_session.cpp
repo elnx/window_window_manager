@@ -4581,17 +4581,6 @@ napi_value JsSceneSession::OnSetUseStartingWindowAboveLocked(napi_env env, napi_
         return NapiGetUndefined(env);
     }
 
-napi_value JsSceneSession::OnSaveSnapshotAsync(napi_env env, napi_callback_info info)
-{
-    auto session = weakSession_.promote();
-    if (session == nullptr) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "session is nullptr, id:%{public}d", persistentId_);
-        return NapiGetUndefined(env);
-    }
-    session->SaveSnapshot(true);
-    return NapiGetUndefined(env);
-}
-
     bool useStartingWindowAboveLocked = false;
     if (!ConvertFromJsValue(env, argv[0], useStartingWindowAboveLocked)) {
         TLOGE(WmsLogTag::DEFAULT, "[NAPI]Failed to convert parameter to useStartingWindowAboveLocked");
@@ -4605,6 +4594,17 @@ napi_value JsSceneSession::OnSaveSnapshotAsync(napi_env env, napi_callback_info 
         return NapiGetUndefined(env);
     }
     session->SetUseStartingWindowAboveLocked(useStartingWindowAboveLocked);
+    return NapiGetUndefined(env);
+}
+
+napi_value JsSceneSession::OnSaveSnapshotAsync(napi_env env, napi_callback_info info)
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "session is nullptr, id:%{public}d", persistentId_);
+        return NapiGetUndefined(env);
+    }
+    session->SaveSnapshot(true);
     return NapiGetUndefined(env);
 }
 
