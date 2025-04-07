@@ -254,6 +254,8 @@ int SessionStub::ProcessRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyKeyboardDidShowRegistered(data, reply);
         case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_KEYBOARD_DID_HIDE_REGISTERED):
             return HandleNotifyKeyboardDidHideRegistered(data, reply);
+        case static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_GET_IS_HIGHLIGHTED):
+            return HandleGetIsHighlighted(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1599,6 +1601,16 @@ int SessionStub::HandleNotifyKeyboardDidHideRegistered(MessageParcel& data, Mess
     }
     TLOGD(WmsLogTag::WMS_KEYBOARD, "registered: %{public}d", registered);
     NotifyKeyboardDidHideRegistered(registered);
+    return ERR_NONE;
+}
+
+int SessionStub::HandleGetIsHighlighted(MessageParcel& data, MessageParcel& reply)
+{
+    bool isHighlighted = false;
+    GetIsHighlighted(isHighlighted);
+    if (!reply.WriteBool(isHighlighted)) {
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen
