@@ -224,7 +224,8 @@ FrameRateLinkerId VsyncStation::GetFrameRateLinkerId()
     return 0;
 }
 
-void VsyncStation::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType, int32_t dragScene)
+void VsyncStation::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType,
+    int32_t dragScene)
 {
     std::lock_guard<std::mutex> lock(mutex_);
     if (auto frameRateLinker = GetFrameRateLinkerLocked()) {
