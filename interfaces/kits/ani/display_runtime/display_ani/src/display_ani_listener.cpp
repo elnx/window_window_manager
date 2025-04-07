@@ -246,11 +246,13 @@ ani_status DisplayAniListener::CallAniMethodVoid(ani_object object, const char* 
     const char* method, const char* signature, ...)
 {
     ani_class aniClass;
+    // Pls replace manually
     ani_status ret = env_->FindClass(cls, &aniClass);
     if (ret != ANI_OK) {
         return ret;
     }
     ani_method aniMethod;
+    // Pls replace manually
     ret = env_->Class_FindMethod(aniClass, method, signature, &aniMethod);
     if (ret != ANI_OK) {
         return ret;

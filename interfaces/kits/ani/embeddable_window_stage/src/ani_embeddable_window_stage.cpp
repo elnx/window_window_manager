@@ -16,6 +16,7 @@
 #include "ani_embeddable_window_stage.h"
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "window_manager_hilog.h"
 
 namespace OHOS {
@@ -63,7 +64,8 @@ ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> wind
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+    auto classTypeWindowStageInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowStageInternal"});
+    if ((ret = env->FindClass(classTypeWindowStageInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -79,7 +81,10 @@ ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> wind
     }
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -89,7 +94,10 @@ ani_object CreateAniEmbeddableWindowStage(ani_env* env, sptr<Rosen::Window> wind
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    arkts::ani_signature::SignatureBuilder setNativeObjSigBuilder;
+    setNativeObjSigBuilder.AddLong();
+    auto setNativeObjSignature = setNativeObjSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", setNativeObjSignature.c_str(), &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -130,7 +138,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStage;", &cls)) != ANI_OK) {
+    auto classTypeWindowStage = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowStage"});
+    if ((ret = env->FindClass(classTypeWindowStage.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }

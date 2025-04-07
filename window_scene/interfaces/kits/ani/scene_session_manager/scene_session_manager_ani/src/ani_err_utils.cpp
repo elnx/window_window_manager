@@ -14,6 +14,7 @@
  */
 
 #include "ani_err_utils.h"
+#include <ani_signature_builder.h>
 #include "ani_scene_session_utils.h"
 #include "window_manager_hilog.h"
 
@@ -91,13 +92,19 @@ ani_status AniErrUtils::CreateBusinessError(ani_env* env, int32_t error, std::st
 {
     TLOGI(WmsLogTag::DMS, "[ANI] in1");
     ani_class aniClass;
-    ani_status status = env->FindClass("Lescompat/Error;", &aniClass);
+    auto classTypeError = arkts::ani_signature::Builder::BuildClass({"escompat", "Error"});
+    ani_status status = env->FindClass(classTypeError.Descriptor().c_str(), &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
     ani_method aniCtor;
-    status = env->Class_FindMethod(aniClass, "<ctor>", "Lstd/core/String;Lescompat/ErrorOptions;:V", &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    methodCtorSigBuilder.AddClass({"std", "core", "String"});
+    methodCtorSigBuilder.AddClass({"escompat", "ErrorOptions"});
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    status = env->Class_FindMethod(aniClass, methodCtor.c_str(), methodCtorSignature.c_str(), &aniCtor);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found, status:%{public}d", static_cast<int32_t>(status));
         return status;

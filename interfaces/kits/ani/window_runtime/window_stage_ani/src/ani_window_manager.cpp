@@ -18,6 +18,7 @@
 #include <ability.h>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "window_scene.h"
 #include "window_manager_hilog.h"
 #include "ani_window_utils.h"
@@ -29,7 +30,10 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env, ani_namespace wi
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_function setObjFunc = nullptr;
-    ani_status ret = env->Namespace_FindFunction(windowNameSpace, "setNativeObj", "J:V", &setObjFunc);
+    arkts::ani_signature::SignatureBuilder setNativeObjSigBuilder;
+    setNativeObjSigBuilder.AddLong();
+    auto setNativeObjSignature = setNativeObjSigBuilder.BuildSignatureDescriptor();
+    ani_status ret = env->Namespace_FindFunction(windowNameSpace, "setNativeObj", setNativeObjSignature.c_str(), &setObjFunc);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find setNativeObj func fail %{public}u", ret);
         return ret;

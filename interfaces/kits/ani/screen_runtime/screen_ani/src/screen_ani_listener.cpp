@@ -12,6 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+#include <ani_signature_builder.h>
 #include "screen_ani_listener.h"
 #include "window_manager_hilog.h"
 #include "screen_ani_utils.h"
@@ -125,11 +127,13 @@ ani_status ScreenAniListener::CallAniMethodVoid(ani_object object, const char* c
     const char* method, const char* signature, ...)
 {
     ani_class aniClass;
+    // Pls replace manually
     ani_status ret = env_->FindClass(cls, &aniClass);
     if (ret != ANI_OK) {
         return ret;
     }
     ani_method aniMethod;
+    // Pls replace manually
     ret = env_->Class_FindMethod(aniClass, method, signature, &aniMethod);
     if (ret != ANI_OK) {
         return ret;

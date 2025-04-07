@@ -15,6 +15,7 @@
 #include "ani_err_utils.h"
 #include "ani_scene_session_utils.h"
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "window_manager_hilog.h"
 
 namespace OHOS {
@@ -38,7 +39,8 @@ ani_status AniSceneSessionUtils::NewAniObject(ani_env* env, ani_class cls,
     const char *signature, ani_object* result, ...)
 {
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(cls, "<ctor>", signature, &aniCtor);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    auto ret = env->Class_FindMethod(cls, methodCtor.c_str(), signature, &aniCtor);
     if (ret != ANI_OK) {
         return ret;
     }

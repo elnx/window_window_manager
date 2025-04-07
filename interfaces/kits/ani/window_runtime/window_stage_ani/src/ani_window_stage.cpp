@@ -19,6 +19,7 @@
 #include <memory>
 
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "ani_window.h"
 #include "ani_window_manager.h"
 #include "ani_window_utils.h"
@@ -114,7 +115,8 @@ __attribute__((no_sanitize("cfi")))
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+    auto classTypeWindowStageInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowStageInternal"});
+    if ((ret = env->FindClass(classTypeWindowStageInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -129,7 +131,10 @@ __attribute__((no_sanitize("cfi")))
     }
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -139,7 +144,10 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    arkts::ani_signature::SignatureBuilder setNativeObjSigBuilder;
+    setNativeObjSigBuilder.AddLong();
+    auto setNativeObjSignature = setNativeObjSigBuilder.BuildSignatureDescriptor();
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", setNativeObjSignature.c_str(), &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -279,18 +287,23 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+    auto classTypeWindowStageInternal = arkts::ani_signature::Builder::BuildClass({"@ohos", "window", "window", "WindowStageInternal"});
+    if ((ret = env->FindClass(classTypeWindowStageInternal.Descriptor().c_str(), &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] can't find class %{public}u", ret);
         return ANI_NOT_FOUND;
     }
+    arkts::ani_signature::SignatureBuilder WindowStageLoadContentSigBuilder;
+    WindowStageLoadContentSigBuilder.AddLong();
+    WindowStageLoadContentSigBuilder.AddClass({"std", "core", "String"});
+    WindowStageLoadContentSigBuilder.SetReturnInt();
+    auto WindowStageLoadContentSignature = WindowStageLoadContentSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder WindowGetMainWindowSigBuilder;
+    WindowGetMainWindowSigBuilder.AddLong();
+    WindowGetMainWindowSigBuilder.SetReturnClass("@ohos.window.window.Window");
+    auto WindowGetMainWindowSignature = WindowGetMainWindowSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function {"loadContent", "JLstd/core/String;:I", reinterpret_cast<void *>(WindowStageLoadContent)},
-        ani_native_function {"disableWindowDecorSync", nullptr,
-            reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
-        ani_native_function {"setShowOnLockScreenSync",
-            nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
-        ani_native_function {"getMainWindowSync", "J:L@ohos/window/window/Window;",
-            reinterpret_cast<void *>(WindowGetMainWindow)},
+                ani_native_function{ "loadContent", WindowStageLoadContentSignature.c_str(), reinterpret_cast<void*>(WindowStageLoadContent) },
+        ani_native_function{ "getMainWindowSync", WindowGetMainWindowSignature.c_str(), reinterpret_cast<void*>(WindowGetMainWindow) },
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind fail %{public}u", ret);
@@ -300,14 +313,17 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 
     // just for test
     ani_namespace ns;
-    if ((ret = env->FindNamespace("L@ohos/window/window;", &ns)) != ANI_OK) {
+    auto namespaceTypewindow = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "window", "window"});
+    if ((ret = env->FindNamespace(namespaceTypewindow.Descriptor().c_str(), &ns)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] find ns %{public}u", ret);
         return ANI_NOT_FOUND;
     }
+    arkts::ani_signature::SignatureBuilder WindowStageCreateSigBuilder;
+    WindowStageCreateSigBuilder.AddLong();
+    WindowStageCreateSigBuilder.SetReturnClass("@ohos.window.window.WindowStageInternal");
+    auto WindowStageCreateSignature = WindowStageCreateSigBuilder.BuildSignatureDescriptor();
     std::array functions = {
-        ani_native_function {"CreateWindowStage", "J:L@ohos/window/window/WindowStageInternal;",
-            reinterpret_cast<void *>(WindowStageCreate)},
-        ani_native_function {"getLastWindowSync", nullptr, reinterpret_cast<void *>(AniWindowManager::GetLastWindow)},
+                ani_native_function{ "CreateWindowStage", WindowStageCreateSignature.c_str(), reinterpret_cast<void*>(WindowStageCreate) },
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind ns func %{public}u", ret);

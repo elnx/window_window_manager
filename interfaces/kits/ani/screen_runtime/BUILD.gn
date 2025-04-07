@@ -73,6 +73,7 @@ ohos_shared_library("screenani_kit") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "runtime_core:ani",
+    "runtime_core:ani_helpers",
   ]
 
   innerapi_tags = [ "platformsdk" ]
