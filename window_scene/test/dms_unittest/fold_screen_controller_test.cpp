@@ -604,7 +604,7 @@ namespace {
     /**
      * @tc.name: GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull
      * @tc.desc: FoldScreenControllerTest_001
-     * @tc.type: Test GetModeMatchStatu method when foldScreenPolicy_ is null
+     * @tc.type: FUNC
      */
     HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull, TestSize.Level1)
     {
