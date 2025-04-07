@@ -380,12 +380,11 @@ HWTEST_F(MainSessionTest, OnSetWindowRectAutoSave, Function | SmallTest | Level2
     session->onSetWindowRectAutoSaveFunc_ = nullptr;
     EXPECT_EQ(nullptr, session->onSetWindowRectAutoSaveFunc_);
 
-    NotifySetWindowRectAutoSaveFunc func = [](bool enabled, bool isSaveBySpecifiedFlag) {
+    NotifySetWindowRectAutoSaveFunc func = [](bool enabled) {
         return;
     };
     session->onSetWindowRectAutoSaveFunc_ = func;
     EXPECT_NE(nullptr, session->onSetWindowRectAutoSaveFunc_);
-    EXPECT_EQ(false, session->GetSessionProperty()->GetIsSaveBySpecifiedFlag());
 }
 
 /**
@@ -495,28 +494,6 @@ HWTEST_F(MainSessionTest, NotifySessionLockStateChange, Function | SmallTest | L
 
     session->NotifySessionLockStateChange(true);
     EXPECT_EQ(session->GetSessionLockState(), true);
-}
-
-/**
- * @tc.name: UpdateFlag
- * @tc.desc: UpdateFlag
- * @tc.type: FUNC
- */
-HWTEST_F(MainSessionTest, UpdateFlag, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "UpdateFlag";
-    info.bundleName_ = "UpdateFlag";
-    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-
-    session->onUpdateFlagFunc_ = nullptr;
-    EXPECT_EQ(nullptr, session->onUpdateFlagFunc_);
-
-    NotifyUpdateFlagFunc func = [](const std::string& flag) {
-        return;
-    };
-    session->onUpdateFlagFunc_ = func;
-    EXPECT_NE(nullptr, session->onUpdateFlagFunc_);
 }
 }
 }

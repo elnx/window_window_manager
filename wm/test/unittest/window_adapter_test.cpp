@@ -798,8 +798,7 @@ HWTEST_F(WindowAdapterTest, IsWindowRectAutoSave, Function | SmallTest | Level2)
     WindowAdapter windowAdapter;
     std::string key = "com.example.recposentryEntryAbility";
     bool enabled = false;
-    int persistentId = 1;
-    auto err = windowAdapter.IsWindowRectAutoSave(key, enabled, persistentId);
+    auto err = windowAdapter.IsWindowRectAutoSave(key, enabled);
     ASSERT_EQ(err, WMError::WM_OK);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);

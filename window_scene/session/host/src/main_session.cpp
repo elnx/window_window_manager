@@ -282,20 +282,19 @@ WSError MainSession::OnRestoreMainWindow()
     return WSError::WS_OK;
 }
 
-WSError MainSession::OnSetWindowRectAutoSave(bool enabled, bool isSaveBySpecifiedFlag)
+WSError MainSession::OnSetWindowRectAutoSave(bool enabled)
 {
     const char* const where = __func__;
-    PostTask([weakThis = wptr(this), enabled, isSaveBySpecifiedFlag, where] {
+    PostTask([weakThis = wptr(this), enabled, where] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGNE(WmsLogTag::WMS_MAIN, "session is null");
             return;
         }
-        session->GetSessionProperty()->SetIsSaveBySpecifiedFlag(isSaveBySpecifiedFlag);
         if (session->onSetWindowRectAutoSaveFunc_) {
-            session->onSetWindowRectAutoSaveFunc_(enabled, isSaveBySpecifiedFlag);
-            TLOGNI(WmsLogTag::WMS_MAIN, "%{public}s id %{public}d isSaveBySpecifiedFlag: %{public}d "
-                "enable:%{public}d", where, session->GetPersistentId(), isSaveBySpecifiedFlag, enabled);
+            session->onSetWindowRectAutoSaveFunc_(enabled);
+            TLOGNI(WmsLogTag::WMS_MAIN, "%{public}s id %{public}d "
+                "enable:%{public}d", where, session->GetPersistentId(), enabled);
         }
     }, __func__);
     return WSError::WS_OK;
@@ -456,24 +455,5 @@ void MainSession::SetUpdateSessionLabelAndIconListener(NofitySessionLabelAndIcon
         }
         session->updateSessionLabelAndIconFunc_ = std::move(func);
     }, __func__);
-}
-
-WSError MainSession::UpdateFlag(const std::string& flag)
-{
-    const char* const where = __func__;
-    PostTask([weakThis = wptr(this), flag, where] {
-        auto session = weakThis.promote();
-        if (!session) {
-            TLOGNE(WmsLogTag::WMS_MAIN, "session is null");
-            return;
-        }
-        session->sessionInfo_.specifiedFlag_ = flag;
-        if (session->onUpdateFlagFunc_) {
-            session->onUpdateFlagFunc_(flag);
-            TLOGND(WmsLogTag::WMS_MAIN, "%{public}s id %{public}d flag: %{public}s",
-                where, session->GetPersistentId(), flag.c_str());
-        }
-    }, __func__);
-    return WSError::WS_OK;
 }
 } // namespace OHOS::Rosen
