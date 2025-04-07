@@ -90,6 +90,14 @@ public:
     void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID);
 
     /**
+     * @brief Get All focus window.
+     *
+     * @param focusInfos All focus window info.
+     * @return WM_OK means get success, others means get failed.
+     */
+    WMError GetAllFocusWindowInfo(std::vector<sptr<FocusChangeInfo>>& focusInfos);
+
+    /**
      * @brief Register drawingcontent changed listener.
      *
      * @param listener IDrawingContentChangedListener.

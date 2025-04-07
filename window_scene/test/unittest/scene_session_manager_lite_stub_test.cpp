@@ -756,6 +756,20 @@ HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetFocusSessionInfo1, TestSize.L
 }
 
 /**
+ * @tc.name: HandleGetAllFocusSessionInfo
+ * @tc.desc: test function : HandleGetAllFocusSessionInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLiteStubTest, HandleGetAllFocusSessionInfo, TestSize.Level1)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    auto res = sceneSessionManagerLiteStub_->
+        SceneSessionManagerLiteStub::HandleGetAllFocusSessionInfo(data, reply);
+    EXPECT_EQ(ERR_NONE, res);
+}
+
+/**
  * @tc.name: HandleCheckWindowId
  * @tc.desc: test function : HandleCheckWindowId
  * @tc.type: FUNC

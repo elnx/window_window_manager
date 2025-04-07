@@ -525,6 +525,12 @@ void WindowManagerLite::GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId
     SingletonContainer::Get<WindowAdapterLite>().GetFocusWindowInfo(focusInfo, displayId);
 }
 
+WMError WindowManagerLite::GetAllFocusWindowInfo(std::vector<sptr<FocusChangeInfo>>& focusInfos)
+{
+    TLOGD(WmsLogTag::WMS_FOCUS, "In");
+    return SingletonContainer::Get<WindowAdapterLite>().GetAllFocusWindowInfo(focusInfos);
+}
+
 void WindowManagerLite::UpdateFocusChangeInfo(const sptr<FocusChangeInfo>& focusChangeInfo, bool focused) const
 {
     if (focusChangeInfo == nullptr) {

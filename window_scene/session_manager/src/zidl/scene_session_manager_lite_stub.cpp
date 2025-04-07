@@ -89,6 +89,8 @@ int SceneSessionManagerLiteStub::ProcessRemoteRequest(uint32_t code, MessageParc
             return HandleMoveSessionsToBackground(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_FOCUS_SESSION_INFO):
             return HandleGetFocusSessionInfo(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_GET_ALL_FOCUS_SESSION_INFO):
+            return HandleGetAllFocusSessionInfo(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_REGISTER_WINDOW_MANAGER_AGENT):
             return HandleRegisterWindowManagerAgent(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerLiteMessage::TRANS_ID_UNREGISTER_WINDOW_MANAGER_AGENT):
@@ -542,6 +544,23 @@ int SceneSessionManagerLiteStub::HandleGetFocusSessionInfo(MessageParcel& data, 
     GetFocusWindowInfo(focusInfo, displayId);
     TLOGI(WmsLogTag::WMS_FOCUS, "start reply");
     reply.WriteParcelable(&focusInfo);
+    return ERR_NONE;
+}
+
+int SceneSessionManagerLiteStub::HandleGetAllFocusSessionInfo(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGI(WmsLogTag::WMS_FOCUS, "run");
+    std::vector<sptr<FocusChangeInfo>> focusInfos;
+    WMError errCode = GetAllFocusWindowInfo(focusInfos);
+    if (!MarshallingHelper::MarshallingVectorParcelableObj<FocusChangeInfo>(reply, focusInfos)) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write focus window infos failed");
+        return ERR_INVALID_DATA;
+    }
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "write errCode failed");
+        return ERR_INVALID_DATA;
+    }
+    TLOGI(WmsLogTag::WMS_FOCUS, "start reply");
     return ERR_NONE;
 }
 

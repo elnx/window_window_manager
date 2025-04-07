@@ -5511,6 +5511,30 @@ void SceneSessionManager::GetFocusWindowInfo(FocusChangeInfo& focusInfo, Display
     }, __func__);
 }
 
+WMError SceneSessionManager::GetAllFocusWindowInfo(std::vector<sptr<FocusChangeInfo>>& focusInfos)
+{
+    if (!SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "permission denied!");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    return taskScheduler_->PostSyncTask([this, &focusInfos] {
+        std::vector<std::pair<DisplayId, int32_t>> allFocusedSessionList =
+            windowFocusController_->GetAllFocusedSessionList();
+        for (const auto& focusState : allFocusedSessionList) {
+            auto sceneSession = GetSceneSession(focusState.second);
+            if (sceneSession == nullptr) {
+                TLOGNE(WmsLogTag::WMS_FOCUS, "session is nullptr: %{public}d", focusState.second);
+                continue;
+            }
+            auto focusInfo = sptr<FocusChangeInfo>::MakeSptr(sceneSession->GetWindowId(),
+                sceneSession->GetSessionProperty()->GetDisplayId(), sceneSession->GetCallingPid(),
+                sceneSession->GetCallingUid(), sceneSession->GetWindowType(), sceneSession->GetAbilityToken());
+            focusInfos.emplace_back(focusInfo);
+        }
+        return WMError::WM_OK;
+    }, __func__);
+}
+
 WSError SceneSessionManager::AddFocusGroup(DisplayId displayId)
 {
     return windowFocusController_->AddFocusGroup(displayId);
