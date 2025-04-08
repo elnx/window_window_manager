@@ -86,6 +86,9 @@ class PiPContent extends ViewPU {
     updateStateVars(d2) {
     }
     purgeVariableDependenciesOnElmtId(c2) {
+        if (c2 === null || c2 === undefined) {
+            return;
+        }
         this.__useNode.purgeDependencyOnElmtId(c2);
         this.__nodeChange.purgeDependencyOnElmtId(c2);
     }

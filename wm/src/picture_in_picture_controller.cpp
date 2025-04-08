@@ -17,6 +17,7 @@
 
 #include <refbase.h>
 #include <transaction/rs_sync_transaction_controller.h>
+#include "parameters.h"
 #include "picture_in_picture_manager.h"
 #include "singleton_container.h"
 #include "window_adapter.h"
@@ -28,8 +29,6 @@ namespace Rosen {
 namespace {
     constexpr int32_t PIP_SUCCESS = 1;
     constexpr int32_t FAILED = 0;
-    constexpr uint32_t PIP_LOW_PRIORITY = 0;
-    constexpr uint32_t PIP_HIGH_PRIORITY = 1;
     const std::string PIP_CONTENT_PATH = "/system/etc/window/resources/pip_content.abc";
     const std::string DESTROY_TIMEOUT_TASK = "PipDestroyTimeout";
     const std::string STATE_CHANGE = "stateChange";
@@ -52,20 +51,6 @@ static napi_value CallJsFunction(napi_env env, napi_value method, napi_value con
     return callResult;
 }
 
-uint32_t PictureInPictureController::GetPipPriority(uint32_t pipTemplateType)
-{
-    if (pipTemplateType >= static_cast<uint32_t>(PiPTemplateType::END)) {
-        TLOGE(WmsLogTag::WMS_PIP, "param invalid, pipTemplateType is %{public}d", pipTemplateType);
-        return PIP_LOW_PRIORITY;
-    }
-    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_PLAY) ||
-        pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
-        return PIP_LOW_PRIORITY;
-    } else {
-        return PIP_HIGH_PRIORITY;
-    }
-}
-
 PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption, sptr<Window> mainWindow,
     uint32_t windowId, napi_env env)
     : weakRef_(this), pipOption_(pipOption), mainWindow_(mainWindow), mainWindowId_(windowId), env_(env)
@@ -75,6 +60,9 @@ PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption
 
 PictureInPictureController::~PictureInPictureController()
 {
+    if (pipOption_) {
+        pipOption_->ClearNapiRefs(env_);
+    }
     TLOGI(WmsLogTag::WMS_PIP, "Destruction");
     if (!isAutoStartEnabled_) {
         return;
@@ -111,11 +99,7 @@ WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType st
     windowOption->SetTouchable(false);
     WMError errCode = WMError::WM_OK;
     PiPTemplateInfo pipTemplateInfo;
-    pipTemplateInfo.pipTemplateType = pipOption_->GetPipTemplate();
-    pipTemplateInfo.controlGroup = pipOption_->GetControlGroup();
-    pipTemplateInfo.priority = GetPipPriority(pipOption_->GetPipTemplate());
-    pipTemplateInfo.pipControlStatusInfoList = pipOption_->GetControlStatus();
-    pipTemplateInfo.pipControlEnableInfoList = pipOption_->GetControlEnable();
+    pipOption_->GetPiPTemplateInfo(pipTemplateInfo);
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(pipOption_->GetContext());
     const std::shared_ptr<AbilityRuntime::Context>& abilityContext = context->lock();
     SingletonContainer::Get<PiPReporter>().SetCurrentPackageName(abilityContext->GetApplicationInfo()->name);
@@ -147,7 +131,7 @@ WMError PictureInPictureController::ShowPictureInPictureWindow(StartPipType star
     for (auto& listener : pipLifeCycleListeners_) {
         listener->OnPreparePictureInPictureStart();
     }
-    window_->SetUIContentByAbc(PIP_CONTENT_PATH, env_, nullptr, nullptr);
+    SetUIContent();
     WMError errCode = window_->Show(0, false);
     if (errCode != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "window show failed, err: %{public}u", errCode);
@@ -412,7 +396,7 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
         TLOGE(WmsLogTag::WMS_PIP, "pipOption is null");
         return;
     }
-    uint32_t priority = GetPipPriority(pipOption_->GetPipTemplate());
+    uint32_t priority = pipOption_->GetPipPriority(pipOption_->GetPipTemplate());
     uint32_t contentWidth = 0;
     uint32_t contentHeight = 0;
     pipOption_->GetContentSize(contentWidth, contentHeight);
@@ -463,7 +447,7 @@ void PictureInPictureController::UpdateContentSize(int32_t width, int32_t height
     }
     if (mainWindow_ != nullptr) {
         TLOGI(WmsLogTag::WMS_PIP, "mainWindow width:%{public}u height:%{public}u", width, height);
-        uint32_t priority = GetPipPriority(pipOption_->GetPipTemplate());
+        uint32_t priority = pipOption_->GetPipPriority(pipOption_->GetPipTemplate());
         uint32_t contentWidth = static_cast<uint32_t>(width);
         uint32_t contentHeight = static_cast<uint32_t>(height);
         mainWindow_->SetAutoStartPiP(isAutoStartEnabled_, priority, contentWidth, contentHeight);
@@ -617,14 +601,14 @@ void PictureInPictureController::DoControlEvent(PiPControlType controlType, PiPC
     pipOption_->SetPiPControlStatus(controlType, status);
 }
 
-void PictureInPictureController::PipSizeChange(uint32_t width, uint32_t height, double scale)
+void PictureInPictureController::PipSizeChange(double width, double height, double scale)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "notify size info width: %{public}u, height: %{public}u scale: %{public}f",
-          width, height, scale);
     PiPWindowSize windowSize;
-    windowSize.width = width;
-    windowSize.height = height;
+    windowSize.width = std::round(width);
+    windowSize.height = std::round(height);
     windowSize.scale = scale;
+    TLOGI(WmsLogTag::WMS_PIP, "notify size info width: %{public}u, height: %{public}u scale: %{public}f",
+          windowSize.width, windowSize.height, scale);
     for (auto& listener : pipWindowSizeListeners_) {
         listener->OnPipSizeChange(windowSize);
     }
@@ -710,6 +694,17 @@ void PictureInPictureController::UpdateWinRectByComponent()
     windowRect_.posY_ = static_cast<int32_t>(posY);
     TLOGD(WmsLogTag::WMS_PIP, "position width: %{public}u, height: %{public}u, posX: %{public}d, posY: %{public}d",
         windowRect_.width_, windowRect_.height_, windowRect_.posX_, windowRect_.posY_);
+}
+
+void PictureInPictureController::SetUIContent() const
+{
+    napi_value storage = nullptr;
+    napi_ref storageRef = pipOption_->GetStorageRef();
+    if (storageRef != nullptr) {
+        napi_get_reference_value(env_, storageRef, &storage);
+        TLOGI(WmsLogTag::WMS_PIP, "startPiP with localStorage");
+    }
+    window_->SetUIContentByAbc(PIP_CONTENT_PATH, env_, storage, nullptr);
 }
 
 void PictureInPictureController::UpdatePiPSourceRect() const
@@ -960,20 +955,8 @@ napi_ref PictureInPictureController::GetTypeNode() const
 
 void PictureInPictureController::GetPipPossible(bool& pipPossible)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "called");
-    if (pipOption_ == nullptr || pipOption_->GetContext() == nullptr) {
-        TLOGE(WmsLogTag::WMS_PIP, "pipOption is null or Get PictureInPictureOption failed");
-        return;
-    }
-    WindowUIType type = WindowUIType::INVALID_WINDOW;
-    WMError ret = SingletonContainer::Get<WindowAdapter>().GetWindowUIType(type);
-    if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "can't find GetWindowUIType, err: %{public}u",
-            static_cast<uint32_t>(ret));
-        return;
-    }
-    pipPossible = type == WindowUIType::PHONE_WINDOW || type == WindowUIType::PC_WINDOW ||
-        type == WindowUIType::PAD_WINDOW;
+    const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
+    pipPossible = multiWindowUIType == "HandsetSmartWindow" || multiWindowUIType == "TabletSmartWindow";
     return;
 }
 
