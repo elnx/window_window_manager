@@ -6618,14 +6618,7 @@ sptr<SceneSession> SceneSessionManager::GetTopNearestBlockingFocusSession(Displa
             TLOGND(WmsLogTag::WMS_FOCUS, "sub window of topmost do not block");
             return false;
         }
-        bool isPhoneOrPad = systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow();
-        bool isPcOrPcMode = systemConfig_.IsPcWindow() ||
-            (systemConfig_.IsPadWindow() && systemConfig_.IsFreeMultiWindowMode());
-        bool isBlockingType = (includingAppSession && session->IsAppSession() &&
-                               !(isPcOrPcMode && session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT)) ||
-                              (session->GetSessionInfo().isSystem_ && session->GetBlockingFocus()) ||
-                              (isPhoneOrPad && session->GetWindowType() == WindowType::WINDOW_TYPE_VOICE_INTERACTION);
-        if (IsSessionVisibleForeground(session) && isBlockingType)  {
+        if (IsSessionVisibleForeground(session) && IsBlockingFocus(session, includingAppSession))  {
             ret = session;
             return true;
         }
@@ -6633,6 +6626,17 @@ sptr<SceneSession> SceneSessionManager::GetTopNearestBlockingFocusSession(Displa
     };
     TraverseSessionTree(func, false);
     return ret;
+}
+
+bool SceneSessionManager::IsBlockingFocus(const sptr<SceneSession>& session, bool includingAppSession)
+{
+    bool isPhoneOrPad = systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow();
+    bool isPcOrPcMode = systemConfig_.IsPcWindow() ||
+        (systemConfig_.IsPadWindow() && systemConfig_.IsFreeMultiWindowMode());
+    return (includingAppSession && session->IsAppSession() &&
+            !(isPcOrPcMode && session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT)) ||
+           (session->GetSessionInfo().isSystem_ && session->GetBlockingFocus()) ||
+           (isPhoneOrPad && session->GetWindowType() == WindowType::WINDOW_TYPE_VOICE_INTERACTION);
 }
 
 sptr<SceneSession> SceneSessionManager::GetTopFocusableNonAppSession()

@@ -783,6 +783,7 @@ private:
     sptr<SceneSession> GetNextFocusableSession(DisplayId displayId, int32_t persistentId);
     sptr<SceneSession> GetTopNearestBlockingFocusSession(DisplayId displayId, uint32_t zOrder,
         bool includingAppSession);
+    bool IsBlockingFocus(const sptr<SceneSession>& session, bool includingAppSession);
     sptr<SceneSession> GetTopFocusableNonAppSession();
     WSError ShiftFocus(DisplayId displayId, const sptr<SceneSession>& nextSession, bool isProactiveUnfocus,
         FocusChangeReason reason = FocusChangeReason::DEFAULT);
