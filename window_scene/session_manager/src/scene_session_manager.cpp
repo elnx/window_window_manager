@@ -6618,7 +6618,7 @@ sptr<SceneSession> SceneSessionManager::GetTopNearestBlockingFocusSession(Displa
             TLOGND(WmsLogTag::WMS_FOCUS, "sub window of topmost do not block");
             return false;
         }
-        if (IsSessionVisibleForeground(session) && IsBlockingFocus(session, includingAppSession))  {
+        if (IsSessionVisibleForeground(session) && CheckBlockingFocus(session, includingAppSession))  {
             ret = session;
             return true;
         }
@@ -6628,15 +6628,20 @@ sptr<SceneSession> SceneSessionManager::GetTopNearestBlockingFocusSession(Displa
     return ret;
 }
 
-bool SceneSessionManager::IsBlockingFocus(const sptr<SceneSession>& session, bool includingAppSession)
+bool SceneSessionManager::CheckBlockingFocus(const sptr<SceneSession>& session, bool includingAppSession)
 {
+    if (session->GetSessionInfo().isSystem_ && session->GetBlockingFocus()) {
+        return true;
+    }
     bool isPhoneOrPad = systemConfig_.IsPhoneWindow() || systemConfig_.IsPadWindow();
+    if (isPhoneOrPad && session->GetWindowType() == WindowType::WINDOW_TYPE_VOICE_INTERACTION) {
+        return true;
+    }
     bool isPcOrPcMode = systemConfig_.IsPcWindow() ||
         (systemConfig_.IsPadWindow() && systemConfig_.IsFreeMultiWindowMode());
-    return (includingAppSession && session->IsAppSession() &&
-            !(isPcOrPcMode && session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT)) ||
-           (session->GetSessionInfo().isSystem_ && session->GetBlockingFocus()) ||
-           (isPhoneOrPad && session->GetWindowType() == WindowType::WINDOW_TYPE_VOICE_INTERACTION);
+    if (includingAppSession && session->IsAppSession()) {
+        return !(isPcOrPcMode && session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT);
+    }
 }
 
 sptr<SceneSession> SceneSessionManager::GetTopFocusableNonAppSession()
