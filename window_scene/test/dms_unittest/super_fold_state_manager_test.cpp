@@ -403,8 +403,7 @@ HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus02, Function | SmallT
  * @tc.desc: Test GetCurrentStatus function when isHalfScreen_ is false.
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, GetCurrentStatus_ShouldReturnKeyboard_WhenHalfScreenIsFalse,
-    Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, GetCurrentStatus_ShouldReturnKeyboard_WhenHalfScreenIsFalse, TestSize.Level1)
 {
     SuperFoldStateManager superFoldStateManager = SuperFoldStateManager();
     superFoldStateManager.SetCurrentStatus(SuperFoldStatus::UNKNOWN);
