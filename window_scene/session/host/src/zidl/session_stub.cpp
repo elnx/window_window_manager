@@ -1004,7 +1004,7 @@ int SessionStub::HandleAdjustKeyboardLayout(MessageParcel& data, MessageParcel& 
 
 int SessionStub::HandleUpdatePropertyByAction(MessageParcel& data, MessageParcel& reply)
 {
-    auto action = static_cast<WSPropertyChangeAction>(data.ReadUint32());
+    auto action = static_cast<WSPropertyChangeAction>(data.ReadUint64());
     TLOGD(WmsLogTag::DEFAULT, "action:%{public}" PRIu64, action);
     sptr<WindowSessionProperty> property = nullptr;
     if (data.ReadBool()) {
