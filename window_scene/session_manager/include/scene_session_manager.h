@@ -1047,6 +1047,7 @@ private:
      */
     std::unique_ptr<LRUCache> snapshotLRUCache_;
     std::size_t snapshotCapacity_ = 0;
+    bool GetIconFromDesk(const SessionInfo& sessionInfo, std::string& startupPagePath) const;
 };
 } // namespace OHOS::Rosen
 
