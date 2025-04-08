@@ -1215,6 +1215,7 @@ export class WindowInternal implements Window {
     }
 
     private native resize(nativeObj: long, width: int, height: int): int;
+    private native movewindowto(nativeObj: long, x: int, y: int): int;
 
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
@@ -1247,6 +1248,10 @@ export class WindowInternal implements Window {
 
     public resize(width: int, height: int): int {
       return this.resize(this.nativeObj, width, height);
+    }
+
+    public movewindowto(x: int, y: int): int {
+      return this.movewindowto(this.nativeObj, x, y);
     }
   
     public getWindowDecorHeight(): number {
@@ -1634,6 +1639,7 @@ export class WindowInternal implements Window {
 
 export interface Window {
     resize(width: int, height: int): int;
+    movewindowto(x: int, y: int): int;
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string): void;
     setBackgroundColor(color: string): Promise<void>;

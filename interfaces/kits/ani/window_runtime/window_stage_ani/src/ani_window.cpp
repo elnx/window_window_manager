@@ -533,11 +533,26 @@ ani_object AniWindow::Resize(ani_env* env, ani_int width, ani_int height)
 
     WMError ret = windowToken_->Resize(static_cast<int>(width), static_cast<int>(height));
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] Resize set error");
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] Resize set error");
         return AniWindowUtils::CreateAniUndefined(env);
     }
     return AniWindowUtils::CreateAniUndefined(env);
 }
+
+ani_object AniWindow::MoveWindowTo(ani_env* env, ani_int x, ani_int y)
+{
+    if (windowToken_ == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    WMError ret = windowToken_->MoveTo(static_cast<int>(x), static_cast<int>(y));
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] MoveWindowTo set error");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return AniWindowUtils::CreateAniUndefined(env);
+}
+
 
 ani_double AniWindow::GetWindowDecorHeight(ani_env* env)
 {
@@ -821,6 +836,18 @@ static ani_object WindowResize(ani_env* env, ani_object obj, ani_long nativeObj,
     return aniWindow->Resize(env, width, height);
 }
 
+static ani_object WindowMoveWindowTo(ani_env* env, ani_object obj, ani_long nativeObj, ani_int x, ani_int y)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGD(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindow->MoveWindowTo(env, x, y);
+}
+
 static ani_double WindowGetWindowDecorHeight(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
@@ -1044,6 +1071,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
     std::array methods = {
         ani_native_function {"resize", "JII:I",
             reinterpret_cast<void *>(WindowResize)},
+        ani_native_function {"movewindowto", "JII:I",
+            reinterpret_cast<void *>(WindowMoveWindowTo)},
         ani_native_function {"getWindowDecorHeight", "J:D",
             reinterpret_cast<void *>(WindowGetWindowDecorHeight)},
         ani_native_function {"setWindowBackgroundColor", "JLstd/core/String;:I",
