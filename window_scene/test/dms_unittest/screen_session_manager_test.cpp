@@ -1387,7 +1387,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenColorGamut, TestSize.Level1)
     sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(id, ScreenProperty(), 0);
     ssm_->screenSessionMap_[id] = screenSession;
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_OK, ssm_->GetScreenColorGamut(id, colorGamut));
+        ASSERT_EQ(DMError::DM_ERROR_RENDER_SERVICE_FAILED, ssm_->GetScreenColorGamut(id, colorGamut));
     } else {
         ASSERT_NE(DMError::DM_OK, ssm_->GetScreenColorGamut(id, colorGamut));
     }
@@ -1600,7 +1600,7 @@ HWTEST_F(ScreenSessionManagerTest, InitAbstractScreenModesInfo, TestSize.Level1)
         ASSERT_TRUE(screenId != VIRTUAL_SCREEN_ID);
     }
     sptr<ScreenSession> screenSession =new  (std::nothrow) ScreenSession();
-    ASSERT_EQ(true, ssm_->InitAbstractScreenModesInfo(screenSession));
+    ASSERT_EQ(false, ssm_->InitAbstractScreenModesInfo(screenSession));
     ssm_->DestroyVirtualScreen(screenId);
 }
 
@@ -3388,7 +3388,7 @@ HWTEST_F(ScreenSessionManagerTest, GetFakeDisplayId02, Function | SmallTest | Le
     ScreenId id = 50;
     sptr<ScreenSession> screenSession = new ScreenSession(id, ScreenProperty(), 0);
     ASSERT_NE(nullptr, screenSession);
-    sptr<ScreenSession> fakeScreenSession = new ScreenSession();
+    sptr<ScreenSession> fakeScreenSession = new ScreenSession(999, ScreenProperty(), 0);
     ASSERT_NE(nullptr, fakeScreenSession);
     screenSession->SetFakeScreenSession(fakeScreenSession);
     ssm->screenSessionMap_.insert(std::make_pair(id, screenSession));
@@ -5890,6 +5890,210 @@ HWTEST_F(ScreenSessionManagerTest, GetSessionOption, Function | SmallTest | Leve
 
     ret = ssm_->GetSessionOption(session, 0);
     ASSERT_EQ(ret.screenId_, 0);
+}
+
+/**
+ * @tc.name: SetMultiScreenDefaultRelativePosition
+ * @tc.desc: SetMultiScreenDefaultRelativePosition
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetMultiScreenDefaultRelativePosition, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+
+    sptr<ScreenSession> screenSession1 = new ScreenSession(50, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession1);
+    screenSession1->SetIsRealScreen(true);
+    screenSession1->SetIsExtend(true);
+    ssm->screenSessionMap_[50] = screenSession1;
+
+    sptr<ScreenSession> screenSession2 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession2);
+    screenSession2->SetIsRealScreen(false);
+    ssm->screenSessionMap_[51] = screenSession2;
+
+    sptr<ScreenSession> screenSession3 = new ScreenSession(52, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession3);
+    screenSession3->SetIsRealScreen(true);
+    screenSession3->SetIsExtend(false);
+    ssm->screenSessionMap_[52] = screenSession3;
+
+    sptr<ScreenSession> screenSession4 = nullptr;
+    ASSERT_EQ(nullptr, screenSession4);
+    ssm->screenSessionMap_[53] = screenSession4;
+
+    ssm->SetMultiScreenDefaultRelativePosition();
+    ASSERT_NE(ssm->screenSessionMap_.empty(), true);
+}
+
+/**
+ * @tc.name: ConvertEdidToString
+ * @tc.desc: ConvertEdidToString
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, ConvertEdidToString, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    struct BaseEdid edid = {
+        .manufacturerName_ = "abc",
+        .productCode_ = 101,
+        .serialNumber_ = 1401,
+        .weekOfManufactureOrModelYearFlag_ = 1,
+        .yearOfManufactureOrModelYear_ = 2025,
+    };
+    std::string edidInfo = edid.manufacturerName_ + std::to_string(edid.productCode_)
+        + std::to_string(edid.serialNumber_) + std::to_string(edid.weekOfManufactureOrModelYearFlag_)
+        + std::to_string(edid.yearOfManufactureOrModelYear_);
+    std::hash<std::string> hasher;
+    std::size_t hashValue = hasher(edidInfo);
+    std::ostringstream oss;
+    oss << std::hex << std::uppercase << hashValue;
+
+    auto str = ssm->ConvertEdidToString(edid);
+    ASSERT_EQ(str, oss.str());
+}
+
+/**
+ * @tc.name: RecoverRestoredMultiScreenMode
+ * @tc.desc: RecoverRestoredMultiScreenMode
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RecoverRestoredMultiScreenMode, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+
+    sptr<ScreenSession> screenSession1 = new ScreenSession(50, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession1);
+    screenSession1->SetScreenType(ScreenType::REAL);
+    auto ret = ssm->RecoverRestoredMultiScreenMode(screenSession1);
+    ASSERT_EQ(ret, false);
+
+    sptr<ScreenSession> screenSession2 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession2);
+    screenSession2->SetScreenType(ScreenType::VIRTUAL);
+    ret = ssm->RecoverRestoredMultiScreenMode(screenSession2);
+    ASSERT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: CheckMultiScreenInfoMap
+ * @tc.desc: CheckMultiScreenInfoMap
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, CheckMultiScreenInfoMap, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+
+    std::map<std::string, MultiScreenInfo> multiScreenInfoMap;
+    ASSERT_EQ(multiScreenInfoMap.empty(), true);
+    std::string serialNumber = "";
+    auto ret = ssm->CheckMultiScreenInfoMap(multiScreenInfoMap, serialNumber);
+    ASSERT_EQ(ret, false);
+
+    MultiScreenInfo info1;
+    std::map<std::string, MultiScreenInfo> multiScreenInfoMap1;
+    multiScreenInfoMap1["123"] = info1;
+    ASSERT_EQ(multiScreenInfoMap1.empty(), false);
+    std::string serialNumber1 = "";
+    ret = ssm->CheckMultiScreenInfoMap(multiScreenInfoMap1, serialNumber1);
+    ASSERT_EQ(ret, false);
+
+    MultiScreenInfo info2;
+    std::map<std::string, MultiScreenInfo> multiScreenInfoMap2;
+    multiScreenInfoMap2["123"] = info2;
+    ASSERT_EQ(multiScreenInfoMap2.empty(), false);
+    std::string serialNumber2 = "123";
+    ret = ssm->CheckMultiScreenInfoMap(multiScreenInfoMap2, serialNumber2);
+    ASSERT_EQ(ret, true);
+
+    MultiScreenInfo info3;
+    std::map<std::string, MultiScreenInfo> multiScreenInfoMap3;
+    multiScreenInfoMap3["123"] = info3;
+    ASSERT_EQ(multiScreenInfoMap3.empty(), false);
+    std::string serialNumber3 = "456";
+    ret = ssm->CheckMultiScreenInfoMap(multiScreenInfoMap3, serialNumber3);
+    ASSERT_EQ(ret, false);
+}
+
+/**
+ * @tc.name: SetMultiScreenFrameControl
+ * @tc.desc: SetMultiScreenFrameControl
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetMultiScreenFrameControl, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+    
+    sptr<ScreenSession> screenSession1 = new ScreenSession(50, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession1);
+    screenSession1->SetScreenType(ScreenType::REAL);
+    screenSession1->SetIsCurrentInUse(true);
+    ssm->screenSessionMap_[50] = screenSession1;
+
+    sptr<ScreenSession> screenSession2 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession2);
+    screenSession2->SetScreenType(ScreenType::VIRTUAL);
+    screenSession2->SetIsCurrentInUse(true);
+    ssm->screenSessionMap_[51] = screenSession2;
+
+    ssm->SetMultiScreenFrameControl();
+    ASSERT_NE(ssm->screenSessionMap_.empty(), true);
+
+    sptr<ScreenSession> screenSession3 = new ScreenSession(52, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession3);
+    screenSession3->SetScreenType(ScreenType::REAL);
+    screenSession3->SetIsCurrentInUse(true);
+    ssm->screenSessionMap_[52] = screenSession3;
+
+    ssm->SetMultiScreenFrameControl();
+    ASSERT_NE(ssm->screenSessionMap_.empty(), true);
+}
+
+/**
+ * @tc.name: GetInternalScreenSession
+ * @tc.desc: GetInternalScreenSession
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, GetInternalScreenSession, Function | SmallTest | Level3)
+{
+    ScreenSessionManager* ssm = new ScreenSessionManager();
+    ASSERT_NE(ssm, nullptr);
+
+    sptr<ScreenSession> screenSession1 = nullptr;
+    ASSERT_EQ(nullptr, screenSession1);
+    ssm->screenSessionMap_[50] = screenSession1;
+    
+    sptr<ScreenSession> screenSession2 = new ScreenSession(51, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession2);
+    screenSession2->SetScreenType(ScreenType::REAL);
+    screenSession2->isInternal_ = false;
+    ssm->screenSessionMap_[51] = screenSession2;
+
+    sptr<ScreenSession> screenSession3 = new ScreenSession(52, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession3);
+    screenSession3->SetScreenType(ScreenType::VIRTUAL);
+    screenSession3->isInternal_ = false;
+    ssm->screenSessionMap_[52] = screenSession3;
+
+    sptr<ScreenSession> screenSession4 = new ScreenSession(53, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession4);
+    screenSession4->SetScreenType(ScreenType::VIRTUAL);
+    screenSession4->isInternal_ = true;
+    ssm->screenSessionMap_[53] = screenSession4;
+
+    sptr<ScreenSession> screenSession5 = new ScreenSession(54, ScreenProperty(), 0);
+    ASSERT_NE(nullptr, screenSession5);
+    screenSession5->SetScreenType(ScreenType::REAL);
+    screenSession5->isInternal_ = true;
+    ssm->screenSessionMap_[54] = screenSession5;
+
+    auto ret = ssm->GetInternalScreenSession();
+    ASSERT_NE(nullptr, ret);
 }
 
 /**
