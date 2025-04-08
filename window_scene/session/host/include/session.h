@@ -551,6 +551,8 @@ public:
     bool IsDragAccessible() const;
     void SetSingleHandTransform(const SingleHandTransform& transform);
     SingleHandTransform GetSingleHandTransform() const;
+    void SetSingleHandModeFlag(bool flag);
+    bool SessionIsSingleHandMode();
 
     /*
      * Starting Window
@@ -873,6 +875,8 @@ private:
     std::optional<bool> clientDragEnable_;
     bool dragActivated_ = true;
     SingleHandTransform singleHandTransform_;
+    bool singleHandModeFlag_ = false;
+    SingleHandScreenInfo singleHandScreenInfo_;
 
     /*
      * Screen Lock
