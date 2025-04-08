@@ -6642,6 +6642,7 @@ bool SceneSessionManager::CheckBlockingFocus(const sptr<SceneSession>& session, 
     if (includingAppSession && session->IsAppSession()) {
         return !(isPcOrPcMode && session->GetWindowType() == WindowType::WINDOW_TYPE_FLOAT);
     }
+    return false;
 }
 
 sptr<SceneSession> SceneSessionManager::GetTopFocusableNonAppSession()
