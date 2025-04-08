@@ -382,6 +382,15 @@ enum class ScreenCombination : uint32_t {
     SCREEN_UNIQUE,
 };
 
+/**
+ * @brief Enumerates the low temp mode.
+ */
+enum class LowTempMode: int32_t {
+    UNKNOWN = -1,
+    LowTempOff = 0,
+    LowTempOn = 1,
+};
+
 struct Point {
     int32_t posX_;
     int32_t posY_;
