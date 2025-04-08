@@ -26,6 +26,7 @@ WM_IMPLEMENT_SINGLE_INSTANCE(SingletonContainer)
 
 SingletonContainer::~SingletonContainer()
 {
+    std::lock_guard<std::mutex> lock(containerOperateMutex_);
     destroyed_ = true;
     while (singletonMap.empty() == false) {
         auto it = singletonMap.begin();
@@ -55,6 +56,12 @@ SingletonContainer::~SingletonContainer()
 
 void SingletonContainer::AddSingleton(const std::string& name, void* instance)
 {
+    std::lock_guard<std::mutex> lock(containerOperateMutex_);
+    AddSingletonImpl(name, instance);
+}
+
+void SingletonContainer::AddSingletonImpl(const std::string& name, void* instance)
+{
     if (stringMap.find(name) == stringMap.end()) {
         static int32_t nextId = 0;
         singletonMap[nextId].value = instance;
@@ -68,8 +75,9 @@ void SingletonContainer::AddSingleton(const std::string& name, void* instance)
 
 void SingletonContainer::SetSingleton(const std::string& name, void* instance)
 {
+    std::lock_guard<std::mutex> lock(containerOperateMutex_);
     if (stringMap.find(name) == stringMap.end()) {
-        AddSingleton(name, instance);
+        AddSingletonImpl(name, instance);
     } else {
         WLOGI("set %{public}s", name.c_str());
         singletonMap[stringMap[name]].value = instance;
@@ -78,6 +86,7 @@ void SingletonContainer::SetSingleton(const std::string& name, void* instance)
 
 void* SingletonContainer::GetSingleton(const std::string& name)
 {
+    std::lock_guard<std::mutex> lock(containerOperateMutex_);
     if (stringMap.find(name) == stringMap.end()) {
         WLOGFE("can not get %{public}s", name.c_str());
         return nullptr;
@@ -91,11 +100,14 @@ void* SingletonContainer::GetSingleton(const std::string& name)
 
 void* SingletonContainer::DependOn(const std::string& instance, const std::string& name)
 {
-    auto& instanceDependencySet = dependencySetMap[stringMap[instance]];
-    if (instanceDependencySet.find(stringMap[name]) == instanceDependencySet.end()) {
-        WLOGFD("%{public}s DependOn %{public}s", instance.c_str(), name.c_str());
-        instanceDependencySet.insert(stringMap[name]);
-        singletonMap[stringMap[name]].refCount++;
+    {
+        std::lock_guard<std::mutex> lock(containerOperateMutex_);
+        auto& instanceDependencySet = dependencySetMap[stringMap[instance]];
+        if (instanceDependencySet.find(stringMap[name]) == instanceDependencySet.end()) {
+            WLOGFD("%{public}s DependOn %{public}s", instance.c_str(), name.c_str());
+            instanceDependencySet.insert(stringMap[name]);
+            singletonMap[stringMap[name]].refCount++;
+        }
     }
     return GetSingleton(name);
 }
