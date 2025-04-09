@@ -603,25 +603,6 @@ namespace {
 
     /**
      * @tc.name: GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull
-     * @tc.desc: FoldScreenControllerTest_001
-     * @tc.type: FUNC
-     */
-    HWTEST_F(FoldScreenControllerTest, GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull, TestSize.Level1)
-    {
-        //Arrange
-        std::recursive_mutex displayInfoMutex;
-        auto screenPowerTaskScheduler = std::shared_ptr<TaskScheduler>();
-        FoldScreenController foldScreenController(displayInfoMutex, screenPowerTaskScheduler);
-
-        //Act
-        auto result = foldScreenController.GetModeMatchStatus();
-
-        //Assert
-        EXPECT_EQ(result, FoldDisplayMode::UNKNOWN);
-    }
-
-    /**
-     * @tc.name: GetModeMatchStatus_ShouldReturnUnknow_WhenFoldScreenPolicyNull
      * @tc.desc: Test GetModeMatchStatu method when foldScreenPolicy_ is null
      * @tc.type: FUNC
      */
