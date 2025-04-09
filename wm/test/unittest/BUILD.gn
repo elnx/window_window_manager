@@ -131,8 +131,6 @@ ohos_unittest("wm_window_manager_lite_test") {
 ohos_unittest("wm_window_impl_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "window_impl_test.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
@@ -147,8 +145,6 @@ ohos_unittest("wm_window_impl_test") {
 
 ohos_unittest("wm_window_impl_test2") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "window_impl_test2.cpp" ]
 
@@ -168,8 +164,6 @@ ohos_unittest("wm_window_impl_test2") {
 ohos_unittest("wm_window_impl_test3") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "window_impl_test3.cpp" ]
 
   deps = [ ":wm_unittest_common" ]
@@ -184,8 +178,6 @@ ohos_unittest("wm_window_impl_test3") {
 
 ohos_unittest("wm_window_impl_test5") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "window_impl_test5.cpp" ]
 
@@ -320,8 +312,6 @@ ohos_unittest("wm_window_session_impl_layout_test") {
 
 ohos_unittest("wm_window_effect_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "window_effect_test.cpp" ]
 

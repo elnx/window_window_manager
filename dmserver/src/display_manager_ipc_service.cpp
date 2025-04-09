@@ -20,7 +20,7 @@
 namespace OHOS::Rosen {
 WM_IMPLEMENT_SINGLE_INSTANCE(DisplayManagerIpcService)
 const bool REGISTER_RESULT = SceneBoardJudgement::IsSceneBoardEnabled() ? false :
-    SystemAbility::MakeAndRegisterAbility(&SingletonContainer::Get<DisplayManagerIpcService>());
+    SystemAbility::MakeAndRegisterAbility(&DisplayManagerIpcService::GetInstance());
 
 DisplayManagerIpcService::DisplayManagerIpcService() : SystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID, true),
     displayManagerService_(DisplayManagerService::GetInstance())

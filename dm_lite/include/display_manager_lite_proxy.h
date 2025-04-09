@@ -107,8 +107,9 @@ private:
     sptr<IRemoteObject> remoteObject = nullptr;
     static constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "DisplayManagerLiteProxy"};
     static constexpr int VECTOR_MAX_SIZE = 102400;
-    int32_t dmError_ = 0;
+    int32_t dmError_ = static_cast<int32_t>(DMError::DM_OK);
 
+    // generate by idl
     enum class IDisplayManagerIpcCode {
         COMMAND_GET_DEFAULT_DISPLAY_INFO = MIN_TRANSACTION_ID,
         COMMAND_GET_DISPLAY_INFO_BY_ID,

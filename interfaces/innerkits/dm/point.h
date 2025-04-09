@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_POINT_H
-#define FOUNDATION_POINT_H
+#ifndef FOUNDATION_ROSEN_POINT_H
+#define FOUNDATION_ROSEN_POINT_H
 
 #include <cstdint>
 #include <parcel.h>
@@ -48,4 +48,4 @@ public:
 };
 } // namespace OHOS::Rosen
 
-#endif /* FOUNDATION_POINT_H */
+#endif /* FOUNDATION_ROSEN_POINT_H */

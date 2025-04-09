@@ -163,6 +163,8 @@ void DisplayManagerLiteProxy::SetFoldDisplayMode(const FoldDisplayMode displayMo
                             data, reply, option) != ERR_NONE) {
         WLOGFE("Send TRANS_ID_SCENE_BOARD_SET_FOLD_DISPLAY_MODE request failed");
     }
+#else
+    (void)displayMode;
 #endif
 }
 
@@ -358,6 +360,7 @@ VirtualScreenFlag DisplayManagerLiteProxy::GetVirtualScreenFlag(ScreenId screenI
     }
     return static_cast<VirtualScreenFlag>(reply.ReadUint32());
 #else
+    (void)screenId;
     return VirtualScreenFlag::DEFAULT;
 #endif
 }
@@ -391,7 +394,9 @@ bool DisplayManagerLiteProxy::WakeUpBegin(PowerStateChangeReason reason)
     }
     return reply.ReadBool();
 #else
-    return false;
+    bool isSucc = false;
+    (void)WakeUpBegin(static_cast<uint32_t>(reason), isSucc);
+    return isSucc;
 #endif
 }
 
@@ -544,6 +549,9 @@ bool DisplayManagerLiteProxy::SetScreenPowerById(ScreenId screenId, ScreenPowerS
     }
     return reply.ReadBool();
 #else
+    (void)screenId;
+    (void)state;
+    (void)reason;
     return false;
 #endif
 }
@@ -811,6 +819,8 @@ bool DisplayManagerLiteProxy::SetScreenBrightness(uint64_t screenId, uint32_t le
     }
     return reply.ReadBool();
 #else
+    (void)screenId;
+    (void)level;
     return false;
 #endif
 }
@@ -841,6 +851,7 @@ uint32_t DisplayManagerLiteProxy::GetScreenBrightness(uint64_t screenId)
     }
     return reply.ReadUint32();
 #else
+    (void)screenId;
     return 0;
 #endif
 }
@@ -930,6 +941,7 @@ DMError DisplayManagerLiteProxy::SetSystemKeyboardStatus(bool isTpKeyboardOn)
     }
     return static_cast<DMError>(reply.ReadInt32());
 #else
+    (void)isTpKeyboardOn;
     return DMError::DM_ERROR_UNKNOWN;
 #endif
 }

@@ -58,7 +58,7 @@ namespace {
  */
 HWTEST_F(DisplayManagerAdapterTest, GetDisplayInfo, TestSize.Level1)
 {
-    sptr<DisplayInfo> info = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(DISPLAY_ID_INVALID);
+    sptr<DisplayInfo> info = DisplayManagerAdapter::GetInstance().GetDisplayInfo(DISPLAY_ID_INVALID);
     ASSERT_EQ(info, nullptr);
 }
 
@@ -69,7 +69,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetDisplayInfo, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetCutoutInfo, TestSize.Level1)
 {
-    sptr<CutoutInfo> info = SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(DISPLAY_ID_INVALID);
+    sptr<CutoutInfo> info = DisplayManagerAdapter::GetInstance().GetCutoutInfo(DISPLAY_ID_INVALID);
     ASSERT_EQ(info, nullptr);
 }
 
@@ -81,7 +81,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetCutoutInfo, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetCutoutInfoWithRotation, Function | SmallTest | Level2)
 {
     int32_t rotation = 0;
-    sptr<CutoutInfo> info = SingletonContainer::Get<DisplayManagerAdapter>().
+    sptr<CutoutInfo> info = DisplayManagerAdapter::GetInstance().
         GetCutoutInfoWithRotation(DISPLAY_ID_INVALID, rotation);
     ASSERT_EQ(info, nullptr);
 }
@@ -94,7 +94,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetCutoutInfoWithRotation, Function | SmallT
 HWTEST_F(DisplayManagerAdapterTest, GetScreenSupportedColorGamuts, TestSize.Level1)
 {
     std::vector<ScreenColorGamut> colorGamuts;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenSupportedColorGamuts(0, colorGamuts);
+    DMError err = ScreenManagerAdapter::GetInstance().GetScreenSupportedColorGamuts(0, colorGamuts);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
     } else {
@@ -110,7 +110,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenSupportedColorGamuts, TestSize.Leve
 HWTEST_F(DisplayManagerAdapterTest, SetScreenColorGamut, TestSize.Level1)
 {
     std::vector<ScreenColorGamut> colorGamuts;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenColorGamut(0, -1);
+    DMError err = ScreenManagerAdapter::GetInstance().SetScreenColorGamut(0, -1);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
     } else {
@@ -126,7 +126,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenColorGamut, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetScreenColorGamut, TestSize.Level1)
 {
     ScreenColorGamut colorGamut;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenColorGamut(0, colorGamut);
+    DMError err = ScreenManagerAdapter::GetInstance().GetScreenColorGamut(0, colorGamut);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
     } else {
@@ -142,7 +142,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenColorGamut, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetScreenGamutMap, TestSize.Level1)
 {
     ScreenGamutMap gamutMap;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenGamutMap(0, gamutMap);
+    DMError err = ScreenManagerAdapter::GetInstance().GetScreenGamutMap(0, gamutMap);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
     } else {
@@ -157,7 +157,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenGamutMap, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetScreenGamutMap, TestSize.Level1)
 {
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenGamutMap(0, GAMUT_MAP_CONSTANT);
+    DMError err = ScreenManagerAdapter::GetInstance().SetScreenGamutMap(0, GAMUT_MAP_CONSTANT);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
     } else {
@@ -172,12 +172,8 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenGamutMap, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetScreenColorTransform, TestSize.Level1)
 {
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenColorTransform(0);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    DMError err = ScreenManagerAdapter::GetInstance().SetScreenColorTransform(0);
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -188,7 +184,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenColorTransform, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, SetFreeze, TestSize.Level1)
 {
     std::vector<DisplayId> displayIds;
-    bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SetFreeze(displayIds, false);
+    bool ret = DisplayManagerAdapter::GetInstance().SetFreeze(displayIds, false);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_TRUE(ret);
     } else {
@@ -203,7 +199,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetFreeze, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetScreenGroupInfoById, TestSize.Level1)
 {
-    auto info = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenGroupInfoById(SCREEN_ID_INVALID);
+    auto info = ScreenManagerAdapter::GetInstance().GetScreenGroupInfoById(SCREEN_ID_INVALID);
     ASSERT_EQ(info, nullptr);
 }
 
@@ -214,7 +210,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenGroupInfoById, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetScreenInfo, TestSize.Level1)
 {
-    sptr<ScreenInfo> info = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenInfo(SCREEN_ID_INVALID);
+    sptr<ScreenInfo> info = ScreenManagerAdapter::GetInstance().GetScreenInfo(SCREEN_ID_INVALID);
     ASSERT_EQ(info, nullptr);
 }
 
@@ -226,7 +222,7 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenInfo, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, OnRemoteDied, TestSize.Level1)
 {
     sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
-    dmsDeath_ = new(std::nothrow) DMSDeathRecipient(SingletonContainer::Get<ScreenManagerAdapter>());
+    dmsDeath_ = new(std::nothrow) DMSDeathRecipient(ScreenManagerAdapter::GetInstance());
     dmsDeath_->OnRemoteDied(nullptr);
     EXPECT_NE(nullptr, dmsDeath_);
 }
@@ -238,13 +234,18 @@ HWTEST_F(DisplayManagerAdapterTest, OnRemoteDied, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, OnRemoteDied01, TestSize.Level1)
 {
-    sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
-    dmsDeath_ = new(std::nothrow) DMSDeathRecipient(SingletonContainer::Get<ScreenManagerAdapter>());
-    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
-    sptr<IRemoteObject> obj = SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_->AsObject();
-    wptr<IRemoteObject> wptrDeath = obj;
-    dmsDeath_->OnRemoteDied(wptrDeath);
-    EXPECT_NE(nullptr, dmsDeath_);
+    sptr<IRemoteObject::DeathRecipient> dmsDeath =
+        new (std::nothrow) DMSDeathRecipient(ScreenManagerAdapter::GetInstance());
+    ScreenManagerAdapter::GetInstance().InitDMSProxy();
+    sptr<IRemoteObject> remoteObject;
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        remoteObject = ScreenManagerAdapter::GetInstance().screenSessionManagerServiceProxy_->AsObject();
+    } else {
+        remoteObject = DisplayManagerAdapter::GetInstance().displayManagerServiceProxy_->AsObject();
+    }
+    wptr<IRemoteObject> wptrDeath = remoteObject;
+    dmsDeath->OnRemoteDied(wptrDeath);
+    EXPECT_NE(nullptr, dmsDeath);
 }
 
 /**
@@ -254,9 +255,15 @@ HWTEST_F(DisplayManagerAdapterTest, OnRemoteDied01, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, Clear, TestSize.Level1)
 {
-    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
-    SingletonContainer::Get<ScreenManagerAdapter>().Clear();
-    ASSERT_FALSE(SingletonContainer::Get<ScreenManagerAdapter>().isProxyValid_);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ScreenManagerAdapter::GetInstance().InitDMSProxy();
+        ScreenManagerAdapter::GetInstance().Clear();
+        ASSERT_FALSE(ScreenManagerAdapter::GetInstance().isProxyValid_);
+    } else {
+        DisplayManagerAdapter::GetInstance().InitDMSProxy();
+        DisplayManagerAdapter::GetInstance().Clear();
+        ASSERT_FALSE(DisplayManagerAdapter::GetInstance().isProxyValid_);
+    }
 }
 
 /**
@@ -266,10 +273,17 @@ HWTEST_F(DisplayManagerAdapterTest, Clear, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, Clear01, TestSize.Level1)
 {
-    SingletonContainer::Get<ScreenManagerAdapter>().InitDMSProxy();
-    SingletonContainer::Get<ScreenManagerAdapter>().displayManagerServiceProxy_ = nullptr;
-    SingletonContainer::Get<ScreenManagerAdapter>().Clear();
-    ASSERT_FALSE(SingletonContainer::Get<ScreenManagerAdapter>().isProxyValid_);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        ScreenManagerAdapter::GetInstance().InitDMSProxy();
+        ScreenManagerAdapter::GetInstance().screenSessionManagerServiceProxy_ = nullptr;
+        ScreenManagerAdapter::GetInstance().Clear();
+        ASSERT_FALSE(ScreenManagerAdapter::GetInstance().isProxyValid_);
+    } else {
+        DisplayManagerAdapter::GetInstance().InitDMSProxy();
+        DisplayManagerAdapter::GetInstance().displayManagerServiceProxy_ = nullptr;
+        DisplayManagerAdapter::GetInstance().Clear();
+        ASSERT_FALSE(DisplayManagerAdapter::GetInstance().isProxyValid_);
+    }
 }
 
 /**
@@ -279,12 +293,8 @@ HWTEST_F(DisplayManagerAdapterTest, Clear01, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, DisableMirror, TestSize.Level1)
 {
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().DisableMirror(false);
-    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_OK, ret);
-    } else {
-        ASSERT_NE(DMError::DM_OK, ret);
-    }
+    DMError ret = ScreenManagerAdapter::GetInstance().DisableMirror(false);
+    ASSERT_NE(DMError::DM_OK, ret);
 }
 
 /**
@@ -295,7 +305,7 @@ HWTEST_F(DisplayManagerAdapterTest, DisableMirror, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, HasImmersiveWindow, TestSize.Level1)
 {
     bool immersive = false;
-    DMError ret = SingletonContainer::Get<DisplayManagerAdapter>().HasImmersiveWindow(0u, immersive);
+    DMError ret = DisplayManagerAdapter::GetInstance().HasImmersiveWindow(0u, immersive);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
@@ -311,9 +321,9 @@ HWTEST_F(DisplayManagerAdapterTest, HasImmersiveWindow, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetPixelFormat, TestSize.Level1)
 {
     GraphicPixelFormat pixelFormat = GraphicPixelFormat{GRAPHIC_PIXEL_FMT_CLUT8};
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetPixelFormat(0, pixelFormat);
+    DMError err = ScreenManagerAdapter::GetInstance().GetPixelFormat(0, pixelFormat);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -327,9 +337,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetPixelFormat, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, SetPixelFormat, TestSize.Level1)
 {
     GraphicPixelFormat pixelFormat = GraphicPixelFormat{GRAPHIC_PIXEL_FMT_CLUT8};
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetPixelFormat(0, pixelFormat);
+    DMError err = ScreenManagerAdapter::GetInstance().SetPixelFormat(0, pixelFormat);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -343,9 +353,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetPixelFormat, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetSupportedHDRFormats, TestSize.Level1)
 {
     std::vector<ScreenHDRFormat> hdrFormats;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetSupportedHDRFormats(0, hdrFormats);
+    DMError err = ScreenManagerAdapter::GetInstance().GetSupportedHDRFormats(0, hdrFormats);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -359,9 +369,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetSupportedHDRFormats, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetScreenHDRFormat, TestSize.Level1)
 {
     ScreenHDRFormat hdrFormat = ScreenHDRFormat{NOT_SUPPORT_HDR};
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenHDRFormat(0, hdrFormat);
+    DMError err = ScreenManagerAdapter::GetInstance().GetScreenHDRFormat(0, hdrFormat);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -374,9 +384,9 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenHDRFormat, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetScreenHDRFormat, TestSize.Level1)
 {
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenHDRFormat(0, 0);
+    DMError err = ScreenManagerAdapter::GetInstance().SetScreenHDRFormat(0, 0);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -390,9 +400,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenHDRFormat, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetSupportedColorSpaces, TestSize.Level1)
 {
     std::vector<GraphicCM_ColorSpaceType> colorSpaces;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetSupportedColorSpaces(0, colorSpaces);
+    DMError err = ScreenManagerAdapter::GetInstance().GetSupportedColorSpaces(0, colorSpaces);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -405,10 +415,10 @@ HWTEST_F(DisplayManagerAdapterTest, GetSupportedColorSpaces, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetScreenColorSpace, TestSize.Level1)
 {
-    GraphicCM_ColorSpaceType colorSpace = GraphicCM_ColorSpaceType{GRAPHIC_CM_COLORSPACE_NONE};
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenColorSpace(0, colorSpace);
+    GraphicCM_ColorSpaceType colorSpace = GraphicCM_ColorSpaceType::GRAPHIC_CM_COLORSPACE_NONE;
+    DMError err = ScreenManagerAdapter::GetInstance().GetScreenColorSpace(0, colorSpace);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_OK);
     }
@@ -421,10 +431,10 @@ HWTEST_F(DisplayManagerAdapterTest, GetScreenColorSpace, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetScreenColorSpace, TestSize.Level1)
 {
-    GraphicCM_ColorSpaceType colorSpace = GraphicCM_ColorSpaceType{GRAPHIC_CM_COLORSPACE_NONE};
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenColorSpace(0, colorSpace);
+    GraphicCM_ColorSpaceType colorSpace = GraphicCM_ColorSpaceType::GRAPHIC_CM_COLORSPACE_NONE;
+    DMError err = ScreenManagerAdapter::GetInstance().SetScreenColorSpace(0, colorSpace);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
     }
@@ -437,9 +447,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenColorSpace, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, DestroyVirtualScreen, TestSize.Level1)
 {
-    VirtualScreenOption defaultOption = {"virtualScreen01", 480, 320, 2.0, nullptr, 0};
-    ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
+    VirtualScreenOption option = {"virtualScreen01", 480, 320, 2.0, nullptr, 0};
+    ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(option);
+    DMError err = ScreenManagerAdapter::GetInstance().DestroyVirtualScreen(id);
     ASSERT_EQ(err, DMError::DM_OK);
 }
 
@@ -451,12 +461,11 @@ HWTEST_F(DisplayManagerAdapterTest, DestroyVirtualScreen, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, SetVirtualMirrorScreenCanvasRotation, TestSize.Level1)
 {
     bool canvasRotation = false;
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().
-                    SetVirtualMirrorScreenCanvasRotation(0, canvasRotation);
+    DMError ret = ScreenManagerAdapter::GetInstance().SetVirtualMirrorScreenCanvasRotation(0, canvasRotation);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, DMError::DM_OK);
     } else {
-        ASSERT_EQ(ret, DMError::DM_ERROR_RENDER_SERVICE_FAILED);
+        ASSERT_EQ(ret, DMError::DM_OK);
     }
 }
 
@@ -468,7 +477,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetVirtualMirrorScreenCanvasRotation, TestSi
 HWTEST_F(DisplayManagerAdapterTest, SetScreenRotationLocked, TestSize.Level1)
 {
     bool isLocked = false;
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenRotationLocked(isLocked);
+    DMError ret = ScreenManagerAdapter::GetInstance().SetScreenRotationLocked(isLocked);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, DMError::DM_OK);
     } else {
@@ -484,7 +493,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenRotationLocked, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, IsScreenRotationLocked, TestSize.Level1)
 {
     bool isLocked = false;
-    DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().IsScreenRotationLocked(isLocked);
+    DMError ret = ScreenManagerAdapter::GetInstance().IsScreenRotationLocked(isLocked);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, DMError::DM_OK);
     } else {
@@ -499,9 +508,9 @@ HWTEST_F(DisplayManagerAdapterTest, IsScreenRotationLocked, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetSpecifiedScreenPower, TestSize.Level1)
 {
-    ScreenPowerState state = ScreenPowerState{0};
-    PowerStateChangeReason reason = PowerStateChangeReason{0};
-    bool ret = SingletonContainer::Get<ScreenManagerAdapter>().SetSpecifiedScreenPower(0, state, reason);
+    ScreenPowerState state = ScreenPowerState::POWER_ON;
+    PowerStateChangeReason reason = PowerStateChangeReason::POWER_BUTTON;
+    bool ret = ScreenManagerAdapter::GetInstance().SetSpecifiedScreenPower(0, state, reason);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_TRUE(ret);
     } else {
@@ -516,13 +525,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetSpecifiedScreenPower, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SetOrientation, TestSize.Level1)
 {
-    Orientation orientation = Orientation{0};
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetOrientation(0, orientation);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    Orientation orientation = Orientation::BEGIN;
+    DMError err = ScreenManagerAdapter::GetInstance().SetOrientation(0, orientation);
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -532,10 +537,10 @@ HWTEST_F(DisplayManagerAdapterTest, SetOrientation, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, WakeUpBegin, TestSize.Level1)
 {
-    PowerStateChangeReason reason = PowerStateChangeReason{0};
-    bool ret = SingletonContainer::Get<DisplayManagerAdapter>().WakeUpBegin(reason);
+    PowerStateChangeReason reason = PowerStateChangeReason::POWER_BUTTON;
+    bool ret = DisplayManagerAdapter::GetInstance().WakeUpBegin(reason);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_TRUE(ret);
+        ASSERT_FALSE(ret);
     } else {
         ASSERT_TRUE(ret);
     }
@@ -548,7 +553,7 @@ HWTEST_F(DisplayManagerAdapterTest, WakeUpBegin, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, WakeUpEnd, TestSize.Level1)
 {
-    bool ret = SingletonContainer::Get<DisplayManagerAdapter>().WakeUpEnd();
+    bool ret = DisplayManagerAdapter::GetInstance().WakeUpEnd();
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_TRUE(ret);
     } else {
@@ -563,8 +568,8 @@ HWTEST_F(DisplayManagerAdapterTest, WakeUpEnd, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SuspendBegin, TestSize.Level1)
 {
-    PowerStateChangeReason reason = PowerStateChangeReason{0};
-    bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SuspendBegin(reason);
+    PowerStateChangeReason reason = PowerStateChangeReason::POWER_BUTTON;
+    bool ret = DisplayManagerAdapter::GetInstance().SuspendBegin(reason);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_TRUE(ret);
     } else {
@@ -579,7 +584,7 @@ HWTEST_F(DisplayManagerAdapterTest, SuspendBegin, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, SuspendEnd, TestSize.Level1)
 {
-    bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SuspendEnd();
+    bool ret = DisplayManagerAdapter::GetInstance().SuspendEnd();
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_TRUE(ret);
     } else {
@@ -595,7 +600,7 @@ HWTEST_F(DisplayManagerAdapterTest, SuspendEnd, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, SetDisplayState, TestSize.Level1)
 {
     DisplayState state = DisplayState{1};
-    bool ret = SingletonContainer::Get<DisplayManagerAdapter>().SetDisplayState(state);
+    bool ret = DisplayManagerAdapter::GetInstance().SetDisplayState(state);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_TRUE(ret);
     }
@@ -610,8 +615,7 @@ HWTEST_F(DisplayManagerAdapterTest, MakeMirror, TestSize.Level1)
 {
     std::vector<ScreenId> mirrorScreenId;
     ScreenId screenGroupId;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirror(0,
-        mirrorScreenId, screenGroupId);
+    DMError err = ScreenManagerAdapter::GetInstance().MakeMirror(0, mirrorScreenId, screenGroupId);
     ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
 }
 
@@ -623,7 +627,7 @@ HWTEST_F(DisplayManagerAdapterTest, MakeMirror, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, StopMirror, TestSize.Level1)
 {
     std::vector<ScreenId> mirrorScreenIds;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().StopMirror(mirrorScreenIds);
+    DMError err = ScreenManagerAdapter::GetInstance().StopMirror(mirrorScreenIds);
     ASSERT_EQ(err, DMError::DM_OK);
 }
 
@@ -635,8 +639,7 @@ HWTEST_F(DisplayManagerAdapterTest, StopMirror, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, HasPrivateWindow, TestSize.Level1)
 {
     bool hasPrivateWindow = false;
-    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().HasPrivateWindow(0,
-        hasPrivateWindow);
+    DMError err = DisplayManagerAdapter::GetInstance().HasPrivateWindow(0, hasPrivateWindow);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(DMError::DM_OK, err);
     } else {
@@ -651,11 +654,11 @@ HWTEST_F(DisplayManagerAdapterTest, HasPrivateWindow, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, AddSurfaceNodeToDisplay, TestSize.Level1)
 {
-    std::shared_ptr<class RSSurfaceNode> surfaceNode;
-    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().AddSurfaceNodeToDisplay(0,
-        surfaceNode);
+    RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = std::make_shared<RSSurfaceNode>(rsSurfaceNodeConfig, true, 0);
+    DMError err = DisplayManagerAdapter::GetInstance().AddSurfaceNodeToDisplay(0, surfaceNode);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED, err);
+        ASSERT_EQ(DMError::DM_ERROR_NULLPTR, err);
     } else {
         ASSERT_EQ(DMError::DM_OK, err);
     }
@@ -668,11 +671,11 @@ HWTEST_F(DisplayManagerAdapterTest, AddSurfaceNodeToDisplay, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, RemoveSurfaceNodeFromDisplay, TestSize.Level1)
 {
-    std::shared_ptr<class RSSurfaceNode> surfaceNode;
-    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().RemoveSurfaceNodeFromDisplay(0,
-        surfaceNode);
+    RSSurfaceNodeConfig rsSurfaceNodeConfig;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = std::make_shared<RSSurfaceNode>(rsSurfaceNodeConfig, true, 0);
+    DMError err = DisplayManagerAdapter::GetInstance().RemoveSurfaceNodeFromDisplay(0, surfaceNode);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(DMError::DM_ERROR_IPC_FAILED, err);
+        ASSERT_EQ(DMError::DM_ERROR_NULLPTR, err);
     } else {
         ASSERT_EQ(DMError::DM_OK, err);
     }
@@ -688,8 +691,7 @@ HWTEST_F(DisplayManagerAdapterTest, MakeExpand, TestSize.Level1)
     std::vector<ScreenId> screenId;
     std::vector<Point> startPoint;
     ScreenId screenGroupId;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().MakeExpand(screenId,
-        startPoint, screenGroupId);
+    DMError err = ScreenManagerAdapter::GetInstance().MakeExpand(screenId, startPoint, screenGroupId);
     ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
 }
 
@@ -701,7 +703,7 @@ HWTEST_F(DisplayManagerAdapterTest, MakeExpand, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, StopExpand, TestSize.Level1)
 {
     std::vector<ScreenId> expandScreenIds;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().StopExpand(expandScreenIds);
+    DMError err = ScreenManagerAdapter::GetInstance().StopExpand(expandScreenIds);
     ASSERT_EQ(err, DMError::DM_OK);
 }
 
@@ -715,7 +717,7 @@ HWTEST_F(DisplayManagerAdapterTest, RemoveVirtualScreenFromGroup, TestSize.Level
     std::vector<ScreenId> screens;
     int resultValue = 0;
     std::function<void()> func = [&]() {
-        SingletonContainer::Get<ScreenManagerAdapter>().RemoveVirtualScreenFromGroup(screens);
+        ScreenManagerAdapter::GetInstance().RemoveVirtualScreenFromGroup(screens);
         resultValue = 1;
     };
     func();
@@ -731,9 +733,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenActiveMode, TestSize.Level1)
 {
     VirtualScreenOption defaultOption = {"virtualScreen02", 480, 320, 2.0, nullptr, 0};
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenActiveMode(id, 100);
+    DMError err = ScreenManagerAdapter::GetInstance().SetScreenActiveMode(id, 100);
     ASSERT_EQ(err, DMError::DM_OK);
-    SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
+    ScreenManagerAdapter::GetInstance().DestroyVirtualScreen(id);
 }
 
 /**
@@ -745,9 +747,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetVirtualPixelRatio, TestSize.Level1)
 {
     VirtualScreenOption defaultOption = {"virtualScreen03", 480, 320, 2.0, nullptr, 0};
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualPixelRatio(id, 0);
+    DMError err = ScreenManagerAdapter::GetInstance().SetVirtualPixelRatio(id, 0);
     ASSERT_EQ(err, DMError::DM_OK);
-    SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
+    ScreenManagerAdapter::GetInstance().DestroyVirtualScreen(id);
 }
 
 /**
@@ -759,13 +761,9 @@ HWTEST_F(DisplayManagerAdapterTest, SetResolution, TestSize.Level1)
 {
     VirtualScreenOption defaultOption = {"virtualScreen04", 480, 320, 2.0, nullptr, 0};
     ScreenId id = ScreenManager::GetInstance().CreateVirtualScreen(defaultOption);
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().SetResolution(id, 70, 100, 1);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_ERROR_IPC_FAILED);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
-    SingletonContainer::Get<ScreenManagerAdapter>().DestroyVirtualScreen(id);
+    DMError err = ScreenManagerAdapter::GetInstance().SetResolution(id, 70, 100, 1);
+    ASSERT_EQ(err, DMError::DM_OK);
+    ScreenManagerAdapter::GetInstance().DestroyVirtualScreen(id);
 }
 
 /**
@@ -775,12 +773,8 @@ HWTEST_F(DisplayManagerAdapterTest, SetResolution, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, ResizeVirtualScreen, TestSize.Level1)
 {
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().ResizeVirtualScreen(0, 70, 100);
-    if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
-    } else {
-        ASSERT_EQ(err, DMError::DM_OK);
-    }
+    DMError err = ScreenManagerAdapter::GetInstance().ResizeVirtualScreen(0, 70, 100);
+    ASSERT_EQ(err, DMError::DM_OK);
 }
 
 /**
@@ -792,9 +786,9 @@ HWTEST_F(DisplayManagerAdapterTest, MakeUniqueScreen, TestSize.Level1)
 {
     std::vector<ScreenId> screenIds;
     std::vector<DisplayId> displayIds;
-    DMError err = SingletonContainer::Get<ScreenManagerAdapter>().MakeUniqueScreen(screenIds, displayIds);
+    DMError err = ScreenManagerAdapter::GetInstance().MakeUniqueScreen(screenIds, displayIds);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
-        ASSERT_EQ(err, DMError::DM_OK);
+        ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
         ASSERT_EQ(err, DMError::DM_ERROR_INVALID_PARAM);
     }
@@ -808,7 +802,7 @@ HWTEST_F(DisplayManagerAdapterTest, MakeUniqueScreen, TestSize.Level1)
 HWTEST_F(DisplayManagerAdapterTest, GetAvailableArea, TestSize.Level1)
 {
     DMRect area;
-    DMError err = SingletonContainer::Get<DisplayManagerAdapter>().GetAvailableArea(0, area);
+    DMError err = DisplayManagerAdapter::GetInstance().GetAvailableArea(0, area);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(err, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {
@@ -823,9 +817,8 @@ HWTEST_F(DisplayManagerAdapterTest, GetAvailableArea, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetAllDisplayPhysicalResolution, TestSize.Level1)
 {
-    std::vector<DisplayPhysicalResolution> allSize =
-        SingletonContainer::Get<DisplayManagerAdapter>().GetAllDisplayPhysicalResolution();
-    ASSERT_TRUE(!allSize.empty());
+    auto allSize = DisplayManagerAdapter::GetInstance().GetAllDisplayPhysicalResolution();
+    ASSERT_FALSE(allSize.empty());
 }
 
 /**
@@ -835,11 +828,11 @@ HWTEST_F(DisplayManagerAdapterTest, GetAllDisplayPhysicalResolution, TestSize.Le
  */
 HWTEST_F(DisplayManagerAdapterTest, SetDisplayScale, TestSize.Level1)
 {
-    DisplayManagerAdapter& displayManagerAdapter = SingletonContainer::Get<DisplayManagerAdapter>();
-    const float scaleX = 1.0f;
-    const float scaleY = 1.0f;
-    const float pivotX = 0.5f;
-    const float pivotY = 0.5f;
+    DisplayManagerAdapter& displayManagerAdapter = DisplayManagerAdapter::GetInstance();
+    constexpr float scaleX = 1.0f;
+    constexpr float scaleY = 1.0f;
+    constexpr float pivotX = 0.5f;
+    constexpr float pivotY = 0.5f;
     sptr<DisplayInfo> displayInfo = displayManagerAdapter.GetDefaultDisplayInfo();
     ASSERT_NE(displayInfo, nullptr);
     ScreenId screenId = displayInfo->GetScreenId();
@@ -853,7 +846,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetDisplayScale, TestSize.Level1)
  */
 HWTEST_F(DisplayManagerAdapterTest, GetPrimaryDisplayInfo, TestSize.Level1)
 {
-    DisplayManagerAdapter& displayManagerAdapter = SingletonContainer::Get<DisplayManagerAdapter>();
+    DisplayManagerAdapter& displayManagerAdapter = DisplayManagerAdapter::GetInstance();
     sptr<DisplayInfo> displayInfo = displayManagerAdapter.GetPrimaryDisplayInfo();
     ASSERT_NE(displayInfo, nullptr);
 }
@@ -867,7 +860,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenSkipProtectedWindow, TestSize.Level
 {
     const std::vector<ScreenId> screenIds = {1001, 1002};
     bool isEnable = true;
-    auto result = SingletonContainer::Get<ScreenManagerAdapter>().SetScreenSkipProtectedWindow(screenIds, isEnable);
+    auto result = ScreenManagerAdapter::GetInstance().SetScreenSkipProtectedWindow(screenIds, isEnable);
     ASSERT_EQ(result, DMError::DM_OK);
 }
 
@@ -879,7 +872,7 @@ HWTEST_F(DisplayManagerAdapterTest, SetScreenSkipProtectedWindow, TestSize.Level
 HWTEST_F(DisplayManagerAdapterTest, GetDisplayCapability, TestSize.Level1)
 {
     std::string capabilitInfo;
-    auto result = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayCapability(capabilitInfo);
+    auto result = DisplayManagerAdapter::GetInstance().GetDisplayCapability(capabilitInfo);
     if (!SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(result, DMError::DM_ERROR_DEVICE_NOT_SUPPORT);
     } else {

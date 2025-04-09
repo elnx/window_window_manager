@@ -96,8 +96,6 @@ ohos_unittest("dmserver_display_manager_service_inner_test") {
 ohos_unittest("dmserver_display_manager_service_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "display_manager_service_test.cpp" ]
 
   deps = [ ":dmserver_unittest_common" ]
@@ -112,8 +110,6 @@ ohos_unittest("dmserver_display_manager_proxy_test") {
   module_out_path = module_out_path
 
   sources = [ "display_manager_proxy_test.cpp" ]
-
-  include_dirs = [ "${target_gen_dir}/../.." ]
 
   deps = [ ":dmserver_unittest_common" ]
 
@@ -246,6 +242,9 @@ config("dmserver_unittest_common_public_config") {
     "../../../test/common/mock",
     "../../../test/common/utils/include",
     "../../../utils/include",
+    "../../../window_scene/screen_session_manager/include",
+    "../../../window_scene/screen_session_manager_client/include",
+    "${dmserver_gen_path}",
   ]
 }
 
@@ -271,6 +270,7 @@ ohos_static_library("dmserver_unittest_common") {
   ]
 
   public_external_deps = [
+    "ability_base:want",
     "c_utils:utils",
     "googletest:gmock",
     "googletest:gtest_main",

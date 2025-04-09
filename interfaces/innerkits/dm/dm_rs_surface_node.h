@@ -13,8 +13,8 @@
  * limitations under the License.
  */
 
-#ifndef FOUNDATION_DM_RS_SURFACE_NODE_H
-#define FOUNDATION_DM_RS_SURFACE_NODE_H
+#ifndef FOUNDATION_ROSEN_DM_RS_SURFACE_NODE_H
+#define FOUNDATION_ROSEN_DM_RS_SURFACE_NODE_H
 
 #include <parcel.h>
 #include <ui/rs_surface_node.h>
@@ -27,7 +27,10 @@ public:
 
     bool Marshalling(Parcel& parcel) const override
     {
-        return surfaceNode_->Marshalling(parcel);
+        if (surfaceNode_) {
+            surfaceNode_->Marshalling(parcel);
+        }
+        return false;
     }
 
     static DmRsSurfaceNode* Unmarshalling(Parcel& parcel)
@@ -46,4 +49,4 @@ private:
 };
 } // namespace OHOS::Rosen
 
-#endif /* FOUNDATION_DM_RS_SURFACE_NODE_H */
+#endif /* FOUNDATION_ROSEN_DM_RS_SURFACE_NODE_H */

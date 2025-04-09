@@ -42,8 +42,6 @@ group("unittest") {
 ohos_unittest("dm_display_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "display_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
@@ -56,8 +54,6 @@ ohos_unittest("dm_display_test") {
 
 ohos_unittest("dm_display_change_unit_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "display_change_unit_test.cpp" ]
 
@@ -72,8 +68,6 @@ ohos_unittest("dm_display_change_unit_test") {
 ohos_unittest("dm_display_power_unit_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "display_power_unit_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
@@ -86,8 +80,6 @@ ohos_unittest("dm_display_power_unit_test") {
 
 ohos_unittest("dm_screenshot_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "screenshot_test.cpp" ]
 
@@ -102,10 +94,7 @@ ohos_unittest("dm_screenshot_test") {
 ohos_unittest("dm_screen_manager_test") {
   module_out_path = module_out_path
 
-  include_dirs = [
-    "../../src",
-    "${dmserver_gen_path}",
-  ]
+  include_dirs = [ "../../src" ]
 
   sources = [ "screen_manager_test.cpp" ]
 
@@ -120,10 +109,7 @@ ohos_unittest("dm_screen_manager_test") {
 ohos_unittest("dm_screen_manager_ut_test") {
   module_out_path = module_out_path
 
-  include_dirs = [
-    "../../src",
-    "${dmserver_gen_path}",
-  ]
+  include_dirs = [ "../../src" ]
 
   sources = [ "screen_manager_ut_test.cpp" ]
 
@@ -137,8 +123,6 @@ ohos_unittest("dm_screen_manager_ut_test") {
 
 ohos_unittest("dm_screen_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "screen_test.cpp" ]
 
@@ -156,8 +140,6 @@ ohos_unittest("dm_screen_test") {
 ohos_unittest("dm_screen_group_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "screen_group_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
@@ -170,8 +152,6 @@ ohos_unittest("dm_screen_group_test") {
 
 ohos_unittest("dm_display_manager_adapter_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "display_manager_adapter_test.cpp" ]
 
@@ -186,10 +166,7 @@ ohos_unittest("dm_display_manager_adapter_test") {
 ohos_unittest("dm_display_manager_test") {
   module_out_path = module_out_path
 
-  include_dirs = [
-    "../../src",
-    "${dmserver_gen_path}",
-  ]
+  include_dirs = [ "../../src" ]
 
   sources = [ "display_manager_test.cpp" ]
 
@@ -217,11 +194,6 @@ ohos_unittest("dm_display_manager_agent_stub_test") {
 ohos_unittest("dm_display_manager_agent_proxy_test") {
   module_out_path = module_out_path
 
-  include_dirs = [
-    "../../include",
-    "${dmserver_gen_path}"
-  ]
-
   sources = [ "display_manager_agent_proxy_test.cpp" ]
 
   deps = [ ":dm_unittest_common" ]
@@ -236,6 +208,7 @@ ohos_unittest("dm_oh_display_manager_test") {
   module_out_path = module_out_path
 
   include_dirs = [ "../../src" ]
+
   sources = [ "oh_display_manager_test.cpp" ]
 
   deps = [
@@ -262,6 +235,9 @@ config("dm_unittest_common_public_config") {
     "../../../interfaces/innerkits/dm",
     "../../../test/common/utils/include",
     "../../../utils/include",
+    "../../../window_scene/screen_session_manager/include",
+    "../../../window_scene/screen_session_manager_client/include",
+    "${dmserver_gen_path}",
   ]
 }
 
@@ -287,6 +263,7 @@ ohos_static_library("dm_unittest_common") {
   ]
 
   public_external_deps = [
+    "ability_base:want",
     "c_utils:utils",
     "googletest:gmock",
     "googletest:gtest_main",

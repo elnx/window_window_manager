@@ -45,7 +45,7 @@ protected:
     sptr<IDisplayManager> displayManagerServiceProxy_ = nullptr;
     sptr<IRemoteObject::DeathRecipient> dmsDeath_ = nullptr;
     bool isProxyValid_  = false;
-    int32_t dmError_ = 0;
+    int32_t dmError_ = static_cast<int32_t>(DMError::DM_OK);
 };
 
 class DMSDeathRecipient : public IRemoteObject::DeathRecipient {

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -572,7 +572,9 @@ bool DisplayManagerAdapter::WakeUpBegin(PowerStateChangeReason reason)
         return screenSessionManagerServiceProxy_->WakeUpBegin(reason);
     }
 
-    return false;
+    bool isSucc = false;
+    (void)displayManagerServiceProxy_->WakeUpBegin(static_cast<uint32_t>(reason), isSucc);
+    return isSucc;
 }
 
 bool DisplayManagerAdapter::WakeUpEnd()
@@ -1112,7 +1114,7 @@ void DisplayManagerAdapter::SetFoldDisplayMode(const FoldDisplayMode mode)
     INIT_PROXY_CHECK_RETURN();
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->SetFoldDisplayMode(mode);
+        screenSessionManagerServiceProxy_->SetFoldDisplayMode(mode);
     }
 }
 
@@ -1133,7 +1135,7 @@ void DisplayManagerAdapter::SetDisplayScale(ScreenId screenId,
     INIT_PROXY_CHECK_RETURN();
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
+        screenSessionManagerServiceProxy_->SetDisplayScale(screenId, scaleX, scaleY, pivotX, pivotY);
     }
 }
 
@@ -1142,7 +1144,7 @@ void DisplayManagerAdapter::SetFoldStatusLocked(bool locked)
     INIT_PROXY_CHECK_RETURN();
 
     if (screenSessionManagerServiceProxy_) {
-        return screenSessionManagerServiceProxy_->SetFoldStatusLocked(locked);
+        screenSessionManagerServiceProxy_->SetFoldStatusLocked(locked);
     }
 }
 

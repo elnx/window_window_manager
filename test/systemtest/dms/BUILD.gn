@@ -47,8 +47,6 @@ ohos_systemtest("dms_private_window_test") {
 ohos_systemtest("dms_display_minimal_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "display_minimal_test.cpp" ]
 
   deps = [ ":dms_systemtest_common" ]
@@ -61,8 +59,6 @@ ohos_systemtest("dms_display_minimal_test") {
 
 ohos_systemtest("dms_display_manager_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "display_manager_test.cpp" ]
 
@@ -77,8 +73,6 @@ ohos_systemtest("dms_display_manager_test") {
 ohos_systemtest("dms_display_power_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "display_power_test.cpp" ]
 
   deps = [ ":dms_systemtest_common" ]
@@ -91,8 +85,6 @@ ohos_systemtest("dms_display_power_test") {
 
 ohos_systemtest("dms_display_change_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "display_change_test.cpp" ]
 
@@ -107,8 +99,6 @@ ohos_systemtest("dms_display_change_test") {
 ohos_systemtest("dms_screenshot_test") {
   module_out_path = module_out_path
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   sources = [ "screenshot_test.cpp" ]
 
   deps = [ ":dms_systemtest_common" ]
@@ -121,8 +111,6 @@ ohos_systemtest("dms_screenshot_test") {
 
 ohos_systemtest("dms_screen_manager_test") {
   module_out_path = module_out_path
-
-  include_dirs = [ "${dmserver_gen_path}" ]
 
   sources = [ "screen_manager_test.cpp" ]
 
@@ -173,6 +161,7 @@ config("dms_systemtest_common_public_config") {
 
     # RSSurface
     "//foundation/graphic/graphic_2d/rosen/modules/render_service_client",
+    "${dmserver_gen_path}",
   ]
 }
 

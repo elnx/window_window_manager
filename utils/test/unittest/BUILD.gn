@@ -164,8 +164,6 @@ ohos_unittest("utils_surface_draw_test") {
 
   sources = [ "surface_draw_test.cpp" ]
 
-  include_dirs = [ "${dmserver_gen_path}" ]
-
   deps = [ ":utils_unittest_common" ]
 
   external_deps = [
