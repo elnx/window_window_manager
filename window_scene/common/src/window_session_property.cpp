@@ -1158,7 +1158,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
         parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_)  &&
-        parcel.WriteUint32(static_cast<uint32_t>(keyboardViewMode_)) && parcel.WriteBool(isExclusivelyHighlighted_);
+        parcel.WriteUint32(static_cast<uint32_t>(keyboardViewMode_)) && parcel.WriteBool(isExclusivelyHighlighted_)&&
+        parcel.WriteBool(isFullScreenWaterfallMode_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1237,6 +1238,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetCompatibleModeEnableInPad(parcel.ReadBool());
     property->SetKeyboardViewMode(static_cast<KeyboardViewMode>(parcel.ReadUint32()));
     property->SetExclusivelyHighlighted(parcel.ReadBool());
+    property->SetIsFullScreenWaterfallMode(parcel.ReadBool());
     return property;
 }
 
@@ -1292,6 +1294,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     isShaped_ = property->isShaped_;
     keyboardViewMode_ = property->keyboardViewMode_;
     isExclusivelyHighlighted_ = property->isExclusivelyHighlighted_;
+    isFullScreenWaterfallMode_ = property->isFullScreenWaterfallMode_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
@@ -1791,6 +1794,16 @@ void WindowSessionProperty::SetExclusivelyHighlighted(bool isExclusivelyHighligh
 bool WindowSessionProperty::GetExclusivelyHighlighted() const
 {
     return isExclusivelyHighlighted_;
+}
+
+void WindowSessionProperty::SetIsFullScreenWaterfallMode(bool isFullScreenWaterfallMode)
+{
+    isFullScreenWaterfallMode_ = isFullScreenWaterfallMode;
+}
+
+bool WindowSessionProperty::GetIsFullScreenWaterfallMode() const
+{
+    return isFullScreenWaterfallMode_;
 }
 } // namespace Rosen
 } // namespace OHOS

@@ -223,6 +223,8 @@ public:
      */
     void SetSupportedWindowModes(const std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes);
     void GetSupportedWindowModes(std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes) const;
+    void SetIsFullScreenWaterfallMode(bool isFullScreenWaterfallMode);
+    bool GetIsFullScreenWaterfallMode() const;
 
     /*
      * Keyboard
@@ -402,6 +404,7 @@ private:
      */
     mutable std::mutex supportWindowModesMutex_;
     std::vector<AppExecFwk::SupportWindowMode> supportedWindowModes_;
+    bool isFullScreenWaterfallMode_ = false;
 
     /*
      * Keyboard
