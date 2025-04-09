@@ -157,6 +157,7 @@ public:
     FoldDisplayMode GetFoldDisplayMode() override;
 
     bool IsFoldable() override;
+    bool IsDeviceFoldable() override;
     bool IsCaptured() override;
     bool IsOrientationNeedChanged() override;
 

@@ -168,6 +168,7 @@ public:
 
     bool IsOrientationNeedChanged() override {return false;};
     bool IsFoldable() override { return false; };
+    bool IsDeviceFoldable() override { return false; };
     bool IsCaptured() override { return false; };
 
     FoldStatus GetFoldStatus() override { return FoldStatus::UNKNOWN; };

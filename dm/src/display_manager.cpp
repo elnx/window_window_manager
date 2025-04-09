@@ -57,6 +57,7 @@ public:
     DMError HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow);
     bool ConvertScreenIdToRsScreenId(ScreenId screenId, ScreenId& rsScreenId);
     bool IsFoldable();
+    bool IsDeviceFoldable();
     bool IsCaptured();
     FoldStatus GetFoldStatus();
     FoldDisplayMode GetFoldDisplayMode();
@@ -1029,9 +1030,19 @@ bool DisplayManager::IsFoldable()
     return pImpl_->IsFoldable();
 }
 
+bool DisplayManager::IsDeviceFoldable()
+{
+    return pImpl_->IsDeviceFoldable();
+}
+
 bool DisplayManager::Impl::IsFoldable()
 {
     return SingletonContainer::Get<DisplayManagerAdapter>().IsFoldable();
+}
+
+bool DisplayManager::Impl::IsDeviceFoldable()
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().IsDeviceFoldable();
 }
 
 bool DisplayManager::IsCaptured()
