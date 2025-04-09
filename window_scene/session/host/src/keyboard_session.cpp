@@ -556,7 +556,10 @@ void KeyboardSession::UpdateCallingSessionIdAndPosition(uint32_t newCallingSessi
     WSRect panelRect = GetPanelRect();
     if (callingSession != nullptr && GetKeyboardGravity() == SessionGravity::SESSION_GRAVITY_BOTTOM) {
         RecalculatePanelRectForAvoidArea(panelRect);
-        callingSession->NotifyKeyboardAnimationCompleted(false, panelRect);
+        WSRect endRect = {panelRect.posX_, panelRect.posY_ + panelRect.height_, panelRect.width_,
+            panelRect.height_};
+        // panelRect as beginRect
+        callingSession->NotifyKeyboardAnimationCompleted(false, panelRect, endRect);
     }
 
     GetSessionProperty()->SetCallingSessionId(newCallingSessionId);
@@ -809,6 +812,23 @@ void KeyboardSession::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
         if (session->specificCallback_ != nullptr
             && session->specificCallback_->onSetSkipSelfWhenShowOnVirtualScreen_ != nullptr) {
             session->specificCallback_->onSetSkipSelfWhenShowOnVirtualScreen_(surfaceNode->GetId(), isSkip);
+        }
+    }, __func__);
+}
+
+void KeyboardSession::SetSkipEventOnCastPlus(bool isSkip)
+{
+    PostTask([weakThis = wptr(this), isSkip, where = __func__]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SCB, "%{public}s session is null", where);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_SCB, "%{public}s wid: %{public}d, isSkip: %{public}d", where,
+            session->GetPersistentId(), isSkip);
+        if (session->specificCallback_ != nullptr &&
+            session->specificCallback_->onSetSkipEventOnCastPlus_ != nullptr) {
+            session->specificCallback_->onSetSkipEventOnCastPlus_(session->GetPersistentId(), isSkip);
         }
     }, __func__);
 }
