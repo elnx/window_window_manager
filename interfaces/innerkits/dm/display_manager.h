@@ -639,6 +639,13 @@ public:
     bool IsFoldable();
 
     /**
+     * @brief Check whether the device is foldable.
+     *
+     * @return true means the device is foldable.
+     */
+    bool IsDeviceFoldable();
+
+    /**
      * @brief Check whether the device is capture.
      *
      * @return true means the device is capture.

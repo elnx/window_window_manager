@@ -119,6 +119,12 @@ static napi_value IsFoldable(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnIsFoldable(env, info) : nullptr;
 }
 
+static napi_value isDeviceFoldable(napi_env env, napi_callback_info info)
+{
+    auto* me = CheckParamsAndGetThis<JsDisplayManager>(env, info);
+    return (me != nullptr) ? me->OnIsDeviceFoldable(env, info) : nullptr;
+}
+
 static napi_value IsCaptured(napi_env env, napi_callback_info info)
 {
     auto* me = CheckParamsAndGetThis<JsDisplayManager>(env, info);
@@ -776,6 +782,23 @@ napi_value OnIsFoldable(napi_env env, napi_callback_info info)
     }
     bool foldable = SingletonContainer::Get<DisplayManager>().IsFoldable();
     WLOGD("[NAPI]" PRIu64", isFoldable = %{public}u", foldable);
+    napi_value result;
+    napi_get_boolean(env, foldable, &result);
+    return result;
+}
+
+napi_value OnIsDeviceFoldable(napi_env env, napi_callback_info info)
+{
+    size_t argc = 4;
+    napi_value argv[4] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc >= ARGC_ONE) {
+        WLOGFE("Params not match %{public}zu", argc);
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(DmErrorCode::DM_ERROR_INVALID_PARAM)));
+        return NapiGetUndefined(env);
+    }
+    bool foldable = SingletonContainer::Get<DisplayManager>().IsFoldable();
+    WLOGD("[NAPI]" PRIu64", isDeviceFoldable = %{public}u", foldable);
     napi_value result;
     napi_get_boolean(env, foldable, &result);
     return result;
@@ -1683,6 +1706,7 @@ napi_value JsDisplayManagerInit(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "getAllDisplays", moduleName, JsDisplayManager::GetAllDisplays);
     BindNativeFunction(env, exportObj, "hasPrivateWindow", moduleName, JsDisplayManager::HasPrivateWindow);
     BindNativeFunction(env, exportObj, "isFoldable", moduleName, JsDisplayManager::IsFoldable);
+    BindNativeFunction(env, exportObj, "isDeviceFoldable", moduleName, JsDisplayManager::isDeviceFoldable);
     BindNativeFunction(env, exportObj, "isCaptured", moduleName, JsDisplayManager::IsCaptured);
     BindNativeFunction(env, exportObj, "getFoldStatus", moduleName, JsDisplayManager::GetFoldStatus);
     BindNativeFunction(env, exportObj, "getFoldDisplayMode", moduleName, JsDisplayManager::GetFoldDisplayMode);

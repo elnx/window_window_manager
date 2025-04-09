@@ -2542,6 +2542,29 @@ bool ScreenSessionManagerProxy::IsFoldable()
     return reply.ReadBool();
 }
 
+bool ScreenSessionManagerProxy::IsDeviceFoldable()
+{
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        WLOGFW("remote is null");
+        return false;
+    }
+
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        WLOGFE("WriteInterfaceToken failed");
+        return false;
+    }
+    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SCENE_BOARD_IS_DEVICE_FOLDABLE),
+        data, reply, option) != ERR_NONE) {
+        WLOGFE("SendRequest failed");
+        return false;
+    }
+    return reply.ReadBool();
+}
+
 bool ScreenSessionManagerProxy::IsCaptured()
 {
     sptr<IRemoteObject> remote = Remote();

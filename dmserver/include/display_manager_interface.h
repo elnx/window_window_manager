@@ -202,6 +202,7 @@ public:
     }
     virtual bool IsOrientationNeedChanged() {return false;}
     virtual bool IsFoldable() { return false; }
+    virtual bool IsDeviceFoldable() { return false; }
     virtual bool IsCaptured() { return false; }
 
     virtual FoldStatus GetFoldStatus() { return FoldStatus::UNKNOWN; }

@@ -3190,7 +3190,7 @@ void ScreenSessionManager::SetScreenPowerForFold(ScreenId screenId, ScreenPowerS
     if ((lastPowerForAllStatus_.load() == ScreenPowerStatus::POWER_STATUS_ON_ADVANCED ||
         lastPowerForAllStatus_.load() == ScreenPowerStatus::POWER_STATUS_SUSPEND) &&
         screenId == SCREEN_ID_MAIN && lastScreenId_.load() == SCREEN_ID_MAIN &&
-        FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() || FoldScreenStateInternel::IsDualDisplayFoldDevice())) {
             TLOGW(WmsLogTag::DMS, "status:%{public}d", lastPowerForAllStatus_.load());
             rsInterface_.SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
             lastScreenId_ = SCREEN_ID_INVALID;
@@ -6588,14 +6588,8 @@ FoldDisplayMode ScreenSessionManager::GetFoldDisplayMode()
 #endif
 }
 
-bool ScreenSessionManager::IsFoldable()
+bool ScreenSessionManager::IsFoldableExceptForDual()
 {
-#ifdef FOLD_ABILITY_ENABLE
-    // Most applications do not adapt to Lem rotation and are temporarily treated as non fold device
-    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
-        return false;
-    }
-
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         return true;
     }
@@ -6611,6 +6605,28 @@ bool ScreenSessionManager::IsFoldable()
         return false;
     }
     return foldScreenController_->IsFoldable();
+}
+
+bool ScreenSessionManager::IsFoldable()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    // Most applications do not adapt to Lem rotation and are temporarily treated as non fold device
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        return false;
+    }
+    return IsFoldableExceptForDual();
+#else
+    return false;
+#endif
+}
+
+bool ScreenSessionManager::IsDeviceFoldable()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice()) {
+        return true;
+    }
+    return IsFoldableExceptForDual();
 #else
     return false;
 #endif
