@@ -13241,6 +13241,17 @@ void DisplayChangeListener::OnScreenFoldStatusChanged(const std::vector<std::str
     SceneSessionManager::GetInstance().ReportScreenFoldStatusChange(screenFoldInfo);
 }
 
+void SceneSessionManager::SetDelayRemoveSnapshot(bool delayRemoveSnapshot)
+{
+    TLOGD(WmsLogTag::WMS_PATTERN, "delayRemoveSnapshot %{public}d", delayRemoveSnapshot);
+    delayRemoveSnapshot_ = delayRemoveSnapshot;
+}
+
+bool SceneSessionManager::GetDelayRemoveSnapshot() const
+{
+    return delayRemoveSnapshot_;
+}
+
 WMError SceneSessionManager::ReportScreenFoldStatusChange(const std::vector<std::string>& screenFoldInfo)
 {
     ScreenFoldData screenFoldData;
