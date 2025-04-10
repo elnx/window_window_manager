@@ -580,24 +580,24 @@ bool AniWindowUtils::SetSystemBarPropertiesFromAni(ani_env* env,
     windowPropertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR] = SystemBarPropertyFlag();
 
     // statusBarColor
-    ani_int aniStatusBarColor = GetColorFromAni(
+    ani_int aniStatusBarColor = static_cast<int32_t>(GetColorFromAni(
         env,
         "statusBarColor",
         statusProperty.backgroundColor_,
         windowPropertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].backgroundColorFlag,
-        aniProperties);
+        aniProperties));
     windowBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].backgroundColor_ =
-        static_cast<int32_t>(aniStatusBarColor);
+        static_cast<uint32_t>(aniStatusBarColor);
 
     // navigationBarColor
-    ani_int aniNaviGationBarColor = GetColorFromAni(
+    ani_int aniNaviGationBarColor = static_cast<int32_t>(GetColorFromAni(
         env,
         "navigationBarColor",
         navProperty.backgroundColor_,
         windowPropertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].backgroundColorFlag,
-        aniProperties);
+        aniProperties));
     windowBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].backgroundColor_ =
-        static_cast<int32_t>(aniNaviGationBarColor);
+        static_cast<uint32_t>(aniNaviGationBarColor);
 
     // windowStatusBarContentColor
     if (!SetWindowStatusBarContentColor(env, aniProperties, windowBarProperties, windowPropertyFlags) ||
