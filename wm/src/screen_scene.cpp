@@ -26,11 +26,16 @@
 #include "dm_common.h"
 #include "window_manager_hilog.h"
 
+#include <transaction/rs_interfaces.h>
+#include "intention_event_manager.h"
+#include "input_transfer_station.h"
+
 namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr float MIN_DPI = 1e-6;
 std::atomic<bool> g_ssIsDestroyed = false;
+const std::string INPUT_AND_VSYNC_THREAD = "InputAndVsyncThread";
 } // namespace
 
 ScreenScene::ScreenScene(std::string name) : name_(name)
@@ -97,6 +102,28 @@ void ScreenScene::LoadContent(const std::string& contentUrl, napi_env env, napi_
     uiContent_->Initialize(this, contentUrl, storage);
     uiContent_->Foreground();
     uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
+    RegisterInputEventListener();
+}
+
+void ScreenScene::RegisterInputEventListener()
+{
+    auto mainEventRunner = AppExecFwk::EventRunner::GetMainEventRunner();
+    if (mainEventRunner) {
+        TLOGI(WmsLogTag::DMS, "MainEventRunner is available");
+        handler_ = std::make_sharedAppExecFwk::EventHandler(mainEventRunner);
+    } else {
+        TLOGI(WmsLogTag::DMS, "MainEventRunner is not available");
+        handler_ = AppExecFwk::EventHandler::Current();
+        if (!handler_) {
+            handler_ =
+                std::make_sharedAppExecFwk::EventHandler(AppExecFwk::EventRunner::Create(INPUT_AND_VSYNC_THREAD));
+        }
+    }
+    if (!(DelayedSingleton::GetInstance()->EnableInputEventListener(uiContent_.get(),
+        handler_))) {
+        TLOGI(WmsLogTag::DMS, "EnableInputEventListener fail");
+    }
+    InputTransferStation::GetInstance().MarkRegisterToMMI();
 }
 
 void ScreenScene::UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason reason)
@@ -129,6 +156,15 @@ void ScreenScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configur
     if (uiContent_) {
         TLOGD(WmsLogTag::DMS, "notify root scene ace");
         uiContent_->UpdateConfiguration(configuration);
+        if (configuration == nullptr) {
+            return;
+        }
+        std::string colorMode = configuration->GetItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE);
+        bool isDark = (colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_DARK);
+        bool ret = RSInterfaces::GetInstance().SetGlobalDarkColorMode(isDark);
+        if (ret == false) {
+            TLOGI(WmsLogTag::DMS, "SetGlobalDarkColorMode fail with colorMode : %{public}s", colorMode.c_str());
+        }
     }
 }
 
@@ -158,6 +194,21 @@ void ScreenScene::OnBundleUpdated(const std::string& bundleName)
     if (uiContent_) {
         uiContent_->UpdateResource();
     }
+}
+
+void ScreenScene::UpdateConfigurationForAll(const std::shared_ptrAppExecFwk::Configuration& configuration)
+{
+    TLOGI(WmsLogTag::DMS, "in");
+    UpdateConfiguration(configuration);
+    if (configurationUpdateCallback_) {
+        configurationUpdateCallback_(configuration);
+    }
+}
+
+void ScreenScene::SetOnConfigurationUpdatedCallback(
+    const std::function<void(const std::shared_ptrAppExecFwk::Configuration&)>& callback)
+{
+    configurationUpdateCallback_ = callback;
 }
 
 void ScreenScene::SetFrameLayoutFinishCallback(std::function<void()>&& callback)

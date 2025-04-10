@@ -66,6 +66,16 @@ float ScreenProperty::GetScreenComponentRotation() const
     return screenComponentRotation_;
 }
 
+void ScreenProperty::SetRsId(ScreenId rsId)
+{
+    rsId_ = rsId;
+}
+
+ScreenId ScreenProperty::GetRsId() const
+{
+    return rsId_;
+}
+
 void ScreenProperty::SetBounds(const RRect& bounds)
 {
     bounds_ = bounds;

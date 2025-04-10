@@ -46,6 +46,7 @@ public:
 private:
     void ShowHelpInfo();
     void ShowAllScreenInfo();
+    void ShowClientScreenInfo();
     void ShowVisibleAreaDisplayInfo();
     void DumpFoldStatus();
     void DumpTentMode();
@@ -78,6 +79,7 @@ private:
     void SetHallAndPostureStatus(std::string input);
     void SetSecondaryStatusChange(const std::string &input);
     void SetLandscapeLock(std::string input);
+    void SetEnableOuterOnlyMode(std::string input);
     bool IsAllCharDigit(const std::string &firstPostureStr);
     bool GetPostureAndHall(std::vector<std::string> strVec,
         std::vector<float> &postures, std::vector<uint16_t> &halls);

@@ -136,6 +136,9 @@ public:
     float GetXDpi() const;
     float GetYDpi() const;
 
+    void SetRsId(ScreenId rsScreenId);
+    ScreenId GetRsId() const;
+
     void SetOffsetX(int32_t offsetX);
     int32_t GetOffsetX() const;
 
@@ -247,6 +250,7 @@ private:
     RRect phyBounds_;
     RRect fakeBounds_;
     bool isFakeInUse_ = false;  // is fake bounds in use
+    ScreenId rsId_ = SCREEN_ID_INVALID;
 
     float scaleX_ { 1.0f };
     float scaleY_ { 1.0f };

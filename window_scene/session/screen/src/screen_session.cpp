@@ -295,6 +295,10 @@ sptr<DisplayInfo> ScreenSession::ConvertToDisplayInfo()
     if (displayInfo == nullptr) {
         return displayInfo;
     }
+    if (!IsScreenAvailable()) {
+        TLOGE(WmsLogTag::DMS, "screenId: %{public}" PRIu64" is unavailable.", screenId_);
+        return nullptr;
+    }
     RRect bounds = property_.GetBounds();
     RRect phyBounds = property_.GetPhyBounds();
     displayInfo->name_ = name_;
@@ -565,6 +569,52 @@ ScreenId ScreenSession::GetScreenId()
     return screenId_;
 }
 
+DisplayId ScreenSession::GetDisplayId()
+{
+    return screenId_;
+}
+
+void ScreenSession::SetScreenId(ScreenId screenId)
+{
+    screenId_ = screenId;
+}
+
+void ScreenSession::SetDisplayNode(std::shared_ptr displayNode)
+{
+    std::shared_lockstd::shared_mutex displayNodeLock(displayNodeMutex_);
+    displayNode_ = displayNode;
+}
+
+void ScreenSession::SetScreenAvailableStatus(bool isScreenAvailable)
+{
+    isScreenAvailable_ = isScreenAvailable;
+}
+
+bool ScreenSession::IsScreenAvailable() const
+{
+    return isScreenAvailable_;
+}
+
+ScreenId ScreenSession::GetPhysicalScreenId()
+{
+    return rsId_;
+}
+
+std::vector<IScreenChangeListener*> ScreenSession::GetScreenChangeListenerList()
+{
+    return screenChangeListenerList_;
+}
+
+void ScreenSession::SetScreenChangeListenerList(std::vector<IScreenChangeListener*> screenChangeListener)
+{
+    screenChangeListenerList_ = screenChangeListener;
+}
+
+void ScreenSession::SetRSScreenId(ScreenId rsId)
+{
+    rsId_ = rsId;
+}
+
 ScreenId ScreenSession::GetRSScreenId()
 {
     return rsId_;
@@ -578,6 +628,11 @@ ScreenShape ScreenSession::GetScreenShape() const
 ScreenProperty ScreenSession::GetScreenProperty() const
 {
     return property_;
+}
+
+void ScreenSession::SetScreenProperty(ScreenProperty property)
+{
+    property_ = property;
 }
 
 void ScreenSession::SetSerialNumber(std::string serialNumber)
@@ -1096,6 +1151,26 @@ sptr<SupportedScreenModes> ScreenSession::GetActiveScreenMode() const
     return modes_[activeIdx_];
 }
 
+std::vector<sptr<SupportedScreenModes>> ScreenSession::GetScreenModes()
+{
+    return modes_;
+}
+    
+void ScreenSession::SetScreenModes(std::vector<sptr<SupportedScreenModes>> modes)
+{
+    modes_ = modes;
+}
+    
+int32_t ScreenSession::GetActiveId()
+{
+    return activeIdx_;
+}
+    
+void ScreenSession::SetActiveId(int32_t activeIdx)
+{
+    activeIdx_ = activeIdx;
+}
+
 Orientation ScreenSession::GetOrientation() const
 {
     return property_.GetOrientation();
@@ -1174,6 +1249,11 @@ void ScreenSession::SetVirtualPixelRatio(float virtualPixelRatio)
     property_.SetVirtualPixelRatio(virtualPixelRatio);
 }
 
+SetScreenSceneDpiFunc ScreenSession::GetScreenSceneDpiChangeListener()
+{
+    return SetScreenSceneDpiCallback_;
+}
+
 void ScreenSession::SetScreenSceneDpiChangeListener(const SetScreenSceneDpiFunc& func)
 {
     setScreenSceneDpiCallback_ = func;
@@ -1193,6 +1273,11 @@ void ScreenSession::SetScreenSceneDestroyListener(const DestroyScreenSceneFunc& 
 {
     destroyScreenSceneCallback_  = func;
     TLOGI(WmsLogTag::DMS, "SetScreenSceneDestroyListener");
+}
+
+DestroyScreenSceneFunc ScreenSession::GetScreenSceneDestroyListener()
+{
+    return destroyScreenSceneCallback_;
 }
 
 void ScreenSession::DestroyScreenScene()
@@ -1424,7 +1509,6 @@ void ScreenSession::FillScreenInfo(sptr<ScreenInfo> info) const
         TLOGE(WmsLogTag::DMS, "FillScreenInfo failed! info is nullptr");
         return;
     }
-    info->SetRsId(rsId_);
     info->SetScreenId(screenId_);
     info->SetName(name_);
     info->SetIsExtend(GetIsExtend());
@@ -1448,6 +1532,7 @@ void ScreenSession::FillScreenInfo(sptr<ScreenInfo> info) const
         virtualPixelRatio = 1.0f;
     }
     ScreenSourceMode sourceMode = GetSourceMode();
+    info->SetRsId(rsId_);
     info->SetVirtualPixelRatio(property_.GetVirtualPixelRatio());
     info->SetVirtualHeight(height / virtualPixelRatio);
     info->SetVirtualWidth(width / virtualPixelRatio);
@@ -1468,6 +1553,10 @@ sptr<ScreenInfo> ScreenSession::ConvertToScreenInfo() const
 {
     sptr<ScreenInfo> info = new(std::nothrow) ScreenInfo();
     if (info == nullptr) {
+        return nullptr;
+    }
+    if (!IsScreenAvailable()) {
+        TLOGE(WmsLogTag::DMS, "screenId: %{public}" PRIu64" is unavailable.", screenId_);
         return nullptr;
     }
     FillScreenInfo(info);
@@ -2206,6 +2295,36 @@ bool ScreenSession::GetShareProtect()
 float ScreenSession::GetSensorRotation() const
 {
     return currentSensorRotation_;
+}
+
+void ScreenSession::SetScreenOffScreenRendering()
+{
+    TLOGW(WmsLogTag::DMS, "screen off rendering come in.");
+    if (GetIsInternal()) {
+        TLOGW(WmsLogTag::DMS, "screen is internal");
+        return;
+    }
+    if (!GetScreenProperty().GetCurrentOffScreenRendering()) {
+        TLOGI(WmsLogTag::DMS, "rsId: %{public}" PRIu64" not support offScreen rendering", rsId_);
+        return;
+    }
+    uint32_t offWidth = GetScreenProperty().GetBounds().rect_.GetWidth();
+    uint32_t offHeight = GetScreenProperty().GetBounds().rect_.GetHeight();
+    if (GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
+        TLOGD(WmsLogTag::DMS, "screen mirror change.");
+        offWidth = GetScreenProperty().GetScreenRealWidth();
+        offHeight = GetScreenProperty().GetScreenRealHeight();
+    }
+    int32_t res = RSInterfaces::GetInstance().SetPhysicalScreenResolution(rsId_, offWidth, offHeight);
+    if (GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
+        SetFrameGravity(Rosen::Gravity::TOP_LEFT);
+    } else {
+        SetFrameGravity(Rosen::Gravity::RESIZE);
+        PropertyChange(GetScreenProperty(), ScreenPropertyChangeReason::UNDEFINED);
+    }
+    std::string offScreenResult = (res == StatusCode::SUCCESS) ? "success" : "failed";
+    TLOGW(WmsLogTag::DMS, "rsId=%{public}" PRIu64" offScreen width=%{public}u height=%{public}u %{public}s",
+        rsId_, offWidth, offHeight, offScreenResult.c_str());
 }
 
 void ScreenSession::SetIsEnableRegionRotation(bool isEnableRegionRotation)

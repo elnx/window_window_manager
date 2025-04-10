@@ -16,6 +16,10 @@
 #include "multi_screen_manager.h"
 #include "screen_power_utils.h"
 #include "screen_scene_config.h"
+
+#include "multi_screen_power_change_manager.h"
+#include "multi_screen_mode_change_manager.h"
+
 #ifdef RES_SCHED_ENABLE
 #include "res_sched_client.h"
 #include "res_type.h"
@@ -26,6 +30,8 @@ WM_IMPLEMENT_SINGLE_INSTANCE(MultiScreenManager)
 namespace {
 const std::string SCREEN_EXTEND = "extend";
 const std::string SCREEN_MIRROR = "mirror";
+const std::string SCREEN_OUTER_ON = "on";
+const std::string SCREEN_OUTER_OFF = "off";
 const std::string MULTI_SCREEN_EXIT_STR = "exit";
 const std::string MULTI_SCREEN_ENTER_STR = "enter";
 constexpr int32_t MULTI_SCREEN_EXIT = 0;
@@ -34,7 +40,6 @@ constexpr int32_t MULTI_SCREEN_ENTER = 1;
 MultiScreenManager::MultiScreenManager()
 {
     TLOGI(WmsLogTag::DMS, "init");
-    lastScreenMode_ = std::make_pair(SCREEN_ID_INVALID, MultiScreenMode::SCREEN_MIRROR);
 }
 
 MultiScreenManager::~MultiScreenManager()
@@ -115,7 +120,6 @@ DMError MultiScreenManager::PhysicalScreenMirrorSwitch(const std::vector<ScreenI
             continue;
         }
         TLOGW(WmsLogTag::DMS, "switch to mirror physical ScreenId: %{public}" PRIu64, physicalScreenId);
-        std::shared_ptr<RSDisplayNode> displayNode = screenSession->GetDisplayNode();
         if (screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
             if (mirrorRegion != screenSession->GetMirrorScreenRegion().second) {
                 screenSession->SetMirrorScreenRegion(defaultSession->GetRSScreenId(), mirrorRegion);
@@ -125,14 +129,11 @@ DMError MultiScreenManager::PhysicalScreenMirrorSwitch(const std::vector<ScreenI
             TLOGW(WmsLogTag::DMS, "already mirror and get a same region.");
             return DMError::DM_OK;
         }
-        if (displayNode != nullptr) {
-            displayNode->RemoveFromTree();
-        }
-        screenSession->ReleaseDisplayNode();
-        screenSession->SetMirrorScreenRegion(defaultSession->GetRSScreenId(), mirrorRegion);
-        screenSession->SetIsPhysicalMirrorSwitch(true);
         RSDisplayNodeConfig config = { screenSession->screenId_, true, nodeId, true };
-        screenSession->CreateDisplayNode(config);
+        screenSession->ReuseDisplayNode(config);
+        screenSession->SetMirrorScreenRegion(defaultSession->GetRSScreenId(), mirrorRegion);
+        screenSession->EnableMirrorScreenRegion();
+        screenSession->SetIsPhysicalMirrorSwitch(true);
         screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
     }
     TLOGW(WmsLogTag::DMS, "physical screen switch to mirror end");
@@ -302,21 +303,29 @@ void MultiScreenManager::MultiScreenModeChange(sptr<ScreenSession> firstSession,
         TLOGE(WmsLogTag::DMS, "params null.");
         return;
     }
-    ScreenCombination firstCombination = firstSession->GetScreenCombination();
-    if (firstCombination == ScreenCombination::SCREEN_MAIN) {
-        /* second screen change to mirror or extend */
-        TLOGW(WmsLogTag::DMS, "first is already main");
-        DoFirstMainChange(firstSession, secondarySession, operateType);
-    } else if (firstCombination == ScreenCombination::SCREEN_MIRROR) {
-        /* first screen change from mirror to main */
-        TLOGW(WmsLogTag::DMS, "first screen change from mirror to main");
-        DoFirstMirrorChange(firstSession, secondarySession, operateType);
-    } else if (firstCombination == ScreenCombination::SCREEN_EXTEND) {
-        /* first screen change from extend to main */
-        TLOGW(WmsLogTag::DMS, "first screen change from extend to main");
-        DoFirstExtendChange(firstSession, secondarySession, operateType);
+    std::ostringstream oss;
+    oss << "multiScreen Operate: " << operateType
+        << ", firstSession screenId: " << firstSession->GetScreenId()
+        << ", rsId: " << firstSession->GetRSScreenId()
+        << ", combination: " << static_cast<int32_t>(firstSession->GetScreenCombination())
+        << ", secondarySession screenId: " << secondarySession->GetScreenId()
+        << ", rsId: " << secondarySession->GetRSScreenId()
+        << ", combination: " << static_cast<int32_t>(secondarySession->GetScreenCombination());
+    oss << std::endl;
+    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+
+    if (operateType == SCREEN_OUTER_OFF) {
+        MultiScreenPowerChangeManager::GetInstance().OnMultiScreenPowerChangeRequest(firstSession, secondarySession,
+            MultiScreenPowerSwitchType::SCREEN_SWITCH_OFF);
+    } else if (operateType == SCREEN_OUTER_ON) {
+        MultiScreenPowerChangeManager::GetInstance().OnMultiScreenPowerChangeRequest(firstSession, secondarySession,
+            MultiScreenPowerSwitchType::SCREEN_SWITCH_ON);
+    } else if (operateType == SCREEN_EXTEND || operateType == SCREEN_MIRROR) {
+        TLOGW(WmsLogTag::DMS, "call multi screen mode change.");
+        MultiScreenModeChangeManager::GetInstance().OnMultiScreenModeChangeRequest(firstSession,
+            secondarySession, operateType);
     } else {
-        TLOGE(WmsLogTag::DMS, "first screen mode error");
+        TLOGW(WmsLogTag::DMS, "multi screen operate type change failed.");
     }
 }
 
@@ -396,17 +405,10 @@ void MultiScreenManager::DoFirstMirrorChangeExtend(sptr<IScreenSessionManagerCli
     secondarySession->SetIsExtend(true);
     secondarySession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
 
-    /* change firstSession from mirror to main */
-    std::shared_ptr<RSDisplayNode> displayNode = firstSession->GetDisplayNode();
-    if (displayNode != nullptr) {
-        displayNode->RemoveFromTree();
-    }
     firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
-    firstSession->ReleaseDisplayNode();
     RSDisplayNodeConfig config = { firstSession->screenId_ };
     firstSession->SetIsExtend(false);
-    firstSession->CreateDisplayNode(config);
-    ScreenSessionManager::GetInstance().SetDefaultScreenId(firstSession->GetScreenId());
+    firstSession->ReuseDisplayNode(config);
     SessionOption firstOption = ScreenSessionManager::GetInstance().GetSessionOption(firstSession);
     scbClient->OnScreenConnectionChanged(firstOption, ScreenEvent::CONNECTED);
     /* move secondarySession windows to firstSession */
@@ -421,16 +423,10 @@ void MultiScreenManager::DoFirstMirrorChangeMirror(sptr<IScreenSessionManagerCli
 {
     /* change firstSession from to mirror */
     TLOGW(WmsLogTag::DMS, "exec switch mirror");
-    std::shared_ptr<RSDisplayNode> displayNode = firstSession->GetDisplayNode();
-    if (displayNode != nullptr) {
-        displayNode->RemoveFromTree();
-    }
     firstSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
-    firstSession->ReleaseDisplayNode();
     RSDisplayNodeConfig config = { firstSession->screenId_ };
     firstSession->SetIsExtend(false);
-    firstSession->CreateDisplayNode(config);
-    ScreenSessionManager::GetInstance().SetDefaultScreenId(firstSession->GetScreenId());
+    firstSession->ReuseDisplayNode(config);
     SessionOption firstOption = ScreenSessionManager::GetInstance().GetSessionOption(firstSession);
     scbClient->OnScreenConnectionChanged(firstOption, ScreenEvent::CONNECTED);
     /* move secondarySession windows to firstSession */
@@ -526,103 +522,6 @@ void MultiScreenManager::DoFirstExtendChange(sptr<ScreenSession> firstSession, s
         DoFirstExtendChangeMirror(firstSession, secondarySession);
     } else {
         TLOGE(WmsLogTag::DMS, "param error!");
-    }
-}
-
-void MultiScreenManager::SetLastScreenMode(ScreenId mainScreenId, MultiScreenMode secondaryScreenMode)
-{
-    lastScreenMode_.first = mainScreenId;
-    lastScreenMode_.second = secondaryScreenMode;
-    TLOGW(WmsLogTag::DMS, "success, mainScreenId = %{public}" PRIu64
-        ", secondaryScreenMode = %{public}d", lastScreenMode_.first, lastScreenMode_.second);
-}
-
-void MultiScreenManager::InternalScreenOnChange(sptr<ScreenSession> internalSession,
-    sptr<ScreenSession> externalSession)
-{
-    if (internalSession == nullptr || externalSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "internal or external screen is null!");
-        return;
-    }
-    ScreenId mainScreenId = lastScreenMode_.first;
-    MultiScreenMode secondaryScreenMode = lastScreenMode_.second;
-    if (mainScreenId == SCREEN_ID_INVALID) {
-        TLOGW(WmsLogTag::DMS, "mode not restored, reset last screen mode");
-        ScreenSessionManager::GetInstance().SetLastScreenMode(internalSession, externalSession);
-        return;
-    }
-    ScreenId internalScreenId = ScreenSessionManager::GetInstance().GetInternalScreenId();
-    if (mainScreenId == internalScreenId && secondaryScreenMode == MultiScreenMode::SCREEN_MIRROR) {
-        DoFirstMirrorChange(internalSession, externalSession, SCREEN_MIRROR);
-        TLOGW(WmsLogTag::DMS, "5: external mirror to internal mirror");
-    } else if (mainScreenId == internalScreenId && secondaryScreenMode == MultiScreenMode::SCREEN_EXTEND) {
-        DoFirstMirrorChange(internalSession, externalSession, SCREEN_EXTEND);
-        TLOGW(WmsLogTag::DMS, "7: external mirror to internal extend");
-    } else if (mainScreenId != internalScreenId && secondaryScreenMode == MultiScreenMode::SCREEN_EXTEND) {
-        DoFirstMainChange(externalSession, internalSession, SCREEN_EXTEND);
-        TLOGW(WmsLogTag::DMS, "6: external mirror to external extend");
-    } else {
-        TLOGE(WmsLogTag::DMS, "no need to change or paramater error!");
-    }
-    if (secondaryScreenMode == MultiScreenMode::SCREEN_MIRROR) {
-        MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_ENTER_STR);
-    } else if (secondaryScreenMode == MultiScreenMode::SCREEN_EXTEND) {
-        MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_ENTER_STR);
-    }
-}
-
-void MultiScreenManager::InternalScreenOffChange(sptr<ScreenSession> internalSession,
-    sptr<ScreenSession> externalSession)
-{
-    if (internalSession == nullptr || externalSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "internal or external screen is null!");
-        return;
-    }
-    ScreenSessionManager::GetInstance().SetLastScreenMode(internalSession, externalSession);
-    ScreenId mainScreenId = lastScreenMode_.first;
-    MultiScreenMode secondaryScreenMode = lastScreenMode_.second;
-    ScreenId internalScreenId = ScreenSessionManager::GetInstance().GetInternalScreenId();
-    if (mainScreenId == internalScreenId && secondaryScreenMode == MultiScreenMode::SCREEN_MIRROR) {
-        DoFirstMirrorChange(externalSession, internalSession, SCREEN_MIRROR);
-        MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_EXIT_STR);
-        TLOGW(WmsLogTag::DMS, "3: internal mirror to external mirror");
-    } else if (mainScreenId == internalScreenId && secondaryScreenMode == MultiScreenMode::SCREEN_EXTEND) {
-        DoFirstExtendChange(externalSession, internalSession, SCREEN_MIRROR);
-        MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_EXIT_STR);
-        TLOGW(WmsLogTag::DMS, "10: internal extend to external mirror");
-    } else if (mainScreenId != internalScreenId && secondaryScreenMode == MultiScreenMode::SCREEN_EXTEND) {
-        DoFirstMainChange(externalSession, internalSession, SCREEN_MIRROR);
-        MultiScreenReportDataToRss(SCREEN_EXTEND, MULTI_SCREEN_EXIT_STR);
-        TLOGW(WmsLogTag::DMS, "14: external extend to external mirror");
-    } else {
-        MultiScreenReportDataToRss(SCREEN_MIRROR, MULTI_SCREEN_EXIT_STR);
-        TLOGE(WmsLogTag::DMS, "no need to change or paramater error!");
-    }
-}
-
-void MultiScreenManager::ExternalScreenDisconnectChange(sptr<ScreenSession> internalSession,
-    sptr<ScreenSession> externalSession)
-{
-    if (internalSession == nullptr || externalSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "internal or external screen is null!");
-        return;
-    }
-    ScreenCombination internalCombination = internalSession->GetScreenCombination();
-    ScreenCombination externalCombination = externalSession->GetScreenCombination();
-    if (externalCombination != ScreenCombination::SCREEN_MAIN) {
-        DoFirstMainChange(internalSession, externalSession, SCREEN_MIRROR);
-        TLOGW(WmsLogTag::DMS, "12: internal extend to internal mirror");
-        return;
-    }
-    if (internalCombination == ScreenCombination::SCREEN_MIRROR) {
-        DoFirstMirrorChange(internalSession, externalSession, SCREEN_MIRROR);
-        TLOGW(WmsLogTag::DMS, "8: external mirror to internal mirror");
-    } else if (internalCombination == ScreenCombination::SCREEN_EXTEND) {
-        DoFirstExtendChange(internalSession, externalSession, SCREEN_MIRROR);
-        TLOGW(WmsLogTag::DMS, "16: external extend to internal mirror");
-    } else {
-        TLOGE(WmsLogTag::DMS, "paramater error!");
-        return;
     }
 }
 

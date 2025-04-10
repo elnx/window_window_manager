@@ -313,9 +313,9 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, RemoveInvalidChar01, TestSize.Level1)
     {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
-        std::string test_str = "test";
+        std::string test_str = "test!@#";
         auto ret = screenSettingHelper.RemoveInvalidChar(test_str);
-        ASSERT_EQ(ret, "");
+        ASSERT_EQ(ret, "test");
     }
 
     /**
@@ -328,7 +328,7 @@ namespace {
         ScreenSettingHelper screenSettingHelper = ScreenSettingHelper();
         std::string test_str = "test 2.0 ,";
         auto ret = screenSettingHelper.RemoveInvalidChar(test_str);
-        ASSERT_EQ(ret, " 2.0 ,");
+        ASSERT_EQ(ret, "test 2.0 ,");
     }
 
     /**
@@ -434,10 +434,11 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, UpdateScreenMode, Function | SmallTest | Level3)
     {
         MultiScreenInfo info;
-        uint32_t mode = 3; //unnomal mode
-        bool isExternal = true;
-        auto ret = ScreenSettingHelper::UpdateScreenMode(info, mode, isExternal);
-        ASSERT_FALSE(ret);
+        uint32_t internalMode = 0; // mode is SCREEN_MAIN_IN_DATA
+        uint32_t externalMode = 1; // mode is SCREEN_MIRROR_IN_DATA
+        auto ret = ScreenSettingHelper::UpdateScreenMode(info, internalMode, externalMode);
+        ASSERT_TRUE(ret);
+        ASSERT_EQ(info.isExtendMain, false);
     }
 
     /**
@@ -448,11 +449,11 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest001, Function | SmallTest | Level3)
     {
         MultiScreenInfo info;
-        uint32_t mode = 0; //mode is SCREEN_MAIN_IN_DATA
-        bool isExternal = true;
-        auto ret = ScreenSettingHelper::UpdateScreenMode(info, mode, isExternal);
+        uint32_t internalMode = 0; // mode is SCREEN_MAIN_IN_DATA
+        uint32_t externalMode = 1; // mode is SCREEN_MIRROR_IN_DATA
+        auto ret = ScreenSettingHelper::UpdateScreenMode(info, internalMode, externalMode);
         ASSERT_TRUE(ret);
-        ASSERT_EQ(info.isExtendMain, isExternal);
+        ASSERT_EQ(info.isExtendMain, false);
     }
 
     /**
@@ -463,11 +464,11 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest002, Function | SmallTest | Level3)
     {
         MultiScreenInfo info;
-        uint32_t mode = 1; //mode is SCREEN_MIRROR_IN_DATA
-        bool isExternal = true;
-        auto ret = ScreenSettingHelper::UpdateScreenMode(info, mode, isExternal);
+        uint32_t internalMode = 2; // mode is SCREEN_EXTEND_IN_DATA
+        uint32_t externalMode = 0; // mode is SCREEN_MAIN_IN_DATA
+        auto ret = ScreenSettingHelper::UpdateScreenMode(info, internalMode, externalMode);
         ASSERT_TRUE(ret);
-        ASSERT_EQ(info.multiScreenMode, MultiScreenMode::SCREEN_MIRROR);
+        ASSERT_EQ(info.isExtendMain, true);
     }
 
     /**
@@ -478,11 +479,11 @@ namespace {
     HWTEST_F(ScreenSettingHelperTest, UpdateScreenModeTest003, Function | SmallTest | Level3)
     {
         MultiScreenInfo info;
-        uint32_t mode = 2; //mode is SCREEN_EXTEND_IN_DATA
-        bool isExternal = true;
-        auto ret = ScreenSettingHelper::UpdateScreenMode(info, mode, isExternal);
+        uint32_t internalMode = 0; // mode is SCREEN_MAIN_IN_DATA
+        uint32_t externalMode = 0; // mode is SCREEN_MAIN_IN_DATA
+        auto ret = ScreenSettingHelper::UpdateScreenMode(info, internalMode, externalMode);
         ASSERT_TRUE(ret);
-        ASSERT_EQ(info.multiScreenMode, MultiScreenMode::SCREEN_EXTEND);
+        ASSERT_EQ(info.outerOnly, true);
     }
 
     /**
@@ -521,7 +522,7 @@ namespace {
         MultiScreenInfo info;
         string inputString = "1 2";
         auto ret = ScreenSettingHelper::GetScreenMode(info, inputString);
-        ASSERT_TRUE(ret);
+        ASSERT_FALSE(ret);
     }
 
     /**
