@@ -93,7 +93,9 @@ JsScreenSession::JsScreenSession(napi_env env, const sptr<ScreenSession>& screen
     std::string name = screenSession_ ? screenSession_->GetName() : "UNKNOWN";
     screenScene_ = new(std::nothrow) ScreenScene(name);
     if (screenSession_) {
-        screenScene_->SetDisplayId(screenSession_->GetScreenId());
+        if (screenScene_) {
+            screenScene_->SetDisplayId(screenSession_->GetScreenId());
+        }
         bool isRealScreen = screenSession_->GetIsRealScreen();
         float densityInCurResolution = screenSession_->GetDensityInCurResolution();
         SetScreenSceneDpiFunc func = [this, isRealScreen, densityInCurResolution](float density) {

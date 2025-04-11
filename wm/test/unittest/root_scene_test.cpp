@@ -560,6 +560,46 @@ HWTEST_F(RootSceneTest, GetRSNodeByStringIDTest001, TestSize.Level1)
     ASSERT_EQ(res, nullptr);
 }
 
+/**
+ * @tc.name: AddRootScene
+ * @tc.desc: For AddRootScene Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(RootSceneTest, AddRootScene, TestSize.Level1)
+{
+    sptr<RootScene> rootScene = sptr<RootScene>::MakeSptr();
+    sptr<ScreenScene> screenScene = sptr<ScreenScene>::MakeSptr("AddRootScene");
+    rootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    wptr<Window> weakWindow(rootScene);
+    wptr<Window> weakWindow1(screenScene);
+    rootScene->AddRootScene(1, weakWindow);
+    rootScene->AddRootScene(12, weakWindow1);
+
+    auto res = rootScene->GetUIContentByDisplayId(1);
+    ASSERT_NE(res, nullptr);
+    res = rootScene->GetUIContentByDisplayId(12);
+    ASSERT_EQ(res, nullptr);
+}
+
+/**
+ * @tc.name: RemoveRootScene
+ * @tc.desc: For RemoveRootScene Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(RootSceneTest, RemoveRootScene, TestSize.Level1)
+{
+    sptr<RootScene> rootScene = sptr<RootScene>::MakeSptr();
+    rootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    wptr<Window> weakWindow(rootScene);
+    rootScene->AddRootScene(0, weakWindow);
+
+    auto res = rootScene->GetUIContentByDisplayId(0);
+    ASSERT_NE(res, nullptr);
+    rootScene->RemoveRootScene(0);
+    res = rootScene->GetUIContentByDisplayId(0);
+    ASSERT_EQ(res, nullptr);
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
