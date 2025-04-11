@@ -541,7 +541,8 @@ void JsScreenSession::OnPropertyChange(const ScreenProperty& newProperty, Screen
     ScreenId screenId)
 {
     const std::string callbackType = ON_PROPERTY_CHANGE_CALLBACK;
-    TLOGD(WmsLogTag::DMS, "Call js callback: %{public}s.", callbackType.c_str());
+    TLOGI(WmsLogTag::DMS, "Call js callback: %{public}s. screenId: %{public}" PRIu64"",
+        callbackType.c_str(), screenSession_->GetScreenId());
     if (mCallback_.count(callbackType) == 0) {
         TLOGE(WmsLogTag::DMS, "Callback %{public}s is unregistered!", callbackType.c_str());
         return;

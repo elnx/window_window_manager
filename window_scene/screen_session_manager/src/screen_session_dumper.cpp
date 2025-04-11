@@ -69,6 +69,7 @@ const std::string ARG_CHANGE_OUTER_CMD = "outer";
 const std::string ANGLE_STR = "angle";
 const std::string HALL_STR = "hall";
 const std::string ARG_SET_LANDSCAPE_LOCK = "-landscapelock";
+const std::string ARG_SET_OUTER_ONLY_MODE = "-outeronly";
 #ifdef FOLD_ABILITY_ENABLE
 constexpr int SUPER_FOLD_STATUS_MAX = 2;
 const char SECONDARY_DUMPER_VALUE_BOUNDARY[] = "mfg";
@@ -155,6 +156,7 @@ void ScreenSessionDumper::ExecuteDumpCmd()
     } else if (params_[0] == ARG_DUMP_ALL) {
         ShowAllScreenInfo();
         ShowVisibleAreaDisplayInfo();
+        ShowClientScreenInfo();
     } else if (params_[0] == ARG_DUMP_FOLD_STATUS) {
         DumpFoldStatus();
     }
@@ -164,22 +166,6 @@ void ScreenSessionDumper::ExecuteDumpCmd()
 
 void ScreenSessionDumper::ExecuteInjectCmd()
 {
-    bool isDeveloperMode = system::GetBoolParameter("const.security.developermode.state", false);
-    if (isDeveloperMode) {
-        if (params_.size() == 1 && IsValidDisplayModeCommand(params_[0])) {
-            int errCode = SetFoldDisplayMode();
-            if (errCode != 0) {
-                ShowIllegalArgsInfo();
-            }
-            return;
-        }
-    }
-    bool isDebugMode = system::GetBoolParameter("dms.hidumper.supportdebug", false);
-    if (!isDebugMode) {
-        TLOGI(WmsLogTag::DMS, "Can't use DMS hidumper inject methods.");
-        dumpInfo_.append("dms.hidumper.supportdebug false\n");
-        return;
-    }
     if (params_[0] == ARG_CHANGE_OUTER_CMD && params_.size() == DUMPER_PARAM_INDEX_TWO) {
         ScreenSessionManager::GetInstance().MultiScreenChangeOuter(params_[1]);
         return;
@@ -231,6 +217,8 @@ void ScreenSessionDumper::ExecuteInjectCmd2()
         SetSecondaryStatusChange(params_[0]);
     } else if (params_[0].find(ARG_SET_LANDSCAPE_LOCK) != std::string::npos) {
         SetLandscapeLock(params_[0]);
+    } else if (params_[0].find(ARG_SET_OUTER_ONLY_MODE) != std::string::npos) {
+        SetEnableOuterOnlyMode(params_[0]);
     }
 }
 
@@ -306,6 +294,12 @@ void ScreenSessionDumper::ShowAllScreenInfo()
     }
 }
 
+void ScreenSessionDumper::ShowClientScreenInfo()
+{
+    std::string clientInfos = ScreenSessionManager::GetInstance().DumperClientScreenSessions();
+    dumpInfo_.append(clientInfos);
+}
+
 void ScreenSessionDumper::ShowVisibleAreaDisplayInfo()
 {
     std::vector<DisplayId> displayIds = ScreenSessionManager::GetInstance().GetAllDisplayIds();
@@ -373,14 +367,8 @@ void ScreenSessionDumper::DumpTentMode()
 {
     std::ostringstream oss;
     bool isTentMode = ScreenSessionManager::GetInstance().GetTentMode();
-    std::string status = "";
-    if (isTentMode) {
-        status = "TRUE";
-    } else {
-        status = "FALSE";
-    }
     oss << std::left << std::setw(LINE_WIDTH) << "TentMode: "
-        << status << std::endl;
+        << (isTentMode ? "true" : "false") << std::endl;
     dumpInfo_.append(oss.str());
 }
 
@@ -414,8 +402,20 @@ void ScreenSessionDumper::DumpScreenSessionById(ScreenId id)
     }
     oss << std::left << std::setw(LINE_WIDTH) << "Name: "
         << screenSession->GetName() << std::endl;
+    oss << std::left << std::setw(LINE_WIDTH) << "DisplayId: "
+        << screenSession->GetDisplayId() << std::endl;
     oss << std::left << std::setw(LINE_WIDTH) << "RSScreenId: "
         << screenSession->GetRSScreenId() << std::endl;
+    oss << std::left << std::setw(LINE_WIDTH) << "isInternal: "
+        <<(screenSession->GetIsInternal() ? "true" : "false") << std::endl;
+    oss << std::left << std::setw(LINE_WIDTH) << "isExtend: "
+        << (screenSession->GetIsExtend() ? "true" : "false") << std::endl;
+    if (screenSession->GetDisplayNode()) {
+    oss << std::left << std::setw(LINE_WIDTH) << "NodeId: "
+        << screenSession->GetDisplayNode()->GetId() << std::endl;
+    } else {
+        oss << std::left << std::setw(LINE_WIDTH) << "NodeId: " << "nullptr" << std::endl;
+    }
     sptr<SupportedScreenModes> activeModes = screenSession->GetActiveScreenMode();
     if (activeModes != nullptr) {
         oss << std::left << std::setw(LINE_WIDTH) << "activeModes<id, W, H, RS>: "
@@ -1000,6 +1000,25 @@ void ScreenSessionDumper::SetLandscapeLock(std::string input)
 #endif
 }
 
+void ScreenSessionDumper::SetEnableOuterOnlyMode(std::string input)
+{
+#ifdef WM_MULTI_SCREEN_ENABLE
+    size_t commaPos = input.find_last_of(',');
+    if ((commaPos != std::string::npos) && (input.substr(0, commaPos) == ARG_SET_OUTER_ONLY_MODE)) {
+        std::string valueStr = input.substr(commaPos + 1, DUMPER_PARAM_INDEX_ONE);
+        if (valueStr.size() != DUMPER_PARAM_INDEX_ONE || !std::isdigit(valueStr[0])) {
+            return;
+        }
+        int32_t value = std::stoi(valueStr);
+        if (value) {
+            ScreenSessionManager::GetInstance().SetEnableOuterOnlyMode(true);
+        } else {
+            ScreenSessionManager::GetInstance().SetEnableOuterOnlyMode(false);
+        }
+        TLOGI(WmsLogTag::DMS, "outer only mode: %{public}d", value);
+    }
+#endif
+}
 
 #ifdef FOLD_ABILITY_ENABLE
 bool ScreenSessionDumper::IsAllCharDigit(const std::string &firstPostureStr)
