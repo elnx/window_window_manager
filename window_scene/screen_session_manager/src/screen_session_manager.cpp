@@ -1227,13 +1227,13 @@ void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSe
             }
         } else {
             sptr<ScreenSession> internalSession = GetInternalScreenSession();
-            if (newInternalSession != nullptr && internalSession != nullptr &&
-                internalSession->GetScreenId() != newInternalSession->GetScreenId()) {
+            if (!RecoverRestoredMultiScreenMode(screenSession)) {
                 SetMultiScreenDefaultRelativePosition();
                 ReportHandleScreenEvent(ScreenEvent::CONNECTED, ScreenCombination::SCREEN_EXTEND);
             }
             sptr<ScreenSession> newInternalSession = GetInternalScreenSession();
-            if (internalSession->GetScreenId() != newInternalSession->GetScreenId()) {
+            if (newInternalSession != nullptr && internalSession != nullptr &&
+                internalSession->GetScreenId() != newInternalSession->GetScreenId()) {
                 TLOGW(WmsLogTag::DMS, "main screen changed, reset screenSession.");
                 screenSession = internalSession;
             }
@@ -1430,7 +1430,7 @@ sptr<ScreenSession> ScreenSessionManager::GetScreenSession(ScreenId screenId) co
 
 sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId screenId) const
 {
-    std::lock_guardstd::recursive_mutex lock(physicalScreenSessionMapMutex_);
+    std::lock_guard<std::recursive_mutex> lock(physicalScreenSessionMapMutex_);
     if (screenSessionMap_.empty()) {
         screenEventTracker_.LogWarningAllInfos();
     }
@@ -1451,7 +1451,7 @@ sptr<ScreenSession> ScreenSessionManager::GetDefaultScreenSession()
 sptr<ScreenSession> ScreenSessionManager::GetScreenSessionByRsId(ScreenId rsScreenId)
 {
     sptr<ScreenSession> screenSession = nullptr;
-    std::lock_guardstd::recursive_mutex lock(screenSessionMapMutex_);
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     for (auto sessionIt : screenSessionMap_) {
         screenSession = sessionIt.second;
         if (screenSession == nullptr) {
@@ -2853,8 +2853,8 @@ ScreenId ScreenSessionManager::GetInternalScreenId()
 
 sptr<ScreenSession> ScreenSessionManager::GetInternalScreenSession()
 {
-    sptr screenSession = nullptr;
-    std::lock_guardstd::recursive_mutex lock(screenSessionMapMutex_);
+    sptr<ScreenSession> screenSession = nullptr;
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     for (auto sessionIt : screenSessionMap_) {
         screenSession = sessionIt.second;
         if (screenSession == nullptr) {
@@ -2915,7 +2915,6 @@ bool ScreenSessionManager::SetScreenPowerById(ScreenId screenId, ScreenPowerStat
     switch (state) {
         case ScreenPowerState::POWER_ON: {
             status = ScreenPowerStatus::POWER_STATUS_ON;
-            MultiScreenManager::GetInstance().InternalScreenOnChange(internalSession, externalSession);
             TLOGI(WmsLogTag::DMS, "[UL_POWER]Set ScreenPowerStatus: POWER_STATUS_ON");
 #ifdef WM_MULTI_SCREEN_ENABLE
             if (!GetEnableOuterOnlyMode()) {
@@ -2930,7 +2929,6 @@ bool ScreenSessionManager::SetScreenPowerById(ScreenId screenId, ScreenPowerStat
         case ScreenPowerState::POWER_OFF: {
             status = ScreenPowerStatus::POWER_STATUS_OFF;
             TLOGI(WmsLogTag::DMS, "[UL_POWER]Set ScreenPowerStatus: POWER_STATUS_OFF");
-            MultiScreenManager::GetInstance().InternalScreenOffChange(internalSession, externalSession);
 #ifdef WM_MULTI_SCREEN_ENABLE
             if (!GetEnableOuterOnlyMode()) {
                 break;
@@ -7682,7 +7680,6 @@ void ScreenSessionManager::SetPhysicalRotationClientInner(ScreenId screenId, int
 
 void ScreenSessionManager::RecoverMultiScreenMode(sptr<ScreenSession> screenSession)
 {
-    ScreenId screenId = screenSession->GetScreenId();
     if (screenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "screenSession is null!");
         return;
@@ -7711,7 +7708,7 @@ void ScreenSessionManager::RecoverMultiScreenMode(sptr<ScreenSession> screenSess
     SetExtendedScreenFallbackPlan(screenId);
     if (screenSession->GetScreenCombination() == ScreenCombination::SCREEN_EXTEND) {
         screenSession->PropertyChange(screenSession->GetScreenProperty(),
-        ScreenPropertyChangeReason::UNDEFINED);
+            ScreenPropertyChangeReason::UNDEFINED);
     }
 }
 

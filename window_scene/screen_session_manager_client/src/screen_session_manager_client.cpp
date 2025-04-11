@@ -189,7 +189,7 @@ void ScreenSessionManagerClient::HandleScreenConnection(SessionOption option)
     }
     screenSession->SetScreenCombination(screenSessionManager_->GetScreenCombination(option.screenId_));
     {
-        std::lock_guardstd::mutex lock(screenSessionMapMutex_);
+        std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         screenSessionMap_[option.screenId_] = screenSession;
         extraScreenSessionMap_[option.screenId_] = screenSession;
     }
@@ -201,7 +201,6 @@ void ScreenSessionManagerClient::HandleScreenConnection(SessionOption option)
 void ScreenSessionManagerClient::HandleScreenDisconnection(SessionOption option)
 {
     auto screenSession = GetScreenSession(option.screenId_);
-
     if (!screenSession) {
         WLOGFE("screenSession is null");
         return;
@@ -221,7 +220,7 @@ void ScreenSessionManagerClient::ExtraDestroyScreen(ScreenId screenId)
 {
     sptr<ScreenSession> screenSession = nullptr;
     {
-        std::lock_guardstd::mutex lock(screenSessionMapMutex_);
+        std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         for (const auto& iter : extraScreenSessionMap_) {
             screenSession = iter.second;
             if (screenSession != nullptr) {
@@ -1002,7 +1001,7 @@ bool ScreenSessionManagerClient::OnMainDisplayNodeChange(ScreenId mainScreenId, 
 }
 
 void ScreenSessionManagerClient::SetScreenCombination(ScreenId mainScreenId, ScreenId extendScreenId,
-        ScreenCombination extendCombination)
+    ScreenCombination extendCombination)
 {
     sptr<ScreenSession> screenSession = GetScreenSession(mainScreenId);
     if (!screenSession) {

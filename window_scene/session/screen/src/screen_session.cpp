@@ -579,9 +579,9 @@ void ScreenSession::SetScreenId(ScreenId screenId)
     screenId_ = screenId;
 }
 
-void ScreenSession::SetDisplayNode(std::shared_ptr displayNode)
+void ScreenSession::SetDisplayNode(std::shared_ptr<RSdisplayNode> displayNode)
 {
-    std::shared_lockstd::shared_mutex displayNodeLock(displayNodeMutex_);
+    std::shared_lock<std::shared_mutex> displayNodeLock(displayNodeMutex_);
     displayNode_ = displayNode;
 }
 
@@ -1267,7 +1267,7 @@ void ScreenSession::SetVirtualPixelRatio(float virtualPixelRatio)
 
 SetScreenSceneDpiFunc ScreenSession::GetScreenSceneDpiChangeListener()
 {
-    return SetScreenSceneDpiCallback_;
+    return setScreenSceneDpiCallback_;
 }
 
 void ScreenSession::SetScreenSceneDpiChangeListener(const SetScreenSceneDpiFunc& func)

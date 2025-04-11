@@ -402,8 +402,8 @@ int ScreenSessionManagerClientStub::HandleOnExtendScreenConnectStatusChanged(Mes
 
 int ScreenSessionManagerClientStub::HandleOnExtendDisplayNodeChange(MessageParcel& data, MessageParcel& reply)
 {
-    ScreenId mainScreenId = static_cast(data.ReadUint64());
-    ScreenId extendScreenId = static_cast(data.ReadUint64());
+    ScreenId mainScreenId = static_cast<ScreenId>(data.ReadUint64());
+    ScreenId extendScreenId = static_cast<ScreenId>(data.ReadUint64());
     bool changeStatus = OnExtendDisplayNodeChange(mainScreenId, extendScreenId);
     reply.WriteBool(changeStatus);
     WLOGFE("main_extend Write changeStatus=%{public}d", changeStatus);
@@ -413,8 +413,8 @@ int ScreenSessionManagerClientStub::HandleOnExtendDisplayNodeChange(MessageParce
 int ScreenSessionManagerClientStub::HandleOnCreateScreenSessionOnly(MessageParcel& data, MessageParcel& reply)
 {
     WLOGE("main_extend HandleOnCreateScreenSessionOnly");
-    auto screenId = static_cast(data.ReadUint64());
-    auto rsId = static_cast(data.ReadUint64());
+    auto screenId = static_cast<ScreenId>(data.ReadUint64());
+    auto rsId = static_cast<ScreenId>(data.ReadUint64());
     auto name = data.ReadString();
     bool isExtend = data.ReadBool();
     bool refreshStatus = OnCreateScreenSessionOnly(screenId, rsId, name, isExtend);
@@ -424,9 +424,9 @@ int ScreenSessionManagerClientStub::HandleOnCreateScreenSessionOnly(MessageParce
 
 int ScreenSessionManagerClientStub::HandleOnMainDisplayNodeChange(MessageParcel& data, MessageParcel& reply)
 {
-    ScreenId mainScreenId = static_cast(data.ReadUint64());
-    ScreenId extendScreenId = static_cast(data.ReadUint64());
-    ScreenId extendRSId = static_cast(data.ReadUint64());
+    ScreenId mainScreenId = static_cast<ScreenId>(data.ReadUint64());
+    ScreenId extendScreenId = static_cast<ScreenId>(data.ReadUint64());
+    ScreenId extendRSId = static_cast<ScreenId>(data.ReadUint64());
     bool changeStatus = OnMainDisplayNodeChange(mainScreenId, extendScreenId, extendRSId);
     reply.WriteBool(changeStatus);
     WLOGFE("main_extend Write changeStatus=%{public}d", changeStatus);

@@ -93,9 +93,6 @@ public:
     void SetRefreshRate(uint32_t refreshRate);
     uint32_t GetRefreshRate() const;
 
-    void SetRsId(ScreenId rsId);
-    ScreenId GetRsId() const;
-
     void SetPropertyChangeReason(std::string propertyChangeReason);
     std::string GetPropertyChangeReason() const;
 

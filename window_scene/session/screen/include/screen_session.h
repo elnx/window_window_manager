@@ -148,7 +148,7 @@ public:
 
     void SetScreenId(ScreenId screenId);
     void SetRSScreenId(ScreenId rsId);
-    void SetDisplayNode(std::shared_ptr displayNode);
+    void SetDisplayNode(std::shared_ptr<RSDisplayNode> displayNode);
     void SetScreenOffScreenRendering();
 
     std::string GetName();

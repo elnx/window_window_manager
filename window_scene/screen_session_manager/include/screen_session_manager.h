@@ -128,8 +128,8 @@ public:
         MultiScreenMode screenMode) override;
     virtual DMError SetMultiScreenRelativePosition(MultiScreenPositionOptions mainScreenOptions,
         MultiScreenPositionOptions secondScreenOption) override;
-    bool SetMultiScreenRelativePositionInner(sptr& firstScreenSession,
-        sptr& secondScreenSession, ScreenId mainScreenId, ScreenId secondScreenId);
+    bool SetMultiScreenRelativePositionInner(sptr<ScreenSession>& firstScreenSession,
+        sptr<ScreenSession>& secondScreenSession, ScreenId mainScreenId, ScreenId secondScreenId);
     virtual DMError StopMirror(const std::vector<ScreenId>& mirrorScreenIds) override;
     DMError DisableMirror(bool disableOrNot) override;
     virtual DMError MakeExpand(std::vector<ScreenId> screenId, std::vector<Point> startPoint,
@@ -492,7 +492,7 @@ private:
     void RecoverMultiScreenMode(sptr<ScreenSession> screenSession);
     void GetCurrentScreenPhyBounds(float& phyWidth, float& phyHeight, bool& isReset, const ScreenId& screenid);
     void SetPhysicalRotationClientInner(ScreenId screenId, int rotation);
-    sptr GetInternalScreenSession();
+    sptr<ScreenSession> GetInternalScreenSession();
     void ExitOuterOnlyMode(ScreenId mainScreenId, ScreenId secondaryScreenId, MultiScreenMode screenMode);
 
     void NotifyDisplayStateChange(DisplayId defaultDisplayId, sptr<DisplayInfo> displayInfo,

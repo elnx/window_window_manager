@@ -799,8 +799,11 @@ bool ScreenSessionManagerClientProxy::OnMainDisplayNodeChange(ScreenId mainScree
         return false;
     }
 
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-    WLOGFE("WriteInterfaceToken failed");
+        WLOGFE("WriteInterfaceToken failed");
         return false;
     }
     if (!data.WriteUint64(mainScreenId) || !data.WriteUint64(extendScreenId) || !data.WriteUint64(extendRSId)) {
@@ -823,6 +826,9 @@ void ScreenSessionManagerClientProxy::SetScreenCombination(ScreenId mainScreenId
         WLOGFE("WriteInterfaceToken failed");
         return;
     }
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
     if (!data.WriteUint64(static_cast<uint64_t>(mainScreenId))) {
         WLOGFE("Write main screenId failed");
         return;
@@ -860,7 +866,7 @@ std::string ScreenSessionManagerClientProxy::OnDumperClientScreenSessions()
     if (remote->SendRequest(static_cast<uint32_t>(
         ScreenSessionManagerClientMessage::TRANS_ID_ON_DUMP_SCREEN_SESSION),
         data, reply, option) != ERR_NONE) {
-        WLOGFE("huangji SendRequest failed");
+        WLOGFE("SendRequest failed");
         return "";
     }
     return reply.ReadString();

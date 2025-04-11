@@ -114,16 +114,16 @@ void ScreenScene::RegisterInputEventListener()
     auto mainEventRunner = AppExecFwk::EventRunner::GetMainEventRunner();
     if (mainEventRunner) {
         TLOGI(WmsLogTag::DMS, "MainEventRunner is available");
-        handler_ = std::make_sharedAppExecFwk::EventHandler(mainEventRunner);
+        handler_ = std::make_shared<AppExecFwk::EventHandler>(mainEventRunner);
     } else {
         TLOGI(WmsLogTag::DMS, "MainEventRunner is not available");
         handler_ = AppExecFwk::EventHandler::Current();
         if (!handler_) {
             handler_ =
-                std::make_sharedAppExecFwk::EventHandler(AppExecFwk::EventRunner::Create(INPUT_AND_VSYNC_THREAD));
+                std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::Create(INPUT_AND_VSYNC_THREAD));
         }
     }
-    if (!(DelayedSingleton::GetInstance()->EnableInputEventListener(uiContent_.get(),
+    if (!(DelayedSingleton<IntenttionEventManager>::GetInstance()->EnableInputEventListener(uiContent_.get(),
         handler_))) {
         TLOGI(WmsLogTag::DMS, "EnableInputEventListener fail");
     }
@@ -200,7 +200,7 @@ void ScreenScene::OnBundleUpdated(const std::string& bundleName)
     }
 }
 
-void ScreenScene::UpdateConfigurationForAll(const std::shared_ptrAppExecFwk::Configuration& configuration)
+void ScreenScene::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
     TLOGI(WmsLogTag::DMS, "in");
     UpdateConfiguration(configuration);
@@ -210,7 +210,7 @@ void ScreenScene::UpdateConfigurationForAll(const std::shared_ptrAppExecFwk::Con
 }
 
 void ScreenScene::SetOnConfigurationUpdatedCallback(
-    const std::function<void(const std::shared_ptrAppExecFwk::Configuration&)>& callback)
+    const std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)>& callback)
 {
     configurationUpdateCallback_ = callback;
 }

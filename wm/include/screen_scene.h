@@ -100,7 +100,7 @@ private:
     std::function<void()> frameLayoutFinishCb_ = nullptr;
     std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> handler_ = nullptr;
-    std::function<void(const std::shared_ptrAppExecFwk::Configuration&)> configurationUpdateCallback_;
+    std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)> configurationUpdateCallback_;
 };
 } // namespace Rosen
 } // namespace OHOS
