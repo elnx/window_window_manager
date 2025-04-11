@@ -13203,11 +13203,13 @@ void DisplayChangeListener::OnScreenFoldStatusChanged(const std::vector<std::str
 void SceneSessionManager::SetDelayRemoveSnapshot(bool delayRemoveSnapshot)
 {
     TLOGD(WmsLogTag::WMS_PATTERN, "delayRemoveSnapshot %{public}d", delayRemoveSnapshot);
+    std::lock_guard lock(delayRemoveSnapshotMutex_);
     delayRemoveSnapshot_ = delayRemoveSnapshot;
 }
 
 bool SceneSessionManager::GetDelayRemoveSnapshot() const
 {
+    std::lock_guard lock(delayRemoveSnapshotMutex_);
     return delayRemoveSnapshot_;
 }
 
