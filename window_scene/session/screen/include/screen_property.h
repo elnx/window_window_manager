@@ -247,7 +247,6 @@ private:
     RRect phyBounds_;
     RRect fakeBounds_;
     bool isFakeInUse_ = false;  // is fake bounds in use
-    ScreenId rsId_ = SCREEN_ID_INVALID;
 
     float scaleX_ { 1.0f };
     float scaleY_ { 1.0f };
