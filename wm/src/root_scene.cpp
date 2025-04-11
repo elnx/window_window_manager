@@ -142,16 +142,16 @@ void RootScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configurat
     for (const auto& sceneMap : rootSceneMap_) {
         if (sceneMap.second == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenScene is null, displayId: %{public}" PRIu64, sceneMap.first);
-            break;
+            continue;
         }
         auto uiContent = sceneMap.second->GetUIContent();
         if (uiContent == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
-            break;
+            continue;
         }
         uiContent->UpdateConfiguration(configuration);
         if (configuration == nullptr) {
-            break;
+            continue;
         }
         std::string colorMode = configuration->GetItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE);
         bool isDark = (colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_DARK);
@@ -206,12 +206,12 @@ void RootScene::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Config
     for (const auto& sceneMap : rootSceneMap_) {
         if (sceneMap.second == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenScene is null, displayId: %{public}" PRIu64, sceneMap.first);
-            break;
+            continue;
         }
         auto uiContent = sceneMap.second->GetUIContent();
         if (uiContent == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
-            break;
+            continue;
         }
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d", GetWindowId());
         uiContent->UpdateConfigurationSyncForAll(configuration);
