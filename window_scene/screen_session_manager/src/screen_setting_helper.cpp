@@ -470,6 +470,10 @@ ScreenShape ScreenSettingHelper::GetScreenShape(ScreenId screenId)
     std::string shape;
     while (std::getline(iss, id, ':')) {
         std::getline(iss, shape, ';');
+        if (!IsNumber(id) || !IsNumber(shape)) {
+            TLOGE(WmsLogTag::DMS, "params is invalid: id:%{public}d shape:%{public}d", id, shape);
+            return ScreenShape::RECTANGLE;
+        }
         if (screenId == static_cast<ScreenId>(std::stoi(id))) {
             return static_cast<ScreenShape>(std::stoi(shape));
         }

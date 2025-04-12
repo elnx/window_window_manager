@@ -392,6 +392,7 @@ public:
     void SetLastScreenMode(sptr<ScreenSession> firstSession, sptr<ScreenSession> secondarySession);
 
     bool IsOrientationNeedChanged() override;
+    bool IsNumber(std::string str);
     /*
      * multi user
      */
