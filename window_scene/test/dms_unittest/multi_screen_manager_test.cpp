@@ -59,6 +59,13 @@ public:
     void OnSecondaryReflexionChanged(ScreenId screenId, bool isSecondaryReflexion) override {};
     void OnExtendScreenConnectStatusChanged(ScreenId screenId,
         ExtendScreenConnectStatus extendScreenConnectStatus) override {}
+    bool OnExtendDisplayNodeChange(ScreenId mainScreenId, ScreenId extendScreenId) override {};
+    bool OnCreateScreenSessionOnly(ScreenId screenId, ScreenId rsId,
+        const std::string& name, bool isExtend) override {};
+    bool OnMainDisplayNodeChange(ScreenId mainScreenId, ScreenId extendScreenId, ScreenId extendRSId) override {};
+    void SetScreenCombination(ScreenId mainScreenId, ScreenId extendScreenId,
+        ScreenCombination extendCombination) override {};
+    std::string OnDumperClientScreenSessions() = 0;
     sptr<IRemoteObject> AsObject() override {return testPtr;};
     sptr<IRemoteObject> testPtr;
 };
