@@ -47,9 +47,9 @@ public:
     void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback) override;
     int64_t GetVSyncPeriod() override;
     void FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType = 0) override;
-    void UpdateConfigurationForAll(const std::shared_ptrAppExecFwk::Configuration& configuration);
+    void UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration);
     void SetOnConfigurationUpdatedCallback(
-    const std::function<void(const std::shared_ptrAppExecFwk::Configuration&)>& callback);
+        const std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)>& callback);
     void OnBundleUpdated(const std::string& bundleName);
     void SetFrameLayoutFinishCallback(std::function<void()> && callback);
 
