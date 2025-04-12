@@ -111,6 +111,10 @@ public:
     sptr<DisplayInfo> ConvertToRealDisplayInfo();
     sptr<ScreenInfo> ConvertToScreenInfo() const;
     sptr<SupportedScreenModes> GetActiveScreenMode() const;
+    std::vector<sptr<SupportedScreenModes>> GetScreenModes();
+    void SetScreenModes(std::vector<sptr<SupportedScreenModes>> modes);
+    int32_t GetActiveId();
+    void SetActiveId(int32_t activeIdx);
     ScreenSourceMode GetSourceMode() const;
     void SetScreenCombination(ScreenCombination combination);
     ScreenCombination GetScreenCombination() const;
@@ -127,6 +131,8 @@ public:
 
     void SetVirtualPixelRatio(float virtualPixelRatio);
     void SetScreenSceneDpiChangeListener(const SetScreenSceneDpiFunc& func);
+    SetScreenSceneDpiFunc GetScreenSceneDpiChangeListener();
+
     void SetScreenSceneDpi(float density);
     void SetDensityInCurResolution(float densityInCurResolution);
     float GetDensityInCurResolution();
@@ -135,15 +141,22 @@ public:
     void SetScreenType(ScreenType type);
 
     void SetScreenSceneDestroyListener(const DestroyScreenSceneFunc& func);
+    DestroyScreenSceneFunc GetScreenSceneDestroyListener();
     void DestroyScreenScene();
 
     void SetScreenScale(float scaleX, float scaleY, float pivotX, float pivotY, float translateX, float translateY);
+
+    void SetScreenId(ScreenId screenId);
+    void SetRSScreenId(ScreenId rsId);
+    void SetDisplayNode(std::shared_ptr<RSDisplayNode> displayNode);
+    void SetScreenOffScreenRendering();
 
     std::string GetName();
     std::string GetInnerName();
     ScreenId GetScreenId();
     ScreenId GetRSScreenId();
     ScreenProperty GetScreenProperty() const;
+    void SetScreenProperty(ScreenProperty property);
     void SetFakeScreenSession(sptr<ScreenSession> screenSession);
     sptr<ScreenSession> GetFakeScreenSession() const;
     void UpdatePropertyByActiveMode();
@@ -216,8 +229,8 @@ public:
     void SetVirtualScreenFlag(VirtualScreenFlag screenFlag);
 
     std::string name_ { "UNKNOWN" };
-    ScreenId screenId_ {};
-    ScreenId rsId_ {};
+    ScreenId screenId_ = SCREEN_ID_INVALID;
+    ScreenId rsId_ = SCREEN_ID_INVALID;
     ScreenId defaultScreenId_ = SCREEN_ID_INVALID;
 
     void SetIsExtend(bool isExtend);
@@ -307,12 +320,17 @@ public:
     void SetIsEnableRegionRotation(bool isEnableRegionRotation);
     bool GetIsEnableRegionRotation();
     void UpdateDisplayNodeRotation(int rotation);
+    void SetScreenAvailableStatus(bool isScreenAvailable);
+    bool IsScreenAvailable() const;
+    ScreenId GetPhysicalScreenId();
+    std::vector<IScreenChangeListener*> GetScreenChangeListenerList();
+    void SetScreenChangeListenerList(std::vector<IScreenChangeListener*> listeners);
 
 private:
     ScreenProperty property_;
     std::shared_ptr<RSDisplayNode> displayNode_;
     ScreenState screenState_ { ScreenState::INIT };
-    std::vector<IScreenChangeListener*> screenChangeListenerList_;
+    std::vector<IScreenChangeListener*> screenChangeListenerList_ = {};
     std::mutex screenChangeListenerListMutex_;
     ScreenCombination combination_ { ScreenCombination::SCREEN_ALONE };
     VirtualScreenFlag screenFlag_ { VirtualScreenFlag::DEFAULT };
@@ -320,6 +338,7 @@ private:
     bool isFakeInUse_ = false;  // is fake session in use
     bool isBScreenHalf_ = false;
     bool isPhysicalMirrorSwitch_ = false;
+    bool isScreenAvailable_ = true;
     mutable std::shared_mutex displayNodeMutex_;
     std::atomic<bool> touchEnabled_ { true };
     std::function<void(float)> updateToInputManagerCallback_ = nullptr;

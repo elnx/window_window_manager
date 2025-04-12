@@ -47,7 +47,9 @@ public:
     void RequestVsync(const std::shared_ptr<VsyncCallback>& vsyncCallback) override;
     int64_t GetVSyncPeriod() override;
     void FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType = 0) override;
-
+    void UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration);
+    void SetOnConfigurationUpdatedCallback(
+        const std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)>& callback);
     void OnBundleUpdated(const std::string& bundleName);
     void SetFrameLayoutFinishCallback(std::function<void()> && callback);
 
@@ -87,6 +89,7 @@ public:
     std::string GetClassType() const override { return "ScreenScene"; }
 
 private:
+    void RegisterInputEventListener();
     mutable std::mutex mutex_;
     std::unique_ptr<Ace::UIContent> uiContent_;
     float density_ = 1.0f;
@@ -97,6 +100,7 @@ private:
     std::function<void()> frameLayoutFinishCb_ = nullptr;
     std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> handler_ = nullptr;
+    std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)> configurationUpdateCallback_;
 };
 } // namespace Rosen
 } // namespace OHOS

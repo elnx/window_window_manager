@@ -93,9 +93,6 @@ public:
     void SetRefreshRate(uint32_t refreshRate);
     uint32_t GetRefreshRate() const;
 
-    void SetRsId(ScreenId rsId);
-    ScreenId GetRsId() const;
-
     void SetPropertyChangeReason(std::string propertyChangeReason);
     std::string GetPropertyChangeReason() const;
 
@@ -135,6 +132,9 @@ public:
 
     float GetXDpi() const;
     float GetYDpi() const;
+
+    void SetRsId(ScreenId rsScreenId);
+    ScreenId GetRsId() const;
 
     void SetOffsetX(int32_t offsetX);
     int32_t GetOffsetX() const;

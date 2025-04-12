@@ -118,6 +118,8 @@ napi_value JsScreenSessionManager::Init(napi_env env, napi_value exportObj)
         JsScreenSessionManager::SetScreenOnDelayTime);
     BindNativeFunction(env, exportObj, "getExtendScreenConnectStatus", moduleName,
         JsScreenSessionManager::GetExtendScreenConnectStatus);
+    BindNativeFunction(env, exportObj, "notifyExtendScreenCreateFinish", moduleName,
+        JsScreenSessionManager::NotifyExtendScreenCreateFinish);
     return NapiGetUndefined(env);
 }
 
@@ -282,6 +284,13 @@ napi_value JsScreenSessionManager::GetExtendScreenConnectStatus(napi_env env, na
     TLOGD(WmsLogTag::DMS, "[NAPI]GetExtendScreenConnectStatus");
     JsScreenSessionManager* me = CheckParamsAndGetThis<JsScreenSessionManager>(env, info);
     return (me != nullptr) ? me->OnGetExtendScreenConnectStatus(env, info) : nullptr;
+}
+
+napi_value JsScreenSessionManager::NotifyExtendScreenCreateFinish(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::DMS, "[NAPI]NotifyExtendScreenCreateFinish");
+    JsScreenSessionManager* me = CheckParamsAndGetThis<JsScreenSessionManager>(env, info);
+    return (me != nullptr) ? me->OnNotifyExtendScreenCreateFinish(env, info) : nullptr;
 }
 
 void JsScreenSessionManager::OnScreenConnected(const sptr<ScreenSession>& screenSession)
@@ -1004,4 +1013,9 @@ napi_value JsScreenSessionManager::OnGetExtendScreenConnectStatus(napi_env env, 
     return CreateJsValue(env, status);
 }
 
+napi_value JsScreenSessionManager::OnNotifyExtendScreenCreateFinish(napi_env env, const napi_callback_info info)
+{
+    ScreenSessionManagerClient::GetInstance().NotifyExtendScreenCreateFinish();
+    return NapiGetUndefined(env);
+}
 } // namespace OHOS::Rosen

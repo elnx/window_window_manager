@@ -267,7 +267,7 @@ std::string ScreenSettingHelper::RemoveInvalidChar(const std::string& input)
     TLOGW(WmsLogTag::DMS, "input string: %{public}s", input.c_str());
     std::string resultString = "";
     for (char character : input) {
-        if (std::isdigit(character) || character == ' ' || character == ',' ||
+        if (std::isalnum(character) || character == ' ' || character == ',' ||
             character == '.' || character == ';' || character == '_') {
             resultString += character;
         }
@@ -375,37 +375,54 @@ bool ScreenSettingHelper::GetScreenMode(MultiScreenInfo& info, const std::string
         return false;
     }
 
-    uint32_t mode = 0;
+    uint32_t internalMode = 0;
     if (!IsNumber(screenMode[DATA_INDEX_ZERO])) {
         TLOGE(WmsLogTag::DMS, "not number");
         return false;
     } else {
-        mode = static_cast<uint32_t>(strtoll(screenMode[DATA_INDEX_ZERO].c_str(), nullptr, PARAM_NUM_TEN));
-        TLOGW(WmsLogTag::DMS, "internal screen mode: %{public}d", mode);
-        if (!UpdateScreenMode(info, mode, false)) {
-            return false;
-        }
+        internalMode = static_cast<uint32_t>(strtoll(screenMode[DATA_INDEX_ZERO].c_str(), nullptr, PARAM_NUM_TEN));
+        TLOGW(WmsLogTag::DMS, "internal screen mode: %{public}d", internalMode);
     }
+    uint32_t externalMode = 0;
     if (!IsNumber(screenMode[DATA_INDEX_ONE])) {
         TLOGE(WmsLogTag::DMS, "not number");
         return false;
     } else {
-        mode = static_cast<uint32_t>(strtoll(screenMode[DATA_INDEX_ONE].c_str(), nullptr, PARAM_NUM_TEN));
-        TLOGW(WmsLogTag::DMS, "external screen mode: %{public}d", mode);
-        if (!UpdateScreenMode(info, mode, true)) {
-            return false;
-        }
+        externalMode = static_cast<uint32_t>(strtoll(screenMode[DATA_INDEX_ONE].c_str(), nullptr, PARAM_NUM_TEN));
+        TLOGW(WmsLogTag::DMS, "external screen mode: %{public}d", externalMode);
+    }
+    if (!UpdateScreenMode(info, internalMode, externalMode)) {
+        return false;
     }
     return true;
 }
 
-bool ScreenSettingHelper::UpdateScreenMode(MultiScreenInfo& info, uint32_t mode, bool isExternal)
+bool ScreenSettingHelper::UpdateScreenMode(MultiScreenInfo& info, uint32_t internalMode, uint32_t externalMode)
 {
-    if (mode == SCREEN_MAIN_IN_DATA) {
-        info.isExtendMain = isExternal;
-    } else if (mode == SCREEN_MIRROR_IN_DATA) {
+    info.outerOnly = false;
+    info.isExtendMain = false;
+    info.multiScreenMode = MultiScreenMode::SCREEN_EXTEND;
+    if (internalMode == externalMode) {
+        if (internalMode == SCREEN_MAIN_IN_DATA) {
+            info.outerOnly = true;
+            TLOGI(WmsLogTag::DMS, "outer only mode.");
+            return true;
+        } else {
+            TLOGE(WmsLogTag::DMS, "invalid mode!");
+            return false;
+        }
+    }
+    if (internalMode == SCREEN_MAIN_IN_DATA) {
+        info.isExtendMain = false;
+    } else if (externalMode == SCREEN_MAIN_IN_DATA) {
+        info.isExtendMain = true;
+    } else {
+        TLOGE(WmsLogTag::DMS, "invalid mode!");
+        return false;
+    }
+    if (internalMode == SCREEN_MIRROR_IN_DATA || externalMode == SCREEN_MIRROR_IN_DATA) {
         info.multiScreenMode = MultiScreenMode::SCREEN_MIRROR;
-    } else if (mode == SCREEN_EXTEND_IN_DATA) {
+    } else if (internalMode == SCREEN_EXTEND_IN_DATA || externalMode == SCREEN_EXTEND_IN_DATA) {
         info.multiScreenMode = MultiScreenMode::SCREEN_EXTEND;
     } else {
         TLOGE(WmsLogTag::DMS, "invalid mode!");
@@ -449,7 +466,13 @@ bool ScreenSettingHelper::GetScreenRelativePosition(MultiScreenInfo& info, const
         screenId, startX, startY);
 
     ScreenId internalScreenId = ScreenSessionManager::GetInstance().GetInternalScreenId();
-    if ((info.isExtendMain && screenId != internalScreenId) || (!info.isExtendMain && screenId == internalScreenId)) {
+    ScreenId internalRsScreenId = SCREEN_ID_INVALID;
+    if (!ScreenSessionManager::GetInstance().ConvertScreenIdToRsScreenId(internalScreenId, internalRsScreenId)) {
+        TLOGE(WmsLogTag::DMS, "No corresponding rsId");
+        return false;
+    }
+    if ((internalRsScreenId == screenId && !info.isExtendMain) ||
+        (internalRsScreenId != screenId && info.isExtendMain)) {
         info.mainScreenOption.screenId_ = screenId;
         info.mainScreenOption.startX_ = startX;
         info.mainScreenOption.startY_ = startY;
