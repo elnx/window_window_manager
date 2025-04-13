@@ -818,6 +818,7 @@ NativeDisplayManager_ErrorCode OH_NativeDisplayManager_CreateAllDisplays(
     }
     displaysInner->displaysInfo = displaysInfo;
     *allDisplays = displaysInner;
+    DISPLAY_MANAGER_FREE_MEMORY(displaysInner);
     return setRet;
 }
 

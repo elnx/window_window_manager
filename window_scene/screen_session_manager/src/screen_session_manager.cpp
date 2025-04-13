@@ -247,6 +247,19 @@ void ScreenSessionManager::HandleFoldScreenPowerInit()
 #endif
 }
 
+bool ScreenSceneConfig::IsNumber(std::string str)
+{
+    if (str.size() == 0) {
+        return false;
+    }
+    for (int32_t i = 0; i < static_cast<int32_t>(str.size()); i++) {
+        if (str.at(i) < '0' || str.at(i) > '9') {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool ScreenSessionManager::IsSupportCoordination()
 {
     return !FoldScreenStateInternel::IsDualDisplayFoldDevice() || IS_COORDINATION_SUPPORT;
@@ -8437,6 +8450,10 @@ void ScreenSessionManager::MultiScreenModeChange(const std::string& firstScreenI
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
         TLOGE(WmsLogTag::DMS, "permission denied! clientName: %{public}s, pid: %{public}d",
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
+        return;
+    }
+    if (!ScreenSessionManager::IsNumber(firstScreenIdStr) || !ScreenSessionManager::IsNumber(secondaryScreenIdStr)) {
+        TLOGE(WmsLogTag::DMS, "param denied!");
         return;
     }
     ScreenId firstScreenId = static_cast<ScreenId>(std::stoi(firstScreenIdStr));
