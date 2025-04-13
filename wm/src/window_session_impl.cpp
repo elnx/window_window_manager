@@ -3395,7 +3395,8 @@ void WindowSessionImpl::ClearUselessListeners(std::unordered_map<int32_t, T>& li
 }
 
 template<typename T>
-EnableIfSame<T, IWindowStatusChangeListener, std::vector<sptr<IWindowStatusChangeListener>>> WindowSessionImpl::GetListeners()
+EnableIfSame<T, IWindowStatusChangeListener, std::vector<sptr<IWindowStatusChangeListener>>>
+WindowSessionImpl::GetListeners()
 {
     std::vector<sptr<IWindowStatusChangeListener>> windowStatusChangeListeners;
     for (auto& listener : windowStatusChangeListeners_[GetPersistentId()]) {

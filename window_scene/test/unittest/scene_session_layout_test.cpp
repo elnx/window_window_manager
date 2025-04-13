@@ -28,6 +28,8 @@
 #include "session/host/include/system_session.h"
 #include "window_helper.h"
 #include "wm_common.h"
+#include "session/screen/include/screen_session.h"
+#include "screen_session_manager/include/screen_session_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -946,6 +948,66 @@ HWTEST_F(SceneSessionLayoutTest, HandleSubSessionCrossNode, TestSize.Level1)
     ASSERT_EQ(sceneSession->IsDragStart(), false);
     sceneSession->HandleSubSessionCrossNode(SizeChangeReason::DRAG_MOVE);
     ASSERT_EQ(sceneSession->IsDragStart(), true);
+}
+
+/**
+ * @tc.name: SetMoveAvailableArea
+ * @tc.desc: SetMoveAvailableArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionLayoutTest, SetMoveAvailableArea, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetMoveAvailableArea";
+    info.bundleName_ = "SetMoveAvailableArea";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    WSError res = sceneSession->SetMoveAvailableArea(-1);
+    EXPECT_EQ(res, WSError::WS_ERROR_INVALID_DISPLAY);
+
+    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
+    int32_t screenId = 0;
+    sceneSession->SetScreenId(screenId);
+    res = sceneSession->SetMoveAvailableArea(screenId);
+    EXPECT_EQ(res, WSError::WS_OK);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "moveAvailableArea.posX:%{public}d",
+        sceneSession->moveDragController_->moveAvailableArea_.posX_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "moveAvailableArea.posY:%{public}d",
+        sceneSession->moveDragController_->moveAvailableArea_.posY_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "moveAvailableArea.width:%{public}d",
+        sceneSession->moveDragController_->moveAvailableArea_.width_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "moveAvailableArea.height:%{public}d",
+        sceneSession->moveDragController_->moveAvailableArea_.height_);
+    sptr<ScreenSession> currentScreenSession =
+        ScreenSessionManager::GetInstance().GetOrCreateScreenSession(screenId);
+    ASSERT_NE(currentScreenSession, nullptr);
+    uint32_t currentScreenHeight = currentScreenSession->GetScreenProperty().GetBounds().rect_.height_;
+    DMRect statusBarRect = sceneSession->CalcRectForStatusBar();
+    int32_t dockHeight = sceneSession->GetDockHeight();
+    TLOGI(WmsLogTag::WMS_LAYOUT, "statusBarRect.posX:%{public}d", statusBarRect.posX_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "statusBarRect.posY:%{public}d", statusBarRect.posY_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "statusBarRect.width:%{public}d", statusBarRect.width_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "statusBarRect.height:%{public}d", statusBarRect.height_);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "dockHeight:%{public}d", dockHeight);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "currentScreenHeight:%{public}d", currentScreenHeight);
+    if (PcFoldScreenManager::GetInstance().IsHalfFolded(screenId)) {
+        sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_STATUS_BAR);
+        DMRect availableArea;
+        DMError ret = DisplayManager::GetInstance().GetExpandAvailableArea(screenId, availableArea);
+        if (ret != DMError::DM_OK) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to get available area, ret: %{public}d", ret);
+        }
+        TLOGI(WmsLogTag::WMS_LAYOUT, "availableArea.posX:%{public}d", availableArea.posX_);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "availableArea.posY:%{public}d", availableArea.posY_);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "availableArea.width:%{public}d", availableArea.width_);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "availableArea.height:%{public}d", availableArea.height_);
+        EXPECT_EQ(sceneSession->moveDragController_->moveAvailableArea_.posX_, availableArea.posX_);
+        EXPECT_EQ(sceneSession->moveDragController_->moveAvailableArea_.posY_, availableArea.posY_);
+        EXPECT_EQ(sceneSession->moveDragController_->moveAvailableArea_.width_, availableArea.width_);
+        EXPECT_EQ(sceneSession->moveDragController_->moveAvailableArea_.height_, availableArea.height_);
+        EXPECT_EQ(sceneSession->moveDragController_->moveAvailableArea_.height_,
+            currentScreenHeight - statusBarRect.height_ - dockHeight);
+    }
 }
 } // namespace
 } // Rosen
