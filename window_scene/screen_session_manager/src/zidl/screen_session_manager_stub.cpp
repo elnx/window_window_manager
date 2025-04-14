@@ -1135,8 +1135,16 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             SetVirtualDisplayMuteFlag(screenId, muteFlag);
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_SET_DEFAULT_MODE_WHEN_SWITCH_USER: {
+            SetDefaultmultiScreenModeWhenSwitchUser();
+            break;
+        }
         case DisplayManagerMessage::TRANS_ID_NOTIFY_EXTEND_SCREEN_CREATE_FINISH: {
             NotifyExtendScreenCreateFinish();
+            break;
+        }
+        case DisplayManagerMessage::TRANS_ID_NOTIFY_EXTEND_SCREEN_DESTROY_FINISH: {
+            NotifyExtendScreenDestroyFinish();
             break;
         }
         default:

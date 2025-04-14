@@ -1071,6 +1071,15 @@ std::string ScreenSessionManagerClient::OnDumperClientScreenSessions()
     return screenInfos;
 }
 
+void ScreenSessionManagerClient::SetDefaultMultiScreenModeWhenSwitchUser()
+{
+    if (!screenSessionManager_) {
+        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        return;
+    }
+    return screenSessionManager_->SetDefaultMultiScreenModeWhenSwitchUser();
+}
+
 void ScreenSessionManagerClient::NotifyExtendScreenCreateFinish()
 {
     if (!screenSessionManager_) {
@@ -1078,5 +1087,14 @@ void ScreenSessionManagerClient::NotifyExtendScreenCreateFinish()
         return;
     }
     return screenSessionManager_->NotifyExtendScreenCreateFinish();
+}
+
+void ScreenSessionManagerClient::NotifyExtendScreenDestroyFinish()
+{
+    if (!screenSessionManager_) {
+        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        return;
+    }
+    return screenSessionManager_->NotifyExtendScreenDestroyFinish();
 }
 } // namespace OHOS::Rosen

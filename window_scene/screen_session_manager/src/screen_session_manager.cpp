@@ -81,6 +81,7 @@ const int32_t CV_WAIT_SCREENON_MS = 300;
 const int32_t CV_WAIT_SCREENOFF_MS = 1500;
 const int32_t CV_WAIT_SCREENOFF_MS_MAX = 3000;
 const int32_t CV_WAIT_SCBSWITCH_MS = 3000;
+const int32_t CV_WAIT_USERSWITCH_MS = 3000;
 #ifdef WM_MULTI_USR_ABILITY_ENABLE
 const int64_t SWITCH_USER_DISPLAYMODE_CHANGE_DELAY = 500;
 #endif
@@ -766,6 +767,13 @@ void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenE
     if (!screenSession) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
         return;
+    }
+    if (g_isPcDevice) {
+        auto physicalScreenSession = GetOrCreatePhysicalScreenSession(screenId);
+        if (!physicalScreenSession) {
+            TLOGI(WmsLogTag::DMS, "physicalScreenSession is nullptr");
+            return;
+        }
     }
 #ifdef FOLD_ABILITY_ENABLE
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
@@ -2300,6 +2308,7 @@ void ScreenSessionManager::SetExtendedScreenFallbackPlan(ScreenId screenId)
     }
     if (screenSession->GetIsInternal()) {
         TLOGW(WmsLogTag::DMS, "screen is internal");
+        SetInnerScreenFallbackPlan(screenSession);
         return;
     }
     ScreenProperty screenProperty = screenSession->GetScreenProperty();
@@ -2340,6 +2349,29 @@ void ScreenSessionManager::SetExtendedScreenFallbackPlan(ScreenId screenId)
     }
     TLOGI(WmsLogTag::DMS, "screenId:%{public}" PRIu64 ", screenAdjustWidth:%{public}u, screenAdjustHeight:%{public}u",
         screenId, screenAdjustWidth, screenAdjustHeight);
+}
+
+void ScreenSessionManager::SetInnerScreenFallbackPlan(sptr<ScreenSession> screenSession)
+{
+    ScreenProperty screenProperty = screenSession->GetScreenProperty();
+    uint32_t screenAdjustWidth = screenProperty.GetScreenRealWidth();
+    uint32_t screenAdjustHeight = screenProperty.GetScreenRealHeight();
+    ScreenId screenId = screenSesion->GetScreenId();
+    ScreenId rsScreenId;
+    if (!screenIdManager_.ConvertToRsScreenId(screenId, rsScreenId)) {
+        TLOGI(WmsLogTag::DMS, "No corresponding rsId");
+        return;
+    }
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:SetPhysicalScreenResolution(%" PRIu64")", screenId);
+    int32_t res = rsInterface_.SetPhysicalScreenResolution(rsScreenId, screenAdjustWidth, screenAdjustHeight);
+    if (res != StatusCode::SUCCESS) {
+        TLOGE(WmsLogTag::DMS, "RS SetPhysicalScreenResolution failed.");
+        screenEventTracker_.RecordEvent("SetPhysicalScreenResolution failed.");
+    } else {
+        TLOGI(WmsLogTag::DMS, "RS SetPhysicalScreenResolution success.");
+        screenEventTracker_.RecordEvent("SetPhysicalScreenResolution success.");
+    }
+
 }
 
 void ScreenSessionManager::InitExtendScreenDensity(sptr<ScreenSession> session, ScreenProperty property)
@@ -3688,6 +3720,12 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
     {
         std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
         screenSession->UpdatePropertyAfterRotation(bounds, rotation, GetFoldDisplayMode(), IsOrientationNeedChanged());
+    }
+    if (g_isPcDevice) {
+        sptr<ScreenSession> physicalScreen = GetPhysicalScreenSession(screenSession->getRSScreenId());
+        if (physicalScreen) {
+            physicalScreen->UpdatePropertyAfterRotaion(bounds, rotation, GetFoldDisplayMode());
+        }
     }
     sptr<DisplayInfo> displayInfo = screenSession->ConvertToDisplayInfo();
     NotifyAndPublishEvent(displayInfo, screenId, screenSession);
@@ -7140,8 +7178,59 @@ void ScreenSessionManager::SwitchUser()
     auto userId = GetUserIdByCallingUid();
     auto newScbPid = IPCSkeleton::GetCallingPid();
     currentUserIdForSettings_ = userId;
+    if (g_isPcDevice && userSwitching_) {
+        std::unique_lock<std::mutex> lock(switchUserMutex_);
+        if (switchUserCV_.wait_for(lock, std::chrono::milliseconds(CV_WAIT_USERSWITCH_MS)) == std::cv_status::timeout) {
+            TLOGI(WmsLogTag::DMS, "wait switchUserCV_timeout");
+            userSwitching_ = false;
+        }
+    }
     SwitchScbNodeHandle(userId, newScbPid, false);
     MockSessionManagerService::GetInstance().NotifyWMSConnected(userId, GetDefaultScreenId(), false);
+#endif
+}
+
+void ScreenSessionManager::SetDefaultMultiScreenModeWhenSwitchUser()
+{
+    TLOGI(WmsLogTag::DMS, "switching user, change screen mode");
+    if (!g_isPcDevice) {
+        TLOGW(WmsLogTag::DMS, "not pc device");
+        return;
+    }
+#ifdef WM_MULTI_USER_ABILITY_ENABLE
+    sptr<ScreenSession> innerSession = nullptr;
+    sptr<ScreenSession> externalSession = nullptr;
+    GetInternalAndExternalSession(innerSession, externalSession);
+    if (!innerSession || !externalSession) {
+        TLOGE(WmsLogTag::DMS, "screen session is null");
+        return;
+    }
+    userSwitching_ = true;
+    std::ostringstream oss;
+    oss << "innerScreen screenId: " << innerSession->GetScreenId();
+        << ", rsId: " << innerScreen->GetRSScreenId()
+        << ", externalScreen screenId: " << externalSession->GetScreenId();
+        << ", rsId: " << externalScreen->GetRSScreenId();
+    oss << std::endl;
+    TLOGE(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    if (externalSession->GetScreenCombination() != ScreenCombination::SCREEN_MIRROR) {
+        if (GetIsOuterOnlyMode()) {
+            TLOGI(WmsLogTag::DMS, "exit outer only mode.");
+            SetIsOuterOnlyMode(false);
+            ExitOuterOnlyMode(innerSession->GetRSScreenId(), externalSession->GetRSScreenId(),
+                MultiScreenMode::SCREEN_MIRROR);
+            switchUserCV_.notify_all();
+            userSwitching_ = false;
+        } else {
+            TLOGI(WmsLogTag::DMS, "change to mirror.");
+            SetIsOuterOnlyMode(false);
+            MultiScreenModeChange(innerSession->GetRSScreenId(), externalSession->GetRSScreenId(), SCREEN_MIRROR);
+        }
+    } else {
+        TLOGI(WmsLogTag::DMS, "already mirror.");
+        switchUserCV_.notify_all();
+        userSwitching_ = false;
+    }
 #endif
 }
 
@@ -7217,7 +7306,10 @@ void ScreenSessionManager::RecoverMultiScreenModeWhenSwitchUser(std::vector<int3
                 extendScreenId = sessionIt.first;
                 RecoverMultiScreenMode(screenSession);
                 FlushDisplayNodeWhenSwtichUser(oldScbPids, newScbPid, screenSession);
-            }
+            } else if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL &&
+                !screenSession->GetIsExtend()) {
+                    SetExtendedScreenFallbackPlan(sessionIt.first);
+                }
         }
     }
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
@@ -7258,6 +7350,13 @@ void ScreenSessionManager::SetClient(const sptr<IScreenSessionManagerClient>& cl
     if (!client) {
         TLOGE(WmsLogTag::DMS, "SetClient client is null");
         return;
+    }
+    if (g_isPcDevice && userSwitching_) {
+        std::unique_lock<std::mutex> lock(switchUserMutex_);
+        if (switchUserCV_.wait_for(lock, std::chrono::milliseconds(CV_WAIT_USERSWITCH_MS)) == std::cv_status::timeout) {
+            TLOGE(WmsLogTag::DMS, "wait switchUserCV_ timeout");
+            userSwitching_ = false;
+        }
     }
     clientProxy_ = client;
     auto userId = GetUserIdByCallingUid();
@@ -7682,6 +7781,12 @@ void ScreenSessionManager::UpdateAvailableArea(ScreenId screenId, DMRect area)
     if (!screenSession->UpdateAvailableArea(area)) {
         return;
     }
+    if (g_isPcDevice) {
+        sptr<ScreenSession> physicalScreen = GetPhysicalScreenSession(screenSession->GetRSScreenId());
+        if (physicalScreen) {
+            physicalScreen->UpdateAvailableArea(area);
+        }
+    }
     NotifyAvailableAreaChanged(area, screenId);
 }
 
@@ -7698,6 +7803,12 @@ void ScreenSessionManager::UpdateSuperFoldAvailableArea(ScreenId screenId, DMRec
         return;
     }
     if (screenSession->UpdateAvailableArea(bArea)) {
+        if (g_isPcDevice) {
+            sptr<ScreenSession> physicalScreen = GetPhysicalScreenSession(screenSession->GetRSScreenId());
+            if (physcialScreen) {
+                physcialScreen->UpdateAvailable(bArea);
+            }
+        }
         NotifyAvailableAreaChanged(bArea, screenId);
         NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(),
             DisplayChangeEvent::SUPER_FOLD_AVAILABLE_AREA_UPDATE);
@@ -7734,6 +7845,12 @@ void ScreenSessionManager::UpdateSuperFoldExpandAvailableArea(ScreenId screenId,
         TLOGI(WmsLogTag::DMS,
             "ExpandAvailableArea x: %{public}d, y: %{public}d, width: %{public}d, height: %{public}d",
             area.posX_, area.posY_, area.width_, area.height_);
+    }
+    if (g_isPcDevice) {
+        sptr<ScreenSession> physcialScreen = GetPhysicalScreenSession(screenSession->GetRSScreenId());
+        if (physicalScreen) {
+            physicalScreen->UpdateExpandAvailableArea(area);
+        }
     }
 }
 
@@ -9216,4 +9333,79 @@ void ScreenSessionManager::SetMultiScreenModeChangeTracker(std::string changePro
 {
     screenEventTracker_.RecordEvent(changeProc);
 }
+
+void ScreenSessionManager::NotifyExtendScreenCreateFinish()
+{
+    if (!g_isPcDevice) {
+        TLOGW(WmsLogTag::DMS, "not pc device");
+        return;
+    }
+    sptr<ScreenSession> mainScreen = nullptr;
+    sptr<ScreenSession> extendScreen = nullptr;
+    {
+        std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+        for (auto sessionIt : screenSessionMap_) {
+            auto screenSession = sessionIt.second;
+            if (screenSession == nullptr) {
+                TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
+                continue;
+            }
+            if (!screenSession->GetIsCurrentInUse()) {
+                continue;
+            }
+            if (screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MAIN) {
+                mainScreen = screenSession;
+            } else {
+                extendScreen = screenSession;
+            }
+        }
+    }
+
+    if (mainScreen = nullptr) {
+        TLOGE(WmsLogTag::DMS, "main screen is null");
+        return;
+    }
+    NotifyCreatedScreen(mainScreen);
+    if (extendScreen == nullptr) {
+       TLOGE(WmsLogTag::DMS, "extend screen is null");
+       return; 
+    }
+    NotifyCreatedScreen(extendScreen);
+}
+
+void ScreenSessionManager::NotifyCreatedScreen(sptr<ScreenSession> screenSession)
+{
+    if (!g_isPcDevice) {
+        TLOGW(WmsLogTag::DMS, "not pc device.");
+        return;
+    }
+    if (screenSession == nullptr) {
+        TLOGW(WmsLogTag::DMS, "screenSession is null");
+        return;
+    }
+    std::ostringstream oss;
+    oss << "screenId: " << screenSession->GetScreenId();
+        << ", rsId: " << screenSession->GetRSScreenId()
+    oss << std::endl;
+    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    if (screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MIRROR) {
+        TLOGW(WmsLogTag::DMS, "mirror, no need to notify.");
+        return;
+    }
+    ScreenProperty property = screenSession->GetScreenProperty();
+    property.SetPropertyChangeReason("screen mode change");
+    screenSession->PropertyChange(screenSession->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
+    NotifyScreenChange(screenSession->ConvertToScreenInfo(), ScreenChnageEvent::CHANGE_MODE);
+    NotifyScreenChange(screenSession->ConvertToDisplayInfo(), DisplayChnageEvent::DISPLAY_SIZE_CHANGED);
+}
+
+void ScreenSessionManager::NotifyExtendScreenDestroyFinish()
+{
+    if (!g_isPcDevice) {
+        TLOGW(WmsLogTag::DMS, "not pc device.");
+        return;
+    }
+    TLOGWI(WmsLogTag::DMS, "destroy finish, notify block");
+    switchUserCV_.notify_all();
+    userSwitching_ = false;
 } // namespace OHOS::Rosen

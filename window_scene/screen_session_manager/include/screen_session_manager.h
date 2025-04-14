@@ -395,6 +395,7 @@ public:
      * multi user
      */
     void SwitchUser() override;
+    void SetDefaultMultiScreenModeWhenSwitchUser() override;
     void SwitchScbNodeHandle(int32_t userId, int32_t newScbPid, bool coldBoot);
     void HotSwitch(int32_t newUserId, int32_t newScbPid);
     void AddScbClientDeathRecipient(const sptr<IScreenSessionManagerClient>& scbClient, int32_t scbPid);
@@ -425,6 +426,8 @@ public:
     sptr<ScreenSession> GetPhysicalScreenSession(ScreenId screenId) const;
     sptr<ScreenSession> GetScreenSessionByRsId(ScreenId rsScreenId);
     void NotifyExtendScreenCreateFinish() override;
+    void NotifyExtendScreenDestroyFinish() override;
+    void NotifyCreatedScreen(sptr<ScreenSession> screenSession);
     void UpdateScreenIdManager(sptr<ScreenSession>& innerScreen, sptr<ScreenSession>& externalScreen);
     std::string DumperClientScreenSessions();
     void SetMultiScreenModeChangeTracker(std::string changeProc);
@@ -475,6 +478,7 @@ private:
     std::string ConvertEdidToString(const struct BaseEdid edidData);
     bool RecoverRestoredMultiScreenMode(sptr<ScreenSession> screenSession);
     void SetExtendedScreenFallbackPlan(ScreenId screenId);
+    void SetInnerScreenFallbackPlan(sptr<ScreenSession> screenSession);
     int32_t GetCurrentInUseScreenNumber();
     void ReportHandleScreenEvent(ScreenEvent screenEvent, ScreenCombination screenCombination);
     void HandleScreenConnectEvent(sptr<ScreenSession> screenSession, ScreenId screenId, ScreenEvent screenEvent);
@@ -604,6 +608,7 @@ private:
     std::map<ScreenId, sptr<ScreenSessionGroup>> smsScreenGroupMap_;
     std::map<uint32_t, DMHookInfo> displayHookMap_;
 
+    bool userSwitching_ = false;
     bool isAutoRotationOpen_ = false;
     bool isExpandCombination_ = false;
     bool isScreenShot_ = false;
@@ -655,6 +660,10 @@ private:
 
     std::vector<ScreenId> mirrorScreenIds_;
     std::mutex snapBypickerMutex_;
+    std::mutex defaultModeMutex_;
+    std::condition_variable defaultModeCV_;
+    std::mutex switchUserMutex_;
+    std::condition_variable switchUserCV_;
 
     std::mutex freezedPidListMutex_;
     std::set<int32_t> freezedPidList_;

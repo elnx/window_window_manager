@@ -249,7 +249,9 @@ public:
     {
         return DMError::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
+    virtual void SetDefaultMultiScreenModeWhenSwitchUser() {};
     virtual void NotifyExtendScreenCreateFinish() {};
+    virtual void NotifyExtendScreenDestroyFinish() {};
 };
 } // namespace Rosen
 } // namespace OHOS
