@@ -2028,7 +2028,7 @@ public:
      *
      * @param orientation Orientation set by developer
      */
-    virtual void SetPreferredRequestedOrientation(Orientation orientation) {}
+    virtual void SetUserRequestedOrientation(Orientation orientation) {}
 
     /**
      * @brief Register SystemBarProperty listener.
