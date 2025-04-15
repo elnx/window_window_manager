@@ -3870,7 +3870,7 @@ sptr<WindowSessionImpl> WindowSceneSessionImpl::GetWindowWithId(uint32_t winId)
     for (const auto& winPair : windowSessionMap_) {
         auto win = winPair.second.second;
         if (win && winId == win->GetWindowId()) {
-            TLOGI(WmsLogTag::WMS_SYSTEM, "find window %{public}s, id %{public}d", win->GetWindowName().c_str(), winId);
+            TLOGI(WmsLogTag::WMS_SYSTEM, "find %{public}s, id %{public}d", win->GetWindowName().c_str(), winId);
             return win;
         }
     }

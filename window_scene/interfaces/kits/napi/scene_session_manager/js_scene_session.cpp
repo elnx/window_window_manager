@@ -224,7 +224,7 @@ napi_value CreateJsPiPControlEnableObject(napi_env env, PiPControlEnableInfo con
 
 static napi_value CreatePipTemplateInfo(napi_env env, const PiPTemplateInfo& pipTemplateInfo)
 {
-    TLOGI(WmsLogTag::WMS_PIP, "in");
+    TLOGD(WmsLogTag::WMS_PIP, "in");
     napi_value pipTemplateInfoValue = nullptr;
     napi_create_object(env, &pipTemplateInfoValue);
     napi_set_named_property(env, pipTemplateInfoValue, "pipTemplateType",
@@ -1160,7 +1160,7 @@ void JsSceneSession::ProcessSessionPiPControlStatusChangeRegister()
         }
         jsSceneSession->OnSessionPiPControlStatusChange(controlType, status);
     });
-    TLOGI(WmsLogTag::WMS_PIP, "success");
+    TLOGD(WmsLogTag::WMS_PIP, "success");
 }
 
 void JsSceneSession::ProcessAutoStartPiPStatusChangeRegister()
@@ -1179,7 +1179,7 @@ void JsSceneSession::ProcessAutoStartPiPStatusChangeRegister()
         }
         jsSceneSession->OnAutoStartPiPStatusChange(isAutoStart, priority, width, height);
     });
-    TLOGI(WmsLogTag::WMS_PIP, "success");
+    TLOGD(WmsLogTag::WMS_PIP, "success");
 }
 
 void JsSceneSession::ProcessUpdatePiPTemplateInfoRegister()
