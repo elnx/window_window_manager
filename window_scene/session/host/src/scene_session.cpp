@@ -4166,7 +4166,7 @@ WMError SceneSession::HandleActionUpdateTurnScreenOn(const sptr<WindowSessionPro
         // set ipc identity to raw
         IPCSkeleton::SetCallingIdentity(identity);
     };
-    PostTask(task, "HandleTurnScreenOn");
+    PostExportTask(task, "HandleTurnScreenOn");
 #else
     TLOGD(WmsLogTag::DEFAULT, "Can not found the sub system of PowerMgr");
 #endif
