@@ -104,13 +104,13 @@ std::string JsWindow::GetWindowName()
 void JsWindow::Finalizer(napi_env env, void* data, void* hint)
 {
     WLOGI("g_finalizerCnt:%{public}d", ++g_finalizerCnt);
-    auto jsWin = std::unique_ptr<JsWindow>(static_cast<JsWindow*>(data));
-    if (jsWin == nullptr) {
-        WLOGFE("jsWin is nullptr");
+    auto jsWindowName = std::unique_ptr<std::string>(static_cast<std::string*>(data));
+    if (jsWindowName == nullptr) {
+        WLOGFE("jsWindowName is nullptr");
         return;
     }
-    std::string windowName = jsWin->GetWindowName();
     std::lock_guard<std::mutex> lock(g_mutex);
+    std::string windowName = *jsWindowName;
     g_jsWindowMap.erase(windowName);
     WLOGI("Remove window %{public}s from g_jsWindowMap", windowName.c_str());
 }
@@ -6523,7 +6523,9 @@ __attribute__((no_sanitize("cfi")))
 
     WLOGI("CreateJsWindow %{public}s", windowName.c_str());
     std::unique_ptr<JsWindow> jsWindow = std::make_unique<JsWindow>(window);
-    napi_wrap(env, objValue, jsWindow.release(), JsWindow::Finalizer, nullptr, nullptr);
+    char* jsWindowName = new char;
+    jsWindowName = windowName.data();
+    napi_wrap(env, objValue, jsWindowName, JsWindow::Finalizer, nullptr, nullptr);
 
     BindFunctions(env, objValue, "JsWindow");
 
@@ -6533,6 +6535,7 @@ __attribute__((no_sanitize("cfi")))
     jsWindowRef.reset(reinterpret_cast<NativeReference*>(result));
     std::lock_guard<std::mutex> lock(g_mutex);
     g_jsWindowMap[windowName] = jsWindowRef;
+    delete jsWindowName;
     return objValue;
 }
 
