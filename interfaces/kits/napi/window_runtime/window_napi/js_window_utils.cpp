@@ -101,6 +101,8 @@ napi_value WindowTypeInit(napi_env env)
         static_cast<int32_t>(ApiWindowType::TYPE_SCREEN_CONTROL)));
     napi_set_named_property(env, objValue, "TYPE_FLOAT_NAVIGATION", CreateJsValue(env,
         static_cast<int32_t>(ApiWindowType::TYPE_FLOAT_NAVIGATION)));
+    napi_set_named_property(env, objValue, "TYPE_DYNAMIC", CreateJsValue(env,
+        static_cast<int32_t>(ApiWindowType::TYPE_DYNAMIC)));
     napi_set_named_property(env, objValue, "TYPE_MAIN", CreateJsValue(env,
         static_cast<int32_t>(ApiWindowType::TYPE_MAIN)));
 
@@ -1586,6 +1588,26 @@ bool CallPromise(napi_env env, napi_value promiseObj, AsyncCallback* asyncCallba
     napi_value catchArgv[] = { rejectedCallback };
     napi_call_function(env, promiseObj, promiseCatch, ArraySize(catchArgv), catchArgv, nullptr);
 
+    return true;
+}
+
+
+bool CheckZIndex(int32_t zIndex) 
+{
+    DefaultSpecificZIndex zIndexEnum = static_cast<DefaultSpecificZIndex>(zIndex);
+    return std::find(DefaultSpecificZIndexList.begin(), DefaultSpecificZIndexList.end(), zIndexEnum) !=
+        DefaultSpecificZIndexList.end();
+}
+
+bool ParseZIndex(napi_env env, napi_value jsObject, WindowOption& option)
+{
+    int32_t zIndex = 0;
+    if (WindowHelper::IsDynamicWindow(option.GetWindowType()) && ParseJsValue(jsObject, env, "zIndex", zIndex)) {
+        if (!CheckZIndex(zIndex)) {
+            return false;
+        }
+        option.SetZIndex(zIndex);
+    }
     return true;
 }
 } // namespace Rosen

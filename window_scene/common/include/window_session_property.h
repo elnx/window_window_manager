@@ -451,6 +451,7 @@ private:
     /*
      * Window Hierarchy
      */
+    int32_t zIndex_ = 0;
     int32_t zLevel_ = 0;
 
     /*

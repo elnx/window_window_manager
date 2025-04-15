@@ -68,7 +68,8 @@ enum class JsSessionType : uint32_t {
     TYPE_TRANSPARENT_VIEW,
     TYPE_WALLET_SWIPE_CARD,
     TYPE_SCREEN_CONTROL,
-    TYPE_FLOAT_NAVIGATION
+    TYPE_FLOAT_NAVIGATION,
+    TYPE_DYNAMIC
 };
 
 const std::map<WindowType, JsSessionType> WINDOW_TO_JS_SESSION_TYPE_MAP {

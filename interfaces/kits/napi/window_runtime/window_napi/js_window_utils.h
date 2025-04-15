@@ -15,6 +15,7 @@
 
 #ifndef OHOS_JS_WINDOW_UTILS_H
 #define OHOS_JS_WINDOW_UTILS_H
+#include <array>
 #include <map>
 #include "js_runtime_utils.h"
 #include "native_engine/native_engine.h"
@@ -33,6 +34,9 @@
 #include "window_helper.h"
 namespace OHOS {
 namespace Rosen {
+namespace {
+    constexpr std::array<DefaultSpecificZIndex, 1> DefaultSpecificZIndexList = { DefaultSpecificZIndex::MUTISCREEN_COLLABORATION };
+}
 constexpr int32_t RGB_LENGTH = 6;
 constexpr int32_t RGBA_LENGTH = 8;
 
@@ -89,6 +93,7 @@ enum class ApiWindowType : uint32_t {
     TYPE_WALLET_SWIPE_CARD,
     TYPE_SCREEN_CONTROL,
     TYPE_FLOAT_NAVIGATION,
+    TYPE_DYNAMIC = 25,
     TYPE_MAIN = 32,
     TYPE_END
 };
@@ -129,6 +134,7 @@ const std::map<WindowType, ApiWindowType> NATIVE_JS_TO_WINDOW_TYPE_MAP {
     { WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD,   ApiWindowType::TYPE_WALLET_SWIPE_CARD },
     { WindowType::WINDOW_TYPE_SCREEN_CONTROL,      ApiWindowType::TYPE_SCREEN_CONTROL    },
     { WindowType::WINDOW_TYPE_FLOAT_NAVIGATION,    ApiWindowType::TYPE_FLOAT_NAVIGATION  },
+    { WindowType::WINDOW_TYPE_DYNAMIC,             ApiWindowType::TYPE_DYNAMIC           },
     { WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,     ApiWindowType::TYPE_MAIN              },
 };
 
@@ -158,6 +164,7 @@ const std::map<ApiWindowType, WindowType> JS_TO_NATIVE_WINDOW_TYPE_MAP {
     { ApiWindowType::TYPE_WALLET_SWIPE_CARD,   WindowType::WINDOW_TYPE_WALLET_SWIPE_CARD   },
     { ApiWindowType::TYPE_SCREEN_CONTROL,      WindowType::WINDOW_TYPE_SCREEN_CONTROL      },
     { ApiWindowType::TYPE_FLOAT_NAVIGATION,    WindowType::WINDOW_TYPE_FLOAT_NAVIGATION    },
+    { ApiWindowType::TYPE_DYNAMIC,             WindowType::WINDOW_TYPE_DYNAMIC             },
     { ApiWindowType::TYPE_MAIN,                WindowType::WINDOW_TYPE_APP_MAIN_WINDOW     },
 };
 
