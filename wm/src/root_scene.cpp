@@ -141,7 +141,7 @@ void RootScene::UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configurat
 {
     for (const auto& sceneMap : rootSceneMap_) {
         if (sceneMap.second == nullptr) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenScene is null, displayId: %{public}" PRIu64, displayId);
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenScene is null, displayId: %{public}" PRIu64, sceneMap.first);
             break;
         }
         auto uiContent = sceneMap.second->GetUIContent();
@@ -205,7 +205,7 @@ void RootScene::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Config
 {
     for (const auto& sceneMap : rootSceneMap_) {
         if (sceneMap.second == nullptr) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenScene is null, displayId: %{public}" PRIu64, displayId);
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenScene is null, displayId: %{public}" PRIu64, sceneMap.first);
             break;
         }
         auto uiContent = sceneMap.second->GetUIContent();
