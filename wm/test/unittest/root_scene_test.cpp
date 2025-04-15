@@ -20,6 +20,7 @@
 #include "mock_uicontent.h"
 #include <viewport_config.h>
 #include "root_scene.h"
+#include "screen_scene.h"
 
 #include "app_mgr_client.h"
 #include "mock_uicontent.h"
