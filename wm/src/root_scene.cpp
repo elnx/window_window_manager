@@ -211,7 +211,7 @@ void RootScene::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Config
         auto uiContent = sceneMap.second->GetUIContent();
         if (uiContent == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "uiContent is null, winId: %{public}u", GetWindowId());
-            break;;
+            break;
         }
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d", GetWindowId());
         uiContent->UpdateConfigurationSyncForAll(configuration);
