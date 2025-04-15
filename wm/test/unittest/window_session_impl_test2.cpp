@@ -415,7 +415,7 @@ HWTEST_F(WindowSessionImplTest2, DispatchKeyEventCallback, TestSize.Level1)
  * @tc.desc: HandleBackEvent
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, HandleBackEvent01, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest2, HandleBackEvent01, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("HandleBackEvent01");
@@ -550,7 +550,7 @@ HWTEST_F(WindowSessionImplTest2, SetSystemBarProperty, TestSize.Level1)
  * @tc.desc: SetSpecificBarProperty
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetSpecificBarProperty, TestSize.Level1)
+HWTEST_F(WindowSessionImplTest2, SetSpecificBarProperty, TestSize.Level0)
 {
     auto window = GetTestWindowImpl("SetSpecificBarProperty");
     ASSERT_NE(window, nullptr);
@@ -1016,9 +1016,9 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight03, TestSize.Level1)
     int32_t height = -1;
     EXPECT_EQ(window->GetDecorHeight(height), WMError::WM_OK);
     EXPECT_EQ(height, 37);
-    window->SetTargetAPIVersion(15);
+    window->SetTargetAPIVersion(18);
     EXPECT_EQ(window->GetDecorHeight(height), WMError::WM_OK);
-    EXPECT_EQ(height, decorHeight);
+    EXPECT_EQ(height, 37);
     window->Destroy();
 }
 

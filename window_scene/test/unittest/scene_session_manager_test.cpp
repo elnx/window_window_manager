@@ -769,6 +769,7 @@ HWTEST_F(SceneSessionManagerTest, NotifyAINavigationBarShowStatus, TestSize.Leve
     bool isVisible = false;
     WSRect barArea = { 0, 0, 320, 240}; // width: 320, height: 240
     uint64_t displayId = 0;
+    ssm_->rootSceneSession_ = sptr<RootSceneSession>::MakeSptr();
     WSError result = ssm_->NotifyAINavigationBarShowStatus(isVisible, barArea, displayId);
     ASSERT_EQ(result, WSError::WS_OK);
 }
@@ -1621,7 +1622,7 @@ HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreate, TestSize.Level1)
 
     reqRect = { 0, 0, 10, 10 };
     property->SetRequestRect(reqRect);
-    PiPTemplateInfo info = {0, 0, {}};
+    PiPTemplateInfo info = {};
     property->SetPiPTemplateInfo(info);
     SessionInfo info1;
     info1.abilityName_ = "test1";
@@ -1629,7 +1630,8 @@ HWTEST_F(SceneSessionManagerTest, TestIsEnablePiPCreate, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info1, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     property->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
-    sceneSession->pipTemplateInfo_ = {0, 100, {}};
+    sceneSession->pipTemplateInfo_ = {};
+    sceneSession->pipTemplateInfo_.priority = 100;
     ssm_->sceneSessionMap_.insert({0, sceneSession});
     ASSERT_TRUE(!ssm_->IsEnablePiPCreate(property));
     ssm_->sceneSessionMap_.clear();
@@ -2093,7 +2095,7 @@ HWTEST_F(SceneSessionManagerTest, RemoveProcessWatermarkPid, TestSize.Level1)
  * @tc.desc: SceneSesionManager SetSessionWatermarkForAppProcess
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, SetSessionWatermarkForAppProcess, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest, SetSessionWatermarkForAppProcess, TestSize.Level0)
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(info, nullptr);
@@ -2401,11 +2403,11 @@ HWTEST_F(SceneSessionManagerTest, SetIsWindowRectAutoSave, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetDisplayIdByWindowId
+ * @tc.name: GetDisplayIdByWindowId01
  * @tc.desc: test function : GetDisplayIdByWindowId
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "test";
@@ -2423,6 +2425,37 @@ HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId, TestSize.Level1)
     const std::vector<uint64_t> windowIds = {1001, sceneSession1->GetPersistentId(), sceneSession2->GetPersistentId()};
     std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
     ASSERT_EQ(ssm_->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap), WMError::WM_OK);
+}
+
+/**
+ * @tc.name: GetDisplayIdByWindowId02
+ * @tc.desc: Half fold
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, GetDisplayIdByWindowId02, TestSize.Level1)
+{
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::HALF_FOLDED,
+        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
+    SessionInfo sessionInfo;
+    sessionInfo.isSystem_ = false;
+
+    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession1->SetVisibilityState(WINDOW_VISIBILITY_STATE_NO_OCCLUSION);
+    WSRect rect = { 0, 4000, 120, 1000 };
+    sceneSession1->SetSessionRect(rect);
+    sceneSession1->SetSessionGlobalRect(rect);
+    sceneSession1->property_->SetDisplayId(0);
+    sceneSession1->SetClientDisplayId(999);
+    int32_t zOrder = 100;
+    sceneSession1->SetZOrder(zOrder);
+    ssm_->sceneSessionMap_.insert({ sceneSession1->GetPersistentId(), sceneSession1 });
+
+    std::vector<uint64_t> windowIds;
+    windowIds.emplace_back(sceneSession1->GetPersistentId());
+    std::unordered_map<uint64_t, DisplayId> windowDisplayIdMap;
+    ssm_->GetDisplayIdByWindowId(windowIds, windowDisplayIdMap);
+    ssm_->sceneSessionMap_.clear();
+    ASSERT_EQ(windowDisplayIdMap[sceneSession1->GetPersistentId()], 999);
 }
 
 /**
@@ -2532,9 +2565,32 @@ HWTEST_F(SceneSessionManagerTest, SetAppKeyFramePolicy, TestSize.Level1)
     info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ASSERT_NE(nullptr, sceneSession);
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
     KeyFramePolicy keyFramePolicy;
+    // empty map
+    ASSERT_EQ(ssm_->SetAppKeyFramePolicy(info.bundleName_, keyFramePolicy), WMError::WM_OK);
+    auto getKeyFramePolicy = ssm_->GetAppKeyFramePolicy(info.bundleName_);
+    ASSERT_EQ(getKeyFramePolicy.dragResizeType_, keyFramePolicy.dragResizeType_);
     keyFramePolicy.dragResizeType_ = DragResizeType::RESIZE_KEY_FRAME;
+    ASSERT_EQ(ssm_->SetAppKeyFramePolicy(info.bundleName_, keyFramePolicy), WMError::WM_OK);
+    getKeyFramePolicy = ssm_->GetAppKeyFramePolicy(info.bundleName_);
+    ASSERT_EQ(getKeyFramePolicy.dragResizeType_, keyFramePolicy.dragResizeType_);
+    // valid
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ASSERT_EQ(ssm_->SetAppKeyFramePolicy(info.bundleName_, keyFramePolicy), WMError::WM_OK);
+    getKeyFramePolicy = ssm_->GetAppKeyFramePolicy(info.bundleName_);
+    ASSERT_EQ(getKeyFramePolicy.dragResizeType_, keyFramePolicy.dragResizeType_);
+    // nullptr
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), nullptr});
+    ASSERT_EQ(ssm_->SetAppKeyFramePolicy(info.bundleName_, keyFramePolicy), WMError::WM_OK);
+    getKeyFramePolicy = ssm_->GetAppKeyFramePolicy(info.bundleName_);
+    ASSERT_EQ(getKeyFramePolicy.dragResizeType_, keyFramePolicy.dragResizeType_);
+    // empty name
+    ASSERT_EQ(ssm_->SetAppKeyFramePolicy("", keyFramePolicy), WMError::WM_ERROR_INVALID_PARAM);
+    // sub window
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession2);
+    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession2});
     ASSERT_EQ(ssm_->SetAppKeyFramePolicy(info.bundleName_, keyFramePolicy), WMError::WM_OK);
 }
 
@@ -2576,7 +2632,28 @@ HWTEST_F(SceneSessionManagerTest, SetForegroundWindowNum, TestSize.Level1)
 {
     int32_t windowNum = 0;
     WMError res = ssm_->SetForegroundWindowNum(windowNum);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
+    if (!ssm_->systemConfig_.freeMultiWindowSupport_) {
+        EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, res);
+    } else {
+        EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
+        windowNum = 1;
+        res = ssm_->SetForegroundWindowNum(windowNum);
+        EXPECT_EQ(WMError::WM_OK, res);
+    }
+}
+
+/**
+ * @tc.name: CloneWindow
+ * @tc.desc: test function : CloneWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest, CloneWindow, TestSize.Level1)
+{
+    int32_t fromPersistentId = 8;
+    int32_t toPersistentId = 11;
+    bool needOffScreen = true;
+    WSError res = ssm_->CloneWindow(fromPersistentId, toPersistentId, needOffScreen);
+    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, res);
 }
 }
 } // namespace Rosen
