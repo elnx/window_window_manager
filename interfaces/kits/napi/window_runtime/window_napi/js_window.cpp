@@ -6523,7 +6523,8 @@ __attribute__((no_sanitize("cfi")))
 
     WLOGI("CreateJsWindow %{public}s", windowName.c_str());
     std::unique_ptr<JsWindow> jsWindow = std::make_unique<JsWindow>(window);
-    std::string* jsWindowName = &windowName;
+    char* jsWindowName = new char;
+    jsWindowName = windowName.data();
     napi_wrap(env, objValue, jsWindowName, JsWindow::Finalizer, nullptr, nullptr);
 
     BindFunctions(env, objValue, "JsWindow");
