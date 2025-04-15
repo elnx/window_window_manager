@@ -105,6 +105,7 @@ void ScreenScene::LoadContent(const std::string& contentUrl, napi_env env, napi_
     uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
     wptr<Window> weakWindow(this);
     RootScene::staticRootScene_->AddRootScene(displayId_, weakWindow);
+    RegisterInputEventListener();
 }
 
 void ScreenScene::RegisterInputEventListener()
