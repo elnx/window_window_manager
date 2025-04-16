@@ -3406,23 +3406,17 @@ napi_value JsSceneSessionManager::OnGetSessionSnapshotPixelMap(napi_env env, nap
     }
     SnapshotNodeType snapshotNode = SnapshotNodeType::DEFAULT_NODE;
     if (argc > ARGC_TWO && !ConvertFromJsValue(env, argv[ARG_INDEX_TWO], snapshotNode)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to snapshotNode");
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
-            "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+        TLOGD(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to snapshotNode");
+        snapshotNode = SnapshotNodeType::DEFAULT_NODE;
     }
     if (snapshotNode < SnapshotNodeType::DEFAULT_NODE || snapshotNode > SnapshotNodeType::APP_NODE) {
         TLOGE(WmsLogTag::WMS_PATTERN, "SnapshotNodeType invalid:%{public}d", snapshotNode);
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
-            "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+        snapshotNode = SnapshotNodeType::DEFAULT_NODE;
     }
     bool needSnapshot = true;
     if (argc > ARGC_THREE && !ConvertFromJsValue(env, argv[ARG_INDEX_THREE], needSnapshot)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to needSnapshot");
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
-            "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+        TLOGD(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to needSnapshot");
+        needSnapshot = true;
     }
 
     float scaleParam = GreatOrEqual(scaleValue, 0.0f) && LessOrEqual(scaleValue, 1.0f) ?
@@ -3488,23 +3482,17 @@ napi_value JsSceneSessionManager::OnGetSessionSnapshotPixelMapSync(napi_env env,
     }
     SnapshotNodeType snapshotNode = SnapshotNodeType::DEFAULT_NODE;
     if (argc > ARGC_TWO && !ConvertFromJsValue(env, argv[ARG_INDEX_TWO], snapshotNode)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to snapshotNode");
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
-            "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+        TLOGD(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to snapshotNode");
+        snapshotNode = SnapshotNodeType::DEFAULT_NODE;
     }
     if (snapshotNode < SnapshotNodeType::DEFAULT_NODE || snapshotNode > SnapshotNodeType::APP_NODE) {
         TLOGE(WmsLogTag::WMS_PATTERN, "SnapshotNodeType invalid:%{public}d", snapshotNode);
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
-            "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+        snapshotNode = SnapshotNodeType::DEFAULT_NODE;
     }
     bool needSnapshot = true;
     if (argc > ARGC_THREE && !ConvertFromJsValue(env, argv[ARG_INDEX_THREE], needSnapshot)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to needSnapshot");
-        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
-            "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+        TLOGD(WmsLogTag::WMS_PATTERN, "Failed to convert parameter to needSnapshot");
+        needSnapshot = true;
     }
     float scaleParam = GreatOrEqual(scaleValue, 0.0f) && LessOrEqual(scaleValue, 1.0f) ?
         static_cast<float>(scaleValue) : 0.0f;
