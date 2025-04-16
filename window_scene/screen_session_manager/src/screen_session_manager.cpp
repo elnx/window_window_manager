@@ -1025,8 +1025,10 @@ bool ScreenSessionManager::RecoverRestoredMultiScreenMode(sptr<ScreenSession> sc
 
     auto info = multiScreenInfoMap[serialNumber];
     if (info.isExtendMain) {
+        TLOGI(WmsLogTag::DMS, "extend screen is main");
         info.mainScreenOption.screenId_ = screenSession->GetScreenId();
     } else {
+        TLOGI(WmsLogTag::DMS, "extend screen is not main");
         info.secondaryScreenOption.screenId_ = screenSession->GetScreenId();
     }
     if (info.multiScreenMode == MultiScreenMode::SCREEN_MIRROR) {
