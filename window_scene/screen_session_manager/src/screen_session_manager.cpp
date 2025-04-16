@@ -7414,6 +7414,10 @@ void ScreenSessionManager::SetClientInner()
         if (g_isPcDevice && g_outerOnly == ONLY_OUTER_SCREEN_VALUE && !iter.second->GetIsExtend()) {
             defaultScreenId_ = iter.first;
         }
+        if (FoldScreenStateInternel::IsSuperFoldDisplayDevice() && iter.second->GetIsExtend() &&
+            iter.second->GetScreenProperty().GetScreenType() == ScreenType::REAL && iter.second->GetIsCurrentInUse()) {
+            HandleExtendScreenConnect(iter.first);
+        }
         if (!g_isPcDevice) {
             clientProxy_->OnScreenConnectionChanged(GetSessionOption(iter.second, iter.first),
                 ScreenEvent::CONNECTED);
