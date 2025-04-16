@@ -14,8 +14,7 @@
 import("//build/test.gni")
 import("../../../../windowmanager_aafwk.gni")
 
-module_out_path =
-    "window_manager/window_manager/window_scene/keyboard"
+module_out_path = "window_manager/window_manager/window_scene/keyboard"
 ws_unittest_common = "../:ws_unittest_common"
 
 ohos_unittest("ws_keyboard_session_test") {
