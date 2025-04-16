@@ -1077,6 +1077,33 @@ HWTEST_F(WindowSessionTest4, GetWindowMetaInfoForWindowInfo01, Function | SmallT
     WindowMetaInfo windowMetaInfo1 = sceneSession1->GetWindowMetaInfoForWindowInfo();
     ASSERT_EQ(windowMetaInfo1 .windowName, sceneSession1->GetSessionInfo().abilityName_);
 }
+
+/**
+ * @tc.name: GetWantSafely01
+ * @tc.desc: GetWantSafely Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, GetWantSafely01, TestSize.Level1)
+{
+    SessionInfo sessionInfo;
+    ASSERT_EQ(nullptr, sessionInfo.want);
+    EXPECT_EQ(sessionInfo.GetWantSafely().GetBundle(), "");
+}
+
+/**
+ * @tc.name: SetWantSafely01
+ * @tc.desc: SetWantSafely Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetWantSafely01, TestSize.Level1)
+{
+    SessionInfo sessionInfo;
+    AAFwk::Want wantObj;
+    wantObj.SetBundle("SetWantSafelyTest");
+    sessionInfo.SetWantSafely(wantObj);
+    ASSERT_NE(nullptr, sessionInfo.want);
+    EXPECT_EQ(sessionInfo.GetWantSafely().GetBundle(), "SetWantSafelyTest");
+}
 }
 } // namespace Rosen
 } // namespace OHOS
