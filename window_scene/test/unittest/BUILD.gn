@@ -26,7 +26,6 @@ group("unittest") {
     ":ws_extension_session_test",
     ":ws_ffrt_helper_test",
     ":ws_hidumper_controller_test",
-    ":ws_keyboard_session_test",
     ":ws_main_session_lifecycle_test",
     ":ws_main_session_test",
     ":ws_move_drag_controller_test",
@@ -107,6 +106,7 @@ group("unittest") {
     "event_distribution:ws_scene_input_manager_test",
     "event_distribution:ws_scene_session_dirty_manager_test",
     "event_distribution:ws_scene_session_dirty_manager_test2",
+    "keyboard:ws_keyboard_session_test",
     "multi_user:unittest",
     "rotation:ws_scene_session_manager_rotation_test",
     "rotation:ws_scene_session_rotation_test",
@@ -168,24 +168,6 @@ ohos_unittest("ws_system_session_lifecycle_test") {
   module_out_path = module_out_path
 
   sources = [ "system_session_lifecycle_test.cpp" ]
-
-  deps = [ ":ws_unittest_common" ]
-
-  external_deps = [
-    "c_utils:utils",
-    "hilog:libhilog",
-  ]
-}
-
-ohos_unittest("ws_keyboard_session_test") {
-  module_out_path = module_out_path
-
-  sources = [
-    "keyboard_session_layout_test.cpp",
-    "keyboard_session_test.cpp",
-    "keyboard_session_test2.cpp",
-    "keyboard_session_test3.cpp",
-  ]
 
   deps = [ ":ws_unittest_common" ]
 
@@ -1728,6 +1710,7 @@ ohos_static_library("ws_unittest_common") {
     ":*",
     "animation:*",
     "event_distribution:*",
+    "keyboard:*",
     "multi_user:*",
     "rotation:*",
     "ui_extension:*",
