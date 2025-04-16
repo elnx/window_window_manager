@@ -1108,6 +1108,33 @@ HWTEST_F(WindowSessionTest3, SetStartingBeforeVisible, Function | SmallTest | Le
     ASSERT_EQ(false, session_->isStartingBeforeVisible_);
     ASSERT_EQ(false, session_->GetStartingBeforeVisible());
 }
+
+/**
+ * @tc.name: GetWantSafely01
+ * @tc.desc: GetWantSafely Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, GetWantSafely01, TestSize.Level1)
+{
+    SessionInfo sessionInfo;
+    ASSERT_EQ(nullptr, sessionInfo.want);
+    EXPECT_EQ(sessionInfo.GetWantSafely().GetBundle(), "");
+}
+
+/**
+ * @tc.name: SetWantSafely01
+ * @tc.desc: SetWantSafely Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, SetWantSafely01, TestSize.Level1)
+{
+    SessionInfo sessionInfo;
+    AAFwk::Want wantObj;
+    wantObj.SetBundle("SetWantSafelyTest");
+    sessionInfo.SetWantSafely(wantObj);
+    ASSERT_NE(nullptr, sessionInfo.want);
+    EXPECT_EQ(sessionInfo.GetWantSafely().GetBundle(), "SetWantSafelyTest");
+}
 }
 } // namespace Rosen
 } // namespace OHOS
