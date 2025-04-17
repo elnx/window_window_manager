@@ -56,6 +56,9 @@ public:
     static void UnregisterWindowCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_string type,
         ani_ref callback);
 
+    ani_object Resize(ani_env* env, ani_int width, ani_int height);
+    ani_object MoveWindowTo(ani_env* env, ani_int x, ani_int y);
+
     ani_double GetWindowDecorHeight(ani_env* env);
     ani_object SetWindowBackgroundColor(ani_env* env, const std::string& color);
     ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
