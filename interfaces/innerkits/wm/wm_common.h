@@ -2262,7 +2262,7 @@ struct RotationChangeResult {
 /**
  * @brief default zIndex for specific window.
  */
-enum SpecificDefaultZIndex {
+enum DefaultSpecificZIndex {
     MUTISCREEN_COLLABORATION = 930,
 };
 }

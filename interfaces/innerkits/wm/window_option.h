@@ -509,7 +509,7 @@ public:
      *
      * @return Return zIndex of specific window
      */
-    bool GetZIndex() const;
+    int32_t GetZIndex() const;
 
     /**
      * @brief Get subwindow maximizeSupported
