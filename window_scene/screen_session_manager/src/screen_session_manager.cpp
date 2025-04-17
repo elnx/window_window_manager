@@ -7038,6 +7038,7 @@ void ScreenSessionManager::OnPowerStatusChange(DisplayPowerEvent event, EventSta
     TLOGI(WmsLogTag::DMS, "[UL_POWER]event: %{public}d, status: %{public}d, reason: %{public}d",
         static_cast<int>(event),
         static_cast<int>(status), static_cast<int>(reason));
+    std::unique_lock<std::mutex> lock(clientProxyMutex_);
     if (!clientProxy_) {
         TLOGI(WmsLogTag::DMS, "[UL_POWER] clientProxy_ is null");
         return;
