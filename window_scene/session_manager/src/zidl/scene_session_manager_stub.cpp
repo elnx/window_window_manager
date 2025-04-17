@@ -22,6 +22,7 @@ namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SceneSessionManagerStub"};
 constexpr uint32_t MAX_VECTOR_SIZE = 100;
+constexpr uint32_t MAX_BLOCKLIST_SIZE = 100;
 }
 
 int SceneSessionManagerStub::OnRemoteRequest(uint32_t code,
@@ -1656,8 +1657,7 @@ int SceneSessionManagerStub::HandleAddSkipSelfWhenShowOnVirtualScreenList(Messag
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed.");
         return ERR_INVALID_DATA;
     }
-    static constexpr uint64_t MAX_SIZE = 100;
-    if (size > MAX_SIZE) {
+    if (size > MAX_BLOCKLIST_SIZE) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Size too large.");
         return ERR_INVALID_DATA;
     }
@@ -1671,7 +1671,9 @@ int SceneSessionManagerStub::HandleAddSkipSelfWhenShowOnVirtualScreenList(Messag
         persistentIds.push_back(persistentId);
     }
     WMError errCode = AddSkipSelfWhenShowOnVirtualScreenList(persistentIds);
-    reply.WriteInt32(static_cast<int32_t>(errCode));
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 
@@ -1682,8 +1684,7 @@ int SceneSessionManagerStub::HandleRemoveSkipSelfWhenShowOnVirtualScreenList(Mes
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed.");
         return ERR_INVALID_DATA;
     }
-    static constexpr uint64_t MAX_SIZE = 100;
-    if (size > MAX_SIZE) {
+    if (size > MAX_BLOCKLIST_SIZE) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Size too large.");
         return ERR_INVALID_DATA;
     }
@@ -1697,7 +1698,9 @@ int SceneSessionManagerStub::HandleRemoveSkipSelfWhenShowOnVirtualScreenList(Mes
         persistentIds.push_back(persistentId);
     }
     WMError errCode = RemoveSkipSelfWhenShowOnVirtualScreenList(persistentIds);
-    reply.WriteInt32(static_cast<int32_t>(errCode));
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        return ERR_INVALID_DATA;
+    }
     return ERR_NONE;
 }
 
