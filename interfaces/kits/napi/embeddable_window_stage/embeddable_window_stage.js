@@ -49,6 +49,38 @@ class EmbeddableWindowStage {
   getSubWindow(asyncCallback) {
     return this.__embeddable_window_stage__.getSubWindow(asyncCallback);
   }
+
+  setWindowModal(isModal) {
+    return this.__embeddable_window_stage__.setWindowModal(isModal);
+  }
+
+  setDefaultDensityEnabled(enabled) {
+    return this.__embeddable_window_stage__.setDefaultDensityEnabled(enabled);
+  }
+
+  setCustomDensity(density) {
+    return this.__embeddable_window_stage__.setCustomDensity(density);
+  }
+
+  removeStartingWindow() {
+    return this.__embeddable_window_stage__.removeStartingWindow();
+  }
+
+  setWindowRectAutoSave(enabled, isSaveBySpecifiedFlag) {
+    return this.__embeddable_window_stage__.setWindowRectAutoSave(enabled, isSaveBySpecifiedFlag);
+  }
+
+  isWindowRectAutoSave() {
+    return this.__embeddable_window_stage__.isWindowRectAutoSave();
+  }
+
+  setSupportedWindowModes(supportedWindowModes) {
+    return this.__embeddable_window_stage__.setSupportedWindowModes(supportedWindowModes);
+  }
+
+  disableWindowDecor() {
+    return this.__embeddable_window_stage__.disableWindowDecor();
+  }
 }
 
 export default EmbeddableWindowStage;

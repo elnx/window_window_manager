@@ -98,6 +98,62 @@ napi_value JsEmbeddableWindowStage::GetSubWindow(napi_env env, napi_callback_inf
     return (me != nullptr) ? me->OnGetSubWindow(env, info) : nullptr;
 }
 
+napi_value JsEmbeddableWindowStage::SetWindowModal(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::SetDefaultDensityEnabled(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::SetCustomDensity(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::RemoveStartingWindow(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::SetWindowRectAutoSave(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::IsWindowRectAutoSave(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::SetSupportedWindowModes(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+}
+
+napi_value JsEmbeddableWindowStage::DisableWindowDecor(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
+    JsEmbeddableWindowStage* me = CheckParamsAndGetThis<JsEmbeddableWindowStage>(env, info);
+    return (me != nullptr) ? me->OnUnsupportSyncCall(env, info) : nullptr;
+}
+
 napi_value JsEmbeddableWindowStage::OnGetSubWindow(napi_env env, napi_callback_info info)
 {
     size_t argc = 4;
@@ -341,6 +397,26 @@ napi_value JsEmbeddableWindowStage::OnLoadContent(napi_env env, napi_callback_in
     return result;
 }
 
+napi_value JsEmbeddableWindowStage::OnUnsupportSyncCall(napi_env env, napi_callback_info info)
+{
+    return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+}
+
+napi_value JsEmbeddableWindowStage::OnUnsupportAsyncCall(napi_env env, napi_callback_info info)
+{
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    auto asyncTask = [env, task = napiAsyncTask]() {
+        task->Reject(env,
+            CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT)));
+    };
+    if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
+        napiAsyncTask->Reject(env, CreateJsError(env,
+            static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "send event failed"));
+    }
+    return result;
+}
+
 napi_value JsEmbeddableWindowStage::CreateJsEmbeddableWindowStage(napi_env env, sptr<Rosen::Window> window,
     sptr<AAFwk::SessionInfo> sessionInfo)
 {
@@ -365,6 +441,21 @@ napi_value JsEmbeddableWindowStage::CreateJsEmbeddableWindowStage(napi_env env, 
     BindNativeFunction(env, objValue, "off", moduleName, JsEmbeddableWindowStage::Off);
     BindNativeFunction(env, objValue, "createSubWindow", moduleName, JsEmbeddableWindowStage::CreateSubWindow);
     BindNativeFunction(env, objValue, "getSubWindow", moduleName, JsEmbeddableWindowStage::GetSubWindow);
+
+    BindNativeFunction(env, objValue, "setWindowModal", moduleName, JsEmbeddableWindowStage::SetWindowModal);
+    BindNativeFunction(env, objValue, "setDefaultDensityEnabled", moduleName,
+        JsEmbeddableWindowStage::SetDefaultDensityEnabled);
+    BindNativeFunction(env, objValue, "setCustomDensity", moduleName, JsEmbeddableWindowStage::SetCustomDensity);
+    BindNativeFunction(env, objValue, "removeStartingWindow", moduleName,
+        JsEmbeddableWindowStage::RemoveStartingWindow);
+    BindNativeFunction(env, objValue, "setWindowRectAutoSave", moduleName,
+        JsEmbeddableWindowStage::SetWindowRectAutoSave);
+    BindNativeFunction(env, objValue, "isWindowRectAutoSave", moduleName,
+        JsEmbeddableWindowStage::IsWindowRectAutoSave);
+    BindNativeFunction(env, objValue, "setSupportedWindowModes", moduleName,
+        JsEmbeddableWindowStage::SetSupportedWindowModes);
+    BindNativeFunction(env, objValue, "disableWindowDecor", moduleName,
+        JsEmbeddableWindowStage::DisableWindowDecor);
 
     return objValue;
 }
