@@ -436,5 +436,43 @@ void RootScene::SetTopWindowBoundaryByID(const std::string& stringId)
     TLOGI(WmsLogTag::WMS_LAYOUT, "end");
     uiContent_->SetTopWindowBoundaryByID(stringId);
 }
+
+Ace::UIContent* RootScene::GetUIContentByDisplayId(DisplayId displayId)
+{
+    auto iter = rootSceneMap_.find(displayId);
+    if (iter == rootSceneMap_.end()) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Can not find rootScene, displayId: %{public}" PRIu64, displayId);
+        return this.GetUIContent();
+    }
+    if (iter->second != nullptr) {
+        auto window = iter->second.promote();
+        if (window != nullptr) {
+            return window->GetUIContent();
+        }
+    }
+    return nullptr;
+}
+void RootScene::AddRootScene(DisplayId displayId, wptr<Window> window)
+{
+    auto iter = rootSceneMap_.find(displayId);
+    if (iter == rootSceneMap_.end()) {
+        rootSceneMap_.emplace(displayId, window);
+        TLOGI(WmsLogTag::WMS_FOCUS, "insert rootScene, displayId: %{public}" PRIu64, displayId);
+    } else {
+        iter->second = window;
+        TLOGI(WmsLogTag::WMS_FOCUS, "update rootScene, displayId: %{public}" PRIu64, displayId);
+    }
+}
+
+void RootScene::RemoveRootScene(DisplayId displayId)
+{
+    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, displayId);
+    auto iter = rootSceneMap_.find(displayId);
+    if (iter == rootSceneMap_.end()) {
+        TLOGE(WmsLogTag::WMS_FOCUS, "Can not find rootScene, displayId: %{public}" PRIu64, displayId);
+        return;
+    }
+    rootSceneMap_.earse(displayId);
+}
 } // namespace Rosen
 } // namespace OHOS
