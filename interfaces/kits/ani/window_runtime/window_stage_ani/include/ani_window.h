@@ -17,7 +17,11 @@
 #define OHOS_ANI_WINDOW_H
 
 #include "ani.h"
-#include "ani_window_register_manager.h"
+//#ifdef WINDOW_PREVIEW
+#include "mock/ani_window_register_manager.h"
+//#else
+//#include "ani_window_register_manager.h"
+//#endif
 #include "window.h"
 
 namespace OHOS {

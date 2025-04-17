@@ -59,7 +59,6 @@ if (!ispreview) {
       "${ability_runtime_path}/frameworks/simulator/common:ability_simulator_common_config",
     ]
     sources = [
-      "../utils/src/window_manager_hilog.cpp",
       "../utils/src/window_transition_info.cpp",
       "../utils/src/wm_math.cpp",
       "src/vsync_station.cpp",
@@ -72,10 +71,12 @@ if (!ispreview) {
     ]
 
     include_dirs = [
+      ".",
       "include",
       "${arkui_path}/ace_engine/adapter/preview/external/multimodalinput",
       "${arkui_path}/ace_engine/",
       "mock",
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
       "../utils/include",
       "${ide_previewer_external_path}",
     ]
@@ -99,8 +100,14 @@ if (!ispreview) {
     visibility = [ ":*" ]
 
     include_dirs = [
+        ".",
+    ]
+    include_dirs += [
       "../interfaces/kits/napi/window_runtime/window_napi",
       "../interfaces/kits/napi/window_runtime/window_stage_napi",
+    ]
+    include_dirs += [
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
     ]
   }
 
@@ -114,7 +121,6 @@ if (!ispreview) {
       "../interfaces/kits/napi/window_runtime/window_napi/js_window.cpp",
       "../interfaces/kits/napi/window_runtime/window_napi/js_window_utils.cpp",
       "../interfaces/kits/napi/window_runtime/window_stage_napi/js_window_stage.cpp",
-      "../utils/src/window_manager_hilog.cpp",
 
       # mock
       "mock/js_transition_controller.cpp",
@@ -124,7 +130,20 @@ if (!ispreview) {
       "mock/pixel_map_napi.cpp",
       "mock/window_manager_napi/js_window_manager.cpp",
       "mock/window_manager_napi/window_manager_module.cpp",
+
+      "src/window_option.cpp",
     ]
+    if (is_linux) {
+        sources += [
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window.cpp",
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp",
+         "mock/ani_window_listener.cpp",
+         "mock/ani_window_register_manager.cpp",
+         "mock/ani_window_utils.cpp",
+         "mock/window_manager_ani/ani_window_manager.cpp",
+      ]
+    }
+
 
     include_dirs = [
       ".",
@@ -139,16 +158,17 @@ if (!ispreview) {
       "${graphic_base_path}/graphic_2d/rosen/modules/platform:eventhandler",
       "${graphic_base_path}/graphic_2d/rosen/modules/platform:utils",
     ]
+#    if (is_linux) {
+#      deps += [
+#        "../interfaces/kits/ani/window_runtime:windowstageani_kit",
+#      ]
+#    }
 
     external_deps = [
       "ace_engine:ace_uicontent",
       "hilog:libhilog",
       "napi:ace_napi",
     ]
-
-    if (!build_ohos_sdk && !is_mingw) {
-      external_deps += [ "ability_runtime:ability_manager" ]
-    }
 
     cflags_cc = [ "-DWINDOW_PREVIEW" ]
     cflags = [ "-std=c++11" ]
@@ -183,7 +203,7 @@ if (!ispreview) {
                 "/window/window_manager/libpreviewer_window" + suffix ]
     deps = [ ":previewer_window" ]
 
-    if (current_os == "mingw" || current_os == "mac") {
+    if (current_os == "mingw" || current_os == "mac" || current_os == "linux") {
       deps += [ ":window_stage_copy_modules" ]
       shared_library_path =
           get_label_info(":previewer_window_napi", "root_out_dir")
