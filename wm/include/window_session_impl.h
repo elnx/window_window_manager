@@ -431,6 +431,7 @@ public:
     WSError SetCurrentRotation(int32_t currentRotation) override;
     void UpdateCurrentWindowOrientation(DisplayOrientation displayOrientaion);
     DisplayOrientation GetCurrentWindowOrientation() const;
+    Orientation ConvertUserOrientationToUserPageOrirntation(Orientation Orientation);
     void SetUserRequestedOrientation(Orientation orientation) override;
 
 protected:

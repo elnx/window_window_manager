@@ -2144,7 +2144,11 @@ WMError WindowSceneSessionImpl::GetTargetOrientationConfigInfo(Orientation targe
     }
     WSError ret;
     if (targetOrientation == Orientation::INVALID) {
-        ret = hostSession->GetTargetOrientationConfigInfo(GetRequestedOrientation(), properties);
+        Orientation requestedOrientation = GetRequestedOrientation();
+        if(IsUserOrientation(requestedOrientation)) {
+            requestedOrientation = ConvertUserOrientationToUserPageOrirntation(requestedOrientation);s
+        }
+        ret = hostSession->GetTargetOrientationConfigInfo(requestedOrientation, properties);
     } else {
         ret = hostSession->GetTargetOrientationConfigInfo(targetOrientation, properties);
     }

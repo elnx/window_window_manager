@@ -2274,7 +2274,11 @@ void WindowSessionImpl::SetRequestedOrientation(Orientation orientation, bool ne
         return;
     }
     if (orientation == Orientation::INVALID) {
-        property_->SetRequestedOrientation(GetRequestedOrientation(), needAnimation);
+        Orientation requestedOrientation = GetRequestedOrientation();
+        if(IsUserOrientation(requestedOrientation)) {
+            requestedOrientation = ConvertUserOrientationToUserPageOrirntation(requestedOrientation);
+        }
+        property_->SetRequestedOrientation(requestedOrientation, needAnimation);
     } else {
         property_->SetRequestedOrientation(orientation, needAnimation);
     }
@@ -2288,6 +2292,27 @@ Orientation WindowSessionImpl::GetRequestedOrientation()
         return Orientation::UNSPECIFIED;
     }
     return userRequestedOrientation_;
+}
+
+Orientation WindowSessionImpl::ConvertUserOrientationToUserPageOrirntation(Orientation Orientation)
+{
+    switch (Orientation) {
+        case Orientation::USER_ROTATION_LANDSCAPE:
+            return Orientation::USER_PAGE_ROTATION_LANDSCAPE;
+            break;
+        case Orientation::USER_ROTATION_LANDSCAPE_INVERTED:
+            return Orientation::USER_PAGE_ROTATION_LANDSCAPE_INVERTED;
+            break;
+        case Orientation::USER_ROTATION_PORTRAIT:
+            return Orientation::USER_PAGE_ROTATION_PORTRAIT;
+            break;
+        case Orientation::USER_ROTATION_PORTRAIT_INVERTED:
+            return Orientation::USER_PAGE_ROTATION_PORTRAIT_INVERTED;
+            break;
+        default:
+            break;
+    }
+    return Orientation::UNSPECIFIED;
 }
 
 void WindowSessionImpl::SetUserRequestedOrientation(Orientation orientation)
