@@ -151,6 +151,7 @@ WindowSceneSessionImpl::~WindowSceneSessionImpl()
     WLOGFI("[WMSCom] Destructor %{public}d, %{public}s", GetPersistentId(), GetWindowName().c_str());
 }
 
+
 bool WindowSceneSessionImpl::IsValidSystemWindowType(const WindowType& type)
 {
     if (INVALID_SYSTEM_WINDOW_TYPE.find(type) != INVALID_SYSTEM_WINDOW_TYPE.end()) {
@@ -5958,6 +5959,34 @@ bool WindowSceneSessionImpl::IsFullScreenEnable() const
         return false;
     }
     return true;
+}
+
+WSError WindowSessionImpl::GetWindowProperties(WindowPropweties& windowPropweties)
+{
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    windowPropweties.windowRect = GetRect();
+    auto uicontent = GetUIContentSharedPtr();
+    if (uicontent == nullptr) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "uicontent is nullptr");
+    } else {
+        uicontent->GetWindowPaintSize(windowPropweties.drawableRect);
+    }
+    windowPropweties.type = GetType();
+    windowPropweties.apiVersion = GetApiCompatibleVersion();
+    windowPropweties.isLayoutFullScreen = IsLayoutFullScreen();
+    windowPropweties.isFullScreen = IsFullScreen();
+    windowPropweties.touchable = GetTouchable();
+    windowPropweties.focusable = GetFocusable();
+    windowPropweties.name = GetWindowName();
+    windowPropweties.isPrivacyMode = IsPrivacyMode();
+    windowPropweties.isKeepScreenOn = IsKeepScreenOn();
+    windowPropweties.brightness = GetBrightness();
+    windowPropweties.isTransparent = IsTransparent();
+    windowPropweties.id = GetWindowId();
+    windowPropweties.displayId = GetDisplayId();
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS

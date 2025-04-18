@@ -2329,12 +2329,10 @@ napi_value JsWindow::OnGetWindowPropertiesSync(napi_env env, napi_callback_info 
         WLOGFW("window is nullptr or get invalid param");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    Rect drawableRect = g_emptyRect;
-    auto uicontent = windowToken_->GetUIContent();
-    if (uicontent == nullptr) {
-        WLOGFW("uicontent is nullptr");
-    } else {
-        uicontent->GetWindowPaintSize(drawableRect);
+    WindowPropweties windowPropweties;
+    WMError ret = windowToken_->GetWindowProperties(windowPropweties);
+    if (ret != WMError::WM_OK) {
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     auto objValue = CreateJsWindowPropertiesObject(env, windowToken_, drawableRect);
     WLOGI("Window [%{public}u, %{public}s] get properties end",

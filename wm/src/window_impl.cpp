@@ -4528,5 +4528,33 @@ uint32_t WindowImpl::GetApiTargetVersion() const
     }
     return version;
 }
+
+WSError WindowImpl::GetWindowProperties(WindowPropweties& windowPropweties)
+{
+    if (!IsWindowValid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    windowPropweties.windowRect = GetRect();
+    auto uicontent = GetUIContent();
+    if (uicontent == nullptr) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "uicontent is nullptr");
+    } else {
+        uicontent->GetWindowPaintSize(windowPropweties.drawableRect);
+    }
+    windowPropweties.type = GetType();
+    windowPropweties.apiVersion = GetApiCompatibleVersion();
+    windowPropweties.isLayoutFullScreen = IsLayoutFullScreen();
+    windowPropweties.isFullScreen = IsFullScreen();
+    windowPropweties.touchable = GetTouchable();
+    windowPropweties.focusable = GetFocusable();
+    windowPropweties.name = GetWindowName();
+    windowPropweties.isPrivacyMode = IsPrivacyMode();
+    windowPropweties.isKeepScreenOn = IsKeepScreenOn();
+    windowPropweties.brightness = GetBrightness();
+    windowPropweties.isTransparent = IsTransparent();
+    windowPropweties.id = GetWindowId();
+    windowPropweties.displayId = GetDisplayId();
+    return WMError::WM_OK;
+}
 } // namespace Rosen
 } // namespace OHOS

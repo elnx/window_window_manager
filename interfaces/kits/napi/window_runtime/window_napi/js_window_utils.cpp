@@ -496,6 +496,51 @@ napi_value CreateJsWindowPropertiesObject(napi_env env, sptr<Window>& window, co
     return objValue;
 }
 
+napi_value CreateJsWindowPropertiesObject(napi_env env, const WindowPropweties& windowPropweties)
+{
+    WLOGD("CreateJsWindowPropertiesObject");
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+
+    napi_value windowRectObj = GetRectAndConvertToJsValue(env, windowPropweties.windowRect);
+    if (windowRectObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "GetWindowRect failed!");
+    }
+    napi_set_named_property(env, objValue, "windowRect", windowRectObj);
+
+    napi_value drawableRectObj = GetRectAndConvertToJsValue(env, windowPropweties.drawableRect);
+    if (drawableRectObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "GetDrawableRect failed!");
+    }
+    napi_set_named_property(env, objValue, "drawableRect", drawableRectObj);
+
+    WindowType type = windowPropweties.type;
+    uint32_t apiVersion = windowPropweties.apiVersion;
+    if (apiVersion < API_VERSION_18 && type == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "api version %{public}d.", apiVersion);
+        napi_set_named_property(env, objValue, "type", CreateJsValue(env, type));
+    } else if (NATIVE_JS_TO_WINDOW_TYPE_MAP.count(type) != 0) {
+        napi_set_named_property(env, objValue, "type", CreateJsValue(env, NATIVE_JS_TO_WINDOW_TYPE_MAP.at(type)));
+    } else {
+        napi_set_named_property(env, objValue, "type", CreateJsValue(env, type));
+    }
+    napi_set_named_property(env, objValue, "isLayoutFullScreen", CreateJsValue(env, windowPropweties.isLayoutFullScreen));
+    napi_set_named_property(env, objValue, "isFullScreen", CreateJsValue(env, windowPropweties.isFullScreen));
+    napi_set_named_property(env, objValue, "touchable", CreateJsValue(env, windowPropweties.touchable));
+    napi_set_named_property(env, objValue, "focusable", CreateJsValue(env, windowPropweties.focusable));
+    napi_set_named_property(env, objValue, "name", CreateJsValue(env, windowPropweties.name));
+    napi_set_named_property(env, objValue, "isPrivacyMode", CreateJsValue(env, windowPropweties.isPrivacyMode));
+    napi_set_named_property(env, objValue, "isKeepScreenOn", CreateJsValue(env, windowPropweties.isKeepScreenOn));
+    napi_set_named_property(env, objValue, "brightness", CreateJsValue(env, windowPropweties.brightness));
+    napi_set_named_property(env, objValue, "isTransparent", CreateJsValue(env, windowPropweties.isTransparent));
+    napi_set_named_property(env, objValue, "isRoundCorner", CreateJsValue(env, false)); // empty method
+    napi_set_named_property(env, objValue, "dimBehindValue", CreateJsValue(env, 0));
+    napi_set_named_property(env, objValue, "id", CreateJsValue(env, windowPropweties.id));
+    napi_set_named_property(env, objValue, "displayId", CreateJsValue(env,
+        static_cast<int64_t>(windowPropweties.displayId)));
+    return objValue;
+}
+
 static std::string GetHexColor(uint32_t color)
 {
     std::stringstream ioss;

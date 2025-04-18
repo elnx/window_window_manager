@@ -1967,6 +1967,29 @@ struct WindowDensityInfo {
 };
 
 /**
+ * @struct WindowPropweties
+ *
+ * @brief Currently available window propweties
+ */
+struct WindowPropweties {
+    Rect windowRect { 0, 0, 0, 0 };
+    Rect drawableRect { 0, 0, 0, 0 };
+    uint32_t apiVersion = 0;
+    WindowType type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+    bool isLayoutFullScreen = false;
+    bool isFullScreen = false;
+    bool touchable = false;
+    bool focusable = false;
+    string name;
+    bool isPrivacyMode = false;
+    bool isKeepScreenOn = false;
+    float brightness = 0.0f;
+    bool isTransparent = false;
+    uint32_t id = INVALID_WINDOW_ID;
+    uint64_t displayId = DISPLAY_ID_INVALID;
+};
+
+/**
  * @struct KeyboardLayoutParams
  *
  * @brief Keyboard needs to adjust layout
