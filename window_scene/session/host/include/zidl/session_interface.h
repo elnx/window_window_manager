@@ -246,6 +246,14 @@ public:
      */
     virtual WSError OnSetWindowRectAutoSave(bool enabled) { return WSError::WS_OK; }
 
+    /**
+     * @brief Callback for setting to radius of window.
+     *
+     * @param cornerRadius corner radius of window.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetWindowCornerRadius(float cornerRadius) { return WSError::WS_OK; }
+
     /*
      *  Gesture Back
      */

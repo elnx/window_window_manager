@@ -1216,6 +1216,19 @@ HWTEST_F(WindowSessionPropertyTest, GetSubWindowLevel, Function | SmallTest | Le
     EXPECT_NE(property, nullptr);;
     ASSERT_EQ(1, property->GetSubWindowLevel());
 }
+
+/**
+ * @tc.name: SetWindowCornerRadius
+ * @tc.desc: SetWindowCornerRadius
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionPropertyTest, SetWindowCornerRadius, Function | SmallTest | Level2)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    float cornerRadius = 1.0f;
+    property->SetWindowCornerRadius(cornerRadius);
+    ASSERT_EQ(cornerRadius, property->GetWindowCornerRadius());
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

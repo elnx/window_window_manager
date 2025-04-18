@@ -87,6 +87,7 @@ enum class ListenerFuncType : uint32_t {
     HIGHLIGHT_CHANGE_CB,
     SET_SUPPORT_WINDOW_MODES_CB,
     SESSION_LOCK_STATE_CHANGE_CB,
+    SET_WINDOW_CORNER_RADIUS_CB,
 };
 
 class SceneSession;
@@ -294,6 +295,11 @@ private:
     void OnSessionLockStateChange(bool isLockedState);
 
     /*
+     * Window Property
+    */
+    void ProcessSetWindowCornerRadiusRegister();
+
+    /*
      * PC Window Layout
      */
     void ProcessSetSupportedWindowModesRegister();
@@ -352,6 +358,11 @@ private:
     void NotifyFrameLayoutFinish();
     void OnSetWindowRectAutoSave(bool enabled);
     void OnUpdateAppUseControl(ControlAppType type, bool isNeedControl);
+
+    /*
+     * Window Property
+    */
+    void OnSetWindowCornerRadius(float cornerRadius);
 
     /*
      * PC Window Layout

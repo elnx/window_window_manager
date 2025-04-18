@@ -708,6 +708,16 @@ bool WindowSessionProperty::GetIsNeedUpdateWindowMode() const
     return isNeedUpdateWindowMode_;
 }
 
+void WindowSessionProperty::SetWindowCornerRadius(float cornerRadius) {
+    std::lock_guard lock(cornerRadiusMutex_);
+    cornerRadius_ = cornerRadius;
+}
+
+float WindowSessionProperty::GetWindowCornerRadius() {
+    std::lock_guard lock(cornerRadiusMutex_);
+    return cornerRadius_;
+}
+
 bool WindowSessionProperty::MarshallingWindowLimits(Parcel& parcel) const
 {
     if (parcel.WriteUint32(limits_.maxWidth_) &&
@@ -1158,7 +1168,8 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isAppSupportPhoneInPc_) &&
         parcel.WriteBool(isSupportDragInPcCompatibleMode_) &&
         parcel.WriteBool(isPcAppInPad_) && parcel.WriteBool(compatibleModeEnableInPad_)  &&
-        parcel.WriteUint32(static_cast<uint32_t>(keyboardViewMode_)) && parcel.WriteBool(isExclusivelyHighlighted_);
+        parcel.WriteUint32(static_cast<uint32_t>(keyboardViewMode_)) && parcel.WriteBool(isExclusivelyHighlighted_) &&
+        parcel.WriteFloat(cornerRadius_);
 }
 
 WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
@@ -1237,6 +1248,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
     property->SetCompatibleModeEnableInPad(parcel.ReadBool());
     property->SetKeyboardViewMode(static_cast<KeyboardViewMode>(parcel.ReadUint32()));
     property->SetExclusivelyHighlighted(parcel.ReadBool());
+    property->SetWindowCornerRadius(parcel.ReadFloat());
     return property;
 }
 
@@ -1292,6 +1304,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     isShaped_ = property->isShaped_;
     keyboardViewMode_ = property->keyboardViewMode_;
     isExclusivelyHighlighted_ = property->isExclusivelyHighlighted_;
+    cornerRadius_ = property->cornerRadius_;
 }
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
