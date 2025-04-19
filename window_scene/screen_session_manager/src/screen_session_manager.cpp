@@ -108,6 +108,8 @@ static const int32_t ONLY_OUTER_SCREEN_VALUE = 1;
 #ifdef FOLD_ABILITY_ENABLE
 static const int32_t ROTATION_270 = 3;
 constexpr int32_t REMOVE_DISPLAY_MODE = 0;
+constexpr int32_t MOTION_ACTION_TENT_MODE_ON = 1;
+constexpr int32_t MOTION_ACTION_TENT_MODE_HOVER = 2;
 #endif
 static const int32_t AUTO_ROTATE_OFF = 0;
 static const int NOTIFY_EVENT_FOR_DUAL_FAILED = 0;
@@ -144,8 +146,6 @@ const uint32_t MAX_INTERVAL_US = 1800000000; // 30分钟
 const int32_t MAP_SIZE = 300;
 const std::string NO_EXIST_BUNDLE_MANE = "null";
 ScreenCache<int32_t, std::string> g_uidVersionMap(MAP_SIZE, NO_EXIST_BUNDLE_MANE);
-constexpr int32_t MOTION_ACTION_TENT_MODE_ON = 1;
-constexpr int32_t MOTION_ACTION_TENT_MODE_HOVER = 2;
 
 const std::string SCREEN_UNKNOWN = "unknown";
 #ifdef WM_MULTI_SCREEN_ENABLE
@@ -9050,6 +9050,7 @@ void ScreenSessionManager::SetExtendScreenDpi()
 
 uint32_t ScreenSessionManager::GetDeviceStatus()
 {
+#ifdef FOLD_ABILITY_ENABLE
     if (foldScreenController_ == nullptr) {
         return 0;
     }
@@ -9082,6 +9083,9 @@ uint32_t ScreenSessionManager::GetDeviceStatus()
     }
 
     return static_cast<uint32_t>(status);
+#else
+    return 0;
+#endif
 }
 
 sptr<ScreenSession> ScreenSessionManager::GetFakePhysicalScreenSession(ScreenId screenId, ScreenId defScreenId,
