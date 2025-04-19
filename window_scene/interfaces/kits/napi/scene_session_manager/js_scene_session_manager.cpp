@@ -1087,7 +1087,7 @@ napi_value JsSceneSessionManager::UpdateSessionDisplayId(napi_env env, napi_call
 {
     WLOGFI("[NAPI]");
     JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
-    return (me != nullptr) ? me->OnUpdateSessionDisplayId(env, info) : nullptr;
+    return (me != nullptr) ? me->OnUpdateSessionDisplayIdOnUpdateSessionDisplayId(env, info) : nullptr;
 }
 
 napi_value JsSceneSessionManager::NotifyStackEmpty(napi_env env, napi_callback_info info)
