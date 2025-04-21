@@ -151,7 +151,6 @@ WindowSceneSessionImpl::~WindowSceneSessionImpl()
     WLOGFI("[WMSCom] Destructor %{public}d, %{public}s", GetPersistentId(), GetWindowName().c_str());
 }
 
-
 bool WindowSceneSessionImpl::IsValidSystemWindowType(const WindowType& type)
 {
     if (INVALID_SYSTEM_WINDOW_TYPE.find(type) != INVALID_SYSTEM_WINDOW_TYPE.end()) {
