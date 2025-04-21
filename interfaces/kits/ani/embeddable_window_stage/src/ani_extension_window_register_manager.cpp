@@ -28,6 +28,7 @@ const std::string WINDOW_SIZE_CHANGE_CB = "windowSizeChange";
 const std::string AVOID_AREA_CHANGE_CB = "avoidAreaChange";
 const std::string WINDOW_STAGE_EVENT_CB = "windowStageEvent";
 const std::string WINDOW_EVENT_CB = "windowEvent";
+const std::string WINDOW_RECT_CHANGE_CB = "windowRectChange";
 }
 
 AniExtensionWindowRegisterManager::AniExtensionWindowRegisterManager()
@@ -37,6 +38,7 @@ AniExtensionWindowRegisterManager::AniExtensionWindowRegisterManager()
         {WINDOW_SIZE_CHANGE_CB, ListenerType::WINDOW_SIZE_CHANGE_CB},
         {AVOID_AREA_CHANGE_CB, ListenerType::AVOID_AREA_CHANGE_CB},
         {WINDOW_EVENT_CB, ListenerType::WINDOW_EVENT_CB},
+        {WINDOW_RECT_CHANGE_CB, ListenerType::WINDOW_RECT_CHANGE_CB},
     };
     // white register list for window stage
     listenerCodeMap_[CaseType::CASE_STAGE] = {
@@ -214,6 +216,9 @@ WMError AniExtensionWindowRegisterManager::ProcessRegister(CaseType caseType,
                 ret = ProcessAvoidAreaChangeRegister(listener, window, isRegister);
                 break;
             case ListenerType::WINDOW_EVENT_CB:
+                ret = ProcessLifeCycleEventRegister(listener, window, isRegister);
+                break;
+            case ListenerType::WINDOW_RECT_CHANGE_CB:
                 ret = ProcessLifeCycleEventRegister(listener, window, isRegister);
                 break;
             default:

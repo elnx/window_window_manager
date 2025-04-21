@@ -20,6 +20,7 @@ export type AsyncCallbackVoid = (err: BusinessError) => void;
 export type WindowEventCallback = (data: window.WindowEventType) => void;
 export type WindowSizeCallback = (data: window.Size) => void;
 export type WindowStatusCallback = (data: window.WindowStatusType) => void;
+export type WindowRectCallback = (data: window.WindowRectType) => void;
 
 namespace window {
   export interface Size {
@@ -1214,6 +1215,7 @@ export class WindowInternal implements Window {
 
     private native resize(nativeObj: long, width: double, height: double): int;
     private native moveWindowTo(nativeObj: long, x: double, y: double): int;
+    private native getGlobalRect(nativeObj:long): Rect;
 
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
@@ -1239,10 +1241,14 @@ export class WindowInternal implements Window {
     private native getUIContextSync(nativeObj: long): UIContext;
     private native getWindowAvoidAreaSync(nativeObj: long, type: int): AvoidArea;
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
-    private native onSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
-    private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
+    private native onSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' |
+        'windowStatusChange' | 'windowRectChange',
+        callback: WindowEventCallback | WindowSizeCallback |
+        WindowStatusCallback | WindowRectCallback): void;
+    private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' |
+        'windowStatusChange' | 'windowRectChange',
+        callback: WindowEventCallback | WindowSizeCallback |
+        WindowStatusCallback | WindowRectCallback): void;
 
     public resize(width: double, height: double): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
@@ -1286,6 +1292,11 @@ export class WindowInternal implements Window {
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
         });
+    }
+
+    public getGlobalRect(): Rect {
+       let ret = this.getGlobalRect(this.nativeObj);
+       return ret;
     }
   
     public getWindowDecorHeight(): number {
@@ -1659,14 +1670,14 @@ export class WindowInternal implements Window {
       });
     }
 
-    public on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback,
+    public on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' | 'windowRectChange',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | WindowRectCallback,
         callbackForTimeout?:Callback<void>): void {
         this.onSync(this.nativeObj, type, callback);
     }
 
-    public off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void {
+    public off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' | 'windowRectChange',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | WindowRectCallback): void {
         this.offSync(this.nativeObj, type, callback);
     }
 }
@@ -1676,6 +1687,7 @@ export interface Window {
     moveWindowTo(x: double, y: double): Promise<void>;
     resize(width: double, height: double, callback: AsyncCallback<void>): void;
     moveWindowTo(x: double, y: double, callback: AsyncCallback<void>): void;
+    getGlobalRect(): Rect;
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string): void;
     setBackgroundColor(color: string): Promise<void>;
@@ -1714,11 +1726,11 @@ export interface Window {
     getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
     setWaterMarkFlag(enable: boolean): Promise<void>;
     setWaterMarkFlag(enable: boolean, callback: AsyncCallback<void>): void;
-    on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback,
+    on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' | 'windowRectChange',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | WindowRectCallback,
         callbackForTimeout?:Callback<void>): void;
-    off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
+    off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' | 'windowRectChange',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | WindowRectCallback): void;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
