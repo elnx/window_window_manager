@@ -1827,7 +1827,7 @@ HWTEST_F(WindowSceneSessionImplTest4, GetWindowProperties01, TestSize.Level1)
     window->hostSession_ = nullptr;
     WindowProperties windowProperties;
     auto ret = window->GetWindowProperties(windowProperties);
-    EXPECT_EQ(WMError::WM_OK, WM_ERROR_INVALID_WINDOW);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
 
 }
 
@@ -1836,7 +1836,7 @@ HWTEST_F(WindowSceneSessionImplTest4, GetWindowProperties01, TestSize.Level1)
  * @tc.desc: GetWindowProperties02
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest4, GetWindowProperties01, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest4, GetWindowProperties02, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetFocusable(false);
@@ -1847,7 +1847,7 @@ HWTEST_F(WindowSceneSessionImplTest4, GetWindowProperties01, TestSize.Level1)
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
-    window->SetWindowState(WindowState::STATE_SHOWN);
+    window->state_ = WindowState::STATE_SHOWN;
     WindowProperties windowProperties;
     auto ret = window->GetWindowProperties(windowProperties);
     EXPECT_EQ(WMError::WM_OK, ret);

@@ -1416,10 +1416,10 @@ HWTEST_F(WindowImplTest, GetWindowProperties01, TestSize.Level1)
     option->SetDisplayId(999);
     option->SetWindowName("GetWindowProperties01");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    window->SetWindowState(WindowState::STATE_DESTROYED);
+    window->state_ = WindowState::STATE_DESTROYED;
     WindowProperties windowProperties;
     auto ret = window->GetWindowProperties(windowProperties);
-    EXPECT_EQ(WMError::WM_OK, WM_ERROR_INVALID_WINDOW);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
 
 }
 
@@ -1428,7 +1428,7 @@ HWTEST_F(WindowImplTest, GetWindowProperties01, TestSize.Level1)
  * @tc.desc: GetWindowProperties02
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest, GetWindowProperties01, TestSize.Level1)
+HWTEST_F(WindowImplTest, GetWindowProperties02, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetFocusable(false);
@@ -1436,7 +1436,7 @@ HWTEST_F(WindowImplTest, GetWindowProperties01, TestSize.Level1)
     option->SetDisplayId(999);
     option->SetWindowName("GetWindowProperties02");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    window->SetWindowState(WindowState::STATE_SHOWN);
+    window->state_ = WindowState::STATE_SHOWN;
     WindowProperties windowProperties;
     auto ret = window->GetWindowProperties(windowProperties);
     EXPECT_EQ(WMError::WM_OK, ret);
