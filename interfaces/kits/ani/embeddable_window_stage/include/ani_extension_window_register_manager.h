@@ -41,6 +41,7 @@ private:
         AVOID_AREA_CHANGE_CB,
         WINDOW_EVENT_CB,
         WINDOW_STAGE_EVENT_CB,
+        WINDOW_RECT_CHANGE_CB,
     };
 
     bool IsCallbackRegistered(ani_env* env, const std::string& type, ani_object fn);
