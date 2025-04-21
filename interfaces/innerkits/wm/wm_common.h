@@ -1978,8 +1978,8 @@ struct WindowProperties {
     WindowType type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     bool isLayoutFullScreen = false;
     bool isFullScreen = false;
-    bool touchable = false;
-    bool focusable = false;
+    bool isTouchable = false;
+    bool isFocusable = false;
     string name;
     bool isPrivacyMode = false;
     bool isKeepScreenOn = false;
@@ -1988,7 +1988,7 @@ struct WindowProperties {
     bool isRoundCorner = false;
     float dimBehindValue = 0.0f;
     uint32_t id = INVALID_WINDOW_ID;
-    uint64_t displayId = DISPLAY_ID_INVALID;
+    DisplayId displayId = DISPLAY_ID_INVALID;
 };
 
 /**

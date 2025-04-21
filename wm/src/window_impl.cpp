@@ -4545,8 +4545,8 @@ WSError WindowImpl::GetWindowProperties(WindowPropweties& windowProperties)
     windowProperties.apiVersion = GetApiCompatibleVersion();
     windowProperties.isLayoutFullScreen = IsLayoutFullScreen();
     windowProperties.isFullScreen = IsFullScreen();
-    windowProperties.touchable = GetTouchable();
-    windowProperties.focusable = GetFocusable();
+    windowProperties.isTouchable = GetTouchable();
+    windowProperties.isFocusable = GetFocusable();
     windowProperties.name = GetWindowName();
     windowProperties.isPrivacyMode = IsPrivacyMode();
     windowProperties.isKeepScreenOn = IsKeepScreenOn();

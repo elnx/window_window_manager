@@ -478,8 +478,8 @@ napi_value CreateJsWindowPropertiesObject(napi_env env, const WindowProperties& 
     napi_set_named_property(env, objValue, "isLayoutFullScreen",
                             CreateJsValue(env, windowProperties.isLayoutFullScreen));
     napi_set_named_property(env, objValue, "isFullScreen", CreateJsValue(env, windowProperties.isFullScreen));
-    napi_set_named_property(env, objValue, "touchable", CreateJsValue(env, windowProperties.touchable));
-    napi_set_named_property(env, objValue, "focusable", CreateJsValue(env, windowProperties.focusable));
+    napi_set_named_property(env, objValue, "touchable", CreateJsValue(env, windowProperties.isTouchable));
+    napi_set_named_property(env, objValue, "focusable", CreateJsValue(env, windowProperties.isFocusable));
     napi_set_named_property(env, objValue, "name", CreateJsValue(env, windowProperties.name));
     napi_set_named_property(env, objValue, "isPrivacyMode", CreateJsValue(env, windowProperties.isPrivacyMode));
     napi_set_named_property(env, objValue, "isKeepScreenOn", CreateJsValue(env, windowProperties.isKeepScreenOn));
