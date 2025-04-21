@@ -5961,31 +5961,31 @@ bool WindowSceneSessionImpl::IsFullScreenEnable() const
     return true;
 }
 
-WSError WindowSessionImpl::GetWindowProperties(WindowPropweties& windowPropweties)
+WSError WindowSessionImpl::GetWindowProperties(WindowProperties& windowProperties)
 {
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    windowPropweties.windowRect = GetRect();
+    windowProperties.windowRect = GetRect();
     auto uicontent = GetUIContentSharedPtr();
     if (uicontent == nullptr) {
         TLOGW(WmsLogTag::WMS_ATTRIBUTE, "uicontent is nullptr");
     } else {
-        uicontent->GetWindowPaintSize(windowPropweties.drawableRect);
+        uicontent->GetWindowPaintSize(windowProperties.drawableRect);
     }
-    windowPropweties.type = GetType();
-    windowPropweties.apiVersion = GetApiCompatibleVersion();
-    windowPropweties.isLayoutFullScreen = IsLayoutFullScreen();
-    windowPropweties.isFullScreen = IsFullScreen();
-    windowPropweties.touchable = GetTouchable();
-    windowPropweties.focusable = GetFocusable();
-    windowPropweties.name = GetWindowName();
-    windowPropweties.isPrivacyMode = IsPrivacyMode();
-    windowPropweties.isKeepScreenOn = IsKeepScreenOn();
-    windowPropweties.brightness = GetBrightness();
-    windowPropweties.isTransparent = IsTransparent();
-    windowPropweties.id = GetWindowId();
-    windowPropweties.displayId = GetDisplayId();
+    windowProperties.type = GetType();
+    windowProperties.apiVersion = GetApiCompatibleVersion();
+    windowProperties.isLayoutFullScreen = IsLayoutFullScreen();
+    windowProperties.isFullScreen = IsFullScreen();
+    windowProperties.touchable = GetTouchable();
+    windowProperties.focusable = GetFocusable();
+    windowProperties.name = GetWindowName();
+    windowProperties.isPrivacyMode = IsPrivacyMode();
+    windowProperties.isKeepScreenOn = IsKeepScreenOn();
+    windowProperties.brightness = GetBrightness();
+    windowProperties.isTransparent = IsTransparent();
+    windowProperties.id = GetWindowId();
+    windowProperties.displayId = GetDisplayId();
     return WMError::WM_OK;
 }
 } // namespace Rosen

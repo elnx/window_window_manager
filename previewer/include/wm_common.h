@@ -660,11 +660,11 @@ struct WindowDensityInfo {
 };
 
 /**
- * @struct WindowPropweties
+ * @struct WindowProperties
  *
- * @brief Currently available window propweties
+ * @brief Currently available window properties
  */
-struct WindowPropweties {
+struct WindowProperties {
     Rect windowRect { 0, 0, 0, 0 };
     Rect drawableRect { 0, 0, 0, 0 };
     WindowType type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
@@ -676,8 +676,9 @@ struct WindowPropweties {
     bool isPrivacyMode = false;
     bool isKeepScreenOn = false;
     float brightness = 0.0f;
+    bool isTransparent = false;
     bool isRoundCorner = false;
-    float dimBehindValue = false;
+    float dimBehindValue = 0.0f;
     uint32_t id = INVALID_WINDOW_ID;
     uint64_t displayId = DISPLAY_ID_INVALID;
 };

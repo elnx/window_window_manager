@@ -242,7 +242,7 @@ public:
     float GetCustomDensity() const override;
     WMError SetCustomDensity(float density) override;
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
-    WMError GetWindowProperties(WindowPropweties& windowPropweties) override;
+    WMError GetWindowProperties(WindowProperties& windowProperties) override;
 
     /*
      * Window Decor

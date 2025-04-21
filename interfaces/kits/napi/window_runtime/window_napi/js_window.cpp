@@ -2298,14 +2298,13 @@ napi_value JsWindow::OnGetProperties(napi_env env, napi_callback_info info)
             WLOGFE("window is nullptr or get invalid param");
             return;
         }
-        Rect drawableRect = g_emptyRect;
-        auto uicontent = weakWindow->GetUIContent();
-        if (uicontent == nullptr) {
-            WLOGFW("uicontent is nullptr");
-        } else {
-            uicontent->GetAppPaintSize(drawableRect);
+        WindowProperties windowProperties;
+        WMError ret = windowToken_->GetWindowProperties(windowProperties);
+        if (ret != WMError::WM_OK) {
+            task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_STATE_ABNORMALLY));
+            return;
         }
-        auto objValue = CreateJsWindowPropertiesObject(env, weakWindow, drawableRect);
+        auto objValue = CreateJsWindowPropertiesObject(env, windowProperties);
         if (objValue != nullptr) {
             task->Resolve(env, objValue);
         } else {
@@ -2329,12 +2328,12 @@ napi_value JsWindow::OnGetWindowPropertiesSync(napi_env env, napi_callback_info 
         WLOGFW("window is nullptr or get invalid param");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    WindowPropweties windowPropweties;
-    WMError ret = windowToken_->GetWindowProperties(windowPropweties);
+    WindowProperties windowProperties;
+    WMError ret = windowToken_->GetWindowProperties(windowProperties);
     if (ret != WMError::WM_OK) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    auto objValue = CreateJsWindowPropertiesObject(env, windowPropweties);
+    auto objValue = CreateJsWindowPropertiesObject(env, windowProperties);
     WLOGI("Window [%{public}u, %{public}s] get properties end",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
     if (objValue != nullptr) {

@@ -355,7 +355,7 @@ public:
     void UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
     void RegisterWindowInspectorCallback();
     uint32_t GetApiTargetVersion() const;
-    WMError GetWindowProperties(WindowPropweties& windowPropweties) override;
+    WMError GetWindowProperties(WindowProperties& windowProperties) override;
 
     /*
      * Keyboard

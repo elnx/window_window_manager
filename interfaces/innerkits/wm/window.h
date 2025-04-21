@@ -3700,7 +3700,7 @@ public:
      * @param windowPropweties the window properties struct.
      * @return WMError.
      */
-    virtual WMError GetWindowProperties(WindowPropweties& windowPropweties) { return WMError::WM_OK; }
+    virtual WMError GetWindowProperties(WindowProperties& windowProperties) { return WMError::WM_OK; }
 };
 }
 }
