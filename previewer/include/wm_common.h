@@ -673,7 +673,7 @@ struct WindowProperties {
     bool isFullScreen = false;
     bool isTouchable = false;
     bool isFocusable = false;
-    string name;
+    std::string name;
     bool isPrivacyMode = false;
     bool isKeepScreenOn = false;
     float brightness = 0.0f;

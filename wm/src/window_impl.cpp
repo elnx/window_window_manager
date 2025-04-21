@@ -4529,7 +4529,7 @@ uint32_t WindowImpl::GetApiTargetVersion() const
     return version;
 }
 
-WSError WindowImpl::GetWindowProperties(WindowPropweties& windowProperties)
+WMError WindowImpl::GetWindowProperties(WindowProperties& windowProperties)
 {
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;

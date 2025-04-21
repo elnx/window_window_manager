@@ -2299,9 +2299,9 @@ napi_value JsWindow::OnGetProperties(napi_env env, napi_callback_info info)
             return;
         }
         WindowProperties windowProperties;
-        WMError ret = windowToken_->GetWindowProperties(windowProperties);
+        WMError ret = weakToken->GetWindowProperties(windowProperties);
         if (ret != WMError::WM_OK) {
-            task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_STATE_ABNORMALLY));
+            task->Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY));
             return;
         }
         auto objValue = CreateJsWindowPropertiesObject(env, windowProperties);

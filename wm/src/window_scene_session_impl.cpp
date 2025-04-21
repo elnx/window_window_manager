@@ -5960,7 +5960,7 @@ bool WindowSceneSessionImpl::IsFullScreenEnable() const
     return true;
 }
 
-WSError WindowSessionImpl::GetWindowProperties(WindowProperties& windowProperties)
+WMError WindowSessionImpl::GetWindowProperties(WindowProperties& windowProperties)
 {
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;

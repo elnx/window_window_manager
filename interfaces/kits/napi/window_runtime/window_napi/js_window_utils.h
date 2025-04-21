@@ -324,7 +324,7 @@ public:
     napi_value CreateJsWindowInfoArrayObject(napi_env env, const std::vector<sptr<WindowVisibilityInfo>>& infos);
     napi_value CreateJsWindowInfoObject(napi_env env, const sptr<WindowVisibilityInfo>& window);
     napi_value GetRectAndConvertToJsValue(napi_env env, const Rect& rect);
-    napi_value CreateJsWindowPropertiesObject(napi_env env, const WindowPropweties& windowPropweties);
+    napi_value CreateJsWindowPropertiesObject(napi_env env, const WindowProperties& windowProperties);
     napi_value CreateJsSystemBarPropertiesObject(napi_env env, sptr<Window>& window);
     napi_value CreateRotationChangeInfoObject(napi_env env, const RotationChangeInfo& rotationChangeInfo);
     bool GetSystemBarPropertiesFromJs(napi_env env, napi_value jsObject,
