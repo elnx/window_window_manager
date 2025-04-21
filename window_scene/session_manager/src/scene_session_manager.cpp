@@ -2902,12 +2902,13 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         SessionInfo sessionInfo = extensionParentSession->GetSessionInfo();
         AAFwk::UIExtensionHostInfo hostInfo;
         AAFwk::AbilityManagerClient::GetInstance()->GetUIExtensionRootHostInfo(token, hostInfo);
-        if (sessionInfo.bundleName_ != hostInfo.elementName_.GetBundleName()) {
+        auto hostBundleName = extensionParentSession->IsAnco()?
+            SessionUtils::GetBundleNameBySessionName(hostInfo.sessionName) : hostInfo.elementName_.GetBundleName();
+        if (sessionInfo.bundleName_ != hostBundleName) {
             WLOGE("The hostWindow is not this parentwindow ! parentwindow bundleName: %{public}s, "
-                "hostwindow bundleName: %{public}s", sessionInfo.bundleName_.c_str(),
-                hostInfo.elementName_.GetBundleName().c_str());
+                "hostwindow bundleName: %{public}s", sessionInfo.bundleName_.c_str(), hostBundleName.c_str());
             auto pid = IPCSkeleton::GetCallingRealPid();
-            ReportSubWindowCreationFailure(pid, sessionInfo.bundleName_, hostInfo.elementName_.GetBundleName());
+            ReportSubWindowCreationFailure(pid, sessionInfo.bundleName_, hostBundleName);
             return WSError::WS_ERROR_INVALID_WINDOW;
         }
     }
