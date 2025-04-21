@@ -66,6 +66,7 @@ private:
     void ChangeOffTentMode() override;
     void CloseCoordinationScreen();
     void NotifyRefreshRateEvent(bool isEventStatus);
+    void SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status);
     std::recursive_mutex& displayInfoMutex_;
     std::mutex coordinationMutex_;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
