@@ -1828,7 +1828,6 @@ HWTEST_F(WindowSceneSessionImplTest4, GetWindowProperties01, TestSize.Level1)
     WindowProperties windowProperties;
     auto ret = window->GetWindowProperties(windowProperties);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-
 }
 
 /**
