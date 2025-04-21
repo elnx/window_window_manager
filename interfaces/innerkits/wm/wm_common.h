@@ -1974,6 +1974,7 @@ struct WindowDensityInfo {
 struct WindowProperties {
     Rect windowRect { 0, 0, 0, 0 };
     Rect drawableRect { 0, 0, 0, 0 };
+    uint32_t apiVersion = 0;
     WindowType type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
     bool isLayoutFullScreen = false;
     bool isFullScreen = false;
