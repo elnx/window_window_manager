@@ -188,7 +188,11 @@ public:
                                       const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
     void NotifyKeyboardDidShow(const KeyboardPanelInfo& keyboardPanelInfo);
     void NotifyKeyboardDidHide(const KeyboardPanelInfo& keyboardPanelInfo);
+    void NotifyKeyboardWillShow(const KeyboardAnimationInfo& keyboardAnimationInfo);
+    void NotifyKeyboardWillHide(const KeyboardAnimationInfo& keyboardAnimationInfo);
     void NotifyKeyboardAnimationCompleted(const KeyboardPanelInfo& keyboardPanelInfo) override;
+    void NotifyKeyboardAnimationWillBegin(const KeyboardAnimationInfo& keyboardAnimationInfo,
+        const std::shared_ptr<RSTransaction>& rsTransaction) override;
     void NotifyForegroundInteractiveStatus(bool interactive) override;
     void NotifyDisplayMove(DisplayId from, DisplayId to) override;
     void NotifyWindowCrossAxisChange(CrossAxisState state) override;
@@ -211,6 +215,10 @@ public:
     WMError UnregisterKeyboardDidShowListener(const sptr<IKeyboardDidShowListener>& listener) override;
     WMError RegisterKeyboardDidHideListener(const sptr<IKeyboardDidHideListener>& listener) override;
     WMError UnregisterKeyboardDidHideListener(const sptr<IKeyboardDidHideListener>& listener) override;
+    WMError RegisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener) override;
+    WMError UnregisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener) override;
+    WMError RegisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener) override;
+    WMError UnregisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener) override;
     WMError RegisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener) override;
     WMError UnregisterTouchOutsideListener(const sptr<ITouchOutsideListener>& listener) override;
     WMError RegisterWindowVisibilityChangeListener(const IWindowVisibilityListenerSptr& listener) override;
@@ -638,6 +646,10 @@ private:
     template<typename T>
     EnableIfSame<T, IKeyboardDidHideListener, std::vector<sptr<IKeyboardDidHideListener>>> GetListeners();
     template<typename T>
+    EnableIfSame<T, IKeyboardWillShowListener, std::vector<sptr<IKeyboardWillShowListener>>> GetListeners();
+    template<typename T>
+    EnableIfSame<T, IKeyboardWillHideListener, std::vector<sptr<IKeyboardWillHideListener>>> GetListeners();
+    template<typename T>
     EnableIfSame<T, IScreenshotListener, std::vector<sptr<IScreenshotListener>>> GetListeners();
     template<typename T>
     EnableIfSame<T, ITouchOutsideListener, std::vector<sptr<ITouchOutsideListener>>> GetListeners();
@@ -745,6 +757,8 @@ private:
     static std::recursive_mutex occupiedAreaChangeListenerMutex_;
     static std::recursive_mutex keyboardDidShowListenerMutex_;
     static std::recursive_mutex keyboardDidHideListenerMutex_;
+    static std::recursive_mutex keyboardWillShowListenerMutex_;
+    static std::recursive_mutex keyboardWillHideListenerMutex_;
     static std::recursive_mutex screenshotListenerMutex_;
     static std::recursive_mutex touchOutsideListenerMutex_;
     static std::recursive_mutex windowVisibilityChangeListenerMutex_;
@@ -769,6 +783,8 @@ private:
     static std::map<int32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> occupiedAreaChangeListeners_;
     static std::map<int32_t, std::vector<sptr<IKeyboardDidShowListener>>> keyboardDidShowListeners_;
     static std::map<int32_t, std::vector<sptr<IKeyboardDidHideListener>>> keyboardDidHideListeners_;
+    static std::map<int32_t, std::vector<sptr<IKeyboardWillShowListener>>> keyboardWillShowListeners_;
+    static std::map<int32_t, std::vector<sptr<IKeyboardWillHideListener>>> keyboardWillHideListeners_;
     static std::map<int32_t, std::vector<sptr<IScreenshotListener>>> screenshotListeners_;
     static std::map<int32_t, std::vector<sptr<ITouchOutsideListener>>> touchOutsideListeners_;
     static std::map<int32_t, std::vector<IWindowVisibilityListenerSptr>> windowVisibilityChangeListeners_;
@@ -875,6 +891,8 @@ private:
      */
     bool isKeyboardDidShowRegistered_ = false;
     bool isKeyboardDidHideRegistered_ = false;
+    bool isKeyboardWillShowRegistered_{false};
+    bool isKeyboardWillHideRegistered_{false};
 };
 } // namespace Rosen
 } // namespace OHOS

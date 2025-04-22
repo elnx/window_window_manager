@@ -1741,6 +1741,44 @@ public:
     uint32_t duration_ = 0;
 };
 
+/**
+ * @struct KeyboardAnimationInfo
+ *
+ * @brief Info of keyboard animation
+ */
+struct KeyboardAnimationInfo: public Parcelable {
+    Rect beginRect_{0, 0, 0, 0};
+    Rect endRect_{0, 0, 0, 0};
+    bool isKeyboardShow_{false};
+    bool withAnimation_{false};
+
+    bool Marshalling(Parcel& parcel) const
+    {
+        bool result = parcel.WriteInt32(beginRect_.posX_) && parcel.WriteInt32(beginRect_.posY_) &&
+            parcel.WriteInt32(beginRect_.width_) && parcel.WriteInt32(beginRect_.height_) &&
+            parcel.WriteInt32(endRect_.posX_) && parcel.WriteInt32(endRect_.posY_) &&
+            parcel.WriteInt32(endRect_.width_) && parcel.WriteInt32(endRect_.height_) &&
+            parcel.WriteBool(isKeyboardShow_) && parcel.WriteBool(withAnimation_);
+        return result;
+    }
+
+    static KeyboardAnimationInfo* Unmarshalling(Parcel& parcel)
+    {
+        KeyboardAnimationInfo* animationInfo = new KeyboardAnimationInfo;
+        bool res = parcel.ReadInt32(animationInfo->beginRect_.posX_) && parcel.ReadInt32(animationInfo->beginRect_.posY_) &&
+            parcel.ReadUint32(animationInfo->beginRect_.width_) && parcel.ReadUint32(animationInfo->beginRect_.height_) &&
+            parcel.ReadInt32(animationInfo->endRect_.posX_) && parcel.ReadInt32(animationInfo->endRect_.posY_) &&
+            parcel.ReadUint32(animationInfo->endRect_.width_) && parcel.ReadUint32(animationInfo->endRect_.height_);
+        if (!res) {
+            delete animationInfo;
+            return nullptr;
+        }
+        animationInfo->isKeyboardShow_ = parcel.ReadBool();
+        animationInfo->withAnimation_ = parcel.ReadBool();
+        return animationInfo;
+    }
+};
+
 struct KeyboardAnimationConfig {
     KeyboardAnimationCurve curveIn;
     KeyboardAnimationCurve curveOut;
