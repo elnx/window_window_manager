@@ -2478,7 +2478,7 @@ WMError WindowSessionImpl::RegisterKeyboardWillHideListener(const sptr<IKeyboard
     if (ret == WMError::WM_OK && isKeyboardWillHideRegistered_ == false) {
         auto hostSession = GetHostSession();
         CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
-        hostSession->NotifyKeyboardDidHideRegistered(true);
+        hostSession->NotifyKeyboardWillHideRegistered(true);
         isKeyboardWillHideRegistered_ = true;
     }
     return ret;
