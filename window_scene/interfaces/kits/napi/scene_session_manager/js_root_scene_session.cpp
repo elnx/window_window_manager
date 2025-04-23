@@ -182,6 +182,7 @@ napi_value JsRootSceneSession::OnLoadContent(napi_env env, napi_callback_info in
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [rootSceneSession = rootSceneSession_, contentUrl, contextWeakPtr, contentStorage, env,
         task = napiAsyncTask] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsRootSceneSession::OnLoadContent");
         if (rootSceneSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "rootSceneSession is nullptr");
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_STATE_ABNORMALLY)));

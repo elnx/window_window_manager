@@ -160,6 +160,7 @@ void JsExtensionWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, Av
     TLOGI(WmsLogTag::WMS_UIEXT, "[NAPI]");
     // js callback should run in js thread
     auto jsCallback = [self = weakRef_, avoidArea, type, eng = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsExtensionWindowListener::OnAvoidAreaChanged");
         auto thisListener = self.promote();
         if (thisListener == nullptr || eng == nullptr) {
             TLOGNE(WmsLogTag::WMS_UIEXT, "this listener or eng is nullptr");
@@ -200,6 +201,7 @@ void JsExtensionWindowListener::OnSizeChange(const sptr<OccupiedAreaChangeInfo>&
         info->rect_.height_);
     // js callback should run in js thread
     auto jsCallback = [self = weakRef_, info, eng = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsExtensionWindowListener::OnSizeChange");
         auto thisListener = self.promote();
         if (thisListener == nullptr || eng == nullptr) {
             TLOGNE(WmsLogTag::WMS_UIEXT, "this listener or eng is nullptr");

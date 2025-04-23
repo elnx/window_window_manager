@@ -122,6 +122,7 @@ void JsWindowListener::OnSystemBarPropertyChange(DisplayId displayId, const Syst
     WLOGFD("[NAPI]");
     // js callback should run in js thread
     auto jsCallback = [self = weakRef_, displayId, tints, env = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnSystemBarPropertyChange");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             WLOGFE("this listener or eng is nullptr");
@@ -151,6 +152,7 @@ void JsWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaTy
     // js callback should run in js thread
     const char* const where = __func__;
     auto jsCallback = [self = weakRef_, avoidArea, type, env = env_, where] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnAvoidAreaChanged");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s this listener or env is nullptr", where);
@@ -266,6 +268,7 @@ void JsWindowListener::OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
         info->rect_.posX_, info->rect_.posY_, info->rect_.width_, info->rect_.height_);
     // js callback should run in js thread
     auto jsCallback = [self = weakRef_, info, env = env_, funcName = __func__] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnSizeChange");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: this listener or env is nullptr", funcName);
@@ -283,6 +286,7 @@ void JsWindowListener::OnKeyboardDidShow(const KeyboardPanelInfo& keyboardPanelI
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Called");
     auto jsCallback = [self = weakRef_, env = env_, keyboardPanelInfo, funcName = __func__] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnKeyboardDidShow");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "%{public}s: this listener or env is nullptr", funcName);
@@ -319,6 +323,7 @@ void JsWindowListener::OnKeyboardDidHide(const KeyboardPanelInfo& keyboardPanelI
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Called");
     auto jsCallback = [self = weakRef_, env = env_, keyboardPanelInfo, funcName = __func__] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnKeyboardDidHide");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "%{public}s: this listener or env is nullptr", funcName);
@@ -355,6 +360,7 @@ void JsWindowListener::OnTouchOutside() const
 {
     WLOGI("CALLED");
     auto jsCallback = [self = weakRef_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnTouchOutside");
         auto thisListener = self.promote();
         if (thisListener == nullptr) {
             WLOGFE("this listener is nullptr");
@@ -371,6 +377,7 @@ void JsWindowListener::OnScreenshot()
 {
     WLOGI("CALLED");
     auto jsCallback = [self = wptr<JsWindowListener>(this)] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnScreenshot");
         auto thisListener = self.promote();
         if (thisListener == nullptr) {
             WLOGFE("this listener is nullptr");
@@ -386,6 +393,7 @@ void JsWindowListener::OnScreenshot()
 void JsWindowListener::OnDialogTargetTouch() const
 {
     auto jsCallback = [self = weakRef_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnDialogTargetTouch");
         auto thisListener = self.promote();
         if (thisListener == nullptr) {
             WLOGFE("this listener is nullptr");
@@ -401,6 +409,7 @@ void JsWindowListener::OnDialogTargetTouch() const
 void JsWindowListener::OnDialogDeathRecipient() const
 {
     auto asyncTask = [self = weakRef_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnDialogDeathRecipient");
         auto thisListener = self.promote();
             if (thisListener == nullptr) {
                 TLOGE(WmsLogTag::WMS_SYSTEM, "this listener is nullptr");
@@ -415,6 +424,7 @@ void JsWindowListener::OnDialogDeathRecipient() const
 void JsWindowListener::OnGestureNavigationEnabledUpdate(bool enable)
 {
     auto jsCallback = [self = weakRef_, enable, eng = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnGestureNavigationEnabledUpdate");
         auto thisListener = self.promote();
         if (thisListener == nullptr || eng == nullptr) {
             WLOGFE("this listener or eng is nullptr");
@@ -431,6 +441,7 @@ void JsWindowListener::OnGestureNavigationEnabledUpdate(bool enable)
 void JsWindowListener::OnWaterMarkFlagUpdate(bool showWaterMark)
 {
     auto jsCallback = [self = weakRef_, showWaterMark, eng = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnWaterMarkFlagUpdate");
         auto thisListener = self.promote();
         if (thisListener == nullptr || eng == nullptr) {
             WLOGFE("this listener or eng is nullptr");
@@ -457,6 +468,7 @@ int64_t JsWindowListener::GetTimeout() const
 void JsWindowListener::OnWindowNoInteractionCallback()
 {
     auto jsCallback = [self = weakRef_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnWindowNoInteractionCallback");
         auto thisListener = self.promote();
         if (thisListener == nullptr) {
             WLOGFE("this listener is nullptr");
@@ -474,6 +486,7 @@ void JsWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
     TLOGD(WmsLogTag::WMS_LAYOUT, "[NAPI]");
     // js callback should run in js thread
     auto jsCallback = [self = weakRef_, windowstatus, env = env_, funcName = __func__] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnWindowStatusChange");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_LAYOUT, "%{public}s: this listener or env is nullptr", funcName);
@@ -493,6 +506,7 @@ void JsWindowListener::OnDisplayIdChanged(DisplayId displayId)
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "in");
     const char* const where = __func__;
     auto jsCallback = [self = weakRef_, displayId, env = env_, where] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnDisplayIdChanged");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "%{public}s this listener or env is nullptr", where);
@@ -511,6 +525,7 @@ void JsWindowListener::OnSystemDensityChanged(float density)
 {
     TLOGD(WmsLogTag::WMS_ATTRIBUTE, "[NAPI]");
     auto jsCallback = [self = weakRef_, density, env = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnSystemDensityChanged");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_ATTRIBUTE, "This listener or env is nullptr");
@@ -528,6 +543,7 @@ void JsWindowListener::OnSystemDensityChanged(float density)
 void JsWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
 {
     auto jsCallback = [self = weakRef_, isVisible, eng = env_] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnWindowVisibilityChangedCallback");
         auto thisListener = self.promote();
         if (thisListener == nullptr || eng == nullptr) {
             WLOGFE("This listener or eng is nullptr");
@@ -545,6 +561,7 @@ void JsWindowListener::OnWindowTitleButtonRectChanged(const TitleButtonRect& tit
 {
     TLOGD(WmsLogTag::WMS_DECOR, "[NAPI]");
     auto jsCallback = [self = weakRef_, titleButtonRect, env = env_, where = __func__] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnWindowTitleButtonRectChanged");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_DECOR, "%{public}s this listener or env is nullptr", where);
@@ -672,6 +689,7 @@ void JsWindowListener::OnWindowHighlightChange(bool isHighlight)
 {
     TLOGD(WmsLogTag::WMS_FOCUS, "isHighlight: %{public}d", isHighlight);
     auto jsCallback = [self = weakRef_, isHighlight, env = env_, where = __func__] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowListener::OnWindowHighlightChange");
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGNE(WmsLogTag::WMS_FOCUS, "%{public}s: this listener or env is nullptr", where);

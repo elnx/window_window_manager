@@ -233,6 +233,7 @@ sptr<IRemoteObject> JsWindowExtension::OnConnect(const AAFwk::Want& want)
     }
     napi_value value = jsObj_->GetNapiValue();
     auto jsCallback = [want, env, value] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowExtension::OnConnect");
         napi_value napiWant = OHOS::AppExecFwk::WrapWant(env, want);
         napi_value argv[] = { napiWant };
         CallJsMethod("onConnect", argv, AbilityRuntime::ArraySize(argv), env, value);
@@ -323,6 +324,7 @@ void JsWindowExtension::OnWindowCreated() const
         return;
     }
     auto jsCallback = [stub = stub_, env] {
+        HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowExtension::OnWindowCreated");
         auto window = stub->GetWindow();
         if (window == nullptr) {
             WLOGE("get window failed");

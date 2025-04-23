@@ -25,6 +25,7 @@
 #include "service_extension_context.h"
 #include "start_options.h"
 #include "window_manager_hilog.h"
+#include <hitrace_meter.h>
 
 namespace OHOS {
 namespace Rosen {
@@ -124,6 +125,7 @@ private:
         napi_value result = nullptr;
         std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
         auto asyncTask = [weak = context_, want, startOptions, env, task = napiAsyncTask] {
+            HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "JsWindowExtensionContext::OnStartAbility");
             WLOGI("startAbility begin");
             auto context = weak.lock();
             if (!context) {
