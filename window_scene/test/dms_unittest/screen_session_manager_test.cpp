@@ -6134,11 +6134,11 @@ HWTEST_F(ScreenSessionManagerTest, GetExpandAvailableArea, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetFakePhysicalScreenSession
+ * @tc.name: GetFakePhysicalScreenSession001
  * @tc.desc: Test that the function returns nullptr when g_isPcDevice is false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionManagerTest, GetFakePhysicalScreenSession, TestSize.Level1)
+HWTEST_F(ScreenSessionManagerTest, GetFakePhysicalScreenSession001, TestSize.Level1)
 {
     ScreenId screenId = 1;
     ScreenId defScreenId = 2;
