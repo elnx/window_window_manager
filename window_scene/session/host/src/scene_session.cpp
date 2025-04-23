@@ -7661,6 +7661,16 @@ void SceneSession::NotifyKeyboardDidHideRegistered(bool registered)
     isKeyboardDidHideRegistered_.store(registered);
 }
 
+void SceneSession::NotifyKeyboardWillShowRegistered(bool registered)
+{
+    isKeyboardWillShowRegistered_.store(registered);
+}
+
+void SceneSession::NotifyKeyboardWillHideRegistered(bool registered)
+{
+    isKeyboardWillHideRegistered_.store(registered);
+}
+
 WSError SceneSession::UpdateDensity()
 {
     if (systemConfig_.IsPcWindow() && WindowHelper::IsAppWindow(GetWindowType()) &&

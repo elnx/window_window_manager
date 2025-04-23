@@ -727,6 +727,8 @@ public:
     void NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& panelRect);
     void NotifyKeyboardDidShowRegistered(bool registered) override;
     void NotifyKeyboardDidHideRegistered(bool registered) override;
+    void NotifyKeyboardWillShowRegistered(bool registered) override;
+    void NotifyKeyboardWillHideRegistered(bool registered) override;
 
     /*
      * Window Focus
@@ -887,6 +889,8 @@ protected:
     bool keyboardAvoidAreaActive_ = true;
     std::atomic<bool> isKeyboardDidShowRegistered_ = false;
     std::atomic<bool> isKeyboardDidHideRegistered_ = false;
+    std::atomic<bool> isKeyboardWillShowRegistered_{false};
+    std::atomic<bool> isKeyboardWillHideRegistered_{false};
 
 private:
     void NotifyAccessibilityVisibilityChange();
