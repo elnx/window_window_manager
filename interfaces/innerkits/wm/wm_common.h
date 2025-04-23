@@ -1754,8 +1754,10 @@ struct KeyboardAnimationInfo: public Parcelable {
 
     bool Marshalling(Parcel& parcel) const
     {
-        bool result = parcel.WriteInt32(beginRect_.posX_) && parcel.WriteInt32(beginRect_.posY_) &&
-            parcel.WriteInt32(beginRect_.width_) && parcel.WriteInt32(beginRect_.height_) &&
+        bool result = parcel.WriteInt32(beginRect_.posX_) &&
+            parcel.WriteInt32(beginRect_.posY_) &&
+            parcel.WriteInt32(beginRect_.width_) &&
+            parcel.WriteInt32(beginRect_.height_) &&
             parcel.WriteInt32(endRect_.posX_) && parcel.WriteInt32(endRect_.posY_) &&
             parcel.WriteInt32(endRect_.width_) && parcel.WriteInt32(endRect_.height_) &&
             parcel.WriteBool(isKeyboardShow_) && parcel.WriteBool(withAnimation_);

@@ -547,7 +547,7 @@ WmErrorCode JsWindowRegisterManager::ProcessListener(RegisterListenerType regist
             case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_WILL_SHOW_CB):
                 return ProcessKeyboardWillShowRegister(windowManagerListener, window, isRegister, env, parameter);
             case static_cast<uint32_t>(RegisterListenerType::KEYBOARD_WILL_HIDE_CB):
-                return ProcessKeyboardWillHideRegister(windowManagerListener, window, isRegister, env, parameter);    
+                return ProcessKeyboardWillHideRegister(windowManagerListener, window, isRegister, env, parameter);
             case static_cast<uint32_t>(RegisterListenerType::TOUCH_OUTSIDE_CB):
                 return ProcessTouchOutsideRegister(windowManagerListener, window, isRegister, env, parameter);
             case static_cast<uint32_t>(RegisterListenerType::SCREENSHOT_EVENT_CB):

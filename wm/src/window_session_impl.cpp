@@ -105,6 +105,9 @@ Ace::ViewportConfig FillViewportConfig(
 }
 }
 
+using IKBWillShowListener = IKeyboardWillShowListener;
+using IKBWillHideListener = IKeyboardWillHideListener;
+
 std::map<int32_t, std::vector<sptr<ISystemBarPropertyListener>>> WindowSessionImpl::systemBarPropertyListeners_;
 std::map<int32_t, std::vector<sptr<IWindowLifeCycle>>> WindowSessionImpl::lifecycleListeners_;
 std::map<int32_t, std::vector<sptr<IDisplayMoveListener>>> WindowSessionImpl::displayMoveListeners_;
@@ -116,8 +119,8 @@ std::map<int32_t, std::vector<sptr<IDialogTargetTouchListener>>> WindowSessionIm
 std::map<int32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> WindowSessionImpl::occupiedAreaChangeListeners_;
 std::map<int32_t, std::vector<sptr<IKeyboardDidShowListener>>> WindowSessionImpl::keyboardDidShowListeners_;
 std::map<int32_t, std::vector<sptr<IKeyboardDidHideListener>>> WindowSessionImpl::keyboardDidHideListeners_;
-std::map<int32_t, std::vector<sptr<IKeyboardWillShowListener>>> WindowSessionImpl::keyboardWillShowListeners_;
-std::map<int32_t, std::vector<sptr<IKeyboardWillHideListener>>> WindowSessionImpl::keyboardWillHideListeners_;
+std::map<int32_t, std::vector<sptr<IKBWillShowListener>>> WindowSessionImpl::keyboardWillShowListeners_;
+std::map<int32_t, std::vector<sptr<IKBWillHideListener>>> WindowSessionImpl::keyboardWillHideListeners_;
 std::map<int32_t, std::vector<sptr<IScreenshotListener>>> WindowSessionImpl::screenshotListeners_;
 std::map<int32_t, std::vector<sptr<ITouchOutsideListener>>> WindowSessionImpl::touchOutsideListeners_;
 std::map<int32_t, std::vector<IWindowVisibilityListenerSptr>> WindowSessionImpl::windowVisibilityChangeListeners_;
@@ -2442,7 +2445,7 @@ WMError WindowSessionImpl::UnregisterKeyboardDidHideListener(const sptr<IKeyboar
     return ret;
 }
 
-WMError WindowSessionImpl::RegisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener)
+WMError WindowSessionImpl::RegisterKeyboardWillShowListener(const sptr<IKBWillShowListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "in");
     std::lock_guard<std::recursive_mutex> lockListener(keyboardWillShowListenerMutex_);
@@ -2456,7 +2459,7 @@ WMError WindowSessionImpl::RegisterKeyboardWillShowListener(const sptr<IKeyboard
     return ret;
 }
 
-WMError WindowSessionImpl::UnregisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener)
+WMError WindowSessionImpl::UnregisterKeyboardWillShowListener(const sptr<IKBWillShowListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "in");
     std::lock_guard<std::recursive_mutex> lockListener(keyboardWillShowListenerMutex_);
@@ -2470,7 +2473,7 @@ WMError WindowSessionImpl::UnregisterKeyboardWillShowListener(const sptr<IKeyboa
     return ret;
 }
 
-WMError WindowSessionImpl::RegisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener)
+WMError WindowSessionImpl::RegisterKeyboardWillHideListener(const sptr<IKBWillHideListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "in");
     std::lock_guard<std::recursive_mutex> lockListener(keyboardWillHideListenerMutex_);
@@ -2484,7 +2487,7 @@ WMError WindowSessionImpl::RegisterKeyboardWillHideListener(const sptr<IKeyboard
     return ret;
 }
 
-WMError WindowSessionImpl::UnregisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener)
+WMError WindowSessionImpl::UnregisterKeyboardWillHideListener(const sptr<IKBWillHideListener>& listener)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "in");
     std::lock_guard<std::recursive_mutex> lockListener(keyboardWillHideListenerMutex_);
@@ -3399,9 +3402,9 @@ EnableIfSame<T, IKeyboardDidHideListener, std::vector<sptr<IKeyboardDidHideListe
 }
 
 template<typename T>
-EnableIfSame<T, IKeyboardWillShowListener, std::vector<sptr<IKeyboardWillShowListener>>> WindowSessionImpl::GetListeners()
+EnableIfSame<T, IKBWillShowListener, std::vector<sptr<IKBWillShowListener>>> WindowSessionImpl::GetListeners()
 {
-    std::vector<sptr<IKeyboardWillShowListener>> keyboardWillShowListeners;
+    std::vector<sptr<IKBWillShowListener>> keyboardWillShowListeners;
     for (auto& listener : keyboardWillShowListeners_[GetPersistentId()]) {
         keyboardWillShowListeners.push_back(listener);
     }
@@ -3409,9 +3412,9 @@ EnableIfSame<T, IKeyboardWillShowListener, std::vector<sptr<IKeyboardWillShowLis
 }
 
 template<typename T>
-EnableIfSame<T, IKeyboardWillHideListener, std::vector<sptr<IKeyboardWillHideListener>>> WindowSessionImpl::GetListeners()
+EnableIfSame<T, IKBWillHideListener, std::vector<sptr<IKBWillHideListener>>> WindowSessionImpl::GetListeners()
 {
-    std::vector<sptr<IKeyboardWillHideListener>> keyboardWillHideListeners;
+    std::vector<sptr<IKBWillHideListener>> keyboardWillHideListeners;
     for (auto& listener : keyboardWillHideListeners_[GetPersistentId()]) {
         keyboardWillHideListeners.push_back(listener);
     }
@@ -5271,7 +5274,7 @@ void WindowSessionImpl::NotifyKeyboardDidHide(const KeyboardPanelInfo& keyboardP
 void WindowSessionImpl::NotifyKeyboardWillShow(const KeyboardAnimationInfo& keyboardAnimationInfo)
 {
     std::lock_guard<std::recursive_mutex> lockListener(keyboardWillShowListenerMutex_);
-    auto keyboardWillShowListeners = GetListeners<IKeyboardWillShowListener>();
+    auto keyboardWillShowListeners = GetListeners<IKBWillShowListener>();
     for (const auto& listener : keyboardWillShowListeners) {
         if (listener != nullptr) {
             auto config = GetKeyboardAnimationConfig();
@@ -5284,7 +5287,7 @@ void WindowSessionImpl::NotifyKeyboardWillShow(const KeyboardAnimationInfo& keyb
 void WindowSessionImpl::NotifyKeyboardWillHide(const KeyboardAnimationInfo& keyboardAnimationInfo)
 {
     std::lock_guard<std::recursive_mutex> lockListener(keyboardWillHideListenerMutex_);
-    auto keyboardWillHideListeners = GetListeners<IKeyboardWillHideListener>();
+    auto keyboardWillHideListeners = GetListeners<IKBWillHideListener>();
     for (const auto& listener : keyboardWillHideListeners) {
         if (listener != nullptr) {
             auto config = GetKeyboardAnimationConfig();

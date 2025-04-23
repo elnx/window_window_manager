@@ -627,13 +627,13 @@ public:
  *
  * @brief IKeyboardWillShowListener is used to observe keyboard show animation begins.
  */
- class IKeyboardWillShowListener : virtual public RefBase {
-    public:
-        /**
-         * @brief Notify the caller when keyboard show animation begins.
-         */
-        virtual void OnKeyboardWillShow(const KeyboardAnimationInfo& keyboardPanelInfo,
-            const KeyboardAnimationCurve& curve) {}
+class IKeyboardWillShowListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify the caller when keyboard show animation begins.
+     */
+    virtual void OnKeyboardWillShow(const KeyboardAnimationInfo& keyboardPanelInfo,
+        const KeyboardAnimationCurve& curve) {}
 };
 
 /**
@@ -654,13 +654,13 @@ public:
  *
  * @brief IKeyboardWillHideListener is used to observe keyboard hide animation begins.
  */
- class IKeyboardWillHideListener : virtual public RefBase {
-    public:
-        /**
-         * @brief Notify the caller when keyboard hide animation begins.
-         */
-        virtual void OnKeyboardWillHide(const KeyboardAnimationInfo& keyboardPanelInfo,
-            const KeyboardAnimationCurve& curve) {}
+class IKeyboardWillHideListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify the caller when keyboard hide animation begins.
+     */
+    virtual void OnKeyboardWillHide(const KeyboardAnimationInfo& keyboardPanelInfo,
+        const KeyboardAnimationCurve& curve) {}
 };
 
 /**
@@ -3629,12 +3629,12 @@ public:
      * @param listener IKeyboardWillShowListener.
      * @return WM_OK means register success, others means register failed.
      */
-     virtual WMError RegisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener)
-     {
-         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-     }
+    virtual WMError RegisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
 
-     /**
+    /**
      * @brief Unregister keyboard show animation start listener.
      *
      * @param listener IKeyboardWillShowListener.
@@ -3673,10 +3673,10 @@ public:
      * @param listener IKeyboardWillHideListener.
      * @return WM_OK means register success, others means register failed.
      */
-     virtual WMError RegisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener)
-     {
-         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-     }
+    virtual WMError RegisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
 
      /**
      * @brief Unregister keyboard hide animation start listener.
