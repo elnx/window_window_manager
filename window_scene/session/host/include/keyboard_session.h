@@ -72,10 +72,14 @@ public:
     void SetKeyboardViewModeChangeListener(const NotifyKeyboarViewModeChangeFunc& func) override;
     void SetSkipSelfWhenShowOnVirtualScreen(bool isSkip) override;
     void SetSkipEventOnCastPlus(bool isSkip) override;
+    WSError UpdateSizeChangeReason(SizeChangeReason reason) override;
 
 protected:
     void EnableCallingSessionAvoidArea() override;
     void RestoreCallingSession(const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
+    void NotifySessionRectChange(const WSRect& rect,
+        SizeChangeReason reason = SizeChangeReason::UNDEFINED, DisplayId displayId = DISPLAY_ID_INVALID,
+        const RectAnimationConfig& rectAnimationConfig = {}) override;
 
 private:
     sptr<SceneSession> GetSceneSession(uint32_t persistentId);
@@ -101,6 +105,7 @@ private:
     void NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason reason);
     void NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaChangeInfo>& info);
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);
+    void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true) override;
 
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;
