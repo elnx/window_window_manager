@@ -567,7 +567,7 @@ void KeyboardSession::NotifySessionRectChange(const WSRect& rect,
             params.PortraitPanelRect_.posY_ = rect.posY_;
         }
         TLOGD(WmsLogTag::WMS_KEYBOARD, "isLandscape:%{public}d, landRect:%{public}s, portraitRect:%{public}s",
-            isLandscape, params.LandscapeKeyboardRect_.ToString().c_str(), params.PortraitKeyboardRect_.ToString().c_str());
+            isLandscape, params.LandscapeKeyboardRect_.ToString().c_str(), params.PortraitKeyboardRect_.ToString().c_str())
         session->AdjustKeyboardLayout(params);
     }, __func__ + GetRectInfo(rect));
 }
