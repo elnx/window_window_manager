@@ -330,7 +330,8 @@ HWTEST_F(KeyboardSessionTest3, NotifySessionRectChange01, TestSize.Level1)
     WSRect rect = { 50, 50, 900, 900 };
     keyboardSession->NotifySessionRectChange(rect, SizeChangeReason::DRAG_END, -1);
     keyboardSession->NotifySessionRectChange(rect, SizeChangeReason::DRAG_END, 11);
-    keyboardSession->sessionRectChangeFunc_ = [](const WSRect& rect, SizeChangeReason reason, DisplayId displayId) {
+    keyboardSession->sessionRectChangeFunc_ = [](const WSRect& rect,
+        SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig) {
         return;
     };
     keyboardSession->NotifySessionRectChange(rect, SizeChangeReason::DRAG_END, -1);
