@@ -24,6 +24,12 @@
 #include "window_node.h"
 #include "window_root.h"
 #include "window_transition_info.h"
+#include "ws_common.h"
+#include "ability_info.h"
+#include "image_source.h"
+#include "bundle_info.h"
+#include <bundlemgr/launcher_service.h>
+#include <resource_manager.h>
 
 namespace OHOS {
 namespace Rosen {
@@ -57,6 +63,14 @@ private:
     static bool IsWindowFollowParent(WindowType type);
     static sptr<WindowProperty> InitializeWindowProperty(const sptr<WindowTransitionInfo>& info, uint32_t winId);
     static void UpdateRSTree(sptr<WindowNode>& node, bool isMultiDisplay);
+    static std::shared_ptr<AppExecFwk::AbilityInfo> GetAbilityInfoFromBMS(const sptr<WindowNode> &node);
+    static std::shared_ptr<Global::Resource::ResourceManager> CreateResourceManager(const std::shared_ptr<AppExecFwk::AbilityInfo> &abilityInfo);
+    static std::shared_ptr<Media::PixelMap> GetPixelMap(uint32_t mediaDataId,
+        const std::shared_ptr<Global::Resource::ResourceManager> &resourceMgr, const std::shared_ptr<AppExecFwk::AbilityInfo> &abilityInfo);
+    static bool LoadCustomStartingWindowInfo(const sptr<WindowNode> &node);
+    static WMError DrawStartingWindow(const sptr<WindowNode>& node, const Rect& rect);
+    static sptr<AppExecFwk::IBundleMgr> bundleMgr_;
+    static std::shared_ptr<Rosen::StartingWindowDrawInfo> startingWindowDrawInfo_;
 };
 } // Rosen
 } // OHOS
