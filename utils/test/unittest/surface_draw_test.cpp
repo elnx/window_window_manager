@@ -371,6 +371,170 @@ HWTEST_F(SurfaceDrawTest, DrawImageRect01, TestSize.Level1)
     SurfaceDraw::DrawImageRect(surfaceNode, rect, pixelMap, color, false);
     window->Destroy();
 }
+
+/**
+ * @tc.name: DrawCustomStartingWindow
+ * @tc.desc: SurfaceDraw::DrawCustomStartingWindow test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SurfaceDrawTest, DrawCustomStartingWindow01, TestSize.Level1)
+{
+    sptr<Window> window = CreateTestWindow("DrawCustomStartingWindow");
+    ASSERT_NE(window, nullptr);
+    window->Show();
+    usleep(WAIT_FOR_SYNC_US / 20);
+    OHOS::Rosen::Rect rect = window->GetRect();
+    auto startingWindowDrawInfo = std::make_shared<Rosen::StartingWindowDrawInfo>();
+    EXPECT_EQ(SurfaceDraw::DrawCustomStartingWindow(nullptr, rect, startingWindowDrawInfo), false);
+
+    auto surfaceNode = window->GetSurfaceNode();
+    EXPECT_EQ(SurfaceDraw::DrawCustomStartingWindow(surfaceNode, rect, startingWindowDrawInfo), true);
+    rect.width_ = -1;
+    EXPECT_EQ(SurfaceDraw::DrawCustomStartingWindow(surfaceNode, rect, startingWindowDrawInfo), false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: DoDrawCustomStartingWindow
+ * @tc.desc: SurfaceDraw::DoDrawCustomStartingWindow test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SurfaceDrawTest, DoDrawCustomStartingWindow01, TestSize.Level1)
+{
+    sptr<Window> window = CreateTestWindow("DoDrawCustomStartingWindow");
+    ASSERT_NE(window, nullptr);
+    window->Show();
+    usleep(WAIT_FOR_SYNC_US / 20);
+    OHOS::Rosen::Rect rect = window->GetRect();
+    auto surfaceNode = window->GetSurfaceNode();
+    auto buffer = SurfaceDraw::GetSurfaceBuffer(SurfaceDraw::GetLayer(surfaceNode), rect.width_, rect.height_);
+    auto startingWindowDrawInfo = std::make_shared<Rosen::StartingWindowDrawInfo>();
+    startingWindowDrawInfo->bgColor = 0x00660000;
+    EXPECT_EQ(SurfaceDraw::DoDrawCustomStartingWindow(buffer, rect, startingWindowDrawInfo), true);
+    rect.width_ = 0;
+    rect.height_ = 0;
+    EXPECT_EQ(SurfaceDraw::DoDrawCustomStartingWindow(buffer, rect, startingWindowDrawInfo), false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: DoDrawAppIcon
+ * @tc.desc: SurfaceDraw::DoDrawAppIcon test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SurfaceDrawTest, DoDrawAppIcon01, TestSize.Level1)
+{
+    std::shared_ptr<Media::PixelMap> pixelMap = SurfaceDraw::DecodeImageToPixelMap(IMAGE_PLACE_HOLDER_PNG_PATH);
+    ASSERT_NE(pixelMap, nullptr);
+    auto info = std::make_shared<Rosen::StartingWindowDrawInfo>();
+    info->appIconPixelMap = pixelMap;
+
+    sptr<Window> window = CreateTestWindow("DoDrawAppIcon");
+    ASSERT_NE(window, nullptr);
+    window->Show();
+    usleep(WAIT_FOR_SYNC_US / 20);
+    OHOS::Rosen::Rect rect = window->GetRect();
+
+    Drawing::Canvas canvas;
+    EXPECT_EQ(SurfaceDraw::DoDrawAppIcon(nullptr, rect, canvas), false);
+    EXPECT_EQ(SurfaceDraw::DoDrawAppIcon(info->appIconPixelMap, rect, canvas), true);
+    rect.width_ = 0;
+    EXPECT_EQ(SurfaceDraw::DoDrawAppIcon(info->appIconPixelMap, rect, canvas), false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: DoDrawIllustration
+ * @tc.desc: SurfaceDraw::DoDrawIllustration test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SurfaceDrawTest, DoDrawIllustration01, TestSize.Level1)
+{
+    std::shared_ptr<Media::PixelMap> pixelMap = SurfaceDraw::DecodeImageToPixelMap(IMAGE_PLACE_HOLDER_PNG_PATH);
+    ASSERT_NE(pixelMap, nullptr);
+    auto info = std::make_shared<Rosen::StartingWindowDrawInfo>();
+    info->illustrationPixelMap = pixelMap;
+
+    sptr<Window> window = CreateTestWindow("DoDrawIllustration");
+    ASSERT_NE(window, nullptr);
+    window->Show();
+    usleep(WAIT_FOR_SYNC_US / 20);
+    OHOS::Rosen::Rect rect = window->GetRect();
+
+    Drawing::Canvas canvas;
+    EXPECT_EQ(SurfaceDraw::DoDrawIllustration(nullptr, rect, canvas), false);
+    EXPECT_EQ(SurfaceDraw::DoDrawIllustration(info->illustrationPixelMap, rect, canvas), true);
+    rect.width_ = 0;
+    EXPECT_EQ(SurfaceDraw::DoDrawIllustration(info->illustrationPixelMap, rect, canvas), false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: DoDrawBranding
+ * @tc.desc: SurfaceDraw::DoDrawBranding test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SurfaceDrawTest, DoDrawBranding01, TestSize.Level1)
+{
+    std::shared_ptr<Media::PixelMap> pixelMap = SurfaceDraw::DecodeImageToPixelMap(IMAGE_PLACE_HOLDER_PNG_PATH);
+    ASSERT_NE(pixelMap, nullptr);
+    auto info = std::make_shared<Rosen::StartingWindowDrawInfo>();
+    info->brandingPixelMap = pixelMap;
+
+    sptr<Window> window = CreateTestWindow("DoDrawBranding");
+    ASSERT_NE(window, nullptr);
+    window->Show();
+    usleep(WAIT_FOR_SYNC_US / 20);
+    OHOS::Rosen::Rect rect = window->GetRect();
+
+    Drawing::Canvas canvas;
+    EXPECT_EQ(SurfaceDraw::DoDrawBranding(nullptr, rect, canvas), false);
+    EXPECT_EQ(SurfaceDraw::DoDrawBranding(info->brandingPixelMap, rect, canvas), true);
+    rect.width_ = 0;
+    EXPECT_EQ(SurfaceDraw::DoDrawBranding(info->brandingPixelMap, rect, canvas), false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: DoDrawBackgroundImage
+ * @tc.desc: SurfaceDraw::DoDrawBackgroundImage test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SurfaceDrawTest, DoDrawBackgroundImage01, TestSize.Level1)
+{
+    std::shared_ptr<Media::PixelMap> pixelMap = SurfaceDraw::DecodeImageToPixelMap(IMAGE_PLACE_HOLDER_PNG_PATH);
+    ASSERT_NE(pixelMap, nullptr);
+    auto info = std::make_shared<Rosen::StartingWindowDrawInfo>();
+    info->bgImagePixelMap = pixelMap;
+
+    sptr<Window> window = CreateTestWindow("DoDrawBackgroundImage");
+    ASSERT_NE(window, nullptr);
+    window->Show();
+    usleep(WAIT_FOR_SYNC_US / 20);
+    OHOS::Rosen::Rect rect = window->GetRect();
+
+    Drawing::Canvas canvas;
+    std::string fit = "";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(nullptr, fit, rect, canvas), false);
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "Cover";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "Contain";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "Fill";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "ScaleDown";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "None";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "Auto";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), true);
+    fit = "xxxxxx";
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), false);
+    fit = "Auto";
+    rect.width_ = 0;
+    EXPECT_EQ(SurfaceDraw::DoDrawBackgroundImage(info->bgImagePixelMap, fit, rect, canvas), false);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

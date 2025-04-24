@@ -19,6 +19,7 @@
 #include <display_manager_service_inner.h>
 #include <hitrace_meter.h>
 #include <transaction/rs_transaction.h>
+#include <res_config.h>
 
 #include "display_group_info.h"
 #include "remote_animation.h"
@@ -58,6 +59,8 @@ WindowMode StartingWindow::defaultMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
 bool StartingWindow::transAnimateEnable_ = true;
 WindowUIType StartingWindow::windowUIType_ = WindowUIType::INVALID_WINDOW;
 AnimationConfig StartingWindow::animationConfig_;
+sptr<AppExecFwk::IBundleMgr> StartingWindow::bundleMgr_ = nullptr;
+std::shared_ptr<Rosen::StartingWindowDrawInfo> StartingWindow::startingWindowDrawInfo_ = nullptr;
 
 sptr<WindowNode> StartingWindow::CreateWindowNode(const sptr<WindowTransitionInfo>& info, uint32_t winId)
 {
@@ -191,6 +194,11 @@ WMError StartingWindow::DrawStartingWindow(sptr<WindowNode>& node,
     if (node->startingWinSurfaceNode_ == nullptr) {
         TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no starting Window SurfaceNode!");
         return WMError::WM_ERROR_NULLPTR;
+    }
+    if (!LoadCustomStartingWindowInfo(node)) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no starting Window customresource!");
+    }else if(DrawStartingWindow(node, rect)  ==  WMError::WM_OK){
+        return WMError::WM_OK;
     }
     // set window effect
     WindowSystemEffect::SetWindowEffect(node);
@@ -401,6 +409,171 @@ void StartingWindow::SetDefaultWindowMode(WindowMode defaultMode)
 void StartingWindow::SetAnimationConfig(AnimationConfig config)
 {
     animationConfig_ = config;
+}
+
+std::shared_ptr<AppExecFwk::AbilityInfo> StartingWindow::GetAbilityInfoFromBMS(const sptr<WindowNode> &node)
+{
+    if (node == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "node is nullptr.");
+        return nullptr;
+    }
+    auto systemAbilityMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    if (systemAbilityMgr == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to get SystemAbilityManager.");
+        return nullptr;
+    }
+    auto bmsProxy = systemAbilityMgr->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    if (bmsProxy == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to get BundleManagerService.");
+        return nullptr;
+    }
+    bundleMgr_ = iface_cast<AppExecFwk::IBundleMgr>(bmsProxy);
+
+    auto bundleInfo = std::make_shared<AppExecFwk::BundleInfo>();
+    if(!bundleInfo) {
+        TLOGE(WmsLogTag::DEFAULT, "make bundleInfo pointer failed.");
+        return nullptr;
+    }
+
+    int32_t ret = static_cast<int32_t>(bundleMgr_->GetBundleInfoV9(node->abilityInfo_.bundleName_,
+        static_cast<uint32_t>(AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) |
+        static_cast<uint32_t>(AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY),
+        *bundleInfo, AppExecFwk::Constants::ANY_USERID));
+    if (ret != 0) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "GetBundleInfosV9 error:%{public}d", ret);
+        return nullptr;
+    }
+    for (const auto& moduleInfo : bundleInfo->hapModuleInfos) {
+        for (const auto& abilityInfo : moduleInfo.abilityInfos) {
+            if (abilityInfo.name == node->abilityInfo_.abilityName_) {
+               return std::make_shared<AppExecFwk::AbilityInfo>(abilityInfo);
+            }
+        }
+    }
+    return nullptr;
+}
+
+std::shared_ptr<Global::Resource::ResourceManager> StartingWindow::CreateResourceManager(const std::shared_ptr<AppExecFwk::AbilityInfo> &abilityInfo)
+{
+    if (abilityInfo == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "abilityInfo is nullptr.");
+        return nullptr;
+    }
+    std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
+    if (resConfig == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "resConfig is nullptr.");
+        return nullptr;
+    }
+    std::shared_ptr<Global::Resource::ResourceManager> resourceMgr(Global::Resource::CreateResourceManager(
+        abilityInfo->name, abilityInfo->moduleName, "", {}, *resConfig));
+    if (resourceMgr == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "resourceMgr is nullptr.");
+        return nullptr;
+    }
+    resourceMgr->UpdateResConfig(*resConfig);
+
+    std::string loadPath = abilityInfo->hapPath.empty() ? abilityInfo->resourcePath : abilityInfo->hapPath;
+    if (!resourceMgr->AddResource(loadPath.c_str(), Global::Resource::SELECT_COLOR | Global::Resource::SELECT_MEDIA)) {
+        TLOGE(WmsLogTag::DEFAULT, "Add resource %{private}s failed.", loadPath.c_str());
+    }
+    return resourceMgr;
+}
+
+std::shared_ptr<Media::PixelMap> StartingWindow::GetPixelMap(uint32_t mediaDataId,
+    const std::shared_ptr<Global::Resource::ResourceManager> &resourceMgr, const std::shared_ptr<AppExecFwk::AbilityInfo> &abilityInfo)
+{
+   if (resourceMgr == nullptr || abilityInfo == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "null resourceMgr and abilityInfo.");
+        return nullptr;
+    }
+    Media::SourceOptions opts;
+    uint32_t errorCode = 0;
+    std::unique_ptr<Media::ImageSource> imageSource;
+    if (!abilityInfo->hapPath.empty()) {
+        std::unique_ptr<uint8_t[]> dataOut;
+        size_t len;
+        if (resourceMgr->GetMediaDataById(mediaDataId, len, dataOut) != Global::Resource::RState::SUCCESS) {
+            return nullptr;
+        }
+        imageSource = Media::ImageSource::CreateImageSource(dataOut.get(), len, opts, errorCode);
+    } else {
+        std::string dataPath;
+        if (resourceMgr->GetMediaById(mediaDataId, dataPath) != Global::Resource::RState::SUCCESS) {
+            return nullptr;
+        }
+        imageSource = Media::ImageSource::CreateImageSource(dataPath, opts, errorCode);
+    }
+
+    if (errorCode != 0 || imageSource == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "failed, id %{private}d err %{public}d", mediaDataId, errorCode);
+        return nullptr;
+    }
+
+    Media::DecodeOptions decodeOpts;
+    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+    if (errorCode != 0) {
+        TLOGE(WmsLogTag::DEFAULT, "failed, id %{private}d err %{public}d", mediaDataId, errorCode);
+        return nullptr;
+    }
+    TLOGE(WmsLogTag::DEFAULT, "OUT.");
+    return std::shared_ptr<Media::PixelMap>(pixelMapPtr.release());
+}
+
+bool StartingWindow::LoadCustomStartingWindowInfo(const sptr<WindowNode> &node)
+{
+    if (!node) {
+        TLOGE(WmsLogTag::DEFAULT, "node is nullptr.");
+        return false;
+    }
+    auto abilityInfo = GetAbilityInfoFromBMS(node);
+    if (!abilityInfo) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to retrieve ability info from BMS");
+        return false;
+    }
+    auto resourceMgr = CreateResourceManager(abilityInfo);
+    if (!resourceMgr) {
+        TLOGE(WmsLogTag::DEFAULT, "Failed to create resource manager");
+        return false;
+    }
+    Rosen::StartingWindowDrawInfo info;
+    const auto& swRes = abilityInfo->startWindowResource;
+    if (resourceMgr->GetColorById(swRes.startWindowBackgroundColorId,
+            info.bgColor) == Global::Resource::RState::SUCCESS) {
+        info.appIconPixelMap =
+            GetPixelMap(swRes.startWindowAppIconId, resourceMgr, abilityInfo);
+        info.illustrationPixelMap =
+            GetPixelMap(swRes.startWindowIllustrationId, resourceMgr, abilityInfo);
+        info.bgImagePixelMap =
+            GetPixelMap(swRes.startWindowBackgroundImageId, resourceMgr, abilityInfo);
+        info.brandingPixelMap =
+            GetPixelMap(swRes.startWindowBrandingImageId, resourceMgr, abilityInfo);
+        info.startWindowBackgroundImageFit = swRes.startWindowBackgroundImageFit;
+        startingWindowDrawInfo_ = std::make_shared<StartingWindowDrawInfo>(info);
+        if (startingWindowDrawInfo_ == nullptr) {
+            TLOGE(WmsLogTag::DEFAULT, "startingWindowPixelMap_ is nullptr.");
+            return false;
+        }
+        return true;
+    }
+    return false;
+}
+
+WMError StartingWindow::DrawStartingWindow(const sptr<WindowNode>& node, const Rect &rect)
+{
+    if (!node) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "node is nullptr.");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    if (startingWindowDrawInfo_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "startingWindowPixelMap_ is nullptr.");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    if (!SurfaceDraw::DrawCustomStartingWindow(node->startingWinSurfaceNode_, rect, startingWindowDrawInfo_)) {
+            TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "drawstartingWindowPage_ failed.");
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+    return WMError::WM_OK;
 }
 } // Rosen
 } // OHOS

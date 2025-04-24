@@ -24,6 +24,7 @@
 
 #include <iremote_broker.h>
 #include <want.h>
+#include "pixel_map.h"
 
 namespace OHOS::AAFwk {
 class AbilityStartSetting;
@@ -681,6 +682,14 @@ struct StartingWindowInfo {
     std::string brandingPath_;
     std::string backgroundImagePath_;
     std::string backgroundImageFit_;
+};
+struct StartingWindowDrawInfo {
+    std::shared_ptr<Media::PixelMap> appIconPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> illustrationPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> bgImagePixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> brandingPixelMap = nullptr;
+    uint32_t bgColor = 0;
+    std::string startWindowBackgroundImageFit = "Cover";
 };
 
 struct StartingWindowAnimationConfig {
