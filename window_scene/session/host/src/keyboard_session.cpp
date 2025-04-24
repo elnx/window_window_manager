@@ -398,6 +398,29 @@ void KeyboardSession::NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& cal
     }
 }
 
+void KeyboardSession::NotifyOccupiedArea(sptr<SceneSession>& callingSession,
+    const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, std::shared_ptr<RSTransaction> rsTransaction)
+{
+    if (callingSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
+        return;
+    }
+    NotifyKeyboardPanelInfoChange(GetPanelRect(), true);
+
+    rsTransaction = (rsTransaction == nullptr) ? GetRSTransaction() : rsTransaction;
+    SceneAnimationConfig config { 
+        .rsTransaction_ = isKeyboardSyncTransactionOpen_ ? rsTransaction : nullptr;
+    };
+    sessionStage_->UpdateRect(GetSessionProperty()->GetWindowRect(), SizeChangeReason::AVOID_AREA_CHANGE,
+        config, {}, occupiedAreaInfo);
+
+    if (callingSession->IsSystemSession()) {
+        NotifyRootSceneOccupiedAreaChange(occupiedAreaInfo);
+    } else {
+        callingSession->NotifyOccupiedAreaChangeInfo(occupiedAreaInfo, rsTransaction);
+    }
+}
+
 void KeyboardSession::NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboardPanelShow)
 {
     if (!sessionStage_) {
@@ -499,6 +522,99 @@ void KeyboardSession::RaiseCallingSession(const WSRect& keyboardPanelRect, bool 
     }
 
     TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardRect: %{public}s, callSession OriRect: %{public}s, newRect: %{public}s"
+        ", oriPosYBeforeRaisedByKeyboard: %{public}d, isCallingSessionFloating: %{public}d",
+        keyboardPanelRect.ToString().c_str(), callingSessionRect.ToString().c_str(), newRect.ToString().c_str(),
+        oriPosYBeforeRaisedByKeyboard, isCallingSessionFloating);
+}
+
+void KeyboardSession::CalculateRectAndAvoidAreaInner(const sptr<SceneSession>& callingSession, const WSRect& rect,
+    const WSRect& panelAvoidRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, bool& occupiedAreaChanged)
+{
+    // if keyboard will occupy calling, notify calling window the occupied area and safe height
+    const WSRect& safeRect = !callingSession->GetIsMidScene() ? SessionHelper::GetOverlap(occupiedArea, rect, 0, 0) :
+        CalculateSafeRectForMidScene(rect, occupiedArea, callingSession->GetScaleX(), callingSession->GetScaleY());
+    const WSRect& lastSafeRect = callingSession->GetLastSafeRect();
+    if (lastSafeRect == safeRect) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "SafeRect is same to lastSafeRect: %{public}s", safeRect.ToString().c_str());
+        return;
+    }
+    callingSession->SetLastSafeRect(safeRect);
+    double textFieldPositionY = 0.0;
+    double textFieldHeight = 0.0;
+    auto sessionProperty = GetSessionProperty();
+    if (sessionProperty != nullptr) {
+        textFieldPositionY = sessionProperty->GetTextFieldPositionY();
+        textFieldHeight = sessionProperty->GetTextFieldHeight();
+    }
+    occupiedAreaInfo = sptr<OccupiedAreaChangeInfo>::MakeSptr(OccupiedAreaType::TYPE_INPUT,
+        SessionHelper::TransferToRect(safeRect), safeRect.height_, textFieldPositionY, textFieldHeight);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, safeRect: %{public}s, keyboardRect: %{public}s"
+        ", textFieldPositionY_: %{public}f, textFieldHeight_: %{public}f", callingSession->GetPersistentId(),
+        safeRect.ToString().c_str(), occupiedArea.ToString().c_str(), textFieldPositionY, textFieldHeight);
+}
+
+void KeyboardSession::CalculateAvoidAreaRect(sptr<SceneSession>& callingSession,
+    sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, bool& occupiedAreaChanged)
+{
+    occupiedAreaChanged = false;
+    if (!keyboardAvoidAreaActive_) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, isSystemKeyboard: %{public}d, state: %{public}d, "
+            "gravity: %{public}d", GetPersistentId(), IsSystemKeyboard(), GetSessionState(), GetKeyboardGravity());
+        return;
+    }
+    if (!IsSessionForeground() || (needCheckVisible_ && !IsVisibleForeground())) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard is not foreground");
+        return;
+    }
+    if (callingSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Calling session is nullptr");
+        return;
+    }
+
+    bool isCallingSessionFloating = (callingSession->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING) &&
+        !callingSession->GetIsMidScene();
+    if (!CheckIfNeedRaiseCallingSession(callingSession, isCallingSessionFloating)) {
+        return;
+    }
+
+    WSRect callingSessionRect = callingSession->GetSessionRect();
+    int32_t oriPosYBeforeRaisedByKeyboard = callingSession->GetOriPosYBeforeRaisedByKeyboard();
+    if (oriPosYBeforeRaisedByKeyboard != 0 && isCallingSessionFloating) {
+        callingSessionRect.posY_ = oriPosYBeforeRaisedByKeyboard;
+    }
+    // update panel rect for avoid area caculate
+    keyboardPanelRect = GetPanelRect();
+    WSRect panelAvoidRect = keyboardPanelRect;
+    RecalculatePanelRectForAvoidArea(panelAvoidRect);
+    if (SessionHelper::IsEmptyRect(SessionHelper::GetOverlap(panelAvoidRect, callingSessionRect, 0, 0)) &&
+        oriPosYBeforeRaisedByKeyboard == 0) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "No overlap area, keyboardRect: %{public}s, callingRect: %{public}s",
+            keyboardPanelRect.ToString().c_str(), callingSessionRect.ToString().c_str());
+        CalculateRectAndAvoidAreaInner(
+            callingSession, callingSessionRect, panelAvoidRect, occupiedAreaInfo, occupiedAreaChanged);
+        return;
+    }
+
+    WSRect newRect = callingSessionRect;
+    int32_t statusHeight = callingSession->GetStatusBarHeight();
+    if (IsNeedRaiseSubWindow(callingSession, newRect) &&
+        isCallingSessionFloating && callingSessionRect.posY_ > statusHeight) {
+        if (oriPosYBeforeRaisedByKeyboard == 0) {
+            oriPosYBeforeRaisedByKeyboard = callingSessionRect.posY_;
+            callingSession->SetOriPosYBeforeRaisedByKeyboard(callingSessionRect.posY_);
+        }
+        // calculate new rect of calling session
+        newRect.posY_ = std::max(panelAvoidRect.posY_ - newRect.height_, statusHeight);
+        newRect.posY_ = std::min(oriPosYBeforeRaisedByKeyboard, newRect.posY_);
+        CalculateRectAndAvoidAreaInner(callingSession, newRect, panelAvoidRect, occupiedAreaInfo, occupiedAreaChanged);
+        if (!IsSystemKeyboard()) {
+            callingSession->UpdateSessionRect(newRect, SizeChangeReason::UNDEFINED);
+        }
+    } else {
+        CalculateRectAndAvoidAreaInner(callingSession, newRect, panelAvoidRect, occupiedAreaInfo, occupiedAreaChanged);
+    }
+
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "KeyboardRect: %{public}s, callSession OriRect: %{public}s, newRect: %{public}s"
         ", oriPosYBeforeRaisedByKeyboard: %{public}d, isCallingSessionFloating: %{public}d",
         keyboardPanelRect.ToString().c_str(), callingSessionRect.ToString().c_str(), newRect.ToString().c_str(),
         oriPosYBeforeRaisedByKeyboard, isCallingSessionFloating);
@@ -631,8 +747,21 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
                 TLOGI(WmsLogTag::WMS_KEYBOARD, "Using focusedSession id: %{public}d", focusedSessionId);
                 session->GetSessionProperty()->SetCallingSessionId(focusedSessionId);
             }
-            session->RaiseCallingSession(keyboardPanelRect, false, rsTransaction);
-            session->UpdateKeyboardAvoidArea();
+            bool isLayoutFinished = false;
+            // If vsync acquisition fails or the vsync period terminates, immediately notify all registered listeners.
+            if (isLastFrameLayoutFinishedFunc_ == nullptr ||
+                isLastFrameLayoutFinishedFunc_(isLayoutFinished) != WSError::WS_OK || isLayoutFinished) {
+                TLOGI(WmsLogTag::WMS_KEYBOARD, "isLastFrameLayoutFinishedFunc_ failed or vsync finished,"
+                    "isLayoutFinished: %{public}d", isLayoutFinished);
+                
+                sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
+                sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
+                bool occupiedAreaChanged = false;
+                CalculateRectAndAvoidArea(callingSession, occupiedAreaInfo, occupiedAreaChanged);
+                if (callingSession != nullptr && occupiedAreaChanged) {
+                    NotifyOccupiedArea(callingSession, occupiedAreaInfo, rsTransaction);
+                }
+            }
         } else {
             session->RestoreCallingSession(rsTransaction);
             session->GetSessionProperty()->SetCallingSessionId(INVALID_WINDOW_ID);
@@ -765,7 +894,7 @@ void KeyboardSession::NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaC
         TLOGE(WmsLogTag::WMS_KEYBOARD, "callback is nullptr");
         return;
     }
-    keyboardCallback_->onNotifyOccupiedAreaChange(info);
+    keyboardCallback_->onNotifyOccupiedAreaChange(nullptr, AvoidAreaType::TYPE_START, info);
 }
 
 void KeyboardSession::SetKeyboardViewModeChangeListener(const NotifyKeyboarViewModeChangeFunc& func)

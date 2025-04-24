@@ -85,6 +85,8 @@ private:
 
     void NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& callingSession, const WSRect& rect,
         const WSRect& occupiedArea, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
+    void NotifyOccupiedArea(sptr<SceneSession>& callingSession,
+        const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, std::shared_ptr<RSTransaction> rsTransaction = nullptr);
     void RaiseCallingSession(const WSRect& keyboardPanelRect, bool needCheckVisible,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
     void UpdateKeyboardAvoidArea();
@@ -100,9 +102,15 @@ private:
     void NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason reason);
     void NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaChangeInfo>& info);
 
+    void CalculateRectAndAvoidArea(sptr<SceneSession>& callingSession,
+        sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, bool& occupiedAreaChanged);
+    void CalculateRectAndAvoidAreaInner(const sptr<SceneSession>& callingSession, const WSRect& rect,
+        const WSRect& panelAvoidRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, bool& occupiedAreaChanged);
+
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;
     NotifyKeyboarViewModeChangeFunc changeKeyboardViewModeFunc_;
+    bool needCheckVisible_ = true;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_KEYBOARD_SESSION_H
