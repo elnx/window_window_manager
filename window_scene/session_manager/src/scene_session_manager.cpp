@@ -1836,8 +1836,9 @@ sptr<KeyboardSession::KeyboardSessionCallback> SceneSessionManager::CreateKeyboa
     keyboardCb->onSystemKeyboardAvoidChange = [this](DisplayId displayId, SystemKeyboardAvoidChangeReason reason) {
         this->HandleKeyboardAvoidChange(nullptr, displayId, reason);
     };
-    keyboardCb->onNotifyOccupiedAreaChange = [this](const sptr<OccupiedAreaChangeInfo>& info) {
-        this->onNotifyOccupiedAreaChangeForRootFunc_(info);
+    keyboardCb->onNotifyOccupiedAreaChange = [this](const sptr<AvoidArea>& avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info) {
+        onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type, info);
     };
     return keyboardCb;
 }
@@ -11519,6 +11520,10 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
         }
         std::vector<uint32_t> startingAppZOrderList;
         processingFlushUIParams_.store(true);
+
+        auto keyboardSession = GetKeyboardSession(screenId, false);
+        sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
+        bool occupiedAreaChanged = false;
         {
             std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
             for (const auto& [_, sceneSession] : sceneSessionMap_) {
@@ -11535,6 +11540,16 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                         startingAppZOrderList.push_back(iter->second.zOrder_);
                         sceneSession->SetStartingBeforeVisible(false);
                     }
+
+                    // Calculate keyboard occupied area
+                    if (keyboardSession != nullptr
+                        && keyboardSession->GetPersistentId() == sceneSession->GetPersistentId()) {
+                        sptr<SceneSession> callingSession = GetSceneSession(keyboardSession->GetCallingSessionId());
+                        if (callingSession != nullptr) {
+                            keyboardSession->CalculateAvoidAreaRect(
+                                callingSession, occupiedAreaInfo, occupiedAreaChanged);
+                        }
+                    }
                     sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
                 } else {
                     sessionMapDirty_ |= sceneSession->UpdateUIParam();
@@ -11542,6 +11557,11 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
             }
         }
         processingFlushUIParams_.store(false);
+
+        // Notify keyboard occupied area change info
+        if (occupiedAreaChanged) {
+            keyboardSession->NotifyOccupiedArea(callingSession, occupiedAreaInfo);
+        }
 
         // post process if dirty
         if ((sessionMapDirty_ & (~static_cast<uint32_t>(SessionUIDirtyFlag::AVOID_AREA))) !=
