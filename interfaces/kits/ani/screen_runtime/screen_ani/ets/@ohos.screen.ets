@@ -29,7 +29,7 @@ export function off(eventType: 'connect' | 'disconnect' | 'change', callback?: C
     syncOff(eventType, callback, screenMgrRef);
 }
 native function syncOff(eventType: 'connect' | 'disconnect' | 'change',
-    callback?: Callback<number>, nativeObj: long): void;
+    callback: Callback<number> | undefined, nativeObj: long): void;
  
 export let screenMgrRef: long;
 export function setScreenMgrRef(nativeObj: long): void{

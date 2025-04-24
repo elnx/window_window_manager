@@ -414,7 +414,7 @@ export function off(type: 'add' | 'remove' | 'change' | 'privateModeChange' | 'f
 
 export native function syncOff(type: 'add' | 'remove' | 'change' | 'privateModeChange' | 'foldStatusChange' |
       'foldAngleChange' | 'captureStatusChange' | 'foldDisplayModeChange',
-    callback?: object, nativeObj: long) : void;
+    callback: object | undefined, nativeObj: long) : void;
 
 export function displayEventCallBack(cb: object, cbArg: double): void {
     const func = cb as (cbArg: double) => void;
