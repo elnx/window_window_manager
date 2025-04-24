@@ -20,6 +20,8 @@ export type AsyncCallbackVoid = (err: BusinessError) => void;
 export type WindowEventCallback = (data: window.WindowEventType) => void;
 export type WindowSizeCallback = (data: window.Size) => void;
 export type WindowStatusCallback = (data: window.WindowStatusType) => void;
+export type KeyboardHeightChangeCallback = (data: number) => void;
+export type KeyboardDidShowOrHideCallback = (data: window.KeyboardInfo) => void;
 
 namespace window {
   export interface Size {
@@ -1125,6 +1127,30 @@ export interface WindowLimits {
     minHeight: number;
 }
 
+/**
+ * The information of keyboard
+ *
+ * @interface KeyboardInfo
+ * @syscap SystemCapability.Window.SessionManager
+ * @atomicservice
+ * @since 18
+ */
+export interface KeyboardInfo {
+  /**
+   * The position and size of the keyboard
+   *
+   * @type { Rect }
+   * @syscap SystemCapability.Window.SessionManager
+   * @atomicservice
+   * @since 18
+   */
+  rect: Rect;
+}
+
+export class KeyboardInfoInternal implements KeyboardInfo {
+  rect: Rect;
+}
+
 export class WindowStageInternal implements WindowStage {
     static { loadLibrary('windowstageani_kit.z') }
 
@@ -1212,6 +1238,9 @@ export class WindowInternal implements Window {
         this.nativeObj = nativeObj;
     }
 
+    private native resize(nativeObj: long, width: double, height: double): int;
+    private native moveWindowTo(nativeObj: long, x: double, y: double): int;
+
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
     private native setImmersiveModeEnabledState(nativeObj: long, enable: boolean): int;
@@ -1237,11 +1266,62 @@ export class WindowInternal implements Window {
     private native getWindowAvoidAreaSync(nativeObj: long, type: int): AvoidArea;
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
-    private native onSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
-    private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
 
+    private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
+    private native onSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' |
+        'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | KeyboardHeightChangeCallback |
+        KeyboardDidShowOrHideCallback): void;
+    private native offSync(nativeObj: long, type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' |
+        'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | KeyboardHeightChangeCallback |
+        KeyboardDidShowOrHideCallback): void;
+>>>>>>> OpenHarmony_feature_20250328
+
+    public resize(width: double, height: double): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+          this.resize(this.nativeObj, width, height);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+      });
+    }
+
+    public moveWindowTo(x: double, y: double): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
+        taskpool.execute((): void => {
+          this.moveWindowTo(this.nativeObj, x, y);
+        }).then((ret: NullishType) :void => {
+            resolve(undefined);
+        }).catch((err: NullishType) :void => {
+            reject(err as BusinessError);
+        });
+      });
+    }
+
+    public resize(width: double, height: double, callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.resize(this.nativeObj, width, height);
+        }).then((ret: NullishType) => {
+            callback(new BusinessError(), undefined);
+        }).catch((err: NullishType) => {
+            callback(err as BusinessError, undefined);
+        });
+    }
+
+    public moveWindowTo(x: double, y: double, callback: AsyncCallback<void>): void {
+      taskpool.execute((): void => {
+        this.moveWindowTo(this.nativeObj, x, y);
+        }).then((ret: NullishType) => {
+            callback(new BusinessError(), undefined);
+        }).catch((err: NullishType) => {
+            callback(err as BusinessError, undefined);
+        });
+    }
+  
     public getWindowDecorHeight(): number {
        let ret = this.getWindowDecorHeight(this.nativeObj);
        return ret;
@@ -1635,19 +1715,32 @@ export class WindowInternal implements Window {
       });
     }
 
-    public on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback,
+    public keepKeyboardOnFocus(keepKeyboardFlag: boolean): void {
+      this.keepKeyboardOnFocusSync(this.nativeObj, keepKeyboardFlag);
+    }
+
+    public on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' |
+        'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback |
+        KeyboardHeightChangeCallback | KeyboardDidShowOrHideCallback,
+>>>>>>> OpenHarmony_feature_20250328
         callbackForTimeout?:Callback<void>): void {
         this.onSync(this.nativeObj, type, callback);
     }
 
-    public off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void {
+    public off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' |
+        'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback |
+        KeyboardHeightChangeCallback | KeyboardDidShowOrHideCallback): void {
         this.offSync(this.nativeObj, type, callback);
     }
 }
 
 export interface Window {
+    resize(width: double, height: double): Promise<void>;
+    moveWindowTo(x: double, y: double): Promise<void>;
+    resize(width: double, height: double, callback: AsyncCallback<void>): void;
+    moveWindowTo(x: double, y: double, callback: AsyncCallback<void>): void;
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string): void;
     setBackgroundColor(color: string): Promise<void>;
@@ -1688,11 +1781,16 @@ export interface Window {
     setWaterMarkFlag(enable: boolean, callback: AsyncCallback<void>): void;
     setWindowFocusable(isFocusable: boolean): Promise<void>;
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
-    on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback,
+    keepKeyboardOnFocus(enable: boolean): void;
+    on(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' |
+        'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback |
+        KeyboardHeightChangeCallback | KeyboardDidShowOrHideCallback,
         callbackForTimeout?:Callback<void>): void;
-    off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange',
-        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback): void;
+    off(type: 'windowEvent' | 'windowSizeChange' | 'windowStatusChange' |
+        'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
+        callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback |
+        KeyboardHeightChangeCallback | KeyboardDidShowOrHideCallback): void;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;
@@ -1736,6 +1834,21 @@ function runWindowEventCallBack(cb: object, cbArg: int): void {
 function runWindowSizeCallBack(cb: object, cbArg: object): void {
     const func = cb as (cbArg: Size) => void;
     func(cbArg as Size);
+}
+
+function runKeyboardHeightChangeCallBack(cb: object, cbArg: number): void {
+    const func = cb as (cbArg: number) => void;
+    func(cbArg as number);
+}
+
+function runKeyboardDidShowCallBack(cb: object, cbArg: object): void {
+    const func = cb as (cbArg: KeyboardInfo) => void;
+    func(cbArg as KeyboardInfo);
+}
+
+function runKeyboardDidHideCallBack(cb: object, cbArg: object): void {
+    const func = cb as (cbArg: KeyboardInfo) => void;
+    func(cbArg as KeyboardInfo);
 }
 
 function runWindowStatusCallBack(cb: object, cbArg: int): void {
