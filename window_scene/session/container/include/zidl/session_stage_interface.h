@@ -54,7 +54,8 @@ public:
      */
     virtual WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION },
-        const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {}) = 0;
+        const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {},
+        const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo = nullptr) = 0;
     virtual void UpdateDensity() = 0;
     virtual WSError UpdateOrientation() = 0;
 
