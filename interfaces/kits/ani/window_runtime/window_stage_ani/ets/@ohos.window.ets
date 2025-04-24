@@ -1723,7 +1723,6 @@ export class WindowInternal implements Window {
         'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
         callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback |
         KeyboardHeightChangeCallback | KeyboardDidShowOrHideCallback,
->>>>>>> OpenHarmony_feature_20250328
         callbackForTimeout?:Callback<void>): void {
         this.onSync(this.nativeObj, type, callback);
     }
