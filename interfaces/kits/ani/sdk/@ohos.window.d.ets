@@ -19,7 +19,7 @@
 */
 
 import { AsyncCallback, BusinessError, Callback } from '@ohos.base';
-import BaseContext from 'application/BaseContext';
+import BaseContext from 'application.BaseContext';
 declare class LocalStorage {};
 declare class UIContext {};
 declare namespace dialogRequest {
