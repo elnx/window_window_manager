@@ -260,6 +260,20 @@ public:
     int32_t GetSubWindowZLevel() const;
 
     /**
+     * @brief Set zIndex of specific window.
+     *
+     * @param zIndex zIndex of specific window
+     */
+    void SetZIndex(int32_t zIndex);
+
+    /**
+     * @brief Get zIndex of specific window.
+     *
+     * @return Return zIndex of specific window
+     */
+    bool GetZIndex() const;
+
+    /**
      * @brief Get window mode.
      *
      * @return The mode of window.
