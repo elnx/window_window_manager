@@ -34,6 +34,9 @@ namespace OHOS::Rosen {
 namespace {
 const ScreenId SCREEN_ID_FULL = 0;
 const ScreenId SCREEN_ID_MAIN = 5;
+constexpr uin32_t CREASE_REGION_POS_Y = 994;
+constexpr uin32_t CREASE_REGION_POS_WIDTH = 1320;
+constexpr uin32_t CREASE_REGION_POS_HEIGHT = 132;
 
 const int32_t REMOVE_DISPLAY_NODE = 0;
 const int32_t ADD_DISPLAY_NODE = 1;
@@ -56,9 +59,9 @@ SingleDisplayPocketFoldPolicy::SingleDisplayPocketFoldPolicy(std::recursive_mute
 
     ScreenId screenIdFull = 0;
     int32_t foldCreaseRegionPosX = 0;
-    int32_t foldCreaseRegionPosY = 1064;
-    int32_t foldCreaseRegionPosWidth = 2496;
-    int32_t foldCreaseRegionPosHeight = 171;
+    int32_t foldCreaseRegionPosY = CREASE_REGION_POS_Y;
+    int32_t foldCreaseRegionPosWidth = CREASE_REGION_POS_WIDTH;
+    int32_t foldCreaseRegionPosHeight = CREASE_REGION_POS_HEIGHT;
 
     std::vector<DMRect> rect = {
         {
