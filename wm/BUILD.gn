@@ -14,6 +14,8 @@
 import("//build/ohos.gni")
 import("../windowmanager_aafwk.gni")
 
+
+
 config("libwm_private_config") {
   visibility = [ ":*" ]
 
@@ -35,6 +37,9 @@ config("libwm_public_config") {
   ]
 }
 
+## Build libwm_static.a
+## Build libwm_static.a
+## Build libwm_static.a
 ## Build libwm_static.a
 ohos_static_library("libwm_static") {
   branch_protector_ret = "pac_ret"

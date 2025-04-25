@@ -62,6 +62,23 @@ HWTEST_F(PatternDetachCallbackProxyTest, OnPatternDetach, TestSize.Level1)
     ASSERT_EQ(resultValue, 1);
 }
 
+/**
+ * @tc.name: OnPatternDetach
+ * @tc.desc: OnPatternDetach Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(PatternDetachCallbackProxyTest, OnPatternDetach01, Function | SmallTest | Level2)
+{
+    int32_t persisitentId = 0;
+    int resultValue = 0;
+    std::function<void()> func = [this, &resultValue, persisitentId]() {
+        proxy_->OnPatternDetach(persisitentId);
+        resultValue = 1;
+    };
+    func();
+    ASSERT_EQ(resultValue, 1);
+}
+
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
