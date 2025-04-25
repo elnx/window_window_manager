@@ -16,18 +16,19 @@
 #include <gtest/gtest.h>
 #include "session/host/include/sub_session.h"
 
+#include <ui/rs_surface_node.h>
 #include "common/include/session_permission.h"
 #include "key_event.h"
 #include "mock/mock_session_stage.h"
-#include "session/host/include/session.h"
 #include "session/host/include/main_session.h"
+#include "session/host/include/session.h"
 #include "session/host/include/system_session.h"
-#include <ui/rs_surface_node.h>
 #include "window_event_channel_base.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
 #include "window_property.h"
 #include "window_session_property.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -41,20 +42,17 @@ public:
     void SetUp() override;
     void TearDown() override;
     SessionInfo info;
-    sptr <SubSession::SpecificSessionCallback> specificCallback = nullptr;
+    sptr<SubSession::SpecificSessionCallback> specificCallback = nullptr;
+
 private:
     RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
-    sptr <SubSession> subSession_;
+    sptr<SubSession> subSession_;
     SystemSessionConfig systemConfig_;
 };
 
-void SessionStubLifecycleTest::SetUpTestCase()
-{
-}
+void SessionStubLifecycleTest::SetUpTestCase() {}
 
-void SessionStubLifecycleTest::TearDownTestCase()
-{
-}
+void SessionStubLifecycleTest::TearDownTestCase() {}
 
 void SessionStubLifecycleTest::SetUp()
 {
@@ -141,7 +139,7 @@ HWTEST_F(SessionStubLifecycleTest, Hide01, TestSize.Level1)
 {
     subSession_->Hide();
     subSession_->GetMissionId();
-    
+
     subSession_->isActive_ = true;
     ASSERT_EQ(WSError::WS_OK, subSession_->Hide());
     subSession_->isActive_ = false;
@@ -154,7 +152,7 @@ HWTEST_F(SessionStubLifecycleTest, Hide01, TestSize.Level1)
     subSession_->sessionStage_ = nullptr;
     ASSERT_EQ(WSError::WS_OK, subSession_->Hide());
     subSession_->sessionStage_ = tempStage_;
-    
+
     WSRect rect;
     subSession_->UpdatePointerArea(rect);
     subSession_->RectCheck(50, 100);
@@ -303,6 +301,6 @@ HWTEST_F(SessionStubLifecycleTest, ProcessPointDownSession02, TestSize.Level1)
     ASSERT_FALSE(subSession_->GetSessionProperty()->GetRaiseEnabled());
     ASSERT_EQ(subSession_->ProcessPointDownSession(50, 100), WSError::WS_OK);
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

@@ -13,21 +13,23 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
 #include <gmock/gmock.h>
+#include <gtest/gtest.h>
 #include <ipc_types.h>
 #include <iremote_stub.h>
 #include <message_option.h>
 #include <message_parcel.h>
 
+
 #include "mock/mock_session_stage.h"
-#include "session_manager/include/zidl/scene_session_manager_interface.h"
-#include "session/container/include/zidl/session_stage_stub.h"
 #include "session/container/include/zidl/session_stage_ipc_interface_code.h"
+#include "session/container/include/zidl/session_stage_stub.h"
+#include "session_manager/include/zidl/scene_session_manager_interface.h"
 #include "window_manager.h"
 #include "window_manager_agent.h"
 #include "ws_common.h"
 #include "zidl/window_manager_agent_interface.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -43,21 +45,13 @@ public:
     sptr<SessionStageStub> sessionStageStub_ = sptr<SessionStageMocker>::MakeSptr();
 };
 
-void SessionStageStubRotationTest::SetUpTestCase()
-{
-}
+void SessionStageStubRotationTest::SetUpTestCase() {}
 
-void SessionStageStubRotationTest::TearDownTestCase()
-{
-}
+void SessionStageStubRotationTest::TearDownTestCase() {}
 
-void SessionStageStubRotationTest::SetUp()
-{
-}
+void SessionStageStubRotationTest::SetUp() {}
 
-void SessionStageStubRotationTest::TearDown()
-{
-}
+void SessionStageStubRotationTest::TearDown() {}
 
 namespace {
 /**
@@ -81,6 +75,6 @@ HWTEST_F(SessionStageStubRotationTest, HandleSetCurrentRotation, TestSize.Level1
     data.WriteInt32(ONE_FOURTH_FULL_CIRCLE_DEGREE);
     EXPECT_EQ(ERR_NONE, sessionStageStub_->HandleSetCurrentRotation(data, reply));
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

@@ -14,13 +14,14 @@
  */
 
 #include <gtest/gtest.h>
-#include "session/host/include/scb_system_session.h"
 #include "common/include/session_permission.h"
 #include "key_event.h"
 #include "mock/mock_session_stage.h"
+#include "session/host/include/scb_system_session.h"
 #include "session/host/include/session.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -38,13 +39,9 @@ public:
     sptr<SCBSystemSession> scbSystemSession_;
 };
 
-void SCBSystemSessionTest::SetUpTestCase()
-{
-}
+void SCBSystemSessionTest::SetUpTestCase() {}
 
-void SCBSystemSessionTest::TearDownTestCase()
-{
-}
+void SCBSystemSessionTest::TearDownTestCase() {}
 
 void SCBSystemSessionTest::SetUp()
 {
@@ -140,8 +137,7 @@ HWTEST_F(SCBSystemSessionTest, BindKeyboardSession02, TestSize.Level1)
     info.bundleName_ = "IntentionEventManager";
     info.moduleName_ = "InputEventListener";
     info.isSystem_ = true;
-    sptr<SceneSession::SpecificSessionCallback> callback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, callback);
     scbSystemSession_->BindKeyboardSession(session);
 }
@@ -248,6 +244,6 @@ HWTEST_F(SCBSystemSessionTest, SetSkipEventOnCastPlus01, TestSize.Level1)
     scbSystemSession_->SetSkipEventOnCastPlus(false);
     ASSERT_EQ(false, scbSystemSession_->GetSessionProperty()->GetSkipEventOnCastPlus());
 }
-} //namespace
-} //namespace Rosen
-} //namespace OHOS
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

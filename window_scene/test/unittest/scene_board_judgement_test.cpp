@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
 #include <fstream>
+#include <gtest/gtest.h>
 #include <string>
 #include "interfaces/innerkits/include/scene_board_judgement.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -67,5 +68,5 @@ HWTEST_F(SceneBoardJudgementTest, SafeGetLine_WhenLineIsEmpty, TestSize.Level1)
     EXPECT_EQ(line, "");
 }
 
-} // Rosen
-} // OHOS
+} // namespace Rosen
+} // namespace OHOS
