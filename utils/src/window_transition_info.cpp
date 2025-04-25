@@ -263,7 +263,7 @@ WindowTransitionInfo* WindowTransitionInfo::Unmarshalling(Parcel& parcel)
     windowTransitionInfo->windowRect_.height_  = parcel.ReadUint32();
     if (parcel.ReadBool()) {
         auto readObject = parcel.ReadObject<IRemoteObject>();
-        if (readObject == nullptr) {s
+        if (readObject == nullptr) {
             delete windowTransitionInfo;
             return nullptr;
         }
