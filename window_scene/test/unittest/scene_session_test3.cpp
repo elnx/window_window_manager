@@ -22,8 +22,9 @@
 #include "mock/mock_session_stage.h"
 #include "pointer_event.h"
 
-#include "session/host/include/main_session.h"
 #include "session/host/include/keyboard_session.h"
+#include "session/host/include/main_session.h"
+
 #define private public
 #define protected public
 #include "session/host/include/scene_session.h"
@@ -35,13 +36,12 @@
 #include "window_helper.h"
 #include "wm_common.h"
 
-
 using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr uint32_t SLEEP_TIME_US = 100000; // 100ms
+constexpr uint32_t SLEEP_TIME_US = 100000; // 100ms
 }
 class SceneSessionTest3 : public testing::Test {
 public:
@@ -51,21 +51,13 @@ public:
     void TearDown() override;
 };
 
-void SceneSessionTest3::SetUpTestCase()
-{
-}
+void SceneSessionTest3::SetUpTestCase() {}
 
-void SceneSessionTest3::TearDownTestCase()
-{
-}
+void SceneSessionTest3::TearDownTestCase() {}
 
-void SceneSessionTest3::SetUp()
-{
-}
+void SceneSessionTest3::SetUp() {}
 
-void SceneSessionTest3::TearDown()
-{
-}
+void SceneSessionTest3::TearDown() {}
 
 namespace {
 /**
@@ -96,8 +88,7 @@ HWTEST_F(SceneSessionTest3, NotifyClientToUpdateRectTask, TestSize.Level1)
     sceneSession->isKeyboardPanelEnabled_ = true;
     sceneSession->state_ = SessionState::STATE_FOREGROUND;
     sceneSession->isScbCoreEnabled_ = false;
-    ASSERT_EQ(WSError::WS_OK,
-        sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr));
+    ASSERT_EQ(WSError::WS_OK, sceneSession->NotifyClientToUpdateRectTask("SceneSessionTest3", nullptr));
 
     property->SetWindowType(WindowType::WINDOW_TYPE_KEYBOARD_PANEL);
     sceneSession->SetSessionProperty(property);
@@ -285,8 +276,7 @@ HWTEST_F(SceneSessionTest3, NotifyClientToUpdateAvoidArea, TestSize.Level1)
     sceneSession->NotifyClientToUpdateAvoidArea();
     EXPECT_EQ(nullptr, sceneSession->specificCallback_);
 
-    sptr<SceneSession::SpecificSessionCallback> callback =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession::SpecificSessionCallback> callback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     sceneSession = sptr<SceneSession>::MakeSptr(info, callback);
     EXPECT_NE(nullptr, sceneSession);
     sceneSession->persistentId_ = 6;
@@ -434,14 +424,10 @@ HWTEST_F(SceneSessionTest3, RegisterDefaultAnimationFlagChangeCallback, TestSize
     info.abilityName_ = "RegisterDefaultAnimationFlagChangeCallback";
     info.bundleName_ = "RegisterDefaultAnimationFlagChangeCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sceneSession->RegisterDefaultAnimationFlagChangeCallback([sceneSession](const bool flag) {
-        return;
-    });
+    sceneSession->RegisterDefaultAnimationFlagChangeCallback([sceneSession](const bool flag) { return; });
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(true));
 
-    sceneSession->RegisterDefaultAnimationFlagChangeCallback([sceneSession](const bool flag) {
-        return;
-    });
+    sceneSession->RegisterDefaultAnimationFlagChangeCallback([sceneSession](const bool flag) { return; });
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateWindowAnimationFlag(true));
 }
 
@@ -460,9 +446,7 @@ HWTEST_F(SceneSessionTest3, SetMainWindowTopmostChangeCallback, TestSize.Level1)
     NotifyMainWindowTopmostChangeFunc func;
     sceneSession->SetMainWindowTopmostChangeCallback(std::move(func));
 
-    NotifyMainWindowTopmostChangeFunc func1 = [sceneSession](bool isTopmost) {
-        return;
-    };
+    NotifyMainWindowTopmostChangeFunc func1 = [sceneSession](bool isTopmost) { return; };
     sceneSession->SetMainWindowTopmostChangeCallback(std::move(func1));
     ASSERT_NE(nullptr, sceneSession->mainWindowTopmostChangeFunc_);
 }
@@ -479,9 +463,7 @@ HWTEST_F(SceneSessionTest3, SetRestoreMainWindowCallback, TestSize.Level1)
     info.bundleName_ = "SetRestoreMainWindowCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    sceneSession->SetRestoreMainWindowCallback([] {
-        return;
-    });
+    sceneSession->SetRestoreMainWindowCallback([] { return; });
     ASSERT_NE(nullptr, sceneSession->onRestoreMainWindowFunc_);
 }
 
@@ -502,9 +484,7 @@ HWTEST_F(SceneSessionTest3, SetAdjustKeyboardLayoutCallback, TestSize.Level1)
     NotifyKeyboardLayoutAdjustFunc func;
     sceneSession->SetAdjustKeyboardLayoutCallback(func);
 
-    NotifyKeyboardLayoutAdjustFunc func1 = [sceneSession](const KeyboardLayoutParams& params) {
-        return;
-    };
+    NotifyKeyboardLayoutAdjustFunc func1 = [sceneSession](const KeyboardLayoutParams& params) { return; };
     sceneSession->SetAdjustKeyboardLayoutCallback(func1);
     ASSERT_NE(nullptr, sceneSession->adjustKeyboardLayoutFunc_);
 }
@@ -547,7 +527,8 @@ HWTEST_F(SceneSessionTest3, SetCompatibleWindowSizeInPc, TestSize.Level1)
 
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->property_ = windowSessionProperty;
-    ASSERT_EQ(WSError::WS_OK,
+    ASSERT_EQ(
+        WSError::WS_OK,
         sceneSession->SetCompatibleWindowSizeInPc(portraitWidth, portraitHeight, landscapeWidth, landscapeHeight));
 }
 
@@ -663,9 +644,7 @@ HWTEST_F(SceneSessionTest3, SetWindowRectAutoSaveCallback, TestSize.Level1)
     sptr<WindowSessionProperty> windowSessionProperty = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->property_ = windowSessionProperty;
 
-    NotifySetWindowRectAutoSaveFunc func1 = [](bool enabled, bool isSaveBySpecifiedFlag) {
-        return;
-    };
+    NotifySetWindowRectAutoSaveFunc func1 = [](bool enabled, bool isSaveBySpecifiedFlag) { return; };
     sceneSession->SetWindowRectAutoSaveCallback(std::move(func1));
     ASSERT_NE(nullptr, sceneSession->onSetWindowRectAutoSaveFunc_);
 }
@@ -682,10 +661,8 @@ HWTEST_F(SceneSessionTest3, RegisterSupportWindowModesCallback, TestSize.Level1)
     info.bundleName_ = "RegisterSupportWindowModesCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    NotifySetSupportedWindowModesFunc func1 = [sceneSession](
-        std::vector<AppExecFwk::SupportWindowMode>&& supportedWindowModes) {
-        return;
-    };
+    NotifySetSupportedWindowModesFunc func1 =
+        [sceneSession](std::vector<AppExecFwk::SupportWindowMode>&& supportedWindowModes) { return; };
 
     sceneSession->RegisterSupportWindowModesCallback(std::move(func1));
     ASSERT_NE(nullptr, sceneSession->onSetSupportedWindowModesFunc_);
@@ -880,9 +857,7 @@ HWTEST_F(SceneSessionTest3, RegisterFullScreenWaterfallModeChangeCallback, TestS
     info.bundleName_ = "RegisterFullScreenWaterfallModeChangeCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    std::function<void(bool isWaterfallMode)> func = [](bool isWaterfallMode) {
-        return;
-    };
+    std::function<void(bool isWaterfallMode)> func = [](bool isWaterfallMode) { return; };
     sceneSession->RegisterFullScreenWaterfallModeChangeCallback(std::move(func));
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -899,9 +874,7 @@ HWTEST_F(SceneSessionTest3, RegisterThrowSlipAnimationStateChangeCallback, TestS
     info.bundleName_ = "RegisterThrowSlipAnimationStateChangeCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    std::function<void(bool isAnimating)> func = [](bool isAnimating) {
-        return;
-    };
+    std::function<void(bool isAnimating)> func = [](bool isAnimating) { return; };
     sceneSession->RegisterThrowSlipAnimationStateChangeCallback(std::move(func));
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1013,9 +986,7 @@ HWTEST_F(SceneSessionTest3, RegisterSetLandscapeMultiWindowFunc, TestSize.Level1
     info.bundleName_ = "RegisterSetLandscapeMultiWindowFunc";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    std::function<void(bool isLandscapeMultiWindow)> func = [](bool isLandscapeMultiWindow) {
-        return;
-    };
+    std::function<void(bool isLandscapeMultiWindow)> func = [](bool isLandscapeMultiWindow) { return; };
     sceneSession->RegisterSetLandscapeMultiWindowFunc(std::move(func));
     EXPECT_NE(sceneSession, nullptr);
 }
@@ -1034,8 +1005,9 @@ HWTEST_F(SceneSessionTest3, IsDirtyDragWindow, TestSize.Level1)
     sceneSession->dirtyFlags_ = 0;
 
     auto res = sceneSession->IsDirtyDragWindow();
-    EXPECT_EQ(res, sceneSession->dirtyFlags_
-        & static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT) || sceneSession->isDragging_);
+    EXPECT_EQ(res,
+              sceneSession->dirtyFlags_ & static_cast<uint32_t>(SessionUIDirtyFlag::DRAG_RECT) ||
+                  sceneSession->isDragging_);
 }
 
 /**
@@ -1211,9 +1183,7 @@ HWTEST_F(SceneSessionTest3, NotifyUpdateFlagCallback, TestSize.Level1)
     info.bundleName_ = "NotifyUpdateFlagCallback";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
 
-    NotifyUpdateFlagFunc func1 = [](const std::string& flag) {
-        return;
-    };
+    NotifyUpdateFlagFunc func1 = [](const std::string& flag) { return; };
     sceneSession->NotifyUpdateFlagCallback(std::move(func1));
     ASSERT_NE(nullptr, sceneSession->onUpdateFlagFunc_);
 }
@@ -1233,7 +1203,7 @@ HWTEST_F(SceneSessionTest3, GetKeyboardOccupiedAreaWithRotation1, TestSize.Level
 
     int32_t persistentId = 1;
     std::vector<std::pair<bool, WSRect>> avoidAreas;
-    std::pair<bool, WSRect> keyboardOccupiedArea = {false, {0, 0, 0, 0}};
+    std::pair<bool, WSRect> keyboardOccupiedArea = { false, { 0, 0, 0, 0 } };
     avoidAreas.emplace_back(keyboardOccupiedArea);
     sceneSession->GetKeyboardOccupiedAreaWithRotation(persistentId, Rotation::ROTATION_90, avoidAreas);
     uint32_t areaSize = static_cast<uint32_t>(avoidAreas.size());
@@ -1259,7 +1229,7 @@ HWTEST_F(SceneSessionTest3, GetKeyboardOccupiedAreaWithRotation2, TestSize.Level
 
     int32_t persistentId = 1;
     std::vector<std::pair<bool, WSRect>> avoidAreas;
-    std::pair<bool, WSRect> keyboardOccupiedArea = {true, {0, 0, 0, 0}};
+    std::pair<bool, WSRect> keyboardOccupiedArea = { true, { 0, 0, 0, 0 } };
     avoidAreas.emplace_back(keyboardOccupiedArea);
     sceneSession->GetKeyboardOccupiedAreaWithRotation(persistentId, Rotation::ROTATION_90, avoidAreas);
     uint32_t areaSize = static_cast<uint32_t>(avoidAreas.size());
@@ -1283,6 +1253,6 @@ HWTEST_F(SceneSessionTest3, SetSkipEventOnCastPlus01, TestSize.Level1)
     sceneSession->SetSkipEventOnCastPlus(false);
     ASSERT_EQ(false, sceneSession->GetSessionProperty()->GetSkipEventOnCastPlus());
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

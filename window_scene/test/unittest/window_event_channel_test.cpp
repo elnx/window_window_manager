@@ -13,16 +13,17 @@
  * limitations under the License.
  */
 
-#include <gtest/gtest.h>
 #include <axis_event.h>
+#include <gtest/gtest.h>
 #include <key_event.h>
 #include <pointer_event.h>
+#include "iremote_object_mocker.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_window_event_channel.h"
-#include "session/container/include/window_event_channel.h"
 #include "scene_board_judgement.h"
+#include "session/container/include/window_event_channel.h"
 #include "window_manager_hilog.h"
-#include "iremote_object_mocker.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -48,21 +49,13 @@ public:
     sptr<WindowEventChannel> windowEventChannel_ = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
 };
 
-void WindowEventChannelTest::SetUpTestCase()
-{
-}
+void WindowEventChannelTest::SetUpTestCase() {}
 
-void WindowEventChannelTest::TearDownTestCase()
-{
-}
+void WindowEventChannelTest::TearDownTestCase() {}
 
-void WindowEventChannelTest::SetUp()
-{
-}
+void WindowEventChannelTest::SetUp() {}
 
-void WindowEventChannelTest::TearDown()
-{
-}
+void WindowEventChannelTest::TearDown() {}
 
 WSError WindowEventChannelTest::TransferAccessibilityHoverEvent(bool isChannelNull)
 {
@@ -327,8 +320,7 @@ HWTEST_F(WindowEventChannelTest, TransferKeyEventForConsumedAsync02, TestSize.Le
  * @tc.desc: normal function WindowEventChannelListenerProxyOnTransferKeyEventForConsumed
  * @tc.type: FUNC
  */
-HWTEST_F(WindowEventChannelTest, WindowEventChannelListenerProxyOnTransferKeyEventForConsumed,
-    TestSize.Level1)
+HWTEST_F(WindowEventChannelTest, WindowEventChannelListenerProxyOnTransferKeyEventForConsumed, TestSize.Level1)
 {
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     WindowEventChannelListenerProxy listenerProxy(iRemoteObjectMocker);
@@ -539,5 +531,5 @@ HWTEST_F(WindowEventChannelTest, PrintInfoPointerEvent, TestSize.Level1)
 
     windowEventChannel_->PrintPointerEvent(pointerEvent);
 }
-}
-}
+} // namespace
+} // namespace OHOS::Rosen

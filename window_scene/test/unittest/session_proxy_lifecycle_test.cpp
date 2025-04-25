@@ -13,10 +13,11 @@
  * limitations under the License.
  */
 
-#include "session_proxy.h"
-#include "iremote_object_mocker.h"
 #include <gtest/gtest.h>
+#include "iremote_object_mocker.h"
+#include "session_proxy.h"
 #include "ws_common.h"
+
 
 // using namespace FRAME_TRACE;
 using namespace testing;
@@ -191,6 +192,6 @@ HWTEST_F(SessionProxyLifecycleTest, NotifySessionException, TestSize.Level1)
     ASSERT_EQ(res, WSError::WS_OK);
     GTEST_LOG_(INFO) << "SessionProxyLifecycleTest: NotifySessionException end";
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS
