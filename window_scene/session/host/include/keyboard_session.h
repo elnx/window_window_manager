@@ -109,8 +109,11 @@ private:
     void NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason reason);
     void NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaChangeInfo>& info);
     void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true) override;
+<<<<<<< HEAD
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);
     void PostKeyboardAnimationSyncTimeoutTask();
+=======
+>>>>>>> 9fe7451488 (支持输入法悬浮键盘、候选词条接入系统拖拽)
 
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;

@@ -893,6 +893,7 @@ void KeyboardSession::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
     }, __func__);
 }
 
+<<<<<<< HEAD
 void KeyboardSession::PostKeyboardAnimationSyncTimeoutTask()
 {
     // anim_sync_exception
@@ -938,6 +939,8 @@ void KeyboardSession::SetSkipEventOnCastPlus(bool isSkip)
     }, __func__);
 }
 
+=======
+>>>>>>> 9fe7451488 (支持输入法悬浮键盘、候选词条接入系统拖拽)
 WSError KeyboardSession::UpdateSizeChangeReason(SizeChangeReason reason)
 {
     PostTask([weakThis = wptr(this), reason, where = __func__]() {
