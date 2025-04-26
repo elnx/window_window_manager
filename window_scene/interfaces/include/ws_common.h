@@ -607,6 +607,13 @@ inline constexpr WSRectT<T> WSRectT<T>::EMPTY_RECT { 0, 0, 0, 0 };
 using WSRect = WSRectT<int32_t>;
 using WSRectF = WSRectT<float>;
 
+struct WindowAnimationInfo {
+    WSRect beginRect;
+    WSRect endRect;
+    bool animated{false};
+    uint32_t callingId{0};
+};
+
 struct WindowShadowConfig {
     float offsetX_ = 0.0f;
     float offsetY_ = 0.0f;

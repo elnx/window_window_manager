@@ -54,6 +54,8 @@ enum class RegisterListenerType : uint32_t {
     WINDOW_STAGE_CLOSE_CB,
     WINDOW_HIGHLIGHT_CHANGE_CB,
     WINDOW_ROTATION_CHANGE_CB,
+    KEYBOARD_WILL_SHOW_CB,
+    KEYBOARD_WILL_HIDE_CB,
 };
 
 class JsWindowRegisterManager {
@@ -80,6 +82,10 @@ private:
         napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessKeyboardDidHideRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
         napi_env env, napi_value parameter = nullptr);
+    WmErrorCode ProcessKeyboardWillShowRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
+        napi_env env, napi_value parameter);
+    WmErrorCode ProcessKeyboardWillHideRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
+        napi_env env, napi_value parameter);
     WmErrorCode ProcessSystemBarChangeRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
         napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessTouchOutsideRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,

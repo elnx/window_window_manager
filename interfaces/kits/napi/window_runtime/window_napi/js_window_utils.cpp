@@ -40,6 +40,8 @@ constexpr size_t ARG_COUNT_TWO = 2;
 constexpr size_t ARG_COUNT_THREE = 3;
 constexpr int32_t MAX_TOUCHABLE_AREAS = 10;
 constexpr uint32_t API_VERSION_18 = 18;
+constexpr uint32_t CURVE_TYPE_SPRING = 1;
+constexpr uint32_t ANIMATION_FOUR_PARAMS_SIZE = 4;
 const std::string RESOLVED_CALLBACK = "resolvedCallback";
 const std::string REJECTED_CALLBACK = "rejectedCallback";
 constexpr std::array<DefaultSpecificZIndex, 1> DefaultSpecificZIndexList = {
@@ -453,6 +455,28 @@ napi_value GetRectAndConvertToJsValue(napi_env env, const Rect& rect)
     napi_set_named_property(env, objValue, "top", CreateJsValue(env, rect.posY_));
     napi_set_named_property(env, objValue, "width", CreateJsValue(env, rect.width_));
     napi_set_named_property(env, objValue, "height", CreateJsValue(env, rect.height_));
+    return objValue;
+}
+
+napi_value CreateJsWindowAnimationConfigObject(napi_env env, const KeyboardAnimationCurve& curve)
+{
+    napi_value objValue = nullptr;
+    CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    if (curve.curveType_ == "interpolatingSpring") {
+        napi_set_named_property(env, objValue, "curve", CreateJsValue(env, CURVE_TYPE_SPRING));
+    }
+    napi_set_named_property(env, objValue, "duration", CreateJsValue(env, curve.duration_));
+    auto paramSize = curve.curveParams_.size();
+    if (paramSize == ANIMATION_FOUR_PARAMS_SIZE) {
+        napi_value jsArray;
+        napi_create_array_with_length(env, paramSize, &jsArray);
+        for (size_t i = 0; i < paramSize; i++) {
+            napi_value param;
+            napi_create_double(env, static_cast<double>(curve.curveParams_[i]), &param);
+            napi_set_element(env, jsArray, i, param);
+        }
+        napi_set_named_property(env, objValue, "param", jsArray);
+    }
     return objValue;
 }
 
