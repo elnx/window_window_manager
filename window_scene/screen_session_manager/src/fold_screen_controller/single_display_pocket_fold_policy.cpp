@@ -15,8 +15,7 @@
 
 #include <hisysevent.h>
 #include <hitrace_meter.h>
-#include <parameters.h>
-#include <transaction/rs_interfaces.h>
+#include <transaction/rs_transaction_proxy.h>
 #include "fold_screen_controller/single_display_pocket_fold_policy.h"
 #include "session/screen/include/screen_session.h"
 #include "screen_session_manager.h"

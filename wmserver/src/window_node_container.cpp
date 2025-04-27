@@ -22,9 +22,8 @@
 #include <ctime>
 #include <hitrace_meter.h>
 #include <limits>
-#include <transaction/rs_interfaces.h>
-#include <transaction/rs_transaction.h>
 #include <transaction/rs_sync_transaction_controller.h>
+#include <transaction/rs_transaction_proxy.h>
 
 #ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
 #include <display_power_mgr_client.h>

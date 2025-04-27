@@ -24,6 +24,7 @@
 #include <surface.h>
 #include <transaction/rs_interfaces.h>
 #include <transaction/rs_sync_transaction_controller.h>
+#include <transaction/rs_transaction_proxy.h>
 
 #include "abstract_screen.h"
 #include "agent_death_recipient.h"

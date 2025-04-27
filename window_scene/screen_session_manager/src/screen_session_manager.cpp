@@ -32,7 +32,7 @@
 #include <parameters.h>
 #include <privacy_kit.h>
 #include <system_ability_definition.h>
-#include <transaction/rs_interfaces.h>
+#include <transaction/rs_transaction_proxy.h>
 #include <xcollie/watchdog.h>
 #include <hisysevent.h>
 #include <power_mgr_client.h>

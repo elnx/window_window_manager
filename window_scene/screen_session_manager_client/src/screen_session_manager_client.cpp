@@ -18,8 +18,7 @@
 #include <hitrace_meter.h>
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
-#include <transaction/rs_transaction.h>
-#include <transaction/rs_interfaces.h>
+#include <transaction/rs_transaction_proxy.h>
 #include "dm_common.h"
 #include "pipeline/rs_node_map.h"
 #include "window_manager_hilog.h"

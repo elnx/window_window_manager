@@ -21,6 +21,7 @@
 #include <surface_capture_future.h>
 #include <transaction/rs_interfaces.h>
 #include <transaction/rs_transaction.h>
+#include <transaction/rs_transaction_proxy.h>
 #include "window_manager_hilog.h"
 #include "dm_common.h"
 #include "dms_xcollie.h"
