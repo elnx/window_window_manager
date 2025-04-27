@@ -19,13 +19,14 @@
 #include "iremote_object_mocker.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_window_event_channel.h"
+#include "session/host/include/main_session.h"
+#include "session/host/include/scene_session.h"
 #include "session_info.h"
 #include "session_manager.h"
 #include "session_manager/include/scene_session_manager.h"
-#include "session/host/include/scene_session.h"
-#include "session/host/include/main_session.h"
 #include "window_manager_agent.h"
 #include "zidl/window_manager_agent_interface.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -49,13 +50,9 @@ private:
     sptr<WindowEventChannelMocker> mockEventChannel_ = nullptr;
 };
 
-void SessionSpecificWindowTest::SetUpTestCase()
-{
-}
+void SessionSpecificWindowTest::SetUpTestCase() {}
 
-void SessionSpecificWindowTest::TearDownTestCase()
-{
-}
+void SessionSpecificWindowTest::TearDownTestCase() {}
 
 void SessionSpecificWindowTest::SetUp()
 {
@@ -109,7 +106,6 @@ HWTEST_F(SessionSpecificWindowTest, BindDialogSessionTarget, TestSize.Level1)
     result = sceneSession->BindDialogSessionTarget(sceneSession2);
     ASSERT_EQ(result, WSError::WS_OK);
 }
-
 
 /**
  * @tc.name: AddSubSession
@@ -170,9 +166,7 @@ HWTEST_F(SessionSpecificWindowTest, ClearSpecificSessionCbMap, TestSize.Level1)
     info.bundleName_ = "ClearSpecificSessionCbMap";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     auto result = false;
-    sceneSession->clearCallbackMapFunc_ = [&result](bool needRemove) {
-        result = needRemove;
-    };
+    sceneSession->clearCallbackMapFunc_ = [&result](bool needRemove) { result = needRemove; };
     sceneSession->ClearSpecificSessionCbMap();
     usleep(WAIT_SYNC_IN_NS);
     ASSERT_EQ(result, true);
@@ -675,6 +669,6 @@ HWTEST_F(SessionSpecificWindowTest, HandleSubWindowClick05, Function | SmallTest
     result = session->HandleSubWindowClick(MMI::PointerEvent::POINTER_ACTION_DOWN, true);
     EXPECT_EQ(result, WSError::WS_OK);
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

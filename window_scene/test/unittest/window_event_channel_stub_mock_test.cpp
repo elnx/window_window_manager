@@ -13,26 +13,27 @@
  * limitations under the License.
  */
 
-#include "session/container/include/zidl/window_event_channel_stub.h"
-#include "session/container/include/zidl/session_stage_interface.h"
-#include "mock/mock_session_stage.h"
-#include "mock/mock_window_event_channel.h"
-#include "iremote_object_mocker.h"
+#include <gtest/gtest.h>
 #include <message_option.h>
 #include <message_parcel.h>
 #include <string>
-#include <gtest/gtest.h>
+#include "iremote_object_mocker.h"
+#include "mock/mock_session_stage.h"
+#include "mock/mock_window_event_channel.h"
 #include "mock_message_parcel.h"
+#include "session/container/include/zidl/session_stage_interface.h"
+#include "session/container/include/zidl/window_event_channel_stub.h"
 #include "window_manager.h"
 #include "window_manager_agent.h"
 #include "window_manager_hilog.h"
+
 using namespace testing;
 using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowEventChannelProxyMockTest"};
+constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowEventChannelProxyMockTest" };
 }
 class WindowEventChannelMockStubTest : public testing::Test {
 public:
@@ -45,21 +46,13 @@ public:
     sptr<WindowEventChannelStub> windowEventChannelStub_ = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
 };
 
-void WindowEventChannelMockStubTest::SetUpTestCase()
-{
-}
+void WindowEventChannelMockStubTest::SetUpTestCase() {}
 
-void WindowEventChannelMockStubTest::TearDownTestCase()
-{
-}
+void WindowEventChannelMockStubTest::TearDownTestCase() {}
 
-void WindowEventChannelMockStubTest::SetUp()
-{
-}
+void WindowEventChannelMockStubTest::SetUp() {}
 
-void WindowEventChannelMockStubTest::TearDown()
-{
-}
+void WindowEventChannelMockStubTest::TearDown() {}
 
 /**
  * @tc.name: HandleTransferAccessibilityChildTreeRegister01
@@ -72,11 +65,11 @@ HWTEST_F(WindowEventChannelMockStubTest, HandleTransferAccessibilityChildTreeReg
     MockMessageParcel::ClearAllErrorFlag();
     MessageParcel data;
     MessageParcel reply;
-    
+
     data.WriteUint32(0);
     data.WriteInt32(0);
     data.WriteInt64(0);
-    
+
     MockMessageParcel::SetWriteInt32ErrorFlag(true);
     ASSERT_TRUE((windowEventChannelStub_ != nullptr));
     ASSERT_EQ(ERR_INVALID_DATA, windowEventChannelStub_->HandleTransferAccessibilityChildTreeRegister(data, reply));
@@ -140,5 +133,5 @@ HWTEST_F(WindowEventChannelMockStubTest, HandleTransferAccessibilityDumpChildInf
     ASSERT_EQ(ERR_NONE, windowEventChannelStub_->HandleTransferAccessibilityDumpChildInfo(data, reply));
     WLOGI("HandleTransferAccessibilityDumpChildInfo end");
 }
-}
-}
+} // namespace Rosen
+} // namespace OHOS

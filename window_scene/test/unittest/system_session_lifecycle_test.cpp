@@ -16,15 +16,16 @@
 #include <gtest/gtest.h>
 #include "session/host/include/system_session.h"
 
+#include <ui/rs_surface_node.h>
 #include "common/include/session_permission.h"
 #include "key_event.h"
 #include "mock/mock_session_stage.h"
+#include "pointer_event.h"
 #include "session/host/include/session.h"
-#include <ui/rs_surface_node.h>
 #include "window_event_channel_base.h"
 #include "window_helper.h"
 #include "window_manager_hilog.h"
-#include "pointer_event.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -38,19 +39,16 @@ public:
     void SetUp() override;
     void TearDown() override;
     SessionInfo info;
-    sptr <SystemSession::SpecificSessionCallback> specificCallback = nullptr;
-    sptr <SystemSession> systemSession_;
+    sptr<SystemSession::SpecificSessionCallback> specificCallback = nullptr;
+    sptr<SystemSession> systemSession_;
+
 private:
     RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
 };
 
-void SystemSessionLifecycleTest::SetUpTestCase()
-{
-}
+void SystemSessionLifecycleTest::SetUpTestCase() {}
 
-void SystemSessionLifecycleTest::TearDownTestCase()
-{
-}
+void SystemSessionLifecycleTest::TearDownTestCase() {}
 
 void SystemSessionLifecycleTest::SetUp()
 {
@@ -209,8 +207,7 @@ HWTEST_F(SystemSessionLifecycleTest, Disconnect02, TestSize.Level1)
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     ASSERT_NE(specificCallback, nullptr);
-    sptr<SystemSession> sysSession =
-        sptr<SystemSession>::MakeSptr(info, specificCallback);
+    sptr<SystemSession> sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback);
     ASSERT_NE(sysSession, nullptr);
 
     bool isFromClient = true;
@@ -232,8 +229,7 @@ HWTEST_F(SystemSessionLifecycleTest, Disconnect03, TestSize.Level1)
     sptr<SceneSession::SpecificSessionCallback> specificCallback =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     ASSERT_NE(specificCallback, nullptr);
-    sptr<SystemSession> sysSession =
-        sptr<SystemSession>::MakeSptr(info, specificCallback);
+    sptr<SystemSession> sysSession = sptr<SystemSession>::MakeSptr(info, specificCallback);
     ASSERT_NE(sysSession, nullptr);
 
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
@@ -245,6 +241,6 @@ HWTEST_F(SystemSessionLifecycleTest, Disconnect03, TestSize.Level1)
     auto ret = sysSession->Disconnect(isFromClient);
     ASSERT_EQ(WSError::WS_OK, ret);
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

@@ -14,10 +14,11 @@
  */
 
 #include <gtest/gtest.h>
-#include "session_manager/include/hidump_controller.h"
 #include "session/host/include/scene_session.h"
+#include "session_manager/include/hidump_controller.h"
 #include "window_manager_hilog.h"
 #include "wm_single_instance.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -34,21 +35,13 @@ public:
     sptr<SceneSession> GetSceneSession(std::string name);
 };
 
-void HidumpControllerTest::SetUpTestCase()
-{
-}
+void HidumpControllerTest::SetUpTestCase() {}
 
-void HidumpControllerTest::TearDownTestCase()
-{
-}
+void HidumpControllerTest::TearDownTestCase() {}
 
-void HidumpControllerTest::SetUp()
-{
-}
+void HidumpControllerTest::SetUp() {}
 
-void HidumpControllerTest::TearDown()
-{
-}
+void HidumpControllerTest::TearDown() {}
 
 sptr<SceneSession> HidumpControllerTest::GetSceneSession(std::string name)
 {

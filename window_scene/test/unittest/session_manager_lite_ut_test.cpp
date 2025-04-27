@@ -14,15 +14,16 @@
  */
 
 #include <gtest/gtest.h>
-#include "session_manager.h"
+#include <ipc_skeleton.h>
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
-#include <ipc_skeleton.h>
 #include "scene_board_judgement.h"
+#include "session_manager.h"
 #include "session_manager_lite.h"
 #include "session_manager_service_recover_interface.h"
 #include "singleton_delegator.h"
 #include "window_manager_hilog.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -35,17 +36,14 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+
 private:
     std::shared_ptr<SessionManagerLite> sml_;
 };
 
-void SessionManagerLiteUTTest::SetUpTestCase()
-{
-}
+void SessionManagerLiteUTTest::SetUpTestCase() {}
 
-void SessionManagerLiteUTTest::TearDownTestCase()
-{
-}
+void SessionManagerLiteUTTest::TearDownTestCase() {}
 
 void SessionManagerLiteUTTest::SetUp()
 {
@@ -361,6 +359,6 @@ HWTEST_F(SessionManagerLiteUTTest, InitMockSMSProxy, TestSize.Level1)
     sml_->InitMockSMSProxy();
     ASSERT_NE(sml_->foundationDeath_, nullptr);
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

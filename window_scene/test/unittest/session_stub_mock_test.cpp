@@ -15,18 +15,19 @@
 
 #include <gtest/gtest.h>
 #include "iremote_object_mocker.h"
-#include "mock/mock_session_stub.h"
 #include "mock/mock_message_parcel.h"
-#include "session/host/include/zidl/session_stub.h"
+#include "mock/mock_session_stub.h"
 #include "parcel/accessibility_event_info_parcel.h"
+#include "session/host/include/zidl/session_stub.h"
 #include "window_manager_hilog.h"
+
 using namespace testing;
 using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SessionStubMockTest"};
+constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SessionStubMockTest" };
 }
 
 namespace OHOS::Accessibility {
@@ -43,13 +44,9 @@ private:
     sptr<SessionStub> session_ = nullptr;
 };
 
-void SessionStubMockTest::SetUpTestCase()
-{
-}
+void SessionStubMockTest::SetUpTestCase() {}
 
-void SessionStubMockTest::TearDownTestCase()
-{
-}
+void SessionStubMockTest::TearDownTestCase() {}
 
 void SessionStubMockTest::SetUp()
 {
@@ -108,6 +105,6 @@ HWTEST_F(SessionStubMockTest, HandleTransferAccessibilityEvent01, TestSize.Level
     ASSERT_EQ(ERR_INVALID_DATA, session_->HandleTransferAccessibilityEvent(data, reply));
     WLOGI("HandleTransferAccessibilityEvent01 end");
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS
