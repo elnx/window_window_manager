@@ -15,6 +15,7 @@
 
 #ifndef OHOS_JS_WINDOW_UTILS_H
 #define OHOS_JS_WINDOW_UTILS_H
+#include <array>
 #include <map>
 #include "js_runtime_utils.h"
 #include "native_engine/native_engine.h"
@@ -390,6 +391,8 @@ public:
     WmErrorCode ParseShowWindowOptions(napi_env env, napi_value showWindowOptions, bool& focusOnShow);
     bool GetRotationResultFromJs(napi_env env, napi_value jsObject, RotationChangeResult& rotationChangeResult);
     bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect);
+    bool CheckZIndex(int32_t zIndex);
+    bool ParseZIndex(napi_env env, napi_value jsObject, WindowOption& option);
     template<class T>
     bool ParseJsValue(napi_value jsObject, napi_env env, const std::string& name, T& data)
     {

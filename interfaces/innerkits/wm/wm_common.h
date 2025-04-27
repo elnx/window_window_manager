@@ -2310,6 +2310,13 @@ struct RotationChangeResult {
     RectType rectType_;
     Rect windowRect_;
 };
+
+/**
+ * @brief default zIndex for specific window.
+ */
+enum DefaultSpecificZIndex {
+    MUTISCREEN_COLLABORATION = 930,
+};
 }
 }
 #endif // OHOS_ROSEN_WM_COMMON_H
