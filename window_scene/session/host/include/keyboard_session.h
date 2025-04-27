@@ -113,6 +113,9 @@ private:
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);
     void PostKeyboardAnimationSyncTimeoutTask();
     bool GetKeyboardSyncTransactionStatus() override;
+    void NotifyOccupiedArea(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool& isKeyboardSyncTransactionOpen = false,
+        std::shared_ptr<RSTransaction> rsTransaction = nullptr) override;
     bool CalculateRectAndAvoidArea(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
         const bool& needCheckVisible) override;
     bool CalculateRectAndAvoidAreaInner(const sptr<SceneSession>& callingSession, const WSRect& rect,
