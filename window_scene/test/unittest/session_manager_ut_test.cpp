@@ -16,15 +16,17 @@
 #include <gtest/gtest.h>
 #include "session_manager.h"
 
+#include <ipc_skeleton.h>
 #include <iservice_registry.h>
 #include <system_ability_definition.h>
-#include <ipc_skeleton.h>
+
 
 #include "scene_board_judgement.h"
+#include "session_manager_lite.h"
 #include "session_manager_service_recover_interface.h"
 #include "singleton_delegator.h"
 #include "window_manager_hilog.h"
-#include "session_manager_lite.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -37,17 +39,14 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+
 private:
     std::shared_ptr<SessionManager> sm_;
 };
 
-void SessionManagerUTTest::SetUpTestCase()
-{
-}
+void SessionManagerUTTest::SetUpTestCase() {}
 
-void SessionManagerUTTest::TearDownTestCase()
-{
-}
+void SessionManagerUTTest::TearDownTestCase() {}
 
 void SessionManagerUTTest::SetUp()
 {
@@ -73,13 +72,14 @@ HWTEST_F(SessionManagerUTTest, OnRemoteRequest, TestSize.Level1)
     OHOS::MessageOption option;
     IPCObjectStub iPCObjectStub;
 
-    uint32_t code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
-        SessionManagerServiceRecoverMessage::TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER);
+    uint32_t code =
+        static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::SessionManagerServiceRecoverMessage::
+                                  TRANS_ID_ON_SESSION_MANAGER_SERVICE_RECOVER);
     auto ret = iPCObjectStub.OnRemoteRequest(code, data, reply, option);
     ASSERT_NE(ret, 0);
 
     code = static_cast<uint32_t>(OHOS::Rosen::ISessionManagerServiceRecoverListener::
-        SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
+                                     SessionManagerServiceRecoverMessage::TRANS_ID_ON_WMS_CONNECTION_CHANGED);
     ret = iPCObjectStub.OnRemoteRequest(code, data, reply, option);
     ASSERT_NE(ret, 0);
 
@@ -365,6 +365,6 @@ HWTEST_F(SessionManagerUTTest, RegisterWindowManagerRecoverCallbackFunc, TestSiz
     sm_->RegisterWindowManagerRecoverCallbackFunc(testFunc);
     ASSERT_NE(sm_->windowManagerRecoverFunc_, nullptr);
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

@@ -15,13 +15,14 @@
 
 #include <gtest/gtest.h>
 #include "interfaces/include/ws_common.h"
-#include "session_manager/include/scene_session_manager.h"
-#include "session_info.h"
-#include "session/host/include/scene_session.h"
-#include "window_manager_agent.h"
-#include "session_manager.h"
 #include "scene_session_converter.h"
+#include "session/host/include/scene_session.h"
+#include "session_info.h"
+#include "session_manager.h"
+#include "session_manager/include/scene_session_manager.h"
+#include "window_manager_agent.h"
 #include "zidl/window_manager_agent_interface.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -36,21 +37,13 @@ public:
     void TearDown() override;
 };
 
-void SceneSessionConverterTest::SetUpTestCase()
-{
-}
+void SceneSessionConverterTest::SetUpTestCase() {}
 
-void SceneSessionConverterTest::TearDownTestCase()
-{
-}
+void SceneSessionConverterTest::TearDownTestCase() {}
 
-void SceneSessionConverterTest::SetUp()
-{
-}
+void SceneSessionConverterTest::SetUp() {}
 
-void SceneSessionConverterTest::TearDown()
-{
-}
+void SceneSessionConverterTest::TearDown() {}
 
 namespace {
 
@@ -111,6 +104,6 @@ HWTEST_F(SceneSessionConverterTest, ConvertToMissionInfo, TestSize.Level1)
     EXPECT_EQ(WSError::WS_OK, result3);
 }
 
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -13,25 +13,25 @@
  * limitations under the License.
  */
 
-#include "session/container/include/zidl/session_stage_stub.h"
-#include "session/container/include/zidl/session_stage_ipc_interface_code.h"
 #include <ipc_types.h>
 #include <iremote_stub.h>
+#include "session/container/include/zidl/session_stage_ipc_interface_code.h"
+#include "session/container/include/zidl/session_stage_stub.h"
 
-#include "iremote_object_mocker.h"
-#include "mock/mock_session_stage.h"
+
+#include <gmock/gmock.h>
+#include <gtest/gtest.h>
 #include <message_option.h>
 #include <message_parcel.h>
-#include <gtest/gtest.h>
-#include <gmock/gmock.h>
+#include "iremote_object_mocker.h"
+#include "mock/mock_session_stage.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_manager/include/zidl/scene_session_manager_interface.h"
 #include "window_manager.h"
 #include "window_manager_agent.h"
+#include "window_manager_hilog.h"
 #include "ws_common.h"
 #include "zidl/window_manager_agent_interface.h"
-#include "window_manager_hilog.h"
-
 
 using namespace testing;
 using namespace testing::ext;
@@ -47,21 +47,13 @@ public:
     sptr<SessionStageStub> sessionStageStub_ = sptr<SessionStageMocker>::MakeSptr();
 };
 
-void SessionStageStubLifecycleTest::SetUpTestCase()
-{
-}
+void SessionStageStubLifecycleTest::SetUpTestCase() {}
 
-void SessionStageStubLifecycleTest::TearDownTestCase()
-{
-}
+void SessionStageStubLifecycleTest::TearDownTestCase() {}
 
-void SessionStageStubLifecycleTest::SetUp()
-{
-}
+void SessionStageStubLifecycleTest::SetUp() {}
 
-void SessionStageStubLifecycleTest::TearDown()
-{
-}
+void SessionStageStubLifecycleTest::TearDown() {}
 
 namespace {
 /**
@@ -125,6 +117,6 @@ HWTEST_F(SessionStageStubLifecycleTest, HandleNotifySessionBackground, TestSize.
     ASSERT_TRUE((sessionStageStub_ != nullptr));
     ASSERT_EQ(0, sessionStageStub_->HandleNotifySessionBackground(data, reply));
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

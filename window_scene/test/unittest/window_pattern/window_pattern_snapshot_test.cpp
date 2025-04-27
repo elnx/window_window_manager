@@ -22,17 +22,18 @@
 #include "context.h"
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
-#include "screen_fold_data.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
-#include "session_info.h"
-#include "session/host/include/scene_session.h"
-#include "session/host/include/main_session.h"
-#include "session_manager.h"
-#include "session_manager/include/scene_session_manager.h"
 #include "mock/mock_session_stage.h"
 #include "mock/mock_window_event_channel.h"
+#include "screen_fold_data.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "session/host/include/main_session.h"
+#include "session/host/include/scene_session.h"
+#include "session_info.h"
+#include "session_manager.h"
+#include "session_manager/include/scene_session_manager.h"
 #include "window_manager_agent.h"
 #include "zidl/window_manager_agent_interface.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -49,12 +50,12 @@ public:
     void SetUp() override;
     void TearDown() override;
     static sptr<SceneSessionManager> ssm_;
+
 private:
     RSSurfaceNode::SharedPtr CreateRSSurfaceNode();
     sptr<Session> session_ = nullptr;
     std::shared_ptr<Media::PixelMap> mPixelMap = std::make_shared<Media::PixelMap>();
 };
-
 
 constexpr const char* UNDERLINE_SEPARATOR = "_";
 constexpr const char* IMAGE_SUFFIX = ".jpg";
@@ -155,8 +156,8 @@ HWTEST_F(WindowPatternSnapshotTest, SaveSnapshot01, TestSize.Level1)
 
     scenePersistence->SaveSnapshot(mPixelMap);
     uint32_t fileID = static_cast<uint32_t>(persistentId) & 0x3fffffff;
-    std::string test = ScenePersistence::snapshotDirectory_ +
-        bundleName + UNDERLINE_SEPARATOR + std::to_string(fileID) + IMAGE_SUFFIX;
+    std::string test =
+        ScenePersistence::snapshotDirectory_ + bundleName + UNDERLINE_SEPARATOR + std::to_string(fileID) + IMAGE_SUFFIX;
     std::pair<uint32_t, uint32_t> sizeResult = scenePersistence->GetSnapshotSize();
     EXPECT_EQ(sizeResult.first, 0);
     EXPECT_EQ(sizeResult.second, 0);
@@ -212,8 +213,7 @@ HWTEST_F(WindowPatternSnapshotTest, GetLocalSnapshotPixelMap, TestSize.Level1)
     auto abilityInfo = session->GetSessionInfo();
     auto persistentId = abilityInfo.persistentId_;
     ScenePersistence::CreateSnapshotDir("storage");
-    sptr<ScenePersistence> scenePersistence =
-        sptr<ScenePersistence>::MakeSptr(abilityInfo.bundleName_, persistentId);
+    sptr<ScenePersistence> scenePersistence = sptr<ScenePersistence>::MakeSptr(abilityInfo.bundleName_, persistentId);
     ASSERT_NE(nullptr, scenePersistence);
     auto result = scenePersistence->GetLocalSnapshotPixelMap(0.5, 0.5);
     ASSERT_EQ(result, nullptr);
@@ -469,7 +469,6 @@ HWTEST_F(WindowPatternSnapshotTest, NotifyRemoveSnapshot, TestSize.Level1)
     ASSERT_EQ(session_->GetScenePersistence()->HasSnapshot(), false);
 }
 
-
 /**
  * @tc.name: Snapshot01
  * @tc.desc: ret is false
@@ -567,6 +566,6 @@ HWTEST_F(WindowPatternSnapshotTest, GetSnapshotPixelMap, TestSize.Level1)
     session_->snapshot_ = nullptr;
     ASSERT_EQ(nullptr, session_->GetSnapshotPixelMap(6.6f, 8.8f));
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

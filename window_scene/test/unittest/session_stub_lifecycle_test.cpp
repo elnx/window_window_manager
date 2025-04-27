@@ -16,13 +16,14 @@
 #include <gtest/gtest.h>
 #include <ipc_types.h>
 #include <pointer_event.h>
+#include "ability_start_setting.h"
 #include "iremote_object_mocker.h"
 #include "mock/mock_session_stub.h"
-#include "session/host/include/zidl/session_stub.h"
-#include "ability_start_setting.h"
 #include "session/host/include/zidl/session_ipc_interface_code.h"
+#include "session/host/include/zidl/session_stub.h"
 #include "want.h"
 #include "ws_common.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -38,16 +39,12 @@ public:
     void TearDown() override;
 
 private:
-    sptr <SessionStub> session_ = nullptr;
+    sptr<SessionStub> session_ = nullptr;
 };
 
-void SessionStubLifecycleTest::SetUpTestCase()
-{
-}
+void SessionStubLifecycleTest::SetUpTestCase() {}
 
-void SessionStubLifecycleTest::TearDownTestCase()
-{
-}
+void SessionStubLifecycleTest::TearDownTestCase() {}
 
 void SessionStubLifecycleTest::SetUp()
 {
@@ -125,6 +122,6 @@ HWTEST_F(SessionStubLifecycleTest, HandlePendingSessionActivation011, TestSize.L
     auto res = session_->HandlePendingSessionActivation(data, reply);
     ASSERT_EQ(5, res);
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

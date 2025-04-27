@@ -18,14 +18,15 @@
 #include <message_parcel.h>
 
 #include "iremote_object_mocker.h"
+#include "pattern_detach_callback.h"
+#include "session/container/include/window_event_channel.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_manager/include/zidl/scene_session_manager_interface.h"
-#include "session/container/include/window_event_channel.h"
+#include "test/mock/mock_session_stage.h"
 #include "window_manager_agent.h"
 #include "zidl/scene_session_manager_stub.h"
 #include "zidl/window_manager_agent_interface.h"
-#include "pattern_detach_callback.h"
-#include "test/mock/mock_session_stage.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -38,17 +39,14 @@ public:
     void SetUp() override;
     void TearDown() override;
     sptr<SceneSessionManagerStub> stub_;
+
 private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
 
-void SceneSessionManagerStubLifecycleTest::SetUpTestCase()
-{
-}
+void SceneSessionManagerStubLifecycleTest::SetUpTestCase() {}
 
-void SceneSessionManagerStubLifecycleTest::TearDownTestCase()
-{
-}
+void SceneSessionManagerStubLifecycleTest::TearDownTestCase() {}
 
 void SceneSessionManagerStubLifecycleTest::SetUp()
 {
@@ -129,11 +127,7 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandlePendingSessionToForeground,
  * @tc.desc: test HandlePendingSessionToBackgroundForDelegator
  * @tc.type: FUNC
  */
-HWTEST_F(
-    SceneSessionManagerStubLifecycleTest,
-    HandlePendingSessionToBackgroundForDelegator,
-    TestSize.Level1
-)
+HWTEST_F(SceneSessionManagerStubLifecycleTest, HandlePendingSessionToBackgroundForDelegator, TestSize.Level1)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -283,7 +277,7 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleMoveSessionsToForeground, T
     auto res = stub_->HandleMoveSessionsToForeground(data, reply);
     EXPECT_EQ(res, ERR_INVALID_DATA);
 
-    std::vector<int32_t> sessionIds = {1, 2, 3, 15, 1423};
+    std::vector<int32_t> sessionIds = { 1, 2, 3, 15, 1423 };
     data.WriteInt32Vector(sessionIds);
     int32_t topSessionId = 1;
     data.WriteInt32(topSessionId);
@@ -305,9 +299,9 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleMoveSessionsToBackground, T
     MessageParcel data;
     MessageParcel reply;
 
-    std::vector<int32_t> sessionIds = {1, 2, 3, 15, 1423};
+    std::vector<int32_t> sessionIds = { 1, 2, 3, 15, 1423 };
     data.WriteInt32Vector(sessionIds);
-    std::vector<int32_t> result = {1, 2, 3, 15, 1423};
+    std::vector<int32_t> result = { 1, 2, 3, 15, 1423 };
     data.WriteInt32Vector(result);
 
     int res = stub_->HandleMoveSessionsToBackground(data, reply);
@@ -319,11 +313,7 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleMoveSessionsToBackground, T
  * @tc.desc: test HandleUpdateSessionWindowVisibilityListener
  * @tc.type: FUNC
  */
-HWTEST_F(
-    SceneSessionManagerStubLifecycleTest,
-    HandleUpdateSessionWindowVisibilityListener,
-    TestSize.Level1
-)
+HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleUpdateSessionWindowVisibilityListener, TestSize.Level1)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -352,6 +342,6 @@ HWTEST_F(SceneSessionManagerStubLifecycleTest, HandleGetVisibilityWindowInfo, Te
     int res = stub_->HandleGetVisibilityWindowInfo(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

@@ -13,24 +13,25 @@
  * limitations under the License.
  */
 
-#include "session/container/include/zidl/window_event_channel_stub.h"
-#include "session/container/include/zidl/session_stage_interface.h"
-#include "session/container/include/zidl/window_event_ipc_interface_code.h"
-#include "mock/mock_session_stage.h"
-#include "mock/mock_window_event_channel.h"
-#include "iremote_object_mocker.h"
-#include <message_option.h>
-#include <message_parcel.h>
-#include <string>
-#include <gtest/gtest.h>
 #include <axis_event.h>
+#include <gtest/gtest.h>
 #include <ipc_types.h>
 #include <key_event.h>
+#include <message_option.h>
+#include <message_parcel.h>
 #include <pointer_event.h>
+#include <string>
+#include "iremote_object_mocker.h"
+#include "mock/mock_session_stage.h"
+#include "mock/mock_window_event_channel.h"
+#include "session/container/include/zidl/session_stage_interface.h"
+#include "session/container/include/zidl/window_event_channel_stub.h"
+#include "session/container/include/zidl/window_event_ipc_interface_code.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_manager/include/zidl/scene_session_manager_interface.h"
 #include "window_manager.h"
 #include "window_manager_agent.h"
+
 
 using namespace testing;
 using namespace testing::ext;
@@ -38,7 +39,7 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowEventChannelStubTest"};
+constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowEventChannelStubTest" };
 }
 class WindowEventChannelStubTest : public testing::Test {
 public:
@@ -51,21 +52,13 @@ public:
     sptr<WindowEventChannelStub> windowEventChannelStub_ = sptr<WindowEventChannelMocker>::MakeSptr(sessionStage);
 };
 
-void WindowEventChannelStubTest::SetUpTestCase()
-{
-}
+void WindowEventChannelStubTest::SetUpTestCase() {}
 
-void WindowEventChannelStubTest::TearDownTestCase()
-{
-}
+void WindowEventChannelStubTest::TearDownTestCase() {}
 
-void WindowEventChannelStubTest::SetUp()
-{
-}
+void WindowEventChannelStubTest::SetUp() {}
 
-void WindowEventChannelStubTest::TearDown()
-{
-}
+void WindowEventChannelStubTest::TearDown() {}
 
 namespace {
 /**
@@ -333,7 +326,7 @@ HWTEST_F(WindowEventChannelStubTest, HandleTransferAccessibilityChildTreeRegiste
     WLOGI("HandleTransferAccessibilityChildTreeRegister02 begin");
     MessageParcel data;
     MessageParcel reply;
-    
+
     ASSERT_TRUE(windowEventChannelStub_ != nullptr);
     ASSERT_EQ(ERR_INVALID_DATA, windowEventChannelStub_->HandleTransferAccessibilityChildTreeRegister(data, reply));
     WLOGI("HandleTransferAccessibilityChildTreeRegister02 end");
@@ -406,6 +399,6 @@ HWTEST_F(WindowEventChannelStubTest, HandleTransferAccessibilityDumpChildInfo01,
     ASSERT_EQ(0, windowEventChannelStub_->HandleTransferAccessibilityDumpChildInfo(data, reply));
     WLOGI("HandleTransferAccessibilityDumpChildInfo01 end");
 }
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS
