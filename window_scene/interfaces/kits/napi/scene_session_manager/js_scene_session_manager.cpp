@@ -684,8 +684,8 @@ void JsSceneSessionManager::RegisterRootSceneCallbacksOnSSManager()
         return RootScene::staticRootScene_->IsLastFrameLayoutFinished();
     });
     SceneSessionManager::GetInstance().RegisterNotifyRootSceneAvoidAreaChangeFunc(
-        [](const sptr<AvoidArea>& avoidArea, AvoidAreaType type) {
-        RootScene::staticRootScene_->NotifyAvoidAreaChangeForRoot(avoidArea, type);
+        [](const sptr<AvoidArea>& avoidArea, AvoidAreaType type, const sptr<OccupiedAreaChangeInfo>& info = nullptr) {
+            RootScene::staticRootScene_->NotifyAvoidAreaChangeForRoot(avoidArea, type, info);
     });
     SceneSessionManager::GetInstance().RegisterNotifyRootSceneOccupiedAreaChangeFunc(
         [](const sptr<OccupiedAreaChangeInfo>& info) {

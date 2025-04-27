@@ -77,6 +77,7 @@ public:
     WSError UpdateSizeChangeReason(SizeChangeReason reason) override;
     bool GetIsKeyboardSyncTransactionOpen() const { return isKeyboardSyncTransactionOpen_; }
     void SetSkipEventOnCastPlus(bool isSkip) override;
+    bool GetIsKeyboardSyncTransactionOpen() const { return isKeyboardSyncTransactionOpen_; }
 
 protected:
     void EnableCallingSessionAvoidArea() override;
@@ -111,6 +112,11 @@ private:
     void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true) override;
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);
     void PostKeyboardAnimationSyncTimeoutTask();
+    bool GetKeyboardSyncTransactionStatus() override;
+    bool CalculateRectAndAvoidArea(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool& needCheckVisible) override;
+    bool CalculateRectAndAvoidAreaInner(const sptr<SceneSession>& callingSession, const WSRect& rect,
+        const WSRect& panelRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo);
 
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;

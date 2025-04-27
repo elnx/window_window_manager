@@ -739,6 +739,13 @@ public:
     void NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& beginRect, const WSRect& endRect);
     void NotifyKeyboardDidShowRegistered(bool registered) override;
     void NotifyKeyboardDidHideRegistered(bool registered) override;
+    IsLastFrameLayoutFinishedFunc GetIsLastFrameLayoutFinishedFunc();
+    virtual bool GetKeyboardSyncTransactionStatus() { return false; }
+    virtual bool CalculateRectAndAvoidArea(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool& needCheckVisible) { return true; }
+    virtual void NotifyOccupiedArea(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool& isKeyboardSyncTransactionOpen = false,
+        std::shared_ptr<RSTransaction> rsTransaction = nullptr) {}
 
     /*
      * Window Focus

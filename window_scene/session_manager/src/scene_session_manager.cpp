@@ -1440,8 +1440,9 @@ void SceneSessionManager::CreateRootSceneSession()
     specificCb->onUpdateAvoidArea_ = [this](int32_t persistentId) {
         this->UpdateAvoidArea(persistentId);
     };
-    specificCb->onNotifyAvoidAreaChange_ = [this](const sptr<AvoidArea>& avoidArea, AvoidAreaType type) {
-        onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type);
+    specificCb->onNotifyAvoidAreaChange_ = [this](const sptr<AvoidArea>& avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info = nullptr) {
+        onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type, info);
     };
     rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
     rootSceneSession_->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
@@ -1841,7 +1842,7 @@ sptr<KeyboardSession::KeyboardSessionCallback> SceneSessionManager::CreateKeyboa
         this->HandleKeyboardAvoidChange(nullptr, displayId, reason);
     };
     keyboardCb->onNotifyOccupiedAreaChange = [this](const sptr<OccupiedAreaChangeInfo>& info) {
-        this->onNotifyOccupiedAreaChangeForRootFunc_(info);
+        onNotifyAvoidAreaChangeForRootFunc_({}, AvoidAreaType::TYPE_START, info);
     };
     return keyboardCb;
 }
@@ -11523,6 +11524,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
         }
         std::vector<uint32_t> startingAppZOrderList;
         processingFlushUIParams_.store(true);
+        auto keyboardSession = GetKeyboardSession(screenId, false);
         {
             std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
             for (const auto& [_, sceneSession] : sceneSessionMap_) {
@@ -11538,6 +11540,26 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                         sceneSession->GetStartingBeforeVisible() && sceneSession->IsAppSession()) {
                         startingAppZOrderList.push_back(iter->second.zOrder_);
                         sceneSession->SetStartingBeforeVisible(false);
+                    }
+                    // Calculate keyboard occupied area
+                    if (keyboardSession != nullptr
+                        && keyboardSession->GetPersistentId() == sceneSession->GetPersistentId()) {
+                        sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
+                        bool occupiedAreaChanged = keyboardSession->CalculateRectAndAvoidArea(
+                            occupiedAreaInfo, keyboardSession->GetKeyboardSyncTransactionStatus());
+                        if (occupiedAreaInfo == nullptr) {
+                            TLOGI(WmsLogTag::WMS_KEYBOARD, "test--- flush ui params, occupiedAreaInfo is nullptr,"
+                                " occupiedAreaChanged = %{public}d", occupiedAreaChanged);
+                        } else {
+                            TLOGI(WmsLogTag::WMS_KEYBOARD, "test--- flush ui params, occupiedAreaInfo=%{public}s,"
+                                " occupiedAreaChanged = %{public}d", occupiedAreaInfo->rect_.ToString().c_str(),
+                                occupiedAreaChanged);
+                        }
+                        // Notify keyboard occupied area change info
+                        if (occupiedAreaChanged) {
+                            keyboardSession->NotifyOccupiedArea(
+                                occupiedAreaInfo, keyboardSession->GetKeyboardSyncTransactionStatus());
+                        }
                     }
                     sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
                 } else {

@@ -290,7 +290,20 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
         }
         avoidAreas[static_cast<AvoidAreaType>(type)] = *area;
     }
-    WSError errCode = UpdateRect(rect, reason, config, avoidAreas);
+    bool hasOccupiedAreaInfo = false;
+    sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
+    if (!data.ReadBool(hasOccupiedAreaInfo)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Read hasOccupiedAreaInfo failed");
+        return ERR_INVALID_DATA;
+    }
+    if (hasOccupiedAreaInfo) {
+        occupiedAreaInfo = data.ReadParcelable<OccupiedAreaChangeInfo>();
+        if (occupiedAreaInfo == nullptr) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Read occupiedAreaInfo failed");
+            return ERR_INVALID_DATA;
+        }
+    }
+    WSError errCode = UpdateRect(rect, reason, config, avoidAreas, occupiedAreaInfo);
     reply.WriteUint32(static_cast<uint32_t>(errCode));
     return ERR_NONE;
 }

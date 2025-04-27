@@ -6489,6 +6489,11 @@ void SceneSession::SetIsLastFrameLayoutFinishedFunc(IsLastFrameLayoutFinishedFun
     isLastFrameLayoutFinishedFunc_ = std::move(func);
 }
 
+IsLastFrameLayoutFinishedFunc SceneSession::GetIsLastFrameLayoutFinishedFunc()
+{
+    return isLastFrameLayoutFinishedFunc_;
+}
+
 void SceneSession::SetIsAINavigationBarAvoidAreaValidFunc(IsAINavigationBarAvoidAreaValidFunc&& func)
 {
     isAINavigationBarAvoidAreaValid_ = std::move(func);
