@@ -21,7 +21,6 @@
 #include "session/host/include/scene_session.h"
 #include "common/include/window_session_property.h"
 
-
 using namespace testing;
 using namespace testing::ext;
 
@@ -49,13 +48,9 @@ void AnomalyDetectionTest::TearDownTestCase()
     ssm_ = nullptr;
 }
 
-void AnomalyDetectionTest::SetUp()
-{
-}
+void AnomalyDetectionTest::SetUp() {}
 
-void AnomalyDetectionTest::TearDown()
-{
-}
+void AnomalyDetectionTest::TearDown() {}
 
 namespace {
 sptr<SceneSession> GetSceneSession(std::string name)
@@ -76,7 +71,7 @@ sptr<SceneSession> GetSceneSession(std::string name)
 
 void SessionVisibleTest(sptr<SceneSessionManager> ssm_)
 {
-    ssm_->sceneSessionMap_.insert({0, nullptr});
+    ssm_->sceneSessionMap_.insert({ 0, nullptr });
     AnomalyDetection::SceneZOrderCheckProcess();
     ssm_->sceneSessionMap_.clear();
 
@@ -84,7 +79,7 @@ void SessionVisibleTest(sptr<SceneSessionManager> ssm_)
     ASSERT_NE(sceneSession, nullptr);
     sceneSession->isVisible_ = false;
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     AnomalyDetection::SceneZOrderCheckProcess();
     ssm_->sceneSessionMap_.clear();
 }
@@ -97,7 +92,7 @@ void ZeroOrderTest(sptr<SceneSessionManager> ssm_)
     sceneSession->isVisible_ = true;
     sceneSession->state_ = SessionState::STATE_ACTIVE;
     sceneSession->zOrder_ = 0;
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     AnomalyDetection::SceneZOrderCheckProcess();
     ssm_->sceneSessionMap_.clear();
 }
@@ -114,7 +109,7 @@ void EQOrderTest(sptr<SceneSessionManager> ssm_)
     sceneSession1->sessionInfo_.persistentId_ = persistentId1;
     sceneSession1->zOrder_ = sameOrder;
     sceneSession1->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({ sceneSession1->GetPersistentId(), sceneSession1 });
 
     int32_t persistentId2 = 2;
     auto sceneSession2 = GetSceneSession("EQOrderTest2");
@@ -124,7 +119,7 @@ void EQOrderTest(sptr<SceneSessionManager> ssm_)
     sceneSession2->sessionInfo_.persistentId_ = persistentId2;
     sceneSession2->zOrder_ = sameOrder;
     sceneSession2->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+    ssm_->sceneSessionMap_.insert({ sceneSession2->GetPersistentId(), sceneSession2 });
 
     AnomalyDetection::SceneZOrderCheckProcess();
     ssm_->sceneSessionMap_.clear();
@@ -143,7 +138,7 @@ void WindowTypeTest(sptr<SceneSessionManager> ssm_)
     sceneSession->state_ = SessionState::STATE_ACTIVE;
     sceneSession->zOrder_ = order;
     sceneSession->property_->SetCallingSessionId(callingId);
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     AnomalyDetection::SceneZOrderCheckProcess();
 
     auto callingSession = GetSceneSession("WindowTypeTestCalling");
@@ -153,13 +148,13 @@ void WindowTypeTest(sptr<SceneSessionManager> ssm_)
     callingSession->isVisible_ = true;
     callingSession->state_ = SessionState::STATE_ACTIVE;
     callingSession->zOrder_ = sceneSession->GetZOrder() + 1;
-    ssm_->sceneSessionMap_.insert({callingSession->GetPersistentId(), callingSession});
+    ssm_->sceneSessionMap_.insert({ callingSession->GetPersistentId(), callingSession });
     AnomalyDetection::SceneZOrderCheckProcess();
 
     callingSession->zOrder_ = sceneSession->GetZOrder() - 1;
     AnomalyDetection::SceneZOrderCheckProcess();
 
-    ssm_->sceneSessionMap_.insert({callingSession->GetPersistentId(), nullptr});
+    ssm_->sceneSessionMap_.insert({ callingSession->GetPersistentId(), nullptr });
     AnomalyDetection::SceneZOrderCheckProcess();
     ssm_->sceneSessionMap_.clear();
 }
@@ -177,7 +172,7 @@ void SubWindowTest(sptr<SceneSessionManager> ssm_)
     sceneSession->isVisible_ = true;
     sceneSession->state_ = SessionState::STATE_ACTIVE;
     sceneSession->property_->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     AnomalyDetection::SceneZOrderCheckProcess();
 
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
@@ -190,7 +185,7 @@ void SubWindowTest(sptr<SceneSessionManager> ssm_)
     mainSession->state_ = SessionState::STATE_ACTIVE;
     mainSession->zOrder_ = sceneSession->GetZOrder() + 1;
     mainSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    ssm_->sceneSessionMap_.insert({mainSession->GetPersistentId(), mainSession});
+    ssm_->sceneSessionMap_.insert({ mainSession->GetPersistentId(), mainSession });
     AnomalyDetection::SceneZOrderCheckProcess();
 
     sceneSession->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
@@ -221,7 +216,7 @@ void KeyGUARDTest(sptr<SceneSessionManager> ssm_)
     sceneSession->isVisible_ = true;
     sceneSession->state_ = SessionState::STATE_ACTIVE;
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_KEYGUARD);
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     AnomalyDetection::SceneZOrderCheckProcess();
 
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -241,7 +236,7 @@ void IsShowWhenLockedTest(sptr<SceneSessionManager> ssm_)
     sceneSession1->persistentId_ = id++;
     sceneSession1->isVisible_ = true;
     sceneSession1->state_ = SessionState::STATE_ACTIVE;
-    ssm_->sceneSessionMap_.insert({sceneSession1->GetPersistentId(), sceneSession1});
+    ssm_->sceneSessionMap_.insert({ sceneSession1->GetPersistentId(), sceneSession1 });
 
     auto sceneSession2 = GetSceneSession("IsShowWhenLockedTest2");
     ASSERT_NE(sceneSession2, nullptr);
@@ -250,7 +245,7 @@ void IsShowWhenLockedTest(sptr<SceneSessionManager> ssm_)
     sceneSession2->state_ = SessionState::STATE_ACTIVE;
     sceneSession2->zOrder_ = order--;
     sceneSession2->persistentId_ = id++;
-    ssm_->sceneSessionMap_.insert({sceneSession2->GetPersistentId(), sceneSession2});
+    ssm_->sceneSessionMap_.insert({ sceneSession2->GetPersistentId(), sceneSession2 });
     AnomalyDetection::SceneZOrderCheckProcess();
 
     sceneSession2->property_->AddWindowFlag(WindowFlag::WINDOW_FLAG_SHOW_WHEN_LOCKED);
@@ -288,7 +283,7 @@ HWTEST_F(AnomalyDetectionTest, SceneZOrderCheckProcess, TestSize.Level1)
 
 void FocusNullTest(sptr<SceneSessionManager> ssm_)
 {
-    ssm_->sceneSessionMap_.insert({0, nullptr});
+    ssm_->sceneSessionMap_.insert({ 0, nullptr });
     AnomalyDetection::FocusCheckProcess(0, 1);
     ssm_->sceneSessionMap_.clear();
 }
@@ -298,7 +293,7 @@ void IsFocusedTest(sptr<SceneSessionManager> ssm_)
     auto sceneSession = GetSceneSession("IsFocusedTest");
     ASSERT_NE(sceneSession, nullptr);
     sceneSession->isFocused_ = true;
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     AnomalyDetection::FocusCheckProcess(0, 1);
 
     ssm_->sceneSessionMap_.clear();
@@ -323,6 +318,6 @@ HWTEST_F(AnomalyDetectionTest, FocusCheckProcess, TestSize.Level1)
     GTEST_LOG_(INFO) << "AnomalyDetectionTest: FocusCheckProcess end";
 }
 
-}
-}
-}
+} // namespace
+} // namespace Rosen
+} // namespace OHOS
