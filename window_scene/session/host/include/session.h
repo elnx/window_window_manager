@@ -669,6 +669,8 @@ public:
      */
     void SetBorderUnoccupied(bool borderUnoccupied = false);
     bool GetBorderUnoccupied() const;
+    void SetEnableAddSnapshot(bool enableAddSnapshot = true);
+    bool GetEnableAddSnapshot() const;
     
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
@@ -1011,6 +1013,7 @@ private:
     /*
      * Window Scene Snapshot
      */
+    bool enableAddSnapshot_ = true;
     Task saveSnapshotCallback_ = []() {};
     Task removeSnapshotCallback_ = []() {};
     Task addSnapshotCallback_ = []() {};

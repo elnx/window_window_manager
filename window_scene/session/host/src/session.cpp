@@ -4155,4 +4155,15 @@ bool Session::GetBorderUnoccupied() const
 {
     return borderUnoccupied_;
 }
+
+void Session::SetEnableAddSnapshot(bool enableAddSnapshot)
+{
+    TLOGI(WmsLogTag::WMS_PATTERN, "enableAddSnapshot: %{public}d", enableAddSnapshot);
+    enableAddSnapshot_ = enableAddSnapshot;
+}
+
+bool Session::GetEnableAddSnapshot() const
+{
+    return enableAddSnapshot_;
+}
 } // namespace OHOS::Rosen
