@@ -2676,6 +2676,19 @@ HWTEST_F(WindowTest, IsPcOrPadCapabilityEnabled, TestSize.Level1)
 }
 
 /**
+ * @tc.name: IsSceneBoardEnabled
+ * @tc.desc: IsSceneBoardEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, IsSceneBoardEnabled, TestSize.Level1)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    auto ret = window->IsSceneBoardEnabled();
+    EXPECT_EQ(false, ret);
+    EXPECT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
  * @tc.name: RegisterMainWindowCloseListeners
  * @tc.desc: RegisterMainWindowCloseListeners
  * @tc.type: FUNC
@@ -2832,6 +2845,19 @@ HWTEST_F(WindowTest, GetParentWindow, TestSize.Level1)
     ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, window->GetParentWindow(parentWindow));
     ASSERT_EQ(parentWindow, nullptr);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
+ * @tc.name: SetFollowParentMultiScreenPolicy
+ * @tc.desc: SetFollowParentMultiScreenPolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, SetFollowParentMultiScreenPolicy, Function | SmallTest | Level2)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, window->SetFollowParentMultiScreenPolicy(true));
+    EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, window->SetFollowParentMultiScreenPolicy(false));
+    EXPECT_EQ(WMError::WM_OK, window->Destroy());
 }
 } // namespace
 } // namespace Rosen

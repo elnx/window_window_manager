@@ -52,6 +52,7 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowImpl"};
 const std::string PARAM_DUMP_HELP = "-h";
 const uint32_t API_VERSION_MOD = 1000;
+constexpr int32_t API_VERSION_18 = 18;
 
 Ace::ContentInfoType GetAceContentInfoType(BackupAndRestoreType type)
 {
@@ -95,6 +96,7 @@ std::map<uint32_t, std::vector<sptr<IAvoidAreaChangedListener>>> WindowImpl::avo
 std::map<uint32_t, std::vector<sptr<IOccupiedAreaChangeListener>>> WindowImpl::occupiedAreaChangeListeners_;
 std::map<uint32_t, sptr<IDialogDeathRecipientListener>> WindowImpl::dialogDeathRecipientListener_;
 std::recursive_mutex WindowImpl::globalMutex_;
+std::shared_mutex WindowImpl::windowMapMutex_;
 int g_constructorCnt = 0;
 int g_deConstructorCnt = 0;
 WindowImpl::WindowImpl(const sptr<WindowOption>& option)
@@ -189,6 +191,7 @@ WindowImpl::~WindowImpl()
 
 sptr<Window> WindowImpl::Find(const std::string& name)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
     auto iter = windowMap_.find(name);
     if (iter == windowMap_.end()) {
         return nullptr;
@@ -203,6 +206,7 @@ const std::shared_ptr<AbilityRuntime::Context> WindowImpl::GetContext() const
 
 sptr<Window> WindowImpl::FindWindowById(uint32_t WinId)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
     if (windowMap_.empty()) {
         WLOGFE("Please create mainWindow First!");
         return nullptr;
@@ -235,17 +239,20 @@ sptr<Window> WindowImpl::GetWindowWithId(uint32_t WinId)
 
 sptr<Window> WindowImpl::GetTopWindowWithContext(const std::shared_ptr<AbilityRuntime::Context>& context)
 {
-    if (windowMap_.empty()) {
-        WLOGFE("Please create mainWindow First!");
-        return nullptr;
-    }
     uint32_t mainWinId = INVALID_WINDOW_ID;
-    for (auto iter = windowMap_.begin(); iter != windowMap_.end(); iter++) {
-        auto win = iter->second.second;
-        if (context.get() == win->GetContext().get() && WindowHelper::IsMainWindow(win->GetType())) {
-            mainWinId = win->GetWindowId();
-            WLOGI("GetTopWindow Find MainWinId:%{public}u.", mainWinId);
-            break;
+    {
+        std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
+        if (windowMap_.empty()) {
+            WLOGFE("Please create mainWindow First!");
+            return nullptr;
+        }
+        for (auto iter = windowMap_.begin(); iter != windowMap_.end(); iter++) {
+            auto win = iter->second.second;
+            if (context.get() == win->GetContext().get() && WindowHelper::IsMainWindow(win->GetType())) {
+                mainWinId = win->GetWindowId();
+                WLOGI("GetTopWindow Find MainWinId:%{public}u.", mainWinId);
+                break;
+            }
         }
     }
     WLOGI("GetTopWindowfinal winId:%{public}u!", mainWinId);
@@ -276,6 +283,7 @@ void WindowImpl::UpdateConfigurationForAll(const std::shared_ptr<AppExecFwk::Con
 {
     std::unordered_set<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowCtxSet(
         ignoreWindowContexts.begin(), ignoreWindowContexts.end());
+    std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
     for (const auto& winPair : windowMap_) {
         auto window = winPair.second.second;
         if (window == nullptr) {
@@ -707,15 +715,8 @@ WMError WindowImpl::SetUIContentInner(const std::string& contentInfo, napi_env e
 
 float WindowImpl::GetVirtualPixelRatio()
 {
-    float vpr = 1.0f; // This is an abnormal value, which is used to identify abnormal scenarios.
-    auto display = SingletonContainer::IsDestroyed() ? nullptr :
-        SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
-    if (display == nullptr) {
-        TLOGE(WmsLogTag::WMS_LAYOUT, "get display failed displayId:%{public}" PRIu64 ", window id:%{public}u",
-            property_->GetDisplayId(), property_->GetWindowId());
-        return vpr;
-    }
-    return display->GetVirtualPixelRatio();
+    TLOGD(WmsLogTag::WMS_LAYOUT, "virtualPixelRatio: %{public}f", virtualPixelRatio_.load());
+    return virtualPixelRatio_.load();
 }
 
 std::shared_ptr<std::vector<uint8_t>> WindowImpl::GetAbcContent(const std::string& abcPath)
@@ -971,7 +972,10 @@ void WindowImpl::UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool syste
 {
     property.enable_ = systemBarEnable;
     property.enableAnimation_ = systemBarEnableAnimation;
-    property.settingFlag_ |= SystemBarSettingFlag::ENABLE_SETTING;
+    // isolate on api 18
+    if (GetApiTargetVersion() >= API_VERSION_18) {
+        property.settingFlag_ |= SystemBarSettingFlag::ENABLE_SETTING;
+    }
 }
 
 WMError WindowImpl::SetSpecificBarProperty(WindowType type, const SystemBarProperty& property)
@@ -1165,6 +1169,7 @@ void WindowImpl::MapFloatingWindowToAppIfNeeded()
     }
 
     WLOGFI("In");
+    std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
     for (const auto& winPair : windowMap_) {
         auto win = winPair.second.second;
         if (win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
@@ -1184,6 +1189,7 @@ void WindowImpl::MapDialogWindowToAppIfNeeded()
         return;
     }
 
+    std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
     for (const auto& winPair : windowMap_) {
         auto win = winPair.second.second;
         if (win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
@@ -1275,6 +1281,7 @@ bool WindowImpl::IsAppMainOrSubOrFloatingWindow()
     }
 
     if (WindowHelper::IsAppFloatingWindow(GetType())) {
+        std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
         for (const auto& winPair : windowMap_) {
             auto win = winPair.second.second;
             if (win != nullptr && win->GetType() == WindowType::WINDOW_TYPE_APP_MAIN_WINDOW &&
@@ -1321,9 +1328,12 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         return WMError::WM_ERROR_NULLPTR;
     }
     // check window name, same window names are forbidden
-    if (windowMap_.find(name_) != windowMap_.end()) {
-        WLOGFE("WindowName(%{public}s) already exists.", name_.c_str());
-        return WMError::WM_ERROR_REPEAT_OPERATION;
+    {
+        std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
+        if (windowMap_.find(name_) != windowMap_.end()) {
+            WLOGFE("WindowName(%{public}s) already exists.", name_.c_str());
+            return WMError::WM_ERROR_REPEAT_OPERATION;
+        }
     }
     if (CheckCameraFloatingWindowMultiCreated(property_->GetWindowType())) {
         WLOGFE("Camera Floating Window already exists.");
@@ -1341,11 +1351,14 @@ WMError WindowImpl::WindowCreateCheck(uint32_t parentId)
         property_->SetParentId(parentId);
     } else {
         sptr<Window> parentWindow = nullptr;
-        for (const auto& winPair : windowMap_) {
-            if (winPair.second.first == parentId) {
-                property_->SetParentId(parentId);
-                parentWindow = winPair.second.second;
-                break;
+        {
+            std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
+            for (const auto& winPair : windowMap_) {
+                if (winPair.second.first == parentId) {
+                    property_->SetParentId(parentId);
+                    parentWindow = winPair.second.second;
+                    break;
+                }
             }
         }
         if (WindowHelper::IsSystemSubWindow(property_->GetWindowType())) {
@@ -1437,7 +1450,10 @@ WMError WindowImpl::Create(uint32_t parentId, const std::shared_ptr<AbilityRunti
         surfaceNode_->SetWindowId(windowId);
     }
     sptr<Window> self(this);
-    windowMap_.insert(std::make_pair(name_, std::pair<uint32_t, sptr<Window>>(windowId, self)));
+    {
+        std::unique_lock<std::shared_mutex> lock(windowMapMutex_);
+        windowMap_.insert(std::make_pair(name_, std::pair<uint32_t, sptr<Window>>(windowId, self)));
+    }
     if (parentId != INVALID_WINDOW_ID) {
         subWindowMap_[property_->GetParentId()].push_back(window);
     }
@@ -1605,18 +1621,18 @@ void WindowImpl::ClearVsyncStation()
     }
 }
 
-WMError WindowImpl::Destroy()
+WMError WindowImpl::Destroy(uint32_t reason)
 {
-    return Destroy(true);
+    return Destroy(true, true, reason);
 }
 
-WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener)
+WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener, uint32_t reason)
 {
     if (!IsWindowValid()) {
         return WMError::WM_OK;
     }
 
-    WLOGI("Window %{public}u Destroy", property_->GetWindowId());
+    WLOGI("Window %{public}u Destroy, reason: %{public}u", property_->GetWindowId(), reason);
     WindowInspector::GetInstance().UnregisterGetWMSWindowListCallback(GetWindowId());
     WMError ret = WMError::WM_OK;
     if (needNotifyServer) {
@@ -1641,7 +1657,10 @@ WMError WindowImpl::Destroy(bool needNotifyServer, bool needClearListener)
     if (needRemoveWindowInputChannel_) {
         InputTransferStation::GetInstance().RemoveInputWindow(property_->GetWindowId());
     }
-    windowMap_.erase(GetWindowName());
+    {
+        std::unique_lock<std::shared_mutex> lock(windowMapMutex_);
+        windowMap_.erase(GetWindowName());
+    }
     if (needClearListener) {
         ClearListenersById(GetWindowId());
     }
@@ -1738,6 +1757,13 @@ WMError WindowImpl::PreProcessShow(uint32_t reason, bool withAnimation)
     return WMError::WM_OK;
 }
 
+void WindowImpl::NotifyMainWindowDidForeground(uint32_t reason)
+{
+    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+        NotifyAfterDidForeground(reason);
+    }
+}
+
 WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, __PRETTY_FUNCTION__);
@@ -1768,6 +1794,7 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
         } else {
             NotifyAfterForeground(true, false);
         }
+        NotifyMainWindowDidForeground(reason);
         return WMError::WM_OK;
     }
     WMError ret = PreProcessShow(reason, withAnimation);
@@ -1781,6 +1808,7 @@ WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
     RecordLifeCycleExceptionEvent(LifeCycleEvent::SHOW_EVENT, ret);
     if (ret == WMError::WM_OK) {
         UpdateWindowStateWhenShow();
+        NotifyMainWindowDidForeground(reason);
     } else {
         NotifyForegroundFailed(ret);
         WLOGFE("show window id:%{public}u errCode:%{public}d", property_->GetWindowId(), static_cast<int32_t>(ret));
@@ -1836,6 +1864,9 @@ WMError WindowImpl::Hide(uint32_t reason, bool withAnimation, bool isFromInnerki
         return ret;
     }
     UpdateWindowStateWhenHide();
+    if (WindowHelper::IsMainWindow(property_->GetWindowType())) {
+        NotifyAfterDidBackground(reason);
+    }
     uint32_t animationFlag = property_->GetAnimationFlag();
     if (animationFlag == static_cast<uint32_t>(WindowAnimation::CUSTOM)) {
         animationTransitionController_->AnimationForHidden();
@@ -3529,6 +3560,7 @@ void WindowImpl::UpdateConfigurationSync(const std::shared_ptr<AppExecFwk::Confi
 
 void WindowImpl::UpdateConfigurationSyncForAll(const std::shared_ptr<AppExecFwk::Configuration>& configuration)
 {
+    std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
     for (const auto& winPair : windowMap_) {
         if (auto window = winPair.second.second) {
             window->UpdateConfigurationSync(configuration);
@@ -3558,7 +3590,9 @@ void WindowImpl::UpdateViewportConfig(const Rect& rect, const sptr<Display>& dis
     config.SetPosition(rect.posX_, rect.posY_);
     config.SetDisplayId(GetDisplayId());
     if (display) {
-        config.SetDensity(display->GetVirtualPixelRatio());
+        float virtualPixelRatio = display->GetVirtualPixelRatio();
+        virtualPixelRatio_.store(virtualPixelRatio);
+        config.SetDensity(virtualPixelRatio);
         auto displayInfo = display->GetDisplayInfo();
         if (displayInfo != nullptr) {
             config.SetOrientation(static_cast<int32_t>(displayInfo->GetDisplayOrientation()));
@@ -3923,6 +3957,30 @@ void WindowImpl::NotifyAfterForeground(bool needNotifyListeners, bool needNotify
     }
 }
 
+void WindowImpl::NotifyAfterDidForeground(uint32_t reason)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d", reason);
+    if (reason != static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL)) {
+        TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d no need notify did foreground", reason);
+        return;
+    }
+    if (handler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "handler is nullptr");
+        return;
+    }
+    const char* const where = __func__;
+    handler_->PostTask([weak = wptr(this), where] {
+        auto window = weak.promote();
+        if (window == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s execute", where);
+        auto lifecycleListeners = window->GetListeners<IWindowLifeCycle>();
+        CALL_LIFECYCLE_LISTENER(AfterDidForeground, lifecycleListeners);
+    }, where, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
+}
+
 void WindowImpl::NotifyAfterBackground(bool needNotifyListeners, bool needNotifyUiContent)
 {
     if (needNotifyListeners) {
@@ -3932,6 +3990,30 @@ void WindowImpl::NotifyAfterBackground(bool needNotifyListeners, bool needNotify
     if (needNotifyUiContent) {
         CALL_UI_CONTENT(Background);
     }
+}
+
+void WindowImpl::NotifyAfterDidBackground(uint32_t reason)
+{
+    TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d", reason);
+    if (reason != static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL)) {
+        TLOGI(WmsLogTag::WMS_LIFE, "reason: %{public}d no need notify did background", reason);
+        return;
+    }
+    if (handler_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "handler is nullptr");
+        return;
+    }
+    const char* const where = __func__;
+    handler_->PostTask([weak = wptr(this), where] {
+        auto window = weak.promote();
+        if (window == nullptr) {
+            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s window is nullptr", where);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s execute", where);
+        auto lifecycleListeners = window->GetListeners<IWindowLifeCycle>();
+        CALL_LIFECYCLE_LISTENER(AfterDidBackground, lifecycleListeners);
+    }, where, 0, AppExecFwk::EventQueue::Priority::IMMEDIATE);
 }
 
 void WindowImpl::NotifyAfterFocused()
@@ -4272,9 +4354,12 @@ bool WindowImpl::CheckCameraFloatingWindowMultiCreated(WindowType type)
         return false;
     }
 
-    for (auto& winPair : windowMap_) {
-        if (winPair.second.second->GetType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
-            return true;
+    {
+        std::shared_lock<std::shared_mutex> lock(windowMapMutex_);
+        for (auto& winPair : windowMap_) {
+            if (winPair.second.second->GetType() == WindowType::WINDOW_TYPE_FLOAT_CAMERA) {
+                return true;
+            }
         }
     }
     uint32_t accessTokenId = static_cast<uint32_t>(IPCSkeleton::GetCallingTokenID());
@@ -4461,13 +4546,40 @@ void WindowImpl::RegisterWindowInspectorCallback()
     WindowInspector::GetInstance().RegisterGetWMSWindowListCallback(GetWindowId(), std::move(getWMSWindowListCallback));
 }
 
-uint32_t WindowImpl::GetApiCompatibleVersion() const
+uint32_t WindowImpl::GetApiTargetVersion() const
 {
     uint32_t version = 0;
     if ((context_ != nullptr) && (context_->GetApplicationInfo() != nullptr)) {
-        version = context_->GetApplicationInfo()->apiCompatibleVersion % API_VERSION_MOD;
+        version = static_cast<uint32_t>(context_->GetApplicationInfo()->apiTargetVersion) % API_VERSION_MOD;
     }
     return version;
+}
+
+WMError WindowImpl::GetWindowPropertyInfo(WindowPropertyInfo& windowPropertyInfo)
+{
+    if (!IsWindowValid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    windowPropertyInfo.windowRect = GetRect();
+    auto uicontent = GetUIContent();
+    if (uicontent == nullptr) {
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "uicontent is nullptr");
+    } else {
+        uicontent->GetWindowPaintSize(windowPropertyInfo.drawableRect);
+    }
+    windowPropertyInfo.type = GetType();
+    windowPropertyInfo.isLayoutFullScreen = IsLayoutFullScreen();
+    windowPropertyInfo.isFullScreen = IsFullScreen();
+    windowPropertyInfo.isTouchable = GetTouchable();
+    windowPropertyInfo.isFocusable = GetFocusable();
+    windowPropertyInfo.name = GetWindowName();
+    windowPropertyInfo.isPrivacyMode = IsPrivacyMode();
+    windowPropertyInfo.isKeepScreenOn = IsKeepScreenOn();
+    windowPropertyInfo.brightness = GetBrightness();
+    windowPropertyInfo.isTransparent = IsTransparent();
+    windowPropertyInfo.id = GetWindowId();
+    windowPropertyInfo.displayId = GetDisplayId();
+    return WMError::WM_OK;
 }
 } // namespace Rosen
 } // namespace OHOS

@@ -51,9 +51,10 @@ public:
     static void DoLocateSource();
     static void DoActionEvent(const std::string& actionName, int32_t status);
     static void DoControlEvent(PiPControlType controlType, PiPControlStatus status);
-    static void PipSizeChange(uint32_t width, uint32_t height, double scale);
+    static void PipSizeChange(double width, double height, double scale);
     static void AutoStartPipWindow();
     static void DoDestroy();
+    static bool IsPcType();
     static std::shared_ptr<NativeReference> innerCallbackRef_;
 
 private:

@@ -120,7 +120,7 @@ namespace {
  * @tc.desc: AdjustKeyboardLayout
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "AdjustKeyboardLayout01";
@@ -152,7 +152,7 @@ HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout01, Function | SmallTest | Le
  * @tc.desc: AdjustKeyboardLayout
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout02, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "AdjustKeyboardLayout02";
@@ -182,7 +182,7 @@ HWTEST_F(KeyboardSessionTest2, AdjustKeyboardLayout02, Function | SmallTest | Le
  * @tc.desc: CheckIfNeedRaiseCallingSession
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession, TestSize.Level1)
 {
     WLOGFI("CheckIfNeedRaiseCallingSession begin!");
     SessionInfo info;
@@ -228,24 +228,24 @@ HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession, Function | SmallT
  * @tc.desc: OpenKeyboardSyncTransaction
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, OpenKeyboardSyncTransaction, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, OpenKeyboardSyncTransaction, TestSize.Level1)
 {
     std::string abilityName = "OpenKeyboardSyncTransaction";
     std::string bundleName = "OpenKeyboardSyncTransaction";
     sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
 
+    uint32_t callingId = 0;
     WSRect keyboardPanelRect = { 0, 0, 0, 0 };
     bool isKeyboardShow = true;
-    bool isRotating = false;
 
     // isKeyBoardSyncTransactionOpen_ is false
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, isRotating);
-    keyboardSession->OpenKeyboardSyncTransaction();
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, isKeyboardShow);
 
     // isKeyBoardSyncTransactionOpen_ is true
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, isRotating);
     keyboardSession->OpenKeyboardSyncTransaction();
     ASSERT_EQ(keyboardSession->isKeyboardSyncTransactionOpen_, true);
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, isKeyboardShow);
+    ASSERT_EQ(keyboardSession->isKeyboardSyncTransactionOpen_, false);
 }
 
 /**
@@ -253,7 +253,7 @@ HWTEST_F(KeyboardSessionTest2, OpenKeyboardSyncTransaction, Function | SmallTest
  * @tc.desc: BindKeyboardPanelSession
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, BindKeyboardPanelSession, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, BindKeyboardPanelSession, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "BindKeyboardPanelSession";
@@ -276,7 +276,7 @@ HWTEST_F(KeyboardSessionTest2, BindKeyboardPanelSession, Function | SmallTest | 
  * @tc.desc: GetKeyboardGravity01
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, GetKeyboardGravity01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, GetKeyboardGravity01, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "GetKeyboardGravity";
@@ -294,7 +294,7 @@ HWTEST_F(KeyboardSessionTest2, GetKeyboardGravity01, Function | SmallTest | Leve
  * @tc.desc: NotifyKeyboardPanelInfoChange
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, NotifyKeyboardPanelInfoChange, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, NotifyKeyboardPanelInfoChange, TestSize.Level1)
 {
     WSRect rect = {800, 800, 1200, 1200};
     SessionInfo info;
@@ -319,7 +319,7 @@ HWTEST_F(KeyboardSessionTest2, NotifyKeyboardPanelInfoChange, Function | SmallTe
  * @tc.desc: CheckIfNeedRaiseCallingSession01
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "CheckIfNeedRaiseCallingSession";
@@ -357,57 +357,37 @@ HWTEST_F(KeyboardSessionTest2, CheckIfNeedRaiseCallingSession01, Function | Smal
 }
 
 /**
- * @tc.name: UpdateCallingSessionIdAndPosition01
- * @tc.desc: UpdateCallingSessionIdAndPosition01
- * @tc.type: FUNC
- */
-HWTEST_F(KeyboardSessionTest2, UpdateCallingSessionIdAndPosition01, Function | SmallTest | Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "UpdateCallingSessionIdAndPosition";
-    info.bundleName_ = "UpdateCallingSessionIdAndPosition";
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
-    ASSERT_NE(keyboardSession, nullptr);
-    ASSERT_NE(keyboardSession->property_, nullptr);
-    keyboardSession->UpdateCallingSessionIdAndPosition(0);
-    keyboardSession->property_->SetCallingSessionId(-1);
-    keyboardSession->UpdateCallingSessionIdAndPosition(0);
-    keyboardSession->UpdateCallingSessionIdAndPosition(-1);
-    keyboardSession->property_->SetCallingSessionId(0);
-    keyboardSession->UpdateCallingSessionIdAndPosition(0);
-}
-
-/**
  * @tc.name: OpenKeyboardSyncTransaction01
  * @tc.desc: OpenKeyboardSyncTransaction
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, OpenKeyboardSyncTransaction01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, OpenKeyboardSyncTransaction01, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "UpdateCallingSessionIdAndPosition";
-    info.bundleName_ = "UpdateCallingSessionIdAndPosition";
+    info.abilityName_ = "OpenKeyboardSyncTransaction01";
+    info.bundleName_ = "OpenKeyboardSyncTransaction01";
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
     ASSERT_NE(keyboardSession, nullptr);
     keyboardSession->isKeyboardSyncTransactionOpen_ = true;
     keyboardSession->OpenKeyboardSyncTransaction();
     keyboardSession->isKeyboardSyncTransactionOpen_ = false;
     keyboardSession->OpenKeyboardSyncTransaction();
-    WSRect keyboardPanelRect = {0, 0, 0, 0};
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, true, true);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, false);
+    uint32_t callingId = 0;
+    WSRect keyboardPanelRect;
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, true);
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, false);
 }
 
 /**
  * @tc.name: Hide01
- * @tc.desc: test function : Hide
+ * @tc.desc: test function: Hide
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, Hide01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, Hide01, TestSize.Level0)
 {
     SessionInfo info;
-    info.abilityName_ = "Hide";
-    info.bundleName_ = "Hide";
+    info.abilityName_ = "Hide01";
+    info.bundleName_ = "Hide01";
     sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     ASSERT_NE(specificCb, nullptr);
     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
@@ -442,13 +422,12 @@ HWTEST_F(KeyboardSessionTest2, Hide01, Function | SmallTest | Level1)
 
 /**
  * @tc.name: RaiseCallingSession01
- * @tc.desc: test function : RaiseCallingSession
+ * @tc.desc: test function: RaiseCallingSession
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, RaiseCallingSession01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, RaiseCallingSession01, TestSize.Level0)
 {
-    auto keyboardSession = GetKeyboardSession("RaiseCallingSession01",
-        "RaiseCallingSession01");
+    auto keyboardSession = GetKeyboardSession("RaiseCallingSession01", "RaiseCallingSession01");
     ASSERT_NE(keyboardSession, nullptr);
     keyboardSession->state_ = SessionState::STATE_FOREGROUND;
     keyboardSession->isVisible_ = true;
@@ -470,7 +449,8 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession01, Function | SmallTest | Lev
     Rosen::WSRect emptyRect{ 0, 0, 0, 0 };
     std::shared_ptr<RSTransaction> rsTransaction = nullptr;
     keyboardSession->state_ = SessionState::STATE_FOREGROUND;
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, rsTransaction);
+    uint32_t callingId = callingSession->property_->GetPersistentId();
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, rsTransaction);
     ASSERT_EQ(resultRect, emptyRect);
 
     // for cover GetSceneSession
@@ -478,7 +458,7 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession01, Function | SmallTest | Lev
         [callingSession](int32_t persistentId)->sptr<SceneSession> {
         return callingSession;
     };
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, rsTransaction);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, rsTransaction);
     // for cover CheckIfNeedRaiseCallingSession
     keyboardSession->property_->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
 
@@ -495,14 +475,13 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession01, Function | SmallTest | Lev
 
 /**
  * @tc.name: RaiseCallingSession02
- * @tc.desc: test function : RaiseCallingSession
+ * @tc.desc: test function: RaiseCallingSession
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, RaiseCallingSession02, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, RaiseCallingSession02, TestSize.Level0)
 {
     Rosen::WSRect keyboardPanelRect{ 1, 1, 1, 1 };
-    auto keyboardSession = GetKeyboardSession("RaiseCallingSession02",
-        "RaiseCallingSession02");
+    auto keyboardSession = GetKeyboardSession("RaiseCallingSession02", "RaiseCallingSession02");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);
@@ -516,31 +495,31 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession02, Function | SmallTest | Lev
     keyboardSession->state_ = SessionState::STATE_FOREGROUND;
     keyboardSession->isVisible_ = true;
     callingSession->oriPosYBeforeRaisedByKeyboard_ = 0;
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    uint32_t callingId = callingSession->property_->GetPersistentId();
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->winRect_.posY_, 1);
 
     callingSession->oriPosYBeforeRaisedByKeyboard_ = 10;
     callingSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->winRect_.posY_, 1);
 
     keyboardPanelRect = { 0, 0, 0, 0 };
     callingSession->oriPosYBeforeRaisedByKeyboard_ = 10;
     callingSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->winRect_.posY_, 1);
 }
 
 /**
  * @tc.name: RaiseCallingSession03
- * @tc.desc: test function : RaiseCallingSession
+ * @tc.desc: test function: RaiseCallingSession
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, RaiseCallingSession03, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, RaiseCallingSession03, TestSize.Level0)
 {
     Rosen::WSRect keyboardPanelRect{ 1, 1, 1, 1 };
-    auto keyboardSession = GetKeyboardSession("RaiseCallingSession03",
-        "RaiseCallingSession03");
+    auto keyboardSession = GetKeyboardSession("RaiseCallingSession03", "RaiseCallingSession03");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);
@@ -556,40 +535,40 @@ HWTEST_F(KeyboardSessionTest2, RaiseCallingSession03, Function | SmallTest | Lev
     ASSERT_NE(callingSession->property_, nullptr);
     callingSession->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
     callingSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    uint32_t callingId = callingSession->property_->GetPersistentId();
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     callingOriPosY = callingSession->oriPosYBeforeRaisedByKeyboard_;
     ASSERT_EQ(callingOriPosY, 0);
 
     callingSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     callingSession->winRect_.posY_ = 200;
     keyboardPanelRect.posY_ = 200;
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     callingOriPosY = callingSession->oriPosYBeforeRaisedByKeyboard_;
     ASSERT_EQ(callingOriPosY, 200);
 
     callingSession->oriPosYBeforeRaisedByKeyboard_ = 10;
     callingSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     callingOriPosY = callingSession->oriPosYBeforeRaisedByKeyboard_;
     ASSERT_EQ(callingOriPosY, 10);
 
     keyboardSession->ActivateKeyboardAvoidArea(false, false);
     ASSERT_EQ(false, keyboardSession->keyboardAvoidAreaActive_);
     keyboardSession->EnableCallingSessionAvoidArea();
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 10); // 10 is calling session position
 }
 
 /**
  * @tc.name: IsCallingSessionSplitMode01
- * @tc.desc: test function : IsCallingSessionSplitMode
+ * @tc.desc: test function: IsCallingSessionSplitMode
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, IsCallingSessionSplitMode01, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, IsCallingSessionSplitMode01, TestSize.Level1)
 {
     Rosen::WSRect keyboardPanelRect{ 0, 0, 0, 0 };
-    auto keyboardSession = GetKeyboardSession("IsCallingSessionSplitMode01",
-        "IsCallingSessionSplitMode01");
+    auto keyboardSession = GetKeyboardSession("IsCallingSessionSplitMode01", "IsCallingSessionSplitMode01");
     ASSERT_NE(keyboardSession, nullptr);
     sptr<KSSceneSessionMocker> callingSession = GetSceneSessionMocker("callingSession", "callingSession");
     ASSERT_NE(callingSession, nullptr);
@@ -605,79 +584,81 @@ HWTEST_F(KeyboardSessionTest2, IsCallingSessionSplitMode01, Function | SmallTest
     ASSERT_NE(callingSession, nullptr);
     callingSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     callingSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    uint32_t callingId = callingSession->property_->GetPersistentId();
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 0);
 
     callingSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 0);
 
     callingSession->property_->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 0);
 
     callingSession->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 0);
 
     callingSession->parentSession_ = callingParentSession;
     callingSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     callingParentSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 0);
 
     callingParentSession->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    keyboardSession->RaiseCallingSession(keyboardPanelRect, true, nullptr);
+    keyboardSession->RaiseCallingSession(callingId, keyboardPanelRect, true, nullptr);
     ASSERT_EQ(callingSession->oriPosYBeforeRaisedByKeyboard_, 0);
 }
 
 /**
  * @tc.name: CloseKeyBoardSyncTransaction3
- * @tc.desc: test function : CloseKeyBoardSyncTransaction
+ * @tc.desc: test function: CloseKeyBoardSyncTransaction
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, CloseKeyBoardSyncTransaction3, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, CloseKeyBoardSyncTransaction3, TestSize.Level1)
 {
     std::string abilityName = "CloseKeyBoardSyncTransaction3";
     std::string bundleName = "CloseKeyBoardSyncTransaction3";
     sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
     ASSERT_NE(keyboardSession, nullptr);
 
-    WSRect keyboardPanelRect = { 0, 0, 0, 0 };
+    uint32_t callingId = 0;
+    WSRect keyboardPanelRect;
     bool isKeyboardShow = true;
-    bool isRotating = false;
 
     keyboardSession->dirtyFlags_ = 0;
     keyboardSession->specificCallback_->onUpdateAvoidArea_ = [](uint32_t callingSessionId) {};
     keyboardSession->isKeyboardSyncTransactionOpen_ = true;
     // isKeyBoardSyncTransactionOpen_ is true
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, isKeyboardShow, isRotating);
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, isKeyboardShow);
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(keyboardSession->isKeyboardSyncTransactionOpen_, false);
 }
 
 /**
  * @tc.name: CloseKeyboardSyncTransaction4
- * @tc.desc: test function : CloseKeyboardSyncTransaction
+ * @tc.desc: test function: CloseKeyboardSyncTransaction
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest2, CloseKeyboardSyncTransaction4, Function | SmallTest | Level1)
+HWTEST_F(KeyboardSessionTest2, CloseKeyboardSyncTransaction4, TestSize.Level1)
 {
     std::string abilityName = "CloseKeyboardSyncTransaction4";
     std::string bundleName = "CloseKeyboardSyncTransaction4";
     sptr<KeyboardSession> keyboardSession = GetKeyboardSession(abilityName, bundleName);
     ASSERT_NE(keyboardSession, nullptr);
-    WSRect keyboardPanelRect = { 0, 0, 0, 0 };
+    uint32_t callingId = 0;
+    WSRect keyboardPanelRect;
     keyboardSession->dirtyFlags_ = 0;
 
     keyboardSession->isKeyboardSyncTransactionOpen_ = false;
     ASSERT_NE(keyboardSession->property_, nullptr);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, false);
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, false);
     usleep(WAIT_ASYNC_US);
     ASSERT_EQ(0, keyboardSession->dirtyFlags_);
     keyboardSession->isKeyboardSyncTransactionOpen_ = true;
     keyboardSession->property_->SetCallingSessionId(1);
-    keyboardSession->CloseKeyboardSyncTransaction(keyboardPanelRect, false, false);
+    keyboardSession->CloseKeyboardSyncTransaction(callingId, keyboardPanelRect, false);
     usleep(WAIT_ASYNC_US);
     auto callingSessionId = keyboardSession->property_->GetCallingSessionId();
     ASSERT_EQ(callingSessionId, INVALID_WINDOW_ID);

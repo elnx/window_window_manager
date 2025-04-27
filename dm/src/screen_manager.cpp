@@ -84,11 +84,11 @@ public:
     void OnScreenConnect(sptr<ScreenInfo> screenInfo)
     {
         if (screenInfo == nullptr || screenInfo->GetScreenId() == SCREEN_ID_INVALID) {
-            WLOGFE("OnScreenConnect, screenInfo is invalid.");
+            TLOGE(WmsLogTag::DMS_DM, "OnScreenConnect, screenInfo is invalid.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("OnScreenConnect, impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "OnScreenConnect, impl is nullptr.");
             return;
         }
         pImpl_->NotifyScreenConnect(screenInfo);
@@ -101,11 +101,11 @@ public:
     void OnScreenDisconnect(ScreenId screenId)
     {
         if (screenId == SCREEN_ID_INVALID) {
-            WLOGFE("OnScreenDisconnect, screenId is invalid.");
+            TLOGE(WmsLogTag::DMS_DM, "OnScreenDisconnect, screenId is invalid.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("OnScreenDisconnect, impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "OnScreenDisconnect, impl is nullptr.");
             return;
         }
         pImpl_->NotifyScreenDisconnect(screenId);
@@ -118,14 +118,14 @@ public:
     void OnScreenChange(const sptr<ScreenInfo>& screenInfo, ScreenChangeEvent event)
     {
         if (screenInfo == nullptr) {
-            WLOGFE("OnScreenChange, screenInfo is null.");
+            TLOGE(WmsLogTag::DMS_DM, "OnScreenChange, screenInfo is null.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("OnScreenChange, impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "OnScreenChange, impl is nullptr.");
             return;
         }
-        WLOGFD("OnScreenChange. event %{public}u", event);
+        TLOGD(WmsLogTag::DMS_DM, "OnScreenChange. event %{public}u", event);
         pImpl_->NotifyScreenChange(screenInfo);
         std::lock_guard<std::recursive_mutex> lock(pImpl_->mutex_);
         for (auto listener: pImpl_->screenListeners_) {
@@ -137,14 +137,14 @@ public:
         ScreenGroupChangeEvent groupEvent)
     {
         if (screenInfos.empty()) {
-            WLOGFE("screenInfos is empty.");
+            TLOGE(WmsLogTag::DMS_DM, "screenInfos is empty.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "impl is nullptr.");
             return;
         }
-        WLOGFD("trigger %{public}s, event %{public}u", trigger.c_str(), groupEvent);
+        TLOGD(WmsLogTag::DMS_DM, "trigger %{public}s, event %{public}u", trigger.c_str(), groupEvent);
         pImpl_->NotifyScreenChange(screenInfos);
         std::vector<ScreenId> screenIds;
         for (auto screenInfo : screenInfos) {
@@ -163,37 +163,37 @@ private:
         const std::string trigger, std::vector<ScreenId>& ids, ScreenGroupChangeEvent groupEvent)
     {
         if (screenInfo == nullptr) {
-            WLOGFE("screenInfo is nullptr");
+            TLOGE(WmsLogTag::DMS_DM, "screenInfo is nullptr");
             return;
         }
         // check for invalid scene
         if (pImpl_->virtualScreenGroupListeners_.size() <= 0) {
-            WLOGFW("no virtual screen group listeners");
+            TLOGW(WmsLogTag::DMS_DM, "no virtual screen group listeners");
             return;
         }
         if (screenInfo->GetType() != ScreenType::VIRTUAL) {
-            WLOGFW("not virtual screen type: %{public}u", screenInfo->GetType());
+            TLOGW(WmsLogTag::DMS_DM, "not virtual screen type: %{public}u", screenInfo->GetType());
             return;
         }
 
         // get the parent of screen
         ScreenId parent = groupEvent == ScreenGroupChangeEvent::ADD_TO_GROUP ?
             screenInfo->GetParentId() : screenInfo->GetLastParentId();
-        WLOGFD("parentId=[%{public}llu], lastParentId=[%{public}llu]", (unsigned long long)screenInfo->GetParentId(),
-            (unsigned long long)screenInfo->GetLastParentId());
+        TLOGD(WmsLogTag::DMS_DM, "parentId=[%{public}llu], lastParentId=[%{public}llu]",
+            (unsigned long long)screenInfo->GetParentId(), (unsigned long long)screenInfo->GetLastParentId());
         if (parent == INVALID_SCREEN_ID) {
-            WLOGFE("parentId is invalid");
+            TLOGE(WmsLogTag::DMS_DM, "parentId is invalid");
             return;
         }
         auto screenGroup = pImpl_->GetScreenGroup(parent);
         if (screenGroup == nullptr) {
-            WLOGFE("screenGroup is null");
+            TLOGE(WmsLogTag::DMS_DM, "screenGroup is null");
             return;
         }
 
         // notify mirror
         ScreenCombination comb = screenGroup->GetCombination();
-        WLOGFD("comb %{public}u", comb);
+        TLOGD(WmsLogTag::DMS_DM, "comb %{public}u", comb);
         IVirtualScreenGroupListener::ChangeInfo changeInfo = {groupEvent, trigger, ids};
         for (auto listener: pImpl_->virtualScreenGroupListeners_) {
             if (comb == ScreenCombination::SCREEN_MIRROR) {
@@ -213,7 +213,7 @@ extern "C" __attribute__((destructor)) void ScreenManager::Impl::DlcloseTimeout(
 ScreenManager::ScreenManager()
 {
     pImpl_ = new Impl();
-    WLOGFD("Create instance");
+    TLOGD(WmsLogTag::DMS_DM, "Create instance");
 }
 
 ScreenManager::~ScreenManager()
@@ -248,7 +248,7 @@ sptr<ScreenGroup> ScreenManager::Impl::GetScreenGroup(ScreenId screenId)
     auto screenGroupInfo = SingletonContainer::Get<ScreenManagerAdapter>().GetScreenGroupInfoById(screenId);
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (screenGroupInfo == nullptr) {
-        WLOGFE("screenGroupInfo is null");
+        TLOGE(WmsLogTag::DMS_DM, "screenGroupInfo is null");
         screenGroupMap_.erase(screenId);
         return nullptr;
     }
@@ -302,7 +302,7 @@ DMError ScreenManager::Impl::RegisterScreenListener(sptr<IScreenListener> listen
 DMError ScreenManager::RegisterScreenListener(sptr<IScreenListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterScreenListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterScreenListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterScreenListener(listener);
@@ -313,7 +313,7 @@ DMError ScreenManager::Impl::UnregisterScreenListener(sptr<IScreenListener> list
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(screenListeners_.begin(), screenListeners_.end(), listener);
     if (iter == screenListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     screenListeners_.erase(iter);
@@ -323,7 +323,7 @@ DMError ScreenManager::Impl::UnregisterScreenListener(sptr<IScreenListener> list
 DMError ScreenManager::UnregisterScreenListener(sptr<IScreenListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterScreenListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterScreenListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterScreenListener(listener);
@@ -342,7 +342,7 @@ DMError ScreenManager::Impl::RegisterScreenGroupListener(sptr<IScreenGroupListen
 DMError ScreenManager::RegisterScreenGroupListener(sptr<IScreenGroupListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterScreenGroupListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterScreenGroupListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterScreenGroupListener(listener);
@@ -353,7 +353,7 @@ DMError ScreenManager::Impl::UnregisterScreenGroupListener(sptr<IScreenGroupList
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(screenGroupListeners_.begin(), screenGroupListeners_.end(), listener);
     if (iter == screenGroupListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     screenGroupListeners_.erase(iter);
@@ -363,7 +363,7 @@ DMError ScreenManager::Impl::UnregisterScreenGroupListener(sptr<IScreenGroupList
 DMError ScreenManager::UnregisterScreenGroupListener(sptr<IScreenGroupListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterScreenGroupListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterScreenGroupListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterScreenGroupListener(listener);
@@ -382,7 +382,7 @@ DMError ScreenManager::Impl::RegisterVirtualScreenGroupListener(sptr<IVirtualScr
 DMError ScreenManager::RegisterVirtualScreenGroupListener(sptr<IVirtualScreenGroupListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterVirtualScreenGroupListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterVirtualScreenGroupListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterVirtualScreenGroupListener(listener);
@@ -393,7 +393,7 @@ DMError ScreenManager::Impl::UnregisterVirtualScreenGroupListener(sptr<IVirtualS
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(virtualScreenGroupListeners_.begin(), virtualScreenGroupListeners_.end(), listener);
     if (iter == virtualScreenGroupListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     virtualScreenGroupListeners_.erase(iter);
@@ -403,7 +403,7 @@ DMError ScreenManager::Impl::UnregisterVirtualScreenGroupListener(sptr<IVirtualS
 DMError ScreenManager::UnregisterVirtualScreenGroupListener(sptr<IVirtualScreenGroupListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterVirtualScreenGroupListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterVirtualScreenGroupListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterVirtualScreenGroupListener(listener);
@@ -418,7 +418,7 @@ DMError ScreenManager::Impl::RegisterDisplayManagerAgent()
             screenManagerListener_, DisplayManagerAgentType::SCREEN_EVENT_LISTENER);
         if (regSucc != DMError::DM_OK) {
             screenManagerListener_ = nullptr;
-            WLOGFW("RegisterDisplayManagerAgent failed !");
+            TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayManagerAgent failed !");
         }
     }
     return regSucc;
@@ -432,7 +432,7 @@ DMError ScreenManager::Impl::UnregisterDisplayManagerAgent()
             screenManagerListener_, DisplayManagerAgentType::SCREEN_EVENT_LISTENER);
         screenManagerListener_ = nullptr;
         if (unRegSucc != DMError::DM_OK) {
-            WLOGFW("UnregisterDisplayManagerAgent failed!");
+            TLOGW(WmsLogTag::DMS_DM, "UnregisterDisplayManagerAgent failed!");
         }
     }
     return unRegSucc;
@@ -440,12 +440,12 @@ DMError ScreenManager::Impl::UnregisterDisplayManagerAgent()
 
 DMError ScreenManager::MakeExpand(const std::vector<ExpandOption>& options, ScreenId& screenGroupId)
 {
-    WLOGFD("Make expand");
+    TLOGD(WmsLogTag::DMS_DM, "Make expand");
     if (options.empty()) {
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (options.size() > MAX_SCREEN_SIZE) {
-        WLOGFW("Make expand failed. Options size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        TLOGW(WmsLogTag::DMS_DM, "Make expand failed. Options size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     std::vector<ScreenId> screenIds;
@@ -459,7 +459,7 @@ DMError ScreenManager::MakeExpand(const std::vector<ExpandOption>& options, Scre
     }
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeExpand(screenIds, startPoints, screenGroupId);
     if (screenGroupId == SCREEN_ID_INVALID) {
-        WLOGFE("Make expand failed");
+        TLOGE(WmsLogTag::DMS_DM, "Make expand failed");
     }
     return ret;
 }
@@ -472,13 +472,13 @@ DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds)
 
 DMError ScreenManager::MakeUniqueScreen(const std::vector<ScreenId>& screenIds, std::vector<DisplayId>& displayIds)
 {
-    WLOGFD("start Make UniqueScreen");
+    TLOGD(WmsLogTag::DMS_DM, "start Make UniqueScreen");
     if (screenIds.empty()) {
-        WLOGFE("screenIds is null");
+        TLOGE(WmsLogTag::DMS_DM, "screenIds is null");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (screenIds.size() > MAX_SCREEN_SIZE) {
-        WLOGFW("Make UniqueScreen failed. ScreenIds size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        TLOGW(WmsLogTag::DMS_DM, "Make UniqueScreen failed. ScreenIds size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeUniqueScreen(screenIds, displayIds);
@@ -489,13 +489,13 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
 {
     WLOGFI("Make mirror for screen: %{public}" PRIu64"", mainScreenId);
     if (mirrorScreenId.size() > MAX_SCREEN_SIZE) {
-        WLOGFW("Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        TLOGW(WmsLogTag::DMS_DM, "Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirror(mainScreenId, mirrorScreenId,
         screenGroupId);
     if (screenGroupId == SCREEN_ID_INVALID) {
-        WLOGFE("create mirror failed");
+        TLOGE(WmsLogTag::DMS_DM, "create mirror failed");
     }
     return ret;
 }
@@ -505,13 +505,13 @@ DMError ScreenManager::MakeMirrorForRecord(ScreenId mainScreenId, std::vector<Sc
 {
     WLOGFI("Make mirror for screen: %{public}" PRIu64"", mainScreenId);
     if (mirrorScreenId.size() > MAX_SCREEN_SIZE) {
-        WLOGFW("Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        TLOGW(WmsLogTag::DMS_DM, "Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirrorForRecord(mainScreenId, mirrorScreenId,
         screenGroupId);
     if (screenGroupId == SCREEN_ID_INVALID) {
-        WLOGFE("create mirror failed");
+        TLOGE(WmsLogTag::DMS_DM, "create mirror failed");
     }
     return ret;
 }
@@ -521,13 +521,13 @@ DMError ScreenManager::MakeMirror(ScreenId mainScreenId, std::vector<ScreenId> m
 {
     WLOGFI("Make mirror with region for screen: %{public}" PRIu64"", mainScreenId);
     if (mirrorScreenId.size() > MAX_SCREEN_SIZE) {
-        WLOGFW("Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        TLOGW(WmsLogTag::DMS_DM, "Make Mirror failed. MirrorScreenId size bigger than %{public}u.", MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     DMError ret = SingletonContainer::Get<ScreenManagerAdapter>().MakeMirror(mainScreenId, mirrorScreenId,
         mainScreenRegion, screenGroupId);
     if (screenGroupId == SCREEN_ID_INVALID) {
-        WLOGFE("create mirror failed");
+        TLOGE(WmsLogTag::DMS_DM, "create mirror failed");
     }
     return ret;
 }
@@ -555,7 +555,7 @@ DMError ScreenManager::SetMultiScreenRelativePosition(MultiScreenPositionOptions
 
 DMError ScreenManager::StopExpand(const std::vector<ScreenId>& expandScreenIds)
 {
-    WLOGFD("Stop expand");
+    TLOGD(WmsLogTag::DMS_DM, "Stop expand");
     if (expandScreenIds.empty()) {
         return DMError::DM_OK;
     }
@@ -564,7 +564,7 @@ DMError ScreenManager::StopExpand(const std::vector<ScreenId>& expandScreenIds)
 
 DMError ScreenManager::StopMirror(const std::vector<ScreenId>& mirrorScreenIds)
 {
-    WLOGFD("Stop mirror");
+    TLOGD(WmsLogTag::DMS_DM, "Stop mirror");
     if (mirrorScreenIds.empty()) {
         return DMError::DM_OK;
     }
@@ -581,11 +581,12 @@ DMError ScreenManager::RemoveVirtualScreenFromGroup(std::vector<ScreenId> screen
 {
     WLOGFI("screens.size=%{public}llu", (unsigned long long)screens.size());
     if (screens.empty()) {
-        WLOGFW("RemoveVirtualScreenFromGroup failed. screens is empty.");
+        TLOGW(WmsLogTag::DMS_DM, "RemoveVirtualScreenFromGroup failed. screens is empty.");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (screens.size() > MAX_SCREEN_SIZE) {
-        WLOGFW("RemoveVirtualScreenFromGroup failed. Screens size bigger than %{public}u.", MAX_SCREEN_SIZE);
+        TLOGW(WmsLogTag::DMS_DM, "RemoveVirtualScreenFromGroup failed. Screens size bigger than %{public}u.",
+            MAX_SCREEN_SIZE);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     SingletonContainer::Get<ScreenManagerAdapter>().RemoveVirtualScreenFromGroup(screens);
@@ -617,15 +618,25 @@ DMError ScreenManager::SetVirtualScreenSurface(ScreenId screenId, sptr<Surface> 
     return SingletonContainer::Get<ScreenManagerAdapter>().SetVirtualScreenSurface(screenId, surface);
 }
 
-DMError ScreenManager::SetScreenPrivacyMaskImage(ScreenId screenId,
-    const std::shared_ptr<Media::PixelMap>& privacyMaskImg)
+DMError ScreenManager::AddVirtualScreenBlockList(const std::vector<int32_t>& persistentIds)
 {
-    return SingletonContainer::Get<ScreenManagerAdapter>().SetScreenPrivacyMaskImage(screenId, privacyMaskImg);
+    return SingletonContainer::Get<ScreenManagerAdapter>().AddVirtualScreenBlockList(persistentIds);
+}
+
+DMError ScreenManager::RemoveVirtualScreenBlockList(const std::vector<int32_t>& persistentIds)
+{
+    return SingletonContainer::Get<ScreenManagerAdapter>().RemoveVirtualScreenBlockList(persistentIds);
 }
 
 DMError ScreenManager::ResizeVirtualScreen(ScreenId screenId, uint32_t width, uint32_t height)
 {
     return SingletonContainer::Get<ScreenManagerAdapter>().ResizeVirtualScreen(screenId, width, height);
+}
+
+DMError ScreenManager::SetScreenPrivacyMaskImage(ScreenId screenId,
+    const std::shared_ptr<Media::PixelMap>& privacyMaskImg)
+{
+    return SingletonContainer::Get<ScreenManagerAdapter>().SetScreenPrivacyMaskImage(screenId, privacyMaskImg);
 }
 
 DMError ScreenManager::SetVirtualMirrorScreenCanvasRotation(ScreenId screenId, bool rotation)
@@ -720,18 +731,18 @@ void ScreenManager::Impl::NotifyScreenChange(const std::vector<sptr<ScreenInfo>>
 bool ScreenManager::Impl::UpdateScreenInfoLocked(sptr<ScreenInfo> screenInfo)
 {
     if (screenInfo == nullptr) {
-        WLOGFE("displayInfo is null");
+        TLOGE(WmsLogTag::DMS_DM, "displayInfo is null");
         return false;
     }
     ScreenId screenId = screenInfo->GetScreenId();
-    WLOGFD("screenId:%{public}" PRIu64".", screenId);
+    TLOGD(WmsLogTag::DMS_DM, "screenId:%{public}" PRIu64".", screenId);
     if (screenId == SCREEN_ID_INVALID) {
-        WLOGFE("displayId is invalid.");
+        TLOGE(WmsLogTag::DMS_DM, "displayId is invalid.");
         return false;
     }
     auto iter = screenMap_.find(screenId);
     if (iter != screenMap_.end() && iter->second != nullptr) {
-        WLOGFD("Screen Info Updated: %{public}s",
+        TLOGD(WmsLogTag::DMS_DM, "Screen Info Updated: %{public}s",
             GetScreenInfoSrting(screenInfo).c_str());
         iter->second->UpdateScreenInfo(screenInfo);
         return true;
@@ -744,7 +755,7 @@ bool ScreenManager::Impl::UpdateScreenInfoLocked(sptr<ScreenInfo> screenInfo)
 std::string ScreenManager::Impl::GetScreenInfoSrting(sptr<ScreenInfo> screenInfo)
 {
     if (screenInfo == nullptr) {
-        WLOGFE("screenInfo nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "screenInfo nullptr.");
         return "";
     }
     std::ostringstream oss;
@@ -764,7 +775,7 @@ bool ScreenManager::Impl::isAllListenersRemoved() const
 
 void ScreenManager::Impl::OnRemoteDied()
 {
-    WLOGFD("dms is died");
+    TLOGD(WmsLogTag::DMS_DM, "dms is died");
     {
         std::lock_guard<std::mutex> agentLock(virtualScreenAgentMutex_);
         virtualScreenAgent_ = nullptr;

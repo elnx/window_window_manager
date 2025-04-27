@@ -29,6 +29,7 @@
 #include "window_accessibility_controller.h"
 #include "window_helper.h"
 #include "window_session_impl.h"
+#include "window_scene_session_impl.h"
 #include "wm_common.h"
 
 using namespace testing;
@@ -570,6 +571,8 @@ HWTEST_F(WindowSessionImplTest4, GetDecorButtonStyle, TestSize.Level1)
     ASSERT_EQ(style.closeButtonRightMargin, DEFAULT_CLOSE_BUTTON_RIGHT_MARGIN);
     ASSERT_EQ(style.spacingBetweenButtons, DEFAULT_SPACING_BETWEEN_BUTTONS);
     ASSERT_EQ(style.colorMode, DEFAULT_COLOR_MODE);
+    ASSERT_EQ(style.buttonIconSize, DEFAULT_BUTTON_ICON_SIZE);
+    ASSERT_EQ(style.buttonBackgroundCornerRadius, DEFAULT_BUTTON_BACKGROUND_CORNER_RADIUS);
     ASSERT_EQ(res, WMError::WM_OK);
 }
 
@@ -605,7 +608,7 @@ HWTEST_F(WindowSessionImplTest4, SetDecorButtonStyle, TestSize.Level1)
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_PARAM);
 
     // check uiContent is null
-    style.buttonBackgroundSize = 24;
+    style.buttonBackgroundSize = 40;
     res = window->SetDecorButtonStyle(style);
     ASSERT_EQ(res, WMError::WM_ERROR_NULLPTR);
 
@@ -917,46 +920,6 @@ HWTEST_F(WindowSessionImplTest4, CheckIfNeedCommitRsTransaction, TestSize.Level1
         }
     }
     window->Destroy();
-}
-
-/**
- * @tc.name: UpdateRectForRotation
- * @tc.desc: UpdateRectForRotation Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest4, UpdateRectForRotation, TestSize.Level1)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("WindowSessionCreateCheck");
-    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
-
-    Rect wmRect;
-    wmRect.posX_ = 0;
-    wmRect.posY_ = 0;
-    wmRect.height_ = 50;
-    wmRect.width_ = 50;
-
-    WSRect rect;
-    wmRect.posX_ = 0;
-    wmRect.posY_ = 0;
-    wmRect.height_ = 50;
-    wmRect.width_ = 50;
-
-    Rect preRect;
-    preRect.posX_ = 0;
-    preRect.posY_ = 0;
-    preRect.height_ = 200;
-    preRect.width_ = 200;
-
-    window->property_->SetWindowRect(preRect);
-    WindowSizeChangeReason wmReason = WindowSizeChangeReason{ 0 };
-    std::shared_ptr<RSTransaction> rsTransaction;
-    SceneAnimationConfig config{ .rsTransaction_ = rsTransaction };
-    window->UpdateRectForRotation(wmRect, preRect, wmReason, config);
-
-    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
-    auto res = window->UpdateRect(rect, reason);
-    ASSERT_EQ(res, WSError::WS_OK);
 }
 
 /**
@@ -1304,6 +1267,7 @@ HWTEST_F(WindowSessionImplTest4, GetTitleButtonVisible01, TestSize.Level1)
 HWTEST_F(WindowSessionImplTest4, UpdateRect03, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetDisplayId(0);
     option->SetWindowName("WindowSessionCreateCheck");
     sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
 
@@ -1464,6 +1428,28 @@ HWTEST_F(WindowSessionImplTest4, SetAutoStartPiP, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdatePiPTemplateInfo
+ * @tc.desc: UpdatePiPTemplateInfo
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, UpdatePiPTemplateInfo, Function | SmallTest | Level2)
+{
+    auto option = sptr<WindowOption>::MakeSptr();
+    ASSERT_NE(option, nullptr);
+    std::string testName = "UpdatePiPTemplateInfo";
+    option->SetWindowName(testName);
+    auto window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { testName, testName, testName };
+    auto session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    PiPTemplateInfo templateInfo;
+    window->UpdatePiPTemplateInfo(templateInfo);
+}
+
+/**
  * @tc.name: NotifyWindowVisibility01
  * @tc.desc: NotifyWindowVisibility
  * @tc.type: FUNC
@@ -1525,17 +1511,19 @@ HWTEST_F(WindowSessionImplTest4, NotifyMainWindowClose01, TestSize.Level1)
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
     window->property_->SetPersistentId(1);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
 
     bool terminateCloseProcess = false;
     WMError res = window->NotifyMainWindowClose(terminateCloseProcess);
     EXPECT_EQ(terminateCloseProcess, false);
     EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
     sptr<IMainWindowCloseListener> listener = sptr<IMainWindowCloseListener>::MakeSptr();
-    window->RegisterMainWindowCloseListeners(listener);
+    EXPECT_EQ(window->RegisterMainWindowCloseListeners(listener), WMError::WM_OK);
     res = window->NotifyMainWindowClose(terminateCloseProcess);
     EXPECT_EQ(terminateCloseProcess, false);
-    EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
-    window->UnregisterMainWindowCloseListeners(listener);
+    EXPECT_EQ(res, WMError::WM_OK);
+    EXPECT_EQ(window->UnregisterMainWindowCloseListeners(listener), WMError::WM_OK);
 }
 
 /**
@@ -2614,15 +2602,13 @@ HWTEST_F(WindowSessionImplTest4, IsWindowHighlighted, TestSize.Level1)
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     ASSERT_EQ(WMError::WM_OK, window->Create(nullptr, session));
+    bool isHighlighted = false;
     window->hostSession_ = session;
     window->property_->SetPersistentId(INVALID_SESSION_ID);
-    bool isHighlighted = false;
-    window->IsWindowHighlighted(isHighlighted);
-    ASSERT_EQ(isHighlighted, false);
+    ASSERT_EQ(window->IsWindowHighlighted(isHighlighted), WMError::WM_ERROR_INVALID_WINDOW);
     window->property_->SetPersistentId(1);
-    window->isHighlighted_ = true;
-    window->IsWindowHighlighted(isHighlighted);
-    ASSERT_EQ(isHighlighted, true);
+    ASSERT_EQ(window->IsWindowHighlighted(isHighlighted), WMError::WM_OK);
+    ASSERT_EQ(isHighlighted, false);
 }
 
 /**
@@ -2695,16 +2681,98 @@ HWTEST_F(WindowSessionImplTest4, SetSubWindowZLevelToProperty, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    option->SetSubWindowZLevel(1);
+    option->SetSubWindowZLevel(0);
     sptr<WindowSessionImpl> mainWindowSessionImpl = sptr<WindowSessionImpl>::MakeSptr(option);
+    option->SetSubWindowZLevel(1);
+    mainWindowSessionImpl->windowOption_ = option;
     mainWindowSessionImpl->SetSubWindowZLevelToProperty();
     int32_t zLevel = mainWindowSessionImpl->property_->zLevel_;
     EXPECT_NE(1, zLevel);
 
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSessionImpl> subWindowSessionImpl = sptr<WindowSessionImpl>::MakeSptr(option);
+    option->SetSubWindowZLevel(2);
+    subWindowSessionImpl->windowOption_ = option;
     subWindowSessionImpl->SetSubWindowZLevelToProperty();
     zLevel = subWindowSessionImpl->property_->zLevel_;
-    EXPECT_EQ(1, zLevel);
+    EXPECT_EQ(2, zLevel);
+}
+
+/**
+ * @tc.name: GetSubWindowZLevelByFlags01
+ * @tc.desc: GetSubWindowZLevelByFlags
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, GetSubWindowZLevelByFlags01, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> normalSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    int32_t ret = normalSubWindow->GetSubWindowZLevelByFlags(normalSubWindow->GetType(),
+        normalSubWindow->GetWindowFlags(), normalSubWindow->IsTopmost());
+    EXPECT_EQ(ret, NORMAL_SUB_WINDOW_Z_LEVEL);
+
+    option->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_TEXT_MENU));
+    sptr<WindowSceneSessionImpl> textMenuSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ret = textMenuSubWindow->GetSubWindowZLevelByFlags(textMenuSubWindow->GetType(),
+        textMenuSubWindow->GetWindowFlags(), textMenuSubWindow->IsTopmost());
+    EXPECT_EQ(ret, TEXT_MENU_SUB_WINDOW_Z_LEVEL);
+
+    option->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_TOAST));
+    sptr<WindowSceneSessionImpl> toastSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ret = toastSubWindow->GetSubWindowZLevelByFlags(toastSubWindow->GetType(),
+        toastSubWindow->GetWindowFlags(), toastSubWindow->IsTopmost());
+    EXPECT_EQ(ret, TOAST_SUB_WINDOW_Z_LEVEL);
+
+    option->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL));
+    sptr<WindowSceneSessionImpl> modalSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ret = modalSubWindow->GetSubWindowZLevelByFlags(modalSubWindow->GetType(),
+        modalSubWindow->GetWindowFlags(), modalSubWindow->IsTopmost());
+    EXPECT_EQ(ret, MODALITY_SUB_WINDOW_Z_LEVEL);
+
+    option->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
+    sptr<WindowSceneSessionImpl> appModalSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ret = appModalSubWindow->GetSubWindowZLevelByFlags(appModalSubWindow->GetType(),
+        appModalSubWindow->GetWindowFlags(), appModalSubWindow->IsTopmost());
+    EXPECT_EQ(ret, APPLICATION_MODALITY_SUB_WINDOW_Z_LEVEL);
+}
+
+/**
+ * @tc.name: GetSubWindowZLevelByFlags02
+ * @tc.desc: GetSubWindowZLevelByFlags
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, GetSubWindowZLevelByFlags02, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    option->SetWindowFlags(static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_MODAL));
+    option->SetWindowTopmost(true);
+    sptr<WindowSceneSessionImpl> topmostModalSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    int32_t ret = topmostModalSubWindow->GetSubWindowZLevelByFlags(topmostModalSubWindow->GetType(),
+        topmostModalSubWindow->GetWindowFlags(), topmostModalSubWindow->IsTopmost());
+    EXPECT_EQ(ret, MODALITY_SUB_WINDOW_Z_LEVEL + TOPMOST_SUB_WINDOW_Z_LEVEL);
+
+    option->AddWindowFlag(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL);
+    sptr<WindowSceneSessionImpl> topmostAppModalSubWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    ret = topmostAppModalSubWindow->GetSubWindowZLevelByFlags(topmostAppModalSubWindow->GetType(),
+        topmostAppModalSubWindow->GetWindowFlags(), topmostAppModalSubWindow->IsTopmost());
+    EXPECT_EQ(ret, APPLICATION_MODALITY_SUB_WINDOW_Z_LEVEL + TOPMOST_SUB_WINDOW_Z_LEVEL);
+}
+
+/**
+ * @tc.name: GetSubWindowZLevelByFlags03
+ * @tc.desc: GetSubWindowZLevelByFlags
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, GetSubWindowZLevelByFlags03, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowType(WindowType::WINDOW_TYPE_DIALOG);
+    sptr<WindowSceneSessionImpl> dialogWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    int32_t ret = dialogWindow->GetSubWindowZLevelByFlags(dialogWindow->GetType(),
+        dialogWindow->GetWindowFlags(), dialogWindow->IsTopmost());
+    EXPECT_EQ(ret, DIALOG_SUB_WINDOW_Z_LEVEL);
 }
 } // namespace
 } // namespace Rosen

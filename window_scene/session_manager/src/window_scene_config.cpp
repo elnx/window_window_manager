@@ -45,6 +45,7 @@ const std::map<std::string, WindowSceneConfig::ValueType> WindowSceneConfig::con
     { "singleHandCompatibleMode",                     WindowSceneConfig::ValueType::MAP },
     { "mainWindowSizeLimits",                         WindowSceneConfig::ValueType::MAP },
     { "subWindowSizeLimits",                          WindowSceneConfig::ValueType::MAP },
+    { "dialogWindowSizeLimits",                       WindowSceneConfig::ValueType::MAP },
     { "windowAnimation",                              WindowSceneConfig::ValueType::MAP },
     { "keyboardAnimation",                            WindowSceneConfig::ValueType::MAP },
     { "animationIn",                                  WindowSceneConfig::ValueType::MAP },
@@ -103,6 +104,7 @@ const std::map<std::string, WindowSceneConfig::ValueType> WindowSceneConfig::con
     { "backgroundColor",                              WindowSceneConfig::ValueType::STRING },
     { "contentColor",                                 WindowSceneConfig::ValueType::STRING },
     { "supportTypeFloatWindow",                       WindowSceneConfig::ValueType::STRING },
+    { "maxMidSceneNum",                               WindowSceneConfig::ValueType::INTS },
 };
 
 std::vector<std::string> WindowSceneConfig::SplitNodeContent(const xmlNodePtr& node, const std::string& pattern)

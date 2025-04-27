@@ -31,7 +31,7 @@ void DisplayManagerAgentProxy::NotifyDisplayPowerEvent(DisplayPowerEvent event, 
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyDisplayPowerEvent: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyDisplayPowerEvent: remote is nullptr");
         return;
     }
 
@@ -39,22 +39,22 @@ void DisplayManagerAgentProxy::NotifyDisplayPowerEvent(DisplayPowerEvent event, 
     MessageParcel reply;
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteUint32(static_cast<uint32_t>(event))) {
-        WLOGFE("Write event failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write event failed");
         return;
     }
 
     if (!data.WriteUint32(static_cast<uint32_t>(status))) {
-        WLOGFE("Write status failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write status failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_NOTIFY_DISPLAY_POWER_EVENT, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -62,7 +62,7 @@ void DisplayManagerAgentProxy::NotifyDisplayStateChanged(DisplayId id, DisplaySt
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyDisplayStateChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyDisplayStateChanged: remote is nullptr");
         return;
     }
 
@@ -70,22 +70,22 @@ void DisplayManagerAgentProxy::NotifyDisplayStateChanged(DisplayId id, DisplaySt
     MessageParcel reply;
     MessageOption option;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteUint32(static_cast<uint32_t>(state))) {
-        WLOGFE("Write DisplayState failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayState failed");
         return;
     }
 
     if (!data.WriteUint64(static_cast<uint64_t>(id))) {
-        WLOGFE("Write displayId failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write displayId failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_NOTIFY_DISPLAY_STATE_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -93,7 +93,7 @@ void DisplayManagerAgentProxy::OnScreenConnect(sptr<ScreenInfo> screenInfo)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnScreenConnect: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnScreenConnect: remote is nullptr");
         return;
     }
 
@@ -101,17 +101,17 @@ void DisplayManagerAgentProxy::OnScreenConnect(sptr<ScreenInfo> screenInfo)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteParcelable(screenInfo.GetRefPtr())) {
-        WLOGFE("Write ScreenInfo failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write ScreenInfo failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_SCREEN_CONNECT, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -119,7 +119,7 @@ void DisplayManagerAgentProxy::OnScreenDisconnect(ScreenId screenId)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnScreenDisconnect: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnScreenDisconnect: remote is nullptr");
         return;
     }
 
@@ -127,17 +127,17 @@ void DisplayManagerAgentProxy::OnScreenDisconnect(ScreenId screenId)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteUint64(screenId)) {
-        WLOGFE("Write ScreenId failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write ScreenId failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_SCREEN_DISCONNECT, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -145,7 +145,7 @@ void DisplayManagerAgentProxy::OnScreenChange(const sptr<ScreenInfo>& screenInfo
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnScreenChange: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnScreenChange: remote is nullptr");
         return;
     }
 
@@ -153,22 +153,22 @@ void DisplayManagerAgentProxy::OnScreenChange(const sptr<ScreenInfo>& screenInfo
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteParcelable(screenInfo.GetRefPtr())) {
-        WLOGFE("Write screenInfo failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write screenInfo failed");
         return;
     }
 
     if (!data.WriteUint32(static_cast<uint32_t>(event))) {
-        WLOGFE("Write ScreenChangeEvent failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write ScreenChangeEvent failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_SCREEN_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -177,7 +177,7 @@ void DisplayManagerAgentProxy::OnScreenGroupChange(const std::string& trigger,
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnScreenGroupChange: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnScreenGroupChange: remote is nullptr");
         return;
     }
 
@@ -185,27 +185,27 @@ void DisplayManagerAgentProxy::OnScreenGroupChange(const std::string& trigger,
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteString(trigger)) {
-        WLOGFE("Write trigger failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write trigger failed");
         return;
     }
 
     if (!MarshallingHelper::MarshallingVectorParcelableObj<ScreenInfo>(data, screenInfos)) {
-        WLOGFE("Write screenInfos failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write screenInfos failed");
         return;
     }
 
     if (!data.WriteUint32(static_cast<uint32_t>(event))) {
-        WLOGFE("Write ScreenGroupChangeEvent failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write ScreenGroupChangeEvent failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_SCREENGROUP_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -213,7 +213,7 @@ void DisplayManagerAgentProxy::OnDisplayCreate(sptr<DisplayInfo> displayInfo)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnDisplayCreate: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnDisplayCreate: remote is nullptr");
         return;
     }
     
@@ -221,17 +221,17 @@ void DisplayManagerAgentProxy::OnDisplayCreate(sptr<DisplayInfo> displayInfo)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteParcelable(displayInfo.GetRefPtr())) {
-        WLOGFE("Write DisplayInfo failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayInfo failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_DISPLAY_CONNECT, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -239,7 +239,7 @@ void DisplayManagerAgentProxy::OnDisplayDestroy(DisplayId displayId)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnDisplayDestroy: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnDisplayDestroy: remote is nullptr");
         return;
     }
 
@@ -247,17 +247,17 @@ void DisplayManagerAgentProxy::OnDisplayDestroy(DisplayId displayId)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteUint64(displayId)) {
-        WLOGFE("Write DisplayId failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayId failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_DISPLAY_DISCONNECT, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -265,7 +265,7 @@ void DisplayManagerAgentProxy::OnDisplayChange(sptr<DisplayInfo> displayInfo, Di
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnDisplayChange: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnDisplayChange: remote is nullptr");
         return;
     }
 
@@ -273,22 +273,22 @@ void DisplayManagerAgentProxy::OnDisplayChange(sptr<DisplayInfo> displayInfo, Di
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!data.WriteParcelable(displayInfo.GetRefPtr())) {
-        WLOGFE("Write DisplayInfo failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayInfo failed");
         return;
     }
 
     if (!data.WriteUint32(static_cast<uint32_t>(event))) {
-        WLOGFE("Write DisplayChangeEvent failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayChangeEvent failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_DISPLAY_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -296,7 +296,7 @@ void DisplayManagerAgentProxy::OnScreenshot(sptr<ScreenshotInfo> snapshotInfo)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("OnScreenshot: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "OnScreenshot: remote is nullptr");
         return;
     }
 
@@ -304,15 +304,15 @@ void DisplayManagerAgentProxy::OnScreenshot(sptr<ScreenshotInfo> snapshotInfo)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteParcelable(snapshotInfo.GetRefPtr())) {
-        WLOGFE("Write ScreenshotInfo failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write ScreenshotInfo failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_SCREEN_SHOT, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -320,7 +320,7 @@ void DisplayManagerAgentProxy::NotifyPrivateWindowStateChanged(bool hasPrivate)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyPrivateWindowStateChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyPrivateWindowStateChanged: remote is nullptr");
         return;
     }
 
@@ -328,15 +328,15 @@ void DisplayManagerAgentProxy::NotifyPrivateWindowStateChanged(bool hasPrivate)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteBool(hasPrivate)) {
-        WLOGFE("Write private info failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write private info failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_PRIVATE_WINDOW, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -345,7 +345,7 @@ void DisplayManagerAgentProxy::NotifyPrivateStateWindowListChanged(DisplayId id,
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyPrivateStateWindowListChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyPrivateStateWindowListChanged: remote is nullptr");
         return;
     }
 
@@ -353,19 +353,19 @@ void DisplayManagerAgentProxy::NotifyPrivateStateWindowListChanged(DisplayId id,
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteUint64(id)) {
-        WLOGFE("Write DisplayId failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayId failed");
         return;
     }
     if (!data.WriteStringVector(privacyWindowList)) {
-        WLOGFE("Write privacyWindowList failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write privacyWindowList failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_PRIVATE_WINDOW_LIST, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -373,7 +373,7 @@ void DisplayManagerAgentProxy::NotifyFoldStatusChanged(FoldStatus foldStatus)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyFoldStatusChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyFoldStatusChanged: remote is nullptr");
         return;
     }
 
@@ -381,15 +381,15 @@ void DisplayManagerAgentProxy::NotifyFoldStatusChanged(FoldStatus foldStatus)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteUint32(static_cast<uint32_t>(foldStatus))) {
-        WLOGFE("Write foldStatus failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write foldStatus failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_FOLD_STATUS_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -397,7 +397,7 @@ void DisplayManagerAgentProxy::NotifyFoldAngleChanged(std::vector<float> foldAng
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyFoldAngleChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyFoldAngleChanged: remote is nullptr");
         return;
     }
 
@@ -405,15 +405,15 @@ void DisplayManagerAgentProxy::NotifyFoldAngleChanged(std::vector<float> foldAng
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteFloatVector(foldAngles)) {
-        WLOGFE("Write foldAngles failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write foldAngles failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_FOLD_ANGLE_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -421,7 +421,7 @@ void DisplayManagerAgentProxy::NotifyCaptureStatusChanged(bool isCapture)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyCaptureStatusChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyCaptureStatusChanged: remote is nullptr");
         return;
     }
 
@@ -429,15 +429,15 @@ void DisplayManagerAgentProxy::NotifyCaptureStatusChanged(bool isCapture)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteBool(isCapture)) {
-        WLOGFE("Write isCapture failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write isCapture failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_CAPTURE_STATUS_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -445,7 +445,7 @@ void DisplayManagerAgentProxy::NotifyDisplayChangeInfoChanged(const sptr<Display
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyDisplayChangeInfoChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyDisplayChangeInfoChanged: remote is nullptr");
         return;
     }
 
@@ -453,15 +453,15 @@ void DisplayManagerAgentProxy::NotifyDisplayChangeInfoChanged(const sptr<Display
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!info->Marshalling(data)) {
-        WLOGFE("Write display change info failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write display change info failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_DISPLAY_CHANGE_INFO_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -469,7 +469,7 @@ void DisplayManagerAgentProxy::NotifyDisplayModeChanged(FoldDisplayMode displayM
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyDisplayModeChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyDisplayModeChanged: remote is nullptr");
         return;
     }
 
@@ -477,15 +477,15 @@ void DisplayManagerAgentProxy::NotifyDisplayModeChanged(FoldDisplayMode displayM
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteUint32(static_cast<uint32_t>(displayMode))) {
-        WLOGFE("Write displayMode failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write displayMode failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_DISPLAY_MODE_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -493,7 +493,7 @@ void DisplayManagerAgentProxy::NotifyScreenMagneticStateChanged(bool isMagneticS
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyScreenMagneticStateChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyScreenMagneticStateChanged: remote is nullptr");
         return;
     }
 
@@ -501,15 +501,15 @@ void DisplayManagerAgentProxy::NotifyScreenMagneticStateChanged(bool isMagneticS
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteBool(isMagneticState)) {
-        WLOGFE("Write isMagneticState failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write isMagneticState failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_SCREEN_MAGNETIC_STATE_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -517,7 +517,7 @@ void DisplayManagerAgentProxy::NotifyAvailableAreaChanged(DMRect area, DisplayId
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyAvailableAreaChanged: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyAvailableAreaChanged: remote is nullptr");
         return;
     }
 
@@ -525,20 +525,20 @@ void DisplayManagerAgentProxy::NotifyAvailableAreaChanged(DMRect area, DisplayId
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteUint64(displayId)) {
-        WLOGFE("Write DisplayId failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write DisplayId failed");
         return;
     }
     if (!data.WriteInt32(area.posX_) || !data.WriteInt32(area.posY_) || !data.WriteUint32(area.width_)
         ||!data.WriteUint32(area.height_)) {
-        WLOGFE("Write rect failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write rect failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_ON_AVAILABLE_AREA_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -546,7 +546,7 @@ void DisplayManagerAgentProxy::NotifyScreenModeChange(const std::vector<sptr<Scr
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyScreenModeChange: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyScreenModeChange: remote is nullptr");
         return;
     }
 
@@ -554,17 +554,17 @@ void DisplayManagerAgentProxy::NotifyScreenModeChange(const std::vector<sptr<Scr
     MessageParcel reply;
     MessageOption option(MessageOption::TF_ASYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
 
     if (!MarshallingHelper::MarshallingVectorParcelableObj<ScreenInfo>(data, screenInfos)) {
-        WLOGFE("Write screenInfos failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write screenInfos failed");
         return;
     }
 
     if (remote->SendRequest(TRANS_ID_ON_SCREEN_MODE_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 
@@ -572,22 +572,22 @@ void DisplayManagerAgentProxy::NotifyAbnormalScreenConnectChange(ScreenId screen
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        WLOGFW("NotifyAbnormalScreenConnectChange: remote is nullptr");
+        TLOGW(WmsLogTag::DMS_DM, "NotifyAbnormalScreenConnectChange: remote is nullptr");
         return;
     }
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("WriteInterfaceToken failed");
+        TLOGE(WmsLogTag::DMS_DM, "WriteInterfaceToken failed");
         return;
     }
     if (!data.WriteUint64(screenId)) {
-        WLOGFE("Write screenId failed");
+        TLOGE(WmsLogTag::DMS_DM, "Write screenId failed");
         return;
     }
     if (remote->SendRequest(TRANS_ID_NOTIFY_ABNORMAL_SCREEN_CONNECT_CHANGED, data, reply, option) != ERR_NONE) {
-        WLOGFE("SendRequest failed");
+        TLOGE(WmsLogTag::DMS_DM, "SendRequest failed");
     }
 }
 } // namespace Rosen

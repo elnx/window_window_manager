@@ -33,13 +33,13 @@ bool SuperFoldPolicy::IsNeedSetSnapshotRect(DisplayId displayId)
     return (displayId == DEFAULT_DISPLAY_ID) || (displayId == DISPLAY_ID_FAKE);
 }
 
-Drawing::Rect SuperFoldPolicy::GetSnapshotRect(DisplayId displayId)
+Drawing::Rect SuperFoldPolicy::GetSnapshotRect(DisplayId displayId, bool isCaptureFullOfScreen)
 {
     Drawing::Rect snapshotRect = {0, 0, 0, 0};
     auto screenSession = ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_DEFAULT);
     auto defaultInfo = ScreenSessionManager::GetInstance().GetDisplayInfoById(DEFAULT_DISPLAY_ID);
     if (screenSession == nullptr || defaultInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "session or display nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "session or display nullptr.");
         return snapshotRect;
     }
     ScreenProperty screenProperty = screenSession->GetScreenProperty();
@@ -47,14 +47,16 @@ Drawing::Rect SuperFoldPolicy::GetSnapshotRect(DisplayId displayId)
     auto screenHeight = screenProperty.GetPhyBounds().rect_.GetHeight();
     DMRect creaseRect = screenProperty.GetCreaseRect();
     auto fakeInfo =  ScreenSessionManager::GetInstance().GetDisplayInfoById(DISPLAY_ID_FAKE);
-    if (displayId == DISPLAY_ID_FAKE) {
+    if (displayId == DISPLAY_ID_FAKE && !isCaptureFullOfScreen) {
         if (fakeInfo != nullptr) {
             snapshotRect = {0, defaultInfo->GetHeight() + static_cast<int32_t>(creaseRect.height_),
                 screenWidth, screenHeight};
         }
     } else {
         SuperFoldStatus status = SuperFoldStateManager::GetInstance().GetCurrentStatus();
-        if (status == SuperFoldStatus::KEYBOARD || fakeInfo != nullptr) {
+        bool isSystemKeyboardOn = SuperFoldStateManager::GetInstance().GetSystemKeyboardStatus();
+        if (status == SuperFoldStatus::KEYBOARD ||
+            (fakeInfo != nullptr && !isCaptureFullOfScreen)|| isSystemKeyboardOn) {
             snapshotRect = {0, 0, defaultInfo->GetWidth(), defaultInfo->GetHeight()};
         } else {
             snapshotRect = {0, 0, screenWidth, screenHeight};
@@ -65,8 +67,9 @@ Drawing::Rect SuperFoldPolicy::GetSnapshotRect(DisplayId displayId)
         << " left: 0"
         << " top:" << snapshotRect.top_
         << " right:" << snapshotRect.right_
-        << " bottom:" << snapshotRect.bottom_;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+        << " bottom:" << snapshotRect.bottom_
+        << "isCaptureFullOfScreen:" << isCaptureFullOfScreen;
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
     return snapshotRect;
 }
 
@@ -76,7 +79,7 @@ DMRect SuperFoldPolicy::GetRecordRect(DisplayId displayId)
     auto screenSession = ScreenSessionManager::GetInstance().GetScreenSession(SCREEN_ID_DEFAULT);
     auto defaultInfo = ScreenSessionManager::GetInstance().GetDisplayInfoById(DEFAULT_DISPLAY_ID);
     if (screenSession == nullptr || defaultInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "session or display nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "session or display nullptr.");
         return recordRect;
     }
     ScreenProperty screenProperty = screenSession->GetScreenProperty();
@@ -91,7 +94,8 @@ DMRect SuperFoldPolicy::GetRecordRect(DisplayId displayId)
         }
     } else {
         SuperFoldStatus status = SuperFoldStateManager::GetInstance().GetCurrentStatus();
-        if (status == SuperFoldStatus::KEYBOARD || fakeInfo != nullptr) {
+        bool isSystemKeyboardOn = SuperFoldStateManager::GetInstance().GetSystemKeyboardStatus();
+        if (status == SuperFoldStatus::KEYBOARD || fakeInfo != nullptr || isSystemKeyboardOn) {
             recordRect = {0, 0, defaultInfo->GetWidth(), defaultInfo->GetHeight()};
         } else {
             recordRect = {0, 0, screenWidth, screenHeight};
@@ -103,7 +107,7 @@ DMRect SuperFoldPolicy::GetRecordRect(DisplayId displayId)
         << " top:" << recordRect.posY_
         << " right:" << recordRect.width_
         << " bottom:" << recordRect.height_;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
     return recordRect;
 }
 

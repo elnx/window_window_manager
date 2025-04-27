@@ -20,8 +20,6 @@
 #include "window_manager_hilog.h"
 #include "fold_screen_state_internel.h"
 #include "fold_screen_controller/super_fold_state_manager.h"
-#include "screen_setting_helper.h"
-#include "parameter.h"
 
 namespace OHOS {
 
@@ -38,79 +36,46 @@ const int32_t TP_TYPE = 12;
 const char* KEYBOARD_ON_CONFIG = "version:3+main";
 const char* KEYBOARD_OFF_CONFIG = "version:3+whole";
 #endif
-static bool isHalfScreen_ = false;
-static bool isHalfScreenSwitchOn_ = false;
-static bool isHalfFolded_ = false;
 static bool isKeyboardOn_ = false;
-const std::string BOOTEVENT_BOOT_COMPLETED = "bootevent.boot.completed";
-static sptr<FoldCreaseRegion> currentSuperFoldCreaseRegion_ = nullptr;
+static bool isSystemKeyboardOn_ = false;
 }
 
 void SuperFoldStateManager::DoAngleChangeFolded(SuperFoldStatusChangeEvents event)
 {
-    TLOGI(WmsLogTag::DMS, "enter %{public}d", event);
-    isHalfFolded_ = false;
+    TLOGI(WmsLogTag::DMS_SSM, "enter %{public}d", event);
 }
 
 void SuperFoldStateManager::DoAngleChangeHalfFolded(SuperFoldStatusChangeEvents event)
 {
-    TLOGI(WmsLogTag::DMS, "enter %{public}d", event);
-    isHalfFolded_ = true;
-    if (!isHalfScreenSwitchOn_) {
-        TLOGI(WmsLogTag::DMS, "Half Screen Switch is off");
-        return;
-    }
-    if (!ChangeScreenState(true)) {
-        TLOGI(WmsLogTag::DMS, "change to half screen fail!");
-    }
+    TLOGI(WmsLogTag::DMS_SSM, "enter %{public}d", event);
 }
 
 void SuperFoldStateManager::DoAngleChangeExpanded(SuperFoldStatusChangeEvents event)
 {
-    TLOGI(WmsLogTag::DMS, "enter %{public}d", event);
-    isHalfFolded_ = false;
-    if (isKeyboardOn_) {
-        TLOGI(WmsLogTag::DMS, "Keyboard On, no need to recover");
-        return;
-    }
-    if (!ChangeScreenState(false)) {
-        TLOGI(WmsLogTag::DMS, "recover from half screen fail!");
-    }
+    TLOGI(WmsLogTag::DMS_SSM, "enter %{public}d", event);
 }
 
 void SuperFoldStateManager::DoKeyboardOn(SuperFoldStatusChangeEvents event)
 {
-    TLOGI(WmsLogTag::DMS, "enter %{public}d", event);
+    TLOGI(WmsLogTag::DMS_SSM, "enter %{public}d", event);
     isKeyboardOn_ = true;
     if (!ChangeScreenState(true)) {
-        TLOGI(WmsLogTag::DMS, "change to half screen fail!");
+        TLOGI(WmsLogTag::DMS_SSM, "change to half screen fail!");
     }
 }
 
 void SuperFoldStateManager::DoKeyboardOff(SuperFoldStatusChangeEvents event)
 {
-    TLOGI(WmsLogTag::DMS, "enter %{public}d", event);
+    TLOGI(WmsLogTag::DMS_SSM, "enter %{public}d", event);
     isKeyboardOn_ = false;
-    if (isHalfFolded_ && isHalfScreenSwitchOn_) {
-        TLOGI(WmsLogTag::DMS, "screen is folded and switch on, no need to recover");
-        return;
-    }
     if (!ChangeScreenState(false)) {
-        TLOGI(WmsLogTag::DMS, "recover from half screen fail!");
+        TLOGI(WmsLogTag::DMS_SSM, "recover from half screen fail!");
     }
 }
 
 void SuperFoldStateManager::DoFoldedToHalfFolded(SuperFoldStatusChangeEvents event)
 {
-    TLOGI(WmsLogTag::DMS, "enter %{public}d", event);
-    isHalfFolded_ = true;
-    if (!isHalfScreenSwitchOn_) {
-        TLOGI(WmsLogTag::DMS, "Half Screen Switch is off");
-        return;
-    }
-    if (!ChangeScreenState(true)) {
-        TLOGI(WmsLogTag::DMS, "change to half screen fail!");
-    }
+    TLOGI(WmsLogTag::DMS_SSM, "enter %{public}d", event);
 }
 
 void SuperFoldStateManager::InitSuperFoldStateManagerMap()
@@ -193,12 +158,12 @@ void SuperFoldStateManager::InitSuperFoldCreaseRegionParams()
 
     if (foldRect.empty() || foldRect.size() <= PARAM_NUMBER_MIN) {
         // ccm numbers of parameter > 10
-        TLOGE(WmsLogTag::DMS, "foldRect is invalid");
+        TLOGE(WmsLogTag::DMS_SSM, "foldRect is invalid");
         return;
     }
 
     if (!isParamsValid(foldRect)) {
-        TLOGE(WmsLogTag::DMS, "params is invalid");
+        TLOGE(WmsLogTag::DMS_SSM, "params is invalid");
         return;
     }
 
@@ -221,12 +186,10 @@ SuperFoldStateManager::SuperFoldStateManager()
 {
     InitSuperFoldStateManagerMap();
     InitSuperFoldCreaseRegionParams();
-    WatchParameter(BOOTEVENT_BOOT_COMPLETED.c_str(), BootFinishedCallback, this);
 }
 
 SuperFoldStateManager::~SuperFoldStateManager()
 {
-    UnregisterHalfScreenSwitchesObserver();
 }
 
 void SuperFoldStateManager::AddStateManagerMap(SuperFoldStatus curState,
@@ -239,7 +202,7 @@ void SuperFoldStateManager::AddStateManagerMap(SuperFoldStatus curState,
 
 void SuperFoldStateManager::TransferState(SuperFoldStatus nextState)
 {
-    TLOGI(WmsLogTag::DMS, "TransferState from %{public}d to %{public}d", curState_.load(), nextState);
+    TLOGI(WmsLogTag::DMS_SSM, "TransferState from %{public}d to %{public}d", curState_.load(), nextState);
     curState_ .store(nextState);
 }
 
@@ -262,7 +225,7 @@ FoldStatus SuperFoldStateManager::MatchSuperFoldStatusToFoldStatus(SuperFoldStat
 void SuperFoldStateManager::ReportNotifySuperFoldStatusChange(int32_t currentStatus, int32_t nextStatus,
     float postureAngle)
 {
-    TLOGI(WmsLogTag::DMS, "currentStatus: %{public}d, nextStatus: %{public}d, postureAngle: %{public}f",
+    TLOGI(WmsLogTag::DMS_SSM, "currentStatus: %{public}d, nextStatus: %{public}d, postureAngle: %{public}f",
         currentStatus, nextStatus, postureAngle);
     int32_t ret = HiSysEventWrite(
         OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
@@ -272,12 +235,26 @@ void SuperFoldStateManager::ReportNotifySuperFoldStatusChange(int32_t currentSta
         "NEXT_FOLD_STATUS", nextStatus,
         "SENSOR_POSTURE", postureAngle);
     if (ret != 0) {
-        TLOGI(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
+        TLOGI(WmsLogTag::DMS_SSM, "Write HiSysEvent error, ret: %{public}d", ret);
+    }
+}
+
+void SuperFoldStateManager::HandleScreenConnectChange()
+{
+    std::unique_lock<std::mutex> lock(superStatusMutex_);
+    SuperFoldStatus curFoldState = curState_.load();
+    lock.unlock();
+    if (curFoldState == SuperFoldStatus::KEYBOARD) {
+        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::KEYBOARD_OFF);
+        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
+    } else {
+        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
     }
 }
 
 void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents event)
 {
+    std::unique_lock<std::mutex> lock(superStatusMutex_);
     SuperFoldStatus curState = curState_.load();
     SuperFoldStatus nextState = SuperFoldStatus::UNKNOWN;
     bool isTransfer = false;
@@ -291,25 +268,22 @@ void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEve
     }
 
     float curAngle = SuperFoldSensorManager::GetInstance().GetCurAngle();
-    TLOGD(WmsLogTag::DMS, "curAngle: %{public}f", curAngle);
+    TLOGD(WmsLogTag::DMS_SSM, "curAngle: %{public}f", curAngle);
     if (isTransfer && action) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:HandleSuperFoldStatusChange");
-        ReportNotifySuperFoldStatusChange(static_cast<int32_t>(curState), static_cast<int32_t>(nextState), curAngle);
         action(event);
         TransferState(nextState);
+        lock.unlock();
+        ReportNotifySuperFoldStatusChange(static_cast<int32_t>(curState), static_cast<int32_t>(nextState), curAngle);
         HandleDisplayNotify(event);
         // notify
         auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
         if (screenSession == nullptr) {
-            TLOGE(WmsLogTag::DMS, "screen session is null!");
+            TLOGE(WmsLogTag::DMS_SSM, "screen session is null!");
             return;
         }
         ScreenId screenId = screenSession->GetScreenId();
-        if (isHalfScreen_) {
-            ScreenSessionManager::GetInstance().OnSuperFoldStatusChange(screenId, SuperFoldStatus::KEYBOARD);
-        } else {
-            ScreenSessionManager::GetInstance().OnSuperFoldStatusChange(screenId, curState_.load());
-        }
+        ScreenSessionManager::GetInstance().OnSuperFoldStatusChange(screenId, curState_.load());
         ScreenSessionManager::GetInstance().NotifyFoldStatusChanged(
             MatchSuperFoldStatusToFoldStatus(curState_.load()));
     }
@@ -317,9 +291,6 @@ void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEve
 
 SuperFoldStatus SuperFoldStateManager::GetCurrentStatus()
 {
-    if (isHalfScreen_) {
-        return SuperFoldStatus::KEYBOARD;
-    }
     return curState_.load();
 }
 
@@ -330,50 +301,50 @@ void SuperFoldStateManager::SetCurrentStatus(SuperFoldStatus curState)
 
 sptr<FoldCreaseRegion> SuperFoldStateManager::GetCurrentFoldCreaseRegion()
 {
-    TLOGI(WmsLogTag::DMS, "GetCurrentFoldCreaseRegion()");
+    TLOGI(WmsLogTag::DMS_SSM, "GetCurrentFoldCreaseRegion()");
     return currentSuperFoldCreaseRegion_;
 }
 
 void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents changeEvent)
 {
-    TLOGI(WmsLogTag::DMS, "changeEvent: %{public}d", static_cast<uint32_t>(changeEvent));
+    TLOGI(WmsLogTag::DMS_SSM, "changeEvent: %{public}d", static_cast<uint32_t>(changeEvent));
     sptr<ScreenSession> screenSession =
         ScreenSessionManager::GetInstance().GetDefaultScreenSession();
     if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM, "screen session is null");
         return;
     }
     if (screenSession->GetFakeScreenSession() == nullptr) {
-        TLOGE(WmsLogTag::DMS, "fake screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM, "fake screen session is null");
         return;
     }
     switch (changeEvent) {
         case SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED:
             HandleExtendToHalfFoldDisplayNotify(screenSession);
-            TLOGI(WmsLogTag::DMS, "handle extend change to half fold");
+            TLOGI(WmsLogTag::DMS_SSM, "handle extend change to half fold");
             break;
         case SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED:
             HandleHalfFoldToExtendDisplayNotify(screenSession);
-            TLOGI(WmsLogTag::DMS, "handle half fold change to extend");
+            TLOGI(WmsLogTag::DMS_SSM, "handle half fold change to extend");
             break;
         case SuperFoldStatusChangeEvents::KEYBOARD_ON:
             HandleKeyboardOnDisplayNotify(screenSession);
-            TLOGI(WmsLogTag::DMS, "handle keyboard on");
+            TLOGI(WmsLogTag::DMS_SSM, "handle keyboard on");
             break;
         case SuperFoldStatusChangeEvents::KEYBOARD_OFF:
             HandleKeyboardOffDisplayNotify(screenSession);
-            TLOGI(WmsLogTag::DMS, "handle keyboard off");
+            TLOGI(WmsLogTag::DMS_SSM, "handle keyboard off");
             break;
         case SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON:
             HandleSystemKeyboardStatusDisplayNotify(screenSession, true);
-            TLOGI(WmsLogTag::DMS, "handle system keyboard on");
+            TLOGI(WmsLogTag::DMS_SSM, "handle system keyboard on");
             break;
         case SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_OFF:
             HandleSystemKeyboardStatusDisplayNotify(screenSession, false);
-            TLOGI(WmsLogTag::DMS, "handle system keyboard off");
+            TLOGI(WmsLogTag::DMS_SSM, "handle system keyboard off");
             break;
         default:
-            TLOGE(WmsLogTag::DMS, "nothing to handle");
+            TLOGE(WmsLogTag::DMS_SSM, "nothing to handle");
             return;
     }
 }
@@ -382,12 +353,6 @@ void SuperFoldStateManager::HandleExtendToHalfFoldDisplayNotify(sptr<ScreenSessi
 {
     screenSession->UpdatePropertyByFakeInUse(true);
     screenSession->SetIsBScreenHalf(true);
-    auto screenWidth = screenSession->GetScreenProperty().GetBounds().rect_.GetWidth();
-    auto screenHeight = screenSession->GetScreenProperty().GetBounds().rect_.GetHeight();
-    if (screenWidth > screenHeight) {
-        TLOGW(WmsLogTag::DMS, "not vertical, swap width and height");
-        screenSession->UpdatePropertyByResolution(screenHeight, screenWidth);
-    }
     ScreenSessionManager::GetInstance().NotifyDisplayChanged(
         screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::SUPER_FOLD_RESOLUTION_CHANGED);
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
@@ -404,7 +369,7 @@ void SuperFoldStateManager::HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSessi
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
     sptr<DisplayInfo> fakeDisplayInfo = fakeScreenSession->ConvertToDisplayInfo();
     if (fakeDisplayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "get fake display failed");
+        TLOGE(WmsLogTag::DMS_SSM, "get fake display failed");
         return;
     }
     DisplayId fakeDisplayId = fakeDisplayInfo->GetDisplayId();
@@ -418,12 +383,8 @@ void SuperFoldStateManager::HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSessi
 
 void SuperFoldStateManager::HandleKeyboardOnDisplayNotify(sptr<ScreenSession> screenSession)
 {
-    HandleHalfScreenDisplayNotify(screenSession);
-}
-
-void SuperFoldStateManager::HandleHalfScreenDisplayNotify(sptr<ScreenSession> screenSession)
-{
     auto screeBounds = screenSession->GetScreenProperty().GetBounds();
+    bool currFakeInUse = screenSession->GetScreenProperty().GetIsFakeInUse();
     screenSession->UpdatePropertyByFakeInUse(false);
     screenSession->SetIsBScreenHalf(true);
     int32_t validheight = GetCurrentValidHeight(screenSession);
@@ -437,11 +398,13 @@ void SuperFoldStateManager::HandleHalfScreenDisplayNotify(sptr<ScreenSession> sc
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
     sptr<DisplayInfo> fakeDisplayInfo = fakeScreenSession->ConvertToDisplayInfo();
     if (fakeDisplayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "get fake display failed");
+        TLOGE(WmsLogTag::DMS_SSM, "get fake display failed");
         return;
     }
     DisplayId fakeDisplayId = fakeDisplayInfo->GetDisplayId();
-    ScreenSessionManager::GetInstance().NotifyDisplayDestroy(fakeDisplayId);
+    if (currFakeInUse) {
+        ScreenSessionManager::GetInstance().NotifyDisplayDestroy(fakeDisplayId);
+    }
     screenSession->PropertyChange(screenSession->GetScreenProperty(),
         ScreenPropertyChangeReason::SUPER_FOLD_STATUS_CHANGE);
     ScreenSessionManager::GetInstance().UpdateValidArea(
@@ -451,15 +414,6 @@ void SuperFoldStateManager::HandleHalfScreenDisplayNotify(sptr<ScreenSession> sc
 }
 
 void SuperFoldStateManager::HandleKeyboardOffDisplayNotify(sptr<ScreenSession> screenSession)
-{
-    if (isHalfScreen_) {
-        TLOGI(WmsLogTag::DMS, "current is half screen");
-        return;
-    }
-    HandleFullScreenDisplayNotify(screenSession);
-}
-
-void SuperFoldStateManager::HandleFullScreenDisplayNotify(sptr<ScreenSession> screenSession)
 {
     auto screeBounds = screenSession->GetScreenProperty().GetBounds();
     screenSession->UpdatePropertyByFakeInUse(true);
@@ -476,25 +430,36 @@ void SuperFoldStateManager::HandleFullScreenDisplayNotify(sptr<ScreenSession> sc
         screenSession->GetValidHeight());
 }
 
-void SuperFoldStateManager::SetSystemKeyboardStatus(bool isOn)
+void SuperFoldStateManager::SetSystemKeyboardStatus(bool isTpKeyboardOn)
 {
-    SuperFoldStatusChangeEvents events = isOn ? SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON
+    SuperFoldStatusChangeEvents events = isTpKeyboardOn ? SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON
         : SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_OFF;
+    isSystemKeyboardOn_ = isTpKeyboardOn;
     HandleDisplayNotify(events);
 }
 
-void SuperFoldStateManager::HandleSystemKeyboardStatusDisplayNotify(
-    sptr<ScreenSession> screenSession, bool isOn)
+bool SuperFoldStateManager::GetSystemKeyboardStatus()
 {
-    screenSession->UpdatePropertyByFakeInUse(!isOn);
-    screenSession->SetIsBScreenHalf(true);
+    return isSystemKeyboardOn_;
+}
+
+void SuperFoldStateManager::HandleSystemKeyboardStatusDisplayNotify(
+    sptr<ScreenSession> screenSession, bool isTpKeyboardOn)
+{
+    SuperFoldStatus curFoldState = curState_.load();
+    TLOGD(WmsLogTag::DMS_SSM, "curFoldState: %{public}u", curFoldState);
+    if (!isKeyboardOn_ && curFoldState == SuperFoldStatus::HALF_FOLDED) {
+        screenSession->UpdatePropertyByFakeInUse(!isTpKeyboardOn);
+        screenSession->SetIsFakeInUse(!isTpKeyboardOn);
+        screenSession->SetIsBScreenHalf(true);
+    }
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
     sptr<DisplayInfo> fakeDisplayInfo = fakeScreenSession->ConvertToDisplayInfo();
     if (fakeDisplayInfo == nullptr) {
-        TLOGE(WmsLogTag::DMS, "get fake display failed");
+        TLOGE(WmsLogTag::DMS_SSM, "get fake display failed");
         return;
     }
-    if (isOn) {
+    if (isTpKeyboardOn) {
         DisplayId fakeDisplayId = fakeDisplayInfo->GetDisplayId();
         ScreenSessionManager::GetInstance().NotifyDisplayDestroy(fakeDisplayId);
 
@@ -507,17 +472,16 @@ void SuperFoldStateManager::HandleSystemKeyboardStatusDisplayNotify(
             screenSession->SetPointerActiveWidth(static_cast<uint32_t>(screeBounds.rect_.GetHeight()));
             screenSession->SetPointerActiveHeight(static_cast<uint32_t>(validheight));
         }
-        TLOGD(WmsLogTag::DMS, "vh: %{public}d, paw: %{public}u, pah: %{public}u", validheight,
+        TLOGD(WmsLogTag::DMS_SSM, "vh: %{public}d, paw: %{public}u, pah: %{public}u", validheight,
             screenSession->GetPointerActiveWidth(), screenSession->GetPointerActiveHeight());
     } else {
-        SuperFoldStatus curFoldState = ScreenSessionManager::GetInstance().GetSuperFoldStatus();
         if (curFoldState == SuperFoldStatus::HALF_FOLDED) {
             ScreenSessionManager::GetInstance().NotifyDisplayCreate(fakeDisplayInfo);
         }
 
         screenSession->SetPointerActiveWidth(0);
         screenSession->SetPointerActiveHeight(0);
-        TLOGD(WmsLogTag::DMS, "paw: %{public}u, pah: %{public}u",
+        TLOGD(WmsLogTag::DMS_SSM, "paw: %{public}u, pah: %{public}u",
             screenSession->GetPointerActiveWidth(), screenSession->GetPointerActiveHeight());
     }
     screenSession->PropertyChange(screenSession->GetScreenProperty(),
@@ -529,11 +493,11 @@ int32_t SuperFoldStateManager::GetCurrentValidHeight(sptr<ScreenSession> screenS
     if (currentSuperFoldCreaseRegion_ != nullptr) {
         std::vector<DMRect> creaseRects = currentSuperFoldCreaseRegion_->GetCreaseRects();
         if (!creaseRects.empty()) {
-            TLOGI(WmsLogTag::DMS, "validheight: %{public}d", creaseRects[0].posY_);
+            TLOGI(WmsLogTag::DMS_SSM, "validheight: %{public}d", creaseRects[0].posY_);
             return creaseRects[0].posY_;
         }
     }
-    TLOGE(WmsLogTag::DMS, "Get CreaseRects failed, validheight is half of height");
+    TLOGE(WmsLogTag::DMS_SSM, "Get CreaseRects failed, validheight is half of height");
     auto screeBounds = screenSession->GetScreenProperty().GetBounds();
     if (screeBounds.rect_.GetWidth() < screeBounds.rect_.GetHeight()) {
         return screeBounds.rect_.GetHeight() / HEIGHT_HALF;
@@ -542,84 +506,13 @@ int32_t SuperFoldStateManager::GetCurrentValidHeight(sptr<ScreenSession> screenS
     }
 }
 
-void SuperFoldStateManager::BootFinishedCallback(const char *key, const char *value, void *context)
-{
-    if (strcmp(key, BOOTEVENT_BOOT_COMPLETED.c_str()) == 0 && strcmp(value, "true") == 0) {
-        TLOGI(WmsLogTag::DMS, "boot animation finished");
-        auto &that = *reinterpret_cast<SuperFoldStateManager *>(context);
-        that.RegisterHalfScreenSwitchesObserver();
-        that.InitHalfScreen();
-    }
-}
-
-void SuperFoldStateManager::InitHalfScreen()
-{
-    isHalfScreenSwitchOn_ = ScreenSettingHelper::GetHalfScreenSwitchState();
-    SuperFoldStatus curFoldState = ScreenSessionManager::GetInstance().GetSuperFoldStatus();
-    if (curFoldState == SuperFoldStatus::HALF_FOLDED) {
-        isHalfFolded_ = true;
-    }
-    if (isHalfScreenSwitchOn_ && isHalfFolded_) {
-        if (!ChangeScreenState(true)) {
-            TLOGI(WmsLogTag::DMS, "change to half screen fail!");
-        }
-        auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
-        ScreenId screenId = screenSession->GetScreenId();
-        ScreenSessionManager::GetInstance().OnSuperFoldStatusChange(screenId, SuperFoldStatus::KEYBOARD);
-    }
-}
-
-void SuperFoldStateManager::RegisterHalfScreenSwitchesObserver()
-{
-    TLOGI(WmsLogTag::DMS, "half screen switch register");
-    SettingObserver::UpdateFunc updateFunc =
-        [&](const std::string& key) {this->OnHalfScreenSwitchesStateChanged();};
-    ScreenSettingHelper::RegisterSettingHalfScreenObserver(updateFunc);
-}
-
-void SuperFoldStateManager::UnregisterHalfScreenSwitchesObserver()
-{
-    TLOGI(WmsLogTag::DMS, "half screen switch unregister");
-    ScreenSettingHelper::UnregisterSettingHalfScreenObserver();
-}
-
-void SuperFoldStateManager::OnHalfScreenSwitchesStateChanged()
-{
-    TLOGI(WmsLogTag::DMS, "half screen switch state changed");
-    bool curSwitchState = ScreenSettingHelper::GetHalfScreenSwitchState();
-    if (curSwitchState == isHalfScreenSwitchOn_) {
-        TLOGI(WmsLogTag::DMS, "half screen switch didn't change");
-        return;
-    }
-    isHalfScreenSwitchOn_ = curSwitchState;
-    auto tempState = SuperFoldStatus::KEYBOARD;
-    if ((isHalfScreenSwitchOn_ && isHalfFolded_) || isKeyboardOn_)  {
-        if (!ChangeScreenState(true)) {
-            TLOGI(WmsLogTag::DMS, "change to half screen fail!");
-        }
-    } else {
-        if (!ChangeScreenState(false)) {
-            TLOGI(WmsLogTag::DMS, "recover from half screen fail!");
-        }
-        tempState = curState_;
-    }
-    auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
-    ScreenId screenId = screenSession->GetScreenId();
-    ScreenSessionManager::GetInstance().OnSuperFoldStatusChange(screenId, tempState);
-}
-
 bool SuperFoldStateManager::ChangeScreenState(bool toHalf)
 {
     ScreenSessionManager::GetInstance().NotifyScreenMagneticStateChanged(toHalf);
-    TLOGD(WmsLogTag::DMS, "isHalfScreen_ = %{public}d, toHalf = %{public}d", isHalfScreen_, toHalf);
-    if (isHalfScreen_ == toHalf) {
-        TLOGI(WmsLogTag::DMS, "screen is already in the desired state, no need to change");
-        return false;
-    }
     sptr<ScreenSession> screenSession = ScreenSessionManager::GetInstance().
         GetDefaultScreenSession();
     if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen session is null!");
+        TLOGE(WmsLogTag::DMS_SSM, "screen session is null!");
         return false;
     }
     auto screenProperty = screenSession->GetScreenProperty();
@@ -628,9 +521,6 @@ bool SuperFoldStateManager::ChangeScreenState(bool toHalf)
     if (toHalf) {
         screenWidth = screenProperty.GetPhyBounds().rect_.GetWidth();
         screenHeight = screenProperty.GetPhyBounds().rect_.GetHeight() / HEIGHT_HALF;
-        HandleHalfScreenDisplayNotify(screenSession);
-    } else {
-        HandleFullScreenDisplayNotify(screenSession);
     }
     OHOS::Rect rectCur{
         .x = 0,
@@ -640,12 +530,11 @@ bool SuperFoldStateManager::ChangeScreenState(bool toHalf)
     };
     // SCREEN_ID_FULL = 0
     auto response = RSInterfaces::GetInstance().SetScreenActiveRect(0, rectCur);
-    isHalfScreen_ = toHalf;
 #ifdef TP_FEATURE_ENABLE
     RSInterfaces::GetInstance().SetTpFeatureConfig(TP_TYPE,
         toHalf ? KEYBOARD_ON_CONFIG : KEYBOARD_OFF_CONFIG, TpFeatureConfigType::AFT_TP_FEATURE);
 #endif
-    TLOGI(WmsLogTag::DMS, "rect [%{public}f , %{public}f], rs response is %{public}ld",
+    TLOGI(WmsLogTag::DMS_SSM, "rect [%{public}f , %{public}f], rs response is %{public}ld",
         screenWidth, screenHeight, static_cast<long>(response));
     return true;
 }
