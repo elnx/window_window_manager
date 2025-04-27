@@ -685,7 +685,7 @@ void JsSceneSessionManager::RegisterRootSceneCallbacksOnSSManager()
     });
     SceneSessionManager::GetInstance().RegisterNotifyRootSceneAvoidAreaChangeFunc(
         [](const sptr<AvoidArea>& avoidArea, AvoidAreaType type, const sptr<OccupiedAreaChangeInfo>& info = nullptr) {
-            RootScene::staticRootScene_->NotifyAvoidAreaChangeForRoot(avoidArea, type, info);
+        RootScene::staticRootScene_->NotifyAvoidAreaChangeForRoot(avoidArea, type, info);
     });
     SceneSessionManager::GetInstance().RegisterNotifyRootSceneOccupiedAreaChangeFunc(
         [](const sptr<OccupiedAreaChangeInfo>& info) {

@@ -19,7 +19,6 @@
 #include "session/host/include/scene_session.h"
 
 namespace OHOS::Rosen {
-using KeyboardPanelRectUpdateCallback = std::function<void()>;
 class SCBSystemSession : public SceneSession {
 public:
     SCBSystemSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback);
