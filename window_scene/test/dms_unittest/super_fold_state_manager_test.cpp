@@ -18,12 +18,18 @@
 #include <system_ability_definition.h>
 
 #include "fold_screen_controller/super_fold_state_manager.h"
+#include "fold_screen_state_internel.h"
 
 using namespace testing;
 using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+
+namespace {
+#define ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {return;}
+}
+    
 class SuperFoldStateManagerTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -55,8 +61,9 @@ namespace {
  * @tc.desc: test function : ANGLE_CHANGE_EXPANDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange01, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange01, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
@@ -76,8 +83,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange01, Function | Sm
  * @tc.desc: test function : ANGLE_CHANGE_HALF_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange02, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange02, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::FOLDED);
     std::function<void()> func = [&]()
@@ -97,8 +105,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange02, Function | Sm
  * @tc.desc: test function : ANGLE_CHANGE_HALF_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange03, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange03, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::EXPANDED);
     std::function<void()> func = [&]()
@@ -118,8 +127,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange03, Function | Sm
  * @tc.desc: test function : ANGLE_CHANGE_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange04, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange04, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
@@ -139,8 +149,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange04, Function | Sm
  * @tc.desc: test function : KEYBOARD_ON
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange05, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange05, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::KEYBOARD_ON;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
@@ -160,8 +171,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange05, Function | Sm
  * @tc.desc: test function : KEYBOARD_ON
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange06, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange06, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::KEYBOARD_ON;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::EXPANDED);
     std::function<void()> func = [&]()
@@ -183,8 +195,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange06, Function | Sm
  * @tc.desc: test function : KEYBOARD_OFF
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange07, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange07, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::KEYBOARD_OFF;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::KEYBOARD);
     std::function<void()> func = [&]()
@@ -206,6 +219,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange07, Function | Sm
  */
 HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange08, Function | SmallTest | Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
@@ -227,6 +241,7 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange08, Function | Sm
  */
 HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange09, Function | SmallTest | Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatusChangeEvents events = SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_OFF;
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
@@ -246,8 +261,9 @@ HWTEST_F(SuperFoldStateManagerTest, HandleSuperFoldStatusChange09, Function | Sm
  * @tc.desc: test function : EXPANDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus01, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus01, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::EXPANDED;
     FoldStatus foldStatus;
     std::function<void()> func = [&]()
@@ -265,8 +281,9 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus01, Function
  * @tc.desc: test function : HALF_FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus02, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus02, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::HALF_FOLDED;
     FoldStatus foldStatus;
     std::function<void()> func = [&]()
@@ -284,8 +301,9 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus02, Function
  * @tc.desc: test function : FOLDED
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus03, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus03, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::FOLDED;
     FoldStatus foldStatus;
     std::function<void()> func = [&]()
@@ -303,8 +321,9 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus03, Function
  * @tc.desc: test function : KEYBOARD
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus04, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus04, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::KEYBOARD;
     FoldStatus foldStatus;
     std::function<void()> func = [&]()
@@ -322,8 +341,9 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus04, Function
  * @tc.desc: test function : UNKNOWN
  * @tc.type: FUNC
  */
-HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus05, Function | SmallTest | Level1)
+HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus05, TestSize.Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStatus superFoldStatus = SuperFoldStatus::UNKNOWN;
     FoldStatus foldStatus;
     std::function<void()> func = [&]()
@@ -343,6 +363,7 @@ HWTEST_F(SuperFoldStateManagerTest, MatchSuperFoldStatusToFoldStatus05, Function
  */
 HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus01, Function | SmallTest | Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
     {
@@ -363,6 +384,7 @@ HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus01, Function | SmallT
  */
 HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus02, Function | SmallTest | Level1)
 {
+    ONLY_FOR_SUPERFOLD_DISPLAY_DEVICE
     SuperFoldStateManager::GetInstance().SetCurrentStatus(SuperFoldStatus::HALF_FOLDED);
     std::function<void()> func = [&]()
     {
@@ -374,6 +396,22 @@ HWTEST_F(SuperFoldStateManagerTest, SetSystemKeyboardStatus02, Function | SmallT
     SuperFoldStatus expState = SuperFoldStatus::HALF_FOLDED;
  
     EXPECT_EQ(curState, expState);
+}
+
+/**
+ * @tc.name: GetCurrentStatus_ShouldReturnKeyboard_WhenHalfScreenIsFalse
+ * @tc.desc: Test GetCurrentStatus function when isHalfScreen_ is false.
+ * @tc.type: FUNC
+ */
+HWTEST_F(SuperFoldStateManagerTest, GetCurrentStatus_ShouldReturnKeyboard_WhenHalfScreenIsFalse, TestSize.Level1)
+{
+    SuperFoldStateManager superFoldStateManager = SuperFoldStateManager();
+    superFoldStateManager.SetCurrentStatus(SuperFoldStatus::UNKNOWN);
+    superFoldStateManager.ChangeScreenState(false);
+
+    SuperFoldStatus curState = superFoldStateManager.GetCurrentStatus();
+
+    EXPECT_EQ(curState, SuperFoldStatus::UNKNOWN);
 }
 }
 }

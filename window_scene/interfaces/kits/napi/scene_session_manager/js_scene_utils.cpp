@@ -49,19 +49,55 @@ enum class AceTouchType : int32_t {
     CANCEL,
 };
 
-int32_t GetMMITouchType(int32_t aceType)
+// Refer to OHOS::Ace::SourceType
+enum class AceSourceType : int32_t {
+    NONE = 0,
+    MOUSE = 1,
+    TOUCH = 2,
+    TOUCH_PAD = 3,
+    KEYBOARD = 4
+};
+
+void TransferToMMIFormat(int32_t aceType, MMI::PointerEvent& pointerEvent)
 {
-    switch (aceType) {
-        case static_cast<int32_t>(AceTouchType::DOWN):
-            return MMI::PointerEvent::POINTER_ACTION_DOWN;
-        case static_cast<int32_t>(AceTouchType::UP):
-            return MMI::PointerEvent::POINTER_ACTION_UP;
-        case static_cast<int32_t>(AceTouchType::MOVE):
-            return MMI::PointerEvent::POINTER_ACTION_MOVE;
-        case static_cast<int32_t>(AceTouchType::CANCEL):
-            return MMI::PointerEvent::POINTER_ACTION_CANCEL;
-        default:
-            return MMI::PointerEvent::POINTER_ACTION_UNKNOWN;
+    auto sourceType = pointerEvent.GetSourceType();
+    if (sourceType == MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN) {
+        switch (aceType) {
+            case static_cast<int32_t>(AceTouchType::DOWN):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_DOWN);
+                break;
+            case static_cast<int32_t>(AceTouchType::UP):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UP);
+                break;
+            case static_cast<int32_t>(AceTouchType::MOVE):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+                break;
+            case static_cast<int32_t>(AceTouchType::CANCEL):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_CANCEL);
+                break;
+            default:
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
+        }
+    } else if (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) {
+        pointerEvent.SetButtonId(MMI::PointerEvent::MOUSE_BUTTON_LEFT);
+        switch (aceType) {
+            case static_cast<int32_t>(AceTouchType::DOWN):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
+                break;
+            case static_cast<int32_t>(AceTouchType::UP):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
+                break;
+            case static_cast<int32_t>(AceTouchType::MOVE):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
+                break;
+            case static_cast<int32_t>(AceTouchType::CANCEL):
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_CANCEL);
+                break;
+            default:
+                pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
+        }
+    } else {
+        pointerEvent.SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
     }
 }
 } // namespace
@@ -346,6 +382,19 @@ static bool IsJsIsUseControlSessionUndefined(napi_env env, napi_value jsIsUseCon
     return true;
 }
 
+static bool IsJsIsAbilityHookUndefind(napi_env env, napi_value jsIsAbilityHook, SessionInfo& sessionInfo)
+{
+    if (GetType(env, jsIsAbilityHook) != napi_undefined) {
+        bool isAbilityHook = false;
+        if (!ConvertFromJsValue(env, jsIsAbilityHook, isAbilityHook)) {
+            TLOGI(WmsLogTag::WMS_LIFE, "Failed to convert parameter to isAbilityHook");
+            return false;
+        }
+        sessionInfo.isAbilityHook_ = isAbilityHook;
+    }
+    return true;
+}
+
 bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sessionInfo)
 {
     napi_value jsBundleName = nullptr;
@@ -368,6 +417,9 @@ bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sess
     napi_get_named_property(env, jsObject, "isNewAppInstance", &jsIsNewAppInstance);
     napi_value jsInstanceKey = nullptr;
     napi_get_named_property(env, jsObject, "instanceKey", &jsInstanceKey);
+    napi_value jsIsAbilityHook = nullptr;
+    napi_get_named_property(env, jsObject, "isAbilityHook", &jsIsAbilityHook);
+    
     if (!IsJsBundleNameUndefind(env, jsBundleName, sessionInfo)) {
         return false;
     }
@@ -383,15 +435,12 @@ bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sess
     if (!IsJsIsSystemUndefind(env, jsIsSystem, sessionInfo)) {
         return false;
     }
-    if (!IsJsSceneTypeUndefined(env, jsSceneType, sessionInfo)) {
-        return false;
-    }
-    if (!IsJsWindowInputTypeUndefind(env, jsWindowInputType, sessionInfo)) {
-        return false;
-    }
-    if (!IsJsFullScreenStartUndefined(env, jsFullScreenStart, sessionInfo) ||
+    if (!IsJsSceneTypeUndefined(env, jsSceneType, sessionInfo) ||
+        !IsJsFullScreenStartUndefined(env, jsFullScreenStart, sessionInfo) ||
         !IsJsIsNewAppInstanceUndefined(env, jsIsNewAppInstance, sessionInfo) ||
-        !IsJsInstanceKeyUndefined(env, jsInstanceKey, sessionInfo)) {
+        !IsJsInstanceKeyUndefined(env, jsInstanceKey, sessionInfo) ||
+        !IsJsWindowInputTypeUndefind(env, jsWindowInputType, sessionInfo) ||
+        !IsJsIsAbilityHookUndefind(env, jsIsAbilityHook, sessionInfo)) {
         return false;
     }
     return true;
@@ -689,7 +738,7 @@ bool ConvertPointerItemFromJs(napi_env env, napi_value touchObject, MMI::Pointer
         WLOGFE("Failed to convert parameter to touchType");
         return false;
     }
-    pointerEvent.SetPointerAction(GetMMITouchType(touchType));
+    TransferToMMIFormat(touchType, pointerEvent);
     double windowX;
     if (!ConvertFromJsValue(env, jsWindowX, windowX)) {
         WLOGFE("Failed to convert parameter to windowX");
@@ -756,6 +805,16 @@ bool ConvertTouchesObjectFromJs(napi_env env, napi_value jsTouches, int32_t poin
     return true;
 }
 
+int32_t ConvertMMISourceType(int32_t sourceType)
+{
+    if (sourceType == static_cast<int32_t>(AceSourceType::TOUCH)) {
+        return MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
+    } else if (sourceType == static_cast<int32_t>(AceSourceType::MOUSE)) {
+        return MMI::PointerEvent::SOURCE_TYPE_MOUSE;
+    }
+    return MMI::PointerEvent::SOURCE_TYPE_UNKNOWN;
+}
+
 bool ConvertPointerEventFromJs(napi_env env, napi_value jsObject, MMI::PointerEvent& pointerEvent)
 {
     napi_value jsSourceType = nullptr;
@@ -771,7 +830,7 @@ bool ConvertPointerEventFromJs(napi_env env, napi_value jsObject, MMI::PointerEv
         WLOGFE("Failed to convert parameter to sourceType");
         return false;
     }
-    pointerEvent.SetSourceType(MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN);
+    pointerEvent.SetSourceType(ConvertMMISourceType(sourceType));
     double timestamp;
     if (!ConvertFromJsValue(env, jsTimestamp, timestamp)) {
         WLOGFE("Failed to convert parameter to timestamp");
@@ -965,7 +1024,7 @@ bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect
         displayRect.posY_ = posY;
     }
     if (GetType(env, jsWidth_) != napi_undefined) {
-        int32_t width;
+        uint32_t width = 0;
         if (!ConvertFromJsValue(env, jsWidth_, width)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to width_");
             return false;
@@ -973,7 +1032,7 @@ bool ConvertRectFromJsValue(napi_env env, napi_value jsObject, Rect& displayRect
         displayRect.width_ = width;
     }
     if (GetType(env, jsHeight_) != napi_undefined) {
-        int32_t height;
+        uint32_t height = 0;
         if (!ConvertFromJsValue(env, jsHeight_, height)) {
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to height_");
             return false;
@@ -999,7 +1058,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to type");
             return false;
         }
-        rotationChangeInfo.type = static_cast<RotationChangeType>(type);
+        rotationChangeInfo.type_ = static_cast<RotationChangeType>(type);
     }
     if (GetType(env, jsOrientation) != napi_undefined) {
         uint32_t orientation;
@@ -1007,7 +1066,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to orientation");
             return false;
         }
-        rotationChangeInfo.orientation = orientation;
+        rotationChangeInfo.orientation_ = orientation;
     }
     if (GetType(env, jsDisplayId) != napi_undefined) {
         int32_t displayId;
@@ -1015,7 +1074,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to displayId");
             return false;
         }
-        rotationChangeInfo.displayId = static_cast<uint64_t>(displayId);
+        rotationChangeInfo.displayId_ = static_cast<uint64_t>(displayId);
     }
     if (GetType(env, jsDisplayRect) != napi_undefined) {
         Rect displayRect;
@@ -1023,32 +1082,7 @@ bool ConvertInfoFromJsValue(napi_env env, napi_value jsObject, RotationChangeInf
             TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to displayRect");
             return false;
         }
-        rotationChangeInfo.displayRect = displayRect;
-    }
-    return true;
-}
-
-bool ConvertResultFromJsValue(napi_env env, napi_value jsObject, RotationChangeResult& rotationChangeResult)
-{
-    napi_value jsRectType = nullptr;
-    napi_value jsWindowRect = nullptr;
-    napi_get_named_property(env, jsObject, "rectType", &jsRectType);
-    napi_get_named_property(env, jsObject, "windowRect", &jsWindowRect);
-    if (GetType(env, jsRectType) != napi_undefined) {
-        uint32_t rectType;
-        if (!ConvertFromJsValue(env, jsRectType, rectType)) {
-            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to rectType");
-            return false;
-        }
-        rotationChangeResult.rectType = static_cast<RectType>(rectType);
-    }
-    if (GetType(env, jsWindowRect) != napi_undefined) {
-        Rect windowRect;
-        if (!ConvertRectFromJsValue(env, jsWindowRect, windowRect)) {
-            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to windowRect");
-            return false;
-        }
-        rotationChangeResult.windowRect = windowRect;
+        rotationChangeInfo.displayRect_ = displayRect;
     }
     return true;
 }
@@ -1191,7 +1225,7 @@ napi_value CreateJsSessionInfo(napi_env env, const SessionInfo& sessionInfo)
         CreateSupportWindowModes(env, sessionInfo.supportedWindowModes));
     napi_set_named_property(env, objValue, "specifiedFlag", CreateJsValue(env, sessionInfo.specifiedFlag_));
     if (sessionInfo.want != nullptr) {
-        napi_set_named_property(env, objValue, "want", AppExecFwk::WrapWant(env, *sessionInfo.want));
+        napi_set_named_property(env, objValue, "want", AppExecFwk::WrapWant(env, sessionInfo.SafelyGetWant()));
     }
     return objValue;
 }
@@ -1405,6 +1439,16 @@ napi_value CreateJsSessionSizeChangeReason(napi_env env)
         static_cast<int32_t>(SizeChangeReason::SPLIT_TO_MAXIMIZE)));
     napi_set_named_property(env, objValue, "PAGE_ROTATION", CreateJsValue(env,
         static_cast<int32_t>(SizeChangeReason::PAGE_ROTATION)));
+    napi_set_named_property(env, objValue, "SPLIT_DRAG_START", CreateJsValue(env,
+        static_cast<int32_t>(SizeChangeReason::SPLIT_DRAG_START)));
+    napi_set_named_property(env, objValue, "SPLIT_DRAG", CreateJsValue(env,
+        static_cast<int32_t>(SizeChangeReason::SPLIT_DRAG)));
+    napi_set_named_property(env, objValue, "SPLIT_DRAG_END", CreateJsValue(env,
+        static_cast<int32_t>(SizeChangeReason::SPLIT_DRAG_END)));
+    napi_set_named_property(env, objValue, "RESIZE_BY_LIMIT", CreateJsValue(env,
+        static_cast<int32_t>(SizeChangeReason::RESIZE_BY_LIMIT)));
+    napi_set_named_property(env, objValue, "MAXIMIZE_IN_IMPLICT", CreateJsValue(env,
+        static_cast<int32_t>(SizeChangeReason::MAXIMIZE_IN_IMPLICT)));
     napi_set_named_property(env, objValue, "END", CreateJsValue(env,
         static_cast<int32_t>(SizeChangeReason::END)));
 
@@ -1817,9 +1861,9 @@ napi_value ConvertResultToJsValue(napi_env env, RotationChangeResult& rotationCh
         return NapiGetUndefined(env);
     }
     napi_set_named_property(env, objValue, "rectType",
-        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType)));
+        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType_)));
     napi_set_named_property(env, objValue, "windowRect",
-        CreateJsSessionRect(env, rotationChangeResult.windowRect));
+        CreateJsSessionRect(env, rotationChangeResult.windowRect_));
     return objValue;
 }
 
@@ -1834,9 +1878,9 @@ napi_value CreateJsRotationChangeResultMapObject(napi_env env, const int32_t per
     }
     napi_set_named_property(env, objValue, "persistentId", CreateJsValue(env, persistentId));
     napi_set_named_property(env, objValue, "rectType",
-        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType)));
+        CreateJsValue(env, static_cast<uint32_t>(rotationChangeResult.rectType_)));
     napi_set_named_property(env, objValue, "windowRect",
-        CreateJsSessionRect(env, rotationChangeResult.windowRect));
+        CreateJsSessionRect(env, rotationChangeResult.windowRect_));
     return objValue;
 }
 
@@ -1855,6 +1899,7 @@ napi_value CreateResultMapToJsValue(napi_env env,
     }
     uint32_t index = 0;
     for (auto iter : rotationChangeResultMap) {
+        TLOGD(WmsLogTag::WMS_ROTATION, "CreateResultMapToJsValue index %{public}d", index);
         napi_set_element(env, arrayValue, index++, CreateJsRotationChangeResultMapObject(env, iter.first, iter.second));
     }
     return arrayValue;
