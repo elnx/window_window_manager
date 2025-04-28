@@ -29,7 +29,7 @@ const ScreenId SCREEN_ID_FULL = 0;
 void MultiScreenPowerChangeManager::InitMultiScreenPowerChangeMap()
 {
     if (HandleScreenPowerChangeMap_.size() != 0) {
-        TLOGW(WmsLogTag::DMS, "multi screen power change map has init!");
+        TLOGW(WmsLogTag::DMS_SSM, "multi screen power change map has init!");
         return;
     }
     /* screen switch open */
@@ -54,7 +54,7 @@ DMError MultiScreenPowerChangeManager::OnMultiScreenPowerChangeRequest(sptr<Scre
 {
     DMError handleRet = DMError::DM_OK;
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "parameters nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "parameters nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     auto handleCall = HandleScreenPowerChangeMap_.find(switchStatus);
@@ -62,7 +62,7 @@ DMError MultiScreenPowerChangeManager::OnMultiScreenPowerChangeRequest(sptr<Scre
         auto powerHandleFunction = handleCall->second;
         handleRet = powerHandleFunction(innerScreen, externalScreen);
     } else {
-        TLOGE(WmsLogTag::DMS, "failed to find function handler!");
+        TLOGE(WmsLogTag::DMS_SSM, "failed to find function handler!");
         handleRet = DMError::DM_ERROR_INVALID_CALLING;
     }
     return handleRet;
@@ -72,7 +72,7 @@ DMError MultiScreenPowerChangeManager::HandleScreenOnChange(sptr<ScreenSession>&
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "parameters nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "parameters nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     std::ostringstream oss;
@@ -83,7 +83,7 @@ DMError MultiScreenPowerChangeManager::HandleScreenOnChange(sptr<ScreenSession>&
         << ", rsId: " << externalScreen->GetRSScreenId()
         << ", isExtend: " << (externalScreen->GetIsExtend() ? "true" : "false");
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
     return OnRecoveryScreenModeByPowerChange(innerScreen, externalScreen);
 }
 
@@ -91,7 +91,7 @@ DMError MultiScreenPowerChangeManager::HandleScreenOffChange(sptr<ScreenSession>
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "parameters nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "parameters nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     innerCombination_ = innerScreen->GetScreenCombination();
@@ -105,14 +105,14 @@ DMError MultiScreenPowerChangeManager::HandleScreenOffChange(sptr<ScreenSession>
         << ", rsId: " << externalScreen->GetRSScreenId()
         << ", combination: " << static_cast<int32_t>(externalCombination_);
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
     return HandleScreenOnlyExternalModeChange(innerScreen, externalScreen);
 }
 
 void MultiScreenPowerChangeManager::InitRecoveryMultiScreenModeChangeMap()
 {
     if (HandleRecoveryScreenModeChangeMap_.size() != 0) {
-        TLOGW(WmsLogTag::DMS, "recovery multi screen mode change map has init!");
+        TLOGW(WmsLogTag::DMS_SSM, "recovery multi screen mode change map has init!");
         return;
     }
     /* recovery inner main and external extend change from external main. */
@@ -140,7 +140,7 @@ void MultiScreenPowerChangeManager::InitRecoveryMultiScreenModeChangeMap()
 void MultiScreenPowerChangeManager::InitMultiScreenModeOffChangeMap()
 {
     if (HandleScreenOffModeChangeMap_.size() != 0) {
-        TLOGW(WmsLogTag::DMS, "multi screen mode change map has init!");
+        TLOGW(WmsLogTag::DMS_SSM, "multi screen mode change map has init!");
         return;
     }
     /* form inner main and external extend change to external main. */
@@ -170,7 +170,7 @@ DMError MultiScreenPowerChangeManager::HandleScreenOnlyExternalModeChange(sptr<S
 {
     DMError handleRet = DMError::DM_OK;
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "parameters nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "parameters nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     ScreenCombination innerCombination = innerScreen->GetScreenCombination();
@@ -181,7 +181,7 @@ DMError MultiScreenPowerChangeManager::HandleScreenOnlyExternalModeChange(sptr<S
         handleRet = modeHandleFunction(innerScreen, externalScreen);
         MultiScreenChangeUtils::SetExternalScreenOffScreenRendering(innerScreen, externalScreen);
     } else {
-        TLOGE(WmsLogTag::DMS, "failed to find function handler!");
+        TLOGE(WmsLogTag::DMS_SSM, "failed to find function handler!");
         handleRet = DMError::DM_ERROR_INVALID_CALLING;
     }
     return handleRet;
@@ -190,7 +190,7 @@ DMError MultiScreenPowerChangeManager::HandleScreenOnlyExternalModeChange(sptr<S
 void MultiScreenPowerChangeManager::ScreenDisplayNodeRemove(sptr<ScreenSession>& screenScreen)
 {
     {
-        TLOGW(WmsLogTag::DMS, "removeNode screenId=%{public}" PRIu64, screenScreen->GetScreenId());
+        TLOGW(WmsLogTag::DMS_SSM, "removeNode screenId=%{public}" PRIu64, screenScreen->GetScreenId());
         std::shared_ptr<RSDisplayNode> displayNode = screenScreen->GetDisplayNode();
         if (displayNode != nullptr) {
             displayNode->SetDisplayOffset(0, 0);
@@ -208,7 +208,7 @@ void MultiScreenPowerChangeManager::ScreenToExtendChange(sptr<IScreenSessionMana
     MultiScreenChangeUtils::CreateExtendSession(screenSession);
 
     MultiScreenChangeUtils::ScreenConnectionChange(ssmClient, screenSession, ScreenEvent::CONNECTED);
-    TLOGW(WmsLogTag::DMS, "screen to extend change end.");
+    TLOGW(WmsLogTag::DMS_SSM, "screen to extend change end.");
 }
 
 void MultiScreenPowerChangeManager::NotifyClientCreateSessionOnly(sptr<IScreenSessionManagerClient> ssmClient,
@@ -217,21 +217,21 @@ void MultiScreenPowerChangeManager::NotifyClientCreateSessionOnly(sptr<IScreenSe
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
     ssmClient->OnCreateScreenSessionOnly(screenSession->GetScreenId(), screenSession->GetRSScreenId(),
         screenSession->GetName(), true);
-    TLOGW(WmsLogTag::DMS, "notify client create session end.");
+    TLOGW(WmsLogTag::DMS_SSM, "notify client create session end.");
 }
 
 void MultiScreenPowerChangeManager::CreateExternalScreenDisplayNodeOnly(sptr<ScreenSession>& innerScreen,
     sptr<ScreenSession>& externalScreen, ScreenCombination combination)
 {
-    TLOGW(WmsLogTag::DMS, "create extend screen rsId=%{public}" PRIu64, innerScreen->rsId_);
+    TLOGW(WmsLogTag::DMS_SSM, "create extend screen rsId=%{public}" PRIu64, innerScreen->rsId_);
     RSDisplayNodeConfig config = { innerScreen->rsId_, false, INVALID_NODEID};
     if (combination == ScreenCombination::SCREEN_MIRROR) {
         NodeId nodeId = externalScreen->GetDisplayNode() == nullptr ? 0 : externalScreen->GetDisplayNode()->GetId();
-        TLOGW(WmsLogTag::DMS, "config screen mirror displayNodeId=%{public}" PRIu64, nodeId);
+        TLOGW(WmsLogTag::DMS_SSM, "config screen mirror displayNodeId=%{public}" PRIu64, nodeId);
         config = { innerScreen->rsId_, true, nodeId };
     }
     innerScreen->ReuseDisplayNode(config);
-    TLOGW(WmsLogTag::DMS, "create screen displayNode end.");
+    TLOGW(WmsLogTag::DMS_SSM, "create screen displayNode end.");
 }
 
 /* inner main and external extend to external main */
@@ -241,10 +241,10 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalExtendChange(sptr<
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "%s", __func__);
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "client null");
+        TLOGE(WmsLogTag::DMS_SSM, "client null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    TLOGW(WmsLogTag::DMS, "inner main and external extend to external main start.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner main and external extend to external main start.");
 
     /* step1: change display Node */
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("InnerMainExternalExtendChange");
@@ -252,7 +252,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalExtendChange(sptr<
     ScreenId externalScreenId = externalScreen->GetScreenId();
     bool changeRet = ssmClient->OnExtendDisplayNodeChange(innerScreenId, externalScreenId);
     if (!changeRet) {
-        TLOGE(WmsLogTag::DMS, "change displayNode failed.");
+        TLOGE(WmsLogTag::DMS_SSM, "change displayNode failed.");
         return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
     }
 
@@ -283,7 +283,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalExtendChange(sptr<
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(innerScreen->GetRSScreenId(),
         ScreenPowerStatus::POWER_STATUS_ON);
 
-    TLOGW(WmsLogTag::DMS, "inner main and external extend to external main end.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner main and external extend to external main end.");
     return DMError::DM_OK;
 }
 
@@ -294,11 +294,11 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalMirrorChange(sptr<
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "%s", __func__);
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("InnerMainExternalMirrorChange");
-    TLOGW(WmsLogTag::DMS, "inner main and external mirror to external main start.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner main and external mirror to external main start.");
     std::ostringstream oss;
     oss << "inner screenId: " << innerScreen->GetScreenId()
         << ", rsId: " << innerScreen->GetRSScreenId()
@@ -307,13 +307,13 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalMirrorChange(sptr<
         << ", rsId: " << externalScreen->GetRSScreenId()
         << ", combination: " << static_cast<int32_t>(externalScreen->GetScreenCombination());
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
 
     /* step1: make sure client has extend session */
     bool changeRet = ssmClient->OnMainDisplayNodeChange(innerScreen->GetScreenId(), externalScreen->GetScreenId(),
         externalScreen->GetRSScreenId());
     if (!changeRet) {
-        TLOGE(WmsLogTag::DMS, "main_extend OnMainDisplayNodeChange failed.");
+        TLOGE(WmsLogTag::DMS_SSM, "main_extend OnMainDisplayNodeChange failed.");
         return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
     }
 
@@ -340,7 +340,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerMainExternalMirrorChange(sptr<
         ScreenPowerStatus::POWER_STATUS_OFF);
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(innerScreen->GetRSScreenId(),
         ScreenPowerStatus::POWER_STATUS_ON);
-    TLOGW(WmsLogTag::DMS, "inner main and external mirror to external main end.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner main and external mirror to external main end.");
     return DMError::DM_OK;
 }
 
@@ -350,10 +350,10 @@ DMError MultiScreenPowerChangeManager::HandleInnerExtendExternalMainChange(sptr<
 {
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    TLOGW(WmsLogTag::DMS, "inner extend and external main to external main start.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner extend and external main to external main start.");
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("InnerExtendExternalMainChange");
 
     /* step1: disconnect external screen */
@@ -371,7 +371,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerExtendExternalMainChange(sptr<
         ScreenPowerStatus::POWER_STATUS_OFF);
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(externalScreen->GetRSScreenId(),
         ScreenPowerStatus::POWER_STATUS_ON);
-    TLOGW(WmsLogTag::DMS, "inner extend and external main to external main end.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner extend and external main to external main end.");
     return DMError::DM_OK;
 }
 
@@ -382,10 +382,10 @@ DMError MultiScreenPowerChangeManager::HandleInnerMirrorExternalMainChange(sptr<
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "%s", __func__);
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    TLOGW(WmsLogTag::DMS, "inner mirror and external main to external main start.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner mirror and external main to external main start.");
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("InnerMirrorExternalMainChange");
 
     /* step1: notify client screen disconnect. */
@@ -405,7 +405,7 @@ DMError MultiScreenPowerChangeManager::HandleInnerMirrorExternalMainChange(sptr<
         ScreenPowerStatus::POWER_STATUS_OFF);
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(externalScreen->GetRSScreenId(),
         ScreenPowerStatus::POWER_STATUS_ON);
-    TLOGW(WmsLogTag::DMS, "inner mirror and external main to external main end.");
+    TLOGW(WmsLogTag::DMS_SSM, "inner mirror and external main to external main end.");
     return DMError::DM_OK;
 }
 
@@ -415,7 +415,7 @@ DMError MultiScreenPowerChangeManager::OnRecoveryScreenModeByPowerChange(sptr<Sc
 {
     DMError handleRet = DMError::DM_OK;
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "parameters nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "parameters nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
 
@@ -429,7 +429,7 @@ DMError MultiScreenPowerChangeManager::OnRecoveryScreenModeByPowerChange(sptr<Sc
         << ", externalCombination_: " << static_cast<int32_t>(externalCombination_)
         << ", isInternal: " << (externalScreen->GetIsInternal() ? "true" : "false");
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
 
     auto recoveryModeHandleCall = HandleRecoveryScreenModeChangeMap_.find({innerCombination_, externalCombination_});
     if (recoveryModeHandleCall != HandleRecoveryScreenModeChangeMap_.end()) {
@@ -437,7 +437,7 @@ DMError MultiScreenPowerChangeManager::OnRecoveryScreenModeByPowerChange(sptr<Sc
         handleRet = recoveryModeHandleFunction(innerScreen, externalScreen);
         MultiScreenChangeUtils::SetExternalScreenOffScreenRendering(innerScreen, externalScreen);
     } else {
-        TLOGE(WmsLogTag::DMS, "failed to find recovery function handler!");
+        TLOGE(WmsLogTag::DMS_SSM, "failed to find recovery function handler!");
         handleRet = DMError::DM_ERROR_INVALID_CALLING;
     }
     return handleRet;
@@ -449,7 +449,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalExtendChan
 {
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
 
@@ -463,7 +463,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalExtendChan
         << ", externalCombination_: " << static_cast<int32_t>(externalCombination_)
         << ", isInternal: " << (externalScreen->GetIsInternal() ? "true" : "false");
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("RecoveryInnerMainExternalExtendChange");
 
     /* step1: create external screen mirror displayNode */
@@ -475,7 +475,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalExtendChan
     /* step2: change display Node */
     bool changeRet = ssmClient->OnExtendDisplayNodeChange(innerScreen->GetScreenId(), externalScreen->GetScreenId());
     if (!changeRet) {
-        TLOGE(WmsLogTag::DMS, "main_extend inner main external extend change external main failed.");
+        TLOGE(WmsLogTag::DMS_SSM, "main_extend inner main external extend change external main failed.");
         return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
     }
 
@@ -516,7 +516,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalMirrorChan
         << ", externalScreen screenId: " << externalScreen->GetScreenId()
         << ", rsId: " << externalScreen->GetRSScreenId();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("RecoveryInnerMainExternalMirrorChange");
 
     /* step1: create external screen mirror displayNode */
@@ -526,13 +526,13 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalMirrorChan
     /* step2: make sure client has extend session */
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
     bool changeRet = ssmClient->OnMainDisplayNodeChange(externalScreen->GetScreenId(), innerScreen->GetScreenId(),
         innerScreen->GetRSScreenId());
     if (!changeRet) {
-        TLOGE(WmsLogTag::DMS, "call main displayNode change failed.");
+        TLOGE(WmsLogTag::DMS_SSM, "call main displayNode change failed.");
         return DMError::DM_ERROR_REMOTE_CREATE_FAILED;
     }
 
@@ -557,7 +557,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMainExternalMirrorChan
     /* step9: inner screen power on */
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(SCREEN_ID_FULL,
         ScreenPowerStatus::POWER_STATUS_ON);
-    TLOGW(WmsLogTag::DMS, "recovery external main to inner main and external mirror end.");
+    TLOGW(WmsLogTag::DMS_SSM, "recovery external main to inner main and external mirror end.");
     return DMError::DM_OK;
 }
 
@@ -567,10 +567,10 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerExtendExternalMainChan
 {
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return DMError::DM_ERROR_NULLPTR;
     }
-    TLOGW(WmsLogTag::DMS, "recovery external main to inner extend and external main start.");
+    TLOGW(WmsLogTag::DMS_SSM, "recovery external main to inner extend and external main start.");
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("RecoveryInnerExtendExternalMainChange");
 
     /* step1: create external screen extend displayNode */
@@ -594,7 +594,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerExtendExternalMainChan
     /* step6: inner screen power on */
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(SCREEN_ID_FULL,
         ScreenPowerStatus::POWER_STATUS_ON);
-    TLOGW(WmsLogTag::DMS, "recovery external main to inner extend and external main end.");
+    TLOGW(WmsLogTag::DMS_SSM, "recovery external main to inner extend and external main end.");
     return DMError::DM_OK;
 }
 
@@ -605,7 +605,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMirrorExternalMainChan
     /* step1: create inner screen mirror displayNode */
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "%s", __func__);
     MultiScreenChangeUtils::SetMultiScreenModeChangeTracker("RecoveryInnerMirrorExternalMainChange");
-    TLOGW(WmsLogTag::DMS, "recovery external main to inner mirror and external main start.");
+    TLOGW(WmsLogTag::DMS_SSM, "recovery external main to inner mirror and external main start.");
     CreateExternalScreenDisplayNodeOnly(innerScreen, externalScreen, ScreenCombination::SCREEN_MIRROR);
 
     /* step2: set screen combination */
@@ -614,7 +614,7 @@ DMError MultiScreenPowerChangeManager::HandleRecoveryInnerMirrorExternalMainChan
     /* step3: inner screen power on */
     ScreenSessionManager::GetInstance().CallRsSetScreenPowerStatusSync(SCREEN_ID_FULL,
         ScreenPowerStatus::POWER_STATUS_ON);
-    TLOGW(WmsLogTag::DMS, "recovery external main to inner mirror and external main end.");
+    TLOGW(WmsLogTag::DMS_SSM, "recovery external main to inner mirror and external main end.");
 
     return DMError::DM_OK;
 }
@@ -636,7 +636,7 @@ MultiScreenPowerChangeManager::MultiScreenPowerChangeManager()
 
     /* init recovery screen mode map */
     InitRecoveryMultiScreenModeChangeMap();
-    TLOGW(WmsLogTag::DMS, "init multi screen power change map.");
+    TLOGW(WmsLogTag::DMS_SSM, "init multi screen power change map.");
 }
 
 MultiScreenPowerChangeManager::~MultiScreenPowerChangeManager()
@@ -644,6 +644,6 @@ MultiScreenPowerChangeManager::~MultiScreenPowerChangeManager()
     HandleScreenPowerChangeMap_.clear();
     HandleRecoveryScreenModeChangeMap_.clear();
     HandleScreenOffModeChangeMap_.clear();
-    TLOGW(WmsLogTag::DMS, "destructor");
+    TLOGW(WmsLogTag::DMS_SSM, "destructor");
 }
 } // namespace OHOS::Rosen
