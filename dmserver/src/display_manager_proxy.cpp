@@ -874,25 +874,9 @@ bool DisplayManagerProxy::WakeUpBegin(PowerStateChangeReason reason)
 
 bool DisplayManagerProxy::WakeUpEnd()
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("[UL_POWER]WakeUpEnd: remote is nullptr");
-        return false;
-    }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        WLOGFE("[UL_POWER]WriteInterfaceToken failed");
-        return false;
-    }
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_WAKE_UP_END),
-        data, reply, option) != ERR_NONE) {
-        WLOGFW("[UL_POWER]SendRequest failed");
-        return false;
-    }
-    return reply.ReadBool();
+    bool ret = false;
+    (void)displayManagerIpcProxy_->WakeUpEnd(ret);
+    return ret;
 }
 
 bool DisplayManagerProxy::SuspendBegin(PowerStateChangeReason reason)
@@ -1236,30 +1220,13 @@ DMError DisplayManagerProxy::RemoveSurfaceNodeFromDisplay(DisplayId displayId,
 
 DMError DisplayManagerProxy::HasPrivateWindow(DisplayId displayId, bool& hasPrivateWindow)
 {
-    sptr<IRemoteObject> remote = Remote();
-    if (remote == nullptr) {
-        WLOGFW("HasPrivateWindow: remote is nullptr");
+    int32_t ret;
+    ErrCode errCode = displayManagerIpcProxy_->HasPrivateWindow(displayId, hasPrivateWindow, ret);
+    if (!errCode) {
+        return static_cast<DMError>(ret);
+    } else {
         return DMError::DM_ERROR_IPC_FAILED;
     }
-
-    MessageParcel data;
-    MessageParcel reply;
-    MessageOption option;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (!data.WriteUint64(displayId)) {
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-
-    if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_HAS_PRIVATE_WINDOW),
-        data, reply, option) != ERR_NONE) {
-        return DMError::DM_ERROR_IPC_FAILED;
-    }
-    DMError ret = static_cast<DMError>(reply.ReadInt32());
-    hasPrivateWindow = reply.ReadBool();
-    return ret;
 }
 
 void DisplayManagerProxy::NotifyDisplayEvent(DisplayEvent event)

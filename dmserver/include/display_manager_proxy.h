@@ -23,12 +23,16 @@
 #include "screen.h"
 
 #include <iremote_proxy.h>
+#include <display_manager_ipc_proxy.h>
 
 namespace OHOS::Rosen {
 class DisplayManagerProxy : public IRemoteProxy<IDisplayManager> {
 public:
     explicit DisplayManagerProxy(const sptr<IRemoteObject> &impl)
-        : IRemoteProxy<IDisplayManager>(impl) {};
+        : IRemoteProxy<IDisplayManager>(impl)
+        {
+            displayManagerIpcProxy_ = new DisplayManagerIpcProxy(impl);
+        };
     ~DisplayManagerProxy() {};
 
     sptr<DisplayInfo> GetDefaultDisplayInfo() override;
@@ -104,6 +108,7 @@ public:
     std::vector<DisplayPhysicalResolution> GetAllDisplayPhysicalResolution() override;
 private:
     static inline BrokerDelegator<DisplayManagerProxy> delegator_;
+    sptr<DisplayManagerIpcProxy> displayManagerIpcProxy_;
 };
 } // namespace OHOS::Rosen
 
