@@ -108,7 +108,7 @@ void DualDisplaySensorFoldStateManager::HandleAngleChange(float angle, int hall,
     }
     FoldStatus nextState = GetNextFoldState(angle, hall);
     if (nextState != GetCurrentState()) {
-        TLOGI(WmsLogTag::DMS, "angle: %{public}f, hall: %{public}d.", angle, hall);
+        TLOGI(WmsLogTag::DMS_SSM, "angle: %{public}f, hall: %{public}d.", angle, hall);
     }
     UpdateHallSwitchAppInfo(nextState);
     HandleSensorChange(nextState, angle, foldScreenPolicy);
@@ -117,7 +117,7 @@ void DualDisplaySensorFoldStateManager::HandleAngleChange(float angle, int hall,
 void DualDisplaySensorFoldStateManager::HandleHallChange(float angle, int hall,
     sptr<FoldScreenPolicy> foldScreenPolicy)
 {
-    TLOGI(WmsLogTag::DMS, "HandleHallChange angle: %{public}f, hall: %{public}d.", angle, hall);
+    TLOGI(WmsLogTag::DMS_SSM, "HandleHallChange angle: %{public}f, hall: %{public}d.", angle, hall);
     currentHall_ = hall;
     if (IsTentMode()) {
         return TentModeHandleSensorChange(angle, hall, foldScreenPolicy);
@@ -134,7 +134,7 @@ void DualDisplaySensorFoldStateManager::HandleHallChange(float angle, int hall,
     }
     FoldStatus nextState = GetNextFoldState(angle, hall);
     if (nextState != GetCurrentState()) {
-        TLOGI(WmsLogTag::DMS, "angle: %{public}f, hall: %{public}d.", angle, hall);
+        TLOGI(WmsLogTag::DMS_SSM, "angle: %{public}f, hall: %{public}d.", angle, hall);
     }
     UpdateHallSwitchAppInfo(nextState);
     HandleSensorChange(nextState, angle, foldScreenPolicy);
@@ -169,14 +169,14 @@ void DualDisplaySensorFoldStateManager::RegisterApplicationStateObserver()
     applicationStateObserver_ = new (std::nothrow) ApplicationStateObserver();
     auto appMgrClient_ = DelayedSingleton<AppExecFwk::AppMgrClient>::GetInstance();
     if (appMgrClient_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "appMgrClient_ is nullptr.");
+        TLOGE(WmsLogTag::DMS_SSM, "appMgrClient_ is nullptr.");
     } else {
         auto flag = static_cast<int32_t>(
             appMgrClient_->RegisterApplicationStateObserver(applicationStateObserver_, packageNames_));
         if (flag != ERR_OK) {
-            TLOGE(WmsLogTag::DMS, "Register app debug listener failed.");
+            TLOGE(WmsLogTag::DMS_SSM, "Register app debug listener failed.");
         } else {
-            TLOGI(WmsLogTag::DMS, "Register app debug listener success.");
+            TLOGI(WmsLogTag::DMS_SSM, "Register app debug listener success.");
         }
     }
 }
@@ -205,20 +205,20 @@ void DualDisplaySensorFoldStateManager::HandleTentChange(int tentType,
     // 1 open 0 close
     uint32_t isopen = 0;
     if (ScreenSettingHelper::GetSettingValue(isopen, "wallpaperAodDisplay")) {
-        TLOGI(WmsLogTag::DMS, "tent mode wallpaperAodDisplay %{public}u", isopen);
+        TLOGI(WmsLogTag::DMS_SSM, "tent mode wallpaperAodDisplay %{public}u", isopen);
     } else {
-        TLOGW(WmsLogTag::DMS, "tent mode read setting wallpaperAodDisplay failed ");
+        TLOGW(WmsLogTag::DMS_SSM, "tent mode read setting wallpaperAodDisplay failed ");
     }
     if (isopen == 0) {
-        TLOGI(WmsLogTag::DMS, "tent mode wallpaperAodDisplay close, return");
+        TLOGI(WmsLogTag::DMS_SSM, "tent mode wallpaperAodDisplay close, return");
         return;
     }
     if (tentType == tentModeType_) {
-        TLOGI(WmsLogTag::DMS, "Repeat reporting tent mode:%{public}d, no processing", tentModeType_);
+        TLOGI(WmsLogTag::DMS_SSM, "Repeat reporting tent mode:%{public}d, no processing", tentModeType_);
         return;
     }
     if (foldScreenPolicy == nullptr) {
-        TLOGE(WmsLogTag::DMS, "foldScreenPolicy is nullptr");
+        TLOGE(WmsLogTag::DMS_SSM, "foldScreenPolicy is nullptr");
         return;
     }
     SetTentMode(tentType);
@@ -246,13 +246,13 @@ bool DualDisplaySensorFoldStateManager::TriggerTentExit(float angle, int hall)
 {
     if (hall == HALL_FOLDED_THRESHOLD) {
         ReportTentStatusChange(ReportDualTentModeStatus::ABNORMAL_EXIT_TENT_MODE_DUE_TO_HALL);
-        TLOGI(WmsLogTag::DMS, "Exit tent mode due to hall sensor report folded");
+        TLOGI(WmsLogTag::DMS_SSM, "Exit tent mode due to hall sensor report folded");
         return true;
     }
  
     if (std::isgreater(angle, TENT_MODE_EXIT_MAX_THRESHOLD)) {
         ReportTentStatusChange(ReportDualTentModeStatus::ABNORMAL_EXIT_TENT_MODE_DUE_TO_ANGLE);
-        TLOGI(WmsLogTag::DMS, "Exit tent mode due to angle sensor report angle:%{public}f", angle);
+        TLOGI(WmsLogTag::DMS_SSM, "Exit tent mode due to angle sensor report angle:%{public}f", angle);
         return true;
     }
  
@@ -265,7 +265,7 @@ void DualDisplaySensorFoldStateManager::TentModeHandleSensorChange(float angle, 
     if (TriggerTentExit(angle, hall)) {
         FoldStatus nextState = GetNextFoldState(angle, hall);
         HandleSensorChange(nextState, angle, foldScreenPolicy);
-        TLOGI(WmsLogTag::DMS, "exit tent mode. angle: %{public}f, hall: %{public}d", angle, hall);
+        TLOGI(WmsLogTag::DMS_SSM, "exit tent mode. angle: %{public}f, hall: %{public}d", angle, hall);
         SetTentMode(TENT_MODE_OFF);
         ScreenRotationProperty::HandleHoverStatusEventInput(DeviceHoverStatus::TENT_STATUS_CANCEL,
             hall == HALL_THRESHOLD ? false : true);
@@ -275,14 +275,14 @@ void DualDisplaySensorFoldStateManager::TentModeHandleSensorChange(float angle, 
 void DualDisplaySensorFoldStateManager::ReportTentStatusChange(ReportDualTentModeStatus tentStatus)
 {
     int32_t status = static_cast<int32_t>(tentStatus);
-    TLOGI(WmsLogTag::DMS, "report tentStatus: %{public}d", status);
+    TLOGI(WmsLogTag::DMS_SSM, "report tentStatus: %{public}d", status);
     int32_t ret = HiSysEventWrite(
         OHOS::HiviewDFX::HiSysEvent::Domain::WINDOW_MANAGER,
         "FOLD_TENT_MODE",
         OHOS::HiviewDFX::HiSysEvent::EventType::BEHAVIOR,
         "FOLD_TENT_STATUS", status);
     if (ret != 0) {
-        TLOGE(WmsLogTag::DMS, "Write HiSysEvent error, ret: %{public}d", ret);
+        TLOGE(WmsLogTag::DMS_SSM, "Write HiSysEvent error, ret: %{public}d", ret);
     }
 }
 } // namespace OHOS::Rosen

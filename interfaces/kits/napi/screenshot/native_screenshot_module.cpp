@@ -225,7 +225,7 @@ static void GetScreenshotParam(napi_env env, std::unique_ptr<Param> &param, napi
 static void AsyncGetScreenshot(napi_env env, std::unique_ptr<Param> &param)
 {
     if (!param->validInputParam) {
-        WLOGFE("Invalid Input Param!");
+        TLOGE(WmsLogTag::DMS_KITS, "Invalid Input Param!");
         param->image = nullptr;
         param->wret = DmErrorCode::DM_ERROR_INVALID_PARAM;
         param->errMessage = "Get Screenshot Failed: Invalid input param";
@@ -291,13 +291,13 @@ napi_value CreateJsPickerObject(napi_env env, std::unique_ptr<Param> &param)
     NAPI_CALL(env, napi_create_object(env, &objValue));
     if (param == nullptr) {
         napi_value result;
-        WLOGFE("param nullptr.");
+        TLOGE(WmsLogTag::DMS_KITS, "param nullptr.");
         NAPI_CALL(env, napi_get_undefined(env, &result));
         return result;
     }
     napi_set_named_property(env, objValue, "pixelMap", OHOS::Media::PixelMapNapi::CreatePixelMap(env, param->image));
     napi_set_named_property(env, objValue, "pickRect", CreateJsRectObject(env, param->imageRect));
-    WLOGFI("pick end");
+    TLOGI(WmsLogTag::DMS_KITS, "pick end");
     return objValue;
 }
 
@@ -326,10 +326,10 @@ napi_value Resolve(napi_env env, std::unique_ptr<Param> &param)
             break;
         default:
             isThrowError = false;
-            WLOGFI("screen shot default.");
+            TLOGI(WmsLogTag::DMS_KITS, "screen shot default.");
             break;
     }
-    WLOGFI("screen shot ret=%{public}d.", param->wret);
+    TLOGI(WmsLogTag::DMS_KITS, "screen shot ret=%{public}d.", param->wret);
     if (isThrowError) {
         napi_throw(env, error);
         return error;
@@ -357,7 +357,7 @@ napi_value PickFunc(napi_env env, napi_callback_info info)
 
     auto param = std::make_unique<Param>();
     if (param == nullptr) {
-        WLOGFE("Create param failed.");
+        TLOGE(WmsLogTag::DMS_KITS, "Create param failed.");
         return nullptr;
     }
     napi_ref ref = nullptr;
@@ -402,7 +402,7 @@ napi_value CaptureFunc(napi_env env, napi_callback_info info)
 
     auto param = std::make_unique<Param>();
     if (param == nullptr) {
-        WLOGFE("Create param failed.");
+        TLOGE(WmsLogTag::DMS_KITS, "Create param failed.");
         return nullptr;
     }
     param->option.displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
@@ -425,7 +425,7 @@ napi_value MainFunc(napi_env env, napi_callback_info info)
 
     auto param = std::make_unique<Param>();
     if (param == nullptr) {
-        WLOGFE("Create param failed.");
+        TLOGE(WmsLogTag::DMS_KITS, "Create param failed.");
         return nullptr;
     }
     param->option.displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
