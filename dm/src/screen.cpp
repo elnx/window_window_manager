@@ -231,7 +231,7 @@ DMError Screen::SetScreenActiveMode(uint32_t modeId)
 void Screen::UpdateScreenInfo(sptr<ScreenInfo> info) const
 {
     if (info == nullptr) {
-        WLOGFE("ScreenInfo is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "ScreenInfo is invalid");
         return;
     }
     pImpl_->SetScreenInfo(info);
@@ -280,7 +280,7 @@ DMError Screen::SetDefaultDensityDpi(uint32_t dpi) const
 DMError Screen::SetResolution(uint32_t width, uint32_t height, uint32_t dpi) const
 {
     if (width <= 0 || height <= 0 || dpi > DOT_PER_INCH_MAXIMUM_VALUE || dpi < DOT_PER_INCH_MINIMUM_VALUE) {
-        WLOGFE("Invalid param, w:%{public}u h:%{public}u dpi:%{public}u", width, height, dpi);
+        TLOGE(WmsLogTag::DMS_DM, "Invalid param, w:%{public}u h:%{public}u dpi:%{public}u", width, height, dpi);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     // Calculate display density, Density = Dpi / 160.

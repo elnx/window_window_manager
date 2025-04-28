@@ -49,6 +49,13 @@ const char* g_domainContents[static_cast<uint32_t>(WmsLogTag::END)] = {
     "WMSCompat",
     "WMSRotation",
     "WMSAnimation",
+    "DMSDM",
+    "DMSDMLITE",
+    "DMSDMSERVER",
+    "DMSKITS",
+    "DMSSCREENCLIENT",
+    "DMSSCREENSESSION",
+    "DMSSCREENSERVER",
 };
 } // namespace OHOS
 }

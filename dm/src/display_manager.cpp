@@ -185,11 +185,11 @@ public:
     void OnDisplayCreate(sptr<DisplayInfo> displayInfo) override
     {
         if (displayInfo == nullptr || displayInfo->GetDisplayId() == DISPLAY_ID_INVALID) {
-            WLOGFE("OnDisplayCreate, displayInfo is invalid.");
+            TLOGE(WmsLogTag::DMS_DM, "OnDisplayCreate, displayInfo is invalid.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("OnDisplayCreate, impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "OnDisplayCreate, impl is nullptr.");
             return;
         }
         pImpl_->NotifyDisplayCreate(displayInfo);
@@ -206,11 +206,11 @@ public:
     void OnDisplayDestroy(DisplayId displayId) override
     {
         if (displayId == DISPLAY_ID_INVALID) {
-            WLOGFE("OnDisplayDestroy, displayId is invalid.");
+            TLOGE(WmsLogTag::DMS_DM, "OnDisplayDestroy, displayId is invalid.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("OnDisplayDestroy, impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "OnDisplayDestroy, impl is nullptr.");
             return;
         }
         pImpl_->NotifyDisplayDestroy(displayId);
@@ -227,11 +227,11 @@ public:
     void OnDisplayChange(sptr<DisplayInfo> displayInfo, DisplayChangeEvent event) override
     {
         if (displayInfo == nullptr || displayInfo->GetDisplayId() == DISPLAY_ID_INVALID) {
-            WLOGFE("OnDisplayChange, displayInfo is invalid.");
+            TLOGE(WmsLogTag::DMS_DM, "OnDisplayChange, displayInfo is invalid.");
             return;
         }
         if (pImpl_ == nullptr) {
-            WLOGFE("OnDisplayChange, impl is nullptr.");
+            TLOGE(WmsLogTag::DMS_DM, "OnDisplayChange, impl is nullptr.");
             return;
         }
         WLOGD("OnDisplayChange. display %{public}" PRIu64", event %{public}u", displayInfo->GetDisplayId(), event);
@@ -483,7 +483,7 @@ void DisplayManager::Impl::ClearFoldStatusCallback()
         WLOGI("ClearFoldStatusCallback foldStatusListenerAgent_ is nullptr !");
     }
     if (res != DMError::DM_OK) {
-        WLOGFW("UnregisterDisplayManagerAgent FOLD_STATUS_CHANGED_LISTENER failed !");
+        TLOGW(WmsLogTag::DMS_DM, "UnregisterDisplayManagerAgent FOLD_STATUS_CHANGED_LISTENER failed !");
     }
 }
 
@@ -497,7 +497,7 @@ void DisplayManager::Impl::ClearFoldAngleCallback()
         foldAngleListenerAgent_, DisplayManagerAgentType::FOLD_ANGLE_CHANGED_LISTENER);
     foldAngleListenerAgent_ = nullptr;
     if (res != DMError::DM_OK) {
-        WLOGFE("ClearFoldAngleCallback FOLD_ANGLE_CHANGED_LISTENER failed !");
+        TLOGE(WmsLogTag::DMS_DM, "ClearFoldAngleCallback FOLD_ANGLE_CHANGED_LISTENER failed !");
     } else {
         WLOGI("ClearFoldAngleCallback foldAngleListenerAgent_!");
     }
@@ -513,7 +513,7 @@ void DisplayManager::Impl::ClearCaptureStatusCallback()
         captureStatusListenerAgent_, DisplayManagerAgentType::CAPTURE_STATUS_CHANGED_LISTENER);
     captureStatusListenerAgent_ = nullptr;
     if (res != DMError::DM_OK) {
-        WLOGFE("ClearCaptureStatusCallback FOLD_ANGLE_CHANGED_LISTENER failed !");
+        TLOGE(WmsLogTag::DMS_DM, "ClearCaptureStatusCallback FOLD_ANGLE_CHANGED_LISTENER failed !");
     } else {
         WLOGI("ClearCaptureStatusCallback captureStatusListenerAgent_!");
     }
@@ -530,7 +530,7 @@ void DisplayManager::Impl::ClearDisplayModeCallback()
         WLOGI("ClearDisplayStateCallback displayModeListenerAgent_ is nullptr !");
     }
     if (res != DMError::DM_OK) {
-        WLOGFW("UnregisterDisplayManagerAgent DISPLAY_MODE_CHANGED_LISTENER failed !");
+        TLOGW(WmsLogTag::DMS_DM, "UnregisterDisplayManagerAgent DISPLAY_MODE_CHANGED_LISTENER failed !");
     }
 }
 
@@ -545,7 +545,7 @@ void DisplayManager::Impl::Clear()
     }
     displayManagerListener_ = nullptr;
     if (res != DMError::DM_OK) {
-        WLOGFW("UnregisterDisplayManagerAgent DISPLAY_EVENT_LISTENER failed !");
+        TLOGW(WmsLogTag::DMS_DM, "UnregisterDisplayManagerAgent DISPLAY_EVENT_LISTENER failed !");
     }
     res = DMError::DM_OK;
     if (powerEventListenerAgent_ != nullptr) {
@@ -554,7 +554,7 @@ void DisplayManager::Impl::Clear()
     }
     powerEventListenerAgent_ = nullptr;
     if (res != DMError::DM_OK) {
-        WLOGFW("UnregisterDisplayManagerAgent DISPLAY_POWER_EVENT_LISTENER failed !");
+        TLOGW(WmsLogTag::DMS_DM, "UnregisterDisplayManagerAgent DISPLAY_POWER_EVENT_LISTENER failed !");
     }
     ClearDisplayStateCallback();
     ClearFoldStatusCallback();
@@ -625,11 +625,11 @@ sptr<Display> DisplayManager::Impl::GetDefaultDisplaySync()
             break;
         }
         retryTimes++;
-        WLOGFW("Current get display info is null, retry %{public}u times", retryTimes);
+        TLOGW(WmsLogTag::DMS_DM, "Current get display info is null, retry %{public}u times", retryTimes);
         std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_WAIT_MS));
     }
     if (retryTimes >= MAX_RETRY_NUM || displayInfo == nullptr) {
-        WLOGFE("Get display info failed, please check whether the onscreenchange event is triggered");
+        TLOGE(WmsLogTag::DMS_DM, "Get display info failed, please check whether the onscreenchange event is triggered");
         return nullptr;
     }
 
@@ -666,7 +666,7 @@ sptr<Display> DisplayManager::Impl::GetDisplayById(DisplayId displayId)
     }
     sptr<DisplayInfo> displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(displayId);
     if (displayInfo == nullptr) {
-        WLOGFW("display null id : %{public}" PRIu64" ", displayId);
+        TLOGW(WmsLogTag::DMS_DM, "display null id : %{public}" PRIu64" ", displayId);
         return nullptr;
     }
 
@@ -688,7 +688,7 @@ sptr<DisplayInfo> DisplayManager::Impl::GetVisibleAreaDisplayInfoById(DisplayId 
     sptr<DisplayInfo> displayInfo =
         SingletonContainer::Get<DisplayManagerAdapter>().GetVisibleAreaDisplayInfoById(displayId);
     if (displayInfo == nullptr) {
-        WLOGFW("display null id : %{public}" PRIu64" ", displayId);
+        TLOGW(WmsLogTag::DMS_DM, "display null id : %{public}" PRIu64" ", displayId);
         return nullptr;
     }
     return displayInfo;
@@ -727,12 +727,12 @@ DMError DisplayManager::Impl::GetExpandAvailableArea(DisplayId displayId, DMRect
 sptr<Display> DisplayManager::GetDisplayByScreen(ScreenId screenId)
 {
     if (screenId == SCREEN_ID_INVALID) {
-        WLOGFE("screenId is invalid.");
+        TLOGE(WmsLogTag::DMS_DM, "screenId is invalid.");
         return nullptr;
     }
     sptr<Display> display = pImpl_->GetDisplayByScreenId(screenId);
     if (display == nullptr) {
-        WLOGFE("get display by screenId failed. screen %{public}" PRIu64"", screenId);
+        TLOGE(WmsLogTag::DMS_DM, "get display by screenId failed. screen %{public}" PRIu64"", screenId);
     }
     return display;
 }
@@ -741,12 +741,12 @@ sptr<Display> DisplayManager::Impl::GetDisplayByScreenId(ScreenId screenId)
 {
     sptr<DisplayInfo> displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfoByScreenId(screenId);
     if (displayInfo == nullptr) {
-        WLOGFE("get display by screenId: displayInfo is null");
+        TLOGE(WmsLogTag::DMS_DM, "get display by screenId: displayInfo is null");
         return nullptr;
     }
     DisplayId displayId = displayInfo->GetDisplayId();
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("get display by screenId: invalid displayInfo");
+        TLOGE(WmsLogTag::DMS_DM, "get display by screenId: invalid displayInfo");
         return nullptr;
     }
 
@@ -762,14 +762,14 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId display
     DmErrorCode* errorCode, bool isUseDma, bool isCaptureFullOfScreen)
 {
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("displayId invalid!");
+        TLOGE(WmsLogTag::DMS_DM, "displayId invalid!");
         return nullptr;
     }
     std::shared_ptr<Media::PixelMap> screenShot =
         SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshot(displayId, errorCode,
             isUseDma, isCaptureFullOfScreen);
     if (screenShot == nullptr) {
-        WLOGFE("DisplayManager::GetScreenshot failed!");
+        TLOGE(WmsLogTag::DMS_DM, "DisplayManager::GetScreenshot failed!");
         return nullptr;
     }
 
@@ -780,21 +780,21 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetSnapshotByPicker(Media::Rect
 {
     std::unique_lock<std::mutex> lock(snapBypickerMutex, std::defer_lock);
     if (!lock.try_lock()) {
-        WLOGFE("DisplayManager::GetSnapshotByPicker try_lock failed!");
+        TLOGE(WmsLogTag::DMS_DM, "DisplayManager::GetSnapshotByPicker try_lock failed!");
         return nullptr;
     }
     std::shared_ptr<Media::PixelMap> screenShot =
         SingletonContainer::Get<DisplayManagerAdapter>().GetSnapshotByPicker(rect, errorCode);
     lock.unlock();
     if (screenShot == nullptr) {
-        WLOGFE("DisplayManager::GetSnapshotByPicker failed!");
+        TLOGE(WmsLogTag::DMS_DM, "DisplayManager::GetSnapshotByPicker failed!");
         return nullptr;
     }
     WLOGFI("snapshot area left:%{public}d, top:%{public}d, width:%{public}d, height:%{public}d",
         rect.left, rect.top, rect.width, rect.height);
     // create crop pixel map
     if (rect.width == 0 || rect.height == 0) {
-        WLOGFE("width or height is invalid!");
+        TLOGE(WmsLogTag::DMS_DM, "width or height is invalid!");
         return nullptr;
     }
     Media::InitializationOptions opt;
@@ -804,7 +804,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetSnapshotByPicker(Media::Rect
     opt.editable = false;
     auto pixelMap = Media::PixelMap::Create(*screenShot, rect, opt);
     if (pixelMap == nullptr) {
-        WLOGFE("Media pixel map create failed");
+        TLOGE(WmsLogTag::DMS_DM, "Media pixel map create failed");
         return nullptr;
     }
     return pixelMap;
@@ -816,20 +816,20 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotwithConfig(const S
     std::shared_ptr<Media::PixelMap> screenShot = GetScreenshot(snapShotConfig.displayId_, errorCode, isUseDma,
         snapShotConfig.isCaptureFullOfScreen);
     if (screenShot == nullptr) {
-        WLOGFE("DisplayManager::GetScreenshot failed!");
+        TLOGE(WmsLogTag::DMS_DM, "DisplayManager::GetScreenshot failed!");
         return nullptr;
     }
     // check parameters
     int32_t oriHeight = screenShot->GetHeight();
     int32_t oriWidth = screenShot->GetWidth();
     if (!pImpl_->CheckRectValid(snapShotConfig.imageRect_, oriHeight, oriWidth)) {
-        WLOGFE("rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
+        TLOGE(WmsLogTag::DMS_DM, "rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
             snapShotConfig.imageRect_.left, snapShotConfig.imageRect_.top,
             snapShotConfig.imageRect_.width, snapShotConfig.imageRect_.height);
         return nullptr;
     }
     if (!pImpl_->CheckSizeValid(snapShotConfig.imageSize_, oriHeight, oriWidth)) {
-        WLOGFE("size invalid! w %{public}d, h %{public}d", snapShotConfig.imageSize_.width,
+        TLOGE(WmsLogTag::DMS_DM, "size invalid! w %{public}d, h %{public}d", snapShotConfig.imageSize_.width,
             snapShotConfig.imageSize_.height);
         return nullptr;
     }
@@ -841,7 +841,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotwithConfig(const S
     opt.editable = false;
     auto pixelMap = Media::PixelMap::Create(*screenShot, snapShotConfig.imageRect_, opt);
     if (pixelMap == nullptr) {
-        WLOGFE("Media::PixelMap::Create failed!");
+        TLOGE(WmsLogTag::DMS_DM, "Media::PixelMap::Create failed!");
         return nullptr;
     }
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
@@ -853,7 +853,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId display
 {
     std::shared_ptr<Media::PixelMap> screenShot = GetScreenshot(displayId, errorCode);
     if (screenShot == nullptr) {
-        WLOGFE("DisplayManager::GetScreenshot failed!");
+        TLOGE(WmsLogTag::DMS_DM, "DisplayManager::GetScreenshot failed!");
         return nullptr;
     }
 
@@ -861,12 +861,12 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId display
     int32_t oriHeight = screenShot->GetHeight();
     int32_t oriWidth = screenShot->GetWidth();
     if (!pImpl_->CheckRectValid(rect, oriHeight, oriWidth)) {
-        WLOGFE("rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
+        TLOGE(WmsLogTag::DMS_DM, "rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
             rect.left, rect.top, rect.width, rect.height);
         return nullptr;
     }
     if (!pImpl_->CheckSizeValid(size, oriHeight, oriWidth)) {
-        WLOGFE("size invalid! w %{public}d, h %{public}d", rect.width, rect.height);
+        TLOGE(WmsLogTag::DMS_DM, "size invalid! w %{public}d, h %{public}d", rect.width, rect.height);
         return nullptr;
     }
 
@@ -878,7 +878,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId display
     opt.editable = false;
     auto pixelMap = Media::PixelMap::Create(*screenShot, rect, opt);
     if (pixelMap == nullptr) {
-        WLOGFE("Media::PixelMap::Create failed!");
+        TLOGE(WmsLogTag::DMS_DM, "Media::PixelMap::Create failed!");
         return nullptr;
     }
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
@@ -894,7 +894,7 @@ sptr<Display> DisplayManager::GetDefaultDisplay()
 void DisplayManager::AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemoteObject>& abilityToken)
 {
     if (abilityToken == nullptr || displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("abilityToken is nullptr or display id invalid.");
+        TLOGE(WmsLogTag::DMS_DM, "abilityToken is nullptr or display id invalid.");
         return;
     }
     std::lock_guard<std::mutex> lock(displayOperateMutex_);
@@ -913,7 +913,7 @@ void DisplayManager::AddDisplayIdFromAms(DisplayId displayId, const wptr<IRemote
 void DisplayManager::RemoveDisplayIdFromAms(const wptr<IRemoteObject>& abilityToken)
 {
     if (abilityToken == nullptr) {
-        WLOGFE("abilityToken is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "abilityToken is nullptr.");
         return;
     }
     std::lock_guard<std::mutex> lock(displayOperateMutex_);
@@ -1010,7 +1010,7 @@ std::vector<sptr<Display>> DisplayManager::GetAllDisplays()
         if (display != nullptr) {
             res.emplace_back(display);
         } else {
-            WLOGFE("DisplayManager::GetAllDisplays display %" PRIu64" nullptr!", displayId);
+            TLOGE(WmsLogTag::DMS_DM, "DisplayManager::GetAllDisplays display %" PRIu64" nullptr!", displayId);
         }
     }
     return res;
@@ -1152,7 +1152,7 @@ DMError DisplayManager::Impl::RegisterDisplayListener(sptr<IDisplayListener> lis
             DisplayManagerAgentType::DISPLAY_EVENT_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayManagerAgent failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayManagerAgent failed !");
         displayManagerListener_ = nullptr;
     } else {
         displayListeners_.insert(listener);
@@ -1187,7 +1187,7 @@ void DisplayManager::Impl::NotifyPrivateStateWindowListChanged(DisplayId id, std
 DMError DisplayManager::RegisterPrivateWindowListener(sptr<IPrivateWindowListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterPrivateWindowListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterPrivateWindowListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterPrivateWindowListener(listener);
@@ -1196,7 +1196,7 @@ DMError DisplayManager::RegisterPrivateWindowListener(sptr<IPrivateWindowListene
 DMError DisplayManager::UnregisterPrivateWindowListener(sptr<IPrivateWindowListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterPrivateWindowListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterPrivateWindowListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterPrivateWindowListener(listener);
@@ -1205,7 +1205,7 @@ DMError DisplayManager::UnregisterPrivateWindowListener(sptr<IPrivateWindowListe
 DMError DisplayManager::RegisterPrivateWindowListChangeListener(sptr<IPrivateWindowListChangeListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterPrivateWindowListChangeListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterPrivateWindowListChangeListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterPrivateWindowListChangeListener(listener);
@@ -1214,7 +1214,7 @@ DMError DisplayManager::RegisterPrivateWindowListChangeListener(sptr<IPrivateWin
 DMError DisplayManager::UnregisterPrivateWindowListChangeListener(sptr<IPrivateWindowListChangeListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterPrivateWindowListChangeListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterPrivateWindowListChangeListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterPrivateWindowListChangeListener(listener);
@@ -1231,7 +1231,7 @@ DMError DisplayManager::Impl::RegisterPrivateWindowListener(sptr<IPrivateWindowL
             DisplayManagerAgentType::PRIVATE_WINDOW_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayManagerAgent failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayManagerAgent failed !");
         privateWindowListenerAgent_ = nullptr;
     } else {
         WLOGI("privateWindowListener register success");
@@ -1245,7 +1245,7 @@ DMError DisplayManager::Impl::UnregisterPrivateWindowListener(sptr<IPrivateWindo
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(privateWindowListeners_.begin(), privateWindowListeners_.end(), listener);
     if (iter == privateWindowListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     privateWindowListeners_.erase(iter);
@@ -1270,7 +1270,7 @@ DMError DisplayManager::Impl::RegisterPrivateWindowListChangeListener(sptr<IPriv
             DisplayManagerAgentType::PRIVATE_WINDOW_LIST_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayManagerAgent failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayManagerAgent failed !");
         privateWindowListChangeListenerAgent_ = nullptr;
     } else {
         WLOGI("privateWindowListChangeListener register success");
@@ -1284,7 +1284,7 @@ DMError DisplayManager::Impl::UnregisterPrivateWindowListChangeListener(sptr<IPr
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(privateWindowListChangeListeners_.begin(), privateWindowListChangeListeners_.end(), listener);
     if (iter == privateWindowListChangeListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     privateWindowListChangeListeners_.erase(iter);
@@ -1301,7 +1301,7 @@ DMError DisplayManager::Impl::UnregisterPrivateWindowListChangeListener(sptr<IPr
 DMError DisplayManager::RegisterDisplayListener(sptr<IDisplayListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterDisplayListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterDisplayListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterDisplayListener(listener);
@@ -1312,7 +1312,7 @@ DMError DisplayManager::Impl::UnregisterDisplayListener(sptr<IDisplayListener> l
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(displayListeners_.begin(), displayListeners_.end(), listener);
     if (iter == displayListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     displayListeners_.erase(iter);
@@ -1329,7 +1329,7 @@ DMError DisplayManager::Impl::UnregisterDisplayListener(sptr<IDisplayListener> l
 DMError DisplayManager::UnregisterDisplayListener(sptr<IDisplayListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFW("UnregisterDisplayListener listener is nullptr.");
+        TLOGW(WmsLogTag::DMS_DM, "UnregisterDisplayListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterDisplayListener(listener);
@@ -1346,7 +1346,7 @@ DMError DisplayManager::Impl::RegisterDisplayPowerEventListener(sptr<IDisplayPow
             DisplayManagerAgentType::DISPLAY_POWER_EVENT_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayManagerAgent failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayManagerAgent failed !");
         powerEventListenerAgent_ = nullptr;
     } else {
         powerEventListeners_.insert(listener);
@@ -1358,7 +1358,7 @@ DMError DisplayManager::Impl::RegisterDisplayPowerEventListener(sptr<IDisplayPow
 DMError DisplayManager::RegisterDisplayPowerEventListener(sptr<IDisplayPowerEventListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("listener is nullptr");
+        TLOGE(WmsLogTag::DMS_DM, "listener is nullptr");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterDisplayPowerEventListener(listener);
@@ -1369,7 +1369,7 @@ DMError DisplayManager::Impl::UnregisterDisplayPowerEventListener(sptr<IDisplayP
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(powerEventListeners_.begin(), powerEventListeners_.end(), listener);
     if (iter == powerEventListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     powerEventListeners_.erase(iter);
@@ -1387,7 +1387,7 @@ DMError DisplayManager::Impl::UnregisterDisplayPowerEventListener(sptr<IDisplayP
 DMError DisplayManager::UnregisterDisplayPowerEventListener(sptr<IDisplayPowerEventListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("listener is nullptr");
+        TLOGE(WmsLogTag::DMS_DM, "listener is nullptr");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterDisplayPowerEventListener(listener);
@@ -1404,7 +1404,7 @@ DMError DisplayManager::Impl::RegisterScreenshotListener(sptr<IScreenshotListene
             DisplayManagerAgentType::SCREENSHOT_EVENT_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayManagerAgent failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayManagerAgent failed !");
         screenshotListenerAgent_ = nullptr;
     } else {
         screenshotListeners_.insert(listener);
@@ -1415,7 +1415,7 @@ DMError DisplayManager::Impl::RegisterScreenshotListener(sptr<IScreenshotListene
 DMError DisplayManager::RegisterScreenshotListener(sptr<IScreenshotListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterScreenshotListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterScreenshotListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterScreenshotListener(listener);
@@ -1426,7 +1426,7 @@ DMError DisplayManager::Impl::UnregisterScreenshotListener(sptr<IScreenshotListe
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(screenshotListeners_.begin(), screenshotListeners_.end(), listener);
     if (iter == screenshotListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     screenshotListeners_.erase(iter);
@@ -1443,7 +1443,7 @@ DMError DisplayManager::Impl::UnregisterScreenshotListener(sptr<IScreenshotListe
 DMError DisplayManager::UnregisterScreenshotListener(sptr<IScreenshotListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterScreenshotListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterScreenshotListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterScreenshotListener(listener);
@@ -1464,7 +1464,7 @@ void DisplayManager::Impl::NotifyFoldAngleChanged(std::vector<float> foldAngles)
 DMError DisplayManager::RegisterFoldAngleListener(sptr<IFoldAngleListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("IFoldAngleListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "IFoldAngleListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterFoldAngleListener(listener);
@@ -1481,7 +1481,7 @@ DMError DisplayManager::Impl::RegisterFoldAngleListener(sptr<IFoldAngleListener>
             DisplayManagerAgentType::FOLD_ANGLE_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterFoldAngleListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterFoldAngleListener failed !");
         foldAngleListenerAgent_ = nullptr;
     } else {
         WLOGD("IFoldAngleListener register success");
@@ -1493,7 +1493,7 @@ DMError DisplayManager::Impl::RegisterFoldAngleListener(sptr<IFoldAngleListener>
 DMError DisplayManager::UnregisterFoldAngleListener(sptr<IFoldAngleListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterFoldAngleListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterFoldAngleListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterFoldAngleListener(listener);
@@ -1504,7 +1504,7 @@ DMError DisplayManager::Impl::UnregisterFoldAngleListener(sptr<IFoldAngleListene
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(foldAngleListeners_.begin(), foldAngleListeners_.end(), listener);
     if (iter == foldAngleListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     foldAngleListeners_.erase(iter);
@@ -1533,7 +1533,7 @@ void DisplayManager::Impl::NotifyCaptureStatusChanged(bool isCapture)
 DMError DisplayManager::RegisterCaptureStatusListener(sptr<ICaptureStatusListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("ICaptureStatusListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "ICaptureStatusListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterCaptureStatusListener(listener);
@@ -1550,7 +1550,7 @@ DMError DisplayManager::Impl::RegisterCaptureStatusListener(sptr<ICaptureStatusL
             DisplayManagerAgentType::CAPTURE_STATUS_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFE("RegisterCaptureStatusListener failed !");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterCaptureStatusListener failed !");
         captureStatusListenerAgent_ = nullptr;
     } else {
         WLOGD("ICaptureStatusListener register success");
@@ -1562,7 +1562,7 @@ DMError DisplayManager::Impl::RegisterCaptureStatusListener(sptr<ICaptureStatusL
 DMError DisplayManager::UnregisterCaptureStatusListener(sptr<ICaptureStatusListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterCaptureStatusListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterCaptureStatusListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterCaptureStatusListener(listener);
@@ -1573,7 +1573,7 @@ DMError DisplayManager::Impl::UnregisterCaptureStatusListener(sptr<ICaptureStatu
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(captureStatusListeners_.begin(), captureStatusListeners_.end(), listener);
     if (iter == captureStatusListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     captureStatusListeners_.erase(iter);
@@ -1602,7 +1602,7 @@ void DisplayManager::Impl::NotifyFoldStatusChanged(FoldStatus foldStatus)
 DMError DisplayManager::RegisterFoldStatusListener(sptr<IFoldStatusListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("IFoldStatusListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "IFoldStatusListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterFoldStatusListener(listener);
@@ -1619,7 +1619,7 @@ DMError DisplayManager::Impl::RegisterFoldStatusListener(sptr<IFoldStatusListene
             DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterFoldStatusListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterFoldStatusListener failed !");
         foldStatusListenerAgent_ = nullptr;
     } else {
         WLOGD("IFoldStatusListener register success");
@@ -1631,7 +1631,7 @@ DMError DisplayManager::Impl::RegisterFoldStatusListener(sptr<IFoldStatusListene
 DMError DisplayManager::UnregisterFoldStatusListener(sptr<IFoldStatusListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterFoldStatusListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterFoldStatusListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterFoldStatusListener(listener);
@@ -1642,7 +1642,7 @@ DMError DisplayManager::Impl::UnregisterFoldStatusListener(sptr<IFoldStatusListe
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(foldStatusListeners_.begin(), foldStatusListeners_.end(), listener);
     if (iter == foldStatusListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     foldStatusListeners_.erase(iter);
@@ -1671,7 +1671,7 @@ void DisplayManager::Impl::NotifyDisplayChangeInfoChanged(const sptr<DisplayChan
 DMError DisplayManager::RegisterDisplayUpdateListener(sptr<IDisplayUpdateListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("IDisplayUpdateListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "IDisplayUpdateListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterDisplayUpdateListener(listener);
@@ -1688,7 +1688,7 @@ DMError DisplayManager::Impl::RegisterDisplayUpdateListener(sptr<IDisplayUpdateL
             DisplayManagerAgentType::DISPLAY_UPDATE_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayUpdateListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayUpdateListener failed !");
         displayUpdateListenerAgent_ = nullptr;
     } else {
         WLOGI("IDisplayUpdateListener register success");
@@ -1700,7 +1700,7 @@ DMError DisplayManager::Impl::RegisterDisplayUpdateListener(sptr<IDisplayUpdateL
 DMError DisplayManager::UnregisterDisplayUpdateListener(sptr<IDisplayUpdateListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterDisplayUpdateListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterDisplayUpdateListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterDisplayUpdateListener(listener);
@@ -1711,7 +1711,7 @@ DMError DisplayManager::Impl::UnregisterDisplayUpdateListener(sptr<IDisplayUpdat
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(displayUpdateListeners_.begin(), displayUpdateListeners_.end(), listener);
     if (iter == displayUpdateListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     displayUpdateListeners_.erase(iter);
@@ -1776,7 +1776,7 @@ void DisplayManager::Impl::NotifyAvailableAreaChanged(DMRect rect, DisplayId dis
 DMError DisplayManager::RegisterDisplayModeListener(sptr<IDisplayModeListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("IDisplayModeListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "IDisplayModeListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterDisplayModeListener(listener);
@@ -1793,7 +1793,7 @@ DMError DisplayManager::Impl::RegisterDisplayModeListener(sptr<IDisplayModeListe
             DisplayManagerAgentType::DISPLAY_MODE_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterDisplayModeListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterDisplayModeListener failed !");
         displayModeListenerAgent_ = nullptr;
     } else {
         WLOGD("IDisplayModeListener register success");
@@ -1805,7 +1805,7 @@ DMError DisplayManager::Impl::RegisterDisplayModeListener(sptr<IDisplayModeListe
 DMError DisplayManager::UnregisterDisplayModeListener(sptr<IDisplayModeListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterPrivateWindowListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterPrivateWindowListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterDisplayModeListener(listener);
@@ -1816,7 +1816,7 @@ DMError DisplayManager::Impl::UnregisterDisplayModeListener(sptr<IDisplayModeLis
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(displayModeListeners_.begin(), displayModeListeners_.end(), listener);
     if (iter == displayModeListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     displayModeListeners_.erase(iter);
@@ -1833,7 +1833,7 @@ DMError DisplayManager::Impl::UnregisterDisplayModeListener(sptr<IDisplayModeLis
 DMError DisplayManager::RegisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("IScreenMagneticStateListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "IScreenMagneticStateListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterScreenMagneticStateListener(listener);
@@ -1850,7 +1850,7 @@ DMError DisplayManager::Impl::RegisterScreenMagneticStateListener(sptr<IScreenMa
             DisplayManagerAgentType::SCREEN_MAGNETIC_STATE_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterScreenMagneticStateListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterScreenMagneticStateListener failed !");
         screenMagneticStateListenerAgent_ = nullptr;
     } else {
         WLOGD("IScreenMagneticStateListener register success");
@@ -1862,7 +1862,7 @@ DMError DisplayManager::Impl::RegisterScreenMagneticStateListener(sptr<IScreenMa
 DMError DisplayManager::UnregisterScreenMagneticStateListener(sptr<IScreenMagneticStateListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterScreenMagneticStateListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterScreenMagneticStateListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterScreenMagneticStateListener(listener);
@@ -1873,7 +1873,7 @@ DMError DisplayManager::Impl::UnregisterScreenMagneticStateListener(sptr<IScreen
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(screenMagneticStateListeners_.begin(), screenMagneticStateListeners_.end(), listener);
     if (iter == screenMagneticStateListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     screenMagneticStateListeners_.erase(iter);
@@ -1890,7 +1890,7 @@ DMError DisplayManager::Impl::UnregisterScreenMagneticStateListener(sptr<IScreen
 DMError DisplayManager::RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterAvailableAreaListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterAvailableAreaListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterAvailableAreaListener(listener);
@@ -1907,7 +1907,7 @@ DMError DisplayManager::Impl::RegisterAvailableAreaListener(sptr<IAvailableAreaL
             DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterAvailableAreaListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterAvailableAreaListener failed !");
         availableAreaListenerAgent_ = nullptr;
     } else {
         WLOGD("IAvailableAreaListener register success");
@@ -1919,7 +1919,7 @@ DMError DisplayManager::Impl::RegisterAvailableAreaListener(sptr<IAvailableAreaL
 DMError DisplayManager::RegisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId)
 {
     if (listener == nullptr) {
-        WLOGFE("RegisterAvailableAreaListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "RegisterAvailableAreaListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->RegisterAvailableAreaListener(listener, displayId);
@@ -1936,7 +1936,7 @@ DMError DisplayManager::Impl::RegisterAvailableAreaListener(sptr<IAvailableAreaL
             DisplayManagerAgentType::AVAILABLE_AREA_CHANGED_LISTENER);
     }
     if (ret != DMError::DM_OK) {
-        WLOGFW("RegisterAvailableAreaListener failed !");
+        TLOGW(WmsLogTag::DMS_DM, "RegisterAvailableAreaListener failed !");
         availableAreaListenerAgent_ = nullptr;
     } else {
         WLOGD("IAvailableAreaListener register success");
@@ -1948,7 +1948,7 @@ DMError DisplayManager::Impl::RegisterAvailableAreaListener(sptr<IAvailableAreaL
 DMError DisplayManager::UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterPrivateWindowListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterPrivateWindowListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterAvailableAreaListener(listener);
@@ -1959,7 +1959,7 @@ DMError DisplayManager::Impl::UnregisterAvailableAreaListener(sptr<IAvailableAre
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     auto iter = std::find(availableAreaListeners_.begin(), availableAreaListeners_.end(), listener);
     if (iter == availableAreaListeners_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     availableAreaListeners_.erase(iter);
@@ -1977,7 +1977,7 @@ DMError DisplayManager::Impl::UnregisterAvailableAreaListener(sptr<IAvailableAre
 DMError DisplayManager::UnregisterAvailableAreaListener(sptr<IAvailableAreaListener> listener, DisplayId displayId)
 {
     if (listener == nullptr) {
-        WLOGFE("UnregisterPrivateWindowListener listener is nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "UnregisterPrivateWindowListener listener is nullptr.");
         return DMError::DM_ERROR_NULLPTR;
     }
     return pImpl_->UnregisterAvailableAreaListener(listener, displayId);
@@ -1988,13 +1988,13 @@ DMError DisplayManager::Impl::UnregisterAvailableAreaListener(sptr<IAvailableAre
 {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
     if (availableAreaListenersMap_.find(displayId) == availableAreaListenersMap_.end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     auto iter = std::find(availableAreaListenersMap_[displayId].begin(), availableAreaListenersMap_[displayId].end(),
         listener);
     if (iter == availableAreaListenersMap_[displayId].end()) {
-        WLOGFE("could not find this listener");
+        TLOGE(WmsLogTag::DMS_DM, "could not find this listener");
         return DMError::DM_ERROR_NULLPTR;
     }
     availableAreaListenersMap_[displayId].erase(iter);
@@ -2053,7 +2053,7 @@ void DisplayManager::Impl::NotifyDisplayStateChanged(DisplayId id, DisplayState 
         ClearDisplayStateCallback();
         return;
     }
-    WLOGFW("callback_ target is not set!");
+    TLOGW(WmsLogTag::DMS_DM, "callback_ target is not set!");
 }
 
 void DisplayManager::Impl::NotifyDisplayCreate(sptr<DisplayInfo> info)
@@ -2078,13 +2078,13 @@ void DisplayManager::Impl::NotifyDisplayChange(sptr<DisplayInfo> displayInfo)
 bool DisplayManager::Impl::UpdateDisplayInfoLocked(sptr<DisplayInfo> displayInfo)
 {
     if (displayInfo == nullptr) {
-        WLOGFW("displayInfo is null");
+        TLOGW(WmsLogTag::DMS_DM, "displayInfo is null");
         return false;
     }
     DisplayId displayId = displayInfo->GetDisplayId();
     WLOGFD("displayId:%{public}" PRIu64".", displayId);
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("displayId is invalid.");
+        TLOGE(WmsLogTag::DMS_DM, "displayId is invalid.");
         return false;
     }
     auto iter = displayMap_.find(displayId);
@@ -2096,7 +2096,7 @@ bool DisplayManager::Impl::UpdateDisplayInfoLocked(sptr<DisplayInfo> displayInfo
     }
     sptr<Display> display = new (std::nothrow) Display("", displayInfo);
     if (display == nullptr) {
-        WLOGFE("malloc display failed");
+        TLOGE(WmsLogTag::DMS_DM, "malloc display failed");
         return false;
     }
     displayMap_[displayId] = display;
@@ -2106,7 +2106,7 @@ bool DisplayManager::Impl::UpdateDisplayInfoLocked(sptr<DisplayInfo> displayInfo
 std::string DisplayManager::Impl::GetDisplayInfoSrting(sptr<DisplayInfo> displayInfo)
 {
     if (displayInfo == nullptr) {
-        WLOGFE("displayInfo nullptr.");
+        TLOGE(WmsLogTag::DMS_DM, "displayInfo nullptr.");
         return "";
     }
     std::ostringstream oss;
@@ -2229,11 +2229,11 @@ bool DisplayManager::Freeze(std::vector<DisplayId> displayIds)
 {
     WLOGFD("freeze display");
     if (displayIds.size() == 0) {
-        WLOGFE("freeze fail, num of display is 0");
+        TLOGE(WmsLogTag::DMS_DM, "freeze fail, num of display is 0");
         return false;
     }
     if (displayIds.size() > MAX_DISPLAY_SIZE) {
-        WLOGFE("freeze fail, displayIds size is bigger than %{public}u.", MAX_DISPLAY_SIZE);
+        TLOGE(WmsLogTag::DMS_DM, "freeze fail, displayIds size is bigger than %{public}u.", MAX_DISPLAY_SIZE);
         return false;
     }
     return SingletonContainer::Get<DisplayManagerAdapter>().SetFreeze(displayIds, true);
@@ -2243,11 +2243,11 @@ bool DisplayManager::Unfreeze(std::vector<DisplayId> displayIds)
 {
     WLOGFD("unfreeze display");
     if (displayIds.size() == 0) {
-        WLOGFE("unfreeze fail, num of display is 0");
+        TLOGE(WmsLogTag::DMS_DM, "unfreeze fail, num of display is 0");
         return false;
     }
     if (displayIds.size() > MAX_DISPLAY_SIZE) {
-        WLOGFE("unfreeze fail, displayIds size is bigger than %{public}u.", MAX_DISPLAY_SIZE);
+        TLOGE(WmsLogTag::DMS_DM, "unfreeze fail, displayIds size is bigger than %{public}u.", MAX_DISPLAY_SIZE);
         return false;
     }
     return SingletonContainer::Get<DisplayManagerAdapter>().SetFreeze(displayIds, false);
@@ -2269,7 +2269,7 @@ void DisplayManager::Impl::OnRemoteDied()
 {
     WLOGFI("dms is died");
     if (g_dmIsDestroyed) {
-        WLOGFE("dm has been destructed, mutex_ is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "dm has been destructed, mutex_ is invalid");
         return;
     }
     std::lock_guard<std::recursive_mutex> lock(mutex_);
@@ -2287,7 +2287,7 @@ void DisplayManager::Impl::OnRemoteDied()
 void DisplayManager::OnRemoteDied()
 {
     if (g_dmIsDestroyed) {
-        WLOGFE("dms is dying, pImpl_ is nullptr");
+        TLOGE(WmsLogTag::DMS_DM, "dms is dying, pImpl_ is nullptr");
         return;
     }
     pImpl_->OnRemoteDied();
@@ -2386,11 +2386,11 @@ sptr<Display> DisplayManager::Impl::GetPrimaryDisplaySync()
             break;
         }
         retryTimes++;
-        WLOGFW("get display info null, retry %{public}u times", retryTimes);
+        TLOGW(WmsLogTag::DMS_DM, "get display info null, retry %{public}u times", retryTimes);
         std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_WAIT_MS));
     }
     if (retryTimes >= MAX_RETRY_NUM || displayInfo == nullptr) {
-        WLOGFE("get display info failed");
+        TLOGE(WmsLogTag::DMS_DM, "get display info failed");
         return nullptr;
     }
 
@@ -2416,7 +2416,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenCapture(const CaptureO
     std::shared_ptr<Media::PixelMap> screenCapture =
         SingletonContainer::Get<DisplayManagerAdapter>().GetScreenCapture(captureOption, errorCode);
     if (screenCapture == nullptr) {
-        WLOGFE("screen capture failed!");
+        TLOGE(WmsLogTag::DMS_DM, "screen capture failed!");
         return nullptr;
     }
     return screenCapture;
@@ -2426,13 +2426,13 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     DmErrorCode* errorCode)
 {
     if (captureOption.displayId_ == DISPLAY_ID_INVALID) {
-        WLOGFE("displayId invalid!");
+        TLOGE(WmsLogTag::DMS_DM, "displayId invalid!");
         return nullptr;
     }
     std::shared_ptr<Media::PixelMap> screenShot =
         SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshotWithOption(captureOption, errorCode);
     if (screenShot == nullptr) {
-        WLOGFE("get snapshot with option failed!");
+        TLOGE(WmsLogTag::DMS_DM, "get snapshot with option failed!");
         return nullptr;
     }
     return screenShot;
@@ -2443,19 +2443,19 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
 {
     std::shared_ptr<Media::PixelMap> screenShot = GetScreenshotWithOption(captureOption, errorCode);
     if (screenShot == nullptr) {
-        WLOGFE("set snapshot with option failed!");
+        TLOGE(WmsLogTag::DMS_DM, "set snapshot with option failed!");
         return nullptr;
     }
     // check parameters
     int32_t oriHeight = screenShot->GetHeight();
     int32_t oriWidth = screenShot->GetWidth();
     if (!pImpl_->CheckRectValid(rect, oriHeight, oriWidth)) {
-        WLOGFE("rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
+        TLOGE(WmsLogTag::DMS_DM, "rect invalid! left %{public}d, top %{public}d, w %{public}d, h %{public}d",
             rect.left, rect.top, rect.width, rect.height);
         return nullptr;
     }
     if (!pImpl_->CheckSizeValid(size, oriHeight, oriWidth)) {
-        WLOGFE("size invalid! w %{public}d, h %{public}d", rect.width, rect.height);
+        TLOGE(WmsLogTag::DMS_DM, "size invalid! w %{public}d, h %{public}d", rect.width, rect.height);
         return nullptr;
     }
     // create crop dest pixelmap
@@ -2466,7 +2466,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     opt.editable = false;
     auto pixelMap = Media::PixelMap::Create(*screenShot, rect, opt);
     if (pixelMap == nullptr) {
-        WLOGFE("Media::PixelMap::Create failed!");
+        TLOGE(WmsLogTag::DMS_DM, "Media::PixelMap::Create failed!");
         return nullptr;
     }
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());

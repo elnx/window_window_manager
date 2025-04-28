@@ -36,7 +36,7 @@ WM_IMPLEMENT_SINGLE_INSTANCE(ScreenManagerAdapter)
 #define INIT_PROXY_CHECK_RETURN(ret) \
     do { \
         if (!InitDMSProxy()) { \
-            WLOGFE("InitDMSProxy failed!"); \
+            TLOGE(WmsLogTag::DMS_DM, "InitDMSProxy failed!"); \
             return ret; \
         } \
     } while (false)
@@ -229,7 +229,7 @@ DMError ScreenManagerAdapter::SetVirtualScreenSurface(ScreenId screenId, sptr<Su
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
 
     if (surface == nullptr) {
-        WLOGFE("Surface is nullptr");
+        TLOGE(WmsLogTag::DMS_DM, "Surface is nullptr");
         return DMError::DM_ERROR_NULLPTR;
     }
     WLOGFI("DisplayManagerAdapter::SetVirtualScreenSurface");
@@ -423,14 +423,14 @@ bool BaseAdapter::InitDMSProxy()
         sptr<ISystemAbilityManager> systemAbilityManager =
                 SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
         if (!systemAbilityManager) {
-            WLOGFE("Failed to get system ability mgr.");
+            TLOGE(WmsLogTag::DMS_DM, "Failed to get system ability mgr.");
             return false;
         }
 
         sptr<IRemoteObject> remoteObject
             = systemAbilityManager->GetSystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID);
         if (!remoteObject) {
-            WLOGFE("Failed to get display manager service.");
+            TLOGE(WmsLogTag::DMS_DM, "Failed to get display manager service.");
             return false;
         }
 
@@ -440,17 +440,17 @@ bool BaseAdapter::InitDMSProxy()
             displayManagerServiceProxy_ = iface_cast<IDisplayManager>(remoteObject);
         }
         if ((!displayManagerServiceProxy_) || (!displayManagerServiceProxy_->AsObject())) {
-            WLOGFW("Failed to get system display manager services");
+            TLOGW(WmsLogTag::DMS_DM, "Failed to get system display manager services");
             return false;
         }
 
         dmsDeath_ = new(std::nothrow) DMSDeathRecipient(*this);
         if (dmsDeath_ == nullptr) {
-            WLOGFE("Failed to create death Recipient ptr DMSDeathRecipient");
+            TLOGE(WmsLogTag::DMS_DM, "Failed to create death Recipient ptr DMSDeathRecipient");
             return false;
         }
         if (remoteObject->IsProxyObject() && !remoteObject->AddDeathRecipient(dmsDeath_)) {
-            WLOGFE("Failed to add death recipient");
+            TLOGE(WmsLogTag::DMS_DM, "Failed to add death recipient");
             return false;
         }
         isProxyValid_ = true;
@@ -465,19 +465,19 @@ DMSDeathRecipient::DMSDeathRecipient(BaseAdapter& adapter) : adapter_(adapter)
 void DMSDeathRecipient::OnRemoteDied(const wptr<IRemoteObject>& wptrDeath)
 {
     if (wptrDeath == nullptr) {
-        WLOGFE("wptrDeath is null");
+        TLOGE(WmsLogTag::DMS_DM, "wptrDeath is null");
         return;
     }
 
     sptr<IRemoteObject> object = wptrDeath.promote();
     if (!object) {
-        WLOGFE("object is null");
+        TLOGE(WmsLogTag::DMS_DM, "object is null");
         return;
     }
     WLOGFI("dms OnRemoteDied");
     adapter_.Clear();
     if (SingletonContainer::IsDestroyed()) {
-        WLOGFE("SingletonContainer is destroyed");
+        TLOGE(WmsLogTag::DMS_DM, "SingletonContainer is destroyed");
         return;
     }
     SingletonContainer::Get<DisplayManager>().OnRemoteDied();
@@ -561,7 +561,7 @@ DMError ScreenManagerAdapter::DisableMirror(bool disableOrNot)
 sptr<ScreenInfo> ScreenManagerAdapter::GetScreenInfo(ScreenId screenId)
 {
     if (screenId == SCREEN_ID_INVALID) {
-        WLOGFE("screen id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screen id is invalid");
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
@@ -603,7 +603,7 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetDisplayInfo(DisplayId displayId)
 {
     WLOGFD("DisplayManagerAdapter::GetDisplayInfo enter, displayId: %{public}" PRIu64" ", displayId);
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("screen id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screen id is invalid");
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
@@ -615,7 +615,7 @@ sptr<DisplayInfo> DisplayManagerAdapter::GetVisibleAreaDisplayInfoById(DisplayId
 {
     WLOGFD("enter, displayId: %{public}" PRIu64" ", displayId);
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("display id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "display id is invalid");
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
@@ -627,7 +627,7 @@ sptr<CutoutInfo> DisplayManagerAdapter::GetCutoutInfo(DisplayId displayId)
 {
     WLOGFD("DisplayManagerAdapter::GetCutoutInfo");
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("screen id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screen id is invalid");
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
@@ -639,7 +639,7 @@ sptr<CutoutInfo> DisplayManagerAdapter::GetCutoutInfoWithRotation(DisplayId disp
     TLOGD(WmsLogTag::DMS, "GetCutoutInfoWithRotation enter, rotation: %{public}d, displayId: %{public}" PRIu64" ",
         rotation, displayId);
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("screen id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screen id is invalid");
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
@@ -650,7 +650,7 @@ DMError DisplayManagerAdapter::AddSurfaceNodeToDisplay(DisplayId displayId,
     std::shared_ptr<class RSSurfaceNode>& surfaceNode)
 {
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("screen id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screen id is invalid");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -661,7 +661,7 @@ DMError DisplayManagerAdapter::RemoveSurfaceNodeFromDisplay(DisplayId displayId,
     std::shared_ptr<class RSSurfaceNode>& surfaceNode)
 {
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("screen id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screen id is invalid");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -742,7 +742,7 @@ sptr<FoldCreaseRegion> DisplayManagerAdapter::GetCurrentFoldCreaseRegion()
 sptr<ScreenGroupInfo> ScreenManagerAdapter::GetScreenGroupInfoById(ScreenId screenId)
 {
     if (screenId == SCREEN_ID_INVALID) {
-        WLOGFE("screenGroup id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screenGroup id is invalid");
         return nullptr;
     }
     INIT_PROXY_CHECK_RETURN(nullptr);
@@ -840,7 +840,7 @@ DMError ScreenManagerAdapter::MakeUniqueScreen(const std::vector<ScreenId>& scre
 DMError DisplayManagerAdapter::GetAvailableArea(DisplayId displayId, DMRect& area)
 {
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("displayId id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "displayId id is invalid");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -851,7 +851,7 @@ DMError DisplayManagerAdapter::GetAvailableArea(DisplayId displayId, DMRect& are
 DMError DisplayManagerAdapter::GetExpandAvailableArea(DisplayId displayId, DMRect& area)
 {
     if (displayId == DISPLAY_ID_INVALID) {
-        WLOGFE("displayId id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "displayId id is invalid");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
@@ -863,7 +863,7 @@ VirtualScreenFlag ScreenManagerAdapter::GetVirtualScreenFlag(ScreenId screenId)
 {
     INIT_PROXY_CHECK_RETURN(VirtualScreenFlag::DEFAULT);
     if (screenId == SCREEN_ID_INVALID) {
-        WLOGFE("screenId id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "screenId id is invalid");
         return VirtualScreenFlag::DEFAULT;
     }
 
@@ -874,7 +874,7 @@ DMError ScreenManagerAdapter::SetVirtualScreenFlag(ScreenId screenId, VirtualScr
 {
     INIT_PROXY_CHECK_RETURN(DMError::DM_ERROR_INIT_DMS_PROXY_LOCKED);
     if (screenId == SCREEN_ID_INVALID) {
-        WLOGFE("displayId id is invalid");
+        TLOGE(WmsLogTag::DMS_DM, "displayId id is invalid");
         return DMError::DM_ERROR_INVALID_PARAM;
     }
     if (screenFlag < VirtualScreenFlag::DEFAULT || screenFlag >= VirtualScreenFlag::MAX) {

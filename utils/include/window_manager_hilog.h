@@ -71,6 +71,13 @@ enum class WmsLogTag : uint8_t {
     WMS_COMPAT,                // C0421C
     WMS_ROTATION,              // C0421D
     WMS_ANIMATION,             // C0421E
+    DMS_DM,                    // C04280
+    DMS_DM_LITE,               // C04281
+    DMS_DMSERVER,              // C04282
+    DMS_KITS,                  // C04283
+    DMS_SCREEN_CLIENT,         // C04284
+    DMS_SCREEN_SESSION,        // C04285
+    DMS_SCREEN_SERVER,         // C04286
     END,                       // Last one, do not use
 };
 
