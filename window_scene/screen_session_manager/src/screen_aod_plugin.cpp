@@ -26,7 +26,7 @@ using IsInAodFunc = bool (*)();
 bool LoadAodLib(void)
 {
     if (g_handle != nullptr) {
-        TLOGW(WmsLogTag::DMS, "aod plugin has already exits.");
+        TLOGW(WmsLogTag::DMS_SSM, "aod plugin has already exits.");
         return true;
     }
     int32_t cnt = 0;
@@ -34,7 +34,7 @@ bool LoadAodLib(void)
     do {
         cnt++;
         g_handle = dlopen(PLUGIN_AOD_SO_PATH.c_str(), RTLD_LAZY);
-        TLOGI(WmsLogTag::DMS, "dlopen %{public}s, retry cnt: %{public}d", PLUGIN_AOD_SO_PATH.c_str(), cnt);
+        TLOGI(WmsLogTag::DMS_SSM, "dlopen %{public}s, retry cnt: %{public}d", PLUGIN_AOD_SO_PATH.c_str(), cnt);
         usleep(SLEEP_TIME_US);
     } while (!g_handle && cnt < retryTimes);
     return g_handle != nullptr;
@@ -42,7 +42,7 @@ bool LoadAodLib(void)
 
 void UnloadAodLib(void)
 {
-    TLOGI(WmsLogTag::DMS, "unload aod plugin.");
+    TLOGI(WmsLogTag::DMS_SSM, "unload aod plugin.");
     if (g_handle != nullptr) {
         dlclose(g_handle);
         g_handle = nullptr;
@@ -52,13 +52,13 @@ void UnloadAodLib(void)
 __attribute__((no_sanitize("cfi"))) bool IsInAod()
 {
     if (g_handle == nullptr) {
-        TLOGE(WmsLogTag::DMS, "g_handle is nullptr");
+        TLOGE(WmsLogTag::DMS_SSM, "g_handle is nullptr");
         return false;
     }
     IsInAodFunc func = (IsInAodFunc)(dlsym(g_handle, "IsInAod"));
     const char* dlsymError = dlerror();
     if  (dlsymError) {
-        TLOGE(WmsLogTag::DMS, "dlsym error: %{public}s", dlsymError);
+        TLOGE(WmsLogTag::DMS_SSM, "dlsym error: %{public}s", dlsymError);
         return false;
     }
     return func();
