@@ -24,7 +24,7 @@ namespace {
 constexpr uint32_t TOUCH_HOT_AREA_MAX_NUM = 50;
 }
 
-const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionProperty::writeFuncMap_ {
+const std::map<uint64_t, HandlWritePropertyFunc> WindowSessionPropertyProxy::writeFuncMap_ {
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON),
         &WindowSessionProperty::WriteActionUpdateTurnScreenOn),
     std::make_pair(static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON),
