@@ -22,6 +22,7 @@ export type AsyncCallbackVoid = (err: BusinessError) => void;
 export type WindowEventCallback = (data: window.WindowEventType) => void;
 export type WindowSizeCallback = (data: window.Size) => void;
 export type WindowStatusCallback = (data: window.WindowStatusType) => void;
+export type WindowRectCallback = (data: window.Rect) => void;
 export type KeyboardHeightChangeCallback = (data: number) => void;
 export type KeyboardDidShowOrHideCallback = (data: window.KeyboardInfo) => void;
 const DOMAIN = 0x4200;
@@ -1243,6 +1244,7 @@ export class WindowInternal implements Window {
 
     private native resize(nativeObj: long, width: double, height: double): int;
     private native moveWindowTo(nativeObj: long, x: double, y: double): int;
+    private native getGlobalRect(nativeObj:long): Rect;
 
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
@@ -1271,10 +1273,10 @@ export class WindowInternal implements Window {
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: string,
         callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | KeyboardHeightChangeCallback |
-        KeyboardDidShowOrHideCallback): void;
+        KeyboardDidShowOrHideCallback | WindowRectCallback): void;
     private native offSync(nativeObj: long, type: string,
         callback?: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | KeyboardHeightChangeCallback |
-        KeyboardDidShowOrHideCallback): void;
+        KeyboardDidShowOrHideCallback | WindowRectCallback): void;
 
     public resize(width: double, height: double): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
@@ -1318,6 +1320,11 @@ export class WindowInternal implements Window {
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
         });
+    }
+
+    public getGlobalRect(): Rect {
+       let ret = this.getGlobalRect(this.nativeObj);
+       return ret;
     }
   
     public getWindowDecorHeight(): number {
@@ -1700,6 +1707,7 @@ export class WindowInternal implements Window {
     public on<T>(type: string, callback: Callback<T>): void {
       this.onSync(this.nativeObj, type, callback as WindowSizeCallback);
     }
+
     //public on(type: 'windowEvent', callback: Callback<WindowEventType>): void {
     //  this.onSync(this.nativeObj, type, callback);
     //}
@@ -1736,6 +1744,7 @@ export interface Window {
     moveWindowTo(x: double, y: double): Promise<void>;
     resize(width: double, height: double, callback: AsyncCallback<void>): void;
     moveWindowTo(x: double, y: double, callback: AsyncCallback<void>): void;
+    getGlobalRect(): Rect;
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string | ColorMetrics): void;
     setBackgroundColor(color: string): Promise<void>;
@@ -1856,6 +1865,11 @@ function runKeyboardDidHideCallBack(cb: object, cbArg: object): void {
 function runWindowStatusCallBack(cb: object, cbArg: int): void {
     const func = cb as (cbArg: WindowStatusType) => void;
     func(cbArg as WindowStatusType);
+}
+
+function runWindowRectCallBack(cb: object, cbArg: object): void {
+    const func = cb as (cbArg: Rect) => void;
+    func(cbArg as Rect);
 }
 }
 
