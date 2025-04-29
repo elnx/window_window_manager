@@ -29,7 +29,6 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr int LINE_WIDTH = 30;
-constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_DISPLAY, "ScreenSessionManagerClient" };
 std::mutex g_instanceMutex;
 } // namespace
 
@@ -46,24 +45,24 @@ ScreenSessionManagerClient& ScreenSessionManagerClient::GetInstance()
 void ScreenSessionManagerClient::ConnectToServer()
 {
     if (screenSessionManager_) {
-        WLOGFI("Success to get screen session manager proxy");
+        TLOGI(WmsLogTag::DMS_SSM_CLIENT, "Success to get screen session manager proxy");
         return;
     }
     auto systemAbilityMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (!systemAbilityMgr) {
-        WLOGFE("Failed to get system ability mgr");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Failed to get system ability mgr");
         return;
     }
 
     auto remoteObject = systemAbilityMgr->GetSystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID);
     if (!remoteObject) {
-        WLOGFE("Failed to get display manager service");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Failed to get display manager service");
         return;
     }
 
     screenSessionManager_ = iface_cast<IScreenSessionManager>(remoteObject);
     if (!screenSessionManager_) {
-        WLOGFE("Failed to get screen session manager proxy");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Failed to get screen session manager proxy");
         return;
     }
     screenSessionManager_->SetClient(this);
@@ -72,24 +71,24 @@ void ScreenSessionManagerClient::ConnectToServer()
 void ScreenSessionManagerClient::RegisterScreenConnectionListener(IScreenConnectionListener* listener)
 {
     if (listener == nullptr) {
-        WLOGFE("Failed to register screen connection listener, listener is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Failed to register screen connection listener, listener is null");
         return;
     }
 
     screenConnectionListener_ = listener;
     ConnectToServer();
-    WLOGFI("Success to register screen connection listener");
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "Success to register screen connection listener");
 }
 
 void ScreenSessionManagerClient::RegisterScreenConnectionChangeListener(
     const sptr<IScreenConnectionChangeListener>& listener)
 {
     if (listener == nullptr) {
-        TLOGE(WmsLogTag::DMS, "Failed: listener is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Failed: listener is null");
         return;
     }
     screenConnectionChangeListener_ = listener;
-    TLOGI(WmsLogTag::DMS, "Success");
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "Success");
 }
 
 void ScreenSessionManagerClient::NotifyScreenConnect(const sptr<ScreenSession>& screenSession)
@@ -115,21 +114,22 @@ void ScreenSessionManagerClient::NotifyScreenDisconnect(const sptr<ScreenSession
 bool ScreenSessionManagerClient::CheckIfNeedConnectScreen(SessionOption option)
 {
     if (option.rsId_ == SCREEN_ID_INVALID) {
-        WLOGFE("rsId is invalid");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "rsId is invalid");
         return false;
     }
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is nullptr");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is nullptr");
         return false;
     }
     if (screenSessionManager_->GetScreenProperty(option.screenId_).GetScreenType() == ScreenType::VIRTUAL) {
         if (option.name_ == "HiCar" || option.name_ == "SuperLauncher" || option.name_ == "CastEngine" ||
             option.name_ == "DevEcoViewer" || option.innerName_ == "CustomScbScreen" || option.name_ == "CeliaView" ||
             option.name_ == "PadWithCar") {
-            WLOGFI("HiCar or SuperLauncher or CastEngine or DevEcoViewer or CeliaView, need to connect the screen");
+            TLOGI(WmsLogTag::DMS_SSM_CLIENT, "HiCar or SuperLauncher or CastEngine or DevEcoViewer or CeliaView, "
+                "need to connect the screen");
             return true;
         } else {
-            WLOGFE("ScreenType is virtual, no need to connect the screen");
+            TLOGE(WmsLogTag::DMS_SSM_CLIENT, "ScreenType is virtual, no need to connect the screen");
             return false;
         }
     }
@@ -138,8 +138,9 @@ bool ScreenSessionManagerClient::CheckIfNeedConnectScreen(SessionOption option)
 
 void ScreenSessionManagerClient::OnScreenConnectionChanged(SessionOption option, ScreenEvent screenEvent)
 {
-    WLOGFI("sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64 " name: %{public}s iName: %{public}s",
-        option.screenId_, static_cast<int>(screenEvent), option.rsId_, option.name_.c_str(), option.innerName_.c_str());
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "sId: %{public}" PRIu64 " sEvent: %{public}d rsId: %{public}" PRIu64 " name:"
+        " %{public}s iName: %{public}s", option.screenId_, static_cast<int>(screenEvent), option.rsId_,
+        option.name_.c_str(), option.innerName_.c_str());
     if (screenEvent == ScreenEvent::CONNECTED) {
         HandleScreenConnection(option);
     }
@@ -152,7 +153,7 @@ void ScreenSessionManagerClient::ExtraDestroyScreen(ScreenId screenId)
 {
     auto screenSession = GetScreenSessionExtra(screenId);
     if (!screenSession) {
-        WLOGFE("extra screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "extra screenSession is null");
         return;
     }
     screenSession->DestroyScreenScene();
@@ -160,17 +161,18 @@ void ScreenSessionManagerClient::ExtraDestroyScreen(ScreenId screenId)
         std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         extraScreenSessionMap_.erase(screenId);
     }
-    WLOGFI("ExtraDestroyScreen end");
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "ExtraDestroyScreen end");
 }
 
 void ScreenSessionManagerClient::OnScreenExtendChanged(ScreenId mainScreenId, ScreenId extendScreenId)
 {
     auto screenSession = GetScreenSession(mainScreenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
-    WLOGI("mainScreenId=%{public}" PRIu64" extendScreenId=%{public}" PRIu64, mainScreenId, extendScreenId);
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "mainScreenId=%{public}" PRIu64" extendScreenId=%{public}" PRIu64,
+        mainScreenId, extendScreenId);
     screenSession->ScreenExtendChange(mainScreenId, extendScreenId);
 }
 
@@ -179,7 +181,7 @@ sptr<ScreenSession> ScreenSessionManagerClient::GetScreenSession(ScreenId screen
     std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
     auto iter = screenSessionMap_.find(screenId);
     if (iter == screenSessionMap_.end()) {
-        WLOGFE("Error found screen session with id: %{public}" PRIu64, screenId);
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Error found screen session with id: %{public}" PRIu64, screenId);
         return nullptr;
     }
     return iter->second;
@@ -190,7 +192,7 @@ sptr<ScreenSession> ScreenSessionManagerClient::GetScreenSessionExtra(ScreenId s
     std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
     auto iter = extraScreenSessionMap_.find(screenId);
     if (iter == extraScreenSessionMap_.end()) {
-        WLOGFE("Error found extra screen session with id: %{public}" PRIu64, screenId);
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "Error found extra screen session with id: %{public}" PRIu64, screenId);
         return nullptr;
     }
     return iter->second;
@@ -201,7 +203,7 @@ void ScreenSessionManagerClient::OnPropertyChanged(ScreenId screenId,
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->PropertyChange(property, reason);
@@ -212,12 +214,12 @@ void ScreenSessionManagerClient::OnPowerStatusChanged(DisplayPowerEvent event, E
 {
     std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
     if (screenSessionMap_.empty()) {
-        WLOGFE("[UL_POWER]screenSessionMap_ is nullptr");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "[UL_POWER]screenSessionMap_ is nullptr");
         return;
     }
     auto screenSession = screenSessionMap_.begin()->second;
     if (!screenSession) {
-        WLOGFE("[UL_POWER]screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "[UL_POWER]screenSession is null");
         return;
     }
     screenSession->PowerStatusChange(event, status, reason);
@@ -227,7 +229,7 @@ void ScreenSessionManagerClient::OnSensorRotationChanged(ScreenId screenId, floa
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->SensorRotationChange(sensorRotation);
@@ -237,7 +239,7 @@ void ScreenSessionManagerClient::OnHoverStatusChanged(ScreenId screenId, int32_t
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->HandleHoverStatusChange(hoverStatus, needRotate);
@@ -247,7 +249,7 @@ void ScreenSessionManagerClient::OnScreenOrientationChanged(ScreenId screenId, f
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->ScreenOrientationChange(screenOrientation);
@@ -257,7 +259,7 @@ void ScreenSessionManagerClient::OnScreenRotationLockedChanged(ScreenId screenId
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->SetScreenRotationLocked(isLocked);
@@ -267,7 +269,7 @@ void ScreenSessionManagerClient::OnCameraBackSelfieChanged(ScreenId screenId, bo
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->HandleCameraBackSelfieChange(isCameraBackSelfie);
@@ -340,7 +342,7 @@ void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId,
     ScreenDirectionInfo directionInfo, ScreenPropertyChangeType screenPropertyChangeType)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->UpdateScreenDirectionInfo(screenId, directionInfo.screenRotation_, directionInfo.rotation_,
@@ -356,7 +358,7 @@ void ScreenSessionManagerClient::UpdateScreenRotationProperty(ScreenId screenId,
     }
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     auto foldDisplayMode = screenSessionManager_->GetFoldDisplayMode();
@@ -375,7 +377,7 @@ void ScreenSessionManagerClient::SetDisplayNodeScreenId(ScreenId screenId, Scree
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->SetDisplayNodeScreenId(displayNodeScreenId);
@@ -384,7 +386,7 @@ void ScreenSessionManagerClient::SetDisplayNodeScreenId(ScreenId screenId, Scree
 uint32_t ScreenSessionManagerClient::GetCurvedCompressionArea()
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return 0;
     }
     return screenSessionManager_->GetCurvedCompressionArea();
@@ -393,7 +395,7 @@ uint32_t ScreenSessionManagerClient::GetCurvedCompressionArea()
 ScreenProperty ScreenSessionManagerClient::GetPhyScreenProperty(ScreenId screenId)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return {};
     }
     return screenSessionManager_->GetPhyScreenProperty(screenId);
@@ -403,7 +405,7 @@ __attribute__((no_sanitize("cfi"))) void ScreenSessionManagerClient::NotifyDispl
     const sptr<DisplayChangeInfo>& info)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->NotifyDisplayChangeInfoChanged(info);
@@ -412,40 +414,42 @@ __attribute__((no_sanitize("cfi"))) void ScreenSessionManagerClient::NotifyDispl
 void ScreenSessionManagerClient::SetScreenPrivacyState(bool hasPrivate)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
-    WLOGFD("Begin calling the SetScreenPrivacyState() of screenSessionManager_, hasPrivate: %{public}d", hasPrivate);
+    TLOGD(WmsLogTag::DMS_SSM_CLIENT, "Begin calling the SetScreenPrivacyState() of screenSessionManager_, "
+        "hasPrivate: %{public}d", hasPrivate);
     screenSessionManager_->SetScreenPrivacyState(hasPrivate);
-    WLOGFD("End calling the SetScreenPrivacyState() of screenSessionManager_");
+    TLOGD(WmsLogTag::DMS_SSM_CLIENT, "End calling the SetScreenPrivacyState() of screenSessionManager_");
 }
 
 void ScreenSessionManagerClient::SetPrivacyStateByDisplayId(DisplayId id, bool hasPrivate)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
-    WLOGFD("Begin calling the SetPrivacyStateByDisplayId, hasPrivate: %{public}d", hasPrivate);
+    TLOGD(WmsLogTag::DMS_SSM_CLIENT, "Begin calling the SetPrivacyStateByDisplayId, hasPrivate: %{public}d",
+        hasPrivate);
     screenSessionManager_->SetPrivacyStateByDisplayId(id, hasPrivate);
-    WLOGFD("End calling the SetPrivacyStateByDisplayId");
+    TLOGD(WmsLogTag::DMS_SSM_CLIENT, "End calling the SetPrivacyStateByDisplayId");
 }
 
 void ScreenSessionManagerClient::SetScreenPrivacyWindowList(DisplayId id, std::vector<std::string> privacyWindowList)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
-    WLOGFD("Begin calling the SetScreenPrivacyWindowList(), id: %{public}" PRIu64, id);
+    TLOGD(WmsLogTag::DMS_SSM_CLIENT, "Begin calling the SetScreenPrivacyWindowList(), id: %{public}" PRIu64, id);
     screenSessionManager_->SetScreenPrivacyWindowList(id, privacyWindowList);
-    WLOGFD("End calling the SetScreenPrivacyWindowList()");
+    TLOGD(WmsLogTag::DMS_SSM_CLIENT, "End calling the SetScreenPrivacyWindowList()");
 }
 
 void ScreenSessionManagerClient::UpdateAvailableArea(ScreenId screenId, DMRect area)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->UpdateAvailableArea(screenId, area);
@@ -454,7 +458,7 @@ void ScreenSessionManagerClient::UpdateAvailableArea(ScreenId screenId, DMRect a
 void ScreenSessionManagerClient::UpdateSuperFoldAvailableArea(ScreenId screenId, DMRect bArea, DMRect cArea)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->UpdateSuperFoldAvailableArea(screenId, bArea, cArea);
@@ -463,7 +467,7 @@ void ScreenSessionManagerClient::UpdateSuperFoldAvailableArea(ScreenId screenId,
 void ScreenSessionManagerClient::UpdateSuperFoldExpandAvailableArea(ScreenId screenId, DMRect area)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->UpdateSuperFoldExpandAvailableArea(screenId, area);
@@ -472,7 +476,7 @@ void ScreenSessionManagerClient::UpdateSuperFoldExpandAvailableArea(ScreenId scr
 int32_t ScreenSessionManagerClient::SetScreenOffDelayTime(int32_t delay)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return 0;
     }
     return screenSessionManager_->SetScreenOffDelayTime(delay);
@@ -481,7 +485,7 @@ int32_t ScreenSessionManagerClient::SetScreenOffDelayTime(int32_t delay)
 int32_t ScreenSessionManagerClient::SetScreenOnDelayTime(int32_t delay)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return 0;
     }
     return screenSessionManager_->SetScreenOnDelayTime(delay);
@@ -490,7 +494,7 @@ int32_t ScreenSessionManagerClient::SetScreenOnDelayTime(int32_t delay)
 void ScreenSessionManagerClient::SetCameraStatus(int32_t cameraStatus, int32_t cameraPosition)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     return screenSessionManager_->SetCameraStatus(cameraStatus, cameraPosition);
@@ -499,7 +503,7 @@ void ScreenSessionManagerClient::SetCameraStatus(int32_t cameraStatus, int32_t c
 void ScreenSessionManagerClient::NotifyFoldToExpandCompletion(bool foldToExpand)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->NotifyFoldToExpandCompletion(foldToExpand);
@@ -508,7 +512,7 @@ void ScreenSessionManagerClient::NotifyFoldToExpandCompletion(bool foldToExpand)
 void ScreenSessionManagerClient::RecordEventFromScb(std::string description, bool needRecordEvent)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->RecordEventFromScb(description, needRecordEvent);
@@ -517,11 +521,11 @@ void ScreenSessionManagerClient::RecordEventFromScb(std::string description, boo
 void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbPids, int32_t currentScbPid)
 {
     if (screenSessionManager_ == nullptr) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     if (oldScbPids.size() == 0) {
-        WLOGFE("oldScbPids size 0");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "oldScbPids size 0");
         return;
     }
     std::map<ScreenId, sptr<ScreenSession>> screenSessionMapCopy;
@@ -533,7 +537,7 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
         {
             auto displayNode = screenSessionManager_->GetDisplayNode(iter.first);
             if (displayNode == nullptr) {
-                WLOGFE("display node is null");
+                TLOGE(WmsLogTag::DMS_SSM_CLIENT, "display node is null");
                 continue;
             }
             displayNode->SetScbNodePid(oldScbPids, currentScbPid);
@@ -542,12 +546,12 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
         if (transactionProxy != nullptr) {
             transactionProxy->FlushImplicitTransaction();
         } else {
-            WLOGFW("transactionProxy is null");
+            TLOGW(WmsLogTag::DMS_SSM_CLIENT, "transactionProxy is null");
         }
         ScreenId screenId = iter.first;
         sptr<ScreenSession> screenSession = iter.second;
         if (screenSession == nullptr) {
-            WLOGFE("screenSession is null");
+            TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
             return;
         }
         ScreenProperty screenProperty = screenSession->GetScreenProperty();
@@ -560,17 +564,17 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
                 ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY);
         }
     }
-    WLOGFI("switch user callback end");
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "switch user callback end");
 }
 
 void ScreenSessionManagerClient::SwitchingCurrentUser()
 {
     if (screenSessionManager_ == nullptr) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->SwitchUser();
-    WLOGFI("switch to current user end");
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "switch to current user end");
 }
 
 void ScreenSessionManagerClient::DisconnectAllExternalScreen()
@@ -579,11 +583,11 @@ void ScreenSessionManagerClient::DisconnectAllExternalScreen()
     for (auto sessionIt = screenSessionMap_.rbegin(); sessionIt != screenSessionMap_.rend(); ++sessionIt) {
         auto screenSession = sessionIt->second;
         if (screenSession == nullptr) {
-            TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
+            TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is nullptr!");
             continue;
         }
         if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL && screenSession->GetIsExtend()) {
-            TLOGI(WmsLogTag::DMS, "disconnect extend screen, screenId = %{public}" PRIu64, sessionIt->first);
+            TLOGI(WmsLogTag::DMS_SSM_CLIENT, "disconnect extend screen, screenId = %{public}" PRIu64, sessionIt->first);
             screenSession->DestroyScreenScene();
             NotifyScreenDisconnect(screenSession);
             ScreenId screenId = sessionIt->first;
@@ -597,7 +601,7 @@ void ScreenSessionManagerClient::DisconnectAllExternalScreen()
 FoldStatus ScreenSessionManagerClient::GetFoldStatus()
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return FoldStatus::UNKNOWN;
     }
     return screenSessionManager_->GetFoldStatus();
@@ -606,7 +610,7 @@ FoldStatus ScreenSessionManagerClient::GetFoldStatus()
 SuperFoldStatus ScreenSessionManagerClient::GetSuperFoldStatus()
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return SuperFoldStatus::UNKNOWN;
     }
     return screenSessionManager_->GetSuperFoldStatus();
@@ -615,7 +619,7 @@ SuperFoldStatus ScreenSessionManagerClient::GetSuperFoldStatus()
 void ScreenSessionManagerClient::SetLandscapeLockStatus(bool isLocked)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     return screenSessionManager_->SetLandscapeLockStatus(isLocked);
@@ -624,7 +628,7 @@ void ScreenSessionManagerClient::SetLandscapeLockStatus(bool isLocked)
 void ScreenSessionManagerClient::SetForceCloseHdr(ScreenId screenId, bool isForceCloseHdr)
 {
     if (!screenSessionManager_) {
-        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     return screenSessionManager_->SetForceCloseHdr(screenId, isForceCloseHdr);
@@ -633,7 +637,7 @@ void ScreenSessionManagerClient::SetForceCloseHdr(ScreenId screenId, bool isForc
 ExtendScreenConnectStatus ScreenSessionManagerClient::GetExtendScreenConnectStatus()
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return ExtendScreenConnectStatus::UNKNOWN;
     }
     return screenSessionManager_->GetExtendScreenConnectStatus();
@@ -644,7 +648,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManagerClient::GetScreenSnapshot(S
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("get screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "get screen session is null");
         return nullptr;
     }
     return screenSession->GetScreenSnapshot(scaleX, scaleY);
@@ -653,7 +657,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManagerClient::GetScreenSnapshot(S
 DeviceScreenConfig ScreenSessionManagerClient::GetDeviceScreenConfig()
 {
     if (!screenSessionManager_) {
-        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return {};
     }
     return screenSessionManager_->GetDeviceScreenConfig();
@@ -682,7 +686,7 @@ ScreenId ScreenSessionManagerClient::GetDefaultScreenId()
 bool ScreenSessionManagerClient::IsFoldable()
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return false;
     }
     return screenSessionManager_->IsFoldable();
@@ -692,11 +696,12 @@ void ScreenSessionManagerClient::SetVirtualPixelRatioSystem(ScreenId screenId, f
 {
     sptr<ScreenSession> screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screen session is null");
         return;
     }
     if (screenSession->isScreenGroup_) {
-        WLOGFE("cannot set virtual pixel ratio to the combination. screen: %{public}" PRIu64, screenId);
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "cannot set virtual pixel ratio to the combination. screen: %{public}" PRIu64,
+            screenId);
         return;
     }
     screenSession->SetScreenSceneDpi(virtualPixelRatio);
@@ -705,7 +710,7 @@ void ScreenSessionManagerClient::SetVirtualPixelRatioSystem(ScreenId screenId, f
 void ScreenSessionManagerClient::UpdateDisplayHookInfo(int32_t uid, bool enable, const DMHookInfo& hookInfo)
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->UpdateDisplayHookInfo(uid, enable, hookInfo);
@@ -714,7 +719,7 @@ void ScreenSessionManagerClient::UpdateDisplayHookInfo(int32_t uid, bool enable,
 void ScreenSessionManagerClient::GetDisplayHookInfo(int32_t uid, DMHookInfo& hookInfo) const
 {
     if (!screenSessionManager_) {
-        WLOGFE("screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->GetDisplayHookInfo(uid, hookInfo);
@@ -732,16 +737,16 @@ void ScreenSessionManagerClient::UpdateDisplayScale(ScreenId id, float scaleX, f
 {
     auto session = GetScreenSession(id);
     if (session == nullptr) {
-        TLOGE(WmsLogTag::DMS, "session is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "session is null");
         return;
     }
     auto displayNode = session->GetDisplayNode();
     if (displayNode == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayNode is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "displayNode is null");
         return;
     }
-    TLOGW(WmsLogTag::DMS, "scale [%{public}f, %{public}f] translate [%{public}f, %{public}f]", scaleX, scaleY,
-          translateX, translateY);
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "scale [%{public}f, %{public}f] translate [%{public}f, %{public}f]", scaleX,
+        scaleY, translateX, translateY);
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER,
                       "ssmc:UpdateDisplayScale(ScreenId = %" PRIu64
                       " scaleX=%f, scaleY=%f, pivotX=%f, pivotY=%f, translateX=%f, translateY=%f",
@@ -754,10 +759,10 @@ void ScreenSessionManagerClient::ScreenCaptureNotify(ScreenId mainScreenId, int3
 {
     sptr<ScreenSession> screenSession = GetScreenSession(mainScreenId);
     if (!screenSession) {
-        WLOGFE("screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screen session is null");
         return;
     }
-    WLOGFI("capture screenId: %{public}" PRIu64", uid=%{public}d", mainScreenId, uid);
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "capture screenId: %{public}" PRIu64", uid=%{public}d", mainScreenId, uid);
     screenSession->ScreenCaptureNotify(mainScreenId, uid, clientName);
 }
 
@@ -766,10 +771,10 @@ void ScreenSessionManagerClient::OnSuperFoldStatusChanged(ScreenId screenId, Sup
     currentstate_ = superFoldStatus;
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
-    WLOGI("screenId=%{public}" PRIu64 " superFoldStatus=%{public}d", screenId,
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "screenId=%{public}" PRIu64 " superFoldStatus=%{public}d", screenId,
         static_cast<uint32_t>(superFoldStatus));
     screenSession->SuperFoldStatusChange(screenId, superFoldStatus);
 }
@@ -778,10 +783,11 @@ void ScreenSessionManagerClient::OnSecondaryReflexionChanged(ScreenId screenId, 
 {
     auto screenSession = GetScreenSession(screenId);
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
-    WLOGI("screenId=%{public}" PRIu64 " isSecondaryReflexion=%{public}d", screenId, isSecondaryReflexion);
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "screenId=%{public}" PRIu64 " isSecondaryReflexion=%{public}d", screenId,
+        isSecondaryReflexion);
     screenSession->SecondaryReflexionChange(screenId, isSecondaryReflexion);
 }
 
@@ -790,10 +796,10 @@ void ScreenSessionManagerClient::OnExtendScreenConnectStatusChanged(ScreenId scr
 {
     auto screenSession = GetScreenSession(GetDefaultScreenId());
     if (!screenSession) {
-        WLOGFE("screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
-    WLOGI("screenId=%{public}" PRIu64 " extendScreenConnectStatus=%{public}d", screenId,
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "screenId=%{public}" PRIu64 " extendScreenConnectStatus=%{public}d", screenId,
         static_cast<uint32_t>(extendScreenConnectStatus));
     screenSession->ExtendScreenConnectStatusChange(screenId, extendScreenConnectStatus);
 }
@@ -807,13 +813,13 @@ void ScreenSessionManagerClient::UpdatePropertyWhenSwitchUser(const sptr <Screen
     screenSession->SetScreenComponentRotation(rotation);
     ScreenProperty property = screenSessionManager_->GetScreenProperty(screenId);
     if (property.GetValidHeight() == INT32_MAX || property.GetValidHeight() == 0) {
-        WLOGFW("invalid property, validheight is bounds");
+        TLOGW(WmsLogTag::DMS_SSM_CLIENT, "invalid property, validheight is bounds");
         screenSession->SetValidHeight(bounds.rect_.GetHeight());
     } else {
         screenSession->SetValidHeight(property.GetValidHeight());
     }
     if (property.GetValidWidth() == INT32_MAX || property.GetValidWidth() == 0) {
-        WLOGFW("invalid property, validwidth is bounds");
+        TLOGW(WmsLogTag::DMS_SSM_CLIENT, "invalid property, validwidth is bounds");
         screenSession->SetValidWidth(bounds.rect_.GetWidth());
     } else {
         screenSession->SetValidWidth(property.GetValidWidth());
@@ -828,7 +834,7 @@ void ScreenSessionManagerClient::NotifyClientScreenConnect(sptr<ScreenSession>& 
 {
     NotifyScreenConnect(screenSession);
     if (screenConnectionListener_) {
-        TLOGW(WmsLogTag::DMS,  "screenId: %{public}" PRIu64 " density: %{public}f ",
+        TLOGW(WmsLogTag::DMS_SSM_CLIENT,   "screenId: %{public}" PRIu64 " density: %{public}f ",
             screenSession->GetScreenId(), screenSession->GetScreenProperty().GetDensity());
         screenSession->SetScreenSceneDpi(screenSession->GetScreenProperty().GetDensity());
     }
@@ -838,13 +844,13 @@ void ScreenSessionManagerClient::NotifyClientScreenConnect(sptr<ScreenSession>& 
 void ScreenSessionManagerClient::HandleScreenConnection(SessionOption option)
 {
     if (!CheckIfNeedConnectScreen(option)) {
-        TLOGW(WmsLogTag::DMS, "no need to connect the screen");
+        TLOGW(WmsLogTag::DMS_SSM_CLIENT, "no need to connect the screen");
         return;
     }
     sptr<ScreenSession> screenSession = nullptr;
     auto iter = screenSessionMap_.find(option.screenId_);
     if (iter != screenSessionMap_.end() && iter->second != nullptr) {
-        TLOGW(WmsLogTag::DMS, "screen session has exist.");
+        TLOGW(WmsLogTag::DMS_SSM_CLIENT, "screen session has exist.");
         screenSession = iter->second;
     }
     ScreenSessionConfig config = {
@@ -854,7 +860,7 @@ void ScreenSessionManagerClient::HandleScreenConnection(SessionOption option)
         .innerName = option.innerName_,
     };
     config.property = screenSessionManager_->GetScreenProperty(option.screenId_);
-    TLOGW(WmsLogTag::DMS, "width:%{public}f, height=%{public}f",
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "width:%{public}f, height=%{public}f",
         config.property.GetBounds().rect_.GetWidth(), config.property.GetBounds().rect_.GetHeight());
     config.displayNode = screenSessionManager_->GetDisplayNode(option.screenId_);
     if (screenSession == nullptr) {
@@ -878,7 +884,7 @@ void ScreenSessionManagerClient::HandleScreenDisconnection(SessionOption option)
 {
     auto screenSession = GetScreenSession(option.screenId_);
     if (!screenSession) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
     screenSession->DestroyScreenScene();
@@ -887,7 +893,7 @@ void ScreenSessionManagerClient::HandleScreenDisconnection(SessionOption option)
         std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         screenSessionMap_.erase(option.screenId_);
     }
-    TLOGW(WmsLogTag::DMS, "disconnect screenId=%{public}" PRIu64, screenSession->GetScreenId());
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "disconnect screenId=%{public}" PRIu64, screenSession->GetScreenId());
     screenSession->Disconnect();
 }
 
@@ -897,12 +903,12 @@ bool ScreenSessionManagerClient::OnCreateScreenSessionOnly(ScreenId screenId, Sc
     sptr<ScreenSession> screenSession = nullptr;
     auto iter = screenSessionMap_.find(screenId);
 
-    TLOGW(WmsLogTag::DMS, "screenId=%{public}" PRIu64" screen session size:%{public}d",
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "screenId=%{public}" PRIu64" screen session size:%{public}d",
         screenId, static_cast<int>(screenSessionMap_.size()));
 
     if (iter != screenSessionMap_.end() && iter->second != nullptr) {
         screenSession = iter->second;
-        TLOGW(WmsLogTag::DMS, "screen session has exist.");
+        TLOGW(WmsLogTag::DMS_SSM_CLIENT, "screen session has exist.");
     }
     ScreenSessionConfig config = {
         .screenId = screenId,
@@ -932,16 +938,16 @@ bool ScreenSessionManagerClient::OnExtendDisplayNodeChange(ScreenId mainScreenId
 {
     auto innerScreen = GetScreenSession(mainScreenId);
     auto externalScreen = GetScreenSession(extendScreenId);
-    TLOGW(WmsLogTag::DMS, "mainScreenId=%{public}" PRIu64"; extendScreenId=%{public}" PRIu64,
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "mainScreenId=%{public}" PRIu64"; extendScreenId=%{public}" PRIu64,
         mainScreenId, extendScreenId);
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "param is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "param is null");
         return false;
     }
     auto mainNode = innerScreen->GetDisplayNode();
     auto extendNode = externalScreen->GetDisplayNode();
     if (mainNode == nullptr || extendNode == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayNode is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "displayNode is null");
         return false;
     }
     ScreenId innerRSId = innerScreen->GetRSScreenId();
@@ -954,7 +960,7 @@ bool ScreenSessionManagerClient::OnExtendDisplayNodeChange(ScreenId mainScreenId
         << ", rsId: " << externalRSId
         << ", nodeId: " << extendNode->GetId();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "%{public}s", oss.str().c_str());
     /* change displayNode */
     mainNode->SetScreenId(externalRSId);
     extendNode->SetScreenId(innerRSId);
@@ -971,7 +977,7 @@ bool ScreenSessionManagerClient::OnExtendDisplayNodeChange(ScreenId mainScreenId
         << ", rsId: " << externalScreen->GetRSScreenId()
         << ", nodeId: " << extendNode->GetId();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "%{public}s", oss.str().c_str());
     return true;
 }
 
@@ -980,7 +986,7 @@ bool ScreenSessionManagerClient::OnMainDisplayNodeChange(ScreenId mainScreenId, 
 {
     auto mainScreen = GetScreenSession(mainScreenId);
     if (mainScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "mainScreen is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "mainScreen is null");
         return false;
     }
     std::ostringstream oss;
@@ -988,11 +994,11 @@ bool ScreenSessionManagerClient::OnMainDisplayNodeChange(ScreenId mainScreenId, 
         << ", extendScreenId: " << extendScreenId
         << ", extendRSId: " << extendRSId;
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "%{public}s", oss.str().c_str());
     auto mainNode = mainScreen->GetDisplayNode();
     auto extendNode = screenSessionManager_->GetDisplayNode(extendScreenId);
     if (mainNode == nullptr || extendNode == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayNode is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "displayNode is null");
         return false;
     }
     /* change displayNode */
@@ -1003,7 +1009,7 @@ bool ScreenSessionManagerClient::OnMainDisplayNodeChange(ScreenId mainScreenId, 
         << ", mainNodeId: " << mainNode->GetId()
         << ", extendNodeId: " << extendNode->GetId();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "%{public}s", oss.str().c_str());
     mainNode->SetScreenId(extendRSId);
     extendNode->SetScreenId(innerRSId);
 
@@ -1018,13 +1024,13 @@ void ScreenSessionManagerClient::SetScreenCombination(ScreenId mainScreenId, Scr
 {
     sptr<ScreenSession> screenSession = GetScreenSession(mainScreenId);
     if (!screenSession) {
-        TLOGE(WmsLogTag::DMS, "screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screen session is null");
         return;
     }
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
     screenSession = GetScreenSession(extendScreenId);
     if (!screenSession) {
-        TLOGE(WmsLogTag::DMS, "screen session is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screen session is null");
         return;
     }
     screenSession->SetScreenCombination(extendCombination);
@@ -1076,14 +1082,14 @@ std::string ScreenSessionManagerClient::OnDumperClientScreenSessions()
         oss << "------------------------------------------------" << std::endl;
     }
     screenInfos = oss.str();
-    TLOGW(WmsLogTag::DMS, "%{public}s", screenInfos.c_str());
+    TLOGW(WmsLogTag::DMS_SSM_CLIENT, "%{public}s", screenInfos.c_str());
     return screenInfos;
 }
 
 void ScreenSessionManagerClient::SetDefaultMultiScreenModeWhenSwitchUser()
 {
     if (!screenSessionManager_) {
-        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     screenSessionManager_->SetDefaultMultiScreenModeWhenSwitchUser();
@@ -1093,7 +1099,7 @@ void ScreenSessionManagerClient::SetDefaultMultiScreenModeWhenSwitchUser()
 void ScreenSessionManagerClient::NotifyExtendScreenCreateFinish()
 {
     if (!screenSessionManager_) {
-        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     return screenSessionManager_->NotifyExtendScreenCreateFinish();
@@ -1102,7 +1108,7 @@ void ScreenSessionManagerClient::NotifyExtendScreenCreateFinish()
 void ScreenSessionManagerClient::NotifyExtendScreenDestroyFinish()
 {
     if (!screenSessionManager_) {
-        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionManager_ is null");
         return;
     }
     return screenSessionManager_->NotifyExtendScreenDestroyFinish();
@@ -1114,16 +1120,16 @@ void ScreenSessionManagerClient::OnBeforeScreenPropertyChanged(FoldStatus foldSt
     {
         std::lock_guard<std::mutex> lock(screenSessionMapMutex_);
         if (screenSessionMap_.empty()) {
-            TLOGE(WmsLogTag::DMS, "screenSessionMap_ is nullptr");
+            TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSessionMap_ is nullptr");
             return;
         }
         screenSession = screenSessionMap_.begin()->second;
     }
     if (!screenSession) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM_CLIENT, "screenSession is null");
         return;
     }
-    TLOGI(WmsLogTag::DMS, "fold status %{public}d", foldStatus);
+    TLOGI(WmsLogTag::DMS_SSM_CLIENT, "fold status %{public}d", foldStatus);
     screenSession->BeforeScreenPropertyChange(foldStatus);
 }
 } // namespace OHOS::Rosen
