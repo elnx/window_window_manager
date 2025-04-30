@@ -693,20 +693,26 @@ WSError SceneSession::SetMoveAvailableArea(DisplayId displayId)
     }
 
     DMRect statusBarRect = CalcRectForStatusBar();
+    uint32_t statusBarHeight = statusBarRect.height_;
+    sptr<ScreenSession> currentScreenSession =
+        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(GetSessionProperty()->GetDisplayId());
+    if (currentScreenSession == nullptr) {
+        TLOGW(WmsLogTag::WMS_KEYBOARD, "Screen session is null");
+        return WSError::WS_ERROR_INVALID_DISPLAY;
+    }
+    uint32_t currentScreenHeight = currentScreenSession->GetScreenProperty().GetBounds().rect_.height_;
     if (systemConfig_.IsPadWindow() || systemConfig_.IsPhoneWindow()) {
-        uint32_t statusBarHeight = statusBarRect.height_;
         if (statusBarHeight > availableArea.posY_) {
             availableArea.posY_ = statusBarHeight;
         }
-
-        sptr<ScreenSession> currentScreenSession =
-            ScreenSessionManagerClient::GetInstance().GetScreenSessionById(GetSessionProperty()->GetDisplayId());
-        if (currentScreenSession == nullptr) {
-            TLOGW(WmsLogTag::WMS_KEYBOARD, "Screen session is null");
-            return WSError::WS_ERROR_INVALID_DISPLAY;
-        }
-        uint32_t currentScreenHeight = currentScreenSession->GetScreenProperty().GetBounds().rect_.height_;
         availableArea.height_ = currentScreenHeight - static_cast<uint32_t>(availableArea.posY_);
+    }
+    if (PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId())) {
+        if (statusBarHeight > availableArea.posY_) {
+            availableArea.posY_ = statusBarHeight;
+        }
+        int32_t dockHeight = GetDockHeight();
+        availableArea.height_ = currentScreenHeight - statusBarHeight - dockHeight;
     }
 
     bool isFoldable = ScreenSessionManagerClient::GetInstance().IsFoldable();
