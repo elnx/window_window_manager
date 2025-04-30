@@ -864,19 +864,6 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
         layoutCallback_->OnUpdateSessionRect(wmRect, wmReason, GetPersistentId());
     }
 
-    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(property_->GetDisplayId());
-    if (display == nullptr) {
-        TLOGE(WmsLogTag::WMS_ROTATION, "get display failed displayId: %{public}" PRIu64, property_->GetDisplayId());
-        return WSError::WS_ERROR_NULLPTR;
-    }
-    auto displayInfo = display->GetDisplayInfo();
-    if (displayInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_ROTATION, "get display info failed displayId: %{public}" PRIu64,
-            property_->GetDisplayId());
-        return WSError::WS_ERROR_NULLPTR;
-    }
-    DisplayOrientation displayOrientaion = displayInfo->GetDisplayOrientation();
-    UpdateCurrentWindowOrientation(displayOrientaion);
     return WSError::WS_OK;
 }
 
@@ -949,10 +936,8 @@ void WindowSessionImpl::UpdateRectForPageRotation(const Rect& wmRect, const Rect
     WindowSizeChangeReason wmReason, const SceneAnimationConfig& config,
     const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
 {
-    DisplayOrientation windowOrientation = GetCurrentWindowOrientation();
-    TLOGE(WmsLogTag::WMS_ROTATION, "windowOrientation: %{public}d", static_cast<int32_t>(windowOrientation));
     handler_->PostImmediateTask(
-        [weak = wptr(this), wmReason, wmRect, preRect, config, avoidAreas, windowOrientation]() mutable {
+        [weak = wptr(this), wmReason, wmRect, preRect, config, avoidAreas]() mutable {
             HITRACE_METER_NAME(HITRACE_TAG_WINDOW_MANAGER, "WindowSessionImpl::UpdateRectForPageRotation");
             auto window = weak.promote();
             if (!window) {
@@ -980,7 +965,7 @@ void WindowSessionImpl::UpdateRectForPageRotation(const Rect& wmRect, const Rect
             }
             window->NotifyClientOrientationChange();
             DisplayOrientation windowOrientation = window->GetCurrentWindowOrientation();
-            DisplayOrientation displayOrientaion = displayInfo->GetDisplayOrientation();
+            DisplayOrientation displayOrientation = displayInfo->GetDisplayOrientation();
             TLOGI(WmsLogTag::WMS_ROTATION,
                 "windowOrientation: %{public}d, targetdisplayOrientation: %{public}d, "
                 "windowRect: %{public}s, preRect: %{public}s, id: %{public}d",
