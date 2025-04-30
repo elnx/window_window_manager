@@ -29,7 +29,7 @@ void MultiScreenChangeUtils::ScreenPropertyChangeNotify(sptr<ScreenSession>& inn
     if (innerScreen != nullptr) {
         ScreenProperty property = innerScreen->GetScreenProperty();
         property.SetPropertyChangeReason("screen mode change");
-        TLOGW(WmsLogTag::DMS, "property change screenId=%{public}" PRIu64, innerScreen->GetScreenId());
+        TLOGW(WmsLogTag::DMS_SSM, "property change screenId=%{public}" PRIu64, innerScreen->GetScreenId());
         innerScreen->PropertyChange(property, ScreenPropertyChangeReason::CHANGE_MODE);
         ScreenSessionManager::GetInstance().NotifyScreenChanged(innerScreen->ConvertToScreenInfo(),
             ScreenChangeEvent::CHANGE_MODE);
@@ -39,7 +39,7 @@ void MultiScreenChangeUtils::ScreenPropertyChangeNotify(sptr<ScreenSession>& inn
     if (externalScreen != nullptr) {
         ScreenProperty property = externalScreen->GetScreenProperty();
         property.SetPropertyChangeReason("screen mode change");
-        TLOGW(WmsLogTag::DMS, "property change screenId=%{public}" PRIu64, externalScreen->GetScreenId());
+        TLOGW(WmsLogTag::DMS_SSM, "property change screenId=%{public}" PRIu64, externalScreen->GetScreenId());
         externalScreen->PropertyChange(property, ScreenPropertyChangeReason::CHANGE_MODE);
         ScreenSessionManager::GetInstance().NotifyScreenChanged(externalScreen->ConvertToScreenInfo(),
             ScreenChangeEvent::CHANGE_MODE);
@@ -65,7 +65,7 @@ void MultiScreenChangeUtils::ScreenExtendPositionChange(sptr<ScreenSession>& inn
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screenSession null.");
         return;
     }
     innerScreen->PropertyChange(innerScreen->GetScreenProperty(),
@@ -81,7 +81,7 @@ void MultiScreenChangeUtils::ScreenExtendPositionChange(sptr<ScreenSession>& inn
             externalNode->SetDisplayOffset(externalScreen->GetScreenProperty().GetStartX(),
                 externalScreen->GetScreenProperty().GetStartY());
         } else {
-            TLOGW(WmsLogTag::DMS, "DisplayNode is null");
+            TLOGW(WmsLogTag::DMS_SSM, "DisplayNode is null");
         }
     }
     RSTransaction::FlushImplicitTransaction();
@@ -91,11 +91,11 @@ void MultiScreenChangeUtils::SetScreenAvailableStatus(sptr<ScreenSession>& scree
     bool isScreenAvailable)
 {
     if (!screenSession) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM, "screenSession is null");
         return;
     }
     ScreenId screenId = screenSession->GetScreenId();
-    TLOGW(WmsLogTag::DMS, "screenId=%{public}" PRIu64, screenId);
+    TLOGW(WmsLogTag::DMS_SSM, "screenId=%{public}" PRIu64, screenId);
     screenSession->SetScreenAvailableStatus(isScreenAvailable);
 }
 
@@ -103,7 +103,7 @@ void MultiScreenChangeUtils::ScreenMainPositionChange(sptr<ScreenSession>& inner
     sptr<ScreenSession>& externalScreen)
 {
     if (!innerScreen || !externalScreen) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null");
+        TLOGE(WmsLogTag::DMS_SSM, "screenSession is null");
         return;
     }
     innerScreen->SetStartPosition(0, 0);
@@ -121,7 +121,7 @@ void MultiScreenChangeUtils::ScreenMainPositionChange(sptr<ScreenSession>& inner
             innerNode->SetDisplayOffset(0, 0);
             externalNode->SetDisplayOffset(0, 0);
         } else {
-            TLOGW(WmsLogTag::DMS, "DisplayNode is null");
+            TLOGW(WmsLogTag::DMS_SSM, "DisplayNode is null");
         }
     }
     RSTransaction::FlushImplicitTransaction();
@@ -131,11 +131,11 @@ void MultiScreenChangeUtils::SetExternalScreenOffScreenRendering(sptr<ScreenSess
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen) {
-        TLOGW(WmsLogTag::DMS, "inner screen offScreen rendering.");
+        TLOGW(WmsLogTag::DMS_SSM, "inner screen offScreen rendering.");
         innerScreen->SetScreenOffScreenRendering();
     }
     if (externalScreen) {
-        TLOGW(WmsLogTag::DMS, "external screen offScreen rendering.");
+        TLOGW(WmsLogTag::DMS_SSM, "external screen offScreen rendering.");
         externalScreen->SetScreenOffScreenRendering();
     }
 }
@@ -144,7 +144,7 @@ void MultiScreenChangeUtils::ScreenCombinationChange(sptr<ScreenSession>& innerS
     sptr<ScreenSession>& externalScreen, ScreenCombination externalCombination)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screenSession null.");
         return;
     }
     /* set inner screen local info */
@@ -157,7 +157,7 @@ void MultiScreenChangeUtils::ScreenCombinationChange(sptr<ScreenSession>& innerS
 
     sptr<IScreenSessionManagerClient> ssmClient = ScreenSessionManager::GetInstance().GetClientProxy();
     if (ssmClient == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient null");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient null");
         return;
     }
     ssmClient->SetScreenCombination(innerScreen->GetScreenId(), externalScreen->GetScreenId(), externalCombination);
@@ -167,7 +167,7 @@ void MultiScreenChangeUtils::ScreenSerialNumberChange(sptr<ScreenSession>& inner
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screen sessions null.");
         return;
     }
     std::string innerScreenSN = innerScreen->GetSerialNumber();
@@ -180,7 +180,7 @@ void MultiScreenChangeUtils::ScreenActiveModesChange(sptr<ScreenSession>& innerS
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screen sessions null.");
         return;
     }
     std::vector<sptr<SupportedScreenModes>> innerScreenModes = innerScreen->GetScreenModes();
@@ -198,7 +198,7 @@ void MultiScreenChangeUtils::ScreenRSIdChange(sptr<ScreenSession>& innerScreen,
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screen sessions null.");
         return;
     }
     
@@ -219,7 +219,7 @@ void MultiScreenChangeUtils::ScreenNameChange(sptr<ScreenSession>& innerScreen,
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screen sessions null.");
         return;
     }
     std::string innerScreenName = innerScreen->GetName();
@@ -232,7 +232,7 @@ void MultiScreenChangeUtils::ScreenPropertyChange(sptr<ScreenSession>& innerScre
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screen sessions null.");
         return;
     }
     /* change property from physical session */
@@ -242,7 +242,7 @@ void MultiScreenChangeUtils::ScreenPropertyChange(sptr<ScreenSession>& innerScre
         ScreenSessionManager::GetInstance().GetPhysicalScreenSession(externalScreen->GetRSScreenId());
 
     if (!innerPhyScreen || !externalPhyScreen) {
-        TLOGE(WmsLogTag::DMS, "physicalScreen is null!");
+        TLOGE(WmsLogTag::DMS_SSM, "physicalScreen is null!");
         return;
     }
     std::ostringstream oss;
@@ -251,7 +251,7 @@ void MultiScreenChangeUtils::ScreenPropertyChange(sptr<ScreenSession>& innerScre
         << ", externalPhyScreen screenId:" << innerPhyScreen->GetRSScreenId()
         << ", rsId:" << innerPhyScreen->GetRSScreenId();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
 
     ScreenProperty innerPhyProperty = innerPhyScreen->GetScreenProperty();
     ScreenProperty externalPhyProperty = externalPhyScreen->GetScreenProperty();
@@ -274,7 +274,7 @@ void MultiScreenChangeUtils::ScreenPhysicalInfoChange(sptr<ScreenSession>& inner
     sptr<ScreenSession>& externalScreen)
 {
     if (innerScreen == nullptr || externalScreen == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screen sessions null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screen sessions null.");
         return;
     }
     std::ostringstream oss;
@@ -285,7 +285,7 @@ void MultiScreenChangeUtils::ScreenPhysicalInfoChange(sptr<ScreenSession>& inner
         << ", rsId: " << externalScreen->GetRSScreenId()
         << ", name: " << innerScreen->GetName();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
 
     /* change screen property */
     ScreenPropertyChange(innerScreen, externalScreen);
@@ -312,19 +312,19 @@ void MultiScreenChangeUtils::ScreenPhysicalInfoChange(sptr<ScreenSession>& inner
         << ", rsId: " << externalScreen->GetRSScreenId()
         << ", name: " << innerScreen->GetName();
     oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
+    TLOGW(WmsLogTag::DMS_SSM, "%{public}s", oss.str().c_str());
 }
 
 void MultiScreenChangeUtils::CreateMirrorSession(sptr<ScreenSession>& mainSession,
     sptr<ScreenSession>& screenSession)
 {
     if (mainSession == nullptr || screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screenSession is null.");
         return;
     }
     std::shared_ptr<RSDisplayNode> displayNode = mainSession->GetDisplayNode();
     if (displayNode == nullptr) {
-        TLOGE(WmsLogTag::DMS, "displayNode is null.");
+        TLOGE(WmsLogTag::DMS_SSM, "displayNode is null.");
         return;
     }
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_MIRROR);
@@ -337,7 +337,7 @@ void MultiScreenChangeUtils::ScreenConnectionChange(sptr<IScreenSessionManagerCl
     sptr<ScreenSession>& screenSession, ScreenEvent screenEvent)
 {
     if (ssmClient == nullptr || screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "ssmClient or screenSession is null.");
+        TLOGE(WmsLogTag::DMS_SSM, "ssmClient or screenSession is null.");
         return;
     }
     SessionOption option = {
@@ -353,7 +353,7 @@ void MultiScreenChangeUtils::ScreenConnectionChange(sptr<IScreenSessionManagerCl
 void MultiScreenChangeUtils::CreateExtendSession(sptr<ScreenSession>& screenSession)
 {
     if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null.");
+        TLOGE(WmsLogTag::DMS_SSM, "screenSession is null.");
         return;
     }
     screenSession->SetIsExtend(true);
