@@ -1011,10 +1011,6 @@ void WindowImpl::SetUserRequestedOrientation(Orientation orientation)
 {
 }
 
-void WindowImpl::SetUserRequestedOrientation(Orientation orientation)
-{
-}
-
 void WindowImpl::SetRequestedOrientation(Orientation orientation)
 {
 }
