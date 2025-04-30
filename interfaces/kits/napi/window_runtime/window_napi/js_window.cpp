@@ -4300,7 +4300,7 @@ napi_value JsWindow::OnSetWindowKeepScreenOn(napi_env env, napi_callback_info in
             *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
             return;
         }
-        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->SetKeepScreenOn(weakToken->IsKeepScreenOn()));
+        *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(weakWindow->UpdateKeepScreenOn());
         WLOGI("Window [%{public}u, %{public}s] set keep screen on: %{public}u",
             weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), weakToken->IsKeepScreenOn());
     };

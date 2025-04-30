@@ -1296,6 +1296,14 @@ public:
      * @param keepScreenOn
      * @return WMError
      */
+    virtual WMError UpdateKeepScreenOn() { return WMError::WM_OK; }
+
+    /**
+     * @brief Update the window property screen always on or not.
+     *
+     * @param keepScreenOn
+     * @return WMError
+     */
     virtual WMError UpdateKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
 
     /**
