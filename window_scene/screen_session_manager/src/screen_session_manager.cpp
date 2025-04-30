@@ -772,6 +772,7 @@ void ScreenSessionManager::SetScreenCorrection()
 
 void ScreenSessionManager::OnScreenChange(ScreenId screenId, ScreenEvent screenEvent, ScreenChangeReason reason)
 {
+    std::lock_guard<std::mutex> lock(screenChangeMutex_);
     if (reason == ScreenChangeReason::HWCDEAD) {
         NotifyAbnormalScreenConnectChange(screenId);
         TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 " ScreenChangeReason: %{public}d",
