@@ -456,7 +456,14 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
             WLOGFI("begin SetFrameGravity:%{public}d, type:%{public}d", dragGravity, type_);
             surfaceNode->SetFrameGravity(dragGravity);
             RSTransaction::FlushImplicitTransaction();
-        }
+        } else if (pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_UP ||
+        pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_BUTTON_UP ||
+        pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_CANCEL) {
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Reset FrameGravity:TOP_LEFT");
+            surfaceNode->SetFrameGravity(Gravity::TOP_LEFT);
+    }
+    RSTransaction::FlushImplictTransaction();
+
         return;
     }
 }
