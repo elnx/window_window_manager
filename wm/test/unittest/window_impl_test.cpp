@@ -1195,7 +1195,7 @@ HWTEST_F(WindowImplTest, UpdateKeepScreenOn01, TestSize.Level1)
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetKeepScreenOn(true));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn(true));
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
 
     EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
