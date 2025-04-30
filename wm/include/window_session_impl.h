@@ -433,9 +433,11 @@ public:
     RotationChangeResult NotifyRotationChange(const RotationChangeInfo& rotationChangeInfo) override;
     WMError CheckMultiWindowRect(uint32_t& width, uint32_t& height);
     WSError SetCurrentRotation(int32_t currentRotation) override;
-    void SetDisplayOrientationForRotation(DisplayOrientation displayOrientaion);
-    DisplayOrientation GetDisplayOrientationForRotation() const;
-    void SetPreferredRequestedOrientation(Orientation orientation) override;
+    void UpdateCurrentWindowOrientation(DisplayOrientation displayOrientation);
+    DisplayOrientation GetCurrentWindowOrientation() const;
+    Orientation ConvertUserOrientationToUserPageOrientation(Orientation orientation);
+    void SetUserRequestedOrientation(Orientation orientation) override;
+    bool IsUserOrientation(Orientation orientation) const;
     WMError SetFollowScreenChange(bool isFollowScreenChange) override;
 
 protected:
@@ -739,7 +741,6 @@ private:
         const RectAnimationConfig& rectAnimationConfig, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,
         const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
     void SubmitNoInteractionMonitorTask(int32_t eventId, const IWindowNoInteractionListenerSptr& listener);
-    bool IsUserOrientation(Orientation orientation) const;
     WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config);
     void SetForceSplitEnable(bool isForceSplit, const std::string& homePage = "");
     void SetFrameLayoutCallbackEnable(bool enable);
@@ -897,7 +898,6 @@ private:
             const std::vector<sptr<IWindowRotationChangeListener>>& windowRotationChangeListener,
             const RotationChangeInfo& rotationChangeInfo);
     DisplayOrientation windowOrientation_ = DisplayOrientation::UNKNOWN;
-    Orientation preferredRequestedOrientation_ = Orientation::UNSPECIFIED;
 
     /*
      * keyboard

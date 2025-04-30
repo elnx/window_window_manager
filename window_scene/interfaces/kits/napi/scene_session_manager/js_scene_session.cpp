@@ -6567,7 +6567,7 @@ napi_value JsSceneSession::OnNotifyRotationProperty(napi_env env, napi_callback_
         return NapiGetUndefined(env);
     }
 
-    int32_t rotation = 0;
+    uint32_t rotation = 0;
     if (!ConvertFromJsValue(env, argv[0], rotation)) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert rotation from js object");
         return NapiGetUndefined(env);
