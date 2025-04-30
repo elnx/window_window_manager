@@ -679,7 +679,7 @@ public:
      * Specific Window
      */
     void SetWindowAnimationDuration(int32_t duration);
-    
+
 protected:
     class SessionLifeCycleTask : public virtual RefBase {
     public:
@@ -838,6 +838,10 @@ protected:
         DisplayId targetDisplayId) const { return { 0, 0, 0, 0 }; }
     bool IsDragStart() const { return isDragStart_; }
     void SetDragStart(bool isDragStart);
+    std::vector<AppExecFwk::SupportWindowMode> ExtractSupportWindowModeFromMetaData(
+        const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
+    std::vector<AppExecFwk::SupportWindowMode> ParseWindowModeFromMetaData(
+        const std::string& supportModesInFreeMultiWindow);
 
     /*
      * Window ZOrder
@@ -876,7 +880,7 @@ protected:
      * Window Hierarchy
      */
     NotifyClickModalWindowOutsideFunc clickModalWindowOutsideFunc_;
-    
+
     /*
      * Window Pattern
      */
