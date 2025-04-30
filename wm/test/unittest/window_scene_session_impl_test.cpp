@@ -1756,7 +1756,7 @@ HWTEST_F(WindowSceneSessionImplTest, UpdateKeepScreenOn02, TestSize.Level1)
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
-    window->property_->SetWindowName("SetKeepScreenOn");
+    window->property_->SetWindowName("UpdateKeepScreenOn02");
     window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
     window->property_->SetPersistentId(1);
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
