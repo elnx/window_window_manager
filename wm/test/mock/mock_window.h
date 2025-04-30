@@ -76,6 +76,16 @@ public:
     MOCK_METHOD0(OnKeyboardHide, void());
 };
 
+class MockIKeyboardWillShowListener : public IKeyboardWillShowListener {
+public:
+    MOCK_METHOD0(OnKeyboardMockWillShow, void());
+};
+    
+class MockIKeyboardWillHideListener : public IKeyboardWillHideListener {
+public:
+    MOCK_METHOD0(OnKeyboardMockWillHide, void());
+};
+
 class MockInputEventConsumer : public IInputEventConsumer {
 public:
     MOCK_CONST_METHOD1(OnInputEvent, bool(const std::shared_ptr<MMI::KeyEvent>&));
