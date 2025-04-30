@@ -1951,6 +1951,9 @@ WMError WindowImpl::UpdateKeepScreenOn()
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
+    if (state_ == WindowState::STATE_SHOWN) {
+        return UpdateProperty(PropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON);
+    }
     return WMError::WM_OK;
 }
 

@@ -1762,8 +1762,10 @@ HWTEST_F(WindowSceneSessionImplTest, UpdateKeepScreenOn02, TestSize.Level1)
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
     sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
     ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(true));
     ASSERT_TRUE(window->IsKeepScreenOn());
+    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
     ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(false));
     ASSERT_FALSE(window->IsKeepScreenOn());
 }

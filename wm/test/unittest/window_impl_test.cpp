@@ -1202,8 +1202,10 @@ HWTEST_F(WindowImplTest, UpdateKeepScreenOn01, TestSize.Level1)
     EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
     ASSERT_FALSE(window->IsKeepScreenOn());
+    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
     ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(true));
     ASSERT_TRUE(window->IsKeepScreenOn());
+    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
     ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(false));
     ASSERT_FALSE(window->IsKeepScreenOn());
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
