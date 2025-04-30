@@ -200,6 +200,7 @@ public:
     virtual WMError ResizeAsync(uint32_t width, uint32_t height,
         const RectAnimationConfig& rectAnimationConfig = {}) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     virtual WMError SetWindowGravity(WindowGravity gravity, uint32_t percent) = 0;
+    virtual WMError UpdateKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
     virtual WMError SetKeepScreenOn(bool keepScreenOn) = 0;
     virtual bool IsKeepScreenOn() const = 0;
     virtual WMError SetTurnScreenOn(bool turnScreenOn) = 0;

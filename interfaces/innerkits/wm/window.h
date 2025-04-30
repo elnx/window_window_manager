@@ -1291,6 +1291,14 @@ public:
     virtual WMError SetWindowGravity(WindowGravity gravity, uint32_t percent) { return WMError::WM_OK; }
 
     /**
+     * @brief Update the screen always on or not.
+     *
+     * @param keepScreenOn
+     * @return WMError
+     */
+    virtual WMError UpdateKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
+
+    /**
      * @brief Set the screen always on
      *
      * @param keepScreenOn

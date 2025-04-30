@@ -1946,12 +1946,20 @@ WMError WindowImpl::SetWindowGravity(WindowGravity gravity, uint32_t percent)
     return SingletonContainer::Get<WindowAdapter>().SetWindowGravity(property_->GetWindowId(), gravity, percent);
 }
 
-WMError WindowImpl::SetKeepScreenOn(bool keepScreenOn)
+WMError WindowImpl::UpdateKeepScreenOn(bool keepScreenOn)
 {
     if (!IsWindowValid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
     property_->SetKeepScreenOn(keepScreenOn);
+    return WMError::WM_OK;
+}
+
+WMError WindowImpl::SetKeepScreenOn(bool keepScreenOn)
+{
+    if (UpdateKeepScreenOn(keepScreenOn) != WMError::WM_OK) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
     if (state_ == WindowState::STATE_SHOWN) {
         return UpdateProperty(PropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON);
     }
