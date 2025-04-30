@@ -1731,6 +1731,44 @@ HWTEST_F(WindowSceneSessionImplTest, SetTurnScreenOn, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateKeepScreenOn01
+ * @tc.desc: Window is Invalid
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, UpdateKeepScreenOn01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->property_->SetWindowName("UpdateKeepScreenOn01");
+    window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn(false));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn(true));
+}
+
+/**
+ * @tc.name: UpdateKeepScreenOn02
+ * @tc.desc: Window is Invalid
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, UpdateKeepScreenOn02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+
+    window->property_->SetWindowName("SetKeepScreenOn");
+    window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(true));
+    ASSERT_TRUE(window->IsKeepScreenOn());
+    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(false));
+    ASSERT_FALSE(window->IsKeepScreenOn());
+}
+
+/**
  * @tc.name: SetKeepScreenOn01
  * @tc.desc: Window is Invalid
  * @tc.type: FUNC
