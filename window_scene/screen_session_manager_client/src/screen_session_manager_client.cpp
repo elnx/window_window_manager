@@ -43,30 +43,31 @@ ScreenSessionManagerClient& ScreenSessionManagerClient::GetInstance()
     return *instance;
 }
 
-void ScreenSessionManagerClient::ConnectToServer()
+bool ScreenSessionManagerClient::ConnectToServer()
 {
     if (screenSessionManager_) {
         WLOGFI("Success to get screen session manager proxy");
-        return;
+        return true;
     }
     auto systemAbilityMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (!systemAbilityMgr) {
         WLOGFE("Failed to get system ability mgr");
-        return;
+        return false;
     }
 
     auto remoteObject = systemAbilityMgr->GetSystemAbility(DISPLAY_MANAGER_SERVICE_SA_ID);
     if (!remoteObject) {
         WLOGFE("Failed to get display manager service");
-        return;
+        return false;
     }
 
     screenSessionManager_ = iface_cast<IScreenSessionManager>(remoteObject);
     if (!screenSessionManager_) {
         WLOGFE("Failed to get screen session manager proxy");
-        return;
+        return false;
     }
     screenSessionManager_->SetClient(this);
+    return true;
 }
 
 void ScreenSessionManagerClient::RegisterScreenConnectionListener(IScreenConnectionListener* listener)
@@ -1125,5 +1126,14 @@ void ScreenSessionManagerClient::OnBeforeScreenPropertyChanged(FoldStatus foldSt
     }
     TLOGI(WmsLogTag::DMS, "fold status %{public}d", foldStatus);
     screenSession->BeforeScreenPropertyChange(foldStatus);
+}
+
+bool ScreenSessionManagerClient::GetKeyBoardState()
+{
+    if (!screenSessionManager_ && !ConnectToServer()) {
+        TLOGE(WmsLogTag::DMS, "screenSessionManager_ is null");
+        return false;
+    }
+    return screenSessionManager_->GetKeyBoardState();
 }
 } // namespace OHOS::Rosen

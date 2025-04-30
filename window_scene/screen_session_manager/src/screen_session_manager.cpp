@@ -9794,4 +9794,12 @@ void ScreenSessionManager::SetRSScreenPowerStatus(ScreenId screenId, ScreenPower
 #endif
     }
 }
+
+bool ScreenSessionManager::GetKeyBoardState()
+{
+#ifdef FOLD_ABILITY_ENABLE
+    return SuperFoldStateManager::GetInstance().GetKeyBoardState();
+#endif
+    return false;
+}
 } // namespace OHOS::Rosen

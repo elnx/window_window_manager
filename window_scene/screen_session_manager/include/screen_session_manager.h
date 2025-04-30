@@ -446,6 +446,7 @@ public:
     std::string DumperClientScreenSessions();
     void SetMultiScreenModeChangeTracker(std::string changeProc);
     void SetRSScreenPowerStatus(ScreenId screenId, ScreenPowerStatus status);
+    bool GetKeyBoardState() override;
 
 protected:
     ScreenSessionManager();

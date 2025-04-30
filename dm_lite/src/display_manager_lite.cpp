@@ -23,6 +23,7 @@
 #include "dm_common.h"
 #include "singleton_delegator.h"
 #include "window_manager_hilog.h"
+#include "screen_session_manager_client.h"
 
 namespace OHOS::Rosen {
 namespace {
@@ -732,6 +733,9 @@ DMError DisplayManagerLite::Impl::RegisterScreenMagneticStateListener(sptr<IScre
         screenMagneticStateListenerAgent_ = nullptr;
     } else {
         WLOGD("IScreenMagneticStateListener register success");
+        bool isKeyBoardOn = SingletonContainer::Get<DisplayManagerAdapterLite>().GetKeyBoardState();
+        WLOGD("RegisterScreenMagneticStateListener isKeyBoardOn : %{public}d", isKeyBoardOn);
+        listener->OnScreenMagneticStateChanged(isKeyBoardOn);
         screenMagneticStateListeners_.insert(listener);
     }
     return ret;
