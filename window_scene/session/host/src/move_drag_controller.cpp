@@ -461,7 +461,7 @@ void MoveDragController::UpdateGravityWhenDrag(const std::shared_ptr<MMI::Pointe
                 TLOGI(WmsLogTag::WMS_LAYOUT, "Reset FrameGravity:TOP_LEFT");
                 surfaceNode->SetFrameGravity(Gravity::TOP_LEFT);
         }
-        RSTransaction::FlushImplictTransaction();
+        RSTransaction::FlushImplicitTransaction();
         return;
     }
 }

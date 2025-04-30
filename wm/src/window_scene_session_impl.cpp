@@ -1175,7 +1175,7 @@ uint32_t WindowSceneSessionImpl::GetSupportedWindowModesConfiguration(
     if (size > 0 && size <= WINDOW_SUPPORT_MODE_MAX_SIZE) {
         windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(supportedWindowModes);
         if (auto hostSession = GetHostSession()) {
-            hostSession->NotifySupportWindowModesChange(updateWindowModes);
+            hostSession->NotifySupportWindowModesChange(supportedWindowModes);
         };
     } else {
         std::vector<AppExecFwk::SupportWindowMode> updateWindowModes =
@@ -4797,7 +4797,7 @@ WSError WindowSceneSessionImpl::UpdateWindowMode(WindowMode mode)
         WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
         WindowMode::WINDOW_MODE_SPLIT_SECONDARY)) &&
         !WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(),
-        WindowMode::WINDOW_MODE_FULLSCREEN)
+        WindowMode::WINDOW_MODE_FULLSCREEN);
     if (!WindowHelper::IsWindowModeSupported(property_->GetWindowModeSupportType(), mode) &&
     !onlySupportSplitInFreeMultiWindow) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "%{public}u do not support mode: %{public}u",
