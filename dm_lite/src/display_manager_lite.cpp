@@ -733,8 +733,8 @@ DMError DisplayManagerLite::Impl::RegisterScreenMagneticStateListener(sptr<IScre
         screenMagneticStateListenerAgent_ = nullptr;
     } else {
         WLOGD("IScreenMagneticStateListener register success");
-        bool isKeyBoardOn = SingletonContainer::Get<DisplayManagerAdapterLite>().GetKeyBoardState();
-        WLOGD("RegisterScreenMagneticStateListener isKeyBoardOn : %{public}d", isKeyBoardOn);
+        bool isKeyBoardOn = SingletonContainer::Get<ScreenSessionManagerClient>().GetKeyBoardState();
+        WLOGI("RegisterScreenMagneticStateListener isKeyBoardOn : %{public}d", isKeyBoardOn);
         listener->OnScreenMagneticStateChanged(isKeyBoardOn);
         screenMagneticStateListeners_.insert(listener);
     }
