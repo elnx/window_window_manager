@@ -24,13 +24,26 @@ constexpr const char* const CROSS_AXIS_FIELD = "crossAxis";
 constexpr const char* const WATERFALL_MODE_FIELD = "waterfallMode";
 constexpr const char* const UIEXTENSION_CONFIG_FIELD = "ohos.system.window.uiextension.params";
 constexpr const char* const ROOT_HOST_WINDOW_TYPE_FIELD = "rootHostWindowType";
+constexpr const char* const GESTURE_BACK_ENABLED = "gestureBackEnabled";
+constexpr const char* const IMMERSIVE_MODE_ENABLED = "immersiveModeEnabled";
 
-enum class Businesscode : uint8_t {
+enum class Businesscode : uint32_t {
     SYNC_HOST_WINDOW_MODE = 0,  // Synchronize the host's window mode
     SYNC_CROSS_AXIS_STATE,
     SYNC_HOST_WATERFALL_MODE,
     SYNC_WANT_PARAMS,
+
+    CODE_TO_WINDOW_START = 10000,
+    GESTURE_BACK_ENABLED,
+    IMMERSIVE_MODE_ENABLED,
+    CODE_TO_WINDOW_END = 20000,
 };
+
+inline bool IBusinesscodeToWindow(uint32_t code)
+{
+    return code > static_cast<uint32_t>(Businesscode::CODE_TO_WINDOW_START) &&
+        code < static_cast<uint32_t>(Businesscode::CODE_TO_WINDOW_END);
+}
 }  // namespace OHOS::Rosen::Extension
 
 #endif  // OHOS_ROSEN_EXTENSION_BUSINESS_INFO_H
