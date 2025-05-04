@@ -233,7 +233,7 @@ public:
      * @param info Keyboard occupied area info.
      */
     virtual void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type,
-        const sptr<OccupiedAreaChangeInfo>& info) {}
+        const sptr<OccupiedAreaChangeInfo>& info = nullptr) {}
 };
 
 /**

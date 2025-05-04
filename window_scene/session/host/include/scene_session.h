@@ -744,9 +744,10 @@ public:
     IsLastFrameLayoutFinishedFunc GetIsLastFrameLayoutFinishedFunc();
     virtual bool GetKeyboardSyncTransactionStatus() { return false; }
     virtual bool RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
-        const bool& needCheckVisible) { return false; }
+        const bool needCheckVisible) { return false; }
     virtual void NotifyOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
         std::shared_ptr<RSTransaction> rsTransaction = nullptr) {}
+    std::shared_ptr<RSTransaction> GetRSTransaction() { return nullptr; }
 
     /*
      * Window Focus

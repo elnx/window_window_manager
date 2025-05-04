@@ -77,7 +77,6 @@ public:
     WSError UpdateSizeChangeReason(SizeChangeReason reason) override;
     bool GetIsKeyboardSyncTransactionOpen() const { return isKeyboardSyncTransactionOpen_; }
     void SetSkipEventOnCastPlus(bool isSkip) override;
-    bool GetIsKeyboardSyncTransactionOpen() const { return isKeyboardSyncTransactionOpen_; }
 
 protected:
     void EnableCallingSessionAvoidArea() override;
@@ -98,7 +97,7 @@ private:
     void NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboardPanelShow);
     bool CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingSession, bool isCallingSessionFloating);
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
-    std::shared_ptr<RSTransaction> GetRSTransaction();
+    std::shared_ptr<RSTransaction> GetRSTransaction() override;
     std::string GetSessionScreenName();
     void MoveAndResizeKeyboard(const KeyboardLayoutParams& params, const sptr<WindowSessionProperty>& sessionProperty,
         bool isShow);
@@ -111,7 +110,7 @@ private:
     void NotifyOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
         std::shared_ptr<RSTransaction> rsTransaction = nullptr) override;
     bool RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
-        const bool& needCheckVisible) override;
+        const bool needCheckVisible) override;
     bool CalculateOccupiedArea(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect,
         const WSRect& panelRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo);
 
