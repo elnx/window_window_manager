@@ -14306,4 +14306,14 @@ const std::vector<sptr<SceneSession>> SceneSessionManager::GetActiveSceneSession
     }
     return activeSession;
 }
+
+void SceneSessionManager::ConfigSupportZlevel()
+{
+    TLOGI(WmsLogTag::WMS_HIERARCHY, "support zlevel");
+    auto task = [this] {
+        systemConfig_.supportZlevel_ = true;
+    };
+    taskScheduler_->PostAsyncTask(task, "ConfigSupportZlevel");
+}
+
 } // namespace OHOS::Rosen

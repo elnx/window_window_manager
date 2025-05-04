@@ -269,6 +269,8 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
         JsSceneSessionManager::RegisterSingleHandContainerNode);
     BindNativeFunction(env, exportObj, "notifyRotationChange", moduleName,
         JsSceneSessionManager::NotifyRotationChange);
+    BindNativeFunction(env, exportObj, "supportZlevel", moduleName,
+        JsSceneSessionManager::SupportZlevel);
     return NapiGetUndefined(env);
 }
 
@@ -1311,6 +1313,13 @@ napi_value JsSceneSessionManager::NotifyRotationChange(napi_env env, napi_callba
     TLOGD(WmsLogTag::WMS_ROTATION, "[NAPI]");
     JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
     return (me != nullptr) ? me->OnNotifyRotationChange(env, info) : nullptr;
+}
+
+napi_value JsSceneSessionManager::SupportZlevel(napi_env env, napi_callback_info info)
+{
+    TLOGD(WmsLogTag::WMS_HIERARCHY, "[NAPI]");
+    JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
+    return (me != nullptr) ? me->OnSupportZlevel(env, info) : nullptr;
 }
 
 bool JsSceneSessionManager::IsCallbackRegistered(napi_env env, const std::string& type, napi_value jsListenerObject)
@@ -4436,4 +4445,11 @@ napi_value JsSceneSessionManager::OnNotifyRotationChange(napi_env env, napi_call
     }
     return rotationChangeResultObj;
 }
+
+napi_value JsSceneSessionManager::OnSupportZlevel(napi_env env, napi_callback_info info)
+{
+    SceneSessionManager::GetInstance().ConfigSupportZlevel();
+    return NapiGetUndefined(env);
+}
+
 } // namespace OHOS::Rosen
