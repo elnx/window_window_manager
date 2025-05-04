@@ -233,7 +233,7 @@ public:
      * @param info Keyboard occupied area info.
      */
     virtual void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type,
-        const sptr<OccupiedAreaChangeInfo>& info = nullptr) {}
+        const sptr<OccupiedAreaChangeInfo>& info) {}
 };
 
 /**
@@ -946,6 +946,14 @@ public:
      * @return True means window can be touched, false means window cannot be touched.
      */
     virtual bool GetTouchable() const { return false; }
+
+    /**
+     * @brief Set follow screen change property of window.
+     *
+     * @param isFollowScreenChange Window follow screen change.
+     * @return WMError.
+     */
+    virtual WMError SetFollowScreenChange(bool isFollowScreenChange) { return WMError::WM_OK; }
 
     /**
      * @brief Get SystemBarProperty By WindowType.

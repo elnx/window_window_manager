@@ -128,6 +128,7 @@ using NotifyUpdateFlagFunc = std::function<void(const std::string& flag)>;
 using NotifyRotationChangeFunc = std::function<void(int32_t persistentId, bool isRegister)>;
 using NotifyHookSceneSessionActivationFunc = std::function<void(const sptr<SceneSession>& session, bool isNewWant)>;
 using NotifySceneSessionDestructFunc = std::function<void(int32_t persistentId)>;
+using NotifyFollowScreenChangeFunc = std::function<void(bool isFollowScreenChange)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -164,6 +165,7 @@ public:
         NotifyAvoidAreaChangeCallback onNotifyAvoidAreaChange_;
         GetKeyboardOccupiedAreaWithRotationCallback onKeyboardRotationChange_;
         GetSceneSessionByIdCallback onGetSceneSessionByIdCallback_;
+        NotifyFollowScreenChangeFunc onUpdateFollowScreenChange_;
     };
 
     // func for change window scene pattern property
@@ -392,7 +394,7 @@ public:
     virtual WMError NotifySetParentSession(int32_t oldParentWindowId,
         int32_t newParentWindowId) { return WMError::WM_ERROR_INVALID_WINDOW; }
     void UpdateSubWindowLevel(uint32_t subWindowLevel);
-    int GetMaxSubWindowLevel() const;
+    uint32_t GetMaxSubWindowLevel() const;
 
     /*
      * Window Immersive
@@ -521,6 +523,8 @@ public:
     RotationChangeResult NotifyRotationChange(const RotationChangeInfo& rotationChangeInfo);
     bool isRotationChangeCallbackRegistered = false;
     WSError SetCurrentRotation(int32_t currentRotation);
+    void RegisterFollowScreenChangeCallback(NotifyFollowScreenChangeFunc&& callback);
+    WSError UpdateFollowScreenChange(bool isFollowScreenChange);
 
     /*
      * Window Animation
@@ -739,10 +743,9 @@ public:
     void NotifyKeyboardDidHideRegistered(bool registered) override;
     IsLastFrameLayoutFinishedFunc GetIsLastFrameLayoutFinishedFunc();
     virtual bool GetKeyboardSyncTransactionStatus() { return false; }
-    virtual bool CalculateRectAndAvoidArea(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
-        const bool& needCheckVisible) { return true; }
-    virtual void NotifyOccupiedArea(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
-        const bool& isKeyboardSyncTransactionOpen = false,
+    virtual bool RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool& needCheckVisible) { return false; }
+    virtual void NotifyOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
         std::shared_ptr<RSTransaction> rsTransaction = nullptr) {}
 
     /*
@@ -954,6 +957,11 @@ private:
     WSError InitializeMoveInputBar();
     void HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect, SizeChangeReason reason);
     void HandleMoveDragEnd(WSRect& rect, SizeChangeReason reason);
+    void WindowScaleTransfer(WSRect& rect, float scaleX, float scaleY);
+    void HookStartMoveRect(WSRect& newRect, const WSRect& sessionRect);
+    bool IsCompatibilityModeScale(float scaleX, float scaleY);
+    void CompatibilityModeWindowScaleTransfer(WSRect& rect, bool isScale);
+    void ThrowSlipToFullScreen(WSRect& endRect, WSRect& rect);
     bool MoveUnderInteriaAndNotifyRectChange(WSRect& rect, SizeChangeReason reason);
     void NotifyFullScreenAfterThrowSlip(const WSRect& rect);
     void SetDragResizeTypeDuringDrag(DragResizeType dragResizeType) { dragResizeTypeDuringDrag_ = dragResizeType; }
@@ -1059,6 +1067,8 @@ private:
     WMError HandleBackgroundAlpha(const sptr<WindowSessionProperty>& property, WSPropertyChangeAction action);
     WMError HandleActionUpdateExclusivelyHighlighted(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
+    WMError HandleActionUpdateFollowScreenChange(const sptr<WindowSessionProperty>& property,
+            WSPropertyChangeAction action);
     void HandleSpecificSystemBarProperty(WindowType type, const sptr<WindowSessionProperty>& property);
     void SetWindowFlags(const sptr<WindowSessionProperty>& property);
     void NotifySessionChangeByActionNotifyManager(const sptr<WindowSessionProperty>& property,
@@ -1080,6 +1090,7 @@ private:
     std::vector<sptr<SceneSession>> toastSession_;
     std::atomic_bool needStartingWindowExitAnimation_ { true };
     bool needDefaultAnimationFlag_ = true;
+    bool isFollowScreenChange_ = false;
     SessionEventParam sessionEventParam_ = { 0, 0, 0, 0, 0 };
     std::atomic_bool isStartMoving_ { false };
     std::atomic_bool isVisibleForAccessibility_ { true };
@@ -1191,6 +1202,8 @@ private:
      */
     NotifyReqOrientationChangeFunc onRequestedOrientationChange_;
     NotifyRotationChangeFunc onUpdateRotationChangeFunc_;
+    bool GetFollowScreenChange() const;
+    void SetFollowScreenChange(bool isFollowScreenChange);
 
     /*
      * Window Animation

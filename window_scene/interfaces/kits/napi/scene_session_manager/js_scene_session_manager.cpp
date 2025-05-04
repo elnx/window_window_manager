@@ -687,10 +687,10 @@ void JsSceneSessionManager::RegisterRootSceneCallbacksOnSSManager()
         [](const sptr<AvoidArea>& avoidArea, AvoidAreaType type, const sptr<OccupiedAreaChangeInfo>& info = nullptr) {
         RootScene::staticRootScene_->NotifyAvoidAreaChangeForRoot(avoidArea, type, info);
     });
-    SceneSessionManager::GetInstance().RegisterNotifyRootSceneOccupiedAreaChangeFunc(
-        [](const sptr<OccupiedAreaChangeInfo>& info) {
-        RootScene::staticRootScene_->NotifyOccupiedAreaChangeForRoot(info);
-    });
+    // SceneSessionManager::GetInstance().RegisterNotifyRootSceneOccupiedAreaChangeFunc(
+    //     [](const sptr<OccupiedAreaChangeInfo>& info) {
+    //     RootScene::staticRootScene_->NotifyOccupiedAreaChangeForRoot(info);
+    // });
     SceneSessionManager::GetInstance().RegisterGetRSNodeByStringIDFunc(
         [](const std::string& id) {
         return RootScene::staticRootScene_->GetRSNodeByStringID(id);
