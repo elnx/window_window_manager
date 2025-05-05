@@ -3212,8 +3212,7 @@ napi_value JsSceneSession::OnCloseKeyboardSyncTransaction(napi_env env, napi_cal
         !HandleCloseKeyboardSyncTransactionBoolParams(env, argv, ARG_INDEX_2, isRotating) ||
         !HandleCloseKeyboardSyncTransactionWSRectParams(env, argv, ARG_INDEX_3, beginRect) ||
         !HandleCloseKeyboardSyncTransactionWSRectParams(env, argv, ARG_INDEX_4, endRect) ||
-        !HandleCloseKeyboardSyncTransactionBoolParams(env, argv, ARG_INDEX_5, animated))
-    {
+        !HandleCloseKeyboardSyncTransactionBoolParams(env, argv, ARG_INDEX_5, animated)) {
         return NapiGetUndefined(env);
     }
 

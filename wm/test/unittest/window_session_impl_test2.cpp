@@ -29,6 +29,15 @@
 using namespace testing;
 using namespace testing::ext;
 
+namespace {
+    std::string logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+    {
+        logMsg = msg;
+    }
+}
+
 namespace OHOS {
 namespace Rosen {
 class WindowSessionImplTest2 : public testing::Test {
@@ -1979,6 +1988,8 @@ HWTEST_F(WindowSessionImplTest2, RegisterKeyboardWillHideListener, TestSize.Leve
  */
 HWTEST_F(WindowSessionImplTest2, NotifyKeyboardAnimationWillBegin, TestSize.Level1)
 {
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     window_ = GetTestWindowImpl("RegisterKeyboardWillHideListener");
     window_->windowSystemConfig_.supportFunctionType_ = SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION;
     sptr<IKeyboardWillShowListener> listener = sptr<MockIKeyboardWillShowListener>::MakeSptr();
@@ -1993,6 +2004,8 @@ HWTEST_F(WindowSessionImplTest2, NotifyKeyboardAnimationWillBegin, TestSize.Leve
     window_->NotifyKeyboardAnimationWillBegin(animationInfo, rsTransaction);
     animationInfo.isShow_ = false;
     window_->NotifyKeyboardAnimationWillBegin(animationInfo, rsTransaction);
+
+    EXPECT_TRUE(logMsg.find("handler is nullptr") == std::string::npos);
 }
 } // namespace
 } // namespace Rosen
