@@ -2890,7 +2890,7 @@ WSError Session::SetCompatibleModeProperty(const sptr<CompatibleModeProperty> co
     if (!sessionStage_) {
         TLOGE(WmsLogTag::WMS_COMPAT, "sessionStage is null");
         return WSError::WS_ERROR_NULLPTR;
-     }
+    }
     return sessionStage_->NotifyCompatibleModePropertyChange(compatibleModeProperty);
 }
 
