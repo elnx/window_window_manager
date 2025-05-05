@@ -3191,7 +3191,7 @@ bool JsSceneSession::HandleCloseKeyboardSyncTransactionBoolParams(napi_env env,
 napi_value JsSceneSession::OnCloseKeyboardSyncTransaction(napi_env env, napi_callback_info info)
 {
     size_t argc = ARG_COUNT_7;
-    napi_value argv[ARG_COUNT_7] = {nullptr};
+    napi_value argv[ARG_COUNT_7] = { nullptr };
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc < ARG_COUNT_7) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Argc is invalid: %{public}zu", argc);

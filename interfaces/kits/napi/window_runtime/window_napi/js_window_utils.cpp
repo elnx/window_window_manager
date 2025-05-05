@@ -462,20 +462,45 @@ napi_value CreateJsWindowAnimationConfigObject(napi_env env, const KeyboardAnima
 {
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
+    napi_status status;
     if (curve.curveType_ == "interpolatingSpring") {
-        napi_set_named_property(env, objValue, "curve", CreateJsValue(env, CURVE_TYPE_SPRING));
+        status = napi_set_named_property(env, objValue, "curve", CreateJsValue(env, CURVE_TYPE_SPRING));
+        if (status != napi_ok) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set curve to napi property");
+            return objValue;
+        }
     }
-    napi_set_named_property(env, objValue, "duration", CreateJsValue(env, curve.duration_));
+    status = napi_set_named_property(env, objValue, "duration", CreateJsValue(env, curve.duration_));
+    if (status != napi_ok) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set duration to napi property");
+        return objValue;
+    }
     auto paramSize = curve.curveParams_.size();
     if (paramSize == ANIMATION_FOUR_PARAMS_SIZE) {
         napi_value jsArray;
-        napi_create_array_with_length(env, paramSize, &jsArray);
+        status = napi_create_array_with_length(env, paramSize, &jsArray);
+        if (status != napi_ok) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to create jsArray");
+            return objValue;
+        }
         for (size_t i = 0; i < paramSize; i++) {
             napi_value param;
-            napi_create_double(env, static_cast<double>(curve.curveParams_[i]), &param);
-            napi_set_element(env, jsArray, i, param);
+            status = napi_create_double(env, static_cast<double>(curve.curveParams_[i]), &param);
+            if (status != napi_ok) {
+                TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to create jsDoubleValue");
+                return objValue;
+            }
+            status = napi_set_element(env, jsArray, i, param);
+            if (status != napi_ok) {
+                TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set element to jsArray");
+                return objValue;
+            }
         }
-        napi_set_named_property(env, objValue, "param", jsArray);
+        status = napi_set_named_property(env, objValue, "param", jsArray);
+        if (status != napi_ok) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set param to napi property");
+            return objValue;
+        }
     }
     return objValue;
 }

@@ -1766,40 +1766,44 @@ public:
  * @brief Info of keyboard animation
  */
 struct KeyboardAnimationInfo: public Parcelable {
-    Rect beginRect_{0, 0, 0, 0};
-    Rect endRect_{0, 0, 0, 0};
-    bool isKeyboardShow_{false};
-    bool withAnimation_{false};
+    Rect beginRect { 0, 0, 0, 0 };
+    Rect endRect { 0, 0, 0, 0 };
+    bool isShow_ { false };
+    bool withAnimation_ { false };
 
     bool Marshalling(Parcel& parcel) const
     {
-        bool result = parcel.WriteInt32(beginRect_.posX_) &&
-            parcel.WriteInt32(beginRect_.posY_) &&
-            parcel.WriteUint32(beginRect_.width_) &&
-            parcel.WriteUint32(beginRect_.height_) &&
-            parcel.WriteInt32(endRect_.posX_) && parcel.WriteInt32(endRect_.posY_) &&
-            parcel.WriteUint32(endRect_.width_) && parcel.WriteUint32(endRect_.height_) &&
-            parcel.WriteBool(isKeyboardShow_) && parcel.WriteBool(withAnimation_);
+        bool result = parcel.WriteInt32(beginRect.posX_) &&
+            parcel.WriteInt32(beginRect.posY_) &&
+            parcel.WriteUint32(beginRect.width_) &&
+            parcel.WriteUint32(beginRect.height_) &&
+            parcel.WriteInt32(endRect.posX_) && parcel.WriteInt32(endRect.posY_) &&
+            parcel.WriteUint32(endRect.width_) && parcel.WriteUint32(endRect.height_) &&
+            parcel.WriteBool(isShow_) && parcel.WriteBool(withAnimation_);
         return result;
     }
 
     static KeyboardAnimationInfo* Unmarshalling(Parcel& parcel)
     {
         KeyboardAnimationInfo* animationInfo = new KeyboardAnimationInfo;
-        bool res = parcel.ReadInt32(animationInfo->beginRect_.posX_) &&
-            parcel.ReadInt32(animationInfo->beginRect_.posY_) &&
-            parcel.ReadUint32(animationInfo->beginRect_.width_) &&
-            parcel.ReadUint32(animationInfo->beginRect_.height_) &&
-            parcel.ReadInt32(animationInfo->endRect_.posX_) &&
-            parcel.ReadInt32(animationInfo->endRect_.posY_) &&
-            parcel.ReadUint32(animationInfo->endRect_.width_) &&
-            parcel.ReadUint32(animationInfo->endRect_.height_);
+        bool res = parcel.ReadInt32(animationInfo->beginRect.posX_) &&
+            parcel.ReadInt32(animationInfo->beginRect.posY_) &&
+            parcel.ReadUint32(animationInfo->beginRect.width_) &&
+            parcel.ReadUint32(animationInfo->beginRect.height_) &&
+            parcel.ReadInt32(animationInfo->endRect.posX_) &&
+            parcel.ReadInt32(animationInfo->endRect.posY_) &&
+            parcel.ReadUint32(animationInfo->endRect.width_) &&
+            parcel.ReadUint32(animationInfo->endRect.height_);
         if (!res) {
             delete animationInfo;
             return nullptr;
         }
-        animationInfo->isKeyboardShow_ = parcel.ReadBool();
-        animationInfo->withAnimation_ = parcel.ReadBool();
+        if (!parcel.ReadBool(animationInfo->isShow_) ||
+            !parcel.ReadBool(animationInfo->withAnimation_)) {
+            delete animationInfo;
+            return nullptr;
+        }
+        
         return animationInfo;
     }
 };
@@ -2232,12 +2236,12 @@ enum SupportFunctionType : uint32_t {
     /**
      * Supports callbacks triggered begore the keyboard show/hide animations begin.
      */
-    ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION = 0x1,
+    ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION = 1 << 0,
 
     /**
      * Supports callbacks triggered after the keyboard show/hide animations complete.
      */
-    ALLOW_KEYBOARD_DID_ANIMATION_NOTIFICATION = 0x2,
+    ALLOW_KEYBOARD_DID_ANIMATION_NOTIFICATION = 1 << 1,
 };
 }
 }
