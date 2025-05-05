@@ -25,6 +25,7 @@
 #include "session/host/include/zidl/session_ipc_interface_code.h"
 #include "want.h"
 #include "ws_common.h"
+#include "wm_common.h"
 
 using namespace testing;
 using namespace testing::ext;
