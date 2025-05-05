@@ -785,18 +785,19 @@ HWTEST_F(SessionStageStubTest, HandleNotifySessionFullScreen, TestSize.Level1)
 }
 
 /**
- * @tc.name: HandleNotifyCompatibleModeEnableInPad
- * @tc.desc: test function : HandleNotifyCompatibleModeEnableInPad
+ * @tc.name: HandleNotifyCompatibleModePropertyChange
+ * @tc.desc: test function : HandleNotifyCompatibleModePropertyChange
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStageStubTest, HandleNotifyCompatibleModeEnableInPad, TestSize.Level1)
+HWTEST_F(SessionStageStubTest, HandleNotifyCompatibleModePropertyChange, TestSize.Level1)
 {
     MessageParcel data;
     MessageParcel reply;
     MessageOption option;
-    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_COMPATIBLE_MODE_ENABLE);
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_COMPATIBLE_MODE_PROPERTY_CHANGE);
     data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
-    data.WriteBool(true);
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    data.WriteParcelable(compatibleModeProperty.GetRefPtr());
     ASSERT_NE(sessionStageStub_, nullptr);
     ASSERT_EQ(0, sessionStageStub_->OnRemoteRequest(code, data, reply, option));
 }

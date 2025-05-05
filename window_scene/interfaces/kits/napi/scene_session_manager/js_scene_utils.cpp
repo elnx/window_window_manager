@@ -1115,6 +1115,93 @@ bool ConvertThrowSlipModeFromJs(napi_env env, napi_value value, ThrowSlipMode& t
     return true;
 }
 
+// zcc 需要处理
+bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, CompatibleModeProperty& compatibleModeProperty)
+{
+    napi_value jsIsAdaptToImmersive = nullptr;
+    napi_value jsIsAdaptToEventMapping = nullptr;
+    napi_value jsIsAdaptToProportionalScale = nullptr;
+    napi_value jsIsAdaptToBackButton = nullptr;
+    napi_value jsDisableDragResize = nullptr;
+    napi_value jsDisableResizeWithDpi = nullptr;
+    napi_value jsDisableFullScreen = nullptr;
+    napi_value jsDisableWindowLimit = nullptr;
+    napi_get_named_property(env, value, "isAdaptToImmersive", &jsIsAdaptToImmersive);
+    napi_get_named_property(env, value, "isAdaptToEventMapping", &jsIsAdaptToEventMapping);
+    napi_get_named_property(env, value, "isAdaptToProportionalScale", &jsIsAdaptToProportionalScale);
+    napi_get_named_property(env, value, "isAdaptToBackButton", &jsIsAdaptToBackButton);
+    napi_get_named_property(env, value, "disableDragResize", &jsDisableDragResize);
+    napi_get_named_property(env, value, "disableResizeWithDpi", &jsDisableResizeWithDpi);
+    napi_get_named_property(env, value, "disableFullScreen", &jsDisableFullScreen);
+    napi_get_named_property(env, value, "disableWindowLimit", &jsDisableWindowLimit);
+
+    if (GetType(env, jsIsAdaptToImmersive) != napi_undefined) {
+        bool isAdaptToImmersive = false;
+        if (!ConvertFromJsValue(env, jsIsAdaptToImmersive, isAdaptToImmersive)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to isAdaptToImmersive");
+            return false;
+        }
+        compatibleModeProperty.SetIsAdaptToImmersive(isAdaptToImmersive);
+    }
+    if (GetType(env, jsIsAdaptToEventMapping) != napi_undefined) {
+        bool isAdaptToEventMapping = false;
+        if (!ConvertFromJsValue(env, jsIsAdaptToEventMapping, isAdaptToEventMapping)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to isAdaptToEventMapping");
+            return false;
+        }
+        compatibleModeProperty.SetIsAdaptToEventMapping(isAdaptToEventMapping);
+    }
+    if (GetType(env, jsIsAdaptToProportionalScale) != napi_undefined) {
+        bool isAdaptToProportionalScale = false;
+        if (!ConvertFromJsValue(env, jsIsAdaptToProportionalScale, isAdaptToProportionalScale)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to isAdaptToProportionalScale");
+            return false;
+        }
+        compatibleModeProperty.SetIsAdaptToProportionalScale(isAdaptToProportionalScale);
+    }
+    if (GetType(env, jsIsAdaptToBackButton) != napi_undefined) {
+        bool isAdaptToBackButton = false;
+        if (!ConvertFromJsValue(env, jsIsAdaptToBackButton, isAdaptToBackButton)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to isAdaptToBackButton");
+            return false;
+        }
+        compatibleModeProperty.SetIsAdaptToBackButton(isAdaptToBackButton);
+    }
+    if (GetType(env, jsDisableDragResize) != napi_undefined) {
+        bool disableDragResize = false;
+        if (!ConvertFromJsValue(env, jsDisableDragResize, disableDragResize)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to disableDragResize");
+            return false;
+        }
+        compatibleModeProperty.SetDisableDragResize(disableDragResize);
+    }
+    if (GetType(env, jsDisableResizeWithDpi) != napi_undefined) {
+        bool disableResizeWithDpi = false;
+        if (!ConvertFromJsValue(env, jsDisableResizeWithDpi, disableResizeWithDpi)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to disableResizeWithDpi");
+            return false;
+        }
+        compatibleModeProperty.SetDisableResizeWithDpi(disableResizeWithDpi);
+    }
+    if (GetType(env, jsDisableFullScreen) != napi_undefined) {
+        bool disableFullScreen = false;
+        if (!ConvertFromJsValue(env, jsDisableFullScreen, disableFullScreen)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to disableFullScreen");
+            return false;
+        }
+        compatibleModeProperty.SetDisableFullScreen(disableFullScreen);
+    }
+    if (GetType(env, jsDisableWindowLimit) != napi_undefined) {
+        bool disableWindowLimit = false;
+        if (!ConvertFromJsValue(env, jsDisableWindowLimit, disableWindowLimit)) {
+            TLOGE(WmsLogTag::WMS_ROTATION, "Failed to convert parameter to disableWindowLimit");
+            return false;
+        }
+        compatibleModeProperty.SetDisableWindowLimit(disableWindowLimit);
+    }
+    return true;
+}
+
 bool ParseArrayStringValue(napi_env env, napi_value array, std::vector<std::string>& vector)
 {
     if (array == nullptr) {
