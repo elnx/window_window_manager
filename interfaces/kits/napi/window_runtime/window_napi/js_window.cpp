@@ -2389,6 +2389,8 @@ napi_value JsWindow::OnRegisterWindowCallback(napi_env env, napi_callback_info i
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret);
     }
+    WLOGFI("Register end, window [%{public}u, %{public}s], type=%{public}s",
+        windowToken->GetWindowId(), windowToken->GetWindowName().c_str(), cbType.c_str());
     // if comptible mode app adpt to immersive, avoid area change will be called when regist
     if (cbType == AVOID_AREA_CHANGE_CB && windowToken->IsAdaptToCompatibleImmersive()) {
         TLOGI(WmsLogTag::WMS_COMPAT, "notify avoid area change for compatible mode app when regist callback");
