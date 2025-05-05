@@ -7675,22 +7675,12 @@ void SceneSession::NotifyKeyboardAnimationWillBegin(bool isKeyboardShow, const W
             return;
         }
         KeyboardAnimationInfo keyboardAnimationInfo;
-        keyboardAnimationInfo.beginRect_ = SessionHelper::TransferToRect(beginRect);
-        keyboardAnimationInfo.endRect_ = SessionHelper::TransferToRect(endRect);
-        keyboardAnimationInfo.isKeyboardShow_ = isKeyboardShow;
+        keyboardAnimationInfo.beginRect = SessionHelper::TransferToRect(beginRect);
+        keyboardAnimationInfo.endRect = SessionHelper::TransferToRect(endRect);
+        keyboardAnimationInfo.isShow_ = isKeyboardShow;
         keyboardAnimationInfo.withAnimation_ = withAnimation;
         session->sessionStage_->NotifyKeyboardAnimationWillBegin(keyboardAnimationInfo, rsTransaction);
     }, __func__);
-}
-
-void SceneSession::NotifyKeyboardDidShowRegistered(bool registered)
-{
-    isKeyboardDidShowRegistered_.store(registered);
-}
-
-void SceneSession::NotifyKeyboardDidHideRegistered(bool registered)
-{
-    isKeyboardDidHideRegistered_.store(registered);
 }
 
 void SceneSession::NotifyKeyboardWillShowRegistered(bool registered)
@@ -7701,6 +7691,16 @@ void SceneSession::NotifyKeyboardWillShowRegistered(bool registered)
 void SceneSession::NotifyKeyboardWillHideRegistered(bool registered)
 {
     isKeyboardWillHideRegistered_.store(registered);
+}
+
+void SceneSession::NotifyKeyboardDidShowRegistered(bool registered)
+{
+    isKeyboardDidShowRegistered_.store(registered);
+}
+
+void SceneSession::NotifyKeyboardDidHideRegistered(bool registered)
+{
+    isKeyboardDidHideRegistered_.store(registered);
 }
 
 WSError SceneSession::UpdateDensity()
