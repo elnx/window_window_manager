@@ -608,10 +608,10 @@ using WSRect = WSRectT<int32_t>;
 using WSRectF = WSRectT<float>;
 
 struct WindowAnimationInfo {
-    WSRect beginRect;
-    WSRect endRect;
-    bool animated{false};
-    uint32_t callingId{0};
+    WSRect beginRect { 0, 0, 0, 0 };
+    WSRect endRect { 0, 0, 0, 0 };
+    bool animated { false };
+    uint32_t callingId { 0 };
 };
 
 struct WindowShadowConfig {

@@ -731,10 +731,10 @@ public:
     void NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& panelRect);
     void NotifyKeyboardAnimationWillBegin(bool isKeyboardShow, const WSRect& beginRect, const WSRect& endRect,
         bool withAnimation, const std::shared_ptr<RSTransaction>& rsTransaction);
-    void NotifyKeyboardDidShowRegistered(bool registered) override;
-    void NotifyKeyboardDidHideRegistered(bool registered) override;
     void NotifyKeyboardWillShowRegistered(bool registered) override;
     void NotifyKeyboardWillHideRegistered(bool registered) override;
+    void NotifyKeyboardDidShowRegistered(bool registered) override;
+    void NotifyKeyboardDidHideRegistered(bool registered) override;
 
     /*
      * Window Focus
@@ -893,10 +893,10 @@ protected:
     virtual void EnableCallingSessionAvoidArea() {}
     virtual void RestoreCallingSession(const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) {}
     bool keyboardAvoidAreaActive_ = true;
+    std::atomic<bool> isKeyboardWillShowRegistered_ { false };
+    std::atomic<bool> isKeyboardWillHideRegistered_ { false };
     std::atomic<bool> isKeyboardDidShowRegistered_ = false;
     std::atomic<bool> isKeyboardDidHideRegistered_ = false;
-    std::atomic<bool> isKeyboardWillShowRegistered_{false};
-    std::atomic<bool> isKeyboardWillHideRegistered_{false};
 
 private:
     void NotifyAccessibilityVisibilityChange();
