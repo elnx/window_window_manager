@@ -1202,6 +1202,12 @@ bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, Compati
     return true;
 }
 
+bool ConvertBoolValueFromJs(napi_env env, napi_value value, std::string paramStr, bool property)
+{
+    
+
+}
+
 bool ParseArrayStringValue(napi_env env, napi_value array, std::vector<std::string>& vector)
 {
     if (array == nullptr) {

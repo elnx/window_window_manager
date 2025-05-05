@@ -1597,7 +1597,6 @@ void WindowSessionImpl::HideTitleButton(bool& hideSplitButton, bool& hideMaximiz
     // compatible mode adapt to back, will show its button
     bool isAdaptToBackButton = CompatibleModeProperty::IsAdaptToBackButton(property_);
     uiContent->OnContainerModalEvent(SCB_BACK_VISIBILITY, isAdaptToBackButton ? "true" : "false");
- 
 }
 
 WMError WindowSessionImpl::NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,

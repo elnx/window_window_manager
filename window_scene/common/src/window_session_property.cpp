@@ -2040,7 +2040,8 @@ void CompatibleModeProperty::SetDisableWindowLimit(bool disableWindowLimit)
     disableWindowLimit_ = disableWindowLimit;
 }
 
-bool CompatibleModeProperty::DisableWindowLimit() const {
+bool CompatibleModeProperty::DisableWindowLimit() const
+{
     return disableWindowLimit_;
 }
 

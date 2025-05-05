@@ -629,7 +629,6 @@ public:
 
     /**
      * @brief notify avoid area for compatible mode app
-     * 
      */
     virtual void HookCompatibleModeAvoidAreaNotify() {}
 
