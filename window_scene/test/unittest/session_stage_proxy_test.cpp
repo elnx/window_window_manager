@@ -541,42 +541,6 @@ HWTEST_F(SessionStageProxyTest, NotifyKeyboardPanelInfoChange, TestSize.Level1)
 }
 
 /**
- * @tc.name: CompatibleFullScreenRecover
- * @tc.desc: test function : CompatibleFullScreenRecover
- * @tc.type: FUNC
- */
-HWTEST_F(SessionStageProxyTest, CompatibleFullScreenRecover, TestSize.Level1)
-{
-    ASSERT_TRUE(sessionStage_ != nullptr);
-    WSError res = sessionStage_->CompatibleFullScreenRecover();
-    ASSERT_EQ(WSError::WS_OK, res);
-}
-
-/**
- * @tc.name: CompatibleFullScreenMinimize
- * @tc.desc: test function : CompatibleFullScreenMinimize
- * @tc.type: FUNC
- */
-HWTEST_F(SessionStageProxyTest, CompatibleFullScreenMinimize, TestSize.Level1)
-{
-    ASSERT_TRUE(sessionStage_ != nullptr);
-    WSError res = sessionStage_->CompatibleFullScreenMinimize();
-    ASSERT_EQ(WSError::WS_OK, res);
-}
-
-/**
- * @tc.name: CompatibleFullScreenClose
- * @tc.desc: test function : CompatibleFullScreenClose
- * @tc.type: FUNC
- */
-HWTEST_F(SessionStageProxyTest, CompatibleFullScreenClose, TestSize.Level1)
-{
-    ASSERT_TRUE(sessionStage_ != nullptr);
-    WSError res = sessionStage_->CompatibleFullScreenClose();
-    ASSERT_EQ(WSError::WS_OK, res);
-}
-
-/**
  * @tc.name: PcAppInPadNormalClose
  * @tc.desc: test function : PcAppInPadNormalClose
  * @tc.type: FUNC
