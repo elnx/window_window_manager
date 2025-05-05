@@ -8108,6 +8108,25 @@ void SceneSession::ModifyRSAnimatablePropertyMaximize(bool isMaximize, bool isDa
     Rosen::RSNode::CloseImplicitAnimation();
 }
 
+/**
+ * Window Transition Animation
+ */
+WSError SceneSession::SetWindowTransitionAnimation(WindowTransitionType transitionType, TransitionAnimation animation)
+{
+    std::shared_ptr<TransitionAnimation> config = std::make_shared<TransitionAnimation>(animation);
+    TransitionAnimationConfig_[transitionType] = config;
+    return WSError::WS_OK;
+}
+
+std::shared_ptr<TransitionAnimation> SceneSession::GetWindowTransitionAnimation(WindowTransitionType transitionType)
+{
+    if (TransitionAnimationConfig_.find(transitionType) != TransitionAnimationConfig_.end()) {
+        return TransitionAnimationConfig_[transitionType];
+    } else {
+        return std::shared_ptr<TransitionAnimation>();
+    }
+}
+
 void SceneSession::SetSceneSessionDestructNotificationFunc(NotifySceneSessionDestructFunc&& func)
 {
     notifySceneSessionDestructFunc_ = std::move(func);
