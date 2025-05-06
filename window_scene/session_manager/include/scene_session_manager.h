@@ -82,6 +82,7 @@ namespace AncoConsts {
 
 struct SCBAbilityInfo {
     AppExecFwk::AbilityInfo abilityInfo_;
+    std::vector<AppExecFwk::SupportWindowMode> supportedWindowModesInFreeMultiWindowMode;
     uint32_t sdkVersion_;
     std::string codePath_;
     bool isAbilityHook_;
