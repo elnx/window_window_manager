@@ -7933,20 +7933,20 @@ void SceneSession::NotifyKeyboardDidHideRegistered(bool registered)
     isKeyboardDidHideRegistered_.store(registered);
 }
 
-WSError SceneSession::UpdateDensity(bool isNotSessionRectWithDpiChange)
+WSError SceneSession::UpdateDensity(bool isSessionRectWithDpiChange)
 {
     if (systemConfig_.IsPcWindow() && WindowHelper::IsAppWindow(GetWindowType()) &&
         Session::GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING && !isDefaultDensityEnabled_) {
-        UpdateNewSizeForPCWindow(isNotSessionRectWithDpiChange);
+        UpdateNewSizeForPCWindow(isSessionRectWithDpiChange);
     }
     SetTempRect({ 0, 0, 0, 0 });
     SaveLastDensity();
     return Session::UpdateDensity();
 }
 
-void SceneSession::UpdateNewSizeForPCWindow(bool isNotSessionRectWithDpiChange)
+void SceneSession::UpdateNewSizeForPCWindow(bool isSessionRectWithDpiChange)
 {
-    if (isNotSessionRectWithDpiChange) {
+    if (!isSessionRectWithDpiChange) {
         TLOGW(WmsLogTag::WMS_LAYOUT_PC, "dip change do nothing.");
         return;
     }

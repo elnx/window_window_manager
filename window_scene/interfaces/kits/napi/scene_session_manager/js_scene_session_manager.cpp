@@ -3063,20 +3063,21 @@ napi_value JsSceneSessionManager::OnUpdateSessionDisplayId(napi_env env, napi_ca
     }
 
     WSRect winRect = { 0, 0, 0, 0 };
-    if (argc > ARGC_TWO) {
-        ConvertRectInfoFromJs(env, argv[ARG_INDEX_TWO], winRect);
-    }
-
-    bool isNotSessionRectWithDpiChange = false;
-    if (argc > ARGC_THREE && !ConvertFromJsValue(env, argv[ARGC_THREE], isNotSessionRectWithDpiChange)) {
-        WLOGFE("Failed to convert parameter to isNotSessionRectWithDpiChange");
+    if (argc > ARGC_TWO && !ConvertRectInfoFromJs(env, argv[ARG_INDEX_TWO], winRect)) {
+        WLOGFE("Failed to convert parameter to winRect");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
             "Input parameter is missing or invalid"));
-        return NapiGetUndefined(env);
+    }
+
+    bool isSessionRectWithDpiChange = true;
+    if (argc > ARGC_THREE && !ConvertFromJsValue(env, argv[ARGC_THREE], isSessionRectWithDpiChange)) {
+        WLOGFE("Failed to convert parameter to isSessionRectWithDpiChange");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is missing or invalid"));
     }
 
     SceneSessionManager::GetInstance().UpdateSessionDisplayId(persistentId, screenId, winRect,
-        isNotSessionRectWithDpiChange);
+        isSessionRectWithDpiChange);
     return NapiGetUndefined(env);
 }
 
