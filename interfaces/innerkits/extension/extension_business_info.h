@@ -32,18 +32,9 @@ enum class Businesscode : uint32_t {
     SYNC_CROSS_AXIS_STATE,
     SYNC_HOST_WATERFALL_MODE,
     SYNC_WANT_PARAMS,
-
-    CODE_TO_WINDOW_START = 10000,
-    GESTURE_BACK_ENABLED,
-    IMMERSIVE_MODE_ENABLED,
-    CODE_TO_WINDOW_END = 20000,
+    SYNC_HOST_IMMERSIVE_MODE_ENABLED,
+    SYNC_HOST_GESTURE_BACK_ENABLED,
 };
-
-inline bool IBusinesscodeToWindow(uint32_t code)
-{
-    return code > static_cast<uint32_t>(Businesscode::CODE_TO_WINDOW_START) &&
-        code < static_cast<uint32_t>(Businesscode::CODE_TO_WINDOW_END);
-}
 }  // namespace OHOS::Rosen::Extension
 
 #endif  // OHOS_ROSEN_EXTENSION_BUSINESS_INFO_H

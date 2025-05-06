@@ -29,6 +29,7 @@
 #include "mock_session.h"
 #include "mock_uicontent.h"
 #include "window_extension_session_impl.h"
+#include "wm_common.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -2336,7 +2337,7 @@ HWTEST_F(WindowExtensionSessionImplTest, SetLayoutFullScreen, TestSize.Level1)
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetLayoutFullScreen(false));
 
     SessionInfo sessionInfo;
-    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr();
     window->hostSession_ = session;
     window->property_->SetPersistentId(1);
     EXPECT_EQ(WMError::WM_OK, window->SetLayoutFullScreen(false));
@@ -2355,8 +2356,8 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateSystemBarProperties, TestSize.Lev
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
     window->property_->SetWindowName("UpdateSystemBarProperties");
-    std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties;
-    std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags;
+    std::unordered_map<WindowType, SystemBarProperty> systemBarProperties;
+    std::unordered_map<WindowType, SystemBarPropertyFlag> systemBarPropertyFlags;
     systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR].enable_ = false;
     systemBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enable_ = false;
     EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED,

@@ -5557,7 +5557,7 @@ WMError WindowSceneSessionImpl::SetImmersiveModeEnabledState(bool enable)
     AAFwk::Want want;
     want.SetParam(Extension::IMMERSIVE_MODE_ENABLED, enable);
     if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::IMMERSIVE_MODE_ENABLED),
+        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_HOST_IMMERSIVE_MODE_ENABLED),
             want, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
     }
     WindowMode mode = GetWindowMode();
@@ -5795,7 +5795,7 @@ WMError WindowSceneSessionImpl::SetGestureBackEnabled(bool enable)
     AAFwk::Want want;
     want.SetParam(Extension::GESTURE_BACK_ENABLED, enable);
     if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::GESTURE_BACK_ENABLED),
+        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_HOST_GESTURE_BACK_ENABLED),
             want, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
     }
     auto hostSession = GetHostSession();

@@ -466,7 +466,7 @@ bool WindowExtensionSessionImpl::IsFocused() const
         TLOGE(WmsLogTag::WMS_FOCUS, "Session is invalid");
         return false;
     }
-    TLOGD(WmsLogTag::WMS_FOCUS, "window id=%{public}d, isFocused=%{public}d", GetPersistentId(), focusState_.load());
+    TLOGD(WmsLogTag::WMS_FOCUS, "window id=%{public}d, isFocused=%{public}d", GetPersistentId(), focusState_.value());
     return focusState_.value();
 }
 
@@ -1297,7 +1297,7 @@ WMError WindowExtensionSessionImpl::SetLayoutFullScreen(bool status)
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    if ( auto hostSession = GetHostSession()) {
+    if (auto hostSession = GetHostSession()) {
         hostSession->OnLayoutFullScreenChange(status);
     }
     property_->SetIsLayoutFullScreen(status);
@@ -1646,7 +1646,7 @@ WMError WindowExtensionSessionImpl::OnGestureBackEnabledChange(AAFwk::Want&& dat
     TLOGI(WmsLogTag::WMS_UIEXT, "gestureBackEnabled:%{public}d", enable);
     hostGestureBackEnabled_ = enable;
     if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::GESTURE_BACK_ENABLED),
+        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_HOST_GESTURE_BACK_ENABLED),
             data, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
     }
     return WMError::WM_OK;
@@ -1654,14 +1654,14 @@ WMError WindowExtensionSessionImpl::OnGestureBackEnabledChange(AAFwk::Want&& dat
 
 WMError WindowExtensionSessionImpl::OnImmersiveModeEnabledChange(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply)
 {
-    auto enable = data.GetBoolParam(Extension::IMMERSIVE_MODE_ENABLED, true);
+    auto enable = data.GetBoolParam(Extension::IMMERSIVE_MODE_ENABLED, false);
     if (enable == hostImmersiveModeEnabled_) {
         return WMError::WM_OK;
     }
-    TLOGI(WmsLogTag::WMS_UIEXT, "gestureBackEnabled:%{public}d", enable);
+    TLOGI(WmsLogTag::WMS_UIEXT, "immersiveModeEnabled:%{public}d", enable);
     hostImmersiveModeEnabled_ = enable;
     if (auto uiContent = GetUIContentSharedPtr()) {
-        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::IMMERSIVE_MODE_ENABLED),
+        uiContent->SendUIExtProprty(static_cast<uint32_t>(Extension::Businesscode::SYNC_HOST_IMMERSIVE_MODE_ENABLED),
             data, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
     }
     return WMError::WM_OK;
@@ -1702,10 +1702,10 @@ void WindowExtensionSessionImpl::RegisterDataConsumer()
     RegisterConsumer(Extension::Businesscode::SYNC_WANT_PARAMS,
         std::bind(&WindowExtensionSessionImpl::OnResyncExtensionConfig,
         this, std::placeholders::_1, std::placeholders::_2));
-    RegisterConsumer(Extension::Businesscode::GESTURE_BACK_ENABLED,
+    RegisterConsumer(Extension::Businesscode::SYNC_HOST_GESTURE_BACK_ENABLED,
         std::bind(&WindowExtensionSessionImpl::OnGestureBackEnabledChange,
         this, std::placeholders::_1, std::placeholders::_2));
-    RegisterConsumer(Extension::Businesscode::IMMERSIVE_MODE_ENABLED,
+    RegisterConsumer(Extension::Businesscode::SYNC_HOST_IMMERSIVE_MODE_ENABLED,
         std::bind(&WindowExtensionSessionImpl::OnImmersiveModeEnabledChange,
         this, std::placeholders::_1, std::placeholders::_2));
 

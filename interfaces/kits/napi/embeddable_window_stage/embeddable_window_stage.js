@@ -51,7 +51,7 @@ class EmbeddableWindowStage {
   }
 
   createSubWindowWithOptions(windowName, option, asyncCallback) {
-    return this.__embeddable_window_stage__.createSubWindowWithOptions(windowName, asyncCallback);
+    return this.__embeddable_window_stage__.createSubWindowWithOptions(windowName, option, asyncCallback);
   }
 
   setUIContent(context, url, storage) {

@@ -362,6 +362,11 @@ napi_value JsEmbeddableWindowStage::OnLoadContent(napi_env env, napi_callback_in
 
 napi_value JsEmbeddableWindowStage::OnCreateSubWindowWithOptions(napi_env env, napi_callback_info info)
 {
+    if (windowExtensionSessionImpl_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "extensionWindow is null");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY)));
+        return NapiGetUndefined(env);
+    }
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
@@ -378,7 +383,7 @@ napi_value JsEmbeddableWindowStage::OnCreateSubWindowWithOptions(napi_env env, n
         return NapiGetUndefined(env);
     }
     if ((option->GetWindowFlags() & static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_IS_APPLICATION_MODAL)) &&
-        !windowScene->GetMainWindow()->IsPcOrPadFreeMultiWindowMode()) {
+        !windowExtensionSessionImpl_->IsPcOrPadFreeMultiWindowMode()) {
         TLOGE(WmsLogTag::WMS_SUB, "device not support");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT)));
         return NapiGetUndefined(env);
@@ -389,31 +394,31 @@ napi_value JsEmbeddableWindowStage::OnCreateSubWindowWithOptions(napi_env env, n
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_NOT_SYSTEM_APP)));
         return NapiGetUndefined(env);
     }
-    option->SetParentId(sessionInfo_->HostWindowId);
+    option->SetParentId(sessionInfo_->hostWindowId);
     const char* const where = __func__;
-    napi_value callback = (argv[2] != nullptr && GetType(env, argv[2]) == napi_function) ? argv[2] : nullptr;
+    napi_value lastParam = (argv[2] != nullptr && GetType(env, argv[2]) == napi_function) ? argv[2] : nullptr;
     napi_value result = nullptr;
-    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, callback, &result);
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
     auto asyncTask = [where, extensionWindow = windowExtensionSessionImpl_, windowName = std::move(windowName),
-        option, env, task = napiAsyncTask]() mutable {
+        windowOption = option, env, task = napiAsyncTask]() mutable {
         if (extensionWindow == nullptr) {
             task->Reject(env, CreateJsError(env,
                 static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "extension's window is null"));
             return;
         }
-        option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-        option->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-        option->SetOnlySupportSceneBoard(true);
-        option->SetIsUIExtFirstSubWindow(true);
-        auto window = windowScene->CreateWindow(windowName, option);
+        windowOption->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+        windowOption->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
+        windowOption->SetOnlySupportSceneBoard(true);
+        windowOption->SetIsUIExtFirstSubWindow(true);
+        auto window = Window::Create(windowName, windowOption, extensionWindow->GetContext());
         if (window == nullptr) {
-            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s Get window failed", where);
-            task->Reject(env, CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                "Get window failed"));
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s Create window failed", where);
+            task->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
+                "create sub window failed"));
             return;
         }
         if (!window->IsTopmost()) {
-            extWindow->NotifyModalUIExtensionMayBeCovered(false);
+            extensionWindow->NotifyModalUIExtensionMayBeCovered(false);
         }
         task->Resolve(env, CreateJsWindowObject(env, window));
         TLOGNI(WmsLogTag::WMS_SUB, "%{public}s Create sub window %{public}s end",

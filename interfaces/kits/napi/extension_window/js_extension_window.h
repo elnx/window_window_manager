@@ -72,7 +72,7 @@ public:
     static napi_value GetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value SetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value IsFocused(napi_env env, napi_callback_info info);
-    static napi_value IsSupportWideGamut(napi_env env, napi_callback_info info);
+    static napi_value IsWindowSupportWideGamut(napi_env env, napi_callback_info info);
 
 private:
     napi_value OnGetWindowAvoidArea(napi_env env, napi_callback_info info);
@@ -111,9 +111,8 @@ private:
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnSetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
-    napi_value OnIsSupportWideGamut(napi_env env, napi_callback_info info);
+    napi_value OnIsWindowSupportWideGamut(napi_env env, napi_callback_info info);
     napi_value OnUnsupportAsyncCall(napi_env env, napi_callback_info info);
-    
     static napi_value GetProperties(napi_env env, napi_callback_info info);
 
     std::shared_ptr<Rosen::ExtensionWindow> extensionWindow_;

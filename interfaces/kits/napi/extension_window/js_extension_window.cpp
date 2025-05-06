@@ -148,6 +148,8 @@ napi_value JsExtensionWindow::CreateJsExtensionWindowObject(napi_env env, sptr<R
     BindNativeFunction(env, objValue, "setImmersiveModeEnabledState", moduleName,
         JsExtensionWindow::SetImmersiveModeEnabledState);
     BindNativeFunction(env, objValue, "isFocus", moduleName, JsExtensionWindow::IsFocus);
+    BindNativeFunction(env, objValue, "isWindowSupportWideGamut", moduleName,
+        JsExtensionWindow::IsWindowSupportWideGamut);
 
     return objValue;
 }
@@ -391,10 +393,10 @@ napi_value JsExtensionWindow::IsFocused(napi_env env, napi_callback_info info)
     return (me != nullptr) ? me->OnIsFocused(env, info) : nullptr;
 }
 
-napi_value JsExtensionWindow::IsSupportWideGamut(napi_env env, napi_callback_info info)
+napi_value JsExtensionWindow::IsWindowSupportWideGamut(napi_env env, napi_callback_info info)
 {
     JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
-    return (me != nullptr) ? me->OnIsSupportWideGamut(env, info) : nullptr;
+    return (me != nullptr) ? me->OnIsWindowSupportWideGamut(env, info) : nullptr;
 }
 
 napi_valuetype GetType(napi_env env, napi_value value)
@@ -471,24 +473,24 @@ napi_value JsExtensionWindow::OnGetUIContext(napi_env env, napi_callback_info in
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc >= 1) {
-        WLOGFE("Argc is invalid: %{public}zu, expect zero params", argc);
+        TLOGE(WmsLogTag::WMS_UIEXT, "Argc is invalid: %{public}zu, expect zero params", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
     sptr<Window> windowImpl =  extensionWindow_->GetWindow();
     if (windowImpl == nullptr) {
-        WLOGFE("window is nullptr");
+        TLOGE(WmsLogTag::WMS_UIEXT, "window is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 
     auto uicontent = windowImpl->GetUIContent();
     if (uicontent == nullptr) {
-        WLOGFW("uicontent is nullptr");
+        TLOGW(WmsLogTag::WMS_UIEXT, "uicontent is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
 
     napi_value uiContext = uicontent->GetUINapiContext();
     if (uiContext == nullptr) {
-        WLOGFE("uiContext obtained from jsEngine is nullptr");
+        TLOGE(WmsLogTag::WMS_UIEXT, "uiContext obtained from jsEngine is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     } else {
         return uiContext;
@@ -1264,13 +1266,14 @@ napi_value JsExtensionWindow::OnSetWindowLayoutFullScreen(napi_env env, napi_cal
 
 napi_value JsExtensionWindow::OnGetWindowColorSpace(napi_env env, napi_callback_info info)
 {
-    if (windowToken_ == nullptr) {
-        WLOGFE("window is nullptr");
+    sptr<Window> window = extensionWindow_->GetWindow();
+    if (window == nullptr) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "window is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    ColorSpace colorSpace = windowToken_->GetColorSpace();
-    WLOGFI("end, window [%{public}u, %{public}s] colorSpace=%{public}u",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), static_cast<uint32_t>(colorSpace));
+    ColorSpace colorSpace = window->GetColorSpace();
+    TLOGI(WmsLogTag::WMS_UIEXT, "end, window [%{public}u, %{public}s] colorSpace=%{public}u",
+        window->GetWindowId(), window->GetWindowName().c_str(), static_cast<uint32_t>(colorSpace));
 
     return CreateJsValue(env, static_cast<uint32_t>(colorSpace));
 }
@@ -1476,11 +1479,6 @@ napi_value JsExtensionWindow::OnSetGestureBackEnabled(napi_env env, napi_callbac
             *errCodePtr = WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
             return;
         }
-        if (!WindowHelper::IsMainWindow(window->GetType())) {
-            TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s invalid window type", where);
-            *errCodePtr = WmErrorCode::WM_ERROR_INVALID_CALLING;
-            return;
-        }
         *errCodePtr = WM_JS_TO_ERROR_CODE_MAP.at(window->SetGestureBackEnabled(enabled));
     };
     auto complete = [errCodePtr, where](napi_env env, NapiAsyncTask& task, int32_t status) {
@@ -1506,12 +1504,12 @@ napi_value JsExtensionWindow::OnSetImmersiveModeEnabledState(napi_env env, napi_
         TLOGW(WmsLogTag::WMS_IMMS, "Argc is invalid %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
     }
-    sptr<Window> windowImpl =  extensionWindow_->GetWindow();
+    sptr<Window> windowImpl = extensionWindow_->GetWindow();
     if (windowImpl == nullptr) {
         TLOGE(WmsLogTag::WMS_IMMS, "extensionWindow is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    if (windowToken_->IsPcOrPadFreeMultiWindowMode()) {
+    if (windowImpl->IsPcOrPadFreeMultiWindowMode()) {
         TLOGE(WmsLogTag::WMS_IMMS, "device not support");
         return NapiGetUndefined(env);
     }
@@ -1523,12 +1521,12 @@ napi_value JsExtensionWindow::OnSetImmersiveModeEnabledState(napi_env env, napi_
     bool enable = true;
     napi_get_value_bool(env, nativeVal, &enable);
     TLOGI(WmsLogTag::WMS_IMMS, "enable %{public}d", static_cast<int32_t>(enable));
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetImmersiveModeEnabledState(enable));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowImpl->SetImmersiveModeEnabledState(enable));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "set failed, ret %{public}d", ret);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
-    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u set end", windowToken_->GetWindowId());
+    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u set end", windowImpl->GetWindowId());
     return NapiGetUndefined(env);
 }
 
@@ -1536,11 +1534,11 @@ napi_value JsExtensionWindow::OnGetImmersiveModeEnabledState(napi_env env, napi_
 {
     sptr<Window> windowImpl =  extensionWindow_->GetWindow();
     if (windowImpl == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "windowToken_ is nullptr");
+        TLOGE(WmsLogTag::WMS_IMMS, "extensionWindow is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
-    bool enable = windowImpl->GetImmersiveModeEnabledState(enable);
-    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isEnabled %{public}u set end", windowToken_->GetWindowId(), isEnabled);
+    bool enable = windowImpl->GetImmersiveModeEnabledState();
+    TLOGI(WmsLogTag::WMS_IMMS, "win %{public}u isEnabled %{public}u set end", windowImpl->GetWindowId(), enable);
     return CreateJsValue(env, enable);
 }
 
@@ -1554,46 +1552,37 @@ napi_value JsExtensionWindow::OnIsFocused(napi_env env, napi_callback_info info)
 
     bool isFocused = windowImpl->IsFocused();
     TLOGI(WmsLogTag::WMS_FOCUS, "end, window [%{public}u, %{public}s] isFocused=%{public}u",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), isFocused);
+        windowImpl->GetWindowId(), windowImpl->GetWindowName().c_str(), isFocused);
     return CreateJsValue(env, isFocused);
 }
 
-napi_value JsExtensionWindow::OnIsSupportWideGamut(napi_env env, napi_callback_info info)
+napi_value JsExtensionWindow::OnIsWindowSupportWideGamut(napi_env env, napi_callback_info info)
 {
-    WMError errCode = WMError::WM_OK;
+    const char* const where = __func__;
     size_t argc = 4;
     napi_value argv[4] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc > 1) {
-        WLOGFE("Argc is invalid: %{public}zu", argc);
-        errCode = WMError::WM_ERROR_INVALID_PARAM;
-    }
-    const char* const where = __func__;
     napi_value lastParam = (argc == 0) ? nullptr :
-        (GetType(env, argv[0]) == napi_function ? argv[0] : nullptr);
+        ((argv[0] != nullptr && GetType(env, argv[0]) == napi_function) ? argv[0] : nullptr);
     napi_value result = nullptr;
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, lastParam, &result);
-    auto asyncTask = [weakToken = wptr<Window>(extensionWindow_->GetWindow()), errCode, where, env, task = napiAsyncTask] {
+    auto asyncTask = [weakToken = wptr<Window>(extensionWindow_->GetWindow()), where, env, task = napiAsyncTask] {
         auto weakWindow = weakToken.promote();
         if (weakWindow == nullptr) {
-            WLOGFE("window is nullptr");
-            task->Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR));
-            return;
-        }
-        if (errCode != WMError::WM_OK) {
-            task->Reject(env, JsErrUtils::CreateJsError(env, errCode));
-            WLOGFE("window is nullptr or get invalid param");
+            TLOGE(WmsLogTag::WMS_IMMS, "window is nullptr or get invalid param");
+            task->Reject(env,
+                CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY)));
             return;
         }
         bool flag = weakWindow->IsSupportWideGamut();
         task->Resolve(env, CreateJsValue(env, flag));
-        WLOGI("%{public}s end, window [%{public}u, %{public}s] ret=%{public}u",
+        TLOGE(WmsLogTag::WMS_IMMS, "%{public}s end, window [%{public}u, %{public}s] ret=%{public}u",
             where, weakWindow->GetWindowId(), weakWindow->GetWindowName().c_str(), flag);
     };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
         TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
         napiAsyncTask->Reject(env,
-            JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY, "failed to send event"));
+            CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY), "failed to send event"));
     }
     return result;
 }
