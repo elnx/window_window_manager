@@ -1276,7 +1276,6 @@ export class WindowInternal implements Window {
         'keyboardHeightChange' | 'keyboardDidShow' | 'keyboardDidHide',
         callback: WindowEventCallback | WindowSizeCallback | WindowStatusCallback | KeyboardHeightChangeCallback |
         KeyboardDidShowOrHideCallback): void;
->>>>>>> OpenHarmony_feature_20250328
 
     public resize(width: double, height: double): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
