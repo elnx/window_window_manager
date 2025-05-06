@@ -54,7 +54,7 @@ void WindowScene::OnLastStrongRef(const void *)
 }
 
 WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRuntime::Context>& context,
-    sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option)
+    sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option, std::string shareRouter)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "WindowScene init with normal option!");
     if (option == nullptr) {
@@ -86,7 +86,7 @@ WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRunt
 
 WMError WindowScene::Init(DisplayId displayId, const std::shared_ptr<AbilityRuntime::Context>& context,
     sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option, const sptr<IRemoteObject>& iSession,
-    const std::string& identityToken)
+    const std::string& identityToken, std::string shareRouter)
 {
     TLOGI(WmsLogTag::WMS_MAIN, "WindowScene with window session!");
     if (option == nullptr || iSession == nullptr) {
