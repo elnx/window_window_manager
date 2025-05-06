@@ -1,10 +1,14 @@
-int SessionStub::HandleUseImplicitAnimation(MessageParcel& data, MessageParcel& reply)
+WSError SceneSessionManager::UseImplicitAnimation(int32_t hostWindowId, bool useImplicit)
 {
-    bool useImplicit = false;
-    if (!data.ReadBool(useImplicit)) {
-        TLOGE(WmsLogTag::WMS_PC, "Read useImplicit failed.");
-        return ERR_INVALID_DATA;
-    }
-    UseImplicitAnimation(useImplicit);
-    return ERR_NONE;
+    TLOGI(WmsLogTag::WMS_UIEXT, "hostWindowId:%{public}d, useImplicit:%{public}d", hostWindowId, useImplicit);
+    auto task = [this, hostWindowId, useImplicit]() {
+        auto sceneSession = GetSceneSession(hostWindowId);
+        if (sceneSession == nullptr) {
+            TLOGNE(WmsLogTag::WMS_UIEXT, "Session with persistentId %{public}d not found", hostWindowId);
+            return WSError::WS_ERROR_INVALID_SESSION;
+        }
+        return sceneSession->UseImplicitAnimation(useImplicit);
+    };
+ 
+    return taskScheduler_->PostSyncTask(task, "UseImplicitAnimation");
 }
