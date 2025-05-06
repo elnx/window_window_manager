@@ -113,6 +113,7 @@ private:
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
     napi_value OnIsWindowSupportWideGamut(napi_env env, napi_callback_info info);
     napi_value OnUnsupportAsyncCall(napi_env env, napi_callback_info info);
+    
     static napi_value GetProperties(napi_env env, napi_callback_info info);
 
     std::shared_ptr<Rosen::ExtensionWindow> extensionWindow_;

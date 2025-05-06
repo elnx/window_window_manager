@@ -147,7 +147,7 @@ napi_value JsExtensionWindow::CreateJsExtensionWindowObject(napi_env env, sptr<R
         JsExtensionWindow::GetImmersiveModeEnabledState);
     BindNativeFunction(env, objValue, "setImmersiveModeEnabledState", moduleName,
         JsExtensionWindow::SetImmersiveModeEnabledState);
-    BindNativeFunction(env, objValue, "isFocus", moduleName, JsExtensionWindow::IsFocus);
+    BindNativeFunction(env, objValue, "isFocused", moduleName, JsExtensionWindow::IsFocused);
     BindNativeFunction(env, objValue, "isWindowSupportWideGamut", moduleName,
         JsExtensionWindow::IsWindowSupportWideGamut);
 
@@ -1442,7 +1442,7 @@ napi_value JsExtensionWindow::OnGetGestureBackEnabled(napi_env env, napi_callbac
 {
     sptr<Window> windowImpl =  extensionWindow_->GetWindow();
     if (windowImpl == nullptr) {
-        TLOGE(WmsLogTag::WMS_IMMS, "windowToken is nullptr");
+        TLOGE(WmsLogTag::WMS_IMMS, "extensionWindow is nullptr");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     bool enable = true;
@@ -1452,7 +1452,7 @@ napi_value JsExtensionWindow::OnGetGestureBackEnabled(napi_env env, napi_callbac
         return NapiThrowError(env, WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
     }
     TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u, %{public}s] enable %{public}u",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), enable);
+        windowImpl->GetWindowId(), windowImpl->GetWindowName().c_str(), enable);
     return CreateJsValue(env, enable);
 }
 
