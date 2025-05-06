@@ -1,20 +1,7 @@
-int SceneSessionManagerStub::HandleUseImplicitAnimation(MessageParcel& data, MessageParcel& reply)
+WMError WindowAdapter::UseImplicitAnimation(int32_t hostWindowId, bool useImplicit)
 {
-    TLOGD(WmsLogTag::WMS_UIEXT, "Handled!");
-    int32_t hostWindowId = 0;
-    if (!data.ReadInt32(hostWindowId)) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "read hostWindowId fail");
-        return ERR_INVALID_DATA;
-    }
-    bool useImplicit = false;
-    if (!data.ReadBool(useImplicit)) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "Read useImplicit failed!");
-        return ERR_INVALID_DATA;
-    }
-    WSError errCode = UseImplicitAnimation(hostWindowId, useImplicit);
-    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
-        TLOGE(WmsLogTag::WMS_UIEXT, "Write errCode failed.");
-        return ERR_INVALID_DATA;
-    }
-    return ERR_NONE;
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
+    return static_cast<WMError>(wmsProxy->UseImplicitAnimation(hostWindowId, useImplicit));
 }
