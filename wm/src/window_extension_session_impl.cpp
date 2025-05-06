@@ -466,7 +466,8 @@ bool WindowExtensionSessionImpl::IsFocused() const
         TLOGE(WmsLogTag::WMS_FOCUS, "Session is invalid");
         return false;
     }
-    TLOGD(WmsLogTag::WMS_FOCUS, "window id=%{public}d, isFocused=%{public}d", GetPersistentId(), focusState_.value());
+    TLOGD(WmsLogTag::WMS_FOCUS, "window id=%{public}d, isFocused=%{public}d",
+        GetPersistentId(), static_cast<int32_t>(focusState_.value()));
     return focusState_.value();
 }
 
