@@ -2880,6 +2880,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_FOLLOW_SCREEN_CHANGE_CB):
             ProcessSessionUpdateFollowScreenChange();
             break;
+        case static_cast<uint32_t>(ListenerFuncType::USE_IMPLICIT_ANIMATION_CB):
+            ProcessUseImplicitAnimationChangeRegister();
+            break;
         default:
             break;
     }
