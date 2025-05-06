@@ -1,7 +1,6 @@
-WMError WindowAdapter::UseImplicitAnimation(int32_t hostWindowId, bool useImplicit)
+WMError WindowExtensionSessionImpl::UseImplicitAnimation(bool useImplicit)
 {
-    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return static_cast<WMError>(wmsProxy->UseImplicitAnimation(hostWindowId, useImplicit));
+    TLOGI(WmsLogTag::WMS_UIEXT, "WindowId: %{public}u", GetWindowId());
+    SingletonContainer::Get<WindowAdapter>().UseImplicitAnimation(property_->GetParentId(), useImplicit);
+    return WMError::WM_OK;
 }
