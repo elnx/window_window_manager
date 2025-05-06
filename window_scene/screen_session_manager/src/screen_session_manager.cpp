@@ -7017,7 +7017,7 @@ void ScreenSessionManager::HandleSuperFoldStatusLocked(bool isLocked)
     }
     SetIsFoldStatusLocked(isLocked);
     if (isLocked == true) {
-        SuperFoldSensorManager::GetInstance().HandleFoldStatusLocked();
+        TLOGI(WmsLogTag::DMS, "Fold status is locked.");
     } else {
         SuperFoldSensorManager::GetInstance().HandleFoldStatusUnlocked();
     }
