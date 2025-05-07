@@ -166,12 +166,6 @@ std::tuple<WSRect, WSRect, WSRect> PcFoldScreenManager::GetDisplayRects() const
     return { defaultDisplayRect_, virtualDisplayRect_, foldCreaseRect_ };
 }
 
-int32_t PcFoldScreenManager::GetVirtualDisplayPosY() const
-{
-    std::shared_lock<std::shared_mutex> lock(rectsMutex_);
-    return defaultDisplayRect_.height_ + foldCreaseRect_.height_;
-}
-
 int32_t PcFoldScreenManager::GetScreenHeight() const
 {
     std::shared_lock<std::shared_mutex> lock(rectsMutex_);
