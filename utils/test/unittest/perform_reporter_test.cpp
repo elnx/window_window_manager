@@ -19,6 +19,7 @@
 #include "input_manager.h"
 #include "perform_reporter.h"
 #include "window_manager_hilog.h"
+#include "wm_common.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -26,7 +27,7 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "PerformReporterTest"};
+constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "PerformReporterTest" };
 }
 class PerformReporterTest : public testing::Test {
 public:
@@ -38,21 +39,13 @@ public:
     bool PerformDataCmp(const PerformReporter& pr, const uint32_t totalCount, const std::vector<uint32_t>& splitCount);
 };
 
-void PerformReporterTest::SetUpTestCase()
-{
-}
+void PerformReporterTest::SetUpTestCase() {}
 
-void PerformReporterTest::TearDownTestCase()
-{
-}
+void PerformReporterTest::TearDownTestCase() {}
 
-void PerformReporterTest::SetUp()
-{
-}
+void PerformReporterTest::SetUp() {}
 
-void PerformReporterTest::TearDown()
-{
-}
+void PerformReporterTest::TearDown() {}
 
 void PerformReporterTest::SimuReportProcess(PerformReporter& pr, const std::vector<uint32_t>& durations)
 {
@@ -64,7 +57,8 @@ void PerformReporterTest::SimuReportProcess(PerformReporter& pr, const std::vect
 }
 
 bool PerformReporterTest::PerformDataCmp(const PerformReporter& pr,
-    const uint32_t totalCount, const std::vector<uint32_t>& splitCount)
+                                         const uint32_t totalCount,
+                                         const std::vector<uint32_t>& splitCount)
 {
     if (pr.totalCount_ != totalCount) {
         WLOGFE("pr.totalCount_=%{public}u, expect=%{public}u", pr.totalCount_.load(), totalCount);
@@ -72,7 +66,7 @@ bool PerformReporterTest::PerformDataCmp(const PerformReporter& pr,
     }
 
     size_t i = 0;
-    for (auto& iter: pr.timeSplitCount_) {
+    for (auto& iter : pr.timeSplitCount_) {
         if (iter.second != splitCount[i]) {
             std::ostringstream oss;
             oss << "pr.timeSplitCount_[" << iter.first << "]=" << iter.second << ", but expect=" << splitCount[i];
@@ -91,11 +85,11 @@ namespace {
  * @tc.desc: StartEnd test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, StartEnd, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, StartEnd, TestSize.Level1)
 {
-    PerformReporter pr = PerformReporter("TestTag", {100, 200, 300}, 10);
-    SimuReportProcess(pr, {50, 150, 250, 350, 450});
-    ASSERT_EQ(true, PerformDataCmp(pr, 5, {1, 1, 1, 2}));
+    PerformReporter pr = PerformReporter("TestTag", { 100, 200, 300 }, 10);
+    SimuReportProcess(pr, { 50, 150, 250, 350, 450 });
+    ASSERT_EQ(true, PerformDataCmp(pr, 5, { 1, 1, 1, 2 }));
 }
 
 /**
@@ -103,11 +97,11 @@ HWTEST_F(PerformReporterTest, StartEnd, Function | SmallTest | Level2)
  * @tc.desc: StartEndClear test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, StartEndClear, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, StartEndClear, TestSize.Level1)
 {
-    PerformReporter pr = PerformReporter("TestTag", {100, 200, 300}, 3);
-    SimuReportProcess(pr, {50, 150, 250});
-    ASSERT_EQ(true, PerformDataCmp(pr, 0, {0, 0, 0, 0}));
+    PerformReporter pr = PerformReporter("TestTag", { 100, 200, 300 }, 3);
+    SimuReportProcess(pr, { 50, 150, 250 });
+    ASSERT_EQ(true, PerformDataCmp(pr, 0, { 0, 0, 0, 0 }));
 }
 
 /**
@@ -115,11 +109,11 @@ HWTEST_F(PerformReporterTest, StartEndClear, Function | SmallTest | Level2)
  * @tc.desc: StartEndInvSeq test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, StartEndInvSeq, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, StartEndInvSeq, TestSize.Level1)
 {
-    PerformReporter pr = PerformReporter("TestTag", {100, 200, 300}, 4);
-    SimuReportProcess(pr, {250, 150, 50});
-    ASSERT_EQ(true, PerformDataCmp(pr, 3, {1, 1, 1, 0}));
+    PerformReporter pr = PerformReporter("TestTag", { 100, 200, 300 }, 4);
+    SimuReportProcess(pr, { 250, 150, 50 });
+    ASSERT_EQ(true, PerformDataCmp(pr, 3, { 1, 1, 1, 0 }));
 }
 
 /**
@@ -127,14 +121,14 @@ HWTEST_F(PerformReporterTest, StartEndInvSeq, Function | SmallTest | Level2)
  * @tc.desc: PrivateClear test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, PrivateClear, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, PrivateClear, TestSize.Level1)
 {
-    PerformReporter pr = PerformReporter("TestTag", {100, 200, 300}, 10);
-    SimuReportProcess(pr, {50, 150, 250, 350, 450});
-    ASSERT_EQ(true, PerformDataCmp(pr, 5, {1, 1, 1, 2}));
+    PerformReporter pr = PerformReporter("TestTag", { 100, 200, 300 }, 10);
+    SimuReportProcess(pr, { 50, 150, 250, 350, 450 });
+    ASSERT_EQ(true, PerformDataCmp(pr, 5, { 1, 1, 1, 2 }));
 
     pr.clear();
-    ASSERT_EQ(true, PerformDataCmp(pr, 0, {0, 0, 0, 0}));
+    ASSERT_EQ(true, PerformDataCmp(pr, 0, { 0, 0, 0, 0 }));
 }
 
 /**
@@ -142,7 +136,7 @@ HWTEST_F(PerformReporterTest, PrivateClear, Function | SmallTest | Level2)
  * @tc.desc: GetMsgString test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, GetMsgString001, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, GetMsgString001, TestSize.Level1)
 {
     WindowInfoReporter windowInfoReporter;
     FullInfoMap infoMap;
@@ -155,7 +149,7 @@ HWTEST_F(PerformReporterTest, GetMsgString001, Function | SmallTest | Level2)
  * @tc.desc: GetMsgString test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, GetMsgString002, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, GetMsgString002, TestSize.Level1)
 {
     WindowInfoReporter windowInfoReporter;
     FullInfoMap infoMap;
@@ -184,7 +178,7 @@ HWTEST_F(PerformReporterTest, GetMsgString002, Function | SmallTest | Level2)
  * @tc.desc: GetMsgString test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, GetMsgString003, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, GetMsgString003, TestSize.Level1)
 {
     WindowInfoReporter windowInfoReporter;
     BundleNameMap infoMap;
@@ -197,7 +191,7 @@ HWTEST_F(PerformReporterTest, GetMsgString003, Function | SmallTest | Level2)
  * @tc.desc: GetMsgString test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, GetMsgString004, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, GetMsgString004, TestSize.Level1)
 {
     WindowInfoReporter windowInfoReporter;
     BundleNameMap infoMap;
@@ -220,7 +214,7 @@ HWTEST_F(PerformReporterTest, GetMsgString004, Function | SmallTest | Level2)
  * @tc.desc: InsertCreateReportInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, InsertCreateReportInfo005, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, InsertCreateReportInfo005, TestSize.Level1)
 {
     int res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -239,7 +233,7 @@ HWTEST_F(PerformReporterTest, InsertCreateReportInfo005, Function | SmallTest | 
  * @tc.desc: UpdateReportInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, UpdateReportInfo006, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, UpdateReportInfo006, TestSize.Level1)
 {
     WindowInfoReporter windowInfoReporter;
     FullInfoMap infoMap;
@@ -255,7 +249,7 @@ HWTEST_F(PerformReporterTest, UpdateReportInfo006, Function | SmallTest | Level2
  * @tc.desc: UpdateReportInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, UpdateReportInfo007, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, UpdateReportInfo007, TestSize.Level1)
 {
     int res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -275,7 +269,7 @@ HWTEST_F(PerformReporterTest, UpdateReportInfo007, Function | SmallTest | Level2
  * @tc.desc: UpdateReportInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, UpdateReportInfo008, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, UpdateReportInfo008, TestSize.Level1)
 {
     WindowInfoReporter windowInfoReporter;
     BundleNameMap infoMap;
@@ -290,7 +284,7 @@ HWTEST_F(PerformReporterTest, UpdateReportInfo008, Function | SmallTest | Level2
  * @tc.desc: UpdateReportInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, UpdateReportInfo009, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, UpdateReportInfo009, TestSize.Level1)
 {
     int res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -309,7 +303,7 @@ HWTEST_F(PerformReporterTest, UpdateReportInfo009, Function | SmallTest | Level2
  * @tc.desc: ReportBackButtonInfoImmediately test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportBackButtonInfoImmediately010, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportBackButtonInfoImmediately010, TestSize.Level1)
 {
     int res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -322,7 +316,7 @@ HWTEST_F(PerformReporterTest, ReportBackButtonInfoImmediately010, Function | Sma
  * @tc.desc: ReportZeroOpacityInfoImmediately test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportZeroOpacityInfoImmediately011, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportZeroOpacityInfoImmediately011, TestSize.Level1)
 {
     int res = 0;
     std::string bundleName;
@@ -339,7 +333,7 @@ HWTEST_F(PerformReporterTest, ReportZeroOpacityInfoImmediately011, Function | Sm
  * @tc.desc: ReportStartWindow test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportStartWindow012, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportStartWindow012, TestSize.Level1)
 {
     int res = 0;
     std::string bundleName = "bundleName";
@@ -354,7 +348,7 @@ HWTEST_F(PerformReporterTest, ReportStartWindow012, Function | SmallTest | Level
  * @tc.desc: ReportRecordedInfos test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportRecordedInfos013, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportRecordedInfos013, TestSize.Level1)
 {
     int res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -367,7 +361,7 @@ HWTEST_F(PerformReporterTest, ReportRecordedInfos013, Function | SmallTest | Lev
  * @tc.desc: ReportContainerStartBegin test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportContainerStartBegin014, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportContainerStartBegin014, TestSize.Level1)
 {
     int res = 0;
     int32_t missionId = 1;
@@ -383,7 +377,7 @@ HWTEST_F(PerformReporterTest, ReportContainerStartBegin014, Function | SmallTest
  * @tc.desc: Report test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, Report015, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, Report015, TestSize.Level1)
 {
     int res = 0;
     std::string reportTag = "reportTag";
@@ -400,7 +394,7 @@ HWTEST_F(PerformReporterTest, Report015, Function | SmallTest | Level2)
  * @tc.desc: ClearRecordedInfos test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ClearRecordedInfos016, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ClearRecordedInfos016, TestSize.Level1)
 {
     int res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -413,7 +407,7 @@ HWTEST_F(PerformReporterTest, ClearRecordedInfos016, Function | SmallTest | Leve
  * @tc.desc: ReportUIExtensionException test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportUIExtensionException, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportUIExtensionException, TestSize.Level1)
 {
     int32_t res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -427,9 +421,8 @@ HWTEST_F(PerformReporterTest, ReportUIExtensionException, Function | SmallTest |
     oss << " provider bundleName: " << "testProviderBundleName1" << ",";
     oss << " provider windowName: " << "testWindowName1" << ",";
     oss << " errorCode: " << errorCode << ";";
-    res = windowInfoReporter.ReportUIExtensionException(static_cast<int32_t>(exceptionType), pid, persistentId,
-        oss.str()
-    );
+    res = windowInfoReporter.ReportUIExtensionException(
+        static_cast<int32_t>(exceptionType), pid, persistentId, oss.str());
     ASSERT_EQ(res, 0);
 
     exceptionType = WindowDFXHelperType::WINDOW_UIEXTENSION_START_ABILITY_FAIL;
@@ -441,9 +434,8 @@ HWTEST_F(PerformReporterTest, ReportUIExtensionException, Function | SmallTest |
     oss << "Start UIExtensionAbility failed" << ",";
     oss << " provider windowName: " << "testWindowName2" << ",";
     oss << " errorCode: " << errorCode << ";";
-    res = windowInfoReporter.ReportUIExtensionException(static_cast<int32_t>(exceptionType), pid, persistentId,
-        oss.str()
-    );
+    res = windowInfoReporter.ReportUIExtensionException(
+        static_cast<int32_t>(exceptionType), pid, persistentId, oss.str());
     ASSERT_EQ(res, 0);
 }
 
@@ -452,7 +444,7 @@ HWTEST_F(PerformReporterTest, ReportUIExtensionException, Function | SmallTest |
  * @tc.desc: ReportEventDispatchException test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportEventDispatchException, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportEventDispatchException, TestSize.Level1)
 {
     int32_t res = 0;
     WindowInfoReporter windowInfoReporter;
@@ -464,15 +456,6 @@ HWTEST_F(PerformReporterTest, ReportEventDispatchException, Function | SmallTest
     oss << "displayInfos flush to MMI is empty!";
     res = windowInfoReporter.ReportEventDispatchException(static_cast<int32_t>(exceptionType), pid, oss.str());
     ASSERT_EQ(res, 0);
-
-    std::vector<MMI::WindowInfo> windowInfoList;
-    ASSERT_EQ(windowInfoList.empty(), true);
-    exceptionType = WindowDFXHelperType::WINDOW_FLUSH_EMPTY_WINDOW_INFO_TO_MMI_EXCEPTION;
-    pid = 2222;
-    oss.str("");
-    oss << "windowInfoList flush to MMI is empty!";
-    res = windowInfoReporter.ReportEventDispatchException(static_cast<int32_t>(exceptionType), pid, oss.str());
-    ASSERT_EQ(res, 0);
 }
 
 /**
@@ -480,7 +463,7 @@ HWTEST_F(PerformReporterTest, ReportEventDispatchException, Function | SmallTest
  * @tc.desc: ReportWindowProfileInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(PerformReporterTest, ReportWindowProfileInfo017, Function | SmallTest | Level2)
+HWTEST_F(PerformReporterTest, ReportWindowProfileInfo017, TestSize.Level1)
 {
     int32_t res = 0;
     WindowProfileInfo windowProfileInfo;
@@ -488,10 +471,61 @@ HWTEST_F(PerformReporterTest, ReportWindowProfileInfo017, Function | SmallTest |
     windowProfileInfo.windowLocatedScreen = 0;
     windowProfileInfo.windowSceneMode = 102;
     windowProfileInfo.windowVisibleState = 2;
+    windowProfileInfo.rect = "[0 0 60 90]";
+    windowProfileInfo.zorder = 110;
     WindowInfoReporter windowInfoReporter;
     res = windowInfoReporter.ReportWindowProfileInfo(windowProfileInfo);
     ASSERT_EQ(res, 0);
 }
+
+/**
+ * @tc.name: ReportWindowProfileInfo018
+ * @tc.desc: ReportKeyboardLifeCycleException test
+ * @tc.type: FUNC
+ */
+HWTEST_F(PerformReporterTest, ReportKeyboardLifeCycleException18, Function | SmallTest | Level2)
+{
+    KeyboardLifeCycleException subEventType = KeyboardLifeCycleException::ANIM_SYNC_EXCEPTION;
+    int32_t windowId = 198;
+    std::string msg = "ReportKeyboardLifeCycleExceptionTestMSG";
+    WindowInfoReporter windowInfoReporter;
+    int32_t res = windowInfoReporter.ReportKeyboardLifeCycleException(windowId, subEventType, msg);
+    ASSERT_EQ(res, 0);
 }
+
+/**
+ * @tc.name: ReportWindowProfileInfo019
+ * @tc.desc: ReportKeyboardLifeCycleException test
+ * @tc.type: FUNC
+ */
+HWTEST_F(PerformReporterTest, ReportKeyboardLifeCycleException19, Function | SmallTest | Level2)
+{
+    KeyboardLifeCycleException subEventType = KeyboardLifeCycleException::CREATE_EXCEPTION;
+    int32_t windowId = 198;
+    std::string msg = "ReportKeyboardLifeCycleExceptionTestMSG";
+    WindowInfoReporter windowInfoReporter;
+    int32_t res = windowInfoReporter.ReportKeyboardLifeCycleException(windowId, subEventType, msg);
+    ASSERT_EQ(res, 0);
+}
+
+/**
+ * @tc.name: ReportWindowProfileInfo018
+ * @tc.desc: ReportSpecWindowLifeCycleChange test
+ * @tc.type: FUNC
+ */
+HWTEST_F(PerformReporterTest, ReportSpecWindowLifeCycleChange, Function | SmallTest | Level2)
+{
+    int32_t windowId = 198;
+    std::string stage = "attach";
+    WindowLifeCycleReportInfo reportInfo = { "bundleName", windowId,
+        static_cast<int32_t>(WindowType::WINDOW_TYPE_APP_SUB_WINDOW),
+        static_cast<int32_t>(WindowMode::WINDOW_MODE_FULLSCREEN),
+        static_cast<int32_t>(WindowFlag::WINDOW_FLAG_IS_TEXT_MENU),
+        stage};
+    WindowInfoReporter windowInfoReporter;
+    int32_t res = windowInfoReporter.ReportSpecWindowLifeCycleChange(reportInfo);
+    ASSERT_EQ(res, 0);
+}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

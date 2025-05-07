@@ -15,11 +15,11 @@
 
 #include <gtest/gtest.h>
 
-#include "surface_draw.h"
 #include "display.h"
 #include "display_info.h"
 #include "display_manager.h"
 #include "display_manager_proxy.h"
+#include "surface_draw.h"
 #include "window_impl.h"
 
 using namespace testing;
@@ -29,8 +29,8 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 const std::string IMAGE_PLACE_HOLDER_PNG_PATH = "/etc/window/resources/bg_place_holder.png";
-const int WAIT_FOR_SYNC_US = 1000 * 500;  // 500ms
-}
+const int WAIT_FOR_SYNC_US = 1000 * 500; // 500ms
+} // namespace
 class SurfaceDrawTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -46,7 +46,7 @@ public:
         WindowMode mode;
         bool needAvoid;
         bool parentLimit;
-        bool forbidSplitMove {false};
+        bool forbidSplitMove{ false };
         bool showWhenLocked;
         uint32_t parentId;
     };
@@ -69,15 +69,13 @@ void SurfaceDrawTest::SetUpTestCase()
     displayHeight_ = display->GetHeight();
 }
 
-void SurfaceDrawTest::TearDownTestCase()
-{
-}
+void SurfaceDrawTest::TearDownTestCase() {}
 
 void SurfaceDrawTest::SetUp()
 {
     windowInfo_ = {
         .name = "main",
-        .rect = {100, 100, 250, 300},
+        .rect = { 100, 100, 250, 300 },
         .type = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW,
         .mode = WindowMode::WINDOW_MODE_FLOATING,
         .needAvoid = true,
@@ -86,13 +84,11 @@ void SurfaceDrawTest::SetUp()
     };
 }
 
-void SurfaceDrawTest::TearDown()
-{
-}
+void SurfaceDrawTest::TearDown() {}
 
 sptr<Window> SurfaceDrawTest::CreateTestWindow(const std::string& name)
 {
-    sptr<WindowOption> option = new (std::nothrow)WindowOption();
+    sptr<WindowOption> option = new (std::nothrow) WindowOption();
     if (option == nullptr) {
         return nullptr;
     }
@@ -115,7 +111,7 @@ namespace {
  * @tc.desc: SurfaceDraw::DrawImage test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DrawImage01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DrawImage01, TestSize.Level1)
 {
     ASSERT_FALSE(SurfaceDraw::DrawImage(nullptr, 0, 0, ""));
     sptr<Window> window = CreateTestWindow("testDrawImage");
@@ -141,7 +137,7 @@ HWTEST_F(SurfaceDrawTest, DrawImage01, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DecodeImageToPixelMap test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DecodeImageToPixelMap01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DecodeImageToPixelMap01, TestSize.Level1)
 {
     ASSERT_EQ(SurfaceDraw::DecodeImageToPixelMap(""), nullptr);
     ASSERT_NE(SurfaceDraw::DecodeImageToPixelMap(IMAGE_PLACE_HOLDER_PNG_PATH), nullptr);
@@ -152,10 +148,10 @@ HWTEST_F(SurfaceDrawTest, DecodeImageToPixelMap01, Function | SmallTest | Level1
  * @tc.desc: SurfaceDraw::DrawMasking test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DrawMasking01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DrawMasking01, TestSize.Level1)
 {
-    OHOS::Rosen::Rect screenRect = {0, 0, 0, 0};
-    OHOS::Rosen::Rect transRect = {0, 0, 0, 0};
+    OHOS::Rosen::Rect screenRect = { 0, 0, 0, 0 };
+    OHOS::Rosen::Rect transRect = { 0, 0, 0, 0 };
     ASSERT_FALSE(SurfaceDraw::DrawMasking(nullptr, screenRect, transRect));
 
     sptr<Window> window = CreateTestWindow("testDrawMasking");
@@ -183,7 +179,7 @@ HWTEST_F(SurfaceDrawTest, DrawMasking01, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DoDrawImageRect test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DoDrawImageRect01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DoDrawImageRect01, TestSize.Level1)
 {
     sptr<Window> window = CreateTestWindow("testDoDrawImageRect");
     if (window == nullptr) {
@@ -219,7 +215,7 @@ HWTEST_F(SurfaceDrawTest, DoDrawImageRect01, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::GetSurfaceSnapshot test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, GetSurfaceSnapshot01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, GetSurfaceSnapshot01, TestSize.Level1)
 {
     sptr<Window> window = CreateTestWindow("testDoDrawImageRect");
     if (window == nullptr) {
@@ -231,7 +227,7 @@ HWTEST_F(SurfaceDrawTest, GetSurfaceSnapshot01, Function | SmallTest | Level1)
 
     auto surfaceNode = window->GetSurfaceNode();
     ASSERT_NE(surfaceNode, nullptr);
-    
+
     std::shared_ptr<Media::PixelMap> pixelMap = SurfaceDraw::DecodeImageToPixelMap(IMAGE_PLACE_HOLDER_PNG_PATH);
     ASSERT_NE(pixelMap, nullptr);
 
@@ -245,7 +241,7 @@ HWTEST_F(SurfaceDrawTest, GetSurfaceSnapshot01, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DrawColor test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DrawColor01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DrawColor01, TestSize.Level1)
 {
     ASSERT_FALSE(SurfaceDraw::DrawColor(nullptr, 0, 0, 0));
     sptr<Window> window = CreateTestWindow("DrawColor");
@@ -270,7 +266,7 @@ HWTEST_F(SurfaceDrawTest, DrawColor01, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DoDraw test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DoDraw01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DoDraw01, TestSize.Level1)
 {
     sptr<Window> window = CreateTestWindow("DoDrawTest01");
     if (window == nullptr) {
@@ -295,7 +291,7 @@ HWTEST_F(SurfaceDrawTest, DoDraw01, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DoDraw02 test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DoDraw02, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DoDraw02, TestSize.Level1)
 {
     sptr<Window> window = CreateTestWindow("DoDraw02");
     if (window == nullptr) {
@@ -324,7 +320,7 @@ HWTEST_F(SurfaceDrawTest, DoDraw02, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DoDraw03 test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DoDraw03, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DoDraw03, TestSize.Level1)
 {
     sptr<Window> window = CreateTestWindow("DoDrawTest03");
     if (window == nullptr) {
@@ -352,7 +348,7 @@ HWTEST_F(SurfaceDrawTest, DoDraw03, Function | SmallTest | Level1)
  * @tc.desc: SurfaceDraw::DoDrawImageRect test
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceDrawTest, DrawImageRect01, Function | SmallTest | Level1)
+HWTEST_F(SurfaceDrawTest, DrawImageRect01, TestSize.Level1)
 {
     sptr<Window> window = CreateTestWindow("DrawImageRect");
     if (window == nullptr) {
@@ -371,6 +367,6 @@ HWTEST_F(SurfaceDrawTest, DrawImageRect01, Function | SmallTest | Level1)
     SurfaceDraw::DrawImageRect(surfaceNode, rect, pixelMap, color, false);
     window->Destroy();
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -19,7 +19,7 @@
 #include <iremote_broker.h>
 #include <list>
 #include <map>
-
+#include "common/include/window_session_property.h"
 #include "interfaces/include/ws_common.h"
 #include "occupied_area_change_info.h"
 
@@ -156,7 +156,7 @@ public:
      * @param scale Indicates the size scale.
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
-    virtual WSError NotifyPipWindowSizeChange(uint32_t width, uint32_t height, double scale) = 0;
+    virtual WSError NotifyPipWindowSizeChange(double width, double height, double scale) = 0;
 
     /**
      * @brief Set the media control event to client.
@@ -172,23 +172,11 @@ public:
     virtual void NotifyDisplayMove(DisplayId from, DisplayId to) = 0;
     virtual WSError SwitchFreeMultiWindow(bool enable) = 0;
     virtual WSError GetUIContentRemoteObj(sptr<IRemoteObject>& uiContentRemoteObj) = 0;
-    virtual WSError CompatibleFullScreenRecover()
-    {
-        return WSError::WS_OK;
-    }
-    virtual WSError CompatibleFullScreenMinimize()
-    {
-        return WSError::WS_OK;
-    }
-    virtual WSError CompatibleFullScreenClose()
-    {
-        return WSError::WS_OK;
-    }
     virtual WSError PcAppInPadNormalClose()
     {
         return WSError::WS_OK;
     }
-    virtual WSError NotifyCompatibleModeEnableInPad(bool enable)
+    virtual WSError NotifyCompatibleModePropertyChange(const sptr<CompatibleModeProperty> property)
     {
         return WSError::WS_OK;
     }
@@ -258,6 +246,7 @@ public:
     {
         return { RectType::RELATIVE_TO_SCREEN, { 0, 0, 0, 0, } };
     }
+    virtual WSError SetCurrentRotation(int32_t currentRotation) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_WINDOW_SCENE_SESSION_STAGE_INTERFACE_H

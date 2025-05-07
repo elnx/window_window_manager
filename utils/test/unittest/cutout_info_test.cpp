@@ -29,21 +29,13 @@ public:
     void TearDown() override;
 };
 
-void CutoutInfoTest::SetUpTestCase()
-{
-}
+void CutoutInfoTest::SetUpTestCase() {}
 
-void CutoutInfoTest::TearDownTestCase()
-{
-}
+void CutoutInfoTest::TearDownTestCase() {}
 
-void CutoutInfoTest::SetUp()
-{
-}
+void CutoutInfoTest::SetUp() {}
 
-void CutoutInfoTest::TearDown()
-{
-}
+void CutoutInfoTest::TearDown() {}
 
 namespace {
 /**
@@ -51,10 +43,10 @@ namespace {
  * @tc.desc: WriteBoundingRectsVector test
  * @tc.type: FUNC
  */
-HWTEST_F(CutoutInfoTest, WriteBoundingRectsVector01, Function | SmallTest | Level2)
+HWTEST_F(CutoutInfoTest, WriteBoundingRectsVector01, TestSize.Level1)
 {
     sptr<CutoutInfo> info = new CutoutInfo();
-    DMRect rect = {0, 0, 0, 0};
+    DMRect rect = { 0, 0, 0, 0 };
     std::vector<DMRect> boundingRects;
     boundingRects.emplace_back(rect);
     Parcel parcel;
@@ -67,12 +59,12 @@ HWTEST_F(CutoutInfoTest, WriteBoundingRectsVector01, Function | SmallTest | Leve
  * @tc.desc: WriteBoundingRectsVector test
  * @tc.type: FUNC
  */
-HWTEST_F(CutoutInfoTest, WriteBoundingRectsVector02, Function | SmallTest | Level2)
+HWTEST_F(CutoutInfoTest, WriteBoundingRectsVector02, TestSize.Level1)
 {
     sptr<CutoutInfo> info = new CutoutInfo();
     std::vector<DMRect> boundingRects;
-    for (int i = 0; i < 21 ; i++){  // MAX_CUTOUT_INFO_SIZE + 1
-        DMRect rect = {0, 0, 0, 0};
+    for (int i = 0; i < 21; i++) { // MAX_CUTOUT_INFO_SIZE + 1
+        DMRect rect = { 0, 0, 0, 0 };
         boundingRects.emplace_back(rect);
     }
     Parcel parcel;
@@ -85,10 +77,10 @@ HWTEST_F(CutoutInfoTest, WriteBoundingRectsVector02, Function | SmallTest | Leve
  * @tc.desc: ReadBoundingRectsVector test
  * @tc.type: FUNC
  */
-HWTEST_F(CutoutInfoTest, ReadBoundingRectsVector01, Function | SmallTest | Level2)
+HWTEST_F(CutoutInfoTest, ReadBoundingRectsVector01, TestSize.Level1)
 {
     sptr<CutoutInfo> info = new CutoutInfo();
-    DMRect rect = {0, 0, 0, 0};
+    DMRect rect = { 0, 0, 0, 0 };
     std::vector<DMRect> boundingRects;
     boundingRects.emplace_back(rect);
     Parcel parcel;
@@ -101,18 +93,18 @@ HWTEST_F(CutoutInfoTest, ReadBoundingRectsVector01, Function | SmallTest | Level
  * @tc.desc: ReadBoundingRectsVector test
  * @tc.type: FUNC
  */
-HWTEST_F(CutoutInfoTest, ReadBoundingRectsVector02, Function | SmallTest | Level2)
+HWTEST_F(CutoutInfoTest, ReadBoundingRectsVector02, TestSize.Level1)
 {
     sptr<CutoutInfo> info = new CutoutInfo();
     std::vector<DMRect> boundingRects;
-    for (int i = 0; i < 21 ; i++){  // MAX_CUTOUT_INFO_SIZE + 1
-        DMRect rect = {0, 0, 0, 0};
+    for (int i = 0; i < 21; i++) { // MAX_CUTOUT_INFO_SIZE + 1
+        DMRect rect = { 0, 0, 0, 0 };
         boundingRects.emplace_back(rect);
     }
     Parcel parcel;
     bool ret = info->ReadBoundingRectsVector(boundingRects, parcel);
     ASSERT_FALSE(ret);
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

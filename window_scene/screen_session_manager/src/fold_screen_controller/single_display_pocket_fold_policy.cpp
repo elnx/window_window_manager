@@ -15,6 +15,7 @@
 
 #include <hisysevent.h>
 #include <hitrace_meter.h>
+#include <parameters.h>
 #include <transaction/rs_interfaces.h>
 #include "fold_screen_controller/single_display_pocket_fold_policy.h"
 #include "session/screen/include/screen_session.h"
@@ -24,6 +25,9 @@
 
 #ifdef POWER_MANAGER_ENABLE
 #include <power_mgr_client.h>
+#endif
+#ifdef POWERMGR_DISPLAY_MANAGER_ENABLE
+#include <display_power_mgr_client.h>
 #endif
 
 namespace OHOS::Rosen {
@@ -70,14 +74,19 @@ void SingleDisplayPocketFoldPolicy::SetdisplayModeChangeStatus(bool status, bool
     if (status) {
         pengdingTask_ = isOnBootAnimation ? FOLD_TO_EXPAND_ONBOOTANIMATION_TASK_NUM : FOLD_TO_EXPAND_TASK_NUM;
         startTimePoint_ = std::chrono::steady_clock::now();
+        SetIsFirstFrameCommitReported(false);
         displayModeChangeRunning_ = status;
+        TLOGI(WmsLogTag::DMS, "displaymodechange start, taskCount: %{public}d", pengdingTask_.load());
     } else {
         pengdingTask_ --;
         if (pengdingTask_ != 0) {
+            TLOGI(WmsLogTag::DMS, "displaymodechange 1 task finished, %{public}d task left", pengdingTask_.load());
             return;
         }
         displayModeChangeRunning_ = false;
         endTimePoint_ = std::chrono::steady_clock::now();
+        TLOGI(WmsLogTag::DMS, "displaymodechange finished, current displaymode: %{public}ud,"
+            "target displaymode: %{public}ud", GetScreenDisplayMode(), lastCachedisplayMode_.load());
         if (lastCachedisplayMode_.load() != GetScreenDisplayMode()) {
             ScreenSessionManager::GetInstance().TriggerDisplayModeUpdate(lastCachedisplayMode_.load());
         }
@@ -112,6 +121,19 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayMode(FoldDisplayMode disp
     {
         std::lock_guard<std::recursive_mutex> lock_mode(displayModeMutex_);
         lastDisplayMode_ = displayMode;
+    }
+    if (!ScreenSessionManager::GetInstance().GetTentMode()) {
+        if (displayMode == FoldDisplayMode::MAIN) {
+            TLOGI(WmsLogTag::DMS, "Set device status to STATUS_FOLDED");
+            SetDeviceStatus(static_cast<uint32_t>(DMDeviceStatus::STATUS_FOLDED));
+            system::SetParameter("persist.dms.device.status",
+                std::to_string(static_cast<uint32_t>(DMDeviceStatus::STATUS_FOLDED)));
+        } else {
+            TLOGI(WmsLogTag::DMS, "Set device status to UNKNOWN");
+            SetDeviceStatus(static_cast<uint32_t>(DMDeviceStatus::UNKNOWN));
+            system::SetParameter("persist.dms.device.status",
+                std::to_string(static_cast<uint32_t>(DMDeviceStatus::UNKNOWN)));
+        }
     }
     ChangeScreenDisplayModeProc(screenSession, displayMode, reason);
     {
@@ -305,6 +327,8 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToMainWhenFoldScreenO
         if (ifTentMode) {
             PowerMgr::PowerMgrClient::GetInstance().WakeupDeviceAsync(
                 PowerMgr::WakeupDeviceType::WAKEUP_DEVICE_TENT_MODE_CHANGE);
+        } else {
+            SetIsFirstFrameCommitReported(true);
         }
         SetdisplayModeChangeStatus(false);
     };
@@ -420,6 +444,7 @@ void SingleDisplayPocketFoldPolicy::SendPropertyChangeResult(sptr<ScreenSession>
     std::lock_guard<std::recursive_mutex> lock_info(displayInfoMutex_);
     screenProperty_ = ScreenSessionManager::GetInstance().GetPhyScreenProperty(screenId);
     ScreenProperty property = screenSession->UpdatePropertyByFoldControl(screenProperty_);
+    ScreenSessionManager::GetInstance().OnBeforeScreenPropertyChange(currentFoldStatus_);
     screenSession->PropertyChange(property, reason);
     screenSession->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
     TLOGI(WmsLogTag::DMS, "screenBounds : width_= %{public}f, height_= %{public}f",
@@ -459,17 +484,18 @@ void SingleDisplayPocketFoldPolicy::BootAnimationFinishPowerInit()
 {
     int64_t timeStamp = 50;
     if (RSInterfaces::GetInstance().GetActiveScreenId() == SCREEN_ID_FULL) {
-        // 同显切内屏：外屏下电
+        // coordination to full: power off main screen
         TLOGI(WmsLogTag::DMS, "Fold Screen Power main screen off.");
-        RSInterfaces::GetInstance().SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
+        ScreenSessionManager::GetInstance().SetRSScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
     } else if (RSInterfaces::GetInstance().GetActiveScreenId() == SCREEN_ID_MAIN) {
-        // 同显切外屏：双屏都灭再外屏上电
+        // coordination to main: power off both and power on main screen
         TLOGI(WmsLogTag::DMS, "Fold Screen Power all screen off.");
-        RSInterfaces::GetInstance().SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
-        RSInterfaces::GetInstance().SetScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF);
+        ScreenSessionManager::GetInstance().SetRSScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
+        ScreenSessionManager::GetInstance().SetRSScreenPowerStatus(SCREEN_ID_FULL, ScreenPowerStatus::POWER_STATUS_OFF);
+
         std::this_thread::sleep_for(std::chrono::milliseconds(timeStamp));
         TLOGI(WmsLogTag::DMS, "Fold Screen Power main screen on.");
-        RSInterfaces::GetInstance().SetScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
+        ScreenSessionManager::GetInstance().SetRSScreenPowerStatus(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_ON);
     } else {
         TLOGI(WmsLogTag::DMS, "Fold Screen Power Init, invalid active screen id");
     }
@@ -524,6 +550,11 @@ void SingleDisplayPocketFoldPolicy::AddOrRemoveDisplayNodeToTree(ScreenId screen
 
 void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToCoordination()
 {
+    std::lock_guard<std::mutex> lock(coordinationMutex_);
+    if (ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
+        TLOGW(WmsLogTag::DMS, "change displaymode to coordination skipped, current coordination flag is true");
+        return;
+    }
     TLOGI(WmsLogTag::DMS, "change displaymode to coordination current mode=%{public}d", currentDisplayMode_);
     
     ScreenSessionManager::GetInstance().SetCoordinationFlag(true);
@@ -542,6 +573,11 @@ void SingleDisplayPocketFoldPolicy::ChangeScreenDisplayModeToCoordination()
 
 void SingleDisplayPocketFoldPolicy::CloseCoordinationScreen()
 {
+    std::lock_guard<std::mutex> lock(coordinationMutex_);
+    if (!ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
+        TLOGW(WmsLogTag::DMS, "change displaymode to coordination skipped, current coordination flag is false");
+        return;
+    }
     TLOGI(WmsLogTag::DMS, "Close Coordination Screen current mode=%{public}d", currentDisplayMode_);
     
     // on main screen
@@ -559,6 +595,11 @@ void SingleDisplayPocketFoldPolicy::CloseCoordinationScreen()
 
 void SingleDisplayPocketFoldPolicy::ExitCoordination()
 {
+    std::lock_guard<std::mutex> lock(coordinationMutex_);
+    if (!ScreenSessionManager::GetInstance().GetCoordinationFlag()) {
+        TLOGW(WmsLogTag::DMS, "change displaymode to coordination skipped, current coordination flag is false");
+        return;
+    }
     ChangeScreenDisplayModePower(SCREEN_ID_MAIN, ScreenPowerStatus::POWER_STATUS_OFF);
     AddOrRemoveDisplayNodeToTree(SCREEN_ID_MAIN, REMOVE_DISPLAY_NODE);
     ScreenSessionManager::GetInstance().OnScreenChange(SCREEN_ID_MAIN, ScreenEvent::DISCONNECTED);

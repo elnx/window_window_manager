@@ -18,12 +18,21 @@
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "scene_board_judgement.h"
 #include "fold_screen_state_internel.h"
+#include "window_manager_hilog.h"
 
 // using namespace FRAME_TRACE;
 using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+    g_errLog = msg;
+    }
+}
 class MockScreenChangeListener : public IScreenChangeListener {
 public:
     void OnConnect(ScreenId screenId) override {}
@@ -43,6 +52,8 @@ public:
     void OnSecondaryReflexionChange(ScreenId screenId, bool isSecondaryReflexion) override {}
     void OnExtendScreenConnectStatusChange(ScreenId screenId,
         ExtendScreenConnectStatus extendScreenConnectStatus) override {}
+    void OnBeforeScreenPropertyChange(FoldStatus foldStatus) override {}
+    void OnScreenModeChange(ScreenModeChangeEvent screenModeChangeEvent) override {}
 };
 class ScreenSessionTest : public testing::Test {
   public:
@@ -57,7 +68,7 @@ namespace {
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ScreenSession, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ScreenSession, TestSize.Level1)
 {
     ScreenSessionConfig config = {
         .screenId = 0,
@@ -73,7 +84,7 @@ HWTEST_F(ScreenSessionTest, ScreenSession, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ScreenSession02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ScreenSession02, TestSize.Level1)
 {
     ScreenSessionConfig config = {
         .screenId = 0,
@@ -89,7 +100,7 @@ HWTEST_F(ScreenSessionTest, ScreenSession02, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ScreenSession03, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ScreenSession03, TestSize.Level1)
 {
     ScreenSessionConfig config = {
         .screenId = 0,
@@ -105,7 +116,7 @@ HWTEST_F(ScreenSessionTest, ScreenSession03, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ScreenSession04, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ScreenSession04, TestSize.Level1)
 {
     ScreenSessionConfig config = {
         .screenId = 0,
@@ -121,7 +132,7 @@ HWTEST_F(ScreenSessionTest, ScreenSession04, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ScreenSession05, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ScreenSession05, TestSize.Level1)
 {
     ScreenSessionConfig config = {
         .screenId = 0,
@@ -137,7 +148,7 @@ HWTEST_F(ScreenSessionTest, ScreenSession05, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CreateDisplayNode, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CreateDisplayNode, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: CreateDisplayNode start";
     Rosen::RSDisplayNodeConfig rsConfig;
@@ -159,7 +170,7 @@ HWTEST_F(ScreenSessionTest, CreateDisplayNode, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetMirrorScreenType, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetMirrorScreenType, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetMirrorScreenType start";
     ScreenSessionConfig config = {
@@ -182,7 +193,7 @@ HWTEST_F(ScreenSessionTest, SetMirrorScreenType, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetMirrorScreenType, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetMirrorScreenType, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetMirrorScreenType start";
     ScreenSessionConfig config = {
@@ -204,7 +215,7 @@ HWTEST_F(ScreenSessionTest, GetMirrorScreenType, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetDefaultDeviceRotationOffset, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetDefaultDeviceRotationOffset, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetDefaultDeviceRotationOffset start";
     ScreenSessionConfig config = {
@@ -224,7 +235,7 @@ HWTEST_F(ScreenSessionTest, SetDefaultDeviceRotationOffset, Function | SmallTest
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateDisplayState, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateDisplayState, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdateDisplayState start";
     ScreenSessionConfig config = {
@@ -244,7 +255,7 @@ HWTEST_F(ScreenSessionTest, UpdateDisplayState, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateRefreshRate, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateRefreshRate, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdateRefreshRate start";
     ScreenSessionConfig config = {
@@ -264,7 +275,7 @@ HWTEST_F(ScreenSessionTest, UpdateRefreshRate, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetRefreshRate, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetRefreshRate, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetRefreshRate start";
     ScreenSessionConfig config = {
@@ -286,7 +297,7 @@ HWTEST_F(ScreenSessionTest, GetRefreshRate, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdatePropertyByResolution, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdatePropertyByResolution, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdatePropertyByResolution start";
     ScreenSessionConfig config = {
@@ -307,7 +318,7 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyByResolution, Function | SmallTest | L
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, HandleSensorRotation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, HandleSensorRotation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "HandleSensorRotation start";
     ScreenSessionConfig config = {
@@ -327,7 +338,7 @@ HWTEST_F(ScreenSessionTest, HandleSensorRotation, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ConvertIntToRotation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ConvertIntToRotation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: ConvertIntToRotation start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -351,7 +362,7 @@ HWTEST_F(ScreenSessionTest, ConvertIntToRotation, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetVirtualScreenFlag, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetVirtualScreenFlag, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "SetVirtualScreenFlag start";
     ScreenSessionConfig config = {
@@ -371,7 +382,7 @@ HWTEST_F(ScreenSessionTest, SetVirtualScreenFlag, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetVirtualScreenFlag, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetVirtualScreenFlag, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "GetVirtualScreenFlag start";
     ScreenSessionConfig config = {
@@ -393,7 +404,7 @@ HWTEST_F(ScreenSessionTest, GetVirtualScreenFlag, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetPhysicalRotation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetPhysicalRotation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetPhysicalRotation start";
     ScreenSessionConfig config = {
@@ -413,7 +424,7 @@ HWTEST_F(ScreenSessionTest, SetPhysicalRotation, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenComponentRotation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenComponentRotation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetScreenComponentRotation start";
     ScreenSessionConfig config = {
@@ -433,7 +444,7 @@ HWTEST_F(ScreenSessionTest, SetScreenComponentRotation, Function | SmallTest | L
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateToInputManager, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateToInputManager, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdateToInputManager start";
     ScreenSessionConfig config = {
@@ -447,49 +458,13 @@ HWTEST_F(ScreenSessionTest, UpdateToInputManager, Function | SmallTest | Level2)
     int rotation = 90;
     int deviceRotation = 90;
     FoldDisplayMode foldDisplayMode = FoldDisplayMode::FULL;
-    screenSession->UpdateToInputManager(bounds, rotation, deviceRotation, foldDisplayMode, false);
+    screenSession->UpdateToInputManager(bounds, rotation, deviceRotation, foldDisplayMode);
     bounds.rect_.width_ = 1344;
     bounds.rect_.height_ = 2772;
     rotation = 0;
     foldDisplayMode = FoldDisplayMode::MAIN;
-    screenSession->UpdateToInputManager(bounds, rotation, deviceRotation, foldDisplayMode, false);
+    screenSession->UpdateToInputManager(bounds, rotation, deviceRotation, foldDisplayMode);
     GTEST_LOG_(INFO) << "UpdateToInputManager end";
-}
-
-/**
- * @tc.name: OptimizeSecondaryDisplayMode
- * @tc.desc: normal function
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionTest, OptimizeSecondaryDisplayMode01, Function | SmallTest | Level2)
-{
-    if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
-        GTEST_SKIP();
-    }
-    GTEST_LOG_(INFO) << "OptimizeSecondaryDisplayMode start";
-    ScreenSessionConfig config = {
-        .screenId = 100,
-        .rsId = 101,
-        .name = "OpenHarmony",
-    };
-    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
-    ASSERT_NE(screenSession, nullptr);
-    FoldDisplayMode foldDisplayMode = FoldDisplayMode::UNKNOWN;
-    RRect bounds;
-    bounds.rect_.width_ = 1008;
-    bounds.rect_.height_ = 2232;
-    screenSession->OptimizeSecondaryDisplayMode(bounds, foldDisplayMode);
-    EXPECT_EQ(foldDisplayMode, FoldDisplayMode::MAIN);
-
-    bounds.rect_.width_ = 2048;
-    screenSession->OptimizeSecondaryDisplayMode(bounds, foldDisplayMode);
-    EXPECT_EQ(foldDisplayMode, FoldDisplayMode::FULL);
-
-    bounds.rect_.width_ = 3184;
-    screenSession->OptimizeSecondaryDisplayMode(bounds, foldDisplayMode);
-    EXPECT_EQ(foldDisplayMode, FoldDisplayMode::GLOBAL_FULL);
-
-    GTEST_LOG_(INFO) << "OptimizeSecondaryDisplayMode end";
 }
 
 /**
@@ -497,7 +472,7 @@ HWTEST_F(ScreenSessionTest, OptimizeSecondaryDisplayMode01, Function | SmallTest
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdatePropertyAfterRotation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdatePropertyAfterRotation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdatePropertyAfterRotation start";
     ScreenSessionConfig config = {
@@ -512,7 +487,7 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyAfterRotation, Function | SmallTest | 
     bounds.rect_.height_ = 2772;
     int rotation = 90;
     FoldDisplayMode foldDisplayMode = FoldDisplayMode::MAIN;
-    screenSession->UpdatePropertyAfterRotation(bounds, rotation, foldDisplayMode, false);
+    screenSession->UpdatePropertyAfterRotation(bounds, rotation, foldDisplayMode);
     GTEST_LOG_(INFO) << "UpdatePropertyAfterRotation end";
 }
 
@@ -521,7 +496,7 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyAfterRotation, Function | SmallTest | 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ReportNotifyModeChange, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ReportNotifyModeChange, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ReportNotifyModeChange start";
     ScreenSessionConfig config = {
@@ -545,7 +520,7 @@ HWTEST_F(ScreenSessionTest, ReportNotifyModeChange, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SuperFoldStatusChange, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SuperFoldStatusChange, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SuperFoldStatusChange start";
     ScreenSessionConfig config = {
@@ -574,7 +549,7 @@ HWTEST_F(ScreenSessionTest, SuperFoldStatusChange, Function | SmallTest | Level2
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdateRotationAfterBoot start";
     ScreenSessionConfig config = {
@@ -594,7 +569,7 @@ HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot01, Function | SmallTest | Le
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdateRotationAfterBoot start";
     ScreenSessionConfig config = {
@@ -614,7 +589,7 @@ HWTEST_F(ScreenSessionTest, UpdateRotationAfterBoot02, Function | SmallTest | Le
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateValidRotationToScb, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateValidRotationToScb, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "UpdateValidRotationToScb start";
     ScreenSessionConfig config = {
@@ -633,7 +608,7 @@ HWTEST_F(ScreenSessionTest, UpdateValidRotationToScb, Function | SmallTest | Lev
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenSceneDpiChangeListener, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenSceneDpiChangeListener, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetScreenSceneDpiChangeListener start";
     ScreenSessionConfig config = {
@@ -653,7 +628,7 @@ HWTEST_F(ScreenSessionTest, SetScreenSceneDpiChangeListener, Function | SmallTes
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenSceneDestroyListener, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenSceneDestroyListener, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetScreenSceneDestroyListener start";
     ScreenSessionConfig config = {
@@ -673,7 +648,7 @@ HWTEST_F(ScreenSessionTest, SetScreenSceneDestroyListener, Function | SmallTest 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenSceneDpi, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenSceneDpi, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetScreenSceneDpi start";
     ScreenSessionConfig config = {
@@ -700,7 +675,7 @@ HWTEST_F(ScreenSessionTest, SetScreenSceneDpi, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, DestroyScreenScene, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, DestroyScreenScene, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "DestroyScreenScene start";
     ScreenSessionConfig config = {
@@ -726,7 +701,7 @@ HWTEST_F(ScreenSessionTest, DestroyScreenScene, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetDensityInCurResolution, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetDensityInCurResolution, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetDensityInCurResolution start";
     ScreenSessionConfig config = {
@@ -746,7 +721,7 @@ HWTEST_F(ScreenSessionTest, SetDensityInCurResolution, Function | SmallTest | Le
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetSourceMode, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetSourceMode, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetSourceMode start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -770,6 +745,12 @@ HWTEST_F(ScreenSessionTest, GetSourceMode, Function | SmallTest | Level2)
     screenSession->SetScreenCombination(ScreenCombination::SCREEN_UNIQUE);
     mode = screenSession->GetSourceMode();
     ASSERT_EQ(mode, ScreenSourceMode::SCREEN_UNIQUE);
+    screenSession->SetScreenCombination(ScreenCombination::SCREEN_EXTEND);
+    mode = screenSession->GetSourceMode();
+    ASSERT_EQ(mode, ScreenSourceMode::SCREEN_EXTEND);
+    screenSession->SetScreenCombination(ScreenCombination::SCREEN_MAIN);
+    mode = screenSession->GetSourceMode();
+    ASSERT_EQ(mode, ScreenSourceMode::SCREEN_MAIN);
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetSourceMode end";
 }
 
@@ -778,7 +759,7 @@ HWTEST_F(ScreenSessionTest, GetSourceMode, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetSourceMode02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetSourceMode02, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetSourceMode02 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -806,7 +787,7 @@ HWTEST_F(ScreenSessionTest, GetSourceMode02, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetPixelFormat, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetPixelFormat, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetPixelFormat start";
     ScreenSessionConfig config = {
@@ -827,7 +808,7 @@ HWTEST_F(ScreenSessionTest, GetPixelFormat, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetPixelFormat, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetPixelFormat, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetPixelFormat start";
     ScreenSessionConfig config = {
@@ -848,7 +829,7 @@ HWTEST_F(ScreenSessionTest, SetPixelFormat, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetSupportedHDRFormats, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetSupportedHDRFormats, TestSize.Level1)
 {
 #ifdef WM_SCREEN_HDR_FORMAT_ENABLE
     GTEST_LOG_(INFO) << "GetSupportedHDRFormats start";
@@ -875,7 +856,7 @@ HWTEST_F(ScreenSessionTest, GetSupportedHDRFormats, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenHDRFormat, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenHDRFormat, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetScreenHDRFormat start";
     ScreenSessionConfig config = {
@@ -900,7 +881,7 @@ HWTEST_F(ScreenSessionTest, GetScreenHDRFormat, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenHDRFormat, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenHDRFormat, TestSize.Level1)
 {
 #ifdef WM_SCREEN_HDR_FORMAT_ENABLE
     GTEST_LOG_(INFO) << "SetScreenHDRFormat start";
@@ -930,7 +911,7 @@ HWTEST_F(ScreenSessionTest, SetScreenHDRFormat, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetSupportedColorSpaces, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetSupportedColorSpaces, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetSupportedColorSpaces start";
     ScreenSessionConfig config = {
@@ -955,7 +936,7 @@ HWTEST_F(ScreenSessionTest, GetSupportedColorSpaces, Function | SmallTest | Leve
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenColorSpace, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenColorSpace, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetScreenColorSpace start";
     ScreenSessionConfig config = {
@@ -980,7 +961,7 @@ HWTEST_F(ScreenSessionTest, GetScreenColorSpace, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenColorSpace, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenColorSpace, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetScreenColorSpace start";
     ScreenSessionConfig config = {
@@ -1001,7 +982,7 @@ HWTEST_F(ScreenSessionTest, SetScreenColorSpace, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetPrivateSessionForeground, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetPrivateSessionForeground, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetPrivateSessionForeground start";
     ScreenSessionConfig config = {
@@ -1023,7 +1004,7 @@ HWTEST_F(ScreenSessionTest, SetPrivateSessionForeground, Function | SmallTest | 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenCombination, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenCombination, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "GetScreenCombination start";
     ScreenSessionConfig config = {
@@ -1045,7 +1026,7 @@ HWTEST_F(ScreenSessionTest, GetScreenCombination, Function | SmallTest | Level2)
  * @tc.desc: Resize001 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, Resize001, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, Resize001, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "Resize001 start";
     ScreenSessionConfig config = {
@@ -1066,7 +1047,7 @@ HWTEST_F(ScreenSessionTest, Resize001, Function | SmallTest | Level2)
  * @tc.desc: Resize002 test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, Resize002, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, Resize002, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "Resize002 start";
     ScreenSessionConfig config = {
@@ -1087,7 +1068,7 @@ HWTEST_F(ScreenSessionTest, Resize002, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdateAvailableArea, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdateAvailableArea, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "UpdateAvailableArea start";
     ScreenSessionConfig config = {
@@ -1111,7 +1092,7 @@ HWTEST_F(ScreenSessionTest, UpdateAvailableArea, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetAvailableArea, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetAvailableArea, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetAvailableArea start";
     ScreenSessionConfig config = {
@@ -1131,7 +1112,7 @@ HWTEST_F(ScreenSessionTest, SetAvailableArea, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetAvailableArea, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetAvailableArea, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "GetAvailableArea start";
     ScreenSessionConfig config = {
@@ -1153,7 +1134,7 @@ HWTEST_F(ScreenSessionTest, GetAvailableArea, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetFoldScreen, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetFoldScreen, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetFoldScreen start";
     ScreenSessionConfig config = {
@@ -1173,7 +1154,7 @@ HWTEST_F(ScreenSessionTest, SetFoldScreen, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetHdrFormats, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetHdrFormats, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetHdrFormats start";
     ScreenSessionConfig config = {
@@ -1193,7 +1174,7 @@ HWTEST_F(ScreenSessionTest, SetHdrFormats, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetColorSpaces, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetColorSpaces, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SetColorSpaces start";
     ScreenSessionConfig config = {
@@ -1213,7 +1194,7 @@ HWTEST_F(ScreenSessionTest, SetColorSpaces, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetDisplayNodeScreenId, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetDisplayNodeScreenId, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetDisplayNodeScreenId start";
     ScreenId screenId = 0;
@@ -1233,7 +1214,7 @@ HWTEST_F(ScreenSessionTest, SetDisplayNodeScreenId, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: UnregisterScreenChangeListener start";
     IScreenChangeListener* screenChangeListener = nullptr;
@@ -1249,7 +1230,7 @@ HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener, Function | SmallTest
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: UnregisterScreenChangeListener02 start";
     IScreenChangeListener* screenChangeListener = new ScreenSessionManager();
@@ -1265,7 +1246,7 @@ HWTEST_F(ScreenSessionTest, UnregisterScreenChangeListener02, Function | SmallTe
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ConvertToDisplayInfo, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ConvertToDisplayInfo, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: ConvertToDisplayInfo start";
     sptr<DisplayInfo> displayInfo = new(std::nothrow) DisplayInfo();
@@ -1303,12 +1284,18 @@ HWTEST_F(ScreenSessionTest, SetMirrorScreenRegion, Function | SmallTest | Level2
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenSupportedColorGamuts, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenSupportedColorGamuts, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenSupportedColorGamuts start";
     std::vector<ScreenColorGamut> colorGamuts;
-    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
-    DMError ret = session->GetScreenSupportedColorGamuts(colorGamuts);
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    ASSERT_NE(screenSession, nullptr);
+    DMError ret = screenSession->GetScreenSupportedColorGamuts(colorGamuts);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(ret, DMError::DM_OK);
     } else {
@@ -1322,7 +1309,7 @@ HWTEST_F(ScreenSessionTest, GetScreenSupportedColorGamuts, Function | SmallTest 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetActiveScreenMode, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetActiveScreenMode, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetActiveScreenMode start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1344,7 +1331,7 @@ HWTEST_F(ScreenSessionTest, GetActiveScreenMode, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenCombination, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenCombination, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenCombination start";
     ScreenId screenId = 2024;
@@ -1364,15 +1351,19 @@ HWTEST_F(ScreenSessionTest, SetScreenCombination, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenColorGamut, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenColorGamut, TestSize.Level1)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenColorGamut start";
-    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
-    ASSERT_NE(session, nullptr);
-
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    ASSERT_NE(screenSession, nullptr);
     ScreenColorGamut colorGamut;
-    DMError res = session->GetScreenColorGamut(colorGamut);
+    DMError res = screenSession->GetScreenColorGamut(colorGamut);
     if (SceneBoardJudgement::IsSceneBoardEnabled()) {
         ASSERT_EQ(res, DMError::DM_OK);
     } else {
@@ -1387,7 +1378,7 @@ HWTEST_F(ScreenSessionTest, GetScreenColorGamut, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenColorGamut01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenColorGamut01, TestSize.Level1)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenColorGamut start";
@@ -1406,7 +1397,7 @@ HWTEST_F(ScreenSessionTest, SetScreenColorGamut01, Function | SmallTest | Level2
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenColorGamut02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenColorGamut02, TestSize.Level1)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenColorGamut start";
@@ -1415,7 +1406,7 @@ HWTEST_F(ScreenSessionTest, SetScreenColorGamut02, Function | SmallTest | Level2
 
     int32_t colorGamut = -1;
     DMError res = session->SetScreenColorGamut(colorGamut);
-    ASSERT_EQ(res, DMError::DM_ERROR_INVALID_PARAM);
+    EXPECT_NE(res, DMError::DM_OK);
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenColorGamut end";
 #endif
 }
@@ -1425,7 +1416,7 @@ HWTEST_F(ScreenSessionTest, SetScreenColorGamut02, Function | SmallTest | Level2
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenGamutMap, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenGamutMap, TestSize.Level1)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenGamutMap start";
@@ -1444,7 +1435,7 @@ HWTEST_F(ScreenSessionTest, GetScreenGamutMap, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenGamutMap, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenGamutMap, TestSize.Level1)
 {
 #ifdef WM_SCREEN_COLOR_GAMUT_ENABLE
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenGamutMap start";
@@ -1466,7 +1457,7 @@ HWTEST_F(ScreenSessionTest, SetScreenGamutMap, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, InitRSDisplayNode, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, InitRSDisplayNode, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: InitRSDisplayNode start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1485,7 +1476,7 @@ HWTEST_F(ScreenSessionTest, InitRSDisplayNode, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetRSDisplayNodeConfig, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetRSDisplayNodeConfig, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetRSDisplayNodeConfig start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1515,7 +1506,7 @@ HWTEST_F(ScreenSessionTest, GetRSDisplayNodeConfig, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, AddChild, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, AddChild, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: AddChild start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1536,7 +1527,7 @@ HWTEST_F(ScreenSessionTest, AddChild, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, AddChildren01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, AddChildren01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: AddChildren start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1552,7 +1543,7 @@ HWTEST_F(ScreenSessionTest, AddChildren01, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, AddChildren02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, AddChildren02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: AddChildren start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1568,7 +1559,7 @@ HWTEST_F(ScreenSessionTest, AddChildren02, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, RemoveChild, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, RemoveChild, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: RemoveChild start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1587,7 +1578,7 @@ HWTEST_F(ScreenSessionTest, RemoveChild, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetChildPosition, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetChildPosition, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetChildPosition start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1602,7 +1593,7 @@ HWTEST_F(ScreenSessionTest, GetChildPosition, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ConvertToScreenGroupInfo, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ConvertToScreenGroupInfo, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: ConvertToScreenGroupInfo start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -1616,7 +1607,7 @@ HWTEST_F(ScreenSessionTest, ConvertToScreenGroupInfo, Function | SmallTest | Lev
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: RegisterScreenChangeListener start";
     int res = 0;
@@ -1632,7 +1623,7 @@ HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener01, Function | SmallTest
  * @tc.desc: Repeat to register
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: RegisterScreenChangeListener start";
     IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
@@ -1648,7 +1639,7 @@ HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener02, Function | SmallTest
  * @tc.desc: screenState_ == ScreenState::CONNECTION
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener03, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener03, TestSize.Level1)
 {
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
     ASSERT_EQ(session->screenState_, ScreenState::INIT);
@@ -1664,7 +1655,7 @@ HWTEST_F(ScreenSessionTest, RegisterScreenChangeListener03, Function | SmallTest
  * @tc.desc: Connect
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, Connect, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, Connect, TestSize.Level1)
 {
     IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1678,7 +1669,7 @@ HWTEST_F(ScreenSessionTest, Connect, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveMode, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveMode, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: UpdatePropertyByActiveMode start";
     int res = 0;
@@ -1693,7 +1684,7 @@ HWTEST_F(ScreenSessionTest, UpdatePropertyByActiveMode, Function | SmallTest | L
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, Disconnect, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, Disconnect, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: Disconnect start";
     int res = 0;
@@ -1708,7 +1699,7 @@ HWTEST_F(ScreenSessionTest, Disconnect, Function | SmallTest | Level2)
  * @tc.desc: !listener
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, Disconnect02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, Disconnect02, TestSize.Level1)
 {
     IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
     IScreenChangeListener* screenChangeListener1 = new MockScreenChangeListener();
@@ -1726,7 +1717,7 @@ HWTEST_F(ScreenSessionTest, Disconnect02, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SensorRotationChange01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SensorRotationChange01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SensorRotationChange start";
     int res = 0;
@@ -1742,7 +1733,7 @@ HWTEST_F(ScreenSessionTest, SensorRotationChange01, Function | SmallTest | Level
  * @tc.desc: run in for
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SensorRotationChange02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SensorRotationChange02, TestSize.Level1)
 {
     IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1757,7 +1748,7 @@ HWTEST_F(ScreenSessionTest, SensorRotationChange02, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetOrientation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetOrientation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetOrientation start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1773,7 +1764,7 @@ HWTEST_F(ScreenSessionTest, SetOrientation, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenRequestedOrientation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenRequestedOrientation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenRequestedOrientation start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1789,7 +1780,7 @@ HWTEST_F(ScreenSessionTest, SetScreenRequestedOrientation, Function | SmallTest 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetUpdateToInputManagerCallback, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetUpdateToInputManagerCallback, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetUpdateToInputManagerCallback start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1814,7 +1805,7 @@ HWTEST_F(ScreenSessionTest, SetUpdateToInputManagerCallback, Function | SmallTes
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenRotationLocked, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenRotationLocked, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenRotationLocked start";
     bool isLocked = true;
@@ -1830,7 +1821,7 @@ HWTEST_F(ScreenSessionTest, SetScreenRotationLocked, Function | SmallTest | Leve
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenRotationLockedFromJs, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenRotationLockedFromJs, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetScreenRotationLockedFromJs start";
     bool isLocked = true;
@@ -1846,7 +1837,7 @@ HWTEST_F(ScreenSessionTest, SetScreenRotationLockedFromJs, Function | SmallTest 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, IsScreenRotationLocked, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, IsScreenRotationLocked, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: IsScreenRotationLocked start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1860,7 +1851,7 @@ HWTEST_F(ScreenSessionTest, IsScreenRotationLocked, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenRequestedOrientation, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenRequestedOrientation, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenRequestedOrientation start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1874,7 +1865,7 @@ HWTEST_F(ScreenSessionTest, GetScreenRequestedOrientation, Function | SmallTest 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetVirtualPixelRatio, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetVirtualPixelRatio, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetVirtualPixelRatio start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1890,7 +1881,7 @@ HWTEST_F(ScreenSessionTest, SetVirtualPixelRatio, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test001, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test001, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test001 start";
     IScreenChangeListener* screenChangeListener = nullptr;
@@ -1907,7 +1898,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test001, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test002, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test002, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test002 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1921,7 +1912,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test002, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test003, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test003, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test003 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1935,7 +1926,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test003, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test004, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test004, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test004 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1951,13 +1942,15 @@ HWTEST_F(ScreenSessionTest, screen_session_test004, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test005, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test005, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test005 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
     ScreenProperty newProperty;
     ScreenPropertyChangeReason reason = ScreenPropertyChangeReason::CHANGE_MODE;
     int res = 0;
+    session->PropertyChange(newProperty, reason);
+    reason = ScreenPropertyChangeReason::VIRTUAL_PIXEL_RATIO_CHANGE;
     session->PropertyChange(newProperty, reason);
     ASSERT_EQ(res, 0);
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test005 end";
@@ -1968,7 +1961,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test005, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test006, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test006, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test006 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -1992,7 +1985,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test006, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test007, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test007, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test007 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2008,7 +2001,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test007, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test008, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test008, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test008 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2022,7 +2015,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test008, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test009, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test009, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test009 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2038,7 +2031,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test009, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test010, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test010, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test010 start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -2053,7 +2046,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test010, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test011, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test011, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test011 start";
     ScreenSessionGroup sessionGroup(1, 1, "create", ScreenCombination::SCREEN_ALONE);
@@ -2067,7 +2060,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test011, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, screen_session_test012, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, screen_session_test012, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: screen_session_test012 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2084,7 +2077,7 @@ HWTEST_F(ScreenSessionTest, screen_session_test012, Function | SmallTest | Level
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetName, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetName, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetName start";
     std::string name { "UNKNOW" };
@@ -2098,7 +2091,7 @@ HWTEST_F(ScreenSessionTest, GetName, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetName, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetName, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: SetName start";
     std::string name { "UNKNOWN" };
@@ -2114,7 +2107,7 @@ HWTEST_F(ScreenSessionTest, SetName, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetScreenSnapshot, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetScreenSnapshot, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenSnapshot start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2135,7 +2128,7 @@ HWTEST_F(ScreenSessionTest, GetScreenSnapshot, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetRSScreenId, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetRSScreenId, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetRSScreenId start";
     ScreenProperty property;
@@ -2158,7 +2151,7 @@ HWTEST_F(ScreenSessionTest, GetRSScreenId, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcRotation01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcRotation01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: CalcRotation start";
     Orientation orientation { Orientation::BEGIN };
@@ -2180,7 +2173,7 @@ HWTEST_F(ScreenSessionTest, CalcRotation01, Function | SmallTest | Level2)
 
     orientation = Orientation::VERTICAL;
     res = session->CalcRotation(orientation, foldDisplayMode);
-    if (ScreenSessionManager::GetInstance().IsFoldable()) {
+    if (ScreenSessionManager::GetInstance().IsFoldable() && !FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         EXPECT_EQ(Rotation::ROTATION_0, res);
     } else {
         EXPECT_EQ(Rotation::ROTATION_90, res);
@@ -2188,7 +2181,7 @@ HWTEST_F(ScreenSessionTest, CalcRotation01, Function | SmallTest | Level2)
     
     orientation = Orientation::HORIZONTAL;
     res = session->CalcRotation(orientation, foldDisplayMode);
-    if (ScreenSessionManager::GetInstance().IsFoldable()) {
+    if (ScreenSessionManager::GetInstance().IsFoldable() && !FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         EXPECT_EQ(Rotation::ROTATION_90, res);
     } else {
         EXPECT_EQ(Rotation::ROTATION_0, res);
@@ -2196,7 +2189,7 @@ HWTEST_F(ScreenSessionTest, CalcRotation01, Function | SmallTest | Level2)
 
     orientation = Orientation::REVERSE_VERTICAL;
     res = session->CalcRotation(orientation, foldDisplayMode);
-    if (ScreenSessionManager::GetInstance().IsFoldable()) {
+    if (ScreenSessionManager::GetInstance().IsFoldable() && !FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         EXPECT_EQ(Rotation::ROTATION_180, res);
     } else {
         EXPECT_EQ(Rotation::ROTATION_270, res);
@@ -2204,7 +2197,7 @@ HWTEST_F(ScreenSessionTest, CalcRotation01, Function | SmallTest | Level2)
 
     orientation = Orientation::REVERSE_HORIZONTAL;
     res = session->CalcRotation(orientation, foldDisplayMode);
-    if (ScreenSessionManager::GetInstance().IsFoldable()) {
+    if (ScreenSessionManager::GetInstance().IsFoldable() && !FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         EXPECT_EQ(Rotation::ROTATION_270, res);
     } else {
         EXPECT_EQ(Rotation::ROTATION_180, res);
@@ -2222,7 +2215,7 @@ HWTEST_F(ScreenSessionTest, CalcRotation01, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcRotation02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcRotation02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: CalcRotation start";
     Orientation orientation { Orientation::BEGIN };
@@ -2270,14 +2263,14 @@ HWTEST_F(ScreenSessionTest, CalcRotation02, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDisplayOrientation01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDisplayOrientation01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: CalcDisplayOrientation start";
     Rotation rotation { Rotation::ROTATION_0 };
     FoldDisplayMode foldDisplayMode { FoldDisplayMode::COORDINATION };
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
     session->activeIdx_ = -1;
-    auto res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    auto res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::LANDSCAPE, res);
 
     sptr<SupportedScreenModes> supportedScreenModes = new SupportedScreenModes;
@@ -2287,19 +2280,19 @@ HWTEST_F(ScreenSessionTest, CalcDisplayOrientation01, Function | SmallTest | Lev
     session->activeIdx_ = 0;
 
     rotation = Rotation::ROTATION_0;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::LANDSCAPE, res);
 
     rotation = Rotation::ROTATION_90;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::PORTRAIT, res);
 
     rotation = Rotation::ROTATION_180;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::LANDSCAPE_INVERTED, res);
 
     rotation = Rotation::ROTATION_270;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::PORTRAIT_INVERTED, res);
 
     GTEST_LOG_(INFO) << "ScreenSessionTest: CalcDisplayOrientation end";
@@ -2310,14 +2303,14 @@ HWTEST_F(ScreenSessionTest, CalcDisplayOrientation01, Function | SmallTest | Lev
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDisplayOrientation02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDisplayOrientation02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: CalcDisplayOrientation start";
     Rotation rotation { Rotation::ROTATION_0 };
     FoldDisplayMode foldDisplayMode { FoldDisplayMode::UNKNOWN };
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
     session->activeIdx_ = -1;
-    auto res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    auto res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::LANDSCAPE, res);
 
     sptr<SupportedScreenModes> supportedScreenModes = new SupportedScreenModes;
@@ -2327,19 +2320,19 @@ HWTEST_F(ScreenSessionTest, CalcDisplayOrientation02, Function | SmallTest | Lev
     session->activeIdx_ = 0;
 
     rotation = Rotation::ROTATION_0;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::LANDSCAPE, res);
 
     rotation = Rotation::ROTATION_90;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::PORTRAIT, res);
 
     rotation = Rotation::ROTATION_180;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::LANDSCAPE_INVERTED, res);
 
     rotation = Rotation::ROTATION_270;
-    res = session->CalcDisplayOrientation(rotation, foldDisplayMode, false);
+    res = session->CalcDisplayOrientation(rotation, foldDisplayMode);
     EXPECT_EQ(DisplayOrientation::PORTRAIT_INVERTED, res);
 
     GTEST_LOG_(INFO) << "ScreenSessionTest: CalcDisplayOrientation end";
@@ -2350,7 +2343,7 @@ HWTEST_F(ScreenSessionTest, CalcDisplayOrientation02, Function | SmallTest | Lev
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, FillScreenInfo, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, FillScreenInfo, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: FillScreenInfo start";
     ScreenProperty property;
@@ -2374,7 +2367,7 @@ HWTEST_F(ScreenSessionTest, FillScreenInfo, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, PropertyChange, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, PropertyChange, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: PropertyChange start";
     int res = 0;
@@ -2391,7 +2384,7 @@ HWTEST_F(ScreenSessionTest, PropertyChange, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, PowerStatusChange, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, PowerStatusChange, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: PowerStatusChange start";
     int res = 0;
@@ -2409,7 +2402,7 @@ HWTEST_F(ScreenSessionTest, PowerStatusChange, Function | SmallTest | Level2)
  * @tc.desc: SetScreenScale test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, SetScreenScale, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, SetScreenScale, TestSize.Level1)
 {
     ScreenSession session;
     float scaleX = 1.0f;
@@ -2432,7 +2425,7 @@ HWTEST_F(ScreenSessionTest, SetScreenScale, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, HoverStatusChange01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, HoverStatusChange01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "HoverStatusChange start";
     ScreenSessionConfig config = {
@@ -2452,7 +2445,7 @@ HWTEST_F(ScreenSessionTest, HoverStatusChange01, Function | SmallTest | Level2)
  * @tc.desc: run in for
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, HoverStatusChange02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, HoverStatusChange02, TestSize.Level1)
 {
     IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2467,7 +2460,7 @@ HWTEST_F(ScreenSessionTest, HoverStatusChange02, Function | SmallTest | Level2)
  * @tc.desc: run in for
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, HandleHoverStatusChange01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, HandleHoverStatusChange01, TestSize.Level1)
 {
     IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2482,7 +2475,7 @@ HWTEST_F(ScreenSessionTest, HandleHoverStatusChange01, Function | SmallTest | Le
  * @tc.desc: ScreenCaptureNotify test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, ScreenCaptureNotify, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, ScreenCaptureNotify, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2497,7 +2490,7 @@ HWTEST_F(ScreenSessionTest, ScreenCaptureNotify, Function | SmallTest | Level2)
  * @tc.desc: Test when isInternal is true, GetIsInternal should return true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsInternal01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsInternal01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2510,7 +2503,7 @@ HWTEST_F(ScreenSessionTest, GetIsInternal01, Function | SmallTest | Level2)
  * @tc.desc: Test when isInternal is false, GetIsInternal should return false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsInternal02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsInternal02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2523,7 +2516,7 @@ HWTEST_F(ScreenSessionTest, GetIsInternal02, Function | SmallTest | Level2)
  * @tc.desc: Test when isFakeInUse is true, GetIsFakeInUse should return true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsFakeInUse01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsFakeInUse01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2536,7 +2529,7 @@ HWTEST_F(ScreenSessionTest, GetIsFakeInUse01, Function | SmallTest | Level2)
  * @tc.desc: Test when isFakeInUse is false, GetIsFakeInUse should return false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsFakeInUse02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsFakeInUse02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2549,7 +2542,7 @@ HWTEST_F(ScreenSessionTest, GetIsFakeInUse02, Function | SmallTest | Level2)
  * @tc.desc: Test when isReal is true, GetIsRealScreen should return true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsRealScreen01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsRealScreen01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2562,7 +2555,7 @@ HWTEST_F(ScreenSessionTest, GetIsRealScreen01, Function | SmallTest | Level2)
  * @tc.desc: Test when isReal is false, GetIsRealScreen should return false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsRealScreen02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsRealScreen02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2575,7 +2568,7 @@ HWTEST_F(ScreenSessionTest, GetIsRealScreen02, Function | SmallTest | Level2)
  * @tc.desc: Test when isPcUse is true, GetIsPcUse should return true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsPcUse01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsPcUse01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2588,7 +2581,7 @@ HWTEST_F(ScreenSessionTest, GetIsPcUse01, Function | SmallTest | Level2)
  * @tc.desc: Test when isPcUse is false, GetIsPcUse should return false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsPcUse02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsPcUse02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2601,7 +2594,7 @@ HWTEST_F(ScreenSessionTest, GetIsPcUse02, Function | SmallTest | Level2)
  * @tc.desc: Test when isBScreenHalf is true, GetIsBScreenHalf should return true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsBScreenHalf01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsBScreenHalf01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2614,7 +2607,7 @@ HWTEST_F(ScreenSessionTest, GetIsBScreenHalf01, Function | SmallTest | Level2)
  * @tc.desc: Test when isBScreenHalf is false, GetIsBScreenHalf should return false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsBScreenHalf02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsBScreenHalf02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2627,11 +2620,11 @@ HWTEST_F(ScreenSessionTest, GetIsBScreenHalf02, Function | SmallTest | Level2)
  * @tc.desc: Test when rotation is ROTATION_0 then CalcDeviceOrientation returns PORTRAIT
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDeviceOrientation01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDeviceOrientation01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
-    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_0, FoldDisplayMode::FULL, false);
+    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_0, FoldDisplayMode::FULL);
     ASSERT_EQ(result, DisplayOrientation::PORTRAIT);
 }
 
@@ -2640,11 +2633,11 @@ HWTEST_F(ScreenSessionTest, CalcDeviceOrientation01, Function | SmallTest | Leve
  * @tc.desc: Test when rotation is ROTATION_90 then CalcDeviceOrientation returns LANDSCAPE
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDeviceOrientation02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDeviceOrientation02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
-    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_90, FoldDisplayMode::FULL, false);
+    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_90, FoldDisplayMode::FULL);
     ASSERT_EQ(result, DisplayOrientation::LANDSCAPE);
 }
 
@@ -2653,11 +2646,11 @@ HWTEST_F(ScreenSessionTest, CalcDeviceOrientation02, Function | SmallTest | Leve
  * @tc.desc: Test when rotation is ROTATION_180 then CalcDeviceOrientation returns PORTRAIT_INVERTED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDeviceOrientation03, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDeviceOrientation03, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
-    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_180, FoldDisplayMode::FULL, false);
+    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_180, FoldDisplayMode::FULL);
     ASSERT_EQ(result, DisplayOrientation::PORTRAIT_INVERTED);
 }
 
@@ -2666,11 +2659,11 @@ HWTEST_F(ScreenSessionTest, CalcDeviceOrientation03, Function | SmallTest | Leve
  * @tc.desc: Test when rotation is ROTATION_270 then CalcDeviceOrientation returns LANDSCAPE_INVERTED
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDeviceOrientation04, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDeviceOrientation04, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
-    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_270, FoldDisplayMode::FULL, false);
+    DisplayOrientation result = session->CalcDeviceOrientation(Rotation::ROTATION_270, FoldDisplayMode::FULL);
     ASSERT_EQ(result, DisplayOrientation::LANDSCAPE_INVERTED);
 }
 
@@ -2679,12 +2672,12 @@ HWTEST_F(ScreenSessionTest, CalcDeviceOrientation04, Function | SmallTest | Leve
  * @tc.desc: Test when rotation is unknown then CalcDeviceOrientation returns UNKNOWN
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, CalcDeviceOrientation05, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, CalcDeviceOrientation05, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
     DisplayOrientation result = session->CalcDeviceOrientation(static_cast<Rotation>(100),
-        FoldDisplayMode::FULL, false);
+        FoldDisplayMode::FULL);
     ASSERT_EQ(result, DisplayOrientation::UNKNOWN);
 }
 
@@ -2693,7 +2686,7 @@ HWTEST_F(ScreenSessionTest, CalcDeviceOrientation05, Function | SmallTest | Leve
  * @tc.desc: Test when isPhysicalMirrorSwitch is true, GetIsPhysicalMirrorSwitch should return true
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsPhysicalMirrorSwitch01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsPhysicalMirrorSwitch01, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2706,7 +2699,7 @@ HWTEST_F(ScreenSessionTest, GetIsPhysicalMirrorSwitch01, Function | SmallTest | 
  * @tc.desc: Test when isPhysicalMirrorSwitch is false, GetIsPhysicalMirrorSwitch should return false
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetIsPhysicalMirrorSwitch02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetIsPhysicalMirrorSwitch02, TestSize.Level1)
 {
     sptr<ScreenSession> session = new ScreenSession();
     ASSERT_NE(session, nullptr);
@@ -2718,7 +2711,7 @@ HWTEST_F(ScreenSessionTest, GetIsPhysicalMirrorSwitch02, Function | SmallTest | 
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenSessionTest, GetDisplaySourceMode01, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetDisplaySourceMode01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetSourceMode start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2750,7 +2743,7 @@ HWTEST_F(ScreenSessionTest, GetDisplaySourceMode01, Function | SmallTest | Level
 * @tc.desc: normal function
 * @tc.type: FUNC
 */
-HWTEST_F(ScreenSessionTest, GetDisplaySourceMode02, Function | SmallTest | Level2)
+HWTEST_F(ScreenSessionTest, GetDisplaySourceMode02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "ScreenSessionTest: GetDisplaySourceMode02 start";
     sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
@@ -2834,20 +2827,6 @@ HWTEST_F(ScreenSessionTest, GetPointerActiveHeight, Function | SmallTest | Level
 }
 
 /**
- * @tc.name: SetShareProtect
- * @tc.desc: SetShareProtect test
- * @tc.type: FUNC
- */
-HWTEST_F(ScreenSessionTest, SetShareProtect, Function | SmallTest | Level2)
-{
-    GTEST_LOG_(INFO) << "ScreenSessionTest: SetShareProtect start";
-    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
-    session->SetShareProtect(false);
-    ASSERT_EQ(session->GetShareProtect(), false);
-    GTEST_LOG_(INFO) << "ScreenSessionTest: SetShareProtect end";
-}
-
-/**
  * @tc.name: UpdateExpandAvailableArea
  * @tc.desc: UpdateExpandAvailableArea test
  * @tc.type: FUNC
@@ -2869,6 +2848,560 @@ HWTEST_F(ScreenSessionTest, UpdateExpandAvailableArea, Function | SmallTest | Le
     res = screenSession->UpdateExpandAvailableArea(area);
     ASSERT_EQ(res, true);
     GTEST_LOG_(INFO) << "ScreenSessionTest: UpdateExpandAvailableArea end";
+}
+
+/**
+ * @tc.name: UpdateDisplayNodeRotation
+ * @tc.desc: UpdateDisplayNodeRotation test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateDisplayNodeRotation, Function | SmallTest | Level2)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: UpdateDisplayNodeRotation start";
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(screenSession, nullptr);
+    screenSession->UpdateDisplayNodeRotation(1);
+    ASSERT_EQ(screenSession->isExtended_, false);
+
+    Rosen::RSDisplayNodeConfig rsConfig;
+    rsConfig.isMirrored = true;
+    rsConfig.screenId = 101;
+    screenSession->CreateDisplayNode(rsConfig);
+    screenSession->UpdateDisplayNodeRotation(1);
+    ASSERT_EQ(screenSession->isExtended_, false);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: UpdateDisplayNodeRotation end";
+}
+
+/**
+ * @tc.name: UpdateExpandAvailableArea01
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateExpandAvailableArea01, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "UpdateExpandAvailableArea start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    DMRect area = screenSession->GetAvailableArea();
+    auto res = screenSession->UpdateExpandAvailableArea(area);
+    ASSERT_EQ(res, false);
+    area = {2, 2, 2, 2};
+    res = screenSession->UpdateExpandAvailableArea(area);
+    ASSERT_EQ(res, true);
+    GTEST_LOG_(INFO) << "UpdateExpandAvailableArea end";
+}
+
+/**
+ * @tc.name: ScreenExtendChange01
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ScreenExtendChange01, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenExtendChange start";
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    ScreenId mainScreenId = 0;
+    ScreenId extendScreenId = 1;
+    screenSession->ScreenExtendChange(mainScreenId, extendScreenId);
+    GTEST_LOG_(INFO) << "UpdateExpandAvailableArea end";
+}
+
+/**
+ * @tc.name: ScreenExtendChange02
+ * @tc.desc: run in for
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ScreenExtendChange02, TestSize.Level1)
+{
+    LOG_SetCallback(MyLogCallback);
+    IScreenChangeListener* screenChangeListener = new MockScreenChangeListener();
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    EXPECT_NE(nullptr, session);
+    session->RegisterScreenChangeListener(screenChangeListener);
+    ScreenId mainScreenId = 0;
+    ScreenId extendScreenId = 1;
+    session->ScreenExtendChange(mainScreenId, extendScreenId);
+    EXPECT_FALSE(g_errLog.find("screenChangeListener is null.") != std::string::npos);
+}
+
+/**
+ * @tc.name: SuperFoldStatusChange01
+ * @tc.desc: run in for
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SuperFoldStatusChange01, TestSize.Level1)
+{
+    LOG_SetCallback(MyLogCallback);
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    EXPECT_NE(nullptr, session);
+    ScreenId mainScreenId = 0;
+    SuperFoldStatus superFoldStatus = SuperFoldStatus::UNKNOWN;
+    session->SuperFoldStatusChange(mainScreenId, superFoldStatus);
+    EXPECT_EQ(true, session->screenChangeListenerList_.empty());
+    EXPECT_TRUE(g_errLog.find("screenChangeListenerList is empty.") != std::string::npos);
+}
+
+/**
+ * @tc.name: ExtendScreenConnectStatusChange
+ * @tc.desc: run in for
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ExtendScreenConnectStatusChange, TestSize.Level1)
+{
+    LOG_SetCallback(MyLogCallback);
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    EXPECT_NE(nullptr, session);
+    ScreenId mainScreenId = 0;
+    ExtendScreenConnectStatus extendScreenConnectStatus = ExtendScreenConnectStatus::UNKNOWN;
+    session->ExtendScreenConnectStatusChange(mainScreenId, extendScreenConnectStatus);
+    EXPECT_EQ(true, session->screenChangeListenerList_.empty());
+    EXPECT_TRUE(g_errLog.find("screenChangeListenerList is empty.") != std::string::npos);
+}
+
+/**
+ * @tc.name: SecondaryReflexionChange
+ * @tc.desc: run in for
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SecondaryReflexionChange, TestSize.Level1)
+{
+    LOG_SetCallback(MyLogCallback);
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    EXPECT_NE(nullptr, session);
+    ScreenId mainScreenId = 0;
+    bool isSecondaryReflexion = true;
+    session->SecondaryReflexionChange(mainScreenId, isSecondaryReflexion);
+    EXPECT_EQ(true, session->screenChangeListenerList_.empty());
+    EXPECT_TRUE(g_errLog.find("screenChangeListenerList is empty.") != std::string::npos);
+}
+
+/**
+ * @tc.name: SetFrameGravity
+ * @tc.desc: run in for
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetFrameGravity, TestSize.Level1)
+{
+    LOG_SetCallback(MyLogCallback);
+    sptr<ScreenSession> session = new(std::nothrow) ScreenSession();
+    EXPECT_NE(nullptr, session);
+    session->displayNode_  = nullptr;
+    Gravity gravity = Rosen::Gravity::RESIZE;
+    session->SetFrameGravity(gravity);
+    EXPECT_TRUE(g_errLog.find("displayNode_ is null, setFrameGravity failed") != std::string::npos);
+}
+
+/**
+ * @tc.name: UpdatePropertyOnly
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdatePropertyOnly, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "UpdatePropertyOnly start";
+    LOG_SetCallback(MyLogCallback);
+    ScreenSessionConfig config = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_VIRTUAL);
+    EXPECT_NE(nullptr, screenSession);
+    RRect bounds;
+    bounds.rect_.width_ = 1344;
+    bounds.rect_.height_ = 2772;
+    int rotation = 90;
+    FoldDisplayMode foldDisplayMode = FoldDisplayMode::MAIN;
+    screenSession->UpdatePropertyOnly(bounds, rotation, foldDisplayMode);
+    EXPECT_FALSE(g_errLog.find("bounds:[%{public}f %{public}f %{public}f %{public}f],\
+        rotation:%{public}d, displayOrientation:%{public}u") != std::string::npos);
+    GTEST_LOG_(INFO) << "UpdatePropertyOnly end";
+}
+
+/**
+ * @tc.name: ReuseDisplayNode
+ * @tc.desc: ReuseDisplayNode test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ReuseDisplayNode, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: ReuseDisplayNode start";
+    Rosen::RSDisplayNodeConfig rsConfig;
+    rsConfig.isMirrored = true;
+    rsConfig.screenId = 101;
+    sptr<ScreenSession> screenSession = new ScreenSession();
+    screenSession->displayNode_ = nullptr;
+    screenSession->ReuseDisplayNode(rsConfig);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: ReuseDisplayNode end";
+}
+
+/**
+ * @tc.name: ConvertToRealDisplayInfo
+ * @tc.desc: ConvertToRealDisplayInfo test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, ConvertToRealDisplayInfo, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: ConvertToRealDisplayInfo start";
+    sptr<DisplayInfo> displayInfo = new(std::nothrow) DisplayInfo();
+    ASSERT_NE(displayInfo, nullptr);
+    sptr<ScreenSession> screenSession = new ScreenSession();
+    ASSERT_NE(screenSession->ConvertToRealDisplayInfo(), nullptr);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: ConvertToRealDisplayInfo end";
+}
+
+/**
+ * @tc.name: UpdateVirtualPixelRatio
+ * @tc.desc: UpdateVirtualPixelRatio test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateVirtualPixelRatio, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: UpdateVirtualPixelRatio start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    EXPECT_NE(nullptr, screenSession);
+    RRect bounds;
+    bounds.rect_.width_ = 1344;
+    bounds.rect_.height_ = 2772;
+    screenSession->UpdateVirtualPixelRatio(bounds);
+    float curVirtualPixelRatio = screenSession->property_.GetVirtualPixelRatio();
+    ASSERT_EQ(curVirtualPixelRatio, 3.5f);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: UpdateVirtualPixelRatio end";
+}
+
+/**
+ * @tc.name: SetInnerName
+ * @tc.desc: SetInnerName test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetInnerName, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetInnerName start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    EXPECT_NE(nullptr, screenSession);
+    std::string innerName = "OpenHarmony";
+    screenSession->SetInnerName(innerName);
+    EXPECT_EQ(innerName, screenSession->GetInnerName());
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetInnerName end";
+}
+
+/**
+ * @tc.name: SetFakeScreenSession
+ * @tc.desc: SetFakeScreenSession test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetFakeScreenSession, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetFakeScreenSession start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    ScreenSessionConfig fakeConfig = {
+        .screenId = 100,
+        .rsId = 101,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> fakeScreenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    screenSession->SetFakeScreenSession(fakeScreenSession);
+    ASSERT_EQ(screenSession->GetFakeScreenSession(), fakeScreenSession);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetFakeScreenSession end";
+}
+
+/**
+ * @tc.name: GetScreenShape
+ * @tc.desc: GetScreenShape test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetScreenShape, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenShape start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    screenSession->property_.SetScreenShape(ScreenShape::RECTANGLE);
+    ASSERT_EQ(screenSession->GetScreenShape(), ScreenShape::RECTANGLE);
+    screenSession->property_.SetScreenShape(ScreenShape::ROUND);
+    ASSERT_EQ(screenSession->GetScreenShape(), ScreenShape::ROUND);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: GetScreenShape end";
+}
+
+/**
+ * @tc.name: SetSerialNumber
+ * @tc.desc: SetSerialNumber test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetSerialNumber, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetSerialNumber start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    std::string serialNumber = "OpenHarmony";
+    screenSession->SetSerialNumber(serialNumber);
+    ASSERT_EQ(screenSession->GetSerialNumber(), serialNumber);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: SetSerialNumber end";
+}
+
+/**
+ * @tc.name: UpdatePropertyByFakeBounds
+ * @tc.desc: UpdatePropertyByFakeBounds test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdatePropertyByFakeBounds, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: UpdatePropertyByFakeBounds start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    EXPECT_NE(nullptr, screenSession);
+    uint32_t width = 1000;
+    uint32_t height = 1500;
+    screenSession->UpdatePropertyByFakeBounds(width, height);
+    auto screenFakeBounds = screenSession->property_.GetFakeBounds();
+    ASSERT_EQ(screenFakeBounds.rect_.width_, width);
+    ASSERT_EQ(screenFakeBounds.rect_.height_, height);
+    GTEST_LOG_(INFO) << "ScreenSessionTest: UpdatePropertyByFakeBounds end";
+}
+
+/**
+ * @tc.name: GetValidSensorRotation
+ * @tc.desc: GetValidSensorRotation test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, GetValidSensorRotation, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "ScreenSessionTest: GetValidSensorRotation start";
+    ScreenSessionConfig config = {
+        .screenId = 0,
+        .rsId = 0,
+        .name = "OpenHarmony",
+    };
+    sptr<ScreenSession> screenSession = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
+    EXPECT_NE(nullptr, screenSession);
+    Rotation sensorRotation = Rotation::ROTATION_0;
+    screenSession->SensorRotationChange(sensorRotation);
+    ASSERT_EQ(0, screenSession->GetValidSensorRotation());
+    GTEST_LOG_(INFO) << "ScreenSessionTest: GetValidSensorRotation end";
+}
+
+/**
+ * @tc.name: EnableMirrorScreenRegion
+ * @tc.desc: EnableMirrorScreenRegion test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, EnableMirrorScreenRegion, TestSize.Level1)
+{
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
+    ASSERT_EQ(nullptr, screenSession);
+    screenSession->SetIsEnableRegionRotation(true);
+    screenSession->EnableMirrorScreenRegion();
+    EXPECT_EQ(screenSession->GetIsEnableRegionRotation(), true);
+    screenSession->SetIsPhysicalMirrorSwitch(true);
+    screenSession->EnableMirrorScreenRegion();
+    EXPECT_EQ(screenSession->GetIsPhysicalMirrorSwitch(), true);
+}
+
+/**
+ * @tc.name: SetIsExtend
+ * @tc.desc: SetIsExtend
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetIsExtend01, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->SetIsExtend(true);
+    EXPECT_EQ(session->GetIsExtend(), true);
+}
+
+/**
+ * @tc.name: SetIsExtend
+ * @tc.desc: SetIsExtend
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetIsExtend02, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->SetIsExtend(false);
+    EXPECT_EQ(session->GetIsExtend(), false);
+}
+
+/**
+ * @tc.name: SetIsCurrentInUse
+ * @tc.desc: SetIsCurrentInUse
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetIsCurrentInUse01, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->SetIsCurrentInUse(true);
+    EXPECT_EQ(session->GetIsCurrentInUse(), true);
+}
+
+/**
+ * @tc.name: SetIsCurrentInUse
+ * @tc.desc: SetIsCurrentInUse
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetIsCurrentInUse02, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->SetIsCurrentInUse(false);
+    EXPECT_EQ(session->GetIsCurrentInUse(), false);
+}
+
+/**
+ * @tc.name: SetValidHeight
+ * @tc.desc: SetValidHeight
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetValidHeight, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    uint32_t validHeight = 100;
+    session->SetValidHeight(validHeight);
+    EXPECT_EQ(session->GetValidHeight(), validHeight);
+}
+
+/**
+ * @tc.name: SetValidWidth
+ * @tc.desc: SetValidWidth
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetValidWidth, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    uint32_t validWidth = 100;
+    session->SetValidWidth(validWidth);
+    EXPECT_EQ(session->GetValidWidth(), validWidth);
+}
+
+/**
+ * @tc.name: UpdateRotationOrientation
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdateRotationOrientation, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    int rotation = 0;
+    FoldDisplayMode foldDisplayMode = FoldDisplayMode::MAIN;
+    session->UpdateRotationOrientation(rotation, foldDisplayMode);
+    ScreenProperty screenProperty = session->GetScreenProperty();
+    EXPECT_EQ(screenProperty.deviceRotation_, Rotation::ROTATION_0);
+}
+
+/**
+ * @tc.name: UpdatePropertyByFakeInUse
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdatePropertyByFakeInUse01, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->UpdatePropertyByFakeInUse(false);
+    EXPECT_EQ(session->property_.GetIsFakeInUse(), false);
+}
+
+/**
+ * @tc.name: UpdatePropertyByFakeInUse
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, UpdatePropertyByFakeInUse02, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->UpdatePropertyByFakeInUse(true);
+    EXPECT_EQ(session->property_.GetIsFakeInUse(), true);
+}
+
+/**
+ * @tc.name: SetRotationAndScreenRotationOnly
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetRotationAndScreenRotationOnly, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    bool enableRotation = (system::GetParameter("persist.window.rotation.enabled", "1") == "1");
+    if (enableRotation) {
+        session->SetRotationAndScreenRotationOnly(Rotation::ROTATION_0);
+        EXPECT_EQ(session->property_.GetRotation(), 0.0f);
+        session->SetRotationAndScreenRotationOnly(Rotation::ROTATION_90);
+        EXPECT_EQ(session->property_.GetRotation(), 90.0f);
+        session->SetRotationAndScreenRotationOnly(Rotation::ROTATION_180);
+        EXPECT_EQ(session->property_.GetRotation(), 180.0f);
+        session->SetRotationAndScreenRotationOnly(Rotation::ROTATION_270);
+        EXPECT_EQ(session->property_.GetRotation(), 270.0f);
+    }
+}
+
+/**
+ * @tc.name: SetTouchEnabledFromJs
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetTouchEnabledFromJs01, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->SetTouchEnabledFromJs(false);
+    EXPECT_EQ(session->IsTouchEnabled(), false);
+}
+
+/**
+ * @tc.name: SetTouchEnabledFromJs
+ * @tc.desc: normal function
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionTest, SetTouchEnabledFromJs02, TestSize.Level1)
+{
+    sptr<ScreenSession> session = sptr<ScreenSession>::MakeSptr();
+    ASSERT_NE(session, nullptr);
+    session->SetTouchEnabledFromJs(true);
+    EXPECT_EQ(session->IsTouchEnabled(), true);
 }
 } // namespace
 } // namespace Rosen

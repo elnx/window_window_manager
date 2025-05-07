@@ -15,21 +15,21 @@
 
 #include "screen_setting_helper.h"
 
-#include "window_manager_hilog.h"
+#include <cerrno>
+#include <parameters.h>
+
+#include "screen_session_manager/include/screen_session_manager.h"
 #include "setting_provider.h"
 #include "system_ability_definition.h"
-#include "screen_session_manager/include/screen_session_manager.h"
-#include <parameters.h>
+#include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
 sptr<SettingObserver> ScreenSettingHelper::dpiObserver_;
 sptr<SettingObserver> ScreenSettingHelper::castObserver_;
 sptr<SettingObserver> ScreenSettingHelper::rotationObserver_;
-sptr<SettingObserver> ScreenSettingHelper::halfScreenObserver_;
-sptr<SettingObserver> ScreenSettingHelper::screenSkipProtectedWindowObserver_;
 sptr<SettingObserver> ScreenSettingHelper::wireCastObserver_;
-sptr<SettingObserver> ScreenSettingHelper::extendScreenDpi_;
+sptr<SettingObserver> ScreenSettingHelper::extendScreenDpiObserver_;
 constexpr int32_t PARAM_NUM_TEN = 10;
 constexpr uint32_t EXPECT_SCREEN_MODE_SIZE = 2;
 constexpr uint32_t EXPECT_RELATIVE_POSITION_SIZE = 3;
@@ -44,9 +44,9 @@ constexpr uint32_t DATA_INDEX_TWO = 2;
 constexpr uint32_t SCREEN_MAIN_IN_DATA = 0;
 constexpr uint32_t SCREEN_MIRROR_IN_DATA = 1;
 constexpr uint32_t SCREEN_EXTEND_IN_DATA = 2;
+constexpr ScreenId RS_ID_INTERNAL = 0;
 const std::string SCREEN_SHAPE = system::GetParameter("const.window.screen_shape", "0:0");
-const std::string SCREEN_SHARE_PROTECT_TABLE = "USER_SETTINGSDATA_SECURE_";
-const std::string EXTEND_DPI_TABLE = "USER_SETTINGSDATA_";
+constexpr int32_t INDEX_EXTEND_SCREEN_DPI_POSITION = -1;
 
 void ScreenSettingHelper::RegisterSettingDpiObserver(SettingObserver::UpdateFunc func)
 {
@@ -325,6 +325,20 @@ bool ScreenSettingHelper::IsNumber(const std::string& str)
     return hasDigit;
 }
 
+bool ScreenSettingHelper::ConvertStrToUint64(const std::string& str, uint64_t& num)
+{
+    char *endFlag;
+    errno = 0;
+    uint64_t tmp = static_cast<uint64_t>(std::strtoull(str.c_str(), &endFlag, BASE_TEN));
+    if (errno == ERANGE) {
+        return false;
+    } else if (endFlag == nullptr || *endFlag != '\0') {
+        return false;
+    }
+    num = tmp;
+    return true;
+}
+
 std::map<std::string, MultiScreenInfo> ScreenSettingHelper::GetMultiScreenInfo(const std::string& key)
 {
     std::map<std::string, MultiScreenInfo> multiScreenInfoMap = {};
@@ -451,12 +465,13 @@ bool ScreenSettingHelper::GetScreenRelativePosition(MultiScreenInfo& info, const
     TLOGW(WmsLogTag::DMS, "screenId: %{public}" PRIu64 ", startX: %{public}d, startY: %{public}d",
         screenId, startX, startY);
 
-    ScreenId internalScreenId = ScreenSessionManager::GetInstance().GetInternalScreenId();
-    if ((info.isExtendMain && screenId != internalScreenId) || (!info.isExtendMain && screenId == internalScreenId)) {
+    if ((RS_ID_INTERNAL == screenId && !info.isExtendMain) || (RS_ID_INTERNAL != screenId && info.isExtendMain)) {
+        TLOGI(WmsLogTag::DMS, "find main screen option");
         info.mainScreenOption.screenId_ = screenId;
         info.mainScreenOption.startX_ = startX;
         info.mainScreenOption.startY_ = startY;
     } else {
+        TLOGI(WmsLogTag::DMS, "find secondary screen option");
         info.secondaryScreenOption.screenId_ = screenId;
         info.secondaryScreenOption.startX_ = startX;
         info.secondaryScreenOption.startY_ = startY;
@@ -471,100 +486,20 @@ ScreenShape ScreenSettingHelper::GetScreenShape(ScreenId screenId)
     std::string shape;
     while (std::getline(iss, id, ':')) {
         std::getline(iss, shape, ';');
+        if (!IsNumber(id)) {
+            TLOGI(WmsLogTag::DMS, "id is invalid");
+            continue;
+        }
         if (screenId == static_cast<ScreenId>(std::stoi(id))) {
+            if (!IsNumber(shape)) {
+                TLOGE(WmsLogTag::DMS, "shape is invalid");
+                return ScreenShape::RECTANGLE;
+            }
             return static_cast<ScreenShape>(std::stoi(shape));
         }
     }
     TLOGI(WmsLogTag::DMS, "Can not find screen shape info. ccm:%{public}s", SCREEN_SHAPE.c_str());
     return ScreenShape::RECTANGLE;
-}
-
-void ScreenSettingHelper::RegisterSettingHalfScreenObserver(SettingObserver::UpdateFunc func)
-{
-    if (halfScreenObserver_ != nullptr) {
-        TLOGI(WmsLogTag::DMS, "setting halfScreen observer is registered");
-        return;
-    }
-    SettingProvider& halfScreenProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    halfScreenObserver_ = halfScreenProvider.CreateObserver(SETTING_HALF_SCREEN_SWITCH_KEY, func);
-    ErrCode ret = halfScreenProvider.RegisterObserver(halfScreenObserver_);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "halfScreen failed, ret:%{public}d", ret);
-        halfScreenObserver_ = nullptr;
-    }
-}
-
-void ScreenSettingHelper::UnregisterSettingHalfScreenObserver()
-{
-    if (halfScreenObserver_ == nullptr) {
-        TLOGI(WmsLogTag::DMS, "halfScreenObserver_ is nullptr");
-        return;
-    }
-    SettingProvider& halfScreenProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    ErrCode ret = halfScreenProvider.UnregisterObserver(halfScreenObserver_);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
-    }
-    halfScreenObserver_ = nullptr;
-}
-
-bool ScreenSettingHelper::GetHalfScreenSwitchState(const std::string& key)
-{
-    SettingProvider& halfScreenProvider = SettingProvider::GetInstance(DEVICE_STANDBY_SERVICE_SYSTEM_ABILITY_ID);
-    int dbValue = 0;
-    ErrCode ret = halfScreenProvider.GetIntValue(key, dbValue);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "GetHalfScreenSwitchState failed, ret:%{public}d", ret);
-        return false;
-    }
-    return !dbValue;
-}
-
-void ScreenSettingHelper::RegisterSettingscreenSkipProtectedWindowObserver(SettingObserver::UpdateFunc func)
-{
-    if (screenSkipProtectedWindowObserver_ != nullptr) {
-        TLOGI(WmsLogTag::DMS, "setting rotation observer is registered");
-        return;
-    }
-    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    screenSkipProtectedWindowObserver_ = settingProvider.CreateObserver(SETTING_SCREEN_SHARE_PROTECT_KEY, func);
-    if (screenSkipProtectedWindowObserver_ == nullptr) {
-        TLOGE(WmsLogTag::DMS, "create observer failed");
-    }
-    ErrCode ret = settingProvider.RegisterObserverByTable(screenSkipProtectedWindowObserver_,
-        SCREEN_SHARE_PROTECT_TABLE);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
-        screenSkipProtectedWindowObserver_ = nullptr;
-    }
-}
-
-void ScreenSettingHelper::UnregisterSettingscreenSkipProtectedWindowObserver()
-{
-    if (screenSkipProtectedWindowObserver_ == nullptr) {
-        TLOGI(WmsLogTag::DMS, "rotationObserver_ is nullptr");
-        return;
-    }
-    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    ErrCode ret = settingProvider.UnregisterObserverByTable(screenSkipProtectedWindowObserver_,
-        SCREEN_SHARE_PROTECT_TABLE);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "failed, ret:%{public}d", ret);
-    }
-    screenSkipProtectedWindowObserver_ = nullptr;
-}
-
-bool ScreenSettingHelper::GetSettingscreenSkipProtectedWindow(bool& enable, const std::string& key)
-{
-    int32_t value = 0;
-    SettingProvider& settingProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    ErrCode ret = settingProvider.GetIntValueMultiUserByTable(key, value, SCREEN_SHARE_PROTECT_TABLE);
-    if (ret != ERR_OK) {
-        TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
-        return false;
-    }
-    enable = (value == 1);
-    return true;
 }
 
 void ScreenSettingHelper::RegisterSettingWireCastObserver(SettingObserver::UpdateFunc func)
@@ -602,49 +537,48 @@ void ScreenSettingHelper::UnregisterSettingWireCastObserver()
 
 void ScreenSettingHelper::RegisterSettingExtendScreenDpiObserver(SettingObserver::UpdateFunc func)
 {
-    if (extendScreenDpi_ != nullptr) {
+    if (extendScreenDpiObserver_ != nullptr) {
         TLOGD(WmsLogTag::DMS, "setting extend dpi observer is registered");
         return;
     }
     SettingProvider& extendScreenProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    extendScreenDpi_ = extendScreenProvider.CreateObserver(SETTING_EXTEND_DPI_KEY, func);
-    if (extendScreenDpi_ == nullptr) {
+    extendScreenDpiObserver_ = extendScreenProvider.CreateObserver(SETTING_EXTEND_DPI_KEY, func);
+    if (extendScreenDpiObserver_ == nullptr) {
         TLOGE(WmsLogTag::DMS, "create observer failed");
         return;
     }
-    ErrCode ret = extendScreenProvider.RegisterObserverByTable(extendScreenDpi_, EXTEND_DPI_TABLE);
+    ErrCode ret = extendScreenProvider.RegisterObserver(extendScreenDpiObserver_);
     if (ret != ERR_OK) {
         TLOGW(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
-        extendScreenDpi_ = nullptr;
+        extendScreenDpiObserver_ = nullptr;
     }
 }
 
 void ScreenSettingHelper::UnRegisterSettingExtendScreenDpiObserver()
 {
-    if (extendScreenDpi_ == nullptr) {
-        TLOGD(WmsLogTag::DMS, "extendScreenDpi_ is nullptr");
+    if (extendScreenDpiObserver_ == nullptr) {
+        TLOGD(WmsLogTag::DMS, "extendScreenDpiObserver_ is nullptr");
         return;
     }
     SettingProvider& extendScreenProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    ErrCode ret = extendScreenProvider.UnregisterObserver(extendScreenDpi_);
+    ErrCode ret = extendScreenProvider.UnregisterObserver(extendScreenDpiObserver_);
     if (ret != ERR_OK) {
         TLOGW(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
     }
-    extendScreenDpi_ = nullptr;
+    extendScreenDpiObserver_ = nullptr;
 }
 
 bool ScreenSettingHelper::GetSettingExtendScreenDpi(bool& enable, const std::string& key)
 {
     SettingProvider& extendScreenProvider = SettingProvider::GetInstance(DISPLAY_MANAGER_SERVICE_SA_ID);
-    std::string value = "";
-    ErrCode ret = extendScreenProvider.GetStringValueMultiUser(key, value);
+    int32_t value = INDEX_EXTEND_SCREEN_DPI_POSITION;
+    ErrCode ret = extendScreenProvider.GetIntValue(key, value);
     if (ret != ERR_OK) {
         TLOGE(WmsLogTag::DMS, "failed, ret=%{public}d", ret);
         return false;
     }
-    uint32_t num = static_cast<uint32_t>(strtoll(value.c_str(), nullptr, PARAM_NUM_TEN));
-    TLOGI(WmsLogTag::DMS, "get setting extend dpi is %{public}u", num);
-    enable = static_cast<bool>(num);
+    TLOGI(WmsLogTag::DMS, "get setting extend dpi is %{public}d", value);
+    enable = static_cast<bool>(value);
     return true;
 }
 } // namespace Rosen

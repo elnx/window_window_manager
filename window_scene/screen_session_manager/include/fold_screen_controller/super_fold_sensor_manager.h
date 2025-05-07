@@ -58,6 +58,8 @@ public:
 
     void HandleScreenConnectChange();
     void HandleScreenDisconnectChange();
+    void HandleFoldStatusLocked();
+    void HandleFoldStatusUnlocked();
 
 private:
     
@@ -68,6 +70,8 @@ private:
     SensorUser hallUser {};
  
     float curAngle_ = 170.0F;
+
+    int32_t curInterval_ = 0;
 
     uint16_t curHall_ = USHRT_MAX;
  

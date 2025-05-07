@@ -164,16 +164,10 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleGetUIContentRemoteObj(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_KEYBOARD_INFO_CHANGE):
             return HandleNotifyKeyboardPanelInfoChange(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_COMPATIBLE_FULLSCREEN_RECOVER):
-            return HandleCompatibleFullScreenRecover(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_COMPATIBLE_FULLSCREEN_MINIMIZE):
-            return HandleCompatibleFullScreenMinimize(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_COMPATIBLE_FULLSCREEN_CLOSE):
-            return HandleCompatibleFullScreenClose(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_PCAPPINPADNORMAL_CLOSE):
             return HandlePcAppInPadNormalClose(data, reply);
-        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_COMPATIBLE_MODE_ENABLE):
-            return HandleNotifyCompatibleModeEnableInPad(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_COMPATIBLE_MODE_PROPERTY_CHANGE):
+            return HandleNotifyCompatibleModePropertyChange(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_DENSITY_UNIQUE):
             return HandleSetUniqueVirtualPixelRatio(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_SESSION_FULLSCREEN):
@@ -212,6 +206,8 @@ int SessionStageStub::OnRemoteRequest(uint32_t code, MessageParcel& data, Messag
             return HandleNotifyRotationProperty(data, reply);
         case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_ROTATION_CHANGE):
             return HandleNotifyRotationChange(data, reply);
+        case static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SET_CURRENT_ROTATION):
+            return HandleSetCurrentRotation(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -641,37 +637,16 @@ int SessionStageStub::HandleNotifyKeyboardPanelInfoChange(MessageParcel& data, M
     return ERR_NONE;
 }
 
-int SessionStageStub::HandleCompatibleFullScreenRecover(MessageParcel& data, MessageParcel& reply)
-{
-    WSError errCode = CompatibleFullScreenRecover();
-    reply.WriteInt32(static_cast<int32_t>(errCode));
-    return ERR_NONE;
-}
-
-int SessionStageStub::HandleCompatibleFullScreenMinimize(MessageParcel& data, MessageParcel& reply)
-{
-    WSError errCode = CompatibleFullScreenMinimize();
-    reply.WriteInt32(static_cast<int32_t>(errCode));
-    return ERR_NONE;
-}
-
-int SessionStageStub::HandleCompatibleFullScreenClose(MessageParcel& data, MessageParcel& reply)
-{
-    WSError errCode = CompatibleFullScreenClose();
-    reply.WriteInt32(static_cast<int32_t>(errCode));
-    return ERR_NONE;
-}
-
 int SessionStageStub::HandlePcAppInPadNormalClose(MessageParcel& data, MessageParcel& reply)
 {
     WSError errCode = PcAppInPadNormalClose();
     return ERR_NONE;
 }
 
-int SessionStageStub::HandleNotifyCompatibleModeEnableInPad(MessageParcel& data, MessageParcel& reply)
+int SessionStageStub::HandleNotifyCompatibleModePropertyChange(MessageParcel& data, MessageParcel& reply)
 {
-    bool enable = data.ReadBool();
-    WSError errCode = NotifyCompatibleModeEnableInPad(enable);
+    sptr<CompatibleModeProperty> property = data.ReadParcelable<CompatibleModeProperty>();
+    WSError errCode = NotifyCompatibleModePropertyChange(property);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
@@ -855,16 +830,16 @@ int SessionStageStub::HandleNotifyWindowCrossAxisChange(MessageParcel& data, Mes
 int SessionStageStub::HandleNotifyPipSizeChange(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_PIP, "in");
-    uint32_t width;
-    if (!data.ReadUint32(width)) {
+    double width;
+    if (!data.ReadDouble(width)) {
         return ERR_INVALID_VALUE;
     }
-    uint32_t height;
-    if (!data.ReadUint32(height)) {
+    double height;
+    if (!data.ReadDouble(height)) {
         return ERR_INVALID_VALUE;
     }
-    float scale;
-    if (!data.ReadFloat(scale)) {
+    double scale;
+    if (!data.ReadDouble(scale)) {
         return ERR_INVALID_VALUE;
     }
     NotifyPipWindowSizeChange(width, height, scale);
@@ -967,24 +942,35 @@ int SessionStageStub::HandleNotifyRotationChange(MessageParcel& data, MessagePar
     }
     RotationChangeInfo rotationChangeInfo = { static_cast<RotationChangeType>(type), orientation, displayId, rect };
     RotationChangeResult rotationChangeResult = NotifyRotationChange(rotationChangeInfo);
-    if (rotationChangeInfo.type == RotationChangeType::WINDOW_DID_ROTATE) {
+    if (rotationChangeInfo.type_ == RotationChangeType::WINDOW_DID_ROTATE) {
         TLOGI(WmsLogTag::WMS_ROTATION, "WINDOW_DID_ROTATE return");
         return ERR_NONE;
     }
-    if (!reply.WriteUint32(static_cast<uint32_t>(rotationChangeResult.rectType))) {
+    if (!reply.WriteUint32(static_cast<uint32_t>(rotationChangeResult.rectType_))) {
         TLOGE(WmsLogTag::WMS_ROTATION, "send rectType failed");
         return ERR_INVALID_DATA;
     }
-    if (!reply.WriteInt32(rotationChangeResult.windowRect.posX_) ||
-        !reply.WriteInt32(rotationChangeResult.windowRect.posY_) ||
-        !reply.WriteUint32(rotationChangeResult.windowRect.width_) ||
-        !reply.WriteUint32(rotationChangeResult.windowRect.height_)) {
+    if (!reply.WriteInt32(rotationChangeResult.windowRect_.posX_) ||
+        !reply.WriteInt32(rotationChangeResult.windowRect_.posY_) ||
+        !reply.WriteUint32(rotationChangeResult.windowRect_.width_) ||
+        !reply.WriteUint32(rotationChangeResult.windowRect_.height_)) {
         TLOGE(WmsLogTag::WMS_ROTATION, "send window rect failed");
         return ERR_INVALID_DATA;
     }
     TLOGI(WmsLogTag::WMS_ROTATION, "send type:%{public}d, rect: [%{public}d, %{public}d, %{public}d, %{public}d]",
-        rotationChangeResult.rectType, rotationChangeResult.windowRect.posX_, rotationChangeResult.windowRect.posY_,
-        rotationChangeResult.windowRect.width_, rotationChangeResult.windowRect.height_);
+        rotationChangeResult.rectType_, rotationChangeResult.windowRect_.posX_, rotationChangeResult.windowRect_.posY_,
+        rotationChangeResult.windowRect_.width_, rotationChangeResult.windowRect_.height_);
+    return ERR_NONE;
+}
+
+int SessionStageStub::HandleSetCurrentRotation(MessageParcel& data, MessageParcel& reply)
+{
+    TLOGD(WmsLogTag::WMS_ROTATION, "in");
+    int32_t currentRotation;
+    if (!data.ReadInt32(currentRotation)) {
+        return ERR_INVALID_VALUE;
+    }
+    SetCurrentRotation(currentRotation);
     return ERR_NONE;
 }
 } // namespace OHOS::Rosen

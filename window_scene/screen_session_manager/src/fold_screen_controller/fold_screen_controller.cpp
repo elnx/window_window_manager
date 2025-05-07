@@ -122,7 +122,8 @@ void FoldScreenController::RecoverDisplayMode()
         return;
     }
     if (!FoldScreenStateInternel::IsSingleDisplayFoldDevice() &&
-        !FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        !FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() &&
+        !FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         TLOGI(WmsLogTag::DMS, "not single display fold (pocket) device, skip");
         return;
     }
@@ -187,15 +188,6 @@ bool FoldScreenController::GetTentMode()
         return false;
     }
     return sensorFoldStateManager_->IsTentMode();
-}
-
-bool FoldScreenController::GetCameraMode()
-{
-    if (sensorFoldStateManager_ == nullptr) {
-        TLOGW(WmsLogTag::DMS, "GetCameraMode: sensorFoldStateManager_ is null");
-        return false;
-    }
-    return sensorFoldStateManager_->IsCameraMode();
 }
 
 void FoldScreenController::OnTentModeChanged(int tentType, int32_t hall)
@@ -312,5 +304,20 @@ void FoldScreenController::SetMainScreenRegion(DMRect& mainScreenRegion)
         return;
     }
     foldScreenPolicy_->SetMainScreenRegion(mainScreenRegion);
+}
+
+std::chrono::steady_clock::time_point FoldScreenController::GetStartTimePoint()
+{
+    return foldScreenPolicy_->GetStartTimePoint();
+}
+
+bool FoldScreenController::GetIsFirstFrameCommitReported()
+{
+    return foldScreenPolicy_->GetIsFirstFrameCommitReported();
+}
+
+void FoldScreenController::SetIsFirstFrameCommitReported(bool isFirstFrameCommitReported)
+{
+    foldScreenPolicy_->SetIsFirstFrameCommitReported(isFirstFrameCommitReported);
 }
 } // namespace OHOS::Rosen

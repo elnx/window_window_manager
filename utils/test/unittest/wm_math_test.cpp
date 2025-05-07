@@ -31,21 +31,13 @@ public:
     virtual void TearDown() override;
 };
 
-void WmMathTest::SetUpTestCase()
-{
-}
+void WmMathTest::SetUpTestCase() {}
 
-void WmMathTest::TearDownTestCase()
-{
-}
+void WmMathTest::TearDownTestCase() {}
 
-void WmMathTest::SetUp()
-{
-}
+void WmMathTest::SetUp() {}
 
-void WmMathTest::TearDown()
-{
-}
+void WmMathTest::TearDown() {}
 
 namespace {
 /**
@@ -53,7 +45,7 @@ namespace {
  * @tc.desc: MathHalper test
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, MathHalper, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, MathHalper, TestSize.Level1)
 {
     {
         const float t = 0.5f;
@@ -95,7 +87,7 @@ HWTEST_F(WmMathTest, MathHalper, Function | SmallTest | Level2)
  *           Get translation component from transform matrix
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, TransformMatrix, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, TransformMatrix, TestSize.Level1)
 {
     Vector3 scale(1.5f, 0.7f, 2.2f), translation(100.f, 132.f, 20.f);
     Matrix4 transformMat = CreateScale(scale.x_, scale.y_, scale.z_);
@@ -115,7 +107,7 @@ HWTEST_F(WmMathTest, TransformMatrix, Function | SmallTest | Level2)
  *           Get translation component from transform matrix
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, TransformWithPerspDiv, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, TransformWithPerspDiv, TestSize.Level1)
 {
     Vector3 vec(1.0, 1.0, 1.0);
     Matrix4 mat = Matrix4::Identity;
@@ -136,7 +128,7 @@ HWTEST_F(WmMathTest, TransformWithPerspDiv, Function | SmallTest | Level2)
  * @tc.desc:
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, Invert, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, Invert, TestSize.Level1)
 {
     Matrix4 mat;
     mat.mat_[0][0] = 0.f;
@@ -150,7 +142,7 @@ HWTEST_F(WmMathTest, Invert, Function | SmallTest | Level2)
  * @tc.desc:
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, Invert02, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, Invert02, TestSize.Level1)
 {
     Matrix4 mat;
     mat.mat_[0][0] = 10.0f;
@@ -164,7 +156,7 @@ HWTEST_F(WmMathTest, Invert02, Function | SmallTest | Level2)
  * @tc.desc:
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, Invert03, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, Invert03, TestSize.Level1)
 {
     Matrix4 mat;
     mat.mat_[0][0] = 0.f;
@@ -178,7 +170,7 @@ HWTEST_F(WmMathTest, Invert03, Function | SmallTest | Level2)
  * @tc.desc:
  * @tc.type: FUNC
  */
-HWTEST_F(WmMathTest, Invert04, Function | SmallTest | Level2)
+HWTEST_F(WmMathTest, Invert04, TestSize.Level1)
 {
     Matrix4 mat;
     mat.mat_[0][0] = 10.0f;
@@ -186,6 +178,6 @@ HWTEST_F(WmMathTest, Invert04, Function | SmallTest | Level2)
     mat.Invert();
     ASSERT_EQ(false, MathHelper::NearZero(0.f - mat.mat_[1][0]));
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS
