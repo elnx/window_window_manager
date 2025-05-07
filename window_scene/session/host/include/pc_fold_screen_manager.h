@@ -69,8 +69,6 @@ public:
 
     int32_t GetVirtualDisplayPosY() const;
     std::tuple<WSRect, WSRect, WSRect> GetDisplayRects() const;
-    int32_t GetVirtualDisplayPosY() const;
-    int32_t GetScreenHeight() const;
 
     // animation parameters
     RSAnimationTimingProtocol GetMovingTimingProtocol();
