@@ -560,22 +560,20 @@ napi_value JsExtensionWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_c
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY)));
             return;
         }
-        window->UpdateHostSpecificSystemBarEnabled(systemBarEnable, systemBarEnableAnimation, systemBarType);
-        auto errCode =
-            WM_JS_TO_ERROR_CODE_MAP.at(window->SetSpecificBarProperty(systemBarType, property));
+        auto ret = window->UpdateHostSpecificSystemBarEnabled(systemBarEnable, systemBarEnableAnimation, systemBarType);
+        auto errCode = WM_JS_TO_ERROR_CODE_MAP.at(ret);
         if (errCode == WmErrorCode::WM_OK) {
-            window->NotifySystemBarPropertyUpdate(systemBarType, property);
             task->Resolve(env, NapiGetUndefined(env));
         } else {
             TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s failed, ret %{public}d", where, errCode);
             task->Reject(env, CreateJsError(env, static_cast<int32_t>(errCode),
-                "JsWindow::OnSetSpecificSystemBarEnabled failed"));
+                "JsExtensionWindow::OnSetSpecificSystemBarEnabled failed"));
         }
     };
     if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_high)) {
         TLOGE(WmsLogTag::WMS_IMMS, "napi_send_event failed");
         napiAsyncTask->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_STATE_ABNORMALLY),
-            "JsWindow::OnSetSpecificSystemBarEnabled failed"));
+            "JsExtensionWindow::OnSetSpecificSystemBarEnabled failed"));
     }
     return result;
 }
@@ -1638,12 +1636,12 @@ napi_value JsExtensionWindow::OnGetGlobalScaledRect(napi_env env, napi_callback_
         return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     Rect globalScaledRect;
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetGlobalScaledRect(globalScaledRect));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowImpl->GetGlobalScaledRect(globalScaledRect));
     if (ret != WmErrorCode::WM_OK) {
         return NapiThrowError(env, ret);
     }
     TLOGI(WmsLogTag::WMS_LAYOUT, "Window [%{public}u, %{public}s] end",
-        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+        windowImpl->GetWindowId(), windowImpl->GetWindowName().c_str());
     napi_value globalScaledRectObj = GetRectAndConvertToJsValue(env, globalScaledRect);
     if (globalScaledRectObj == nullptr) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "globalScaledRectObj is nullptr");

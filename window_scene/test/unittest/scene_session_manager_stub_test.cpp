@@ -2129,11 +2129,11 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetHostWindowRect, TestSize.Level1)
 }
 
 /**
- * @tc.name: HandleGetHosGlobalScaledRect
- * @tc.desc: test HandleGetHosGlobalScaledRect
+ * @tc.name: HandleGetHostGlobalScaledRect
+ * @tc.desc: test HandleGetHostGlobalScaledRect
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerStubTest, HandleGetHosGlobalScaledRect, TestSize.Level1)
+HWTEST_F(SceneSessionManagerStubTest, HandleGetHostGlobalScaledRect, TestSize.Level1)
 {
     if (stub_ == nullptr) {
         return;
@@ -2142,7 +2142,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleGetHosGlobalScaledRect, TestSize.Lev
     MessageParcel reply;
     int32_t hostWindowId = 65535;
     data.WriteInt32(hostWindowId);
-    int res = stub_->HandleGetHosGlobalScaledRect(data, reply);
+    int res = stub_->HandleGetHostGlobalScaledRect(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
 

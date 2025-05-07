@@ -1275,7 +1275,7 @@ Rect WindowExtensionSessionImpl::GetHostWindowRect(int32_t hostWindowId)
 
 WMError WindowExtensionSessionImpl::GetGlobalScaledRect(Rect& globalScaledRect)
 {
-    return SingletonContainer::Get<WindowAdapter>().GetHosGlobalScaledRect(property_->GetParentId(), globalScaledRect);
+    return SingletonContainer::Get<WindowAdapter>().GetHostGlobalScaledRect(property_->GetParentId(), globalScaledRect);
 }
 
 WMError WindowExtensionSessionImpl::GetGestureBackEnabled(bool& enable) const
@@ -1340,7 +1340,7 @@ WMError WindowExtensionSessionImpl::UpdateHostSpecificSystemBarEnabled(bool syst
     want.SetParam("ohos.atomicService.window.param.systemBarEnable", AAFwk::Boolean::Box(systemBarEnable));
     want.SetParam("ohos.atomicService.window.param.systemBarEnableAnimation",
         AAFwk::Boolean::Box(systemBarEnableAnimation));
-    want.SetParam("ohos.atomicService.window.param.type", AAFwk::Integer::Box(type));
+    want.SetParam("ohos.atomicService.window.param.type", AAFwk::Integer::Box(static_cast<int32_t>(type)));
     if (TransferExtensionData(want) != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "send failed");
         return WMError::WM_ERROR_IPC_FAILED;

@@ -2343,7 +2343,7 @@ WSError SceneSessionManagerProxy::GetHostWindowRect(int32_t hostWindowId, Rect& 
     return static_cast<WSError>(reply.ReadInt32());
 }
 
-WSError SceneSessionManagerProxy::GetHosGlobalScaledRect(int32_t hostWindowId, Rect& globalScaledRect)
+WSError SceneSessionManagerProxy::GetHostGlobalScaledRect(int32_t hostWindowId, Rect& globalScaledRect)
 {
     TLOGD(WmsLogTag::WMS_UIEXT, "in");
     MessageParcel data;
@@ -2363,7 +2363,7 @@ WSError SceneSessionManagerProxy::GetHosGlobalScaledRect(int32_t hostWindowId, R
         return WSError::WS_ERROR_IPC_FAILED;
     }
     auto errorCode = remote->SendRequest(
-        static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_HOST_WINDOW_GLOBAL_RECT), data, reply, option);
+        static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_HOST_GLOBAL_SCALE_RECT), data, reply, option);
     if (errorCode != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_UIEXT, "SendRequest failed code: %{public}d", errorCode);
         return WSError::WS_ERROR_IPC_FAILED;

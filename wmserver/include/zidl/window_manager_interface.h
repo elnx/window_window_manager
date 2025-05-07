@@ -233,7 +233,7 @@ public:
     {
         return WSError::WS_OK;
     }
-    virtual WSError GetHosGlobalScaledRect(int32_t hostWindowId, Rect& globalScaledRect)
+    virtual WSError GetHostGlobalScaledRect(int32_t hostWindowId, Rect& globalScaledRect)
     {
         return WSError::WS_OK;
     }
