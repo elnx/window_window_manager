@@ -73,6 +73,7 @@ public:
     static napi_value SetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value IsFocused(napi_env env, napi_callback_info info);
     static napi_value IsWindowSupportWideGamut(napi_env env, napi_callback_info info);
+    static napi_value GetGlobalScaledRect(napi_env env, napi_callback_info info);
 
 private:
     napi_value OnGetWindowAvoidArea(napi_env env, napi_callback_info info);
@@ -112,6 +113,7 @@ private:
     napi_value OnSetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
     napi_value OnIsWindowSupportWideGamut(napi_env env, napi_callback_info info);
+    napi_value OnGetGlobalScaledRect(napi_env env, napi_callback_info info);
     napi_value OnUnsupportAsyncCall(napi_env env, napi_callback_info info);
     
     static napi_value GetProperties(napi_env env, napi_callback_info info);

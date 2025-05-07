@@ -2648,6 +2648,19 @@ public:
     virtual void UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
         SystemBarProperty& property) {}
 
+    /**
+     * @brief Set Specific System Bar(include status bar and nav bar) Enable and Animation Properties
+     *
+     * @param systemBarEnable is system bar enabled
+     * @param systemBarEnableAnimation is animation enabled
+     * @param type type of window
+     */
+    virtual WMError UpdateHostSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
+        WindowType type)
+    {
+        return WMError::WM_OK;
+    }
+
     /*
      * @brief Set System Bar Property for page
      *

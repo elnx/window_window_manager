@@ -113,6 +113,7 @@ public:
     WMError HideNonSecureWindows(bool shouldHide) override;
     WMError SetWaterMarkFlag(bool isEnable) override;
     Rect GetHostWindowRect(int32_t hostWindowId) override;
+    WMError GetGlobalScaledRect(Rect& globalScaledRect) override;
     bool IsFocused() const override;
 
     /*
@@ -129,6 +130,8 @@ public:
     bool GetImmersiveModeEnabledState() const override;
     WMError UpdateSystemBarProperties(const std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,
         const std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags) override;
+    WMError UpdateHostSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
+        WindowType type) override;
 
     /*
      * Free Multi Window

@@ -1893,6 +1893,17 @@ HWTEST_F(WindowExtensionSessionImplTest, GetHostWindowRect02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetGlobalScaledRect
+ * @tc.desc: GetGlobalScaledRect Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, GetGlobalScaledRect, TestSize.Level1)
+{
+    Rect rect;
+    ASSERT_EQ(WMError::WM_OK, window_->GetGlobalScaledRect(rect));
+}
+
+/**
  * @tc.name: ConsumePointerEvent
  * @tc.desc: ConsumePointerEvent Test
  * @tc.type: FUNC
@@ -2425,6 +2436,27 @@ HWTEST_F(WindowExtensionSessionImplTest, GetImmersiveModeEnabledState, TestSize.
     EXPECT_EQ(false, window->GetImmersiveModeEnabledState(enable));
     window->hostImmersiveModeEnabled_ = true;
     EXPECT_EQ(true, window->GetImmersiveModeEnabledState(enable));
+}
+
+/**
+ * @tc.name: UpdateHostSpecificSystemBarEnabled
+ * @tc.desc: UpdateHostSpecificSystemBarEnabled test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, UpdateHostSpecificSystemBarEnabled, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    window->property_->SetWindowName("UpdateHostSpecificSystemBarEnabled");
+    WindowType type = WindowType::WINDOW_TYPE_APP_SUB_WINDOW;
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, window->UpdateHostSpecificSystemBarEnabled(true, true, type));
+
+    SessionInfo sessionInfo;
+    sptr<SessionMocker> session = new(std::nothrow) SessionMocker(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    EXPECT_CALL(*session, TransferExtensionData).WillOnce(Return(ERR_NONE));
+    EXPECT_EQ(WMError::WM_OK, UpdateHostSpecificSystemBarEnabled(true, true, type));
 }
 }
 } // namespace Rosen

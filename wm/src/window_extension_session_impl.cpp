@@ -1273,6 +1273,11 @@ Rect WindowExtensionSessionImpl::GetHostWindowRect(int32_t hostWindowId)
     return rect;
 }
 
+WMError WindowExtensionSessionImpl::GetGlobalScaledRect(Rect& globalScaledRect)
+{
+    return SingletonContainer::Get<WindowAdapter>().GetHosGlobalScaledRect(property_->GetParentId(), globalScaledRect);
+}
+
 WMError WindowExtensionSessionImpl::GetGestureBackEnabled(bool& enable) const
 {
     enable = hostGestureBackEnabled_;
@@ -1320,6 +1325,22 @@ WMError WindowExtensionSessionImpl::UpdateSystemBarProperties(
         AAFwk::Boolean::Box(systemBarProperties.at(WindowType::WINDOW_TYPE_STATUS_BAR).enable_));
     want.SetParam("ohos.atomicService.window.param.navigation",
         AAFwk::Boolean::Box(systemBarProperties.at(WindowType::WINDOW_TYPE_NAVIGATION_BAR).enable_));
+    if (TransferExtensionData(want) != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_UIEXT, "send failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return WMError::WM_OK;
+}
+
+WMError WindowExtensionSessionImpl::UpdateHostSpecificSystemBarEnabled(bool systemBarEnable,
+    bool systemBarEnableAnimation, WindowType type)
+{
+    AAFwk::WantParams want;
+    want.SetParam("ohos.atomicService.window.function", AAFwk::String::Box("setSpecificSystemBarEnabled"));
+    want.SetParam("ohos.atomicService.window.param.systemBarEnable", AAFwk::Boolean::Box(systemBarEnable));
+    want.SetParam("ohos.atomicService.window.param.systemBarEnableAnimation",
+        AAFwk::Boolean::Box(systemBarEnableAnimation));
+    want.SetParam("ohos.atomicService.window.param.type", AAFwk::Integer::Box(type));
     if (TransferExtensionData(want) != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_UIEXT, "send failed");
         return WMError::WM_ERROR_IPC_FAILED;

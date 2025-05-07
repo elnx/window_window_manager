@@ -652,6 +652,20 @@ HWTEST_F(WindowAdapterTest, GetHostWindowRect, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetHosGlobalScaledRect
+ * @tc.desc: WindowAdapter/GetHosGlobalScaledRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, GetHosGlobalScaledRect, TestSize.Level1)
+{
+    WindowAdapter windowAdapter;
+    int32_t hostWindowId = 0;
+    Rect rect = { 0, 0, 0, 0 };
+    auto ret = windowAdapter.GetHosGlobalScaledRect(hostWindowId, rect);
+    ASSERT_EQ(WMError::WM_OK, ret);
+}
+
+/**
  * @tc.name: GetWindowStyleType
  * @tc.desc: WindowAdapter/GetWindowStyleType
  * @tc.type: FUNC
