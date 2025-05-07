@@ -1013,9 +1013,6 @@ int SessionStageStub::HandleNotifyKeyboardAnimationWillBegin(MessageParcel& data
     }
 
     std::shared_ptr<RSTransaction> transaction(data.ReadParcelable<RSTransaction>());
-    if (!transaction) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "transaction is nullptr!");
-    }
     NotifyKeyboardAnimationWillBegin(*keyboardAnimationInfo, transaction);
     return ERR_NONE;
 }

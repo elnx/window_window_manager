@@ -1793,13 +1793,10 @@ struct KeyboardAnimationInfo: public Parcelable {
             parcel.ReadInt32(animationInfo->endRect.posX_) &&
             parcel.ReadInt32(animationInfo->endRect.posY_) &&
             parcel.ReadUint32(animationInfo->endRect.width_) &&
-            parcel.ReadUint32(animationInfo->endRect.height_);
+            parcel.ReadUint32(animationInfo->endRect.height_) &&
+            parcel.ReadBool(animationInfo->isShow_) &&
+            parcel.ReadBool(animationInfo->withAnimation_);
         if (!res) {
-            delete animationInfo;
-            return nullptr;
-        }
-        if (!parcel.ReadBool(animationInfo->isShow_) ||
-            !parcel.ReadBool(animationInfo->withAnimation_)) {
             delete animationInfo;
             return nullptr;
         }

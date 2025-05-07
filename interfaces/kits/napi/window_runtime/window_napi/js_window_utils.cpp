@@ -467,13 +467,13 @@ napi_value CreateJsWindowAnimationConfigObject(napi_env env, const KeyboardAnima
         status = napi_set_named_property(env, objValue, "curve", CreateJsValue(env, CURVE_TYPE_SPRING));
         if (status != napi_ok) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set curve to napi property");
-            return objValue;
+            return NapiGetUndefined(env);
         }
     }
     status = napi_set_named_property(env, objValue, "duration", CreateJsValue(env, curve.duration_));
     if (status != napi_ok) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set duration to napi property");
-        return objValue;
+        return NapiGetUndefined(env);
     }
     auto paramSize = curve.curveParams_.size();
     if (paramSize == ANIMATION_FOUR_PARAMS_SIZE) {
@@ -481,25 +481,25 @@ napi_value CreateJsWindowAnimationConfigObject(napi_env env, const KeyboardAnima
         status = napi_create_array_with_length(env, paramSize, &jsArray);
         if (status != napi_ok) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to create jsArray");
-            return objValue;
+            return NapiGetUndefined(env);
         }
         for (size_t i = 0; i < paramSize; i++) {
             napi_value param;
             status = napi_create_double(env, static_cast<double>(curve.curveParams_[i]), &param);
             if (status != napi_ok) {
                 TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to create jsDoubleValue");
-                return objValue;
+                return NapiGetUndefined(env);
             }
             status = napi_set_element(env, jsArray, i, param);
             if (status != napi_ok) {
                 TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set element to jsArray");
-                return objValue;
+                return NapiGetUndefined(env);
             }
         }
         status = napi_set_named_property(env, objValue, "param", jsArray);
         if (status != napi_ok) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set param to napi property");
-            return objValue;
+            return NapiGetUndefined(env);
         }
     }
     return objValue;

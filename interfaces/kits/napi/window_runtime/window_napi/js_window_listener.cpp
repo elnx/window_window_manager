@@ -294,7 +294,7 @@ void JsWindowListener::OnKeyboardWillHide(const KeyboardAnimationInfo& keyboardA
 void JsWindowListener::KeyboardWillAnimateWithName(const KeyboardAnimationInfo& keyboardAnimationInfo,
     const std::string& callBackName, const KeyboardAnimationCurve& curve)
 {
-    auto jsCallback = [self = weakRef_, env = env_, keyboardAnimationInfo, curve, funcName = __func__, callBackName] {
+    auto jsCallback = [self = weakRef_, env = env_, keyboardAnimationInfo, curve, callBackName, funcName = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "%{public}s: this listener or env is nullptr", funcName);

@@ -660,8 +660,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
             rsTransaction = session->GetRSTransaction();
         }
 
-        auto callingId = animationInfo.callingId;
-        sptr<SceneSession> callingSession = weakThis->GetSceneSession(callingId);
+        sptr<SceneSession> callingSession = session->GetSceneSession(animationInfo.callingId);
         if (callingSession != nullptr) {
             callingSession->NotifyKeyboardAnimationWillBegin(isKeyboardShow, animationInfo.beginRect,
                 animationInfo.endRect, animationInfo.animated, rsTransaction);
