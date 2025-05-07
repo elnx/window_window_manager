@@ -1009,17 +1009,19 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
 
 DisplayId Session::TransformGlobalRectToRelativeRect(WSRect& rect) const
 {
-    int32_t virtualDisplayPosY = PcFoldScreenManager::GetInstance().GetVirtualDisplayPosY();
-    TLOGI(WmsLogTag::WMS_LAYOUT, "virtualDisplayPosY: %{public}d", virtualDisplayPosY);
-    auto screenHeight = PcFoldScreenManager::GetInstance().GetScreenHeight();
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    int32_t lowerScreenPosY = defaultDisplayRect.height_ + foldCreaseRect.height_;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "lowerScreenPosY: %{public}d", lowerScreenPosY);
+    auto screenHeight = defaultDisplayRect.height_ + foldCreaseRect.height_ + virtualDisplayRect.height_;
     if (rect.posY_ > screenHeight) {
-        rect.posY_ -= virtualDisplayPosY;
+        rect.posY_ -= lowerScreenPosY;
         return clientDisplayId_;
     }
     DisplayId updatedDisplayId = DEFAULT_DISPLAY_ID;
-    if (rect.posY_ >= virtualDisplayPosY) {
+    if (rect.posY_ >= lowerScreenPosY) {
         updatedDisplayId = VIRTUAL_DISPLAY_ID;
-        rect.posY_ -= virtualDisplayPosY;
+        rect.posY_ -= lowerScreenPosY;
     }
     return updatedDisplayId;
 }
