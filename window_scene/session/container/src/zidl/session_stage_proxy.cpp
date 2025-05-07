@@ -1912,7 +1912,7 @@ void SessionStageProxy::NotifyKeyboardAnimationWillBegin(const KeyboardAnimation
     }
     if (remote->SendRequest(
         static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_NOTIFY_KEYBOARD_ANIMATION_WILLBEGIN),
-            data, reply, option) != ERR_NONE) {
+        data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed");
     }
 }
