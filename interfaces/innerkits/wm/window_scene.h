@@ -51,7 +51,7 @@ public:
      * @return the error code of window
      */
     WMError Init(DisplayId displayId, const std::shared_ptr<AbilityRuntime::Context>& context,
-        sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option = nullptr);
+        sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option = nullptr, std::string shareRouter = "");
 
     /**
      * Init a WindowScene instance based on the parameters displayId, context, listener and option.
@@ -66,7 +66,7 @@ public:
      */
     WMError Init(DisplayId displayId, const std::shared_ptr<AbilityRuntime::Context>& context,
         sptr<IWindowLifeCycle>& listener, sptr<WindowOption> option, const sptr<IRemoteObject>& iSession,
-        const std::string& identityToken = "");
+        const std::string& identityToken = "", std::string shareRouter = "");
 
     /**
      * Create a window instance based on the parameters windowName and option.
