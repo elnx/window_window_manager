@@ -1082,7 +1082,7 @@ void Session::UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& 
     }
     WSRect lastRect = rect;
     auto updatedDisplayId = DISPLAY_ID_INVALID;
-    if (reason != SizeChangeReason::DRAG_MOVE) {
+    if (reason != SizeChangeReason::DRAG_MOVE || reason != SizeChangeReason::DRAG) {
         updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
         UpdateClientDisplayId(updatedDisplayId);
     } else {
