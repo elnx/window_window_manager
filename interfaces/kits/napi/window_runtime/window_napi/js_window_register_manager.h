@@ -35,6 +35,8 @@ enum class RegisterListenerType : uint32_t {
     LIFECYCLE_EVENT_CB,
     WINDOW_EVENT_CB,
     KEYBOARD_HEIGHT_CHANGE_CB,
+    KEYBOARD_WILL_SHOW_CB,
+    KEYBOARD_WILL_HIDE_CB,
     KEYBOARD_DID_SHOW_CB,
     KEYBOARD_DID_HIDE_CB,
     TOUCH_OUTSIDE_CB,
@@ -54,8 +56,6 @@ enum class RegisterListenerType : uint32_t {
     WINDOW_STAGE_CLOSE_CB,
     WINDOW_HIGHLIGHT_CHANGE_CB,
     WINDOW_ROTATION_CHANGE_CB,
-    KEYBOARD_WILL_SHOW_CB,
-    KEYBOARD_WILL_HIDE_CB,
 };
 
 class JsWindowRegisterManager {
