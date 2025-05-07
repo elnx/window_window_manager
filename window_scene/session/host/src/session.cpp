@@ -1084,12 +1084,12 @@ void Session::UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& 
     }
     WSRect lastRect = rect;
     auto updatedDisplayId = DISPLAY_ID_INVALID;
-    if (reason != SizeChangeReason::DRAG_MOVE && reason != SizeChangeReason::DRAG) {
-        updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
-        UpdateClientDisplayId(updatedDisplayId);
-    } else {
+    if (reason == SizeChangeReason::DRAG_MOVE || reason == SizeChangeReason::DRAG) {
         rect.posY_ = GetClientDisplayId() != VIRTUAL_DISPLAY_ID ? rect.posY_ :
             rect.posY_- PcFoldScreenManager::GetInstance().GetVirtualDisplayPosY();
+    } else {
+        updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
+        UpdateClientDisplayId(updatedDisplayId);
     }
     lastScreenFoldStatus_ = currScreenFoldStatus;
     configDisplayId_ = DISPLAY_ID_INVALID;
