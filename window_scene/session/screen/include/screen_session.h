@@ -282,7 +282,6 @@ private:
     bool needShareProtect_ = false;
     int32_t GetApiVersion();
     bool IsWidthHeightMatch(float width, float height, float targetWidth, float targetHeight);
-    void OptimizeSecondaryDisplayMode(const RRect &bounds, FoldDisplayMode &foldDisplayMode);
     std::mutex mirrorScreenRegionMutex_;
 };
 
