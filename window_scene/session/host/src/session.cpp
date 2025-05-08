@@ -75,7 +75,6 @@ std::shared_ptr<AppExecFwk::EventHandler> Session::mainHandler_;
 bool Session::isScbCoreEnabled_ = false;
 bool Session::isBackgroundUpdateRectNotifyEnabled_ = false;
 
-
 Session::Session(const SessionInfo& info) : sessionInfo_(info)
 {
     property_ = sptr<WindowSessionProperty>::MakeSptr();
