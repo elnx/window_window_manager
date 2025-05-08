@@ -1196,6 +1196,9 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     WindowHelper::IsUIExtensionWindow(GetWindowType()) ? UpdateRect(winRect_, SizeChangeReason::UNDEFINED, "Connect") :
         NotifyClientToUpdateRect("Connect", nullptr);
     NotifyConnect();
+    if (WindowHelper::IsSubWindow(GetWindowType()) && surfaceNode_ != nullptr) {
+            surfaceNode_->SetFrameGravity(Gravity::TOP_LEFT);
+        }
     return WSError::WS_OK;
 }
 
