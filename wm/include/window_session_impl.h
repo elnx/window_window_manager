@@ -824,9 +824,7 @@ private:
      * Window Rotation
      */
     void NotifyRotationChangeResult(RotationChangeResult rotationChangeResult) override;
-    void NotifyRotationChangeResultInner(
-            const std::vector<sptr<IWindowRotationChangeListener>>& windowRotationChangeListener,
-            const RotationChangeInfo& rotationChangeInfo);
+    void NotifyRotationChangeResultInner(const RotationChangeInfo& rotationChangeInfo);
 
     /*
      * keyboard
