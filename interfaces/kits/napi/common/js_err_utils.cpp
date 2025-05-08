@@ -125,13 +125,13 @@ constexpr const char* WM_ERROR_CODE_MSG_PIP_INTERNAL_ERROR = "PiP internal error
     "2.Abnormality in the pip controller.";
 constexpr const char* WM_ERROR_CODE_MSG_PIP_REPEAT_OPERATION = "Repeated PiP operation. Possible causes: "
     "This pip has either been pulled up or has already been closed.;";
-    constexpr const char* WM_ERROR_MSG_PARAMETER_ERROR = "Parameter validation error. Possible causes: "
+constexpr const char* WM_ERROR_CODE_MSG_PARAMETER_ERROR = "Parameter validation error. Possible causes: "
     "1.The value of the parameter is out of the allowed range;"
     "2.The length of the parameter exceeds the allowed length;"
     "3.The parameter format is incorrect.";
-constexpr const char* WM_ERROR_MSG_FILTER_ERROR = "Incorrect filter calling. Possible causes: "
+constexpr const char* WM_ERROR_CODE_MSG_FILTER_ERROR = "Incorrect filter calling. Possible causes: "
     "Must be used before animateToBackgroungFilter setBackgroundFilter";
-constexpr const char* WM_ERROR_MSG_TIMEOUT = "API call timed out. Possible causes: "
+constexpr const char* WM_ERROR_CODE_MSG_TIMEOUT = "API call timed out. Possible causes: "
     "The waiting time for the synchronous interface call exceeded the limit range";
 
 static std::map<WmErrorCode, const char*> WM_ERROR_CODE_TO_ERROR_MSG_MAP {
