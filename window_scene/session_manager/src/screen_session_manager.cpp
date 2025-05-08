@@ -111,6 +111,10 @@ static const constexpr char* SET_SETTING_DPI_KEY {"default_display_dpi"};
 const std::vector<std::string> ROTATION_DEFAULT = {"0", "1", "2", "3"};
 const std::vector<std::string> ORIENTATION_DEFAULT = {"0", "1", "2", "3"};
 
+const std::string FAULT_DESCRIPTION = "842003014";
+const std::string FAULT_SUGGESTION = "542003014";
+constexpr uint32_t COMMON_EVENT_SERVICE_ID = 3299;
+
 // based on the bundle_util
 inline int32_t GetUserIdByCallingUid()
 {
@@ -308,6 +312,7 @@ void ScreenSessionManager::OnStart()
     }
     TLOGI(WmsLogTag::DMS, "DMS SA AddSystemAbilityListener");
     (void)AddSystemAbilityListener(SENSOR_SERVICE_ABILITY_ID);
+    (void)AddSystemAbilityListener(COMMON_EVENT_SERVICE_ID);
     screenEventTracker_.RecordEvent("Dms AddSystemAbilityListener finished.");
     TLOGI(WmsLogTag::DMS, "DMS SA OnStart end");
     screenEventTracker_.RecordEvent("Dms onstart end.");
@@ -344,6 +349,9 @@ void ScreenSessionManager::OnAddSystemAbility(int32_t systemAbilityId, const std
         TLOGI(WmsLogTag::DMS, "Recover Hall sensor finished");
         screenEventTracker_.RecordEvent("Dms recover Posture and Hall sensor finished.");
 #endif
+    } else if (systemAbilityId == COMMON_EVENT_SERVICE_ID) {
+        auto task = [this]() { ScreenSessionPublish::GetInstance().RegisterLowTempSubscriber(); };
+        taskScheduler_->PostAsyncTask(task, "RegisterLowTempSubscriber");
     }
 }
 
@@ -2381,6 +2389,7 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
             }
             NotifyDisplayChanged(displayInfo, DisplayChangeEvent::UPDATE_ROTATION);
             NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::UPDATE_ROTATION);
+            screenSession->UpdateDisplayNodeRotation(rotation);
             return;
         }
     }
@@ -5106,6 +5115,22 @@ void ScreenSessionManager::NotifyFoldStatusChanged(FoldStatus foldStatus)
             agent->NotifyFoldStatusChanged(foldStatus);
         }
     }
+    if (lowTemp_ == LowTempMode::LowTempOn) {
+        ScreenSessionPublish::GetInstance().PublishSmartNotificationEvent(FAULT_DESCRIPTION, FAULT_SUGGESTION);
+    }
+}
+
+void ScreenSessionManager::SetLowTemp(LowTempMode lowTemp)
+{
+    std::lock_guard<std::mutex> lock(lowTempMutex_);
+    if (lowTemp == LowTempMode::LowTempOn && lowTemp_ != lowTemp) {
+        TLOGI(WmsLogTag::DMS, "device enter low temperature mode.");
+        ScreenSessionPublish::GetInstance().PublishSmartNotificationEvent(FAULT_DESCRIPTION, FAULT_SUGGESTION);
+    }
+    if (lowTemp == LowTempMode::LowTempOff) {
+        TLOGI(WmsLogTag::DMS, "device exit low temperature mode.");
+    }
+    lowTemp_ = lowTemp;
 }
 
 void ScreenSessionManager::NotifyFoldAngleChanged(std::vector<float> foldAngles)
@@ -5443,6 +5468,19 @@ void ScreenSessionManager::SetClient(const sptr<IScreenSessionManagerClient>& cl
     SetClientInner();
     SwitchScbNodeHandle(userId, newScbPid, true);
     AddScbClientDeathRecipient(client, newScbPid);
+
+    static bool isNeedSwitchScreen = FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice() ||
+        FoldScreenStateInternel::IsSingleDisplayFoldDevice();
+    if (isNeedSwitchScreen) {
+        FoldDisplayMode displayMode = GetFoldDisplayMode();
+        if (displayMode == FoldDisplayMode::FULL) {
+            TLOGI(WmsLogTag::DMS, "switch screen to full");
+            SetDisplayNodeScreenId(SCREEN_ID_FULL, SCREEN_ID_FULL);
+        } else if (displayMode == FoldDisplayMode::MAIN) {
+            TLOGI(WmsLogTag::DMS, "switch screen to main");
+            SetDisplayNodeScreenId(SCREEN_ID_FULL, SCREEN_ID_MAIN);
+        }
+    }
 }
 
 void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScbPid, bool coldBoot)
