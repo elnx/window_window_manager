@@ -155,6 +155,9 @@ static std::map<WmErrorCode, const char*> WM_ERROR_CODE_TO_ERROR_MSG_MAP {
     {WmErrorCode::WM_ERROR_PIP_CREATE_FAILED,         WM_ERROR_CODE_MSG_PIP_CREATE_FAILED        },
     {WmErrorCode::WM_ERROR_PIP_INTERNAL_ERROR,        WM_ERROR_CODE_MSG_PIP_INTERNAL_ERROR       },
     {WmErrorCode::WM_ERROR_PIP_REPEAT_OPERATION,      WM_ERROR_CODE_MSG_PIP_REPEAT_OPERATION     },
+    {WMErrorCode::WM_ERROR_PARAMETER_ERROR,           WM_ERROR_CODE_MSG_PARAMETER_ERROR          },
+    {WMErrorCode::WM_ERROR_FILTER_ERROR,              WM_ERROR_CODE_MSG_FILTER_ERROR             },
+    {WMErrorCode::WM_ERROR_TIMEOUT,                   WM_ERROR_CODE_MSG_TIMEOUT                  },
 };
 
 constexpr const char* DM_ERROR_MSG_OK = "ok";
