@@ -1894,17 +1894,14 @@ void SessionStageProxy::NotifyKeyboardAnimationWillBegin(const KeyboardAnimation
         TLOGE(WmsLogTag::WMS_KEYBOARD, "WriteInterfaceToken failed");
         return;
     }
-
     if (!data.WriteParcelable(&keyboardAnimationInfo)) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "KeyboardPanelInfo marshalling failed");
         return;
     }
-
     if (!data.WriteParcelable(rsTransaction.get())) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "RsTransaction marshalling failed");
         return;
     }
-
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "remote is null");

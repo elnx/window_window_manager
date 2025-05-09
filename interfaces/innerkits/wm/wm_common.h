@@ -1749,8 +1749,8 @@ public:
 struct KeyboardAnimationInfo: public Parcelable {
     Rect beginRect { 0, 0, 0, 0 };
     Rect endRect { 0, 0, 0, 0 };
-    bool isShow_ { false };
-    bool withAnimation_ { false };
+    bool isShow { false };
+    bool withAnimation { false };
 
     bool Marshalling(Parcel& parcel) const
     {
@@ -1760,13 +1760,13 @@ struct KeyboardAnimationInfo: public Parcelable {
             parcel.WriteUint32(beginRect.height_) &&
             parcel.WriteInt32(endRect.posX_) && parcel.WriteInt32(endRect.posY_) &&
             parcel.WriteUint32(endRect.width_) && parcel.WriteUint32(endRect.height_) &&
-            parcel.WriteBool(isShow_) && parcel.WriteBool(withAnimation_);
+            parcel.WriteBool(isShow) && parcel.WriteBool(withAnimation);
         return result;
     }
 
     static KeyboardAnimationInfo* Unmarshalling(Parcel& parcel)
     {
-        KeyboardAnimationInfo* animationInfo = new KeyboardAnimationInfo;
+        KeyboardAnimationInfo* animationInfo = new KeyboardAnimationInfo();
         bool res = parcel.ReadInt32(animationInfo->beginRect.posX_) &&
             parcel.ReadInt32(animationInfo->beginRect.posY_) &&
             parcel.ReadUint32(animationInfo->beginRect.width_) &&
@@ -1775,13 +1775,12 @@ struct KeyboardAnimationInfo: public Parcelable {
             parcel.ReadInt32(animationInfo->endRect.posY_) &&
             parcel.ReadUint32(animationInfo->endRect.width_) &&
             parcel.ReadUint32(animationInfo->endRect.height_) &&
-            parcel.ReadBool(animationInfo->isShow_) &&
-            parcel.ReadBool(animationInfo->withAnimation_);
+            parcel.ReadBool(animationInfo->isShow) &&
+            parcel.ReadBool(animationInfo->withAnimation);
         if (!res) {
             delete animationInfo;
             return nullptr;
         }
-        
         return animationInfo;
     }
 };
@@ -2199,8 +2198,6 @@ struct RotationChangeResult {
     RectType rectType_;
     Rect windowRect_;
 };
-<<<<<<< HEAD
-=======
 
 /**
  * @brief default zIndex for specific window.
@@ -2223,7 +2220,6 @@ enum SupportFunctionType : uint32_t {
      */
     ALLOW_KEYBOARD_DID_ANIMATION_NOTIFICATION = 1 << 1,
 };
->>>>>>> 90df35d471 (动画开始前回调实现)
 }
 }
 #endif // OHOS_ROSEN_WM_COMMON_H

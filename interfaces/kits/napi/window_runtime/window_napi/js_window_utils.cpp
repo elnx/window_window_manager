@@ -45,6 +45,7 @@ constexpr uint32_t CURVE_TYPE_SPRING = 1;
 constexpr uint32_t ANIMATION_FOUR_PARAMS_SIZE = 4;
 const std::string RESOLVED_CALLBACK = "resolvedCallback";
 const std::string REJECTED_CALLBACK = "rejectedCallback";
+const std::string INTERPOLATINGSPRING  = "interpolatingSpring";
 }
 
 napi_value WindowTypeInit(napi_env env)
@@ -458,8 +459,8 @@ napi_value CreateJsWindowAnimationConfigObject(napi_env env, const KeyboardAnima
 {
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
-    napi_status status;
-    if (curve.curveType_ == "interpolatingSpring") {
+    napi_status status = nullptr;
+    if (curve.curveType_ == INTERPOLATINGSPRING) {
         status = napi_set_named_property(env, objValue, "curve", CreateJsValue(env, CURVE_TYPE_SPRING));
         if (status != napi_ok) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to set curve to napi property");
@@ -473,14 +474,14 @@ napi_value CreateJsWindowAnimationConfigObject(napi_env env, const KeyboardAnima
     }
     auto paramSize = curve.curveParams_.size();
     if (paramSize == ANIMATION_FOUR_PARAMS_SIZE) {
-        napi_value jsArray;
+        napi_value jsArray = nullptr;
         status = napi_create_array_with_length(env, paramSize, &jsArray);
         if (status != napi_ok) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to create jsArray");
             return NapiGetUndefined(env);
         }
         for (size_t i = 0; i < paramSize; i++) {
-            napi_value param;
+            napi_value param = nullptr;
             status = napi_create_double(env, static_cast<double>(curve.curveParams_[i]), &param);
             if (status != napi_ok) {
                 TLOGE(WmsLogTag::WMS_KEYBOARD, "Fail to create jsDoubleValue");

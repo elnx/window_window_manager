@@ -5269,7 +5269,7 @@ void WindowSessionImpl::NotifyKeyboardWillShow(const KeyboardAnimationInfo& keyb
     for (const auto& listener : keyboardWillShowListeners) {
         if (listener != nullptr) {
             auto config = GetKeyboardAnimationConfig();
-            auto animation = keyboardAnimationInfo.isShow_ ? config.curveIn : config.curveOut;
+            auto animation = keyboardAnimationInfo.isShow ? config.curveIn : config.curveOut;
             listener->OnKeyboardWillShow(keyboardAnimationInfo, animation);
         }
     }
@@ -5282,7 +5282,7 @@ void WindowSessionImpl::NotifyKeyboardWillHide(const KeyboardAnimationInfo& keyb
     for (const auto& listener : keyboardWillHideListeners) {
         if (listener != nullptr) {
             auto config = GetKeyboardAnimationConfig();
-            auto animation = keyboardAnimationInfo.isShow_ ? config.curveIn : config.curveOut;
+            auto animation = keyboardAnimationInfo.isShow ? config.curveIn : config.curveOut;
             listener->OnKeyboardWillHide(keyboardAnimationInfo, animation);
         }
     }
@@ -5338,7 +5338,7 @@ void WindowSessionImpl::NotifyKeyboardAnimationWillBegin(const KeyboardAnimation
 {
     TLOGI(WmsLogTag::WMS_KEYBOARD, "isShowAnimation: %{public}d, beginRect: %{public}s, endRect: %{public}s \
         rsTransaction is empty:%{public}d",
-        keyboardAnimationInfo.isShow_, keyboardAnimationInfo.beginRect.ToString().c_str(),
+        keyboardAnimationInfo.isShow, keyboardAnimationInfo.beginRect.ToString().c_str(),
         keyboardAnimationInfo.endRect.ToString().c_str(), (rsTransaction == nullptr));
     if (handler_ == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "handler is nullptr");
@@ -5355,7 +5355,7 @@ void WindowSessionImpl::NotifyKeyboardAnimationWillBegin(const KeyboardAnimation
             RSTransaction::FlushImplicitTransaction();
             rsTransaction->Begin();
         }
-        if (keyboardAnimationInfo.isShow_) {
+        if (keyboardAnimationInfo.isShow) {
             window->NotifyKeyboardWillShow(keyboardAnimationInfo);
         } else {
             window->NotifyKeyboardWillHide(keyboardAnimationInfo);

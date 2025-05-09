@@ -171,7 +171,7 @@ WmErrorCode JsWindowRegisterManager::ProcessOccupiedAreaChangeRegister(sptr<JsWi
 }
 
 WmErrorCode JsWindowRegisterManager::ProcessKeyboardWillShowRegister(sptr<JsWindowListener> listener,
-    sptr<Window> window, bool isRegister, napi_env env, napi_value parameter)
+    const sptr<Window>& window, bool isRegister, napi_env env, napi_value parameter)
 {
     if (window == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Window is nullptr");
@@ -186,7 +186,7 @@ WmErrorCode JsWindowRegisterManager::ProcessKeyboardWillShowRegister(sptr<JsWind
 }
 
 WmErrorCode JsWindowRegisterManager::ProcessKeyboardWillHideRegister(sptr<JsWindowListener> listener,
-    sptr<Window> window, bool isRegister, napi_env env, napi_value parameter)
+    const sptr<Window>& window, bool isRegister, napi_env env, napi_value parameter)
 {
     if (window == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Window is nullptr");

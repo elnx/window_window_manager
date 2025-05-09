@@ -623,7 +623,7 @@ struct WindowShadowConfig {
 };
 
 struct KeyboardSceneAnimationConfig {
-    std::string curveType_ = "";
+    std::string curveType_;
     float ctrlX1_ = 0.0f;
     float ctrlY1_ = 0.0f;
     float ctrlX2_ = 0.0f;

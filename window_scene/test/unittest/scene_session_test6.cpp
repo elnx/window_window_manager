@@ -269,9 +269,6 @@ HWTEST_F(SceneSessionTest6, SetFollowParentWindowLayoutEnabled03, Function | Sma
     sceneSession->SetFollowParentWindowLayoutEnabled(false);
     ASSERT_EQ(nullptr, parentSession->notifySurfaceBoundsChangeFuncMap_[sceneSession->GetPersistentId()]);
 }
-<<<<<<< HEAD
-=======
-
 
 /**
  * @tc.name: UpdateFollowScreenChange
@@ -389,7 +386,6 @@ HWTEST_F(SceneSessionTest6, NotifyKeyboardWillHideRegistered, Function | SmallTe
     EXPECT_EQ(false, sceneSession->isKeyboardWillHideRegistered_.load());
 }
 
->>>>>>> fc0573fe6a (动画回调TDD)
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
