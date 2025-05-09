@@ -2278,6 +2278,115 @@ enum class RotationChangeType : uint32_t {
     WINDOW_DID_ROTATE,
 };
 
+/*
+ * @brief Enumerates window transition type.
+ */
+enum class WindowTransitionType : uint32_t {
+    /**
+     * window destroy.
+     */
+    DESTROY = 0,
+};
+
+/*
+ * @brief Enumerates window animation curve type.
+ */
+enum class WindowAnimationCurve : uint32_t {
+    /**
+     * animation curve type linear.
+     */
+    LINEAR = 0,
+
+    /**
+     * animation curve type interpolation_spring.
+     */
+    INTERPOLATION_SPRING = 1,
+};
+
+const int32_t TRANSITION_ANIMATION_PARAM_SIZE = 4;
+const double TRANSITION_ANIMATION_PARAM_MIN = 0.0;
+const double TRANSITION_ANIMATION_PARAM_DEFAULT = 1.0;
+const int32_t TRANSITION_ANIMATION_MAX_DURATION = 3000;
+
+/*
+ * @brief Window transition animation configuration.
+ */
+struct WindowEffectAnimationConfig : public Parcelable {
+    WindowAnimationCurve curve = WindowAnimationCurve::LINEAR;
+    uint32_t duration = 0;
+    std::array<float, TRANSITION_ANIMATION_PARAM_SIZE> param;
+
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!(parcel.WriteUint32(static_cast<uint32_t>(curve)) && parcel.WriteUint32(duration))) {
+            return false;
+        }
+        if (param.size() != TRANSITION_ANIMATION_PARAM_SIZE) {
+            return false;
+        }
+        for (auto p: param) {
+            if (!parcel.WriteFloat(p)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    static WindowEffectAnimationConfig* Unmarshalling(Parcel& parcel)
+    {
+        WindowEffectAnimationConfig* windowAnimationConfig = new WindowEffectAnimationConfig();
+        if (!(parcel.ReadUint32(reinterpret_cast<uint32_t&>(windowAnimationConfig->curve)) &&
+              parcel.ReadUint32(windowAnimationConfig->duration))) {
+            delete windowAnimationConfig;
+            return nullptr;
+        }
+        if (windowAnimationConfig->param.size() != TRANSITION_ANIMATION_PARAM_SIZE) {
+            delete windowAnimationConfig;
+            return nullptr;
+        }
+        for (auto& param: windowAnimationConfig->param) {
+            if (!parcel.ReadFloat(param)) {
+                delete windowAnimationConfig;
+                return nullptr;
+            }
+        }
+        return windowAnimationConfig;
+    }
+};
+
+/*
+ * @brief Transition animation configuration.
+ */
+struct TransitionAnimation : public Parcelable {
+    WindowEffectAnimationConfig config;
+    float opacity = 1.0;
+    
+    bool Marshalling(Parcel& parcel) const override
+    {
+        if (!(parcel.WriteFloat(opacity) && parcel.WriteParcelable(&config))) {
+            return false;
+        }
+        return true;
+    }
+
+    static TransitionAnimation* Unmarshalling(Parcel& parcel)
+    {
+        TransitionAnimation* transitionAnimation = new TransitionAnimation();
+        if (!parcel.ReadFloat(transitionAnimation->opacity)) {
+                delete transitionAnimation;
+                return nullptr;
+        }
+        WindowEffectAnimationConfig* animationConfig = parcel.ReadParcelable<WindowEffectAnimationConfig>();
+        if (animationConfig == nullptr) {
+            delete transitionAnimation;
+            delete animationConfig;
+            return nullptr;
+        }
+        transitionAnimation->config = *animationConfig;
+        return transitionAnimation;
+    }
+};
+
 /**
  * @brief Enumerates rect type
  */
