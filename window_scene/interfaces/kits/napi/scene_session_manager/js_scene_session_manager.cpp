@@ -282,7 +282,7 @@ napi_value JsSceneSessionManager::Init(napi_env env, napi_value exportObj)
     BindNativeFunction(env, exportObj, "supportZLevel", moduleName,
         JsSceneSessionManager::SupportZLevel);
     BindNativeFunction(env, exportObj, "updateRecentMainSessionList", moduleName,
-        JsSceneSessionManager::UpdateRecentMainSessionList);
+        JsSceneSessionManager::UpdateRecentMainSessionInfo);
     return NapiGetUndefined(env);
 }
 
@@ -4656,14 +4656,13 @@ napi_value JsSceneSessionManager::OnSupportZLevel(napi_env env, napi_callback_in
     return NapiGetUndefined(env);
 }
 
-napi_value JsSceneSessionManager::UpdateRecentMainSessionList(napi_env env, napi_callback_info info)
+napi_value JsSceneSessionManager::UpdateRecentMainSessionInfos(napi_env env, napi_callback_info info)
 {
-    WLOGFI("[NAPI]");
     JsSceneSessionManager* me = CheckParamsAndGetThis<JsSceneSessionManager>(env, info);
-    return (me != nullptr) ? me->OnUpdateRecentMainSessionList(env, info) : nullptr;
+    return (me != nullptr) ? me->OnUpdateRecentMainSessionInfos(env, info) : nullptr;
 }
 
-napi_value JsSceneSessionManager::OnUpdateRecentMainSessionList(napi_env env, napi_callback_info info)
+napi_value JsSceneSessionManager::OnUpdateRecentMainSessionInfos(napi_env env, napi_callback_info info)
 {
     size_t argc = ARGC_FOUR;
     napi_value argv[ARGC_FOUR] = {nullptr};
@@ -4681,8 +4680,7 @@ napi_value JsSceneSessionManager::OnUpdateRecentMainSessionList(napi_env env, na
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
-    TLOGI(WmsLogTag::WMS_LIFE, "UpdateRecentMainSessionInfoList");
-    SceneSessionManager::GetInstance().UpdateRecentMainSessionInfoList(recentMainSessionIdList);
+    SceneSessionManager::GetInstance().UpdateRecentMainSessionInfos(recentMainSessionIdList);
     return NapiGetUndefined(env);
 }
 } // namespace OHOS::Rosen

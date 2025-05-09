@@ -677,7 +677,7 @@ public:
     WMError MinimizeByWindowId(const std::vector<int32_t>& windowIds) override;
     void RegisterSceneSessionDestructCallback(NotifySceneSessionDestructFunc&& func);
     WSError GetRecentMainSessionInfoList(std::vector<RecentSessionInfo>& recentSessionInfoList);
-    void UpdateRecentMainSessionInfoList(const std::vector<int32_t>& recentMainSessionIdList);
+    void UpdateRecentMainSessionInfos(const std::vector<int32_t>& recentMainSessionIdList);
     sptr<SceneSession> GetMainSessionByPersistentId(int32_t persistentId);
 
     /*

@@ -249,9 +249,9 @@ public:
     virtual WMError UnregisterSessionLifecycleListener(const sptr<ISessionLifecycleListener>& listener) = 0;
 
     /**
-     * @brief Get a list of sessionInfo of recent main sessions
+     * @brief Get a ordered recent main session info list
      *
-     * This function is used to get a list of sessionInfo of recent main sessions
+     * This function is used to get a ordered recent main session info list
      *
      * @caller SA
      * @permission SA permission

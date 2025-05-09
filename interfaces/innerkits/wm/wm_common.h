@@ -2326,7 +2326,10 @@ enum class RecentSessionState : uint32_t {
  *
  * @brief infos of recent sessions 
  */
-struct RecentSessionInfo : public Parcelable {
+struct RecentSessionInfo : public Parcelable {.
+    RecentSessionInfo() = default;
+    RecentSessionInfo(int32_t persistentId) : missionId(persistentId) {}
+
     bool Marshalling(Parcel& parcel) const override
     {
         return parcel.WriteInt32(missionId) &&

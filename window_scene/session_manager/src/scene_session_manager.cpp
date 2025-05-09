@@ -14839,15 +14839,15 @@ void SceneSessionManager::SetRecentSessionState(RecentSessionInfo& info, const S
     }
 }
 
-void SceneSessionManager::UpdateRecentMainSessionInfoList(const std::vector<int32_t>& recentMainSessionIdList)
+void SceneSessionManager::UpdateRecentMainSessionInfos(const std::vector<int32_t>& recentMainSessionIdList)
 {
     taskScheduler_->PostAsyncTask([this, recentMainSessionIdList, where = __func__]() {
         this->recentMainSessionInfoList_.clear();
-        for (int32_t missionId : recentMainSessionIdList) {
-            if (auto session = GetMainSessionByPersistentId(missionId)) {
-                RecentSessionInfo info;
+
+        for (int32_t persistentId : recentMainSessionIdList) {
+            if (auto session = GetMainSessionByPersistentId(persistentId)) {
                 const auto& sessionInfo  = session->GetSessionInfo();
-                info.missionId = missionId;
+                RecentSessionInfo info(persistentId);
                 info.bundleName = sessionInfo.bundleName_;
                 info.moduleName = sessionInfo.moduleName_;
                 info.abilityName = sessionInfo.abilityName_;

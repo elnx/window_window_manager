@@ -1809,7 +1809,7 @@ WSError SceneSessionManagerLiteProxy::GetRecentMainSessionInfoList(
     }
     WSError error = static_cast<WSError>(GetParcelableInfos(reply, recentSessionInfoList));
     if (error != WSError::WS_OK) {
-        TLOGE(WmsLogTag::WMS_LIFE, "GetRecentMainSessionInfoList failed");
+        TLOGE(WmsLogTag::WMS_LIFE, "get info error");
         return error;
     }
     return static_cast<WSError>(reply.ReadInt32());
