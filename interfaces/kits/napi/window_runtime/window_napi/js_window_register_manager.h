@@ -78,9 +78,9 @@ private:
         napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessOccupiedAreaChangeRegister(sptr<JsWindowListener> listener, sptr<Window> window,
         bool isRegister, napi_env env, napi_value parameter = nullptr);
-    WmErrorCode ProcessKeyboardWillShowRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
+    WmErrorCode ProcessKeyboardWillShowRegister(sptr<JsWindowListener> listener, const sptr<Window>& window, bool isRegister,
         napi_env env, napi_value parameter);
-    WmErrorCode ProcessKeyboardWillHideRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
+    WmErrorCode ProcessKeyboardWillHideRegister(sptr<JsWindowListener> listener, const sptr<Window>& window, bool isRegister,
         napi_env env, napi_value parameter);
     WmErrorCode ProcessKeyboardDidShowRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
         napi_env env, napi_value parameter = nullptr);

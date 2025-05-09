@@ -270,7 +270,6 @@ HWTEST_F(SceneSessionTest6, SetFollowParentWindowLayoutEnabled03, Function | Sma
     ASSERT_EQ(nullptr, parentSession->notifySurfaceBoundsChangeFuncMap_[sceneSession->GetPersistentId()]);
 }
 
-
 /**
  * @tc.name: UpdateFollowScreenChange
  * @tc.desc: UpdateFollowScreenChange

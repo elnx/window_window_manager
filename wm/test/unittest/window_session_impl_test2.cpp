@@ -2000,9 +2000,9 @@ HWTEST_F(WindowSessionImplTest2, NotifyKeyboardAnimationWillBegin, TestSize.Leve
     KeyboardAnimationInfo animationInfo;
     const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
     window_->NotifyKeyboardAnimationWillBegin(animationInfo, nullptr);
-    animationInfo.isShow_ = true;
+    animationInfo.isShow = true;
     window_->NotifyKeyboardAnimationWillBegin(animationInfo, rsTransaction);
-    animationInfo.isShow_ = false;
+    animationInfo.isShow = false;
     window_->NotifyKeyboardAnimationWillBegin(animationInfo, rsTransaction);
 
     EXPECT_TRUE(logMsg.find("handler is nullptr") == std::string::npos);

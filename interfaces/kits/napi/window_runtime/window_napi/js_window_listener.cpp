@@ -326,7 +326,7 @@ void JsWindowListener::KeyboardWillAnimateWithName(const KeyboardAnimationInfo& 
 
         napi_set_named_property(env, objValue, "beginRect", beginRectObjValue);
         napi_set_named_property(env, objValue, "endRect", endRectObjValue);
-        napi_set_named_property(env, objValue, "animated", CreateJsValue(env, keyboardAnimationInfo.withAnimation_));
+        napi_set_named_property(env, objValue, "animated", CreateJsValue(env, keyboardAnimationInfo.withAnimation));
         napi_set_named_property(env, objValue, "config", configObjValue);
 
         napi_value argv[] = { objValue };
@@ -341,7 +341,7 @@ void JsWindowListener::OnKeyboardDidShow(const KeyboardPanelInfo& keyboardPanelI
     auto jsCallback = [self = weakRef_, env = env_, rect = keyboardPanelInfo.rect_, funcName = __func__] {
         auto thisListener = self.promote();
         if (thisListener == nullptr || env == nullptr) {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "%{public}s: this listener or env is nullptr", funcName);
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s: this listener or env is nullptr", funcName);
             return;
         }
         HandleScope handleScope(env);

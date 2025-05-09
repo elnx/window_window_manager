@@ -7729,7 +7729,7 @@ void SceneSession::NotifyKeyboardAnimationWillBegin(bool isKeyboardShow, const W
         KeyboardAnimationInfo keyboardAnimationInfo;
         keyboardAnimationInfo.beginRect = SessionHelper::TransferToRect(beginRect);
         keyboardAnimationInfo.endRect = SessionHelper::TransferToRect(endRect);
-        keyboardAnimationInfo.isShow_ = isKeyboardShow;
+        keyboardAnimationInfo.isShow = isKeyboardShow;
         keyboardAnimationInfo.withAnimation_ = withAnimation;
         session->sessionStage_->NotifyKeyboardAnimationWillBegin(keyboardAnimationInfo, rsTransaction);
         }, __func__);
