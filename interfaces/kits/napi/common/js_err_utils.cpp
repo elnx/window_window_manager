@@ -130,7 +130,7 @@ constexpr const char* WM_ERROR_CODE_MSG_PARAMETER_ERROR = "Parameter validation 
     "2.The length of the parameter exceeds the allowed length;"
     "3.The parameter format is incorrect.";
 constexpr const char* WM_ERROR_CODE_MSG_FILTER_ERROR = "Incorrect filter calling. Possible causes: "
-    "Must be used before animateToBackgroungFilter setBackgroundFilter";
+    "Must use setBackgroundFilter before animateToBackgroundFilter.";
 constexpr const char* WM_ERROR_CODE_MSG_TIMEOUT = "API call timed out. Possible causes: "
     "The waiting time for the synchronous interface call exceeded the limit range";
 
