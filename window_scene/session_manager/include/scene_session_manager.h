@@ -676,6 +676,9 @@ public:
     bool IsMainWindowByPersistentId(int32_t persistentId);
     WMError MinimizeByWindowId(const std::vector<int32_t>& windowIds) override;
     void RegisterSceneSessionDestructCallback(NotifySceneSessionDestructFunc&& func);
+    WSError GetRecentMainSessionInfoList(std::vector<RecentSessionInfo>& recentSessionInfoList);
+    void UpdateRecentMainSessionInfoList(const std::vector<int32_t>& recentMainSessionIdList);
+    sptr<SceneSession> GetMainSessionByPersistentId(int32_t persistentId);
 
     /*
      * Window Pattern
@@ -784,6 +787,8 @@ private:
     sptr<SceneSession> GetHookedSessionByModuleName(const SessionInfo& sessionInfo);
     void RegisterHookSceneSessionActivationFunc(const sptr<SceneSession>& sceneSession);
     void RegisterSceneSessionDestructNotifyManagerFunc(const sptr<SceneSession>& sceneSession);
+    void SetRecentSessionState(RecentSessionInfo& info, const SessionState& state);
+    void UpdateAbilityHookState(const SessionInfo& sessionInfo, sptr<SceneSession>& sceneSession);
 
     /*
      * Window Focus
@@ -1416,6 +1421,7 @@ private:
     std::unordered_map<int32_t, int32_t> visibleWindowCountMap_ GUARDED_BY(SCENE_GUARD);
     std::unordered_set<std::string> sessionLockedStateCacheSet_;
     std::shared_ptr<FfrtQueueHelper> ffrtQueueHelper_ = nullptr;
+    std::vector<RecentSessionInfo> recentMainSessionInfoList_;
 
     /*
      * Window Pattern

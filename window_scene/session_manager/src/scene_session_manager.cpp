@@ -1522,6 +1522,16 @@ bool SceneSessionManager::IsMainWindowByPersistentId(int32_t persistentId)
     return false;
 }
 
+sptr<SceneSession> SceneSessionManager::GetMainSessionByPersistentId(int32_t persistentId)
+{
+    std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
+    auto it = sceneSessionMap_.find(persistentId)
+    if (it != sceneSessionMap_.end() && SessionHelper::IsMainWindow(it->second->GetWindowType())) {
+        return it->second;
+    }  
+    return nullptr;
+}
+
 void SceneSessionManager::GetMainSessionByBundleNameAndAppIndex(
     const std::string& bundleName, int32_t appIndex, std::vector<sptr<SceneSession>>& mainSessions)
 {
@@ -2399,6 +2409,14 @@ sptr<SceneSession> SceneSessionManager::GetHookedSessionByModuleName(const Sessi
     return session;
 }
 
+void SceneSessionManager::UpdateAbilityHookState(const SessionInfo& sessionInfo, sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession) {
+        sceneSession->EditSessionInfo().isAbilityHook_ = sessionInfo.isAbilityHook_;
+        RegisterHookSceneSessionActivationFunc(sceneSession);
+    }
+}
+
 sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& sessionInfo,
     sptr<WindowSessionProperty> property)
 {
@@ -2406,6 +2424,7 @@ sptr<SceneSession> SceneSessionManager::RequestSceneSession(const SessionInfo& s
         if (auto session = GetSceneSessionBySessionInfo(sessionInfo)) {
             UpdateSessionDisplayIdBySessionInfo(session, sessionInfo);
             NotifySessionUpdate(sessionInfo, ActionType::SINGLE_START);
+            UpdateAbilityHookState(sessionInfo, session);
             return session;
         }
         TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s: appName: [%{public}s %{public}s %{public}s] "
@@ -14774,5 +14793,70 @@ WSError SceneSessionManager::UseImplicitAnimation(int32_t hostWindowId, bool use
     };
  
     return taskScheduler_->PostSyncTask(task, "UseImplicitAnimation");
+}
+
+WSError SceneSessionManager::GetRecentMainSessionInfoList(std::vector<RecentSessionInfo>& recentSessionInfoList)
+{
+    return taskScheduler_->PostSyncTask([this, &recentSessionInfoList, where = __func__] {
+        if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
+            TLOGE(WmsLogTag::WMS_LIFE, "The caller is neither a system app nor an SA.");
+            return WSError::WS_ERROR_INVALID_PERMISSION;
+        }
+        if (!recentSessionInfoList.empty()) {
+            TLOGE(WmsLogTag::WMS_LIFE, "the recent session info list is already loaded");
+            return WSError::WS_ERROR_INVALID_PARAM;
+        }
+        for (auto& recentSessionInfo : this->recentMainSessionInfoList_) {
+            auto session = GetMainSessionByPersistentId(recentSessionInfo.missionId);
+            SetRecentSessionState(recentSessionInfo, session->GetSessionState());
+            TLOGI(WmsLogTag::WMS_LIFE, "get recent main session info of id:%{public}d, bundleName:%{public}s, "
+                "moduleName:%{public}s, abilityName:%{public}s, sessionState:%{public}d, windowType:%{public}d",
+                recentSessionInfo.missionId, recentSessionInfo.bundleName.c_str(), recentSessionInfo.moduleName.c_str(),
+                recentSessionInfo.abilityName.c_str(),recentSessionInfo.sessionState, recentSessionInfo.windowType);
+            recentSessionInfoList.emplace_back(recentSessionInfo);
+        }
+        return WSError::WS_OK;
+    });
+}
+
+void SceneSessionManager::SetRecentSessionState(RecentSessionInfo& info, const SessionState& state)
+{
+    switch (state) {
+        case SessionState::STATE_DISCONNECT: {
+            info.sessionState = RecentSessionState::DISCONNECT;
+            break;
+        }
+        case SessionState::STATE_CONNECT: {
+            info.sessionState = RecentSessionState::CONNECT;
+            break;
+        }
+        case SessionState::STATE_BACKGROUND: {
+            info.sessionState = RecentSessionState::BACKGROUND;
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+void SceneSessionManager::UpdateRecentMainSessionInfoList(const std::vector<int32_t>& recentMainSessionIdList)
+{
+    taskScheduler_->PostAsyncTask([this, recentMainSessionIdList, where = __func__]() {
+        this->recentMainSessionInfoList_.clear();
+        for (int32_t missionId : recentMainSessionIdList) {
+            if (auto session = GetMainSessionByPersistentId(missionId)) {
+                RecentSessionInfo info;
+                const auto& sessionInfo  = session->GetSessionInfo();
+                info.missionId = missionId;
+                info.bundleName = sessionInfo.bundleName_;
+                info.moduleName = sessionInfo.moduleName_;
+                info.abilityName = sessionInfo.abilityName_;
+                info.appIndex = sessionInfo.appIndex_;
+                info.windowType = session->GetWindowType();
+
+                this->recentMainSessionInfoList_.emplace_back(info);
+            }
+        }
+    }, __func__);
 }
 } // namespace OHOS::Rosen

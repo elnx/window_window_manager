@@ -223,7 +223,8 @@ private:
     napi_value OnNotifyRotationChange(napi_env env, napi_callback_info info);
     napi_value OnSupportFollowParentWindowLayout(napi_env env, napi_callback_info info);
     napi_value OnSupportZLevel(napi_env env, napi_callback_info info);
-    
+    napi_value OnUpdateRecentMainSessionList(napi_env env, napi_callback_info info);
+
     /*
      * PC Window
      */
@@ -326,6 +327,7 @@ private:
     static napi_value StartUIAbilityBySCB(napi_env env, napi_callback_info info);
     void RegisterSceneSessionDestructCallback();
     void OnSceneSessionDestruct(int32_t persistentId);
+    static napi_value UpdateRecentMainSessionList(napi_env env, napi_callback_info info);
 
     napi_env env_;
     std::shared_mutex jsCbMapMutex_;

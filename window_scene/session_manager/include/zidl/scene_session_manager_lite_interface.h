@@ -92,6 +92,7 @@ public:
         TRANS_ID_REGISTER_SESSION_LIFECYCLE_LISTENER_BY_IDS,
         TRANS_ID_REGISTER_SESSION_LIFECYCLE_LISTENER_BY_BUNDLES,
         TRANS_ID_UNREGISTER_SESSION_LIFECYCLE_LISTENER,
+        TRANS_ID_GET_RECENT_SESSION_INFO_LIST,
     };
 
     /*
@@ -246,6 +247,19 @@ public:
      * @return Successful call returns WMError: WS-OK, otherwise it indicates failure
      */
     virtual WMError UnregisterSessionLifecycleListener(const sptr<ISessionLifecycleListener>& listener) = 0;
+
+    /**
+     * @brief Get a list of sessionInfo of recent main sessions
+     *
+     * This function is used to get a list of sessionInfo of recent main sessions
+     *
+     * @caller SA
+     * @permission SA permission
+     *
+     * @param recentSessionInfoList the sessionInfo list of recent main sessions
+     * @return Successful call returns WSError: WS-OK, otherwise it indicates failure
+     */
+    virtual WSError GetRecentMainSessionInfoList(std::vector<RecentSessionInfo>& recentSessionInfoList) = 0;
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_LITE_INTERFACE_H
