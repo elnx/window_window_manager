@@ -810,7 +810,8 @@ WSError WindowSessionImpl::SetActive(bool active)
 
 /** @note @window.layout */
 WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reason,
-    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas,
+    const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo)
 {
     // delete after replace ws_common.h with wm_common.h
     auto wmReason = static_cast<WindowSizeChangeReason>(reason);
@@ -821,6 +822,8 @@ WSError WindowSessionImpl::UpdateRect(const WSRect& rect, SizeChangeReason reaso
     }
     property_->SetWindowRect(wmRect);
     property_->SetRequestRect(wmRect);
+
+    keyboardOccupiedAreaInfo_ = occupiedAreaInfo;
 
     TLOGI(WmsLogTag::WMS_LAYOUT, "%{public}s, preRect:%{public}s, reason:%{public}u, hasRSTransaction:%{public}d"
         ", duration:%{public}d, [name:%{public}s, id:%{public}d], clientDisplayId: %{public}" PRIu64,
@@ -1415,7 +1418,7 @@ void WindowSessionImpl::UpdateViewportConfig(const Rect& rect, WindowSizeChangeR
         WLOGFW("uiContent is null!");
         return;
     }
-    uiContent->UpdateViewportConfig(config, reason, rsTransaction, lastAvoidAreaMap_);
+    uiContent->UpdateViewportConfig(config, reason, rsTransaction, lastAvoidAreaMap_, keyboardOccupiedAreaInfo_);
 
     if (WindowHelper::IsUIExtensionWindow(GetType())) {
         TLOGD(WmsLogTag::WMS_LAYOUT, "Id: %{public}d, reason: %{public}d, windowRect: %{public}s, "
