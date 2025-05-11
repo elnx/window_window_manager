@@ -345,6 +345,30 @@ typedef struct {
     NativeDisplayManager_DisplayInfo *displaysInfo;
 } NativeDisplayManager_DisplaysInfo;
 
+/**
+ * @brief Enumerates of the displays source mode.
+ *
+ * @since 20
+ * @version 1.0
+ */
+typedef enum {
+    /** displays is not in use */
+    DISPLAY_SOURCE_MODE_NONE = 0,
+
+    /** displays is in main mode */
+    DISPLAY_SOURCE_MODE_MAIN = 1,
+
+    /** displays is in mirror mode */
+    DISPLAY_SOURCE_MODE_NIRROR = 2,
+
+    /** displays is in extend mode */
+    DISPLAY_SOURCE_MODE_EXTEND = 3,
+
+    /** displays stands alone */
+    DISPLAY_SOURCE_MODE_ALONE = 4,
+
+} NativeDisplayManager_SourceMode;
+
 #ifdef __cplusplus
 }
 #endif
