@@ -810,6 +810,7 @@ void ScreenSessionManager::OnScreenChangeForPC(ScreenId screenId, ScreenEvent sc
     }
     OnFoldScreenChange(screenSession);
     if (screenEvent == ScreenEvent::CONNECTED) {
+        isScreenConnecting_ = true;
         connectScreenNumber_ ++;
         HandleScreenConnectEvent(screenSession, screenId, screenEvent);
     } else if (screenEvent == ScreenEvent::DISCONNECTED) {
@@ -2787,10 +2788,9 @@ ScreenId ScreenSessionManager::GetInternalScreenId()
 
 sptr<ScreenSession> ScreenSessionManager::GetInternalScreenSession()
 {
-    sptr<ScreenSession> screenSession = nullptr;
     std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     for (auto sessionIt : screenSessionMap_) {
-        screenSession = sessionIt.second;
+        sptr<ScreenSession> screenSession = sessionIt.second;
         if (screenSession == nullptr) {
             TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
             continue;
@@ -2800,7 +2800,7 @@ sptr<ScreenSession> ScreenSessionManager::GetInternalScreenSession()
             return screenSession;
         }
     }
-    return screenSession;
+    return nullptr;
 }
 
 void ScreenSessionManager::GetInternalAndExternalSession(sptr<ScreenSession>& internalSession,
@@ -9116,13 +9116,14 @@ sptr<DisplayInfo> ScreenSessionManager::GetPrimaryDisplayInfo()
     {
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         for (auto sessionIt : screenSessionMap_) {
-            screenSession = sessionIt.second;
-            if (screenSession == nullptr) {
+            sptr<ScreenSession> session = sessionIt.second;
+            if (session == nullptr) {
                 TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
                 continue;
             }
-            if (!screenSession->GetIsExtend()) {
-                TLOGE(WmsLogTag::DMS, "find primary %{public}" PRIu64, screenSession->screenId_);
+            if (!session->GetIsExtend()) {
+                TLOGE(WmsLogTag::DMS, "find primary %{public}" PRIu64, session->screenId_);
+                screenSession = session;
                 break;
             }
         }
@@ -9673,10 +9674,9 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreatePhysicalScreenSession(Scree
 
 sptr<ScreenSession> ScreenSessionManager::GetScreenSessionByRsId(ScreenId rsScreenId)
 {
-    sptr<ScreenSession> screenSession = nullptr;
     std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
     for (auto sessionIt : screenSessionMap_) {
-        screenSession = sessionIt.second;
+        sptr<ScreenSession> screenSession = sessionIt.second;
         if (screenSession == nullptr) {
             TLOGE(WmsLogTag::DMS, "screenSession is nullptr!");
             continue;
@@ -9686,7 +9686,7 @@ sptr<ScreenSession> ScreenSessionManager::GetScreenSessionByRsId(ScreenId rsScre
             return screenSession;
         }
     }
-    return screenSession;
+    return nullptr;
 }
 
 sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId screenId) const
@@ -9705,7 +9705,12 @@ sptr<ScreenSession> ScreenSessionManager::GetPhysicalScreenSession(ScreenId scre
 
 void ScreenSessionManager::NotifyExtendScreenCreateFinish()
 {
+    if (!g_isPcDevice) {
+        TLOGW(WmsLogTag::DMS, "not pc device.");
+        return;
+    }
     sptr<ScreenSession> mainScreen = nullptr;
+    sptr<ScreenSession> extendScreen = nullptr;
     {
         std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
         for (auto sessionIt : screenSessionMap_) {
@@ -9720,23 +9725,26 @@ void ScreenSessionManager::NotifyExtendScreenCreateFinish()
             if (screenSession->GetScreenCombination() == ScreenCombination::SCREEN_MAIN) {
                 mainScreen = screenSession;
             }
+            else {
+                extendScreen = screenSession;
+            }
         }
+    }
+    if (isScreenConnecting_) {
+        TLOGW(WmsLogTag::DMS, "screen is connecting, no need to notify.");
+        isScreenConnecting_ = false;
+        return;
     }
     if (mainScreen == nullptr) {
         TLOGE(WmsLogTag::DMS, "main screen is null");
         return;
     }
-    std::ostringstream oss;
-    oss << "mainScreen screenId: " << mainScreen->GetScreenId()
-        << ", rsId: " << mainScreen->GetRSScreenId();
-    oss << std::endl;
-    TLOGW(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
-
-    ScreenProperty property = mainScreen->GetScreenProperty();
-    property.SetPropertyChangeReason("screen mode change");
-    mainScreen->PropertyChange(mainScreen->GetScreenProperty(), ScreenPropertyChangeReason::CHANGE_MODE);
-    NotifyScreenChanged(mainScreen->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
-    NotifyDisplayChanged(mainScreen->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+    NotifyCreatedScreen(mainScreen);
+    if (extendScreen == nullptr) {
+        TLOGE(WmsLogTag::DMS, "main screen is null");
+        return;
+    }
+    NotifyCreatedScreen(extendScreen);
 }
 
 void ScreenSessionManager::UpdateScreenIdManager(sptr<ScreenSession>& innerScreen,
