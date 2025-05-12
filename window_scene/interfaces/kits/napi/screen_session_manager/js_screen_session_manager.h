@@ -94,7 +94,7 @@ private:
     napi_value OnGetExtendScreenConnectStatus(napi_env env, napi_callback_info info);
     napi_value OnSetDefaultMultiScreenModeWhenSwitchUser(napi_env env, napi_callback_info info);
     napi_value OnNotifyExtendScreenCreateFinish(napi_env env, const napi_callback_info info);
-    napi_value OnNotifyExtendScreenDestroyFinish(napi_env env, napi_callback_info info);
+    napi_value OnNotifyExtendScreenDestroyFinish(napi_env env, const napi_callback_info info);
     napi_value OnNotifyScreenMaskAppear(napi_env env, napi_callback_info info);
 
     std::shared_ptr<NativeReference> screenConnectionCallback_;
