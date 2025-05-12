@@ -346,6 +346,7 @@ void PictureInPictureController::RestorePictureInPictureWindow()
     StopPictureInPicture(true, StopPipType::NULL_STOP, true);
     SingletonContainer::Get<PiPReporter>().ReportPiPRestore();
     TLOGI(WmsLogTag::WMS_PIP, "restore pip main window finished");
+}
 
 void PictureInPictureController::UpdateWinRectByComponent()
 {
