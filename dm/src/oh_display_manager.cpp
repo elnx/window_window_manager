@@ -29,6 +29,135 @@
 using namespace OHOS;
 using namespace Rosen;
 
+namespace OHOS {
+namespace {
+class OH_AvailableAreaChangeListener : public DisplayManager::IAvailableAreaListener {
+public:
+    explicit OH_AvailableAreaChangeListener(OH_NativeDisplayManager_AvailableAreaChangeCallback availableAreaChangeFunc)
+    {
+        innerAvailableAreaChangeFunc_ = availableAreaChangeFunc;
+    }
+    void OnAvailableAreaChanged(DMRect area)
+    {
+        if (innerAvailableAreaChangeFunc_ == nullptr) {
+            TLOGE(WmsLogTag::DMS, "[DMNDK] callback is nullptr");
+            return;
+        }
+        DisplayId displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
+        innerAvailableAreaChangeFunc_(displayId);
+    }
+    OH_NativeDisplayManager_AvailableAreaChangeCallback getInnerFunc()
+    {
+        return innerAvailableAreaChangeFunc_;
+    }
+private:
+    OH_NativeDisplayManager_AvailableAreaChangeCallback innerAvailableAreaChangeFunc_;
+};
+
+class OH_DisplayAddListener : public DisplayManager::IDisplayListener {
+public:
+    explicit OH_DisplayAddListener(OH_NativeDisplayManager_DisplayAddCallback displayAddFunc)
+    {
+        innerDisplayAddFunc_ = displayAddFunc;
+    }
+    void OnCreate(DisplayId displayId)
+    {
+        if (innerDisplayAddFunc_ == nullptr) {
+            TLOGE(WmsLogTag::DMS, "[DMNDK] AddListener callback is nullptr");
+            return;
+        }
+        TLOGI(WmsLogTag::DMS, "[DMNDK] AddListener callback displayId=%{public}" PRIu64, displayId);
+        innerDisplayAddFunc_((displayId));
+    }
+    void OnDestroy(DisplayId)
+    {
+        TLOGI(WmsLogTag::DMS, "[DMNDK] AddListener current not support delete callback.");
+    }
+    void OnChange(DisplayId)
+    {
+        TLOGI(WmsLogTag::DMS, "[DMNDK] AddListener current not support Change callback.");
+    }
+    OH_NativeDisplayManager_DisplayAddCallback getInnerFunc()
+    {
+        return innerDisplayAddFunc_;
+    }
+private:
+    OH_NativeDisplayManager_DisplayAddCallback innerDisplayAddFunc_;
+};
+
+class OH_DisplayRemoveListener : public DisplayManager::IDisplayListener {
+public:
+    explicit OH_DisplayRemoveListener(OH_NativeDisplayManager_DisplayRemoveCallback displayRemoveFunc)
+    {
+        innerDisplayRemoveFunc_ = displayRemoveFunc;
+    }
+    void OnCreate(DisplayId)
+    {
+        TLOGI(WmsLogTag::DMS, "[DMNDK] RemoveListener current not support create callback.");
+    }
+    void OnDestroy(DisplayId displayId)
+    {
+        if (innerDisplayRemoveFunc_ == nullptr) {
+            TLOGE(WmsLogTag::DMS, "[DMNDK] RemoveListener callback is nullptr");
+            return;
+        }
+        TLOGI(WmsLogTag::DMS, "[DMNDK] RemoveListener callback displayId=%{public}" PRIu64, displayId);
+        innerDisplayRemoveFunc_(displayId);
+    }
+    void OnChange(DisplayId)
+    {
+        TLOGI(WmsLogTag::DMS, "[DMNDK] RemoveListener current not support Change callback.");
+    }
+    OH_NativeDisplayManager_DisplayRemoveCallback getInnerFunc()
+    {
+            return innerDisplayRemoveFunc_;
+    }
+private:
+    OH_NativeDisplayManager_DisplayRemoveCallback innerDisplayRemoveFunc_;
+};
+
+std::shared_mutex availableAreaChangeMutex;
+std::unordered_map<uint32_t, sptr<OH_AvailableAreaChangeListener>> g_availableAreaChangeListenerMap;
+std::shared_mutex displayAddMutex;
+std::unordered_map<uint32_t, sptr<OH_DisplayAddListener>> g_displayAddListenerMap;
+std::shared_mutex displayRemoveMutex;
+std::unordered_map<uint32_t, sptr<OH_DisplayRemoveListener>> g_displayRemoveListenerMap;
+
+bool CheckAvailableAreaChangeHasRegistered(sptr<OH_AvailableAreaChangeListener> availableAreaChangeListenerMap)
+{
+    std::unique_lock<std::shared_mutex> lock(availableAreaChangeMutex);
+    for (const auto& iter : g_availableAreaChangeListenerMap) {
+        if (iter.second->getInnerFunc() == availableAreaChangeListenerMap->getInnerFunc()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CheckDisplayAddHasRegistered(sptr<OH_DisplayAddListener> displayAddListenerMap)
+{
+    std::unique_lock<std::shared_mutex> lock(displayAddMutex);
+    for (const auto& iter : g_displayAddListenerMap) {
+        if (iter.second->getInnerFunc() == displayAddListenerMap->getInnerFunc()) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool CheckDisplayRemoveHasRegistered(sptr<OH_DisplayRemoveListener> displayRemoveListenerMap)
+{
+    std::unique_lock<std::shared_mutex> lock(displayRemoveMutex);
+    for (const auto& iter : g_displayRemoveListenerMap) {
+        if (iter.second->getInnerFunc() == displayRemoveListenerMap->getInnerFunc()) {
+            return true;
+        }
+    }
+    return false;
+}
+}
+}
+
 class OH_DisplayModeChangeListener : public DisplayManager::IDisplayModeListener {
 private:
     OH_NativeDisplayManager_FoldDisplayModeChangeCallback innerDisplayModeChangeFunc_;
@@ -79,6 +208,7 @@ public:
         }
     }
 };
+
 
 static sptr<DisplayInfo> OH_GetDefaultDisplayInfo()
 {
@@ -963,5 +1093,211 @@ NativeDisplayManager_ErrorCode OH_NativeDisplayManager_CaptureScreenPixelmap(uin
         return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
     }
     TLOGI(WmsLogTag::DMS, "[DMNDK] get screen capture end.");
+    return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_RegisterAvailableAreaChangeListener(
+    OH_NativeDisplayManager_AvailableAreaChangeCallback availableAreaChangeCallback, uint32_t *listenerIndex)
+{
+    if (availableAreaChangeCallback == NULL || listenerIndex == NULL) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input params null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    sptr<OH_AvailableAreaChangeListener> availableAreaChangeListener =
+        sptr<OH_AvailableAreaChangeListener>::MakeSptr(availableAreaChangeCallback);
+    if (CheckAvailableAreaChangeHasRegistered(availableAreaChangeListener)) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input params error (has registered).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    sptr<DisplayManager::IAvailableAreaListener> displayAvailableAreaListener = availableAreaChangeListener;
+
+    static std::atomic<uint32_t> registerCount = 1;
+    DMError ret = DisplayManager::GetInstance().RegisterAvailableAreaListener(displayAvailableAreaListener);
+    if (ret != DMError::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] register failed ret=%{public}d.", ret);
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    *listenerIndex = registerCount++;
+    std::unique_lock<std::shared_mutex> lock(availableAreaChangeMutex);
+    g_availableAreaChangeListenerMap.emplace(*listenerIndex, availableAreaChangeListener);
+    TLOGI(WmsLogTag::DMS, "[DMNDK] register listenerIndex= %{public}d.", *listenerIndex);
+    return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_UnregisterAvailableAreaChangeListener(uint32_t listenerIndex)
+{
+    std::unique_lock<std::shared_mutex> lock(availableAreaChangeMutex);
+    auto iter = g_availableAreaChangeListenerMap.find(listenerIndex);
+    if (iter == g_availableAreaChangeListenerMap.end()) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] unregister listener fail(not find register info).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    DMError ret = DMError::DM_OK;
+    if (iter->second != nullptr) {
+        ret = DisplayManager::GetInstance().UnregisterAvailableAreaListener(iter->second);
+        g_availableAreaChangeListenerMap.erase(listenerIndex);
+        TLOGI(WmsLogTag::DMS, "[DMNDK] unregister listener ret=%{public}d", ret);
+    }
+    return ret == DMError::DM_OK ? NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK :
+        NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_RegisterDisplayAddListener(
+    OH_NativeDisplayManager_DisplayAddCallback displayAddCallback, uint32_t *listenerIndex)
+{
+    if (displayAddCallback == NULL || listenerIndex == NULL) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] register fail(input params null).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    sptr<OH_DisplayAddListener> displayAddListener =
+        sptr<OH_DisplayAddListener>::MakeSptr(displayAddCallback);
+    if (CheckDisplayAddHasRegistered(displayAddListener)) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input params error (has registered).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    sptr<DisplayManager::IDisplayListener> displayListener = displayAddListener;
+
+    static std::atomic<uint32_t> registerCount = 1;
+    DMError ret = DisplayManager::GetInstance().RegisterDisplayListener(displayListener);
+    if (ret != DMError::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] register failed ret=%{public}d.", ret);
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    *listenerIndex = registerCount++;
+    std::unique_lock<std::shared_mutex> lock(displayAddMutex);
+    g_displayAddListenerMap.emplace(*listenerIndex, displayAddListener);
+    TLOGI(WmsLogTag::DMS, "[DMNDK] register listenerIndex= %{public}d.", *listenerIndex);
+    return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_UnregisterDisplayAddListener(uint32_t listenerIndex)
+{
+    std::unique_lock<std::shared_mutex> lock(displayAddMutex);
+    auto iter = g_displayAddListenerMap.find(listenerIndex);
+    if (iter == g_displayAddListenerMap.end()) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] unregister fail(not find register info).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    DMError ret = DMError::DM_OK;
+    if (iter->second != nullptr) {
+        ret = DisplayManager::GetInstance().UnregisterDisplayListener(iter->second);
+        g_displayAddListenerMap.erase(listenerIndex);
+        TLOGI(WmsLogTag::DMS, "[DMNDK] unregister listener ret=%{public}d", ret);
+    }
+    return ret == DMError::DM_OK ? NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK :
+        NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_RegisterDisplayRemoveListener(
+    OH_NativeDisplayManager_DisplayRemoveCallback displayRemoveCallback, uint32_t *listenerIndex)
+{
+    if (displayRemoveCallback == NULL || listenerIndex == NULL) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] register fail(input params null).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    sptr<OH_DisplayRemoveListener> displayRemoveListener =
+        sptr<OH_DisplayRemoveListener>::MakeSptr(displayRemoveCallback);
+    if (CheckDisplayRemoveHasRegistered(displayRemoveListener)) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input params error (has registered).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    sptr<DisplayManager::IDisplayListener> displayListener = displayRemoveListener;
+
+    static std::atomic<uint32_t> registerCount = 1;
+    DMError ret = DisplayManager::GetInstance().RegisterDisplayListener(displayListener);
+    if (ret != DMError::DM_OK) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] register failed ret=%{public}d.", ret);
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    *listenerIndex = registerCount++;
+    std::unique_lock<std::shared_mutex> lock(displayRemoveMutex);
+    g_displayRemoveListenerMap.emplace(*listenerIndex, displayRemoveListener);
+    TLOGI(WmsLogTag::DMS, "[DMNDK] register listenerIndex= %{public}d.", *listenerIndex);
+    return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_UnregisterDisplayRemoveListener(uint32_t listenerIndex)
+{
+    std::unique_lock<std::shared_mutex> lock(displayRemoveMutex);
+    auto iter = g_displayRemoveListenerMap.find(listenerIndex);
+    if (iter == g_displayRemoveListenerMap.end()) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] unregister fail(not find register info).");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_INVALID_PARAM;
+    }
+    DMError ret = DMError::DM_OK;
+    if (iter->second != nullptr) {
+        ret = DisplayManager::GetInstance().UnregisterDisplayListener(iter->second);
+        g_displayRemoveListenerMap.erase(listenerIndex);
+        TLOGI(WmsLogTag::DMS, "[DMNDK] unregister listener ret=%{public}d", ret);
+    }
+    return ret == DMError::DM_OK ? NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK :
+        NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_GetAvailableArea(
+    uint64_t displayId, NativeDisplayManager_Rect **availableArea)
+{
+    DMError ret = DMError::DM_OK;
+    if (*availableArea == nullptr || availableArea == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input availableArea null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    sptr<Display> display = DisplayManager::GetInstance().GetDisplayById(static_cast<DisplayId>(displayId));
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] get display by id null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    DMRect getavailableArea = {0, 0, 0, 0};
+    display->GetAvailableArea(getavailableArea);
+    TLOGI(WmsLogTag::DMS, "[DMNDK] posX_ = %{public}d posY_ = %{public}d width_ = %{public}d  height_ = %{public}d",
+        getavailableArea.posX_, getavailableArea.posY_, getavailableArea.width_, getavailableArea.height_);
+    OH_SetDisplayRect(getavailableArea, *availableArea);
+    return ret == DMError::DM_OK ? NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK :
+        NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_GetDisplaySourceMode(
+    uint64_t displayId, NativeDisplayManager_SourceMode *sourceMode)
+{
+    DMError ret = DMError::DM_OK;
+    if (sourceMode == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input sourceMode null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    sptr<Display> display = DisplayManager::GetInstance().GetDisplayById(static_cast<DisplayId>(displayId));
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] get display by id null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] get displayInfo null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    DisplaySourceMode getSourceMode = displayInfo->GetDisplaySourceMode();
+    TLOGI(WmsLogTag::DMS, "[DMNDK] getSourceMode = %{public}d", getSourceMode);
+    *sourceMode = static_cast<NativeDisplayManager_SourceMode> (getSourceMode);
+    return ret == DMError::DM_OK ? NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK :
+        NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+}
+
+NativeDisplayManager_ErrorCode OH_NativeDisplayManager_GetDisplayPosition(uint64_t displayId, int32_t *x, int32_t *y)
+{
+    if (x == nullptr || y == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] input x or y is null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    sptr<Display> display = DisplayManager::GetInstance().GetDisplayById(static_cast<DisplayId>(displayId));
+    if (display == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] get display by id null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    sptr<DisplayInfo> displayInfo = display->GetDisplayInfo();
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[DMNDK] get displayInfo null.");
+        return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_ERROR_SYSTEM_ABNORMAL;
+    }
+    *x = displayInfo->GetX();
+    *y = displayInfo->GetY();
     return NativeDisplayManager_ErrorCode::DISPLAY_MANAGER_OK;
 }
