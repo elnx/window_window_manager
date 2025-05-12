@@ -245,14 +245,14 @@ void SuperFoldStateManager::HandleScreenConnectChange()
     SuperFoldStatus curFoldState = curState_.load();
     lock.unlock();
     if (curFoldState == SuperFoldStatus::KEYBOARD) {
-        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::KEYBOARD_OFF);
-        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
+        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::KEYBOARD_OFF, false);
+        HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED, false);
     } else {
         HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
     }
 }
 
-void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents event)
+void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents event, bool isNeedNotifyDisplay)
 {
     std::unique_lock<std::mutex> lock(superStatusMutex_);
     SuperFoldStatus curState = curState_.load();
@@ -275,7 +275,7 @@ void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEve
         TransferState(nextState);
         lock.unlock();
         ReportNotifySuperFoldStatusChange(static_cast<int32_t>(curState), static_cast<int32_t>(nextState), curAngle);
-        HandleDisplayNotify(event);
+        HandleDisplayNotify(event, isNeedNotifyDisplay);
         // notify
         auto screenSession = ScreenSessionManager::GetInstance().GetDefaultScreenSession();
         if (screenSession == nullptr) {
@@ -291,6 +291,7 @@ void SuperFoldStateManager::HandleSuperFoldStatusChange(SuperFoldStatusChangeEve
 
 SuperFoldStatus SuperFoldStateManager::GetCurrentStatus()
 {
+    std::unique_lock<std::mutex> lock(superStatusMutex_);
     return curState_.load();
 }
 
@@ -305,7 +306,7 @@ sptr<FoldCreaseRegion> SuperFoldStateManager::GetCurrentFoldCreaseRegion()
     return currentSuperFoldCreaseRegion_;
 }
 
-void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents changeEvent)
+void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents changeEvent, bool isNeedNotifyDisplay)
 {
     TLOGI(WmsLogTag::DMS, "changeEvent: %{public}d", static_cast<uint32_t>(changeEvent));
     sptr<ScreenSession> screenSession =
@@ -320,19 +321,19 @@ void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents chan
     }
     switch (changeEvent) {
         case SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED:
-            HandleExtendToHalfFoldDisplayNotify(screenSession);
+            HandleExtendToHalfFoldDisplayNotify(screenSession, isNeedNotifyDisplay);
             TLOGI(WmsLogTag::DMS, "handle extend change to half fold");
             break;
         case SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED:
-            HandleHalfFoldToExtendDisplayNotify(screenSession);
+            HandleHalfFoldToExtendDisplayNotify(screenSession, isNeedNotifyDisplay);
             TLOGI(WmsLogTag::DMS, "handle half fold change to extend");
             break;
         case SuperFoldStatusChangeEvents::KEYBOARD_ON:
-            HandleKeyboardOnDisplayNotify(screenSession);
+            HandleKeyboardOnDisplayNotify(screenSession, isNeedNotifyDisplay);
             TLOGI(WmsLogTag::DMS, "handle keyboard on");
             break;
         case SuperFoldStatusChangeEvents::KEYBOARD_OFF:
-            HandleKeyboardOffDisplayNotify(screenSession);
+            HandleKeyboardOffDisplayNotify(screenSession, isNeedNotifyDisplay);
             TLOGI(WmsLogTag::DMS, "handle keyboard off");
             break;
         case SuperFoldStatusChangeEvents::SYSTEM_KEYBOARD_ON:
@@ -349,20 +350,24 @@ void SuperFoldStateManager::HandleDisplayNotify(SuperFoldStatusChangeEvents chan
     }
 }
 
-void SuperFoldStateManager::HandleExtendToHalfFoldDisplayNotify(sptr<ScreenSession> screenSession)
+void SuperFoldStateManager::HandleExtendToHalfFoldDisplayNotify(sptr<ScreenSession> screenSession,
+    bool isNeedNotifyDisplay)
 {
     screenSession->UpdatePropertyByFakeInUse(true);
     screenSession->SetIsBScreenHalf(true);
     ScreenSessionManager::GetInstance().NotifyDisplayChanged(
         screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::SUPER_FOLD_RESOLUTION_CHANGED);
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
-    ScreenSessionManager::GetInstance().NotifyDisplayCreate(
-        fakeScreenSession->ConvertToDisplayInfo());
+    if (isNeedNotifyDisplay) {
+        ScreenSessionManager::GetInstance().NotifyDisplayCreate(
+            fakeScreenSession->ConvertToDisplayInfo());
+    }
     screenSession->PropertyChange(screenSession->GetScreenProperty(),
         ScreenPropertyChangeReason::SUPER_FOLD_STATUS_CHANGE);
 }
 
-void SuperFoldStateManager::HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSession> screenSession)
+void SuperFoldStateManager::HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSession> screenSession,
+    bool isNeedNotifyDisplay)
 {
     screenSession->UpdatePropertyByFakeInUse(false);
     screenSession->SetIsBScreenHalf(false);
@@ -373,7 +378,9 @@ void SuperFoldStateManager::HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSessi
         return;
     }
     DisplayId fakeDisplayId = fakeDisplayInfo->GetDisplayId();
-    ScreenSessionManager::GetInstance().NotifyDisplayDestroy(fakeDisplayId);
+    if (isNeedNotifyDisplay) {
+        ScreenSessionManager::GetInstance().NotifyDisplayDestroy(fakeDisplayId);
+    }
     ScreenSessionManager::GetInstance().NotifyDisplayChanged(
         screenSession->ConvertToDisplayInfo(),
         DisplayChangeEvent::SUPER_FOLD_RESOLUTION_CHANGED);
@@ -381,7 +388,8 @@ void SuperFoldStateManager::HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSessi
         ScreenPropertyChangeReason::SUPER_FOLD_STATUS_CHANGE);
 }
 
-void SuperFoldStateManager::HandleKeyboardOnDisplayNotify(sptr<ScreenSession> screenSession)
+void SuperFoldStateManager::HandleKeyboardOnDisplayNotify(sptr<ScreenSession> screenSession,
+    bool isNeedNotifyDisplay)
 {
     auto screeBounds = screenSession->GetScreenProperty().GetBounds();
     bool currFakeInUse = screenSession->GetScreenProperty().GetIsFakeInUse();
@@ -402,7 +410,7 @@ void SuperFoldStateManager::HandleKeyboardOnDisplayNotify(sptr<ScreenSession> sc
         return;
     }
     DisplayId fakeDisplayId = fakeDisplayInfo->GetDisplayId();
-    if (currFakeInUse) {
+    if (currFakeInUse && isNeedNotifyDisplay) {
         ScreenSessionManager::GetInstance().NotifyDisplayDestroy(fakeDisplayId);
     }
     screenSession->PropertyChange(screenSession->GetScreenProperty(),
@@ -413,15 +421,18 @@ void SuperFoldStateManager::HandleKeyboardOnDisplayNotify(sptr<ScreenSession> sc
         screenSession->GetValidHeight());
 }
 
-void SuperFoldStateManager::HandleKeyboardOffDisplayNotify(sptr<ScreenSession> screenSession)
+void SuperFoldStateManager::HandleKeyboardOffDisplayNotify(sptr<ScreenSession> screenSession,
+    bool isNeedNotifyDisplay)
 {
     auto screeBounds = screenSession->GetScreenProperty().GetBounds();
     screenSession->UpdatePropertyByFakeInUse(true);
     screenSession->SetIsBScreenHalf(true);
     screenSession->SetValidHeight(screeBounds.rect_.GetHeight());
     sptr<ScreenSession> fakeScreenSession = screenSession->GetFakeScreenSession();
-    ScreenSessionManager::GetInstance().NotifyDisplayCreate(
-        fakeScreenSession->ConvertToDisplayInfo());
+    if (isNeedNotifyDisplay) {
+        ScreenSessionManager::GetInstance().NotifyDisplayCreate(
+            fakeScreenSession->ConvertToDisplayInfo());
+    }
     screenSession->PropertyChange(screenSession->GetScreenProperty(),
         ScreenPropertyChangeReason::SUPER_FOLD_STATUS_CHANGE);
     ScreenSessionManager::GetInstance().UpdateValidArea(

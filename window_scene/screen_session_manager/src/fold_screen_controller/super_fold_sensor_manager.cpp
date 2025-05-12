@@ -212,29 +212,35 @@ void SuperFoldSensorManager::NotifyHallChanged(uint16_t Hall)
     if (Hall == HALL_REMOVE_KEYBOARD_THRESHOLD) {
         TLOGI(WmsLogTag::DMS, "NotifyHallChanged: Keyboard off!");
         events = SuperFoldStatusChangeEvents::KEYBOARD_OFF;
+        if (std::isgreater(curAngle_, ANGLE_SENSOR_THRESHOLD)) {
+            HandleSuperSensorChange(events, false);
+            HandleSuperSensorChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED, false);
+        } else {
+            HandleSuperSensorChange(events);
+        }
     } else if (Hall == HALL_HAVE_KEYBOARD_THRESHOLD) {
         TLOGI(WmsLogTag::DMS, "NotifyHallChanged: Keyboard on!");
         events = SuperFoldStatusChangeEvents::KEYBOARD_ON;
-        HandleSuperSensorChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED);
+        if (SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::HALF_FOLDED) {
+            HandleSuperSensorChange(events);
+        } else {
+            HandleSuperSensorChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED, false);
+            HandleSuperSensorChange(events, false);
+        }
     } else {
         TLOGI(WmsLogTag::DMS, "NotifyHallChanged: Invalid Hall Value!");
         return;
     }
-    // notify
-    HandleSuperSensorChange(events);
-    if (std::isgreater(curAngle_, ANGLE_SENSOR_THRESHOLD)) {
-        HandleSuperSensorChange(SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
-    }
 }
 
-void SuperFoldSensorManager::HandleSuperSensorChange(SuperFoldStatusChangeEvents events)
+void SuperFoldSensorManager::HandleSuperSensorChange(SuperFoldStatusChangeEvents events, bool isNeedNotifyDisplay)
 {
     // trigger events
     if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected() ||
         ScreenSessionManager::GetInstance().GetIsFoldStatusLocked()) {
         return;
     }
-    SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(events);
+    SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(events, isNeedNotifyDisplay);
 }
 
 void SuperFoldSensorManager::HandleScreenConnectChange()

@@ -48,7 +48,7 @@ public:
 
     void TransferState(SuperFoldStatus nextState);
 
-    void HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents events);
+    void HandleSuperFoldStatusChange(SuperFoldStatusChangeEvents events, bool isNeedNotifyDisplay = true);
 
     void HandleScreenConnectChange();
 
@@ -94,11 +94,11 @@ private:
 
     void SetCurrentStatus(SuperFoldStatus curState);
 
-    void HandleDisplayNotify(SuperFoldStatusChangeEvents changeEvent);
-    void HandleExtendToHalfFoldDisplayNotify(sptr<ScreenSession> screenSession);
-    void HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSession> screenSession);
-    void HandleKeyboardOnDisplayNotify(sptr<ScreenSession> screenSession);
-    void HandleKeyboardOffDisplayNotify(sptr<ScreenSession> screenSession);
+    void HandleDisplayNotify(SuperFoldStatusChangeEvents changeEvent, bool isNeedNotifyDisplay = true);
+    void HandleExtendToHalfFoldDisplayNotify(sptr<ScreenSession> screenSession, bool isNeedNotifyDisplay = true);
+    void HandleHalfFoldToExtendDisplayNotify(sptr<ScreenSession> screenSession, bool isNeedNotifyDisplay = true);
+    void HandleKeyboardOnDisplayNotify(sptr<ScreenSession> screenSession, bool isNeedNotifyDisplay = true);
+    void HandleKeyboardOffDisplayNotify(sptr<ScreenSession> screenSession, bool isNeedNotifyDisplay = true);
     void HandleSystemKeyboardStatusDisplayNotify(sptr<ScreenSession> screenSession, bool isTpKeyboardOn = false);
     void ReportNotifySuperFoldStatusChange(int32_t currentStatus, int32_t nextStatus, float postureAngle);
 

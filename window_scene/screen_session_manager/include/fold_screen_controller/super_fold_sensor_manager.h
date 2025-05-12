@@ -52,7 +52,7 @@ public:
  
     void HandleHallData(const SensorEvent * const event);
 
-    void HandleSuperSensorChange(SuperFoldStatusChangeEvents events);
+    void HandleSuperSensorChange(SuperFoldStatusChangeEvents events, bool isNeedNotifyDisplay = true);
 
     float GetCurAngle();
 
