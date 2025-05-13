@@ -80,7 +80,7 @@ WMError PictureInPictureController::CreatePictureInPictureWindow(StartPipType st
     PiPTemplateInfo pipTemplateInfo;
     pipTemplateInfo.pipTemplateType = pipOption_->GetPipTemplate();
     pipTemplateInfo.controlGroup = pipOption_->GetControlGroup();
-    pipTemplateInfo.priority = GetPipPriority(pipOption_->GetPipTemplate());
+    pipTemplateInfo.priority = pipOption_->GetPipPriority(pipOption_->GetPipTemplate());
     pipTemplateInfo.pipControlStatusInfoList = pipOption_->GetControlStatus();
     pipTemplateInfo.pipControlEnableInfoList = pipOption_->GetControlEnable();
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(pipOption_->GetContext());
@@ -157,7 +157,7 @@ void PictureInPictureController::SetAutoStartEnabled(bool enable)
         TLOGE(WmsLogTag::WMS_PIP, "pipOption is null");
         return;
     }
-    uint32_t priority = GetPipPriority(pipOption_->GetPipTemplate());
+    uint32_t priority = pipOption_->GetPipPriority(pipOption_->GetPipTemplate());
     uint32_t contentWidth = 0;
     uint32_t contentHeight = 0;
     pipOption_->GetContentSize(contentWidth, contentHeight);
@@ -214,7 +214,7 @@ void PictureInPictureController::UpdateContentSize(int32_t width, int32_t height
     }
     if (mainWindow_ != nullptr) {
         TLOGI(WmsLogTag::WMS_PIP, "mainWindow width:%{public}u height:%{public}u", width, height);
-        uint32_t priority = GetPipPriority(pipOption_->GetPipTemplate());
+        uint32_t priority = pipOption_->GetPipPriority(pipOption_->GetPipTemplate());
         uint32_t contentWidth = static_cast<uint32_t>(width);
         uint32_t contentHeight = static_cast<uint32_t>(height);
         mainWindow_->SetAutoStartPiP(isAutoStartEnabled_, priority, contentWidth, contentHeight);
