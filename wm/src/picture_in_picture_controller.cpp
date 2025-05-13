@@ -22,8 +22,6 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr uint32_t PIP_LOW_PRIORITY = 0;
-    constexpr uint32_t PIP_HIGH_PRIORITY = 1;
     const std::string PIP_CONTENT_PATH = "/system/etc/window/resources/pip_content.abc";
     const std::string DESTROY_TIMEOUT_TASK = "PipDestroyTimeout";
     const std::string STATE_CHANGE = "stateChange";
