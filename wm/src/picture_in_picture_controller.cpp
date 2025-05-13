@@ -30,20 +30,6 @@ namespace {
     const std::string UPDATE_NODE = "nodeUpdate";
 }
 
-uint32_t PictureInPictureController::GetPipPriority(uint32_t pipTemplateType)
-{
-    if (pipTemplateType >= static_cast<uint32_t>(PiPTemplateType::END)) {
-        TLOGE(WmsLogTag::WMS_PIP, "param invalid, pipTemplateType is %{public}d", pipTemplateType);
-        return PIP_LOW_PRIORITY;
-    }
-    if (pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_PLAY) ||
-        pipTemplateType == static_cast<uint32_t>(PiPTemplateType::VIDEO_LIVE)) {
-        return PIP_LOW_PRIORITY;
-    } else {
-        return PIP_HIGH_PRIORITY;
-    }
-}
-
 PictureInPictureController::PictureInPictureController(sptr<PipOption> pipOption, sptr<Window> mainWindow,
     uint32_t windowId, napi_env env)
 {
