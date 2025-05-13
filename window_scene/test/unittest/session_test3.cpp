@@ -1127,6 +1127,33 @@ HWTEST_F(WindowSessionTest3, SetFreezeImmediately, Function | SmallTest | Level2
     session_->surfaceNode_ = nullptr;
     ASSERT_EQ(nullptr, session_->SetFreezeImmediately(1.0f, false));
 }
+
+/**
+ * @tc.name: GetWantSafely01
+ * @tc.desc: GetWantSafely Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, GetWantSafely01, TestSize.Level1)
+{
+    SessionInfo sessionInfo;
+    ASSERT_EQ(nullptr, sessionInfo.want);
+    EXPECT_EQ(sessionInfo.GetWantSafely().GetBundle(), "");
+}
+
+/**
+ * @tc.name: SetWantSafely01
+ * @tc.desc: SetWantSafely Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest3, SetWantSafely01, TestSize.Level1)
+{
+    SessionInfo sessionInfo;
+    AAFwk::Want wantObj;
+    wantObj.SetBundle("SetWantSafelyTest");
+    sessionInfo.SetWantSafely(wantObj);
+    ASSERT_NE(nullptr, sessionInfo.want);
+    EXPECT_EQ(sessionInfo.GetWantSafely().GetBundle(), "SetWantSafelyTest");
+}
 }
 } // namespace Rosen
 } // namespace OHOS
