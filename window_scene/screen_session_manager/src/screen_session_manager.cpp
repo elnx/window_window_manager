@@ -7510,13 +7510,15 @@ void ScreenSessionManager::ScbStatusRecoveryWhenSwitchUser(std::vector<int32_t> 
         TLOGE(WmsLogTag::DMS, "old mode: %{public}u, cur mode: %{public}u", oldScbDisplayMode_, GetFoldDisplayMode());
         if (foldStatus == FoldStatus::EXPAND || foldStatus == FoldStatus::HALF_FOLD ||
             FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+            bool isFStatus = false;
             if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
                 screenSession->UpdatePropertyByFoldControl(screenSession->GetScreenProperty());
+                isFStatus = GetFoldDisplayMode() == FoldDisplayMode::MAIN;
             } else {
                 screenSession->UpdatePropertyByFoldControl(GetPhyScreenProperty(SCREEN_ID_FULL));
             }
-            screenSession->PropertyChange(screenSession->GetScreenProperty(),
-                ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND);
+            screenSession->PropertyChange(screenSession->GetScreenProperty(), isFStatus ?
+            ScreenPropertyChangeReason::FOLD_SCREEN_FOLDING : ScreenPropertyChangeReason::FOLD_SCREEN_EXPAND);
         } else if (foldStatus == FoldStatus::FOLDED) {
             screenSession->UpdatePropertyByFoldControl(GetPhyScreenProperty(SCREEN_ID_MAIN));
             screenSession->PropertyChange(screenSession->GetScreenProperty(),
