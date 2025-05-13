@@ -441,6 +441,7 @@ ohos_shared_library("libwm_ndk") {
   deps = [
     ":libwm",
     "${window_base_path}/utils:libwmutil_base",
+    "${window_base_path}/wm:libpip_web",
   ]
 
   innerapi_tags = [ "ndk" ]

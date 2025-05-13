@@ -26,6 +26,13 @@ class PictureInPictureController : public PictureInPictureControllerBase {
 public:
     PictureInPictureController(sptr<PipOption> pipOption, sptr<Window> mainWindow, uint32_t mainWindowId, napi_env env);
     ~PictureInPictureController();
+    WMError StartPictureInPicture(StartPipType startType) override;
+    void SetAutoStartEnabled(bool enable) override;
+    void IsAutoStartEnabled(bool& enable) const override;
+    void UpdateContentSize(int32_t width, int32_t height) override;
+    void UpdateContentNodeRef(napi_ref nodeRef) override;
+    void PrepareSource() override;
+    void RestorePictureInPictureWindow() override;
     WMError RegisterPipContentListenerWithType(const std::string&,
         std::shared_ptr<NativeReference> updateNodeCallbackRef) override;
     WMError UnRegisterPipContentListenerWithType(const std::string&) override;
