@@ -31,6 +31,7 @@ namespace OHOS::Rosen {
 class RSSurfaceNode;
 class RSCanvasNode;
 class RSTransaction;
+enum class ImageFit;
 class ISession : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISession");
