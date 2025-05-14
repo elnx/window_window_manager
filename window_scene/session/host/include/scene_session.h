@@ -748,6 +748,7 @@ public:
     void NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& beginRect, const WSRect& endRect);
     void NotifyKeyboardDidShowRegistered(bool registered) override;
     void NotifyKeyboardDidHideRegistered(bool registered) override;
+    virtual void ProcessKeyboardOccupiedAreaInfo(bool needCheckVisible, bool needRecalculateAvoidAreas);
 
     /*
      * Window Focus
