@@ -1043,7 +1043,7 @@ napi_value JsWindowStage::OnSetImageForRecent(napi_env env, napi_callback_info i
     }
     ImageFit imageFit = ImageFit::FILL;
     if (!ConvertFromJsValue(env, argv[INDEX_ONE], imageFit)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Get imageFit error", imageFit);
+        TLOGE(WmsLogTag::WMS_PATTERN, "Get imageFit error");
         return NapiThrowError(env, WmErrorCode::WM_ERROR_ILLEGAL_PARAM);
     }
     if (imageFit < ImageFit::FILL || imageFit > ImageFit::MATRIX) {
@@ -1055,8 +1055,7 @@ napi_value JsWindowStage::OnSetImageForRecent(napi_env env, napi_callback_info i
     std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
     auto window = windowScene->GetMainWindow();
     const char* const where = __func__;
-    auto asyncTask = [weakWindow = wptr(window), supportedWindowModes = std::move(supportedWindowModes), where,
-        env, task = napiAsyncTask] {
+    auto asyncTask = [weakWindow = wptr(window), where, env, imgResourceId, imageFit, task = napiAsyncTask] {
         auto window = weakWindow.promote();
         if (window == nullptr) {
             TLOGNE(WmsLogTag::WMS_PATTERN, "%{public}s window is nullptr", where);
