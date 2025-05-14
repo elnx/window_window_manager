@@ -32,6 +32,7 @@
 #include "scb_session_handler.h"
 #include "session/host/include/root_scene_session.h"
 #include "session/host/include/keyboard_session.h"
+#include "session/host/include/session.h"
 #include "session_manager/include/ffrt_queue_helper.h"
 #include "session_manager/include/zidl/scene_session_manager_stub.h"
 #include "wm_single_instance.h"
@@ -450,6 +451,7 @@ public:
     WSError NotifyAppUseControlList(
         ControlAppType type, int32_t userId, const std::vector<AppUseControlInfo>& controlList);
     void RegisterNotifyAppUseControlListCallback(NotifyAppUseControlListFunc&& func);
+    void RemoveLifeCycleTaskByPersistentId(int32_t persistentId, const LifeCycleTaskType taskType);
 
 protected:
     SceneSessionManager();

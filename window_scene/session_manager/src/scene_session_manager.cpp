@@ -1850,7 +1850,6 @@ WSError SceneSessionManager::RequestSceneSessionActivation(const sptr<SceneSessi
         if (ret == WSError::WS_OK) {
             scnSession->SetExitSplitOnBackground(false);
         }
-        scnSession->RemoveLifeCycleTask(LifeCycleTaskType::START);
         return ret;
     };
     std::string taskName = "RequestSceneSessionActivation:PID:" +
@@ -2327,7 +2326,6 @@ WSError SceneSessionManager::RequestSceneSessionDestructionInner(sptr<SceneSessi
     if (listenerController_ != nullptr) {
         NotifySessionForCallback(scnSession, needRemoveSession);
     }
-    scnSession->RemoveLifeCycleTask(LifeCycleTaskType::STOP);
     return WSError::WS_OK;
 }
 
@@ -6861,7 +6859,6 @@ WSError SceneSessionManager::RequestSceneSessionByCall(const sptr<SceneSession>&
             scnSession->SetClientIdentityToken(abilitySessionInfo->identityToken);
             scnSession->ResetSessionConnectState();
         }
-        scnSession->RemoveLifeCycleTask(LifeCycleTaskType::START);
         return WSError::WS_OK;
     };
     std::string taskName = "RequestSceneSessionByCall:PID:" +
@@ -11074,5 +11071,16 @@ WSError SceneSessionManager::IsLastFrameLayoutFinished(bool& isLayoutFinished)
 void SceneSessionManager::RemoveAppInfo(const std::string& bundleName)
 {
     AbilityInfoManager::GetInstance().RemoveAppInfo(bundleName);
+}
+
+void SceneSessionManager::RemoveLifeCycleTaskByPersistentId(int32_t persistentId,
+    const LifeCycleTaskType taskType)
+{
+    auto sceneSession = GetSceneSession(persistentId);
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "session:%{public}d is nullptr", persistentId);
+        return;
+    }
+    sceneSession->RemoveLifeCycleTask(taskType);
 }
 } // namespace OHOS::Rosen
