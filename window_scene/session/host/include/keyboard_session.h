@@ -92,17 +92,12 @@ private:
     WSRect GetPanelRect() const;
 
     void SetCallingSessionId(uint32_t callingSessionId) override;
-
-    void NotifyOccupiedAreaChangeInfo(const sptr<SceneSession>& callingSession, const WSRect& rect,
-        const WSRect& occupiedArea, const std::shared_ptr<RSTransaction>& rsTransaction = nullptr);
-    void RaiseCallingSession(uint32_t callingId, const WSRect& keyboardPanelRect, bool needCheckVisible,
-        const std::shared_ptr<RSTransaction>& rsTransaction);
     void UpdateKeyboardAvoidArea();
     void UseFocusIdIfCallingSessionIdInvalid();
     void NotifyKeyboardPanelInfoChange(WSRect rect, bool isKeyboardPanelShow);
     bool CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingSession, bool isCallingSessionFloating);
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
-    std::shared_ptr<RSTransaction> GetRSTransaction();
+    std::shared_ptr<RSTransaction> GetRSTransaction() override;
     std::string GetSessionScreenName();
     void MoveAndResizeKeyboard(const KeyboardLayoutParams& params, const sptr<WindowSessionProperty>& sessionProperty,
         bool isShow);
@@ -111,6 +106,13 @@ private:
     void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true) override;
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);
     void PostKeyboardAnimationSyncTimeoutTask();
+    bool GetKeyboardSyncTransactionStatus() override;
+    void NotifyOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        std::shared_ptr<RSTransaction> rsTransaction = nullptr) override;
+    bool RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool needCheckVisible) override;
+    bool CalculateOccupiedArea(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect,
+        const WSRect& panelRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo);
 
     sptr<KeyboardSessionCallback> keyboardCallback_ = nullptr;
     bool isKeyboardSyncTransactionOpen_ = false;

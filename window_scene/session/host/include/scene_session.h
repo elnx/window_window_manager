@@ -51,7 +51,6 @@ using GetSceneSessionVectorByTypeAndDisplayIdCallback = std::function<std::vecto
     WindowType type, DisplayId displayId)>;
 using GetSceneSessionVectorByTypeCallback = std::function<std::vector<sptr<SceneSession>>(WindowType type)>;
 using UpdateAvoidAreaCallback = std::function<void(int32_t persistentId)>;
-using UpdateOccupiedAreaIfNeedCallback = std::function<void(int32_t persistentId)>;
 using NotifyWindowInfoUpdateCallback = std::function<void(int32_t persistentId, WindowUpdateType type)>;
 using NotifyWindowPidChangeCallback = std::function<void(int32_t windowId, bool startMoving)>;
 using NotifySessionTouchOutsideCallback = std::function<void(int32_t persistentId)>;
@@ -152,7 +151,6 @@ public:
         GetSceneSessionVectorByTypeCallback onGetSceneSessionVectorByType_;
         UpdateAvoidAreaCallback onUpdateAvoidArea_;
         GetStatusBarDefaultVisibilityByDisplayIdFunc onGetStatusBarDefaultVisibilityByDisplayId_;
-        UpdateOccupiedAreaIfNeedCallback onUpdateOccupiedAreaIfNeed_;
         NotifyWindowInfoUpdateCallback onWindowInfoUpdate_;
         NotifyWindowPidChangeCallback onWindowInputPidChangeCallback_;
         NotifySessionTouchOutsideCallback onSessionTouchOutside_;
@@ -748,6 +746,13 @@ public:
     void NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& beginRect, const WSRect& endRect);
     void NotifyKeyboardDidShowRegistered(bool registered) override;
     void NotifyKeyboardDidHideRegistered(bool registered) override;
+    IsLastFrameLayoutFinishedFunc GetIsLastFrameLayoutFinishedFunc();
+    virtual bool GetKeyboardSyncTransactionStatus() { return false; }
+    virtual bool RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        const bool needCheckVisible) { return false; }
+    virtual void NotifyOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
+        std::shared_ptr<RSTransaction> rsTransaction = nullptr) {}
+    std::shared_ptr<RSTransaction> GetRSTransaction() { return nullptr; }
 
     /*
      * Window Focus

@@ -1472,8 +1472,9 @@ void SceneSessionManager::CreateRootSceneSession()
     specificCb->onUpdateAvoidArea_ = [this](int32_t persistentId) {
         this->UpdateAvoidArea(persistentId);
     };
-    specificCb->onNotifyAvoidAreaChange_ = [this](const sptr<AvoidArea>& avoidArea, AvoidAreaType type) {
-        onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type);
+    specificCb->onNotifyAvoidAreaChange_ = [this](const sptr<AvoidArea>& avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info = nullptr) {
+        onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type, info);
     };
     rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
     rootSceneSession_->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
@@ -1510,11 +1511,6 @@ void SceneSessionManager::UpdateRootSceneAvoidArea()
 void SceneSessionManager::RegisterNotifyRootSceneAvoidAreaChangeFunc(NotifyRootSceneAvoidAreaChangeFunc&& func)
 {
     onNotifyAvoidAreaChangeForRootFunc_ = std::move(func);
-}
-
-void SceneSessionManager::RegisterNotifyRootSceneOccupiedAreaChangeFunc(NotifyRootSceneOccupiedAreaChangeFunc&& func)
-{
-    onNotifyOccupiedAreaChangeForRootFunc_ = std::move(func);
 }
 
 AvoidArea SceneSessionManager::GetRootSessionAvoidAreaByType(AvoidAreaType type)
@@ -1716,9 +1712,6 @@ sptr<SceneSession::SpecificSessionCallback> SceneSessionManager::CreateSpecificS
     specificCb->onGetStatusBarDefaultVisibilityByDisplayId_ = [this](DisplayId displayId) {
         return this->GetStatusBarDefaultVisibilityByDisplayId(displayId);
     };
-    specificCb->onUpdateOccupiedAreaIfNeed_ = [this](int32_t persistentId) {
-        this->UpdateOccupiedAreaIfNeed(persistentId);
-    };
     specificCb->onWindowInfoUpdate_ = [this](int32_t persistentId, WindowUpdateType type) {
         this->NotifyWindowInfoChange(persistentId, type);
     };
@@ -1878,7 +1871,7 @@ sptr<KeyboardSession::KeyboardSessionCallback> SceneSessionManager::CreateKeyboa
         this->HandleKeyboardAvoidChange(nullptr, displayId, reason);
     };
     keyboardCb->onNotifyOccupiedAreaChange = [this](const sptr<OccupiedAreaChangeInfo>& info) {
-        this->onNotifyOccupiedAreaChangeForRootFunc_(info);
+        onNotifyAvoidAreaChangeForRootFunc_({}, AvoidAreaType::TYPE_START, info);
     };
     return keyboardCb;
 }
@@ -10519,33 +10512,6 @@ void SceneSessionManager::UpdateGestureBackEnabled(int32_t persistentId)
     taskScheduler_->PostAsyncTask(task, "UpdateGestureBackEnabled: PID: " + std::to_string(persistentId));
 }
 
-void SceneSessionManager::UpdateOccupiedAreaIfNeed(int32_t persistentId)
-{
-    auto task = [this, persistentId]() {
-        sptr<SceneSession> keyboardSession = nullptr;
-        std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
-        for (auto item = sceneSessionMap_.rbegin(); item != sceneSessionMap_.rend(); ++item) {
-            auto sceneSession = item->second;
-            if (sceneSession != nullptr &&
-                sceneSession->GetWindowType() == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
-                keyboardSession = sceneSession;
-                break;
-            }
-        }
-        if (keyboardSession == nullptr) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr.");
-            return;
-        }
-        if (keyboardSession->GetCallingSessionId() != static_cast<uint32_t>(persistentId)) {
-            return;
-        }
-
-        keyboardSession->OnCallingSessionUpdated();
-        return;
-    };
-    taskScheduler_->PostAsyncTask(task, "UpdateOccupiedAreaIfNeed:PID:" + std::to_string(persistentId));
-}
-
 WSError SceneSessionManager::NotifyStatusBarShowStatus(int32_t persistentId, bool isVisible)
 {
     TLOGD(WmsLogTag::WMS_IMMS, "win %{public}u isVisible %{public}u",
@@ -11623,6 +11589,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
         }
         std::vector<uint32_t> startingAppZOrderList;
         processingFlushUIParams_.store(true);
+        auto keyboardSession = GetKeyboardSession(screenId, false);
         {
             std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
             for (const auto& [_, sceneSession] : sceneSessionMap_) {
@@ -11638,6 +11605,26 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                         sceneSession->GetStartingBeforeVisible() && sceneSession->IsAppSession()) {
                         startingAppZOrderList.push_back(iter->second.zOrder_);
                         sceneSession->SetStartingBeforeVisible(false);
+                    }
+                    // Calculate keyboard occupied area
+                    if (keyboardSession != nullptr
+                        && keyboardSession->GetPersistentId() == sceneSession->GetPersistentId()) {
+                        sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
+                        bool occupiedAreaChanged = keyboardSession->RaiseCallingSession(
+                            occupiedAreaInfo, !(keyboardSession->GetKeyboardSyncTransactionStatus()));
+                        if (occupiedAreaInfo == nullptr) {
+                            TLOGI(WmsLogTag::WMS_KEYBOARD, "test--- flush ui params, occupiedAreaInfo is nullptr,"
+                                " occupiedAreaChanged = %{public}d", occupiedAreaChanged);
+                        } else {
+                            TLOGI(WmsLogTag::WMS_KEYBOARD, "test--- flush ui params, occupiedAreaInfo=%{public}s,"
+                                " occupiedAreaChanged = %{public}d", occupiedAreaInfo->rect_.ToString().c_str(),
+                                occupiedAreaChanged);
+                        }
+                        // Notify keyboard occupied area change info
+                        if (occupiedAreaChanged) {
+                            keyboardSession->NotifyOccupiedAreaChangeInfo(occupiedAreaInfo,
+                                keyboardSession->GetRSTransaction());
+                        }
                     }
                     sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
                 } else {

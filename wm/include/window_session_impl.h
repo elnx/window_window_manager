@@ -177,7 +177,8 @@ public:
     WSError SetActive(bool active) override;
     WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION },
-        const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {}) override;
+        const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {},
+        const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo = nullptr) override;
     void UpdateDensity() override;
     void SetUniqueVirtualPixelRatio(bool useUniqueDensity, float virtualPixelRatio) override;
     WSError UpdateOrientation() override;
@@ -913,6 +914,8 @@ private:
      */
     bool isKeyboardDidShowRegistered_ = false;
     bool isKeyboardDidHideRegistered_ = false;
+    std::mutex keyboardOccupiedAreaMutex_;
+    sptr<OccupiedAreaChangeInfo> keyboardOccupiedAreaInfo_ = nullptr;
 };
 } // namespace Rosen
 } // namespace OHOS

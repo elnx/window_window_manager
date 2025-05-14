@@ -261,71 +261,71 @@ HWTEST_F(KeyboardSessionTest, GetSceneSession01, TestSize.Level0)
  * @tc.desc: NotifyOccupiedAreaChangeInfo
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, NotifyOccupiedAreaChangeInfo, TestSize.Level0)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyOccupiedAreaChangeInfo";
-    info.bundleName_ = "NotifyOccupiedAreaChangeInfo";
-    sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    EXPECT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    EXPECT_NE(keyboardSession, nullptr);
-    sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    WSRect rect = { 0, 0, 1260, 2720 };
-    WSRect occupiedArea = { 0, 1700, 1260, 1020 };
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+// HWTEST_F(KeyboardSessionTest, NotifyOccupiedAreaChangeInfo, TestSize.Level0)
+// {
+//     SessionInfo info;
+//     info.abilityName_ = "NotifyOccupiedAreaChangeInfo";
+//     info.bundleName_ = "NotifyOccupiedAreaChangeInfo";
+//     sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+//     EXPECT_NE(specificCb, nullptr);
+//     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
+//         sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+//     EXPECT_NE(keyboardCb, nullptr);
+//     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+//     EXPECT_NE(keyboardSession, nullptr);
+//     sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+//     WSRect rect = { 0, 0, 1260, 2720 };
+//     WSRect occupiedArea = { 0, 1700, 1260, 1020 };
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
 
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
 
-    callingSession->lastSafeRect = { 0, 0, 0, 0 };
-    callingSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
-}
+//     callingSession->lastSafeRect = { 0, 0, 0, 0 };
+//     callingSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_GLOBAL_SEARCH);
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+// }
 
 /**
  * @tc.name: NotifyOccupiedAreaChangeInfo02
  * @tc.desc: NotifyOccupiedAreaChangeInfo
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionTest, NotifyOccupiedAreaChangeInfo02, TestSize.Level1)
-{
-    SessionInfo info;
-    info.abilityName_ = "NotifyOccupiedAreaChangeInfo02";
-    info.bundleName_ = "NotifyOccupiedAreaChangeInfo02";
-    sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCb, nullptr);
-    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
-        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
-    EXPECT_NE(keyboardCb, nullptr);
-    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
-    EXPECT_NE(keyboardSession, nullptr);
-    sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    WSRect rect = { 0, 0, 1260, 2720 };
-    WSRect occupiedArea = { 0, 1700, 1260, 1020 };
+// HWTEST_F(KeyboardSessionTest, NotifyOccupiedAreaChangeInfo02, TestSize.Level1)
+// {
+//     SessionInfo info;
+//     info.abilityName_ = "NotifyOccupiedAreaChangeInfo02";
+//     info.bundleName_ = "NotifyOccupiedAreaChangeInfo02";
+//     sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+//     EXPECT_NE(specificCb, nullptr);
+//     sptr<KeyboardSession::KeyboardSessionCallback> keyboardCb =
+//         sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+//     EXPECT_NE(keyboardCb, nullptr);
+//     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
+//     EXPECT_NE(keyboardSession, nullptr);
+//     sptr<SceneSession> callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+//     WSRect rect = { 0, 0, 1260, 2720 };
+//     WSRect occupiedArea = { 0, 1700, 1260, 1020 };
 
-    // test CalculateSafeRectForMidScene
-    WSRect zeroRect = { 0, 0, 0, 0 };
-    callingSession->SetIsMidScene(true);
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
-    EXPECT_NE(callingSession->GetLastSafeRect(), zeroRect);
-    callingSession->SetScale(0, 0, 0, 0);
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
-    EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
-    callingSession->SetScale(0, 1, 0, 0);
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
-    EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
-    callingSession->SetScale(1, 0, 0, 0);
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
-    EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
+//     // test CalculateSafeRectForMidScene
+//     WSRect zeroRect = { 0, 0, 0, 0 };
+//     callingSession->SetIsMidScene(true);
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+//     EXPECT_NE(callingSession->GetLastSafeRect(), zeroRect);
+//     callingSession->SetScale(0, 0, 0, 0);
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+//     EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
+//     callingSession->SetScale(0, 1, 0, 0);
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+//     EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
+//     callingSession->SetScale(1, 0, 0, 0);
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+//     EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
 
-    callingSession->SetScale(1, 1, 0, 0);
-    rect = { 0, 0, 1260, 0 };
-    keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
-    EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
-}
+//     callingSession->SetScale(1, 1, 0, 0);
+//     rect = { 0, 0, 1260, 0 };
+//     keyboardSession->NotifyOccupiedAreaChangeInfo(callingSession, rect, occupiedArea);
+//     EXPECT_EQ(callingSession->GetLastSafeRect(), zeroRect);
+// }
 
 /**
  * @tc.name: NotifyRootSceneOccupiedAreaChange

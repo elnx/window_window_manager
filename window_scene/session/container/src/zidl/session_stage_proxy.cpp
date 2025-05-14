@@ -172,7 +172,8 @@ WSError SessionStageProxy::UpdateDisplayId(uint64_t displayId)
 }
 
 WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reason,
-    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
+    const SceneAnimationConfig& config, const std::map<AvoidAreaType, AvoidArea>& avoidAreas,
+    const sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -229,6 +230,15 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
         }
     }
 
+    bool hasOccupiedAreaInfo = occupiedAreaInfo != nullptr;
+    if (!data.WriteBool(hasOccupiedAreaInfo)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write hasOccupiedAreaInfo failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (hasOccupiedAreaInfo && !data.WriteParcelable(occupiedAreaInfo)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Write occupiedAreaInfo failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         WLOGFE("remote is null");
