@@ -1422,7 +1422,7 @@ void Session::PostLifeCycleTask(Task&& task, const std::string& name, const Life
     {
         std::lock_guard<std::mutex> lock(lifeCycleTaskQueueMutex_);
         if (!lifeCycleTaskQueue_.empty()) {
-        // remove current running task if expired
+            // remove current running task if expired
             sptr<SessionLifeCycleTask> currLifeCycleTask = lifeCycleTaskQueue_.front();
             std::chrono::steady_clock::time_point currentTime = std::chrono::steady_clock::now();
             bool isCurrentTaskExpired =
