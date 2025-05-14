@@ -367,6 +367,15 @@ public:
     virtual WSError OnSetWindowRectAutoSave(bool enabled, bool isSaveBySpecifiedFlag) { return WSError::WS_OK; }
 
     /**
+     * @brief Callback for set Image for recent.
+     *
+     * @param imgResourceId resourceId of static image.
+     * @param imageFit imageFit.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnSetImageForRecent(int imgResourceId, ImageFit ImageFit) { return WSError::WS_OK; }
+
+    /**
      * @brief Callback for setting to radius of window.
      *
      * @param cornerRadius corner radius of window.
