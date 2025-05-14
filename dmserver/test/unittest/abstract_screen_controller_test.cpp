@@ -23,6 +23,15 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+std::string g_errlog;
+void ScreenSessionLogCallback(
+    const LogType type, const LogLevel level, const unsigned int domain, const char *tag, const char *msg)
+{
+    g_errlog = msg;
+}
+} // namespace name
+
 class AbstractScreenControllerTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -1289,6 +1298,103 @@ HWTEST_F(AbstractScreenControllerTest, MakeMirror06, TestSize.Level1)
     absController_->abstractScreenCallback_ = new AbstractScreenController::AbstractScreenCallback;
     ASSERT_TRUE(DMError::DM_OK != absController_->MakeMirror(2, screens));
     ASSERT_EQ(DMError::DM_OK, absController_->StopScreens(screens, ScreenCombination::SCREEN_MIRROR));
+}
+
+/**
+ * @tc.name: RegisterAbstractScreenCallback
+ * @tc.desc: RegisterAbstractScreenCallback test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, RegisterAbstractScreenCallback01, TestSize.Level1)
+{
+    LOG_SetCallback(ScreenSessionLogCallback);
+    auto cb = sptr<AbstractScreenController::AbstractScreenCallback>::MakeSptr();
+    absController_->dmsScreenMap_.clear();
+    absController_->RegisterAbstractScreenCallback(cb);
+
+    int dmsId = 1;
+    int rsId = 1;
+    auto absScreen = sptr<AbstractScreen>::MakeSptr(absController_, name, dmsId, rsId);
+    absController_->dmsScreenMap_.insert(std::make_pair(dmsId, absScreen));
+    absController_->RegisterAbstractScreenCallback(cb);
+    EXPECT_TRUE(g_errlog.find("dmsScreenId") != std::string::npos);
+}
+
+/**
+ * @tc.name: RemoveDefaultScreenFromGroupLocked
+ * @tc.desc: RemoveDefaultScreenFromGroupLocked test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, RemoveDefaultScreenFromGroupLocked, TestSize.Level1)
+{
+    LOG_SetCallback(ScreenSessionLogCallback);
+    absController_->dmsScreenGroupMap_.clear();
+    sptr<AbstractScreen> screen = nullptr;
+    absController_->RemoveDefaultScreenFromGroupLocked(screen);
+
+    auto dmsId = -1ULL;
+    int rsId = 1;
+    ScreenCombination combination = ScreenCombination::SCREEN_ALONE;
+    screen = sptr<AbstractScreen>::MakeSptr(absController_, name, dmsId, rsId);
+    absController_->RemoveDefaultScreenFromGroupLocked(screen);
+    EXPECT_TRUE(g_errlog.find("is not in") != std::string::npos);
+
+    absController_->dmsScreenGroupMap_.insert(std::make_pair(dmsId, nullptr));
+    absController_->RemoveDefaultScreenFromGroupLocked(screen);
+
+    auto absGroup = sptr<AbstractScreenGroup>::MakeSptr(absController_, dmsId, rsId, name, combination);
+    absController_->dmsScreenGroupMap_.insert(std::make_pair(dmsId, absGroup));
+    auto ret = absGroup->RemoveDefaultScreen(screen);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.name: GetScreenPower
+ * @tc.desc: GetScreenPower test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, GetScreenPower, TestSize.Level1)
+{
+    LOG_SetCallback(ScreenSessionLogCallback);
+    ScreenId dmsScreenId = 1;
+    absController_->dmsScreenGroupMap_.clear();
+    absController_->GetScreenPower(dmsScreenId);
+    EXPECT_TRUE(g_errlog.find("retry") != std::string::npos);
+
+    ScreenCombination combination = ScreenCombination::SCREEN_ALONE;
+    int dmsId = 1;
+    int rsId = 1;
+    auto absGroup = sptr<AbstractScreenGroup>::MakeSptr(absController_, dmsId, rsId, name, combination);
+    absController_->dmsScreenGroupMap_.insert(std::make_pair(dmsId, absGroup));
+    absController_->GetScreenPower(dmsScreenId);
+    EXPECT_TRUE(g_errlog.find("rsscreen") != std::string::npos);
+}
+
+/**
+ * @tc.name: UpdateScreenGroupLayout
+ * @tc.desc: UpdateScreenGroupLayout test
+ * @tc.type: FUNC
+ */
+HWTEST_F(AbstractScreenControllerTest, UpdateScreenGroupLayout, TestSize.Level1)
+{
+    ScreenCombination combination = ScreenCombination::SCREEN_ALONE;
+    int dmsId = 1;
+    int rsId = 1;
+
+    auto screenGroup = sptr<AbstractScreenGroup>::MakeSptr(absController_, dmsId, rsId, name, combination);
+    absController_->UpdateScreenGroupLayout(screenGroup);
+
+    screenGroup->combination_ = ScreenCombination::SCREEN_EXPAND;
+    screenGroup->screenMap_.clear();
+    absController_->UpdateScreenGroupLayout(screenGroup);
+
+    sptr<AbstractScreen> screen = new AbstractScreen(absController_, name, dmsId, rsId);
+    EXPECT_NE(screen, nullptr);
+    screenGroup->screenMap_.insert(std::make_pair(dmsId, screen));
+    auto screen1 = new AbstractScreen(absController_, name, dmsId, rsId);
+    EXPECT_NE(screen1, nullptr);
+    screenGroup->screenMap_.insert(std::make_pair(dmsId, screen));
+    EXPECT_NE(screenGroup->screenMap_.size(), 1);
 }
 }
 } // namespace Rosen
