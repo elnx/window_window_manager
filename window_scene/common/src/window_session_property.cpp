@@ -1104,7 +1104,7 @@ bool WindowSessionProperty::UnmarshallingSessionInfo(Parcel& parcel, WindowSessi
         !parcel.ReadBool(info.isKeyboardWillHideRegistered_) ||
         !parcel.ReadBool(info.isKeyboardDidShowRegistered_) ||
         !parcel.ReadBool(info.isKeyboardDidHideRegistered_)) {
-        TLOGE(WmsLogTag::DEFAULT, "Failed to read hasWant!");
+        TLOGE(WmsLogTag::DEFAULT, "Failed to read keyboard registered state!");
         return false;
     }
     property->SetSessionInfo(info);
