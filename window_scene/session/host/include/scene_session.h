@@ -900,10 +900,6 @@ protected:
     virtual void EnableCallingSessionAvoidArea() {}
     virtual void RestoreCallingSession(const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) {}
     bool keyboardAvoidAreaActive_ = true;
-    std::atomic<bool> isKeyboardWillShowRegistered_ { false };
-    std::atomic<bool> isKeyboardWillHideRegistered_ { false };
-    std::atomic<bool> isKeyboardDidShowRegistered_ = false;
-    std::atomic<bool> isKeyboardDidHideRegistered_ = false;
 
 private:
     void NotifyAccessibilityVisibilityChange();
