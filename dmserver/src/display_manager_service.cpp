@@ -478,6 +478,11 @@ ScreenPowerState DisplayManagerService::GetScreenPower(ScreenId dmsScreenId)
     return abstractScreenController_->GetScreenPower(dmsScreenId);
 }
 
+ScreenPowerState DisplayManagerService::GetScreenPower()
+{
+    return abstractScreenController_->GetScreenPower();
+}
+
 bool DisplayManagerService::SetDisplayState(DisplayState state)
 {
     if (!Permission::IsSystemServiceCalling()) {

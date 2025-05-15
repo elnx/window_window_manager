@@ -1513,6 +1513,14 @@ ScreenPowerState AbstractScreenController::GetScreenPower(ScreenId dmsScreenId) 
     return state;
 }
 
+ScreenPowerState AbstractScreenController::GetScreenPower() const
+{
+    ScreenId rsId = rsInterface_.GetDefaultScreenId();
+    auto state = static_cast<ScreenPowerState>(RSInterfaces::GetInstance().GetScreenPowerStatus(rsId));
+    WLOGFI("GetScreenPower:%{public}u, rsscreen:%{public}" PRIu64".", state, rsId);
+    return state;
+}
+
 DMError AbstractScreenController::SetVirtualPixelRatio(ScreenId screenId, float virtualPixelRatio)
 {
     WLOGD("set virtual pixel ratio. screen %{public}" PRIu64" virtualPixelRatio %{public}f",
