@@ -107,6 +107,8 @@ HWTEST_F(OHWindowPipTest, OH_PictureInPicture_DeletePip, TestSize.Level1)
     uint32_t pipControllerId_ = 0;
     auto ret = OH_PictureInPicture_CreatePip(&config, &pipControllerId_);
     EXPECT_EQ(WindowManager_ErrorCode::OK, ret);
+    EXPECT_EQ(WindowManager_ErrorCode::OK, OH_PictureInPicture_DeletePip(pipControllerId_));
+    OH_PictureInPicture_CreatePip(&config, &pipControllerId_);
     EXPECT_EQ(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INCORRECT_PARAM, OH_PictureInPicture_DeletePip(10000));
 }
 
