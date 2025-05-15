@@ -998,10 +998,10 @@ bool WindowSessionProperty::MarshallingSessionInfo(Parcel& parcel) const
     if (!parcel.WriteBool(sessionInfo_.isFollowParentMultiScreenPolicy)) {
         return false;
     }
-    if (!parcel.WriteParcelable(sessionInfo_.isKeyboardWillShowRegistered_) ||
-        !parcel.WriteParcelable(sessionInfo_.isKeyboardWillHideRegistered_) ||
-        !parcel.WriteParcelable(sessionInfo_.isKeyboardDidShowRegistered_) ||
-        !parcel.WriteParcelable(sessionInfo_.isKeyboardDidHideRegistered_)) {
+    if (!parcel.WriteBool(sessionInfo_.isKeyboardWillShowRegistered_) ||
+        !parcel.WriteBool(sessionInfo_.isKeyboardWillHideRegistered_) ||
+        !parcel.WriteBool(sessionInfo_.isKeyboardDidShowRegistered_) ||
+        !parcel.WriteBool(sessionInfo_.isKeyboardDidHideRegistered_)) {
         return false;
     }
     return true;

@@ -7812,11 +7812,11 @@ void SceneSession::NotifyKeyboardAnimationCompleted(bool isShowAnimation,
                 where, session->GetPersistentId());
             return;
         }
-        if (isShowAnimation && !session->GetSessionProperty()->EditSessionInfo()->isKeyboardDidShowRegistered_) {
+        if (isShowAnimation && !session->GetSessionProperty()->EditSessionInfo().isKeyboardDidShowRegistered_) {
             TLOGND(WmsLogTag::WMS_KEYBOARD, "keyboard did show listener is not registered");
             return;
         }
-        if (!isShowAnimation && !session->GetSessionProperty()->EditSessionInfo()->isKeyboardDidHideRegistered_) {
+        if (!isShowAnimation && !session->GetSessionProperty()->EditSessionInfo().isKeyboardDidHideRegistered_) {
             TLOGND(WmsLogTag::WMS_KEYBOARD, "keyboard did hide listener is not registered");
             return;
         }
@@ -7844,11 +7844,11 @@ void SceneSession::NotifyKeyboardAnimationWillBegin(bool isKeyboardShow, const W
                 where, session->GetPersistentId());
             return;
         }
-        if (isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo()->isKeyboardWillShowRegistered_) {
+        if (isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo().isKeyboardWillShowRegistered_) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard will show listener is not registered");
             return;
         }
-        if (!isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo()->isKeyboardWillHideRegistered_) {
+        if (!isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo().isKeyboardWillHideRegistered_) {
             TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard will hide listener is not registered");
             return;
         }
