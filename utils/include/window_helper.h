@@ -183,6 +183,11 @@ public:
                 type == WindowType::WINDOW_TYPE_INPUT_METHOD_STATUS_BAR);
     }
 
+    static inline bool IsDynamicWindow(WindowType type)
+    {
+        return type == WindowType::WINDOW_TYPE_DYNAMIC;
+    }
+
     static inline bool IsFullScreenWindow(WindowMode mode)
     {
         return mode == WindowMode::WINDOW_MODE_FULLSCREEN;
@@ -634,6 +639,21 @@ public:
                decorButtonStyle.buttonIconSize <= MAX_BUTTON_ICON_SIZE &&
                decorButtonStyle.buttonBackgroundCornerRadius >= MIN_BUTTON_BACKGROUND_CORNER_RADIUS &&
                decorButtonStyle.buttonBackgroundCornerRadius <= MAX_BUTTON_BACKGROUND_CORNER_RADIUS;
+    }
+
+    static void SplitStringByDelimiter(
+        const std::string& inputStr, const std::string& delimiter, std::unordered_set<std::string>& container)
+    {
+        if (inputStr.empty()) {
+            return;
+        }
+        std::string::size_type start = 0;
+        std::string::size_type end = 0;
+        while ((end = inputStr.find(delimiter, start)) != std::string::npos) {
+            container.insert(inputStr.substr(start, end - start));
+            start = end + delimiter.length();
+        }
+        container.insert(inputStr.substr(start));
     }
 
 private:

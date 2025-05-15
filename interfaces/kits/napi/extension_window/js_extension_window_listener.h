@@ -46,7 +46,7 @@ public:
     void OnRectChange(Rect rect, WindowSizeChangeReason reason) override;
     void OnModeChange(WindowMode mode, bool hasDeco) override;
     void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type,
-        const sptr<OccupiedAreaChangeInfo>& info) override;
+        const sptr<OccupiedAreaChangeInfo>& info = nullptr) override;
     void AfterForeground() override;
     void AfterBackground() override;
     void AfterFocused() override;

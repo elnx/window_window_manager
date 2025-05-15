@@ -748,7 +748,7 @@ public:
     void NotifyKeyboardAnimationCompleted(bool isShowAnimation, const WSRect& beginRect, const WSRect& endRect);
     void NotifyKeyboardDidShowRegistered(bool registered) override;
     void NotifyKeyboardDidHideRegistered(bool registered) override;
-    virtual void ProcessKeyboardOccupiedAreaInfo(bool needCheckVisible, bool needRecalculateAvoidAreas);
+    virtual void ProcessKeyboardOccupiedAreaInfo(bool needCheckVisible, bool needRecalculateAvoidAreas) {}
 
     /*
      * Window Focus
@@ -1166,10 +1166,11 @@ private:
     NotifyWindowMovingFunc notifyWindowMovingFunc_;
     // KeyFrame
     void UpdateKeyFrameState(SizeChangeReason reason, const WSRect& rect);
-    void InitKeyFrameState(uint64_t timeStamp, const WSRect& rect);
+    void InitKeyFrameState(const WSRect& rect);
     void RequestKeyFrameNextVsync(uint64_t requestStamp, uint64_t count);
     void OnKeyFrameNextVsync(uint64_t count);
     bool KeyFrameNotifyFilter(const WSRect& rect, SizeChangeReason reason);
+    bool KeyFrameRectAlmostSame(const WSRect& rect1, const WSRect& rect2);
     KeyFramePolicy keyFramePolicy_;
     std::shared_ptr<RSCanvasNode> keyFrameCloneNode_ = nullptr;
     bool keyFrameAnimating_ = false;

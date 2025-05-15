@@ -290,6 +290,90 @@ HWTEST_F(WindowSessionImplTest2, RecoverSessionListener, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateViewportConfig_KeyFrame
+ * @tc.desc: UpdateViewportConfig_KeyFrame
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, UpdateViewportConfig_KeyFrame, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("UpdateViewportConfig_KeyFrame");
+    ASSERT_NE(window, nullptr);
+    Rect rect{ 10, 10, 10, 10 };
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    KeyFramePolicy keyFramePolicy;
+    window->SetKeyFramePolicy(keyFramePolicy);
+    window->keyFramePolicy_.stopping_ = true;
+    WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, true);
+    reason = WindowSizeChangeReason::DRAG_END;
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
+    reason = WindowSizeChangeReason::UNDEFINED;
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: RegisterKeyFrameCallback
+ * @tc.desc: RegisterKeyFrameCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterKeyFrameCallback, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("RegisterKeyFrameCallback");
+    ASSERT_NE(window, nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->RegisterKeyFrameCallback();
+    window->uiContent_ = nullptr;
+    window->RegisterKeyFrameCallback();
+    window->Destroy();
+}
+
+/**
+ * @tc.name: LinkKeyFrameCanvasNode
+ * @tc.desc: LinkKeyFrameCanvasNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, LinkKeyFrameCanvasNode, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("LinkKeyFrameCanvasNode");
+    ASSERT_NE(window, nullptr);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    auto hostSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    auto rsCanvasNode = RSCanvasNode::Create();
+    window->uiContent_ = nullptr;
+    window->hostSession_ = nullptr;
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    window->uiContent_ = nullptr;
+    window->hostSession_ = hostSession;
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_OK);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: SetKeyFramePolicy
+ * @tc.desc: SetKeyFramePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, SetKeyFramePolicy, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("SetKeyFramePolicy");
+    ASSERT_NE(window, nullptr);
+    KeyFramePolicy keyFramePolicy;
+    ASSERT_EQ(window->SetKeyFramePolicy(keyFramePolicy), WSError::WS_OK);
+    window->Destroy();
+}
+
+/**
  * @tc.name: NotifyUIContentFocusStatus
  * @tc.desc: NotifyUIContentFocusStatus
  * @tc.type: FUNC
@@ -578,29 +662,29 @@ HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfo, TestSize.Level1)
     sptr<OccupiedAreaChangeInfo> info = sptr<OccupiedAreaChangeInfo>::MakeSptr();
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     window->windowSessionMap_.insert(
         { "test1", std::pair<int32_t, sptr<WindowSessionImpl>>(window->GetPersistentId(), nullptr) });
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
     window->windowSessionMap_.clear();
 
     window->windowSessionMap_.insert(
         { "test1", std::pair<int32_t, sptr<WindowSessionImpl>>(window->GetPersistentId(), window) });
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     window->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     window->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->handler_ = nullptr;
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
     window->Destroy();
 }
 
@@ -1604,11 +1688,11 @@ HWTEST_F(WindowSessionImplTest2, GetListeners02, TestSize.Level1)
     ASSERT_NE(window_, nullptr);
     window_->occupiedAreaChangeListeners_.clear();
     sptr<OccupiedAreaChangeInfo> occupiedAreaChangeInfo = sptr<OccupiedAreaChangeInfo>::MakeSptr();
-    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr);
+    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr, {}, {});
     ASSERT_TRUE(window_->occupiedAreaChangeListeners_[window_->GetPersistentId()].empty());
     sptr<IOccupiedAreaChangeListener> listener = sptr<MockIOccupiedAreaChangeListener>::MakeSptr();
     window_->RegisterOccupiedAreaChangeListener(listener);
-    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr);
+    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr, {}, {});
     ASSERT_FALSE(window_->occupiedAreaChangeListeners_[window_->GetPersistentId()].empty());
     window_->Destroy();
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetListeners02 end";
