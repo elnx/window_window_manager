@@ -139,6 +139,7 @@ public:
         TRANS_ID_SET_FOREGROUND_WINDOW_NUM,
         TRANS_ID_USE_IMPLICIT_ANIMATION,
         TRANS_ID_GET_HOST_WINDOW_COMPAT_INFO,
+        TRANS_ID_SET_IMAGE_FOR_RECENT,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;

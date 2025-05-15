@@ -1800,7 +1800,7 @@ int SceneSessionManagerStub::HandleSetImageForRecent(MessageParcel& data, Messag
         return ERR_INVALID_DATA;
     }
     uint32_t imageFit;
-    if (!data.ReadInt32(imageFit)) {
+    if (!data.ReadUint32(imageFit)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Read imageFit failed.");
         return ERR_INVALID_DATA;
     }
