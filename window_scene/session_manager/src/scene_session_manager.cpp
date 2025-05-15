@@ -14330,7 +14330,7 @@ WMError SceneSessionManager::SetImageForRecent(int imgResourceId, ImageFit image
     sceneSession->SaveSnapshot(true, true, pixelMap);
     scenePersistence->SetHasSnapshot(true);
     ScenePersistentStorage::Insert("SetImageForRecent_" + std::to_string(persistentId), static_cast<uint32_t>(imageFit), ScenePersistentStorageType::MAXIMIZE_STATE);
-    return WMERROR::WM_OK;
+    return WMError::WM_OK;
 }
 
 std::shared_ptr<Media::PixelMap> SceneSessionManager::GetPixelMap(const uint32_t resourceId,
@@ -14366,7 +14366,7 @@ std::shared_ptr<Media::PixelMap> SceneSessionManager::GetPixelMap(const uint32_t
     }
 
     Media::DecodeOptions decodeOpts;
-    auto PixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
     if (errorCode != 0) {
         TLOGE(WmsLogTag::WMS_PATTERN, "failed id %{private}d err %{public}d", resourceId, errorCode);
         return nullptr;
