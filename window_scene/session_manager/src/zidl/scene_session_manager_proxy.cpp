@@ -2907,7 +2907,7 @@ WMError SceneSessionManagerProxy::SetImageForRecent(int imgResourceId, ImageFit 
         TLOGE(WmsLogTag::WMS_PATTERN, "Write imgResourceId failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32(static_cast<uint32_t>(imageFit))) {
+    if (!data.WriteUint32(static_cast<uint32_t>(imageFit))) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Write ImageFit failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }

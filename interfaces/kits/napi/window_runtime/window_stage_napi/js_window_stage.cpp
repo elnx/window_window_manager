@@ -212,7 +212,7 @@ napi_value JsWindowStage::SetSupportedWindowModes(napi_env env, napi_callback_in
 
 napi_value JsWindowStage::SetImageForRecent(napi_env env, napi_callback_info info)
 {
-    TLOGE(WmsLogTag::WMS_PATTERN, "[NAPI]");
+    TLOGD(WmsLogTag::WMS_PATTERN, "[NAPI]");
     JsWindowStage* me = CheckParamsAndGetThis<JsWindowStage>(env, info);
     return (me != nullptr) ? me->OnSetImageForRecent(env, info) : nullptr;
 }
