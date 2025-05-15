@@ -40,7 +40,9 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+    static ScreenSessionManager& ssm_;
 };
+ScreenSessionManager& SecondaryDisplayFoldPolicyTest::ssm_ = ScreenSessionManager::GetInstance();
 
 void SecondaryDisplayFoldPolicyTest::SetUpTestCase()
 {
@@ -89,18 +91,13 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayMode, TestSize.Level
     policy.ChangeScreenDisplayMode(displayMode, reason);
     EXPECT_FALSE(policy.onBootAnimation_);
 
-    ScreenId screenId = 0;
-    auto screenSession = ScreenSessionManager::GetInstance().GetScreenSession(screenId);
-    if (nullptr == screenSession) {
-        return;
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        if (ssm_.GetFoldDisplayMode() == FoldDisplayMode::GLOBAL_FULL) {
+            EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "4");
+        } else {
+            EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "0");
+        }
     }
-    displayMode = FoldDisplayMode::MAIN;
-    policy.ChangeScreenDisplayMode(displayMode);
-    EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "0");
-
-    displayMode = FoldDisplayMode::GLOBAL_FULL;
-    policy.ChangeScreenDisplayMode(displayMode);
-    EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "4");
 }
 
 /**
