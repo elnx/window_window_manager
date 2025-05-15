@@ -1168,6 +1168,17 @@ public:
     WMError UnregisterWindowInfoChangeCallback(const std::unordered_set<WindowInfoKey>& observedInfo,
         const sptr<IWindowInfoChangedListener>& listener);
 
+    /**
+     * @brief set the animation properties and parameters to the corresponding window of windowId.
+     *
+     * @param windowId target window's id.
+     * @param animationProperty the property of animation.
+     * @param animationOptions the options of animation.
+     * @return WM_OK means set success, others means failed.
+     */
+    WMError AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions);
+
 private:
     WindowManager();
     ~WindowManager();

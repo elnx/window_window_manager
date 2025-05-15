@@ -126,6 +126,8 @@ using NotifySetParentSessionFunc = std::function<void(int32_t oldParentWindowId,
 using NotifyUpdateFlagFunc = std::function<void(const std::string& flag)>;
 using NotifyRotationChangeFunc = std::function<void(int32_t persistentId, bool isRegister)>;
 using NotifyFollowScreenChangeFunc = std::function<void(bool isFollowScreenChange)>;
+using NotifyAnimateToFunc = std::function<void(const WindowAnimationProperty& animationProperty,
+    const WindowAnimationOptions& animationOptions)>;
 
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
@@ -522,6 +524,9 @@ public:
      */
     void RegisterIsCustomAnimationPlayingCallback(NotifyIsCustomAnimationPlayingCallback&& callback);
     void RegisterDefaultAnimationFlagChangeCallback(NotifyWindowAnimationFlagChangeFunc&& callback);
+    void RegisterAnimateToCallback(NotifyAnimateToFunc&& callback);
+    WMError AnimateTo(const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions);
 
     /*
      * Window Visibility
@@ -1188,6 +1193,7 @@ private:
      */
     NotifyIsCustomAnimationPlayingCallback onIsCustomAnimationPlaying_;
     NotifyWindowAnimationFlagChangeFunc onWindowAnimationFlagChange_;
+    NotifyAnimateToFunc onAnimateTo_;
 
     /*
      * Window Layout

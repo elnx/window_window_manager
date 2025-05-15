@@ -239,6 +239,8 @@ napi_value ConvertWindowAnimationOptionsToJsValue(napi_env env,
     const WindowAnimationOptions& animationConfig);
 napi_value ConvertTransitionAnimationToJsValue(napi_env env,
     std::shared_ptr<TransitionAnimation> transitionAnimation);
+napi_value ConvertWindowAnimationPropertyToJsValue(napi_env env,
+    const WindowAnimationProperty& animationProperty);
 bool NapiIsCallable(napi_env env, napi_value value);
 bool ConvertRectInfoFromJs(napi_env env, napi_value jsObject, WSRect& rect);
 bool ConvertSessionRectInfoFromJs(napi_env env, napi_value jsObject, WSRect& rect);

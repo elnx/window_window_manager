@@ -98,6 +98,7 @@ enum class ListenerFuncType : uint32_t {
     Z_LEVEL_CHANGE_CB,
     SESSION_GET_TARGET_ORIENTATION_CONFIG_INFO_CB,
     UPDATE_FOLLOW_SCREEN_CHANGE_CB,
+    ANIMATE_TO_CB,
 };
 
 class SceneSession;
@@ -366,6 +367,7 @@ private:
     void ProcessSetHighlightChangeRegister();
     void ProcessFollowParentRectRegister();
     void ProcessGetTargetOrientationConfigInfoRegister();
+    void ProcessAnimateToRegister();
 
     /*
      * Window Property
@@ -444,6 +446,7 @@ private:
     void OnGetTargetOrientationConfigInfo(uint32_t targetOrientation);
     void OnRotationChange(int32_t persistentId, bool isRegister);
     void OnUpdateFollowScreenChange(bool isFollowScreenChange);
+    void OnAnimateTo(const WindowAnimationProperty& animationProperty, const WindowAnimationOptions& animationOptions);
 
     /*
      * Window Property

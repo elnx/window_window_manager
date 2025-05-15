@@ -964,6 +964,53 @@ HWTEST_F(SceneSessionManagerTest11, GetTopNearestBlockingFocusSession_branch05, 
     ASSERT_EQ(nullptr, ssm_->GetTopNearestBlockingFocusSession(displayId, zOrder, includingAppSession));
     ssm_->sceneSessionMap_.clear();
 }
+
+/**
+ * @tc.name: AnimateTo01
+ * @tc.desc: AnimateTo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest11, AnimateTo01, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    info.bundleName_ = "AnimateToTest";
+    sptr<SceneSession::SpecificSessionCallback> specificCb = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCb);
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::APP_WINDOW_BASE);
+    ssm_->sceneSessionMap_.insert({ 1, sceneSession });
+    auto targetScale = 0;
+    auto curve = WindowAnimationCurve::LINEAR;
+    sceneSession->RegisterAnimateToCallback([&targetScale, &curve](const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions) {
+        targetScale = animationProperty.targetScale;
+        curve = animationOptions.curve;
+    });
+
+    auto persistenId = sceneSession->GetPersistentId();
+    WindowAnimationProperty animationProperty;
+    animationProperty.targetScale = 10.5f;
+    WindowAnimationOptions animationOptions;
+    animationOptions.curve = WindowAnimationCurve::INTERPOLATION_SPRING;
+    animationOptions.duration = 1000;
+
+    ssm_->AnimateTo(0, animationProperty, animationOptions);
+    usleep(SLEEP_TIME);
+    ASSERT_EQ(curve, WindowAnimationCurve::LINEAR);
+    ASSERT_EQ(targetScale, 0);
+
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
+    ssm_->AnimateTo(persistenId, animationProperty, animationOptions);
+    usleep(SLEEP_TIME);
+    ASSERT_EQ(curve, WindowAnimationCurve::LINEAR);
+    ASSERT_EQ(targetScale, 0);
+
+    sceneSession->GetSessionProperty()->SetWindowType(WindowType::APP_WINDOW_BASE);
+    ssm_->AnimateTo(persistenId, animationProperty, animationOptions);
+    usleep(SLEEP_TIME);
+    ASSERT_EQ(curve, WindowAnimationCurve::INTERPOLATION_SPRING);
+    ASSERT_EQ(targetScale, animationProperty.targetScale);
+
+}
 }  // namespace
 }
 }

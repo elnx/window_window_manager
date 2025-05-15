@@ -1748,5 +1748,18 @@ WMError WindowManager::UnregisterWindowInfoChangeCallback(const std::unordered_s
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "%{public}s", observedInfoForLog.str().c_str());
     return ret;
 }
+
+WMError WindowManager::AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+    const WindowAnimationOptions& animationOptions)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "windowId: %{public}d, targetScale: %{public}f, curve: %{public}d, \
+        duration: %{public}d", windowId, animationProperty.targetScale, animationOptions.curve,
+        animationOptions.duration);
+    WMError ret = SingletonContainer::Get<WindowAdapter>().AnimateTo(windowId, animationProperty, animationOptions);
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "faild, errorCode: %{public}d", static_cast<int32_t>(ret));
+    }
+    return ret;
+}
 } // namespace Rosen
 } // namespace OHOS

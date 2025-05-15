@@ -97,6 +97,7 @@ const std::string SET_PARENT_SESSION_CB = "setParentSession";
 const std::string UPDATE_FLAG_CB = "updateFlag";
 const std::string Z_LEVEL_CHANGE_CB = "zLevelChange";
 const std::string UPDATE_FOLLOW_SCREEN_CHANGE_CB = "sessionUpdateFollowScreenChange";
+const std::string ANIMATE_TO_CB = "updateAnimationPropertyAndOptions";
 
 constexpr int ARG_COUNT_1 = 1;
 constexpr int ARG_COUNT_2 = 2;
@@ -187,6 +188,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {UPDATE_FLAG_CB,                        ListenerFuncType::UPDATE_FLAG_CB},
     {Z_LEVEL_CHANGE_CB,                     ListenerFuncType::Z_LEVEL_CHANGE_CB},
     {UPDATE_FOLLOW_SCREEN_CHANGE_CB,        ListenerFuncType::UPDATE_FOLLOW_SCREEN_CHANGE_CB},
+    {ANIMATE_TO_CB,                         ListenerFuncType::ANIMATE_TO_CB},
 };
 
 const std::vector<std::string> g_syncGlobalPositionPermission {
@@ -2774,6 +2776,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
             break;
         case static_cast<uint32_t>(ListenerFuncType::UPDATE_FOLLOW_SCREEN_CHANGE_CB):
             ProcessSessionUpdateFollowScreenChange();
+            break;
+        case static_cast<uint32_t>(ListenerFuncType::ANIMATE_TO_CB):
+            ProcessAnimateToRegister();
             break;
         default:
             break;
@@ -7030,5 +7035,50 @@ napi_value JsSceneSession::OnSetCurrentRotation(napi_env env, napi_callback_info
         return NapiGetUndefined(env);
     }
     return NapiGetUndefined(env);
+}
+
+void JsSceneSession::ProcessAnimateToRegister()
+{
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "session is nullptr, id: %{public}d", persistentId_);
+        return;
+    }
+    auto animateToCB = [weakThis = wptr(this), where = __func__](const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: jsSceneSession is null.", where);
+            return;
+        }
+        jsSceneSession->OnAnimateTo(animationProperty, animationOptions);
+    };
+    session->RegisterAnimateToCallback(animateToCB);
+}
+
+void JsSceneSession::OnAnimateTo(const WindowAnimationProperty& animationProperty,
+    const WindowAnimationOptions& animationOptions)
+{
+    taskScheduler_->PostMainThreadTask([weakThis = wptr(this), where = __func__, env = env_, 
+        persistentId = persistentId_, animationProperty, animationOptions]() {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: jsSceneSession id:%{public}d has been destroyed",
+                where, persistentId);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_ANIMATION, "%{public}s: Animate to with scale: %{public}f, curve: %{public}d, \
+            duration: %{public}u", where, animationProperty.targetScale, static_cast<int32_t>(animationOptions.curve),
+            animationOptions.duration);
+        auto jsCallback = jsSceneSession->GetJSCallback(ANIMATE_TO_CB);
+        if (!jsCallback) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: jsCallback is nullptr.", where);
+            return;
+        }
+        napi_value jsAnimationProperty = ConvertWindowAnimationPropertyToJsValue(env, animationProperty);
+        napi_value jsAnimationOptions = ConvertWindowAnimationOptionsToJsValue(env, animationOptions);
+        napi_value argv[] = { jsAnimationProperty, jsAnimationOptions };
+        napi_call_function(env, NapiGetUndefined(env), jsCallback->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    }, __func__);
 }
 } // namespace OHOS::Rosen
