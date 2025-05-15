@@ -891,14 +891,6 @@ private:
     void NotifyRotationChangeResultInner(
             const std::vector<sptr<IWindowRotationChangeListener>>& windowRotationChangeListener,
             const RotationChangeInfo& rotationChangeInfo);
-
-    /*
-     * keyboard
-     */
-    bool isKeyboardWillShowRegistered_ { false };
-    bool isKeyboardWillHideRegistered_ { false };
-    bool isKeyboardDidShowRegistered_ = false;
-    bool isKeyboardDidHideRegistered_ = false;
 };
 } // namespace Rosen
 } // namespace OHOS
