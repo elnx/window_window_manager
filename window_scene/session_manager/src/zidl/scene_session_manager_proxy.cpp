@@ -2894,7 +2894,7 @@ WMError SceneSessionManagerProxy::IsWindowRectAutoSave(const std::string& key, b
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::SetImageForRecent(int imgResourceId, ImageFit ImageFit, int persistentId)
+WMError SceneSessionManagerProxy::SetImageForRecent(int imgResourceId, ImageFit imageFit, int persistentId)
 {
     MessageParcel data;
     MessageParcel reply;
