@@ -129,10 +129,6 @@ int WindowManagerAgentStub::OnRemoteRequest(uint32_t code, MessageParcel& data,
             NotifyDisplayIdChange(windowId, displayId);
             break;
         }
-            
-            UpdateWindowVisibilityInfo(infos);
-            break;
-        }
         case WindowManagerAgentMsg::TRANS_ID_UPDATE_WINDOW_DRAWING_STATE: {
             std::vector<sptr<WindowDrawingContentInfo>> infos;
             if (!MarshallingHelper::UnmarshallingVectorParcelableObj<WindowDrawingContentInfo>(data, infos)) {
