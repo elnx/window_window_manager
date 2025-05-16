@@ -812,7 +812,7 @@ WMError WindowManager::RegisterDisplayIdChangedListener(const sptr<IWindowInfoCh
         pImpl_->WindowDisplayIdChangeListenerAgent_ = new WindowManagerAgent();
     }
     ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID_CHANGE,
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DISPLAY_ID,
         pImpl_->WindowDisplayIdChangeListenerAgent_);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowManagerAgent failed!");
@@ -844,7 +844,7 @@ WMError WindowManager::UnregisterDisplayIdChangedListener(const sptr<IWindowInfo
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowDisplayIdChangeListeners_.empty() && pImpl_->WindowDisplayIdChangeListenerAgent_ != nullptr) {
         ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID_CHANGE,
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DISPLAY_ID,
             pImpl_->WindowDisplayIdChangeListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->WindowDisplayIdChangeListenerAgent_ = nullptr;

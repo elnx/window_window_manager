@@ -86,7 +86,7 @@ void WindowManagerAgentController::UpdateWindowVisibilityInfo(
 void WindowManagerAgentController::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
 {
     for (auto& agent : wmAgentContainer_.GetAgentsByType(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID_CHANGE)) {
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DISPLAY_ID)) {
         agent->NotifyDisplayIdChange(windowId, displayId);
     }
 }
