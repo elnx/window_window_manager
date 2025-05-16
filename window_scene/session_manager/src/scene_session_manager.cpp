@@ -14876,7 +14876,7 @@ void SceneSessionManager::RegisterDisplayIdChangeNotifyManagerFunc(const sptr<Sc
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "session is nullptr");
         return;
     }
-    sceneSession->SetDisplayIdChangeNotificationFunc([this](uint32_t windowId, DisplayId displayId) {
+    sceneSession->SetDisplayIdChangeListener([this](uint32_t windowId, DisplayId displayId) {
         SessionManagerAgentController::GetInstance().NotifyDisplayIdChange(windowId, displayId);
     });
 }
