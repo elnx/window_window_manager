@@ -917,12 +917,6 @@ private:
     Orientation preferredRequestedOrientation_ = Orientation::UNSPECIFIED;
 
     /*
-     * keyboard
-     */
-    bool isKeyboardDidShowRegistered_ = false;
-    bool isKeyboardDidHideRegistered_ = false;
-
-    /*
      * RS Client Multi Instance
      */
     std::shared_ptr<RSUIDirector> rsUIDirector_;
