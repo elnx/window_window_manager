@@ -1017,6 +1017,7 @@ private:
     SingleHandScreenInfo singleHandScreenInfo_;
     DisplayId originDisplayId_ = DISPLAY_ID_INVALID;
     bool isDragStart_ = { false };
+    NotifyDisplayIdChangeFunc DisplayIdChangeFunc_;
 
     /*
      * Screen Lock
