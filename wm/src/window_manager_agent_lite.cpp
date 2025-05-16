@@ -67,5 +67,10 @@ void WindowManagerAgentLite::NotifyAccessibilityWindowInfo(const std::vector<spt
 {
     SingletonContainer::Get<WindowManagerLite>().NotifyAccessibilityWindowInfo(infos, type);
 }
+
+void WindowManagerAgentLite::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
+{
+    TLOGE(WmsLogTag::WMS_ATTRIBUTE, "NotifyDisplayIdChange is not supported"); 
+}
 } // namespace Rosen
 } // namespace OHOS

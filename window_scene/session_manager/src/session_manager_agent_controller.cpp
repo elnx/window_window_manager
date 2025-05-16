@@ -152,7 +152,7 @@ void SessionManagerAgentController::NotifyDisplayIdChange(uint32_t windowId, Dis
 {
     for (auto& agent : smAgentContainer_.GetAgentsByType(
         WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_WINDOW_DISPLAY_ID)) {
-        agent->NotifyDIsplayIdChange(windowId, displayId);
+        agent->NotifyDisplayIdChange(windowId, displayId);
     }
 }
 
