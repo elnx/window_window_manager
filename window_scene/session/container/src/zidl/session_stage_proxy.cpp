@@ -568,7 +568,7 @@ WSErrorCode SessionStageProxy::NotifyTransferComponentDataSync(const AAFwk::Want
 }
 
 void SessionStageProxy::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo> info,
-    const std::shared_ptr<RSTransaction>& rsTransaction, const Rect& callingWindowRect,
+    const std::shared_ptr<RSTransaction>& rsTransaction, const Rect& callingSessionRect,
     const std::map<AvoidAreaType, AvoidArea>& avoidAreas)
 {
     MessageParcel data;
@@ -584,9 +584,9 @@ void SessionStageProxy::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo
         return;
     }
 
-    if (!(data.WriteInt32(callingWindowRect.posX_) && data.WriteInt32(callingWindowRect.posY_) &&
-        data.WriteUint32(callingWindowRect.width_) && data.WriteUint32(callingWindowRect.height_))) {
-        WLOGFE("Write callingWindowRect failed");
+    if (!(data.WriteInt32(callingSessionRect.posX_) && data.WriteInt32(callingSessionRect.posY_) &&
+        data.WriteUint32(callingSessionRect.width_) && data.WriteUint32(callingSessionRect.height_))) {
+        WLOGFE("Write callingSessionRect failed");
         return;
     }
     if (!data.WriteUint32(avoidAreas.size())) {

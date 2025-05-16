@@ -349,16 +349,18 @@ void KeyboardSession::NotifyOccupiedAreaChanged(sptr<OccupiedAreaChangeInfo>& oc
         WSRect callingSessionRect = callingSession->GetSessionRect();
         callingSession->NotifyOccupiedAreaChangeInfo(occupiedAreaInfo, rsTransaction,
             SessionHelper::TransferToRect(callingSessionRect), avoidAreas);
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, size of avoidAreas: %{public}d",
-            callingSession->GetPersistentId(), static_cast<int32_t>(avoidAreas.size()));
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, callingSessionRect: %{public}s"
+            ", size of avoidAreas: %{public}d", callingSession->GetPersistentId(),
+            callingSessionRect.ToString().c_str(), static_cast<int32_t>(avoidAreas.size()));
         for (const auto& [type, avoidArea] : avoidAreas) {
-            TLOGI(WmsLogTag::WMS_KEYBOARD, "avoidAreaType: %{public}u, avoidArea: %{public}s", type, avoidArea);
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "avoidAreaType: %{public}u, avoidArea: %{public}s",
+                type, avoidArea.ToString().c_str());
         }
     }
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, safeRect: %{public}s, keyboardRect: %{public}s"
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, safeRect: %{public}s"
         ", textFieldPositionY_: %{public}f, textFieldHeight_: %{public}f", callingSession->GetPersistentId(),
-        occupiedAreaInfo->rect_.ToString().c_str(), occupiedAreaInfo->textFieldPositionY,
-        occupiedAreaInfo->textFieldHeight);
+        occupiedAreaInfo->rect_.ToString().c_str(), occupiedAreaInfo->textFieldPositionY_,
+        occupiedAreaInfo->textFieldHeight_);
 }
 
 bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect,
@@ -444,7 +446,7 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
     return true;
 }
 
-void KeyboardSession::RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, const bool needCheckVisible)
+bool KeyboardSession::RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, const bool needCheckVisible)
 {
     if (!keyboardAvoidAreaActive_) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, isSystemKeyboard: %{public}d, state: %{public}d, "
@@ -690,7 +692,7 @@ void KeyboardSession::CloseRSTransaction()
 {
     if (!isKeyboardSyncTransactionOpen_) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard sync transaction is closed");
-        return WSError::WS_OK;
+        return;
     }
     isKeyboardSyncTransactionOpen_ = false;
     auto handler = GetEventHandler();
@@ -698,14 +700,18 @@ void KeyboardSession::CloseRSTransaction()
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard anim_sync event cancelled");
         handler->RemoveTask(KEYBOARD_ANIM_SYNC_EVENT_NAME);
     }
-    RSSyncTransactionAdapter::CloseSyncTransaction(GetRSUIContext(), handler);
+    auto transactionController = RSSyncTransactionController::GetInstance();
+    if (transactionController) {
+        transactionController->CloseSyncTransaction(GetEventHandler());
+    }
 }
 
 std::shared_ptr<RSTransaction> KeyboardSession::GetRSTransaction()
 {
+    auto transactionController = RSSyncTransactionController::GetInstance();
     std::shared_ptr<RSTransaction> rsTransaction = nullptr;
-    if (isKeyboardSyncTransactionOpen_) {
-        rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(GetRSUIContext());
+    if (isKeyboardSyncTransactionOpen_ && transactionController) {
+        rsTransaction = transactionController->GetRSTransaction();
     }
     return rsTransaction;
 }
