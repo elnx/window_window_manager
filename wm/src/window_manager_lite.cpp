@@ -1239,5 +1239,10 @@ WMError WindowManagerLite::ListWindowInfo(const WindowInfoOption& windowInfoOpti
     }
     return ret;
 }
+
+void WindowManagerLite::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
+{
+    TLOGE(WmsLogTag::WMS_ATTRIBUTE, "NotifyDisplayIdChange is not supported");
+}
 } // namespace Rosen
 } // namespace OHOS
