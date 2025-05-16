@@ -23,7 +23,7 @@
 #include "key_event.h"
 #include "pointer_event.h"
 #include <transaction/rs_interfaces.h>
-#include <transaction/rs_transaction.h>
+#include <transaction/rs_transaction_proxy.h>
 #include <ui/rs_surface_node.h>
 #include "proxy/include/window_info.h"
 
