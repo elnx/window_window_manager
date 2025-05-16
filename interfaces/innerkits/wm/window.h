@@ -221,6 +221,22 @@ public:
 };
 
 /**
+ * @class IWindowStatusDidChangeListener
+ *
+ * @brief IWindowStatusDidChangeListener is used to observe the window status when window status changed
+ *        and layout finished.
+ */
+class IWindowStatusDidChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window status changed.
+     *
+     * @param status Mode of the current window.
+     */
+    virtual void OnWindowStatusDidChange(WindowStatus status) {}
+};
+
+/**
  * @class IAvoidAreaChangedListener
  *
  * @brief IAvoidAreaChangedListener is used to observe the avoid area when avoid area size changed.
@@ -2666,6 +2682,28 @@ public:
     }
 
     /**
+     * @brief Register window status change listener.
+     *
+     * @param listener IWindowStatusDidChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterWindowStatusDidChangeListener(const sptr<IWindowStatusDidChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Unregister window status change listener.
+     *
+     * @param listener IWindowStatusDidChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterWindowStatusDidChangeListener(const sptr<IWindowStatusDidChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Set Specific System Bar(include status bar and nav bar) Enable and Animation Properties
      *
      * @param systemBarEnable is system bar enabled
@@ -3777,6 +3815,20 @@ public:
      * @return Returns WMError::WM_OK if called success, otherwise failed.
      */
     virtual WMError UseImplicitAnimation(bool useImplicit) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /** 
+    * @brief Set intent param to arkui.
+     *
+     * @param intentParam intent param from ams.
+     * @param loadPageCallback load page callback after send intent.
+     * @param isColdStart Mark as cold start or not
+     * @return WM_OK means set intent param success.
+     */
+    virtual WMError SetIntentParam(const std::string& intentParam, const std::function<void()>& loadPageCallback,
+        bool isColdStart)
+    {
+        return WMError::WM_OK;
+    }
 };
 }
 }
