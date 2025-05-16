@@ -387,10 +387,10 @@ void WindowManager::Impl::NotifyDisplayInfoChanged(const sptr<IRemoteObject>& to
 
 void WindowManager::Impl::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
 {
-    std::vector<sptr<IWindowDisplayIdChangedListener>> displayIdChangeListeners;
+    std::vector<sptr<IWindowInfoChangedListener>> windowDisplayIdChangeListeners;
     {
         std::unique_lock<std::shared_mutex> lock(listenerMutex_);
-        displayIdChangeListeners = displayIdChangeListeners_;
+        windowDisplayIdChangeListeners = windowDisplayIdChangeListeners_;
     }
 
     static DisplayId preDisplayId = DISPLAY_ID_INVALID;
@@ -399,7 +399,7 @@ void WindowManager::Impl::NotifyDisplayIdChange(uint32_t windowId, DisplayId dis
     if (preWindowId == windowId && preDisplayId == displayId) {
         return;
     }
-    for (auto &listener : displayIdChangeListeners) {
+    for (auto &listener : windowDisplayIdChangeListeners) {
         if (listener == nullptr) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "listener is null");
             continue;
@@ -812,7 +812,7 @@ WMError WindowManager::RegisterDisplayIdChangedListener(const sptr<IWindowInfoCh
         pImpl_->WindowDisplayIdChangeListenerAgent_ = new WindowManagerAgent();
     }
     ret = SingletonContainer::Get<WindowAdapter>().RegisterWindowManagerAgent(
-        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID,
+        WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID_CHANGE,
         pImpl_->WindowDisplayIdChangeListenerAgent_);
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "RegisterWindowManagerAgent failed!");
@@ -844,7 +844,7 @@ WMError WindowManager::UnregisterDisplayIdChangedListener(const sptr<IWindowInfo
     WMError ret = WMError::WM_OK;
     if (pImpl_->windowDisplayIdChangeListeners_.empty() && pImpl_->WindowDisplayIdChangeListenerAgent_ != nullptr) {
         ret = SingletonContainer::Get<WindowAdapter>().UnregisterWindowManagerAgent(
-            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID,
+            WindowManagerAgentType::WINDOW_MANAGER_AGENT_TYPE_DISPLAY_ID_CHANGE,
             pImpl_->WindowDisplayIdChangeListenerAgent_);
         if (ret == WMError::WM_OK) {
             pImpl_->WindowDisplayIdChangeListenerAgent_ = nullptr;
