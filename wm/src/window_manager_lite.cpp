@@ -555,7 +555,7 @@ WMError WindowManagerLite::GetVisibilityWindowInfo(std::vector<sptr<WindowVisibi
     return ret;
 }
 
-void WindowManagerAgent::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
+void WindowManagerLite::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
 {
     TLOGE(WmsLogTag::WMS_ATTRIBUTE, "NotifyDisplayIdChange is not supported in lite");
 }
