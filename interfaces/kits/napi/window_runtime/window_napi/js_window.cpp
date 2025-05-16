@@ -34,6 +34,7 @@
 #include "napi_remote_object.h"
 #include "permission.h"
 #include "request_info.h"
+#include "sys_cap_util.h"
 #include "ui_content.h"
 
 namespace OHOS {
@@ -58,6 +59,7 @@ constexpr size_t ARG_COUNT_TWO = 2;
 constexpr double MIN_GRAY_SCALE = 0.0;
 constexpr double MAX_GRAY_SCALE = 1.0;
 constexpr uint32_t DEFAULT_WINDOW_MAX_WIDTH = 3840;
+constexpr uint32_t API_VERSION_18 = 18;
 }
 
 static thread_local std::map<std::string, std::shared_ptr<NativeReference>> g_jsWindowMap;
@@ -7312,6 +7314,10 @@ napi_value JsWindow::OnSetWindowMask(napi_env env, napi_callback_info info)
     if (argc < 1) {
         TLOGE(WmsLogTag::WMS_PC, "Argc is invalid: %{public}zu", argc);
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    if (SysCapUtil::GetApiCompatibleVersion() >= API_VERSION_18 && windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_PC, "Window is nullptr");
+        return NapiThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     if (!CheckWindowMaskParams(env, argv[INDEX_ZERO])) {
         return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
