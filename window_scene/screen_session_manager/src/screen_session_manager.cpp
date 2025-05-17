@@ -7214,18 +7214,24 @@ void ScreenSessionManager::NotifyFoldStatusChanged(FoldStatus foldStatus)
             screenSession->SetDefaultDeviceRotationOffset(defaultDeviceRotationOffset_);
         }
     }
-    if (screenSession != nullptr && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
-        // 维护外屏独立dpi
-        if (foldStatus == FoldStatus::FOLDED) {
-            // sub screen default rotation offset is 270
-            screenSession->SetDefaultDeviceRotationOffset(270);
-            auto property = screenSession->GetScreenProperty();
-            densityDpi_ = property.GetDensity();
-            SetVirtualPixelRatio(GetDefaultScreenId(), subDensityDpi_);
-        } else {
-            SetVirtualPixelRatio(GetDefaultScreenId(), densityDpi_);
+    if (foldStatus == FoldStatus::FOLDED || oldFoldStatus_ == FoldStatus::FOLDED) {
+        if (foldStatus == FoldStatus::FOLDED && oldFoldStatus_ == FoldStatus::FOLDED) {
+            TLOGE(WmsLogTag::DMS, "folded to folded");
+        }
+        if (screenSession != nullptr && FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+            // 维护外屏独立dpi
+            if (foldStatus == FoldStatus::FOLDED) {
+                // sub screen default rotation offset is 270
+                screenSession->SetDefaultDeviceRotationOffset(270);
+                auto property = screenSession->GetScreenProperty();
+                densityDpi_ = property.GetDensity();
+                SetVirtualPixelRatio(GetDefaultScreenId(), subDensityDpi_);
+            } else {
+                SetVirtualPixelRatio(GetDefaultScreenId(), densityDpi_);
+            }
         }
     }
+    oldFoldStatus_ = foldStatus;
     auto agents = dmAgentContainer_.GetAgentsByType(DisplayManagerAgentType::FOLD_STATUS_CHANGED_LISTENER);
     TLOGI(WmsLogTag::DMS, "foldStatus:%{public}d, agent size: %{public}u",
         foldStatus, static_cast<uint32_t>(agents.size()));
