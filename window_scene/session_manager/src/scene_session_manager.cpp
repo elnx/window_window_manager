@@ -15009,4 +15009,20 @@ WSError SceneSessionManager::UseImplicitAnimation(int32_t hostWindowId, bool use
  
     return taskScheduler_->PostSyncTask(task, "UseImplicitAnimation");
 }
+
+WSError SceneSessionManager::GetApplicationInfo(const std::string& bundleName, int32_t userId,
+    SCBApplicationInfo& scbApplicationInfo)
+{
+    auto flag = static_cast<int32_t>(AppExecFwk::GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT);
+    AppExecFwk::ApplicationInfo applicationInfo;
+    if (!bundleMgr_) {
+        TLOGE(WmsLogTag::WMS_MAIN, "bundleMgr_ is nullptr.");
+        return WSError::WS_ERROR_NULLPTR;
+    }
+    if (bundleMgr_->GetApplicationInfoV9(bundleName, flag, userId, applicationInfo)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Query application info from BMS failed, bundleName:%{public}s", bundleName.c_str());
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+
+}
 } // namespace OHOS::Rosen

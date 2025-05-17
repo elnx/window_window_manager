@@ -98,6 +98,10 @@ struct SessionIdentityInfo {
     std::string specifiedFlag_;
 };
 
+struct SCBApplicationInfo {
+    AppExecFwk::StartMode startMode_;
+};
+
 class SceneSession;
 struct SecSurfaceInfo;
 class RSUIExtensionData;
@@ -689,6 +693,7 @@ public:
     bool IsMainWindowByPersistentId(int32_t persistentId);
     WMError MinimizeByWindowId(const std::vector<int32_t>& windowIds) override;
     void RegisterSceneSessionDestructCallback(NotifySceneSessionDestructFunc&& func);
+    WSError GetApplicationInfo(const std::string& bundleName, int32_t userId, SCBApplicationInfo& scbApplicationInfo);
 
     /*
      * Window Pattern
