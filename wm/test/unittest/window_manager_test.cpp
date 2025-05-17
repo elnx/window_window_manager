@@ -69,7 +69,6 @@ public:
         WLOGI("TestWindowUpdateListener");
     };
 };
-
 class TestWindowModeChangedListener : public IWindowModeChangedListener {
 public:
     void OnWindowModeUpdate(WindowModeType mode) override
