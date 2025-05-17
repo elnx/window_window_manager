@@ -15000,6 +15000,7 @@ void SceneSessionManager::RegisterDisplayIdChangeNotifyManagerFunc(const sptr<Sc
         SessionManagerAgentController::GetInstance().NotifyDisplayIdChange(windowId, displayId);
     });
 }
+
 void SceneSessionManager::ConfigSupportZLevel()
 {
     TLOGI(WmsLogTag::WMS_HIERARCHY, "support zLevel");
