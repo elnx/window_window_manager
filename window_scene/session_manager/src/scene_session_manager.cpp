@@ -15023,6 +15023,6 @@ WSError SceneSessionManager::GetApplicationInfo(const std::string& bundleName, i
         TLOGE(WmsLogTag::WMS_LIFE, "Query application info from BMS failed, bundleName:%{public}s", bundleName.c_str());
         return WSError::WS_ERROR_INVALID_PARAM;
     }
-
+    return WSError::WS_OK;
 }
 } // namespace OHOS::Rosen
