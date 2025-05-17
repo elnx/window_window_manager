@@ -410,14 +410,18 @@ int SessionStageStub::HandleNotifyOccupiedAreaChange(MessageParcel& data, Messag
     }
     constexpr uint32_t AVOID_AREA_TYPE_MAX_SIZE = 100;
     if (size > AVOID_AREA_TYPE_MAX_SIZE) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "Avoid area size is invalid");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Avoid area size: %{public}d is invalid", size);
         return ERR_INVALID_VALUE;
     }
     for (uint32_t i = 0; i < size; i++) {
-        uint32_t type = data.ReadUint32();
+        uint32_t type = static_cast<uint32_t>(AvoidAreaType::TYPE_START);
+        if (!data.ReadUint32(type)) {
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "Read avoid area size failed");
+            return ERR_INVALID_VALUE;
+        }
         if (type < static_cast<uint32_t>(AvoidAreaType::TYPE_START) ||
             type >= static_cast<uint32_t>(AvoidAreaType::TYPE_END)) {
-            TLOGE(WmsLogTag::WMS_KEYBOARD, "Read avoid area type failed");
+            TLOGE(WmsLogTag::WMS_KEYBOARD, "invalid avoid area type: %{public}d", type);
             return ERR_INVALID_VALUE;
         }
         sptr<AvoidArea> area = data.ReadParcelable<AvoidArea>();

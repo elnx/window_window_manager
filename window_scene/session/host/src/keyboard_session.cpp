@@ -332,11 +332,11 @@ void KeyboardSession::NotifyOccupiedAreaChanged(sptr<OccupiedAreaChangeInfo>& oc
     NotifyKeyboardPanelInfoChange(GetPanelRect(), true);
     sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
     if (callingSession == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is nullptr");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is null");
         return;
     }
     if (occupiedAreaInfo == nullptr) {
-        TLOGE(WmsLogTag::WMS_KEYBOARD, "occupiedAreaInfo is nullptr");
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "occupiedAreaInfo is null");
         return;
     }
     if (callingSession->IsSystemSession()) {
@@ -346,7 +346,7 @@ void KeyboardSession::NotifyOccupiedAreaChanged(sptr<OccupiedAreaChangeInfo>& oc
         if (needRecalculateAvoidAreas) {
             callingSession->GetAllAvoidAreas(avoidAreas);
         }
-        WSRect callingSessionRect = callingSession->GetSessionRect();
+        const WSRect& callingSessionRect = callingSession->GetSessionRect();
         callingSession->NotifyOccupiedAreaChangeInfo(occupiedAreaInfo, rsTransaction,
             SessionHelper::TransferToRect(callingSessionRect), avoidAreas);
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling id: %{public}d, callingSessionRect: %{public}s"
@@ -367,6 +367,10 @@ bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSes
     const WSRect& panelRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo)
 {
     if (IsInvalidPanelRect(panelRect)) {
+        return false;
+    }
+    if (callingSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is null");
         return false;
     }
     // if keyboard will occupy calling, notify calling window the occupied area and safe height
@@ -400,6 +404,9 @@ void KeyboardSession::ProcessKeyboardOccupiedAreaInfo(bool needCheckVisible, boo
     if (occupiedAreaChanged) {
         NotifyOccupiedAreaChanged(occupiedAreaInfo, needRecalculateAvoidAreas, rsTransaction);
     }
+    TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, needCheckVisible: %{public}d, needRecalculateAvoidAreas: %{public}d"
+        ", occupiedAreaChanged: %{public}d", GetCallingSessionId(), needCheckVisible, needRecalculateAvoidAreas,
+        occupiedAreaChanged);   
     if (rsTransaction) {
         CloseRSTransaction();
     }
@@ -448,6 +455,7 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
 
 bool KeyboardSession::RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, const bool needCheckVisible)
 {
+    bool occupiedAreaChanged = false;
     if (!keyboardAvoidAreaActive_) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, isSystemKeyboard: %{public}d, state: %{public}d, "
             "gravity: %{public}d", GetPersistentId(), IsSystemKeyboard(), GetSessionState(), GetKeyboardGravity());
@@ -486,7 +494,6 @@ bool KeyboardSession::RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupied
         return CalculateOccupiedArea(callingSession, callingSessionRect, panelAvoidRect, occupiedAreaInfo);
     }
 
-    bool occupiedAreaChanged = true;
     WSRect newRect = callingSessionRect;
     int32_t statusHeight = callingSession->GetStatusBarHeight();
     if (IsNeedRaiseSubWindow(callingSession, newRect) &&
