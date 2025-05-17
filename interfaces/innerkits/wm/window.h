@@ -74,7 +74,6 @@ using NotifyTransferComponentDataForResultFunc = std::function<AAFwk::WantParams
 using KeyEventFilterFunc = std::function<bool(const MMI::KeyEvent&)>;
 using MouseEventFilterFunc = std::function<bool(const MMI::PointerEvent&)>;
 using TouchEventFilterFunc = std::function<bool(const MMI::PointerEvent&)>;
-using AvoidAreaMap = std::map<AvoidAreaType, AvoidArea>;
 class RSSurfaceNode;
 class RSTransaction;
 class RSUIContext;
