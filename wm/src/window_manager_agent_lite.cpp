@@ -70,7 +70,7 @@ void WindowManagerAgentLite::NotifyAccessibilityWindowInfo(const std::vector<spt
 
 void WindowManagerAgentLite::NotifyDisplayIdChange(uint32_t windowId, DisplayId displayId)
 {
-    SingletonContainer::Get<WindowManager>().NotifyDisplayIdChange(windowId, displayId);
+    SingletonContainer::Get<WindowManagerLite>().NotifyDisplayIdChange(windowId, displayId);
 }
 } // namespace Rosen
 } // namespace OHOS
