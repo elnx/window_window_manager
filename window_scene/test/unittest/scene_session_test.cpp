@@ -1185,10 +1185,62 @@ HWTEST_F(SceneSessionTest, CalcRectForStatusBar, TestSize.Level1)
     info.abilityName_ = "CalcRectForStatusBar";
     info.bundleName_ = "CalcRectForStatusBar";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    uint32_t width = sceneSession->CalcRectForStatusBar().width_;
-    uint32_t height = sceneSession->CalcRectForStatusBar().height_;
-    EXPECT_EQ(width, 0);
-    EXPECT_EQ(height, 0);
+    DMRect statusBarRect = sceneSession->CalcRectForStatusBar();
+    ASSERT_EQ(statusBarRect.width_, 0);
+    ASSERT_EQ(statusBarRect.height_, 0);
+
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    EXPECT_NE(specificCallback_, nullptr);
+    sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    statusBarRect = sceneSession->CalcRectForStatusBar();
+    ASSERT_EQ(statusBarRect.width_, 0);
+    ASSERT_EQ(statusBarRect.height_, 0);
+
+    WSRect rect({0, 0, 1, 1});
+    sceneSession->winRect_ = rect;
+    specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ =
+        [&](WindowType type, uint64_t displayId) -> std::vector<sptr<SceneSession>> {
+        std::vector<sptr<SceneSession>> vec;
+        vec.push_back(sceneSession);
+        return vec;
+    };
+
+    sceneSession->SetIsStatusBarVisible(false);
+    statusBarRect = sceneSession->CalcRectForStatusBar();
+    ASSERT_EQ(statusBarRect.width_, 1);
+    ASSERT_EQ(statusBarRect.height_, 0);
+
+    sceneSession->SetIsStatusBarVisible(true);
+    statusBarRect = sceneSession->CalcRectForStatusBar();
+    ASSERT_EQ(statusBarRect.width_, 1);
+    ASSERT_EQ(statusBarRect.height_, 1);
+}
+
+/**
+ * @tc.name: SetMoveAvailableArea
+ * @tc.desc: SetMoveAvailableArea
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, SetMoveAvailableArea, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetMoveAvailableArea";
+    info.bundleName_ = "SetMoveAvailableArea";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    WSError res = sceneSession->SetMoveAvailableArea(-1);
+    EXPECT_EQ(res, WSError::WS_ERROR_INVALID_DISPLAY);
+
+    sceneSession->systemConfig_.windowUIType_ = windowUIType::PHONE_WINDOW;
+    res = sceneSession->SetMoveAvailableArea(0);
+    EXPECT_EQ(res, WSError::WS_OK);
+
+    sceneSession->systemConfig_.windowUIType_ = windowUIType::PC_WINDOW;
+    PcFoldScreenManager::GetInstance.UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
+    res = sceneSession->SetMoveAvailableArea(0);
+    EXPECT_EQ(res, WSError::WS_OK);
 }
 
 /**
