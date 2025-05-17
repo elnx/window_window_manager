@@ -1422,7 +1422,7 @@ void JsSceneSession::ProcessTerminateSessionRegisterNew()
     }
     const char* const where = __func__;
     session->SetTerminateSessionListenerNew([weakThis = wptr(this), persistentId = persistentId_, where](
-        const SessionInfo& info, bool needStartCaller, bool isFromBroker) {
+        const SessionInfo& info, bool needStartCaller, bool isFromBroker, std::string invokeReason) {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession) {
             TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s jsSceneSession is null", where);
@@ -1430,7 +1430,7 @@ void JsSceneSession::ProcessTerminateSessionRegisterNew()
                 persistentId, LifeCycleTaskType::STOP);
             return;
         }
-        jsSceneSession->TerminateSessionNew(info, needStartCaller, isFromBroker);
+        jsSceneSession->TerminateSessionNew(info, needStartCaller, isFromBroker, invokeReason);
     });
     TLOGD(WmsLogTag::WMS_LIFE, "success");
 }
@@ -4278,15 +4278,14 @@ void JsSceneSession::TerminateSession(const SessionInfo& info)
     taskScheduler_->PostMainThreadTask(task, "TerminateSession name:" + info.abilityName_);
 }
 
-void JsSceneSession::TerminateSessionNew(const SessionInfo& info, bool needStartCaller, bool isFromBroker)
+void JsSceneSession::TerminateSessionNew(const SessionInfo& info, bool needStartCaller,
+    bool isFromBroker, std::string invokeReason)
 {
     TLOGI(WmsLogTag::WMS_LIFE, "bundleName=%{public}s, abilityName=%{public}s",
         info.bundleName_.c_str(), info.abilityName_.c_str());
-    bool needRemoveSession = false;
-    if (!needStartCaller && !isFromBroker) {
-        needRemoveSession = true;
-    }
-    auto task = [weakThis = wptr(this), persistentId = persistentId_, needStartCaller, needRemoveSession, env = env_] {
+    bool needRemoveSession = !needStartCaller && !isFromBroker;
+    auto task = [weakThis = wptr(this), persistentId = persistentId_, needStartCaller,
+        needRemoveSession, invokeReason, env = env_] {
         auto jsSceneSession = weakThis.promote();
         if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
             TLOGNE(WmsLogTag::WMS_LIFE, "TerminateSessionNew jsSceneSession id:%{public}d has been destroyed",
@@ -4316,7 +4315,14 @@ void JsSceneSession::TerminateSessionNew(const SessionInfo& info, bool needStart
                 persistentId, LifeCycleTaskType::STOP);
             return;
         }
-        napi_value argv[] = {jsNeedStartCaller, jsNeedRemoveSession};
+        napi_value jsInvokeReason = CreateJsValue(env, invokeReason);
+        if (jsInvokeReason == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "jsInvokeReason is nullptr");
+            SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(
+                persistentId, LifeCycleTaskType::STOP);
+            return;
+        }
+        napi_value argv[] = {jsNeedStartCaller, jsNeedRemoveSession, jsInvokeReason};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
         SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(
             persistentId, LifeCycleTaskType::STOP);

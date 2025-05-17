@@ -788,7 +788,7 @@ private:
         const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
     std::vector<AppExecFwk::SupportWindowMode> ParseWindowModeFromMetaData(
         const std::string& supportModesInFreeMultiWindow);
-    WSError ClearSession(sptr<SceneSession> sceneSession);
+    WSError ClearSession(sptr<SceneSession> sceneSession, std::string invokeReason);
     bool IsSessionClearable(sptr<SceneSession> sceneSession);
     void GetAllClearableSessions(std::vector<sptr<SceneSession>>& sessionVector);
     sptr<AAFwk::SessionInfo> SetAbilitySessionInfo(const sptr<SceneSession>& sceneSession);
