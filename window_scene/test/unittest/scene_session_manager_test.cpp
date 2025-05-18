@@ -2397,7 +2397,7 @@ HWTEST_F(SceneSessionManagerTest, SetImageForRecent, TestSize.Level1)
     ASSERT_NE(nullptr, sceneSession);
     int32_t persistentId = sceneSession->GetPersistentId();
     auto result = ssm_->SetImageForRecent(imgResourceId, imageFit, persistentId);
-    ASSERT_EQ(result, WMError::WM_ERROR_NULLPTR);
+    ASSERT_EQ(result, WMError::WM_ERROR_NOT_SYSTEM_APP);
 }
 
 /**
