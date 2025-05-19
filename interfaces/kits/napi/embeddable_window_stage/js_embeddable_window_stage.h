@@ -41,6 +41,14 @@ public:
     static napi_value LoadContentByName(napi_env env, napi_callback_info info);
     static napi_value CreateSubWindow(napi_env env, napi_callback_info info);
     static napi_value GetSubWindow(napi_env env, napi_callback_info info);
+    static napi_value SetWindowModal(napi_env env, napi_callback_info info);
+    static napi_value SetDefaultDensityEnabled(napi_env env, napi_callback_info info);
+    static napi_value SetCustomDensity(napi_env env, napi_callback_info info);
+    static napi_value RemoveStartingWindow(napi_env env, napi_callback_info info);
+    static napi_value SetWindowRectAutoSave(napi_env env, napi_callback_info info);
+    static napi_value IsWindowRectAutoSave(napi_env env, napi_callback_info info);
+    static napi_value SetSupportedWindowModes(napi_env env, napi_callback_info info);
+    static napi_value DisableWindowDecor(napi_env env, napi_callback_info info);
 
 private:
     napi_value OnGetMainWindow(napi_env env, napi_callback_info info);
@@ -50,6 +58,8 @@ private:
     napi_value OnLoadContent(napi_env env, napi_callback_info info, bool isLoadedByName);
     napi_value OnCreateSubWindow(napi_env env, napi_callback_info info);
     napi_value OnGetSubWindow(napi_env env, napi_callback_info info);
+    napi_value OnUnsupportSyncCall(napi_env env, napi_callback_info info);
+    napi_value OnUnsupportAsyncCall(napi_env env, napi_callback_info info);
 
     sptr<Window> windowExtensionSessionImpl_;
     sptr<AAFwk::SessionInfo> sessionInfo_ = nullptr;
