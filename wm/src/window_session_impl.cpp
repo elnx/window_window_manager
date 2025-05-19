@@ -1220,6 +1220,15 @@ void WindowSessionImpl::FlushLayoutSize(int32_t width, int32_t height)
     }
 }
 
+void WindowSessionImpl::NotifySnapshotUpdate()
+{
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "NotifySnapshotUpdate, id: %u", GetWindowId());
+    TLOGI(WmsLogTag::WMS_PATTERN, "NotifySnapshotUpdate, id: %{public}u", GetWindowId());
+    if (auto session = GetHostSession()) {
+        session->NotifySnapshotUpdate();
+    }
+}
+
 void WindowSessionImpl::GetTitleButtonVisible(bool& hideMaximizeButton, bool& hideMinimizeButton,
     bool& hideSplitButton, bool& hideCloseButton)
 {

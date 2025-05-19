@@ -131,6 +131,7 @@ enum class SessionInterfaceCode {
 
     // Window Pattern
     TRANS_ID_NOTIFY_WINDOW_ATTACH_STATE_LISTENER_REGISTERED,
+    TRANS_ID_NOTIFY_SNAPSHOT_UPDATE,
 };
 } // namespace Rosen
 } // namespace OHOS

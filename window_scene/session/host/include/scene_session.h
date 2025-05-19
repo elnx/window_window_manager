@@ -778,6 +778,7 @@ public:
      * Window Pattern
     */
     void NotifyWindowAttachStateListenerRegistered(bool registered) override;
+    void NotifySnapshotUpdate() override;
 
     /*
      * Window LifeCycle
