@@ -590,6 +590,39 @@ HWTEST_F(WindowPatternSnapshotTest, SetEnableAddSnapshot, TestSize.Level1)
     bool res = session_->GetEnableAddSnapshot();
     EXPECT_EQ(res, false);
 }
+
+/**
+ * @tc.name: NotifyUpdateSnapshotWindow
+ * @tc.desc: NotifyUpdateSnapshotWindow Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, NotifyUpdateSnapshotWindow, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->state_ = SessionState::STATE_DISCONNECT;
+    session_->NotifyUpdateSnapshotWindow();
+    ASSERT_EQ(session_->snapshot_, nullptr);
+}
+
+/**
+ * @tc.name: NotifySnapshotUpdate
+ * @tc.desc: NotifySnapshotUpdate Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternSnapshotTest, NotifySnapshotUpdate, TestSize.Level1)
+{
+    ASSERT_NE(session_, nullptr);
+
+    session_->scenePersistence_ = nullptr;
+    session_->snapshot_ = nullptr;
+    session_->NotifySnapshotUpdate();
+    ASSERT_EQ(session_->snapshot_, nullptr);
+
+    session_->scenePersistence_ =
+        sptr<ScenePersistence>::MakeSptr(session_->sessionInfo_.bundleName_, session_->persistentId_);
+    session_->NotifySnapshotUpdate();
+    ASSERT_EQ(session_->snapshot_, nullptr);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
