@@ -17,6 +17,7 @@
 #include <regex>
 #include <bundle_mgr_interface.h>
 #include <bundlemgr/launcher_service.h>
+#include "common/include/session_permission.h"
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
 #include "screen_fold_data.h"
@@ -32,6 +33,7 @@
 #include "mock/mock_window_event_channel.h"
 #include "application_info.h"
 #include "context.h"
+#include "func_stub.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -113,6 +115,16 @@ int32_t SceneSessionManagerTest::GetTaskCount(sptr<SceneSession>& session)
         dumpInfo = matches.suffix();
     }
     return taskNum;
+}
+
+static bool IsStartByHdcdTrueStub()
+{
+    return true;
+}
+
+static bool IsSACallingTrueStub()
+{
+    return true;
 }
 
 namespace {
@@ -1545,18 +1557,24 @@ HWTEST_F(SceneSessionManagerTest, AccessibilityFilterTwoWindowCovered, TestSize.
  */
 HWTEST_F(SceneSessionManagerTest, GetMainWindowInfos, TestSize.Level1)
 {
+    FuncStub stub;
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsSACalling), IsSACallingTrueStub);
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsStartByHdcd), IsStartByHdcdTrueStub);
+
     int32_t topNum = 1024;
     std::vector<MainWindowInfo> topNInfos;
     auto result = ssm_->GetMainWindowInfos(topNum, topNInfos);
     EXPECT_EQ(result, WMError::WM_OK);
 
     topNum = 0;
-    ssm_->GetMainWindowInfos(topNum, topNInfos);
+    result = ssm_->GetMainWindowInfos(topNum, topNInfos);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
 
     topNum = 1000;
     MainWindowInfo info;
     topNInfos.push_back(info);
-    ssm_->GetMainWindowInfos(topNum, topNInfos);
+    result = ssm_->GetMainWindowInfos(topNum, topNInfos);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
 }
 
 /**

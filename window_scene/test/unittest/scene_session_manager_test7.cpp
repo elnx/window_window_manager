@@ -15,12 +15,14 @@
 
 #include <gtest/gtest.h>
 
+#include "common/include/session_permission.h"
 #include "interfaces/include/ws_common.h"
 #include "iremote_object_mocker.h"
 #include "session_manager/include/scene_session_manager.h"
 #include "session_info.h"
 #include "session/host/include/scene_session.h"
 #include "session_manager.h"
+#include "func_stub.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -75,6 +77,16 @@ void SceneSessionManagerTest7::TearDown()
 {
     usleep(WAIT_SYNC_IN_NS);
     ssm_->sceneSessionMap_.clear();
+}
+
+static bool IsStartByHdcdTrueStub()
+{
+    return true;
+}
+
+static bool IsSACallingTrueStub()
+{
+    return true;
 }
 
 namespace {
@@ -777,6 +789,10 @@ HWTEST_F(SceneSessionManagerTest7, SetSkipSelfWhenShowOnVirtualScreen01, TestSiz
  */
 HWTEST_F(SceneSessionManagerTest7, GetMainWindowInfos, TestSize.Level1)
 {
+    FuncStub stub;
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsSACalling), IsSACallingTrueStub);
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsStartByHdcd), IsStartByHdcdTrueStub);
+
     int32_t topNum = 1;
     std::vector<MainWindowInfo> topNInfo;
     topNInfo.clear();
