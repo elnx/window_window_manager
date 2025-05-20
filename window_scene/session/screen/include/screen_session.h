@@ -306,6 +306,7 @@ public:
     void SecondaryReflexionChange(ScreenId screenId, bool isSecondaryReflexion);
     void EnableMirrorScreenRegion();
     void ExtendScreenConnectStatusChange(ScreenId screenId, ExtendScreenConnectStatus extendScreenConnectStatus);
+    void UpdateDisplayNodeRotation(int rotation);
 
 private:
     ScreenProperty property_;
