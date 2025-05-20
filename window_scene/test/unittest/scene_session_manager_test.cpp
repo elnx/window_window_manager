@@ -2387,11 +2387,17 @@ HWTEST_F(SceneSessionManagerTest, IsWindowRectAutoSave, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerTest, SetImageForRecent, TestSize.Level1)
 {
-    int imgResourceId = 1;
+    uint32_t imgResourceId = 1;
     ImageFit imageFit = ImageFit::FILL;
-    int persistentId = 1;
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    info.windowType_ = static_cast<uint32_t>(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(nullptr, sceneSession);
+    int32_t persistentId = sceneSession->GetPersistentId();
     auto result = ssm_->SetImageForRecent(imgResourceId, imageFit, persistentId);
-    ASSERT_EQ(result, WMError::WM_ERROR_NULLPTR);
+    ASSERT_EQ(result, WMError::WM_ERROR_NOT_SYSTEM_APP);
 }
 
 /**
