@@ -11057,12 +11057,12 @@ WSError SceneSessionManager::ClearSession(int32_t persistentId)
     }
     taskScheduler_->PostAsyncTask([this, persistentId]() {
         auto sceneSession = GetSceneSession(persistentId);
-        return ClearSession(sceneSession);
+        return ClearSession(sceneSession, "ClearSession");
     }, "ClearSession:PID:" + std::to_string(persistentId));
     return WSError::WS_OK;
 }
 
-WSError SceneSessionManager::ClearSession(sptr<SceneSession> sceneSession)
+WSError SceneSessionManager::ClearSession(sptr<SceneSession> sceneSession, std::string invokeReason)
 {
     TLOGD(WmsLogTag::WMS_LIFE, "in");
     if (sceneSession == nullptr) {
@@ -11073,7 +11073,7 @@ WSError SceneSessionManager::ClearSession(sptr<SceneSession> sceneSession)
         TLOGE(WmsLogTag::WMS_LIFE, "session cannot be clear, Id %{public}d.", sceneSession->GetPersistentId());
         return WSError::WS_ERROR_INVALID_SESSION;
     }
-    const WSError errCode = sceneSession->Clear();
+    const WSError errCode = sceneSession->Clear(false, invokeReason);
     return errCode;
 }
 
@@ -11092,7 +11092,7 @@ WSError SceneSessionManager::ClearAllSessions()
         std::vector<sptr<SceneSession>> sessionVector;
         GetAllClearableSessions(sessionVector);
         for (uint32_t i = 0; i < sessionVector.size(); i++) {
-            ClearSession(sessionVector[i]);
+            ClearSession(sessionVector[i], "ClearSession");
         }
         return WSError::WS_OK;
     };
