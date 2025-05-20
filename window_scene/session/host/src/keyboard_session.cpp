@@ -262,7 +262,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         }
         // avoidHeight is set, notify avoidArea in case ui params don't flush
         if (params.landscapeAvoidHeight_ >= 0 && params.portraitAvoidHeight_ >= 0) {
-            session->ProcessKeyboardOccupiedAreaInfo(true, true);
+            session->ProcessKeyboardOccupiedAreaInfo(session, true, true);
         }
         // notify keyboard layout param
         if (session->adjustKeyboardLayoutFunc_) {
@@ -329,7 +329,6 @@ static WSRect CalculateSafeRectForMidScene(const WSRect& windowRect, const WSRec
 void KeyboardSession::NotifyOccupiedAreaChanged(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo,
     bool needRecalculateAvoidAreas, std::shared_ptr<RSTransaction> rsTransaction)
 {
-    NotifyKeyboardPanelInfoChange(GetPanelRect(), true);
     sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
     if (callingSession == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is null");
@@ -396,18 +395,19 @@ bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSes
     return true;
 }
 
-void KeyboardSession::ProcessKeyboardOccupiedAreaInfo(bool needCheckVisible, bool needRecalculateAvoidAreas)
+void KeyboardSession::ProcessKeyboardOccupiedAreaInfo(const sptr<SceneSession>& callingSession, bool needCheckVisible,
+    bool needRecalculateAvoidAreas, bool needCheckRSTransaction)
 {
     sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
     std::shared_ptr<RSTransaction> rsTransaction = GetRSTransaction();
-    bool occupiedAreaChanged = RaiseCallingSession(occupiedAreaInfo, needCheckVisible);
+    bool occupiedAreaChanged = RaiseCallingSession(callingSession, occupiedAreaInfo, needCheckVisible);
     if (occupiedAreaChanged) {
         NotifyOccupiedAreaChanged(occupiedAreaInfo, needRecalculateAvoidAreas, rsTransaction);
     }
     TLOGD(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, needCheckVisible: %{public}d, needRecalculateAvoidAreas: %{public}d"
         ", occupiedAreaChanged: %{public}d", GetCallingSessionId(), needCheckVisible, needRecalculateAvoidAreas,
         occupiedAreaChanged);   
-    if (rsTransaction) {
+    if (needCheckRSTransaction && rsTransaction) {
         CloseRSTransaction();
     }
 }
@@ -453,7 +453,8 @@ bool KeyboardSession::CheckIfNeedRaiseCallingSession(sptr<SceneSession> callingS
     return true;
 }
 
-bool KeyboardSession::RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, const bool needCheckVisible)
+bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSession,
+    sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, const bool needCheckVisible)
 {
     bool occupiedAreaChanged = true;
     if (!keyboardAvoidAreaActive_) {
@@ -467,11 +468,11 @@ bool KeyboardSession::RaiseCallingSession(sptr<OccupiedAreaChangeInfo>& occupied
             GetSessionState(), needCheckVisible, IsVisibleForeground());
         return false;
     }
-    sptr<SceneSession> callingSession = GetSceneSession(GetCallingSessionId());
     if (callingSession == nullptr) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is null");
         return false;
     }
+    NotifyKeyboardPanelInfoChange(GetPanelRect(), true);
 
     bool isCallingSessionFloating = (callingSession->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING) &&
         !callingSession->GetIsMidScene();
@@ -624,7 +625,7 @@ void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid()
 
 void KeyboardSession::EnableCallingSessionAvoidArea()
 {
-    ProcessKeyboardOccupiedAreaInfo(true, true);
+    ProcessKeyboardOccupiedAreaInfo(GetSceneSession(GetCallingSessionId()), true, true);
 }
 
 void KeyboardSession::NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason reason)
@@ -697,7 +698,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
                     isLayoutFinished = session->keyboardCallback_->isLastFrameLayoutFinished();
             }
             if (isLayoutFinished) {
-                session->ProcessKeyboardOccupiedAreaInfo(false, true);
+                session->ProcessKeyboardOccupiedAreaInfo(session, false, true);
             }
         } else {
             session->RestoreCallingSession(callingId, rsTransaction);

@@ -103,7 +103,7 @@ using NotifyHighlightChangeFunc = std::function<void(bool isHighlight)>;
 using NotifySurfaceBoundsChangeFunc = std::function<void(const WSRect& rect, bool isGlobal, bool needFlush)>;
 using HasRequestedVsyncFunc = std::function<WSError(bool& hasRequestedVsync)>;
 using RequestNextVsyncWhenModeChangeFunc = std::function<WSError(const std::shared_ptr<VsyncCallback>& vsyncCallback)>;
-
+using AvoidAreaMap = std::map<AvoidAreaType, AvoidArea>;
 class ILifecycleListener {
 public:
     virtual void OnActivation() {}
@@ -411,7 +411,7 @@ public:
     float GetBrightness() const;
     void NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaChangeInfo> info,
         const std::shared_ptr<RSTransaction>& rsTransaction = nullptr,
-        const Rect& callingSessionRect = {}, const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {});
+        const Rect& callingSessionRect = {}, const AvoidAreaMap& = {});
     void SetSessionInfoLockedStateChangeListener(const NotifySessionInfoLockedStateChangeFunc& func);
     void NotifySessionInfoLockedStateChange(bool lockedState);
     void SetContextTransparentFunc(const NotifyContextTransparentFunc& func);

@@ -11716,6 +11716,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
         std::vector<uint32_t> startingAppZOrderList;
         processingFlushUIParams_.store(true);
         auto keyboardSession = GetKeyboardSession(screenId, false);
+        sptr<SceneSession> callingSession = nullptr;
         bool hasKeyboardRectInfo = false;
         bool hasCallingSessionRectInfo = false;
         {
@@ -11740,6 +11741,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                         } else if (keyboardSession->GetCallingSessionId() ==
                             static_cast<uint32_t>(sceneSession->GetPersistentId())) {
                             hasCallingSessionRectInfo = true;
+                            callingSession = sceneSession;
                         }
                     }
                     sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
@@ -11748,7 +11750,9 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                 }
             }
             if (hasKeyboardRectInfo || hasCallingSessionRectInfo) {
-                keyboardSession->ProcessKeyboardOccupiedAreaInfo(!hasKeyboardRectInfo, false);
+                callingSession = (callingSession == nullptr) ? 
+                    GetSceneSession(keyboardSession->GetCallingSession()) : callingSession;
+                keyboardSession->ProcessKeyboardOccupiedAreaInfo(callingSession, !hasKeyboardRectInfo, false, true);
             }
         }
         processingFlushUIParams_.store(false);
