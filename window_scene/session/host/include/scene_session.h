@@ -555,6 +555,12 @@ public:
     static void RegisterGetConstrainedModalExtWindowInfo(GetConstrainedModalExtWindowInfoFunc&& callback);
 
     /*
+     * Multi User
+     */
+    void SetMinimizedFlagByUserSwitch(bool isMinimized);
+    bool IsMinimizedByUserSwitch() const;
+
+    /*
      * Window Focus
      */
     bool IsSameMainSession(const sptr<SceneSession>& prevSession);
@@ -874,6 +880,11 @@ private:
 
     // Session recover
     bool isRecovered_ = false;
+
+    /*
+     * Multi User
+     */
+    bool isMinimizedByUserSwitch_ { false };
 
     // WMSPipeline-related: only accessed on SSM thread
     PostProcessFocusState postProcessFocusState_;

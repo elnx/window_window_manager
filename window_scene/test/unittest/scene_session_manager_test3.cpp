@@ -1002,15 +1002,17 @@ HWTEST_F(SceneSessionManagerTest3, InitUserInfo, Function | SmallTest | Level3)
 }
 
 /**
- * @tc.name: NotifySwitchingUser
+ * @tc.name: HandleUserSwitch
  * @tc.desc: SceneSesionManager notify switching user
  * @tc.type: FUNC
 */
-HWTEST_F(SceneSessionManagerTest3, NotifySwitchingUser, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerTest3, HandleUserSwitch, Function | SmallTest | Level3)
 {
     int ret = 0;
-    ssm_->NotifySwitchingUser(true);
-    ssm_->NotifySwitchingUser(false);
+    ssm_->HandleUserSwitch(UserSwitchEventType::SWITCHING, true);
+    ssm_->HandleUserSwitch(UserSwitchEventType::SWITCHED, true);
+    ssm_->HandleUserSwitch(UserSwitchEventType::SWITCHING, false);
+    ssm_->HandleUserSwitch(UserSwitchEventType::SWITCHED, false);
     ASSERT_EQ(ret, 0);
 }
 

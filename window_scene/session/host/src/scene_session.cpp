@@ -5425,6 +5425,17 @@ bool SceneSession::IsPcOrPadEnableActivation() const
     return isPC || IsFreeMultiWindowMode() || isPcAppInPad;
 }
 
+void SceneSession::SetMinimizedFlagByUserSwitch(bool isMinimized)
+{
+    TLOGI(WmsLogTag::WMS_MULTI_USER, "winId: %{public}d, isMinimized: %{public}d", GetPersistentId(), isMinimized);
+    isMinimizedByUserSwitch_ = isMinimized;
+}
+
+bool SceneSession::IsMinimizedByUserSwitch() const
+{
+    return isMinimizedByUserSwitch_;
+}
+
 void SceneSession::UnregisterSessionChangeListeners()
 {
     auto task = [weakThis = wptr(this)] {
