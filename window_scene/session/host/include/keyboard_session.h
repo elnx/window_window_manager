@@ -107,7 +107,7 @@ private:
     void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true) override;
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);
     void PostKeyboardAnimationSyncTimeoutTask();
-    void ProcessKeyboardOccupiedAreaInfo(const sptr<SceneSession>& callingSession, bool needCheckVisible = true,
+    void ProcessKeyboardOccupiedAreaInfo(uint32_t callingId, bool needCheckVisible = true,
         bool needRecalculateAvoidAreas = false, bool needCheckRSTransaction = false) override;
     void NotifyOccupiedAreaChanged(sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, bool needRecalculateAvoidAreas,
         std::shared_ptr<RSTransaction> rsTransaction = nullptr);

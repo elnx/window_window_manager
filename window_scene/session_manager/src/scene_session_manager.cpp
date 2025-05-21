@@ -11747,9 +11747,9 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
         std::vector<uint32_t> startingAppZOrderList;
         processingFlushUIParams_.store(true);
         auto keyboardSession = GetKeyboardSession(screenId, false);
-        sptr<SceneSession> callingSession = nullptr;
-        bool hasKeyboardRectInfo = false;
         bool hasCallingSessionRectInfo = false;
+        bool hasKeyboardRectInfo = false;
+        uint32_t callingId = 0;
         {
             std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
             for (const auto& [_, sceneSession] : sceneSessionMap_) {
@@ -11767,12 +11767,12 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                         sceneSession->SetStartingBeforeVisible(false);
                     }
                     if (keyboardSession != nullptr) {
-                        if (keyboardSession->GetPersistentId() == sceneSession->GetPersistentId()) {
+                        if(keyboardSession->GetPersistentId() == sceneSession->GetPersistentId()) {
                             hasKeyboardRectInfo = true;
                         } else if (keyboardSession->GetCallingSessionId() ==
                             static_cast<uint32_t>(sceneSession->GetPersistentId())) {
                             hasCallingSessionRectInfo = true;
-                            callingSession = sceneSession;
+                            callingId = static_cast<uint32_t>(sceneSession->GetPersistentId());
                         }
                     }
                     sessionMapDirty_ |= sceneSession->UpdateUIParam(iter->second);
@@ -11781,9 +11781,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                 }
             }
             if (hasKeyboardRectInfo || hasCallingSessionRectInfo) {
-                callingSession = (callingSession == nullptr) ? 
-                    GetSceneSession(keyboardSession->GetCallingSessionId()) : callingSession;
-                keyboardSession->ProcessKeyboardOccupiedAreaInfo(callingSession, !hasKeyboardRectInfo, false, true);
+                keyboardSession->ProcessKeyboardOccupiedAreaInfo(callingId, !hasKeyboardRectInfo, false, true);
             }
         }
         processingFlushUIParams_.store(false);

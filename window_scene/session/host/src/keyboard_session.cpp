@@ -262,7 +262,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         }
         // avoidHeight is set, notify avoidArea in case ui params don't flush
         if (params.landscapeAvoidHeight_ >= 0 && params.portraitAvoidHeight_ >= 0) {
-            session->ProcessKeyboardOccupiedAreaInfo(session, true, true);
+            session->ProcessKeyboardOccupiedAreaInfo(session->GetPersistentId(), true, true, false);
         }
         // notify keyboard layout param
         if (session->adjustKeyboardLayoutFunc_) {
@@ -395,9 +395,14 @@ bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSes
     return true;
 }
 
-void KeyboardSession::ProcessKeyboardOccupiedAreaInfo(const sptr<SceneSession>& callingSession, bool needCheckVisible,
+void KeyboardSession::ProcessKeyboardOccupiedAreaInfo(uint32_t callingId, bool needCheckVisible,
     bool needRecalculateAvoidAreas, bool needCheckRSTransaction)
 {
+    sptr<SceneSession> callingSession = GetSceneSession(callingId);
+    if (callingSession == nullptr) {
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is null");
+        return;
+    }
     sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
     std::shared_ptr<RSTransaction> rsTransaction = GetRSTransaction();
     bool occupiedAreaChanged = RaiseCallingSession(callingSession, occupiedAreaInfo, needCheckVisible);
@@ -625,7 +630,7 @@ void KeyboardSession::UseFocusIdIfCallingSessionIdInvalid()
 
 void KeyboardSession::EnableCallingSessionAvoidArea()
 {
-    ProcessKeyboardOccupiedAreaInfo(GetSceneSession(GetCallingSessionId()), true, true);
+    ProcessKeyboardOccupiedAreaInfo(GetCallingSessionId(), true, true, false);
 }
 
 void KeyboardSession::NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason reason)
@@ -698,7 +703,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
                     isLayoutFinished = session->keyboardCallback_->isLastFrameLayoutFinished();
             }
             if (isLayoutFinished) {
-                session->ProcessKeyboardOccupiedAreaInfo(session, false, true);
+                session->ProcessKeyboardOccupiedAreaInfo(session->GetPersistentId(), false, true, true);
             }
         } else {
             session->RestoreCallingSession(callingId, rsTransaction);
@@ -723,18 +728,14 @@ void KeyboardSession::CloseRSTransaction()
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard anim_sync event cancelled");
         handler->RemoveTask(KEYBOARD_ANIM_SYNC_EVENT_NAME);
     }
-    auto transactionController = RSSyncTransactionController::GetInstance();
-    if (transactionController) {
-        transactionController->CloseSyncTransaction(GetEventHandler());
-    }
+    RSSyncTransactionAdapter::CloseSyncTransaction(GetRSUIContext(), handler);
 }
 
 std::shared_ptr<RSTransaction> KeyboardSession::GetRSTransaction()
 {
-    auto transactionController = RSSyncTransactionController::GetInstance();
     std::shared_ptr<RSTransaction> rsTransaction = nullptr;
-    if (isKeyboardSyncTransactionOpen_ && transactionController) {
-        rsTransaction = transactionController->GetRSTransaction();
+    if (isKeyboardSyncTransactionOpen_) {
+        rsTransaction = RSSyncTransactionAdapter::GetRSTransaction(GetRSUIContext());
     }
     return rsTransaction;
 }
