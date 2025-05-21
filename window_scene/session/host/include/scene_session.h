@@ -751,7 +751,7 @@ public:
     void NotifyKeyboardDidShowRegistered(bool registered) override;
     void NotifyKeyboardDidHideRegistered(bool registered) override;
     virtual void ProcessKeyboardOccupiedAreaInfo(const sptr<SceneSession>& callingSession, bool needCheckVisible,
-        bool needRecalculateAvoidAreas, bool needCheckRSTransaction);
+        bool needRecalculateAvoidAreas, bool needCheckRSTransaction) {}
 
     /*
      * Window Focus

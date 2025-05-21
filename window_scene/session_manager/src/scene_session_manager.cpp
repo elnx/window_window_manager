@@ -11751,7 +11751,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
             }
             if (hasKeyboardRectInfo || hasCallingSessionRectInfo) {
                 callingSession = (callingSession == nullptr) ? 
-                    GetSceneSession(keyboardSession->GetCallingSession()) : callingSession;
+                    GetSceneSession(keyboardSession->GetCallingSessionId()) : callingSession;
                 keyboardSession->ProcessKeyboardOccupiedAreaInfo(callingSession, !hasKeyboardRectInfo, false, true);
             }
         }
