@@ -9249,9 +9249,10 @@ void SceneSessionManager::ProcessVirtualPixelRatioChange(DisplayId defaultDispla
         WLOGFE("SceneSessionManager::ProcessVirtualPixelRatioChange displayInfo is nullptr.");
         return;
     }
-    auto task = [this, displayInfo]() {
+    auto task = [this, displayInfo, type]() {
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
         if (processVirtualPixelRatioChangeFunc_ != nullptr &&
+            type == DisplayStateChangeType::RESOLUTION_CHANGE &&
             displayInfo->GetVirtualPixelRatio() == displayInfo->GetDensityInCurResolution()) {
             Rect rect = { displayInfo->GetOffsetX(), displayInfo->GetOffsetY(),
                 displayInfo->GetWidth(), displayInfo->GetHeight()
