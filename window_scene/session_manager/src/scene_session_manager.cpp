@@ -14260,4 +14260,27 @@ const std::vector<sptr<SceneSession>> SceneSessionManager::GetActiveSceneSession
     }
     return activeSession;
 }
+
+WMError SceneSessionManager::AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions)
+{
+    if (!SessionPermission::IsSACalling() && !SessionPermission::IsShellCall()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Permission denied, only for SA");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    auto task = [this, windowId, &animationProperty, &animationOptions, where = __func__]() -> WMError {
+        for (const auto& [_, sceneSession] : sceneSessionMap_) {
+            if (windowId == sceneSession->GetPersistentId() &&
+                SessionHelper::IsSystemWindow(sceneSession->GetWindowType())) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: is system window.", where);
+                return WMError::WM_DO_NOTHING;
+            }
+            sceneSession->AnimateTo(animationProperty, animationOptions);
+            return WMError::WM_OK;
+        }
+        TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: can not find window with windowId %{public}d.", where, windowId);
+        return WMError::WM_DO_NOTHING;
+    };
+    return taskScheduler_->PostSyncTask(task, __func__);
+}
 } // namespace OHOS::Rosen

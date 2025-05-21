@@ -137,6 +137,7 @@ public:
         TRANS_ID_SET_PARENT_WINDOW,
         TRANS_ID_SET_FOREGROUND_WINDOW_NUM,
         TRANS_ID_GET_HOST_GLOBAL_SCALE_RECT,
+        TRANS_ID_ANIMATE_TO,
     };
 
     virtual WSError SetSessionLabel(const sptr<IRemoteObject>& token, const std::string& label) = 0;
@@ -390,6 +391,8 @@ public:
         int32_t targetPersistentId) override { return WMError::WM_OK; }
     WMError HasFloatingWindowForeground(const sptr<IRemoteObject>& abilityToken,
         bool& hasOrNot) override { return WMError::WM_OK; }
+    WMError AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions) override { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_SESSION_MANAGER_INTERFACE_H

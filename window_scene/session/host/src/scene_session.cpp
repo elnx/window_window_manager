@@ -8004,4 +8004,27 @@ WSError SceneSession::SetWindowTransitionAnimation(WindowTransitionType transiti
     }
     return WSError::WS_OK;
 }
+
+void SceneSession::RegisterAnimateToCallback(NotifyAnimateToFunc&& callback)
+{
+    PostTask([weakThis = wptr(this), callback = std::move(callback), where = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: session is null.", where);
+            return;
+        }
+        session->onAnimateTo_ = std::move(callback);
+    }, __func__);
+}
+
+WMError SceneSession::AnimateTo(const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions)
+{
+    if (onAnimateTo_) {
+        onAnimateTo_(animationProperty, animationOptions);
+        return WMError::WM_OK;
+    }
+    TLOGE(WmsLogTag::WMS_ANIMATION, "onAnimateTo_ is nullptr, do nothing");
+    return WMError::WM_DO_NOTHING;
+}
 } // namespace OHOS::Rosen

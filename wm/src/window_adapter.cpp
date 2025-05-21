@@ -1151,5 +1151,14 @@ WMError WindowAdapter::SetForegroundWindowNum(int32_t windowNum)
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
     return wmsProxy->SetForegroundWindowNum(windowNum);
 }
+
+WMError WindowAdapter::AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+    const WindowAnimationOptions& animationOptions)
+{
+    INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
+    auto wmsProxy = GetWindowManagerServiceProxy();
+    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
+    return wmsProxy->AnimateTo(windowId, animationProperty, animationOptions);
+}
 } // namespace Rosen
 } // namespace OHOS

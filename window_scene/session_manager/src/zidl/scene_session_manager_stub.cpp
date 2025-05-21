@@ -221,6 +221,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleSetParentWindow(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_FOREGROUND_WINDOW_NUM):
             return HandleSetForegroundWindowNum(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ANIMATE_TO):
+            return HandleAnimateTo(data, reply);
         default:
             WLOGFE("Failed to find function handler!");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1911,6 +1913,31 @@ int SceneSessionManagerStub::HandleSetForegroundWindowNum(MessageParcel& data, M
     WMError errCode = SetForegroundWindowNum(windowNum);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_PC, "Write errCode failed.");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SceneSessionManagerStub::HandleAnimateTo(MessageParcel& data, MessageParcel& reply)
+{
+    int32_t windowId = 0;
+    if (!data.ReadInt32(windowId)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "read windowNum failed");
+        return ERR_INVALID_DATA;
+    }
+    auto animationProperty = data.ReadStrongParcelable<WindowAnimationProperty>();
+    if (animationProperty == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "read animationProperty failed");
+        return ERR_INVALID_DATA;
+    }
+    auto animationOptions = data.ReadStrongParcelable<WindowAnimationOptions>();
+    if (animationOptions == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "read animationOptions failed");
+        return ERR_INVALID_DATA;
+    }
+    WMError errCode = AnimateTo(windowId, *animationProperty, *animationOptions);
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed.");
         return ERR_INVALID_DATA;
     }
     return ERR_NONE;

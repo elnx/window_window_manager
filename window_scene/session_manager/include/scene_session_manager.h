@@ -670,6 +670,12 @@ public:
     WSError RegisterSaveSnapshotFunc(const sptr<SceneSession>& sceneSession);
     WSError RegisterRemoveSnapshotFunc(const sptr<SceneSession>& sceneSession);
 
+    /*
+     * Window Animation
+     */
+    WMError AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions) override;
+
 protected:
     SceneSessionManager();
     virtual ~SceneSessionManager();

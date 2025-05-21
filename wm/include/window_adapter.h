@@ -176,6 +176,12 @@ public:
     virtual WMError GetAppDragResizeType(const std::string& bundleName, DragResizeType& dragResizeType);
     virtual WMError SetAppKeyFramePolicy(const std::string& bundleName, const KeyFramePolicy& keyFramePolicy);
 
+    /*
+     * Window Animation
+     */
+    virtual WMError AnimateTo(const int32_t windowId, const WindowAnimationProperty& animationProperty,
+        const WindowAnimationOptions& animationOptions);
+
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;
     bool InitWMSProxy();

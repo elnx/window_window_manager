@@ -2510,6 +2510,28 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetForegroundWindowNum, Function | S
     int res = stub_->HandleSetForegroundWindowNum(data, reply);
     EXPECT_EQ(res, ERR_NONE);
 }
+
+/**
+ * @tc.name: HandleAnimateTo
+ * @tc.desc: test HandleAnimateTo
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerStubTest, HandleAnimateTo, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    int32_t windowId = 1;
+    data.WriteInt32(windowId);
+
+    WindowAnimationProperty animationProperty;
+    data.WriteParcelable(&animationProperty);
+
+    WindowAnimationOptions animationOptions;
+    data.WriteParcelable(&animationOptions);
+
+    int res = stub_->HandleAnimateTo(data, reply);
+    EXPECT_EQ(res, ERR_NONE);
+}
 }
 }
 }
