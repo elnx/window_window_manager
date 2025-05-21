@@ -415,6 +415,11 @@ HWTEST_F(SessionStubTest, ProcessRemoteRequestTest07, TestSize.Level1)
         reply,
         option);
     ASSERT_EQ(ERR_NONE, res);
+    ShadowsInfo shadowsInfo = { 20.0, "#FF0000", 0.0, 0.0, true, true, true , true };
+    ASSERT_EQ(data.WriteParcelable(&shadowsInfo), true);
+    res = session_->ProcessRemoteRequest(
+        static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_WINDOW_SHADOWS), data, reply, option);
+    ASSERT_EQ(ERR_NONE, res);
 }
 
 /**
@@ -1442,6 +1447,23 @@ HWTEST_F(SessionStubTest, HandleTransferAccessibilityEvent, Function | SmallTest
     data.WriteInt64(1);
     result = session_->HandleTransferAccessibilityEvent(data, reply);
     ASSERT_EQ(result, ERR_NONE);
+}
+
+/**
+ * @tc.name: HandleSetSubWindowSource
+ * @tc.desc: test function : HandleSetSubWindowSource
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStubTest, HandleSetSubWindowSource, Function | SmallTest | Level2)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    Accessibility::AccessibilityEventInfo info;
+    Accessibility::AccessibilityEventInfoParcel infoParcel(info);
+    data.WriteParcelable(&infoParcel);
+    data.WriteUint32(1);
+    auto result = session_->HandleSetSubWindowSource(data, reply);
+    EXPECT_EQ(result, ERR_NONE);
 }
 } // namespace
 } // namespace Rosen

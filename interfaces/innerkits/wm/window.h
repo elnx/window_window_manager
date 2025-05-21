@@ -80,6 +80,7 @@ class RSUIContext;
 class RSUIDirector;
 class ISession;
 class Window;
+enum class ImageFit;
 
 /**
  * @class IWindowLifeCycle
@@ -134,13 +135,25 @@ public:
 
     /**
      * @brief Notify caller that window is resumed.
+     * @deprecated deprecated since app version 20, use AfterInteractive instead.
      */
     virtual void AfterResumed() {}
 
     /**
      * @brief Notify caller that window is paused.
+     * @deprecated deprecated since app version 20, use AfterNonInteractive instead.
      */
     virtual void AfterPaused() {}
+
+    /**
+     * @brief Notify caller that window is interactive.
+     */
+    virtual void AfterInteractive() {}
+
+    /**
+     * @brief Notify caller that window is noninteractive.
+     */
+    virtual void AfterNonInteractive() {}
 
     /**
      * @brief Notify caller that window is destroyed.
@@ -1096,6 +1109,18 @@ public:
     virtual WMError SetMainWindowTopmost(bool isTopmost) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Sets static Image resource for recent.
+     *
+     * @param imgResourceId resourceId of static Image.
+     * @param imageFit imageFit of static Image.
+     * @return WM_OK means set success, others means failed.
+     */
+    virtual WMError SetImageForRecent(int imgResourceId, ImageFit imageFit)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Get whether main window is topmost
      *
      * @return True means main window is topmost
@@ -1267,9 +1292,9 @@ public:
                          bool withFocus = true) { return WMError::WM_OK; }
 
     /**
-     * @brief resume window
+     * @brief Interactive window
      */
-    virtual void Resume() {}
+    virtual void Interactive() {}
 
     /**
      * @brief Hide window
@@ -1548,6 +1573,15 @@ public:
      * @return WM_OK means set success, others means set failed.
      */
     virtual WMError SetShadowRadius(float radius) { return WMError::WM_OK; }
+
+    /**
+     * @brief Sync shadows to component.
+     *
+     * @param radius Shadows of window
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError SyncShadowsToComponent(const ShadowsInfo& shadowsInfo) {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Set shadow radius of window.
@@ -2765,6 +2799,18 @@ public:
     virtual void UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
         SystemBarProperty& property) {}
 
+    /**
+     * @brief Set Specific System Bar(include status bar and nav bar) Enable and Animation Properties
+     *
+     * @param name type of system bar
+     * @param enable is system bar enabled
+     * @param enableAnimation is animation enabled
+     */
+    virtual WMError UpdateHostSpecificSystemBarEnabled(const std::string& name, bool enable, bool enableAnimation)
+    {
+        return WMError::WM_OK;
+    }
+
     /*
      * @brief Set System Bar Property for page
      *
@@ -3529,7 +3575,7 @@ public:
      * @param enable the value true means to enable gesture back, and false means the opposite.
      * @return WM_OK means get success, others means get failed.
      */
-    virtual WMError GetGestureBackEnabled(bool& enable) { return WMError::WM_OK; }
+    virtual WMError GetGestureBackEnabled(bool& enable) const { return WMError::WM_OK; }
 
     /**
      * @brief this interface is invoked by the ACE to the native host.
@@ -3794,6 +3840,21 @@ public:
     virtual WMError SetFollowParentWindowLayoutEnabled(bool isFollow) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Enable or disable window shadow.
+     *
+     * @param isEnabled Enable or disable window shadow.
+     * @return WM_OK means set success.
+     */
+    virtual WMError SetWindowShadowEnabled(bool isEnabled) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Get whether window shadow is enabled.
+     *
+     * @return True means window shadow is enabled.
+     */
+    virtual bool GetWindowShadowEnabled() const { return false; }
+
+    /**
      * @brief Set the transition animation.
      *
      * @param transitionType window transition type.
@@ -3970,6 +4031,25 @@ public:
         bool isColdStart)
     {
         return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Set the source of subwindow.
+     *
+     * @param source 0 - defalut, 1 - arkui.
+     * @return WM_OK means set success.
+     */
+    virtual WMError SetSubWindowSource(SubWindowSource source) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Set the frameRect in a partical zoom-in scene.
+     *
+     * @param frameRect The original rect of frameBuffer before partical zoom-in.
+     * @return WMError::WM_OK means set success, otherwise failed.
+     */
+    virtual WMError SetFrameRectForParticalZoomIn(const Rect& frameRect)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
 };
 }

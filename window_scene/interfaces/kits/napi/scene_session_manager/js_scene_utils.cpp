@@ -127,7 +127,7 @@ napi_value ConvertTransitionAnimationToJsValue(napi_env env, std::shared_ptr<Tra
         return objValue;
     }
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
-    napi_value configJsValue = ConvertWindowAnimationOptionsToJsValue(env, transitionAnimation->config);
+    napi_value configJsValue = ConvertWindowAnimationOptionToJsValue(env, transitionAnimation->config);
     if (!configJsValue) {
         return nullptr;
     }
@@ -137,8 +137,8 @@ napi_value ConvertTransitionAnimationToJsValue(napi_env env, std::shared_ptr<Tra
     return objValue;
 }
 
-napi_value ConvertWindowAnimationOptionsToJsValue(napi_env env,
-    const WindowAnimationOptions& animationConfig)
+napi_value ConvertWindowAnimationOptionToJsValue(napi_env env,
+    const WindowAnimationOption& animationConfig)
 {
     napi_value configJsValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, configJsValue);
@@ -490,7 +490,7 @@ bool ConvertSessionInfoName(napi_env env, napi_value jsObject, SessionInfo& sess
     napi_get_named_property(env, jsObject, "instanceKey", &jsInstanceKey);
     napi_value jsIsAbilityHook = nullptr;
     napi_get_named_property(env, jsObject, "isAbilityHook", &jsIsAbilityHook);
-    
+
     if (!IsJsBundleNameUndefind(env, jsBundleName, sessionInfo)) {
         return false;
     }
@@ -1909,6 +1909,57 @@ static napi_value CreateJsSystemBarPropertyObject(
     return objValue;
 }
 
+napi_value CreateJsShadowsInfo(napi_env env, const ShadowsInfo& shadowsInfo)
+{
+    TLOGD(WmsLogTag::WMS_ANIMATION, "CreateJsShadowsInfo.");
+    napi_value objValue = nullptr;
+    napi_create_object(env, &objValue);
+    if (objValue == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to create object!");
+        return NapiGetUndefined(env);
+    }
+
+    napi_status ret = napi_ok;
+    if (shadowsInfo.hasRadiusValue_) {
+        ret = napi_set_named_property(env, objValue, "radius", CreateJsValue(env, shadowsInfo.radius_));
+    }
+    if (ret != napi_ok) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to create object!");
+        return NapiGetUndefined(env);
+    }
+
+    if (shadowsInfo.hasColorValue_) {
+        ret = napi_set_named_property(env, objValue, "color", CreateJsValue(env, shadowsInfo.color_));
+    }
+    if (ret != napi_ok) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to create object!");
+        return NapiGetUndefined(env);
+    }
+
+    if (shadowsInfo.hasOffsetXValue_) {
+        ret = napi_set_named_property(env, objValue, "offsetX", CreateJsValue(env, shadowsInfo.offsetX_));
+    }
+    if (ret != napi_ok) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to create object!");
+        return NapiGetUndefined(env);
+    }
+
+    if (shadowsInfo.hasOffsetYValue_) {
+        ret = napi_set_named_property(env, objValue, "offsetY", CreateJsValue(env, shadowsInfo.offsetY_));
+    }
+    if (ret != napi_ok) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Failed to create object!");
+        return NapiGetUndefined(env);
+    }
+
+    if (!shadowsInfo.hasRadiusValue_ && !shadowsInfo.hasColorValue_ && !shadowsInfo.hasOffsetXValue_ &&
+        !shadowsInfo.hasOffsetYValue_) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Obeject is undefined!");
+        return NapiGetUndefined(env);   
+    }
+    return objValue;
+}
+
 napi_value CreateJsKeyboardLayoutParams(napi_env env, const KeyboardLayoutParams& params)
 {
     napi_value objValue = nullptr;
@@ -2120,6 +2171,7 @@ napi_value SessionTypeInit(napi_env env)
     SetTypeProperty(objValue, env, "TYPE_WALLET_SWIPE_CARD", JsSessionType::TYPE_WALLET_SWIPE_CARD);
     SetTypeProperty(objValue, env, "TYPE_SCREEN_CONTROL", JsSessionType::TYPE_SCREEN_CONTROL);
     SetTypeProperty(objValue, env, "TYPE_FLOAT_NAVIGATION", JsSessionType::TYPE_FLOAT_NAVIGATION);
+    SetTypeProperty(objValue, env, "TYPE_MUTISCREEN_COLLABORATION", JsSessionType::TYPE_MUTISCREEN_COLLABORATION);
     SetTypeProperty(objValue, env, "TYPE_DYNAMIC", JsSessionType::TYPE_DYNAMIC);
     return objValue;
 }

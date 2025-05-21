@@ -31,6 +31,7 @@ namespace OHOS::Rosen {
 class RSSurfaceNode;
 class RSCanvasNode;
 class RSTransaction;
+enum class ImageFit;
 class ISession : public IRemoteBroker {
 public:
     DECLARE_INTERFACE_DESCRIPTOR(u"OHOS.ISession");
@@ -369,12 +370,29 @@ public:
     virtual WSError OnSetWindowRectAutoSave(bool enabled, bool isSaveBySpecifiedFlag) { return WSError::WS_OK; }
 
     /**
+     * @brief Callback for set Image for recent.
+     *
+     * @param imgResourceId resourceId of static image.
+     * @param imageFit imageFit.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError OnSetImageForRecent(int imgResourceId, ImageFit ImageFit) { return WSError::WS_OK; }
+    
+    /**
      * @brief Callback for setting to radius of window.
      *
      * @param cornerRadius corner radius of window.
      * @return Returns WSError::WS_OK if called success, otherwise failed.
      */
     virtual WSError SetWindowCornerRadius(float cornerRadius) { return WSError::WS_OK; }
+
+    /**
+     * @brief Callback for setting to shadows of window.
+     *
+     * @param shadowsInfo shadows of window.
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError SetWindowShadows(const ShadowsInfo& shadowsInfo) { return WSError::WS_OK; }
 
     /**
      *  Gesture Back
@@ -479,6 +497,14 @@ public:
     {
         return nullptr;
     }
+   
+    /**
+    * @brief Set sub window source
+    *
+    * @param source source
+    * @return Returns WSError::WS_OK if called success, otherwise failed.
+    */
+    virtual WSError SetSubWindowSource(SubWindowSource source) { return WSError::WS_OK; }
 };
 } // namespace OHOS::Rosen
 
