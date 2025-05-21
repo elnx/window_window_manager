@@ -1959,9 +1959,6 @@ WMError WindowImpl::UpdateKeepScreenOn()
 
 WMError WindowImpl::UpdateKeepScreenOn(bool keepScreenOn)
 {
-    if (!IsWindowValid()) {
-        return WMError::WM_ERROR_INVALID_WINDOW;
-    }
     property_->SetKeepScreenOn(keepScreenOn);
     return WMError::WM_OK;
 }

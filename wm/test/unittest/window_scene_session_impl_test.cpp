@@ -1742,8 +1742,8 @@ HWTEST_F(WindowSceneSessionImplTest, UpdateKeepScreenOn01, TestSize.Level1)
 
     window->property_->SetWindowName("UpdateKeepScreenOn01");
     window->property_->SetWindowType(WindowType::SYSTEM_SUB_WINDOW_BASE);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn(false));
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn(true));
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn());
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn());
 }
 
 /**

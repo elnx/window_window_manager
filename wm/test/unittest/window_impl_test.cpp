@@ -1195,21 +1195,20 @@ HWTEST_F(WindowImplTest, UpdateKeepScreenOn01, TestSize.Level1)
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->UpdateKeepScreenOn(true));
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
 
     EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
     EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
-    ASSERT_FALSE(window->IsKeepScreenOn());
-    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
-    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(true));
-    ASSERT_TRUE(window->IsKeepScreenOn());
-    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
-    ASSERT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(false));
-    ASSERT_FALSE(window->IsKeepScreenOn());
+    EXPECT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
+    EXPECT_EQ(false, window->IsKeepScreenOn());
+    EXPECT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
+    EXPECT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(true));
+    EXPECT_EQ(true, window->IsKeepScreenOn());
+    EXPECT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn());
+    EXPECT_EQ(WMError::WM_OK, window->UpdateKeepScreenOn(false));
+    EXPECT_EQ(false, window->IsKeepScreenOn());
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+    EXPECT_EQ(WMError::WM_OK, window->Destroy());
 }
 
 /**
