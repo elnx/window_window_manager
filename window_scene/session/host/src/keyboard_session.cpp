@@ -262,7 +262,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         }
         // avoidHeight is set, notify avoidArea in case ui params don't flush
         if (params.landscapeAvoidHeight_ >= 0 && params.portraitAvoidHeight_ >= 0) {
-            session->ProcessKeyboardOccupiedAreaInfo(session->GetPersistentId(), true, true, false);
+            session->ProcessKeyboardOccupiedAreaInfo(session->GetCallingSessionId(), true, true, false);
         }
         // notify keyboard layout param
         if (session->adjustKeyboardLayoutFunc_) {
@@ -365,9 +365,6 @@ void KeyboardSession::NotifyOccupiedAreaChanged(sptr<OccupiedAreaChangeInfo>& oc
 bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect,
     const WSRect& panelRect, sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo)
 {
-    if (IsInvalidPanelRect(panelRect)) {
-        return false;
-    }
     if (callingSession == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "callingSession is null");
         return false;
@@ -462,6 +459,7 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
     sptr<OccupiedAreaChangeInfo>& occupiedAreaInfo, const bool needCheckVisible)
 {
     bool occupiedAreaChanged = false;
+    WSRect panelAvoidRect = GetPanelRect();
     if (!keyboardAvoidAreaActive_) {
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, isSystemKeyboard: %{public}d, state: %{public}d, "
             "gravity: %{public}d", GetPersistentId(), IsSystemKeyboard(), GetSessionState(), GetKeyboardGravity());
@@ -477,7 +475,7 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
         TLOGI(WmsLogTag::WMS_KEYBOARD, "Calling session is null");
         return false;
     }
-    NotifyKeyboardPanelInfoChange(GetPanelRect(), true);
+    NotifyKeyboardPanelInfoChange(panelAvoidRect, true);
 
     bool isCallingSessionFloating = (callingSession->GetWindowMode() == WindowMode::WINDOW_MODE_FLOATING) &&
         !callingSession->GetIsMidScene();
@@ -491,7 +489,6 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
         callingSessionRect.posY_ = oriPosYBeforeRaisedByKeyboard;
     }
     // update panel rect for avoid area caculate
-    WSRect panelAvoidRect = GetPanelRect();
     RecalculatePanelRectForAvoidArea(panelAvoidRect);
     if (SessionHelper::IsEmptyRect(SessionHelper::GetOverlap(panelAvoidRect, callingSessionRect, 0, 0)) &&
         oriPosYBeforeRaisedByKeyboard == 0) {
@@ -524,15 +521,6 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
         panelAvoidRect.ToString().c_str(), callingSessionRect.ToString().c_str(), newRect.ToString().c_str(),
         oriPosYBeforeRaisedByKeyboard, isCallingSessionFloating);
     return occupiedAreaChanged;
-}
-
-bool KeyboardSession::IsInvalidPanelRect(const WSRect& panelRect)
-{
-    if (panelRect.posX_ < 0 || panelRect.posY_ < 0 || panelRect.width_ < 0 || panelRect.height_ < 0) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Invalid panelRect: %{public}s", panelRect.ToString().c_str());
-        return true;
-    }
-    return false;
 }
 
 void KeyboardSession::RestoreCallingSession(uint32_t callingId, const std::shared_ptr<RSTransaction>& rsTransaction)
@@ -703,7 +691,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
                     isLayoutFinished = session->keyboardCallback_->isLastFrameLayoutFinished();
             }
             if (isLayoutFinished) {
-                session->ProcessKeyboardOccupiedAreaInfo(session->GetPersistentId(), false, true, true);
+                session->ProcessKeyboardOccupiedAreaInfo(session->GetCallingSessionId(), false, true, true);
             }
         } else {
             session->RestoreCallingSession(callingId, rsTransaction);
@@ -782,7 +770,7 @@ void KeyboardSession::RecalculatePanelRectForAvoidArea(WSRect& panelRect)
 {
     auto sessionProperty = GetSessionProperty();
     KeyboardLayoutParams params = sessionProperty->GetKeyboardLayoutParams();
-    if (params.landscapeAvoidHeight_ < 0 || params.portraitAvoidHeight_ < 0 || IsInvalidPanelRect(panelRect)) {
+    if (params.landscapeAvoidHeight_ < 0 || params.portraitAvoidHeight_ < 0) {
         return;
     }
     // need to get screen property if the landscape width is same to the portrait
