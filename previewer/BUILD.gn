@@ -91,6 +91,7 @@ if (!ispreview) {
     ]
 
     cflags = [ "-std=c++11" ]
+    cflags_cc = [ "-std=c++17" ]
     part_name = "window_manager"
     subsystem_name = "window"
   }
