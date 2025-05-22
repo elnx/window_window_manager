@@ -5406,83 +5406,117 @@ WMError SceneSession::HandleUpdatePropertyByAction(const sptr<WindowSessionPrope
 WMError SceneSession::ProcessUpdatePropertyByAction(const sptr<WindowSessionProperty>& property,
     WSPropertyChangeAction action)
 {
-    switch (static_cast<uint64_t>(action)) {
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON):
-            return HandleActionUpdateTurnScreenOn(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON):
-            return HandleActionUpdateKeepScreenOn(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON):
-            return HandleActionUpdateViewKeepScreenOn(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE):
-            return HandleActionUpdateFocusable(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE):
-            return HandleActionUpdateTouchable(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS):
-            return HandleActionUpdateSetBrightness(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION):
-            return HandleActionUpdateOrientation(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE):
-            return HandleActionUpdatePrivacyMode(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_PRIVACY_MODE):
-            return HandleActionUpdatePrivacyMode(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP):
-            return HandleActionUpdateSnapshotSkip(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE):
-            return HandleActionUpdateMaximizeState(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS):
-            return HandleActionUpdateOtherProps(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS):
-            return HandleActionUpdateStatusProps(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS):
-            return HandleActionUpdateNavigationProps(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS):
-            return HandleActionUpdateNavigationIndicatorProps(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FLAGS):
-            return HandleActionUpdateFlags(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE):
-            return HandleActionUpdateMode(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG):
-            return HandleActionUpdateAnimationFlag(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA):
-            return HandleActionUpdateTouchHotArea(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA):
-            return HandleActionUpdateKeyboardTouchHotArea(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE):
-            return HandleActionUpdateDecorEnable(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS):
-            return HandleActionUpdateWindowLimits(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED):
-            return HandleActionUpdateDragenabled(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED):
-            return HandleActionUpdateRaiseenabled(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS):
-            return HandleActionUpdateHideNonSystemFloatingWindows(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO):
-            return HandleActionUpdateTextfieldAvoidInfo(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK):
-            return HandleActionUpdateWindowMask(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOPMOST):
-            return HandleActionUpdateTopmost(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST):
-            return HandleActionUpdateMainWindowTopmost(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SUB_WINDOW_Z_LEVEL):
-            return HandleActionUpdateSubWindowZLevel(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO):
-            return HandleActionUpdateWindowModeSupportType(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_AVOID_AREA_OPTION):
-            return HandleActionUpdateAvoidAreaOption(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_BACKGROUND_ALPHA):
-            return HandleBackgroundAlpha(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_EXCLUSIVE_HIGHLIGHTED):
-            return HandleActionUpdateExclusivelyHighlighted(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOLLOW_SCREEN_CHANGE):
-            return HandleActionUpdateFollowScreenChange(property, action);
-        case static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED):
-            return HandleActionUpdateWindowShadowEnabled(property, action);
-        default:
-            TLOGE(WmsLogTag::DEFAULT, "Failed to find func handler!");
-            return WMError::WM_DO_NOTHING;
+    uint64_t actionValue = static_cast<uint64_t>(action);
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON)) {
+        return HandleActionUpdateTurnScreenOn(property, action);
     }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON)) {
+        return HandleActionUpdateKeepScreenOn(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON)) {
+        return HandleActionUpdateViewKeepScreenOn(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE)) {
+        return HandleActionUpdateFocusable(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE)) {
+        return HandleActionUpdateTouchable(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS)) {
+        return HandleActionUpdateSetBrightness(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION)) {
+        return HandleActionUpdateOrientation(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE)) {
+        return HandleActionUpdatePrivacyMode(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_PRIVACY_MODE)) {
+        return HandleActionUpdatePrivacyMode(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP)) {
+        return HandleActionUpdateSnapshotSkip(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE)) {
+        return HandleActionUpdateMaximizeState(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS)) {
+        return HandleActionUpdateOtherProps(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS)) {
+        return HandleActionUpdateStatusProps(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS)) {
+        return HandleActionUpdateNavigationProps(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS)) {
+        return HandleActionUpdateNavigationIndicatorProps(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FLAGS)) {
+        return HandleActionUpdateFlags(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE)) {
+        return HandleActionUpdateMode(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG)) {
+        return HandleActionUpdateAnimationFlag(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA)) {
+        return HandleActionUpdateTouchHotArea(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA)) {
+        return HandleActionUpdateKeyboardTouchHotArea(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE)) {
+        return HandleActionUpdateDecorEnable(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS)) {
+        return HandleActionUpdateWindowLimits(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED)) {
+        return HandleActionUpdateDragenabled(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED)) {
+        return HandleActionUpdateRaiseenabled(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS)) {
+        return HandleActionUpdateHideNonSystemFloatingWindows(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO)) {
+        return HandleActionUpdateTextfieldAvoidInfo(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK)) {
+        return HandleActionUpdateWindowMask(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOPMOST)) {
+        return HandleActionUpdateTopmost(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST)) {
+        return HandleActionUpdateMainWindowTopmost(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SUB_WINDOW_Z_LEVEL)) {
+        return HandleActionUpdateSubWindowZLevel(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO)) {
+        return HandleActionUpdateWindowModeSupportType(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_AVOID_AREA_OPTION)) {
+        return HandleActionUpdateAvoidAreaOption(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_BACKGROUND_ALPHA)) {
+        return HandleBackgroundAlpha(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_EXCLUSIVE_HIGHLIGHTED)) {
+        return HandleActionUpdateExclusivelyHighlighted(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOLLOW_SCREEN_CHANGE)) {
+        return HandleActionUpdateFollowScreenChange(property, action);
+    }
+    if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED)) {
+        return HandleActionUpdateWindowShadowEnabled(property, action);
+    }
+    TLOGE(WmsLogTag::DEFAULT, "Failed to find func handler!");
+    return WMError::WM_DO_NOTHING;
 }
 
 WMError SceneSession::HandleActionUpdateTurnScreenOn(const sptr<WindowSessionProperty>& property,
