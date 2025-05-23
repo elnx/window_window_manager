@@ -1572,7 +1572,7 @@ sptr<SceneSession> SceneSessionManager::GetMainSessionByPersistentId(int32_t per
     auto it = sceneSessionMap_.find(persistentId);
     if (it != sceneSessionMap_.end() && it->second && SessionHelper::IsMainWindow(it->second->GetWindowType())) {
         return it->second;
-    }  
+    }
     return nullptr;
 }
 
@@ -11793,22 +11793,24 @@ WSError SceneSessionManager::UpdateTitleInTargetPos(int32_t persistentId, bool i
     return sceneSession->UpdateTitleInTargetPos(isShow, height);
 }
 
-void AppAnrListener::OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos)
+ErrCode AppAnrListener::OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos)
 {
     TLOGI(WmsLogTag::DEFAULT, "AppAnrListener OnAppDebugStarted");
     if (debugInfos.empty()) {
         TLOGE(WmsLogTag::DEFAULT, "AppAnrListener OnAppDebugStarted debugInfos is empty");
-        return;
+        return ERR_OK;
     }
+    return ERR_OK;
 }
 
-void AppAnrListener::OnAppDebugStoped(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos)
+ErrCode AppAnrListener::OnAppDebugStoped(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos)
 {
     TLOGI(WmsLogTag::DEFAULT, "AppAnrListener OnAppDebugStoped");
     if (debugInfos.empty()) {
         TLOGE(WmsLogTag::DEFAULT, "AppAnrListener OnAppDebugStoped debugInfos is empty");
-        return;
+        return ERR_OK;
     }
+    return ERR_OK;
 }
 
 void SceneSessionManager::SetHasRootSceneRequestedVsyncFunc(HasRootSceneRequestedVsyncFunc&& func)
@@ -14667,7 +14669,7 @@ bool SceneSessionManager::GetPersistentImageFit(int persistentId, int32_t& image
     auto persistentImageFit = ScenePersistentStorage::HasKey("SetImageForRecent_" + std::to_string(persistentId),
         ScenePersistentStorageType::MAXIMIZE_STATE);
     if (persistentImageFit) {
-        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId), 
+        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId),
             imageFit, ScenePersistentStorageType::MAXIMIZE_STATE);
         return true;
     }
