@@ -17,6 +17,7 @@ group("ani_packages") {
   deps = [
     "display_runtime:display_ani",
     "embeddable_window_stage:embeddable_window_stage_ani",
+    "picture_in_picture_runtime:pipwindow_ani_pack",
     "screen_runtime:screen_ani",
     "window_runtime:window_stage_ani_pack",
   ]
