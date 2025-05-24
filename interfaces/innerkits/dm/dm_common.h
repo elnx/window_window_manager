@@ -549,7 +549,7 @@ struct CaptureOption {
     DisplayId displayId_ = DISPLAY_ID_INVALID;
     bool isNeedNotify_ = true;
     bool isNeedPointer_ = true;
-    bool isFullScreenCapture_ = false;
+    bool isCaptureFullOfScreen_ = false;
 };
 
 struct ExpandOption {
