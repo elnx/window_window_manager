@@ -18,6 +18,7 @@
 
 #include <refbase.h>
 #include <rs_iwindow_animation_controller.h>
+#include <window_info.h>
 
 #include "accessibility_connection.h"
 #include "display_zoom_controller.h"
@@ -69,6 +70,8 @@ public:
         ModeChangeHotZones& hotZones, const ModeChangeHotZonesConfig& config);
     void StartingWindow(sptr<WindowTransitionInfo> info, std::shared_ptr<Media::PixelMap> pixelMap,
         uint32_t bkgColor, bool isColdStart);
+    void StartingWindow(sptr<WindowTransitionInfo> info, std::shared_ptr<AAFwk::StartWindowPageDrawInfo> drawInfo,
+        bool isColdStart);
     void CancelStartingWindow(sptr<IRemoteObject> abilityToken);
     void MinimizeWindowsByLauncher(std::vector<uint32_t>& windowIds, bool isAnimated,
         sptr<RSIWindowAnimationFinishedCallback>& finishCallback);

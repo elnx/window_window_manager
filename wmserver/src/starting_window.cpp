@@ -216,6 +216,41 @@ WMError StartingWindow::DrawStartingWindow(sptr<WindowNode>& node,
     return WMError::WM_OK;
 }
 
+WMError StartingWindow::DrawStartingWindow(sptr<WindowNode>& node,
+    std::shared_ptr<StartWindowPageDrawInfo> drawInfo, bool isColdStart)
+{
+    if (node == nullptr) {
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    // using snapshot to support hot start since node destroy when hide
+    HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "wms:DrawStartingWindow(%u)", node->GetWindowId());
+    Rect rect = node->GetWindowRect();
+    if (RemoteAnimation::CheckRemoteAnimationEnabled(node->GetDisplayId()) && node->leashWinSurfaceNode_) {
+        // hides this node until RSProxyNode send valid context alpha/matrix
+        node->leashWinSurfaceNode_->ResetContextAlpha();
+    }
+    if (!isColdStart) {
+        return WMError::WM_OK;
+    }
+    if (node->startingWinSurfaceNode_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no starting Window SurfaceNode!");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    // set window effect
+    WindowSystemEffect::SetWindowEffect(node);
+    if (drawInfo == nullptr) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "drawInfo is nullptr.");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+
+    float vpr = DisplayGroupInfo::GetInstance().GetDisplayVirtualPixelRatio(node->GetDisplayId());
+    if (!SurfaceDraw::DrawCustomStartingWindow(node->startingWinSurfaceNode_, rect, drawInfo, vpr)) {
+            TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "Draw Custom startingWindowPage failed.");
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+    return WMError::WM_OK;
+}
+
 WMError StartingWindow::SetStartingWindowAnimation(wptr<WindowNode> weak)
 {
     auto weakNode = weak.promote();
