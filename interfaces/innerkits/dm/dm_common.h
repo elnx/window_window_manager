@@ -24,6 +24,7 @@
 namespace OHOS::Rosen {
 using DisplayId = uint64_t;
 using ScreenId = uint64_t;
+using NodeId = uint64_t;
 
 namespace {
 constexpr DisplayId DISPLAY_ID_INVALID = -1ULL;
@@ -550,6 +551,7 @@ struct CaptureOption {
     bool isNeedNotify_ = true;
     bool isNeedPointer_ = true;
     bool isCaptureFullOfScreen = false;
+    std:vector<NodeId> blacklist_ = {}; // exclude surfacenodes in screenshot
 };
 
 struct ExpandOption {
