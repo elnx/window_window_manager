@@ -5193,26 +5193,21 @@ void SceneSession::HandleCastScreenConnection(SessionInfo& info, sptr<SceneSessi
 static bool IsNeedSystemPermissionByAction(WSPropertyChangeAction action,
     const sptr<WindowSessionProperty>& property, const sptr<WindowSessionProperty>& sessionProperty)
 {
-    switch (action) {
-        case WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON:
-        case WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP:
-        case WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS:
-        case WSPropertyChangeAction::ACTION_UPDATE_TOPMOST:
-        case WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE:
-        case WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO:
+    if (IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON) ||
+        IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP) ||
+        IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS) ||
+        IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_TOPMOST) ||
+        IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE) ||
+        IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO)) {
+        return true;
+    } else if (IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG)) {
+        return property->GetAnimationFlag() == static_cast<uint32_t>(WindowAnimation::CUSTOM);
+    } else if (IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_FLAGS)) {
+        uint32_t oldFlags = sessionProperty->GetWindowFlags();
+        uint32_t flags = property->GetWindowFlags();
+        if ((oldFlags ^ flags) == static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK)) {
             return true;
-        case WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG:
-            return property->GetAnimationFlag() == static_cast<uint32_t>(WindowAnimation::CUSTOM);
-        case WSPropertyChangeAction::ACTION_UPDATE_FLAGS: {
-            uint32_t oldFlags = sessionProperty->GetWindowFlags();
-            uint32_t flags = property->GetWindowFlags();
-            if ((oldFlags ^ flags) == static_cast<uint32_t>(WindowFlag::WINDOW_FLAG_WATER_MARK)) {
-                return true;
-            }
-            break;
         }
-        default:
-            break;
     }
     return false;
 }
@@ -5229,12 +5224,12 @@ WMError SceneSession::UpdateSessionPropertyByAction(const sptr<WindowSessionProp
         TLOGE(WmsLogTag::DEFAULT, "get session property failed");
         return WMError::WM_ERROR_NULLPTR;
     }
-    if (action == WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE) {
+    if (IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE)) {
         if (!SessionPermission::VerifyCallingPermission("ohos.permission.PRIVACY_WINDOW")) {
             return WMError::WM_ERROR_INVALID_PERMISSION;
         }
     }
-    if (action == WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST) {
+    if (IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST)) {
         uint32_t accessTokenId = property->GetAccessTokenId();
         if (!SessionPermission::VerifyPermissionByCallerToken(accessTokenId,
             PermissionConstants::PERMISSION_MAIN_WINDOW_TOPMOST)) {

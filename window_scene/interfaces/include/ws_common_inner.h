@@ -68,6 +68,11 @@ enum class WSPropertyChangeAction : uint64_t {
     ACTION_UPDATE_END = ACTION_UPDATE_WINDOW_SHADOW_ENABLED,
 };
 
+inline bool IsChosenWSPropertyChangeAction(WSPropertyChangeAction actions, WSPropertyChangeAction action)
+{
+    return (static_cast<uint64_t>(actions) & static_cast<uint64_t>(action)) != 0;
+}
+
 enum class AreaType : uint32_t {
     UNDEFINED = 0,
     LEFT = 1 << 0,

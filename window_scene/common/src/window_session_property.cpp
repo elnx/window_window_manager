@@ -1408,13 +1408,20 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
 
 bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
 {
-    const auto funcIter = writeFuncMap_.find(static_cast<uint64_t>(action));
-    if (funcIter == writeFuncMap_.end()) {
-        TLOGE(WmsLogTag::DEFAULT, "Failed to find func handler!");
+    bool updateFlag = false;
+    bool ret = parcel.WriteUint32(static_cast<uint32_t>(persistentId_));
+    for (const auto& iter : writeFuncMap_) {
+        if (IsChosenWSPropertyChangeAction(action, iter.first)) {
+            const auto funcIter = iter.second;
+            ret = ret && (this->*(funcIter->second))(parcel);
+            updateFlag = true;
+        }
+    }
+    if (!updateFlag) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write failed, action:%{public}" PRIu64, static_cast<uint64_t>(action));
         return false;
     }
-    bool ret = parcel.WriteUint32(static_cast<uint32_t>(persistentId_));
-    return ret && (this->*(funcIter->second))(parcel);
+    return ret;
 }
 
 bool WindowSessionProperty::WriteActionUpdateTurnScreenOn(Parcel& parcel)
@@ -1582,13 +1589,18 @@ bool WindowSessionProperty::WriteActionUpdateWindowShadowEnabled(Parcel& parcel)
 
 void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
 {
-    const auto funcIter = readFuncMap_.find(static_cast<uint64_t>(action));
-    if (funcIter == readFuncMap_.end()) {
-        TLOGE(WmsLogTag::DEFAULT, "Failed to find func handler!");
-        return;
-    }
+    bool updateFlag = false;
     SetPersistentId(parcel.ReadUint32());
-    (this->*(funcIter->second))(parcel);
+    for (const auto& iter : readFuncMap_) {
+        if (IsChosenWSPropertyChangeAction(action, iter.first)) {
+            const auto funcIter = iter.second;
+            (this->*(funcIter->second))(parcel);
+            updateFlag = true;
+        }
+    }
+    if (!updateFlag) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read failed, action:%{public}" PRIu64, static_cast<uint64_t>(action));
+    }
 }
 
 void WindowSessionProperty::ReadActionUpdateTurnScreenOn(Parcel& parcel)
