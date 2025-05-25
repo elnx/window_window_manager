@@ -1411,9 +1411,8 @@ bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
     bool updateFlag = false;
     bool ret = parcel.WriteUint32(static_cast<uint32_t>(persistentId_));
     for (const auto& iter : writeFuncMap_) {
-        if (IsChosenWSPropertyChangeAction(action, iter.first)) {
-            const auto funcIter = iter.second;
-            ret = ret && (this->*(funcIter->second))(parcel);
+        if (IsChosenWSPropertyChangeAction(action, static_cast<WSPropertyChangeAction>(iter.first))) {
+            ret = ret && (this->*(iter.second))(parcel);
             updateFlag = true;
         }
     }
@@ -1592,9 +1591,8 @@ void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
     bool updateFlag = false;
     SetPersistentId(parcel.ReadUint32());
     for (const auto& iter : readFuncMap_) {
-        if (IsChosenWSPropertyChangeAction(action, iter.first)) {
-            const auto funcIter = iter.second;
-            (this->*(funcIter->second))(parcel);
+        if (IsChosenWSPropertyChangeAction(action, static_cast<WSPropertyChangeAction>(iter.first))) {
+            (this->*(iter.second))(parcel);
             updateFlag = true;
         }
     }
