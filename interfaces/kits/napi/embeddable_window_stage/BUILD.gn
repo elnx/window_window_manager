@@ -109,6 +109,7 @@ ohos_shared_library("embeddablewindowstage_kit") {
     "bundle_framework:appexecfwk_base",
     "c_utils:utils",
     "hilog:libhilog",
+    "image_framework:image_native",
     "ipc:ipc_core",
     "napi:ace_napi",
   ]
