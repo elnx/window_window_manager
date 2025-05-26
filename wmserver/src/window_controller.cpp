@@ -112,6 +112,65 @@ void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shar
     TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "Show success, id:%{public}u!", node->GetWindowId());
 }
 
+void WindowController::StartingWindow(sptr<WindowTransitionInfo> info, std::shared_ptr<AAFwk::StartWindowPageDrawInfo> drawInfo,
+        bool isColdStart)
+{
+    if (!info || info->GetAbilityToken() == nullptr) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "info or AbilityToken is nullptr!");
+        return;
+    }
+    StartAsyncTraceArgs(HITRACE_TAG_WINDOW_MANAGER, static_cast<int32_t>(TraceTaskId::STARTING_WINDOW),
+        "wms:async:ShowStartingWindow");
+    auto node = windowRoot_->FindWindowNodeWithToken(info->GetAbilityToken());
+    if (node == nullptr) {
+        if (!isColdStart) {
+            TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no windowNode exists but is hot start!");
+            return;
+        }
+        node = StartingWindow::CreateWindowNode(info, GenWindowId());
+        if (node == nullptr) {
+            return;
+        }
+        if (windowRoot_->SaveWindow(node) != WMError::WM_OK) {
+            return;
+        }
+        if (!RemoteAnimation::CheckAnimationController()) {
+            UpdateWindowAnimation(node);
+        }
+    } else {
+        if (node->stateMachine_.IsWindowNodeShownOrShowing()) {
+            TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "WindowId: %{public}u state: %{public}u!",
+                node->GetWindowId(), static_cast<uint32_t>(node->stateMachine_.GetCurrentState()));
+            return;
+        }
+        if (WindowHelper::IsValidWindowMode(info->GetWindowMode()) &&
+            (node->GetWindowMode() != info->GetWindowMode())) {
+            TLOGI(WmsLogTag::WMS_STARTUP_PAGE,
+                "set starting window mode. starting mode is: %{public}u, window mode is: %{public}u.",
+                node->GetWindowMode(), info->GetWindowMode());
+            node->SetWindowMode(info->GetWindowMode());
+        }
+    }
+
+    if (!WindowHelper::CheckSupportWindowMode(node->GetWindowMode(), node->GetWindowModeSupportType(), info)) {
+        TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "need to cancel starting window");
+        return;
+    }
+
+    if (windowRoot_->AddWindowNode(0, node, true) != WMError::WM_OK) {
+        return;
+    }
+
+    auto lastTime = std::chrono::high_resolution_clock::now();
+    StartingWindow::DrawStartingWindow(node, drawInfo, isColdStart);
+    auto overTime = std::chrono::high_resolution_clock::now();
+    auto all_duration = std::chrono::duration_cast<std::chrono::milliseconds>(overTime - lastTime).count();
+    TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "all_duration: %{public}" PRId64 " ms\n", all_duration);
+    FlushWindowInfo(node->GetWindowId());
+    node->startingWindowShown_ = true;
+    TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "Show success, id:%{public}u!", node->GetWindowId());
+}
+
 void WindowController::CancelStartingWindow(sptr<IRemoteObject> abilityToken)
 {
     auto node = windowRoot_->FindWindowNodeWithToken(abilityToken);

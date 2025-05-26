@@ -273,6 +273,14 @@ void WindowManagerServiceHandler::StartingWindow(
     WindowManagerService::GetInstance().StartingWindow(windowInfo, pixelMap, true, bgColor);
 }
 
+void WindowManagerServiceHandler::StartingWindow(sptr<AbilityTransitionInfo> info,
+    std::shared_ptr<AAFwk::StartWindowPageDrawInfo> drawInfo)
+{
+    TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "cold start with custom page is called");
+    sptr<WindowTransitionInfo> windowInfo = new WindowTransitionInfo(info);
+    WindowManagerService::GetInstance().StartingWindow(windowInfo, drawInfo, true);
+}
+
 void WindowManagerServiceHandler::CancelStartingWindow(sptr<IRemoteObject> abilityToken)
 {
     TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "called");
@@ -849,6 +857,22 @@ void WindowManagerService::StartingWindow(sptr<WindowTransitionInfo> info, std::
     }
     auto task = [this, info, pixelMap, isColdStart, bkgColor]() {
         windowController_->StartingWindow(info, pixelMap, bkgColor, isColdStart);
+    };
+    PostAsyncTask(task, "StartingWindow");
+}
+
+void WindowManagerService::StartingWindow(sptr<WindowTransitionInfo> info, std::shared_ptr<StartWindowPageDrawInfo> drawInfo,
+    bool isColdStart)
+{
+    if (!startingOpen_) {
+        TLOGI(WmsLogTag::WMS_STARTUP_PAGE, "startingWindow not open!");
+        return;
+    }
+    if (info) {
+        info->isSystemCalling_ = Permission::IsSystemCalling();
+    }
+    auto task = [this, info, drawInfo, isColdStart]() {
+        windowController_->StartingWindow(info, drawInfo, isColdStart);
     };
     PostAsyncTask(task, "StartingWindow");
 }

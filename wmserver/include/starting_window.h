@@ -39,6 +39,8 @@ public:
         int32_t pid, int32_t uid);
     static WMError DrawStartingWindow(sptr<WindowNode>& node, std::shared_ptr<Media::PixelMap> pixelMap,
         uint32_t bkgColor, bool isColdStart);
+    static WMError DrawStartingWindow(sptr<WindowNode>& node,
+        std::shared_ptr<AAFwk::StartWindowPageDrawInfo> drawInfo, bool isColdStart);
     static void AddNodeOnRSTree(sptr<WindowNode>& node, bool isMultiDisplay);
     static void ReleaseStartWinSurfaceNode(sptr<WindowNode>& node);
     static void SetDefaultWindowMode(WindowMode defaultMode);

@@ -67,6 +67,8 @@ public:
         sptr<AAFwk::AbilityTransitionInfo> info, std::shared_ptr<Media::PixelMap> pixelMap, uint32_t bgColor) override;
     virtual void StartingWindow(
         sptr<AAFwk::AbilityTransitionInfo> info, std::shared_ptr<Media::PixelMap> pixelMap) override;
+    virtual void StartingWindow(sptr<AbilityTransitionInfo> info,
+        std::shared_ptr<AAFwk::StartWindowPageDrawInfo> drawInfo) override;
     virtual void CancelStartingWindow(sptr<IRemoteObject> abilityToken) override;
     virtual void NotifyAnimationAbilityDied(sptr<AAFwk::AbilityTransitionInfo> info) override;
     virtual int32_t MoveMissionsToForeground(const std::vector<int32_t>& missionIds, int32_t topMissionId) override;
@@ -133,6 +135,8 @@ public:
     WMError UpdateAvoidAreaListener(uint32_t windowId, bool haveAvoidAreaListener) override;
     void StartingWindow(sptr<WindowTransitionInfo> info, std::shared_ptr<Media::PixelMap> pixelMap,
         bool isColdStart, uint32_t bkgColor = 0xffffffff);
+    void StartingWindow(sptr<WindowTransitionInfo> info, std::shared_ptr<AAFwk::StartWindowPageDrawInfo> drawInfo,
+        bool isColdStart);
     void CancelStartingWindow(sptr<IRemoteObject> abilityToken);
     WMError MoveMissionsToForeground(const std::vector<int32_t>& missionIds, int32_t topMissionId);
     WMError MoveMissionsToBackground(const std::vector<int32_t>& missionIds,

@@ -33,7 +33,131 @@ namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SurfaceDraw"};
 constexpr uint32_t IMAGE_BYTES_STRIDE = 4;
+constexpr int32_t CENTER_IN_RECT = 2;
+constexpr float EIGHTY_PERCENT = 0.8;
+constexpr float FIXED_BOTTOM_SAFE_AREA_HEIGHT_VP = 28.0;
+constexpr float FIXED_TOP_SAFE_AREA_HEIGHT_VP = 36.0;
+constexpr float FORTY_PERCENT = 0.4;
+constexpr float MAX_BRAND_CONTENT_WIDTH_VP  = 400.0;
+constexpr float MIN_BRAND_CONTENT_HEIGHT_VP = 80.0;
+constexpr float MIN_RECT_HEIGHT_VP   = 100.0;
+constexpr float SEVENTY_PERCENT = 0.7;
+constexpr float SIDE_DISTANCE_VP = 16.0;
+constexpr float THIRTY_PERCENT = 0.3;
 } // namespace
+
+bool IsValidPixelMap(const std::shared_ptr<Media::PixelMap> &pixelMap) {
+    if (pixelMap == nullptr) {
+        return false;
+    }
+    return pixelMap->GetHeight() > 0 && pixelMap->GetWidth() > 0;
+}
+
+bool IsValidRect(const Rect& targetRect, const Rect& winRect)
+{
+    bool valid = targetRect.posX_ > 0
+              && targetRect.posY_ > 0
+              && targetRect.width_ > 0
+              && targetRect.height_ > 0
+              && (targetRect.posX_ + targetRect.width_) < winRect.width_
+              && (targetRect.posY_ + targetRect.height_) < winRect.height_;
+    return valid;
+}
+
+Rect GetAboveRect(const Rect& winRect, float ratio)
+{
+    float axis = (winRect.height_ / CENTER_IN_RECT) / winRect.width_;
+    float sideLen = (axis > 1) ?
+        EIGHTY_PERCENT * winRect.width_ : EIGHTY_PERCENT * (winRect.height_ / CENTER_IN_RECT);
+    float posX = (winRect.width_ - sideLen) / CENTER_IN_RECT;
+    float posY = (SEVENTY_PERCENT * winRect.height_ - FIXED_TOP_SAFE_AREA_HEIGHT_VP * ratio - sideLen)
+        / CENTER_IN_RECT + FIXED_TOP_SAFE_AREA_HEIGHT_VP * ratio;
+    Rosen::Rect aboveRect { posX, posY, sideLen, sideLen };
+    return aboveRect;
+}
+
+Rect GetBelowRect(const Rect &winRect, float ratio)
+{
+    float width = winRect.width_ - 2 * SIDE_DISTANCE_VP * ratio; //2 indicates double
+    float height = static_cast<float>(winRect.height_) * THIRTY_PERCENT * FORTY_PERCENT;
+    Rosen::Rect belowRect { 0, 0, std::min(width, MAX_BRAND_CONTENT_WIDTH_VP * ratio),
+        std::max(height, MIN_BRAND_CONTENT_HEIGHT_VP * ratio) };
+    belowRect.posX_ = (winRect.width_ - belowRect.width_) / CENTER_IN_RECT;
+    belowRect.posY_ = (THIRTY_PERCENT * winRect.height_ - FIXED_BOTTOM_SAFE_AREA_HEIGHT_VP * ratio -
+        belowRect.height_) / CENTER_IN_RECT + SEVENTY_PERCENT * winRect.height_;
+    return belowRect;
+}
+
+void FitAndDraw(const std::shared_ptr<Media::PixelMap> &pixelMap, const Rect &targetRect,
+    const std::shared_ptr<Drawing::Canvas> &canvas, ImageFit fit)
+{
+    auto rsImage = std::make_shared<Rosen::RSImage>();
+    if (rsImage == nullptr) {
+        return;
+    }
+    rsImage->SetPixelMap(pixelMap);
+    rsImage->SetImageFit(int(fit));
+    canvas->Save();
+    canvas->Translate(targetRect.posX_, targetRect.posY_);
+    rsImage->CanvasDrawImage(
+        *canvas,
+        Drawing::Rect(
+            targetRect.posX_,
+            targetRect.posY_,
+            targetRect.posX_ + targetRect.width_,
+            targetRect.posY_ + targetRect.height_),
+        Drawing::SamplingOptions());
+    canvas->Restore();
+}
+
+bool DoDrawAppIconOrIllustration(const std::shared_ptr<Media::PixelMap> &pixelMap, const Rect &winRect,
+    const std::shared_ptr<Drawing::Canvas> &canvas, float ratio, ImageFit fit)
+{
+    auto aboveRect = GetAboveRect(winRect, ratio);
+    if (!IsValidRect(aboveRect, winRect)) {
+        WLOGFD("aboveRect is invalid.");
+        return false;
+    }
+    FitAndDraw(pixelMap, aboveRect, canvas, fit);
+    return true;
+}
+
+bool DoDrawBranding(const std::shared_ptr<Media::PixelMap> &pixelMap, const Rect &winRect,
+    const std::shared_ptr<Drawing::Canvas> &canvas, float ratio, ImageFit fit)
+{
+    if ((winRect.height_ * THIRTY_PERCENT) < MIN_RECT_HEIGHT_VP * ratio) {
+        WLOGFD("rect is invalid or ratio is invalid.");
+        return false;
+    }
+    auto belowRect = GetBelowRect(winRect, ratio);
+    if (!IsValidRect(belowRect, winRect)) {
+        WLOGFD("belowRect is invalid.");
+        return false;
+    }
+    FitAndDraw(pixelMap, belowRect, canvas, fit);
+    return true;
+}
+
+bool DoDrawBackgroundImage(const std::shared_ptr<Media::PixelMap> &pixelMap, const Rect &winRect,
+    const std::shared_ptr<Drawing::Canvas> &canvas, const std::string &fit)
+{
+    const std::unordered_map<std::string, ImageFit> drawStrategies = {
+        { "Fill", ImageFit::FILL },
+        { "None", ImageFit::NONE },
+        { "Cover", ImageFit::COVER },
+        { "Auto", ImageFit::FIT_WIDTH },
+        { "Contain", ImageFit::CONTAIN },
+        { "ScaleDown", ImageFit::SCALE_DOWN },
+    };
+    std::string effectiveFit = fit.empty() ? "Cover" : fit;
+    auto it = drawStrategies.find(effectiveFit);
+    if (it == drawStrategies.end()) {
+        WLOGFD("Unsupported fit type: %s", effectiveFit.c_str());
+        return false;
+    }
+    FitAndDraw(pixelMap, winRect, canvas, it->second);
+    return true;
+}
 
 bool SurfaceDraw::DrawImage(std::shared_ptr<RSSurfaceNode> surfaceNode, int32_t bufferWidth,
     int32_t bufferHeight, const std::string& imagePath)
@@ -420,6 +544,87 @@ bool SurfaceDraw::DrawMasking(std::shared_ptr<RSSurfaceNode> surfaceNode, Rect s
     OHOS::SurfaceError surfaceRet = layer->FlushBuffer(buffer, -1, flushConfig);
     if (surfaceRet != OHOS::SurfaceError::SURFACE_ERROR_OK) {
         WLOGFE("draw masking FlushBuffer ret:%{public}s", SurfaceErrorStr(surfaceRet).c_str());
+        return false;
+    }
+    return true;
+}
+
+bool SurfaceDraw::DrawCustomStartingWindow(const std::shared_ptr<RSSurfaceNode> &surfaceNode,
+    const Rect &rect, const std::shared_ptr<AAFwk::StartWindowPageDrawInfo> &info, float ratio)
+{
+    int32_t winHeight = static_cast<int32_t>(rect.height_);
+    int32_t winWidth = static_cast<int32_t>(rect.width_);
+    sptr<OHOS::Surface> layer = GetLayer(surfaceNode);
+    if (layer == nullptr) {
+        WLOGFE("layer is nullptr");
+        return false;
+    }
+    sptr<OHOS::SurfaceBuffer> buffer = GetSurfaceBuffer(layer, winWidth, winHeight);
+    if (buffer == nullptr || buffer->GetVirAddr() == nullptr) {
+        return false;
+    }
+    if (!DoDrawCustomStartingWindow(buffer, rect, info, ratio)) {
+        WLOGFE("draw background image failed");
+        return false;
+    }
+    OHOS::BufferFlushConfig flushConfig = {
+        .damage = {
+            .w = buffer->GetWidth(),
+            .h = buffer->GetHeight(),
+        },
+    };
+    OHOS::SurfaceError surfaceRet = layer->FlushBuffer(buffer, -1, flushConfig);
+    if (surfaceRet != OHOS::SurfaceError::SURFACE_ERROR_OK) {
+        WLOGFE("draw pointer FlushBuffer ret:%{public}s", SurfaceErrorStr(surfaceRet).c_str());
+        return false;
+    }
+    return true;
+}
+
+bool SurfaceDraw::DoDrawCustomStartingWindow(const sptr<OHOS::SurfaceBuffer> &buffer, const Rect& rect,
+    const std::shared_ptr<AAFwk::StartWindowPageDrawInfo> &info, float ratio)
+{
+    if (info == nullptr || rect.width_ <= 0 || rect.height_ <= 0 || ratio  <= 0) {
+        WLOGFE("info is nullptr or invalid rect and ratio");
+        return false;
+    }
+    auto bufferStride = buffer->GetStride();
+    int32_t alignWidth = bufferStride / static_cast<int32_t>(IMAGE_BYTES_STRIDE);
+    Drawing::Bitmap bitmap;
+    Drawing::BitmapFormat format { Drawing::ColorType::COLORTYPE_RGBA_8888, Drawing::AlphaType::ALPHATYPE_OPAQUE };
+    bitmap.Build(alignWidth, rect.height_, format);
+    auto canvas = std::make_shared<Drawing::Canvas>();
+    if (canvas == nullptr) {
+        return false;
+    }
+    canvas->Bind(bitmap);
+    canvas->Clear(info->bgColor);
+
+    if (IsValidPixelMap(info->backgroundImage)) {
+        if (!DoDrawBackgroundImage(info->backgroundImage, rect, canvas, info->startWindowBackgroundImageFit)) {
+            WLOGFE("draw background image failed");
+        }
+    }
+    if (IsValidPixelMap(info->branding)) {
+        if (!DoDrawBranding(info->branding, rect, canvas, ratio, ImageFit::SCALE_DOWN)) {
+            WLOGFE("draw branding image failed");
+        }
+    }
+    if (IsValidPixelMap(info->appIcon)) {
+        if (!DoDrawAppIconOrIllustration(info->appIcon, rect, canvas, ratio, ImageFit::CONTAIN)) {
+            WLOGFE("draw appIcon image failed");
+        }
+    } else if (IsValidPixelMap(info->illustration)) {
+        if (!DoDrawAppIconOrIllustration(info->illustration, rect, canvas, ratio, ImageFit::SCALE_DOWN)) {
+            WLOGFE("draw illustration image failed");
+        }
+    }
+    int32_t bufferSize = bufferStride * rect.height_;
+    uint8_t* bitmapAddr = static_cast<uint8_t*>(bitmap.GetPixels());
+    auto addr = static_cast<uint8_t *>(buffer->GetVirAddr());
+    errno_t ret = memcpy_s(addr, bufferSize, bitmapAddr, bufferSize);
+    if (ret != EOK) {
+        WLOGFE("draw image failed, because copy bitmap to buffer failed.");
         return false;
     }
     return true;
