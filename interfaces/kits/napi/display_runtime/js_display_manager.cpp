@@ -36,6 +36,7 @@ constexpr size_t ARGC_ONE = 1;
 constexpr size_t ARGC_TWO = 2;
 constexpr size_t ARGC_THREE = 3;
 constexpr int32_t INDEX_ONE = 1;
+constexpr unint32_t MAX_BLOCKLIST_SIZE = 100;
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "JsDisplayManager"};
 }
@@ -1158,7 +1159,10 @@ napi_value OnAddVirtualScreenBlockList(napi_env env, napi_callback_info info)
     if (GetType(env, nativeArray) != napi_object ||
         napi_get_array_length(env, nativeArray, &size) == napi_invalid_arg) {
             return NapiThrowError(
-                env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to black list array");
+                env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to block list array");
+    }
+    if (size > MAX_BLOCKLIST_SIZE) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Array size to large(>100)");
     }
     std::vector<int32_t> persistentIds;
     for (uint32_t i = 0; i < size; i++) {
@@ -1209,7 +1213,10 @@ napi_value OnRemoveVirtualScreenBlockList(napi_env env, napi_callback_info info)
     if (GetType(env, nativeArray) != napi_object ||
         napi_get_array_length(env, nativeArray, &size) == napi_invalid_arg) {
             return NapiThrowError(
-                env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to black list array");
+                env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Failed to convert parameter to block list array");
+    }
+    if (size > MAX_BLOCKLIST_SIZE) {
+        return NapiThrowError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, "Array size to large(>100)");
     }
     std::vector<int32_t> persistentIds;
     for (uint32_t i = 0; i < size; i++) {

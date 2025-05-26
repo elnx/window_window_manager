@@ -28,6 +28,7 @@ constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_DISPLAY, "Scree
 const static uint32_t MAX_SCREEN_SIZE = 32;
 const static int32_t ERR_INVALID_DATA = -1;
 const static int32_t MAX_BUFF_SIZE = 100;
+constexpr uint32_t MAX_BLOCKLIST_SIZE = 100;
 }
 
 int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParcel& reply,
@@ -252,52 +253,50 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             uint64_t size = 0;
             if (!data.ReadUint64(size)) {
                 TLOGE(WmsLogTag::DMS, "Read size failed.");
-                reply.WriteInt32(static_cast<int32_t>(DMError::DM_ERROR_INVALID_PARAM));
-                break;
+                return ERR_INVALID_DATA;
             }
-            static constexpr uint64_t MAX_SIZE = 100;
-            if (size > MAX_SIZE) {
+            if (size > MAX_BLOCKLIST_SIZE) {
                 TLOGE(WmsLogTag::DMS, "Size too large.");
-                reply.WriteInt32(static_cast<int32_t>(DMError::DM_ERROR_INVALID_PARAM));
-                break;
+                return ERR_INVALID_DATA;
             }
             std::vector<int32_t> persistentIds;
             for (uint64_t i = 0; i < size; i++) {
                 int32_t persistentId = 0;
                 if (!data.ReadInt32(persistentId)) {
                     TLOGE(WmsLogTag::DMS, "Read persistentId failed.");
-                    break;
+                    return ERR_INVALID_DATA;
                 }
                 persistentIds.push_back(persistentId);
             }
             DMError errCode = AddVirtualScreenBlockList(persistentIds);
-            reply.WriteInt32(static_cast<int32_t>(errCode));
+            if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+                return ERR_INVALID_DATA;
+            }
             break;
         }
         case DisplayManagerMessage::TRANS_ID_REMOVE_VIRTUAL_SCREEN_BLOCK_LIST: {
             uint64_t size = 0;
             if (!data.ReadUint64(size)) {
                 TLOGE(WmsLogTag::DMS, "Read size failed.");
-                reply.WriteInt32(static_cast<int32_t>(DMError::DM_ERROR_INVALID_PARAM));
-                break;
+                return ERR_INVALID_DATA;
             }
-            static constexpr uint64_t MAX_SIZE = 100;
-            if (size > MAX_SIZE) {
+            if (size > MAX_BLOCKLIST_SIZE) {
                 TLOGE(WmsLogTag::DMS, "Size too large.");
-                reply.WriteInt32(static_cast<int32_t>(DMError::DM_ERROR_INVALID_PARAM));
-                break;
+                return ERR_INVALID_DATA;
             }
             std::vector<int32_t> persistentIds;
             for (uint64_t i = 0; i < size; i++) {
                 int32_t persistentId = 0;
                 if (!data.ReadInt32(persistentId)) {
                     TLOGE(WmsLogTag::DMS, "Read persistentId failed.");
-                    break;
+                    return ERR_INVALID_DATA;
                 }
                 persistentIds.push_back(persistentId);
             }
             DMError errCode = RemoveVirtualScreenBlockList(persistentIds);
-            reply.WriteInt32(static_cast<int32_t>(errCode));
+            if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+                return ERR_INVALID_DATA;
+            }
             break;
         }
         case DisplayManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_MASKIMAGE: {
