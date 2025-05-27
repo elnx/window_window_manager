@@ -959,6 +959,27 @@ void* AniWindowUtils::GetAbilityContext(ani_env *env, ani_object aniObj)
     return (void*)nativeContextLong;
 }
 
+void* AniWindowUtils::GetBaseContext(ani_env *env, ani_object aniObj)
+{
+    ani_long nativeContextLong;
+    ani_class cls = nullptr;
+    ani_field contextField = nullptr;
+    ani_status status = ANI_ERROR;
+    if ((status = env->FindClass("Lapplication/BaseContext/BaseContext;", &cls)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,  "[ANI] find class fail, status : %{public}d", status);
+        return nullptr;
+    }
+    if ((status = env->Class_FindField(cls, "nativeContext", &contextField)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,  "[ANI] find field fail, status : %{public}d", status);
+        return nullptr;
+    }
+    if ((status = env->Object_GetField_Long(aniObj, contextField, &nativeContextLong)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT,  "[ANI] get field fail, status : %{public}d", status);
+        return nullptr;
+    }
+    return (void*)nativeContextLong;
+}
+
 void AniWindowUtils::GetSpecificBarStatus(sptr<Window>& window, const std::string& name,
     std::map<WindowType, SystemBarProperty>& newSystemBarProperties,
     std::map<WindowType, SystemBarProperty>& systemBarProperties)
