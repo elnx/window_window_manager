@@ -46,7 +46,7 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
     std::vector<DMRect> rects = cutoutInfo->GetBoundingRects();
     // bounding rects
     ani_ref boundingRects = nullptr;
-    ani_status status = env->Object_GetFieldByName_Ref(cutoutInfoObj, "<property>boundingRects", &boundingRects);
+    ani_status status = env->Object_GetFieldByName_Ref(cutoutInfoObj, "%%property-boundingRects", &boundingRects);
     if (ANI_OK != status) {
         TLOGE(WmsLogTag::DMS, "[ANI] get field bounding rects fail, ani_status = %{public}d", status);
     }
@@ -65,7 +65,7 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
     }
     // waterfall area
     ani_ref waterfallObj = nullptr;
-    env->Object_GetFieldByName_Ref(cutoutInfoObj, "<property>waterfallDisplayAreaRects", &waterfallObj);
+    env->Object_GetFieldByName_Ref(cutoutInfoObj, "%%property-waterfallDisplayAreaRects", &waterfallObj);
     auto waterfallDisplayAreaRects = cutoutInfo->GetWaterfallDisplayAreaRects();
     DisplayAniUtils::ConvertWaterArea(waterfallDisplayAreaRects, static_cast<ani_object>(waterfallObj), env);
 }
@@ -74,7 +74,7 @@ void DisplayAni::GetAvailableArea(ani_env* env, ani_object obj, ani_object avail
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_double id;
-    env->Object_GetFieldByName_Double(obj, "<property>id", &id);
+    env->Object_GetFieldByName_Double(obj, "%%property-id", &id);
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(id);
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] can not find display.");
@@ -97,7 +97,7 @@ ani_boolean DisplayAni::HasImmersiveWindow(ani_env* env, ani_object obj)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_double id;
-    env->Object_GetFieldByName_Double(obj, "<property>id", &id);
+    env->Object_GetFieldByName_Double(obj, "%%property-id", &id);
     auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(id);
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI]can not find display.");
@@ -199,7 +199,7 @@ void DisplayAni::UnRegisterCallback(ani_env* env, ani_object obj, ani_string typ
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
     ani_long displayRef;
-    env->Object_GetFieldByName_Long(obj, "<property>displayRef", &displayRef);
+    env->Object_GetFieldByName_Long(obj, "%%property-displayRef", &displayRef);
     DisplayAni* displayAni = reinterpret_cast<DisplayAni*>(displayRef);
     if (displayAni != nullptr) {
         displayAni->OnUnRegisterCallback(env, obj, type, callback);
