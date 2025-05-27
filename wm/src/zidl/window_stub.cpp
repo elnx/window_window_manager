@@ -229,6 +229,19 @@ int WindowStub::OnRemoteRequest(uint32_t code, MessageParcel& data, MessageParce
             NotifyScreenshot();
             break;
         }
+        case WindowMessage::TRANS_ID_NOTIFY_SCREEN_SHOT_APP_EVENT: {
+            int32_t screenshotEventType = static_cast<int32_t>(ScreenshotEventType::EVENT_TYPE_UNDEFINED);
+            if (!data.ReadInt32(screenshotEventType)) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "screenshot event type read failed.");
+                return ERR_INVALID_DATA;
+            }
+            WMError errCode = NotifyScreenshotAppEvent(static_cast<ScreenshotEventType>(screenshotEventType));
+            if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+                TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write errCode fail");
+                return ERR_INVALID_DATA;
+            }
+            break;
+        }
         case WindowMessage::TRANS_ID_NOTIFY_DESTROY: {
             NotifyDestroy();
             break;

@@ -695,6 +695,37 @@ HWTEST_F(WindowAdapterTest, SetProcessWatermark, TestSize.Level1)
 }
 
 /**
+ * @tc.name: NotifyScreenshotEvent
+ * @tc.desc: NotifyScreenshotEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, NotifyScreenshotEvent, TestSize.Level1)
+{
+    ScreenshotEventType type = ScreenshotEventType::SCROLL_SHOT_START;
+    WindowAdapter windowAdapter;
+    auto err = windowAdapter.NotifyScreenshotEvent(type);
+    EXPECT_EQ(err, WMError::WM_OK);
+    auto ret = windowAdapter.InitWMSProxy();
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: UpdateSessionScreenshotAppEventListener
+ * @tc.desc: UpdateSessionScreenshotAppEventListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, UpdateSessionScreenshotAppEventListener, TestSize.Level1)
+{
+    WindowAdapter windowAdapter;
+    windowAdapter.isProxyValid_ = true;
+    windowAdapter.windowManagerServiceProxy_ = nullptr;
+    int32_t persistentId = 0;
+    bool haveListener = true;
+    auto ret = windowAdapter.UpdateSessionScreenshotAppEventListener(persistentId, haveListener);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
+}
+
+/**
  * @tc.name: UpdateScreenLockStatusForApp
  * @tc.desc: WindowAdapter/UpdateScreenLockStatusForApp
  * @tc.type: FUNC
