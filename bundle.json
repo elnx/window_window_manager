@@ -66,6 +66,7 @@
           "hiview",
           "ffrt",
           "dsoftbus",
+          "faultloggerd",
           "hicollie",
           "eventhandler",
           "c_utils",
