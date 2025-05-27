@@ -14741,6 +14741,9 @@ WMError SceneSessionManager::SetImageForRecent(int imgResourceId, ImageFit image
         TLOGE(WmsLogTag::WMS_PATTERN, "scenePersistence is null");
         return WMError::WM_ERROR_NULLPTR;
     }
+    sceneSession->SetSaveSnapshotCallback([]() {
+        // do nothing
+    });
     sceneSession->SaveSnapshot(true, true, pixelMap);
     scenePersistence->SetHasSnapshot(true);
     ScenePersistentStorage::Insert("SetImageForRecent_" + std::to_string(persistentId), static_cast<int32_t>(imageFit), ScenePersistentStorageType::MAXIMIZE_STATE);
