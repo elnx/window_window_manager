@@ -26,10 +26,10 @@
 #include <vector>
 
 #include "config_policy_utils.h"
-#include "include/core/SkMatrix.h"
-#include "include/core/SkPath.h"
-#include "include/core/SkPathMeasure.h"
-#include "include/utils/SkParsePath.h"
+#include "core/SkMatrix.h"
+#include "core/SkPath.h"
+#include "core/SkPathMeasure.h"
+#include "utils/SkParsePath.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
