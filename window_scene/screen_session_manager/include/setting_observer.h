@@ -20,7 +20,7 @@
 
 namespace OHOS {
 namespace Rosen {
-class SettingObserver : public AAFwk::DataAbilityObserverStub {
+class SettingObserver : public DataShare::DataAbilityObserverStub {
 public:
     SettingObserver();
     ~SettingObserver() override;
