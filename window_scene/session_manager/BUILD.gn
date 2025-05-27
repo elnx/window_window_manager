@@ -128,7 +128,11 @@ ohos_shared_library("scene_session_manager") {
     "config_policy:configpolicy_util",
     "dsoftbus:softbus_client",
     "eventhandler:libeventhandler",
+<<<<<<< HEAD
     "faultloggerd:libbacktrace_local",
+=======
+    "faultloggerd::libbacktrace_local",
+>>>>>>> c9839e7dc4407931f349ca16c57c95d301262013
     "ffrt:libffrt",
     "graphic_2d:librender_service_base",
     "graphic_2d:librender_service_client",
