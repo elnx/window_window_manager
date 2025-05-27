@@ -165,12 +165,12 @@ ani_status AniErrUtils::CreateBusinessError(ani_env* env, int32_t error, std::st
         TLOGE(WmsLogTag::DMS, "[ANI] fail to new err, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
-    status = env->Object_SetFieldByName_Int(*err, "<property>code", static_cast<ani_int>(error));
+    status = env->Object_SetFieldByName_Int(*err, "%%property-code", static_cast<ani_int>(error));
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] fail to set code, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
-    status = env->Object_SetFieldByName_Int(*err, "<property>code", static_cast<ani_int>(error));
+    status = env->Object_SetFieldByName_Int(*err, "%%property-code", static_cast<ani_int>(error));
     
     return ANI_OK;
 }
