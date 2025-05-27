@@ -2201,7 +2201,7 @@ void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboard
         panelSession->GetPersistentId(), keyboardSession->GetPersistentId());
 }
 
-void DumpingBackTrace(void *)
+void DumpBackTrace(void *)
 {
     std::string backtrace;
     if (!HiviewDFX::GetBacktrace(backtrace, false)) {
@@ -2221,7 +2221,7 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         TLOGI(WmsLogTag::DEFAULT, "[WMSSCB]Create SCBSystemSession, type: %{public}d", sessionInfo.windowType_);
     } else if (property == nullptr && SessionHelper::IsMainWindow(static_cast<WindowType>(sessionInfo.windowType_))) {
         int timerId = HiviewDFX::XCollie::GetInstance().SetTimer("WMS::SSM::newMainSession",
-            NEW_MAIN_SESSION_TIMEOUT, DumpingBackTrace, nullptr, HiviewDFX::XCOLLIE_FLAG_LOG);
+            NEW_MAIN_SESSION_TIMEOUT, DumpBackTrace, nullptr, HiviewDFX::XCOLLIE_FLAG_LOG);
         sceneSession = new MainSession(sessionInfo, specificCb);
         HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
         TLOGI(WmsLogTag::WMS_MAIN, "Create MainSession, id: %{public}d", sceneSession->GetPersistentId());
