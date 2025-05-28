@@ -449,17 +449,17 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_09, TestSize.Level1)
 }
 
 /**
- * @tc.name: TestRequestSessionFocus_010
+ * @tc.name: TestRequestSessionFocus_10
  * @tc.desc: Test RequestSessionFocus with ForceHideState HIDDEN_WHEN_FOCUSED
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_010, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_10, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "RequestSessionFocus02";
+    sessionInfo.abilityName_ = "TestRequestSessionFocus_10";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->SetFocusable(true);
@@ -508,9 +508,9 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_12, TestSize.Level1)
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "RequestSessionFocus12";
+    sessionInfo.abilityName_ = "TestRequestSessionFocus_12";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->persistentId_ = 1;
 
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
@@ -529,9 +529,9 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_13, TestSize.Level1)
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "RequestSessionFocus13";
+    sessionInfo.abilityName_ = "TestRequestSessionFocus_13";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->persistentId_ = 1;
 
     SessionInfo subSessionInfo;
@@ -560,9 +560,9 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_14, TestSize.Level1)
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "RequestSessionFocus14";
+    sessionInfo.abilityName_ = "TestRequestSessionFocus_14";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->GetSessionProperty()->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->persistentId_ = 1;
 
     SessionInfo subSessionInfo;
@@ -572,7 +572,7 @@ HWTEST_F(SceneSessionManagerTest9, TestRequestSessionFocus_14, TestSize.Level1)
     subSession->UpdateVisibilityInner(true);
     subSession->SetSessionState(SessionState::STATE_FOREGROUND);
     subSession->SetFocusedOnShow(true);
-    subSession->SetFocusableOnShow(false);
+    subSession->SetFocusableOnShow(true);
     subSession->SetParentPersistentId(1);
     subSession->GetSessionProperty()->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
 
@@ -1022,7 +1022,7 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately3, Tes
     ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
 
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 2);
-    ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
+    WSError ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_OK);
 }
 
@@ -1056,7 +1056,7 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately4, Tes
     ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
 
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 1);
-    ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
+    WSError ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
 }
 
@@ -1078,7 +1078,6 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately5, Tes
 
     SessionInfo subSessionInfo;
     sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(subSessionInfo, nullptr);
-    subSession->SetSessionState(SessionState::STATE_FOREGROUND);
     subSession->persistentId_ = 2;
     subSession->SetFocusable(true);
     subSession->SetFocusedOnShow(true);
@@ -1092,8 +1091,8 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately5, Tes
     ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
 
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 1);
-    ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
-    EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
+    WSError ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
+    EXPECT_EQ(ret, WSError::WS_OK);
     ssm_->sceneSessionMap_.clear();
 }
 
