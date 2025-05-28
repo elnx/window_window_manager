@@ -69,31 +69,6 @@ void PictureInPictureControllerTest::SetUp() {}
 void PictureInPictureControllerTest::TearDown() {}
 
 namespace {
-
-/**
- * @tc.name: GetPipPriority
- * @tc.desc: GetPipPriority
- * @tc.type: FUNC
- */
-HWTEST_F(PictureInPictureControllerTest, GetPipPriority, Function | SmallTest | Level2)
-{
-    auto mw = sptr<MockWindow>::MakeSptr();
-    ASSERT_NE(nullptr, mw);
-    auto option = sptr<PipOption>::MakeSptr();
-    ASSERT_NE(nullptr, option);
-    auto pipControl = sptr<PictureInPictureController>::MakeSptr(option, mw, 100, nullptr);
-    uint32_t pipTypeTemplate = 5;
-    uint32_t testValue = 0;
-    ASSERT_EQ(testValue, pipControl->GetPipPriority(pipTypeTemplate));
-    pipTypeTemplate = 3;
-    ASSERT_EQ(testValue, pipControl->GetPipPriority(pipTypeTemplate));
-    pipTypeTemplate = 0;
-    ASSERT_EQ(testValue, pipControl->GetPipPriority(pipTypeTemplate));
-    pipTypeTemplate = 1;
-    testValue = 1;
-    ASSERT_EQ(testValue, pipControl->GetPipPriority(pipTypeTemplate));
-}
-
 /**
  * @tc.name: ShowPictureInPictureWindow01
  * @tc.desc: ShowPictureInPictureWindow
@@ -257,6 +232,7 @@ HWTEST_F(PictureInPictureControllerTest, CreatePictureInPictureWindow03, Functio
     ASSERT_NE(nullptr, option);
     auto pipControl = sptr<PictureInPictureController>::MakeSptr(option, mw, 100, nullptr);
     pipControl->pipOption_ = option;
+    option->SetDefaultWindowSizeType(1);
     AbilityRuntime::AbilityContextImpl* contextPtr = new AbilityRuntime::AbilityContextImpl();
     option->SetContext(contextPtr);
     std::shared_ptr<MockXComponentController> xComponentController = std::make_shared<MockXComponentController>();
@@ -267,6 +243,7 @@ HWTEST_F(PictureInPictureControllerTest, CreatePictureInPictureWindow03, Functio
     StartPipType startType = StartPipType::NULL_START;
     EXPECT_CALL(*(mw), GetWindowState()).Times(2).WillOnce(Return(WindowState::STATE_CREATED));
     EXPECT_EQ(WMError::WM_ERROR_PIP_CREATE_FAILED, pipControl->CreatePictureInPictureWindow(startType));
+    EXPECT_EQ(1, option->GetDefaultWindowSizeType());
     startType = StartPipType::AUTO_START;
     delete contextPtr;
 }

@@ -608,9 +608,7 @@ HWTEST_F(WindowSessionPropertyTest, UnmarshallingPiPTemplateInfo, Function | Sma
     property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     EXPECT_EQ(WindowType::WINDOW_TYPE_PIP, property->GetWindowType());
     PiPTemplateInfo pipTemplateInfo;
-    pipTemplateInfo.pipTemplateType = static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL);
-    property->SetPiPTemplateInfo(pipTemplateInfo);
-    property->MarshallingPiPTemplateInfo(parcel);
+    parcel.WriteParcelable(&pipTemplateInfo);
     property->UnmarshallingPiPTemplateInfo(parcel, property);
 }
 

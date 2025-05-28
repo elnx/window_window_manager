@@ -3486,6 +3486,13 @@ public:
     virtual bool IsSubWindowMaximizeSupported() const { return false; }
 
     /**
+     * @brief Update the pipTemplateInfo.
+     *
+     * @param pipTemplateInfo the pipTemplateInfo of pip window
+     */
+    virtual void UpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo) {}
+
+    /**
      * @brief Register keyboard show animation completion listener.
      *
      * @param listener IKeyboardDidShowListener.

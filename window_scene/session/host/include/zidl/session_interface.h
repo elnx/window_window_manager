@@ -273,6 +273,17 @@ public:
         return WSError::WS_OK;
     }
 
+    /**
+     * @brief Update pipTemplateInfo.
+     *
+     * @param pipTemplateInfo Indicates the {@link PiPTemplateInfo} pipTemplateInfo of pip window
+     * @return Returns WSError::WS_OK if called success, otherwise failed.
+     */
+    virtual WSError UpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo)
+    {
+        return WSError::WS_OK;
+    }
+
     virtual WSError ProcessPointDownSession(int32_t posX, int32_t posY) { return WSError::WS_OK; }
     virtual WSError SendPointEventForMoveDrag(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         bool isExecuteDelayRaise = false) { return WSError::WS_OK; }
