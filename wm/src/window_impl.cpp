@@ -2423,10 +2423,11 @@ WMError WindowImpl::Close()
     return WMError::WM_OK;
 }
 
-void WindowImpl::DoPrepareTerminate()
+ErrCode WindowImpl::DoPrepareTerminate()
 {
     WLOGFI("do pending close by ability");
     PendingClose();
+    return ERR_OK;
 }
 
 void WindowImpl::PendingClose()
