@@ -323,7 +323,8 @@ private:
     void OnMainModalTypeChange(bool isModal);
     void OnClick();
     void TerminateSession(const SessionInfo& info);
-    void TerminateSessionNew(const SessionInfo& info, bool needStartCaller, bool isFromBroker);
+    void TerminateSessionNew(const SessionInfo& info, bool needStartCaller,
+        bool isFromBroker, bool isForceClean = false);
     void TerminateSessionTotal(const SessionInfo& info, TerminateType terminateType);
     void UpdateSessionLabel(const std::string& label);
     void UpdateSessionIcon(const std::string& iconPath);
