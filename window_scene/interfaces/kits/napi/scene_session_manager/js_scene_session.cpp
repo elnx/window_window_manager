@@ -3518,7 +3518,7 @@ void JsSceneSession::TerminateSessionNew(const SessionInfo& info, bool needStart
 {
     TLOGI(WmsLogTag::WMS_LIFE, "[NAPI]bundleName = %{public}s, abilityName = %{public}s",
         info.bundleName_.c_str(), info.abilityName_.c_str());
-    bool needRemoveSession = !needStartCaller && !isFromBroker;
+    bool needRemoveSession = false;
     if (!needStartCaller && !isFromBroker) {
         needRemoveSession = true;
     }
