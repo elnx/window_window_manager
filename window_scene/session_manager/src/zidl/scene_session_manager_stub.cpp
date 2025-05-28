@@ -224,8 +224,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleWatchFocusActiveChange(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SHIFT_APP_WINDOW_POINTER_EVENT):
             return HandleShiftAppWindowPointerEvent(data, reply);
-        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_START_WINODW_BACKGROUND_COLOR):
-            return HandleShiftAppWindowPointerEvent(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_START_WINDOW_BACKGROUND_COLOR):
+            return HandleSetStartWindowBackgroundColor(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_MINIMIZE_BY_WINDOW_ID):
             return HandleMinimizeByWindowId(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_PARENT_WINDOW):
@@ -1894,17 +1894,17 @@ int SceneSessionManagerStub::HandleIsWindowRectAutoSave(MessageParcel& data, Mes
 
 int SceneSessionManagerStub::HandleSetImageForRecent(MessageParcel& data, MessageParcel& reply)
 {
-    int imgResourceId = 0;
-    if (!data.ReadInt32(imgResourceId)) {
+    uint32_t imgResourceId = 0;
+    if (!data.ReadUint32(imgResourceId)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Read imgResourceId failed.");
         return ERR_INVALID_DATA;
     }
-    uint32_t imageFit;
+    uint32_t imageFit = 0;
     if (!data.ReadUint32(imageFit)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Read imageFit failed.");
         return ERR_INVALID_DATA;
     }
-    int persistentId = 0;
+    int32_t persistentId = 0;
     if (!data.ReadInt32(persistentId)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Read persistentId failed.");
         return ERR_INVALID_DATA;
@@ -2104,8 +2104,8 @@ int SceneSessionManagerStub::HandleMinimizeByWindowId(MessageParcel& data, Messa
 
 int SceneSessionManagerStub::HandleSetForegroundWindowNum(MessageParcel& data, MessageParcel& reply)
 {
-    int32_t windowNum = 0;
-    if (!data.ReadInt32(windowNum)) {
+    uint32_t windowNum = 0;
+    if (!data.ReadUint32(windowNum)) {
         TLOGE(WmsLogTag::WMS_PC, "read windowNum failed");
         return ERR_INVALID_DATA;
     }

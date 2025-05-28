@@ -170,7 +170,7 @@ WMError WindowAdapter::RegisterWindowPropertyChangeAgent(WindowInfoKey windowInf
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
-    auto wmsProxy = GetWindowManagerServiceProxy();
+    auto wmsProxy = GetWindowManagerServiceProxy(); 
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
     {
@@ -1119,7 +1119,7 @@ WMError WindowAdapter::IsWindowRectAutoSave(const std::string& key, bool& enable
     return wmsProxy->IsWindowRectAutoSave(key, enabled, persistentId);
 }
 
-WMError WindowAdapter::SetImageForRecent(int imgResourceId, ImageFit imageFit, int persistentId)
+WMError WindowAdapter::SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
@@ -1217,7 +1217,7 @@ WMError WindowAdapter::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
     return wmsProxy->MinimizeByWindowId(windowIds);
 }
 
-WMError WindowAdapter::SetForegroundWindowNum(int32_t windowNum)
+WMError WindowAdapter::SetForegroundWindowNum(uint32_t windowNum)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();

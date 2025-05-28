@@ -3057,7 +3057,7 @@ WMError SceneSessionManagerProxy::IsWindowRectAutoSave(const std::string& key, b
     return static_cast<WMError>(ret);
 }
 
-WMError SceneSessionManagerProxy::SetImageForRecent(int imgResourceId, ImageFit imageFit, int persistentId)
+WMError SceneSessionManagerProxy::SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -3066,7 +3066,7 @@ WMError SceneSessionManagerProxy::SetImageForRecent(int imgResourceId, ImageFit 
         TLOGE(WmsLogTag::WMS_PATTERN, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32(imgResourceId)) {
+    if (!data.WriteUint32(imgResourceId)) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Write imgResourceId failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
@@ -3375,8 +3375,8 @@ WMError SceneSessionManagerProxy::SetStartWindowBackgroundColor(
         TLOGE(WmsLogTag::WMS_PATTERN, "Write color failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteUint32(uid)) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "Write color failed");
+    if (!data.WriteInt32(uid)) {
+        TLOGE(WmsLogTag::WMS_PATTERN, "Write uid failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
     sptr<IRemoteObject> remote = Remote();
@@ -3385,7 +3385,7 @@ WMError SceneSessionManagerProxy::SetStartWindowBackgroundColor(
         return WMError::WM_ERROR_IPC_FAILED;
     }
     if (remote->SendRequest(static_cast<uint32_t>(
-        SceneSessionManagerMessage::TRANS_ID_SET_START_WINODW_BACKGROUND_COLOR), data, reply, option) != ERR_NONE) {
+        SceneSessionManagerMessage::TRANS_ID_SET_START_WINDOW_BACKGROUND_COLOR), data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_PATTERN, "SendRequest failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
@@ -3422,7 +3422,7 @@ WMError SceneSessionManagerProxy::MinimizeByWindowId(const std::vector<int32_t>&
     return static_cast<WMError>(reply.ReadInt32());
 }
 
-WMError SceneSessionManagerProxy::SetForegroundWindowNum(int32_t windowNum)
+WMError SceneSessionManagerProxy::SetForegroundWindowNum(uint32_t windowNum)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -3431,7 +3431,7 @@ WMError SceneSessionManagerProxy::SetForegroundWindowNum(int32_t windowNum)
         TLOGE(WmsLogTag::WMS_PC, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteInt32(windowNum)) {
+    if (!data.WriteUint32(windowNum)) {
         TLOGE(WmsLogTag::WMS_PC, "Write windowNum failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }

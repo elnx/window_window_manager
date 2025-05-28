@@ -39,6 +39,7 @@ const std::string SESSION_PIP_CONTROL_STATUS_CHANGE_CB = "sessionPiPControlStatu
 const std::string SESSION_AUTO_START_PIP_CB = "autoStartPiP";
 const std::string UPDATE_PIP_TEMPLATE_INFO_CB = "updatePiPTemplateInfo";
 const std::string CREATE_SUB_SESSION_CB = "createSpecificSession";
+const std::string WINDOW_ANCHOR_INFO_CHANGE_CB = "windowAnchorInfoChange";
 const std::string FOLLOW_PARENT_RECT_CB = "followParentRect";
 const std::string BIND_DIALOG_TARGET_CB = "bindDialogTarget";
 const std::string RAISE_TO_TOP_CB = "raiseToTop";
@@ -195,6 +196,7 @@ const std::map<std::string, ListenerFuncType> ListenerFuncMap {
     {UPDATE_PIP_TEMPLATE_INFO_CB,           ListenerFuncType::UPDATE_PIP_TEMPLATE_INFO_CB},
     {UPDATE_FOLLOW_SCREEN_CHANGE_CB,        ListenerFuncType::UPDATE_FOLLOW_SCREEN_CHANGE_CB},
     {USE_IMPLICITANIMATION_CB,              ListenerFuncType::USE_IMPLICIT_ANIMATION_CB},
+    {WINDOW_ANCHOR_INFO_CHANGE_CB,          ListenerFuncType::WINDOW_ANCHOR_INFO_CHANGE_CB},
     {SET_WINDOW_SHADOWS_CB,                 ListenerFuncType::SET_WINDOW_SHADOWS_CB},
     {SET_SUB_WINDOW_SOURCE_CB,              ListenerFuncType::SET_SUB_WINDOW_SOURCE_CB},
     {ANIMATE_TO_CB,                         ListenerFuncType::ANIMATE_TO_CB},
@@ -2910,6 +2912,9 @@ void JsSceneSession::ProcessRegisterCallback(ListenerFuncType listenerFuncType)
         case static_cast<uint32_t>(ListenerFuncType::HIGHLIGHT_CHANGE_CB):
             ProcessSetHighlightChangeRegister();
             break;
+        case static_cast<uint32_t>(ListenerFuncType::WINDOW_ANCHOR_INFO_CHANGE_CB):
+            ProcessWindowAnchorInfoChangeRegister();
+            break;
         case static_cast<uint32_t>(ListenerFuncType::SET_WINDOW_CORNER_RADIUS_CB):
             ProcessSetWindowCornerRadiusRegister();
             break;
@@ -4763,7 +4768,12 @@ void JsSceneSession::OnReuqestedOrientationChange(uint32_t orientation, bool nee
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
         WLOGFI("change rotation success %{public}u", rotation);
     };
-    std::string taskName = "OnReuqestedOrientationChange:orientation";
+    std::string taskName;
+    if (needAnimation) {
+        taskName = "OnReuqestedOrientationChange:orientation";
+    } else {
+        taskName = "OnReuqestedOrientationChange:pageOrientation";
+    }
     taskScheduler_->RemoveMainThreadTaskByName(taskName);
     taskScheduler_->PostMainThreadTask(task, taskName);
 }
@@ -6630,7 +6640,7 @@ napi_value JsSceneSession::OnNotifyRotationProperty(napi_env env, napi_callback_
         return NapiGetUndefined(env);
     }
 
-    int32_t rotation = 0;
+    uint32_t rotation = 0;
     if (!ConvertFromJsValue(env, argv[0], rotation)) {
         TLOGE(WmsLogTag::WMS_ROTATION, "[NAPI]Failed to convert rotation from js object");
         return NapiGetUndefined(env);
@@ -6876,7 +6886,7 @@ void JsSceneSession::OnSetWindowShadows(const ShadowsInfo& shadowsInfo)
         TLOGND(WmsLogTag::WMS_ANIMATION, "%{public}s: shadow radius is %{public}f, color is %{public}s, "
             "offsetX is %{public}f, offsetY is %{public}f ", where, shadowsInfo.radius_, shadowsInfo.color_.c_str(),
             shadowsInfo.offsetX_, shadowsInfo.offsetY_);
-        auto jsCallBack = jsSceneSession->GetJSCallback(SET_WINDOW_CORNER_RADIUS_CB);
+        auto jsCallBack = jsSceneSession->GetJSCallback(SET_WINDOW_SHADOWS_CB);
         if (!jsCallBack) {
             TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s: jsCallBack is nullptr", where);
             return;
@@ -6925,6 +6935,52 @@ void JsSceneSession::NotifyHighlightChange(bool isHighlight)
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
     };
     taskScheduler_->PostMainThreadTask(task, "NotifyHighlightChange");
+}
+
+void JsSceneSession::ProcessWindowAnchorInfoChangeRegister()
+{
+    NotifyWindowAnchorInfoChangeFunc func =
+    [weakThis = wptr(this), where = __func__](const WindowAnchorInfo& windowAnchorInfo) {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s: jsSceneSession is null", where);
+            return;
+        }
+        jsSceneSession->NotifyWindowAnchorInfoChange(windowAnchorInfo);
+    };
+    auto session = weakSession_.promote();
+    if (session == nullptr) {
+        TLOGE(WmsLogTag::WMS_SUB, "session is nullptr");
+        return;
+    }
+    session->SetWindowAnchorInfoChangeFunc(std::move(func));
+}
+
+void JsSceneSession::NotifyWindowAnchorInfoChange(const WindowAnchorInfo& windowAnchorInfo)
+{
+    TLOGI(WmsLogTag::WMS_SUB, "isAnchorEnabled: %{public}d, id: %{public}d",
+    windowAnchorInfo.isAnchorEnabled_, persistentId_);
+    auto task = [weakThis = wptr(this), windowAnchorInfo,
+    env = env_, persistentId = persistentId_, where = __func__] {
+        auto jsSceneSession = weakThis.promote();
+        if (!jsSceneSession || jsSceneSessionMap_.find(persistentId) == jsSceneSessionMap_.end()) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s: jsSceneSession id: %{public}d has been destroyed",
+                where, persistentId);
+            return;
+        }
+        auto jsCallBack = jsSceneSession->GetJSCallback(WINDOW_ANCHOR_INFO_CHANGE_CB);
+        if (!jsCallBack) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s: jsCallBack is nullptr", where);
+            return;
+        }
+        napi_value WindowAnchorInfoObj = CreateJsWindowAnchorInfo(env, windowAnchorInfo);
+        if (WindowAnchorInfoObj == nullptr) {
+            TLOGNE(WmsLogTag::WMS_SUB, "window anchor info obj is nullptr");
+        }
+        napi_value argv[] = { WindowAnchorInfoObj };
+        napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+    };
+    taskScheduler_->PostMainThreadTask(task, "NotifyWindowAnchorInfoChange");
 }
 
 void JsSceneSession::ProcessFollowParentRectRegister()
