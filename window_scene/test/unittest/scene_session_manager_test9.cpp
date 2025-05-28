@@ -844,16 +844,16 @@ HWTEST_F(SceneSessionManagerTest9, ProcessFocusWhenForegroundScbCore, TestSize.L
 }
 
 /**
- * @tc.name: ProcessModalTopmostRequestFocusImmdediately02
- * @tc.desc: ProcessModalTopmostRequestFocusImmdediately
+ * @tc.name: ProcessModalTopmostRequestFocusImmediately02
+ * @tc.desc: ProcessModalTopmostRequestFocusImmediately
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessModalTopmostRequestFocusImmdediately02, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessModalTopmostRequestFocusImmediately02, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "ProcessModalTopmostRequestFocusImmdediately02";
+    sessionInfo.abilityName_ = "ProcessModalTopmostRequestFocusImmediately02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
 
@@ -896,28 +896,28 @@ HWTEST_F(SceneSessionManagerTest9, ProcessModalTopmostRequestFocusImmdediately02
 
     sceneSession->GetSubSession().push_back(nullptr);
 
-    WSError ret = ssm_->ProcessModalTopmostRequestFocusImmdediately(sceneSession);
+    WSError ret = ssm_->ProcessModalTopmostRequestFocusImmediately(sceneSession);
     ASSERT_NE(ret, WSError::WS_OK);
 
     ssm_->needBlockNotifyFocusStatusUntilForeground_ = false;
     ssm_->ProcessSubSessionForeground(sceneSession);
 
     subSceneSession->persistentId_ = 0;
-    ret = ssm_->ProcessModalTopmostRequestFocusImmdediately(sceneSession);
+    ret = ssm_->ProcessModalTopmostRequestFocusImmediately(sceneSession);
     ASSERT_NE(ret, WSError::WS_OK);
 }
 
 /**
- * @tc.name: ProcessDialogRequestFocusImmdediately02
- * @tc.desc: ProcessDialogRequestFocusImmdediately
+ * @tc.name: ProcessDialogRequestFocusImmediately02
+ * @tc.desc: ProcessDialogRequestFocusImmediately
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessDialogRequestFocusImmdediately02, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessDialogRequestFocusImmediately02, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "ProcessDialogRequestFocusImmdediately02";
+    sessionInfo.abilityName_ = "ProcessDialogRequestFocusImmediately02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     ASSERT_NE(nullptr, sceneSession);
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -954,57 +954,57 @@ HWTEST_F(SceneSessionManagerTest9, ProcessDialogRequestFocusImmdediately02, Test
 
     sceneSession->GetDialogVector().push_back(nullptr);
 
-    WSError ret = ssm_->ProcessDialogRequestFocusImmdediately(sceneSession);
+    WSError ret = ssm_->ProcessDialogRequestFocusImmediately(sceneSession);
     ASSERT_NE(ret, WSError::WS_OK);
 
     dialogSceneSession->persistentId_ = 0;
-    ret = ssm_->ProcessDialogRequestFocusImmdediately(sceneSession);
+    ret = ssm_->ProcessDialogRequestFocusImmediately(sceneSession);
     ASSERT_NE(ret, WSError::WS_OK);
 }
 
 /**
- * @tc.name: ProcessSubWindowRequestFocusImmdediately1
+ * @tc.name: ProcessSubWindowRequestFocusImmediately1
  * @tc.desc: Test sceneSession is nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately1, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately1, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     sptr<SceneSession> sceneSession = nullptr;
-    WSError ret = ssm_->ProcessSubWindowRequestFocusImmdediately(sceneSession);
+    WSError ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
 }
 
 /**
- * @tc.name: ProcessSubWindowRequestFocusImmdediately2
+ * @tc.name: ProcessSubWindowRequestFocusImmediately2
  * @tc.desc: Test subSession list is empty
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately2, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately2, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmdediately2";
+    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmediately2";
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    WSError ret = ssm_->ProcessSubWindowRequestFocusImmdediately(sceneSession);
+    WSError ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
 }
 
 /**
- * @tc.name: ProcessSubWindowRequestFocusImmdediately3
+ * @tc.name: ProcessSubWindowRequestFocusImmediately3
  * @tc.desc: Test sub session is focused
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately3, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately3, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmdediately3";
+    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmediately3";
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->persistentId_ = 1;
@@ -1022,22 +1022,22 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately3, Te
     ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
 
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 2);
-    ret = ssm_->ProcessSubWindowRequestFocusImmdediately(sceneSession);
+    ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_OK);
 }
 
 /**
- * @tc.name: ProcessSubWindowRequestFocusImmdediately4
+ * @tc.name: ProcessSubWindowRequestFocusImmediately4
  * @tc.desc: Test sub session is not visible
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately4, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately4, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmdediately4";
+    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmediately4";
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->persistentId_ = 1;
@@ -1056,22 +1056,22 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately4, Te
     ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
 
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 1);
-    ret = ssm_->ProcessSubWindowRequestFocusImmdediately(sceneSession);
+    ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
 }
 
 /**
- * @tc.name: ProcessSubWindowRequestFocusImmdediately5
+ * @tc.name: ProcessSubWindowRequestFocusImmediately5
  * @tc.desc: Test sub session request focus success
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately5, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmediately5, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "SceneSessionManagerTest9";
-    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmdediately5";
+    sessionInfo.abilityName_ = "ProcessSubWindowRequestFocusImmediately5";
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     sceneSession->persistentId_ = 1;
@@ -1092,7 +1092,7 @@ HWTEST_F(SceneSessionManagerTest9, ProcessSubWindowRequestFocusImmdediately5, Te
     ssm_->sceneSessionMap_.insert(std::make_pair(2, subSession));
 
     ssm_->windowFocusController_->UpdateFocusedSessionId(DEFAULT_DISPLAY_ID, 1);
-    ret = ssm_->ProcessSubWindowRequestFocusImmdediately(sceneSession);
+    ret = ssm_->ProcessSubWindowRequestFocusImmediately(sceneSession);
     EXPECT_EQ(ret, WSError::WS_DO_NOTHING);
     ssm_->sceneSessionMap_.clear();
 }

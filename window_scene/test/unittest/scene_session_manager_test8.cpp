@@ -486,20 +486,20 @@ HWTEST_F(SceneSessionManagerTest8, RegisterRequestFocusStatusNotifyManagerFunc, 
 }
 
 /**
- * @tc.name: CheckRequestFocusImmdediately
- * @tc.desc: test function : CheckRequestFocusImmdediately
+ * @tc.name: CheckRequestFocusImmediately
+ * @tc.desc: test function : CheckRequestFocusImmediately
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest8, CheckRequestFocusImmdediately, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest8, CheckRequestFocusImmediately, TestSize.Level1)
 {
     SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "CheckRequestFocusImmdediately";
-    sessionInfo.abilityName_ = "CheckRequestFocusImmdediately";
+    sessionInfo.bundleName_ = "CheckRequestFocusImmediately";
+    sessionInfo.abilityName_ = "CheckRequestFocusImmediately";
     sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_SUB_WINDOW_BASE);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     EXPECT_NE(nullptr, sceneSession);
     EXPECT_EQ(WindowType::APP_SUB_WINDOW_BASE, sceneSession->GetWindowType());
-    bool ret = ssm_->CheckRequestFocusImmdediately(sceneSession);
+    bool ret = ssm_->CheckRequestFocusImmediately(sceneSession);
     ASSERT_EQ(ret, false);
 }
 
