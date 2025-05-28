@@ -2081,7 +2081,8 @@ HWTEST_F(WindowSessionTest2, SetSessionIcon, Function | SmallTest | Level2)
     session_->updateSessionIconFunc_ = func2;
     ASSERT_EQ(WSError::WS_OK, session_->SetSessionIcon(icon));
 
-    NotifyTerminateSessionFuncNew func3 = [](const SessionInfo& info, bool needStartCaller, bool isFromBroker) {};
+    NotifyTerminateSessionFuncNew func3 = 
+        [](const SessionInfo& info, bool needStartCaller, bool isFromBroker, bool isForceClean) {};
     session_->terminateSessionFuncNew_ = func3;
     ASSERT_EQ(WSError::WS_OK, session_->Clear());
 }
