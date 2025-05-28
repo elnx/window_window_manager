@@ -340,10 +340,8 @@ HWTEST_F(WindowSessionLifecycleTest, Disconnect01, Function | SmallTest | Level2
  */
 HWTEST_F(WindowSessionLifecycleTest, TerminateSessionNew01, Function | SmallTest | Level2)
 {
-    NotifyTerminateSessionFuncNew callback =
-            [](const SessionInfo& info, bool needStartCaller, bool isFromBroker)
-            {
-            };
+    NotifyTerminateSessionFuncNew callback = 
+        [](const SessionInfo& info, bool needStartCaller, bool isFromBroker, bool isForceClean) {};
 
     bool needStartCaller = false;
     bool isFromBroker = false;
@@ -365,7 +363,8 @@ HWTEST_F(WindowSessionLifecycleTest, TerminateSessionNew02, Function | SmallTest
     bool needStartCaller = true;
     bool isFromBroker = true;
     sptr<AAFwk::SessionInfo> info = new (std::nothrow)AAFwk::SessionInfo();
-    session_->SetTerminateSessionListenerNew([](const SessionInfo& info, bool needStartCaller, bool isFromBroker) {});
+    session_->SetTerminateSessionListenerNew(
+        [](const SessionInfo& info, bool needStartCaller, bool isFromBroker, bool isForceClean) {});
     usleep(WAIT_SYNC_IN_NS);
     auto result = session_->TerminateSessionNew(info, needStartCaller, isFromBroker);
     EXPECT_EQ(result, WSError::WS_OK);
