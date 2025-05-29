@@ -582,8 +582,8 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, TestSize.Level1)
     window->subWindowMap_.clear();
     window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
     window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
-    window->subWindowMap_.clear();
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
+    window->subWindowMap_.clear();
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_CALL(*content, Destroy());
     EXPECT_CALL(*subContent, Destroy());
