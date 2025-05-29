@@ -106,10 +106,8 @@ HWTEST_F(RootSceneTest, UpdateConfiguration, TestSize.Level1)
     wptr<Window> weakWindow(staticRootScene);
     rootScene.AddRootScene(DEFAULT_DISPLAY_ID, weakWindow);
     rootScene.AddRootScene(100, nullptr);
-    sptr<RootScene> tempScene = sptr<RootScene>::MakeSptr();
-    wptr<Window> tempWeakWindow(tempScene);
+    wptr<Window> tempWeakWindow(nullptr);
     rootScene.AddRootScene(101, tempWeakWindow);
-    tempScene = nullptr;
     rootScene.UpdateConfiguration(nullptr);
     staticRootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
@@ -443,10 +441,8 @@ HWTEST_F(RootSceneTest, UpdateConfigurationSync, TestSize.Level1)
     wptr<Window> weakWindow(staticRootScene);
     rootScene.AddRootScene(DEFAULT_DISPLAY_ID, weakWindow);
     rootScene.AddRootScene(100, nullptr);
-    sptr<RootScene> tempScene = sptr<RootScene>::MakeSptr();
-    wptr<Window> tempWeakWindow(tempScene);
+    wptr<Window> tempWeakWindow(nullptr);
     rootScene.AddRootScene(101, tempWeakWindow);
-    tempScene = nullptr;
     rootScene.UpdateConfigurationSync(nullptr);
     staticRootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
@@ -469,11 +465,11 @@ HWTEST_F(RootSceneTest, UpdateConfigurationSyncForAll, TestSize.Level1)
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
 
     auto prevStaticRootScene = RootScene::staticRootScene_;
-    RootScene::staticRootScene_ = nullptr;
+    rootScene.staticRootScene_ = nullptr;
     rootScene.UpdateConfigurationSyncForAll(configuration);
 
-    sptr<RootScene> staticRootScene;
-    RootScene::staticRootScene_ = staticRootScene;
+    sptr<RootScene> staticRootScene = sptr<RootScene>::MakeSptr();
+    rootScene.staticRootScene_ = staticRootScene;
     rootScene.UpdateConfigurationSyncForAll(configuration);
 
     RootScene::staticRootScene_ = prevStaticRootScene;

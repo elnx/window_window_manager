@@ -357,6 +357,7 @@ HWTEST_F(WindowSceneSessionImplTest4, UpdateConfigurationForAll, TestSize.Level1
     std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
     ignoreWindowContexts.push_back(abilityContext_);
     windowSceneSessionImpl->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+    windowSceneSessionImpl->windowSessionMap_.clear();
     ASSERT_EQ(WMError::WM_OK, windowSession->Destroy(true));
 }
 
@@ -1704,6 +1705,7 @@ HWTEST_F(WindowSceneSessionImplTest4, UpdateConfigurationSyncForAll, TestSize.Le
     ASSERT_EQ(WMError::WM_OK, windowSession->Create(abilityContext_, session));
     windowSceneSessionImpl->UpdateWindowState();
     windowSceneSessionImpl->UpdateConfigurationSyncForAll(configuration);
+    windowSceneSessionImpl->windowSessionMap_.clear();
     ASSERT_EQ(WMError::WM_OK, windowSession->Destroy(true));
 }
 

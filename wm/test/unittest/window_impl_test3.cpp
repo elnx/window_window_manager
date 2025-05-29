@@ -531,9 +531,11 @@ HWTEST_F(WindowImplTest3, UpdateConfiguration, TestSize.Level1)
     EXPECT_CALL(*content, UpdateConfiguration(_));
     EXPECT_CALL(*subContent, UpdateConfiguration(_));
     window->UpdateConfiguration(configuration);
+    window->subWindowMap_.clear();
     window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
     window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
     window->UpdateConfiguration(configuration);
+    window->subWindowMap_.clear();
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_CALL(*content, Destroy());
     EXPECT_CALL(*subContent, Destroy());
@@ -577,8 +579,10 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, TestSize.Level1)
     EXPECT_CALL(*subContent, UpdateConfiguration(_, _));
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
     subWindow->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->subWindowMap_.clear();
     window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
     window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    window->subWindowMap_.clear();
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_CALL(*content, Destroy());
