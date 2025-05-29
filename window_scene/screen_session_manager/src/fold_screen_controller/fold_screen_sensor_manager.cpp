@@ -228,6 +228,21 @@ bool FoldScreenSensorManager::GetSensorRegisterStatus()
 {
     return registerHall_ || registerPosture_;
 }
+
+float GetGlobalAngle() const
+{
+    return globalAngle;
+}
+
+void SetGlobalAngle(float angle)
+{
+    globalAngle = angle;
+}
+
+uint16_t GetGlobalHall() const
+{
+    return globalHall;
+}
 } // Rosen
 } // OHOS
 #endif
