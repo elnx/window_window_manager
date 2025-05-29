@@ -261,6 +261,37 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateConfiguration02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateConfigurationForSpecified01
+ * @tc.desc: UpdateConfigurationForSpecified Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationForSpecified01, TestSize.Level1)
+{
+    window_->uiContent_ = nullptr;
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    window_->UpdateConfigurationForSpecified(configuration, resourceManager);
+    window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_NE(nullptr, window_->uiContent_);
+    window_->UpdateConfigurationForSpecified(configuration, resourceManager);
+}
+
+/**
+ * @tc.name: UpdateConfigurationSync01
+ * @tc.desc: UpdateConfigurationSync Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationSync01, TestSize.Level1)
+{
+    window_->uiContent_ = nullptr;
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    window_->UpdateConfigurationSync(configuration);
+    window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_NE(nullptr, window_->uiContent_);
+    window_->UpdateConfigurationSync(configuration);
+}
+
+/**
  * @tc.name: UpdateConfigurationForAll01
  * @tc.desc: UpdateConfigurationForAll01 Test
  * @tc.type: FUNC
@@ -307,6 +338,13 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationForAll03, TestSize.L
     std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
     ignoreWindowContexts.push_back(abilityContext);
     window_->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+    window_->windowExtensionSessionSet_.insert(nullptr);
+    auto oldCtx = window_->GetContext();
+    window_->SetContext(nullptr);
+    window_->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+    window_->SetContext(abilityContext);
+    window_->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+    window_->SetContext(oldCtx);
     window_->windowExtensionSessionSet_.erase(window_);
 }
 
@@ -2325,6 +2363,9 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationSyncForAll, TestSize
     window_->windowExtensionSessionSet_.insert(window_);
     window_->UpdateConfigurationSyncForAll(configuration);
     window_->windowExtensionSessionSet_.erase(window_);
+    window_->windowExtensionSessionSet_.insert(nullptr);
+    window_->UpdateConfigurationSyncForAll(configuration);
+    window_->windowExtensionSessionSet_.erase(nullptr);
 }
 
 /**

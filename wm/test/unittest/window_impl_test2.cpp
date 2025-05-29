@@ -713,6 +713,13 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationForAll, TestSize.Level1)
     ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     sptr<Window>(window)->UpdateConfigurationForAll(configuration);
+    std::string name1 = "win1";
+    std::string name2 = "win2";
+    window->windowMap_.insert(std::make_pair(name1, std::pair<uint32_t, sptr<Window>>(1, window)));
+    window->windowMap_.insert(std::make_pair(name2, std::pair<uint32_t, sptr<Window>>(2, nullptr)));
+    window->windowMap_.erase(name1);
+    window->windowMap_.erase(name2);
+    WindowImpl::UpdateConfigurationSyncForAll(configuration);
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
@@ -1521,6 +1528,8 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationSyncForAll, TestSize.Level1)
     EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
+    WindowImpl::UpdateConfigurationSyncForAll(configuration);
+    window->windowMap_.insert(std::make_pair("win1", std::pair<uint32_t, sptr<Window>>(1, window)));
     WindowImpl::UpdateConfigurationSyncForAll(configuration);
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());

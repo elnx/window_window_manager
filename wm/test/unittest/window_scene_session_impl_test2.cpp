@@ -562,6 +562,37 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfiguration01, TestSize.Level1)
     windowSceneSession->UpdateConfiguration(configuration);
     windowSceneSession->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     windowSceneSession->UpdateConfiguration(configuration);
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    option2->SetWindowName("subWindow");
+    option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+    windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
+    windowSceneSession->UpdateConfiguration(configuration);
+    ASSERT_EQ(ret, 0);
+}
+
+/**
+ * @tc.name: UpdateConfigurationSync01
+ * @tc.desc: Test UpdateConfigurationSync
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationSync01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateConfigurationSync01");
+    option->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
+    sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    int ret = 0;
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    windowSceneSession->UpdateConfigurationSync(configuration);
+    windowSceneSession->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    windowSceneSession->UpdateConfigurationSync(configuration);
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    option2->SetWindowName("subWindow");
+    option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+    windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
+    windowSceneSession->UpdateConfigurationSync(configuration);
     ASSERT_EQ(ret, 0);
 }
 
@@ -581,6 +612,12 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationForSpecified, TestSize.
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
     windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManager);
     windowSceneSession->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManager);
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    option2->SetWindowName("subWindow");
+    option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+    windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
     windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManager);
     ASSERT_EQ(ret, 0);
 }

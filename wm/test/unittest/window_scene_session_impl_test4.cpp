@@ -348,7 +348,15 @@ HWTEST_F(WindowSceneSessionImplTest4, UpdateConfigurationForAll, TestSize.Level1
     windowSession->property_->SetPersistentId(1);
     windowSession->state_ = WindowState::STATE_SHOWN;
     ASSERT_EQ(WMError::WM_OK, windowSession->Create(abilityContext_, session));
-    windowSceneSessionImpl->UpdateConfigurationForAll(configuration);
+    windowSession->SetContext(abilityContext_);
+    windowSceneSessionImpl->UpdateWindowState();
+    windowSceneSessionImpl->windowSessionMap_.insert(
+        std::make_pair("nullWin", std::pair<uint64_t, sptr<WindowSessionImpl>>(100, nullptr)));
+    windowSceneSessionImpl->windowSessionMap_.insert(
+        std::make_pair("winSession", std::pair<uint64_t, sptr<WindowSessionImpl>>(1, windowSession)));
+    std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
+    ignoreWindowContexts.push_back(abilityContext_);
+    windowSceneSessionImpl->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
     ASSERT_EQ(WMError::WM_OK, windowSession->Destroy(true));
 }
 
@@ -1694,6 +1702,7 @@ HWTEST_F(WindowSceneSessionImplTest4, UpdateConfigurationSyncForAll, TestSize.Le
     windowSession->property_->SetPersistentId(1);
     windowSession->state_ = WindowState::STATE_SHOWN;
     ASSERT_EQ(WMError::WM_OK, windowSession->Create(abilityContext_, session));
+    windowSceneSessionImpl->UpdateWindowState();
     windowSceneSessionImpl->UpdateConfigurationSyncForAll(configuration);
     ASSERT_EQ(WMError::WM_OK, windowSession->Destroy(true));
 }
