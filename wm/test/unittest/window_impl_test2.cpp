@@ -723,6 +723,9 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationForAll, TestSize.Level1)
     window->subWindowMap_[window->GetWindowId()].push_back(window2);
     window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
     WindowImpl::UpdateConfigurationForAll(configuration);
+    std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
+    ignoreWindowContexts.push_back(nullptr);
+    WindowImpl::UpdateConfigurationForAll(configuration, ignoreWindowContexts);
     window->windowMap_.erase(name1);
     window->windowMap_.erase(name2);
     window->subWindowMap_.clear();
@@ -1546,6 +1549,8 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationSyncForAll, TestSize.Level1)
     window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     WindowImpl::UpdateConfigurationSyncForAll(configuration);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
     window->subWindowMap_.clear();
     window->windowMap_.clear();
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));

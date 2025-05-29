@@ -530,6 +530,7 @@ HWTEST_F(WindowImplTest3, UpdateConfiguration, TestSize.Level1)
     Ace::UIContentMocker* subContent = reinterpret_cast<Ace::UIContentMocker*>(subWindow->uiContent_.get());
     EXPECT_CALL(*content, UpdateConfiguration(_));
     EXPECT_CALL(*subContent, UpdateConfiguration(_));
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->UpdateConfiguration(configuration);
     window->subWindowMap_.clear();
     window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
@@ -569,6 +570,7 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, TestSize.Level1)
     ASSERT_EQ(WMError::WM_OK, subWindow->Create(window->GetWindowId()));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    window->uiContent_ = nullptr;
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
 
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
@@ -577,6 +579,8 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, TestSize.Level1)
     Ace::UIContentMocker* subContent = reinterpret_cast<Ace::UIContentMocker*>(subWindow->uiContent_.get());
     EXPECT_CALL(*content, UpdateConfiguration(_, _));
     EXPECT_CALL(*subContent, UpdateConfiguration(_, _));
+    Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
     subWindow->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->subWindowMap_.clear();
