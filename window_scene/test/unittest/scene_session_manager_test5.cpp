@@ -964,7 +964,7 @@ HWTEST_F(SceneSessionManagerTest5, CheckRequestFocusImmediately01, TestSize.Leve
  * @tc.desc: CheckRequestFocusImmediately02
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerTest8, CheckRequestFocusImmediately02, TestSize.Level1)
+HWTEST_F(SceneSessionManagerTest5, CheckRequestFocusImmediately02, TestSize.Level1)
 {
     SessionInfo sessionInfo;
     sessionInfo.bundleName_ = "CheckRequestFocusImmediately02";
