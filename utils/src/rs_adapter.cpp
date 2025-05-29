@@ -62,7 +62,7 @@ RSTransactionAdapter::RSTransactionAdapter(const std::shared_ptr<RSUIDirector>& 
     InitByRSUIContext(rsUIDirector ? rsUIDirector->GetRSUIContext() : nullptr);
 }
 
-std::shared_ptr<RSUIContext> RSTransactionAdapter::GetRSUIContext() const
+std::shared_ptr<RSUIContext> RSTransactionAdapter::GetRSUIContext()
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
     return rsUIContext_;
@@ -291,7 +291,7 @@ ReturnType RSSyncTransactionAdapter::InvokeSyncTransaction(Func&& func, const ch
     }
 }
 
-std::shared_ptr<RSUIContext> RSSyncTransactionAdapter::GetRSUIContext() const
+std::shared_ptr<RSUIContext> RSSyncTransactionAdapter::GetRSUIContext()
 {
     RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
     TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "%{public}s", RSAdapterUtil::RSUIContextToStr(rsUIContext_).c_str());
