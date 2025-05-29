@@ -268,11 +268,12 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateConfiguration02, TestSize.Level1)
 HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationForSpecified01, TestSize.Level1)
 {
     window_->uiContent_ = nullptr;
-    window_->UpdateConfigurationForSpecified(configuration);
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    window_->UpdateConfigurationForSpecified(configuration, resourceManager);
     window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     ASSERT_NE(nullptr, window_->uiContent_);
-    std::shared_ptr<AppExecFwk::Configuration> configuration;
-    window_->UpdateConfigurationForSpecified(configuration);
+    window_->UpdateConfigurationForSpecified(configuration, resourceManager);
 }
 
 /**
@@ -283,10 +284,10 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationForSpecified01, Test
 HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationSync01, TestSize.Level1)
 {
     window_->uiContent_ = nullptr;
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
     window_->UpdateConfigurationSync(configuration);
     window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     ASSERT_NE(nullptr, window_->uiContent_);
-    std::shared_ptr<AppExecFwk::Configuration> configuration;
     window_->UpdateConfigurationSync(configuration);
 }
 
