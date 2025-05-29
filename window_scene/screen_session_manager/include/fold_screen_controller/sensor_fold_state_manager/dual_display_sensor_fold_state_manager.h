@@ -24,6 +24,7 @@
 #include "fold_screen_controller/fold_screen_policy.h"
 #include "fold_screen_controller/sensor_fold_state_manager/sensor_fold_state_manager.h"
 #include "iapplication_state_observer.h"
+#include "common/include/task_scheduler.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -68,12 +69,15 @@ public:
 private:
     FoldStatus GetNextFoldState(float angle, int hall);
     void UpdateHallSwitchAppInfo(FoldStatus foldStatus);
+    void HandleHallChangeInner(float angle, int hall, sptr<FoldScreenPolicy> foldScreenPolicy);
     sptr<ApplicationStateObserver> applicationStateObserver_;
     bool isHallSwitchApp_ = true;
     std::vector<std::string> packageNames_;
     int tentModeType_ = 0;
     float currentAngle_ = -1.0F;
     int32_t currentHall_ = -1;
+    std::unique_ptr<TaskScheduler> dualFoldStatusChangeForHallTaskScheduler_ = 
+        std::make_unique<TaskScheduler>("DUAL_FOLD_STATUS_CHANGE_FOR_HALL");
 };
 } // namespace Rosen
 } // namespace OHOS
