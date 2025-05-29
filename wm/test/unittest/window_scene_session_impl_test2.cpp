@@ -557,7 +557,6 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfiguration01, TestSize.Level1)
     option->SetWindowName("UpdateConfiguration01");
     option->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    int ret = 0;
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     windowSceneSession->UpdateConfiguration(configuration);
     windowSceneSession->uiContent_ = std::make_unique<Ace::UIContentMocker>();
@@ -566,23 +565,22 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfiguration01, TestSize.Level1)
     option2->SetWindowName("subWindow");
     option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+    ASSERT_NE(subSession, nullptr);
     windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
     windowSceneSession->UpdateConfiguration(configuration);
-    ASSERT_EQ(ret, 0);
 }
 
 /**
- * @tc.name: UpdateConfigurationSync01
- * @tc.desc: Test UpdateConfigurationSync
+ * @tc.name: UpdateConfigurationSync
+ * @tc.desc: Test UpdateConfigurationSync can update new configuration of window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationSync01, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationSync, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("UpdateConfigurationSync01");
     option->SetWindowType(WindowType::SYSTEM_WINDOW_BASE);
     sptr<WindowSceneSessionImpl> windowSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    int ret = 0;
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     windowSceneSession->UpdateConfigurationSync(configuration);
     windowSceneSession->uiContent_ = std::make_unique<Ace::UIContentMocker>();
@@ -591,9 +589,9 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationSync01, TestSize.Level1
     option2->SetWindowName("subWindow");
     option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+    ASSERT_NE(subSession, nullptr);
     windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
     windowSceneSession->UpdateConfigurationSync(configuration);
-    ASSERT_EQ(ret, 0);
 }
 
 /**

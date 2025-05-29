@@ -576,6 +576,7 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, TestSize.Level1)
     EXPECT_CALL(*content, UpdateConfiguration(_, _));
     EXPECT_CALL(*subContent, UpdateConfiguration(_, _));
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
+    subWindow->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
     window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
     window->UpdateConfigurationForSpecified(configuration, resourceManager);

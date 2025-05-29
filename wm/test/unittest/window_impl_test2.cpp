@@ -717,9 +717,13 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationForAll, TestSize.Level1)
     std::string name2 = "win2";
     window->windowMap_.insert(std::make_pair(name1, std::pair<uint32_t, sptr<Window>>(1, window)));
     window->windowMap_.insert(std::make_pair(name2, std::pair<uint32_t, sptr<Window>>(2, nullptr)));
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2);
+    window->subWindowMap_[window->GetWindowId()].push_back(window2);
+    window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    WindowImpl::UpdateConfigurationForAll(configuration);
     window->windowMap_.erase(name1);
     window->windowMap_.erase(name2);
-    WindowImpl::UpdateConfigurationSyncForAll(configuration);
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
@@ -1530,6 +1534,13 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationSyncForAll, TestSize.Level1)
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     WindowImpl::UpdateConfigurationSyncForAll(configuration);
     window->windowMap_.insert(std::make_pair("win1", std::pair<uint32_t, sptr<Window>>(1, window)));
+    window->uiContent_ = nullptr;
+    WindowImpl::UpdateConfigurationSyncForAll(configuration);
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2);
+    window->subWindowMap_[window->GetWindowId()].push_back(window2);
+    window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     WindowImpl::UpdateConfigurationSyncForAll(configuration);
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
