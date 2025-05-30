@@ -202,6 +202,7 @@ public:
      */
     WMError SetHookedWindowElementInfo(const AppExecFwk::ElementName& elementName);
 
+    WMError SetNavDestinationInfo(const std::string& navDestinationInfo);
 public:
     static const DisplayId DEFAULT_DISPLAY_ID = 0;
 
