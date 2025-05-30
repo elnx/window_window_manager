@@ -163,8 +163,6 @@ napi_value JsExtensionWindow::CreateJsExtensionWindowObject(napi_env env, sptr<R
         JsExtensionWindow::IsWindowSupportWideGamut);
     BindNativeFunction(env, objValue, "getGlobalRect", moduleName, JsExtensionWindow::GetGlobalScaledRect);
 
-    BindNativeFunction(env, objValue, "getPreferredOrientation", moduleName,
-        JsExtensionWindow::GetPreferredOrientation);
     BindNativeFunction(env, objValue, "getTitleButtonRect", moduleName, JsExtensionWindow::GetTitleButtonRect);
     BindNativeFunction(env, objValue, "getWindowStatus", moduleName, JsExtensionWindow::GetWindowStatus);
 
@@ -354,8 +352,8 @@ napi_value JsExtensionWindow::SetSpecificSystemBarEnabled(napi_env env, napi_cal
 napi_value JsExtensionWindow::GetPreferredOrientation(napi_env env, napi_callback_info info)
 {
     TLOGD(WmsLogTag::WMS_UIEXT, "[NAPI]");
-    JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
-    return (me != nullptr) ? me->OnGetPreferredOrientation(env, info) : nullptr;
+    ApiOrientation apiOrientation = ApiOrientation::UNSPECIFIED;
+    return CreateJsValue(env, static_cast<uint32_t>(apiOrientation));
 }
 
 napi_value JsExtensionWindow::GetUIContext(napi_env env, napi_callback_info info)
@@ -461,12 +459,6 @@ napi_value JsExtensionWindow::GetGlobalScaledRect(napi_env env, napi_callback_in
 {
     JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
     return (me != nullptr) ? me->OnGetGlobalScaledRect(env, info) : nullptr;
-}
-
-napi_value JsExtensionWindow::GetPreferredOrientation(napi_env env, napi_callback_info info)
-{
-    ApiOrientation apiOrientation = ApiOrientation::UNSPECIFIED;
-    return CreateJsValue(env, static_cast<uint32_t>(apiOrientation));
 }
 
 napi_value JsExtensionWindow::GetTitleButtonRect(napi_env env, napi_callback_info info)
@@ -614,11 +606,6 @@ napi_value JsExtensionWindow::OnGetUIContext(napi_env env, napi_callback_info in
     } else {
         return uiContext;
     }
-}
-
-napi_value JsExtensionWindow::OnGetPreferredOrientation(napi_env env, napi_callback_info info)
-{
-    return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
 }
 
 napi_value JsExtensionWindow::OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_info info)
