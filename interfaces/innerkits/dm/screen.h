@@ -59,6 +59,13 @@ public:
     ScreenId GetId() const;
 
     /**
+     * @brief Get physical screen id.
+     *
+     * @return Physical screen id.
+     */
+    ScreenId GetPhysicalId() const;
+
+    /**
      * @brief Get width of the screen.
      *
      * @return Width of the screen.
