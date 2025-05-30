@@ -560,6 +560,7 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfiguration01, TestSize.Level1)
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     windowSceneSession->UpdateConfiguration(configuration);
     windowSceneSession->uiContent_ = std::make_shared<Ace::UIContentMocker>();
+    ASSERT_NE(windowSceneSession->uiContent_, nullptr);
     windowSceneSession->UpdateConfiguration(configuration);
     sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
     option2->SetWindowName("subWindow");

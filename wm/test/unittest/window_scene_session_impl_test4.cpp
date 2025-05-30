@@ -350,6 +350,7 @@ HWTEST_F(WindowSceneSessionImplTest4, UpdateConfigurationForAll, TestSize.Level1
     ASSERT_EQ(WMError::WM_OK, windowSession->Create(abilityContext_, session));
     windowSession->SetContext(abilityContext_);
     windowSceneSessionImpl->UpdateWindowState();
+    ASSERT_EQ(windowSceneSessionImpl->windowSessionMap_.size() > 0, true);
     windowSceneSessionImpl->windowSessionMap_.insert(
         std::make_pair("nullWin", std::pair<uint64_t, sptr<WindowSessionImpl>>(100, nullptr)));
     windowSceneSessionImpl->windowSessionMap_.insert(
