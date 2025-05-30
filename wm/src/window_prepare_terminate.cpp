@@ -22,12 +22,13 @@ namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowPrepareTerminateHandler"};
 }
 
-void WindowPrepareTerminateHandler::DoPrepareTerminate()
+ErrCode WindowPrepareTerminateHandler::DoPrepareTerminate()
 {
     WLOGFI("in");
     if (func_) {
         func_();
     }
+    return ERR_OK;
 }
 void WindowPrepareTerminateHandler::SetPrepareTerminateFun(const PrepareTerminateFunc& func)
 {

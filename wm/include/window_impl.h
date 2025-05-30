@@ -334,7 +334,7 @@ public:
 
     virtual void SetNeedDefaultAnimation(bool needDefaultAnimation) override;
 
-    virtual void DoPrepareTerminate() override;
+    virtual ErrCode DoPrepareTerminate() override;
     void PendingClose();
 
     WMError SetTextFieldAvoidInfo(double textFieldPositionY, double textFieldHeight) override;
