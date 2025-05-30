@@ -110,7 +110,7 @@ napi_value JsEmbeddableWindowStage::EmptyAsyncCall(napi_env env, napi_callback_i
     return (me != nullptr) ? me->OnEmptyAsyncCall(env, info) : nullptr;
 }
 
-napi_value JsExtensionWindow::EmptySyncCall(napi_env env, napi_callback_info info)
+napi_value JsEmbeddableWindowStage::EmptySyncCall(napi_env env, napi_callback_info info)
 {
     return NapiGetUndefined(env);
 }
@@ -122,7 +122,7 @@ napi_value JsEmbeddableWindowStage::UnsupportAsyncCall(napi_env env, napi_callba
     return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
 }
 
-napi_value JsExtensionWindow::UnsupportSyncCall(napi_env env, napi_callback_info info)
+napi_value JsEmbeddableWindowStage::UnsupportSyncCall(napi_env env, napi_callback_info info)
 {
     return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
 }
@@ -492,14 +492,15 @@ napi_value JsEmbeddableWindowStage::CreateJsEmbeddableWindowStage(napi_env env, 
         JsEmbeddableWindowStage::CreateSubWindowWithOptions);
     BindNativeFunction(env, objValue, "setUIContent", moduleName, JsEmbeddableWindowStage::SetUIContent);
 
-    BindNativeFunction(env, objValue, "setDefaultDensityEnabled", moduleName, JsExtensionWindow::EmptySyncCall);
-    BindNativeFunction(env, objValue, "setCustomDensity", moduleName, JsExtensionWindow::EmptySyncCall);
-    BindNativeFunction(env, objValue, "removeStartingWindow", moduleName, JsExtensionWindow::EmptyAsyncCall);
+    BindNativeFunction(env, objValue, "setDefaultDensityEnabled", moduleName, JsEmbeddableWindowStage::EmptySyncCall);
+    BindNativeFunction(env, objValue, "setCustomDensity", moduleName, JsEmbeddableWindowStage::EmptySyncCall);
+    BindNativeFunction(env, objValue, "removeStartingWindow", moduleName, JsEmbeddableWindowStage::EmptyAsyncCall);
 
-    BindNativeFunction(env, objValue, "setWindowModal", moduleName, JsExtensionWindow::UnsupportAsyncCall);
-    BindNativeFunction(env, objValue, "setWindowRectAutoSave", moduleName, JsExtensionWindow::UnsupportAsyncCall);
-    BindNativeFunction(env, objValue, "isWindowRectAutoSave", moduleName, JsExtensionWindow::UnsupportAsyncCall);
-    BindNativeFunction(env, objValue, "setSupportedWindowModes", moduleName, JsExtensionWindow::UnsupportAsyncCall);
+    BindNativeFunction(env, objValue, "setWindowModal", moduleName, JsEmbeddableWindowStage::UnsupportAsyncCall);
+    BindNativeFunction(env, objValue, "setWindowRectAutoSave", moduleName, JsEmbeddableWindowStage::UnsupportAsyncCall);
+    BindNativeFunction(env, objValue, "isWindowRectAutoSave", moduleName, JsEmbeddableWindowStage::UnsupportAsyncCall);
+    BindNativeFunction(env, objValue, "setSupportedWindowModes", moduleName,
+        JsEmbeddableWindowStage::UnsupportAsyncCall);
 
     return objValue;
 }
