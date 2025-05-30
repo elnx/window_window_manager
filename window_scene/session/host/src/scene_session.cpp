@@ -903,7 +903,9 @@ WSError SceneSession::OnSessionEvent(SessionEvent event)
                 session->moveDragController_->SetStartMoveFlag(true);
                 session->moveDragController_->CalcFirstMoveTargetRect(rect, true);
             } else {
+                rect = session->GetSessionGlobalRect();
                 session->SetParentRect();
+                session->moveDragController_->SetScale(session->GetScaleX(), session->GetScaleY());
                 session->moveDragController_->SetStartMoveFlag(true);
                 // use window rect when fullscreen or compatible mode
                 session->moveDragController_->CalcFirstMoveTargetRect(rect, proportionalScale);
