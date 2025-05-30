@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 
+#include "common/include/session_permission.h"
 #include "mock/mock_session_stage.h"
 #include "iremote_object_mocker.h"
 #include "interfaces/include/ws_common.h"
@@ -22,6 +23,7 @@
 #include "session_manager/include/zidl/scene_session_manager_proxy.h"
 #include "session_info.h"
 #include "session/host/include/scene_session.h"
+#include "func_stub.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -57,6 +59,16 @@ void WindowManagerServiceDumpTest::TearDown()
     ssm_ = nullptr;
 }
 
+static bool IsStartByHdcdTrueStub()
+{
+    return true;
+}
+
+static bool IsSACallingTrueStub()
+{
+    return true;
+}
+
 namespace {
 
 /**
@@ -66,6 +78,10 @@ namespace {
  */
 HWTEST_F(WindowManagerServiceDumpTest, GetSessionDumpInfo01, TestSize.Level1)
 {
+    FuncStub stub;
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsSACalling), IsSACallingTrueStub);
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsStartByHdcd), IsStartByHdcdTrueStub);
+
     ASSERT_NE(ssm_, nullptr);
     std::string dumpInfo = "testDumpInfo";
     std::vector<std::string> params = { "testDumpInfo" };
@@ -222,6 +238,10 @@ HWTEST_F(WindowManagerServiceDumpTest, DumpSessionElementInfo, TestSize.Level1)
  */
 HWTEST_F(WindowManagerServiceDumpTest, NotifyDumpInfoResult, TestSize.Level1)
 {
+    FuncStub stub;
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsSACalling), IsSACallingTrueStub);
+    stub.SetStubFunc(FUNC_ADDR(SessionPermission, IsStartByHdcd), IsStartByHdcdTrueStub);
+
     std::vector<std::string> info = { "std::", "vector", "<std::string>" };
     ssm_->NotifyDumpInfoResult(info);
     std::vector<std::string> params = { "-a" };

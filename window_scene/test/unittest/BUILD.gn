@@ -534,6 +534,7 @@ ohos_unittest("ws_session_stage_stub_lifecycle_test") {
 }
 
 ohos_unittest("ws_scene_session_manager_test") {
+  use_exceptions = true
   module_out_path = module_out_path
 
   sources = [ "scene_session_manager_test.cpp" ]
@@ -663,6 +664,7 @@ ohos_unittest("ws_scene_session_manager_test6") {
 }
 
 ohos_unittest("ws_scene_session_manager_test7") {
+  use_exceptions = true
   module_out_path = module_out_path
 
   sources = [ "scene_session_manager_test7.cpp" ]
@@ -787,6 +789,7 @@ ohos_unittest("ws_scene_session_manager_test12") {
 }
 
 ohos_unittest("ws_window_manager_service_dump_test") {
+  use_exceptions = true
   module_out_path = module_out_path
   include_dirs = [ "${window_base_path}/test/common/utils/include/" ]
 
@@ -1474,6 +1477,7 @@ ohos_unittest("ws_window_manager_lru_test") {
 config("ws_unittest_common_public_config") {
   include_dirs = [
     "${window_base_path}/test/common/mock",
+    "${window_base_path}/test/common/utils/include",
 
     # for WMError Code
     "${window_base_path}/dm/include",
