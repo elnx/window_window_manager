@@ -25,6 +25,7 @@
 #include "window_info.h"
 #include "wm_common.h"
 #include "wm_common_inner.h"
+#include "pixel_map.h"
 
 namespace OHOS::AAFwk {
 struct AbilityTransitionInfo;
@@ -39,6 +40,15 @@ enum class TransitionReason : uint32_t {
     BACK_TRANSITION, // BACK need start last one
     CLOSE_BUTTON, // close button on decor
     BACKGROUND_TRANSITION,
+};
+
+struct StartingWindowDrawInfo {
+    uint32_t bgColor = 0;
+    std::string backgroundImgFit = "";
+    std::shared_ptr<Media::PixelMap> appIconPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> brandingPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> illustrationPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> bgImgPixelMap = nullptr;
 };
 
 class WindowTransitionInfo : public Parcelable {
@@ -79,6 +89,7 @@ public:
     void SetApiCompatibleVersion(uint32_t apiCompatibleVersion);
     uint32_t GetApiCompatibleVersion() const;
     bool isSystemCalling_ = false;
+    StartingWindowDrawInfo& GetStartingWindowDrawInfo();
 private:
     std::string bundleName_;
     std::string abilityName_;
@@ -95,6 +106,7 @@ private:
     int32_t missionId_ = -1;
     AppExecFwk::DisplayOrientation orientation_ = AppExecFwk::DisplayOrientation::UNSPECIFIED;
     uint32_t apiCompatibleVersion_ = 0;
+    StartingWindowDrawInfo startingWindowDrawInfo_;
 };
 } // Rosen
 } // OHOS

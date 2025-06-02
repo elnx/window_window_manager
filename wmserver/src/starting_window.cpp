@@ -78,6 +78,7 @@ sptr<WindowNode> StartingWindow::CreateWindowNode(const sptr<WindowTransitionInf
     node->abilityInfo_.missionId_ = info->GetMissionId();
     node->abilityInfo_.bundleName_ = info->GetBundleName();
     node->abilityInfo_.abilityName_ = info->GetAbilityName();
+    node->drawInfo_ = std::move(info->GetStartingWindowDrawInfo());
     uint32_t windowModeSupportType = WindowHelper::ConvertSupportModesToSupportType(info->GetWindowSupportModes());
     node->SetWindowModeSupportType(windowModeSupportType);
 
@@ -203,6 +204,14 @@ WMError StartingWindow::DrawStartingWindow(sptr<WindowNode>& node,
     if (node->startingWinSurfaceNode_ == nullptr) {
         TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no starting Window SurfaceNode!");
         return WMError::WM_ERROR_NULLPTR;
+    }
+    if (node->drawInfo_.bgColor != 0) {
+        const float vpr = DisplayGroupInfo::GetInstance().GetDisplayVirtualPixelRatio(node->GetDisplayId());
+        if (!SurfaceDraw::DrawCustomStartingWindow(node->startingWinSurfaceNode_, node->drawInfo_, rect, vpr)) {
+            TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "Draw Custom startingWindowPage failed.");
+            return WMError::WM_ERROR_INVALID_PARAM;
+        }
+        return WMError::WM_OK;
     }
     // set window effect
     WindowSystemEffect::SetWindowEffect(node);

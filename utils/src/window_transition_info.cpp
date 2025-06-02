@@ -46,6 +46,12 @@ WindowTransitionInfo::WindowTransitionInfo(sptr<AAFwk::AbilityTransitionInfo> in
     reason_ = static_cast<TransitionReason>(info->reason_);
     orientation_ = info->orientation_;
     apiCompatibleVersion_ = info->apiCompatibleVersion_;
+    startingWindowDrawInfo_.bgColor = info->startWindowPageDrawInfo_.bgColor;
+    startingWindowDrawInfo_.appIconPixelMap = info->startWindowPageDrawInfo_.appIcon;
+    startingWindowDrawInfo_.bgImgPixelMap = info->startWindowPageDrawInfo_.bgImg;
+    startingWindowDrawInfo_.brandingPixelMap = info->startWindowPageDrawInfo_.branding;
+    startingWindowDrawInfo_.illustrationPixelMap = info->startWindowPageDrawInfo_.illustration;
+    startingWindowDrawInfo_.backgroundImgFit = info->startWindowPageDrawInfo_.bgImgFit;
 }
 
 void WindowTransitionInfo::SetBundleName(std::string name)

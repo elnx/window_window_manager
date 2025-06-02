@@ -24,6 +24,7 @@
 #include "draw/canvas.h"
 #include "nocopyable.h"
 #include "pixel_map.h"
+#include "window_transition_info.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -43,6 +44,8 @@ public:
         std::shared_ptr<Media::PixelMap>& pixelMap, int32_t timeoutMs, float scaleW = 0.5, float scaleH = 0.5);
     static bool DrawMasking(std::shared_ptr<RSSurfaceNode> surfaceNode, Rect screenRect,
         Rect transparentRect);
+    static bool DrawCustomStartingWindow(const std::shared_ptr<RSSurfaceNode> &surfaceNode,
+        const StartingWindowDrawInfo &drawInfo, const Rect &rect, const float ratio);
 
 private:
     static bool DoDraw(uint8_t* addr, uint32_t width, uint32_t height, const std::string& imagePath);
@@ -55,6 +58,8 @@ private:
     static std::unique_ptr<OHOS::Media::PixelMap> DecodeImageToPixelMap(const std::string& imagePath);
     static bool DoDrawImageRect(sptr<OHOS::SurfaceBuffer> buffer, const Rect& rect,
         std::shared_ptr<Media::PixelMap> pixelMap, uint32_t color, bool fillWindow = false);
+    static bool DoDrawCustomStartingWindow(const sptr<OHOS::SurfaceBuffer> &buffer, const Rect& rect,
+        const StartingWindowDrawInfo &drawInfo, const float ratio);
 };
 } // Rosen
 } // OHOS
