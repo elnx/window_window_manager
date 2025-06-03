@@ -59,6 +59,7 @@ public:
         TRANS_ID_SET_BACKGROUND_BLUR,
         TRANS_ID_SET_ALPHA,
         TRANS_ID_UPDATE_LAYOUT_MODE,
+        TRANS_ID_NOTIFY_SCREEN_SHOT_EVENT,
         TRANS_ID_UPDATE_PROPERTY,
         TRANS_ID_GET_ACCESSIBILITY_WINDOW_INFO_ID,
         TRANS_ID_LIST_WINDOW_INFO,
@@ -113,6 +114,7 @@ public:
     virtual WMError MinimizeAllAppWindows(DisplayId displayId) = 0;
     virtual WMError ToggleShownStateForAllAppWindows() = 0;
     virtual WMError SetWindowLayoutMode(WindowLayoutMode mode) = 0;
+    virtual WMError NotifyScreenshotEvent(ScreenshotEventType type) = 0;
     virtual WMError UpdateProperty(sptr<WindowProperty>& windowProperty, PropertyChangeAction action,
         bool isAsyncTask = false) = 0;
     virtual WMError SetWindowGravity(uint32_t windowId, WindowGravity gravity, uint32_t percent) = 0;
@@ -166,6 +168,8 @@ public:
     virtual void GetFocusWindowInfo(FocusChangeInfo& focusInfo, DisplayId displayId = DEFAULT_DISPLAY_ID) = 0;
     virtual WMError CheckWindowId(int32_t windowId, int32_t& pid) { return WMError::WM_OK; }
     virtual WSError UpdateSessionAvoidAreaListener(int32_t persistentId, bool haveListener) { return WSError::WS_OK; }
+    virtual WSError UpdateSessionScreenshotAppEventListener(
+        int32_t persistentId, bool haveListener) { return WSError::WS_OK; }
     virtual WSError UpdateSessionTouchOutsideListener(int32_t& persistentId, bool haveListener)
     {
         return WSError::WS_OK;
