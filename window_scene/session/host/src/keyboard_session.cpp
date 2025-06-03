@@ -306,7 +306,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         session->SetKeyboardSessionGravity(static_cast<SessionGravity>(params.gravity_));
         // avoidHeight is set, notify avoidArea in case ui params don't flush
         if (params.landscapeAvoidHeight_ >= 0 && params.portraitAvoidHeight_ >= 0) {
-            session->NotifyClientToUpdateAvoidArea();
+            session->OnKeyboardPanelUpdated();
         }
         if (session->adjustKeyboardLayoutFunc_) {
             session->adjustKeyboardLayoutFunc_(params);
