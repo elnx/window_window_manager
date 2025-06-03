@@ -77,7 +77,7 @@ class EmbeddableWindowStage {
   setWindowRectAutoSave(enabled, isSaveBySpecifiedFlag) {
     return this.__embeddable_window_stage__.setWindowRectAutoSave(enabled, isSaveBySpecifiedFlag);
   }
-  
+
   isWindowRectAutoSave(asyncCallback) {
     return this.__embeddable_window_stage__.isWindowRectAutoSave(asyncCallback);
   }

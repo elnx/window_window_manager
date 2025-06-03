@@ -131,8 +131,6 @@ napi_value JsExtensionWindow::CreateJsExtensionWindowObject(napi_env env, sptr<R
     BindNativeFunction(env, objValue, "getUIContext", moduleName, JsExtensionWindow::GetUIContext);
     BindNativeFunction(env, objValue, "setWindowBrightness", moduleName, JsExtensionWindow::SetWindowBrightness);
     BindNativeFunction(env, objValue, "setWindowKeepScreenOn", moduleName, JsExtensionWindow::SetWindowKeepScreenOn);
-    BindNativeFunction(env, objValue, "showWindow", moduleName, JsExtensionWindow::EmptyAsyncCall);
-    BindNativeFunction(env, objValue, "destroyWindow", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "loadContent", moduleName, JsExtensionWindow::LoadContent);
     BindNativeFunction(env, objValue, "loadContentByName", moduleName, JsExtensionWindow::LoadContentByName);
     BindNativeFunction(env, objValue, "setUIContent", moduleName, JsExtensionWindow::SetUIContent);
@@ -171,13 +169,15 @@ napi_value JsExtensionWindow::CreateJsExtensionWindowObject(napi_env env, sptr<R
     return objValue;
 }
 
-void RegisterUnsupportFuncs(napi_env env, napi_value objValue, const char *moduleName)
+void JsExtensionWindow::RegisterUnsupportFuncs(napi_env env, napi_value objValue, const char *moduleName)
 {
     BindNativeFunction(env, objValue, "moveWindowTo", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "moveWindowToAsync", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "moveWindowToGlobal", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "resize", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "resizeAsync", moduleName, JsExtensionWindow::EmptyAsyncCall);
+    BindNativeFunction(env, objValue, "showWindow", moduleName, JsExtensionWindow::EmptyAsyncCall);
+    BindNativeFunction(env, objValue, "destroyWindow", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "setPreferredOrientation", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "setWindowFocusable", moduleName, JsExtensionWindow::EmptyAsyncCall);
     BindNativeFunction(env, objValue, "setExclusivelyHighlighted", moduleName, JsExtensionWindow::EmptyAsyncCall);
@@ -213,7 +213,7 @@ void RegisterUnsupportFuncs(napi_env env, napi_value objValue, const char *modul
     BindNativeFunction(env, objValue, "startMoving", moduleName, JsExtensionWindow::UnsupportAsyncCall);
     BindNativeFunction(env, objValue, "stopMoving", moduleName, JsExtensionWindow::UnsupportAsyncCall);
     BindNativeFunction(env, objValue, "setTitleAndDockHoverShown", moduleName, JsExtensionWindow::UnsupportAsyncCall);
-    
+
     BindNativeFunction(env, objValue, "isSystemAvoidAreaEnabled", moduleName, JsExtensionWindow::UnsupportSyncCall);
     BindNativeFunction(env, objValue, "isWindowHighlighted", moduleName, JsExtensionWindow::UnsupportSyncCall);
     BindNativeFunction(env, objValue, "getWindowLimits", moduleName, JsExtensionWindow::UnsupportSyncCall);
@@ -225,7 +225,7 @@ void RegisterUnsupportFuncs(napi_env env, napi_value objValue, const char *modul
     BindNativeFunction(env, objValue, "getDecorButtonStyle", moduleName, JsExtensionWindow::UnsupportSyncCall);
     BindNativeFunction(env, objValue, "setWindowTitleButtonVisible", moduleName, JsExtensionWindow::UnsupportSyncCall);
     BindNativeFunction(env, objValue, "setWindowDelayRaiseOnDrag", moduleName, JsExtensionWindow::UnsupportSyncCall);
-    
+
     BindNativeFunction(env, objValue, "setDialogBackGestureEnabled", moduleName, JsExtensionWindow::InvalidAsyncCall);
     BindNativeFunction(env, objValue, "setRaiseByClickEnabled", moduleName, JsExtensionWindow::InvalidAsyncCall);
     BindNativeFunction(env, objValue, "setSubWindowZLevel", moduleName, JsExtensionWindow::InvalidAsyncCall);
@@ -904,14 +904,14 @@ napi_value JsExtensionWindow::OnRegisterExtensionWindowCallback(napi_env env, na
     WmErrorCode ret = extensionRegisterManager_->RegisterListener(windowImpl, cbType, CaseType::CASE_WINDOW,
         env, value);
     if (ret != WmErrorCode::WM_OK) {
-        if (atomicService)
-        {
-            if (invalidListener.find(cbType) != invalidListener.end()) {
+        if (atomicService) {
+            if (std::find(invalidListener.begin(), invalidListener.end(), cbType) != invalidListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
             }
-            if (emptyListener.find(cbType) != emptyListener.end()) {
+            if (std::find(emptyListener.begin(), emptyListener.end(), cbType) != emptyListener.end()) {
                 return NapiGetUndefined(env);
-            } {
+            }
+            if (std::find(unsupportListener.begin(), unsupportListener.end(), cbType) != unsupportListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
             }
         }
@@ -965,19 +965,17 @@ napi_value JsExtensionWindow::OnUnRegisterExtensionWindowCallback(napi_env env, 
     }
 
     if (ret != WmErrorCode::WM_OK) {
-        if (atomicService)
-        {
-            if (invalidListener.find(cbType) != invalidListener.end()) {
+        if (atomicService) {
+            if (std::find(invalidListener.begin(), invalidListener.end(), cbType) != invalidListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
             }
-            if (emptyListener.find(cbType) != emptyListener.end()) {
+            if (std::find(emptyListener.begin(), emptyListener.end(), cbType) != emptyListener.end()) {
                 return NapiGetUndefined(env);
             }
-            if (unsupportListener.find(cbType) != unsupportListener.end()) {
+            if (std::find(unsupportListener.begin(), unsupportListener.end(), cbType) != unsupportListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
             }
         }
-        
         return NapiThrowError(env, ret);
     }
     TLOGI(WmsLogTag::WMS_UIEXT, "UnRegister end, window [%{public}u, %{public}s], type=%{public}s",

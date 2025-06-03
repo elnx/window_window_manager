@@ -202,8 +202,7 @@ napi_value JsEmbeddableWindowStage::OnEvent(napi_env env, napi_callback_info inf
     WmErrorCode ret = extwinRegisterManager_->RegisterListener(windowImpl, eventString,
         CaseType::CASE_STAGE, env, value);
     if (ret != WmErrorCode::WM_OK) {
-        if (unsupportListener.find(eventString) != unsupportListener.end())
-        {
+        if (std::find(unsupportListener.begin(), unsupportListener.end(), eventString) != unsupportListener.end()) {
             return NapiGetUndefined(env);
         }
         TLOGE(WmsLogTag::WMS_UIEXT, "RegisterListener fail");
@@ -252,8 +251,7 @@ napi_value JsEmbeddableWindowStage::OffEvent(napi_env env, napi_callback_info in
         }
     }
     if (ret != WmErrorCode::WM_OK) {
-        if (unsupportListener.find(eventString) != unsupportListener.end())
-        {
+        if (std::find(unsupportListener.begin(), unsupportListener.end(), eventString) != unsupportListener.end()) {
             return NapiGetUndefined(env);
         }
         TLOGE(WmsLogTag::WMS_UIEXT, "UnregisterListener fail");
