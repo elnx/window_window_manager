@@ -251,8 +251,6 @@ if (window_manager_use_sceneboard) {
       "src/window_pair.cpp",
       "src/window_root.cpp",
       "src/window_snapshot/snapshot_controller.cpp",
-      "src/window_snapshot/snapshot_proxy.cpp",
-      "src/window_snapshot/snapshot_stub.cpp",
       "src/window_system_effect.cpp",
       "src/window_zorder_policy.cpp",
       "src/zidl/window_manager_stub.cpp",

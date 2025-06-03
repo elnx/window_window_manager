@@ -23,25 +23,22 @@
 
 namespace OHOS {
 namespace Rosen {
-namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_DISPLAY, "SnapshotController"};
-}
 
-int32_t SnapshotController::GetSnapshot(const sptr<IRemoteObject>& token, Snapshot& snapshot)
+ErrCode SnapshotController::GetSnapshot(const sptr<IRemoteObject>& token,
+    std::shared_ptr<PixelMap>& pixelMap, int32_t& funcResult)
 {
     HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "wms:GetSnapshot");
     if (token == nullptr) {
         WLOGFE("Get snapshot failed, because token is null.");
-        return static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+        return funcResult = static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
     }
     if (handler_ == nullptr || windowRoot_ == nullptr) {
         WLOGFE("Get snapshot failed, because handler/root is null.");
-        return static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+        return funcResult = static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
     }
 
     performReport_->start();
     // get snapshot cache in wms main handler
-    std::shared_ptr<Media::PixelMap> pixelMap;
     std::shared_ptr<RSSurfaceNode> surfaceNode;
     auto task = [this, &pixelMap, &surfaceNode, token] () {
         auto targetNode = windowRoot_->GetWindowNodeByAbilityToken(token);
@@ -56,20 +53,17 @@ int32_t SnapshotController::GetSnapshot(const sptr<IRemoteObject>& token, Snapsh
         }
     };
     handler_->PostSyncTask(task, "wms:GetSnapshot", AppExecFwk::EventQueue::Priority::IMMEDIATE);
-
     // do snapshot if no cache
     if (pixelMap == nullptr) {
         // snapshot time out 300ms
         bool snapSucc = SurfaceDraw::GetSurfaceSnapshot(surfaceNode, pixelMap, SNAPSHOT_TIMEOUT_MS);
         if (!snapSucc) {
-            return static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
+            return funcResult = static_cast<int32_t>(WMError::WM_ERROR_NULLPTR);
         }
     }
-
     // success to snapshot
-    snapshot.SetPixelMap(pixelMap);
     performReport_->end();
-    return static_cast<int32_t>(WM_OK);
+    return funcResult = static_cast<int32_t>(WM_OK);
 }
 } // namespace Rosen
 } // namespace OHOS
