@@ -38,7 +38,7 @@ constexpr size_t ARG_COUNT_TWO = 2;
 constexpr size_t ARG_COUNT_THREE = 3;
 constexpr size_t FOUR_PARAMS_SIZE = 4;
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "JsExtensionWindow"};
-constexpr std::vector<std::string> emptyListener = {
+const std::vector<std::string> emptyListener = {
     "windowVisibilityChange",
     "noInteractionDetected",
     "dialogTargetTouch",
@@ -48,11 +48,11 @@ constexpr std::vector<std::string> emptyListener = {
     "windowRectChange",
     "rotationChange",
 };
-constexpr std::vector<std::string> unsupportListener = {
+const std::vector<std::string> unsupportListener = {
     "windowWillClose",
     "windowHighlightChange",
 };
-constexpr std::vector<std::string> invalidListener = {
+const std::vector<std::string> invalidListener = {
     "subWindowClose",
 };
 } // namespace
@@ -234,7 +234,7 @@ void RegisterUnsupportFuncs(napi_env env, napi_value objValue, const char *modul
     BindNativeFunction(env, objValue, "keepKeyboardOnFocus", moduleName, JsExtensionWindow::InvalidSyncCall);
     BindNativeFunction(env, objValue, "getSubWindowZLevel", moduleName, JsExtensionWindow::InvalidSyncCall);
     BindNativeFunction(env, objValue, "getWindowCornerRadius", moduleName, JsExtensionWindow::InvalidSyncCall);
-    BindNativeFunction(env, objValue, "setWindowShadowRadius", moduleName, JsExtensionWindow::InvalidSyncCall);    
+    BindNativeFunction(env, objValue, "setWindowShadowRadius", moduleName, JsExtensionWindow::InvalidSyncCall);
 }
 
 void JsExtensionWindow::Finalizer(napi_env env, void* data, void* hint)
@@ -906,16 +906,12 @@ napi_value JsExtensionWindow::OnRegisterExtensionWindowCallback(napi_env env, na
     if (ret != WmErrorCode::WM_OK) {
         if (atomicService)
         {
-            if (invalidListener.find(cbType) != invalidListener.end())
-            {
+            if (invalidListener.find(cbType) != invalidListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
             }
-            if (emptyListener.find(cbType) != emptyListener.end())
-            {
+            if (emptyListener.find(cbType) != emptyListener.end()) {
                 return NapiGetUndefined(env);
-            }
-            if (unsupportListener.find(cbType) != unsupportListener.end())
-            {
+            } {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
             }
         }
@@ -971,16 +967,13 @@ napi_value JsExtensionWindow::OnUnRegisterExtensionWindowCallback(napi_env env, 
     if (ret != WmErrorCode::WM_OK) {
         if (atomicService)
         {
-            if (invalidListener.find(cbType) != invalidListener.end())
-            {
+            if (invalidListener.find(cbType) != invalidListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
             }
-            if (emptyListener.find(cbType) != emptyListener.end())
-            {
+            if (emptyListener.find(cbType) != emptyListener.end()) {
                 return NapiGetUndefined(env);
             }
-            if (unsupportListener.find(cbType) != unsupportListener.end())
-            {
+            if (unsupportListener.find(cbType) != unsupportListener.end()) {
                 return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
             }
         }

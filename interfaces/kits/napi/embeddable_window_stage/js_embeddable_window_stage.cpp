@@ -28,7 +28,7 @@ namespace Rosen {
 using namespace AbilityRuntime;
 namespace {
 constexpr int CONTENT_STORAGE_ARG = 2;
-constexpr std::vector<std::string> unsupportListener = { "windowStageClose" };
+const std::vector<std::string> unsupportListener = { "windowStageClose" };
 } //namespace
 
 JsEmbeddableWindowStage::JsEmbeddableWindowStage(sptr<Rosen::Window> window, sptr<AAFwk::SessionInfo> sessionInfo)

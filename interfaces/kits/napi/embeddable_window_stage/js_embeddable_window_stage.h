@@ -55,6 +55,7 @@ private:
     napi_value OnCreateSubWindowWithOptions(napi_env env, napi_callback_info info);
     napi_value OnSetUIContent(napi_env env, napi_callback_info info);
     napi_value OnEmptyAsyncCall(napi_env env, napi_callback_info info);
+    napi_value OnUnsupportAsyncCall(napi_env env, napi_callback_info info);
 
     sptr<Window> windowExtensionSessionImpl_;
     sptr<AAFwk::SessionInfo> sessionInfo_ = nullptr;
