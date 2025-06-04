@@ -324,6 +324,12 @@ public:
     void SetSessionGlobalRect(const WSRect& rect);
     void SetSessionRequestRect(const WSRect& rect);
     WSRect GetSessionRequestRect() const;
+
+    void SetGlobalDisplayRect(const WSRect& rect);
+    WSRect GetGlobalDisplayRect() const;
+    WSRect RecalcGlobalDisplayRect() const;
+    WSError UpdateGlobalDisplayRect(const WSRect& rect, SizeChangeReason reason);
+
     void SetRequestRectAnimationConfig(const RectAnimationConfig& rectAnimationConfig);
     RectAnimationConfig GetRequestRectAnimationConfig() const;
     std::string GetWindowName() const;

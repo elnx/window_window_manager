@@ -73,6 +73,7 @@ ohos_shared_library("scene_session_manager") {
     "src/rdb/wms_rdb_open_callback.cpp",
     "src/scb_session_handler.cpp",
     "src/scene_input_manager.cpp",
+    "src/scene_screen_change_listener.cpp",
     "src/scene_session_converter.cpp",
     "src/scene_session_dirty_manager.cpp",
     "src/scene_session_manager.cpp",

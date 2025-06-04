@@ -29,6 +29,7 @@
 
 #include "common/include/session_permission.h"
 #include "rs_adapter.h"
+#include "session_coordinate_helper.h"
 #include "session_helper.h"
 #include "surface_capture_future.h"
 #include "window_helper.h"
@@ -1164,6 +1165,7 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         WSRect updateRect = rect;
         UpdateClientRectPosYAndDisplayId(updateRect);
+        // TODO: 这里主要是处理 Hopper B/C 面问题吗？
         updateRect =
             IsNeedConvertToRelativeRect(reason) ? ConvertGlobalRectToRelative(updateRect, GetDisplayId()) : updateRect;
         sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas);
@@ -1240,6 +1242,11 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     UpdateSessionState(SessionState::STATE_CONNECT);
     WindowHelper::IsUIExtensionWindow(GetWindowType()) ? UpdateRect(winRect_, SizeChangeReason::UNDEFINED, "Connect") :
         NotifyClientToUpdateRect("Connect", nullptr);
+
+    // Window Layout Global Coordinate System
+    auto globalDisplayRect = RecalcGlobalDisplayRect();
+    UpdateGlobalDisplayRect(globalDisplayRect, SizeChangeReason::UNDEFINED);
+
     EditSessionInfo().disableDelegator = property->GetIsAbilityHookOff();
     NotifyConnect();
     if (WindowHelper::IsSubWindow(GetWindowType()) && surfaceNode_ != nullptr) {
@@ -4506,6 +4513,53 @@ void Session::DeletePersistentImageFit()
         Rosen::ScenePersistentStorage::Delete("SetImageForRecent_" + std::to_string(GetPersistentId()),
             Rosen::ScenePersistentStorageType::MAXIMIZE_STATE);
     }
+}
+
+// TODO：添加 TDD
+void Session::SetGlobalDisplayRect(const WSRect& rect)
+{
+    TLOGI(WmsLogTag::WMS_LAYOUT,
+          "windowId: %{public}d, displayId: %{public}" PRIu64 ", rect: %{public}s",
+          GetPersistentId(), GetDisplayId(), rect.ToString().c_str());
+    GetSessionProperty()->SetGlobalDisplayRect(SessionHelper::TransferToRect(rect));
+}
+
+// TODO：添加 TDD
+WSRect Session::GetGlobalDisplayRect() const
+{
+    WSRect rect = SessionHelper::TransferToWSRect(GetSessionProperty()->GetGlobalDisplayRect());
+    TLOGI(WmsLogTag::WMS_LAYOUT,
+          "windowId: %{public}d, displayId: %{public}" PRIu64 ", rect: %{public}s",
+          GetPersistentId(), GetDisplayId(), rect.ToString().c_str());
+    return rect;
+}
+
+// TODO：添加 TDD
+WSRect Session::RecalcGlobalDisplayRect() const
+{
+    // In multi-screen drag-and-move scenarios, the GlobalRect is relative to the
+    // top-left corner of the combined rectangle of all displays; in other scenarios,
+    // GlobalRect is relative to the top-left corner of the display it belongs to.
+    WSRect relativeDisplayRect = GetSessionGlobalRectInMultiScreen();
+    return SessionCoordinateHelper::RelativeToGlobalDisplayRect(GetDisplayId(), relativeDisplayRect);
+}
+
+// TODO：添加 TDD
+WSError Session::UpdateGlobalDisplayRect(const WSRect& rect, SizeChangeReason reason)
+{
+    WSRect curGlobalDisplayRect = GetGlobalDisplayRect();
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "windowId: %{public}d, rect: %{public}s, reason: %{public}u, curGlobalDisplayRect: %{public}s",
+        GetPersistentId(), rect.ToString().c_str(), reason, curGlobalDisplayRect.ToString().c_str());
+    if (rect == curGlobalDisplayRect) {
+        return WSError::WS_DO_NOTHING;
+    }
+    SetGlobalDisplayRect(rect);
+    // Notify client if necessary
+    if (sessionStage_ != nullptr) {
+        sessionStage_->UpdateGlobalDisplayRectFromServer(rect, reason);
+    }
+    return WSError::WS_OK;
 }
 
 std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)
