@@ -567,6 +567,8 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfiguration01, TestSize.Level1)
     option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
     ASSERT_NE(subSession, nullptr);
+    subSession->property_->SetPersistentId(8);
+    windowSceneSession->subWindowSessionMap_.clear();
     windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
     windowSceneSession->UpdateConfiguration(configuration);
     windowSceneSession->subWindowSessionMap_.clear();
@@ -592,6 +594,8 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationSync, TestSize.Level1)
     option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
     ASSERT_NE(subSession, nullptr);
+    subSession->property_->SetPersistentId(8);
+    windowSceneSession->subWindowSessionMap_.clear();
     windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
     windowSceneSession->UpdateConfigurationSync(configuration);
     windowSceneSession->subWindowSessionMap_.clear();
@@ -619,6 +623,8 @@ HWTEST_F(WindowSceneSessionImplTest2, UpdateConfigurationForSpecified, TestSize.
     option2->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sptr<WindowSceneSessionImpl> subSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
     ASSERT_NE(subSession, nullptr);
+    subSession->property_->SetPersistentId(8);
+    windowSceneSession->subWindowSessionMap_.clear();
     windowSceneSession->subWindowSessionMap_[windowSceneSession->GetPersistentId()].push_back(subSession);
     windowSceneSession->UpdateConfigurationForSpecified(configuration, resourceManager);
     windowSceneSession->subWindowSessionMap_.clear();
