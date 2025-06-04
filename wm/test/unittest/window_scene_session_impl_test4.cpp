@@ -1965,27 +1965,20 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerColor01, TestSize.Level1
     option->SetBundleName("SetWindowContainerColor");
     option->SetWindowName("SetWindowContainerColor");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     std::string activeColor = "#00000000";
     std::string inactiveColor = "#00000000";
     WMError res = window->SetWindowContainerColor(activeColor, inactiveColor);
-    EXPECT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
+    EXPECT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
-    window->containerColorList_.insert("SetWindowContainerColor");
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     res = window->SetWindowContainerColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
 
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
     res = window->SetWindowContainerColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_WINDOW);
-
-    window->property_->SetDecorEnable(true);
-    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
-    window->windowSystemConfig_.isSystemDecorEnable_ = true;
-    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
-    res = window->SetWindowContainerColor(activeColor, inactiveColor);
-    EXPECT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 }
 
 /**
@@ -2004,11 +1997,15 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerColor02, TestSize.Level1
     window->property_->SetDecorEnable(true);
     window->windowSystemConfig_.freeMultiWindowSupport_ = true;
     window->windowSystemConfig_.isSystemDecorEnable_ = true;
-    window->containerColorList_.insert("SetWindowContainerColor");
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     std::string activeColor = "#00000000";
     std::string inactiveColor = "#FF000000";
     WMError res = window->SetWindowContainerColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_OK);
+
+    window->uiContent_ = nullptr;
+    res = window->SetWindowContainerColor(activeColor, inactiveColor);
+    EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
 
     inactiveColor = "rgb#FF000000";
     res = window->SetWindowContainerColor(activeColor, inactiveColor);

@@ -1888,18 +1888,18 @@ HWTEST_F(WindowSceneSessionImplTest, SetViewKeepScreenOn02, TestSize.Level1)
 }
 
 /**
- * @tc.name: SetWindowShadowEnabled01
+ * @tc.name: Set_GetWindowShadowEnabled01
  * @tc.desc: Window is Invalid
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest, SetWindowShadowEnabled01, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest, Set_GetWindowShadowEnabled01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetBundleName("SetWindowShadowEnabled");
     option->SetWindowName("SetWindowShadowEnabled");
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     ASSERT_NE(nullptr, window);
-
+    window->state_ = WindowState::STATE_CREATED;
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     window->property_->SetPersistentId(1);
     window->hostSession_ = nullptr;
@@ -1908,11 +1908,6 @@ HWTEST_F(WindowSceneSessionImplTest, SetWindowShadowEnabled01, TestSize.Level1)
     EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, window->SetWindowShadowEnabled(true));
 
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
-    window->containerColorList_.insert("abc");
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, window->SetWindowShadowEnabled(false));
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, window->SetWindowShadowEnabled(true));
-
-    window->containerColorList_.insert("SetWindowShadowEnabled");
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetWindowShadowEnabled(false));
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetWindowShadowEnabled(true));
 
