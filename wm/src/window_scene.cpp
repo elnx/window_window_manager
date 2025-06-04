@@ -309,5 +309,10 @@ WMError WindowScene::SetHookedWindowElementInfo(const AppExecFwk::ElementName& e
     TLOGI(WmsLogTag::WMS_MAIN, "set hooked window element info");
     return mainWindow->SetHookTargetElementInfo(elementName);
 }
+
+WMError WindowScene::SetNavDestinationInfo(const std::string& navDestinationInfo)
+{
+    return WMError::WM_OK;
+}
 } // namespace Rosen
 } // namespace OHOS
