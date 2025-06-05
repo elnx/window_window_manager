@@ -113,7 +113,6 @@ public:
     void NotifyKeyboardDidHideRegistered(bool registered) override;
     void SetCustomDecorHeight(int32_t height) override;
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
-    WSError ChangeKeyboardViewMode(KeyboardViewMode mode) override;
     WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property, uint64_t action) override;
     WSError ChangeKeyboardEffectOption(const KeyboardEffectOption& effectOption) override;
     WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) override;
