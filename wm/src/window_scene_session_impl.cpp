@@ -5072,17 +5072,16 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         auto window = winPair.second.second;
         if (window != nullptr) {
             window->SetFreeMultiWindowMode(enable);
-            if (enableImmersiveMode_ && enable && property_) {
-                enableImmersiveMode_ = false;
-                property_->SetIsLayoutFullScreen(enableImmersiveMode_);
-                if (auto hostSession = GetHostSession()) {
-                    hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
-                }
-            }
         }
     }
     UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
-
+    if (enableImmersiveMode_ && enable && property_) {
+        enableImmersiveMode_ = false;
+        property_->SetIsLayoutFullScreen(enableImmersiveMode_);
+        if (auto hostSession = GetHostSession()) {
+            hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+        }
+    }
     return WSError::WS_OK;
 }
 
