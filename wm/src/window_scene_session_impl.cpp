@@ -5697,7 +5697,7 @@ bool WindowSceneSessionImpl::GetImmersiveModeEnabledState() const
     return enableImmersiveMode_;
 }
 
-WMError WindowSceneSessionImpl::IsImmersiveLayoutForNapi((bool& isImmersiveLayout)) const
+WMError WindowSceneSessionImpl::IsImmersiveLayoutForNapi(bool& isImmersiveLayout) const
 {
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
