@@ -213,7 +213,7 @@ bool ScreenSessionPublish::UnRegisterLowTempSubscriber()
 bool ScreenSessionPublish::RegisterUserSwitchedSubscriber()
 {
     if (userSwitchedSubscriber_ != nullptr) {
-        TLOGE(WmsLogTag::DMS, "user switched is registered");
+        TLOGW(WmsLogTag::DMS, "user switched is registered");
         return false;
     }
     EventFwk::MatchingSkills userSwitchedSkills = EventFwk::MatchingSkills();
