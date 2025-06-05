@@ -76,6 +76,7 @@ if (!ispreview) {
       "${arkui_path}/ace_engine/adapter/preview/external/multimodalinput",
       "${arkui_path}/ace_engine/",
       "mock",
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
       "../utils/include",
       "${ide_previewer_external_path}",
     ]
@@ -124,14 +125,29 @@ if (!ispreview) {
       "mock/pixel_map_napi.cpp",
       "mock/window_manager_napi/js_window_manager.cpp",
       "mock/window_manager_napi/window_manager_module.cpp",
+
+      "src/window_option.cpp",
     ]
+    if (is_linux) {
+        sources += [
+         "../interfaces/kits/ani/window_runtime/window_stage_ani/src/ani_window_stage.cpp",
+         "mock/ani_window.cpp",
+         "mock/ani_window_listener.cpp",
+         "mock/ani_window_register_manager.cpp",
+         "mock/ani_window_utils.cpp",
+         "mock/window_manager_ani/ani_window_manager.cpp",
+      ]
+    }
 
     include_dirs = [
       ".",
       "include",
-      "../utils/include",
+      "utils/include",
       "mock",
       "${ability_runtime_path}/interfaces/inner_api/runtime/include",
+      "${ability_runtime_path}/interfaces/kits/native/ability/ability_runtime",
+      "${ability_runtime_path}/interfaces/kits/native/ability/native",
+      "../interfaces/kits/ani/window_runtime/window_stage_ani/include",
     ]
 
     deps = [
@@ -144,13 +160,18 @@ if (!ispreview) {
       "ace_engine:ace_uicontent",
       "hilog:libhilog",
       "napi:ace_napi",
+      "runtime_core:ani",
     ]
 
     if (!build_ohos_sdk && !is_mingw) {
       external_deps += [ "ability_runtime:ability_manager" ]
     }
 
-    cflags_cc = [ "-DWINDOW_PREVIEW" ]
+    cflags_cc = []
+    if (is_linux) {
+      cflags_cc += [ "-DLINUX_PREVIEW" ]
+    }
+    cflags_cc += [ "-DWINDOW_PREVIEW" ]
     cflags = [ "-std=c++11" ]
 
     part_name = "window_manager"
@@ -183,7 +204,7 @@ if (!ispreview) {
                 "/window/window_manager/libpreviewer_window" + suffix ]
     deps = [ ":previewer_window" ]
 
-    if (current_os == "mingw" || current_os == "mac") {
+    if (current_os == "mingw" || current_os == "mac" || current_os == "linux") {
       deps += [ ":window_stage_copy_modules" ]
       shared_library_path =
           get_label_info(":previewer_window_napi", "root_out_dir")
