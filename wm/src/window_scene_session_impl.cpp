@@ -5072,6 +5072,7 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
         auto window = winPair.second.second;
         if (window != nullptr) {
             window->SetFreeMultiWindowMode(enable);
+            test
         }
     }
     UpdateSupportWindowModesWhenSwitchFreeMultiWindow();

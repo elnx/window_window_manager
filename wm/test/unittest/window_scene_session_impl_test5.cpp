@@ -1937,6 +1937,8 @@ HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn05, Function 
     EXPECT_EQ(WSError::WS_OK, window->UpdateDisplayId(0)); // 0 is valid display id
     EXPECT_EQ(WMError::WM_OK, window->SetFrameRectForParticalZoomIn(frameRect));
 }
+
+test
 }
 } // namespace Rosen
 } // namespace OHOS
