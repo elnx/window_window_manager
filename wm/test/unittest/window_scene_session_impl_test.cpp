@@ -2117,6 +2117,7 @@ HWTEST_F(WindowSceneSessionImplTest, IsImmersiveLayoutForNapi01, TestSize.Level0
     window->state_ = WindowState::STATE_DESTROYED;
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->IsImmersiveLayoutForNapi(isImmersiveLayout));
 }
+
 /**
  * @tc.name: SetLayoutFullScreen01
  * @tc.desc: SetLayoutFullScreen test
