@@ -486,24 +486,6 @@ HWTEST_F(SceneSessionManagerTest8, RegisterRequestFocusStatusNotifyManagerFunc, 
 }
 
 /**
- * @tc.name: CheckRequestFocusImmdediately
- * @tc.desc: test function : CheckRequestFocusImmdediately
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest8, CheckRequestFocusImmdediately, TestSize.Level1)
-{
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "CheckRequestFocusImmdediately";
-    sessionInfo.abilityName_ = "CheckRequestFocusImmdediately";
-    sessionInfo.windowType_ = static_cast<uint32_t>(WindowType::APP_SUB_WINDOW_BASE);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    EXPECT_NE(nullptr, sceneSession);
-    EXPECT_EQ(WindowType::APP_SUB_WINDOW_BASE, sceneSession->GetWindowType());
-    bool ret = ssm_->CheckRequestFocusImmdediately(sceneSession);
-    ASSERT_EQ(ret, false);
-}
-
-/**
  * @tc.name: HandleTurnScreenOn
  * @tc.desc: test function : HandleTurnScreenOn
  * @tc.type: FUNC
@@ -1045,10 +1027,10 @@ HWTEST_F(SceneSessionManagerTest8, RegisterWindowPropertyChangeAgent01, TestSize
     sptr<IWindowManagerAgent> windowManagerAgent = nullptr;
     auto ret = ssm_->RegisterWindowPropertyChangeAgent(WindowInfoKey::DISPLAY_ID, interestInfo, windowManagerAgent);
     EXPECT_EQ(static_cast<uint32_t>(WindowInfoKey::DISPLAY_ID), ssm_->observedFlags_);
-    EXPECT_EQ(static_cast<uint32_t>(WindowInfoKey::WINDOW_ID), ssm_->interestFlags_);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    EXPECT_EQ(static_cast<uint32_t>(WindowInfoKey::WINDOW_ID), ssm_->interestedFlags_);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
     ssm_->observedFlags_ = 0;
-    ssm_->interestFlags_ = 0;
+    ssm_->interestedFlags_ = 0;
 }
 
 /**
@@ -1064,10 +1046,10 @@ HWTEST_F(SceneSessionManagerTest8, UnregisterWindowPropertyChangeAgent01, TestSi
     auto ret = ssm_->RegisterWindowPropertyChangeAgent(WindowInfoKey::DISPLAY_ID, interestInfo, windowManagerAgent);
     ret = ssm_->UnregisterWindowPropertyChangeAgent(WindowInfoKey::DISPLAY_ID, interestInfo, windowManagerAgent);
     EXPECT_EQ(0, ssm_->observedFlags_);
-    EXPECT_EQ(0, ssm_->interestFlags_);
-    ASSERT_EQ(WMError::WM_ERROR_NULLPTR, ret);
+    EXPECT_EQ(0, ssm_->interestedFlags_);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
     ssm_->observedFlags_ = 0;
-    ssm_->interestFlags_ = 0;
+    ssm_->interestedFlags_ = 0;
 }
 
 /**
@@ -1077,7 +1059,7 @@ HWTEST_F(SceneSessionManagerTest8, UnregisterWindowPropertyChangeAgent01, TestSi
  */
 HWTEST_F(SceneSessionManagerTest8, PackWindowPropertyChangeInfo01, TestSize.Level1)
 {
-    ssm_->interestFlags_ = -1;
+    ssm_->interestedFlags_ = -1;
     SessionInfo sessionInfo1;
     sessionInfo1.isSystem_ = false;
     sessionInfo1.bundleName_ = "PackWindowPropertyChangeInfo";
@@ -1093,7 +1075,7 @@ HWTEST_F(SceneSessionManagerTest8, PackWindowPropertyChangeInfo01, TestSize.Leve
 
     std::unordered_map<WindowInfoKey, std::any> windowPropertyChangeInfo;
     ssm_->PackWindowPropertyChangeInfo(sceneSession1, windowPropertyChangeInfo);
-    ASSERT_EQ(windowPropertyChangeInfo.size(), 7);
+    EXPECT_EQ(windowPropertyChangeInfo.size(), 7);
 }
 } // namespace
 } // namespace Rosen

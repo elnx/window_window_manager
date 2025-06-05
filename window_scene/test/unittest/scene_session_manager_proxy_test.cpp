@@ -536,9 +536,9 @@ HWTEST_F(sceneSessionManagerProxyTest, RegisterWindowPropertyChangeAgent01, Test
     sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
     auto sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
 
-    ASSERT_EQ(WMError::WM_OK,
+    EXPECT_EQ(WMError::WM_OK,
         sceneSessionManagerProxy->RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent));
-    ASSERT_EQ(WMError::WM_OK,
+    EXPECT_EQ(WMError::WM_OK,
         sceneSessionManagerProxy->UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent));
 }
 
@@ -614,7 +614,7 @@ HWTEST_F(sceneSessionManagerProxyTest, SetStartWindowBackgroundColor, TestSize.L
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
     ASSERT_NE(sceneSessionManagerProxy, nullptr);
 
-    EXPECT_EQ(WMError::WM_OK,
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED,
         sceneSessionManagerProxy->SetStartWindowBackgroundColor("moduleName", "abilityName", 0xffffffff, 100));
 }
 
@@ -1530,29 +1530,6 @@ HWTEST_F(sceneSessionManagerProxyTest, SetParentWindow, TestSize.Level1)
 }
 
 /**
- * @tc.name: GetHostWindowCompatiblityInfo
- * @tc.desc: GetHostWindowCompatiblityInfo
- * @tc.type: FUNC
- */
-HWTEST_F(sceneSessionManagerProxyTest, GetHostWindowCompatiblityInfo, TestSize.Level1)
-{
-    sptr<IRemoteObject> iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
-    sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
-        sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
-
-    sptr<CompatibleModeProperty> property = nullptr;
-    sptr<IRemoteObject> token = nullptr;
-    WMError res = sceneSessionManagerProxy->GetHostWindowCompatiblityInfo(token, property);
-    ASSERT_EQ(WMError::WM_ERROR_IPC_FAILED, res);
-    property = sptr<CompatibleModeProperty>::MakeSptr();
-    res = sceneSessionManagerProxy->GetHostWindowCompatiblityInfo(token, property);
-    ASSERT_EQ(WMError::WM_ERROR_IPC_FAILED, res);
-    token = sptr<IRemoteObjectMocker>::MakeSptr();
-    res = sceneSessionManagerProxy->GetHostWindowCompatiblityInfo(token, property);
-    ASSERT_EQ(WMError::WM_ERROR_IPC_FAILED, res);
-}
-
-/**
  * @tc.name: MinimizeByWindowId
  * @tc.desc: MinimizeByWindowId
  * @tc.type: FUNC
@@ -1577,7 +1554,7 @@ HWTEST_F(sceneSessionManagerProxyTest, SetForegroundWindowNum, TestSize.Level1)
     sptr<SceneSessionManagerProxy> sceneSessionManagerProxy =
         sptr<SceneSessionManagerProxy>::MakeSptr(iRemoteObjectMocker);
 
-    int32_t windowNum = 1;
+    uint32_t windowNum = 1;
     WMError res = sceneSessionManagerProxy->SetForegroundWindowNum(windowNum);
     ASSERT_EQ(WMError::WM_OK, res);
     sceneSessionManagerProxy = sptr<SceneSessionManagerProxy>::MakeSptr(nullptr);

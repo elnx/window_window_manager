@@ -170,7 +170,7 @@ WMError WindowAdapter::RegisterWindowPropertyChangeAgent(WindowInfoKey windowInf
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
 
-    auto wmsProxy = GetWindowManagerServiceProxy();
+    auto wmsProxy = GetWindowManagerServiceProxy(); 
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
 
     {
@@ -1001,16 +1001,6 @@ WMError WindowAdapter::GetHostGlobalScaledRect(int32_t hostWindowId, Rect& globa
     return static_cast<WMError>(wmsProxy->GetHostGlobalScaledRect(hostWindowId, globalScaledRect));
 }
 
-WMError WindowAdapter::GetHostWindowCompatiblityInfo(const sptr<IRemoteObject>& token,
-    const sptr<CompatibleModeProperty>& property)
-{
-    INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
-
-    auto wmsProxy = GetWindowManagerServiceProxy();
-    CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_DO_NOTHING);
-    return static_cast<WMError>(wmsProxy->GetHostWindowCompatiblityInfo(token, property));
-}
-
 WMError WindowAdapter::GetFreeMultiWindowEnableState(bool& enable)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_DO_NOTHING);
@@ -1119,7 +1109,7 @@ WMError WindowAdapter::IsWindowRectAutoSave(const std::string& key, bool& enable
     return wmsProxy->IsWindowRectAutoSave(key, enabled, persistentId);
 }
 
-WMError WindowAdapter::SetImageForRecent(int imgResourceId, ImageFit imageFit, int persistentId)
+WMError WindowAdapter::SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
@@ -1127,12 +1117,12 @@ WMError WindowAdapter::SetImageForRecent(int imgResourceId, ImageFit imageFit, i
     return wmsProxy->SetImageForRecent(imgResourceId, imageFit, persistentId);
 }
 
-WMError WindowAdapter::ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId)
+WMError WindowAdapter::ShiftAppWindowPointerEvent(int32_t sourceWindowId, int32_t targetWindowId, int32_t fingerId)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->ShiftAppWindowPointerEvent(sourceWindowId, targetWindowId);
+    return wmsProxy->ShiftAppWindowPointerEvent(sourceWindowId, targetWindowId, fingerId);
 }
 
 WMError WindowAdapter::SetStartWindowBackgroundColor(
@@ -1217,7 +1207,7 @@ WMError WindowAdapter::MinimizeByWindowId(const std::vector<int32_t>& windowIds)
     return wmsProxy->MinimizeByWindowId(windowIds);
 }
 
-WMError WindowAdapter::SetForegroundWindowNum(int32_t windowNum)
+WMError WindowAdapter::SetForegroundWindowNum(uint32_t windowNum)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();

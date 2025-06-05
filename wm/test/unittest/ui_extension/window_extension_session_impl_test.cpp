@@ -17,6 +17,7 @@
 
 #include <ability_context_impl.h>
 #include <context_impl.h>
+#include <float_wrapper.h>
 #include <int_wrapper.h>
 #include <transaction/rs_transaction.h>
 #include <want_params_wrapper.h>
@@ -25,6 +26,7 @@
 #include "display_info.h"
 #include "extension/extension_business_info.h"
 #include "extension_data_handler.h"
+#include "extension_data_handler_mock.h"
 #include "iremote_object_mocker.h"
 #include "mock_session.h"
 #include "mock_uicontent.h"
@@ -39,6 +41,16 @@ using namespace testing;
 using namespace testing::ext;
 using namespace OHOS::Accessibility;
 using namespace std;
+
+namespace {
+    std::string logMsg;
+    void WindowExtensionSessionImplLogCallback(const LogType type, const LogLevel level, const unsigned int domain,
+        const char* tag, const char* msg)
+    {
+        logMsg = msg;
+    }
+}
+
 namespace OHOS {
 namespace Rosen {
 using WindowAdapterMocker = SingletonMocker<WindowAdapter, MockWindowAdapter>;
@@ -170,6 +182,7 @@ HWTEST_F(WindowExtensionSessionImplTest, Destroy01, TestSize.Level0)
     window_->hostSession_ = session;
     ASSERT_NE(nullptr, window_->property_);
     window_->property_->SetPersistentId(1);
+    window_->dataHandler_ = std::make_shared<Extension::ProviderDataHandler>();
     ASSERT_EQ(WMError::WM_OK, window_->Destroy(false, false));
 }
 
@@ -524,6 +537,60 @@ HWTEST_F(WindowExtensionSessionImplTest, RegisterTransferComponentDataForResultL
     window_->property_->SetPersistentId(1);
     NotifyTransferComponentDataForResultFunc func;
     window_->RegisterTransferComponentDataForResultListener(func);
+}
+
+/**
+ * @tc.name: RegisterHostWindowRectChangeListener
+ * @tc.desc: RegisterHostWindowRectChangeListener Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, RegisterHostWindowRectChangeListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterHostWindowRectChangeListener");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    ASSERT_NE(0, window->GetPersistentId());
+    window->dataHandler_ = nullptr;
+    sptr<IWindowRectChangeListener> listener = nullptr;
+
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->RegisterHostWindowRectChangeListener(listener));
+    window->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, window->RegisterHostWindowRectChangeListener(listener));
+    listener = sptr<MockWindowRectChangeListener>::MakeSptr();
+    EXPECT_EQ(WMError::WM_OK, window->RegisterHostWindowRectChangeListener(listener));
+    // Test listener alreday registered
+    EXPECT_EQ(WMError::WM_OK, window->RegisterHostWindowRectChangeListener(listener));
+}
+
+/**
+ * @tc.name: UnregisterHostWindowRectChangeListener
+ * @tc.desc: UnregisterHostWindowRectChangeListener Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, UnregisterHostWindowRectChangeListener, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UnregisterHostWindowRectChangeListener");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    ASSERT_NE(0, window->GetPersistentId());
+    window->dataHandler_ = nullptr;
+    sptr<IWindowRectChangeListener> listener = nullptr;
+
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, window->UnregisterHostWindowRectChangeListener(listener));
+    listener = sptr<MockWindowRectChangeListener>::MakeSptr();
+    window->rectChangeUIExtListenerIds_.emplace(111);
+    ASSERT_FALSE(window->rectChangeUIExtListenerIds_.empty());
+    EXPECT_EQ(WMError::WM_OK, window->UnregisterHostWindowRectChangeListener(listener));
+    window->rectChangeUIExtListenerIds_.clear();
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->UnregisterHostWindowRectChangeListener(listener));
+    window->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
+    EXPECT_EQ(WMError::WM_OK, window->UnregisterHostWindowRectChangeListener(listener));
 }
 
 /**
@@ -1147,6 +1214,28 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateSessionViewportConfig3, TestSize.
 }
 
 /**
+ * @tc.name: UpdateSessionViewportConfig4
+ * @tc.desc: displayId is changed
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, UpdateSessionViewportConfig4, TestSize.Level1)
+{
+    window_->property_->SetDisplayId(0);
+    window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_NE(nullptr, window_->uiContent_);
+
+    SessionViewportConfig config;
+    window_->lastDensity_ = 1.0f;
+    window_->lastOrientation_ = 0;
+    config.density_ = 1.0f;
+    config.orientation_ = 0;
+    config.displayId_ = 999;
+    ASSERT_EQ(window_->UpdateSessionViewportConfig(config), WSError::WS_OK);
+    usleep(WAIT_SYNC_IN_NS);
+    ASSERT_EQ(999, window_->GetDisplayId());
+}
+
+/**
  * @tc.name: UpdateSystemViewportConfig1
  * @tc.desc: handler_ is null
  * @tc.type: FUNC
@@ -1310,7 +1399,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyOccupiedAreaChangeInfo01, TestSiz
 {
     sptr<OccupiedAreaChangeInfo> info = new(std::nothrow) OccupiedAreaChangeInfo();
     ASSERT_NE(nullptr, info);
-    window_->NotifyOccupiedAreaChangeInfo(info);
+    window_->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 }
 
 /**
@@ -1325,7 +1414,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyOccupiedAreaChangeInfo02, TestSiz
     window_->RegisterOccupiedAreaChangeListener(iOccupiedAreaChangeListener);
     sptr<OccupiedAreaChangeInfo> info = new(std::nothrow) OccupiedAreaChangeInfo();
     ASSERT_NE(nullptr, info);
-    window_->NotifyOccupiedAreaChangeInfo(info);
+    window_->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 }
 
 /**
@@ -1498,7 +1587,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyDensityFollowHost01, TestSize.Lev
     preRect.height_ = 200;
     preRect.width_ = 200;
     window_->property_->SetWindowRect(preRect);
-    EXPECT_CALL(*content, UpdateViewportConfig(Field(&Ace::ViewportConfig::density_, densityValue), _, _, _));
+    EXPECT_CALL(*content, UpdateViewportConfig(Field(&Ace::ViewportConfig::density_, densityValue), _, _, _, _));
 
     ASSERT_EQ(window_->NotifyDensityFollowHost(isFollowHost, densityValue), WSError::WS_OK);
     usleep(WAIT_SYNC_IN_NS);
@@ -1532,7 +1621,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyDensityFollowHost02, TestSize.Lev
     preRect.height_ = 100;
     preRect.width_ = 100;
     window_->property_->SetWindowRect(preRect);
-    EXPECT_CALL(*content, UpdateViewportConfig(Field(&Ace::ViewportConfig::density_, vpr), _, _, _));
+    EXPECT_CALL(*content, UpdateViewportConfig(Field(&Ace::ViewportConfig::density_, vpr), _, _, _, _));
 
     window_->isDensityFollowHost_ = true;
     ASSERT_EQ(window_->NotifyDensityFollowHost(isFollowHost, densityValue), WSError::WS_OK);
@@ -1555,7 +1644,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyDensityFollowHost03, TestSize.Lev
     window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     ASSERT_NE(nullptr, window_->uiContent_);
     Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window_->uiContent_.get());
-    EXPECT_CALL(*content, UpdateViewportConfig(_, _, _, _)).Times(0);
+    EXPECT_CALL(*content, UpdateViewportConfig(_, _, _, _, _)).Times(0);
 
     ASSERT_EQ(window_->NotifyDensityFollowHost(isFollowHost, densityValue), WSError::WS_OK);
     usleep(WAIT_SYNC_IN_NS);
@@ -1596,7 +1685,7 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyDensityFollowHost05, TestSize.Lev
     window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     ASSERT_NE(nullptr, window_->uiContent_);
     Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window_->uiContent_.get());
-    EXPECT_CALL(*content, UpdateViewportConfig(_, _, _, _)).Times(3);
+    EXPECT_CALL(*content, UpdateViewportConfig(_, _, _, _, _)).Times(3);
 
     window_->hostDensityValue_ = densityValue;
     ASSERT_EQ(window_->NotifyDensityFollowHost(isFollowHost, densityValue), WSError::WS_OK);
@@ -1671,6 +1760,25 @@ HWTEST_F(WindowExtensionSessionImplTest, GetVirtualPixelRatio03, TestSize.Level1
 HWTEST_F(WindowExtensionSessionImplTest, GetVirtualPixelRatio04, TestSize.Level1)
 {
     ASSERT_EQ(1.0f, window_->GetVirtualPixelRatio(nullptr));
+}
+
+/**
+ * @tc.name: GetVirtualPixelRatio_compat
+ * @tc.desc: GetVirtualPixelRatio_compat test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, GetVirtualPixelRatio_compat, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetVirtualPixelRatio_compat");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    auto value = window->GetVirtualPixelRatio(nullptr);
+    EXPECT_NEAR(value, COMPACT_SIMULATION_SCALE_DPI, 0.00001f);
 }
 
 /**
@@ -1975,23 +2083,25 @@ HWTEST_F(WindowExtensionSessionImplTest, ConsumePointerEvent, TestSize.Level0)
  */
 HWTEST_F(WindowExtensionSessionImplTest, NotifyPointerEvent, TestSize.Level1)
 {
+    logMsg.clear();
+    LOG_SetCallback(WindowExtensionSessionImplLogCallback);
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NotifyPointerEvent");
     sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
     SessionInfo sessionInfo;
+    window->uiContent_ = nullptr;
     window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
     window->property_->SetPersistentId(1);
     ASSERT_NE(0, window->GetPersistentId());
     std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
     window->NotifyPointerEvent(pointerEvent);
+    EXPECT_TRUE(logMsg.find("pointerEvent is nullptr") != std::string::npos);
+    logMsg.clear();
 
     pointerEvent = MMI::PointerEvent::Create();
     window->inputEventConsumer_ = std::make_shared<MockInputEventConsumer>();
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
     EXPECT_EQ(pointerEvent->GetPointerAction(), MMI::PointerEvent::POINTER_ACTION_UNKNOWN);
-    window->NotifyPointerEvent(pointerEvent);
-
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
     window->NotifyPointerEvent(pointerEvent);
 
     bool isHostWindowDelayRaiseEnabled = true;
@@ -2000,11 +2110,10 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyPointerEvent, TestSize.Level1)
     window->NotifyPointerEvent(pointerEvent);
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
     window->NotifyPointerEvent(pointerEvent);
-    isHostWindowDelayRaiseEnabled = false;
-    window->property_->SetWindowDelayRaiseEnabled(isHostWindowDelayRaiseEnabled);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
+    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
     window->NotifyPointerEvent(pointerEvent);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
+    EXPECT_TRUE(logMsg.find("uiContent is null") != std::string::npos);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     window->NotifyPointerEvent(pointerEvent);
 
     window->inputEventConsumer_ = nullptr;
@@ -2018,36 +2127,33 @@ HWTEST_F(WindowExtensionSessionImplTest, NotifyPointerEvent, TestSize.Level1)
  */
 HWTEST_F(WindowExtensionSessionImplTest, ProcessPointerEventWithHostWindowDelayRaise, TestSize.Level1)
 {
+    logMsg.clear();
+    LOG_SetCallback(WindowExtensionSessionImplLogCallback);
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("ProcessPointerEventWithHostWindowDelayRaise");
     sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
     std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
     bool isHitTargetDraggable = false;
     window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
+    EXPECT_TRUE(logMsg.find("pointerEvent is nullptr") != std::string::npos);
+    logMsg.clear();
 
     pointerEvent = MMI::PointerEvent::Create();
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_MOVE);
     window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
 
+    isHitTargetDraggable = true;
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
     window->dataHandler_ = nullptr;
     window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
-    window->dataHandler_ = std::make_shared<Extension::ProviderDataHandler>();
-    window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
+    EXPECT_TRUE(logMsg.find("No need to notify") != std::string::npos);
+    logMsg.clear();
 
     pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
     window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_PULL_UP);
+    window->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
     window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
-
-    isHitTargetDraggable = true;
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN);
-    window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
-
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_BUTTON_UP);
-    window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
-    pointerEvent->SetPointerAction(MMI::PointerEvent::POINTER_ACTION_PULL_UP);
-    window->ProcessPointerEventWithHostWindowDelayRaise(pointerEvent, isHitTargetDraggable);
+    EXPECT_TRUE(logMsg.find("Notify host window to raise") != std::string::npos);
 }
 
 /**
@@ -2257,6 +2363,161 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateConfigurationSyncForAll, TestSize
 }
 
 /**
+ * @tc.name: SetCompatInfo
+ * @tc.desc: SetCompatInfo Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, SetCompatInfo, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetCompatInfo");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    AAFwk::WantParams configParam;
+    EXPECT_EQ(WMError::WM_DO_NOTHING, window->SetCompatInfo(configParam));
+
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_EQ(WMError::WM_OK, window->SetCompatInfo(configParam));
+
+    window->property_->SetCompatibleModeProperty(nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    configParam.SetParam(Extension::COMPAT_IS_SIMULATION_SCALE_FIELD,
+        AAFwk::Integer::Box(static_cast<int32_t>(true)));
+    float compatScaleX = 0.5f;
+    float compatScaleY = 0.55f;
+    configParam.SetParam(Extension::COMPAT_SCALE_X_FIELD, AAFwk::Float::Box(compatScaleX));
+    configParam.SetParam(Extension::COMPAT_SCALE_Y_FIELD, AAFwk::Float::Box(compatScaleY));
+    EXPECT_EQ(WMError::WM_OK, window->SetCompatInfo(configParam));
+    EXPECT_NEAR(window->compatScaleX_, compatScaleX, 0.00001f);
+    EXPECT_NEAR(window->compatScaleY_, compatScaleY, 0.00001f);
+}
+
+/**
+ * @tc.name: OnHostWindowCompatInfoChange
+ * @tc.desc: OnHostWindowCompatInfoChange Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, OnHostWindowCompatInfoChange, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("OnHostWindowCompatInfoChange");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    AAFwk::Want want;
+    std::optional<AAFwk::Want> reply = std::make_optional<AAFwk::Want>();
+    want.SetParam(Extension::COMPAT_IS_SIMULATION_SCALE_FIELD, false);
+    auto res = window->OnHostWindowCompatInfoChange(std::move(want), reply);
+    EXPECT_EQ(WMError::WM_DO_NOTHING, res);
+
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    res = window->OnHostWindowCompatInfoChange(std::move(want), reply);
+    EXPECT_EQ(WMError::WM_OK, res);
+
+    window->property_->SetCompatibleModeProperty(nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    want.SetParam(Extension::COMPAT_IS_SIMULATION_SCALE_FIELD, true);
+    float compatScaleX = 0.5f;
+    float compatScaleY = 0.55f;
+    want.SetParam(Extension::COMPAT_SCALE_X_FIELD, compatScaleX);
+    want.SetParam(Extension::COMPAT_SCALE_Y_FIELD, compatScaleY);
+    res = window->OnHostWindowCompatInfoChange(std::move(want), reply);
+    EXPECT_EQ(WMError::WM_OK, res);
+    EXPECT_NEAR(window->compatScaleX_, compatScaleX, 0.00001f);
+    EXPECT_NEAR(window->compatScaleY_, compatScaleY, 0.00001f);
+}
+
+/**
+ * @tc.name: GetSystemViewportConfig
+ * @tc.desc: GetSystemViewportConfig Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, GetSystemViewportConfig, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetSystemViewportConfig");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetDisplayId(0);
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(window->property_->GetDisplayId());
+    ASSERT_NE(display, nullptr);
+    ASSERT_NE(display->GetDisplayInfo(), nullptr);
+    auto vpr = display->GetDisplayInfo()->GetVirtualPixelRatio();
+    SessionViewportConfig config;
+    EXPECT_EQ(WMError::WM_OK, window->GetSystemViewportConfig(config));
+    EXPECT_NEAR(config.density_, vpr, 0.00001f);
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_EQ(WMError::WM_OK, window->GetSystemViewportConfig(config));
+    EXPECT_NEAR(config.density_, COMPACT_SIMULATION_SCALE_DPI, 0.00001f);
+}
+
+/**
+ * @tc.name: UpdateExtensionDensity
+ * @tc.desc: UpdateExtensionDensity Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, UpdateExtensionDensity, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateExtensionDensity");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetDisplayId(0);
+    auto display = SingletonContainer::Get<DisplayManager>().GetDisplayById(window->property_->GetDisplayId());
+    ASSERT_NE(display, nullptr);
+    ASSERT_NE(display->GetDisplayInfo(), nullptr);
+    auto vpr = display->GetDisplayInfo()->GetVirtualPixelRatio();
+    SessionViewportConfig config;
+    config.displayId_ = window->property_->GetDisplayId();
+    config.isDensityFollowHost_ = true;
+    config.density_ = 2.0f;
+    window->UpdateExtensionDensity(config);
+    EXPECT_TRUE(window->isDensityFollowHost_);
+    if (window->hostDensityValue_ != std::nullopt) {
+        EXPECT_NEAR(config.density_, window->hostDensityValue_->load(), 0.00001f);
+    }
+    config.isDensityFollowHost_ = false;
+    window->UpdateExtensionDensity(config);
+    EXPECT_FALSE(window->isDensityFollowHost_);
+    EXPECT_NEAR(config.density_, vpr, 0.00001f);
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    window->UpdateExtensionDensity(config);
+    EXPECT_FALSE(window->isDensityFollowHost_);
+    EXPECT_NEAR(config.density_, COMPACT_SIMULATION_SCALE_DPI, 0.00001f);
+}
+
+/**
+ * @tc.name: GetDefaultDensity
+ * @tc.desc: GetDefaultDensity Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, GetDefaultDensity, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("GetDefaultDensity");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    sptr<DisplayInfo> displayInfo = nullptr;
+    EXPECT_NEAR(1.0f, window->GetDefaultDensity(displayInfo), 0.00001f);
+    auto systemDensity = 2.0;
+    displayInfo = sptr<DisplayInfo>::MakeSptr();
+    displayInfo->SetVirtualPixelRatio(systemDensity);
+    EXPECT_NEAR(systemDensity, window->GetDefaultDensity(displayInfo), 0.00001f);
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToSimulationScale(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_NEAR(COMPACT_SIMULATION_SCALE_DPI, window->GetDefaultDensity(displayInfo), 0.00001f);
+}
+
+/**
  * @tc.name: NotifyExtensionDataConsumer01
  * @tc.desc: Test NotifyExtensionDataConsumer with valid window mode data
  * @tc.type: FUNC
@@ -2365,6 +2626,30 @@ HWTEST_F(WindowExtensionSessionImplTest, OnHostWindowDelayRaiseStateChange, Test
 }
 
 /**
+ * @tc.name: OnHostWindowRectChange
+ * @tc.desc: OnHostWindowRectChange Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, OnHostWindowRectChange, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("OnHostWindowRectChange");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    ASSERT_NE(0, window->GetPersistentId());
+    AAFwk::Want want;
+    std::optional<AAFwk::Want> reply = std::make_optional<AAFwk::Want>();
+
+    EXPECT_EQ(WMError::WM_OK, window->OnHostWindowRectChange(std::move(want), reply));
+    window->rectChangeUIExtListenerIds_.emplace(111);
+    ASSERT_FALSE(window->rectChangeUIExtListenerIds_.empty());
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    EXPECT_EQ(WMError::WM_OK, window->OnHostWindowRectChange(std::move(want), reply));
+}
+
+/**
  * @tc.name: OnResyncExtensionConfig
  * @tc.desc: OnResyncExtensionConfig Test
  * @tc.type: FUNC
@@ -2389,6 +2674,31 @@ HWTEST_F(WindowExtensionSessionImplTest, OnResyncExtensionConfig, Function | Sma
 }
 
 /**
+ * @tc.name: SendExtensionMessageToHost
+ * @tc.desc: SendExtensionMessageToHost Test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowExtensionSessionImplTest, SendExtensionMessageToHost, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SendExtensionMessageToHost");
+    sptr<WindowExtensionSessionImpl> window = sptr<WindowExtensionSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    ASSERT_NE(0, window->GetPersistentId());
+    window->dataHandler_ = nullptr;
+    uint32_t code = 111;
+    AAFwk::Want data;
+
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SendExtensionMessageToHost(code, data));
+    window->dataHandler_ = std::make_shared<Extension::ProviderDataHandler>();
+    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, window->SendExtensionMessageToHost(code, data));
+    window->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
+    EXPECT_EQ(WMError::WM_OK, window->SendExtensionMessageToHost(code, data));
+}
+
+/**
  * @tc.name: OnExtensionMessage
  * @tc.desc: OnExtensionMessage test
  * @tc.type: FUNC
@@ -2408,36 +2718,23 @@ HWTEST_F(WindowExtensionSessionImplTest, OnExtensionMessage, TestSize.Level1)
     EXPECT_EQ(WMError::WM_OK, ret);
 
     code = static_cast<uint32_t>(Extension::Businesscode::NOTIFY_HOST_WINDOW_TO_RAISE);
-    ret = window->OnExtensionMessage(code, persistentId, want);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->OnExtensionMessage(code, persistentId, want));
+    code = static_cast<uint32_t>(Extension::Businesscode::REGISTER_HOST_WINDOW_RECT_CHANGE_LISTENER);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->OnExtensionMessage(code, persistentId, want));
+    code = static_cast<uint32_t>(Extension::Businesscode::UNREGISTER_HOST_WINDOW_RECT_CHANGE_LISTENER);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->OnExtensionMessage(code, persistentId, want));
 
-    window->dataHandler_ = std::make_shared<Extension::ProviderDataHandler>();
-    ret = window->OnExtensionMessage(code, persistentId, want);
-    EXPECT_EQ(WMError::WM_ERROR_IPC_FAILED, ret);
-}
-
-/**
- * @tc.name: GetHostWindowCompatiblityInfo
- * @tc.desc: GetHostWindowCompatiblityInfo Test
- * @tc.type: FUNC
- */
-HWTEST_F(WindowExtensionSessionImplTest, GetHostWindowCompatiblityInfo, TestSize.Level1)
-{
-    ASSERT_NE(nullptr, window_);
-    auto ret = window_->GetHostWindowCompatiblityInfo();
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
-
-    sptr<IRemoteObject> iRemoteObject = sptr<IRemoteObjectMocker>::MakeSptr();
-    window_->abilityToken_ = iRemoteObject;
-    WindowAdapterMocker mocker;
-    EXPECT_CALL(mocker.Mock(), GetHostWindowCompatiblityInfo(_, _))
-        .WillOnce(Return(WMError::WM_DO_NOTHING))
-        .WillOnce(Return(WMError::WM_OK));
-
-    ret = window_->GetHostWindowCompatiblityInfo();
-    EXPECT_EQ(WMError::WM_DO_NOTHING, ret);
-    ret = window_->GetHostWindowCompatiblityInfo();
-    EXPECT_EQ(WMError::WM_OK, ret);
+    window->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
+    code = static_cast<uint32_t>(Extension::Businesscode::NOTIFY_HOST_WINDOW_TO_RAISE);
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    code = static_cast<uint32_t>(Extension::Businesscode::REGISTER_HOST_WINDOW_RECT_CHANGE_LISTENER);
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    code = static_cast<uint32_t>(Extension::Businesscode::UNREGISTER_HOST_WINDOW_RECT_CHANGE_LISTENER);
+    window->rectChangeUIExtListenerIds_.emplace(111);
+    ASSERT_FALSE(window->rectChangeUIExtListenerIds_.empty());
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    window->rectChangeUIExtListenerIds_.clear();
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
 }
 
 /**

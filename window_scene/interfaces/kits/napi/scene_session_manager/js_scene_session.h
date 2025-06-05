@@ -90,7 +90,7 @@ enum class ListenerFuncType : uint32_t {
     SESSION_LOCK_STATE_CHANGE_CB,
     UPDATE_SESSION_LABEL_AND_ICON_CB,
     KEYBOARD_STATE_CHANGE_CB,
-    KEYBOARD_VIEW_MODE_CHANGE_CB,
+    KEYBOARD_EFFECT_OPTION_CHANGE_CB,
     SET_WINDOW_CORNER_RADIUS_CB,
     HIGHLIGHT_CHANGE_CB,
     FOLLOW_PARENT_RECT_CB,
@@ -101,6 +101,7 @@ enum class ListenerFuncType : uint32_t {
     UPDATE_PIP_TEMPLATE_INFO_CB,
     UPDATE_FOLLOW_SCREEN_CHANGE_CB,
     USE_IMPLICIT_ANIMATION_CB,
+    WINDOW_ANCHOR_INFO_CHANGE_CB,
     SET_WINDOW_SHADOWS_CB,
     SET_SUB_WINDOW_SOURCE_CB,
     ANIMATE_TO_CB,
@@ -379,8 +380,9 @@ private:
     void ProcessWindowMovingRegister();
     void ProcessUpdateSessionLabelAndIconRegister();
     void ProcessKeyboardStateChangeRegister();
-    void ProcessKeyboardViewModeChangeRegister();
+    void ProcessKeyboardEffectOptionChangeRegister();
     void ProcessSetHighlightChangeRegister();
+    void ProcessWindowAnchorInfoChangeRegister();
     void ProcessFollowParentRectRegister();
     void ProcessGetTargetOrientationConfigInfoRegister();
     void ProcessUpdatePiPTemplateInfoRegister();
@@ -460,9 +462,10 @@ private:
     void OnUpdateAppUseControl(ControlAppType type, bool isNeedControl, bool isControlRecentOnly);
     void OnWindowMoving(DisplayId displayId, int32_t pointerX, int32_t pointerY);
     void UpdateSessionLabelAndIcon(const std::string& label, const std::shared_ptr<Media::PixelMap>& icon);
-    void OnKeyboardStateChange(SessionState state, KeyboardViewMode mode);
-    void OnKeyboardViewModeChange(KeyboardViewMode mode);
+    void OnKeyboardStateChange(SessionState state, const KeyboardEffectOption& effectOption);
+    void OnKeyboardEffectOptionChange(const KeyboardEffectOption& effectOption);
     void NotifyHighlightChange(bool isHighlight);
+    void NotifyWindowAnchorInfoChange(const WindowAnchorInfo& windowAnchorInfo);
     void NotifyFollowParentRect(bool isFollow);
     void OnGetTargetOrientationConfigInfo(uint32_t targetOrientation);
     void OnRotationChange(int32_t persistentId, bool isRegister);

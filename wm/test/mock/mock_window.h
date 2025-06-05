@@ -49,7 +49,8 @@ public:
 
 class MockAvoidAreaChangedListener : public IAvoidAreaChangedListener {
 public:
-    MOCK_METHOD2(OnAvoidAreaChanged, void(const AvoidArea avoidArea, AvoidAreaType type));
+    MOCK_METHOD3(OnAvoidAreaChanged, void(const AvoidArea avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info));
 };
 
 class MockTouchOutsideListener : public ITouchOutsideListener {
@@ -75,12 +76,14 @@ public:
 
 class MockIKeyboardWillShowListener : public IKeyboardWillShowListener {
 public:
-    MOCK_METHOD0(OnKeyboardMockWillShow, void());
+    MOCK_METHOD2(OnKeyboardWillShow, void(const KeyboardAnimationInfo& keyboardAnimationInfo,
+        const KeyboardAnimationCurve& curve));
 };
         
 class MockIKeyboardWillHideListener : public IKeyboardWillHideListener {
 public:
-    MOCK_METHOD0(OnKeyboardMockWillHide, void());
+    MOCK_METHOD2(OnKeyboardWillHide, void(const KeyboardAnimationInfo& keyboardAnimationInfo,
+        const KeyboardAnimationCurve& curve));
 };
 
 class MockIKeyboardDidShowListener : public IKeyboardDidShowListener {

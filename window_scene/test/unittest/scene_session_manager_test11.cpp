@@ -228,35 +228,6 @@ HWTEST_F(SceneSessionManagerTest11, GetLastInstanceKey, TestSize.Level1)
 }
 
 /**
- * @tc.name: UpdateOccupiedAreaIfNeed
- * @tc.desc: SceneSesionManager update occupiedArea
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest11, UpdateOccupiedAreaIfNeed, TestSize.Level1)
-{
-    int ret = 0;
-    int32_t persistentId = 0;
-    SessionInfo info;
-    info.abilityName_ = "test1";
-    info.bundleName_ = "test2";
-    info.moduleName_ = "test3";
-    info.persistentId_ = 1;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT_NE(nullptr, sceneSession);
-    ssm_->sceneSessionMap_.insert({ 1, sceneSession });
-    ssm_->UpdateOccupiedAreaIfNeed(persistentId);
-
-    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
-    ssm_->UpdateOccupiedAreaIfNeed(persistentId);
-
-    persistentId = 1;
-    ssm_->UpdateOccupiedAreaIfNeed(persistentId);
-
-    ssm_->sceneSessionMap_.erase(1);
-    ASSERT_EQ(ret, 0);
-}
-
-/**
  * @tc.name: GetAbilityInfo
  * @tc.desc: SceneSesionManager test GetAbilityInfo
  * @tc.type: FUNC
@@ -487,18 +458,19 @@ HWTEST_F(SceneSessionManagerTest11, ShiftAppWindowPointerEvent, TestSize.Level1)
     auto ret = ssm_->systemConfig_.IsPcWindow();
     ASSERT_EQ(ret, false);
 
-    auto res = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId);
+    int32_t fingerId = 0;
+    auto res = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId, fingerId);
     ASSERT_EQ(res, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ssm_->systemConfig_.freeMultiWindowEnable_ = true;
     ssm_->systemConfig_.freeMultiWindowSupport_ = true;
-    res = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId);
+    res = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId, fingerId);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
 
     sourcePersistentId = 1;
     ssm_->sceneSessionMap_.clear();
-    res = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId);
+    res = ssm_->ShiftAppWindowPointerEvent(sourcePersistentId, targetPersistentId, fingerId);
     ASSERT_EQ(res, WMError::WM_ERROR_INVALID_SESSION);
 }
 
@@ -933,46 +905,6 @@ HWTEST_F(SceneSessionManagerTest11, GetTopNearestBlockingFocusSession_branch05, 
 
     ASSERT_EQ(nullptr, ssm_->GetTopNearestBlockingFocusSession(displayId, zOrder, includingAppSession));
     ssm_->sceneSessionMap_.clear();
-}
-
-/**
- * @tc.name: GetHostWindowCompatiblityInfo
- * @tc.desc: GetHostWindowCompatiblityInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest11, GetHostWindowCompatiblityInfo, TestSize.Level1)
-{
-    ASSERT_NE(ssm_, nullptr);
-    ssm_->sceneSessionMap_.clear();
-    sptr<CompatibleModeProperty> property = nullptr;
-    sptr<IRemoteObject> token = nullptr;
-    WMError res = ssm_->GetHostWindowCompatiblityInfo(token, property);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
-    property = sptr<CompatibleModeProperty>::MakeSptr();
-    res = ssm_->GetHostWindowCompatiblityInfo(token, property);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, res);
-    token = sptr<IRemoteObjectMocker>::MakeSptr();
-    res = ssm_->GetHostWindowCompatiblityInfo(token, property);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, res);
-    ExtensionWindowAbilityInfo extensionWindowAbilityInfo;
-    extensionWindowAbilityInfo.persistentId = 12345958;
-    extensionWindowAbilityInfo.parentId = 959;
-    ssm_->extSessionInfoMap_.emplace(token, extensionWindowAbilityInfo);
-    res = ssm_->GetHostWindowCompatiblityInfo(token, property);
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARENT, res);
-    
-    SessionInfo info;
-    info.abilityName_ = "GetHostWindowCompatiblityInfo";
-    info.bundleName_ = "GetHostWindowCompatiblityInfo";
-    sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    session->property_->SetPersistentId(959);
-    ssm_->sceneSessionMap_.insert({ session->property_->GetPersistentId(), session });
-    res = ssm_->GetHostWindowCompatiblityInfo(token, property);
-    EXPECT_EQ(WMError::WM_DO_NOTHING, res);
-    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
-    session->property_->SetCompatibleModeProperty(compatibleModeProperty);
-    res = ssm_->GetHostWindowCompatiblityInfo(token, property);
-    EXPECT_EQ(WMError::WM_OK, res);
 }
 
 /**

@@ -42,6 +42,7 @@ using GetStatusBarHeightCallback = std::function<uint32_t()>;
 using UpdateRootSceneRectCallback = std::function<void(const Rect& rect)>;
 using UpdateRootSceneAvoidAreaCallback = std::function<void()>;
 using NotifyWatchFocusActiveChangeCallback = std::function<void(bool isFocusActive)>;
+using UIContentResult = std::pair<Ace::UIContent*, bool>;
 
 class RootScene : public Window {
 public:
@@ -74,7 +75,8 @@ public:
     void RegisterUpdateRootSceneRectCallback(UpdateRootSceneRectCallback&& callback);
     WMError RegisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener) override;
     WMError UnregisterAvoidAreaChangeListener(const sptr<IAvoidAreaChangedListener>& listener) override;
-    void NotifyAvoidAreaChangeForRoot(const sptr<AvoidArea>& avoidArea, AvoidAreaType type);
+    void NotifyAvoidAreaChangeForRoot(const sptr<AvoidArea>& avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info = nullptr);
     void RegisterUpdateRootSceneAvoidAreaCallback(UpdateRootSceneAvoidAreaCallback&& callback);
     std::string GetClassType() const override { return "RootScene"; }
     bool IsSystemWindow() const override { return WindowHelper::IsSystemWindow(GetType()); }
@@ -120,7 +122,7 @@ public:
 
     Ace::UIContent* GetUIContent() const override { return uiContent_.get(); }
 
-    Ace::UIContent* GetUIContentByDisplayId(DisplayId displayId);
+    UIContentResult GetUIContentByDisplayId(DisplayId displayId);
 
     void AddRootScene(DisplayId displayId, wptr<Window> window);
 
