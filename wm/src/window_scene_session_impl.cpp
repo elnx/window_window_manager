@@ -5074,6 +5074,7 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
             window->SetFreeMultiWindowMode(enable);
         }
     }
+
     UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
     if (enableImmersiveMode_ && enable && property_) {
         enableImmersiveMode_ = false;
