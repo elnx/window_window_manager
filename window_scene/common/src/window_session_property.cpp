@@ -1406,7 +1406,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     shadowsInfo_ = property->shadowsInfo_;
 }
 
-bool WindowSessionProperty::Write(Parcel& parcel, WSPropertyChangeAction action)
+bool WindowSessionProperty::Write(Parcel& parcel, uint64_t action)
 {
     bool updateFlag = false;
     bool ret = parcel.WriteUint32(static_cast<uint32_t>(persistentId_));
@@ -1586,7 +1586,7 @@ bool WindowSessionProperty::WriteActionUpdateWindowShadowEnabled(Parcel& parcel)
     return parcel.WriteBool(windowShadowEnabled_);
 }
 
-void WindowSessionProperty::Read(Parcel& parcel, WSPropertyChangeAction action)
+void WindowSessionProperty::Read(Parcel& parcel, uint64_t action)
 {
     bool updateFlag = false;
     SetPersistentId(parcel.ReadUint32());

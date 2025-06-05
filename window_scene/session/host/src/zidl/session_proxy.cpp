@@ -2043,7 +2043,7 @@ WSError SessionProxy::ChangeKeyboardViewMode(KeyboardViewMode mode)
 }
 
 WMError SessionProxy::UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
-    WSPropertyChangeAction action)
+    uint64_t action)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -2056,7 +2056,7 @@ WMError SessionProxy::UpdateSessionPropertyByAction(const sptr<WindowSessionProp
         TLOGE(WmsLogTag::DEFAULT, "WriteInterfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteUint64(static_cast<uint64_t>(action))) {
+    if (!data.WriteUint64(action)) {
         TLOGE(WmsLogTag::DEFAULT, "Write PropertyChangeAction failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
