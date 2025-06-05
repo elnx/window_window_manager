@@ -541,6 +541,69 @@ HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SwitchFreeMultiWindow03
+ * @tc.desc: SwitchFreeMultiWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SwitchFreeMultiWindow03, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+
+    sptr<WindowSceneSessionImpl> mainWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    mainWindow->property_->SetPersistentId(1);
+    mainWindow->hostSession_ = session;
+    mainWindow->property_->SetWindowName("SwitchFreeMultiWindow03_mainWindow");
+    mainWindow->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    mainWindow->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    mainWindow->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    mainWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainWindow->enableImmersiveMode_ = true;
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(mainWindow->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(mainWindow->GetWindowId(), mainWindow)));
+
+    sptr<WindowSceneSessionImpl> floatWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    floatWindow->property_->SetPersistentId(2);
+    floatWindow->hostSession_ = session;
+    floatWindow->property_->SetWindowName("SwitchFreeMultiWindow03_floatWindow");
+    floatWindow->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    floatWindow->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    floatWindow->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    floatWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_FLOAT);
+    floatWindow->enableImmersiveMode_ = true;
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(floatWindow->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(floatWindow->GetWindowId(), floatWindow)));
+
+    sptr<WindowSceneSessionImpl> subWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    subWindow->property_->SetPersistentId(3);
+    subWindow->hostSession_ = session;
+    subWindow->property_->SetWindowName("SwitchFreeMultiWindow03_subWindow");
+    subWindow->windowSystemConfig_.freeMultiWindowEnable_ = false;
+    subWindow->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    subWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subWindow->enableImmersiveMode_ = true;
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(subWindow->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(subWindow->GetWindowId(), subWindow)));
+
+    EXPECT_EQ(false, mainWindow->IsPcOrPadFreeMultiWindowMode());
+    EXPECT_EQ(false, floatWindow->IsPcOrPadFreeMultiWindowMode());
+    EXPECT_EQ(false, subWindow->IsPcOrPadFreeMultiWindowMode());
+    EXPECT_EQ(WSError::WS_OK, mainWindow->SwitchFreeMultiWindow(true));
+    EXPECT_EQ(true, mainWindow->IsPcOrPadFreeMultiWindowMode());
+    EXPECT_EQ(true, floatWindow->IsPcOrPadFreeMultiWindowMode());
+    EXPECT_EQ(true, subWindow->IsPcOrPadFreeMultiWindowMode());
+
+    EXPECT_EQ(false, mainWindow->enableImmersiveMode_);
+    EXPECT_EQ(false, floatWindow->enableImmersiveMode_);
+    EXPECT_EQ(false, subWindow->enableImmersiveMode_);
+
+    EXPECT_EQ(WMError::WM_OK, mainWindow->Destroy(true));
+    EXPECT_EQ(WMError::WM_OK, floatWindow->Destroy(true));
+    EXPECT_EQ(WMError::WM_OK, subWindow->Destroy(true));
+}
+
+/**
  * @tc.name: ShowKeyboard01
  * @tc.desc: SwitchFreeMultiWindow
  * @tc.type: FUNC
@@ -1937,8 +2000,6 @@ HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn05, Function 
     EXPECT_EQ(WSError::WS_OK, window->UpdateDisplayId(0)); // 0 is valid display id
     EXPECT_EQ(WMError::WM_OK, window->SetFrameRectForParticalZoomIn(frameRect));
 }
-
-test
 }
 } // namespace Rosen
 } // namespace OHOS
