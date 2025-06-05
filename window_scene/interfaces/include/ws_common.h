@@ -414,6 +414,12 @@ enum class SizeChangeReason : uint32_t {
     UPDATE_DPI_SYNC,
     DRAG_MOVE,
     AVOID_AREA_CHANGE,
+    MAXIMIZE_TO_SPLIT,
+    SPLIT_TO_MAXIMIZE,
+    PAGE_ROTATION,
+    SPLIT_DRAG_START,
+    SPLIT_DRAG,
+    SPLIT_DRAG_END,
     END,
 };
 
