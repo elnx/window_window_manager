@@ -202,8 +202,8 @@ public:
     void SetIsLayoutFullScreen(bool isLayoutFullScreen);
     int32_t GetCollaboratorType() const;
     void SetCollaboratorType(int32_t collaboratorType);
-    bool Write(Parcel& parcel, WSPropertyChangeAction action);
-    void Read(Parcel& parcel, WSPropertyChangeAction action);
+    bool Write(Parcel& parcel, uint64_t action);
+    void Read(Parcel& parcel, uint64_t action);
     void SetFullScreenStart(bool fullScreenStart);
     bool GetFullScreenStart() const;
     void SetApiVersion(uint32_t version);

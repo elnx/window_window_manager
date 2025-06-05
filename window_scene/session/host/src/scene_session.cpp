@@ -5407,217 +5407,225 @@ WMError SceneSession::ProcessUpdatePropertyByAction(const sptr<WindowSessionProp
 {
     WMError ret = WMError::WM_DO_NOTHING;
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON)) {
-        ret = HandleActionUpdateTurnScreenOn(property, action);
+        ret = HandleActionUpdateTurnScreenOn(property, WSPropertyChangeAction::ACTION_UPDATE_TURN_SCREEN_ON);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON)) {
-        ret = HandleActionUpdateKeepScreenOn(property, action);
+        ret = HandleActionUpdateKeepScreenOn(property, WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON)) {
-        ret = HandleActionUpdateViewKeepScreenOn(property, action);
+        ret = HandleActionUpdateViewKeepScreenOn(property, WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE)) {
-        ret = HandleActionUpdateFocusable(property, action);
+        ret = HandleActionUpdateFocusable(property, WSPropertyChangeAction::ACTION_UPDATE_FOCUSABLE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE)) {
-        ret = HandleActionUpdateTouchable(property, action);
+        ret = HandleActionUpdateTouchable(property, WSPropertyChangeAction::ACTION_UPDATE_TOUCHABLE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS)) {
-        ret = HandleActionUpdateSetBrightness(property, action);
+        ret = HandleActionUpdateSetBrightness(property, WSPropertyChangeAction::ACTION_UPDATE_SET_BRIGHTNESS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION)) {
-        ret = HandleActionUpdateOrientation(property, action);
+        ret = HandleActionUpdateOrientation(property, WSPropertyChangeAction::ACTION_UPDATE_ORIENTATION);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE)) {
-        ret = HandleActionUpdatePrivacyMode(property, action);
+        ret = HandleActionUpdatePrivacyMode(property, WSPropertyChangeAction::ACTION_UPDATE_PRIVACY_MODE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_PRIVACY_MODE)) {
-        ret = HandleActionUpdatePrivacyMode(property, action);
+        ret = HandleActionUpdatePrivacyMode(property, WSPropertyChangeAction::ACTION_UPDATE_SYSTEM_PRIVACY_MODE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP)) {
-        ret = HandleActionUpdateSnapshotSkip(property, action);
+        ret = HandleActionUpdateSnapshotSkip(property, WSPropertyChangeAction::ACTION_UPDATE_SNAPSHOT_SKIP);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE)) {
-        ret = HandleActionUpdateMaximizeState(property, action);
+        ret = HandleActionUpdateMaximizeState(property, WSPropertyChangeAction::ACTION_UPDATE_MAXIMIZE_STATE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS)) {
-        ret = HandleActionUpdateOtherProps(property, action);
+        ret = HandleActionUpdateOtherProps(property, WSPropertyChangeAction::ACTION_UPDATE_OTHER_PROPS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS)) {
-        ret = HandleActionUpdateStatusProps(property, action);
+        ret = HandleActionUpdateStatusProps(property, WSPropertyChangeAction::ACTION_UPDATE_STATUS_PROPS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS)) {
-        ret = HandleActionUpdateNavigationProps(property, action);
+        ret = HandleActionUpdateNavigationProps(property, WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_PROPS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS)) {
-        ret = HandleActionUpdateNavigationIndicatorProps(property, action);
+        ret = HandleActionUpdateNavigationIndicatorProps(property,
+            WSPropertyChangeAction::ACTION_UPDATE_NAVIGATION_INDICATOR_PROPS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FLAGS)) {
-        ret = HandleActionUpdateFlags(property, action);
+        ret = HandleActionUpdateFlags(property, WSPropertyChangeAction::ACTION_UPDATE_FLAGS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE)) {
-        ret = HandleActionUpdateMode(property, action);
+        ret = HandleActionUpdateMode(property, WSPropertyChangeAction::ACTION_UPDATE_MODE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG)) {
-        ret = HandleActionUpdateAnimationFlag(property, action);
+        ret = HandleActionUpdateAnimationFlag(property, WSPropertyChangeAction::ACTION_UPDATE_ANIMATION_FLAG);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA)) {
-        ret = HandleActionUpdateTouchHotArea(property, action);
+        ret = HandleActionUpdateTouchHotArea(property, WSPropertyChangeAction::ACTION_UPDATE_TOUCH_HOT_AREA);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA)) {
-        ret = HandleActionUpdateKeyboardTouchHotArea(property, action);
+        ret = HandleActionUpdateKeyboardTouchHotArea(property,
+            WSPropertyChangeAction::ACTION_UPDATE_KEYBOARD_TOUCH_HOT_AREA);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE)) {
-        ret = HandleActionUpdateDecorEnable(property, action);
+        ret = HandleActionUpdateDecorEnable(property, WSPropertyChangeAction::ACTION_UPDATE_DECOR_ENABLE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS)) {
-        ret = HandleActionUpdateWindowLimits(property, action);
+        ret = HandleActionUpdateWindowLimits(property, WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED)) {
-        ret = HandleActionUpdateDragenabled(property, action);
+        ret = HandleActionUpdateDragenabled(property, WSPropertyChangeAction::ACTION_UPDATE_DRAGENABLED);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED)) {
-        ret = HandleActionUpdateRaiseenabled(property, action);
+        ret = HandleActionUpdateRaiseenabled(property, WSPropertyChangeAction::ACTION_UPDATE_RAISEENABLED);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS)) {
-        ret = HandleActionUpdateHideNonSystemFloatingWindows(property, action);
+        ret = HandleActionUpdateHideNonSystemFloatingWindows(property,
+            WSPropertyChangeAction::ACTION_UPDATE_HIDE_NON_SYSTEM_FLOATING_WINDOWS);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO)) {
-        ret = HandleActionUpdateTextfieldAvoidInfo(property, action);
+        ret = HandleActionUpdateTextfieldAvoidInfo(property,
+            WSPropertyChangeAction::ACTION_UPDATE_TEXTFIELD_AVOID_INFO);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK)) {
-        ret = HandleActionUpdateWindowMask(property, action);
+        ret = HandleActionUpdateWindowMask(property, WSPropertyChangeAction::ACTION_UPDATE_WINDOW_MASK);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_TOPMOST)) {
-        ret = HandleActionUpdateTopmost(property, action);
+        ret = HandleActionUpdateTopmost(property, WSPropertyChangeAction::ACTION_UPDATE_TOPMOST);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST)) {
-        ret = HandleActionUpdateMainWindowTopmost(property, action);
+        ret = HandleActionUpdateMainWindowTopmost(property, WSPropertyChangeAction::ACTION_UPDATE_MAIN_WINDOW_TOPMOST);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_SUB_WINDOW_Z_LEVEL)) {
-        ret = HandleActionUpdateSubWindowZLevel(property, action);
+        ret = HandleActionUpdateSubWindowZLevel(property, WSPropertyChangeAction::ACTION_UPDATE_SUB_WINDOW_Z_LEVEL);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO)) {
-        ret = HandleActionUpdateWindowModeSupportType(property, action);
+        ret = HandleActionUpdateWindowModeSupportType(property,
+            WSPropertyChangeAction::ACTION_UPDATE_MODE_SUPPORT_INFO);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_AVOID_AREA_OPTION)) {
-        ret = HandleActionUpdateAvoidAreaOption(property, action);
+        ret = HandleActionUpdateAvoidAreaOption(property, WSPropertyChangeAction::ACTION_UPDATE_AVOID_AREA_OPTION);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_BACKGROUND_ALPHA)) {
-        ret = HandleBackgroundAlpha(property, action);
+        ret = HandleBackgroundAlpha(property, WSPropertyChangeAction::ACTION_UPDATE_BACKGROUND_ALPHA);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_EXCLUSIVE_HIGHLIGHTED)) {
-        ret = HandleActionUpdateExclusivelyHighlighted(property, action);
+        ret = HandleActionUpdateExclusivelyHighlighted(property,
+            WSPropertyChangeAction::ACTION_UPDATE_EXCLUSIVE_HIGHLIGHTED);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_FOLLOW_SCREEN_CHANGE)) {
-        ret = HandleActionUpdateFollowScreenChange(property, action);
+        ret = HandleActionUpdateFollowScreenChange(property,
+            WSPropertyChangeAction::ACTION_UPDATE_FOLLOW_SCREEN_CHANGE);
         if (ret != WMError::WM_OK) {
             return ret;
         }
     }
     if (actionValue & static_cast<uint64_t>(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED)) {
-        ret = HandleActionUpdateWindowShadowEnabled(property, action);
+        ret = HandleActionUpdateWindowShadowEnabled(property,
+            WSPropertyChangeAction::ACTION_UPDATE_WINDOW_SHADOW_ENABLED);
         if (ret != WMError::WM_OK) {
             return ret;
         }
