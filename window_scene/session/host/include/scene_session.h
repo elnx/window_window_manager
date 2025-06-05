@@ -623,8 +623,7 @@ public:
     int32_t GetCustomDecorHeight() const;
     void SetCustomDecorHeight(int32_t height) override;
 
-    WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
-        WSPropertyChangeAction action) override;
+    WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property, uint64_t action) override;
     void SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func);
 
     /*

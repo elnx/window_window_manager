@@ -114,8 +114,7 @@ public:
     void SetCustomDecorHeight(int32_t height) override;
     WSError AdjustKeyboardLayout(const KeyboardLayoutParams& params) override;
     WSError ChangeKeyboardViewMode(KeyboardViewMode mode) override;
-    WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
-        WSPropertyChangeAction action) override;
+    WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property, uint64_t action) override;
     WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) override;
     WSError NotifyFrameLayoutFinishFromApp(bool notifyListener, const WSRect& rect) override;
     WSError SetDialogSessionBackGestureEnabled(bool isEnabled) override;

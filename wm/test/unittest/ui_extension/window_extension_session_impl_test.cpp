@@ -1879,7 +1879,7 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateExtWindowFlags02, TestSize.Level1
  * @tc.name: UpdateExtWindowFlags03
  * @tc.desc: UpdateExtWindowFlags Test
  * @tc.type: FUNC
- */
+ */p
 HWTEST_F(WindowExtensionSessionImplTest, UpdateExtWindowFlags03, TestSize.Level1)
 {
     SessionInfo sessionInfo;
