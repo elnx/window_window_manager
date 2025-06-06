@@ -2067,20 +2067,20 @@ WSError SessionProxy::ChangeKeyboardEffectOption(const KeyboardEffectOption& eff
 }
 
 WMError SessionProxy::UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
-    WSPropertyChangeAction action)
+    uint64_t action)
 {
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
-    if (action == WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON ||
-        action == WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON) {
+    if (IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_KEEP_SCREEN_ON) ||
+        IsChosenWSPropertyChangeAction(action, WSPropertyChangeAction::ACTION_UPDATE_VIEW_KEEP_SCREEN_ON)) {
         option.SetFlags(MessageOption::TF_ASYNC);
     }
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         TLOGE(WmsLogTag::DEFAULT, "WriteInterfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteUint64(static_cast<uint64_t>(action))) {
+    if (!data.WriteUint64(action)) {
         TLOGE(WmsLogTag::DEFAULT, "Write PropertyChangeAction failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }

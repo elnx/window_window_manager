@@ -627,8 +627,7 @@ public:
     int32_t GetCustomDecorHeight() const;
     void SetCustomDecorHeight(int32_t height) override;
 
-    WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
-        WSPropertyChangeAction action) override;
+    WMError UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property, uint64_t action) override;
     void SetSessionChangeByActionNotifyManagerListener(const SessionChangeByActionNotifyManagerFunc& func);
 
     /*
@@ -1058,7 +1057,7 @@ private:
     bool IsMovable();
     void HandleCastScreenConnection(SessionInfo& info, sptr<SceneSession> session);
     WMError HandleUpdatePropertyByAction(const sptr<WindowSessionProperty>& property,
-        WSPropertyChangeAction action);
+        uint64_t action);
     WMError HandleActionUpdateTurnScreenOn(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     WMError HandleActionUpdateKeepScreenOn(const sptr<WindowSessionProperty>& property,
@@ -1120,7 +1119,7 @@ private:
     WMError HandleActionUpdateWindowModeSupportType(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     WMError ProcessUpdatePropertyByAction(const sptr<WindowSessionProperty>& property,
-        WSPropertyChangeAction action);
+        uint64_t action);
     WMError HandleActionUpdateAvoidAreaOption(const sptr<WindowSessionProperty>& property,
         WSPropertyChangeAction action);
     WMError HandleBackgroundAlpha(const sptr<WindowSessionProperty>& property, WSPropertyChangeAction action);

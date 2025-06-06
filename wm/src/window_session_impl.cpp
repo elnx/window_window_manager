@@ -5846,7 +5846,7 @@ void WindowSessionImpl::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFr
     vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
 }
 
-WMError WindowSessionImpl::UpdateProperty(WSPropertyChangeAction action)
+WMError WindowSessionImpl::UpdateProperty(uint64_t action)
 {
     TLOGD(WmsLogTag::DEFAULT, "action:%{public}" PRIu64, action);
     if (IsWindowSessionInvalid()) {
@@ -5856,6 +5856,18 @@ WMError WindowSessionImpl::UpdateProperty(WSPropertyChangeAction action)
     auto hostSession = GetHostSession();
     CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
     return hostSession->UpdateSessionPropertyByAction(property_, action);
+}
+
+WMError WindowSessionImpl::UpdateProperty(WSPropertyChangeAction action)
+{
+    TLOGD(WmsLogTag::DEFAULT, "action:%{public}" PRIu64, action);
+    if (IsWindowSessionInvalid()) {
+        TLOGE(WmsLogTag::DEFAULT, "session is invalid");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    auto hostSession = GetHostSession();
+    CHECK_HOST_SESSION_RETURN_ERROR_IF_NULL(hostSession, WMError::WM_ERROR_INVALID_WINDOW);
+    return hostSession->UpdateSessionPropertyByAction(property_, static_cast<uint64_t>(action));
 }
 
 sptr<Window> WindowSessionImpl::Find(const std::string& name)
