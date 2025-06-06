@@ -1010,8 +1010,9 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
         vpr_ = 1.5f;  // 1.5f: default virtual pixel ratio
     }
     int outside = (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE) ? HOTZONE_POINTER * vpr_ : HOTZONE_TOUCH * vpr_;
+    limits_ = property->GetWindowLimits();
     type_ = SessionHelper::GetAreaType(pointerItem.GetWindowX(), pointerItem.GetWindowY(), sourceType, outside, vpr_,
-        moveDragProperty_.originalRect_);
+        moveDragProperty_.originalRect_, limits_);
     TLOGI(WmsLogTag::WMS_LAYOUT, "pointWinX:%{public}d, pointWinY:%{public}d, outside:%{public}d, vpr:%{public}f, "
         "rect:%{public}s, type:%{public}d", pointerItem.GetWindowX(), pointerItem.GetWindowY(), outside, vpr_,
         moveDragProperty_.originalRect_.ToString().c_str(), type_);
@@ -1019,7 +1020,6 @@ bool MoveDragController::EventDownInit(const std::shared_ptr<MMI::PointerEvent>&
         return false;
     }
     InitDecorValue(property, sysConfig);
-    limits_ = property->GetWindowLimits();
     moveDragProperty_.pointerId_ = pointerEvent->GetPointerId();
     moveDragProperty_.pointerType_ = sourceType;
     moveDragProperty_.originalPointerPosX_ = pointerItem.GetDisplayX();
