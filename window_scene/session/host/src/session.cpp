@@ -1065,7 +1065,7 @@ void Session::TransformRelativeRectToGlobalRect(WSRect& rect) const
     }
 }
 
-void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
+void Session::UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& rect)
 {
     if (GetSessionProperty()->IsSystemKeyboard()) {
         TLOGI(WmsLogTag::WMS_LAYOUT, "skip update SystemKeyboard: %{public}d", GetPersistentId());
@@ -1102,13 +1102,19 @@ void Session::UpdateClientRectPosYAndDisplayId(WSRect& rect)
         return;
     }
     WSRect lastRect = rect;
-    auto updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
-    auto ret = UpdateClientDisplayId(updatedDisplayId);
+    auto updatedDisplayId = DISPLAY_ID_INVALID;
+    if (reason == SizeChangeReason::DRAG_MOVE || reason == SizeChangeReason::DRAG) {
+        rect.posY_ = GetClientDisplayId() != VIRTUAL_DISPLAY_ID ? rect.posY_ :
+            rect.posY_- PcFoldScreenManager::GetInstance().GetVirtualDisplayPosY();
+    } else {
+        updatedDisplayId = TransformGlobalRectToRelativeRect(rect);
+        UpdateClientDisplayId(updatedDisplayId);
+    }
     lastScreenFoldStatus_ = currScreenFoldStatus;
     configDisplayId_ = DISPLAY_ID_INVALID;
     TLOGI(WmsLogTag::WMS_LAYOUT, "CalculatedRect: winId: %{public}d, input: %{public}s, output: %{public}s,"
-        " result: %{public}d, clientDisplayId: %{public}" PRIu64, GetPersistentId(), lastRect.ToString().c_str(),
-        rect.ToString().c_str(), ret, updatedDisplayId);
+        " clientDisplayId: %{public}" PRIu64 ", reason: %{public}u", GetPersistentId(), lastRect.ToString().c_str(),
+        rect.ToString().c_str(), updatedDisplayId, reason);
 }
 
 void Session::SetSingleHandTransform(const SingleHandTransform& transform)
@@ -1158,7 +1164,7 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         int32_t rotateAnimationDuration = GetRotateAnimationDuration();
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         WSRect updateRect = rect;
-        UpdateClientRectPosYAndDisplayId(updateRect);
+        UpdateClientRectPosYAndDisplayId(reason, updatedRect);
         updateRect =
             IsNeedConvertToRelativeRect(reason) ? ConvertGlobalRectToRelative(updateRect, GetDisplayId()) : updateRect;
         sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas);

@@ -242,12 +242,12 @@ HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId01, TestSize.Level1)
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::EXPANDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
     WSRect rect = { 0, 0, 0, 0 };
-    session_->UpdateClientRectPosYAndDisplayId(rect);
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
     EXPECT_EQ(rect.posY_, 0);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::KEYBOARD, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
     rect = { 0, 100, 0, 0 };
-    session_->UpdateClientRectPosYAndDisplayId(rect);
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
     EXPECT_EQ(rect.posY_, 100);
 
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
@@ -255,11 +255,78 @@ HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId01, TestSize.Level1)
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
     rect = { 0, 1000, 100, 100 };
-    session_->UpdateClientRectPosYAndDisplayId(rect);
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
     EXPECT_EQ(rect.posY_, 1000);
     rect = { 0, 2000, 100, 100 };
     auto rect2 = rect;
-    session_->UpdateClientRectPosYAndDisplayId(rect);
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
+    EXPECT_EQ(rect.posY_, rect2.posY_ - defaultDisplayRect.height_ - foldCreaseRect.height_);
+}
+
+/**
+ * @tc.name: UpdateClientRectPosYAndDisplayId02
+ * @tc.desc: UpdateClientRectPosYAndDisplayId
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId02, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->sessionInfo_.screenId_ = 0;
+    EXPECT_EQ(session_->GetScreenId(), 0);
+    session_->GetSessionProperty()->SetIsSystemKeyboard(false);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::UNKNOWN,
+        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
+    WSRect rect = {0, 0, 0, 0};
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
+    EXPECT_EQ(rect.posY_, 0);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::FOLDED,
+        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
+    rect = {0, 100, 0, 0};
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
+    EXPECT_EQ(rect.posY_, 100);
+}
+
+/**
+ * @tc.name: UpdateClientRectPosYAndDisplayId03
+ * @tc.desc: UpdateClientRectPosYAndDisplayId
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId03, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->sessionInfo_.screenId_ = 0;
+    EXPECT_EQ(session_->GetScreenId(), 0);
+    session_->GetSessionProperty()->SetIsSystemKeyboard(true);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::HALF_FOLDED,
+        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
+    WSRect rect = {0, 1000, 100, 100};
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::MOVE, rect);
+    EXPECT_EQ(rect.posY_, 1000);
+}
+
+/**
+ * @tc.name: UpdateClientRectPosYAndDisplayId04
+ * @tc.desc: UpdateClientRectPosYAndDisplayId
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId04, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    session_->sessionInfo_.screenId_ = 0;
+    EXPECT_EQ(session_->GetScreenId(), 0);
+    session_->GetSessionProperty()->SetIsSystemKeyboard(false);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::HALF_FOLDED,
+        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    WSRect rect = {0, 1000, 100, 100};
+    session_->SetClientDisplayId(0);
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::DRAG_MOVE, rect);
+    EXPECT_EQ(rect.posY_, 1000);
+
+    auto rect2 = rect;
+    session_->SetClientDisplayId(999);
+    session_->UpdateClientRectPosYAndDisplayId(SizeChangeReason::DRAG_MOVE, rect);
     EXPECT_EQ(rect.posY_, rect2.posY_ - defaultDisplayRect.height_ - foldCreaseRect.height_);
 }
 
@@ -1611,47 +1678,6 @@ HWTEST_F(WindowSessionTest, SetSessionRect01, TestSize.Level1)
     WSRect rect = session_->GetSessionRect();
     session_->SetSessionRect(rect);
     ASSERT_EQ(rect, session_->winRect_);
-}
-
-/**
- * @tc.name: UpdateClientRectPosYAndDisplayId02
- * @tc.desc: UpdateClientRectPosYAndDisplayId
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId02, TestSize.Level1)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->sessionInfo_.screenId_ = 0;
-    EXPECT_EQ(session_->GetScreenId(), 0);
-    session_->GetSessionProperty()->SetIsSystemKeyboard(false);
-    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
-        0, SuperFoldStatus::UNKNOWN, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    WSRect rect = { 0, 0, 0, 0 };
-    session_->UpdateClientRectPosYAndDisplayId(rect);
-    EXPECT_EQ(rect.posY_, 0);
-    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
-        0, SuperFoldStatus::FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    rect = { 0, 100, 0, 0 };
-    session_->UpdateClientRectPosYAndDisplayId(rect);
-    EXPECT_EQ(rect.posY_, 100);
-}
-
-/**
- * @tc.name: UpdateClientRectPosYAndDisplayId03
- * @tc.desc: UpdateClientRectPosYAndDisplayId
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionTest, UpdateClientRectPosYAndDisplayId03, TestSize.Level1)
-{
-    ASSERT_NE(session_, nullptr);
-    session_->sessionInfo_.screenId_ = 0;
-    EXPECT_EQ(session_->GetScreenId(), 0);
-    session_->GetSessionProperty()->SetIsSystemKeyboard(true);
-    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
-        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
-    WSRect rect = { 0, 1000, 100, 100 };
-    session_->UpdateClientRectPosYAndDisplayId(rect);
-    EXPECT_EQ(rect.posY_, 1000);
 }
 
 /**

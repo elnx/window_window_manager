@@ -633,7 +633,7 @@ public:
     WSError UpdateClientDisplayId(DisplayId displayId);
     DisplayId TransformGlobalRectToRelativeRect(WSRect& rect) const;
     void TransformRelativeRectToGlobalRect(WSRect& rect) const;
-    void UpdateClientRectPosYAndDisplayId(WSRect& rect);
+    void UpdateClientRectPosYAndDisplayId(SizeChangeReason reason, WSRect& rect);
     bool IsDragAccessible() const;
     void SetSingleHandTransform(const SingleHandTransform& transform);
     SingleHandTransform GetSingleHandTransform() const;
