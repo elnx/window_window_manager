@@ -7447,7 +7447,7 @@ bool SceneSession::UpdateRectInner(const SessionUIParam& uiParam, SizeChangeReas
 void SceneSession::ProcessCallingSessionRectDirty()
 {
     // Recalculate keyboard occupied area info when calling session rect is dirty
-    if (specificCallback_->onGetSceneSessionVectorByType_ &&
+    if (specificCallback_ && specificCallback_->onGetSceneSessionVectorByType_ &&
         (reason_ < SizeChangeReason::DRAG || reason_ > SizeChangeReason::DRAG_END) &&
         reason_ != SizeChangeReason::DRAG_MOVE) {
         const auto& keyboardSessionVec = specificCallback_->onGetSceneSessionVectorByType_(
