@@ -1407,7 +1407,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     isSystemCalling_ = property->isSystemCalling_;
     tokenState_ = property->tokenState_;
     turnScreenOn_ = property->turnScreenOn_;
-    keepScreenOn_ = property->keepScreenOn_;
+    keepScreenOn_.store(property->keepScreenOn_);
     viewKeepScreenOn_ = property->viewKeepScreenOn_;
     windowShadowEnabled_ = property->windowShadowEnabled_;
     topmost_ = property->topmost_;

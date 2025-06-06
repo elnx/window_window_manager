@@ -402,7 +402,7 @@ private:
     bool isSystemCalling_ = { false };
     bool tokenState_ { false };
     bool turnScreenOn_ = false;
-    bool keepScreenOn_ = false;
+    std::atomic_bool keepScreenOn_ = false;
     bool viewKeepScreenOn_ = false;
     bool windowShadowEnabled_ { true };
     bool topmost_ = false;

@@ -191,6 +191,8 @@ public:
         const RectAnimationConfig& rectAnimationConfig = {}) override;
     float GetVirtualPixelRatio() override;
     virtual WMError SetWindowGravity(WindowGravity gravity, uint32_t percent) override;
+    virtual WMError UpdateKeepScreenOn() override;
+    virtual WMError UpdateKeepScreenOn(bool keepScreenOn) override;
     virtual WMError SetKeepScreenOn(bool keepScreenOn) override;
     virtual bool IsKeepScreenOn() const override;
     virtual WMError SetTurnScreenOn(bool turnScreenOn) override;

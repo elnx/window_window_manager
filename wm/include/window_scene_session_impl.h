@@ -100,6 +100,8 @@ public:
 
     virtual WMError SetTransparent(bool isTransparent) override;
     virtual WMError SetTurnScreenOn(bool turnScreenOn) override;
+    virtual WMError UpdateKeepScreenOn() override;
+    virtual WMError UpdateKeepScreenOn(bool keepScreenOn) override;
     virtual WMError SetKeepScreenOn(bool keepScreenOn) override;
     virtual WMError SetViewKeepScreenOn(bool keepScreenOn) override;
     virtual WMError SetWindowShadowEnabled(bool isEnabled) override;
