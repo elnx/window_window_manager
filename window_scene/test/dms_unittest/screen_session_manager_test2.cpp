@@ -19,6 +19,7 @@
 
 #include "screen_session_manager/include/screen_session_manager.h"
 #include "screen_scene_config.h"
+#include "screen_setting_helper.h"
 #include "fold_screen_state_internel.h"
 
 using namespace testing;
@@ -304,6 +305,34 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenAreaOfDisplayArea, Function | SmallT
     ssm_->screenSessionMap_.insert(std::make_pair(0, screenSession));
     ret = ssm_->GetScreenAreaOfDisplayArea(displayId, displayArea, screenId, screenArea);
     EXPECT_EQ(ret, DMError::DM_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: RegisterSettingDuringCallStateObserver
+ * @tc.desc: RegisterSettingDuringCallStateObserver
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, RegisterSettingDuringCallStateObserver, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice() && ScreenSceneConfig::IsSupportDuringCall()) {
+        ssm_->RegisterSettingDuringCallStateObserver();
+        ASSERT_NE(ScreenSettingHelper::duringCallStateObserver_, nullptr);
+    }
+}
+
+/**
+ * @tc.name: UpdateDuringCallState
+ * @tc.desc: UpdateDuringCallState
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, UpdateDuringCallState, Function | SmallTest | Level3)
+{
+    ASSERT_NE(ssm_, nullptr);
+    if (FoldScreenStateInternel::IsDualDisplayFoldDevice() && ScreenSceneConfig::IsSupportDuringCall()) {
+        ssm_->UpdateDuringCallState();
+        ASSERT_EQ(ssm_->duringCallState_, 0);
+    }
 }
 }
 }
