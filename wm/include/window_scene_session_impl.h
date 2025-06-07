@@ -334,6 +334,13 @@ private:
     std::unordered_map<int32_t, std::vector<PointInfo>> downPointerByDisplay_;
 
     /*
+     * PC Fold Screen
+     */
+    std::atomic_bool isFullScreenWaterfallMode_ { false };
+    std::atomic_bool isWaterfallToMaximize_ { false };
+    std::atomic<WindowMode> lastWindowModeBeforeWaterfall_ { WindowMode::WINDOW_MODE_UNDEFINED };
+
+    /*
      * Window Scene
      */
     static std::mutex windowAttachStateChangeListenerMutex_;
