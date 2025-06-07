@@ -12,5 +12,8 @@
 # limitations under the License.
 
 group("window_resources_abc") {
-  deps = [ "pip/interface:window_resources_abc_pip" ]
+  deps = [
+    "customtitle/interface:window_resources_abc_customtitle",
+    "pip/interface:window_resources_abc_pip",
+  ]
 }
