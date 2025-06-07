@@ -713,6 +713,23 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationForAll, TestSize.Level1)
     ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     sptr<Window>(window)->UpdateConfigurationForAll(configuration);
+    std::string name1 = "win1";
+    std::string name2 = "win2";
+    window->windowMap_.insert(std::make_pair(name1, std::pair<uint32_t, sptr<Window>>(1, window)));
+    window->windowMap_.insert(std::make_pair(name2, std::pair<uint32_t, sptr<Window>>(2, nullptr)));
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2);
+    window->subWindowMap_.clear();
+    window->subWindowMap_[window->GetWindowId()].push_back(window2);
+    window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    WindowImpl::UpdateConfigurationForAll(configuration);
+    std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
+    ignoreWindowContexts.push_back(nullptr);
+    WindowImpl::UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+    window->windowMap_.erase(name1);
+    window->windowMap_.erase(name2);
+    window->subWindowMap_.clear();
+    window->windowMap_.clear();
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
@@ -1522,6 +1539,20 @@ HWTEST_F(WindowImplTest2, UpdateConfigurationSyncForAll, TestSize.Level1)
     ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     WindowImpl::UpdateConfigurationSyncForAll(configuration);
+    window->windowMap_.insert(std::make_pair("win1", std::pair<uint32_t, sptr<Window>>(1, window)));
+    window->uiContent_ = nullptr;
+    WindowImpl::UpdateConfigurationSyncForAll(configuration);
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    sptr<WindowImpl> window2 = sptr<WindowImpl>::MakeSptr(option2);
+    window->subWindowMap_.clear();
+    window->subWindowMap_[window->GetWindowId()].push_back(window2);
+    window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    WindowImpl::UpdateConfigurationSyncForAll(configuration);
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
+    window->subWindowMap_.clear();
+    window->windowMap_.clear();
     EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }

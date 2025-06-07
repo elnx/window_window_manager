@@ -107,6 +107,11 @@ HWTEST_F(RootSceneTest, UpdateConfiguration, TestSize.Level1)
     wptr<Window> weakWindow(staticRootScene);
     rootScene.AddRootScene(DEFAULT_DISPLAY_ID, weakWindow);
     rootScene.AddRootScene(100, nullptr);
+    rootScene.UpdateConfiguration(nullptr);
+    wptr<Window> tempWeakWindow(nullptr);
+    rootScene.AddRootScene(101, tempWeakWindow);
+    staticRootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    rootScene.UpdateConfiguration(nullptr);
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
     rootScene.uiContent_ = nullptr;
     rootScene.UpdateConfiguration(configuration);
@@ -127,7 +132,9 @@ HWTEST_F(RootSceneTest, UpdateConfigurationForSpecified, TestSize.Level1)
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
 
+    rootScene.UpdateConfigurationForSpecified(configuration, resourceManager);
     rootScene.uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    rootScene.UpdateConfigurationForSpecified(nullptr, resourceManager);
     rootScene.UpdateConfigurationForSpecified(configuration, resourceManager);
     ASSERT_EQ(1, rootScene.GetWindowId());
 }
@@ -143,11 +150,15 @@ HWTEST_F(RootSceneTest, UpdateConfigurationForAll, TestSize.Level1)
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
 
     auto prevStaticRootScene = RootScene::staticRootScene_;
+    RootScene::staticRootScene_ = nullptr;
     rootScene.UpdateConfigurationForAll(configuration);
 
     sptr<RootScene> staticRootScene = sptr<RootScene>::MakeSptr();
     RootScene::staticRootScene_ = staticRootScene;
     rootScene.UpdateConfigurationForAll(configuration);
+    std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
+    ignoreWindowContexts.push_back(nullptr);
+    rootScene.UpdateConfigurationForAll(configuration, ignoreWindowContexts);
 
     RootScene::staticRootScene_ = prevStaticRootScene;
     ASSERT_EQ(1, rootScene.GetWindowId());
@@ -432,6 +443,10 @@ HWTEST_F(RootSceneTest, UpdateConfigurationSync, TestSize.Level1)
     wptr<Window> weakWindow(staticRootScene);
     rootScene.AddRootScene(DEFAULT_DISPLAY_ID, weakWindow);
     rootScene.AddRootScene(100, nullptr);
+    wptr<Window> tempWeakWindow(nullptr);
+    rootScene.AddRootScene(101, tempWeakWindow);
+    rootScene.UpdateConfigurationSync(nullptr);
+    staticRootScene->uiContent_ = std::make_unique<Ace::UIContentMocker>();
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
 
     rootScene.uiContent_ = nullptr;
@@ -452,10 +467,11 @@ HWTEST_F(RootSceneTest, UpdateConfigurationSyncForAll, TestSize.Level1)
     std::shared_ptr<AppExecFwk::Configuration> configuration = std::make_shared<AppExecFwk::Configuration>();
 
     auto prevStaticRootScene = RootScene::staticRootScene_;
+    rootScene.staticRootScene_ = nullptr;
     rootScene.UpdateConfigurationSyncForAll(configuration);
 
-    sptr<RootScene> staticRootScene;
-    RootScene::staticRootScene_ = staticRootScene;
+    sptr<RootScene> staticRootScene = sptr<RootScene>::MakeSptr();
+    rootScene.staticRootScene_ = staticRootScene;
     rootScene.UpdateConfigurationSyncForAll(configuration);
 
     RootScene::staticRootScene_ = prevStaticRootScene;
