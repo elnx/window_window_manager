@@ -399,6 +399,49 @@ HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, GetGlobalFoldState, TestSiz
     EXPECT_EQ(manager.GetGlobalFoldState(nextStatePrimary, nextStateSecondary),
     FoldStatus::FOLD_STATE_HALF_FOLDED_WITH_SECOND_HALF_FOLDED);
 }
+
+/**
+ * @tc.name: GetNextFoldState
+ * @tc.desc: test function : GetNextFoldState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, GetNextFoldState, Function | SmallTest | Level1)
+{
+    if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        return;
+    }
+    SecondaryDisplaySensorFoldStateManager manager;
+    std::vector<float> angles = {0, 0};
+    std::vector<uint16_t> halls = {0, 0};
+    EXPECT_EQ(manager.GetNextFoldState(angles, halls), FoldStatus::UNKNOWN);
+
+    angles = {0, 0, 0};
+    EXPECT_EQ(manager.GetNextFoldState(angles, halls), FoldStatus::FOLDED);
+}
+
+/**
+ * @tc.name: GetFoldStateUnpower
+ * @tc.desc: test function : GetFoldStateUnpower
+ * @tc.type: FUNC
+ */
+HWTEST_F(SecondaryDisplaySensorFoldStateManagerTest, GetFoldStateUnpower, Function | SmallTest | Level1)
+{
+    if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        return;
+    }
+    SecondaryDisplaySensorFoldStateManager manager;
+    std::vector<uint16_t> halls = {0, 0};
+    EXPECT_EQ(manager.GetFoldStateUnpower(halls), FoldStatus::FOLDED);
+
+    halls = {0, 1};
+    EXPECT_EQ(manager.GetFoldStateUnpower(halls), FoldStatus::FOLD_STATE_FOLDED_WITH_SECOND_HALF_FOLDED);
+
+    halls = {1, 0};
+    EXPECT_EQ(manager.GetFoldStateUnpower(halls), FoldStatus::EXPAND);
+
+    halls = {1, 1};
+    EXPECT_EQ(manager.GetFoldStateUnpower(halls), FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND);
+}
 }
 }
 }
