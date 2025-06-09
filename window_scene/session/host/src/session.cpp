@@ -4157,6 +4157,7 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scale, bool
         .scaleY = scaleValue,
         .useDma = true,
         .useCurWindow = true,
+        .isHdrCapture = true,
     };
     bool ret = RSInterfaces::GetInstance().SetWindowFreezeImmediately(surfaceNode, isFreeze, callback, config, blur);
     if (!ret) {
@@ -4165,7 +4166,10 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scale, bool
     }
     if (isFreeze) {
         auto pixelMap = callback->GetResult(SNAPSHOT_TIMEOUT_MS);
-        TLOGI(WmsLogTag::WMS_PATTERN, "get result: %{public}d, id: %{public}d", pixelMap != nullptr, persistentId_);
+        std::string pixelFormat = pixelMap && pixelMap->GetPixelFormat() == Media::PixelFormat::RGBA_F16 ?
+            "is RGBA_F16" : "not is RGBA_F16";
+        TLOGI(WmsLogTag::WMS_PATTERN, "get result: %{public}d, id: %{public}d format: %{public}s", pixelMap != nullptr,
+            persistentId_, pixelFormat.c_str());
         return pixelMap;
     }
     return nullptr;
