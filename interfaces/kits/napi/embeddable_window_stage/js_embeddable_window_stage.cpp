@@ -192,6 +192,9 @@ napi_value JsEmbeddableWindowStage::OnEvent(napi_env env, napi_callback_info inf
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
+    if (std::find(unsupportListener.begin(), unsupportListener.end(), eventString) != unsupportListener.end()) {
+        return NapiGetUndefined(env);
+    }
     napi_value value = argv[1];
     if (!NapiIsCallable(env, value)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Callback(argv[1]) is not callable");
@@ -202,9 +205,6 @@ napi_value JsEmbeddableWindowStage::OnEvent(napi_env env, napi_callback_info inf
     WmErrorCode ret = extwinRegisterManager_->RegisterListener(windowImpl, eventString,
         CaseType::CASE_STAGE, env, value);
     if (ret != WmErrorCode::WM_OK) {
-        if (std::find(unsupportListener.begin(), unsupportListener.end(), eventString) != unsupportListener.end()) {
-            return NapiGetUndefined(env);
-        }
         TLOGE(WmsLogTag::WMS_UIEXT, "RegisterListener fail");
         return NapiThrowError(env, ret);
     }
@@ -233,6 +233,9 @@ napi_value JsEmbeddableWindowStage::OffEvent(napi_env env, napi_callback_info in
     }
     if (eventString.compare("windowStageEvent") != 0) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Event %{public}s is invalid", eventString.c_str());
+        if (std::find(unsupportListener.begin(), unsupportListener.end(), eventString) != unsupportListener.end()) {
+            return NapiGetUndefined(env);
+        }
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_INVALID_PARAM)));
         return NapiGetUndefined(env);
     }
@@ -251,9 +254,6 @@ napi_value JsEmbeddableWindowStage::OffEvent(napi_env env, napi_callback_info in
         }
     }
     if (ret != WmErrorCode::WM_OK) {
-        if (std::find(unsupportListener.begin(), unsupportListener.end(), eventString) != unsupportListener.end()) {
-            return NapiGetUndefined(env);
-        }
         TLOGE(WmsLogTag::WMS_UIEXT, "UnregisterListener fail");
         return NapiThrowError(env, ret);
     }

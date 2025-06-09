@@ -227,7 +227,6 @@ void JsExtensionWindow::RegisterUnsupportFuncs(napi_env env, napi_value objValue
     BindNativeFunction(env, objValue, "setWindowDelayRaiseOnDrag", moduleName, JsExtensionWindow::UnsupportSyncCall);
 
     BindNativeFunction(env, objValue, "setDialogBackGestureEnabled", moduleName, JsExtensionWindow::InvalidAsyncCall);
-    BindNativeFunction(env, objValue, "setRaiseByClickEnabled", moduleName, JsExtensionWindow::InvalidAsyncCall);
     BindNativeFunction(env, objValue, "setSubWindowZLevel", moduleName, JsExtensionWindow::InvalidAsyncCall);
     BindNativeFunction(env, objValue, "setWindowCornerRadius", moduleName, JsExtensionWindow::InvalidAsyncCall);
 
@@ -502,7 +501,7 @@ napi_value JsExtensionWindow::UnsupportSyncCall(napi_env env, napi_callback_info
 napi_value JsExtensionWindow::InvalidAsyncCall(napi_env env, napi_callback_info info)
 {
     JsExtensionWindow* me = CheckParamsAndGetThis<JsExtensionWindow>(env, info);
-    return (me != nullptr) ? me->OnUnsupportAsyncCall(env, info) : nullptr;
+    return (me != nullptr) ? me->OnInvalidAsyncCall(env, info) : nullptr;
 }
 
 napi_value JsExtensionWindow::InvalidSyncCall(napi_env env, napi_callback_info info)
@@ -896,6 +895,17 @@ napi_value JsExtensionWindow::OnRegisterExtensionWindowCallback(napi_env env, na
     if (cbType == RECT_CHANGE) {
         return OnRegisterRectChangeCallback(env, argc, argv, windowImpl);
     }
+    if (atomicService) {
+        if (std::find(invalidListener.begin(), invalidListener.end(), cbType) != invalidListener.end()) {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        }
+        if (std::find(emptyListener.begin(), emptyListener.end(), cbType) != emptyListener.end()) {
+            return NapiGetUndefined(env);
+        }
+        if (std::find(unsupportListener.begin(), unsupportListener.end(), cbType) != unsupportListener.end()) {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+        }
+    }
     napi_value value = argv[INDEX_ONE];
     if (!NapiIsCallable(env, value)) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Callback(info->argv[1]) is not callable");
@@ -904,17 +914,6 @@ napi_value JsExtensionWindow::OnRegisterExtensionWindowCallback(napi_env env, na
     WmErrorCode ret = extensionRegisterManager_->RegisterListener(windowImpl, cbType, CaseType::CASE_WINDOW,
         env, value);
     if (ret != WmErrorCode::WM_OK) {
-        if (atomicService) {
-            if (std::find(invalidListener.begin(), invalidListener.end(), cbType) != invalidListener.end()) {
-                return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
-            }
-            if (std::find(emptyListener.begin(), emptyListener.end(), cbType) != emptyListener.end()) {
-                return NapiGetUndefined(env);
-            }
-            if (std::find(unsupportListener.begin(), unsupportListener.end(), cbType) != unsupportListener.end()) {
-                return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
-            }
-        }
         TLOGE(WmsLogTag::WMS_UIEXT, "Callback(info->argv[1]) is not callable");
         return NapiThrowError(env, ret);
     }
@@ -949,6 +948,17 @@ napi_value JsExtensionWindow::OnUnRegisterExtensionWindowCallback(napi_env env, 
             return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
         }
     }
+    if (atomicService) {
+        if (std::find(invalidListener.begin(), invalidListener.end(), cbType) != invalidListener.end()) {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+        }
+        if (std::find(emptyListener.begin(), emptyListener.end(), cbType) != emptyListener.end()) {
+            return NapiGetUndefined(env);
+        }
+        if (std::find(unsupportListener.begin(), unsupportListener.end(), cbType) != unsupportListener.end()) {
+            return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
+        }
+    }
 
     napi_value value = nullptr;
     WmErrorCode ret = WmErrorCode::WM_OK;
@@ -965,17 +975,6 @@ napi_value JsExtensionWindow::OnUnRegisterExtensionWindowCallback(napi_env env, 
     }
 
     if (ret != WmErrorCode::WM_OK) {
-        if (atomicService) {
-            if (std::find(invalidListener.begin(), invalidListener.end(), cbType) != invalidListener.end()) {
-                return NapiThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
-            }
-            if (std::find(emptyListener.begin(), emptyListener.end(), cbType) != emptyListener.end()) {
-                return NapiGetUndefined(env);
-            }
-            if (std::find(unsupportListener.begin(), unsupportListener.end(), cbType) != unsupportListener.end()) {
-                return NapiThrowError(env, WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT);
-            }
-        }
         return NapiThrowError(env, ret);
     }
     TLOGI(WmsLogTag::WMS_UIEXT, "UnRegister end, window [%{public}u, %{public}s], type=%{public}s",
