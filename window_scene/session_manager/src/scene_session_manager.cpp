@@ -3990,7 +3990,7 @@ WSError SceneSessionManager::RecoverAndConnectSpecificSession(const sptr<ISessio
 
         auto errCode = sceneSession->Reconnect(sessionStage, eventChannel, surfaceNode, property, token, pid, uid);
         if (errCode != WSError::WS_OK) {
-            TLOGNE(WmsLogTag::WMS_RECOVER, "SceneSession reconnect failed");
+            TLOGNE(WmsLogTag::WMS_RECOVER, "Reconnect failed, persistentId is %{public}d", info.persistentId_);
             EraseSceneSessionMapById(persistentId);
             return errCode;
         }
@@ -4130,9 +4130,17 @@ WSError SceneSessionManager::RecoverAndReconnectSceneSession(const sptr<ISession
         }
         auto ret = sceneSession->Reconnect(sessionStage, eventChannel, surfaceNode, property, token, pid, uid);
         if (ret != WSError::WS_OK) {
-            TLOGNE(WmsLogTag::WMS_RECOVER, "Reconnect failed");
+            TLOGNE(WmsLogTag::WMS_RECOVER, "Reconnect failed, persistentId is %{public}d", sessionInfo.persistentId_);
             EraseSceneSessionMapById(sessionInfo.persistentId_);
             return ret;
+        }
+        const auto& abilitySessionInfo = SetAbilitySessionInfo(sceneSession);
+        int32_t errCode = AAFwk::AbilityManagerClient::GetInstance()->UpdateSessionTokenBySCB(abilitySessionInfo);
+        if (errCode != ERR_OK)
+        {
+            TLOGNE(WmsLogTag::WMS_RECOVER, "UpdateSessionTokenBySCB failed, persistentId is %{public}d", sessionInfo.persistentId_);
+            EraseSceneSessionMapById(sessionInfo.persistentId_);
+            return WSError::WS_ERROR_NULLPTR;
         }
         sceneSession->SetRecovered(true);
         recoverSceneSessionFunc_(sceneSession, sessionInfo);
