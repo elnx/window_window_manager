@@ -15708,11 +15708,18 @@ WMError SceneSessionManager::GetRouterStackInfo(int32_t persistentId,
         TLOGE(WmsLogTag::WMS_LIFE, "Session with persistentId %{public}d not found", persistentId);
         return WMError::WM_ERROR_NULLPTR;
     }
-    auto task = [this, session, listener, where = __func__] {
+    auto task = [this, weakSceneSession = wptr(session), listener, where = __func__] {
+        sptr<SceneSession> session = weakSceneSession.promote();
+        if (session == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "session is nullptr");
+            return WSError::WM_ERROR_NULLPTR;
+        }
         std::string routerStack;
         auto ret = session->GetRouterStackInfo(routerStack);
         if (ret != WMError::WM_OK) {
             TLOGNE(WmsLogTag::WMS_LIFE, "failed, persistentId %{public}d", session->GetPersistentId());
+            routerStackInfo->errCode_ = ret;
+            listener->SendRouterStackInfo(routerStackInfo);
             return;
         }
         sptr<RouterStackInfo> routerStackInfo = sptr<RouterStackInfo>::MakeSptr(session->GetPersistentId(), routerStack);
