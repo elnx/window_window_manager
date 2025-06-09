@@ -287,9 +287,9 @@ int64_t RootScene::GetVSyncPeriod()
     return vsyncStation_->GetVSyncPeriod();
 }
 
-void RootScene::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType)
+void RootScene::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType, int32_t dragScene)
 {
-    vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
+    vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType, dragScene);
 }
 
 bool RootScene::IsLastFrameLayoutFinished()

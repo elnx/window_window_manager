@@ -199,9 +199,9 @@ int64_t ScreenScene::GetVSyncPeriod()
     return vsyncStation_->GetVSyncPeriod();
 }
 
-void ScreenScene::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType)
+void ScreenScene::FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType, int32_t dragScene)
 {
-    vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
+    vsyncStation_->FlushFrameRate(rate, animatorExpectedFrameRate, rateType, dragScene);
 }
 
 void ScreenScene::OnBundleUpdated(const std::string& bundleName)

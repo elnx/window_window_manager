@@ -200,7 +200,8 @@ HWTEST_F(RootSceneTest, FlushFrameRate, TestSize.Level1)
     RootScene rootScene;
     uint32_t rate = 120;
     int32_t animatorExpectedFrameRate = -1;
-    rootScene.FlushFrameRate(rate, animatorExpectedFrameRate);
+    int32_t dragScene = 0;
+    rootScene.FlushFrameRate(rate, animatorExpectedFrameRate, dragScene);
     ASSERT_EQ(1, rootScene.GetWindowId());
 }
 

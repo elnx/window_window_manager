@@ -1744,7 +1744,8 @@ public:
      * @param animatorExpectedFrameRate animator expected frame rate.
      * @param rateType frame rate type.
      */
-    virtual void FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType) {}
+    virtual void FlushFrameRate(uint32_t rate, int32_t animatorExpectedFrameRate, uint32_t rateType,
+        int32_t dragScene) {}
 
     /**
      * @brief Update Configuration.

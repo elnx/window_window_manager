@@ -2323,7 +2323,8 @@ HWTEST_F(WindowTest, FlushFrameRate, TestSize.Level1)
     uint32_t rate = 120;
     uint32_t rateType = 0;
     int32_t animatorExpectedFrameRate = -1;
-    window->FlushFrameRate(rate, animatorExpectedFrameRate, rateType);
+    int32_t dragScene = 0;
+    window->FlushFrameRate(rate, animatorExpectedFrameRate, rateType, dragScene);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
