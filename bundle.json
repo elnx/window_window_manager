@@ -83,6 +83,7 @@
           "libxml2",
           "selinux_adapter",
           "cJSON",
+          "json",
           "bounds_checking_function",
           "device_status",
           "zlib"
