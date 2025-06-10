@@ -464,6 +464,9 @@ public:
     bool GetKeyboardState() override;
     DMError GetScreenAreaOfDisplayArea(DisplayId displayId, const DMRect& displayArea,
         ScreenId& screenId, DMRect& screenArea) override;
+    void RegisterSettingDuringCallStateObserver();
+    void UpdateDuringCallState();
+    void SetDuringCallState(bool value);
 
 protected:
     ScreenSessionManager();
@@ -798,6 +801,9 @@ private:
 
     LowTempMode lowTemp_ {LowTempMode::UNKNOWN};
     std::mutex lowTempMutex_;
+
+    // Fold Screen duringcall
+    bool duringCallState_ = false;
 
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {
