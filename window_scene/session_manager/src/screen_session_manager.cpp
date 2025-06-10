@@ -2352,7 +2352,7 @@ void ScreenSessionManager::UpdateScreenDirectionInfo(ScreenId screenId, float sc
 }
 
 void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const RRect& bounds, float rotation,
-    ScreenPropertyChangeType screenPropertyChangeType)
+    ScreenPropertyChangeType screenPropertyChangeType, bool isSwitchUser)
 {
     std::ostringstream oss;
     std::string changeType = TransferPropertyChangeTypeToString(screenPropertyChangeType);
@@ -2389,7 +2389,9 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
             }
             NotifyDisplayChanged(displayInfo, DisplayChangeEvent::UPDATE_ROTATION);
             NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::UPDATE_ROTATION);
-            screenSession->UpdateDisplayNodeRotation(rotation);
+            if (!isSwitchUser) {
+                screenSession->UpdateDisplayNodeRotation(rotation);
+            }
             return;
         }
     }
