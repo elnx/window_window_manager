@@ -3012,12 +3012,12 @@ void ScreenSessionManagerProxy::UpdateScreenRotationProperty(ScreenId screenId, 
         TLOGE(WmsLogTag::DMS, "Write rotation failed");
         return;
     }
-    if (!data.WriteBool(isSwitchUser)) {
-        TLOGE(WmsLogTag::DMS, "Write isSwitchUser failed");
-        return;
-    }
     if (!data.WriteUint32(static_cast<uint32_t>(screenPropertyChangeType))) {
         TLOGE(WmsLogTag::DMS, "Write screenPropertyChangeType failed");
+        return;
+    }
+    if (!data.WriteBool(isSwitchUser)) {
+        TLOGE(WmsLogTag::DMS, "Write isSwitchUser failed");
         return;
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_UPDATE_SCREEN_ROTATION_PROPERTY),
