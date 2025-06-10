@@ -2341,21 +2341,14 @@ void SceneSession::GetKeyboardAvoidArea(WSRect& rect, AvoidArea& avoidArea)
         if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT || !inputMethod->IsKeyboardAvoidAreaActive()) {
             continue;
         }
-        if (isKeyboardPanelEnabled_) {
-            WSRect keyboardRect = {0, 0, 0, 0};
-            if (inputMethod && inputMethod->GetKeyboardPanelSession()) {
-                keyboardRect = inputMethod->GetKeyboardPanelSession()->GetSessionRect();
-                inputMethod->RecalculatePanelRectForAvoidArea(keyboardRect);
-            }
-            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s keyboard %{public}s",
-                  rect.ToString().c_str(), keyboardRect.ToString().c_str());
-            CalculateAvoidAreaRect(rect, keyboardRect, avoidArea);
-        } else {
-            WSRect inputMethodRect = inputMethod->GetSessionRect();
-            TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s input method %{public}s",
-                  rect.ToString().c_str(), inputMethodRect.ToString().c_str());
-            CalculateAvoidAreaRect(rect, inputMethodRect, avoidArea);
+        WSRect keyboardRect = {0, 0, 0, 0};
+        if (inputMethod && inputMethod->GetKeyboardPanelSession()) {
+            keyboardRect = inputMethod->GetKeyboardPanelSession()->GetSessionRect();
+            inputMethod->RecalculatePanelRectForAvoidArea(keyboardRect);
         }
+        TLOGI(WmsLogTag::WMS_IMMS, "win %{public}s keyboard %{public}s",
+                rect.ToString().c_str(), keyboardRect.ToString().c_str());
+        CalculateAvoidAreaRect(rect, keyboardRect, avoidArea);
     }
     return;
 }
@@ -8808,7 +8801,7 @@ WSError SceneSession::UseImplicitAnimation(bool useImplicit)
         return WSError::WS_OK;
     }, __func__);
 }
- 
+
 void SceneSession::RegisterUseImplicitAnimationChangeCallback(NotifyUseImplicitAnimationChangeFunc&& func)
 {
     PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {

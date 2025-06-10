@@ -99,10 +99,6 @@ HWTEST_F(KeyboardSessionTest, Show01, TestSize.Level0)
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
 
-    keyboardSession->isKeyboardPanelEnabled_ = true;
-    ASSERT_EQ(WSError::WS_OK, keyboardSession->Show(property));
-
-    keyboardSession->isKeyboardPanelEnabled_ = false;
     ASSERT_EQ(WSError::WS_OK, keyboardSession->Show(property));
 
     ASSERT_NE(nullptr, keyboardSession->property_);
@@ -596,7 +592,7 @@ HWTEST_F(KeyboardSessionTest, ChangeKeyboardEffectOption, TestSize.Level1)
     info.abilityName_ = "ChangeKeyboardEffectOption";
     info.bundleName_ = "ChangeKeyboardEffectOption";
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
-    
+
     KeyboardEffectOption effectOption;
     effectOption.viewMode_ = KeyboardViewMode::DARK_IMMERSIVE_MODE;
     auto result = KeyboardViewMode::NON_IMMERSIVE_MODE;

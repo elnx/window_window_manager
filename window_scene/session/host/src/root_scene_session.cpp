@@ -76,21 +76,14 @@ void RootSceneSession::GetKeyboardAvoidAreaForRoot(const WSRect& rect, AvoidArea
         if (gravity == SessionGravity::SESSION_GRAVITY_FLOAT || !inputMethod->IsKeyboardAvoidAreaActive()) {
             continue;
         }
-        if (isKeyboardPanelEnabled_) {
-            WSRect keyboardRect;
-            if (inputMethod && inputMethod->GetKeyboardPanelSession()) {
-                keyboardRect = inputMethod->GetKeyboardPanelSession()->GetSessionRect();
-                inputMethod->RecalculatePanelRectForAvoidArea(keyboardRect);
-            }
-            CalculateAvoidAreaRect(rect, keyboardRect, avoidArea);
-            TLOGI(WmsLogTag::WMS_IMMS, "root scene %{public}s keyboard %{public}s area %{public}s",
-                  rect.ToString().c_str(), keyboardRect.ToString().c_str(), avoidArea.ToString().c_str());
-        } else {
-            WSRect inputMethodRect = inputMethod->GetSessionRect();
-            CalculateAvoidAreaRect(rect, inputMethodRect, avoidArea);
-            TLOGI(WmsLogTag::WMS_IMMS, "root scene %{public}s input method %{public}s area %{public}s",
-                  rect.ToString().c_str(), inputMethodRect.ToString().c_str(), avoidArea.ToString().c_str());
+        WSRect keyboardRect;
+        if (inputMethod && inputMethod->GetKeyboardPanelSession()) {
+            keyboardRect = inputMethod->GetKeyboardPanelSession()->GetSessionRect();
+            inputMethod->RecalculatePanelRectForAvoidArea(keyboardRect);
         }
+        CalculateAvoidAreaRect(rect, keyboardRect, avoidArea);
+        TLOGI(WmsLogTag::WMS_IMMS, "root scene %{public}s keyboard %{public}s area %{public}s",
+            rect.ToString().c_str(), keyboardRect.ToString().c_str(), avoidArea.ToString().c_str());
     }
 }
 

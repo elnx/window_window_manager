@@ -748,7 +748,6 @@ protected:
 
 private:
     std::atomic<bool> enterRecent_ { false };
-    bool isKeyboardPanelEnabled_ = false;
     static sptr<SceneSessionManager> CreateInstance();
     static inline bool isNotCurrentScreen(sptr<SceneSession> sceneSession, ScreenId screenId)
     {

@@ -440,9 +440,6 @@ HWTEST_F(KeyboardSessionTest2, NotifyKeyboardPanelInfoChange, TestSize.Level1)
     info.bundleName_ = "NotifyKeyboardPanelInfoChange";
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
     ASSERT_NE(keyboardSession, nullptr);
-    keyboardSession->isKeyboardPanelEnabled_ = false;
-    keyboardSession->NotifyKeyboardPanelInfoChange(rect, true);
-    keyboardSession->isKeyboardPanelEnabled_ = true;
     keyboardSession->sessionStage_ = nullptr;
     keyboardSession->NotifyKeyboardPanelInfoChange(rect, true);
     sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();

@@ -675,7 +675,6 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect02, TestSize.Level1)
     sysSession->state_ = SessionState::STATE_ACTIVE;
 
     // for NotifyClientToUpdateRectTask
-    sysSession->isKeyboardPanelEnabled_ = true;
 
     sysSession->dirtyFlags_ = 0;
     sysSession->reason_ = SizeChangeReason::MAXIMIZE;
@@ -703,7 +702,6 @@ HWTEST_F(SystemSessionTest, NotifyClientToUpdateRect03, TestSize.Level1)
     sysSession->state_ = SessionState::STATE_ACTIVE;
 
     sysSession->dirtyFlags_ = 0;
-    sysSession->isKeyboardPanelEnabled_ = true;
     sysSession->reason_ = SizeChangeReason::MAXIMIZE;
 
     sptr<SceneSession::SpecificSessionCallback> specificCallback =

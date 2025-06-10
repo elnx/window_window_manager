@@ -255,7 +255,6 @@ HWTEST_F(SceneSessionManagerTest12, CreateKeyboardPanelSession03, TestSize.Level
     ASSERT_EQ(nullptr, keyboardSession->GetKeyboardPanelSession());
 
     // keyboard session is nullptr
-    ssm->isKeyboardPanelEnabled_ = true;
     ssm->CreateKeyboardPanelSession(nullptr);
     ASSERT_EQ(nullptr, keyboardSession->GetKeyboardPanelSession());
 
@@ -283,7 +282,6 @@ HWTEST_F(SceneSessionManagerTest12, CreateKeyboardPanelSession04, TestSize.Level
     sptr<SceneSessionManager> ssm = sptr<SceneSessionManager>::MakeSptr();
 
     // the keyboard panel enabled flag of ssm is true
-    ssm->isKeyboardPanelEnabled_ = true;
     ASSERT_NE(nullptr, keyboardSession->GetSessionProperty());
     ASSERT_EQ(false, keyboardSession->IsSystemKeyboard());
     ssm->CreateKeyboardPanelSession(keyboardSession);

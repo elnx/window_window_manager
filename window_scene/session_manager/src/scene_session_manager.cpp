@@ -410,7 +410,6 @@ void SceneSessionManager::Init()
 
     RegisterAppListener();
     openDebugTrace_ = std::atoi((system::GetParameter("persist.sys.graphic.openDebugTrace", "0")).c_str()) != 0;
-    isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
 
     // Input init.
     SceneInputManager::GetInstance().Init();
@@ -1504,7 +1503,6 @@ void SceneSessionManager::CreateRootSceneSession()
         onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type, nullptr);
     };
     rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
-    rootSceneSession_->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
     rootSceneSession_->SetEventHandler(taskScheduler_->GetEventHandler());
     rootSceneSession_->SetSystemConfig(systemConfig_);
 
@@ -1580,7 +1578,7 @@ sptr<SceneSession> SceneSessionManager::GetMainSessionByPersistentId(int32_t per
     auto it = sceneSessionMap_.find(persistentId);
     if (it != sceneSessionMap_.end() && it->second && SessionHelper::IsMainWindow(it->second->GetWindowType())) {
         return it->second;
-    }  
+    }
     return nullptr;
 }
 
@@ -2156,10 +2154,6 @@ sptr<SceneSession> SceneSessionManager::RequestKeyboardPanelSession(const std::s
 
 void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboardSession)
 {
-    if (!isKeyboardPanelEnabled_) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardPanel is not enabled");
-        return;
-    }
     if (keyboardSession == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr");
         return;
@@ -2232,7 +2226,6 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
     if (sceneSession != nullptr) {
         sceneSession->SetWindowAnimationDuration(appWindowSceneConfig_.windowAnimation_.duration_);
         sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
-        sceneSession->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
         sceneSession->RegisterForceSplitListener([this](const std::string& bundleName) {
             return this->GetAppForceLandscapeConfig(bundleName);
         });
@@ -4255,8 +4248,7 @@ void SceneSessionManager::NotifyCreateSpecificSession(sptr<SceneSession> newSess
         if (type != WindowType::WINDOW_TYPE_DIALOG) {
             if (WindowHelper::IsSystemSubWindow(type)) {
                 NotifyCreateSubSession(property->GetParentPersistentId(), newSession);
-            } else if (isKeyboardPanelEnabled_ && type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT
-                && createKeyboardSessionFunc_) {
+            } else if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT && createKeyboardSessionFunc_) {
                 createKeyboardSessionFunc_(newSession, newSession->GetKeyboardPanelSession());
             } else if (createSystemSessionFunc_) {
                 SetFocusedSessionDisplayIdIfNeeded(newSession);
@@ -6369,7 +6361,7 @@ WSError SceneSessionManager::GetSessionDumpInfo(const std::vector<std::string>& 
         std::vector<std::string> resetParams;
         resetParams.assign(params.begin() + 1, params.end());
         SessionChangeRecorder::GetInstance().GetSceneSessionNeedDumpInfo(resetParams, dumpInfo);
-        return WSError::WS_OK; 
+        return WSError::WS_OK;
     }
     return WSError::WS_ERROR_INVALID_OPERATION;
 }
@@ -12070,7 +12062,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                 }
             }
         }
-        if (keyboardSession != nullptr && 
+        if (keyboardSession != nullptr &&
             (keyboardSession->GetOccupiedAreaDirtyFlags() &
             static_cast<uint32_t>(SessionUIDirtyFlag::KEYBOARD_OCCUPIED_AREA)) !=
             static_cast<uint32_t>(SessionUIDirtyFlag::NONE)) {
@@ -14883,7 +14875,7 @@ bool SceneSessionManager::GetPersistentImageFit(int32_t persistentId, int32_t& i
     auto persistentImageFit = ScenePersistentStorage::HasKey("SetImageForRecent_" + std::to_string(persistentId),
         ScenePersistentStorageType::MAXIMIZE_STATE);
     if (persistentImageFit) {
-        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId), 
+        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId),
             imageFit, ScenePersistentStorageType::MAXIMIZE_STATE);
         return true;
     }
@@ -15811,7 +15803,7 @@ WMError SceneSessionManager::EnterKioskMode(const sptr<IRemoteObject>& token)
         if (kioskModeChangeFunc_ != nullptr) {
             kioskModeChangeFunc_(true, session->GetPersistentId());
             return WMError::WM_OK;
-        } 
+        }
         isKioskMode_ = true;
         kioskAppPersistentId_ = session->GetPersistentId();
         return WMError::WM_OK;

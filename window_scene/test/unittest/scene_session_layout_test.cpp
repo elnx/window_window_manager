@@ -197,12 +197,7 @@ HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRect, TestSize.Level1)
     info.isSystem_ = false;
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
     session->moveDragController_ = nullptr;
-    session->isKeyboardPanelEnabled_ = false;
-    session->reason_ = SizeChangeReason::UNDEFINED;
     session->Session::SetSessionState(SessionState::STATE_CONNECT);
-    session->specificCallback_ = nullptr;
-    session->reason_ = SizeChangeReason::DRAG;
-    EXPECT_EQ(WSError::WS_OK, session->NotifyClientToUpdateRect("SceneSessionLayoutTest", nullptr));
 
     UpdateAvoidAreaCallback func = [](const int32_t& persistentId) { return; };
     auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
@@ -316,31 +311,11 @@ HWTEST_F(SceneSessionLayoutTest, NotifyClientToUpdateRectTask, TestSize.Level0)
     info.isSystem_ = true;
 
     sptr<SceneSession> session = sptr<SceneSession>::MakeSptr(info, nullptr);
-    session->moveDragController_ = nullptr;
-    session->isKeyboardPanelEnabled_ = false;
-
-    session->Session::UpdateSizeChangeReason(SizeChangeReason::UNDEFINED);
-    EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
-    session->Session::UpdateSizeChangeReason(SizeChangeReason::MOVE);
-    EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
-    session->Session::UpdateSizeChangeReason(SizeChangeReason::DRAG_MOVE);
-    EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
-    session->Session::UpdateSizeChangeReason(SizeChangeReason::RESIZE);
-    EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
-    session->Session::UpdateSizeChangeReason(SizeChangeReason::RECOVER);
-    EXPECT_EQ(session->reason_, SizeChangeReason::RECOVER);
-    EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
-              session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
 
     session->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, session->GetWindowType());
     session->moveDragController_->isStartDrag_ = true;
     session->moveDragController_->isStartMove_ = true;
     session->Session::UpdateSizeChangeReason(SizeChangeReason::MOVE);
-    session->isKeyboardPanelEnabled_ = true;
     info.windowType_ = static_cast<uint32_t>(WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE);
     EXPECT_EQ(WSError::WS_ERROR_INVALID_SESSION,
               session->NotifyClientToUpdateRectTask("SceneSessionLayoutTest", nullptr));
@@ -1016,7 +991,7 @@ HWTEST_F(SceneSessionLayoutTest, SetMoveAvailableArea02, TestSize.Level1)
     sptr<ScreenSession> screenSession =
         sptr<ScreenSession>::MakeSptr(config, ScreenSessionReason::CREATE_SESSION_FOR_CLIENT);
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(screenId, screenSession));
-    
+
     systemConfig.windowUIType_ = WindowUIType::PHONE_WINDOW;
     sceneSession->SetSystemConfig(systemConfig);
     sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(2024, sceneSession->GetWindowType());
