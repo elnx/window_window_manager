@@ -798,6 +798,9 @@ HWTEST_F(SceneSessionManagerTest3, NotifySessionTouchOutside, TestSize.Level1)
     int ret = 0;
     ssm_->NotifySessionTouchOutside(0);
     ASSERT_EQ(ret, 0);
+    sptr<SceneSession> session = ssm_->GetSceneSession(65535);
+    ssm_->NotifySessionTouchOutside(65535);
+    ASSERT_EQ(session, nullptr);
 }
 
 /**

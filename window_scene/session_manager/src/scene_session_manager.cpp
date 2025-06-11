@@ -4426,9 +4426,26 @@ void SceneSessionManager::NotifySessionTouchOutside(int32_t persistentId)
             TLOGND(WmsLogTag::WMS_KEYBOARD, "persistentId: %{public}d, callingSessionId: %{public}d",
                 persistentId, callingSessionId);
         }
+        if (sceneSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_EVENT, "sceneSession is nullptr");
+            return;
+        }
+        sptr<WindowSessionProperty> windowSessionProperty = sceneSession->GetSessionProperty();
+        if (windowSessionProperty == nullptr) {
+            TLOGE(WmsLogTag::WMS_EVENT, "GetSessionProperty is nullptr");
+            return;
+        }
+        DisplayId touchDisplayGroupId = GetDisplayGroupId(windowSessionProperty->GetDisplayId());
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
         for (const auto& [_, sceneSession] : sceneSessionMap_) {
             if (sceneSession == nullptr) {
+                continue;
+            }
+            sptr<WindowSessionProperty> windowSessionProperty = sceneSession->GetSessionProperty();
+            if (windowSessionProperty == nullptr) {
+                continue;
+            }
+            if (GetDisplayGroupId(windowSessionProperty->GetDisplayId()) != touchDisplayGroupId) {
                 continue;
             }
             if (!(sceneSession->IsVisible() ||
