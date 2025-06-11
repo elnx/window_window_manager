@@ -216,6 +216,7 @@ ohos_shared_library("screen_session_manager") {
     "src/fold_screen_controller/single_display_pocket_fold_policy.cpp",
     "src/multi_screen_manager.cpp",
     "src/publish/screen_session_publish.cpp",
+    "src/screen_aod_plugin.cpp",
     "src/screen_cutout_controller.cpp",
     "src/screen_rotation_property.cpp",
     "src/screen_scene_config.cpp",
