@@ -423,7 +423,6 @@ void ScreenSession::UpdatePropertyByFoldControl(const ScreenProperty& updatedPro
     property_.SetDpiPhyBounds(updatedProperty.GetPhyWidth(), updatedProperty.GetPhyHeight());
     property_.SetPhyBounds(updatedProperty.GetPhyBounds());
     property_.SetBounds(updatedProperty.GetBounds());
-    OptimizeSecondaryDisplayMode(updatedProperty.GetBounds(), foldDisplayMode);
     UpdateTouchBoundsAndOffset(foldDisplayMode);
 }
 
@@ -670,7 +669,6 @@ void ScreenSession::UpdateTouchBoundsAndOffset(FoldDisplayMode foldDisplayMode)
 void ScreenSession::UpdateToInputManager(RRect bounds, int rotation, int deviceRotation,
     FoldDisplayMode foldDisplayMode)
 {
-    OptimizeSecondaryDisplayMode(bounds, foldDisplayMode);
     bool needUpdateToInputManager = false;
     if (foldDisplayMode == FoldDisplayMode::FULL && g_screenRotationOffSet == ROTATION_270 &&
         property_.GetBounds() == bounds && property_.GetRotation() != static_cast<float>(rotation)) {
@@ -712,26 +710,8 @@ bool ScreenSession::IsWidthHeightMatch(float width, float height, float targetWi
     return (width == targetWidth && height == targetHeight) || (width == targetHeight && height == targetWidth);
 }
 
-void ScreenSession::OptimizeSecondaryDisplayMode(const RRect &bounds, FoldDisplayMode &foldDisplayMode)
-{
-    if (!FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
-        return;
-    }
-    if (IsWidthHeightMatch(bounds.rect_.GetWidth(), bounds.rect_.GetHeight(),
-        MAIN_STATUS_WIDTH, SCREEN_HEIGHT)) {
-        foldDisplayMode = FoldDisplayMode::MAIN;
-    } else if (IsWidthHeightMatch(bounds.rect_.GetWidth(), bounds.rect_.GetHeight(),
-        FULL_STATUS_WIDTH, SCREEN_HEIGHT)) {
-        foldDisplayMode = FoldDisplayMode::FULL;
-    } else if (IsWidthHeightMatch(bounds.rect_.GetWidth(), bounds.rect_.GetHeight(),
-        GLOBAL_FULL_STATUS_WIDTH, SCREEN_HEIGHT)) {
-        foldDisplayMode = FoldDisplayMode::GLOBAL_FULL;
-    }
-}
-
 void ScreenSession::UpdatePropertyAfterRotation(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode)
 {
-    OptimizeSecondaryDisplayMode(bounds, foldDisplayMode);
     Rotation targetRotation = ConvertIntToRotation(rotation);
     DisplayOrientation displayOrientation = CalcDisplayOrientation(targetRotation, foldDisplayMode);
     property_.SetBounds(bounds);
@@ -787,7 +767,6 @@ void ScreenSession::UpdateDisplayNodeRotation(int rotation)
 
 void ScreenSession::UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode)
 {
-    OptimizeSecondaryDisplayMode(bounds, foldDisplayMode);
     Rotation targetRotation = ConvertIntToRotation(rotation);
     DisplayOrientation displayOrientation = CalcDisplayOrientation(targetRotation, foldDisplayMode);
     property_.SetBounds(bounds);
