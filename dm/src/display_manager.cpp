@@ -2284,6 +2284,10 @@ void DisplayManager::Impl::OnRemoteDied()
     foldStatusListenerAgent_ = nullptr;
     foldAngleListenerAgent_ = nullptr;
     captureStatusListenerAgent_ = nullptr;
+    availableAreaListenerAgent_ = nullptr;
+    screenMagneticStateListenerAgent_ = nullptr;
+    displayModeListenerAgent_ = nullptr;
+    displayUpdateListenerAgent_ = nullptr;
 }
 
 void DisplayManager::OnRemoteDied()
