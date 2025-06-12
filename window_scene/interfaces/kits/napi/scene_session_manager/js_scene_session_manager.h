@@ -27,6 +27,7 @@
 #include "ability_info.h"
 #include "task_scheduler.h"
 #include "session_manager/include/scene_session_manager.h"
+#include "session_manager/include/ui_effect_manager.h"
 
 namespace OHOS::Rosen {
 enum class ListenerFunctionType : uint32_t {
@@ -50,7 +51,9 @@ enum class ListenerFunctionType : uint32_t {
     SCENE_SESSION_DESTRUCT_CB,
     SCENE_SESSION_TRANSFER_TO_TARGET_SCREEN_CB,
     UPDATE_KIOSK_APP_LIST_CB,
-    KIOSK_MODE_CHANGE_CB
+    KIOSK_MODE_CHANGE_CB,
+    UI_EFFECT_SET_PARAM_CB,
+    UI_EFFECT_ANIMATE_TO_CB,
 };
 
 class JsSceneSessionManager final {
@@ -320,6 +323,15 @@ private:
      */
     void OnStartPiPFailed(DisplayId displayId);
     void ProcessStartPiPFailedRegister();
+
+    /*
+     * Window Animation
+     */
+    void RegisterUIEffectSetParamCallback();
+    void OnUIEffectSetParam(int32_t id, sptr<UIEffectParam> param);
+    void RegisterUIEffectAnimateToCallback();
+    void OnUIEffectAnimateTo(int32_t id, sptr<UIEffectParam> param, sptr<WindowAnimationOption> option,
+        sptr<WindowAnimationOption> interruptOption);
 
     /*
      * Window Input Event

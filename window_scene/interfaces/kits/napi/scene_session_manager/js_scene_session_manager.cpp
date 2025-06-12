@@ -86,6 +86,8 @@ const std::string SCENE_SESSION_DESTRUCT_CB = "sceneSessionDestruct";
 const std::string SCENE_SESSION_TRANSFER_TO_TARGET_SCREEN_CB = "sceneSessionTransferToTargetScreen";
 const std::string UPDATE_KIOSK_APP_LIST_CB = "updateKioskAppList";
 const std::string KIOSK_MODE_CHANGE_CB = "kioskModeChange";
+const std::string UI_EFFECT_SET_PARAM_CB = "uiEffectSetParam";
+const std::string UI_EFFECT_ANIMATE_TO_CB = "uiEffectAnimateTo";
 
 const std::map<std::string, ListenerFunctionType> ListenerFunctionTypeMap {
     {CREATE_SYSTEM_SESSION_CB,     ListenerFunctionType::CREATE_SYSTEM_SESSION_CB},
@@ -110,6 +112,8 @@ const std::map<std::string, ListenerFunctionType> ListenerFunctionTypeMap {
     {SCENE_SESSION_TRANSFER_TO_TARGET_SCREEN_CB,    ListenerFunctionType::SCENE_SESSION_TRANSFER_TO_TARGET_SCREEN_CB},
     {UPDATE_KIOSK_APP_LIST_CB,     ListenerFunctionType::UPDATE_KIOSK_APP_LIST_CB},
     {KIOSK_MODE_CHANGE_CB,         ListenerFunctionType::KIOSK_MODE_CHANGE_CB},
+    {UI_EFFECT_SET_PARAM_CB,    ListenerFunctionType::UI_EFFECT_SET_PARAM_CB},
+    {UI_EFFECT_ANIMATE_TO_CB,    ListenerFunctionType::UI_EFFECT_ANIMATE_TO_CB},
 };
 } // namespace
 
@@ -1567,6 +1571,11 @@ void JsSceneSessionManager::ProcessRegisterCallback(ListenerFunctionType listene
             break;
         case ListenerFunctionType::KIOSK_MODE_CHANGE_CB:
             RegisterKioskModeChangeCallback();
+        case ListenerFunctionType::UI_EFFECT_SET_PARAM_CB:
+            RegisterUIEffectSetParamCallback();
+            break;
+        case ListenerFunctionType::UI_EFFECT_ANIMATE_TO_CB:
+            RegisterUIEffectAnimateToCallback();
             break;
         default:
             break;
@@ -4760,6 +4769,91 @@ void JsSceneSessionManager::RegisterSceneSessionDestructCallback()
     SceneSessionManager::GetInstance().RegisterSceneSessionDestructCallback([this](int32_t persistentId) {
         this->OnSceneSessionDestruct(persistentId);
     });
+}
+
+void JsSceneSessionManager::RegisterUIEffectSetParamCallback()
+{
+    UIEffectManager::GetInstance().RegisterUIEffectSetParamCallback(
+        [this](int32_t id, sptr<UIEffectParam> param) {
+        this->OnUIEffectSetParam(id, param);
+    });
+}
+
+void JsSceneSessionManager::RegisterUIEffectAnimateToCallback()
+{
+    UIEffectManager::GetInstance().RegisterUIEffectAnimateToCallback(
+        [this](int32_t id, sptr<UIEffectParam> param, sptr<WindowAnimationOption> options,
+            sptr<WindowAnimationOption> interruptOption) {
+            this->OnUIEffectAnimateTo(id, param, options, interruptOption);
+    });
+}
+
+void JsSceneSessionManager::OnUIEffectSetParam(int32_t id, sptr<UIEffectParam> param)
+{
+    const char* const where = __func__;
+    taskScheduler_->PostMainThreadTask(
+        [this, id, param, where, jsCallBack = GetJSCallback(UI_EFFECT_SET_PARAM_CB), env = env_] {
+            if (jsCallBack == nullptr) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:jsCallBack is nullptr", where);
+                return;
+            }
+            if (param == nullptr) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "OnUIEffectSetParam param is nullptr");
+                return;
+            }
+            napi_value jsParam = nullptr;
+            if (napi_status status = param->ConvertToJsValue(env, jsParam); status != napi_status::napi_ok) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "OnUIEffectSetParam trans failed with code %{public}d", status);
+                return;
+            }
+            napi_value argv[] = { CreateJsValue(env, id), jsParam };
+            napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+        }, __func__ + std::to_string(id));
+}
+
+void JsSceneSessionManager::OnUIEffectAnimateTo(int32_t id, sptr<UIEffectParam> param,
+    sptr<WindowAnimationOption> option, sptr<WindowAnimationOption> interruptOption)
+{
+    const char* const where = __func__;
+    taskScheduler_->PostMainThreadTask(
+        [this, id, param, option, interruptOption, where,
+            jsCallBack = GetJSCallback(UI_EFFECT_ANIMATE_TO_CB), env = env_] {
+            if (jsCallBack == nullptr) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:jsCallBack is nullptr", where);
+                return;
+            }
+            if (param == nullptr) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:param is nullptr", where);
+                return;
+            }
+            napi_value jsParam = nullptr;
+            if (napi_status status = param->ConvertToJsValue(env, jsParam); status != napi_status::napi_ok) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:trans failed with code %{public}d", where, status);
+                return;
+            }
+            if (option == nullptr) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:option is nullptr", where);
+                return;
+            }
+            napi_value jsOption = ConvertWindowAnimationOptionToJsValue(env, *option);
+            if (!jsOption) {
+                TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:jsOption is nullptr", where);
+                return;
+            }
+            if (interruptOption) {
+                napi_value jsInterruptOption = ConvertWindowAnimationOptionToJsValue(env, *interruptOption);
+                if (!jsInterruptOption) {
+                    TLOGNE(WmsLogTag::WMS_ANIMATION, "%{public}s:js interrupt option is nullptr", where);
+                    return;
+                }
+                napi_value argv[] = { CreateJsValue(env, id), jsParam, jsOption, jsInterruptOption};
+                napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(),
+                    ArraySize(argv), argv, nullptr);
+                return;
+            }
+            napi_value argv[] = { CreateJsValue(env, id), jsParam, jsOption};
+            napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+        }, __func__ + std::to_string(id));
 }
 
 void JsSceneSessionManager::OnSceneSessionDestruct(int32_t persistentId)

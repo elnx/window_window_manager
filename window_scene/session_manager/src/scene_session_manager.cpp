@@ -79,6 +79,7 @@
 #include "xcollie/xcollie.h"
 #include "xcollie/xcollie_define.h"
 
+#include "ui_effect_manager.h"
 #ifdef MEMMGR_WINDOW_ENABLE
 #include "mem_mgr_client.h"
 #include "mem_mgr_window_info.h"
@@ -3092,6 +3093,16 @@ WSError SceneSessionManager::RegisterRemoveSnapshotFunc(const sptr<SceneSession>
         this->RemoveSnapshotFromCache(persistentId);
     });
     return WSError::WS_OK;
+}
+
+WMError SceneSessionManager::CreateUIEffectController(const sptr<IUIEffectControllerClient>& controllerClient,
+        sptr<IUIEffectController>& controller, int32_t& id)
+{
+    if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsStartByHdcd()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "not system calling, permission denied!");
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
+    return UIEffectManager::GetInstance().CreateUIEffectController(controllerClient, controller, id);
 }
 
 WSError SceneSessionManager::RequestSceneSessionBackground(const sptr<SceneSession>& sceneSession,
