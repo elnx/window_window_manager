@@ -83,6 +83,15 @@ constexpr int32_t POW_DOUBLE = 2;
 constexpr int32_t MULTI_WINDOW_TITLE_BAR_DEFAULT_HEIGHT_VP = 32;
 constexpr uint32_t ROTATION_DEGREE = 90;
 constexpr int32_t HALF_VALUE = 2;
+const int32_t ROTATE_POLICY = system::GetIntParameter("const.window.device.rotate_policy", 0);
+const std::string FOLDABLE_ROTATE_POLICY = system::GetParameter("const.window.foldabledevice.rotate_policy", "0.0");
+const int32_t ROTATE_POLICY_WINDOW = 0;
+const int32_t ROTATE_POLICY_SCREEN = 1;
+const int32_t ROTATE_POLICY_MAX = 2;
+const uint32_t QUARTER_CIRCULAR_ANGLE = 90;
+const uint32_t HLAF_CIRCULAR_ANGLE = 180;
+const uint32_t THREE_QUARTERS_CIRCULAR_ANGLE = 270;
+const uint32_t CIRCULAR_ANGLE = 360;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -8924,6 +8933,106 @@ WMError SceneSession::AnimateTo(const WindowAnimationProperty& animationProperty
         animationOption: %{public}s", GetWindowId(), animationProperty.targetScale, \
         animationOption.ToString().c_str());
     return WMError::WM_OK;
+}
+
+int32_t SceneSession::GetRotatePolicy()
+{
+    if (ROTATE_POLICY != ROTATE_POLICY_MAX) {
+        return ROTATE_POLICY;
+    }
+    auto foldableRotatePolicyArr = WindowHelper::Split(FOLDABLE_ROTATE_POLICY, ",");
+    bool isFoldable = ScreenSessionManagerClient::GetInstance().IsFoldable();
+    if (isFoldable && foldableRotatePolicyArr.size() >= ROTATE_POLICY_MAX) {
+        FoldStatus foldStatus = ScreenSessionManagerClient::GetInstance().GetFoldStatus();
+        // 0 is window rotate policy index; 1 is screen rotate policy index
+        return foldStatus == FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND ?
+            std::atoi(foldableRotatePolicyArr[1].c_str()) : std::atoi(foldableRotatePolicyArr[0].c_str()); 
+    }
+    return ROTATE_POLICY_WINDOW;
+}
+
+/**
+ * Translate frameRect to the coordinate of frameBuffer when
+ * the coordinate of frameRect and frameBuffer is different in rotation scene.
+ */
+Rect SceneSession::RecalculateFrameRect(const Rect& frameRect, uint32_t rotation,
+                                        uint32_t displayWidth, uint32_t displayHeight)
+{
+    Rect rect = frameRect;
+    switch (rotation) {
+        case QUARTER_CIRCULAR_ANGLE: {
+            rect.posX_ = frameRect.posY_;
+            rect.posY_ = displayWidth - frameRect.posX_ - frameRect.width_;
+            rect.width_ = frameRect.height_;
+            rect.height_ = frameRect.width_;
+            break;
+        }
+        case HLAF_CIRCULAR_ANGLE: {
+            rect.posX_ = displayWidth - frameRect.posX_ - frameRect.width_;
+            rect.posY_ = displayHeight - frameRect.posY_ - frameRect.height_;
+            rect.width_ = frameRect.width_;
+            rect.height_ = frameRect.height_;
+            break;
+        }
+        case THREE_QUARTERS_CIRCULAR_ANGLE: {
+            rect.posX_ = displayHeight - frameRect.posY_ - frameRect.height_;
+            rect.posY_ = frameRect.posX_;
+            rect.width_ = frameRect.height_;
+            rect.height_ = frameRect.width_;
+            break;
+        }
+        default:
+            break;
+    }
+    return rect;
+}
+
+WSError SceneSession::SetFrameRectForParticalZoomIn(const Rect& frameRect)
+{
+    if (!SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "permission denied.");
+        return WSError::WS_ERROR_INVALID_PERMISSION;
+    }
+
+    PostTask([weakThis = wptr(this), frameRect] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "session is null");
+            return WSError::WS_ERROR_DESTROYED_OBJECT;
+        }
+        auto surfaceNode = session->GetSurfaceNode();
+        if (session->surfaceNode_ == nullptr) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "surface node is null");
+            return WSError::WS_ERROR_INVALID_WINDOW;
+        }
+        auto currentScreenSession =
+            ScreenSessionManagerClient::GetInstance().GetScreenSessionById(session->GetDisplayId());
+        if (currentScreenSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "screen session is null");
+            return WSError::WS_ERROR_INVALID_DISPLAY;
+        }
+        const ScreenProperty& screenProperty = currentScreenSession->GetScreenProperty();
+        int32_t screenLeft = screenProperty.GetBounds().rect_.left_;
+        int32_t screenTop = screenProperty.GetBounds().rect_.top_;
+        uint32_t screenWidth = screenProperty.GetBounds().rect_.width_;
+        uint32_t screenHeight = screenProperty.GetBounds().rect_.height_;
+        Rect screenRect = { screenLeft, screenTop, screenWidth, screenHeight };
+        if (!frameRect.IsInsideOf(screenRect)) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "frame rect is out of screen rect: %{public}s",
+                  screenRect.ToString().c_str());
+            return WSError::WS_ERROR_INVALID_PARAM;
+        }
+        float deviceRotation = SessionHelper::ConvertDisplayOrientationToFloat(screenProperty.GetDeviceOrientation());
+        float screenComponentRotation = screenProperty.GetScreenComponentRotation();
+        uint32_t rotation = static_cast<uint32_t>(deviceRotation + screenComponentRotation) % CIRCULAR_ANGLE;
+        if (session->GetRotatePolicy() == ROTATE_POLICY_SCREEN) {
+            rotation = static_cast<uint32_t>(screenComponentRotation) % CIRCULAR_ANGLE;
+        }
+        Rect rect = session->RecalculateFrameRect(frameRect, rotation, screenWidth, screenHeight);
+        surfaceNode->SetRegionToBeMagnified({ rect.posX_, rect.posY_, rect.width_, rect.height_ });
+        return WSError::WS_OK;
+    }, __func__);
+    return WSError::WS_OK;
 }
 
 std::unordered_map<std::string, std::unordered_map<ControlAppType, SceneSession::ControlInfo>>&
