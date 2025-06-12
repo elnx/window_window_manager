@@ -868,6 +868,18 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotwithConfig(const S
     return dstScreenshot;
 }
 
+std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHdrshotwithConfig(
+    const SnapShotConfig &snapShotConfig, DmErrorCode* errorCode, bool isUseDma)
+{
+    std::vector<std::shared_ptr<Media::PixelMap>> screenShotVec =
+        GetScreenHdrshot(snapShotConfig.displayId_, errorCode, isUseDma, snapShotConfig.isCaptureFullOfScreen);
+    if (screenShotVec.size() != PIXMAP_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::DMS, "failed!");
+        return { nullptr, nullptr };
+    }
+    return screenShotVec;
+}
+
 std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId displayId, const Media::Rect &rect,
     const Media::Size &size, int rotation, DmErrorCode* errorCode)
 {
@@ -2491,6 +2503,37 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     }
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
     return dstScreenshot;
+}
+
+std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHdrshotWithOption(const CaptureOption& captureOption,
+    DmErrorCode* errorCode)
+{
+    TLOGE(WmsLogTag::DMS, "DisplayManager::GetScreenHdrshotWithOption default start!");
+    if (captureOption.displayId_ == DISPLAY_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "displayId invalid!");
+        return { nullptr, nullptr };
+    }
+    std::vector<std::shared_ptr<Media::PixelMap>> screenShotVec =
+        SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayHdrSnapshotWithOption(captureOption, errorCode);
+    if (screenShotVec.size() != PIXMAP_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::DMS, "get snapshot with option failed!");
+        return { nullptr, nullptr };
+    }
+    TLOGE(WmsLogTag::DMS, "DisplayManager::GetScreenHdrshotWithOption default end!");
+    return screenShotVec;
+}
+ 
+std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenHdrshotWithOption(
+    const CaptureOption& captureOption, const Media::Rect &rect,
+    const Media::Size &size, int rotation, DmErrorCode* errorCode)
+{
+    TLOGE(WmsLogTag::DMS, "DisplayManager::GetScreenHdrshotWithOption start!");
+    std::vector<std::shared_ptr<Media::PixelMap>> screenShotVec = GetScreenHdrshotWithOption(captureOption, errorCode);
+    if (screenShotVec.size() != PIXMAP_VECTOR_SIZE) {
+        TLOGE(WmsLogTag::DMS, "set snapshot with option failed!");
+        return { nullptr, nullptr };
+    }
+    return screenShotVec;
 }
 
 float DisplayManager::GetPrimaryDisplaySystemDpi() const
