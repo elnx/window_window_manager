@@ -353,7 +353,7 @@ protected:
     {
         return windowSystemConfig_.IsFreeMultiWindowMode();
     }
-
+    bool IsPcOrPadFreeMultiWindowMode() const;
     /*
      * DFX
      */
