@@ -5179,8 +5179,15 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
             window->SetFreeMultiWindowMode(enable);
         }
     }
-    UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
 
+    UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
+    if (enableImmersiveMode_ && enable && property_) {
+        enableImmersiveMode_ = false;
+        property_->SetIsLayoutFullScreen(enableImmersiveMode_);
+        if (auto hostSession = GetHostSession()) {
+            hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
+        }
+    }
     return WSError::WS_OK;
 }
 
