@@ -1472,6 +1472,11 @@ enum class WindowAnimationCurve : uint32_t {
      * animation curve type interpolation_spring.
      */
     INTERPOLATION_SPRING = 1,
+
+    /**
+     * animation curve type cubic_bezier.
+     */
+    CUBIC_BEZIER = 2,
 };
 
 const uint32_t ANIMATION_PARAM_SIZE = 4;
