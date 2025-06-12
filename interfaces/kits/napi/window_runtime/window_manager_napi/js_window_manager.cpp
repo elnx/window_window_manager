@@ -978,7 +978,7 @@ static napi_value GetTopWindowTask(void* contextPtr, napi_env env, napi_value ca
         if (lists->window == nullptr || lists->window->GetWindowState() == WindowState::STATE_DESTROYED) {
             if (newApi) {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY,
-                    "Get top window failed"));
+                    "Get top window failed. Top window or main window is null or destroyed."));
             } else {
                 task.Reject(env, JsErrUtils::CreateJsError(env, WMError::WM_ERROR_NULLPTR,
                     "Get top window failed"));
