@@ -8906,14 +8906,14 @@ WSError SceneSession::SetFrameRectForParticalZoomIn(const Rect& frameRect)
         return WSError::WS_ERROR_INVALID_PERMISSION;
     }
 
-    PostTask([weakThis = wptr(this), surfaceNode, frameRect] {
+    PostTask([weakThis = wptr(this), frameRect] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_ANIMATION, "session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        auto surfaceNode = GetSurfaceNode();
-        if (session->surfaceNode == nullptr) {
+        auto surfaceNode = session->GetSurfaceNode();
+        if (session->surfaceNode_ == nullptr) {
             TLOGE(WmsLogTag::WMS_ANIMATION, "surface node is null");
             return WSError::WS_ERROR_INVALID_WINDOW;
         }

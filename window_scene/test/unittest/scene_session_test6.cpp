@@ -1058,6 +1058,59 @@ HWTEST_F(SceneSessionTest6, GetScreenWidthAndHeightFromClient, Function | SmallT
     EXPECT_EQ(sceneSession->IsSystemKeyboard(), true);
     EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromClient(property, screenWidth, screenHeight), true);
 }
+
+/**
+ * @tc.name: GetRotatePolicy
+ * @tc.desc: GetRotatePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetRotatePolicy, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "GetRotatePolicy";
+    info.abilityName_ = "GetRotatePolicy";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    int32_t res = 0;
+
+    res = sceneSession->GetRotatePolicy();
+    EXPECT_EQ(res, 0);
+}
+
+/**
+ * @tc.name: RecalculateFrameRect
+ * @tc.desc: RecalculateFrameRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RecalculateFrameRect, Function | SmallTest | Level3)
+{
+    const uint32_t QUARTER_CIRCULAR_ANGLE = 90;
+    const uint32_t HLAF_CIRCULAR_ANGLE = 180;
+    const uint32_t THREE_QUARTERS_CIRCULAR_ANGLE = 270;
+
+    SessionInfo info;
+    info.bundleName_ = "RecalculateFrameRect";
+    info.abilityName_ = "RecalculateFrameRect";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    uint32_t displayWidth = 100;
+    uint32_t displayHeight = 200;
+
+    Rect frameRect {100, 200, 300, 400};
+    Rect res = sceneSession->RecalculateFrameRect(frameRect, QUARTER_CIRCULAR_ANGLE, displayWidth, displayHeight);
+    EXPECT_EQ(res.posX_, frameRect.posY_);
+
+    Rect frameRect2 {100, 200, 300, 400};
+    res = sceneSession->RecalculateFrameRect(frameRect2, HLAF_CIRCULAR_ANGLE, displayWidth, displayHeight);
+    EXPECT_EQ(res.width_, frameRect.width_);
+
+    Rect frameRect3 {100, 200, 300, 400};
+    res = sceneSession->RecalculateFrameRect(frameRect3, THREE_QUARTERS_CIRCULAR_ANGLE, displayWidth,
+        displayHeight);
+    EXPECT_EQ(res.posY_, frameRect.posX_);
+    
+    Rect frameRect4 {100, 200, 300, 400};
+    res = sceneSession->RecalculateFrameRect(frameRect4, 0, displayWidth, displayHeight);
+    EXPECT_EQ(res.posY_, frameRect.posY_);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

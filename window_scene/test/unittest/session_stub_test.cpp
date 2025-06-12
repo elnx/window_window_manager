@@ -1490,6 +1490,41 @@ HWTEST_F(SessionStubTest, HandleSetSubWindowSource, Function | SmallTest | Level
 }
 
 /**
+ * @tc.name: HandleSetFrameRectForParticalZoomIn
+ * @tc.desc: sessionStub sessionStubTest
+ * @tc.type: FUNC
+ * @tc.require: #I6JLSI
+ */
+HWTEST_F(SessionStubTest, HandleSetFrameRectForParticalZoomIn, Function | SmallTest | Level2)
+{
+    ASSERT_NE(session_, nullptr);
+    MessageParcel data;
+    MessageParcel reply;
+
+    ASSERT_EQ(session_->HandleSetFrameRectForParticalZoomIn(data, reply), ERR_INVALID_DATA);
+    
+    bool res = data.WriteUint32(0);
+    ASSERT_EQ(res, true);
+    ASSERT_EQ(session_->HandleSetFrameRectForParticalZoomIn(data, reply), ERR_INVALID_DATA);
+
+    res = data.WriteInt32(0) && data.WriteUint32(0);
+    ASSERT_EQ(res, true);
+    ASSERT_EQ(session_->HandleSetFrameRectForParticalZoomIn(data, reply), ERR_INVALID_DATA);
+
+    res = data.WriteInt32(0) && data.WriteInt32(0) && data.WriteInt32(0);
+    ASSERT_EQ(res, true);
+    ASSERT_EQ(session_->HandleSetFrameRectForParticalZoomIn(data, reply), ERR_INVALID_DATA);
+
+    res = data.WriteInt32(0) && data.WriteInt32(0) && data.WriteUint32(0) && data.WriteInt32(0);
+    ASSERT_EQ(res, true);
+    ASSERT_EQ(session_->HandleSetFrameRectForParticalZoomIn(data, reply), ERR_INVALID_DATA);
+    
+    res = data.WriteInt32(0) && data.WriteInt32(0) && data.WriteUint32(0) && data.WriteUint32(0);
+    ASSERT_EQ(res, true);
+    ASSERT_EQ(session_->HandleSetFrameRectForParticalZoomIn(data, reply), ERR_NONE);
+}
+
+/**
  * @tc.name: HandleChangeKeyboardEffectOption01
  * @tc.desc: test function : HandleChangeKeyboardEffectOption
  * @tc.type: FUNC

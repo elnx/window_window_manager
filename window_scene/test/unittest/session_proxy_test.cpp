@@ -1632,6 +1632,53 @@ HWTEST_F(SessionProxyTest, SetSubWindowSource, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: SetFrameRectForParticalZoomIn
+ * @tc.desc: SetFrameRectForParticalZoomIn test
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, SetFrameRectForParticalZoomIn, Function | SmallTest | Level2)
+{
+    Rect frameRect;
+
+    GTEST_LOG_(INFO) << "SetFrameRectForParticalZoomIn: SetFrameRectForParticalZoomIn start";
+    auto iRemoteObjectMocker = sptr<IRemoteObjectMocker>::MakeSptr();
+    ASSERT_NE(iRemoteObjectMocker, nullptr);
+    auto sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
+    ASSERT_NE(sProxy, nullptr);
+    TransitionAnimation animation;
+    WSError res = sProxy->SetFrameRectForParticalZoomIn(frameRect);
+    ASSERT_EQ(res, WSError::WS_OK);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    res = sProxy->SetFrameRectForParticalZoomIn(frameRect);
+    ASSERT_EQ(res, WSError::WS_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    res = sProxy->SetFrameRectForParticalZoomIn(frameRect);
+    ASSERT_EQ(res, WSError::WS_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    res = sProxy->SetFrameRectForParticalZoomIn(frameRect);
+    ASSERT_EQ(res, WSError::WS_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    res = sProxy->SetFrameRectForParticalZoomIn(frameRect);
+    ASSERT_EQ(res, WSError::WS_ERROR_IPC_FAILED);
+    MockMessageParcel::SetWriteParcelableErrorFlag(false);
+
+    MockMessageParcel::SetReadInt32ErrorFlag(true);
+    res = sProxy->SetFrameRectForParticalZoomIn(frameRect);
+    ASSERT_EQ(res, WSError::WS_ERROR_IPC_FAILED);
+    MockMessageParcel::SetReadInt32ErrorFlag(false);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    GTEST_LOG_(INFO) << "SetFrameRectForParticalZoomIn: SetFrameRectForParticalZoomIn end";
+}
+
+/**
  * @tc.name: StartMovingWithCoordinate
  * @tc.desc: StartMovingWithCoordinate test
  * @tc.type: FUNC
