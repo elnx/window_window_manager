@@ -273,7 +273,7 @@ public:
      * @param isCaptureFullOfScreen Whether to take screenshots of all displays on this screen.
      * @return PixelMap vector object of screenshot.
      */
-    std::shared_ptr<Media::PixelMap> GetScreenHdrshot(DisplayId displayId,
+    std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshot(DisplayId displayId,
         DmErrorCode* errorCode = nullptr, bool isUseDma = false, bool isCaptureFullOfScreen = false);
 
     /**
@@ -315,7 +315,7 @@ public:
      * @param errorCode error code.
      * @return PixelMap vector object of screenshot.
      */
-    virtual std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotwithConfig(
+    std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotwithConfig(
         const SnapShotConfig &snapShotConfig, DmErrorCode* errorCode = nullptr, bool isUseDma = false);
 
     /**
@@ -870,7 +870,7 @@ public:
      * @param errorCode error code.
      * @return PixelMap vector object of screenshot.
      */
-    virtual std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotWithOption(
+    std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotWithOption(
         const CaptureOption& captureOption, DmErrorCode* errorCode = nullptr);
 
     /**
@@ -883,9 +883,8 @@ public:
      * @param errorCode error code.
      * @return PixelMap vector object of screenshot.
      */
-    virtual std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotWithOption(
-        const CaptureOption& captureOption, const Media::Rect &rect, const Media::Size &size,
-        int rotation, DmErrorCode* errorCode = nullptr);
+    std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotWithOption(const CaptureOption& captureOption,
+        const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
 
     /**
      * @brief Get CutoutInfo with rotation

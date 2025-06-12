@@ -784,14 +784,14 @@ virtual std::vector<std::shared_ptr<Media::PixelMap>> DisplayManager::GetScreenH
 {
     if (displayId == DISPLAY_ID_INVALID) {
         TLOGE(WmsLogTag::DMS, "displayId invalid!");
-        return nullptr;
+        return { nullptr, nullptr };
     }
     virtual std::vector<std::shared_ptr<Media::PixelMap>> screenShotVec =
         SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayHdrSnapshot(displayId, errorCode,
             isUseDma, isCaptureFullOfScreen);
     if (screenShotVec.size() != PIXMAP_VECTOR_SIZE) {
         TLOGE(WmsLogTag::DMS, "failed!");
-        return nullptr;
+        return { nullptr, nullptr };
     }
     return screenShotVec;
 }
