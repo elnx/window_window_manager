@@ -9386,8 +9386,6 @@ DMError ScreenSessionManager::SetVirtualScreenMaxRefreshRate(ScreenId id, uint32
         TLOGE(WmsLogTag::DMS, "rsInterface error: %{public}d", res);
         return DMError::DM_ERROR_INVALID_PARAM;
     }
-
-    
     screenSession->UpdateRefreshRate(actualRefreshRate);
     return DMError::DM_OK;
 }
