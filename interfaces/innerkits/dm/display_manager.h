@@ -316,7 +316,7 @@ public:
      * @return PixelMap vector object of screenshot.
      */
     std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotwithConfig(
-        const SnapShotConfig &snapShotConfig, DmErrorCode* errorCode = nullptr, bool isUseDma = false);
+        const SnapShotConfig& snapShotConfig, DmErrorCode* errorCode = nullptr, bool isUseDma = false);
 
     /**
      * @brief Begin to wake up screen.
@@ -884,7 +884,7 @@ public:
      * @return PixelMap vector object of screenshot.
      */
     std::vector<std::shared_ptr<Media::PixelMap>> GetScreenHdrshotWithOption(const CaptureOption& captureOption,
-        const Media::Rect &rect, const Media::Size &size, int rotation, DmErrorCode* errorCode = nullptr);
+        const Media::Rect& rect, const Media::Size& size, int rotation, DmErrorCode* errorCode = nullptr);
 
     /**
      * @brief Get CutoutInfo with rotation

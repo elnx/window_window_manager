@@ -174,6 +174,7 @@ const std::string FAULT_DESCRIPTION = "842003014";
 const std::string FAULT_SUGGESTION = "542003014";
 constexpr uint32_t COMMON_EVENT_SERVICE_ID = 3299;
 const static uint32_t PIXMAP_VECTOR_SIZE = 2;
+const long GET_HDR_PIXELMAP_TIMEOUT = 2000;
 
 // based on the bundle_util
 inline int32_t GetUserIdByCallingUid()
@@ -5982,7 +5983,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetScreenSnapshot(Display
         TLOGE(WmsLogTag::DMS, "TakeSurfaceCapture failed");
         return nullptr;
     }
-    std::shared_ptr<Media::PixelMap> screenshot = callback->GetResult(2000);  // wait for <= 2000ms
+    std::shared_ptr<Media::PixelMap> screenshot = callback->GetResult(GET_HDR_PIXELMAP_TIMEOUT);  // wait for <= 2000ms
     if (screenshot == nullptr) {
         TLOGE(WmsLogTag::DMS, "Failed to get pixelmap from RS, return nullptr!");
     } else {
@@ -6018,7 +6019,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetScreenHdr
     RSSurfaceCaptureConfig config;
     config.isHdrCapture = true;
     config.useDma = isUseDma;
-    TLOGW(WmsLogTag::DMS, "take surface capture with dma=%{public}d", isUseDma);
+    TLOGI(WmsLogTag::DMS, "take surface capture with dma=%{public}d", isUseDma);
 #ifdef FOLD_ABILITY_ENABLE
     if (foldScreenController_ != nullptr && FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
         config.mainScreenRect = foldScreenController_->GetScreenSnapshotRect();
@@ -6037,31 +6038,10 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetScreenHdr
         TLOGE(WmsLogTag::DMS, "TakeSurfaceCapture failed");
         return {nullptr, nullptr};
     }
-    std::vector<std::shared_ptr<Media::PixelMap>> screenshotVec = callback->GetHDRResult(2000);  // wait for <= 2000ms
- 
-    if (screenshotVec[0] == nullptr) {
-        TLOGE(WmsLogTag::DMS, "pixelMap is nullptr");
-    }
-    else {
-        std::string pixelFormat = screenshotVec[0] && screenshotVec[0]->GetPixelFormat() == Media::PixelFormat::RGBA_F16 ?
-            "is RGBA_F16" : "not is RGBA_F16";
-        TLOGI(WmsLogTag::WMS_PATTERN, "get result: %{public}d, %{public}s",
-            screenshotVec[0] != nullptr, pixelFormat.c_str());
-    }
-    if (screenshotVec[1] == nullptr) {
-        TLOGE(WmsLogTag::DMS, "hdrpixelMap is nullptr");
-    }
-    else {
-        std::string hdrpixelFormat = screenshotVec[1] && screenshotVec[1]->GetPixelFormat() == Media::PixelFormat::RGBA_F16 ?
-            "is RGBA_F16" : "not is RGBA_F16";
-        TLOGI(WmsLogTag::WMS_PATTERN, "get result: %{public}d, %{public}s",
-            screenshotVec[1] != nullptr, hdrpixelFormat.c_str());
-    }
- 
+    // wait for <= 2000ms
+    std::vector<std::shared_ptr<Media::PixelMap>> screenshotVec = callback->GetHDRResult(GET_HDR_PIXELMAP_TIMEOUT);
     if (screenshotVec.size() != PIXMAP_VECTOR_SIZE || screenshotVec[0] == nullptr) {
         TLOGE(WmsLogTag::DMS, "Failed to get pixelmap vector from RS, return nullptr!");
-    } else {
-        TLOGI(WmsLogTag::DMS, "Sucess to get pixelmap vector from RS!");
     }
     // notify dm listener
     sptr<ScreenshotInfo> snapshotInfo = new ScreenshotInfo();
@@ -6111,13 +6091,13 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManager::GetDisplaySnapshot(Displa
 std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetDisplayHdrSnapshot(DisplayId displayId,
     DmErrorCode* errorCode, bool isUseDma, bool isCaptureFullOfScreen)
 {
-    TLOGI(WmsLogTag::DMS, "GetDisplayHdrSnapshot enter!");
+    TLOGI(WmsLogTag::DMS, "enter!");
     if (!SessionPermission::IsSystemCalling() && !SessionPermission::IsShellCall() && errorCode) {
         *errorCode = DmErrorCode::DM_ERROR_NOT_SYSTEM_APP;
         return {nullptr, nullptr};
     }
     if (system::GetBoolParameter("persist.edm.disallow_screenshot", false) && errorCode) {
-        TLOGI(WmsLogTag::DMS, "snapshot disabled by edm!");
+        TLOGE(WmsLogTag::DMS, "snapshot disabled by edm!");
         *errorCode = DmErrorCode::DM_ERROR_NO_PERMISSION;
         return {nullptr, nullptr};
     }
@@ -6202,7 +6182,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetDisplayHd
         return {nullptr, nullptr};
     }
     if (system::GetBoolParameter("persist.edm.disallow_screenshot", false)) {
-        TLOGI(WmsLogTag::DMS, "snapshot was disabled by edm!");
+        TLOGE(WmsLogTag::DMS, "snapshot was disabled by edm!");
         return {nullptr, nullptr};
     }
     if (option.displayId_ == DISPLAY_ID_FAKE && !IsFakeDisplayExist() && errorCode) {
@@ -6214,7 +6194,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManager::GetDisplayHd
         SessionPermission::IsShellCall()) {
         HITRACE_METER_FMT(HITRACE_TAG_WINDOW_MANAGER, "ssm:GetDisplayHdrSnapshot(%" PRIu64")", option.displayId_);
         std::vector<std::shared_ptr<Media::PixelMap>> res = GetScreenHdrSnapshot(
-            option.displayId_, true, option.isCaptureFullOfScreen, option.blackList_);
+            option.displayId_, true, option.isCaptureFullOfScreen_, option.blackList_);
         if (res.size() == 2 && res[0] != nullptr && res[1] != nullptr) {
             if (SessionPermission::IsBetaVersion()) {
                 CheckAndSendHiSysEvent("GET_DISPLAY_SNAPSHOT", "hmos.screenshot");

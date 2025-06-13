@@ -1637,7 +1637,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> DisplayManagerAdapter::GetDisplayH
     if (errorCode != nullptr) {
         *errorCode = DmErrorCode::DM_ERROR_DEVICE_NOT_SUPPORT;
     }
-    return { nullptr, nullptr };
+    return ret;
 }
 
 void ScreenManagerAdapter::SetFoldStatusExpandAndLocked(bool locked)

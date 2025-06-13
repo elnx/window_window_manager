@@ -1802,7 +1802,7 @@ std::shared_ptr<Media::PixelMap> ScreenSessionManagerProxy::GetDisplaySnapshot(D
 std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManagerProxy::GetDisplayHdrSnapshot(DisplayId displayId,
     DmErrorCode* errorCode, bool isUseDma, bool isCaptureFullOfScreen)
 {
-    TLOGD(WmsLogTag::DMS, "SCB: ScreenSessionManagerProxy::GetDisplayHdrSnapshot enter");
+    TLOGD(WmsLogTag::DMS, "enter");
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
         TLOGW(WmsLogTag::DMS, "SCB: remote is nullptr");
@@ -1837,7 +1837,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManagerProxy::GetDisp
         TLOGW(WmsLogTag::DMS, "SCB: SendRequest failed");
         return { nullptr, nullptr };
     }
-    TLOGW(WmsLogTag::DMS, "GetDisplayHdrSnapshot reply pixelMap and hdrPixelMap");
+    TLOGI(WmsLogTag::DMS, "reply pixelMap and hdrPixelMap");
     std::shared_ptr<Media::PixelMap> sdrpixelMap(reply.ReadParcelable<Media::PixelMap>());
     std::shared_ptr<Media::PixelMap> hdrPixelMap(reply.ReadParcelable<Media::PixelMap>());
     DmErrorCode replyErrorCode = static_cast<DmErrorCode>(reply.ReadInt32());
@@ -4163,7 +4163,7 @@ std::vector<std::shared_ptr<Media::PixelMap>> ScreenSessionManagerProxy::GetDisp
     }
     if (!data.WriteUint64(captureOption.displayId_) ||
         !data.WriteBool(captureOption.isNeedNotify_) || !data.WriteBool(captureOption.isNeedPointer_) ||
-        !data.WriteBool(captureOption.isCaptureFullOfScreen) || !data.WriteUInt64Vector(captureOption.blackList_)) {
+        !data.WriteBool(captureOption.isCaptureFullOfScreen_) || !data.WriteUInt64Vector(captureOption.blackList_)) {
         TLOGE(WmsLogTag::DMS, "Write displayId or isNeedNotify or isNeedPointer failed");
         return { nullptr, nullptr };
     }

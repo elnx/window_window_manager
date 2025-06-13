@@ -73,7 +73,7 @@ protected:
 private:
     bool flag_ = false;
     std::shared_ptr<Media::PixelMap> pixelMap_ = nullptr;
-    std::shared_ptr<Media::PixelMap> hdrpixelMap_ = nullptr;
+    std::shared_ptr<Media::PixelMap> hdrPixelMap_ = nullptr;
 };
 } // Rosen
 } // OHOS

@@ -481,7 +481,7 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             break;
         }
         case DisplayManagerMessage::TRANS_ID_GET_DISPLAY_HDR_SNAPSHOT: {
-            TLOGE(WmsLogTag::DMS, "TRANS_ID_GET_DISPLAY_HDR_SNAPSHOT stub.");
+            TLOGI(WmsLogTag::DMS, "TRANS_ID_GET_DISPLAY_HDR_SNAPSHOT stub.");
             DisplayId displayId = data.ReadUint64();
             DmErrorCode errCode = DmErrorCode::DM_OK;
             bool isUseDma = data.ReadBool();
@@ -499,7 +499,7 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             }
             reply.WriteInt32(static_cast<int32_t>(errCode));
             break;
-        }        
+        } 
         case DisplayManagerMessage::TRANS_ID_GET_SNAPSHOT_BY_PICKER: {
             ProcGetSnapshotByPicker(reply);
             break;
@@ -1354,7 +1354,7 @@ void ScreenSessionManagerStub::ProcGetDisplayHdrSnapshotWithOption(MessageParcel
     option.displayId_ = static_cast<DisplayId>(data.ReadUint64());
     option.isNeedNotify_ = static_cast<bool>(data.ReadBool());
     option.isNeedPointer_ = static_cast<bool>(data.ReadBool());
-    option.isCaptureFullOfScreen = static_cast<bool>(data.ReadBool());
+    option.isCaptureFullOfScreen_ = static_cast<bool>(data.ReadBool());
     if (!data.ReadUInt64Vector(&option.blackList_)) {
         TLOGE(WmsLogTag::DMS, "Read node blackList failed");
         return;
@@ -1362,7 +1362,7 @@ void ScreenSessionManagerStub::ProcGetDisplayHdrSnapshotWithOption(MessageParcel
     DmErrorCode errCode = DmErrorCode::DM_OK;
     std::vector<std::shared_ptr<Media::PixelMap>> captureVec = GetDisplayHdrSnapshotWithOption(option, &errCode);
     if (captureVec.size() != PIXMAP_VECTOR_SIZE) {
-        TLOGE(WmsLogTag::DMS, "captureVec size: %{public}lu", captureVec.size());
+        TLOGE(WmsLogTag::DMS, "captureVec size: %{public}u", captureVec.size());
         reply.WriteParcelable(nullptr);
         reply.WriteParcelable(nullptr);
     } else {

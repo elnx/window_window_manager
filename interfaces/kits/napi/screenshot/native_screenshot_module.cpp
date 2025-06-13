@@ -27,7 +27,6 @@
 #include <napi/native_common.h>
 #include <string>
 #include <type_traits>
-#include <hitrace_meter.h>
 
 #include "display_manager.h"
 #include "pixel_map.h"
@@ -66,7 +65,7 @@ struct HdrParam {
     std::string errMessage;
     bool useInputOption;
     bool validInputParam;
-    std::vector<std::shared_ptr<Media::PixelMap>> imagevec;
+    std::vector<std::shared_ptr<Media::PixelMap>> imageVec;
     Media::Rect imageRect;
     bool isPick;
 };
@@ -280,7 +279,7 @@ static void AsyncGetScreenshot(napi_env env, std::unique_ptr<Param> &param)
     }
 }
 
-static void AsyncGetScreenHdrshot(napi_env env, std::unique_ptr<HdrParam> &param)
+static void AsyncGetScreenHdrshot(napi_env env, std::unique_ptr<HdrParam>& param)
 {
     if (!param->validInputParam) {
         TLOGE(WmsLogTag::DMS, "Invalid Input Param!");
@@ -291,7 +290,7 @@ static void AsyncGetScreenHdrshot(napi_env env, std::unique_ptr<HdrParam> &param
     }
     CaptureOption option = { param->option.displayId, param->option.isNeedNotify, param->option.isNeedPointer,
         param->option.isCaptureFullOfScreen};
-    if (!param->isPick && (!option.isNeedNotify_ || !option.isNeedPointer_)) {
+    if (!(option.isNeedNotify_ && option.isNeedPointer_)) {
         if (param->useInputOption) {
             param->imageVec = DisplayManager::GetInstance().GetScreenHdrshotWithOption(option,
                 param->option.rect, param->option.size, param->option.rotation, &param->wret);
@@ -306,7 +305,7 @@ static void AsyncGetScreenHdrshot(napi_env env, std::unique_ptr<HdrParam> &param
             snapConfig.imageRect_ = param->option.rect;
             snapConfig.imageSize_ = param->option.size;
             snapConfig.rotation_ = param->option.rotation;
-            snapConfig.isCaptureFullOfScreen = param->option.isCaptureFullOfScreen;
+            snapConfig.isCaptureFullOfScreen_ = param->option.isCaptureFullOfScreen;
             param->imageVec = DisplayManager::GetInstance().GetScreenHdrshotwithConfig(snapConfig, &param->wret, true);
         } else {
             TLOGI(WmsLogTag::DMS, "Get Screenshot by default option");
@@ -431,7 +430,6 @@ napi_value HdrResolve(napi_env env, std::unique_ptr<HdrParam> &param)
             break;
         default:
             isThrowError = false;
-            TLOGI(WmsLogTag::DMS, "screen shot default.");
             break;
     }
     TLOGI(WmsLogTag::DMS, "screen shot ret=%{public}d.", param->wret);
@@ -446,7 +444,7 @@ napi_value HdrResolve(napi_env env, std::unique_ptr<HdrParam> &param)
  
     napi_value jsImages = nullptr;
     napi_create_array_with_length(env, PIXMAP_VECTOR_SIZE, &jsImages);
-        if (jsImages == nullptr) {
+    if (jsImages == nullptr) {
         TLOGE(WmsLogTag::DMS, "Failed to create pixelmap array");
         NAPI_CALL(env, napi_get_undefined(env, &result));
         return result;
@@ -455,7 +453,6 @@ napi_value HdrResolve(napi_env env, std::unique_ptr<HdrParam> &param)
     for (const auto pixelmap : param->imageVec) {
         napi_set_element(env, jsImages, index++, OHOS::Media::PixelMapNapi::CreatePixelMap(env, pixelmap));
     }
-    TLOGE(WmsLogTag::DMS, "HdrResolve ok");
     return jsImages;
 }
 
@@ -569,7 +566,7 @@ napi_value MainFunc(napi_env env, napi_callback_info info)
     return AsyncProcess<Param>(env, __PRETTY_FUNCTION__, AsyncGetScreenshot, Resolve, ref, param);
 }
 
-napi_value MainHdrFunc(napi_env env, napi_callback_info info)
+napi_value SaveHdrFunc(napi_env env, napi_callback_info info)
 {
     TLOGI(WmsLogTag::DMS, "%{public}s called", __PRETTY_FUNCTION__);
     napi_value argv[1] = {nullptr}; // the max number of input parameters is 2
@@ -592,7 +589,7 @@ napi_value MainHdrFunc(napi_env env, napi_callback_info info)
         param->validInputParam = true;
         param->useInputOption = true;
         GetScreenshotParam(env, param, argv[0]);
-    } else { // 0 valid parameters
+    } else { // parameters > 1
         TLOGI(WmsLogTag::DMS, "argc == 0");
         param->validInputParam = true;
     }
@@ -665,7 +662,7 @@ napi_value ScreenshotModuleInit(napi_env env, napi_value exports)
 
     napi_property_descriptor properties[] = {
         DECLARE_NAPI_FUNCTION("save", save::MainFunc),
-        DECLARE_NAPI_FUNCTION("saveHdr", save::MainHdrFunc),
+        DECLARE_NAPI_FUNCTION("saveHdrPicture", save::SaveHdrFunc),
         DECLARE_NAPI_FUNCTION("pick", save::PickFunc),
         DECLARE_NAPI_FUNCTION("capture", save::CaptureFunc),
         DECLARE_NAPI_PROPERTY("DMError", errorCode),
