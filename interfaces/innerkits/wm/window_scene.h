@@ -126,11 +126,18 @@ public:
     WMError GoDestroyHookWindow();
 
     /**
-     * Window go resume.
+     * Window go resume. GoResume will be deleted later.
      *
      * @return the error code of window
      */
     WMError GoResume();
+
+    /**
+     * Window enter interactive state.
+     *
+     * @return the error code of window
+     */
+    WMError GoInteractive();
 
     /**
      * Window handle new want.
@@ -186,6 +193,14 @@ public:
      * @return the error code of window
      */
     WMError NotifyMemoryLevel(int32_t level);
+
+    /**
+     * @brief Set the navDestinationInfo of atomicService to arkui.
+     *
+     * @param navDestinationInfo navDestinationInfo in atomicService hap
+     * @return the error code of window
+     */
+    WMError SetNavDestinationInfo(const std::string& navDestinationInfo);
 
     /**
      * @brief Set the bundleName, moduleName and abilityName of the hooked window

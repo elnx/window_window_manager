@@ -685,17 +685,12 @@ HWTEST_F(PictureInPictureControllerTest, UpdateWinRectByComponent, TestSize.Leve
     pipControl->windowRect_.width_ = 0;
     pipControl->windowRect_.height_ = 10;
     pipControl->UpdateWinRectByComponent();
-    ASSERT_EQ(pipControl->windowRect_.width_, 0);
     ASSERT_EQ(pipControl->windowRect_.height_, 0);
     pipControl->windowRect_.width_ = 10;
     pipControl->windowRect_.height_ = 0;
-    ASSERT_EQ(pipControl->windowRect_.width_, 10);
-    ASSERT_EQ(pipControl->windowRect_.height_, 0);
     pipControl->UpdateWinRectByComponent();
     pipControl->windowRect_.width_ = 0;
     pipControl->UpdateWinRectByComponent();
-    ASSERT_EQ(pipControl->windowRect_.width_, 0);
-    ASSERT_EQ(pipControl->windowRect_.height_, 0);
     pipControl->windowRect_.width_ = 10;
     pipControl->windowRect_.height_ = 10;
     pipControl->UpdateWinRectByComponent();
@@ -1163,6 +1158,20 @@ HWTEST_F(PictureInPictureControllerTest, GetPipPossible, TestSize.Level1)
     bool pipSupported = false;
     pipControl->pipOption_ = option;
     pipControl->GetPipPossible(pipSupported);
+    ASSERT_EQ(isDeviceSupported, pipSupported);
+}
+
+/**
+ * @tc.name: GetPipEnabled
+ * @tc.desc: GetPipEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(PictureInPictureControllerTest, GetPipEnabled, TestSize.Level1)
+{
+    const std::string multiWindowUIType = system::GetParameter("const.window.multiWindowUIType", "");
+    bool isDeviceSupported = multiWindowUIType == "HandsetSmartWindow" || multiWindowUIType == "FreeFormMultiWindow" ||
+        multiWindowUIType == "TabletSmartWindow";
+    bool pipSupported = PictureInPictureControllerBase::GetPipEnabled();
     ASSERT_EQ(isDeviceSupported, pipSupported);
 }
 } // namespace

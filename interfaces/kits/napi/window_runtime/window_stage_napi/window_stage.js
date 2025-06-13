@@ -94,8 +94,15 @@ class WindowStage {
     return this.windowStage_.isWindowRectAutoSave();
   }
 
-  setSupportedWindowModes(supportedWindowModes) {
-    return this.windowStage_.setSupportedWindowModes(supportedWindowModes);
+  setSupportedWindowModes(supportedWindowModes, grayOutMaximizeButton) {
+    if (grayOutMaximizeButton === undefined) {
+      return this.windowStage_.setSupportedWindowModes(supportedWindowModes);
+    }
+    return this.windowStage_.setSupportedWindowModes(supportedWindowModes, grayOutMaximizeButton);
+  }
+
+  setImageForRecent(imgResourceId, value) {
+    return this.windowStage_.setImageForRecent(imgResourceId, value);
   }
 }
 

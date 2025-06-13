@@ -276,12 +276,12 @@ HWTEST_F(WindowAdapterTest, WindowManagerAndSessionRecover, TestSize.Level1)
     int32_t persistentId = 1;
     int32_t ret = 0;
     auto testFunc = [&ret] {
-        ret = 1;
+        ret += 1;
         return WMError::WM_DO_NOTHING;
     };
 
     auto testFunc2 = [&ret] {
-        ret = 2;
+        ret += 1;
         return WMError::WM_OK;
     };
     windowAdapter.RegisterSessionRecoverCallbackFunc(persistentId, testFunc);
@@ -652,6 +652,20 @@ HWTEST_F(WindowAdapterTest, GetHostWindowRect, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetHostGlobalScaledRect
+ * @tc.desc: WindowAdapter/GetHostGlobalScaledRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, GetHostGlobalScaledRect, TestSize.Level1)
+{
+    WindowAdapter windowAdapter;
+    int32_t hostWindowId = 0;
+    Rect rect = { 0, 0, 0, 0 };
+    auto ret = windowAdapter.GetHostGlobalScaledRect(hostWindowId, rect);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_SESSION, ret);
+}
+
+/**
  * @tc.name: GetWindowStyleType
  * @tc.desc: WindowAdapter/GetWindowStyleType
  * @tc.type: FUNC
@@ -660,8 +674,7 @@ HWTEST_F(WindowAdapterTest, GetWindowStyleType, TestSize.Level1)
 {
     WindowAdapter windowAdapter;
     WindowStyleType windowStyleType = Rosen::WindowStyleType::WINDOW_STYLE_DEFAULT;
-    windowAdapter.GetWindowStyleType(windowStyleType);
-    ASSERT_EQ(Rosen::WindowStyleType::WINDOW_STYLE_DEFAULT, windowStyleType);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, windowAdapter.GetWindowStyleType(windowStyleType));
 }
 
 /**
@@ -678,6 +691,21 @@ HWTEST_F(WindowAdapterTest, SetProcessWatermark, TestSize.Level1)
     windowAdapter.SetProcessWatermark(pid, watermarkName, isEnabled);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(true, ret);
+}
+
+/**
+ * @tc.name: NotifyScreenshotEvent
+ * @tc.desc: NotifyScreenshotEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, NotifyScreenshotEvent, TestSize.Level1)
+{
+    ScreenshotEventType type = ScreenshotEventType::SCROLL_SHOT_START;
+    WindowAdapter windowAdapter;
+    auto err = windowAdapter.NotifyScreenshotEvent(type);
+    EXPECT_EQ(err, WMError::WM_OK);
+    auto ret = windowAdapter.InitWMSProxy();
+    EXPECT_EQ(ret, true);
 }
 
 /**
@@ -889,6 +917,42 @@ HWTEST_F(WindowAdapterTest, ListWindowInfo01, Function | SmallTest | Level2)
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
     auto ret = windowAdapter.InitWMSProxy();
     ASSERT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: RegisterWindowPropertyChangeAgent01
+ * @tc.desc: WindowAdapter/RegisterWindowPropertyChangeAgent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, RegisterWindowPropertyChangeAgent01, Function | SmallTest | Level2)
+{
+    WindowAdapter windowAdapter;
+    WindowInfoOption windowInfoOption;
+    WindowInfoKey windowInfoKey = WindowInfoKey::NONE;
+    uint32_t interestInfo = 0;
+    sptr<IWindowManagerAgent> windowManagerAgent;
+    auto err = windowAdapter.RegisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, err);
+    auto ret = windowAdapter.InitWMSProxy();
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: UnregisterWindowPropertyChangeAgent01
+ * @tc.desc: WindowAdapter/UnregisterWindowPropertyChangeAgent
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterTest, UnregisterWindowPropertyChangeAgent01, Function | SmallTest | Level2)
+{
+    WindowAdapter windowAdapter;
+    WindowInfoOption windowInfoOption;
+    WindowInfoKey windowInfoKey = WindowInfoKey::NONE;
+    uint32_t interestInfo = 0;
+    sptr<IWindowManagerAgent> windowManagerAgent;
+    auto err = windowAdapter.UnregisterWindowPropertyChangeAgent(windowInfoKey, interestInfo, windowManagerAgent);
+    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, err);
+    auto ret = windowAdapter.InitWMSProxy();
+    EXPECT_EQ(ret, true);
 }
 } // namespace
 } // namespace Rosen

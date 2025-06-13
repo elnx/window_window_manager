@@ -1429,8 +1429,8 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleScreenConnection, TestSize.Level2
         .name_ = "HiCar",
         .screenId_ = screenId,
     };
-    screenSessionManagerClient_->HandleScreenConnection(option2);
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->HandleScreenConnection(option2);
 }
 
 /**
@@ -1454,8 +1454,8 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleScreenDisconnection, TestSize.Lev
     SessionOption option1 = {
         .screenId_ = 51,
     };
-    client->HandleScreenDisconnection(option1);
     ASSERT_TRUE(client != nullptr);
+    client->HandleScreenDisconnection(option1);
 }
 
 /**
@@ -1466,8 +1466,8 @@ HWTEST_F(ScreenSessionManagerClientTest, HandleScreenDisconnection, TestSize.Lev
 HWTEST_F(ScreenSessionManagerClientTest, OnCreateScreenSessionOnly, TestSize.Level2)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
-    client->ConnectToServer();
     ASSERT_TRUE(client != nullptr);
+    client->ConnectToServer();
 
     sptr<ScreenSession> screenSession1 = new ScreenSession(50, ScreenProperty(), 0);
     ASSERT_NE(nullptr, screenSession1);
@@ -1493,8 +1493,8 @@ HWTEST_F(ScreenSessionManagerClientTest, OnCreateScreenSessionOnly, TestSize.Lev
  */
 HWTEST_F(ScreenSessionManagerClientTest, OnExtendDisplayNodeChange, TestSize.Level2)
 {
-    screenSessionManagerClient_->ConnectToServer();
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->ConnectToServer();
 
     RSDisplayNodeConfig config;
     std::shared_ptr<RSDisplayNode> node = std::make_shared<RSDisplayNode>(config);
@@ -1539,8 +1539,8 @@ HWTEST_F(ScreenSessionManagerClientTest, OnExtendDisplayNodeChange, TestSize.Lev
  */
 HWTEST_F(ScreenSessionManagerClientTest, OnMainDisplayNodeChange, TestSize.Level2)
 {
-    screenSessionManagerClient_->ConnectToServer();
     ASSERT_TRUE(screenSessionManagerClient_ != nullptr);
+    screenSessionManagerClient_->ConnectToServer();
 
     RSDisplayNodeConfig config;
     std::shared_ptr<RSDisplayNode> node1 = std::make_shared<RSDisplayNode>(config);
@@ -1581,8 +1581,8 @@ HWTEST_F(ScreenSessionManagerClientTest, OnMainDisplayNodeChange, TestSize.Level
 HWTEST_F(ScreenSessionManagerClientTest, SetScreenCombination, TestSize.Level2)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
-    client->ConnectToServer();
     ASSERT_TRUE(client != nullptr);
+    client->ConnectToServer();
 
     sptr<ScreenSession> screenSession1 = new ScreenSession(50, ScreenProperty(), 0);
     ASSERT_NE(nullptr, screenSession1);
@@ -1607,8 +1607,8 @@ HWTEST_F(ScreenSessionManagerClientTest, SetScreenCombination, TestSize.Level2)
 HWTEST_F(ScreenSessionManagerClientTest, OnDumperClientScreenSessions, TestSize.Level2)
 {
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
-    client->ConnectToServer();
     ASSERT_TRUE(client != nullptr);
+    client->ConnectToServer();
 
     RSDisplayNodeConfig config;
     std::shared_ptr<RSDisplayNode> node = std::make_shared<RSDisplayNode>(config);
@@ -1625,6 +1625,60 @@ HWTEST_F(ScreenSessionManagerClientTest, OnDumperClientScreenSessions, TestSize.
 
     auto ret = client->OnDumperClientScreenSessions();
     EXPECT_EQ(ret.empty(), false);
+}
+
+/**
+ * @tc.name: OnBeforeScreenPropertyChanged
+ * @tc.desc: OnBeforeScreenPropertyChanged test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, OnBeforeScreenPropertyChanged, TestSize.Level2)
+{
+    sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
+    client->ConnectToServer();
+    ASSERT_TRUE(client != nullptr);
+
+    RSDisplayNodeConfig config;
+    std::shared_ptr<RSDisplayNode> node = std::make_shared<RSDisplayNode>(config);
+    sptr<ScreenSession> screenSession1 = new ScreenSession(50, 50, "test1", ScreenProperty(), node);
+    ASSERT_NE(nullptr, screenSession1);
+    client->screenSessionMap_[50] = screenSession1;
+
+    sptr<ScreenSession> screenSession3 = new ScreenSession(52, 52, "test1", ScreenProperty(), nullptr);
+    ASSERT_NE(nullptr, screenSession3);
+    client->screenSessionMap_[52] = screenSession3;
+
+    sptr<ScreenSession> screenSession4 = nullptr;
+    client->screenSessionMap_[53] = screenSession4;
+
+    FoldStatus foldStatus = FoldStatus::UNKNOWN;
+    client->OnBeforeScreenPropertyChanged(foldStatus);
+    EXPECT_NE(client, nullptr);
+}
+
+/**
+ * @tc.name: SetPrimaryDisplaySystemDpi
+ * @tc.desc: SetPrimaryDisplaySystemDpi test
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerClientTest, SetPrimaryDisplaySystemDpi, TestSize.Level2)
+{
+    sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
+    ASSERT_TRUE(client != nullptr);
+    client->ConnectToServer();
+
+    RSDisplayNodeConfig config;
+    std::shared_ptr<RSDisplayNode> node = std::make_shared<RSDisplayNode>(config);
+    sptr<ScreenSession> screenSession = new ScreenSession(50, 50, "SetPrimaryDisplaySystemDpi", ScreenProperty(), node);
+    ASSERT_NE(nullptr, screenSession);
+    float dpi = 2.125f;
+    screenSession->SetDensityInCurResolution(dpi);
+    screenSession->SetIsExtend(false);
+    client->screenSessionMap_[0] = screenSession;
+    EXPECT_EQ(screenSession->GetDensityInCurResolution(), 2.125f);
+    dpi = 2.2f;
+    client->SetPrimaryDisplaySystemDpi(dpi);
+    EXPECT_EQ(DisplayManager::GetInstance().GetPrimaryDisplaySystemDpi(), 2.2f);
 }
 } // namespace Rosen
 } // namespace OHOS

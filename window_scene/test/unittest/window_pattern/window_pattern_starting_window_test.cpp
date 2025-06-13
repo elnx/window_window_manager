@@ -32,6 +32,12 @@ namespace {
 const std::string TEST_RDB_PATH = "/data/test/";
 const std::string TEST_INVALID_PATH = "";
 const std::string TEST_RDB_NAME = "starting_window_config_test.db";
+std::string g_logMsg;
+void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+    const char* msg)
+{
+    g_logMsg = msg;
+}
 } // namespace
 
 class WindowPatternStartingWindowTest : public testing::Test {
@@ -61,13 +67,9 @@ void WindowPatternStartingWindowTest::TearDownTestCase()
     NativeRdb::RdbHelper::DeleteRdbStore(TEST_RDB_PATH + TEST_RDB_NAME);
 }
 
-void WindowPatternStartingWindowTest::SetUp()
-{
-}
+void WindowPatternStartingWindowTest::SetUp() {}
 
-void WindowPatternStartingWindowTest::TearDown()
-{
-}
+void WindowPatternStartingWindowTest::TearDown() {}
 
 void WindowPatternStartingWindowTest::InitTestStartingWindowRdb()
 {
@@ -122,7 +124,7 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartupPage02, TestSize.Level1)
     cachedInfo.iconPathEarlyVersion_ = "pathFromCache";
     ssm_->startingWindowMap_.clear();
     auto key = sessionInfo.moduleName_ + sessionInfo.abilityName_;
-    std::map<std::string, StartingWindowInfo> startingWindowInfoMap { { key, cachedInfo } };
+    std::map<std::string, StartingWindowInfo> startingWindowInfoMap{ { key, cachedInfo } };
     ssm_->startingWindowMap_.insert({ sessionInfo.bundleName_, startingWindowInfoMap });
     StartingWindowInfo outInfo;
     outInfo.iconPathEarlyVersion_ = "default";
@@ -174,7 +176,7 @@ HWTEST_F(WindowPatternStartingWindowTest, GetStartingWindowInfoFromCache, TestSi
     auto res = ssm_->GetStartingWindowInfoFromCache(sessionInfo, startingWindowInfo);
     ASSERT_EQ(res, false);
     auto key = sessionInfo.moduleName_ + sessionInfo.abilityName_;
-    std::map<std::string, StartingWindowInfo> startingWindowInfoMap { {key, startingWindowInfo } };
+    std::map<std::string, StartingWindowInfo> startingWindowInfoMap{ { key, startingWindowInfo } };
     ssm_->startingWindowMap_.insert({ sessionInfo.bundleName_, startingWindowInfoMap });
     res = ssm_->GetStartingWindowInfoFromCache(sessionInfo, startingWindowInfo);
     ASSERT_EQ(res, true);
@@ -275,8 +277,7 @@ HWTEST_F(WindowPatternStartingWindowTest, CacheStartingWindowInfo01, TestSize.Le
     /**
      * @tc.steps: step2. Cache info and check result.
      */
-    ssm_->CacheStartingWindowInfo(
-        abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo);
+    ssm_->CacheStartingWindowInfo(abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo);
     auto iter = ssm_->startingWindowMap_.find(abilityInfo.bundleName);
     ASSERT_NE(iter, ssm_->startingWindowMap_.end());
     auto& infoMap = iter->second;
@@ -314,14 +315,13 @@ HWTEST_F(WindowPatternStartingWindowTest, CacheStartingWindowInfo02, TestSize.Le
         .backgroundColorEarlyVersion_ = 0x00000000,
         .iconPathEarlyVersion_ = "path",
     };
-    std::map<std::string, StartingWindowInfo> startingWindowInfoMap{{ key, anotherStartingWindowInfo }};
-    ssm_->startingWindowMap_.insert({abilityInfo.bundleName, startingWindowInfoMap});
+    std::map<std::string, StartingWindowInfo> startingWindowInfoMap{ { key, anotherStartingWindowInfo } };
+    ssm_->startingWindowMap_.insert({ abilityInfo.bundleName, startingWindowInfoMap });
 
     /**
      * @tc.steps: step3. Execute and check result.
      */
-    ssm_->CacheStartingWindowInfo(
-        abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo);
+    ssm_->CacheStartingWindowInfo(abilityInfo.bundleName, abilityInfo.moduleName, abilityInfo.name, startingWindowInfo);
     auto iter = ssm_->startingWindowMap_.find(abilityInfo.bundleName);
     ASSERT_NE(iter, ssm_->startingWindowMap_.end());
     auto& infoMap = iter->second;
@@ -358,6 +358,36 @@ HWTEST_F(WindowPatternStartingWindowTest, GetBundleStartingWindowInfos, TestSize
     ssm_->GetBundleStartingWindowInfos(bundleInfo, outValues);
     ASSERT_EQ(outValues.size(), 0);
 }
+
+/**
+ * @tc.name: InitStartingWindow
+ * @tc.desc: InitStartingWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, InitStartingWindow, TestSize.Level1)
+{
+    g_logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->syncLoadStartingWindow_ = false;
+    EXPECT_EQ(ssm_->IsSyncLoadStartingWindow(), false);
+    ssm_->InitStartingWindow();
+    EXPECT_TRUE(g_logMsg.find("Sync Load StartingWindow:") != std::string::npos);
 }
+
+/**
+ * @tc.name: IsSyncLoadStartingWindow
+ * @tc.desc: IsSyncLoadStartingWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowPatternStartingWindowTest, IsSyncLoadStartingWindow, TestSize.Level1)
+{
+    ASSERT_NE(ssm_, nullptr);
+    ssm_->syncLoadStartingWindow_ = false;
+    EXPECT_EQ(ssm_->IsSyncLoadStartingWindow(), false);
+    ssm_->syncLoadStartingWindow_ = true;
+    EXPECT_EQ(ssm_->IsSyncLoadStartingWindow(), true);
+}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

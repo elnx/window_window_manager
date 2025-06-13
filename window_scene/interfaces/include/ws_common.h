@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,6 +24,7 @@
 
 #include <iremote_broker.h>
 #include <want.h>
+#include "pixel_map.h"
 
 namespace OHOS::AAFwk {
 class AbilityStartSetting;
@@ -310,6 +311,11 @@ enum class FocusChangeReason {
     SYSTEM_KEYBOARD,
 
     /**
+     * focus change when pressing alt+tab or dock click
+     */
+    REQUEST_WITH_CHECK_SUB_WINDOW,
+
+    /**
      * focus change max.
      */
     MAX,
@@ -409,6 +415,14 @@ struct SessionInfo {
     bool isAbilityHook_ = false;
 
     /*
+     * Keyboard
+     */
+    bool isKeyboardWillShowRegistered_ { false };
+    bool isKeyboardWillHideRegistered_ { false };
+    bool isKeyboardDidShowRegistered_ { false };
+    bool isKeyboardDidHideRegistered_ { false };
+
+    /*
      * App Use Control
      */
     bool isUseControlSession = false; // Indicates whether the session is used for controlling a main session.
@@ -440,7 +454,7 @@ struct SessionInfo {
      */
     int32_t currentRotation_ = 0;
 
-    AAFwk::Want SafelyGetWant() const
+    AAFwk::Want GetWantSafely() const
     {
         std::lock_guard<std::mutex> lock(*wantMutex_);
         if (want != nullptr) {
@@ -450,7 +464,7 @@ struct SessionInfo {
         }
     }
 
-    void SafelySetWant(const AAFwk::Want& newWant) const
+    void SetWantSafely(const AAFwk::Want& newWant) const
     {
         std::lock_guard<std::mutex> lock(*wantMutex_);
         if (want == nullptr) {
@@ -504,6 +518,8 @@ enum class SizeChangeReason : uint32_t {
     SPLIT_DRAG_END,
     RESIZE_BY_LIMIT,
     MAXIMIZE_IN_IMPLICT = 32,
+    RECOVER_IN_IMPLICIT = 33,
+    OCCUPIED_AREA_CHANGE = 34,
     END,
 };
 
@@ -530,6 +546,8 @@ enum class SessionEvent : uint32_t {
     EVENT_MAXIMIZE_WITHOUT_ANIMATION,
     EVENT_MAXIMIZE_WATERFALL,
     EVENT_WATERFALL_TO_MAXIMIZE,
+    EVENT_COMPATIBLE_TO_MAXIMIZE,
+    EVENT_COMPATIBLE_TO_RECOVER,
     EVENT_END
 };
 
@@ -567,6 +585,11 @@ inline bool NearEqual(const int32_t& left, const int32_t& right)
     return left == right;
 }
 
+inline bool NearEqual(const int32_t& left, const int32_t& right, const int32_t threshold)
+{
+    return std::abs(left - right) <= threshold;
+}
+
 inline bool NearZero(const double left)
 {
     constexpr double epsilon = 0.001f;
@@ -589,6 +612,12 @@ struct WSRectT {
     bool operator!=(const WSRectT<T>& a) const
     {
         return !this->operator==(a);
+    }
+
+    inline bool isNearEqual(const WSRectT<T>& rect, const T threshold) const
+    {
+        return (NearEqual(posX_, rect.posX_, threshold) && NearEqual(posY_, rect.posY_, threshold) &&
+                NearEqual(width_, rect.width_, threshold) && NearEqual(height_, rect.height_, threshold));
     }
 
     bool IsEmpty() const
@@ -638,6 +667,14 @@ inline constexpr WSRectT<T> WSRectT<T>::EMPTY_RECT { 0, 0, 0, 0 };
 using WSRect = WSRectT<int32_t>;
 using WSRectF = WSRectT<float>;
 
+struct WindowAnimationInfo {
+    WSRect beginRect { 0, 0, 0, 0 };
+    WSRect endRect { 0, 0, 0, 0 };
+    bool animated { false };
+    uint32_t callingId { 0 };
+    bool isGravityChanged { false };
+};
+
 struct WindowShadowConfig {
     float offsetX_ = 0.0f;
     float offsetY_ = 0.0f;
@@ -647,12 +684,12 @@ struct WindowShadowConfig {
 };
 
 struct KeyboardSceneAnimationConfig {
-    std::string curveType_ = "default";
-    float ctrlX1_ = 0.2f;
+    std::string curveType_;
+    float ctrlX1_ = 0.0f;
     float ctrlY1_ = 0.0f;
-    float ctrlX2_ = 0.2f;
-    float ctrlY2_ = 1.0f;
-    uint32_t duration_ = 150;
+    float ctrlX2_ = 0.0f;
+    float ctrlY2_ = 0.0f;
+    uint32_t duration_ = 0;
 };
 
 struct WindowAnimationConfig {
@@ -683,6 +720,15 @@ struct StartingWindowInfo {
     std::string brandingPath_;
     std::string backgroundImagePath_;
     std::string backgroundImageFit_;
+};
+
+struct StartingWindowPageDrawInfo {
+    std::shared_ptr<Media::PixelMap> appIconPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> illustrationPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> bgImagePixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> brandingPixelMap = nullptr;
+    uint32_t bgColor = 0;
+    std::string startWindowBackgroundImageFit = "";
 };
 
 struct StartingWindowAnimationConfig {
@@ -765,6 +811,17 @@ struct SessionEventParam {
     uint32_t dragResizeType = 0;
 };
 
+struct BackgroundParams {
+    bool shouldBackToCaller = true;
+    AAFwk::WantParams wantParams {};
+};
+
+struct TransferSessionInfo {
+    int32_t persistentId = -1;
+    int32_t toScreenId = -1;
+    AAFwk::WantParams wantParams {};
+};
+
 /**
  * @brief Enumerates session gravity.
  */
@@ -839,6 +896,18 @@ enum class SessionUIDirtyFlag {
     AVOID_AREA = 1 << 6,
     DRAG_RECT = 1 << 7,
     GLOBAL_RECT = 1 << 8,
+    KEYBOARD_OCCUPIED_AREA = 1 << 9,
+};
+
+enum class SessionPropertyFlag {
+    NONE = 0,
+    WINDOW_ID = 1,
+    BUNDLE_NAME = 1 << 1,
+    ABILITY_NAME = 1 << 2,
+    APP_INDEX = 1 << 3,
+    VISIBILITY_STATE = 1 << 4,
+    DISPLAY_ID = 1 << 5,
+    WINDOW_RECT = 1 << 6,
 };
 
 /**

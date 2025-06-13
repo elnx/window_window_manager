@@ -125,6 +125,53 @@ HWTEST_F(WindowTest, Create05, TestSize.Level1)
 }
 
 /**
+ * @tc.name: GetAndVerifyWindowTypeForArkUI
+ * @tc.desc: get and verify WindowType
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, GetAndVerifyWindowTypeForArkUI, TestSize.Level1)
+{
+    WindowType windowType;
+    auto ret = Window::GetAndVerifyWindowTypeForArkUI(100, "GetAndVerifyWindowTypeForArkUITest",
+        WindowType::WINDOW_TYPE_SCENE_BOARD, windowType);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(windowType == WindowType::WINDOW_TYPE_SYSTEM_FLOAT, true);
+
+    ret = Window::GetAndVerifyWindowTypeForArkUI(100, "GetAndVerifyWindowTypeForArkUITest",
+        WindowType::WINDOW_TYPE_DESKTOP, windowType);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(windowType == WindowType::WINDOW_TYPE_SYSTEM_FLOAT, true);
+
+    ret = Window::GetAndVerifyWindowTypeForArkUI(100, "GetAndVerifyWindowTypeForArkUITest",
+        WindowType::WINDOW_TYPE_UI_EXTENSION, windowType);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(windowType == WindowType::WINDOW_TYPE_APP_SUB_WINDOW, true);
+
+    ret = Window::GetAndVerifyWindowTypeForArkUI(100, "GetAndVerifyWindowTypeForArkUITest",
+        WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW, windowType);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_ERROR_INVALID_TYPE, ret);
+    } else {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        EXPECT_EQ(windowType == WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW, true);
+    }
+    
+    ret = Window::GetAndVerifyWindowTypeForArkUI(100, "GetAndVerifyWindowTypeForArkUITest",
+        WindowType::WINDOW_TYPE_FLOAT, windowType);
+    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(windowType == WindowType::WINDOW_TYPE_SYSTEM_SUB_WINDOW, true);
+
+    ret = Window::GetAndVerifyWindowTypeForArkUI(100, "GetAndVerifyWindowTypeForArkUITest",
+        WindowType::WINDOW_TYPE_APP_MAIN_WINDOW, windowType);
+    if (SceneBoardJudgement::IsSceneBoardEnabled()) {
+        EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+    } else {
+        EXPECT_EQ(WMError::WM_OK, ret);
+        EXPECT_EQ(windowType == WindowType::WINDOW_TYPE_APP_SUB_WINDOW, true);
+    }
+}
+
+/**
  * @tc.name: CreatePiP
  * @tc.desc: Create PiP window with option
  * @tc.type: FUNC
@@ -1274,6 +1321,34 @@ HWTEST_F(WindowTest, UnregisterScreenshotListener, TestSize.Level1)
     sptr<IScreenshotListener> listener = nullptr;
     auto ret = window->UnregisterScreenshotListener(listener);
     ASSERT_EQ(WMError::WM_OK, ret);
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
+ * @tc.name: RegisterScreenshotAppEventListener
+ * @tc.desc: RegisterScreenshotAppEventListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, RegisterScreenshotAppEventListener, TestSize.Level1)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    sptr<IScreenshotAppEventListener> listener = nullptr;
+    auto ret = window->RegisterScreenshotAppEventListener(listener);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
+ * @tc.name: UnregisterScreenshotAppEventListener
+ * @tc.desc: UnregisterScreenshotAppEventListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, UnregisterScreenshotAppEventListener, TestSize.Level1)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    sptr<IScreenshotAppEventListener> listener = nullptr;
+    auto ret = window->UnregisterScreenshotAppEventListener(listener);
+    ASSERT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
     ASSERT_EQ(WMError::WM_OK, window->Destroy());
 }
 
@@ -2662,15 +2737,29 @@ HWTEST_F(WindowTest, GetCompatibleModeInPc, TestSize.Level1)
 }
 
 /**
- * @tc.name: IsPcOrPadCapabilityEnabled
- * @tc.desc: IsPcOrPadCapabilityEnabled
+ * @tc.name: IsAdaptToCompatibleImmersive
+ * @tc.desc: IsAdaptToCompatibleImmersive
  * @tc.type: FUNC
  */
-HWTEST_F(WindowTest, IsPcOrPadCapabilityEnabled, TestSize.Level1)
+HWTEST_F(WindowTest, IsAdaptToCompatibleImmersive, TestSize.Level1)
 {
     sptr<Window> window = sptr<Window>::MakeSptr();
     ASSERT_NE(window, nullptr);
-    auto ret = window->IsPcOrPadCapabilityEnabled();
+    auto ret = window->IsAdaptToCompatibleImmersive();
+    EXPECT_EQ(false, ret);
+    EXPECT_EQ(WMError::WM_OK, window->Destroy());
+}
+
+/**
+ * @tc.name: IsPcOrFreeMultiWindowCapabilityEnabled
+ * @tc.desc: IsPcOrFreeMultiWindowCapabilityEnabled
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowTest, IsPcOrFreeMultiWindowCapabilityEnabled, TestSize.Level1)
+{
+    sptr<Window> window = sptr<Window>::MakeSptr();
+    ASSERT_NE(window, nullptr);
+    auto ret = window->IsPcOrFreeMultiWindowCapabilityEnabled();
     EXPECT_EQ(false, ret);
     EXPECT_EQ(WMError::WM_OK, window->Destroy());
 }

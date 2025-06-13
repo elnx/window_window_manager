@@ -33,7 +33,7 @@ constexpr float ANGLE_MIN_VAL = 30.0F;
 constexpr float ANGLE_MAX_VAL = 180.0F;
 constexpr float ANGLE_FLAT_THRESHOLD = 160.0F;
 constexpr float ANGLE_SENSOR_THRESHOLD = 160.0F;
-constexpr float ANGLE_HALF_FOLD_THRESHOLD = 135.0F;
+constexpr float ANGLE_HALF_FOLD_THRESHOLD = 150.0F;
 constexpr uint16_t HALL_HAVE_KEYBOARD_THRESHOLD = 0B0100;
 constexpr uint16_t HALL_REMOVE_KEYBOARD_THRESHOLD = 0B0000;
 constexpr uint16_t HALL_ACTIVE = 1 << 2;
@@ -164,7 +164,8 @@ void SuperFoldSensorManager::NotifyFoldAngleChanged(float foldAngle)
         TLOGD(WmsLogTag::DMS, "NotifyFoldAngleChanged is Folded");
         events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
     } else {
-        if (SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::UNKNOWN) {
+        if (SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::UNKNOWN ||
+        SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::FOLDED) {
             events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED;
         }
         TLOGD(WmsLogTag::DMS, "NotifyFoldAngleChanged is in BufferArea");
@@ -230,7 +231,9 @@ void SuperFoldSensorManager::NotifyHallChanged(uint16_t Hall)
 void SuperFoldSensorManager::HandleSuperSensorChange(SuperFoldStatusChangeEvents events)
 {
     // trigger events
-    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected()) {
+    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected() ||
+        ScreenSessionManager::GetInstance().GetIsFoldStatusLocked() ||
+        ScreenSessionManager::GetInstance().GetIsLandscapeLockStatus()) {
         return;
     }
     SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(events);
@@ -244,7 +247,40 @@ void SuperFoldSensorManager::HandleScreenConnectChange()
 
 void SuperFoldSensorManager::HandleScreenDisconnectChange()
 {
-    TLOGI(WmsLogTag::DMS, "Screen disconnect to stop statemachine.");
+    if (ScreenSessionManager::GetInstance().GetIsFoldStatusLocked()) {
+        TLOGI(WmsLogTag::DMS, "Fold status is still locked.");
+        return;
+    }
+    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected()) {
+        TLOGI(WmsLogTag::DMS, "Extend screen is still connected.");
+        return;
+    }
+    if (ScreenSessionManager::GetInstance().GetIsLandscapeLockStatus()) {
+        TLOGI(WmsLogTag::DMS, "Landscape status is still locked.");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "All locks have been unlocked to start statemachine.");
+    NotifyHallChanged(curHall_);
+    NotifyFoldAngleChanged(curAngle_);
+}
+
+void SuperFoldSensorManager::HandleFoldStatusLockedToExpand()
+{
+    TLOGI(WmsLogTag::DMS, "Fold status locked to expand and stop statemachine.");
+    SuperFoldStateManager::GetInstance().HandleScreenConnectChange();
+}
+
+void SuperFoldSensorManager::HandleFoldStatusUnlocked()
+{
+    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected()) {
+        TLOGI(WmsLogTag::DMS, "Extend screen is still connected.");
+        return;
+    }
+    if (ScreenSessionManager::GetInstance().GetIsLandscapeLockStatus()) {
+        TLOGI(WmsLogTag::DMS, "Landscape status is still locked.");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "All locks have been unlocked to start statemachine.");
     NotifyHallChanged(curHall_);
     NotifyFoldAngleChanged(curAngle_);
 }

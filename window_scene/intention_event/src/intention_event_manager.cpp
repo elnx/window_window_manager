@@ -78,6 +78,16 @@ IntentionEventManager::InputEventListener::~InputEventListener()
 {
 }
 
+bool IntentionEventManager::GetAddMonitor()
+{
+    return isAddMonitor_;
+}
+
+void IntentionEventManager::SetAddMonitor(bool isAddMonitor)
+{
+    isAddMonitor_ = isAddMonitor;
+}
+
 bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler)
 {
@@ -105,7 +115,7 @@ bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
             action != MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN) {
             return;
         }
-        int32_t windowId = static_cast<uint32_t>(pointerEvent->GetTargetWindowId());
+        uint32_t windowId = static_cast<uint32_t>(pointerEvent->GetTargetWindowId());
         auto sceneSession = SceneSessionManager::GetInstance().GetSceneSession(windowId);
         if (sceneSession == nullptr) {
             TLOGNE(WmsLogTag::WMS_EVENT, "%{public}s session is nullptr", where);
@@ -120,8 +130,13 @@ bool IntentionEventManager::EnableInputEventListener(Ace::UIContent* uiContent,
             sceneSession->ProcessPointDownSession(pointerItem.GetDisplayX(), pointerItem.GetDisplayY());
         }
     };
-    auto ret = MMI::InputManager::GetInstance()->AddMonitor(callback);
-    TLOGI(WmsLogTag::WMS_EVENT, "set monitor ret : %{public}d", ret);
+    if (!GetAddMonitor()) {
+        auto ret = MMI::InputManager::GetInstance()->AddMonitor(callback);
+        TLOGI(WmsLogTag::WMS_EVENT, "set monitor ret : %{public}d", ret);
+        if (ret != MMI::ERROR_EXCEED_MAX_COUNT && ret != MMI::INVALID_HANDLER_ID) {
+            SetAddMonitor(true);
+        }
+    }
 
     if (IS_BETA) {
         // Xcollie's SetTimerCounter task is set with the params to record count and time of the input down event
@@ -181,14 +196,29 @@ bool IntentionEventManager::InputEventListener::CheckPointerEvent(
     return true;
 }
 
+void IntentionEventManager::InputEventListener::ProcessInjectionEvent(
+    std::shared_ptr<MMI::PointerEvent> pointerEvent) const
+{
+    auto dispatchTimes = pointerEvent->GetDispatchTimes();
+    MMI::PointerEvent::PointerItem pointerItem;
+    auto pointerId = pointerEvent->GetPointerId();
+    if (pointerEvent->GetSourceType() == MMI::PointerEvent::SOURCE_TYPE_MOUSE &&
+        pointerEvent->HasFlag(MMI::InputEvent::EVENT_FLAG_SIMULATE)) {
+        MMI::InputManager::GetInstance()->TransformMouseEventToTouchEvent(pointerEvent);
+    }
+    if (dispatchTimes > 0 && pointerEvent->GetPointerItem(pointerId, pointerItem)) {
+        pointerItem.SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
+        pointerEvent->UpdatePointerItem(pointerId, pointerItem);
+        pointerEvent->SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
+    }
+}
+
 void IntentionEventManager::InputEventListener::OnInputEvent(
     std::shared_ptr<MMI::PointerEvent> pointerEvent) const
 {
     if (!CheckPointerEvent(pointerEvent)) {
         return;
     }
-    LogPointInfo(pointerEvent);
-    int32_t action = pointerEvent->GetPointerAction();
     uint32_t windowId = static_cast<uint32_t>(pointerEvent->GetTargetWindowId());
     auto sceneSession = SceneSessionManager::GetInstance().GetSceneSession(windowId);
     if (sceneSession == nullptr) {
@@ -197,15 +227,9 @@ void IntentionEventManager::InputEventListener::OnInputEvent(
         return;
     }
     auto dispatchTimes = pointerEvent->GetDispatchTimes();
-    if (dispatchTimes > 0) {
-        MMI::PointerEvent::PointerItem pointerItem;
-        auto pointerId = pointerEvent->GetPointerId();
-        if (pointerEvent->GetPointerItem(pointerId, pointerItem)) {
-            pointerItem.SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
-            pointerEvent->UpdatePointerItem(pointerId, pointerItem);
-            pointerEvent->SetPointerId(pointerId + dispatchTimes * TRANSPARENT_FINGER_ID);
-        }
-    }
+    ProcessInjectionEvent(pointerEvent);
+    int32_t action = pointerEvent->GetPointerAction();
+    LogPointInfo(pointerEvent);
     auto sourceType = pointerEvent->GetSourceType();
     if (action != MMI::PointerEvent::POINTER_ACTION_MOVE) {
         if (sourceType == MMI::PointerEvent::SOURCE_TYPE_MOUSE ||
