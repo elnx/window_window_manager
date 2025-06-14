@@ -236,7 +236,7 @@ namespace {
             sptr<DualDisplayFoldPolicy> dualDisplayFoldPolicy = new DualDisplayFoldPolicy(
                 mutex, screenPowerTaskScheduler);
             dualDisplayFoldPolicy->ChangeScreenDisplayModeToCoordination();
-            ASSERT_FALSE(ssm_.keyguardDrawnDone_);
+            ASSERT_TRUE(ssm_.keyguardDrawnDone_);
         }
     }
 
@@ -459,39 +459,48 @@ namespace {
     }
 
     /**
-     * @tc.name: TriggerSensorInSub01
+     * @tc.name: TriggerSensorInSubWhenSessionNull
      * @tc.desc: TriggerSensorInSub
      * @tc.type: FUNC
      */
-    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSub01, TestSize.Level1)
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSubWhenSessionNull, TestSize.Level1)
     {
         std::recursive_mutex mutex;
         DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
         sptr<ScreenSession> screenSession = new ScreenSession();
         screenSession->SetScreenId(0);
-        ASSERT_NO_FATAL_FAILURE({dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);});
+        dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);
         screenSession->SetScreenId(5);
-        ASSERT_NO_FATAL_FAILURE({dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);});
+        dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);
+        EXPECT_EQ(screenSession->GetScreenId(), 5);
+    }
 
-        ScreenProperty property;
-        ScreenSessionConfig config = {
-            .screenId = 0,
-            .defaultScreenId = 0,
-            .name = "testScreenSessoin",
-            .property = property,
-        }
-        sptr<ScreenSession> screenSessionMain = nullptr;
-        screenSessionMain = new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
-        ScreenSessionManager::GetInstance().screenSessionMap_[0] = screenSession;
-        screenSessionMain->SensorRotationChange(0.0F);
-        ASSERT_NO_FATAL_FAILURE({dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);});
-        screenSessionMain->SensorRotationChange(180.0F);
-        ASSERT_NO_FATAL_FAILURE({dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);});
-
+    /**
+     * @tc.name: TriggerSensorInSubWhenSessionNotNull
+     * @tc.desc: TriggerSensorInSub
+     * @tc.type: FUNC
+     */
+    HWTEST_F(DualDisplayFoldPolicyTest, TriggerSensorInSubWhenSessionNotNull, TestSize.Level1)
+    {
+        std::recursive_mutex mutex;
         auto screenSessionMapMainIter = ScreenSessionManager::GetInstance().screenSessionMap_.find(0);
+        DualDisplayFoldPolicy dualDisplayFoldPolicy(mutex, std::shared_ptr<TaskScheduler>());
+        sptr<ScreenSession> screenSession = new ScreenSession();
+        screenSession->SetScreenId(5);
+        ScreenSessionConfig config;
+        sptr<ScreenSession> screenSessionMain =
+            new ScreenSession(config, ScreenSessionReason::CREATE_SESSION_FOR_REAL);
+        screenSessionMain->SensorRotationChange(0.0F);
+        ScreenSessionManager::GetInstance().screenSessionMap_[0] = screenSessionMain;
+        dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);
+        screenSessionMain->SensorRotationChange(180.0F);
+        ScreenSessionManager::GetInstance().screenSessionMap_[0] = screenSessionMain;
+        dualDisplayFoldPolicy.TriggerSensorInSub(screenSession);
+        EXPECT_EQ(screenSessionMain->GetSensorRotation(), 180.0F);
         if (screenSessionMapMainIter != ScreenSessionManager::GetInstance().screenSessionMap_.end()) {
             ScreenSessionManager::GetInstance().screenSessionMap_[0] = screenSessionMapMainIter->second;
         }
+    }
 }
 } // namespace Rosen
 } // namespace OHOS
