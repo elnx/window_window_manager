@@ -473,7 +473,7 @@ void DualDisplayFoldPolicy::ChangeOffTentMode()
     ChangeScreenDisplayMode(displayMode);
 }
 
-void DualDisplayFoldPolicy::TriggerSensorInSub(sptr<ScreenSession> screenSession)
+void DualDisplayFoldPolicy::TriggerSensorInSub(sptr<ScreenSession>& screenSession)
 {
     if (screenSession->GetScreenId() != SCREEN_ID_SUB) {
         return;

@@ -54,7 +54,7 @@ private:
     void ChangeOffTentMode() override;
     void SetdisplayModeChangeStatus(bool status, bool isOnBootAnimation = false) override;
     ScreenId GetScreenIdByDisplayMode(FoldDisplayMode displayMode);
-    void TriggerSensorInSub(sptr<ScreenSession> screenSession);
+    void TriggerSensorInSub(sptr<ScreenSession>& screenSession);
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
 };
 } // namespace OHOS::Rosen
