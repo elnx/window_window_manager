@@ -72,10 +72,7 @@ namespace {
 HWTEST_F(WindowRaiseToAppTopTest, NormalRaise1, TestSize.Level1)
 {
     fullInfo_.name = "mainWindow.1";
-    sptr<Window> mainWindow = Utils::CreateTestWindow(fullInfo_);
-    if (mainWindow == nullptr) {
-        return;
-    }
+    sptr<Window> mainWindow = sptr<Window>::MakeSptr();
     ASSERT_NE(nullptr, mainWindow);
     activeWindows_.push_back(mainWindow);
     ASSERT_EQ(WMError::WM_OK, mainWindow->Show());

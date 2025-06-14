@@ -74,9 +74,6 @@ HWTEST_F(PrivateWindowTest, RegisterPrivateWindowListener, TestSize.Level1)
     ASSERT_EQ(DMError::DM_OK, ret);
     sptr<WindowOption> option = new WindowOption();
     auto window = Window::Create("private", option);
-    if (window == nullptr) {
-        return;
-    }
     window->SetPrivacyMode(true);
     window->Show();
     auto ret1 = dm.UnregisterPrivateWindowListener(listener_);
