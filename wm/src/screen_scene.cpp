@@ -108,28 +108,6 @@ void ScreenScene::LoadContent(const std::string& contentUrl, napi_env env, napi_
     uiContent_->SetFrameLayoutFinishCallback(std::move(frameLayoutFinishCb_));
     wptr<Window> weakWindow(this);
     RootScene::staticRootScene_->AddRootScene(DEFAULT_DISPLAY_ID, weakWindow);
-    RegisterInputEventListener();
-}
-
-void ScreenScene::RegisterInputEventListener()
-{
-    auto mainEventRunner = AppExecFwk::EventRunner::GetMainEventRunner();
-    if (mainEventRunner) {
-        TLOGI(WmsLogTag::DMS, "MainEventRunner is available");
-        handler_ = std::make_shared<AppExecFwk::EventHandler>(mainEventRunner);
-    } else {
-        TLOGI(WmsLogTag::DMS, "MainEventRunner is not available");
-        handler_ = AppExecFwk::EventHandler::Current();
-        if (!handler_) {
-            handler_ =
-                std::make_shared<AppExecFwk::EventHandler>(AppExecFwk::EventRunner::Create(INPUT_AND_VSYNC_THREAD));
-        }
-    }
-    if (!(DelayedSingleton<IntentionEventManager>::GetInstance()->EnableInputEventListener(uiContent_.get(),
-        handler_))) {
-        TLOGI(WmsLogTag::DMS, "EnableInputEventListener fail");
-    }
-    InputTransferStation::GetInstance().MarkRegisterToMMI();
 }
 
 void ScreenScene::UpdateViewportConfig(const Rect& rect, WindowSizeChangeReason reason)

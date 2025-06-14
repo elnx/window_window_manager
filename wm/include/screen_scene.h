@@ -108,7 +108,6 @@ private:
     std::shared_ptr<VsyncStation> vsyncStation_ = nullptr;
     std::shared_ptr<AppExecFwk::EventHandler> handler_ = nullptr;
     std::function<void(const std::shared_ptr<AppExecFwk::Configuration>&)> configurationUpdateCallback_;
-    void RegisterInputEventListener();
 };
 } // namespace Rosen
 } // namespace OHOS
