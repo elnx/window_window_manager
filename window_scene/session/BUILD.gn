@@ -122,8 +122,6 @@ ohos_shared_library("scene_session") {
   ]
   defines = []
 
-  defines += [ "MODIFIER_NG" ]
-
   if (defined(global_parts_info) &&
       defined(global_parts_info.barrierfree_accessibility)) {
     external_deps += [ "accessibility:accessibility_common" ]
