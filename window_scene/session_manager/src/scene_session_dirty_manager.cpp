@@ -182,13 +182,25 @@ void SceneSessionDirtyManager::CalTransform(const sptr<SceneSession>& sceneSessi
         FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()))) {
         Vector2f scale(sceneSession->GetScaleX(), sceneSession->GetScaleY());
         Vector2f translate = sceneSession->GetSessionGlobalPosition(useUIExtension);
-        transform = transform.Translate(translate)
-                             .Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY()).Inverse();
+        if (useUIExtension && !sceneSession->GetSessionProperty()->IsAdaptToImmersive() &&
+            sceneSession->IsInCompatScaleStatus()) {
+            float heightDiff = 0.0f;
+            if (auto modalUIExtensionEventInfo = sceneSession->GetLastModalUIExtensionEventInfo()) {
+                heightDiff = sceneSession->GetSessionGlobalRect().height_ -
+                    modalUIExtensionEventInfo.value().windowRect.height_;
+            }
+            Vector2f translateOffset(0, heightDiff * (1 - sceneSession->GetScaleY()));
+            transform = transform.Translate(translate)
+                .Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY()).Inverse()
+                .Translate(translateOffset);
+        } else {
+            transform = transform.Translate(translate)
+                .Scale(scale, sceneSession->GetPivotX(), sceneSession->GetPivotY()).Inverse();
+        }
         return;
     }
     CalNotRotateTransform(sceneSession, transform, useUIExtension);
 }
-
 
 void SceneSessionDirtyManager::UpdateDefaultHotAreas(sptr<SceneSession> sceneSession,
     std::vector<MMI::Rect>& touchHotAreas,
