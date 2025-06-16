@@ -8957,7 +8957,7 @@ WSError SceneSession::UseImplicitAnimation(bool useImplicit)
         return WSError::WS_OK;
     }, __func__);
 }
- 
+
 void SceneSession::RegisterUseImplicitAnimationChangeCallback(NotifyUseImplicitAnimationChangeFunc&& func)
 {
     PostTask([weakThis = wptr(this), func = std::move(func), where = __func__] {
