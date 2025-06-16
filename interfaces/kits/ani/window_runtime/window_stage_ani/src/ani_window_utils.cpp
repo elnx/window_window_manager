@@ -288,6 +288,55 @@ ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
     return aniRect;
 }
 
+ani_object AniWindowUtils::createDouble(ani_env *env, const double& value)
+{
+    static constexpr const char *className = "std.core.Double";
+    ani_class doubleCls {};
+    env->FindClass(className, &doubleCls);
+    ani_method ctor {};
+    env->Class_FindMethod(doubleCls, "<ctor>", "d:", &ctor);
+    ani_object obj {};
+    if (env->Object_New(doubleCls, ctor, &obj, static_cast<ani_double>(value)) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Failed to allocate Double!");
+        ani_ref undefinedRef;
+        env->GetUndefined(&undefinedRef);
+        return static_cast<ani_object>(undefinedRef);
+    }
+    return obj;
+}
+
+ani_object AniWindowUtils::CreateAniLimits(ani_env* env, const WindowLimits& windowLimits)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("L@ohos/window/window/WindowLimitsInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniMinWidth = createDouble(env, static_cast<double>(windowLimits.minWidth_));
+    ani_object aniMinHeight = createDouble(env, static_cast<double>(windowLimits.minHeight_));
+    ani_object aniMaxWidth = createDouble(env, static_cast<double>(windowLimits.maxWidth_));
+    ani_object aniMaxHeight = createDouble(env, static_cast<double>(windowLimits.maxHeight_));
+    ani_object aniLimits;
+    ret = env->Object_New(aniClass, aniCtor, &aniLimits);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>minWidth", nullptr, aniMinWidth);
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>minHeight", nullptr, aniMinHeight);
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxWidth", nullptr, aniMaxWidth);
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxHeight", nullptr, aniMaxHeight);
+    return aniLimits;
+}
+
 ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
@@ -856,6 +905,36 @@ bool AniWindowUtils::SetSystemBarPropertiesFromAni(ani_env* env,
         windowBarProperties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enableAnimation_ = aniEnableNavigationBarAnimation;
         windowPropertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].enableAnimationFlag = true;
     }
+    return true;
+}
+
+bool AniWindowUtils::ConvertWindowLimitsFromAni(ani_env* env, const ani_object& windowLimitsAni,
+    WindowLimits& windowLimits)
+{
+    ani_int maxWidth = 0;
+    ani_int maxHeight = 0;
+    ani_int minWidth = 0;
+    ani_int minHeight = 0;
+    if (ANI_OK != GetPropertyIntObject(env, "maxWidth", windowLimitsAni, maxWidth)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] convert maxWidth failed");
+        return false;
+    }
+    if (ANI_OK != GetPropertyIntObject(env, "maxHeight", windowLimitsAni, maxHeight)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] convert maxHeight failed");
+        return false;
+    }
+    if (ANI_OK != GetPropertyIntObject(env, "minWidth", windowLimitsAni, minWidth)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] convert minWidth failed");
+        return false;
+    }
+    if (ANI_OK != GetPropertyIntObject(env, "minHeight", windowLimitsAni, minHeight)) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] convert minHeight failed");
+        return false;
+    }
+    windowLimits.maxWidth_ = maxWidth;
+    windowLimits.maxHeight_ = maxHeight;
+    windowLimits.minWidth_ = minWidth;
+    windowLimits.minHeight_ = minHeight;
     return true;
 }
 
