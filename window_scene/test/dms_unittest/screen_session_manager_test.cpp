@@ -6949,6 +6949,19 @@ HWTEST_F(ScreenSessionManagerTest, SetPrimaryDisplaySystemDpi, Function | SmallT
     DMError ret = ssm_->SetPrimaryDisplaySystemDpi(2.2);
     EXPECT_EQ(DMError::DM_OK, ret);
 }
+
+/**
+ * @tc.name: SetScreenOffsetInner01
+ * @tc.desc: SetScreenOffsetInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(ScreenSessionManagerTest, SetScreenOffsetInner01, Function | SmallTest | Level3)
+{
+    ScreenId screenId = 0;
+    EXPECT_TRUE(ssm_->SetScreenOffsetInner(screenId, 0, 0));
+    screenId = 5;
+    EXPECT_TRUE(ssm_->SetScreenOffsetInner(screenId, 0, 0));
+}
 }
 } // namespace Rosen
 } // namespace OHOS

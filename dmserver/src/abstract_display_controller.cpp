@@ -251,7 +251,12 @@ DisplayId AbstractDisplayController::ProcessExpandScreenDisconnected(
         } else {
             abstractDisplay->SetOffset(0, 0);
             auto screenId = abstractDisplay->GetAbstractScreenId();
-            abstractScreenController_->GetRSDisplayNodeByScreenId(screenId)->SetDisplayOffset(0, 0);
+            ScreenId rsScreenId = abstractScreenController_->GetRSDisplayNodeByScreenId(screenId)->ConvertToRsScreenId(screenId);
+            if (rsScreenId == SCREEN_ID_INVALID) {
+                TLOGE(WmsLogTag::DMS, "rsScreenId is invalid.");
+                continue;
+            }
+            RSInterfaces::GetInstance().SetScreenOffset(rsScreenId, 0, 0);
         }
     }
     return displayId;

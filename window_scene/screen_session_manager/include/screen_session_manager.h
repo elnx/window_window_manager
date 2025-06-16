@@ -466,6 +466,7 @@ public:
     bool GetKeyboardState() override;
     DMError GetScreenAreaOfDisplayArea(DisplayId displayId, const DMRect& displayArea,
         ScreenId& screenId, DMRect& screenArea) override;
+    bool SetScreenOffsetInner(ScreenId screenId, float offsetX, float offsetY);
 
 protected:
     ScreenSessionManager();
