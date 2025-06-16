@@ -1223,6 +1223,20 @@ ani_object AniWindow::Resize(ani_env* env, ani_double width, ani_double height)
     return AniWindowUtils::CreateAniUndefined(env);
 }
 
+ani_object AniWindow::ResizeAsync(ani_env* env, ani_double width, ani_double height)
+{
+    if (windowToken_ == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    WMError ret = windowToken_->ResizeAsync(static_cast<int>(width), static_cast<int>(height));
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] ResizeAsync set error, ret:%{public}d", ret);
+        return AniWindowUtils::AniThrowError(env, ret);
+    }
+    return AniWindowUtils::CreateAniUndefined(env);
+}
+
 ani_object AniWindow::MoveWindowTo(ani_env* env, ani_double x, ani_double y)
 {
     if (windowToken_ == nullptr) {
@@ -1230,6 +1244,34 @@ ani_object AniWindow::MoveWindowTo(ani_env* env, ani_double x, ani_double y)
     }
 
     WMError ret = windowToken_->MoveTo(static_cast<int>(x), static_cast<int>(y));
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] MoveWindowTo set error, ret:%{public}d", ret);
+        return AniWindowUtils::AniThrowError(env, ret);
+    }
+    return AniWindowUtils::CreateAniUndefined(env);
+}
+
+ani_object AniWindow::MoveWindowToAsync(ani_env* env, ani_double x, ani_double y)
+{
+    if (windowToken_ == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    WMError ret = windowToken_->MoveToAsync(static_cast<int>(x), static_cast<int>(y));
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] MoveWindowTo set error, ret:%{public}d", ret);
+        return AniWindowUtils::AniThrowError(env, ret);
+    }
+    return AniWindowUtils::CreateAniUndefined(env);
+}
+
+ani_object AniWindow::MoveWindowToGlobal(ani_env* env, ani_double x, ani_double y)
+{
+    if (windowToken_ == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    WMError ret = windowToken_->MoveToAsyncGlobal(static_cast<int>(x), static_cast<int>(y));
     if (ret != WMError::WM_OK) {
         TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] MoveWindowTo set error, ret:%{public}d", ret);
         return AniWindowUtils::AniThrowError(env, ret);
@@ -1914,6 +1956,18 @@ static ani_object WindowResize(ani_env* env, ani_object obj, ani_long nativeObj,
     return aniWindow->Resize(env, width, height);
 }
 
+static ani_object WindowResizeAsync(ani_env* env, ani_object obj, ani_long nativeObj, ani_double width, ani_double height)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindow->ResizeAsync(env, width, height);
+}
+
 static ani_object WindowMoveWindowTo(ani_env* env, ani_object obj, ani_long nativeObj, ani_double x, ani_double y)
 {
     using namespace OHOS::Rosen;
@@ -1924,6 +1978,30 @@ static ani_object WindowMoveWindowTo(ani_env* env, ani_object obj, ani_long nati
         return AniWindowUtils::CreateAniUndefined(env);
     }
     return aniWindow->MoveWindowTo(env, x, y);
+}
+
+static ani_object WindowMoveWindowToAsync(ani_env* env, ani_object obj, ani_long nativeObj, ani_double x, ani_double y)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindow->MoveWindowToAsync(env, x, y);
+}
+
+static ani_object WindowMoveWindowToGlobal(ani_env* env, ani_object obj, ani_long nativeObj, ani_double x, ani_double y)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::WMS_LAYOUT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI] windowToken is nullptr");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return aniWindow->MoveWindowToGlobal(env, x, y);
 }
 
 static ani_object WindowGetGlobalRect(ani_env* env, ani_object obj, ani_long nativeObj)
@@ -2199,8 +2277,14 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(Maximize)},
         ani_native_function {"resize", "JDD:I",
             reinterpret_cast<void *>(WindowResize)},
+        ani_native_function {"resizeAsync", "JDD:I",
+            reinterpret_cast<void *>(WindowResizeAsync)},
         ani_native_function {"moveWindowTo", "JDD:I",
             reinterpret_cast<void *>(WindowMoveWindowTo)},
+        ani_native_function {"moveWindowToAsync", "JDD:I",
+            reinterpret_cast<void *>(WindowMoveWindowToAsync)},
+        ani_native_function {"moveWindowToGlobal", "JDD:I",
+            reinterpret_cast<void *>(WindowMoveWindowToGlobal)},
         ani_native_function {"getGlobalRect", "J:L@ohos/window/window/Rect;",
             reinterpret_cast<void *>(WindowGetGlobalRect)},
         ani_native_function {"getWindowDecorHeight", "J:D",

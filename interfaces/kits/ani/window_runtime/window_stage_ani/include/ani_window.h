@@ -83,8 +83,25 @@ public:
     void Minimize(ani_env* env);
     void HideWindowFunction(ani_env* env, WmErrorCode errCode);
     void Maximize(ani_env* env, ani_int presentation);
+
+    /*
+     * Window Layout
+     */
     ani_object Resize(ani_env* env, ani_double width, ani_double height);
+    ani_object ResizeAsync(ani_env* env, ani_double width, ani_double height);
     ani_object MoveWindowTo(ani_env* env, ani_double x, ani_double y);
+    ani_object MoveWindowToAsync(ani_env* env, ani_double x, ani_double y);
+    ani_object MoveWindowToGlobal(ani_env* env, ani_double x, ani_double y);
+    ani_object SetWindowLayoutMode(ani_env* env, ani_int mode);
+    ani_object SetWindowMode(ani_env* env, ani_int mode);
+    ani_object SetForbidSplitMove(ani_env* env, ani_double x, ani_double y);
+    ani_object EnableDrag(ani_env* env, ani_double x, ani_double y);
+    ani_object SetWindowLimits(ani_env* env, ani_double x, ani_double y);
+    ani_object GetWindowLimits(ani_env* env, ani_double x, ani_double y);
+    ani_object SetSupportedWindowModes(ani_env* env, ani_double x, ani_double y);
+    ani_object SetAspectRatio(ani_env* env, ani_double x, ani_double y);
+    ani_object ResetAspectRatio(ani_env* env, ani_double x, ani_double y);
+    ani_object SetResizeByDragEnabled(ani_env* env, ani_double x, ani_double y);
     ani_object GetGlobalRect(ani_env* env);
 
     ani_double GetWindowDecorHeight(ani_env* env);
