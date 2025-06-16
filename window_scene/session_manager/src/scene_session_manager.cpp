@@ -78,6 +78,7 @@
 #include "xcollie/watchdog.h"
 #include "xcollie/xcollie.h"
 #include "xcollie/xcollie_define.h"
+#include "backtrace_local.h"
 
 #ifdef MEMMGR_WINDOW_ENABLE
 #include "mem_mgr_client.h"
@@ -147,6 +148,7 @@ constexpr uint64_t NOTIFY_START_ABILITY_TIMEOUT = 4000;
 constexpr uint64_t START_UI_ABILITY_TIMEOUT = 5000;
 constexpr int32_t FORCE_SPLIT_MODE = 5;
 constexpr int32_t NAV_FORCE_SPLIT_MODE = 6;
+constexpr int32_t NEW_MAIN_SESSION_TIMEOUT = 1;
 
 const std::map<std::string, OHOS::AppExecFwk::DisplayOrientation> STRING_TO_DISPLAY_ORIENTATION_MAP = {
     {"unspecified",                         OHOS::AppExecFwk::DisplayOrientation::UNSPECIFIED},
@@ -2219,6 +2221,16 @@ void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboard
         panelSession->GetPersistentId(), keyboardSession->GetPersistentId());
 }
 
+void DumpBackTrace(void *)
+{
+    std::string backtrace;
+    if (!HiviewDFX::GetBacktrace(backtrace, false)) {
+        TLOGI(WmsLogTag::WMS_MAIN, "GetBacktrace failed");
+    } else {
+        TLOGI(WmsLogTag::WMS_MAIN, "GetBacktrace info:\n%{public}s", backtrace.c_str());
+    }
+}
+
 sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& sessionInfo,
     sptr<WindowSessionProperty> property)
 {
@@ -2228,7 +2240,10 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession = new SCBSystemSession(sessionInfo, specificCb);
         TLOGI(WmsLogTag::DEFAULT, "[WMSSCB]Create SCBSystemSession, type: %{public}d", sessionInfo.windowType_);
     } else if (property == nullptr && SessionHelper::IsMainWindow(static_cast<WindowType>(sessionInfo.windowType_))) {
+        int timerId = HiviewDFX::XCollie::GetInstance().SetTimer("WMS::SSM::newMainSession",
+            NEW_MAIN_SESSION_TIMEOUT, DumpBackTrace, nullptr, HiviewDFX::XCOLLIE_FLAG_LOG);
         sceneSession = new MainSession(sessionInfo, specificCb);
+        HiviewDFX::XCollie::GetInstance().CancelTimer(timerId);
         TLOGI(WmsLogTag::WMS_MAIN, "Create MainSession, id: %{public}d", sceneSession->GetPersistentId());
     } else if (property != nullptr && SessionHelper::IsSubWindow(property->GetWindowType())) {
         sceneSession = new SubSession(sessionInfo, specificCb);
