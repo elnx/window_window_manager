@@ -59,6 +59,8 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env)
         ani_native_function {"minimizeAllSync", "JD:V", reinterpret_cast<void *>(AniWindowManager::MinimizeAll)},
         ani_native_function {"shiftAppWindowFocusSync", "JDD:V",
             reinterpret_cast<void *>(AniWindowManager::ShiftAppWindowFocus)},
+        ani_native_function {"setWindowLayoutModeSync", "JI:V",
+            reinterpret_cast<void *>(AniWindowManager::SetWindowLayoutMode)},
         ani_native_function {"onSync", nullptr,
             reinterpret_cast<void *>(AniWindowManager::RegisterWindowManagerCallback)},
         ani_native_function {"offSync", nullptr,
@@ -239,6 +241,25 @@ void AniWindowManager::OnShiftAppWindowFocus(ani_env* env, ani_double sourceWind
         SingletonContainer::Get<WindowManager>().ShiftAppWindowFocus(sourceWindowId, targetWindowId));
     if (ret != WmErrorCode::WM_OK) {
         AniWindowUtils::AniThrowError(env, ret, "ShiftAppWindowFocus failed.");
+    }
+    return ;
+}
+
+void AniWindowManager::SetWindowLayoutMode(ani_env* env, ani_object obj, ani_long nativeObj,
+    ani_int mode)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    aniWindowManager->OnSetWindowLayoutMode(env, mode);
+}
+
+void AniWindowManager::OnSetWindowLayoutMode(ani_env* env, ani_int mode)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<WindowManager>().SetWindowLayoutMode(static_cast<WindowLayoutMode>(mode)));
+    if (ret != WmErrorCode::WM_OK) {
+        AniWindowUtils::AniThrowError(env, ret, "SetWindowLayoutMode failed.");
     }
     return ;
 }

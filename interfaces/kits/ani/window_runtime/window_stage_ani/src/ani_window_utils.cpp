@@ -288,6 +288,34 @@ ani_object AniWindowUtils::CreateAniRect(ani_env* env, const Rect& rect)
     return aniRect;
 }
 
+ani_object AniWindowUtils::CreateAniLimits(ani_env* env, const WindowLimits& windowLimits)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    ani_class aniClass;
+    ani_status ret = env->FindClass("L@ohos/window/window/RectInternal;", &aniClass);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method aniCtor;
+    ret = env->Class_FindMethod(aniClass, "<ctor>", nullptr, &aniCtor);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object aniLimits;
+    ret = env->Object_New(aniClass, aniCtor, &aniLimits);
+    if (ret != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to create new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>minWidth", nullptr, ani_double(windowLimits.minWidth_));
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>minHeight", nullptr, ani_double(windowLimits.minHeight_));
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxWidth", nullptr, ani_double(windowLimits.maxWidth_));
+    CallAniMethodVoid(env, aniLimits, aniClass, "<set>maxHeight", nullptr, ani_double(windowLimits.maxHeight_));
+    return aniLimits;
+}
+
 ani_object AniWindowUtils::CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
