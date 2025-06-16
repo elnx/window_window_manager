@@ -5212,12 +5212,14 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
     UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
     UpdateEnableDragWhenSwitchMultiWindow(enable);
 
-    uint32_t windowModeSupportType = property_->SetWindowModeSupportType(windowModeSupportType);
-    if(enable)
+    uint32_t windowModeSupportType = property_->GetWindowModeSupportType();
+    if(enable) {
         windowModeSupportType &= ~WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
-    else
+    }
+    else {
         windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
-
+    }
+    property_->SetWindowModeSupportType(windowModeSupportType);
     return WSError::WS_OK;
 }
 
