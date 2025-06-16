@@ -34,6 +34,7 @@ const static uint32_t RETRY_WAIT_MS = 500;
 const static uint32_t MAX_DISPLAY_SIZE = 32;
 const static uint32_t SCB_GET_DISPLAY_INTERVAL_US = 5000;
 const static uint32_t APP_GET_DISPLAY_INTERVAL_US = 25000;
+const static float INVALID_DEFAULT_DENSITY = 1.0f;
 std::atomic<bool> g_dmIsDestroyed = false;
 std::mutex snapBypickerMutex;
 }
@@ -760,7 +761,7 @@ sptr<Display> DisplayManager::Impl::GetDisplayByScreenId(ScreenId screenId)
 }
 
 std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId displayId,
-    DmErrorCode* errorCode, bool isUseDma, bool isFullScreenCapture)
+    DmErrorCode* errorCode, bool isUseDma, bool isCaptureFullOfScreen)
 {
     if (displayId == DISPLAY_ID_INVALID) {
         TLOGE(WmsLogTag::DMS, "displayId invalid!");
@@ -768,7 +769,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshot(DisplayId display
     }
     std::shared_ptr<Media::PixelMap> screenShot =
         SingletonContainer::Get<DisplayManagerAdapter>().GetDisplaySnapshot(displayId, errorCode,
-            isUseDma, isFullScreenCapture);
+            isUseDma, isCaptureFullOfScreen);
     if (screenShot == nullptr) {
         TLOGE(WmsLogTag::DMS, "failed!");
         return nullptr;
@@ -815,7 +816,7 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotwithConfig(const S
     DmErrorCode* errorCode, bool isUseDma)
 {
     std::shared_ptr<Media::PixelMap> screenShot = GetScreenshot(snapShotConfig.displayId_, errorCode, isUseDma,
-        snapShotConfig.isFullScreenCapture_);
+        snapShotConfig.isCaptureFullOfScreen_);
     if (screenShot == nullptr) {
         TLOGE(WmsLogTag::DMS, "failed!");
         return nullptr;
@@ -2472,6 +2473,15 @@ std::shared_ptr<Media::PixelMap> DisplayManager::GetScreenshotWithOption(const C
     }
     std::shared_ptr<Media::PixelMap> dstScreenshot(pixelMap.release());
     return dstScreenshot;
+}
+
+float DisplayManager::GetPrimaryDisplaySystemDpi() const
+{
+    sptr<DisplayInfo> displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetPrimaryDisplayInfo();
+    if (displayInfo == nullptr) {
+        return INVALID_DEFAULT_DENSITY;
+    }
+    return displayInfo->GetDensityInCurResolution();
 }
 
 sptr<CutoutInfo> DisplayManager::GetCutoutInfoWithRotation(Rotation rotation)

@@ -92,6 +92,8 @@ private:
     int HandleSetSessionLabelAndIcon(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyFollowParentMultiScreenPolicy(MessageParcel& data, MessageParcel& reply);
     int HandleUpdateRotationChangeListenerRegistered(MessageParcel& data, MessageParcel& reply);
+    int HandleUpdateScreenshotAppEventRegistered(MessageParcel& data, MessageParcel& reply);
+    int HandleUpdateAcrossDisplaysChangeRegistered(MessageParcel& data, MessageParcel& reply);
     int HandleGetIsHighlighted(MessageParcel& data, MessageParcel& reply);
 
     // extension extension
@@ -129,9 +131,10 @@ private:
 
     // PC Fold Screen
     int HandleGetWaterfallMode(MessageParcel& data, MessageParcel& reply);
+    int HandleIsMainWindowFullScreenAcrossDisplays(MessageParcel& data, MessageParcel& reply);
 
     // Keyboard
-    int HandleChangeKeyboardViewMode(MessageParcel& data, MessageParcel& reply);
+    int HandleChangeKeyboardEffectOption(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardWillShowRegistered(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardWillHideRegistered(MessageParcel& data, MessageParcel& reply);
     int HandleNotifyKeyboardDidShowRegistered(MessageParcel& data, MessageParcel& reply);
@@ -158,6 +161,8 @@ private:
     int HandleSetWindowTransitionAnimation(MessageParcel& data, MessageParcel& reply);
 
     int HandleSetSubWindowSource(MessageParcel& data, MessageParcel& reply);
+
+    int HandleSetFrameRectForPartialZoomIn(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen
 

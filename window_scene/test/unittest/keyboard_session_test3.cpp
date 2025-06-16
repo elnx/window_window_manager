@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+#include "display_manager.h"
 #include "session/host/include/keyboard_session.h"
 #include <gtest/gtest.h>
 #include <ui/rs_surface_node.h>
@@ -87,6 +88,23 @@ sptr<SceneSession> KeyboardSessionTest3::GetSceneSession(const std::string& abil
 }
 
 namespace {
+/**
+ * @tc.name: IsVisibleNotBackground
+ * @tc.desc: test IsVisibleNotBackground
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest3, IsVisibleNotBackground, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "IsVisibleNotBackground";
+    info.bundleName_ = "IsVisibleNotBackground";
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, nullptr, nullptr);
+    keyboardSession->isVisible_ = false;
+    EXPECT_EQ(false, keyboardSession->IsVisibleNotBackground());
+    keyboardSession->isVisible_ = true;
+    EXPECT_EQ(true, keyboardSession->IsVisibleNotBackground());
+}
+
 /**
  * @tc.name: GetRSTransaction01
  * @tc.desc: test function: GetRSTransaction
@@ -182,7 +200,13 @@ HWTEST_F(KeyboardSessionTest3, MoveAndResizeKeyboard01, TestSize.Level1)
 
     // branch SESSION_GRAVITY_BOTTOM
     param.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
-    Rect expectRect = param.PortraitKeyboardRect_;
+    uint32_t screenWidth = 0;
+    uint32_t screenHeight = 0;
+    auto defaultDisplayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
+    ASSERT_NE(defaultDisplayInfo, nullptr);
+    screenWidth = static_cast<uint32_t>(defaultDisplayInfo->GetWidth());
+    screenHeight = static_cast<uint32_t>(defaultDisplayInfo->GetHeight());
+    const Rect& expectRect = screenWidth > screenHeight ? param.LandscapeKeyboardRect_ : param.PortraitKeyboardRect_;
     keyboardSession->MoveAndResizeKeyboard(param, nullptr, false);
     ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
 }
@@ -411,6 +435,44 @@ HWTEST_F(KeyboardSessionTest3, IsNeedRaiseSubWindow02, Function | SmallTest | Le
     mainSession->SetSessionRect(newRect);
     ret = keyboardSession->IsNeedRaiseSubWindow(callingSession, sessionRect);
     ASSERT_EQ(true, ret);
+}
+
+/**
+ * @tc.name: CalculateOccupiedArea_MIDSCENE
+ * @tc.desc: check func CalculateOccupiedArea_MIDSCENE
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest3, CalculateOccupiedArea_MIDSCENE, Function | SmallTest | Level1)
+{
+    auto keyboardSession = GetKeyboardSession("CalculateOccupiedArea_MIDSCENE",
+        "CalculateOccupiedArea_MIDSCENE");
+    SessionInfo info;
+    info.abilityName_ = "CallingSession";
+    info.bundleName_ = "CallingSession";
+    auto callingSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    WSRect lastSafeRect = { 0, 0, 0, 0 };
+    callingSession->SetLastSafeRect(lastSafeRect);
+    auto lastSafeRectRet = callingSession->GetLastSafeRect();
+    auto rectEqual = (lastSafeRect == lastSafeRectRet) ? true : false;
+    EXPECT_EQ(rectEqual, true);
+    callingSession->SetIsMidScene(false);
+    usleep(SLEEP_TIME_US);
+    EXPECT_EQ(false, callingSession->GetIsMidScene());
+    WSRect zeroRect1 = { 0, 0, 0, 0 };
+    WSRect zeroRect2 = { 0, 0, 0, 0 };
+    sptr<OccupiedAreaChangeInfo> occupiedAreaInfo = nullptr;
+    auto ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    EXPECT_EQ(ret, false);
+    callingSession->SetIsMidScene(true);
+    usleep(SLEEP_TIME_US);
+    EXPECT_EQ(true, callingSession->GetIsMidScene());
+    lastSafeRect = { 1, 2, 3, 4 };
+    callingSession->SetLastSafeRect(lastSafeRect);
+    lastSafeRectRet = callingSession->GetLastSafeRect();
+    rectEqual = (lastSafeRect == lastSafeRectRet) ? true : false;
+    EXPECT_EQ(rectEqual, true);
+    ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
+    EXPECT_EQ(ret, true);
 }
 } // namespace
 } // namespace Rosen

@@ -41,6 +41,7 @@ enum class RegisterListenerType : uint32_t {
     KEYBOARD_DID_HIDE_CB,
     TOUCH_OUTSIDE_CB,
     SCREENSHOT_EVENT_CB,
+    SCREENSHOT_APP_EVENT_CB,
     DIALOG_TARGET_TOUCH_CB,
     DIALOG_DEATH_RECIPIENT_CB,
     WINDOW_STATUS_CHANGE_CB,
@@ -49,6 +50,7 @@ enum class RegisterListenerType : uint32_t {
     WINDOW_VISIBILITY_CHANGE_CB,
     WINDOW_DISPLAYID_CHANGE_CB,
     SYSTEM_DENSITY_CHANGE_CB,
+    ACROSS_DISPLAYS_CHANGE_CB,
     WINDOW_NO_INTERACTION_DETECT_CB,
     WINDOW_RECT_CHANGE_CB,
     EXTENSION_SECURE_LIMIT_CHANGE_CB,
@@ -94,6 +96,8 @@ private:
         napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessScreenshotRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
         napi_env env, napi_value parameter = nullptr);
+    WmErrorCode ProcessScreenshotAppEventRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
+        napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessDialogTargetTouchRegister(sptr<JsWindowListener> listener, sptr<Window> window, bool isRegister,
         napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessDialogDeathRecipientRegister(sptr<JsWindowListener> listener, sptr<Window> window,
@@ -107,6 +111,8 @@ private:
     WmErrorCode ProcessDisplayIdChangeRegister(const sptr<JsWindowListener>& listener, const sptr<Window>& window,
         bool isRegister, napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessSystemDensityChangeRegister(const sptr<JsWindowListener>& listener, const sptr<Window>& window,
+        bool isRegister, napi_env env, napi_value parameter = nullptr);
+    WmErrorCode ProcessAcrossDisplaysChangeRegister(const sptr<JsWindowListener>& listener, const sptr<Window>& window,
         bool isRegister, napi_env env, napi_value parameter = nullptr);
     WmErrorCode ProcessWindowNoInteractionRegister(sptr<JsWindowListener> listener, sptr<Window> window,
         bool isRegister, napi_env env, napi_value parameter = nullptr);

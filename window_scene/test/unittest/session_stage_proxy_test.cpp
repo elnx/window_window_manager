@@ -31,6 +31,15 @@
 using namespace testing;
 using namespace testing::ext;
 
+namespace {
+    std::string logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+    {
+        logMsg = msg;
+    }
+}
+
 namespace OHOS {
 namespace Rosen {
 class SessionStageProxyTest : public testing::Test {
@@ -296,10 +305,24 @@ HWTEST_F(SessionStageProxyTest, NotifyKeyboardAnimationCompleted, TestSize.Level
  */
 HWTEST_F(SessionStageProxyTest, NotifyKeyboardAnimationWillBegin, Function | SmallTest | Level1)
 {
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
     ASSERT_TRUE((sessionStage_ != nullptr));
     KeyboardAnimationInfo keyboardAnimationInfo;
     const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
     sessionStage_->NotifyKeyboardAnimationWillBegin(keyboardAnimationInfo, rsTransaction);
+    EXPECT_TRUE(logMsg.find("WriteInterfaceToken failed") != std::string::npos);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    MockMessageParcel::SetWriteParcelableErrorFlag(true);
+    sessionStage_->NotifyKeyboardAnimationWillBegin(keyboardAnimationInfo, rsTransaction);
+    EXPECT_TRUE(logMsg.find("KeyboardPanelInfo marshalling failed") != std::string::npos);
+
+    MockMessageParcel::ClearAllErrorFlag();
+    sessionStage_->NotifyKeyboardAnimationWillBegin(keyboardAnimationInfo, rsTransaction);
+    EXPECT_TRUE(logMsg.find("SendRequest failed") == std::string::npos);
 }
 
 /**
@@ -339,6 +362,33 @@ HWTEST_F(SessionStageProxyTest, NotifyScreenshot, TestSize.Level1)
 {
     ASSERT_TRUE((sessionStage_ != nullptr));
     sessionStage_->NotifyScreenshot();
+}
+
+/**
+ * @tc.name: NotifyScreenshotAppEvent
+ * @tc.desc: test function : NotifyScreenshotAppEvent
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, NotifyScreenshotAppEvent, TestSize.Level1)
+{
+    ASSERT_NE(sessionStage_, nullptr);
+    ScreenshotEventType type = ScreenshotEventType::SCROLL_SHOT_START;
+    MockMessageParcel::ClearAllErrorFlag();
+    auto ret = sessionStage_->NotifyScreenshotAppEvent(type);
+    EXPECT_EQ(WSError::WS_OK, ret);
+
+    sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    ret = sessionStage->NotifyScreenshotAppEvent(type);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, ret);
+
+    MockMessageParcel::SetWriteInt32ErrorFlag(true);
+    ret = sessionStage_->NotifyScreenshotAppEvent(type);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, ret);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ret = sessionStage_->NotifyScreenshotAppEvent(type);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, ret);
+    MockMessageParcel::ClearAllErrorFlag();
 }
 
 /**
@@ -408,6 +458,7 @@ HWTEST_F(SessionStageProxyTest, NotifyExtensionSecureLimitChange02, TestSize.Lev
     MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
     auto res = sessionStage_->NotifyExtensionSecureLimitChange(isLimit);
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+    MockMessageParcel::ClearAllErrorFlag();
 }
 
 /**
@@ -826,15 +877,68 @@ HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigUpdated, TestSize.L
 }
 
 /**
- * @tc.name: CloseSpecificScene
- * @tc.desc: test function : CloseSpecificScene
+ * @tc.name: NotifyAppForceLandscapeConfigUpdated01
+ * @tc.desc: NotifyAppForceLandscapeConfigUpdated_ShouldReturnIpcFailed_WhenWriteInterfaceTokenFails
  * @tc.type: FUNC
  */
-HWTEST_F(SessionStageProxyTest, CloseSpecificScene, Function | SmallTest | Level1)
+HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigUpdated01, TestSize.Level1)
+{
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    ASSERT_TRUE((sessionStage_ != nullptr));
+    WSError res = sessionStage_->NotifyAppForceLandscapeConfigUpdated();
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+    MockMessageParcel::ClearAllErrorFlag();
+}
+
+/**
+ * @tc.name: NotifyAppForceLandscapeConfigUpdated02
+ * @tc.desc: NotifyAppForceLandscapeConfigUpdated_ShouldReturnIpcFailed_WhenSessionStageIsNull
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, NotifyAppForceLandscapeConfigUpdated02, TestSize.Level1)
+{
+    sptr<SessionStageProxy> sessionStage = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    WSError res = sessionStage->NotifyAppForceLandscapeConfigUpdated();
+    ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+}
+
+/**
+ * @tc.name: CloseSpecificScene
+ * @tc.desc: test function : CloseSpecificScene 1
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, CloseSpecificScene01, Function | SmallTest | Level1)
 {
     ASSERT_TRUE(sessionStage_ != nullptr);
-    sessionStage_->CloseSpecificScene();
-    EXPECT_NE(nullptr, sessionStage_);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    sptr<MockIRemoteObject> remoteMocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<SessionStageProxy> sProxy = sptr<SessionStageProxy>::MakeSptr(remoteMocker);
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+
+    auto res = sProxy->CloseSpecificScene();
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    remoteMocker->SetRequestResult(1);
+    res = sProxy->CloseSpecificScene();
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
+
+    remoteMocker->SetRequestResult(0);
+    res = sProxy->CloseSpecificScene();
+    remoteMocker->SetRequestResult(0);
+    EXPECT_EQ(WSError::WS_OK, res);
+}
+
+/**
+ * @tc.name: CloseSpecificScene
+ * @tc.desc: test function : CloseSpecificScene 2
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, CloseSpecificScene02, Function | SmallTest | Level1)
+{
+    sptr<SessionStageProxy> sessionStage2_ = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    auto res = sessionStage2_->CloseSpecificScene();
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, res);
 }
 } // namespace
 } // namespace Rosen

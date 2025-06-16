@@ -44,6 +44,7 @@ const std::string KEYBOARD_DID_SHOW_CB = "keyboardDidShow";
 const std::string KEYBOARD_DID_HIDE_CB = "keyboardDidHide";
 const std::string TOUCH_OUTSIDE_CB = "touchOutside";
 const std::string SCREENSHOT_EVENT_CB = "screenshot";
+const std::string SCREENSHOT_APP_EVENT_CB = "screenshotAppEvent";
 const std::string DIALOG_TARGET_TOUCH_CB = "dialogTargetTouch";
 const std::string DIALOG_DEATH_RECIPIENT_CB = "dialogDeathRecipient";
 const std::string GESTURE_NAVIGATION_ENABLED_CHANGE_CB = "gestureNavigationEnabledChange";
@@ -51,6 +52,7 @@ const std::string WATER_MARK_FLAG_CHANGE_CB = "waterMarkFlagChange";
 const std::string WINDOW_VISIBILITY_CHANGE_CB = "windowVisibilityChange";
 const std::string WINDOW_DISPLAYID_CHANGE_CB = "displayIdChange";
 const std::string SYSTEM_DENSITY_CHANGE_CB = "systemDensityChange";
+const std::string ACROSS_DISPLAYS_CHANGE_CB = "mainWindowFullScreenAcrossDisplaysChanged";
 const std::string WINDOW_STATUS_CHANGE_CB = "windowStatusChange";
 const std::string WINDOW_STATUS_DID_CHANGE_CB = "windowStatusDidChange";
 const std::string WINDOW_TITLE_BUTTON_RECT_CHANGE_CB = "windowTitleButtonRectChange";
@@ -70,6 +72,7 @@ class JsWindowListener : public IWindowChangeListener,
                          public IOccupiedAreaChangeListener,
                          public ITouchOutsideListener,
                          public IScreenshotListener,
+                         public IScreenshotAppEventListener,
                          public IDialogTargetTouchListener,
                          public IDialogDeathRecipientListener,
                          public IWaterMarkFlagChangedListener,
@@ -77,6 +80,7 @@ class JsWindowListener : public IWindowChangeListener,
                          public IWindowVisibilityChangedListener,
                          public IDisplayIdChangeListener,
                          public ISystemDensityChangeListener,
+                         public IAcrossDisplaysChangeListener,
                          public IWindowTitleButtonRectChangedListener,
                          public IWindowStatusChangeListener,
                          public IWindowStatusDidChangeListener,
@@ -121,6 +125,7 @@ public:
     void OnKeyboardDidHide(const KeyboardPanelInfo& keyboardPanelInfo) override;
     void OnTouchOutside() const override;
     void OnScreenshot() override;
+    void OnScreenshotAppEvent(ScreenshotEventType type) override;
     void OnDialogTargetTouch() const override;
     void OnDialogDeathRecipient() const override;
     void OnGestureNavigationEnabledUpdate(bool enable) override;
@@ -130,6 +135,7 @@ public:
     void OnWindowVisibilityChangedCallback(const bool isVisible) override;
     void OnDisplayIdChanged(DisplayId displayId) override;
     void OnSystemDensityChanged(float density) override;
+    void OnAcrossDisplaysChanged(bool isAcrossDisplays) override;
 
     void OnWindowStatusChange(WindowStatus status) override;
     void OnWindowStatusDidChange(WindowStatus status) override;

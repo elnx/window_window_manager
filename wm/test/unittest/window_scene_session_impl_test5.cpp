@@ -33,7 +33,9 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
 using WindowAdapterMocker = SingletonMocker<WindowAdapter, MockWindowAdapter>;
+}
 class WindowSceneSessionImplTest5 : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -311,6 +313,27 @@ HWTEST_F(WindowSceneSessionImplTest5, MoveWindowToGlobal01, TestSize.Level1)
 }
 
 /**
+ * @tc.name: TestDefaultDisplayId
+ * @tc.desc: test function: SetDefaultDisplayIdIfNee
+ * @tc.desc: test function: SetIsFollowParentWindowDisplayId
+ * @tc.desc: test function: IsFollowParentWindowDisplayId
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, TestDefaultDisplayId, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetDisplayId(DISPLAY_ID_INVALID);
+    window->SetDefaultDisplayIdIfNeed();
+    auto ret = window->property_->IsFollowParentWindowDisplayId();
+    EXPECT_EQ(true, ret);
+
+    window->property_->SetIsFollowParentWindowDisplayId(false);
+    ret = window->property_->IsFollowParentWindowDisplayId();
+    EXPECT_EQ(false, ret);
+}
+
+/**
  * @tc.name: SetCustomDensity01
  * @tc.desc: SetCustomDensity
  * @tc.type: FUNC
@@ -377,6 +400,8 @@ HWTEST_F(WindowSceneSessionImplTest5, IsDefaultDensityEnabled02, TestSize.Level1
     window->hostSession_ = session;
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     EXPECT_EQ(false, window->GetDefaultDensityEnabled());
+    window->isEnableDefaultDensityWhenCreate_ = true;
+    EXPECT_EQ(window->IsDefaultDensityEnabled(), true);
 }
 
 
@@ -442,6 +467,31 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowDensityInfo01, TestSize.Level1)
     window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->state_ = WindowState::STATE_CREATED;
     ASSERT_EQ(WMError::WM_ERROR_NULLPTR, window->GetWindowDensityInfo(densityInfo));
+}
+
+/**
+ * @tc.name: IsMainWindowFullScreenAcrossDisplays01
+ * @tc.desc: IsMainWindowFullScreenAcrossDisplays
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, IsMainWindowFullScreenAcrossDisplays01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    bool isAcrossDisplays = false;
+    window->hostSession_ = nullptr;
+    auto ret = window->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplays);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->state_ = WindowState::STATE_CREATED;
+    ret = window->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplays);
+    EXPECT_EQ(WMError::WM_OK, ret);
 }
 
 /**
@@ -550,24 +600,32 @@ HWTEST_F(WindowSceneSessionImplTest5, ShowKeyboard01, TestSize.Level1)
     sptr<WindowSceneSessionImpl> keyboardWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     keyboardWindow->property_->SetPersistentId(1000);
     keyboardWindow->hostSession_ = session;
-    keyboardWindow->property_->SetWindowName("SwitchFreeMultiWindow02_mainWindow");
+    keyboardWindow->property_->SetWindowName("ShowKeyboard01");
     keyboardWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     keyboardWindow->state_ = WindowState::STATE_DESTROYED;
 
+    KeyboardEffectOption effectOption;
+    effectOption.viewMode_ = KeyboardViewMode::DARK_IMMERSIVE_MODE;
+    effectOption.flowLightMode_ = KeyboardFlowLightMode::BACKGROUND_FLOW_LIGHT;
+    effectOption.gradientMode_ = KeyboardGradientMode::LINEAR_GRADIENT;
     // normal value
-    ASSERT_EQ(keyboardWindow->ShowKeyboard(KeyboardViewMode::DARK_IMMERSIVE_MODE), WMError::WM_ERROR_INVALID_WINDOW);
+    ASSERT_EQ(keyboardWindow->ShowKeyboard(effectOption), WMError::WM_ERROR_INVALID_WINDOW);
 
+    effectOption.viewMode_ = KeyboardViewMode::VIEW_MODE_END;
+    effectOption.flowLightMode_ = KeyboardFlowLightMode::END;
+    effectOption.gradientMode_ = KeyboardGradientMode::END;
     // exception value
-    ASSERT_EQ(keyboardWindow->ShowKeyboard(KeyboardViewMode::VIEW_MODE_END), WMError::WM_ERROR_INVALID_WINDOW);
-    ASSERT_EQ(keyboardWindow->property_->GetKeyboardViewMode(), KeyboardViewMode::NON_IMMERSIVE_MODE);
+    ASSERT_EQ(keyboardWindow->ShowKeyboard(effectOption), WMError::WM_ERROR_INVALID_WINDOW);
+    auto lastOption = keyboardWindow->property_->GetKeyboardEffectOption();
+    ASSERT_EQ(lastOption.viewMode_, KeyboardViewMode::NON_IMMERSIVE_MODE);
 }
 
 /**
- * @tc.name: ChangeKeyboardViewMode01
+ * @tc.name: ChangeKeyboardEffectOption01
  * @tc.desc: SwitchFreeMultiWindow
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSceneSessionImplTest5, ChangeKeyboardViewMode01, TestSize.Level1)
+HWTEST_F(WindowSceneSessionImplTest5, ChangeKeyboardEffectOption01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
@@ -576,34 +634,85 @@ HWTEST_F(WindowSceneSessionImplTest5, ChangeKeyboardViewMode01, TestSize.Level1)
     sptr<WindowSceneSessionImpl> keyboardWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
     keyboardWindow->property_->SetPersistentId(1000);
     keyboardWindow->hostSession_ = session;
-    keyboardWindow->property_->SetWindowName("SwitchFreeMultiWindow02_mainWindow");
+    keyboardWindow->property_->SetWindowName("ChangeKeyboardEffectOption01");
     keyboardWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
-    keyboardWindow->property_->SetKeyboardViewMode(KeyboardViewMode::NON_IMMERSIVE_MODE);
 
+    KeyboardEffectOption effectOption;
+    effectOption.viewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
+    keyboardWindow->property_->SetKeyboardEffectOption(effectOption);
     auto result = WMError::WM_OK;
     // exception mode value
-    result = keyboardWindow->ChangeKeyboardViewMode(KeyboardViewMode::VIEW_MODE_END);
+    effectOption.viewMode_ = KeyboardViewMode::VIEW_MODE_END;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
+    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+
+    effectOption.viewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
+    effectOption.flowLightMode_ = KeyboardFlowLightMode::END;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
     ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
 
     // same mode
-    result = keyboardWindow->ChangeKeyboardViewMode(KeyboardViewMode::NON_IMMERSIVE_MODE);
+    effectOption.viewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
+    effectOption.flowLightMode_ = KeyboardFlowLightMode::NONE;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
     ASSERT_EQ(result, WMError::WM_DO_NOTHING);
 
     // invalid window state
     keyboardWindow->state_ = WindowState::STATE_DESTROYED;
-    result = keyboardWindow->ChangeKeyboardViewMode(KeyboardViewMode::LIGHT_IMMERSIVE_MODE);
+    effectOption.viewMode_ = KeyboardViewMode::LIGHT_IMMERSIVE_MODE;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
     ASSERT_EQ(result, WMError::WM_ERROR_INVALID_WINDOW);
 
     // window state not shown
     keyboardWindow->state_ = WindowState::STATE_HIDDEN;
-    result = keyboardWindow->ChangeKeyboardViewMode(KeyboardViewMode::LIGHT_IMMERSIVE_MODE);
+    effectOption.viewMode_ = KeyboardViewMode::LIGHT_IMMERSIVE_MODE;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
     ASSERT_EQ(result, WMError::WM_ERROR_INVALID_WINDOW);
 
     keyboardWindow->state_ = WindowState::STATE_SHOWN;
-    result = keyboardWindow->ChangeKeyboardViewMode(KeyboardViewMode::DARK_IMMERSIVE_MODE);
+    effectOption.viewMode_ = KeyboardViewMode::DARK_IMMERSIVE_MODE;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
     ASSERT_EQ(result, WMError::WM_OK);
-    auto currentMode = keyboardWindow->property_->GetKeyboardViewMode();
-    ASSERT_EQ(currentMode, KeyboardViewMode::DARK_IMMERSIVE_MODE);
+    auto lastOption = keyboardWindow->property_->GetKeyboardEffectOption();
+    ASSERT_EQ(lastOption.viewMode_, KeyboardViewMode::DARK_IMMERSIVE_MODE);
+}
+
+/**
+ * @tc.name: ChangeKeyboardEffectOption02
+ * @tc.desc: SwitchFreeMultiWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, ChangeKeyboardEffectOption02, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+
+    sptr<WindowSceneSessionImpl> keyboardWindow = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    keyboardWindow->property_->SetPersistentId(1000);
+    keyboardWindow->hostSession_ = session;
+    keyboardWindow->property_->SetWindowName("ChangeKeyboardEffectOption02");
+    keyboardWindow->property_->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
+
+    KeyboardEffectOption effectOption;
+    effectOption.viewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
+    keyboardWindow->property_->SetKeyboardEffectOption(effectOption);
+    auto result = WMError::WM_OK;
+    // exception mode value
+    effectOption.viewMode_ = KeyboardViewMode::VIEW_MODE_END;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
+    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+
+    effectOption.viewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
+    effectOption.flowLightMode_ = KeyboardFlowLightMode::END;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
+    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+
+    effectOption.viewMode_ = KeyboardViewMode::NON_IMMERSIVE_MODE;
+    effectOption.flowLightMode_ = KeyboardFlowLightMode::NONE;
+    effectOption.gradientMode_ = KeyboardGradientMode::END;
+    result = keyboardWindow->ChangeKeyboardEffectOption(effectOption);
+    ASSERT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
 }
 
 /**
@@ -1324,6 +1433,11 @@ HWTEST_F(WindowSceneSessionImplTest5, SetFollowParentWindowLayoutEnabled01, Func
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_OPERATION);
 
     property->subWindowLevel_ = 1;
+    window->windowSystemConfig_.supportFollowParentWindowLayout_ = false;
+    ret = window->SetFollowParentWindowLayoutEnabled(true);
+    ASSERT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    window->windowSystemConfig_.supportFollowParentWindowLayout_ = true;
     ret = window->SetFollowParentWindowLayoutEnabled(true);
     ASSERT_EQ(ret, WMError::WM_OK);
 }
@@ -1392,6 +1506,11 @@ HWTEST_F(WindowSceneSessionImplTest5, SetWindowTransitionAnimation01, Function |
     ret = window->SetWindowTransitionAnimation(type, animation);
     ASSERT_EQ(ret, WMError::WM_OK);
 
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = window->SetWindowTransitionAnimation(type, animation);
+    ASSERT_EQ(ret, WMError::WM_OK);
+
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     ret = window->SetWindowTransitionAnimation(type, animation);
     ASSERT_EQ(ret, WMError::WM_ERROR_INVALID_CALLING);
@@ -1425,11 +1544,6 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowTransitionAnimation01, Function |
     ret = window->GetWindowTransitionAnimation(type);
     ASSERT_EQ(ret, nullptr);
 
-    property->SetWindowState(WindowState::STATE_SHOWN);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    ret = window->GetWindowTransitionAnimation(type);
-    ASSERT_EQ(ret, nullptr);
-
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     ret = window->GetWindowTransitionAnimation(type);
@@ -1441,9 +1555,14 @@ HWTEST_F(WindowSceneSessionImplTest5, GetWindowTransitionAnimation01, Function |
     ASSERT_EQ(ret, nullptr);
 
     TransitionAnimation animation;
+    property->SetWindowState(WindowState::STATE_SHOWN);
     property->SetTransitionAnimationConfig(type, animation);
     ret = window->GetWindowTransitionAnimation(type);
     ASSERT_NE(ret, nullptr);
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    ret = window->GetWindowTransitionAnimation(type);
+    ASSERT_EQ(ret, nullptr);
 }
 
 /**
@@ -1796,7 +1915,7 @@ HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn01, Function 
 
 /**
  * @tc.name: SetFrameRectForParticalZoomIn02
- * @tc.desc: Test SetFrameRectForParticalZoomIn when surfaceNode is nullptr
+ * @tc.desc: Test SetFrameRectForParticalZoomIn when window session is invalid
  * @tc.type: FUNC
  */
 HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn02, Function | SmallTest | Level2)
@@ -1806,63 +1925,41 @@ HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn02, Function 
     option->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION);
     sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
 
-    window->surfaceNode_ = nullptr;
     Rect frameRect = { 10, 10, 10, 10 }; // 10 is valid frame rect param
     EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->SetFrameRectForParticalZoomIn(frameRect));
-}
 
-/**
- * @tc.name: SetFrameRectForParticalZoomIn03
- * @tc.desc: Test SetFrameRectForParticalZoomIn when display is invalid
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn03, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetFrameRectForParticalZoomIn03");
-    option->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION);
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-
-    EXPECT_NE(nullptr, window->surfaceNode_);
-    Rect frameRect = { 10, 10, 10, 10 }; // 10 is valid frame rect param
-    // default displayId is -1 
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_DISPLAY, window->SetFrameRectForParticalZoomIn(frameRect));
-}
-
-/**
- * @tc.name: SetFrameRectForParticalZoomIn04
- * @tc.desc: SetFrameRectForParticalZoomIn when parameter frameRect is invalid
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn04, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetFrameRectForParticalZoomIn04");
-    option->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION);
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-
-    EXPECT_NE(nullptr, window->surfaceNode_);
-    Rect frameRect = { -1, 10, 10, 10 }; // -1 is invalid frame rect posX, 10 is valid frame rect param
-    EXPECT_EQ(WSError::WS_OK, window->UpdateDisplayId(0)); // 0 is valid display id
-    EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window->SetFrameRectForParticalZoomIn(frameRect));
-}
-
-/**
- * @tc.name: SetFrameRectForParticalZoomIn05
- * @tc.desc: SetFrameRectForParticalZoomIn
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSceneSessionImplTest5, SetFrameRectForParticalZoomIn05, Function | SmallTest | Level2)
-{
-    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
-    option->SetWindowName("SetFrameRectForParticalZoomIn05");
-    option->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION);
-    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
-
-    EXPECT_NE(nullptr, window->surfaceNode_);
-    Rect frameRect = { 10, 10, 10, 10 }; // 10 is valid frame rect param
-    EXPECT_EQ(WSError::WS_OK, window->UpdateDisplayId(0)); // 0 is valid display id
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "SetFrameRectForParticalZoomIn02";
+    sessionInfo.abilityName_ = "SetFrameRectForParticalZoomIn02";
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->persistentId_ = 100; // 100 is persistent id
+    window->state_ = WindowState::STATE_CREATED;
     EXPECT_EQ(WMError::WM_OK, window->SetFrameRectForParticalZoomIn(frameRect));
+}
+
+/**
+ * @tc.name: UpdateEnableDragWhenSwitchMultiWindow
+ * @tc.desc: UpdateEnableDragWhenSwitchMultiWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, UpdateEnableDragWhenSwitchMultiWindow, Function | SmallTest | Level2)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UpdateEnableDragWhenSwitchMultiWindow");
+    option->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->hasSetEnableDrag_.store(true);
+    window->UpdateEnableDragWhenSwitchMultiWindow(false);
+    EXPECT_EQ(true, window->property_->dragEnabled_);
+
+    window->hasSetEnableDrag_.store(false);
+    window->UpdateEnableDragWhenSwitchMultiWindow(false);
+    EXPECT_EQ(false, window->property_->dragEnabled_);
+
+    window->property_->type_ = WindowType::WINDOW_TYPE_APP_MAIN_WINDOW;
+    window->UpdateEnableDragWhenSwitchMultiWindow(true);
+    EXPECT_EQ(true, window->property_->dragEnabled_);
 }
 }
 } // namespace Rosen

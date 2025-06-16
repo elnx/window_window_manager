@@ -30,6 +30,8 @@
 #include "session/host/include/system_session.h"
 #include <ui/rs_surface_node.h>
 #include "wm_common.h"
+#include "dm_common.h"
+#include "parameters.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -255,6 +257,133 @@ HWTEST_F(SceneSessionTest6, SetWindowAnchorInfo02, TestSize.Level1)
 }
 
 /**
+ * @tc.name: CalcSubWindowRectByAnchor01
+ * @tc.desc: CalcSubWindowRectByAnchor01, check the param
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, CalcSubWindowRectByAnchor01, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->subWindowLevel_ = 1;
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sceneSession->property_ = property;
+    sceneSession->systemConfig_.supportFollowRelativePositionToParent_ = true;
+
+    WindowAnchorInfo windowAnchorInfo = { false, WindowAnchor::TOP_START, 0, 0 };
+    WSError ret = sceneSession->SetWindowAnchorInfo(windowAnchorInfo);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    WSRect parentRect;
+    WSRect subRect;
+    WSRect retRect;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    EXPECT_EQ(subRect, retRect);
+
+    parentRect = {0, 0, 1000, 1000};
+    subRect = {0, 0, 400, 400};
+    retRect = {0, 0, 400, 400};
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.isAnchorEnabled_ = true;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    EXPECT_EQ(subRect, retRect);
+}
+
+/**
+ * @tc.name: CalcSubWindowRectByAnchor02
+ * @tc.desc: CalcSubWindowRectByAnchor02
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, CalcSubWindowRectByAnchor02, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->subWindowLevel_ = 1;
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sceneSession->property_ = property;
+    sceneSession->systemConfig_.supportFollowRelativePositionToParent_ = true;
+
+    WindowAnchorInfo windowAnchorInfo = { true, WindowAnchor::TOP_START, 0, 0 };
+    WSError ret = sceneSession->SetWindowAnchorInfo(windowAnchorInfo);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    WSRect parentRect = {0, 0, 1000, 1000};
+    WSRect subRect = {0, 0, 400, 400};
+    WSRect retRect;
+
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {0, 0, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::TOP;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {300, 0, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::TOP_END;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {600, 0, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::START;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {0, 300, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+}
+
+/**
+ * @tc.name: CalcSubWindowRectByAnchor03
+ * @tc.desc: CalcSubWindowRectByAnchor03
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, CalcSubWindowRectByAnchor03, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->subWindowLevel_ = 1;
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sceneSession->property_ = property;
+    sceneSession->systemConfig_.supportFollowRelativePositionToParent_ = true;
+
+    WindowAnchorInfo windowAnchorInfo = { true, WindowAnchor::CENTER, 0, 0 };
+    WSError ret = sceneSession->SetWindowAnchorInfo(windowAnchorInfo);
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    WSRect parentRect = {0, 0, 1000, 1000};
+    WSRect subRect = {0, 0, 400, 400};
+    WSRect retRect;
+
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {300, 300, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::END;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {600, 300, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::BOTTOM_START;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {0, 600, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::BOTTOM;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {300, 600, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+
+    sceneSession->windowAnchorInfo_.windowAnchor_ = WindowAnchor::BOTTOM_END;
+    sceneSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+    retRect = {600, 600, 400, 400};
+    EXPECT_EQ(subRect, retRect);
+}
+
+/**
  * @tc.name: SetFollowParentRectFunc
  * @tc.desc: SetFollowParentRectFunc
  * @tc.type: FUNC
@@ -305,7 +434,18 @@ HWTEST_F(SceneSessionTest6, SetFollowParentWindowLayoutEnabled01, TestSize.Level
     property->subWindowLevel_ = 1;
     ret = sceneSession->SetFollowParentWindowLayoutEnabled(true);
     ASSERT_EQ(ret, WSError::WS_OK);
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = sceneSession->SetFollowParentWindowLayoutEnabled(true);
+    ASSERT_EQ(ret, WSError::WS_ERROR_INVALID_OPERATION);
+
+    property->subWindowLevel_ = 1;
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    sceneSession->systemConfig_.supportFollowParentWindowLayout_ = false;
+    ret = sceneSession->SetFollowParentWindowLayoutEnabled(true);
+    ASSERT_EQ(ret, WSError::WS_ERROR_DEVICE_NOT_SUPPORT);
 }
+
 
 /**
  * @tc.name: SetFollowParentWindowLayoutEnabled
@@ -546,6 +686,16 @@ HWTEST_F(SceneSessionTest6, GetFollowScreenChange01, TestSize.Level1)
     sceneSession->SetFollowScreenChange(isFollowScreenChange);
     bool res = sceneSession->GetFollowScreenChange();
     EXPECT_EQ(res, isFollowScreenChange);
+
+    isFollowScreenChange = false;
+    sceneSession->SetFollowScreenChange(isFollowScreenChange);
+    res = sceneSession->GetFollowScreenChange();
+    EXPECT_EQ(res, isFollowScreenChange);
+
+    isFollowScreenChange = true;
+    sceneSession->SetFollowScreenChange(isFollowScreenChange);
+    res = sceneSession->GetFollowScreenChange();
+    EXPECT_EQ(res, isFollowScreenChange);
 }
 
 /**
@@ -569,41 +719,122 @@ HWTEST_F(SceneSessionTest6, HandleActionUpdateFollowScreenChange, TestSize.Level
 
 /**
  * @tc.name: NotifyKeyboardAnimationWillBegin
- * @tc.desc: NotifyKeyboardAnimationWillBegin
+ * @tc.desc: test for NotifyKeyboardAnimationWillBegin when sessionStage_ is nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationWillBegin, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationWillBeginInvalidSessionStage, Function | SmallTest | Level1)
 {
+    g_errlog.clear();
+    LOG_SetCallback(ScreenSessionLogCallback);
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    sceneSession->property_ = property;
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
     sceneSession->sessionStage_ = nullptr;
     bool isShowAnimation = true;
-    WSRect beginRect = {0, 2720, 1260, 1020};
-    WSRect endRect = {0, 1700, 1260, 1020};
+    WSRect beginRect = { 0, 2720, 1260, 1020 };
+    WSRect endRect = { 0, 1700, 1260, 1020 };
     bool withAnimation = false;
     const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
     sceneSession->NotifyKeyboardAnimationWillBegin(isShowAnimation, beginRect, endRect, withAnimation, rsTransaction);
+    EXPECT_TRUE(g_errlog.find("sessionStage_ is null") != std::string::npos);
+}
+
+/**
+ * @tc.name: NotifyKeyboardAnimationWillBegin
+ * @tc.desc: NotifyKeyboardAnimationWillBegin when willShow notification not registered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationWillBeginNotRegisteredWillShow, Function | SmallTest | Level1)
+{
+    g_errlog.clear();
+    LOG_SetCallback(ScreenSessionLogCallback);
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    bool isShowAnimation = true;
+    WSRect beginRect = { 0, 2720, 1260, 1020 };
+    WSRect endRect = { 0, 1700, 1260, 1020 };
+    bool withAnimation = false;
+    const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
     sceneSession->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
-    EXPECT_NE(nullptr, sceneSession->sessionStage_);
 
     sceneSession->NotifyKeyboardWillShowRegistered(false);
     sceneSession->NotifyKeyboardAnimationWillBegin(isShowAnimation, beginRect, endRect, withAnimation, rsTransaction);
+    EXPECT_TRUE(g_errlog.find("keyboard will show listener is not registered") != std::string::npos);
+}
 
-    isShowAnimation = false;
-    sceneSession->NotifyKeyboardWillShowRegistered(false);
+/**
+ * @tc.name: NotifyKeyboardAnimationWillBegin
+ * @tc.desc: NotifyKeyboardAnimationWillBegin when willHide notification not registered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationWillBeginNotRegisteredWillHide, Function | SmallTest | Level1)
+{
+    g_errlog.clear();
+    LOG_SetCallback(ScreenSessionLogCallback);
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    
+    WSRect beginRect = { 0, 2720, 1260, 1020 };
+    WSRect endRect = { 0, 1700, 1260, 1020 };
+    bool withAnimation = false;
+    const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
+    sceneSession->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+
+    bool isShowAnimation = false;
+    sceneSession->NotifyKeyboardWillHideRegistered(false);
     sceneSession->NotifyKeyboardAnimationWillBegin(isShowAnimation, beginRect, endRect, withAnimation, rsTransaction);
+    EXPECT_TRUE(g_errlog.find("keyboard will hide listener is not registered") != std::string::npos);
+}
 
-    isShowAnimation = true;
+/**
+ * @tc.name: NotifyKeyboardAnimationWillBegin
+ * @tc.desc: NotifyKeyboardAnimationWillBegin when willShow notification registered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationWillBeginRegisteredWillShow, Function | SmallTest | Level1)
+{
+    g_errlog.clear();
+    LOG_SetCallback(ScreenSessionLogCallback);
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+
+    WSRect beginRect = { 0, 2720, 1260, 1020 };
+    WSRect endRect = { 0, 1700, 1260, 1020 };
+    bool withAnimation = false;
+    const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
+    sceneSession->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+
+    bool isShowAnimation = true;
     sceneSession->NotifyKeyboardWillShowRegistered(true);
     sceneSession->NotifyKeyboardAnimationWillBegin(isShowAnimation, beginRect, endRect, withAnimation, rsTransaction);
+    EXPECT_TRUE(g_errlog.find("keyboard will show listener is not registered") == std::string::npos);
+}
 
-    isShowAnimation = false;
-    sceneSession->NotifyKeyboardWillShowRegistered(true);
-    beginRect = {0, 1700, 1260, 1020};
-    endRect = {0, 2720, 1260, 1020};
+/**
+ * @tc.name: NotifyKeyboardAnimationWillBegin
+ * @tc.desc: NotifyKeyboardAnimationWillBegin when willHide notification registered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyKeyboardAnimationWillBeginRegisteredWillHide, Function | SmallTest | Level1)
+{
+    g_errlog.clear();
+    LOG_SetCallback(ScreenSessionLogCallback);
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    WSRect beginRect = { 0, 2720, 1260, 1020 };
+    WSRect endRect = { 0, 1700, 1260, 1020 };
+    bool withAnimation = false;
+    const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
+    sceneSession->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+
+    bool isShowAnimation = false;
+    sceneSession->NotifyKeyboardWillHideRegistered(true);
     sceneSession->NotifyKeyboardAnimationWillBegin(isShowAnimation, beginRect, endRect, withAnimation, rsTransaction);
+    EXPECT_TRUE(g_errlog.find("keyboard will hide listener is not registered") == std::string::npos);
 }
 
 /**
@@ -634,6 +865,36 @@ HWTEST_F(SceneSessionTest6, NotifyKeyboardWillHideRegistered, Function | SmallTe
     EXPECT_EQ(true, sceneSession->GetSessionProperty()->EditSessionInfo().isKeyboardWillHideRegistered_);
     sceneSession->NotifyKeyboardWillHideRegistered(false);
     EXPECT_EQ(false, sceneSession->GetSessionProperty()->EditSessionInfo().isKeyboardWillHideRegistered_);
+}
+
+/**
+ * @tc.name: NotifyKeyboardDidShowRegistered
+ * @tc.desc: NotifyKeyboardDidShowRegistered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyKeyboardDidShowRegistered, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->NotifyKeyboardDidShowRegistered(true);
+    EXPECT_EQ(true, sceneSession->GetSessionProperty()->EditSessionInfo().isKeyboardDidShowRegistered_);
+    sceneSession->NotifyKeyboardDidShowRegistered(false);
+    EXPECT_EQ(false, sceneSession->GetSessionProperty()->EditSessionInfo().isKeyboardDidShowRegistered_);
+}
+
+/**
+ * @tc.name: NotifyKeyboardDidHideRegistered
+ * @tc.desc: NotifyKeyboardDidHideRegistered
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, NotifyKeyboardDidHideRegistered, Function | SmallTest | Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->NotifyKeyboardDidHideRegistered(true);
+    EXPECT_EQ(true, sceneSession->GetSessionProperty()->EditSessionInfo().isKeyboardDidHideRegistered_);
+    sceneSession->NotifyKeyboardDidHideRegistered(false);
+    EXPECT_EQ(false, sceneSession->GetSessionProperty()->EditSessionInfo().isKeyboardDidHideRegistered_);
 }
 
 /**
@@ -677,6 +938,9 @@ HWTEST_F(SceneSessionTest6, SetSubWindowSource, TestSize.Level1)
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     ASSERT_NE(nullptr, property);
+    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    auto res = sceneSession->SetSubWindowSource(SubWindowSource::SUB_WINDOW_SOURCE_ARKUI);
+    EXPECT_EQ(WSError::WS_ERROR_INVALID_WINDOW, res);
     property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     sceneSession->property_ = property;
     // test set SubWindowSource::SUB_WINDOW_SOURCE_UNKNOWN
@@ -717,6 +981,183 @@ HWTEST_F(SceneSessionTest6, AnimateTo01, TestSize.Level1)
     usleep(SLEEP_TIME);
     ASSERT_EQ(resultScale, animationProperty.targetScale);
     ASSERT_EQ(curve, WindowAnimationCurve::INTERPOLATION_SPRING);
+}
+
+/**
+ * @tc.name: RegisterUpdateAppUseControlCallback
+ * @tc.desc: RegisterUpdateAppUseControlCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RegisterUpdateAppUseControlCallback, Function | SmallTest | Level3)
+{
+    ControlInfo controlInfo = {
+        .isNeedControl = true,
+        .isControlRecentOnly = true
+    };
+    SessionInfo info;
+    info.bundleName_ = "app";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    auto callback = [](ControlAppType type, bool isNeedControl, bool isControlRecentOnly) {};
+    sceneSession->RegisterUpdateAppUseControlCallback(callback);
+ 
+    std::unordered_map<std::string, std::unordered_map<ControlAppType, ControlInfo>> allAppUseMap;
+    sceneSession->SetGetAllAppUseControlMapFunc([&allAppUseMap]() ->
+        std::unordered_map<std::string, std::unordered_map<ControlAppType, ControlInfo>>& {return allAppUseMap;});
+    sceneSession->RegisterUpdateAppUseControlCallback(callback);
+
+    std::string key = "app#0";
+    allAppUseMap[key][ControlAppType::APP_LOCK] = controlInfo;
+    sceneSession->RegisterUpdateAppUseControlCallback(callback);
+    ASSERT_NE(nullptr, sceneSession->onUpdateAppUseControlFunc_);
+}
+
+/**
+ * @tc.name: GetScreenWidthAndHeightFromServer
+ * @tc.desc: GetScreenWidthAndHeightFromServer
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetScreenWidthAndHeightFromServer, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "GetScreenWidthAndHeightFromServer";
+    info.abilityName_ = "GetScreenWidthAndHeightFromServer";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    uint32_t screenWidth = 0;
+    uint32_t screenHeight = 0;
+    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(nullptr, screenWidth, screenHeight), true);
+
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight), true);
+
+    property->SetDisplayId(DISPLAY_ID_INVALID);
+    EXPECT_EQ(property->GetDisplayId(), DISPLAY_ID_INVALID);
+    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight), true);
+
+    sceneSession->SetIsSystemKeyboard(true);
+    EXPECT_EQ(sceneSession->IsSystemKeyboard(), true);
+    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromServer(property, screenWidth, screenHeight), true);
+}
+
+/**
+ * @tc.name: GetScreenWidthAndHeightFromClient
+ * @tc.desc: GetScreenWidthAndHeightFromClient
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetScreenWidthAndHeightFromClient, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "GetScreenWidthAndHeightFromClient";
+    info.abilityName_ = "GetScreenWidthAndHeightFromClient";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    uint32_t screenWidth = 0;
+    uint32_t screenHeight = 0;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromClient(property, screenWidth, screenHeight), true);
+
+    sceneSession->SetIsSystemKeyboard(true);
+    EXPECT_EQ(sceneSession->IsSystemKeyboard(), true);
+    EXPECT_EQ(sceneSession->GetScreenWidthAndHeightFromClient(property, screenWidth, screenHeight), true);
+}
+
+/**
+ * @tc.name: RecalculateFrameRect
+ * @tc.desc: RecalculateFrameRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, RecalculateFrameRect, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "RecalculateFrameRect";
+    info.abilityName_ = "RecalculateFrameRect";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    uint32_t displayWidth = 100; // 100 is display width
+    uint32_t displayHeight = 100; // 100 is display height
+
+    Rect frameRect {10, 10, 10, 10}; // 10 is valid frame rect param
+    Rect res = sceneSession->RecalculateFrameRect(frameRect, 90, displayWidth, displayHeight); // degree 90
+    EXPECT_EQ(res.posX_, frameRect.posY_);
+
+    res = sceneSession->RecalculateFrameRect(frameRect, 180, displayWidth, displayHeight); // degree 180
+    EXPECT_EQ(res.width_, frameRect.width_);
+
+    res = sceneSession->RecalculateFrameRect(frameRect, 270, displayWidth, displayHeight); // degree 270
+    EXPECT_EQ(res.posY_, frameRect.posX_);
+
+    res = sceneSession->RecalculateFrameRect(frameRect, 0, displayWidth, displayHeight); // degree 0
+    EXPECT_EQ(res.posY_, frameRect.posY_);
+}
+
+/**
+ * @tc.name: SetFrameRectForPartialZoomIn
+ * @tc.desc: SetFrameRectForPartialZoomIn
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetFrameRectForPartialZoomIn, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "SetFrameRectForPartialZoomIn";
+    info.abilityName_ = "SetFrameRectForPartialZoomIn";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    Rect frameRect = { 10, 10, 10, 10 };  // 10 is valid frame rect param
+    EXPECT_EQ(sceneSession->SetFrameRectForPartialZoomIn(frameRect), WSError::WS_ERROR_INVALID_PERMISSION);
+}
+
+/**
+ * @tc.name: SetFrameRectForPartialZoomInInner
+ * @tc.desc: SetFrameRectForPartialZoomInInner
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, SetFrameRectForPartialZoomInInner, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "SetFrameRectForPartialZoomInInner";
+    info.abilityName_ = "SetFrameRectForPartialZoomInInner";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    Rect frameRect = { 10, 10, 10, 10 };  // 10 is valid frame rect param
+    WSError ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_WINDOW);
+
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    EXPECT_NE(surfaceNode, nullptr);
+    sceneSession->surfaceNode_ = surfaceNode;
+    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_DISPLAY);
+
+    sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
+    screenSession->name_ = "SetFrameRectForPartialZoomInInner";
+    screenSession->screenId_ = 100; // screen id 100
+    ScreenProperty screenProperty;
+    screenProperty.bounds_.rect_ = { 0, 0, 100, 100 }; // 0, 100 is valid screen rect param
+    screenSession->SetScreenProperty(screenProperty);
+    ScreenSessionManagerClient::GetInstance().screenSessionMap_.emplace(100, screenSession); // screen id 100
+    EXPECT_NE(sceneSession->GetSessionProperty(), nullptr);
+    sceneSession->GetSessionProperty()->SetDisplayId(100); // screen id 100
+    EXPECT_EQ(sceneSession->GetDisplayId(), 100); // screen id 100
+    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 1); // 1 is screen rotate
+    EXPECT_EQ(ret, WSError::WS_OK);
+
+    frameRect.posX_ = -1; // -1 is invalid frame rect param
+    ret = sceneSession->SetFrameRectForPartialZoomInInner(frameRect, 0); // 0 is window rotate
+    EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: GetRotatePolicy
+ * @tc.desc: GetRotatePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest6, GetRotatePolicy, Function | SmallTest | Level3)
+{
+    SessionInfo info;
+    info.bundleName_ = "GetRotatePolicy";
+    info.abilityName_ = "GetRotatePolicy";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession->GetRotatePolicy(), 10); // 10: invalid rotate policy
 }
 } // namespace
 } // namespace Rosen

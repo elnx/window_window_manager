@@ -1014,8 +1014,8 @@ HWTEST_F(WindowSessionImplTest4, NapiSetUIContent, TestSize.Level1)
 
     window->SetUIContentByName(url, nullptr, nullptr, nullptr);
     window->SetUIContentByAbc(url, nullptr, nullptr, nullptr);
-    WMError res1 =
-        window->NapiSetUIContent(url, nullptr, nullptr, BackupAndRestoreType::CONTINUATION, nullptr, ability);
+    WMError res1 = window->NapiSetUIContent(url, (napi_env)nullptr, (napi_value)nullptr,
+        BackupAndRestoreType::CONTINUATION, nullptr, ability);
     ASSERT_EQ(res1, WMError::WM_ERROR_INVALID_WINDOW);
 }
 
@@ -2446,6 +2446,30 @@ HWTEST_F(WindowSessionImplTest4, FlushLayoutSize, TestSize.Level1)
     ASSERT_EQ(window->enableFrameLayoutFinishCb_, false);
 
     GTEST_LOG_(INFO) << "WindowSessionImplTest4: FlushLayoutSize end";
+}
+
+/**
+ * @tc.name: NotifySnapshotUpdate
+ * @tc.desc: NotifySnapshotUpdate
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest4, NotifySnapshotUpdate, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifySnapshotUpdate start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifySnapshotUpdate");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    WMError ret = window->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_SESSION);
+
+    SessionInfo sessioninfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessioninfo);
+    window->hostSession_ = session;
+    ret = window->NotifySnapshotUpdate();
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    GTEST_LOG_(INFO) << "WindowSessionImplTest4: NotifySnapshotUpdate end";
 }
 
 /**
