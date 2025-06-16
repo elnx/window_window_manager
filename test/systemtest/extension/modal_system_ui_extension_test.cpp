@@ -16,8 +16,8 @@
 #include <gtest/gtest.h>
 
 #include "iremote_object_mocker.h"
-#include "modal_system_ui_extension.h"
 #include "mock_message_parcel.h"
+#include "modal_system_ui_extension.h"
 #include "wm_common.h"
 
 using namespace testing;
@@ -33,21 +33,13 @@ public:
     void TearDown() override;
 };
 
-void ModalSystemUiExtensionTest::SetUpTestCase()
-{
-}
+void ModalSystemUiExtensionTest::SetUpTestCase() {}
 
-void ModalSystemUiExtensionTest::TearDownTestCase()
-{
-}
+void ModalSystemUiExtensionTest::TearDownTestCase() {}
 
-void ModalSystemUiExtensionTest::SetUp()
-{
-}
+void ModalSystemUiExtensionTest::SetUp() {}
 
-void ModalSystemUiExtensionTest::TearDown()
-{
-}
+void ModalSystemUiExtensionTest::TearDown() {}
 
 namespace {
 /**
@@ -55,9 +47,9 @@ namespace {
  * @tc.desc: connect modal system ui_extension
  * @tc.type: FUNC
  */
-HWTEST_F(ModalSystemUiExtensionTest, ModalSystemUiExtensionConnection01, Function | SmallTest | Level2)
+HWTEST_F(ModalSystemUiExtensionTest, ModalSystemUiExtensionConnection01, TestSize.Level1)
 {
-    auto connection = new(std::nothrow)ModalSystemUiExtension();
+    auto connection = new (std::nothrow) ModalSystemUiExtension();
     if (connection == nullptr) {
         return;
     }
@@ -71,7 +63,7 @@ HWTEST_F(ModalSystemUiExtensionTest, ModalSystemUiExtensionConnection01, Functio
  * @tc.desc: ToString
  * @tc.type: FUNC
  */
-HWTEST_F(ModalSystemUiExtensionTest, ToString, Function | SmallTest | Level2)
+HWTEST_F(ModalSystemUiExtensionTest, ToString, TestSize.Level1)
 {
     AAFwk::WantParams wantParams;
     std::string ret = ModalSystemUiExtension::ToString(wantParams);
@@ -83,7 +75,7 @@ HWTEST_F(ModalSystemUiExtensionTest, ToString, Function | SmallTest | Level2)
  * @tc.desc: DialogAbilityConnectionOnAbilityConnectDone
  * @tc.type: FUNC
  */
-HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionOnAbilityConnectDone, Function | SmallTest | Level2)
+HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionOnAbilityConnectDone, TestSize.Level1)
 {
     AAFwk::Want want;
     auto connection = sptr<ModalSystemUiExtension::DialogAbilityConnection>::MakeSptr(want);
@@ -106,7 +98,7 @@ HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionOnAbilityConnectDone
  * @tc.desc: DialogAbilityConnectionOnAbilityDisconnectDone
  * @tc.type: FUNC
  */
-HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionOnAbilityDisconnectDone, Function | SmallTest | Level2)
+HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionOnAbilityDisconnectDone, TestSize.Level1)
 {
     AAFwk::Want want;
     auto connection = sptr<ModalSystemUiExtension::DialogAbilityConnection>::MakeSptr(want);
@@ -120,7 +112,7 @@ HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionOnAbilityDisconnectD
  * @tc.desc: DialogAbilityConnectionSendWant
  * @tc.type: FUNC
  */
-HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionSendWant, Function | SmallTest | Level2)
+HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionSendWant, TestSize.Level1)
 {
     AAFwk::Want want;
     auto connection = sptr<ModalSystemUiExtension::DialogAbilityConnection>::MakeSptr(want);
@@ -143,6 +135,6 @@ HWTEST_F(ModalSystemUiExtensionTest, DialogAbilityConnectionSendWant, Function |
     remoteObject->sendRequestResult_ = 1;
     EXPECT_FALSE(connection->SendWant(remoteObject));
 }
-}
-} // Rosen
-} // OHOS
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

@@ -30,21 +30,13 @@ public:
     virtual void TearDown() override;
 };
 
-void ScreenGroupInfoTest::SetUpTestCase()
-{
-}
+void ScreenGroupInfoTest::SetUpTestCase() {}
 
-void ScreenGroupInfoTest::TearDownTestCase()
-{
-}
+void ScreenGroupInfoTest::TearDownTestCase() {}
 
-void ScreenGroupInfoTest::SetUp()
-{
-}
+void ScreenGroupInfoTest::SetUp() {}
 
-void ScreenGroupInfoTest::TearDown()
-{
-}
+void ScreenGroupInfoTest::TearDown() {}
 
 namespace {
 /**
@@ -52,7 +44,7 @@ namespace {
  * @tc.desc: Marshalling Unmarshalling test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenGroupInfoTest, MarshallingUnmarshalling, Function | SmallTest | Level1)
+HWTEST_F(ScreenGroupInfoTest, MarshallingUnmarshalling, TestSize.Level1)
 {
     std::vector<ScreenId> screenIds;
     screenIds.push_back(1);
@@ -78,11 +70,11 @@ HWTEST_F(ScreenGroupInfoTest, MarshallingUnmarshalling, Function | SmallTest | L
  * @tc.desc: InnerUnmarshalling test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenGroupInfoTest, InnerUnmarshalling, Function | SmallTest | Level1)
+HWTEST_F(ScreenGroupInfoTest, InnerUnmarshalling, TestSize.Level1)
 {
     ScreenGroupInfo screenGroupInfoSrc;
     Parcel parcel;
-    parcel.WriteUint32(21);    // MAX_SCREEN_GROUP_INFO_SIZE + 1
+    parcel.WriteUint32(21); // MAX_SCREEN_GROUP_INFO_SIZE + 1
     bool result = screenGroupInfoSrc.InnerUnmarshalling(parcel);
     ASSERT_FALSE(result);
 }
@@ -92,13 +84,13 @@ HWTEST_F(ScreenGroupInfoTest, InnerUnmarshalling, Function | SmallTest | Level1)
  * @tc.desc: Marshalling test
  * @tc.type: FUNC
  */
-HWTEST_F(ScreenGroupInfoTest, Marshalling, Function | SmallTest | Level1)
+HWTEST_F(ScreenGroupInfoTest, Marshalling, TestSize.Level1)
 {
     ScreenGroupInfo screenGroupInfoSrc;
     Parcel parcel;
     bool result = screenGroupInfoSrc.InnerUnmarshalling(parcel);
     ASSERT_FALSE(result);
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -23,6 +23,7 @@
 #include <screen_manager/screen_types.h>
 #include <shared_mutex>
 #include <ui/rs_display_node.h>
+#include <ui/rs_ui_director.h>
 
 #include "screen_property.h"
 #include "dm_common.h"
@@ -57,6 +58,8 @@ public:
     virtual void OnSecondaryReflexionChange(ScreenId screenId, bool isSecondaryReflexion) = 0;
     virtual void OnExtendScreenConnectStatusChange(ScreenId screenId,
         ExtendScreenConnectStatus extendScreenConnectStatus) = 0;
+    virtual void OnBeforeScreenPropertyChange(FoldStatus foldStatus) = 0;
+    virtual void OnScreenModeChange(ScreenModeChangeEvent screenModeChangeEvent) = 0;
 };
 
 enum class MirrorScreenType : int32_t {
@@ -115,6 +118,8 @@ public:
     void SetScreenCombination(ScreenCombination combination);
     ScreenCombination GetScreenCombination() const;
 
+    void SetBounds(RRect screenBounds);
+    void SetHorizontalRotation();
     Orientation GetOrientation() const;
     void SetOrientation(Orientation orientation);
     Rotation GetRotation() const;
@@ -129,6 +134,7 @@ public:
     void SetScreenSceneDpiChangeListener(const SetScreenSceneDpiFunc& func);
     void SetScreenSceneDpi(float density);
     void SetDensityInCurResolution(float densityInCurResolution);
+    float GetDensityInCurResolution();
     void SetDefaultDensity(float defaultDensity);
     void UpdateVirtualPixelRatio(const RRect& bounds);
     void SetScreenType(ScreenType type);
@@ -150,10 +156,8 @@ public:
     void ReleaseDisplayNode();
 
     Rotation CalcRotation(Orientation orientation, FoldDisplayMode foldDisplayMode) const;
-    DisplayOrientation CalcDisplayOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode,
-        bool IsOrientationNeedChanged) const;
-    DisplayOrientation CalcDeviceOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode,
-        bool IsOrientationNeedChanged) const;
+    DisplayOrientation CalcDisplayOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode) const;
+    DisplayOrientation CalcDeviceOrientation(Rotation rotation, FoldDisplayMode foldDisplayMode) const;
     void FillScreenInfo(sptr<ScreenInfo> info) const;
     void InitRSDisplayNode(RSDisplayNodeConfig& config, Point& startPoint, bool isExtend = false);
 
@@ -190,11 +194,10 @@ public:
     void SetIsPhysicalMirrorSwitch(bool isPhysicalMirrorSwitch);
     bool GetIsPhysicalMirrorSwitch();
     void UpdateTouchBoundsAndOffset();
-    void UpdateToInputManager(RRect bounds, int rotation, int deviceRotation,
-        FoldDisplayMode foldDisplayMode, bool isChanged);
-    void UpdatePropertyAfterRotation(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode, bool isChanged);
-    void UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode, bool isChanged);
-    void UpdateRotationOrientation(int rotation, FoldDisplayMode foldDisplayMode, bool isChanged);
+    void UpdateToInputManager(RRect bounds, int rotation, int deviceRotation, FoldDisplayMode foldDisplayMode);
+    void UpdatePropertyAfterRotation(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
+    void UpdatePropertyOnly(RRect bounds, int rotation, FoldDisplayMode foldDisplayMode);
+    void UpdateRotationOrientation(int rotation, FoldDisplayMode foldDisplayMode);
     void UpdatePropertyByFakeInUse(bool isFakeInUse);
     ScreenProperty UpdatePropertyByFoldControl(const ScreenProperty& updatedProperty,
         FoldDisplayMode foldDisplayMode = FoldDisplayMode::UNKNOWN);
@@ -206,15 +209,16 @@ public:
     void SetName(std::string name);
     void SetInnerName(std::string innerName);
     void Resize(uint32_t width, uint32_t height, bool isFreshBoundsSync = true);
+    void SetFrameGravity(Gravity gravity);
 
     void SetHdrFormats(std::vector<uint32_t>&& hdrFormats);
     void SetColorSpaces(std::vector<uint32_t>&& colorSpaces);
+    void SetSupportedRefreshRate(std::vector<uint32_t>&& supportedRefreshRate);
+    void SetForceCloseHdr(bool isForceCloseHdr);
 
     VirtualScreenFlag GetVirtualScreenFlag();
     void SetVirtualScreenFlag(VirtualScreenFlag screenFlag);
-
-    bool GetShareProtect();
-    void SetShareProtect(bool needShareProtect);
+    void SetSecurity(bool isSecurity);
 
     std::string name_ { "UNKNOWN" };
     ScreenId screenId_ {};
@@ -228,6 +232,7 @@ public:
     bool GetIsRealScreen();
     void SetIsPcUse(bool isPcUse);
     bool GetIsPcUse();
+    void SetIsFakeSession(bool isFakeSession);
     bool GetIsInternal() const;
     void SetIsCurrentInUse(bool isInUse);
     bool GetIsCurrentInUse() const;
@@ -235,19 +240,20 @@ public:
     bool GetIsFakeInUse() const;
     void SetIsBScreenHalf(bool isBScreenHalf);
     bool GetIsBScreenHalf() const;
+    void SetIsExtendVirtual(bool isExtendVirtual);
+    bool GetIsExtendVirtual() const;
     void SetSerialNumber(std::string serialNumber);
     std::string GetSerialNumber() const;
     ScreenShape GetScreenShape() const;
     void SetValidHeight(uint32_t validHeight);
     void SetValidWidth(uint32_t validWidth);
-    int32_t GetValidHeight() const;
-    int32_t GetValidWidth() const;
+    uint32_t GetValidHeight() const;
+    uint32_t GetValidWidth() const;
 
     void SetPointerActiveWidth(uint32_t pointerActiveWidth);
     uint32_t GetPointerActiveWidth();
     void SetPointerActiveHeight(uint32_t pointerActiveHeight);
     uint32_t GetPointerActiveHeight();
-
     float GetSensorRotation() const;
     DisplaySourceMode GetDisplaySourceMode() const;
     void SetXYPosition(int32_t x, int32_t y);
@@ -258,6 +264,7 @@ public:
     bool isInUse_ { false };
     bool isReal_ { false };
     bool isPcUse_ { false };
+    bool isFakeSession_ { false };
 
     NodeId nodeId_ {};
 
@@ -306,19 +313,58 @@ public:
     void SecondaryReflexionChange(ScreenId screenId, bool isSecondaryReflexion);
     void EnableMirrorScreenRegion();
     void ExtendScreenConnectStatusChange(ScreenId screenId, ExtendScreenConnectStatus extendScreenConnectStatus);
+    void SetIsEnableRegionRotation(bool isEnableRegionRotation);
+    bool GetIsEnableRegionRotation();
+    void SetIsEnableCanvasRotation(bool isEnableCanvasRotation);
+    bool GetIsEnableCanvasRotation();
+    void UpdateDisplayNodeRotation(int rotation);
+    void BeforeScreenPropertyChange(FoldStatus foldStatus);
+    void ScreenModeChange(ScreenModeChangeEvent screenModeChangeEvent);
+
+    DisplayId GetDisplayId();
+
+    std::vector<sptr<SupportedScreenModes>> GetScreenModes();
+    void SetScreenModes(std::vector<sptr<SupportedScreenModes>> modes);
+
+    int32_t GetActiveId();
+    void SetActiveId(int32_t activeIdx);
+
+    void SetScreenId(ScreenId screenId);
+    void SetRSScreenId(ScreenId rsId);
+
+    void SetDisplayNode(std::shared_ptr<RSDisplayNode> displayNode);
+    void SetScreenOffScreenRendering();
+    void SetScreenOffScreenRenderingInner();
+    void SetScreenProperty(ScreenProperty property);
+
+    void SetScreenAvailableStatus(bool isScreenAvailable);
+    bool IsScreenAvailable() const;
+
+    void SetIsAvailableAreaNeedNotify(bool isAvailableAreaNeedNotify);
+    bool GetIsAvailableAreaNeedNotify() const;
+
+    /*
+     * RS Client Multi Instance
+     */
+    std::shared_ptr<RSUIDirector> GetRSUIDirector() const;
+    std::shared_ptr<RSUIContext> GetRSUIContext() const;
 
 private:
     ScreenProperty property_;
+    mutable std::mutex propertyMutex_; // above guarded by clientProxyMutex_
     std::shared_ptr<RSDisplayNode> displayNode_;
     ScreenState screenState_ { ScreenState::INIT };
     std::vector<IScreenChangeListener*> screenChangeListenerList_;
     std::mutex screenChangeListenerListMutex_;
     ScreenCombination combination_ { ScreenCombination::SCREEN_ALONE };
+    mutable std::mutex combinationMutex_; // above guarded by clientProxyMutex_
     VirtualScreenFlag screenFlag_ { VirtualScreenFlag::DEFAULT };
     bool hasPrivateWindowForeground_ = false;
-    bool isFakeInUse_ = false;  // is fake session in use
+    bool isFakeInUse_ = false;  // is fakeScreenSession can be used
     bool isBScreenHalf_ = false;
     bool isPhysicalMirrorSwitch_ = false;
+    bool isScreenAvailable_ = true;
+    bool isExtendVirtual_ {false};
     mutable std::shared_mutex displayNodeMutex_;
     std::atomic<bool> touchEnabled_ { true };
     std::function<void(float)> updateToInputManagerCallback_ = nullptr;
@@ -328,6 +374,7 @@ private:
     float currentValidSensorRotation_ { -1.0f };
     std::vector<uint32_t> hdrFormats_;
     std::vector<uint32_t> colorSpaces_;
+    std::vector<uint32_t> supportedRefreshRate_;
     MirrorScreenType mirrorScreenType_ { MirrorScreenType::VIRTUAL_MIRROR };
     std::string serialNumber_;
     std::pair<ScreenId, DMRect> mirrorScreenRegion_ = std::make_pair(INVALID_SCREEN_ID, DMRect::NONE());
@@ -335,13 +382,22 @@ private:
     DestroyScreenSceneFunc destroyScreenSceneCallback_ = nullptr;
     void ReportNotifyModeChange(DisplayOrientation displayOrientation);
     sptr<ScreenSession> fakeScreenSession_ = nullptr;
-    bool needShareProtect_ = false;
     int32_t GetApiVersion();
     void SetScreenSnapshotRect(RSSurfaceCaptureConfig& config);
     bool IsWidthHeightMatch(float width, float height, float targetWidth, float targetHeight);
     std::mutex mirrorScreenRegionMutex_;
-    void OptimizeSecondaryDisplayMode(const RRect &bounds, FoldDisplayMode &foldDisplayMode);
     std::string innerName_ {"UNKOWN"};
+    bool isEnableRegionRotation_ = false;
+    bool isEnableCanvasRotation_ = false;
+    std::mutex isEnableRegionRotationMutex_;
+    std::mutex isEnableCanvasRotationMutex_;
+    bool isAvailableAreaNeedNotify_ = false;
+    bool isSecurity_ = true;
+
+    /*
+     * RS Client Multi Instance
+     */
+    std::shared_ptr<RSUIDirector> rsUIDirector_;
 };
 
 class ScreenSessionGroup : public ScreenSession {

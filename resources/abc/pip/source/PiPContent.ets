@@ -71,24 +71,7 @@ struct PiPContent {
   }
 
   private registerUpdateNodeListener() {
-    pip.on('nodeUpdate', (newNode: typeNode.XComponent) => {
-      console.info(TAG, `nodeUpdate`);
-      if (!this.validateNode(newNode)) {
-        return;
-      }
-      if (this.useNode) {
-        pip.setPipNodeType(this.xComponent, false);
-        this.updatePipNodeType(newNode);
-        this.mXCNodeController?.replaceNode(newNode);
-        this.nodeChange = true;
-      } else {
-        this.updatePipNodeType(newNode);
-        this.mXCNodeController = new XCNodeController(newNode);
-        console.info(TAG, 'update to Node Controller');
-        this.registerStateChangeListener();
-        this.useNode = true;
-      }
-    });
+    pip.on('nodeUpdate', this.nodeUpdateListener);
   }
 
   private updatePipNodeType(newNode: typeNode.XComponent) {
@@ -102,36 +85,65 @@ struct PiPContent {
   }
 
   private registerStateChangeListener() {
-    pip.on('stateChange', (state: number) => {
-      console.info(TAG, `stateChange state:${state}`);
-      if (state === ABOUT_TO_STOP) {
-        this.mXCNodeController?.removeNode();
-      }
-    })
+    pip.on('stateChange', this.stateChangeListener)
   }
 
+  private nodeUpdateListener = (newNode: typeNode.XComponent) => {
+    console.info(TAG, `nodeUpdate`);
+    if (!this.validateNode(newNode)) {
+      return;
+    }
+    if (this.useNode) {
+      pip.setPipNodeType(this.xComponent, false);
+      this.updatePipNodeType(newNode);
+      this.mXCNodeController?.replaceNode(newNode);
+      this.nodeChange = true;
+    } else {
+      this.updatePipNodeType(newNode);
+      this.mXCNodeController = new XCNodeController(newNode);
+      console.info(TAG, 'update to Node Controller');
+      this.registerStateChangeListener();
+      this.useNode = true;
+    }
+  };
+
+  private stateChangeListener = (state: number) => {
+    console.info(TAG, `stateChange state:${state}`);
+    if (state === ABOUT_TO_STOP) {
+      this.mXCNodeController?.removeNode();
+    }
+  };
+
   aboutToAppear(): void {
-    this.nodeController = pip.getCustomUIController();
-    this.registerUpdateNodeListener();
-    this.xComponent = pip.getTypeNode();
-    if (!this.validateNode(this.xComponent)) {
-      return;
+    try {
+      this.nodeController = pip.getCustomUIController();
+      this.registerUpdateNodeListener();
+      this.xComponent = pip.getTypeNode();
+      if (!this.validateNode(this.xComponent)) {
+        return;
+      }
+      if (this.xComponent === null) {
+        console.error(TAG, `validateNode node is null`);
+        return;
+      }
+      this.useNode = true;
+      this.updatePipNodeType(this.xComponent);
+      pip.setTypeNodeEnabled();
+      this.mXCNodeController = new XCNodeController(this.xComponent);
+      console.info(TAG, 'use Node Controller');
+      this.registerStateChangeListener();
+    } catch (err) {
+      console.log(`aboutToAppear failed`);
     }
-    if (this.xComponent === null) {
-      console.error(TAG, `validateNode node is null`);
-      return;
-    }
-    this.useNode = true;
-    this.updatePipNodeType(this.xComponent);
-    pip.setTypeNodeEnabled();
-    this.mXCNodeController = new XCNodeController(this.xComponent);
-    console.info(TAG, 'use Node Controller');
-    this.registerStateChangeListener();
   }
 
   aboutToDisappear(): void {
-    pip.off('stateChange');
-    pip.off('nodeUpdate');
+    try {
+      pip.off('stateChange', this.stateChangeListener);
+      pip.off('nodeUpdate', this.nodeUpdateListener);
+    } catch (err) {
+      console.log(`aboutToDisappear failed`);
+    }
   }
 
   build() {

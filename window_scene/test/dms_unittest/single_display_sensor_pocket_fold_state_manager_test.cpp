@@ -15,7 +15,11 @@
 
 #include <gtest/gtest.h>
 
+#include <parameter.h>
+#include <parameters.h>
 #include "screen_session_manager/include/fold_screen_controller/sensor_fold_state_manager/single_display_sensor_pocket_fold_state_manager.h"
+#include "screen_session_manager/include/fold_screen_controller/single_display_pocket_fold_policy.h"
+#include "fold_screen_state_internel.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -24,6 +28,9 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr uint32_t SLEEP_TIME_IN_US = 100000; // 100ms
+std::recursive_mutex g_displayInfoMutex;
+std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_ = std::make_shared<TaskScheduler>("test");
+sptr<SingleDisplayPocketFoldPolicy> g_policy;
 }
 
 class SingleDisplaySensorPocketFoldStateManagerTest : public testing::Test {
@@ -36,6 +43,7 @@ public:
 
 void SingleDisplaySensorPocketFoldStateManagerTest::SetUpTestCase()
 {
+    g_policy = new SingleDisplayPocketFoldPolicy(g_displayInfoMutex, screenPowerTaskScheduler_);
 }
 
 void SingleDisplaySensorPocketFoldStateManagerTest::TearDownTestCase()
@@ -57,7 +65,7 @@ namespace {
  * @tc.desc: test function : HandleAngleChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleAngleChange, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleAngleChange, TestSize.Level1)
 {
     float angel = 0;
     int hall = 0;
@@ -72,7 +80,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleAngleChange, Funct
  * @tc.desc: test function : HandleHallChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleHallChange, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleHallChange, TestSize.Level1)
 {
     float angel = 0;
     int hall = 0;
@@ -88,7 +96,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleHallChange, Functi
  * @tc.type: FUNC
  */
 HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, UpdateSwitchScreenBoundaryForLargeFoldDevice,
-        Function | SmallTest | Level1)
+        TestSize.Level1)
 {
     float angel = 0;
     int hall = 0;
@@ -107,7 +115,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, UpdateSwitchScreenBounda
  * @tc.desc: test function : GetNextFoldState
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, GetNextFoldState01, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, GetNextFoldState01, TestSize.Level1)
 {
     float angel = -0.1;
     int hall = 0;
@@ -152,7 +160,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, GetNextFoldState01, Func
  * @tc.desc: test function : GetNextFoldState
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, GetNextFoldState02, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, GetNextFoldState02, TestSize.Level1)
 {
     SingleDisplaySensorPocketFoldStateManager manager;
     manager.allowUserSensorForLargeFoldDevice = 1;
@@ -196,7 +204,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, GetNextFoldState02, Func
  * @tc.desc: test function : TriggerTentExit
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, TriggerTentExit, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, TriggerTentExit, TestSize.Level1)
 {
     float angle = 0.0F;
     int hall;
@@ -228,8 +236,11 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, TriggerTentExit, Functio
  * @tc.desc: test function : HandleTentChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleTentChange, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleTentChange, TestSize.Level1)
 {
+    if (!FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
+        GTEST_SKIP();
+    }
     SingleDisplaySensorPocketFoldStateManager mgr;
     
     ASSERT_EQ(mgr.IsTentMode(), false);
@@ -245,6 +256,20 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleTentChange, Functi
 
     mgr.HandleTentChange(false, nullptr);
     ASSERT_EQ(mgr.IsTentMode(), false);
+
+    mgr.HandleTentChange(1, g_policy);
+    EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "3");
+
+    mgr.HandleTentChange(0, g_policy);
+    EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "1");
+
+    mgr.HandleTentChange(2, g_policy);
+    EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "2");
+
+    mgr.allowUserSensorForLargeFoldDevice = 0;
+    mgr.currentAngle = 140.0F + 0.1;
+    mgr.HandleTentChange(0, g_policy, 1);
+    EXPECT_EQ(OHOS::system::GetParameter("persist.dms.device.status", "0"), "0");
 }
 
 /**
@@ -252,7 +277,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, HandleTentChange, Functi
  * @tc.desc: test function : TentModeHandleSensorChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, TentModeHandleSensorChange, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, TentModeHandleSensorChange, TestSize.Level1)
 {
     SingleDisplaySensorPocketFoldStateManager stateManager;
     
@@ -266,7 +291,7 @@ HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, TentModeHandleSensorChan
  * @tc.desc: test function : ReportTentStatusChange
  * @tc.type: FUNC
  */
-HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, ReportTentStatusChange, Function | SmallTest | Level1)
+HWTEST_F(SingleDisplaySensorPocketFoldStateManagerTest, ReportTentStatusChange, TestSize.Level1)
 {
     SingleDisplaySensorPocketFoldStateManager stateManager;
     ReportTentModeStatus tentStatus = ReportTentModeStatus::NORMAL_ENTER_TENT_MODE;

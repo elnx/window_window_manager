@@ -29,21 +29,13 @@ public:
     void TearDown() override;
 };
 
-void DmsReporterTest::SetUpTestCase()
-{
-}
+void DmsReporterTest::SetUpTestCase() {}
 
-void DmsReporterTest::TearDownTestCase()
-{
-}
+void DmsReporterTest::TearDownTestCase() {}
 
-void DmsReporterTest::SetUp()
-{
-}
+void DmsReporterTest::SetUp() {}
 
-void DmsReporterTest::TearDown()
-{
-}
+void DmsReporterTest::TearDown() {}
 
 namespace {
 /**
@@ -51,7 +43,7 @@ namespace {
  * @tc.desc: ReportRegisterSessionListener test
  * @tc.type: FUNC
  */
-HWTEST_F(DmsReporterTest, ReportRegisterSessionListener, Function | SmallTest | Level2)
+HWTEST_F(DmsReporterTest, ReportRegisterSessionListener, TestSize.Level1)
 {
     int res = 0;
     DmsReporter dmsReporter;
@@ -64,7 +56,7 @@ HWTEST_F(DmsReporterTest, ReportRegisterSessionListener, Function | SmallTest | 
  * @tc.desc: ReportQuerySessionInfo test
  * @tc.type: FUNC
  */
-HWTEST_F(DmsReporterTest, ReportQuerySessionInfo, Function | SmallTest | Level2)
+HWTEST_F(DmsReporterTest, ReportQuerySessionInfo, TestSize.Level1)
 {
     int res = 0;
     DmsReporter dmsReporter;
@@ -77,7 +69,7 @@ HWTEST_F(DmsReporterTest, ReportQuerySessionInfo, Function | SmallTest | Level2)
  * @tc.desc: ReportContinueApp test
  * @tc.type: FUNC
  */
-HWTEST_F(DmsReporterTest, ReportContinueApp, Function | SmallTest | Level2)
+HWTEST_F(DmsReporterTest, ReportContinueApp, TestSize.Level1)
 {
     int res = 0;
     DmsReporter dmsReporter;
@@ -85,6 +77,6 @@ HWTEST_F(DmsReporterTest, ReportContinueApp, Function | SmallTest | Level2)
     ASSERT_EQ(res, 0);
 }
 
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

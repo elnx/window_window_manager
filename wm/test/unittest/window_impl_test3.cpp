@@ -49,6 +49,11 @@ public:
     MOCK_METHOD0(OnScreenshot, void());
 };
 
+class MockScreenshotAppEventListener : public IScreenshotAppEventListener {
+public:
+    MOCK_METHOD1(OnScreenshotAppEvent, void(ScreenshotEventType type));
+};
+
 class MockDialogTargetTouchListener : public IDialogTargetTouchListener {
 public:
     MOCK_CONST_METHOD0(OnDialogTargetTouch, void());
@@ -64,7 +69,8 @@ public:
 
 class MockAvoidAreaChangedListener : public IAvoidAreaChangedListener {
 public:
-    MOCK_METHOD2(OnAvoidAreaChanged, void(const AvoidArea avoidArea, AvoidAreaType type));
+    MOCK_METHOD3(OnAvoidAreaChanged, void(const AvoidArea avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info));
 };
 
 class MockDisplayMoveListener : public IDisplayMoveListener {
@@ -119,7 +125,7 @@ namespace {
  * @tc.desc: RegisterAnimationTransitionController test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, RegisterAnimationTransitionController, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, RegisterAnimationTransitionController, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -143,7 +149,7 @@ HWTEST_F(WindowImplTest3, RegisterAnimationTransitionController, Function | Smal
  * @tc.desc: RegisterDialogDeathRecipientListener | NotifyDestroy test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, RegisterDialogDeathRecipientListener, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, RegisterDialogDeathRecipientListener, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -164,7 +170,7 @@ HWTEST_F(WindowImplTest3, RegisterDialogDeathRecipientListener, Function | Small
  * @tc.desc: NotifyScreenshot test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifyScreenshot, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, NotifyScreenshot, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -179,11 +185,32 @@ HWTEST_F(WindowImplTest3, NotifyScreenshot, Function | SmallTest | Level3)
 }
 
 /**
+ * @tc.name: NotifyScreenshotAppEvent
+ * @tc.desc: NotifyScreenshotAppEvent test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowImplTest3, NotifyScreenshotAppEvent, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    ScreenshotEventType type = ScreenshotEventType::SCROLL_SHOT_START;
+
+    sptr<MockScreenshotAppEventListener> listener;
+    window->screenshotAppEventListeners_[window->GetWindowId()].push_back(sptr<IScreenshotAppEventListener>(listener));
+    listener = sptr<MockScreenshotAppEventListener>::MakeSptr();
+    window->screenshotAppEventListeners_[window->GetWindowId()].push_back(sptr<IScreenshotAppEventListener>(listener));
+    EXPECT_CALL(*listener, OnScreenshotAppEvent(_)).Times(1);
+    auto ret = window->NotifyScreenshotAppEvent(type);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    window->screenshotAppEventListeners_[window->GetWindowId()].clear();
+}
+
+/**
  * @tc.name: NotifyTouchDialogTarget
  * @tc.desc: NotifyTouchDialogTarget test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifyTouchDialogTarget, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, NotifyTouchDialogTarget, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -203,7 +230,7 @@ HWTEST_F(WindowImplTest3, NotifyTouchDialogTarget, Function | SmallTest | Level3
  * @tc.desc: NotifySizeChange test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifySizeChange, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, NotifySizeChange, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -223,7 +250,7 @@ HWTEST_F(WindowImplTest3, NotifySizeChange, Function | SmallTest | Level3)
  * @tc.desc: NotifyModeChange test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifyModeChange, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, NotifyModeChange, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -242,7 +269,7 @@ HWTEST_F(WindowImplTest3, NotifyModeChange, Function | SmallTest | Level3)
  * @tc.desc: NotifyAvoidAreaChange test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifyAvoidAreaChange, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, NotifyAvoidAreaChange, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -251,7 +278,7 @@ HWTEST_F(WindowImplTest3, NotifyAvoidAreaChange, Function | SmallTest | Level3)
     window->avoidAreaChangeListeners_[window->GetWindowId()].push_back(sptr<IAvoidAreaChangedListener>(listener));
     listener = sptr<MockAvoidAreaChangedListener>::MakeSptr();
     window->avoidAreaChangeListeners_[window->GetWindowId()].push_back(sptr<IAvoidAreaChangedListener>(listener));
-    EXPECT_CALL(*listener, OnAvoidAreaChanged(_, _));
+    EXPECT_CALL(*listener, OnAvoidAreaChanged(_, _, _));
     sptr<AvoidArea> avoidArea = sptr<AvoidArea>::MakeSptr();
     window->NotifyAvoidAreaChange(avoidArea, AvoidAreaType::TYPE_CUTOUT);
     window->avoidAreaChangeListeners_[window->GetWindowId()].clear();
@@ -262,7 +289,7 @@ HWTEST_F(WindowImplTest3, NotifyAvoidAreaChange, Function | SmallTest | Level3)
  * @tc.desc: NotifyDisplayMoveChange test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifyDisplayMoveChange, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, NotifyDisplayMoveChange, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -280,7 +307,7 @@ HWTEST_F(WindowImplTest3, NotifyDisplayMoveChange, Function | SmallTest | Level3
  * @tc.desc: SetAceAbilityHandler test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetAceAbilityHandler, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, SetAceAbilityHandler, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -297,7 +324,7 @@ HWTEST_F(WindowImplTest3, SetAceAbilityHandler, Function | SmallTest | Level3)
  * @tc.desc: HandleBackKeyPressedEvent test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, HandleBackKeyPressedEvent, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, HandleBackKeyPressedEvent, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -323,7 +350,7 @@ HWTEST_F(WindowImplTest3, HandleBackKeyPressedEvent, Function | SmallTest | Leve
  * @tc.desc: ConsumeKeyEvent test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, ConsumeKeyEvent, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, ConsumeKeyEvent, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_COMPONENT);
@@ -353,7 +380,7 @@ HWTEST_F(WindowImplTest3, ConsumeKeyEvent, Function | SmallTest | Level3)
  * @tc.desc: ConsumePointerEvent test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, ConsumePointerEvent, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, ConsumePointerEvent, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_LAUNCHER_RECENT);
@@ -384,7 +411,7 @@ HWTEST_F(WindowImplTest3, ConsumePointerEvent, Function | SmallTest | Level3)
  * @tc.desc: HandleModeChangeHotZones test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, HandleModeChangeHotZones, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, HandleModeChangeHotZones, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -403,7 +430,7 @@ HWTEST_F(WindowImplTest3, HandleModeChangeHotZones, Function | SmallTest | Level
  * @tc.desc: UpdatePointerEventForStretchableWindow test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdatePointerEventForStretchableWindow, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdatePointerEventForStretchableWindow, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -429,7 +456,7 @@ HWTEST_F(WindowImplTest3, UpdatePointerEventForStretchableWindow, Function | Sma
  * @tc.desc: StartMove | ReadyToMoveOrDragWindow |  EndMoveOrDragWindow test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, MoveDrag, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, MoveDrag, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("MoveDrag");
@@ -473,7 +500,7 @@ HWTEST_F(WindowImplTest3, MoveDrag, Function | SmallTest | Level3)
  * @tc.desc: TransferPointerEvent test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, TransferPointerEvent, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, TransferPointerEvent, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
@@ -500,40 +527,31 @@ HWTEST_F(WindowImplTest3, TransferPointerEvent, Function | SmallTest | Level3)
  * @tc.desc: UpdateConfiguration test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateConfiguration, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateConfiguration, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("UpdateConfiguration");
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    window->RestoreSplitWindowMode(0u);
-    EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
+    window->subWindowMap_.clear();
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    window->UpdateConfiguration(configuration);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->UpdateConfiguration(configuration);
+
+    window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    window->UpdateConfiguration(configuration);
 
     option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     option->SetWindowName("subwindow");
     sptr<WindowImpl> subWindow = sptr<WindowImpl>::MakeSptr(option);
-    EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, subWindow->Create(window->GetWindowId()));
-    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    ASSERT_NE(subWindow, nullptr);
+    subWindow->property_->SetWindowId(8);
+    window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
     window->UpdateConfiguration(configuration);
-
-    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
-    subWindow->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    Ace::UIContentMocker* subContent = reinterpret_cast<Ace::UIContentMocker*>(subWindow->uiContent_.get());
-    EXPECT_CALL(*content, UpdateConfiguration(_));
-    EXPECT_CALL(*subContent, UpdateConfiguration(_));
-    window->UpdateConfiguration(configuration);
-    EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(*content, Destroy());
-    EXPECT_CALL(*subContent, Destroy());
-    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+    window->subWindowMap_.clear();
 }
 
 /**
@@ -541,41 +559,32 @@ HWTEST_F(WindowImplTest3, UpdateConfiguration, Function | SmallTest | Level3)
  * @tc.desc: UpdateConfigurationForSpecified test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, TestSize.Level1)
 {
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("UpdateConfigurationForSpecified");
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
     option->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
-    window->RestoreSplitWindowMode(0u);
-    EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID));
+    window->subWindowMap_.clear();
+    std::shared_ptr<AppExecFwk::Configuration> configuration;
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
+
+    window->subWindowMap_[window->GetWindowId()].push_back(nullptr);
+    window->UpdateConfigurationForSpecified(configuration, resourceManager);
 
     option = sptr<WindowOption>::MakeSptr();
     option->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
     option->SetWindowName("subwindow");
     sptr<WindowImpl> subWindow = sptr<WindowImpl>::MakeSptr(option);
-    EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, subWindow->Create(window->GetWindowId()));
-    std::shared_ptr<AppExecFwk::Configuration> configuration;
-    std::shared_ptr<Global::Resource::ResourceManager> resourceManager;
+    ASSERT_NE(subWindow, nullptr);
+    subWindow->property_->SetWindowId(8);
+    window->subWindowMap_[window->GetWindowId()].push_back(subWindow);
     window->UpdateConfigurationForSpecified(configuration, resourceManager);
-
-    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    Ace::UIContentMocker* content = reinterpret_cast<Ace::UIContentMocker*>(window->uiContent_.get());
-    subWindow->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    Ace::UIContentMocker* subContent = reinterpret_cast<Ace::UIContentMocker*>(subWindow->uiContent_.get());
-    EXPECT_CALL(*content, UpdateConfiguration(_, _));
-    EXPECT_CALL(*subContent, UpdateConfiguration(_, _));
-    window->UpdateConfigurationForSpecified(configuration, resourceManager);
-    EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(*content, Destroy());
-    EXPECT_CALL(*subContent, Destroy());
-    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+    window->subWindowMap_.clear();
 }
 
 /**
@@ -583,7 +592,7 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForSpecified, Function | SmallTest 
  * @tc.desc: UpdateWindowState test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateWindowState, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateWindowState, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("UpdateWindowState");
@@ -611,7 +620,7 @@ HWTEST_F(WindowImplTest3, UpdateWindowState, Function | SmallTest | Level3)
  * @tc.desc: RestoreSplitWindowMode test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, RestoreSplitWindowMode, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, RestoreSplitWindowMode, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("RestoreSplitWindowMode");
@@ -635,7 +644,7 @@ HWTEST_F(WindowImplTest3, RestoreSplitWindowMode, Function | SmallTest | Level3)
  * @tc.desc: IsFocused test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, IsFocused, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, IsFocused, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("IsFocused");
@@ -661,7 +670,7 @@ HWTEST_F(WindowImplTest3, IsFocused, Function | SmallTest | Level3)
  * @tc.desc: update subwindow state
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateSubWindowStateAndNotify, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateSubWindowStateAndNotify, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("main");
@@ -705,7 +714,7 @@ HWTEST_F(WindowImplTest3, UpdateSubWindowStateAndNotify, Function | SmallTest | 
  * @tc.desc: UpdateWindowStateWhenHide test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateWindowStateWhenHide, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateWindowStateWhenHide, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("main");
@@ -737,7 +746,7 @@ HWTEST_F(WindowImplTest3, UpdateWindowStateWhenHide, Function | SmallTest | Leve
  * @tc.desc: UpdateWindowStateWhenShow test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateWindowStateWhenShow, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateWindowStateWhenShow, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("main");
@@ -766,7 +775,7 @@ HWTEST_F(WindowImplTest3, UpdateWindowStateWhenShow, Function | SmallTest | Leve
  * @tc.desc: RaiseToAppTop test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, RaiseToAppTop, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, RaiseToAppTop, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->parentId_ = INVALID_WINDOW_ID;
@@ -797,7 +806,7 @@ HWTEST_F(WindowImplTest3, RaiseToAppTop, Function | SmallTest | Level3)
  * @tc.desc: UpdateDecorEnable test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateDecorEnable, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, UpdateDecorEnable, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -832,7 +841,7 @@ HWTEST_F(WindowImplTest3, UpdateDecorEnable, Function | SmallTest | Level3)
  * @tc.desc: Find one exit window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, Find01, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, Find01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("Find01");
@@ -846,7 +855,7 @@ HWTEST_F(WindowImplTest3, Find01, Function | SmallTest | Level2)
  * @tc.desc: Find one no exit window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, Find02, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, Find02, TestSize.Level1)
 {
     ASSERT_EQ(nullptr, WindowImpl::Find("Find02"));
 }
@@ -856,7 +865,7 @@ HWTEST_F(WindowImplTest3, Find02, Function | SmallTest | Level2)
  * @tc.desc: Find window with empty name
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, Find03, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, Find03, TestSize.Level1)
 {
     ASSERT_EQ(nullptr, WindowImpl::Find(""));
 }
@@ -866,7 +875,7 @@ HWTEST_F(WindowImplTest3, Find03, Function | SmallTest | Level2)
  * @tc.desc: Find one top window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, FindWindowById02, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, FindWindowById02, TestSize.Level1)
 {
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -887,7 +896,7 @@ HWTEST_F(WindowImplTest3, FindWindowById02, Function | SmallTest | Level2)
  * @tc.desc: Find one no exit window
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, FindWindowById03, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, FindWindowById03, TestSize.Level1)
 {
     ASSERT_EQ(nullptr, WindowImpl::FindWindowById(0));
 }
@@ -897,7 +906,7 @@ HWTEST_F(WindowImplTest3, FindWindowById03, Function | SmallTest | Level2)
  * @tc.desc: Not get topwindow
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetTopWindowWithId02, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, GetTopWindowWithId02, TestSize.Level1)
 {
     ASSERT_EQ(nullptr, WindowImpl::GetTopWindowWithId(0));
 }
@@ -907,7 +916,7 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithId02, Function | SmallTest | Level2)
  * @tc.desc: UpdateConfigurationForAll01 Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateConfigurationForAll01, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, UpdateConfigurationForAll01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -925,21 +934,32 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForAll01, Function | SmallTest | Le
  * @tc.desc: UpdateConfigurationForAll02 Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, UpdateConfigurationForAll02, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, UpdateConfigurationForAll02, TestSize.Level1)
 {
+    std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
-    EXPECT_CALL(m->Mock(), GetSystemConfig(_)).WillOnce(Return(WMError::WM_OK));
-    EXPECT_CALL(m->Mock(), CreateWindow(_, _, _, _, _)).Times(1).WillOnce(Return(WMError::WM_OK));
-    auto abilityContext = std::make_shared<AbilityRuntime::AbilityContextImpl>();
-    ASSERT_NE(nullptr, abilityContext);
-    ASSERT_EQ(WMError::WM_OK, window->Create(INVALID_WINDOW_ID, abilityContext));
-    std::vector<std::shared_ptr<AbilityRuntime::Context>> ignoreWindowContexts;
-    ignoreWindowContexts.push_back(abilityContext);
     std::shared_ptr<AppExecFwk::Configuration> configuration;
     window->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
-    EXPECT_CALL(m->Mock(), DestroyWindow(_)).Times(1).WillOnce(Return(WMError::WM_OK));
-    ASSERT_EQ(WMError::WM_OK, window->Destroy());
+
+    sptr<WindowOption> subWindowOption = sptr<WindowOption>::MakeSptr();
+    subWindowOption->SetWindowName("UpdateConfigurationForAll02");
+    sptr<WindowImpl> subWindow = sptr<WindowImpl>::MakeSptr(subWindowOption);
+    uint32_t windowId = 1001;
+    string winName = "test";
+    subWindow = nullptr;
+    WindowImpl::windowMap_.insert(std::make_pair(winName, std::pair<uint32_t, sptr<Window>>(windowId, subWindow)));
+    window->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+
+    subWindow = sptr<WindowImpl>::MakeSptr(subWindowOption);
+    window->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+
+    auto abilityContext = std::make_shared<AbilityRuntime::AbilityContextImpl>();
+    ASSERT_NE(nullptr, abilityContext);
+    ignoreWindowContexts.push_back(abilityContext);
+    window->context_ = abilityContext;
+    window->UpdateConfigurationForAll(configuration, ignoreWindowContexts);
+    WindowImpl::windowMap_.erase(winName);
 }
 
 /**
@@ -947,7 +967,7 @@ HWTEST_F(WindowImplTest3, UpdateConfigurationForAll02, Function | SmallTest | Le
  * @tc.desc: GetSurfaceNode01 Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetSurfaceNode01, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetSurfaceNode01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -964,7 +984,7 @@ HWTEST_F(WindowImplTest3, GetSurfaceNode01, Function | SmallTest | Level3)
  * @tc.desc: get subwindow
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetRequestRect, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, GetRequestRect, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -977,7 +997,7 @@ HWTEST_F(WindowImplTest3, GetRequestRect, Function | SmallTest | Level2)
  * @tc.desc: GetAlpha Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetAlpha, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, GetAlpha, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -989,7 +1009,7 @@ HWTEST_F(WindowImplTest3, GetAlpha, Function | SmallTest | Level2)
  * @tc.desc: GetWindowState Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetWindowState, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, GetWindowState, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -1001,7 +1021,7 @@ HWTEST_F(WindowImplTest3, GetWindowState, Function | SmallTest | Level2)
  * @tc.desc: SetFocusable Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetFocusable03, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, SetFocusable03, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -1014,7 +1034,7 @@ HWTEST_F(WindowImplTest3, SetFocusable03, Function | SmallTest | Level2)
  * @tc.desc: SetWindowType Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetWindowType05, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, SetWindowType05, TestSize.Level1)
 {
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -1033,7 +1053,7 @@ HWTEST_F(WindowImplTest3, SetWindowType05, Function | SmallTest | Level2)
  * @tc.desc: SetAlpha Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetAlpha01, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, SetAlpha01, TestSize.Level1)
 {
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -1052,7 +1072,7 @@ HWTEST_F(WindowImplTest3, SetAlpha01, Function | SmallTest | Level2)
  * @tc.desc: CreateSurfaceNode with different type
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, CreateWindowImpl, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, CreateWindowImpl, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("CreateSurfaceNode");
@@ -1100,7 +1120,7 @@ HWTEST_F(WindowImplTest3, CreateWindowImpl, Function | SmallTest | Level3)
  * @tc.desc: Create
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, Create, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, Create, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("CreateSurfaceNode5");
@@ -1125,7 +1145,7 @@ HWTEST_F(WindowImplTest3, Create, Function | SmallTest | Level3)
  * @tc.desc: Create WindowCreateCheck
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, Create1, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, Create1, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("WindowCreateCheck");
@@ -1158,7 +1178,7 @@ HWTEST_F(WindowImplTest3, Create1, Function | SmallTest | Level3)
  * @tc.desc: Create WindowCreateCheck
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, Create2, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, Create2, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("WindowCreateCheck1");
@@ -1191,7 +1211,7 @@ HWTEST_F(WindowImplTest3, Create2, Function | SmallTest | Level3)
  * @tc.desc: CreateSurfaceNode with different type
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetTopWindowWithId, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetTopWindowWithId, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetTopWindowWithId");
@@ -1211,7 +1231,7 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithId, Function | SmallTest | Level3)
  * @tc.desc: NotifyForegroundInteractiveStatus Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, NotifyForegroundInteractiveStatus, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, NotifyForegroundInteractiveStatus, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
@@ -1228,7 +1248,7 @@ HWTEST_F(WindowImplTest3, NotifyForegroundInteractiveStatus, Function | SmallTes
  * @tc.desc: GetTopWindowWithContexttest01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetTopWindowWithContext01, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetTopWindowWithContext01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetTopWindowWithContext01");
@@ -1247,7 +1267,7 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithContext01, Function | SmallTest | Leve
  * @tc.desc: GetSubWindowtest02
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetSubWindowtext02, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetSubWindowtext02, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetSubWindowtest02");
@@ -1271,7 +1291,7 @@ HWTEST_F(WindowImplTest3, GetSubWindowtext02, Function | SmallTest | Level3)
  * @tc.desc: SetFloatingMaximize test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetFloatingMaximize, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, SetFloatingMaximize, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetFloatingMaximize");
@@ -1292,7 +1312,7 @@ HWTEST_F(WindowImplTest3, SetFloatingMaximize, Function | SmallTest | Level3)
  * @tc.desc: SetAspectRatio Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetAspectRatio, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, SetAspectRatio, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetAspectRatio");
@@ -1309,7 +1329,7 @@ HWTEST_F(WindowImplTest3, SetAspectRatio, Function | SmallTest | Level2)
  * @tc.desc: SetAspectRatio Test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetAspectRatio02, Function | SmallTest | Level2)
+HWTEST_F(WindowImplTest3, SetAspectRatio02, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetAspectRatio02");
@@ -1323,7 +1343,7 @@ HWTEST_F(WindowImplTest3, SetAspectRatio02, Function | SmallTest | Level2)
  * @tc.desc: MapDialogWindowToAppIfNeededtest
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, MapDialogWindowToAppIfNeededtest, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, MapDialogWindowToAppIfNeededtest, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("MapDialogWindowToAppIfNeededtest");
@@ -1344,7 +1364,7 @@ HWTEST_F(WindowImplTest3, MapDialogWindowToAppIfNeededtest, Function | SmallTest
  * @tc.desc: GetConfigurationFromAbilityInfotest
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetConfigurationFromAbilityInfotest, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetConfigurationFromAbilityInfotest, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetConfigurationFromAbilityInfotest");
@@ -1365,7 +1385,7 @@ HWTEST_F(WindowImplTest3, GetConfigurationFromAbilityInfotest, Function | SmallT
  * @tc.type: FUNC
  * @tc.require: issueI5MYNX
  */
-HWTEST_F(WindowImplTest3, SetSnapshotSkip, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, SetSnapshotSkip, TestSize.Level1)
 {
     sptr<WindowOption> option = new WindowOption();
     option->SetWindowName("SetSnapshotSkip");
@@ -1379,7 +1399,7 @@ HWTEST_F(WindowImplTest3, SetSnapshotSkip, Function | SmallTest | Level3)
  * @tc.desc: MaximizeFloating test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, MaximizeFloating, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, MaximizeFloating, TestSize.Level1)
 {
     std::unique_ptr<Mocker> m = std::make_unique<Mocker>();
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -1407,7 +1427,7 @@ HWTEST_F(WindowImplTest3, MaximizeFloating, Function | SmallTest | Level3)
  * @tc.desc: GetTopWindowWithId test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetTopWindowWithId03, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetTopWindowWithId03, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetTopWindowWithId03");
@@ -1439,19 +1459,14 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithId03, Function | SmallTest | Level3)
  * @tc.desc: GetTopWindowWithContext test
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetTopWindowWithContext02, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetTopWindowWithContext02, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetTopWindowWithContext02");
     sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
     std::shared_ptr<AbilityRuntime::Context> context;
-    uint32_t mainWinId = INVALID_WINDOW_ID;
 
-    WMError ret = WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
-    ASSERT_NE(WMError::WM_OK, ret);
-    ASSERT_EQ(INVALID_WINDOW_ID, mainWinId);
     ASSERT_EQ(nullptr, window->GetTopWindowWithContext(context));
-    ret = WMError::WM_OK;
     uint32_t topWinId = INVALID_WINDOW_ID;
     ASSERT_EQ(WindowImpl::FindWindowById(topWinId), window->GetTopWindowWithContext(context));
 }
@@ -1461,7 +1476,7 @@ HWTEST_F(WindowImplTest3, GetTopWindowWithContext02, Function | SmallTest | Leve
  * @tc.desc: GetSubWindowtest
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, GetSubWindow03, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, GetSubWindow03, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetSubWindow03");
@@ -1476,7 +1491,7 @@ HWTEST_F(WindowImplTest3, GetSubWindow03, Function | SmallTest | Level3)
  * @tc.desc: SetNeedDefaultAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(WindowImplTest3, SetNeedDefaultAnimation, Function | SmallTest | Level3)
+HWTEST_F(WindowImplTest3, SetNeedDefaultAnimation, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetNeedDefaultAnimation");

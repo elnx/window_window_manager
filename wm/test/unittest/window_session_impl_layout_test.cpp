@@ -62,12 +62,33 @@ void WindowSessionImplLayoutTest::TearDown()
 }
 
 namespace {
+sptr<WindowSessionImpl> GetTestWindowImpl(const std::string& name)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName(name);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    SessionInfo sessionInfo = { name, name, name };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+
+    window->hostSession_ = session;
+    return window;
+}
+
+template <typename TListener, typename MockListener> std::vector<sptr<TListener>> GetListenerList()
+{
+    std::vector<sptr<TListener>> listeners;
+    sptr<TListener> listener = sptr<TListener>::MakeSptr();
+    listeners.insert(listeners.begin(), listener);
+    return listeners;
+}
+
 /**
  * @tc.name: UpdateRect01
  * @tc.desc: UpdateRect
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, UpdateRect01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, UpdateRect01, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect01 start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -114,7 +135,7 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateRect01, Function | SmallTest | Level
  * @tc.desc: UpdateRect
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, UpdateRect02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, UpdateRect02, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateRect02 start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -158,7 +179,7 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateRect02, Function | SmallTest | Level
  * @tc.desc: SetResizeByDragEnabled and check the retCode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled01, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetResizeByDragEnabled01");
@@ -172,7 +193,7 @@ HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled01, Function | Small
  * @tc.desc: SetResizeByDragEnabled and check the retCode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled02, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetResizeByDragEnabled02");
@@ -193,7 +214,7 @@ HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled02, Function | Small
  * @tc.desc: SetResizeByDragEnabled and check the retCode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled03, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled03, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("SetResizeByDragEnabled03");
@@ -223,7 +244,7 @@ HWTEST_F(WindowSessionImplLayoutTest, SetResizeByDragEnabled03, Function | Small
  * @tc.desc: UpdateViewportConfig
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: UpdateViewportConfig start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -262,7 +283,7 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig, Function | SmallTest
  * @tc.desc: UpdateViewportConfig
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig01, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("UpdateViewportConfig01");
@@ -289,7 +310,7 @@ HWTEST_F(WindowSessionImplLayoutTest, UpdateViewportConfig01, Function | SmallTe
  * @tc.desc: NotifySingleHandTransformChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplLayoutTest, NotifySingleHandTransformChange_TestUIContent, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplLayoutTest, NotifySingleHandTransformChange_TestUIContent, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifySingleHandTransformChange_TestUIContent start";
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
@@ -305,6 +326,74 @@ HWTEST_F(WindowSessionImplLayoutTest, NotifySingleHandTransformChange_TestUICont
     window->NotifySingleHandTransformChange(testTransform);
     ASSERT_EQ(testTransform.posX, window->singleHandTransform_.posX);
     GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifySingleHandTransformChange_TestUIContent end";
+}
+
+/**
+ * @tc.name: NotifyTransformChange_TestUIContent
+ * @tc.desc: NotifyTransformChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, NotifyTransformChange_TestUIContent, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyTransformChange_TestUIContent start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyTransformChange_TestUIContent");
+    option->SetIsUIExtFirstSubWindow(true);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2025);
+
+    Transform testTransform;
+    window->uiContent_ = nullptr;
+    window->SetNeedRenotifyTransform(true);
+    window->NotifyTransformChange(testTransform);
+    ASSERT_EQ(true, window->IsNeedRenotifyTransform());
+
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->SetNeedRenotifyTransform(true);
+    window->NotifyTransformChange(testTransform);
+    ASSERT_EQ(false, window->IsNeedRenotifyTransform());
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyTransformChange_TestUIContent end";
+}
+
+/**
+ * @tc.name: NotifyWindowStatusDidChange
+ * @tc.desc: NotifyWindowStatusDidChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, NotifyWindowStatusDidChange, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowStatusDidChange start";
+    auto window = GetTestWindowImpl("NotifyWindowStatusDidChange");
+    auto listeners = GetListenerList<IWindowStatusDidChangeListener, MockWindowStatusDidChangeListener>();
+    EXPECT_NE(listeners.size(), 0);
+    listeners.insert(listeners.begin(), nullptr);
+    window->windowStatusDidChangeListeners_.insert({ window->GetPersistentId(), listeners });
+    window->NotifyWindowStatusDidChange(WindowMode::WINDOW_MODE_FLOATING);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyWindowStatusDidChange end";
+}
+
+/**
+ * @tc.name: NotifyAfterUIContentReady
+ * @tc.desc: NotifyAfterUIContentReady
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplLayoutTest, NotifyAfterUIContentReady, TestSize.Level1)
+{
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyAfterUIContentReady start";
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyAfterUIContentReady");
+    option->SetIsUIExtFirstSubWindow(true);
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(2025);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->SetNeedRenotifyTransform(false);
+    window->NotifyAfterUIContentReady();
+    ASSERT_EQ(false, window->IsNeedRenotifyTransform());
+    window->SetNeedRenotifyTransform(false);
+    window->NotifyAfterUIContentReady();
+    ASSERT_EQ(false, window->IsNeedRenotifyTransform());
+    GTEST_LOG_(INFO) << "WindowSessionImplLayoutTest: NotifyAfterUIContentReady end";
 }
 }
 } // namespace Rosen

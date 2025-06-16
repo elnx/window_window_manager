@@ -14,6 +14,13 @@
  */
 
 #include "session/host/include/sub_session.h"
+
+#include "rs_adapter.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "session/screen/include/screen_session.h"
+#include <transaction/rs_sync_transaction_controller.h>
+#include <transaction/rs_transaction.h>
+#include <ui/rs_surface_node.h>
 #include "window_helper.h"
 #include "pointer_event.h"
 #include "window_manager_hilog.h"
@@ -22,6 +29,7 @@
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SubSession" };
+constexpr int32_t SUFFIX_INDEX = -1;
 } // namespace
 
 SubSession::SubSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
@@ -89,12 +97,47 @@ void SubSession::NotifySessionRectChange(const WSRect& rect, SizeChangeReason re
     SceneSession::NotifySessionRectChange(rect, reason, displayId, rectAnimationConfig);
 }
 
+bool SubSession::IsNeedCrossDisplayRendering() const
+{
+    return IsFollowParentMultiScreenPolicy() && (IsAnyParentSessionDragMoving() || IsAnyParentSessionDragZooming());
+}
+
 void SubSession::UpdateSessionRectInner(const WSRect& rect, SizeChangeReason reason,
     const MoveConfiguration& moveConfiguration, const RectAnimationConfig& rectAnimationConfig)
 {
     if (moveConfiguration.displayId != DISPLAY_ID_INVALID) {
         SetShouldFollowParentWhenShow(false);
     }
+    if (IsNeedCrossDisplayRendering()) {
+        auto newRequestRect = GetSessionRequestRect();
+        if (reason == SizeChangeReason::MOVE) {
+            newRequestRect.posX_ = rect.posX_;
+            newRequestRect.posY_ = rect.posY_;
+        } else if (reason == SizeChangeReason::RESIZE && rect.width_ > 0 && rect.height_ > 0) {
+            newRequestRect.width_ = rect.width_;
+            newRequestRect.height_ = rect.height_;
+        }
+        SetSessionRequestRect(newRequestRect);
+        SetRequestRectWhenFollowParent(newRequestRect);
+        WSRect globaleRect = ConvertRelativeRectToGlobal(newRequestRect, moveConfiguration.displayId);
+        UpdateSizeChangeReason(reason);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "need show cross window, id:%{public}d, globalRect:%{public}s",
+            GetPersistentId(), globaleRect.ToString().c_str());
+        HandleCrossMoveTo(globaleRect);
+        return;
+    }
+
+    if (IsSessionForeground() && (reason == SizeChangeReason::MOVE || reason == SizeChangeReason::RESIZE)) {
+        SetOriPosYBeforeRaisedByKeyboard(0);
+        const WSRect& winRect = GetSessionRect();
+        if (reason == SizeChangeReason::MOVE && (rect.posX_ != winRect.posX_ || rect.posY_ != winRect.posY_)) {
+            isSubWinowResizingOrMoving_ = true;
+        }
+        if (reason == SizeChangeReason::RESIZE && (rect.width_ != winRect.width_ || rect.height_ != winRect.height_)) {
+            isSubWinowResizingOrMoving_ = true;
+        }
+    }
+
     SceneSession::UpdateSessionRectInner(rect, reason, moveConfiguration, rectAnimationConfig);
 }
 
@@ -119,6 +162,7 @@ WSError SubSession::Hide(bool needSyncHide)
             TLOGNE(WmsLogTag::WMS_SUB, "session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
+        session->isSubWinowResizingOrMoving_ = false;
         TLOGNI(WmsLogTag::WMS_LIFE, "Hide session, id: %{public}d", session->GetPersistentId());
         auto ret = session->SetActive(false);
         if (ret != WSError::WS_OK) {
@@ -254,6 +298,34 @@ bool SubSession::IsVisibleForeground() const
     return Session::IsVisibleForeground();
 }
 
+bool SubSession::IsVisibleNotBackground() const
+{
+    const auto& mainOrFloatSession = GetMainOrFloatSession();
+    if (mainOrFloatSession) {
+        return mainOrFloatSession->IsVisibleNotBackground() && Session::IsVisibleNotBackground();
+    }
+    return Session::IsVisibleNotBackground();
+}
+
+WSError SubSession::NotifyFollowParentMultiScreenPolicy(bool enabled)
+{
+    PostTask([weakThis = wptr(this), enabled, funcName = __func__] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SUB, "%{public}s: session is null", funcName);
+            return;
+        }
+        TLOGNI(WmsLogTag::WMS_SUB, "%{public}s: enabled:%{public}d", funcName, enabled);
+        session->isFollowParentMultiScreenPolicy_ = enabled;
+    }, __func__);
+    return WSError::WS_OK;
+}
+
+bool SubSession::IsFollowParentMultiScreenPolicy() const
+{
+    return isFollowParentMultiScreenPolicy_;
+}
+
 void SubSession::SetParentSessionCallback(NotifySetParentSessionFunc&& func)
 {
     const char* const where = __func__;
@@ -287,6 +359,36 @@ WMError SubSession::NotifySetParentSession(int32_t oldParentWindowId, int32_t ne
     }, __func__);
 }
 
+void SubSession::HandleCrossSurfaceNodeByWindowAnchor(SizeChangeReason reason, const sptr<ScreenSession>& screenSession)
+{
+    if (!screenSession) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, ScreenSession is null", GetPersistentId());
+        return;
+    }
+    auto surfaceNode = GetSurfaceNodeForMoveDrag();
+    if (!surfaceNode) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, SurfaceNode is null", GetPersistentId());
+        return;
+    }
+    DisplayId displayId = screenSession->GetDisplayId();
+    if (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_MOVE) {
+        AutoRSTransaction trans(GetRSUIContext());
+        surfaceNode->SetPositionZ(GetZOrder());
+        screenSession->GetDisplayNode()->AddCrossScreenChild(surfaceNode, SUFFIX_INDEX, true);
+        surfaceNode->SetIsCrossNode(true);
+        cloneNodeCountDuringCross_.fetch_add(1);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d, "
+            "cloneNodeCountDuringCross:%{public}d", displayId, GetPersistentId(), cloneNodeCountDuringCross_.load());
+    } else if (reason == SizeChangeReason::DRAG_END) {
+        surfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
+        screenSession->GetDisplayNode()->RemoveCrossScreenChild(surfaceNode);
+        surfaceNode->SetIsCrossNode(false);
+        cloneNodeCountDuringCross_.fetch_sub(1);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Remove sub window from display:%{public}" PRIu64 " persistentId:%{public}d, "
+            "cloneNodeCountDuringCross:%{public}d", displayId, GetPersistentId(), cloneNodeCountDuringCross_.load());
+    }
+}
+
 WSError SubSession::SetSubWindowZLevel(int32_t zLevel)
 {
     PostTask([weakThis = wptr(this), zLevel]() {
@@ -313,5 +415,138 @@ int32_t SubSession::GetSubWindowZLevel() const
     zLevel = sessionProperty->GetSubWindowZLevel();
     TLOGI(WmsLogTag::WMS_HIERARCHY, "zLevel: %{public}d", zLevel);
     return zLevel;
+}
+
+void SubSession::HandleCrossMoveToSurfaceNode(WSRect& globalRect)
+{
+    auto movedSurfaceNode = GetSurfaceNodeForMoveDrag();
+    if (movedSurfaceNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "SurfaceNode is null");
+        return;
+    }
+
+    TLOGI(WmsLogTag::WMS_LAYOUT, "displayId:%{public}" PRIu64 ", persistentId:%{public}d, globalRect:%{public}s",
+        GetScreenId(), GetPersistentId(), globalRect.ToString().c_str());
+    for (const auto displayId : GetNewDisplayIdsDuringMoveTo(globalRect)) {
+        if (displayId == GetScreenId()) {
+            continue;
+        }
+        auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+        if (screenSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+            continue;
+        }
+        if (screenSession->GetDisplayNode() == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "DisplayNode is null");
+            continue;
+        }
+        if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::VIRTUAL) {
+            TLOGD(WmsLogTag::WMS_LAYOUT, "virtual screen, no need to add cross parent child");
+            continue;
+        }
+        movedSurfaceNode->SetPositionZ(GetZOrder());
+        screenSession->GetDisplayNode()->AddCrossScreenChild(movedSurfaceNode, SUFFIX_INDEX, true);
+        cloneNodeCount_++;
+        movedSurfaceNode->SetIsCrossNode(true);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d",
+            displayId, GetPersistentId());
+    }
+    RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
+}
+
+std::set<uint64_t> SubSession::GetNewDisplayIdsDuringMoveTo(WSRect& newRect)
+{
+    std::set<uint64_t> newAddedDisplayIdSet;
+    WSRect windowRect = newRect;
+    std::map<ScreenId, ScreenProperty> screenProperties =
+        ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
+    std::lock_guard<std::mutex> lock(displayIdSetDuringMoveToMutex_);
+    for (const auto& [screenId, screenProperty] : screenProperties) {
+        if (displayIdSetDuringMoveTo_.find(screenId) != displayIdSetDuringMoveTo_.end()) {
+            continue;
+        }
+        WSRect screenRect = {
+            screenProperty.GetStartX(),
+            screenProperty.GetStartY(),
+            screenProperty.GetBounds().rect_.GetWidth(),
+            screenProperty.GetBounds().rect_.GetHeight(),
+        };
+        if (windowRect.IsOverlap(screenRect)) {
+            TLOGI(WmsLogTag::WMS_LAYOUT, "Overlap with new screen:%{public}" PRIu64 " persistentId:%{public}d",
+                screenId, GetPersistentId());
+            displayIdSetDuringMoveTo_.insert(screenId);
+            newAddedDisplayIdSet.insert(screenId);
+        }
+    }
+    return newAddedDisplayIdSet;
+}
+
+void SubSession::AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayId)
+{
+    auto currSurfacedNode = GetSurfaceNodeForMoveDrag();
+    if (currSurfacedNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "SurfaceNode is null");
+        return;
+    }
+    DisplayId currDisplayId = GetDisplayId();
+    WSRect targetRect = ConvertRelativeRectToGlobal(winRect_, currDisplayId);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, currDisplayId:%{public}" PRIu64 ", winRect:%{public}s",
+        GetPersistentId(), currDisplayId, winRect_.ToString().c_str());
+    for (const auto displayId : GetNewDisplayIdsDuringMoveTo(targetRect)) {
+        if (displayId == currDisplayId && currDisplayId == draggingOrMovingParentDisplayId) {
+            continue;
+        }
+        auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+        if (screenSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+            continue;
+        }
+        if (screenSession->GetDisplayNode() == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "DisplayNode is null");
+            continue;
+        }
+        if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::VIRTUAL) {
+            TLOGD(WmsLogTag::WMS_LAYOUT, "virtual screen, no need to add cross parent child");
+            continue;
+        }
+        currSurfacedNode->SetPositionZ(GetZOrder());
+        screenSession->GetDisplayNode()->AddCrossScreenChild(currSurfacedNode, SUFFIX_INDEX, true);
+        cloneNodeCount_++;
+        currSurfacedNode->SetIsCrossNode(true);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d, "
+            "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);
+    }
+    RSTransactionAdapter::FlushImplicitTransaction(GetRSUIContext());
+}
+
+void SubSession::RemoveSurfaceNodeFromScreen()
+{
+    auto currSurfacedNode = GetSurfaceNodeForMoveDrag();
+    if (currSurfacedNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "SurfaceNode is null");
+        return;
+    }
+    std::lock_guard<std::mutex> lock(displayIdSetDuringMoveToMutex_);
+    for (const auto displayId : displayIdSetDuringMoveTo_) {
+        auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSessionById(displayId);
+        if (screenSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
+            continue;
+        }
+        if (screenSession->GetDisplayNode() == nullptr) {
+            TLOGE(WmsLogTag::WMS_LAYOUT, "DisplayNode is null");
+            continue;
+        }
+        if (screenSession->GetScreenProperty().GetScreenType() == ScreenType::VIRTUAL) {
+            TLOGD(WmsLogTag::WMS_LAYOUT, "virtual screen, no need to remove cross parent child");
+            continue;
+        }
+        currSurfacedNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
+        screenSession->GetDisplayNode()->RemoveCrossScreenChild(currSurfacedNode);
+        cloneNodeCount_--;
+        currSurfacedNode->SetIsCrossNode(false);
+        TLOGI(WmsLogTag::WMS_LAYOUT, "Remove sub window from display:%{public}" PRIu64 " persistentId:%{public}d, "
+            "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);
+    }
 }
 } // namespace OHOS::Rosen

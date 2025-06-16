@@ -13,16 +13,16 @@
  * limitations under the License.
  */
 
-#include "surface_reader.h"
 #include <gtest/gtest.h>
 #include <unistd.h>
+#include "surface_reader.h"
 
 using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 class SurfaceReaderTest : public testing::Test {
-  public:
+public:
     SurfaceReaderTest() {}
     ~SurfaceReaderTest() {}
 };
@@ -33,10 +33,10 @@ namespace {
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceReaderTest, Init, Function | SmallTest | Level2)
+HWTEST_F(SurfaceReaderTest, Init, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "SurfaceReaderTest: Init start";
-    SurfaceReader* reader = new(std::nothrow) SurfaceReader();
+    SurfaceReader* reader = new (std::nothrow) SurfaceReader();
     bool res = reader->Init();
     ASSERT_EQ(res, true);
     delete reader;
@@ -48,9 +48,9 @@ HWTEST_F(SurfaceReaderTest, Init, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceReaderTest, OnVsync, Function | SmallTest | Level2)
+HWTEST_F(SurfaceReaderTest, OnVsync, TestSize.Level1)
 {
-    SurfaceReader* reader = new(std::nothrow) SurfaceReader();
+    SurfaceReader* reader = new (std::nothrow) SurfaceReader();
     bool res = reader->Init();
     reader->OnVsync();
     delete reader;
@@ -62,9 +62,9 @@ HWTEST_F(SurfaceReaderTest, OnVsync, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceReaderTest, GetSurface, Function | SmallTest | Level2)
+HWTEST_F(SurfaceReaderTest, GetSurface, TestSize.Level1)
 {
-    SurfaceReader* reader = new(std::nothrow) SurfaceReader();
+    SurfaceReader* reader = new (std::nothrow) SurfaceReader();
     reader->Init();
     sptr<Surface> surface = reader->GetSurface();
     ASSERT_NE(surface, nullptr);
@@ -76,13 +76,13 @@ HWTEST_F(SurfaceReaderTest, GetSurface, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SurfaceReaderTest, SetHandler, Function | SmallTest | Level2)
+HWTEST_F(SurfaceReaderTest, SetHandler, TestSize.Level1)
 {
-    SurfaceReader* reader = new(std::nothrow) SurfaceReader();
+    SurfaceReader* reader = new (std::nothrow) SurfaceReader();
     reader->SetHandler(nullptr);
     ASSERT_TRUE(true);
     delete reader;
 }
 } // namespace
-}
-}
+} // namespace Rosen
+} // namespace OHOS

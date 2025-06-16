@@ -41,24 +41,16 @@ private:
     sptr<SceneSession> GetSceneSession(const std::string& abilityName, const std::string& bundleName);
 };
 
-void KeyboardSessionLayoutTest::SetUpTestCase()
-{
-}
+void KeyboardSessionLayoutTest::SetUpTestCase() {}
 
-void KeyboardSessionLayoutTest::TearDownTestCase()
-{
-}
+void KeyboardSessionLayoutTest::TearDownTestCase() {}
 
-void KeyboardSessionLayoutTest::SetUp()
-{
-}
+void KeyboardSessionLayoutTest::SetUp() {}
 
-void KeyboardSessionLayoutTest::TearDown()
-{
-}
+void KeyboardSessionLayoutTest::TearDown() {}
 
 sptr<SceneSession> KeyboardSessionLayoutTest::GetSceneSession(const std::string& abilityName,
-    const std::string& bundleName)
+                                                              const std::string& bundleName)
 {
     SessionInfo info;
     info.abilityName_ = abilityName;
@@ -73,7 +65,7 @@ namespace {
  * @tc.desc: NotifyClientToUpdateRect
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect01, Function | SmallTest | Level2)
+HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "NotifyClientToUpdateRect01";
@@ -93,7 +85,7 @@ HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect01, Function | Small
  * @tc.desc: NotifyClientToUpdateRect
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect02, Function | SmallTest | Level2)
+HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "NotifyClientToUpdateRect02";
@@ -116,7 +108,7 @@ HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect02, Function | Small
  * @tc.desc: NotifyClientToUpdateRect
  * @tc.type: FUNC
  */
-HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect03, Function | SmallTest | Level2)
+HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect03, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "NotifyClientToUpdateRect03";
@@ -141,6 +133,6 @@ HWTEST_F(KeyboardSessionLayoutTest, NotifyClientToUpdateRect03, Function | Small
     ret = keyboardSession->NotifyClientToUpdateRect("KeyboardSessionLayoutTest", nullptr);
     ASSERT_EQ(ret, WSError::WS_OK);
 }
-}  // namespace
-}  // namespace Rosen
-}  // namespace OHOS
+} // namespace
+} // namespace Rosen
+} // namespace OHOS

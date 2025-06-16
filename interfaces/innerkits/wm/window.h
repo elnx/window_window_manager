@@ -28,6 +28,13 @@
 
 typedef struct napi_env__* napi_env;
 typedef struct napi_value__* napi_value;
+typedef class __ani_object* ani_object;
+#ifdef __cplusplus
+typedef struct __ani_env ani_env;
+#else
+typedef const struct __ani_interaction_api *ani_env;
+#endif
+
 namespace OHOS::MMI {
 class PointerEvent;
 class KeyEvent;
@@ -36,6 +43,7 @@ class AxisEvent;
 namespace OHOS::AppExecFwk {
 class Configuration;
 class Ability;
+class ElementName;
 enum class SupportWindowMode;
 }
 
@@ -75,8 +83,11 @@ using MouseEventFilterFunc = std::function<bool(const MMI::PointerEvent&)>;
 using TouchEventFilterFunc = std::function<bool(const MMI::PointerEvent&)>;
 class RSSurfaceNode;
 class RSTransaction;
+class RSUIContext;
+class RSUIDirector;
 class ISession;
 class Window;
+enum class ImageFit;
 
 /**
  * @class IWindowLifeCycle
@@ -131,13 +142,25 @@ public:
 
     /**
      * @brief Notify caller that window is resumed.
+     * @deprecated deprecated since app version 20, use AfterInteractive instead.
      */
     virtual void AfterResumed() {}
 
     /**
      * @brief Notify caller that window is paused.
+     * @deprecated deprecated since app version 20, use AfterNonInteractive instead.
      */
     virtual void AfterPaused() {}
+
+    /**
+     * @brief Notify caller that window is interactive.
+     */
+    virtual void AfterInteractive() {}
+
+    /**
+     * @brief Notify caller that window is noninteractive.
+     */
+    virtual void AfterNonInteractive() {}
 
     /**
      * @brief Notify caller that window is destroyed.
@@ -218,6 +241,22 @@ public:
 };
 
 /**
+ * @class IWindowStatusDidChangeListener
+ *
+ * @brief IWindowStatusDidChangeListener is used to observe the window status when window status changed
+ *        and layout finished.
+ */
+class IWindowStatusDidChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window status changed.
+     *
+     * @param status Mode of the current window.
+     */
+    virtual void OnWindowStatusDidChange(WindowStatus status) {}
+};
+
+/**
  * @class IAvoidAreaChangedListener
  *
  * @brief IAvoidAreaChangedListener is used to observe the avoid area when avoid area size changed.
@@ -229,8 +268,10 @@ public:
      *
      * @param avoidArea Area needed to be avoided.
      * @param type Type of avoid area.
+     * @param info Keyboard occupied area information.
      */
-    virtual void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type) {}
+    virtual void OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type,
+        const sptr<OccupiedAreaChangeInfo>& info = nullptr) {}
 };
 
 /**
@@ -411,6 +452,20 @@ public:
 };
 
 /**
+ * @class IScreenshotAppEventListener
+ *
+ * @brief IScreenshotAppEventListener is a Listener to observe event when screenshot happened.
+ */
+class IScreenshotAppEventListener : virtual public RefBase {
+public:
+    /**
+     * @brief Observe event when screenshot happened.
+     */
+    virtual void OnScreenshotAppEvent(ScreenshotEventType type) {}
+};
+using IScreenshotAppEventListenerSptr = sptr<IScreenshotAppEventListener>;
+
+/**
  * @class IDialogTargetTouchListener
  *
  * @brief IDialogTargetTouchListener is a Listener to observe event when touch dialog window.
@@ -475,6 +530,15 @@ public:
 };
 using ISystemDensityChangeListenerSptr = sptr<ISystemDensityChangeListener>;
 
+class IAcrossDisplaysChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when system density changed.
+     */
+    virtual void OnAcrossDisplaysChanged(bool isAcrossDisplays) {}
+};
+using IAcrossDisplaysChangeListenerSptr = sptr<IAcrossDisplaysChangeListener>;
+
 /**
  * @class IWindowNoInteractionListenerSptr
  *
@@ -531,6 +595,22 @@ public:
      * @param reason Reason for window size change.
      */
     virtual void OnRectChange(Rect rect, WindowSizeChangeReason reason) {}
+};
+
+/**
+ * @class IExtensionSecureLimitChangeListener
+ *
+ * @brief IExtensionSecureLimitChangeListener is used to observe the window secure limit and
+ *        its change when limit changed.
+ */
+class IExtensionSecureLimitChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window nonsecure limit changed.
+     *
+     * @param isLimite Whether nonsecure windows is Limite.
+     */
+    virtual void OnSecureLimitChange(bool isLimit) {}
 };
 
 /**
@@ -620,6 +700,34 @@ public:
      * @param KeyboardPanelInfo keyboardPanelInfo of the keyboard panel;
      */
     virtual void OnKeyboardPanelInfoChanged(const KeyboardPanelInfo& keyboardPanelInfo) {}
+};
+
+/**
+ * @class IKeyboardWillShowListener
+ *
+ * @brief IKeyboardWillShowListener is used to observe keyboard show animation begins.
+ */
+class IKeyboardWillShowListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify the caller when keyboard show animation begins.
+     */
+    virtual void OnKeyboardWillShow(const KeyboardAnimationInfo& keyboardAnimationInfo,
+        const KeyboardAnimationCurve& curve) {}
+};
+
+/**
+ * @class IKeyboardWillHideListener
+ *
+ * @brief IKeyboardWillHideListener is used to observe keyboard hide animation begins.
+ */
+class IKeyboardWillHideListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify the caller when keyboard hide animation begins.
+     */
+    virtual void OnKeyboardWillHide(const KeyboardAnimationInfo& keyboardAnimationInfo,
+        const KeyboardAnimationCurve& curve) {}
 };
 
 /**
@@ -749,7 +857,19 @@ public:
      */
     static sptr<Window> Create(sptr<WindowOption>& option, const std::shared_ptr<AbilityRuntime::Context>& context,
         const sptr<IRemoteObject>& iSession, WMError& errCode = DefaultCreateErrCode,
-        const std::string& identityToken = "");
+        const std::string& identityToken = "", bool isModuleAbilityHookEnd = false);
+
+    /**
+     * @brief get and verify windowType, include sub_window/system_window
+     *
+     * @param parentId parent window id
+     * @param windowName current window name
+     * @param parentWindowType parent window type
+     * @param windowType current window type
+     * @return WMError::WM_OK means check success, otherwise failed.
+     */
+    static WMError GetAndVerifyWindowTypeForArkUI(uint32_t parentId, const std::string& windowName,
+        WindowType parentWindowType, WindowType& windowType);
 
     /**
      * @brief create pip window with session
@@ -832,6 +952,22 @@ public:
      * @return Surface node from RS
      */
     virtual std::shared_ptr<RSSurfaceNode> GetSurfaceNode() const { return nullptr; }
+
+    /**
+     * @brief Get the associated RSUIDirector instance
+     *
+     * @return std::shared_ptr<RSUIDirector> Shared pointer to the RSUIDirector instance,
+     *         or nullptr if RS client multi-instance is disabled.
+     */
+    virtual std::shared_ptr<RSUIDirector> GetRSUIDirector() const { return nullptr; }
+
+    /**
+     * @brief Get the associated RSUIContext instance
+     *
+     * @return std::shared_ptr<RSUIContext> Shared pointer to the RSUIContext instance,
+     *         or nullptr if RS client multi-instance is disabled.
+     */
+    virtual std::shared_ptr<RSUIContext> GetRSUIContext() const { return nullptr; }
 
     /**
      * @brief Get ability context
@@ -945,6 +1081,14 @@ public:
     virtual bool GetTouchable() const { return false; }
 
     /**
+     * @brief Set follow screen change property of window.
+     *
+     * @param isFollowScreenChange Window follow screen change.
+     * @return WMError.
+     */
+    virtual WMError SetFollowScreenChange(bool isFollowScreenChange) { return WMError::WM_OK; }
+
+    /**
      * @brief Get SystemBarProperty By WindowType.
      *
      * @param type Type of window.
@@ -1006,6 +1150,18 @@ public:
      * @return WMError
      */
     virtual WMError SetMainWindowTopmost(bool isTopmost) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Set static Image resource for recent.
+     *
+     * @param imgResourceId resourceId of static image.
+     * @param imageFit imageFit of static image.
+     * @return WM_OK means set success, others means failed.
+     */
+    virtual WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
 
     /**
      * @brief Get whether main window is topmost
@@ -1165,7 +1321,21 @@ public:
      *
      * @return WMError
      */
-    virtual WMError Destroy() { return WMError::WM_OK; }
+    virtual WMError Destroy(uint32_t reason = 0) { return WMError::WM_OK; }
+
+    /**
+     * @brief Set a flag to distinguish whether the window is shown with options.
+     *
+     * @param showWithOptions Options that define the behavior of a window while it is showing.
+     */
+    virtual void SetShowWithOptions(bool showWithOptions) {}
+
+    /**
+     * @brief Get showWithOptions value.
+     *
+     * @return True means the window is shown with options, false means the opposite.
+     */
+    virtual bool IsShowWithOptions() const { return false; }
 
     /**
      * @brief Show window
@@ -1179,9 +1349,9 @@ public:
                          bool withFocus = true) { return WMError::WM_OK; }
 
     /**
-     * @brief resume window
+     * @brief Interactive window
      */
-    virtual void Resume() {}
+    virtual void Interactive() {}
 
     /**
      * @brief Hide window
@@ -1295,6 +1465,21 @@ public:
      * @return True means screen is always on, false means the opposite.
      */
     virtual bool IsKeepScreenOn() const { return false; }
+
+    /**
+     * @brief Set the view screen always on or not.
+     *
+     * @param keepScreenOn
+     * @return WMError
+     */
+    virtual WMError SetViewKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
+
+    /**
+     * @brief Get the view screen is always on or not.
+     *
+     * @return True means view screen is always on, false means the opposite.
+     */
+    virtual bool IsViewKeepScreenOn() const { return false; }
 
     /**
      * @brief Set the screen on
@@ -1447,6 +1632,17 @@ public:
     virtual WMError SetShadowRadius(float radius) { return WMError::WM_OK; }
 
     /**
+     * @brief Sync shadows to component.
+     *
+     * @param radius Shadows of window
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError SyncShadowsToComponent(const ShadowsInfo& shadowsInfo)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Set shadow radius of window.
      *
      * @param radius Shadow radius of window.
@@ -1522,6 +1718,13 @@ public:
      * @return True means window is focused, false means window is unfocused.
      */
     virtual bool IsFocused() const { return false; }
+
+    /**
+     * @brief Check current UIExtensionComponent focus status.
+     *
+     * @return True means UIExtensionComponent is focused, false means UIExtensionComponent is unfocused.
+     */
+    virtual bool IsComponentFocused() const { return false; }
 
     /**
      * @brief Update surfaceNode after customAnimation.
@@ -1779,6 +1982,24 @@ public:
     virtual WMError UnregisterScreenshotListener(const sptr<IScreenshotListener>& listener) { return WMError::WM_OK; }
 
     /**
+     * @brief Register screen shot app event listener.
+     *
+     * @param listener IScreenshotAppEventListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterScreenshotAppEventListener(
+        const IScreenshotAppEventListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Unregister screen shot app event listener.
+     *
+     * @param listener IScreenshotAppEventListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterScreenshotAppEventListener(
+        const IScreenshotAppEventListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
      * @brief Register dialog target touch listener.
      *
      * @param listener IDialogTargetTouchListener.
@@ -1837,6 +2058,12 @@ public:
      * @return WMError
      */
     virtual WMError NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
+        BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
+        AppExecFwk::Ability* ability = nullptr)
+    {
+        return WMError::WM_OK;
+    }
+    virtual WMError NapiSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
         BackupAndRestoreType type = BackupAndRestoreType::NONE, sptr<IRemoteObject> token = nullptr,
         AppExecFwk::Ability* ability = nullptr)
     {
@@ -2004,9 +2231,23 @@ public:
     /**
      * @brief Notify caller window orientation set by developer
      *
-     * @param ori Orientation set by developer
+     * @param orientation Orientation set by developer
      */
     virtual void NotifyPreferredOrientationChange(Orientation orientation) {}
+
+    /**
+     * @brief Set developer requested orientation.
+     *
+     * @param orientation Orientation set by developer
+     */
+    virtual void SetUserRequestedOrientation(Orientation orientation) {}
+
+    /**
+     * @brief Is needed forcibly set orientation.
+     *
+     * @param orientation Requested orientation.
+     */
+    virtual bool isNeededForciblySetOrientation(Orientation orientation) { return false; }
 
     /**
      * @brief Register SystemBarProperty listener.
@@ -2178,6 +2419,11 @@ public:
     virtual WMError CloseDirectly() { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief notify rotation change result.
+     */
+    virtual void NotifyRotationChangeResult(RotationChangeResult rotationChangeResult) {}
+
+    /**
      * @brief start move main window. It is called by ACE when title is moved.
      *
      */
@@ -2267,6 +2513,15 @@ public:
      * @return std::shared_ptr<Media::PixelMap> snapshot pixel
      */
     virtual std::shared_ptr<Media::PixelMap> Snapshot() { return nullptr; }
+
+    /**
+     * @brief window snapshot
+     *
+     * @param pixelMap pixel map
+     * @return the error code of this operation
+     */
+    virtual WMError Snapshot(
+        std::shared_ptr<Media::PixelMap>& pixelMap) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief window SnapshotIgnorePrivacy
@@ -2395,11 +2650,18 @@ public:
     virtual bool IsPcWindow() const { return false; }
 
     /**
-     * @brief Is pc window of app type or not.
+     * @brief Is pad window or not.
      *
-     * @return True means pc window of app type, false means the opposite.
+     * @return True means pad window, false means the opposite.
      */
-    virtual bool IsPcOrPadCapabilityEnabled() const { return false; }
+    virtual bool IsPadWindow() const { return false; }
+
+    /**
+     * @brief Is pc window or free multi window capility enabled or not.
+     *
+     * @return True means pc window or free multi window capility enabled, false means the opposite.
+     */
+    virtual bool IsPcOrFreeMultiWindowCapabilityEnabled() const { return false; }
 
     /**
      * @brief Is pc window or pad free multi-window.
@@ -2409,7 +2671,15 @@ public:
     virtual bool IsPcOrPadFreeMultiWindowMode() const { return false; }
 
     /**
+     * @brief Judge whether SceneBoard is enabled.
+     *
+     * @return True means SceneBoard is enabled, false means the opposite.
+     */
+    virtual bool IsSceneBoardEnabled() const { return false; }
+
+    /**
      * @brief get compatible mode in pc.
+     * @deprecated use IsAdaptToImmersive instead
      *
      * @return True means window is compatible mode in pc, false means the opposite.
      */
@@ -2541,6 +2811,24 @@ public:
         const ISystemDensityChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Register main window full screen across multi display change listener.
+     *
+     * @param listener IAcrossDisplaysChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterAcrossDisplaysChangeListener(
+        const IAcrossDisplaysChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Unregister main window full screen across multi display change listener.
+     *
+     * @param listener IAcrossDisplaysChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnRegisterAcrossDisplaysChangeListener(
+        const IAcrossDisplaysChangeListenerSptr& listener) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
      * @brief Get the window limits of current window.
      *
      * @param windowLimits.
@@ -2604,6 +2892,28 @@ public:
     }
 
     /**
+     * @brief Register window status change listener.
+     *
+     * @param listener IWindowStatusDidChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterWindowStatusDidChangeListener(const sptr<IWindowStatusDidChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Unregister window status change listener.
+     *
+     * @param listener IWindowStatusDidChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterWindowStatusDidChangeListener(const sptr<IWindowStatusDidChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Set Specific System Bar(include status bar and nav bar) Enable and Animation Properties
      *
      * @param systemBarEnable is system bar enabled
@@ -2612,6 +2922,30 @@ public:
      */
     virtual void UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
         SystemBarProperty& property) {}
+
+    /**
+     * @brief Set Specific System Bar(include status bar and nav bar) Enable and Animation Properties
+     *
+     * @param name type of system bar
+     * @param enable is system bar enabled
+     * @param enableAnimation is animation enabled
+     */
+    virtual WMError UpdateHostSpecificSystemBarEnabled(const std::string& name, bool enable, bool enableAnimation)
+    {
+        return WMError::WM_OK;
+    }
+
+    /*
+     * @brief Set System Bar Property for page
+     *
+     * @param type WINDOW_TYPE_STATUS_BAR or WINDOW_TYPE_NAVIGATION_INDICATOR
+     * @param property System Bar Property
+     * @return WMError
+     */
+    virtual WMError SetSystemBarPropertyForPage(WindowType type, std::optional<SystemBarProperty> property)
+    {
+        return WMError::WM_OK;
+    }
 
     /**
      * @brief Set Specific System Bar(include status bar and nav bar) Property
@@ -2703,6 +3037,18 @@ public:
      * @return Errorcode of window.
      */
     virtual WMError SetWindowContainerColor(const std::string& activeColor, const std::string& inactiveColor)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Set main window container color.
+     *
+     * @param activeColor Background active color.
+     * @param inactiveColor Background active color.
+     * @return Errorcode of window.
+     */
+    virtual WMError SetWindowContainerModalColor(const std::string& activeColor, const std::string& inactiveColor)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -2934,12 +3280,25 @@ public:
      * @brief Sets the supported window modes.
      *
      * @param supportedWindowModes Supported window modes of the window.
+     * @param grayOutMaximizeButton Whether to gray out the window maximize button.
+                                    The value true means to gray out the button, and false means the opposite.
      * @return WM_OK means set success, others means failed.
      */
-    virtual WMError SetSupportedWindowModes(const std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes)
+    virtual WMError SetSupportedWindowModes(const std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes,
+        bool grayOutMaximizeButton = false)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+
+    /**
+     * @brief Set whether the sub window supports simultaneous display on multiple screens
+     *        when the parent window is dragged to move or dragged to zoom.
+     *
+     * @param enabled The value true means sub window supports simultaneous display on multiple screens
+     *                when the parent window is dragged to move or dragged to zoom, and false means the opposite.
+     * @return WM_OK means set success, others means failed.
+     */
+    virtual WMError SetFollowParentMultiScreenPolicy(bool enabled) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;}
 
     /**
      * @brief Get the rect of host window.
@@ -3147,12 +3506,63 @@ public:
     }
 
     /**
+     * @brief UIExtension register host window rect change listener.
+     *
+     * @param listener IWindowRectChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterHostWindowRectChangeListener(const sptr<IWindowRectChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief UIExtension unregister host window rect change listener.
+     *
+     * @param listener IWindowRectChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterHostWindowRectChangeListener(const sptr<IWindowRectChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Register window nonsecure limit change listener.
+     *
+     * @param listener IExtensionSecureLimitChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterExtensionSecureLimitChangeListener(
+        const sptr<IExtensionSecureLimitChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Unregister window nonsecure limit change listener.
+     *
+     * @param listener IExtensionSecureLimitChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterExtensionSecureLimitChangeListener(
+        const sptr<IExtensionSecureLimitChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Flush layout size.
      *
      * @param width The width after layout
      * @param height The height after layout
      */
     virtual void FlushLayoutSize(int32_t width, int32_t height) {}
+
+    /**
+     * @brief Notify window manager to update snapshot.
+     */
+    virtual WMError NotifySnapshotUpdate() { return WMError::WM_OK; }
 
     /**
      * @brief get callingWindow windowStatus.
@@ -3211,11 +3621,18 @@ public:
     virtual bool GetImmersiveModeEnabledState() const { return true; }
 
     /**
+     * @brief Get whether the window is in immersive layout or not.
+     *
+     * @return true means the window is in immersive layout, and false means the opposite.
+     */
+    virtual WMError IsImmersiveLayout(bool& isImmersiveLayout) const { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
      * @brief Get the height of status bar.
      *
      * @return the height of status bar.
      */
-    virtual uint32_t GetStatusBarHeight() { return 0; }
+    virtual uint32_t GetStatusBarHeight() const { return 0; }
 
     /**
      * @brief Get whether the free multi-window mode is enabled or not.
@@ -3267,6 +3684,20 @@ public:
     virtual WindowType GetParentWindowType() const { return WindowType::WINDOW_TYPE_APP_MAIN_WINDOW; }
 
     /**
+     * @brief Get the root host window type of UIExtension.
+     *
+     * @return WindowType of the root host window.
+     */
+    virtual WindowType GetRootHostWindowType() const { return WindowType::WINDOW_TYPE_APP_MAIN_WINDOW; }
+
+    /**
+     * @brief Set the root host window type of UIExtension.
+     *
+     * @param WindowType of the root host window.
+     */
+    virtual void SetRootHostWindowType(WindowType& rootHostWindowType) {}
+
+    /**
      * @brief Notify modal UIExtension it may be covered
      *
      * @param byLoadContent True when called by loading content, false when called by creating non topmost subwindow
@@ -3307,7 +3738,7 @@ public:
      * @param enable the value true means to enable gesture back, and false means the opposite.
      * @return WM_OK means get success, others means get failed.
      */
-    virtual WMError GetGestureBackEnabled(bool& enable) { return WMError::WM_OK; }
+    virtual WMError GetGestureBackEnabled(bool& enable) const { return WMError::WM_OK; }
 
     /**
      * @brief this interface is invoked by the ACE to the native host.
@@ -3317,6 +3748,15 @@ public:
      */
     virtual WMError OnContainerModalEvent(const std::string& eventName,
         const std::string& value) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Determine whether the window spans multiple screens and displays in full screen mode.
+     *
+     * @param isAcrossDisplays the value true means to span multiple screens, and false means the opposite.
+     * @return WM_OK means success, others means failed.
+     */
+    virtual WMError IsMainWindowFullScreenAcrossDisplays(
+        bool& isAcrossDisplays) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
      * @brief Get the type of window.
@@ -3360,21 +3800,21 @@ public:
     /**
      * @brief Show keyboard window
      *
-     * @param mode Keyboard will show with special mode.
+     * @param effectOption Keyboard will show with special effect option.
      * @return WM_OK means window show success, others means failed.
      */
-    virtual WMError ShowKeyboard(KeyboardViewMode mode)
+    virtual WMError ShowKeyboard(KeyboardEffectOption effectOption)
     {
         return WMError::WM_OK;
     }
 
     /**
-     * @brief Change keyboard view mode
+     * @brief Change keyboard effect with option
      *
-     * @param mode Keyboard will update to the special mode.
-     * @return WM_OK means view mode update success, others means failed.
+     * @param effectOption Keyboard will update to the special effect option.
+     * @return WM_OK means effect update success, others means failed.
      */
-    virtual WMError ChangeKeyboardViewMode(KeyboardViewMode mode)
+    virtual WMError ChangeKeyboardEffectOption(KeyboardEffectOption effectOption)
     {
         return WMError::WM_OK;
     }
@@ -3400,6 +3840,21 @@ public:
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+
+    /**
+     * @brief Check whether current window has specified device feature.
+     *
+     * @param feature specified device feature
+     * @return true means current window has specified device feature, false means not.
+     */
+    virtual bool IsDeviceFeatureCapableFor(const std::string& feature) const { return false; }
+
+    /**
+     * @brief Check whether current window has free-multi-window device feature.
+     *
+     * @return true means current window has free-multi-window feature, false means not.
+     */
+    virtual bool IsDeviceFeatureCapableForFreeMultiWindow() const { return false; }
 
     /**
      * @brief Set whether to enable exclusively highlight.
@@ -3462,6 +3917,18 @@ public:
      * @param want the want to update param.
      */
     virtual void UpdateExtensionConfig(const std::shared_ptr<AAFwk::Want>& want) {}
+
+    /**
+     * @brief Receive async IPC message from UIExtensionComponent.
+     *
+     * @param code the message code.
+     * @param persistentId the persistent id of UIExtension.
+     * @param data the data transfered from UIExtensionComponent.
+     */
+    virtual WMError OnExtensionMessage(uint32_t code, int32_t persistentId, const AAFwk::Want& data)
+    {
+        return WMError::WM_OK;
+    }
 
     /**
      * @brief Query whether the waterfall mode is enabled or not.
@@ -3536,13 +4003,6 @@ public:
     }
 
     /**
-     * @brief Get the api compatible version.
-     *
-     * @return Api compatible version
-     */
-    virtual uint32_t GetApiCompatibleVersion() const { return 0; }
-
-    /**
      * @brief Set the parent window of a sub window.
      *
      * @param newParentWindowId new parent window id.
@@ -3559,6 +4019,17 @@ public:
     virtual WMError GetParentWindow(sptr<Window>& parentWindow) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief Set window anchor info.
+     *
+     * @param windowAnchorInfo the windowAnchorInfo of subWindow.
+     * @return WM_OK means set success.
+     */
+    virtual WMError SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
      * @brief Set the feature of subwindow follow the layout of the parent window.
      *
      * @param isFollow true - follow, false - not follow.
@@ -3566,12 +4037,102 @@ public:
      */
     virtual WMError SetFollowParentWindowLayoutEnabled(bool isFollow) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
+    /**
+     * @brief Enable or disable window shadow.
+     *
+     * @param isEnabled Enable or disable window shadow.
+     * @return WM_OK means set success.
+     */
+    virtual WMError SetWindowShadowEnabled(bool isEnabled) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Get whether window shadow is enabled.
+     *
+     * @return True means window shadow is enabled.
+     */
+    virtual bool GetWindowShadowEnabled() const { return true; }
+
+    /**
+     * @brief Set the transition animation.
+     *
+     * @param transitionType window transition type.
+     * @param animation window transition animation.
+     * @return WM_OK means set window transition animation success, others means failed.
+     */
+    virtual WMError SetWindowTransitionAnimation(WindowTransitionType transitionType,
+        const TransitionAnimation& animation)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Get the transition animation.
+     *
+     * @param transitionType window transition type.
+     * @return nullptr means get failed.
+     */
+    virtual std::shared_ptr<TransitionAnimation> GetWindowTransitionAnimation(WindowTransitionType transitionType)
+    {
+        return nullptr;
+    }
+
      /**
      * @brief Get is subwindow support maximize.
      *
      * @return true means subwindow support maximize, others means do not support.
      */
     virtual bool IsSubWindowMaximizeSupported() const { return false; }
+
+    /**
+     * @brief Update the pipTemplateInfo.
+     *
+     * @param pipTemplateInfo the pipTemplateInfo of pip window
+     */
+    virtual void UpdatePiPTemplateInfo(PiPTemplateInfo& pipTemplateInfo) {}
+    
+    /**
+     * @brief Register a listener for observing keyboard show animation begins.
+     *
+     * @param listener IKeyboardWillShowListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Unregister keyboard show animation start listener.
+     *
+     * @param listener IKeyboardWillShowListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterKeyboardWillShowListener(const sptr<IKeyboardWillShowListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Register a listener for observing keyboard hide animation begins.
+     *
+     * @param listener IKeyboardWillHideListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+ 
+    /**
+     * @brief Unregister keyboard hide animation start listener.
+     *
+     * @param listener IKeyboardWillHideListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterKeyboardWillHideListener(const sptr<IKeyboardWillHideListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
 
     /**
      * @brief Register keyboard show animation completion listener.
@@ -3616,6 +4177,108 @@ public:
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+
+    /**
+     * @brief Get the window property of current window.
+     *
+     * @param windowPropertyInfo the window property struct.
+     * @return WMError.
+     */
+    virtual WMError GetWindowPropertyInfo(WindowPropertyInfo& windowPropertyInfo) { return WMError::WM_OK; }
+
+    /**
+     * @brief Set drag key frame policy.
+     * effective order:
+     *  1. resize when drag
+     *  2. key frame
+     *  3. default value
+     *
+     * @param keyFramePolicy param of key frame
+     * @return WM_OK means get success, others means failed.
+     */
+    virtual WMError SetDragKeyFramePolicy(const KeyFramePolicy& keyFramePolicy)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Set the bundleName, moduleName and abilityName of the hooked window.
+     *
+     * @param elementName includes bundleName, moduleName and abilityName of the hooked window.
+     * @return WM_OK means set success.
+     */
+    virtual WMError SetHookTargetElementInfo(const AppExecFwk::ElementName& elementName)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief notify avoid area for compatible mode app
+     */
+    virtual void HookCompatibleModeAvoidAreaNotify() {}
+
+    /**
+     * @brief The comaptible mode app adapt to immersive or not.
+     *
+     * @return true comptbleMode adapt to immersive, others means not.
+     */
+    virtual bool IsAdaptToCompatibleImmersive() const { return false; }
+
+    /**
+     * @brief Use implict animation
+     *
+     * @param used used
+     * @return Returns WMError::WM_OK if called success, otherwise failed.
+     */
+    virtual WMError UseImplicitAnimation(bool useImplicit) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /** 
+    * @brief Set intent param to arkui.
+     *
+     * @param intentParam intent param from ams.
+     * @param loadPageCallback load page callback after send intent.
+     * @param isColdStart Mark as cold start or not
+     * @return WM_OK means set intent param success.
+     */
+    virtual WMError SetIntentParam(const std::string& intentParam, const std::function<void()>& loadPageCallback,
+        bool isColdStart)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Set the source of subwindow.
+     *
+     * @param source 0 - defalut, 1 - arkui.
+     * @return WM_OK means set success.
+     */
+    virtual WMError SetSubWindowSource(SubWindowSource source) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+
+    /**
+     * @brief Set the frameRect in a partical zoom-in scene.
+     *
+     * @param frameRect The original rect of frameBuffer before partical zoom-in.
+     * @return WMError::WM_OK means set success, otherwise failed.
+     */
+    virtual WMError SetFrameRectForParticalZoomIn(const Rect& frameRect)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Set the navDestinationInfo of atomicService to arkui.
+     *
+     * @param navDestinationInfo navDestinationInfo in atomicService hap
+     */
+    virtual void SetNavDestinationInfo(const std::string& navDestinationInfo) {}
+
+    /**
+     * @brief Inject a pointerEvent to arkui.
+     *
+     * @param pointerEvent PointerEvent of Multi-Model Input.
+     * @return WM_OK means set success.
+     */
+    virtual WMError InjectTouchEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) { return WMError::WM_OK; }
 };
 }
 }

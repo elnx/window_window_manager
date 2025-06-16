@@ -204,7 +204,7 @@ void ScreenProperty::SetValidHeight(uint32_t validHeight)
     validHeight_ = validHeight;
 }
  
-int32_t ScreenProperty::GetValidHeight() const
+uint32_t ScreenProperty::GetValidHeight() const
 {
     return validHeight_;
 }
@@ -214,7 +214,7 @@ void ScreenProperty::SetValidWidth(uint32_t validWidth)
     validWidth_ = validWidth;
 }
  
-int32_t ScreenProperty::GetValidWidth() const
+uint32_t ScreenProperty::GetValidWidth() const
 {
     return validWidth_;
 }
@@ -253,6 +253,16 @@ void ScreenProperty::SetRefreshRate(uint32_t refreshRate)
 uint32_t ScreenProperty::GetRefreshRate() const
 {
     return refreshRate_;
+}
+
+void ScreenProperty::SetRsId(ScreenId rsId)
+{
+    rsId_ = rsId;
+}
+
+ScreenId ScreenProperty::GetRsId() const
+{
+    return rsId_;
 }
 
 void ScreenProperty::SetPropertyChangeReason(std::string propertyChangeReason)
@@ -333,6 +343,7 @@ void ScreenProperty::SetRotationAndScreenRotationOnly(Rotation rotation)
             break;
     }
     screenRotation_ = rotation;
+    deviceRotation_ = rotation;
 }
 
 void ScreenProperty::UpdateScreenRotation(Rotation rotation)

@@ -29,21 +29,13 @@ public:
     void TearDown() override;
 };
 
-void PersistentStorageTest::SetUpTestCase()
-{
-}
+void PersistentStorageTest::SetUpTestCase() {}
 
-void PersistentStorageTest::TearDownTestCase()
-{
-}
+void PersistentStorageTest::TearDownTestCase() {}
 
-void PersistentStorageTest::SetUp()
-{
-}
+void PersistentStorageTest::SetUp() {}
 
-void PersistentStorageTest::TearDown()
-{
-}
+void PersistentStorageTest::TearDown() {}
 
 namespace {
 /**
@@ -51,7 +43,7 @@ namespace {
  * @tc.desc: HasKey test
  * @tc.type: FUNC
  */
-HWTEST_F(PersistentStorageTest, HasKey, Function | SmallTest | Level3)
+HWTEST_F(PersistentStorageTest, HasKey, TestSize.Level1)
 {
     const std::string keyName = "name";
     auto result = PersistentStorage::HasKey(keyName, PersistentStorageType::UKNOWN);
@@ -66,7 +58,7 @@ HWTEST_F(PersistentStorageTest, HasKey, Function | SmallTest | Level3)
  * @tc.desc: Insert/Get/Delete test
  * @tc.type: FUNC
  */
-HWTEST_F(PersistentStorageTest, StorageOperate, Function | SmallTest | Level3)
+HWTEST_F(PersistentStorageTest, StorageOperate, TestSize.Level1)
 {
     const std::string keyName = "/data/service/el1/public/window/window_aspect_ratio.xml";
     float ratio = 1;
@@ -103,6 +95,6 @@ HWTEST_F(PersistentStorageTest, StorageOperate, Function | SmallTest | Level3)
     EXPECT_EQ(false, result4);
 }
 
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

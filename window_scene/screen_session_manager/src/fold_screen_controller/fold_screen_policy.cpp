@@ -58,9 +58,24 @@ FoldStatus FoldScreenPolicy::GetFoldStatus()
 
 void FoldScreenPolicy::SetFoldStatus(FoldStatus foldStatus)
 {
-    TLOGI(WmsLogTag::DMS, "SetFoldStatus FoldStatus: %{public}d", foldStatus);
+    TLOGI(WmsLogTag::DMS, "FoldStatus: %{public}d", foldStatus);
     currentFoldStatus_ = foldStatus;
     lastFoldStatus_ = foldStatus;
+}
+
+std::chrono::steady_clock::time_point FoldScreenPolicy::GetStartTimePoint()
+{
+    return startTimePoint_;
+}
+
+bool FoldScreenPolicy::GetIsFirstFrameCommitReported()
+{
+    return isFirstFrameCommitReported_;
+}
+
+void FoldScreenPolicy::SetIsFirstFrameCommitReported(bool isFirstFrameCommitReported)
+{
+    isFirstFrameCommitReported_ = isFirstFrameCommitReported;
 }
 
 void FoldScreenPolicy::ClearState()

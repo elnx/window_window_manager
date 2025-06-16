@@ -155,12 +155,12 @@ public:
     DMError GetPhysicalScreenIds(std::vector<uint64_t>& screenIds);
 
     /**
-     * @brief Get all physical screeninfo.
+     * @brief Get the screen info object by screen id.
      *
-     * @param screenIds Store physical screeninfos.
-     * @return DM_OK means getting screeninfos success, others means getting screeninfos failed.
+     * @param screenId Screen id.
+     * @return ScreenInfo object.
      */
-    DMError GetPhysicalScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
+    sptr<ScreenInfo> GetScreenInfoById(ScreenId screenId);
 private:
     ScreenManagerLite();
     ~ScreenManagerLite();

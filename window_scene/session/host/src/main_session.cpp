@@ -87,6 +87,9 @@ WSError MainSession::Reconnect(const sptr<ISessionStage>& sessionStage, const sp
                 session->scenePersistence_->SetHasSnapshot(true);
             }
         }
+        if (session->pcFoldScreenController_) {
+            session->pcFoldScreenController_->OnConnect();
+        }
         return ret;
     });
 }
@@ -231,8 +234,9 @@ void MainSession::NotifyClientToUpdateInteractive(bool interactive)
         return;
     }
     const auto state = GetSessionState();
+    TLOGI(WmsLogTag::WMS_LIFE, "state: %{public}d", state);
     if (state == SessionState::STATE_ACTIVE || state == SessionState::STATE_FOREGROUND) {
-        WLOGFI("%{public}d", interactive);
+        TLOGI(WmsLogTag::WMS_LIFE, "interactive: %{public}d", interactive);
         sessionStage_->NotifyForegroundInteractiveStatus(interactive);
         isClientInteractive_ = interactive;
     }
@@ -291,7 +295,6 @@ WSError MainSession::OnSetWindowRectAutoSave(bool enabled, bool isSaveBySpecifie
             TLOGNE(WmsLogTag::WMS_MAIN, "session is null");
             return;
         }
-        session->GetSessionProperty()->SetIsSaveBySpecifiedFlag(isSaveBySpecifiedFlag);
         if (session->onSetWindowRectAutoSaveFunc_) {
             session->onSetWindowRectAutoSaveFunc_(enabled, isSaveBySpecifiedFlag);
             TLOGNI(WmsLogTag::WMS_MAIN, "%{public}s id %{public}d isSaveBySpecifiedFlag: %{public}d "
@@ -363,11 +366,53 @@ void MainSession::RegisterSessionLockStateChangeCallback(NotifySessionLockStateC
 
 void MainSession::NotifySubAndDialogFollowRectChange(const WSRect& rect, bool isGlobal, bool needFlush)
 {
-    std::lock_guard lock(registerNotifySurfaceBoundsChangeMutex_);
-    for (const auto& [sessionId, func] : notifySurfaceBoundsChangeFuncMap_) {
+    std::unordered_map<int32_t, NotifySurfaceBoundsChangeFunc> funcMap;
+    {
+        std::lock_guard lock(registerNotifySurfaceBoundsChangeMutex_);
+        funcMap = notifySurfaceBoundsChangeFuncMap_;
+    }
+    WSRect newRect;
+    for (const auto& [sessionId, func] : funcMap) {
         auto subSession = GetSceneSessionById(sessionId);
         if (subSession && subSession->GetIsFollowParentLayout() && func) {
-            func(rect, isGlobal, needFlush);
+            if (newRect.IsEmpty()) {
+                HookStartMoveRect(newRect, rect);
+            }
+            func(newRect, isGlobal, needFlush);
+        }
+    }
+}
+
+void MainSession::SetSubWindowBoundsDuringCross(const WSRect& parentRect, bool isGlobal, bool needFlush)
+{
+    for (const auto& subSession : GetSubSession()) {
+        if (subSession && subSession->GetWindowAnchorInfo().isAnchorEnabled_) {
+            WSRect subRect = subSession->GetSessionRect();
+            subSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+            subSession->UpdateSizeChangeReason(SizeChangeReason::UNDEFINED);
+            subSession->SetSurfaceBounds(subRect, isGlobal, needFlush);
+        }
+    }
+}
+
+void MainSession::NotifySubSessionRectChangeByAnchor(const WSRect& parentRect,
+    SizeChangeReason reason, DisplayId displayId)
+{
+    for (const auto& subSession : GetSubSession()) {
+        if (subSession && subSession->GetWindowAnchorInfo().isAnchorEnabled_) {
+            WSRect subRect = subSession->GetSessionRect();
+            subSession->CalcSubWindowRectByAnchor(parentRect, subRect);
+            subSession->NotifySessionRectChange(subRect, reason, displayId);
+        }
+    }
+}
+
+void MainSession::HandleSubSessionSurfaceNodeByWindowAnchor(SizeChangeReason reason,
+    const sptr<ScreenSession>& screenSession)
+{
+    for (const auto& subSession : GetSubSession()) {
+        if (subSession && subSession->GetWindowAnchorInfo().isAnchorEnabled_) {
+            subSession->HandleCrossSurfaceNodeByWindowAnchor(reason, screenSession);
         }
     }
 }
@@ -475,5 +520,48 @@ WSError MainSession::UpdateFlag(const std::string& flag)
         }
     }, __func__);
     return WSError::WS_OK;
+}
+
+WMError MainSession::GetRouterStackInfo(std::string& routerStackInfo) const
+{
+    if (!sessionStage_) {
+        TLOGE(WmsLogTag::WMS_LIFE, "sessionStage is nullptr");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    return sessionStage_->GetRouterStackInfo(routerStackInfo);
+}
+
+void MainSession::SetRecentSessionState(RecentSessionInfo& info, const SessionState& state)
+{
+    switch (state) {
+        case SessionState::STATE_DISCONNECT: {
+            info.sessionState = RecentSessionState::DISCONNECT;
+            break;
+        }
+        case SessionState::STATE_CONNECT: {
+            info.sessionState = RecentSessionState::CONNECT;
+            break;
+        }
+        case SessionState::STATE_FOREGROUND: {
+            info.sessionState = RecentSessionState::FOREGROUND;
+            break;
+        }
+        case SessionState::STATE_BACKGROUND: {
+            info.sessionState = RecentSessionState::BACKGROUND;
+            break;
+        }
+        case SessionState::STATE_ACTIVE: {
+            info.sessionState = RecentSessionState::ACTIVE;
+            break;
+        }
+        case SessionState::STATE_INACTIVE: {
+            info.sessionState = RecentSessionState::INACTIVE;
+            break;
+        }
+        default: {
+            info.sessionState = RecentSessionState::END;
+            break;
+        }
+    }
 }
 } // namespace OHOS::Rosen

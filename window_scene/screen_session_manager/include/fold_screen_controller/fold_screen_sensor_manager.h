@@ -55,6 +55,8 @@ public:
 
     void TriggerDisplaySwitch();
 
+    bool GetSensorRegisterStatus(void);
+
     typedef struct EXTHALLData {
         float flag = 0.0F;
         float hall = 0.0F; // BC axis angle
@@ -78,6 +80,10 @@ public:
         float postureAb = 0.0F;
         float postureAbAnti = 0.0F;
     } PostureDataSecondary;
+
+    float GetGlobalAngle() const;
+    void SetGlobalAngle(float angle);
+    uint16_t GetGlobalHall() const;
 
 protected:
     FoldStatus GetCurrentState();
@@ -106,6 +112,8 @@ private:
     uint16_t globalHall = USHRT_MAX;
 
     bool registerPosture_ = false;
+
+    bool registerHall_ = false;
 };
 } // namespace Rosen
 } // namespace OHOS

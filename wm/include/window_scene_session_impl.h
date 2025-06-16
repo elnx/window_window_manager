@@ -26,11 +26,13 @@ public:
     explicit WindowSceneSessionImpl(const sptr<WindowOption>& option);
     ~WindowSceneSessionImpl();
     WMError Create(const std::shared_ptr<AbilityRuntime::Context>& context,
-        const sptr<Rosen::ISession>& iSession, const std::string& identityToken = "") override;
+        const sptr<Rosen::ISession>& iSession, const std::string& identityToken = "",
+        bool isModuleAbilityHookEnd = false) override;
     WMError Show(uint32_t reason = 0, bool withAnimation = false, bool withFocus = true) override;
-    WMError ShowKeyboard(KeyboardViewMode mode) override;
+    WMError ShowKeyboard(KeyboardEffectOption effectOption) override;
     WMError Hide(uint32_t reason, bool withAnimation, bool isFromInnerkits) override;
-    WMError Destroy(bool needNotifyServer, bool needClearListener = true) override;
+    WMError Destroy(bool needNotifyServer, bool needClearListener = true, uint32_t reason = 0) override;
+    WMError DestroyHookWindow();
     WMError NotifyDrawingCompleted() override;
     WMError SetTextFieldAvoidInfo(double textFieldPositionY, double textFieldHeight) override;
     void PreProcessCreate();
@@ -39,7 +41,7 @@ public:
     void StartMove() override;
     bool IsStartMoving() override;
     WindowMode GetWindowMode() const override;
-    void Resume() override;
+    WMError SetHookTargetElementInfo(const AppExecFwk::ElementName& elementName) override;
 
     /*
      * Window Layout
@@ -53,7 +55,11 @@ public:
         const RectAnimationConfig& rectAnimationConfig = {}) override;
     WMError ResizeAsync(uint32_t width, uint32_t height,
         const RectAnimationConfig& rectAnimationConfig = {}) override;
+    WMError SetWindowAnchorInfo(const WindowAnchorInfo& windowAnchorInfo) override;
     WMError SetFollowParentWindowLayoutEnabled(bool isFollow) override;
+    WSError NotifyLayoutFinishAfterWindowModeChange(WindowMode mode) override;
+    WMError SetFrameRectForParticalZoomIn(const Rect& frameRect) override;
+    WMError UpdateWindowLayoutById(int32_t windowId, int32_t updateMode) override;
 
     /*
      * Window Hierarchy
@@ -79,9 +85,10 @@ public:
     static sptr<Window> GetTopWindowWithId(uint32_t mainWinId);
     static sptr<Window> GetMainWindowWithContext(const std::shared_ptr<AbilityRuntime::Context>& context = nullptr);
     static sptr<WindowSessionImpl> GetMainWindowWithId(uint32_t mainWinId);
-    static sptr<WindowSessionImpl> GetWindowWithId(uint32_t windId);
     // only main window, sub window, dialog window can use
     static int32_t GetParentMainWindowId(int32_t windowId);
+    static WMError GetAndVerifyWindowTypeForArkUI(uint32_t parentId, const std::string& windowName,
+        WindowType parentWindowType, WindowType& windowType);
     virtual void UpdateConfiguration(const std::shared_ptr<AppExecFwk::Configuration>& configuration) override;
     void UpdateConfigurationForSpecified(const std::shared_ptr<AppExecFwk::Configuration>& configuration,
         const std::shared_ptr<Global::Resource::ResourceManager>& resourceManager) override;
@@ -95,20 +102,25 @@ public:
     virtual WMError SetTransparent(bool isTransparent) override;
     virtual WMError SetTurnScreenOn(bool turnScreenOn) override;
     virtual WMError SetKeepScreenOn(bool keepScreenOn) override;
+    virtual WMError SetViewKeepScreenOn(bool keepScreenOn) override;
+    virtual WMError SetWindowShadowEnabled(bool isEnabled) override;
     virtual WMError SetPrivacyMode(bool isPrivacyMode) override;
     virtual void SetSystemPrivacyMode(bool isSystemPrivacyMode) override;
     virtual WMError SetSnapshotSkip(bool isSkip) override;
     virtual std::shared_ptr<Media::PixelMap> Snapshot() override;
+    WMError Snapshot(std::shared_ptr<Media::PixelMap>& pixelMap) override;
     WMError SnapshotIgnorePrivacy(std::shared_ptr<Media::PixelMap>& pixelMap) override;
     WMError SetTouchHotAreas(const std::vector<Rect>& rects) override;
     WMError SetKeyboardTouchHotAreas(const KeyboardTouchHotAreas& hotAreas) override;
     virtual WmErrorCode KeepKeyboardOnFocus(bool keepKeyboardFlag) override;
     virtual WMError SetCallingWindow(uint32_t callingSessionId) override;
-    WMError ChangeKeyboardViewMode(KeyboardViewMode mode) override;
+    WMError ChangeKeyboardEffectOption(KeyboardEffectOption effectOption) override;
 
     virtual bool IsTransparent() const override;
     virtual bool IsTurnScreenOn() const override;
     virtual bool IsKeepScreenOn() const override;
+    virtual bool IsViewKeepScreenOn() const override;
+    virtual bool GetWindowShadowEnabled() const override;
     virtual bool IsPrivacyMode() const override;
     virtual bool IsLayoutFullScreen() const override;
     virtual bool IsFullScreen() const override;
@@ -120,6 +132,7 @@ public:
     WMError SetAlpha(float alpha) override;
     void DumpSessionElementInfo(const std::vector<std::string>& params) override;
     WSError UpdateWindowMode(WindowMode mode) override;
+    WSError GetTopNavDestinationName(std::string& topNavDestName) override;
     WSError UpdateTitleInTargetPos(bool isShow, int32_t height) override;
     void NotifySessionForeground(uint32_t reason, bool withAnimation) override;
     void NotifySessionBackground(uint32_t reason, bool withAnimation, bool isFromInnerkits) override;
@@ -129,6 +142,9 @@ public:
         const std::map<WindowType, SystemBarPropertyFlag>& propertyFlags) override;
     WMError GetSystemBarProperties(std::map<WindowType, SystemBarProperty>& properties) override;
     WMError SetSpecificBarProperty(WindowType type, const SystemBarProperty& property) override;
+    WMError SetSystemBarPropertyForPage(WindowType type, std::optional<SystemBarProperty> property) override;
+    void GetSystemBarPropertyForPage(const std::map<WindowType, SystemBarProperty>& properties,
+        std::map<WindowType, SystemBarProperty>& pageProperties);
     void ConsumePointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
     bool PreNotifyKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent) override;
     WSError NotifyDialogStateChange(bool isForeground) override;
@@ -143,7 +159,9 @@ public:
     WSError NotifyTargetRotationInfo(OrientationInfo& info) override;
     WSError UpdateDisplayId(uint64_t displayId) override;
     WMError AdjustKeyboardLayout(const KeyboardLayoutParams params) override;
-    WMError CheckWindowRect(uint32_t& width, uint32_t& height) override;
+    WMError CheckAndModifyWindowRect(uint32_t& width, uint32_t& height) override;
+    WMError GetAppForceLandscapeConfig(AppForceLandscapeConfig& config) override;
+    WSError NotifyAppForceLandscapeConfigUpdated() override;
 
     /*
      * Sub Window
@@ -155,6 +173,8 @@ public:
      * PC Window
      */
     WMError SetWindowMask(const std::vector<std::vector<uint32_t>>& windowMask) override;
+    WMError SetFollowParentMultiScreenPolicy(bool enabled) override;
+    WMError UseImplicitAnimation(bool useImplicit) override;
 
     /*
      * PC Window Layout
@@ -165,26 +185,28 @@ public:
     WMError SetWindowRectAutoSave(bool enabled, bool isSaveBySpecifiedFlag = false) override;
     WMError IsWindowRectAutoSave(bool& enabled) override;
     WMError MaximizeFloating() override;
+    WMError MaximizeForCompatibleMode();
+    WMError RecoverForCompatibleMode();
     WMError Maximize() override;
     WMError Maximize(MaximizePresentation presentation) override;
     WMError Recover() override;
     WMError Recover(uint32_t reason) override;
     WSError UpdateMaximizeMode(MaximizeMode mode) override;
-    WMError SetSupportedWindowModes(const std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes) override;
+    WMError SetSupportedWindowModes(const std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes,
+        bool grayOutMaximizeButton = false) override;
     WmErrorCode StartMoveWindow() override;
     WmErrorCode StartMoveWindowWithCoordinate(int32_t offsetX, int32_t offsetY) override;
     WmErrorCode StopMoveWindow() override;
     WMError SetSupportedWindowModesInner(const std::vector<AppExecFwk::SupportWindowMode>& supportedWindowModes);
+    bool haveSetSupportedWindowModes_ = false;
 
     /*
      * Compatible Mode
      */
-    WSError NotifyCompatibleModeEnableInPad(bool enabled) override;
-    WSError CompatibleFullScreenRecover() override;
-    WSError CompatibleFullScreenMinimize() override;
-    WSError CompatibleFullScreenClose() override;
+    WSError NotifyCompatibleModePropertyChange(const sptr<CompatibleModeProperty> property) override;
     void HookDecorButtonStyleInCompatibleMode(uint32_t contentColor);
     WSError PcAppInPadNormalClose() override;
+    void HandleWindowLimitsInCompatibleMode(WindowSizeLimits& windowSizeLimits);
 
     /*
      * Free Multi Window
@@ -195,6 +217,7 @@ public:
     void NotifyKeyboardPanelInfoChange(const KeyboardPanelInfo& keyboardPanelInfo) override;
     virtual WMError SetImmersiveModeEnabledState(bool enable) override;
     virtual bool GetImmersiveModeEnabledState() const override;
+    WMError IsImmersiveLayout(bool& isImmersiveLayout) const override;
     void NotifySessionFullScreen(bool fullScreen) override;
     WMError GetWindowStatus(WindowStatus& windowStatus) override;
     bool GetIsUIExtFirstSubWindow() const override;
@@ -204,7 +227,7 @@ public:
      * Gesture Back
      */
     WMError SetGestureBackEnabled(bool enable) override;
-    WMError GetGestureBackEnabled(bool& enable) override;
+    WMError GetGestureBackEnabled(bool& enable) const override;
 
     /*
      * PC Fold Screen
@@ -220,6 +243,7 @@ public:
     WMError SetWindowCornerRadius(float cornerRadius) override;
     WMError GetWindowCornerRadius(float& cornerRadius) override;
     WMError SetShadowRadius(float radius) override;
+    WMError SyncShadowsToComponent(const ShadowsInfo& shadowsInfo) override;
     WMError SetShadowColor(std::string color) override;
     WMError SetShadowOffsetX(float offsetX) override;
     WMError SetShadowOffsetY(float offsetY) override;
@@ -234,7 +258,8 @@ public:
     float GetCustomDensity() const override;
     WMError SetCustomDensity(float density) override;
     WMError GetWindowDensityInfo(WindowDensityInfo& densityInfo) override;
-    uint32_t GetApiCompatibleVersion() const override;
+    WMError IsMainWindowFullScreenAcrossDisplays(bool& isAcrossDisplays) override;
+    WMError GetWindowPropertyInfo(WindowPropertyInfo& windowPropertyInfo) override;
 
     /*
      * Window Decor
@@ -268,8 +293,24 @@ public:
     WMError SetFullScreen(bool status) override;
     WMError UpdateSystemBarProperties(const std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,
         const std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags) override;
-    void UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
-        SystemBarProperty& property) override;
+    /*
+     * Window Pattern
+     */
+    WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit) override;
+    /**
+     * Window Transition Animation For PC
+     */
+    WMError SetWindowTransitionAnimation(WindowTransitionType transitionType,
+        const TransitionAnimation& animation) override;
+    std::shared_ptr<TransitionAnimation> GetWindowTransitionAnimation(WindowTransitionType transitionType) override;
+
+    /*
+     * Window LifeCycle
+     */
+    void Interactive() override;
+
+    WSError CloseSpecificScene() override;
+    WMError SetSubWindowSource(SubWindowSource source) override;
 
 protected:
     WMError CreateAndConnectSpecificSession();
@@ -285,6 +326,10 @@ protected:
     void UpdateWindowSizeLimits();
     WindowLimits GetSystemSizeLimits(uint32_t displayWidth, uint32_t displayHeight, float vpr);
     void GetConfigurationFromAbilityInfo();
+    std::vector<AppExecFwk::SupportWindowMode> ExtractSupportWindowModeFromMetaData(
+        const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
+    std::vector<AppExecFwk::SupportWindowMode> ParseWindowModeFromMetaData(
+        const std::string& supportModesInFreeMultiWindow);
     float GetVirtualPixelRatio(const sptr<DisplayInfo>& displayInfo) override;
     WMError NotifySpecificWindowSessionProperty(WindowType type, const SystemBarProperty& property);
     using SessionMap = std::map<std::string, std::pair<int32_t, sptr<WindowSessionImpl>>>;
@@ -302,7 +347,6 @@ private:
     WMError SyncDestroyAndDisconnectSpecificSession(int32_t persistentId);
     bool IsValidSystemWindowType(const WindowType& type);
     WMError CheckParmAndPermission();
-    static uint32_t maxFloatingWindowSize_;
     void TransformSurfaceNode(const Transform& trans);
     void AdjustWindowAnimationFlag(bool withAnimation = false);
     WMError UpdateAnimationFlagProperty(bool withAnimation);
@@ -311,6 +355,7 @@ private:
     void UpdateWindowState();
     void UpdateNewSize();
     void fillWindowLimits(WindowLimits& windowLimits);
+    void UpdateSupportWindowModesWhenSwitchFreeMultiWindow();
     void ConsumePointerEventInner(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
         MMI::PointerEvent::PointerItem& pointerItem, bool isHitTargetDraggable = false);
     void HandleEventForCompatibleMode(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
@@ -349,11 +394,14 @@ private:
      * Window Layout
      */
     void CheckMoveConfiguration(MoveConfiguration& moveConfiguration);
+    void UpdateEnableDragWhenSwitchMultiWindow(bool enable);
 
     /*
      * PC Window Layout
      */
     std::shared_ptr<MMI::PointerEvent> lastPointerEvent_ = nullptr;
+    bool IsFullScreenSizeWindow(uint32_t width, uint32_t height);
+    bool isResizedByLimit_ = false;
 
     /*
      * Window Immersive
@@ -385,6 +433,7 @@ private:
     bool IsDefaultDensityEnabled();
     float GetMainWindowCustomDensity();
     float customDensity_ = UNDEFINED_DENSITY;
+    bool isEnableDefaultDensityWhenCreate_ = false;
     std::string specifiedColorMode_;
 
     /*
@@ -414,6 +463,9 @@ private:
      * Move Drag
      */
     bool CalcWindowShouldMove();
+    bool CheckCanMoveWindowType();
+    bool CheckCanMoveWindowTypeByDevice();
+    bool CheckIsPcAppInPadFullScreenOnMobileWindowMode();
 
     /*
      * PC Window
@@ -445,8 +497,19 @@ private:
     /*
      * Window Lifecycle
      */
-    bool isColdStart_ = true;
-    void NotifyFreeMultiWindowModeResume();
+    void NotifyFreeMultiWindowModeInteractive();
+    std::string TransferLifeCycleEventToString(LifeCycleEvent type) const;
+    void RecordLifeCycleExceptionEvent(LifeCycleEvent event, WMError erCode) const;
+
+    /**
+     * Window Transition Animation For PC
+     */
+    std::mutex transitionAnimationConfigMutex_;
+
+    /*
+     * Window Decor
+     */
+    WMError GrayOutMaximizeButton(bool isGrayOut);
 };
 } // namespace Rosen
 } // namespace OHOS

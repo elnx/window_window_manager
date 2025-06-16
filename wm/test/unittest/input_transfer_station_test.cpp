@@ -19,12 +19,20 @@
 #include "mock_window_adapter.h"
 #include "singleton_mocker.h"
 #include "window_impl.h"
+#include "window_manager_hilog.h"
 
 using namespace testing;
 using namespace testing::ext;
 
 namespace OHOS {
 namespace Rosen {
+namespace {
+    std::string g_errLog;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
+        const char *msg)
+    {
+        g_errLog = msg;
+    }
 using WindowMocker = SingletonMocker<WindowAdapter, MockWindowAdapter>;
 class InputTransferStationTest : public testing::Test {
 public:
@@ -61,12 +69,8 @@ namespace {
  * @tc.type: FUNC
  * @tc.require: issueI5I5L4
  */
-HWTEST_F(InputTransferStationTest, AddInputWindow, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, AddInputWindow, TestSize.Level0)
 {
-    if (!window_) {
-        GTEST_LOG_(INFO) << "Null Pointer";
-        return;
-    }
     InputTransferStation::GetInstance().isRegisteredMMI_ = true;
     InputTransferStation::GetInstance().AddInputWindow(window_);
     InputTransferStation::GetInstance().isRegisteredMMI_ = false;
@@ -77,6 +81,11 @@ HWTEST_F(InputTransferStationTest, AddInputWindow, Function | SmallTest | Level2
     InputTransferStation::GetInstance().AddInputWindow(window_);
     InputTransferStation::GetInstance().inputListener_ = listener;
     InputTransferStation::GetInstance().AddInputWindow(window_);
+    InputTransferStation::GetInstance().isGameControllerLoaded_ = true;
+    InputTransferStation::GetInstance().AddInputWindow(window_);
+    InputTransferStation::GetInstance().isGameControllerLoaded_ = false;
+    InputTransferStation::GetInstance().AddInputWindow(window_);
+    ASSERT_EQ(true, InputTransferStation::GetInstance().isGameControllerLoaded_);
 }
 
 /**
@@ -85,7 +94,7 @@ HWTEST_F(InputTransferStationTest, AddInputWindow, Function | SmallTest | Level2
  * @tc.type: FUNC
  * @tc.require: issueI5I5L4
  */
-HWTEST_F(InputTransferStationTest, RemoveInputWindow, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, RemoveInputWindow, TestSize.Level0)
 {
     InputTransferStation::GetInstance().destroyed_ = true;
     InputTransferStation::GetInstance().RemoveInputWindow(window_->GetWindowId());
@@ -103,13 +112,9 @@ HWTEST_F(InputTransferStationTest, RemoveInputWindow, Function | SmallTest | Lev
  * @tc.desc: OnInputEvent keyEvent
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, OnInputEvent1, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, OnInputEvent1, TestSize.Level1)
 {
     auto keyEvent = MMI::KeyEvent::Create();
-    if (!keyEvent || !listener) {
-        GTEST_LOG_(INFO) << "Null Pointer";
-        return;
-    }
     auto tempKeyEvent = keyEvent;
     keyEvent = nullptr;
     listener->OnInputEvent(keyEvent);
@@ -125,18 +130,17 @@ HWTEST_F(InputTransferStationTest, OnInputEvent1, Function | SmallTest | Level2)
  * @tc.desc: OnInputEvent axisEvent
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, OnInputEvent2, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, OnInputEvent2, TestSize.Level1)
 {
+    LOG_SetCallback(MyLogCallback);
     auto axisEvent = MMI::AxisEvent::Create();
-    if (!axisEvent || !listener) {
-        GTEST_LOG_(INFO) << "Null Pointer";
-        return;
-    }
     auto tempAxisEvent = axisEvent;
     axisEvent = nullptr;
     listener->OnInputEvent(axisEvent);
+    EXPECT_TRUE(g_errLog.find("AxisEvent is nullptr") != std::string::npos);
     axisEvent = tempAxisEvent;
     listener->OnInputEvent(axisEvent);
+    EXPECT_FALSE(g_errLog.find("Receive axisEvent, windowId: %{public}d") != std::string::npos);
 }
 
 /**
@@ -144,13 +148,9 @@ HWTEST_F(InputTransferStationTest, OnInputEvent2, Function | SmallTest | Level2)
  * @tc.desc: OnInputEvent pointerEvent
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, OnInputEvent3, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, OnInputEvent3, TestSize.Level1)
 {
     auto pointerEvent = MMI::PointerEvent::Create();
-    if (!pointerEvent || !listener) {
-        GTEST_LOG_(INFO) << "Null Pointer";
-        return;
-    }
     auto tempPointerEvent = pointerEvent;
     pointerEvent = nullptr;
     listener->OnInputEvent(pointerEvent);
@@ -172,7 +172,7 @@ HWTEST_F(InputTransferStationTest, OnInputEvent3, Function | SmallTest | Level2)
  * @tc.desc: GetInputChannel
  * @tc.type: FUNC
  */
-HWTEST_F(InputTransferStationTest, GetInputChannel, Function | SmallTest | Level2)
+HWTEST_F(InputTransferStationTest, GetInputChannel, TestSize.Level0)
 {
     InputTransferStation::GetInstance().destroyed_ = true;
     auto channel = InputTransferStation::GetInstance().GetInputChannel(0);
@@ -183,5 +183,6 @@ HWTEST_F(InputTransferStationTest, GetInputChannel, Function | SmallTest | Level
     InputTransferStation::GetInstance().GetInputChannel(0);
 }
 } // namespace
+}
 } // namespace Rosen
 } // namespace OHOS

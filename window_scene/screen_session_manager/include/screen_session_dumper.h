@@ -46,6 +46,7 @@ public:
 private:
     void ShowHelpInfo();
     void ShowAllScreenInfo();
+    void ShowClientScreenInfo();
     void ShowVisibleAreaDisplayInfo();
     void DumpFoldStatus();
     void DumpTentMode();
@@ -72,16 +73,18 @@ private:
     void SetSuperFoldStatusChange(std::string input);
     void MockSendCastPublishEvent(std::string input);
     bool IsValidDisplayModeCommand(std::string command);
-    int SetFoldDisplayMode();
+    int32_t SetFoldDisplayMode();
     int SetFoldStatusLocked();
     void SetHallAndPostureValue(std::string input);
     void SetHallAndPostureStatus(std::string input);
     void SetSecondaryStatusChange(const std::string &input);
+    void SetLandscapeLock(std::string input);
     bool IsAllCharDigit(const std::string &firstPostureStr);
     bool GetPostureAndHall(std::vector<std::string> strVec,
         std::vector<float> &postures, std::vector<uint16_t> &halls);
     void TriggerSecondarySensor(const std::string &valueStr);
     void TriggerSecondaryFoldStatus(const std::string &valueStr);
+    bool IsDeveloperModeCommand();
 private:
     int fd_;
     std::vector<std::string> params_;

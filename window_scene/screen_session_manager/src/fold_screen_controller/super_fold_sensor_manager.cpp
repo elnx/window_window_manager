@@ -33,12 +33,14 @@ constexpr float ANGLE_MIN_VAL = 30.0F;
 constexpr float ANGLE_MAX_VAL = 180.0F;
 constexpr float ANGLE_FLAT_THRESHOLD = 160.0F;
 constexpr float ANGLE_SENSOR_THRESHOLD = 160.0F;
-constexpr float ANGLE_HALF_FOLD_THRESHOLD = 135.0F;
+constexpr float ANGLE_HALF_FOLD_THRESHOLD = 150.0F;
 constexpr uint16_t HALL_HAVE_KEYBOARD_THRESHOLD = 0B0100;
 constexpr uint16_t HALL_REMOVE_KEYBOARD_THRESHOLD = 0B0000;
 constexpr uint16_t HALL_ACTIVE = 1 << 2;
 constexpr int32_t SENSOR_SUCCESS = 0;
-constexpr int32_t POSTURE_INTERVAL = 100000000;
+constexpr int32_t POSTURE_INTERVAL = 100000000; // 100ms
+constexpr int32_t POSTURE_INTERVAL_FOR_WIDE_ANGLE = 10000000; // 10ms
+constexpr float UNFOLD_ANGLE = 170.0F;
 constexpr uint16_t SENSOR_EVENT_FIRST_DATA = 0;
 constexpr float ACCURACY_ERROR_FOR_PC = 0.0001F;
 } // namespace
@@ -61,6 +63,7 @@ static void SensorHallDataCallback(SensorEvent *event)
 
 void SuperFoldSensorManager::RegisterPostureCallback()
 {
+    curInterval_ = POSTURE_INTERVAL;
     postureUser.callback = SensorPostureDataCallback;
     int32_t subscribeRet = SubscribeSensor(SENSOR_TYPE_ID_POSTURE, &postureUser);
     int32_t setBatchRet = SetBatch(SENSOR_TYPE_ID_POSTURE, &postureUser, POSTURE_INTERVAL, POSTURE_INTERVAL);
@@ -125,6 +128,20 @@ void SuperFoldSensorManager::HandlePostureData(const SensorEvent * const event)
     }
     PostureData *postureData = reinterpret_cast<PostureData *>(event[SENSOR_EVENT_FIRST_DATA].data);
     curAngle_ = (*postureData).angle;
+    if (curAngle_ > UNFOLD_ANGLE && curInterval_ != POSTURE_INTERVAL_FOR_WIDE_ANGLE) {
+        int32_t setBatchRet = SetBatch(SENSOR_TYPE_ID_POSTURE, &postureUser,
+            POSTURE_INTERVAL_FOR_WIDE_ANGLE, POSTURE_INTERVAL_FOR_WIDE_ANGLE);
+        int32_t activateRet = ActivateSensor(SENSOR_TYPE_ID_POSTURE, &postureUser);
+        if (setBatchRet == 0 && activateRet == 0) {
+            curInterval_ = POSTURE_INTERVAL_FOR_WIDE_ANGLE;
+        }
+    } else if (curAngle_ < UNFOLD_ANGLE && curInterval_ != POSTURE_INTERVAL) {
+        int32_t setBatchRet = SetBatch(SENSOR_TYPE_ID_POSTURE, &postureUser, POSTURE_INTERVAL, POSTURE_INTERVAL);
+        int32_t activateRet = ActivateSensor(SENSOR_TYPE_ID_POSTURE, &postureUser);
+        if (setBatchRet == 0 && activateRet == 0) {
+            curInterval_ = POSTURE_INTERVAL;
+        }
+    }
     if (std::isgreater(curAngle_, ANGLE_MAX_VAL + ACCURACY_ERROR_FOR_PC)) {
         TLOGI(WmsLogTag::DMS, "Invalid value, angle value is: %{public}f.", curAngle_);
         return;
@@ -147,7 +164,8 @@ void SuperFoldSensorManager::NotifyFoldAngleChanged(float foldAngle)
         TLOGD(WmsLogTag::DMS, "NotifyFoldAngleChanged is Folded");
         events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_FOLDED;
     } else {
-        if (SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::UNKNOWN) {
+        if (SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::UNKNOWN ||
+        SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::FOLDED) {
             events = SuperFoldStatusChangeEvents::ANGLE_CHANGE_HALF_FOLDED;
         }
         TLOGD(WmsLogTag::DMS, "NotifyFoldAngleChanged is in BufferArea");
@@ -213,7 +231,9 @@ void SuperFoldSensorManager::NotifyHallChanged(uint16_t Hall)
 void SuperFoldSensorManager::HandleSuperSensorChange(SuperFoldStatusChangeEvents events)
 {
     // trigger events
-    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected()) {
+    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected() ||
+        ScreenSessionManager::GetInstance().GetIsFoldStatusLocked() ||
+        ScreenSessionManager::GetInstance().GetIsLandscapeLockStatus()) {
         return;
     }
     SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(events);
@@ -222,20 +242,45 @@ void SuperFoldSensorManager::HandleSuperSensorChange(SuperFoldStatusChangeEvents
 void SuperFoldSensorManager::HandleScreenConnectChange()
 {
     TLOGI(WmsLogTag::DMS, "Screen connect to stop statemachine.");
-    if (SuperFoldStateManager::GetInstance().GetCurrentStatus() == SuperFoldStatus::KEYBOARD) {
-        SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(
-            SuperFoldStatusChangeEvents::KEYBOARD_OFF);
-        SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(
-            SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
-    } else {
-        SuperFoldStateManager::GetInstance().HandleSuperFoldStatusChange(
-            SuperFoldStatusChangeEvents::ANGLE_CHANGE_EXPANDED);
-    }
+    SuperFoldStateManager::GetInstance().HandleScreenConnectChange();
 }
 
 void SuperFoldSensorManager::HandleScreenDisconnectChange()
 {
-    TLOGI(WmsLogTag::DMS, "Screen disconnect to stop statemachine.");
+    if (ScreenSessionManager::GetInstance().GetIsFoldStatusLocked()) {
+        TLOGI(WmsLogTag::DMS, "Fold status is still locked.");
+        return;
+    }
+    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected()) {
+        TLOGI(WmsLogTag::DMS, "Extend screen is still connected.");
+        return;
+    }
+    if (ScreenSessionManager::GetInstance().GetIsLandscapeLockStatus()) {
+        TLOGI(WmsLogTag::DMS, "Landscape status is still locked.");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "All locks have been unlocked to start statemachine.");
+    NotifyHallChanged(curHall_);
+    NotifyFoldAngleChanged(curAngle_);
+}
+
+void SuperFoldSensorManager::HandleFoldStatusLockedToExpand()
+{
+    TLOGI(WmsLogTag::DMS, "Fold status locked to expand and stop statemachine.");
+    SuperFoldStateManager::GetInstance().HandleScreenConnectChange();
+}
+
+void SuperFoldSensorManager::HandleFoldStatusUnlocked()
+{
+    if (ScreenSessionManager::GetInstance().GetIsExtendScreenConnected()) {
+        TLOGI(WmsLogTag::DMS, "Extend screen is still connected.");
+        return;
+    }
+    if (ScreenSessionManager::GetInstance().GetIsLandscapeLockStatus()) {
+        TLOGI(WmsLogTag::DMS, "Landscape status is still locked.");
+        return;
+    }
+    TLOGI(WmsLogTag::DMS, "All locks have been unlocked to start statemachine.");
     NotifyHallChanged(curHall_);
     NotifyFoldAngleChanged(curAngle_);
 }

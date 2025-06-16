@@ -16,6 +16,7 @@
 #include "window_session_impl.h"
 
 #include <gtest/gtest.h>
+#include <transaction/rs_transaction.h>
 
 #include "ability_context_impl.h"
 #include "display_info.h"
@@ -27,6 +28,15 @@
 
 using namespace testing;
 using namespace testing::ext;
+
+namespace {
+    std::string logMsg;
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char* tag,
+        const char* msg)
+    {
+        logMsg = msg;
+    }
+}
 
 namespace OHOS {
 namespace Rosen {
@@ -96,7 +106,7 @@ template <typename TListener, typename MockListener> std::vector<sptr<TListener>
  * @tc.desc: GetTitleButtonVisible
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetTitleButtonVisible, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetTitleButtonVisible, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetTitleButtonVisible");
     ASSERT_NE(window, nullptr);
@@ -135,7 +145,7 @@ HWTEST_F(WindowSessionImplTest2, GetTitleButtonVisible, Function | SmallTest | L
  * @tc.desc: GetSystemSessionConfig
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetSystemSessionConfig, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetSystemSessionConfig, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetSystemSessionConfig");
     ASSERT_NE(window, nullptr);
@@ -148,7 +158,7 @@ HWTEST_F(WindowSessionImplTest2, GetSystemSessionConfig, Function | SmallTest | 
  * @tc.desc: GetColorSpaceFromSurfaceGamut
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetColorSpaceFromSurfaceGamut, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetColorSpaceFromSurfaceGamut, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetColorSpaceFromSurfaceGamut");
     ASSERT_NE(window, nullptr);
@@ -166,7 +176,7 @@ HWTEST_F(WindowSessionImplTest2, GetColorSpaceFromSurfaceGamut, Function | Small
  * @tc.desc: GetSurfaceGamutFromColorSpace
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetSurfaceGamutFromColorSpace, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetSurfaceGamutFromColorSpace, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetSurfaceGamutFromColorSpace");
     ASSERT_NE(window, nullptr);
@@ -184,7 +194,7 @@ HWTEST_F(WindowSessionImplTest2, GetSurfaceGamutFromColorSpace, Function | Small
  * @tc.desc: Create
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, Create, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, Create, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("Create");
     ASSERT_NE(window, nullptr);
@@ -199,7 +209,7 @@ HWTEST_F(WindowSessionImplTest2, Create, Function | SmallTest | Level2)
  * @tc.desc: Destroy
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, Destroy, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, Destroy, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("Destroy");
     ASSERT_NE(window, nullptr);
@@ -245,7 +255,7 @@ HWTEST_F(WindowSessionImplTest2, Destroy, Function | SmallTest | Level2)
  * @tc.desc: GetWindowState
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetWindowState, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetWindowState, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetWindowState");
     ASSERT_NE(window, nullptr);
@@ -259,7 +269,7 @@ HWTEST_F(WindowSessionImplTest2, GetWindowState, Function | SmallTest | Level2)
  * @tc.desc: RecoverSessionListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RecoverSessionListener, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RecoverSessionListener, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("RecoverSessionListener");
     ASSERT_NE(window, nullptr);
@@ -267,25 +277,118 @@ HWTEST_F(WindowSessionImplTest2, RecoverSessionListener, Function | SmallTest | 
     window->property_->SetPersistentId(id);
     window->RecoverSessionListener();
 
+    std::vector<sptr<IAcrossDisplaysChangeListener>> iAcrossDisplaysChangeListener;
     std::vector<sptr<IAvoidAreaChangedListener>> iAvoidAreaChangedListeners;
     std::vector<sptr<ITouchOutsideListener>> iTouchOutsideListeners;
     window->avoidAreaChangeListeners_.insert({ id, iAvoidAreaChangedListeners });
+    window->acrossDisplaysChangeListeners_.insert({ id, iAcrossDisplaysChangeListener });
     window->touchOutsideListeners_.insert({ id, iTouchOutsideListeners });
     window->RecoverSessionListener();
 
     window->avoidAreaChangeListeners_.clear();
+    window->acrossDisplaysChangeListeners_.clear();
     window->touchOutsideListeners_.clear();
     sptr<MockAvoidAreaChangedListener> changedListener = sptr<MockAvoidAreaChangedListener>::MakeSptr();
     sptr<MockTouchOutsideListener> touchOutsideListener = sptr<MockTouchOutsideListener>::MakeSptr();
+    sptr<MockAcrossDisplaysChangeListener> changedListener2 = sptr<MockAcrossDisplaysChangeListener>::MakeSptr();
     iAvoidAreaChangedListeners.insert(iAvoidAreaChangedListeners.begin(), changedListener);
+    iAcrossDisplaysChangeListener.insert(iAcrossDisplaysChangeListener.begin(), changedListener2);
     iTouchOutsideListeners.insert(iTouchOutsideListeners.begin(), touchOutsideListener);
     window->avoidAreaChangeListeners_.insert({ id, iAvoidAreaChangedListeners });
+    window->acrossDisplaysChangeListeners_.insert({ id, iAcrossDisplaysChangeListener });
     window->touchOutsideListeners_.insert({ id, iTouchOutsideListeners });
     window->RecoverSessionListener();
     ASSERT_TRUE(window->avoidAreaChangeListeners_.find(id) != window->avoidAreaChangeListeners_.end() &&
                 !window->avoidAreaChangeListeners_[id].empty());
     ASSERT_TRUE(window->touchOutsideListeners_.find(id) != window->touchOutsideListeners_.end() &&
                 !window->touchOutsideListeners_[id].empty());
+    ASSERT_TRUE(window->acrossDisplaysChangeListeners_.find(id) != window->acrossDisplaysChangeListeners_.end() &&
+                !window->acrossDisplaysChangeListeners_[id].empty());
+    window->Destroy();
+}
+
+/**
+ * @tc.name: UpdateViewportConfig_KeyFrame
+ * @tc.desc: UpdateViewportConfig_KeyFrame
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, UpdateViewportConfig_KeyFrame, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("UpdateViewportConfig_KeyFrame");
+    ASSERT_NE(window, nullptr);
+    Rect rect{ 10, 10, 10, 10 };
+    sptr<DisplayInfo> displayInfo = sptr<DisplayInfo>::MakeSptr();
+    std::map<AvoidAreaType, AvoidArea> avoidAreas;
+    KeyFramePolicy keyFramePolicy;
+    window->SetKeyFramePolicy(keyFramePolicy);
+    window->keyFramePolicy_.stopping_ = true;
+    WindowSizeChangeReason reason = WindowSizeChangeReason::UNDEFINED;
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, true);
+    reason = WindowSizeChangeReason::DRAG_END;
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
+    reason = WindowSizeChangeReason::UNDEFINED;
+    window->UpdateViewportConfig(rect, reason, nullptr, displayInfo, avoidAreas);
+    ASSERT_EQ(window->keyFramePolicy_.stopping_, false);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: RegisterKeyFrameCallback
+ * @tc.desc: RegisterKeyFrameCallback
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterKeyFrameCallback, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("RegisterKeyFrameCallback");
+    ASSERT_NE(window, nullptr);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->RegisterKeyFrameCallback();
+    window->uiContent_ = nullptr;
+    window->RegisterKeyFrameCallback();
+    window->Destroy();
+}
+
+/**
+ * @tc.name: LinkKeyFrameCanvasNode
+ * @tc.desc: LinkKeyFrameCanvasNode
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, LinkKeyFrameCanvasNode, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("LinkKeyFrameCanvasNode");
+    ASSERT_NE(window, nullptr);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    auto hostSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    auto rsCanvasNode = RSCanvasNode::Create();
+    window->uiContent_ = nullptr;
+    window->hostSession_ = nullptr;
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    window->uiContent_ = nullptr;
+    window->hostSession_ = hostSession;
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_ERROR_NULLPTR);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    ASSERT_EQ(window->LinkKeyFrameCanvasNode(rsCanvasNode), WSError::WS_OK);
+    window->Destroy();
+}
+
+/**
+ * @tc.name: SetKeyFramePolicy
+ * @tc.desc: SetKeyFramePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, SetKeyFramePolicy, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("SetKeyFramePolicy");
+    ASSERT_NE(window, nullptr);
+    KeyFramePolicy keyFramePolicy;
+    ASSERT_EQ(window->SetKeyFramePolicy(keyFramePolicy), WSError::WS_OK);
+    ASSERT_EQ(window->keyFramePolicy_, keyFramePolicy);
     window->Destroy();
 }
 
@@ -294,7 +397,7 @@ HWTEST_F(WindowSessionImplTest2, RecoverSessionListener, Function | SmallTest | 
  * @tc.desc: NotifyUIContentFocusStatus
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyUIContentFocusStatus, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyUIContentFocusStatus, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyUIContentFocusStatus");
     ASSERT_NE(window, nullptr);
@@ -314,7 +417,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyUIContentFocusStatus, Function | SmallTes
  * @tc.desc: NotifyAfterFocused
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyAfterFocused, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyAfterFocused, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyAfterFocused");
     ASSERT_NE(window, nullptr);
@@ -333,7 +436,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyAfterFocused, Function | SmallTest | Leve
  * @tc.desc: NotifyForegroundFailed
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyForegroundFailed, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyForegroundFailed, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyForegroundFailed");
     ASSERT_NE(window, nullptr);
@@ -346,7 +449,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyForegroundFailed, Function | SmallTest | 
  * @tc.desc: NotifyTransferComponentDataSync
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyTransferComponentDataSync, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyTransferComponentDataSync, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyTransferComponentDataSync");
     ASSERT_NE(window, nullptr);
@@ -361,7 +464,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyTransferComponentDataSync, Function | Sma
  * @tc.desc: UpdateAvoidArea
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UpdateAvoidArea, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UpdateAvoidArea, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("UpdateAvoidArea");
     ASSERT_NE(window, nullptr);
@@ -380,7 +483,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateAvoidArea, Function | SmallTest | Level2)
  * @tc.desc: DispatchKeyEventCallback
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, DispatchKeyEventCallback, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, DispatchKeyEventCallback, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("DispatchKeyEventCallback");
     ASSERT_NE(window, nullptr);
@@ -415,7 +518,7 @@ HWTEST_F(WindowSessionImplTest2, DispatchKeyEventCallback, Function | SmallTest 
  * @tc.desc: HandleBackEvent
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, HandleBackEvent01, Function | SmallTest | Level3)
+HWTEST_F(WindowSessionImplTest2, HandleBackEvent01, TestSize.Level0)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("HandleBackEvent01");
@@ -430,7 +533,7 @@ HWTEST_F(WindowSessionImplTest2, HandleBackEvent01, Function | SmallTest | Level
  * @tc.desc: IsKeyboardEvent
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, IsKeyboardEvent, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, IsKeyboardEvent, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("IsKeyboardEvent");
     ASSERT_NE(window, nullptr);
@@ -456,7 +559,7 @@ HWTEST_F(WindowSessionImplTest2, IsKeyboardEvent, Function | SmallTest | Level2)
  * @tc.desc: GetVSyncPeriod
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetVSyncPeriod, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetVSyncPeriod, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetVSyncPeriod");
     ASSERT_NE(window, nullptr);
@@ -478,7 +581,7 @@ HWTEST_F(WindowSessionImplTest2, GetVSyncPeriod, Function | SmallTest | Level2)
  * @tc.desc: FlushFrameRate
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, FlushFrameRate, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, FlushFrameRate, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("FlushFrameRate");
     ASSERT_NE(window, nullptr);
@@ -500,7 +603,7 @@ HWTEST_F(WindowSessionImplTest2, FlushFrameRate, Function | SmallTest | Level2)
  * @tc.desc: FindWindowById
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, FindWindowById, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, FindWindowById, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("FindWindowById");
     ASSERT_NE(window, nullptr);
@@ -521,7 +624,7 @@ HWTEST_F(WindowSessionImplTest2, FindWindowById, Function | SmallTest | Level2)
  * @tc.desc: SetLayoutFullScreenByApiVersion
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetLayoutFullScreenByApiVersion, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetLayoutFullScreenByApiVersion, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("SetLayoutFullScreenByApiVersion");
     ASSERT_NE(window, nullptr);
@@ -535,7 +638,7 @@ HWTEST_F(WindowSessionImplTest2, SetLayoutFullScreenByApiVersion, Function | Sma
  * @tc.desc: SetSystemBarProperty
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetSystemBarProperty, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetSystemBarProperty, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("SetSystemBarProperty");
     ASSERT_NE(window, nullptr);
@@ -550,7 +653,7 @@ HWTEST_F(WindowSessionImplTest2, SetSystemBarProperty, Function | SmallTest | Le
  * @tc.desc: SetSpecificBarProperty
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetSpecificBarProperty, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetSpecificBarProperty, TestSize.Level0)
 {
     auto window = GetTestWindowImpl("SetSpecificBarProperty");
     ASSERT_NE(window, nullptr);
@@ -565,7 +668,7 @@ HWTEST_F(WindowSessionImplTest2, SetSpecificBarProperty, Function | SmallTest | 
  * @tc.desc: NotifyOccupiedAreaChangeInfo
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfo, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfo, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyOccupiedAreaChangeInfo");
     ASSERT_NE(window, nullptr);
@@ -578,29 +681,29 @@ HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfo, Function | SmallT
     sptr<OccupiedAreaChangeInfo> info = sptr<OccupiedAreaChangeInfo>::MakeSptr();
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     window->property_->SetWindowType(WindowType::APP_MAIN_WINDOW_BASE);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
     window->windowSessionMap_.insert(
         { "test1", std::pair<int32_t, sptr<WindowSessionImpl>>(window->GetPersistentId(), nullptr) });
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
     window->windowSessionMap_.clear();
 
     window->windowSessionMap_.insert(
         { "test1", std::pair<int32_t, sptr<WindowSessionImpl>>(window->GetPersistentId(), window) });
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
     window->SetWindowMode(WindowMode::WINDOW_MODE_FULLSCREEN);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->property_->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     window->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
 
     window->handler_ = nullptr;
-    window->NotifyOccupiedAreaChangeInfo(info);
+    window->NotifyOccupiedAreaChangeInfo(info, nullptr, {}, {});
     window->Destroy();
 }
 
@@ -609,7 +712,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfo, Function | SmallT
  * @tc.desc: NotifyOccupiedAreaChangeInfoInner
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfoInner, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfoInner, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyOccupiedAreaChangeInfoInner");
     ASSERT_NE(window, nullptr);
@@ -647,7 +750,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyOccupiedAreaChangeInfoInner, Function | S
  * @tc.desc: NotifyWindowStatusChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyWindowStatusChange, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyWindowStatusChange, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyWindowStatusChange");
     ASSERT_NE(window, nullptr);
@@ -678,11 +781,36 @@ HWTEST_F(WindowSessionImplTest2, NotifyWindowStatusChange, Function | SmallTest 
 }
 
 /**
+ * @tc.name: NotifyWindowStatusChange02
+ * @tc.desc: NotifyWindowStatusChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, NotifyWindowStatusChange02, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("NotifyWindowStatusChange02");
+    ASSERT_NE(window, nullptr);
+
+    auto listeners = GetListenerList<IWindowStatusChangeListener, MockWindowStatusChangeListener>();
+    EXPECT_NE(listeners.size(), 0);
+    listeners.insert(listeners.begin(), nullptr);
+    window->windowStatusChangeListeners_.insert({window->GetPersistentId(), listeners});
+
+    WindowMode mode = WindowMode::WINDOW_MODE_SPLIT_PRIMARY;
+    window->state_ = WindowState::STATE_SHOWN;
+    window->NotifyWindowStatusChange(mode);
+    EXPECT_EQ(WindowStatus::WINDOW_STATUS_SPLITSCREEN, window->lastWindowStatus_);
+
+    window->NotifyWindowStatusChange(mode);
+    EXPECT_EQ(WindowStatus::WINDOW_STATUS_SPLITSCREEN, window->lastWindowStatus_);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->Destroy());
+}
+
+/**
  * @tc.name: UpdatePiPRect
  * @tc.desc: UpdatePiPRect
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UpdatePiPRect, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UpdatePiPRect, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("UpdatePiPRect");
     ASSERT_NE(window, nullptr);
@@ -702,7 +830,7 @@ HWTEST_F(WindowSessionImplTest2, UpdatePiPRect, Function | SmallTest | Level2)
  * @tc.desc: NotifyTransformChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyTransformChange, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyTransformChange, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyTransformChange");
     ASSERT_NE(window, nullptr);
@@ -720,7 +848,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyTransformChange, Function | SmallTest | L
  * @tc.desc: SubmitNoInteractionMonitorTask
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SubmitNoInteractionMonitorTask, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SubmitNoInteractionMonitorTask, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("SubmitNoInteractionMonitorTask");
     ASSERT_NE(window, nullptr);
@@ -741,7 +869,7 @@ HWTEST_F(WindowSessionImplTest2, SubmitNoInteractionMonitorTask, Function | Smal
  * @tc.desc: RefreshNoInteractionTimeoutMonitor
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RefreshNoInteractionTimeoutMonitor, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RefreshNoInteractionTimeoutMonitor, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("RefreshNoInteractionTimeoutMonitor");
     ASSERT_NE(window, nullptr);
@@ -762,7 +890,7 @@ HWTEST_F(WindowSessionImplTest2, RefreshNoInteractionTimeoutMonitor, Function | 
  * @tc.desc: IsUserOrientation
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, IsUserOrientation, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, IsUserOrientation, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("IsUserOrientation");
     ASSERT_NE(window, nullptr);
@@ -780,7 +908,7 @@ HWTEST_F(WindowSessionImplTest2, IsUserOrientation, Function | SmallTest | Level
  * @tc.desc: WindowSessionCreateCheck
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, WindowSessionCreateCheck, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, WindowSessionCreateCheck, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("WindowSessionCreateCheck");
     ASSERT_NE(window, nullptr);
@@ -818,7 +946,7 @@ HWTEST_F(WindowSessionImplTest2, WindowSessionCreateCheck, Function | SmallTest 
  * @tc.desc: NotifyForegroundInteractiveStatus
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyForegroundInteractiveStatus, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyForegroundInteractiveStatus, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyForegroundInteractiveStatus");
     ASSERT_NE(window, nullptr);
@@ -840,7 +968,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyForegroundInteractiveStatus, Function | S
  * @tc.desc: UpdateDecorEnableToAce
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("UpdateDecorEnableToAce");
     ASSERT_NE(window, nullptr);
@@ -862,7 +990,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateDecorEnableToAce, Function | SmallTest | 
  * @tc.desc: UpdateDecorEnable
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UpdateDecorEnable, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UpdateDecorEnable, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("UpdateDecorEnable");
     ASSERT_NE(window, nullptr);
@@ -884,7 +1012,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateDecorEnable, Function | SmallTest | Level
  * @tc.desc: NotifyModeChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyModeChange, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyModeChange, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyModeChange");
     ASSERT_NE(window, nullptr);
@@ -898,31 +1026,11 @@ HWTEST_F(WindowSessionImplTest2, NotifyModeChange, Function | SmallTest | Level2
 }
 
 /**
- * @tc.name: SetRequestedOrientation
- * @tc.desc: SetRequestedOrientation
- * @tc.type: FUNC
- */
-HWTEST_F(WindowSessionImplTest2, SetRequestedOrientation, Function | SmallTest | Level2)
-{
-    auto window = GetTestWindowImpl("SetRequestedOrientation");
-    ASSERT_NE(window, nullptr);
-    window->property_->SetRequestedOrientation(Orientation::BEGIN);
-    window->SetRequestedOrientation(Orientation::END);
-
-    window->property_->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
-    window->SetRequestedOrientation(Orientation::USER_ROTATION_PORTRAIT);
-
-    window->property_->SetRequestedOrientation(Orientation::BEGIN);
-    window->SetRequestedOrientation(Orientation::BEGIN);
-    window->Destroy();
-}
-
-/**
  * @tc.name: GetContentInfo
  * @tc.desc: GetContentInfo
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetContentInfo, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetContentInfo, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetContentInfo");
     ASSERT_NE(window, nullptr);
@@ -940,7 +1048,7 @@ HWTEST_F(WindowSessionImplTest2, GetContentInfo, Function | SmallTest | Level2)
  * @tc.desc: SetDecorHeight
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetDecorHeight, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetDecorHeight, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("SetDecorHeight");
     ASSERT_NE(window, nullptr);
@@ -951,6 +1059,7 @@ HWTEST_F(WindowSessionImplTest2, SetDecorHeight, Function | SmallTest | Level2)
     EXPECT_EQ(window->SetDecorHeight(height), WMError::WM_ERROR_NULLPTR);
 
     window->property_->SetDisplayId(0);
+    EXPECT_EQ(window->SetDecorHeight(height), WMError::WM_ERROR_NULLPTR);
     auto uiContent = std::make_unique<Ace::UIContentMocker>();
     window->uiContent_ = std::move(uiContent);
     EXPECT_EQ(window->SetDecorHeight(height), WMError::WM_OK);
@@ -966,7 +1075,7 @@ HWTEST_F(WindowSessionImplTest2, SetDecorHeight, Function | SmallTest | Level2)
  * @tc.desc: GetDecorHeight
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetDecorHeight01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetDecorHeight01, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetDecorHeight01");
     ASSERT_NE(window, nullptr);
@@ -988,7 +1097,7 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight01, Function | SmallTest | Level2
  * @tc.desc: GetDecorHeight
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetDecorHeight02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetDecorHeight02, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetDecorHeight02");
     ASSERT_NE(window, nullptr);
@@ -1015,7 +1124,7 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight02, Function | SmallTest | Level2
  * @tc.desc: GetDecorHeight version isolation test cases
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetDecorHeight03, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetDecorHeight03, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetDecorHeight03");
     ASSERT_NE(window, nullptr);
@@ -1035,9 +1144,9 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight03, Function | SmallTest | Level2
     int32_t height = -1;
     EXPECT_EQ(window->GetDecorHeight(height), WMError::WM_OK);
     EXPECT_EQ(height, 37);
-    window->SetTargetAPIVersion(15);
+    window->SetTargetAPIVersion(18);
     EXPECT_EQ(window->GetDecorHeight(height), WMError::WM_OK);
-    EXPECT_EQ(height, decorHeight);
+    EXPECT_EQ(height, 37);
     window->Destroy();
 }
 
@@ -1046,7 +1155,7 @@ HWTEST_F(WindowSessionImplTest2, GetDecorHeight03, Function | SmallTest | Level2
  * @tc.desc: GetTitleButtonArea
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea01, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetTitleButtonArea01");
     ASSERT_NE(window, nullptr);
@@ -1069,7 +1178,7 @@ HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea01, Function | SmallTest | Le
  * @tc.desc: GetTitleButtonArea
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea02, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetTitleButtonArea02");
     ASSERT_NE(window, nullptr);
@@ -1096,7 +1205,7 @@ HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea02, Function | SmallTest | Le
  * @tc.desc: GetTitleButtonArea
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea03, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea03, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("GetTitleButtonArea03");
     ASSERT_NE(window, nullptr);
@@ -1122,13 +1231,24 @@ HWTEST_F(WindowSessionImplTest2, GetTitleButtonArea03, Function | SmallTest | Le
  * @tc.desc: RegisterWindowTitleButtonRectChangeListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RegisterWindowTitleButtonRectChangeListener, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RegisterWindowTitleButtonRectChangeListener, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("RegisterWindowTitleButtonRectChangeListener");
     ASSERT_NE(window, nullptr);
+    sptr<IWindowTitleButtonRectChangedListener> listener = nullptr;
+    auto ret = window->RegisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+    window->property_->SetPersistentId(1);
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    ret = window->RegisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+    listener = sptr<MockWindowTitleButtonRectChangedListener>::MakeSptr();
+    ret = window->RegisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    listener = sptr<MockWindowTitleButtonRectChangedListener>::MakeSptr();
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    sptr<IWindowTitleButtonRectChangedListener> listener = sptr<MockWindowTitleButtonRectChangedListener>::MakeSptr();
-    window->RegisterWindowTitleButtonRectChangeListener(listener);
+    ret = window->RegisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
     window->Destroy();
 }
 
@@ -1137,16 +1257,22 @@ HWTEST_F(WindowSessionImplTest2, RegisterWindowTitleButtonRectChangeListener, Fu
  * @tc.desc: UnregisterWindowTitleButtonRectChangeListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UnregisterWindowTitleButtonRectChangeListener, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UnregisterWindowTitleButtonRectChangeListener, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("UnregisterWindowTitleButtonRectChangeListener");
     ASSERT_NE(window, nullptr);
-    sptr<IWindowTitleButtonRectChangedListener> listener = sptr<MockWindowTitleButtonRectChangedListener>::MakeSptr();
-    ASSERT_NE(listener, nullptr);
-    window->UnregisterWindowTitleButtonRectChangeListener(listener);
-
+    sptr<IWindowTitleButtonRectChangedListener> listener =  nullptr;
+    auto ret = window->UnregisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+    window->property_->SetPersistentId(1);
+    ret = window->UnregisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+    listener = sptr<MockWindowTitleButtonRectChangedListener>::MakeSptr();
+    ret = window->UnregisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    window->UnregisterWindowTitleButtonRectChangeListener(listener);
+    ret = window->UnregisterWindowTitleButtonRectChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
     window->Destroy();
 }
 
@@ -1155,7 +1281,7 @@ HWTEST_F(WindowSessionImplTest2, UnregisterWindowTitleButtonRectChangeListener, 
  * @tc.desc: NotifyWindowTitleButtonRectChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyWindowTitleButtonRectChange, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyWindowTitleButtonRectChange, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("NotifyWindowTitleButtonRectChange");
     ASSERT_NE(window, nullptr);
@@ -1172,7 +1298,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyWindowTitleButtonRectChange, Function | S
  * @tc.desc: RegisterWindowRectChangeListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RegisterWindowRectChangeListener, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RegisterWindowRectChangeListener, TestSize.Level1)
 {
     auto window = GetTestWindowImpl("RegisterWindowRectChangeListener");
     ASSERT_NE(window, nullptr);
@@ -1192,7 +1318,7 @@ HWTEST_F(WindowSessionImplTest2, RegisterWindowRectChangeListener, Function | Sm
  * @tc.desc: UnregisterWindowRectChangeListener01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UnregisterWindowRectChangeListener01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UnregisterWindowRectChangeListener01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: UnregisterWindowRectChangeListener01 start";
     auto window = GetTestWindowImpl("UnregisterWindowRectChangeListener01");
@@ -1220,7 +1346,7 @@ HWTEST_F(WindowSessionImplTest2, UnregisterWindowRectChangeListener01, Function 
  * @tc.desc: GetVirtualPixelRatio
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetVirtualPixelRatio, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetVirtualPixelRatio, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetVirtualPixelRatio start";
     auto window = GetTestWindowImpl("GetVirtualPixelRatio");
@@ -1238,11 +1364,29 @@ HWTEST_F(WindowSessionImplTest2, GetVirtualPixelRatio, Function | SmallTest | Le
 }
 
 /**
+ * @tc.name: SetDragKeyFramePolicy
+ * @tc.desc: SetDragKeyFramePolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, SetDragKeyFramePolicy, TestSize.Level1)
+{
+    auto window = GetTestWindowImpl("SetDragKeyFramePolicy");
+    ASSERT_NE(nullptr, window);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> hostSession = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = hostSession;
+    KeyFramePolicy keyFramePolicy;
+    ASSERT_EQ(window->SetDragKeyFramePolicy(keyFramePolicy), WMError::WM_OK);
+    window->hostSession_ = nullptr;
+    ASSERT_EQ(window->SetDragKeyFramePolicy(keyFramePolicy), WMError::WM_ERROR_NULLPTR);
+}
+
+/**
  * @tc.name: NotifyScreenshot
  * @tc.desc: NotifyScreenshot01 listener==nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyScreenshot01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyScreenshot01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyScreenshot01 start";
     class MockIScrenshotListener : public IScreenshotListener {
@@ -1266,7 +1410,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyScreenshot01, Function | SmallTest | Leve
  * @tc.desc: NotifyScreenshot02 listener!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyScreenshot02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyScreenshot02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyScreenshot02 start";
     class ScreenshotListener : public IScreenshotListener {
@@ -1290,7 +1434,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyScreenshot02, Function | SmallTest | Leve
  * @tc.desc: NotifyTouchDialogTarget01 hostSession_==nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyTouchDialogTarget01 start";
     window_ = GetTestWindowImpl("NotifyTouchDialogTarget01");
@@ -1308,7 +1452,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget01, Function | SmallTest
  * @tc.desc: NotifyTouchDialogTarget02 hostSession_!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyTouchDialogTarget02 start";
     window_ = GetTestWindowImpl("NotifyTouchDialogTarget02");
@@ -1328,7 +1472,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget02, Function | SmallTest
  * @tc.desc: NotifyTouchDialogTarget03 hostSession_==nullptr listener==nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget03, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget03, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyTouchDialogTarget03 start";
     class MockIDialogTargetTouchListener : public IDialogTargetTouchListener {
@@ -1355,7 +1499,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget03, Function | SmallTest
  * @tc.desc: NotifyTouchDialogTarget04 hostSession_==nullptr listener!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget04, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget04, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyTouchDialogTarget04 start";
     class MockIDialogTargetTouchListener : public IDialogTargetTouchListener {
@@ -1382,7 +1526,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyTouchDialogTarget04, Function | SmallTest
  * @tc.desc: NotifyDisplayMove01 listener==nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyDisplayMove01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyDisplayMove01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyDisplayMove01 start";
     class MockIDisplayMoveListener : public IDisplayMoveListener {
@@ -1407,7 +1551,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyDisplayMove01, Function | SmallTest | Lev
  * @tc.desc: NotifyDisplayMove02 listener!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyDisplayMove02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyDisplayMove02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyDisplayMove02 start";
     class MockIDisplayMoveListener : public IDisplayMoveListener {
@@ -1433,7 +1577,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyDisplayMove02, Function | SmallTest | Lev
  * @tc.desc: NotifyDestroy01 listener==nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyDestroy01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyDestroy01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyDestroy01 start";
     class MockIDialogDeathRecipientListener : public IDialogDeathRecipientListener {
@@ -1457,7 +1601,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyDestroy01, Function | SmallTest | Level2)
  * @tc.desc: NotifyDestroy02 listener!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyDestroy02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyDestroy02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyDestroy02 start";
     class MockIDialogDeathRecipientListener : public IDialogDeathRecipientListener {
@@ -1481,7 +1625,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyDestroy02, Function | SmallTest | Level2)
  * @tc.desc: RegisterDialogTargetTouchListener01 listener!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RegisterDialogTargetTouchListener01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RegisterDialogTargetTouchListener01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: RegisterDialogTargetTouchListener01 start";
     class MockIDialogTargetTouchListener : public IDialogTargetTouchListener {
@@ -1501,7 +1645,7 @@ HWTEST_F(WindowSessionImplTest2, RegisterDialogTargetTouchListener01, Function |
  * @tc.desc: RegisterDialogDeathRecipientListener01 listener!=nullptr
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RegisterDialogDeathRecipientListener01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RegisterDialogDeathRecipientListener01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: RegisterDialogDeathRecipientListener01 start";
     class MockIDialogDeathRecipientListener : public IDialogDeathRecipientListener {
@@ -1524,7 +1668,7 @@ HWTEST_F(WindowSessionImplTest2, RegisterDialogDeathRecipientListener01, Functio
  * @tc.desc: RegisterSubWindowCloseListeners01
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, RegisterSubWindowCloseListeners01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, RegisterSubWindowCloseListeners01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: RegisterSubWindowCloseListeners01 start";
     class MockISubWindowCloseListener : public ISubWindowCloseListener {
@@ -1553,7 +1697,7 @@ HWTEST_F(WindowSessionImplTest2, RegisterSubWindowCloseListeners01, Function | S
  * @tc.desc: GetListeners01 IWindowLifeCycle
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetListeners01, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetListeners01, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetListeners01 start";
     window_ = GetTestWindowImpl("GetListeners01");
@@ -1574,18 +1718,18 @@ HWTEST_F(WindowSessionImplTest2, GetListeners01, Function | SmallTest | Level2)
  * @tc.desc: GetListeners02 IOccupiedAreaChangeListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetListeners02, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetListeners02, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetListeners02 start";
     window_ = GetTestWindowImpl("GetListeners02");
     ASSERT_NE(window_, nullptr);
     window_->occupiedAreaChangeListeners_.clear();
     sptr<OccupiedAreaChangeInfo> occupiedAreaChangeInfo = sptr<OccupiedAreaChangeInfo>::MakeSptr();
-    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr);
+    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr, {}, {});
     ASSERT_TRUE(window_->occupiedAreaChangeListeners_[window_->GetPersistentId()].empty());
     sptr<IOccupiedAreaChangeListener> listener = sptr<MockIOccupiedAreaChangeListener>::MakeSptr();
     window_->RegisterOccupiedAreaChangeListener(listener);
-    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr);
+    window_->NotifyOccupiedAreaChangeInfo(occupiedAreaChangeInfo, nullptr, {}, {});
     ASSERT_FALSE(window_->occupiedAreaChangeListeners_[window_->GetPersistentId()].empty());
     window_->Destroy();
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetListeners02 end";
@@ -1596,7 +1740,7 @@ HWTEST_F(WindowSessionImplTest2, GetListeners02, Function | SmallTest | Level2)
  * @tc.desc: GetListeners03 IKeyboardDidShowListener IKeyboardDidHideListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetListeners03, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetListeners03, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetListeners03 start";
     window_ = GetTestWindowImpl("GetListeners03");
@@ -1629,7 +1773,7 @@ HWTEST_F(WindowSessionImplTest2, GetListeners03, Function | SmallTest | Level2)
  * @tc.desc: GetUIContent
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetUIContent, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetUIContent, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("GetUIContent");
@@ -1644,7 +1788,7 @@ HWTEST_F(WindowSessionImplTest2, GetUIContent, Function | SmallTest | Level2)
  * @tc.desc: NotifySizeChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifySizeChange, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifySizeChange, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("NotifySizeChange");
@@ -1665,11 +1809,38 @@ HWTEST_F(WindowSessionImplTest2, NotifySizeChange, Function | SmallTest | Level2
 }
 
 /**
+ * @tc.name: NotifyUIExtHostWindowRectChangeListeners
+ * @tc.desc: NotifyUIExtHostWindowRectChangeListeners test
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, NotifyUIExtHostWindowRectChangeListeners, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("NotifyUIExtHostWindowRectChangeListeners");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo;
+    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->property_->SetPersistentId(1);
+    ASSERT_NE(0, window->GetPersistentId());
+    window->uiContent_ = nullptr;
+
+    Rect rect;
+    WindowSizeChangeReason reason = WindowSizeChangeReason::MOVE;
+    window->NotifyUIExtHostWindowRectChangeListeners(rect, reason);
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    window->property_->SetWindowType(WindowType::WINDOW_TYPE_UI_EXTENSION);
+    ASSERT_TRUE(window->rectChangeUIExtListenerIds_.empty());
+    window->NotifyUIExtHostWindowRectChangeListeners(rect, reason);
+    window->rectChangeUIExtListenerIds_.emplace(111);
+    window->NotifyUIExtHostWindowRectChangeListeners(rect, reason);
+}
+
+/**
  * @tc.name: AvoidAreaChangeListener
  * @tc.desc: AvoidAreaChangeListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, AvoidAreaChangeListener, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, AvoidAreaChangeListener, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     option->SetWindowName("AvoidAreaChangeListener");
@@ -1695,11 +1866,179 @@ HWTEST_F(WindowSessionImplTest2, AvoidAreaChangeListener, Function | SmallTest |
 }
 
 /**
+ * @tc.name: RegisterScreenshotAppEventListener
+ * @tc.desc: RegisterScreenshotAppEventListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterScreenshotAppEventListener01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterScreenshotAppEventListener");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<IScreenshotAppEventListener> listener = nullptr;
+    WMError ret = window->RegisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    ret = window->RegisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IScreenshotAppEventListener>::MakeSptr();
+    std::vector<sptr<IScreenshotAppEventListener>> holder;
+    window->screenshotAppEventListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->RegisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    holder = window->screenshotAppEventListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    EXPECT_NE(existsListener, holder.end());
+
+    ret = window->RegisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    holder = window->screenshotAppEventListeners_[window->property_->GetPersistentId()];
+    EXPECT_EQ(holder.size(), 1);
+}
+
+/**
+ * @tc.name: unregisterScreenshotAppEventListener
+ * @tc.desc: unregisterScreenshotAppEventListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, unregisterScreenshotAppEventListener01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("unregisterScreenshotAppEventListener");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    sptr<IScreenshotAppEventListener> listener = nullptr;
+    WMError ret = window->UnregisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    ret = window->RegisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IScreenshotAppEventListener>::MakeSptr();
+    std::vector<sptr<IScreenshotAppEventListener>> holder;
+    window->screenshotAppEventListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->UnregisterScreenshotAppEventListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    holder = window->screenshotAppEventListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    EXPECT_EQ(existsListener, holder.end());
+}
+
+/**
+ * @tc.name: RegisterAcrossDisplaysChangeListener
+ * @tc.desc: RegisterAcrossDisplaysChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterAcrossDisplaysChangeListener01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("RegisterAcrossDisplaysChangeListener");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    sptr<IAcrossDisplaysChangeListener> listener = nullptr;
+    auto ret = window->RegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    ret = window->RegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IAcrossDisplaysChangeListener>::MakeSptr();
+    std::vector<sptr<IAcrossDisplaysChangeListener>> holder;
+    window->acrossDisplaysChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->RegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    holder = window->acrossDisplaysChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    EXPECT_NE(existsListener, holder.end());
+
+    ret = window->RegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+    holder = window->acrossDisplaysChangeListeners_[window->property_->GetPersistentId()];
+    EXPECT_EQ(holder.size(), 1);
+}
+
+/**
+ * @tc.name: UnRegisterAcrossDisplaysChangeListener
+ * @tc.desc: UnRegisterAcrossDisplaysChangeListener01
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, UnRegisterAcrossDisplaysChangeListener01, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("UnRegisterAcrossDisplaysChangeListener01");
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+
+    sptr<IAcrossDisplaysChangeListener> listener = nullptr;
+    auto ret = window->UnRegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_WINDOW);
+
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    ASSERT_NE(nullptr, session);
+    window->hostSession_ = session;
+    ret = window->UnRegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
+
+    listener = sptr<IAcrossDisplaysChangeListener>::MakeSptr();
+    std::vector<sptr<IAcrossDisplaysChangeListener>> holder;
+    window->acrossDisplaysChangeListeners_[window->property_->GetPersistentId()] = holder;
+    ret = window->UnRegisterAcrossDisplaysChangeListener(listener);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    holder = window->acrossDisplaysChangeListeners_[window->property_->GetPersistentId()];
+    auto existsListener = std::find(holder.begin(), holder.end(), listener);
+    EXPECT_EQ(existsListener, holder.end());
+}
+
+/**
+ * @tc.name: NotifyScreenshotAppEvent
+ * @tc.desc: NotifyScreenshotAppEvent IScreenshotAppEventListener
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionImplTest2, NotifyScreenshotAppEvent, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("unregisterScreenshotAppEventListener");
+
+    sptr<WindowSessionImpl> window = sptr<WindowSessionImpl>::MakeSptr(option);
+    ASSERT_NE(window, nullptr);
+    window->screenshotAppEventListeners_.clear();
+    EXPECT_EQ(0, window->screenshotAppEventListeners_.size());
+
+    sptr<IScreenshotAppEventListener> listeners = sptr<IScreenshotAppEventListener>::MakeSptr();
+    std::vector<sptr<IScreenshotAppEventListener>> holder;
+    holder.push_back(listeners);
+    window->screenshotAppEventListeners_[window->property_->GetPersistentId()] = holder;
+    EXPECT_EQ(1, window->screenshotAppEventListeners_.size());
+    auto ret = window->NotifyScreenshotAppEvent(ScreenshotEventType::SCROLL_SHOT_START);
+    EXPECT_EQ(WSError::WS_OK, ret);
+}
+
+/**
  * @tc.name: TouchOutsideListener
  * @tc.desc: TouchOutsideListener
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, TouchOutsideListener, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, TouchOutsideListener, TestSize.Level1)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     ASSERT_NE(option, nullptr);
@@ -1734,7 +2073,7 @@ HWTEST_F(WindowSessionImplTest2, TouchOutsideListener, Function | SmallTest | Le
  * @tc.desc: NotifyDialogStateChange
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifyDialogStateChange, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifyDialogStateChange, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifyDialogStateChange start";
     window_ = GetTestWindowImpl("NotifyDialogStateChange");
@@ -1748,7 +2087,7 @@ HWTEST_F(WindowSessionImplTest2, NotifyDialogStateChange, Function | SmallTest |
  * @tc.desc: SwitchFreeMultiWindow
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SwitchFreeMultiWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SwitchFreeMultiWindow, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: SwitchFreeMultiWindow start";
     window_ = GetTestWindowImpl("SwitchFreeMultiWindow");
@@ -1762,7 +2101,7 @@ HWTEST_F(WindowSessionImplTest2, SwitchFreeMultiWindow, Function | SmallTest | L
  * @tc.desc: UpdateTitleInTargetPos
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UpdateTitleInTargetPos, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UpdateTitleInTargetPos, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: UpdateTitleInTargetPos start";
     window_ = GetTestWindowImpl("UpdateTitleInTargetPos");
@@ -1776,7 +2115,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateTitleInTargetPos, Function | SmallTest | 
  * @tc.desc: NotifySessionBackground
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, NotifySessionBackground, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, NotifySessionBackground, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: NotifySessionBackground start";
     window_ = GetTestWindowImpl("NotifySessionBackground");
@@ -1790,7 +2129,7 @@ HWTEST_F(WindowSessionImplTest2, NotifySessionBackground, Function | SmallTest |
  * @tc.desc: UpdateMaximizeMode
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, UpdateMaximizeMode, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, UpdateMaximizeMode, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: UpdateMaximizeMode start";
     window_ = GetTestWindowImpl("UpdateMaximizeMode");
@@ -1804,7 +2143,7 @@ HWTEST_F(WindowSessionImplTest2, UpdateMaximizeMode, Function | SmallTest | Leve
  * @tc.desc: DumpSessionElementInfo
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, DumpSessionElementInfo, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, DumpSessionElementInfo, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: DumpSessionElementInfo start";
     window_ = GetTestWindowImpl("DumpSessionElementInfo");
@@ -1820,7 +2159,7 @@ HWTEST_F(WindowSessionImplTest2, DumpSessionElementInfo, Function | SmallTest | 
  * @tc.desc: GetKeyboardAnimationConfig
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetKeyboardAnimationConfig, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetKeyboardAnimationConfig, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetKeyboardAnimationConfig start";
     window_ = GetTestWindowImpl("GetKeyboardAnimationConfig");
@@ -1834,7 +2173,7 @@ HWTEST_F(WindowSessionImplTest2, GetKeyboardAnimationConfig, Function | SmallTes
  * @tc.desc: GetSubWindow
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, GetSubWindow, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, GetSubWindow, TestSize.Level1)
 {
     GTEST_LOG_(INFO) << "WindowSessionImplTest2: GetSubWindow start";
     window_ = GetTestWindowImpl("GetSubWindow");
@@ -1855,7 +2194,7 @@ HWTEST_F(WindowSessionImplTest2, GetSubWindow, Function | SmallTest | Level2)
  * @tc.type: FUNC
  * @tc.require: issue
  */
-HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0200, Function | SmallTest | Level3)
+HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0200, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(option, nullptr);
@@ -1873,7 +2212,7 @@ HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0200, Function | SmallTe
  * @tc.desc: SetUiDvsyncSwitch
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitch, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitch, TestSize.Level1)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     ASSERT_NE(option, nullptr);
@@ -1890,7 +2229,7 @@ HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitch, Function | SmallTest | Level
  * @tc.desc: SetUiDvsyncSwitch Test Succ
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchSucc, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchSucc, TestSize.Level1)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     option->SetWindowName("SetUiDvsyncSwitchSucc");
@@ -1905,7 +2244,7 @@ HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchSucc, Function | SmallTest | L
  * @tc.desc: SetUiDvsyncSwitch Test Err
  * @tc.type: FUNC
  */
-HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchErr, Function | SmallTest | Level2)
+HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchErr, TestSize.Level1)
 {
     sptr<WindowOption> option = new (std::nothrow) WindowOption();
     option->SetWindowName("SetUiDvsyncSwitchErr");
@@ -1922,7 +2261,7 @@ HWTEST_F(WindowSessionImplTest2, SetUiDvsyncSwitchErr, Function | SmallTest | Le
  * @tc.type: FUNC
  * @tc.require: issue
  */
-HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0100, Function | SmallTest | Level3)
+HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0100, TestSize.Level1)
 {
     sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
     ASSERT_NE(option, nullptr);
@@ -1930,8 +2269,107 @@ HWTEST_F(WindowSessionImplTest2, SetRestoredRouterStack_0100, Function | SmallTe
     ASSERT_NE(window, nullptr);
     std::string routerStack = "stackInfo:{}";
     EXPECT_EQ(window->SetRestoredRouterStack(routerStack), WMError::WM_OK);
-    EXPECT_EQ(window->NapiSetUIContent("info", nullptr, nullptr, BackupAndRestoreType::NONE, nullptr, nullptr),
-              WMError::WM_ERROR_INVALID_WINDOW);
+    EXPECT_EQ(window->NapiSetUIContent("info", (napi_env)nullptr, (napi_value)nullptr, BackupAndRestoreType::NONE,
+        nullptr, nullptr), WMError::WM_ERROR_INVALID_WINDOW);
+}
+
+/**
+ * @tc.name: RegisterKeyboardWillShowListener
+ * @tc.desc: RegisterKeyboardWillShowListener
+ * @tc.type: FUNC
+ * @tc.require: issue
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterKeyboardWillShowListener, TestSize.Level1)
+{
+    window_ = GetTestWindowImpl("RegisterKeyboardWillShowListener");
+    sptr<IKeyboardWillShowListener> listener = sptr<MockIKeyboardWillShowListener>::MakeSptr();
+    auto status = window_->RegisterKeyboardWillShowListener(listener);
+    EXPECT_EQ(status, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+
+    window_->windowSystemConfig_.supportFunctionType_ = SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION;
+    status = window_->RegisterKeyboardWillShowListener(listener);
+    EXPECT_EQ(status, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UnregisterKeyboardWillShowListener
+ * @tc.desc: UnregisterKeyboardWillShowListener
+ * @tc.type: FUNC
+ * @tc.require: issue
+ */
+HWTEST_F(WindowSessionImplTest2, UnregisterKeyboardWillShowListener, TestSize.Level1)
+{
+    window_ = GetTestWindowImpl("RegisterKeyboardWillShowListener");
+    sptr<IKeyboardWillShowListener> listener = sptr<MockIKeyboardWillShowListener>::MakeSptr();
+
+    window_->windowSystemConfig_.supportFunctionType_ = SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION;
+    auto status = window_->RegisterKeyboardWillShowListener(listener);
+    EXPECT_EQ(status, WMError::WM_OK);
+
+    EXPECT_EQ(window_->UnregisterKeyboardWillShowListener(listener), WMError::WM_OK);
+}
+
+/**
+ * @tc.name: RegisterKeyboardWillHideListener
+ * @tc.desc: RegisterKeyboardWillHideListener
+ * @tc.type: FUNC
+ * @tc.require: issue
+ */
+HWTEST_F(WindowSessionImplTest2, RegisterKeyboardWillHideListener, TestSize.Level1)
+{
+    window_ = GetTestWindowImpl("RegisterKeyboardWillHideListener");
+    sptr<IKeyboardWillHideListener> listener = sptr<MockIKeyboardWillHideListener>::MakeSptr();
+    auto status = window_->RegisterKeyboardWillHideListener(listener);
+    EXPECT_EQ(status, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+ 
+    window_->windowSystemConfig_.supportFunctionType_ = SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION;
+    status = window_->RegisterKeyboardWillHideListener(listener);
+    EXPECT_EQ(status, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: UnregisterKeyboardWillHideListener
+ * @tc.desc: UnregisterKeyboardWillHideListener
+ * @tc.type: FUNC
+ * @tc.require: issue
+ */
+HWTEST_F(WindowSessionImplTest2, UnregisterKeyboardWillHideListener, TestSize.Level1)
+{
+    window_ = GetTestWindowImpl("RegisterKeyboardWillHideListener");
+    sptr<IKeyboardWillHideListener> listener = sptr<MockIKeyboardWillHideListener>::MakeSptr();
+    window_->windowSystemConfig_.supportFunctionType_ = SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION;
+    auto status = window_->RegisterKeyboardWillHideListener(listener);
+    EXPECT_EQ(status, WMError::WM_OK);
+ 
+    EXPECT_EQ(window_->UnregisterKeyboardWillHideListener(listener), WMError::WM_OK);
+}
+
+/**
+ * @tc.name: NotifyKeyboardAnimationWillBegin
+ * @tc.desc: NotifyKeyboardAnimationWillBegin
+ * @tc.type: FUNC
+ * @tc.require: issue
+ */
+HWTEST_F(WindowSessionImplTest2, NotifyKeyboardAnimationWillBegin, TestSize.Level1)
+{
+    logMsg.clear();
+    LOG_SetCallback(MyLogCallback);
+    window_ = GetTestWindowImpl("RegisterKeyboardWillHideListener");
+    window_->windowSystemConfig_.supportFunctionType_ = SupportFunctionType::ALLOW_KEYBOARD_WILL_ANIMATION_NOTIFICATION;
+    sptr<IKeyboardWillShowListener> listener = sptr<MockIKeyboardWillShowListener>::MakeSptr();
+    window_->RegisterKeyboardWillShowListener(listener);
+    sptr<IKeyboardWillHideListener> listener1 = sptr<MockIKeyboardWillHideListener>::MakeSptr();
+    window_->RegisterKeyboardWillHideListener(listener1);
+    
+    KeyboardAnimationInfo animationInfo;
+    const std::shared_ptr<RSTransaction>& rsTransaction = std::make_shared<RSTransaction>();
+    window_->NotifyKeyboardAnimationWillBegin(animationInfo, nullptr);
+    animationInfo.isShow = true;
+    window_->NotifyKeyboardAnimationWillBegin(animationInfo, rsTransaction);
+    animationInfo.isShow = false;
+    window_->NotifyKeyboardAnimationWillBegin(animationInfo, rsTransaction);
+
+    EXPECT_TRUE(logMsg.find("handler is nullptr") == std::string::npos);
 }
 } // namespace
 } // namespace Rosen

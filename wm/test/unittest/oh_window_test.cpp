@@ -25,6 +25,16 @@
 #include "window_scene.h"
 #include "window_session_impl.h"
 
+struct Input_TouchEvent {
+    int32_t action;
+    int32_t id;
+    int32_t displayX;
+    int32_t displayY;
+    int64_t actionTime { -1 };
+    int32_t windowId { -1 };
+    int32_t displayId { -1 };
+};
+
 using namespace testing;
 using namespace testing::ext;
 
@@ -75,7 +85,7 @@ namespace {
  * @tc.desc: return OK when show window
  * @tc.type: FUNC
  */
-HWTEST_F(OHWindowTest, ShowWindow01, Function | SmallTest | Level2)
+HWTEST_F(OHWindowTest, ShowWindow01, TestSize.Level1)
 {
     ASSERT_NE(nullptr, scene_);
     ASSERT_NE(nullptr, scene_->GetMainWindow());
@@ -88,7 +98,7 @@ HWTEST_F(OHWindowTest, ShowWindow01, Function | SmallTest | Level2)
  * @tc.desc: return OK when window is shown
  * @tc.type: FUNC
  */
-HWTEST_F(OHWindowTest, IsWindowShowing01, Function | SmallTest | Level2)
+HWTEST_F(OHWindowTest, IsWindowShowing01, TestSize.Level1)
 {
     ASSERT_NE(nullptr, scene_);
     ASSERT_NE(nullptr, scene_->GetMainWindow());
@@ -102,7 +112,7 @@ HWTEST_F(OHWindowTest, IsWindowShowing01, Function | SmallTest | Level2)
  * @tc.desc: OH_WindowManager_GetAllWindowLayoutInfoList test
  * @tc.type: FUNC
  */
-HWTEST_F(OHWindowTest, OH_WindowManager_GetAllWindowLayoutInfoList, Function | SmallTest | Level2)
+HWTEST_F(OHWindowTest, OH_WindowManager_GetAllWindowLayoutInfoList, TestSize.Level0)
 {
     int64_t displayId = -1;
     WindowManager_Rect** windowLayoutInfo = nullptr;
@@ -121,6 +131,37 @@ HWTEST_F(OHWindowTest, OH_WindowManager_GetAllWindowLayoutInfoList, Function | S
     windowLayoutInfo = NULL;
     free(windowLayoutInfoSize);
     windowLayoutInfoSize = NULL;
+}
+
+/**
+ * @tc.name: OH_WindowManager_InjectTouchEvent
+ * @tc.desc: OH_WindowManager_InjectTouchEvent test
+ * @tc.type: FUNC
+ */
+HWTEST_F(OHWindowTest, OH_WindowManager_InjectTouchEvent, TestSize.Level0)
+{
+    int32_t windowId = 1;
+    int32_t windowX = 0;
+    int32_t windowY = 0;
+    auto ret = OH_WindowManager_InjectTouchEvent(windowId, nullptr, windowX, windowY);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
+    Input_TouchEvent touchEvent;
+    touchEvent.actionTime = 100;
+    touchEvent.id = 1;
+    touchEvent.action = static_cast<Input_TouchEventAction>(10);
+    touchEvent.displayX = 100;
+    touchEvent.displayY = 200;
+    touchEvent.windowId = 1;
+    ret = OH_WindowManager_InjectTouchEvent(windowId, &touchEvent, windowX, windowY);
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("InjectTouchEvent");
+    sptr<WindowImpl> window = sptr<WindowImpl>::MakeSptr(option);
+    string winName = "test";
+    WindowImpl::windowMap_.insert(std::make_pair(winName, std::pair<uint32_t, sptr<Window>>(windowId, window)));
+    ret = OH_WindowManager_InjectTouchEvent(windowId, &touchEvent, windowX, windowY);
+    touchEvent.action = Input_TouchEventAction::TOUCH_ACTION_DOWN;
+    ret = OH_WindowManager_InjectTouchEvent(windowId, &touchEvent, windowX, windowY);
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
 }
 }
 } // namespace Rosen

@@ -45,9 +45,12 @@ enum class ThrowSlipWindowMode : int32_t {
 };
 
 enum class ThrowSlipMode : int32_t {
+    INVALID = -1,
     MOVE = 0,
-    GESTURE = 1,
     BUTTON = 2,
+    THREE_FINGERS_SWIPE = 3,
+    FOUR_FINGERS_SWIPE = 4,
+    FIVE_FINGERS_SWIPE = 5,
 };
 
 class PcFoldScreenManager {
@@ -64,6 +67,7 @@ public:
     void UpdateSystemKeyboardStatus(bool hasSystemKeyboard);
     bool HasSystemKeyboard() const;
 
+    int32_t GetVirtualDisplayPosY() const;
     std::tuple<WSRect, WSRect, WSRect> GetDisplayRects() const;
 
     // animation parameters
@@ -73,6 +77,7 @@ public:
     RSAnimationTimingCurve GetThrowSlipTimingCurve();
 
     ScreenSide CalculateScreenSide(const WSRect& rect);
+    ScreenSide CalculateScreenSide(int32_t posY);
     bool IsCrossFoldCrease(const WSRect& rect);
 
     void ResetArrangeRule();

@@ -20,8 +20,8 @@
 
 #include "agent_death_recipient.h"
 #include "iremote_object_mocker.h"
-#include "singleton_container.h"
 #include "perform_reporter.h"
+#include "singleton_container.h"
 #include "surface_reader_handler_impl.h"
 #include "sys_cap_util.h"
 
@@ -47,21 +47,13 @@ public:
     std::map<int32_t, std::set<int32_t>> oldDependencySetMap_;
 };
 
-void UtilsAllTest::SetUpTestCase()
-{
-}
+void UtilsAllTest::SetUpTestCase() {}
 
-void UtilsAllTest::TearDownTestCase()
-{
-}
+void UtilsAllTest::TearDownTestCase() {}
 
-void UtilsAllTest::SetUp()
-{
-}
+void UtilsAllTest::SetUp() {}
 
-void UtilsAllTest::TearDown()
-{
-}
+void UtilsAllTest::TearDown() {}
 
 namespace {
 /**
@@ -69,7 +61,7 @@ namespace {
  * @tc.desc: test AgentDeathRecipient::OnRemoteDied
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, ADROnRemoteDied01, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, ADROnRemoteDied01, TestSize.Level1)
 {
     sptr<AgentDeathRecipient> deathRecipient = new AgentDeathRecipient(nullptr);
 
@@ -79,9 +71,7 @@ HWTEST_F(UtilsAllTest, ADROnRemoteDied01, Function | SmallTest | Level2)
     deathRecipient->OnRemoteDied(remoteObj);
     ASSERT_EQ(0, remoteObj->count_);
 
-    deathRecipient->callback_ = [&remoteObj](sptr<IRemoteObject>& remote) {
-        remoteObj->count_ = 1;
-    };
+    deathRecipient->callback_ = [&remoteObj](sptr<IRemoteObject>& remote) { remoteObj->count_ = 1; };
     deathRecipient->OnRemoteDied(remoteObj);
     ASSERT_EQ(1, remoteObj->count_);
 }
@@ -91,9 +81,9 @@ HWTEST_F(UtilsAllTest, ADROnRemoteDied01, Function | SmallTest | Level2)
  * @tc.desc: test PerformReporter::count
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, PRCount01, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, PRCount01, TestSize.Level1)
 {
-    std::vector<int64_t> timeSpiltsMs = {0, 1, 2};
+    std::vector<int64_t> timeSpiltsMs = { 0, 1, 2 };
     PerformReporter reporter = PerformReporter("test", timeSpiltsMs);
 
     reporter.count(0);
@@ -107,7 +97,7 @@ HWTEST_F(UtilsAllTest, PRCount01, Function | SmallTest | Level2)
  * @tc.desc: test SingletonContainer::AddSingleton
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SCAddSingleton01, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SCAddSingleton01, TestSize.Level1)
 {
     auto& singletonContainer = SingletonContainer::GetInstance();
 
@@ -130,7 +120,7 @@ HWTEST_F(UtilsAllTest, SCAddSingleton01, Function | SmallTest | Level2)
  * @tc.desc: test SingletonContainer::AddSingleton
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SCSetSingleton01, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SCSetSingleton01, TestSize.Level1)
 {
     auto& singletonContainer = SingletonContainer::GetInstance();
 
@@ -159,7 +149,7 @@ HWTEST_F(UtilsAllTest, SCSetSingleton01, Function | SmallTest | Level2)
  * @tc.desc: test SingletonContainer::DependOn
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SCDependOn01, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SCDependOn01, TestSize.Level1)
 {
     auto& singletonContainer = SingletonContainer::GetInstance();
 
@@ -186,9 +176,9 @@ HWTEST_F(UtilsAllTest, SCDependOn01, Function | SmallTest | Level2)
  * @tc.desc: test SurfaceReaderHandlerImpl::OnImageAvailable
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SRHOnImageAvailable, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SRHOnImageAvailable, TestSize.Level1)
 {
-    sptr<SurfaceReaderHandlerImpl> surfaceReaderHandlerImpl = new (std::nothrow)SurfaceReaderHandlerImpl();
+    sptr<SurfaceReaderHandlerImpl> surfaceReaderHandlerImpl = new (std::nothrow) SurfaceReaderHandlerImpl();
     surfaceReaderHandlerImpl->flag_ = false;
     surfaceReaderHandlerImpl->OnImageAvailable(nullptr);
     ASSERT_EQ(true, surfaceReaderHandlerImpl->flag_);
@@ -202,9 +192,9 @@ HWTEST_F(UtilsAllTest, SRHOnImageAvailable, Function | SmallTest | Level2)
  * @tc.desc: test SurfaceReaderHandlerImpl::GetPixelMap
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SRHGetPixelMap, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SRHGetPixelMap, TestSize.Level1)
 {
-    sptr<SurfaceReaderHandlerImpl> surfaceReaderHandlerImpl = new (std::nothrow)SurfaceReaderHandlerImpl();
+    sptr<SurfaceReaderHandlerImpl> surfaceReaderHandlerImpl = new (std::nothrow) SurfaceReaderHandlerImpl();
     surfaceReaderHandlerImpl->flag_ = false;
     surfaceReaderHandlerImpl->GetPixelMap();
     ASSERT_EQ(false, surfaceReaderHandlerImpl->flag_);
@@ -217,10 +207,10 @@ HWTEST_F(UtilsAllTest, SRHGetPixelMap, Function | SmallTest | Level2)
  * @tc.desc: test SysCapUtil::GetClientName
  * @tc.type: FUNC
  */
-HWTEST_F(UtilsAllTest, SysCapUtilGetClientName, Function | SmallTest | Level2)
+HWTEST_F(UtilsAllTest, SysCapUtilGetClientName, TestSize.Level1)
 {
     ASSERT_NE("", SysCapUtil::GetClientName());
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS

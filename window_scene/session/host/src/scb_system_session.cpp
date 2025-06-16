@@ -17,12 +17,20 @@
 
 #include <hisysevent.h>
 #include "pointer_event.h"
+#include "rs_adapter.h"
 #include <ui/rs_surface_node.h>
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = { LOG_CORE, HILOG_DOMAIN_WINDOW, "SCBSystemSession" };
+const std::unordered_map<std::string, SurfaceWindowType> surfaceWindowTypeMap = {
+    { "SCBDesktop", SurfaceWindowType::SCB_DESKTOP },
+    { "SCBWallpaper", SurfaceWindowType::SCB_WALLPAPER },
+    { "SCBScreenLock", SurfaceWindowType::SCB_SCREEN_LOCK },
+    { "SCBNegativeScreen", SurfaceWindowType::SCB_NEGATIVE_SCREEN },
+    { "SCBDropdownPanel", SurfaceWindowType::SCB_DROPDOWN_PANEL }
+};
 } // namespace
 
 SCBSystemSession::SCBSystemSession(const SessionInfo& info, const sptr<SpecificSessionCallback>& specificCallback)
@@ -35,7 +43,16 @@ SCBSystemSession::SCBSystemSession(const SessionInfo& info, const sptr<SpecificS
         RSSurfaceNodeConfig config;
         config.SurfaceNodeName = name;
         config.surfaceWindowType = SurfaceWindowType::SYSTEM_SCB_WINDOW;
+        for (const auto& iter : surfaceWindowTypeMap) {
+            if (name.find(iter.first) != std::string::npos) {
+                config.surfaceWindowType = iter.second;
+                break;
+            }
+        }
         surfaceNode_ = Rosen::RSSurfaceNode::Create(config, Rosen::RSSurfaceNodeType::APP_WINDOW_NODE);
+        RSAdapterUtil::SetRSUIContext(surfaceNode_, GetRSUIContext(), true);
+        TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "Create RSSurfaceNode: %{public}s, name: %{public}s",
+              RSAdapterUtil::RSNodeToStr(surfaceNode_).c_str(), name.c_str());
         SetIsUseControlSession(info.isUseControlSession);
     }
     WLOGFD("Create SCBSystemSession");
@@ -74,18 +91,12 @@ WSError SCBSystemSession::NotifyClientToUpdateRect(const std::string& updateReas
             }
             session->specificCallback_->onClearDisplayStatusBarTemporarilyFlags_();
         }
-        if (session->GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
-            session->keyboardPanelRectUpdateCallback_ && session->isKeyboardPanelEnabled_) {
-            session->keyboardPanelRectUpdateCallback_();
+        if (session->GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL && session->GetKeyboardSession()) {
+            session->GetKeyboardSession()->MarkOccupiedAreaAsDirty();
         }
         return ret;
     }, "NotifyClientToUpdateRect");
     return WSError::WS_OK;
-}
-
-void SCBSystemSession::SetKeyboardPanelRectUpdateCallback(const KeyboardPanelRectUpdateCallback& func)
-{
-    keyboardPanelRectUpdateCallback_ = func;
 }
 
 void SCBSystemSession::BindKeyboardSession(sptr<SceneSession> session)
@@ -95,12 +106,6 @@ void SCBSystemSession::BindKeyboardSession(sptr<SceneSession> session)
         return;
     }
     keyboardSession_ = session;
-    KeyboardPanelRectUpdateCallback onKeyboardPanelRectUpdate = [this]() {
-        if (this->keyboardSession_ != nullptr) {
-            this->keyboardSession_->OnKeyboardPanelUpdated();
-        }
-    };
-    SetKeyboardPanelRectUpdateCallback(onKeyboardPanelRectUpdate);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Success, id: %{public}d", keyboardSession_->GetPersistentId());
 }
 
@@ -190,24 +195,42 @@ void SCBSystemSession::UpdatePointerArea(const WSRect& rect)
 
 void SCBSystemSession::SetSkipSelfWhenShowOnVirtualScreen(bool isSkip)
 {
-    TLOGD(WmsLogTag::WMS_SCB, "Set Skip Self, isSkip: %{public}d", isSkip);
-    PostTask([weakThis = wptr(this), isSkip]() {
+    TLOGD(WmsLogTag::WMS_SCB, "Set skip Self, isSkip: %{public}d", isSkip);
+    PostTask([weakThis = wptr(this), isSkip, where = __func__]() {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGE(WmsLogTag::WMS_SCB, "session is null");
-            return WSError::WS_ERROR_DESTROYED_OBJECT;
+            TLOGNE(WmsLogTag::WMS_SCB, "%{public}s session is null", where);
+            return;
         }
         std::shared_ptr<RSSurfaceNode> surfaceNode = session->GetSurfaceNode();
         if (!surfaceNode) {
-            TLOGE(WmsLogTag::WMS_SCB, "surfaceNode_ is null");
-            return WSError::WS_OK;
+            TLOGNE(WmsLogTag::WMS_SCB, "%{public}s surfaceNode_ is null", where);
+            return;
         }
-        if (session->specificCallback_ != nullptr
-            && session->specificCallback_->onSetSkipSelfWhenShowOnVirtualScreen_ != nullptr) {
+        if (session->specificCallback_ != nullptr &&
+            session->specificCallback_->onSetSkipSelfWhenShowOnVirtualScreen_ != nullptr) {
             session->specificCallback_->onSetSkipSelfWhenShowOnVirtualScreen_(surfaceNode->GetId(), isSkip);
         }
-        return WSError::WS_OK;
-    }, "SetSkipSelf");
+        return;
+    }, __func__);
+}
+
+void SCBSystemSession::SetSkipEventOnCastPlus(bool isSkip)
+{
+    TLOGD(WmsLogTag::WMS_SCB, "Set skip event on cast plus, wid: %{public}d, isSkip: %{public}d",
+        GetPersistentId(), isSkip);
+    PostTask([weakThis = wptr(this), isSkip, where = __func__]() {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_SCB, "%{public}s session is null", where);
+            return;
+        }
+        if (session->specificCallback_ != nullptr &&
+            session->specificCallback_->onSetSkipEventOnCastPlus_ != nullptr) {
+            session->specificCallback_->onSetSkipEventOnCastPlus_(session->GetPersistentId(), isSkip);
+        }
+        return;
+    }, __func__);
 }
 
 bool SCBSystemSession::IsVisibleForeground() const
@@ -215,13 +238,14 @@ bool SCBSystemSession::IsVisibleForeground() const
     return isVisible_;
 }
 
+bool SCBSystemSession::IsVisibleNotBackground() const
+{
+    return isVisible_;
+}
+
 void SCBSystemSession::NotifyClientToUpdateAvoidArea()
 {
     SceneSession::NotifyClientToUpdateAvoidArea();
-    if (GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL &&
-        keyboardPanelRectUpdateCallback_ && isKeyboardPanelEnabled_) {
-        keyboardPanelRectUpdateCallback_();
-    }
 }
 
 void SCBSystemSession::SyncScenePanelGlobalPosition(bool needSync)

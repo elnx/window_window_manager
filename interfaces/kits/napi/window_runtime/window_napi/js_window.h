@@ -119,6 +119,7 @@ public:
     static napi_value StartMoving(napi_env env, napi_callback_info info);
     static napi_value StopMoving(napi_env env, napi_callback_info info);
     static napi_value GetWindowDensityInfo(napi_env env, napi_callback_info info);
+    static napi_value IsMainWindowFullScreenAcrossDisplays(napi_env env, napi_callback_info info);
     static napi_value EnableDrag(napi_env env, napi_callback_info info);
     static napi_value SetExclusivelyHighlighted(napi_env env, napi_callback_info info);
     static napi_value IsWindowHighlighted(napi_env env, napi_callback_info info);
@@ -133,6 +134,7 @@ public:
     static napi_value Dump(napi_env env, napi_callback_info info);
     static napi_value SetForbidSplitMove(napi_env env, napi_callback_info info);
     static napi_value Snapshot(napi_env env, napi_callback_info info);
+    static napi_value SnapshotSync(napi_env env, napi_callback_info info);
     static napi_value SnapshotIgnorePrivacy(napi_env env, napi_callback_info info);
 
     // animation config
@@ -176,6 +178,13 @@ public:
      */
     static napi_value GetWindowStatus(napi_env env, napi_callback_info info);
     static napi_value SetWindowMask(napi_env env, napi_callback_info info);
+    static napi_value SetFollowParentMultiScreenPolicy(napi_env env, napi_callback_info info);
+
+    /*
+     * Window Transition Animation For PC
+     */
+    static napi_value SetWindowTransitionAnimation(napi_env env, napi_callback_info info);
+    static napi_value GetWindowTransitionAnimation(napi_env env, napi_callback_info info);
 
     /*
      * Window Decor
@@ -190,6 +199,7 @@ public:
     static napi_value SetTitleButtonVisible(napi_env env, napi_callback_info info);
     static napi_value SetWindowTitleButtonVisible(napi_env env, napi_callback_info info);
     static napi_value SetWindowContainerColor(napi_env env, napi_callback_info info);
+    static napi_value SetWindowContainerModalColor(napi_env env, napi_callback_info info);
     static napi_value SetDecorButtonStyle(napi_env env, napi_callback_info info);
     static napi_value GetDecorButtonStyle(napi_env env, napi_callback_info info);
     static napi_value SetWindowTitle(napi_env env, napi_callback_info info);
@@ -201,6 +211,7 @@ public:
     static napi_value Maximize(napi_env env, napi_callback_info info);
     static napi_value SetTitleAndDockHoverShown(napi_env env, napi_callback_info info);
     static napi_value Restore(napi_env env, napi_callback_info info);
+    static napi_value SetDragKeyFramePolicy(napi_env env, napi_callback_info info);
 
     /*
      * Window Immersive
@@ -222,14 +233,19 @@ public:
     static napi_value IsSystemAvoidAreaEnabled(napi_env env, napi_callback_info info);
     static napi_value SetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     static napi_value GetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
+    static napi_value IsImmersiveLayout(napi_env env, napi_callback_info info);
+    static napi_value SetRelativePositionToParentWindowEnabled(napi_env env, napi_callback_info info);
     static napi_value SetFollowParentWindowLayoutEnabled(napi_env env, napi_callback_info info);
+    static napi_value SetWindowShadowEnabled(napi_env env, napi_callback_info info);
 
 private:
-    std::string GetWindowName();
+    const std::string& GetWindowName() const;
     static bool ParseScaleOption(napi_env env, napi_value jsObject, Transform& trans);
     static bool ParseRotateOption(napi_env env, napi_value jsObject, Transform& trans);
     static bool ParseTranslateOption(napi_env env, napi_value jsObject, Transform& trans);
     static bool ParseWindowLimits(napi_env env, napi_value jsObject, WindowLimits& windowLimits);
+    void ParseShadowOptionalParameters(WmErrorCode& ret, std::shared_ptr<ShadowsInfo>& shadowsInfo,
+        napi_env env, const napi_value* argv, size_t argc);
     bool CheckWindowMaskParams(napi_env env, napi_value jsObject);
     napi_value LoadContentScheduleOld(napi_env env, napi_callback_info info, bool isLoadedByName);
     napi_value LoadContentScheduleNew(napi_env env, napi_callback_info info, bool isLoadedByName);
@@ -277,6 +293,7 @@ private:
     napi_value OnIsFocused(napi_env env, napi_callback_info info);
     napi_value OnRequestFocus(napi_env env, napi_callback_info info);
     napi_value OnGetWindowDensityInfo(napi_env env, napi_callback_info info);
+    napi_value OnIsMainWindowFullScreenAcrossDisplays(napi_env env, napi_callback_info info);
     napi_value OnSetExclusivelyHighlighted(napi_env env, napi_callback_info info);
     napi_value OnIsWindowHighlighted(napi_env env, napi_callback_info info);
 
@@ -316,6 +333,7 @@ private:
     napi_value OnDump(napi_env env, napi_callback_info info);
     napi_value OnSetForbidSplitMove(napi_env env, napi_callback_info info);
     napi_value OnSnapshot(napi_env env, napi_callback_info info);
+    napi_value OnSnapshotSync(napi_env env, napi_callback_info info);
     napi_value OnSnapshotIgnorePrivacy(napi_env env, napi_callback_info info);
     napi_value OnSetSnapshotSkip(napi_env env, napi_callback_info info);
     napi_value OnSetSingleFrameComposerEnabled(napi_env env, napi_callback_info info);
@@ -367,6 +385,13 @@ private:
      */
     napi_value OnSetWindowMask(napi_env env, napi_callback_info info);
     napi_value OnGetWindowStatus(napi_env env, napi_callback_info info);
+    napi_value OnSetFollowParentMultiScreenPolicy(napi_env env, napi_callback_info info);
+
+    /*
+     * Window Transition Animation For PC
+     */
+    napi_value OnSetWindowTransitionAnimation(napi_env env, napi_callback_info info);
+    napi_value OnGetWindowTransitionAnimation(napi_env env, napi_callback_info info);
 
     /*
      * Window Decor
@@ -381,6 +406,7 @@ private:
     napi_value OnSetTitleButtonVisible(napi_env env, napi_callback_info info);
     napi_value OnSetWindowTitleButtonVisible(napi_env env, napi_callback_info info);
     napi_value OnSetWindowContainerColor(napi_env env, napi_callback_info info);
+    napi_value OnSetWindowContainerModalColor(napi_env env, napi_callback_info info);
     napi_value OnSetDecorButtonStyle(napi_env env, napi_callback_info info);
     napi_value OnGetDecorButtonStyle(napi_env env, napi_callback_info info);
     napi_value OnSetWindowTitle(napi_env env, napi_callback_info info);
@@ -393,7 +419,9 @@ private:
     napi_value OnSetTitleAndDockHoverShown(napi_env env, napi_callback_info info);
     napi_value OnRestore(napi_env env, napi_callback_info info);
     napi_value OnStartMoveWindowWithCoordinate(napi_env env, size_t argc, napi_value* argv);
+    napi_value OnSetDragKeyFramePolicy(napi_env env, napi_callback_info info);
 
+    std::string windowName_;
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<JsWindowRegisterManager> registerManager_ = nullptr;
     std::shared_ptr<NativeReference> jsTransControllerObj_ = nullptr;
@@ -416,9 +444,12 @@ private:
     napi_value OnSetSpecificSystemBarEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
     napi_value OnGetImmersiveModeEnabledState(napi_env env, napi_callback_info info);
+    napi_value OnIsImmersiveLayout(napi_env env, napi_callback_info info);
     napi_value OnSetSystemAvoidAreaEnabled(napi_env env, napi_callback_info info);
     napi_value OnIsSystemAvoidAreaEnabled(napi_env env, napi_callback_info info);
     napi_value OnSetFollowParentWindowLayoutEnabled(napi_env env, napi_callback_info info);
+    napi_value OnSetRelativePositionToParentWindowEnabled(napi_env env, napi_callback_info info);
+    napi_value OnSetWindowShadowEnabled(napi_env env, napi_callback_info info);
 };
 }  // namespace Rosen
 }  // namespace OHOS

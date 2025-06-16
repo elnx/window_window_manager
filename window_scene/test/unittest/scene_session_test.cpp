@@ -33,6 +33,17 @@ using namespace testing;
 using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
+namespace {
+std::string logMsg;
+void SceneSessionLogCallback(const LogType type,
+                             const LogLevel level,
+                             const unsigned int domain,
+                             const char* tag,
+                             const char* msg)
+{
+    logMsg = msg;
+}
+} // namespace
 constexpr int WAIT_ASYNC_US = 1000000;
 class SceneSessionTest : public testing::Test {
 public:
@@ -42,21 +53,13 @@ public:
     void TearDown() override;
 };
 
-void SceneSessionTest::SetUpTestCase()
-{
-}
+void SceneSessionTest::SetUpTestCase() {}
 
-void SceneSessionTest::TearDownTestCase()
-{
-}
+void SceneSessionTest::TearDownTestCase() {}
 
-void SceneSessionTest::SetUp()
-{
-}
+void SceneSessionTest::SetUp() {}
 
-void SceneSessionTest::TearDown()
-{
-}
+void SceneSessionTest::TearDown() {}
 
 namespace {
 
@@ -65,7 +68,7 @@ namespace {
  * @tc.desc: SetGlobalMaximizeMode
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetGlobalMaximizeMode01";
@@ -82,7 +85,7 @@ HWTEST_F(SceneSessionTest, SetGlobalMaximizeMode01, Function | SmallTest | Level
  * @tc.desc: GetGlobalMaximizeMode
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GetGlobalMaximizeMode01";
@@ -100,7 +103,7 @@ HWTEST_F(SceneSessionTest, GetGlobalMaximizeMode01, Function | SmallTest | Level
  * @tc.desc: GlobalMaximizeMode MODE_AVOID_SYSTEM_BAR
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GlobalMaximizeMode01";
@@ -122,7 +125,7 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode01, Function | SmallTest | Level2)
  * @tc.desc: GlobalMaximizeMode MODE_FULL_FILL
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GlobalMaximizeMode02";
@@ -143,7 +146,7 @@ HWTEST_F(SceneSessionTest, GlobalMaximizeMode02, Function | SmallTest | Level2)
  * @tc.desc: SetAndGetPipTemplateInfo Test
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -154,13 +157,12 @@ HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Leve
     PiPTemplateInfo pipTemplateInfo;
     pipTemplateInfo.pipTemplateType = static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL);
     sceneSession->SetPiPTemplateInfo(pipTemplateInfo);
-    ASSERT_EQ(sceneSession->GetPiPTemplateInfo().pipTemplateType,
-        static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL));
+    ASSERT_EQ(sceneSession->GetPiPTemplateInfo().pipTemplateType, static_cast<uint32_t>(PiPTemplateType::VIDEO_CALL));
 
     pipTemplateInfo.pipTemplateType = static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING);
     sceneSession->SetPiPTemplateInfo(pipTemplateInfo);
     ASSERT_EQ(sceneSession->GetPiPTemplateInfo().pipTemplateType,
-        static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING));
+              static_cast<uint32_t>(PiPTemplateType::VIDEO_MEETING));
 }
 
 /**
@@ -168,7 +170,7 @@ HWTEST_F(SceneSessionTest, SetAndGetPipTemplateInfo, Function | SmallTest | Leve
  * @tc.desc: UpdateWindowSceneAfterCustomAnimation
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -187,7 +189,7 @@ HWTEST_F(SceneSessionTest, UpdateWindowSceneAfterCustomAnimation01, Function | S
  * @tc.desc: SetZOrder
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetZOrder01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetZOrder01";
@@ -208,7 +210,7 @@ HWTEST_F(SceneSessionTest, SetZOrder01, Function | SmallTest | Level2)
  * @tc.desc: GetTouchHotAreas
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetTouchHotAreas01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -220,13 +222,13 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     EXPECT_NE(sceneSession, nullptr);
-    Rect windowRect = {1, 1, 1, 1};
+    Rect windowRect = { 1, 1, 1, 1 };
     std::vector<Rect> rects;
     uint32_t hotAreasNum = 10;
     uint32_t hotAreaWidth = windowRect.width_ / hotAreasNum;
     uint32_t hotAreaHeight = windowRect.height_ / hotAreasNum;
     for (uint32_t i = 0; i < hotAreasNum; ++i) {
-        rects.emplace_back(Rect{hotAreaWidth * i, hotAreaHeight * i, hotAreaWidth, hotAreaHeight});
+        rects.emplace_back(Rect{ hotAreaWidth * i, hotAreaHeight * i, hotAreaWidth, hotAreaHeight });
     }
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
 
@@ -240,7 +242,7 @@ HWTEST_F(SceneSessionTest, GetTouchHotAreas01, Function | SmallTest | Level2)
  * @tc.desc: SetTurnScreenOn
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetTurnScreenOn01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn01";
@@ -256,7 +258,7 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn01, Function | SmallTest | Level2)
  * @tc.desc: SetTurnScreenOn
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetTurnScreenOn02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetTurnScreenOn02";
@@ -272,7 +274,7 @@ HWTEST_F(SceneSessionTest, SetTurnScreenOn02, Function | SmallTest | Level2)
  * @tc.desc: UpdateWindowAnimationFlag true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateWindowAnimationFlag01";
@@ -287,7 +289,7 @@ HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag01, Function | SmallTest | L
  * @tc.desc: UpdateWindowAnimationFlag false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateWindowAnimationFlag02";
@@ -302,7 +304,7 @@ HWTEST_F(SceneSessionTest, UpdateWindowAnimationFlag02, Function | SmallTest | L
  * @tc.desc: SetRequestedOrientation
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetRequestedOrientation01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetRequestedOrientation01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetRequestedOrientation01";
@@ -344,7 +346,7 @@ HWTEST_F(SceneSessionTest, SetRequestedOrientation01, Function | SmallTest | Lev
  * @tc.desc: GetRequestedOrientation
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetRequestedOrientation, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetRequestedOrientation, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GetRequestedOrientation";
@@ -381,54 +383,11 @@ HWTEST_F(SceneSessionTest, GetRequestedOrientation, Function | SmallTest | Level
 }
 
 /**
- * @tc.name: SetDefaultRequestedOrientation
- * @tc.desc: SetDefaultRequestedOrientation
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, SetDefaultRequestedOrientation, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "SetDefaultRequestedOrientation";
-    info.bundleName_ = "SetDefaultRequestedOrientation";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    Orientation orientation = Orientation::AUTO_ROTATION_UNSPECIFIED;
-    sceneSession->SetDefaultRequestedOrientation(orientation);
-    Orientation ret = sceneSession->GetRequestedOrientation();
-    ASSERT_EQ(orientation, ret);
-
-    orientation = Orientation::USER_ROTATION_PORTRAIT;
-    sceneSession->SetDefaultRequestedOrientation(orientation);
-    ret = sceneSession->GetRequestedOrientation();
-    ASSERT_EQ(orientation, ret);
-
-    orientation = Orientation::USER_ROTATION_LANDSCAPE;
-    sceneSession->SetDefaultRequestedOrientation(orientation);
-    ret = sceneSession->GetRequestedOrientation();
-    ASSERT_EQ(orientation, ret);
-
-    orientation = Orientation::USER_ROTATION_PORTRAIT_INVERTED;
-    sceneSession->SetDefaultRequestedOrientation(orientation);
-    ret = sceneSession->GetRequestedOrientation();
-    ASSERT_EQ(orientation, ret);
-
-    orientation = Orientation::USER_ROTATION_LANDSCAPE_INVERTED;
-    sceneSession->SetDefaultRequestedOrientation(orientation);
-    ret = sceneSession->GetRequestedOrientation();
-    ASSERT_EQ(orientation, ret);
-
-    orientation = Orientation::FOLLOW_DESKTOP;
-    sceneSession->SetDefaultRequestedOrientation(orientation);
-    ret = sceneSession->GetRequestedOrientation();
-    ASSERT_EQ(orientation, ret);
-}
-
-/**
  * @tc.name: IsKeepScreenOn01
  * @tc.desc: IsKeepScreenOn true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsKeepScreenOn01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsKeepScreenOn01";
@@ -444,7 +403,7 @@ HWTEST_F(SceneSessionTest, IsKeepScreenOn01, Function | SmallTest | Level2)
  * @tc.desc: IsKeepScreenOn false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsKeepScreenOn02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsKeepScreenOn02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsKeepScreenOn02";
@@ -456,173 +415,55 @@ HWTEST_F(SceneSessionTest, IsKeepScreenOn02, Function | SmallTest | Level2)
 }
 
 /**
- * @tc.name: IsAppSession
- * @tc.desc: IsAppSession true
+ * @tc.name: IsViewKeepScreenOn01
+ * @tc.desc: IsViewKeepScreenOn true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppSession01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsViewKeepScreenOn01, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "IsAppSession01";
-    info.bundleName_ = "IsAppSession01";
-    info.windowType_ = 1;
+    info.abilityName_ = "IsViewKeepScreenOn01";
+    info.bundleName_ = "IsViewKeepScreenOn01";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    ASSERT_EQ(true, sceneSession->IsAppSession());
+    ASSERT_NE(sceneSession, nullptr);
+    ASSERT_EQ(WSError::WS_OK, sceneSession->SetViewKeepScreenOn(true));
+    ASSERT_EQ(true, sceneSession->IsViewKeepScreenOn());
 }
 
 /**
- * @tc.name: IsAppSession
- * @tc.desc: IsAppSession false
+ * @tc.name: IsViewKeepScreenOn02
+ * @tc.desc: IsViewKeepScreenOn false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppSession02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsViewKeepScreenOn02, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "IsAppSession02";
-    info.bundleName_ = "IsAppSession02";
-    info.windowType_ = 2106;
+    info.abilityName_ = "IsViewKeepScreenOn02";
+    info.bundleName_ = "IsViewKeepScreenOn02";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    ASSERT_EQ(false, sceneSession->IsAppSession());
-
-    SessionInfo parentInfo;
-    parentInfo.abilityName_ = "testSession1";
-    parentInfo.moduleName_ = "testSession2";
-    parentInfo.bundleName_ = "testSession3";
-    sptr<Session> parentSession = sptr<Session>::MakeSptr(parentInfo);
-    ASSERT_NE(parentSession, nullptr);
-
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    parentSession->SetSessionProperty(property);
-    sceneSession->SetParentSession(parentSession);
-    ASSERT_EQ(false, sceneSession->IsAppSession());
-
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    parentSession->SetSessionProperty(property);
-    sceneSession->SetParentSession(parentSession);
-    ASSERT_EQ(true, sceneSession->IsAppSession());
+    ASSERT_NE(sceneSession, nullptr);
+    ASSERT_EQ(WSError::WS_OK, sceneSession->SetViewKeepScreenOn(false));
+    ASSERT_EQ(false, sceneSession->IsViewKeepScreenOn());
 }
 
 /**
- * @tc.name: IsAppOrLowerSystemSession
- * @tc.desc: IsAppOrLowerSystemSession true
+ * @tc.name: SetWindowShadowEnabled01
+ * @tc.desc: SetWindowShadowEnabled
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetWindowShadowEnabled01, TestSize.Level1)
 {
     SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsAppOrLowerSystemSession01";
-    info.windowType_ = 2126;
-
+    info.abilityName_ = "SetWindowShadowEnabled";
+    info.bundleName_ = "SetWindowShadowEnabled";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    ASSERT_EQ(true, sceneSession->IsAppOrLowerSystemSession());
-}
-
-/**
- * @tc.name: IsAppOrLowerSystemSession
- * @tc.desc: IsAppOrLowerSystemSession false
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, IsAppOrLowerSystemSession02, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "Background02";
-    info.bundleName_ = "IsAppOrLowerSystemSession02";
-    info.windowType_ = 2106;
-
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    ASSERT_EQ(false, sceneSession->IsAppOrLowerSystemSession());
-
-    SessionInfo parentInfo;
-    parentInfo.abilityName_ = "testSession1";
-    parentInfo.moduleName_ = "testSession2";
-    parentInfo.bundleName_ = "testSession3";
-    sptr<Session> parentSession = sptr<Session>::MakeSptr(parentInfo);
-    ASSERT_NE(parentSession, nullptr);
-
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    EXPECT_NE(property, nullptr);
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
-    parentSession->SetSessionProperty(property);
-    sceneSession->SetParentSession(parentSession);
-    ASSERT_EQ(false, sceneSession->IsAppOrLowerSystemSession());
-
-    property->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
-    parentSession->SetSessionProperty(property);
-    sceneSession->SetParentSession(parentSession);
-    ASSERT_EQ(true, sceneSession->IsAppOrLowerSystemSession());
-}
-
-/**
- * @tc.name: IsSystemSessionAboveApp
- * @tc.desc: IsSystemSessionAboveApp true
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp01, Function | SmallTest | Level2)
-{
-    SessionInfo info1;
-    info1.abilityName_ = "HighZOrder01";
-    info1.bundleName_ = "IsSystemSessionAboveApp01";
-    info1.windowType_ = 2122;
-
-    sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info1, nullptr);
-    ASSERT_EQ(true, sceneSession1->IsSystemSessionAboveApp());
-
-    SessionInfo info2;
-    info2.abilityName_ = "HighZOrder02";
-    info2.bundleName_ = "IsSystemSessionAboveApp02";
-    info2.windowType_ = 2104;
-
-    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(info2, nullptr);
-    ASSERT_EQ(true, sceneSession2->IsSystemSessionAboveApp());
-
-    SessionInfo info3;
-    info3.abilityName_ = "HighZOrder03";
-    info3.bundleName_ = "SCBDropdownPanel13";
-    info3.windowType_ = 2109;
-
-    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(info3, nullptr);
-    ASSERT_EQ(true, sceneSession3->IsSystemSessionAboveApp());
-
-    SessionInfo info4;
-    info4.abilityName_ = "HighZOrder04";
-    info4.bundleName_ = "IsSystemSessionAboveApp04";
-    info4.windowType_ = 2109;
-
-    sptr<SceneSession> sceneSession4 = sptr<SceneSession>::MakeSptr(info4, nullptr);
-    ASSERT_EQ(false, sceneSession4->IsSystemSessionAboveApp());
-
-    SessionInfo info5;
-    info5.abilityName_ = "HighZOrderGestureDock";
-    info5.bundleName_ = "SCBGestureDock21";
-    info5.windowType_ = 2106;
-
-    sptr<SceneSession> sceneSession5 = sptr<SceneSession>::MakeSptr(info5, nullptr);
-    ASSERT_EQ(true, sceneSession5->IsSystemSessionAboveApp());
-}
-
-/**
- * @tc.name: IsSystemSessionAboveApp
- * @tc.desc: IsSystemSessionAboveApp false
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp02, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "HighZOrder05";
-    info.bundleName_ = "IsSystemSessionAboveApp05";
-    info.windowType_ = 1;
-
-    sptr<SceneSession> sceneSession;
-    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    ASSERT_EQ(false, sceneSession->IsSystemSessionAboveApp());
+    ASSERT_NE(sceneSession, nullptr);
+    bool isEnabled = true;
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SetWindowShadowEnabled(isEnabled));
+    EXPECT_EQ(isEnabled, sceneSession->GetWindowShadowEnabled());
+    isEnabled = false;
+    EXPECT_EQ(WSError::WS_OK, sceneSession->SetWindowShadowEnabled(isEnabled));
+    EXPECT_EQ(isEnabled, sceneSession->GetWindowShadowEnabled());
 }
 
 /**
@@ -630,7 +471,7 @@ HWTEST_F(SceneSessionTest, IsSystemSessionAboveApp02, Function | SmallTest | Lev
  * @tc.desc: GetWindowName
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetWindowName, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetWindowName, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -647,7 +488,7 @@ HWTEST_F(SceneSessionTest, GetWindowName, Function | SmallTest | Level2)
  * @tc.desc: IsDecorEnable
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsDecorEnable, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsDecorEnable, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsDecorEnable";
@@ -670,7 +511,7 @@ HWTEST_F(SceneSessionTest, IsDecorEnable, Function | SmallTest | Level2)
  * @tc.desc: IsDecorEnable
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsDecorEnable01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsDecorEnable01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -690,7 +531,7 @@ HWTEST_F(SceneSessionTest, IsDecorEnable01, Function | SmallTest | Level2)
  * @tc.desc: UpdateNativeVisibility
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateNativeVisibility, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateNativeVisibility, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -713,7 +554,7 @@ HWTEST_F(SceneSessionTest, UpdateNativeVisibility, Function | SmallTest | Level2
  * @tc.desc: Set PrivacyMode as false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetPrivacyMode01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetPrivacyMode01, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetPrivacyMode01";
@@ -734,7 +575,7 @@ HWTEST_F(SceneSessionTest, SetPrivacyMode01, Function | SmallTest | Level2)
  * @tc.desc: Set PrivacyMode as true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetPrivacyMode02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetPrivacyMode02, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetPrivacyMode02";
@@ -751,11 +592,205 @@ HWTEST_F(SceneSessionTest, SetPrivacyMode02, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: UpdateScreenshotAppEventRegistered
+ * @tc.desc: UpdateScreenshotAppEventRegistered01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, UpdateScreenshotAppEventRegistered01, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    auto ret = sceneSession->UpdateScreenshotAppEventRegistered(0, true);
+    EXPECT_NE(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: SetNotifyScreenshotAppEventRegisteredFunc
+ * @tc.desc: SetNotifyScreenshotAppEventRegisteredFunc01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, SetNotifyScreenshotAppEventRegisteredFunc01, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->SetNotifyScreenshotAppEventRegisteredFunc([](int32_t persistentId, bool isRegister) {});
+    EXPECT_NE(sceneSession->updateScreenshotAppEventRegisteredFunc_, nullptr);
+}
+
+/**
+ * @tc.name: UpdateAcrossDisplaysChangeRegistered
+ * @tc.desc: UpdateAcrossDisplaysChangeRegistered01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, UpdateAcrossDisplaysChangeRegistered01, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PANEL);
+    auto ret = sceneSession->UpdateAcrossDisplaysChangeRegistered(true);
+    EXPECT_NE(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    ret = sceneSession->UpdateAcrossDisplaysChangeRegistered(true);
+    EXPECT_NE(ret, WMError::WM_OK);
+}
+
+/**
+ * @tc.name: IsMainWindowFullScreenAcrossDisplays
+ * @tc.desc: IsMainWindowFullScreenAcrossDisplays01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, IsMainWindowFullScreenAcrossDisplays01, TestSize.Level0)
+{
+    bool isAcrossDisplays = false;
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_PANEL);
+    auto ret = sceneSession->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplays);
+    EXPECT_NE(ret, WMError::WM_ERROR_INVALID_CALLING);
+
+    sceneSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    ret = sceneSession->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplays);
+    EXPECT_NE(ret, WMError::WM_OK);
+
+    sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    parentSession->property_->SetPersistentId(12);
+    sceneSession->SetParentSession(parentSession);
+    ret = sceneSession->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplays);
+    EXPECT_NE(ret, WMError::WM_ERROR_NULLPTR);
+
+    sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    ASSERT_NE(nullptr, callBack);
+    sceneSession->specificCallback_ = callBack;
+    auto task = [&parentSession](int32_t persistentId) { return parentSession; };
+    callBack->onGetSceneSessionByIdCallback_ = task;
+
+    ret = sceneSession->IsMainWindowFullScreenAcrossDisplays(isAcrossDisplays);
+    EXPECT_NE(ret, WMError::WM_ERROR_NULLPTR);
+}
+
+/**
+ * @tc.name: SetFullScreenWaterfallMode
+ * @tc.desc: SetFullScreenWaterfallMode true
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, SetFullScreenWaterfallMode, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->pcFoldScreenController_ =
+        sptr<PcFoldScreenController>::MakeSptr(wptr(sceneSession), sceneSession->GetPersistentId());
+    sceneSession->SetFullScreenWaterfallMode(true);
+    EXPECT_EQ(true, sceneSession->IsFullScreenWaterfallMode());
+
+    sceneSession->pcFoldScreenController_ = nullptr;
+    sceneSession->SetFullScreenWaterfallMode(true);
+    EXPECT_EQ(false, sceneSession->IsFullScreenWaterfallMode());
+}
+
+/**
+ * @tc.name: NotifySubSessionAcrossDisplaysChange
+ * @tc.desc: NotifySubSessionAcrossDisplaysChange01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, NotifySubSessionAcrossDisplaysChange01, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+
+    sptr<SceneSession> subSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession1->isRegisterAcrossDisplaysChanged_ = false;
+    sptr<SceneSession> subSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession2->isRegisterAcrossDisplaysChanged_ = true;
+    subSession2->sessionStage_ = nullptr;
+    sptr<SceneSession> subSession3 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession3->isRegisterAcrossDisplaysChanged_ = true;
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(mockSessionStage, nullptr);
+    subSession3->sessionStage_ = mockSessionStage;
+    sptr<SceneSession> subSession4 = nullptr;
+    sceneSession->subSession_.push_back(subSession1);
+    sceneSession->subSession_.push_back(subSession2);
+    sceneSession->subSession_.push_back(subSession3);
+    sceneSession->subSession_.push_back(subSession4);
+    auto ret = sceneSession->NotifySubSessionAcrossDisplaysChange(true);
+    EXPECT_NE(WMError::WM_OK, ret);
+}
+
+/**
+ * @tc.name: NotifyFollowedParentWindowAcrossDisplaysChange
+ * @tc.desc: NotifyFollowedParentWindowAcrossDisplaysChange01
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, NotifyFollowedParentWindowAcrossDisplaysChange01, TestSize.Level0)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+
+    sptr<SceneSession> subSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession1->property_->SetPersistentId(1);
+    subSession1->isFollowParentLayout_ = false;
+    sptr<SceneSession> subSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession2->property_->SetPersistentId(2);
+    subSession2->isFollowParentLayout_ = true;
+    subSession2->sessionStage_ = nullptr;
+    sptr<SceneSession> subSession3 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession3->property_->SetPersistentId(3);
+    subSession3->isFollowParentLayout_ = true;
+    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
+    ASSERT_NE(mockSessionStage, nullptr);
+    subSession3->sessionStage_ = mockSessionStage;
+    sptr<SceneSession> subSession4 = nullptr;
+
+    sceneSession->notifySurfaceBoundsChangeFuncMap_[1] = nullptr;
+    sceneSession->notifySurfaceBoundsChangeFuncMap_[2] = nullptr;
+    sceneSession->notifySurfaceBoundsChangeFuncMap_[3] = nullptr;
+    sceneSession->notifySurfaceBoundsChangeFuncMap_[4] = nullptr;
+
+    sptr<SceneSession::SpecificSessionCallback> callBack = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    ASSERT_NE(nullptr, callBack);
+    sceneSession->specificCallback_ = callBack;
+
+    auto task = [&subSession1, &subSession2, &subSession3, &subSession4](int32_t persistentId) {
+        if (persistentId == 1) {
+            return subSession1;
+        } else if (persistentId == 2) {
+            return subSession2;
+        } else if (persistentId == 3) {
+            return subSession3;
+        }
+        return subSession4;
+    };
+    callBack->onGetSceneSessionByIdCallback_ = task;
+    auto ret = sceneSession->NotifyFollowedParentWindowAcrossDisplaysChange(true);
+    EXPECT_NE(WMError::WM_OK, ret);
+}
+
+/**
  * @tc.name: IsFloatingWindowAppType01
  * @tc.desc: IsFloatingWindowAppType true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsFloatingWindowAppType01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsFloatingWindowAppType01, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsFloatingWindowAppType01";
@@ -773,7 +808,7 @@ HWTEST_F(SceneSessionTest, IsFloatingWindowAppType01, Function | SmallTest | Lev
  * @tc.desc: IsFloatingWindowAppType false
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, IsFloatingWindowAppType02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsFloatingWindowAppType02, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "IsFloatingWindowAppType02";
@@ -786,39 +821,11 @@ HWTEST_F(SceneSessionTest, IsFloatingWindowAppType02, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: DumpSessionElementInfo01
- * @tc.desc: DumpSessionElementInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, DumpSessionElementInfo, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "Background01";
-    info.bundleName_ = "IsFloatingWindowAppType";
-    info.windowType_ = 1;
-    sptr<Rosen::ISession> session_;
-    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
-        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    EXPECT_NE(specificCallback_, nullptr);
-    sptr<SceneSession> sceneSession;
-    sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    sptr<SessionStageMocker> mockSessionStage = sptr<SessionStageMocker>::MakeSptr();
-    ASSERT_NE(mockSessionStage, nullptr);
-    std::vector<std::string> params;
-    sceneSession->DumpSessionElementInfo(params);
-    int ret = 1;
-    sceneSession->sessionStage_ = mockSessionStage;
-    sceneSession->DumpSessionElementInfo(params);
-    ASSERT_EQ(ret, 1);
-}
-
-/**
  * @tc.name: NotifyIsCustomAnimationPlaying
  * @tc.desc: NotifyIsCustomAnimationPlaying
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, NotifyIsCustomAnimationPlaying, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, NotifyIsCustomAnimationPlaying, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -842,7 +849,7 @@ HWTEST_F(SceneSessionTest, NotifyIsCustomAnimationPlaying, Function | SmallTest 
  * @tc.desc: ModalUIExtension
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, ModalUIExtension, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, ModalUIExtension, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "ModalUIExtension";
@@ -879,7 +886,7 @@ HWTEST_F(SceneSessionTest, ModalUIExtension, Function | SmallTest | Level2)
  * @tc.desc: NotifySessionRectChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, NotifySessionRectChange, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, NotifySessionRectChange, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "NotifySessionRectChange";
@@ -896,9 +903,9 @@ HWTEST_F(SceneSessionTest, NotifySessionRectChange, Function | SmallTest | Level
     sceneSession->NotifySessionRectChange(overlapRect, SizeChangeReason::ROTATION, -1);
     sceneSession->NotifySessionRectChange(overlapRect, SizeChangeReason::ROTATION, 11);
     sceneSession->sessionRectChangeFunc_ = [](const WSRect& rect,
-        SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig) {
-        return;
-    };
+                                              SizeChangeReason reason,
+                                              DisplayId displayId,
+                                              const RectAnimationConfig& rectAnimationConfig) { return; };
     sceneSession->NotifySessionRectChange(overlapRect, SizeChangeReason::ROTATION, -1);
     sceneSession->NotifySessionRectChange(overlapRect, SizeChangeReason::ROTATION, 11);
 }
@@ -908,7 +915,7 @@ HWTEST_F(SceneSessionTest, NotifySessionRectChange, Function | SmallTest | Level
  * @tc.desc: GetKeyboardAvoidArea
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetKeyboardAvoidArea, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetKeyboardAvoidArea, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -926,7 +933,7 @@ HWTEST_F(SceneSessionTest, GetKeyboardAvoidArea, Function | SmallTest | Level2)
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
     EXPECT_NE(sceneSession, nullptr);
-    WSRect overlapRect = {0, 0, 0, 0};
+    WSRect overlapRect = { 0, 0, 0, 0 };
     AvoidArea avoidArea;
     sceneSession->GetKeyboardAvoidArea(overlapRect, avoidArea);
     ASSERT_EQ(true, overlapRect.IsEmpty());
@@ -942,7 +949,7 @@ HWTEST_F(SceneSessionTest, GetKeyboardAvoidArea, Function | SmallTest | Level2)
  * @tc.desc: GetCutoutAvoidArea
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetCutoutAvoidArea, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetCutoutAvoidArea, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -967,7 +974,7 @@ HWTEST_F(SceneSessionTest, GetCutoutAvoidArea, Function | SmallTest | Level2)
  * @tc.desc: SetSystemBarProperty
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetSystemBarProperty, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetSystemBarProperty, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -989,7 +996,7 @@ HWTEST_F(SceneSessionTest, SetSystemBarProperty, Function | SmallTest | Level2)
  * @tc.desc: SetSystemBarProperty02
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetSystemBarProperty02, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetSystemBarProperty02, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1014,7 +1021,7 @@ HWTEST_F(SceneSessionTest, SetSystemBarProperty02, Function | SmallTest | Level2
  * @tc.desc: OnShowWhenLocked
  * @tc.type: FUNC ok
  */
-HWTEST_F(SceneSessionTest, OnShowWhenLocked, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, OnShowWhenLocked, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1037,7 +1044,7 @@ HWTEST_F(SceneSessionTest, OnShowWhenLocked, Function | SmallTest | Level2)
  * @tc.desc: IsShowWhenLocked
  * @tc.type: FUNC ok
  */
-HWTEST_F(SceneSessionTest, IsShowWhenLocked, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, IsShowWhenLocked, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1070,7 +1077,7 @@ HWTEST_F(SceneSessionTest, IsShowWhenLocked, Function | SmallTest | Level2)
  * @tc.desc: GetAvoidAreaByType
  * @tc.type: FUNC ok
  */
-HWTEST_F(SceneSessionTest, GetAvoidAreaByType, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetAvoidAreaByType, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1080,21 +1087,20 @@ HWTEST_F(SceneSessionTest, GetAvoidAreaByType, Function | SmallTest | Level2)
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
     EXPECT_NE(specificCallback_, nullptr);
-        specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ = [](WindowType type,
-            uint64_t displayId)-> std::vector<sptr<SceneSession>>
-    {
+    specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ =
+        [](WindowType type, uint64_t displayId) -> std::vector<sptr<SceneSession>> {
         SessionInfo info_;
         info_.abilityName_ = "Background01";
         info_.bundleName_ = "IsFloatingWindowAppType";
         std::vector<sptr<SceneSession>> backgroundSession;
-        sptr<SceneSession> session2= sptr<SceneSession>::MakeSptr(info_, nullptr);
+        sptr<SceneSession> session2 = sptr<SceneSession>::MakeSptr(info_, nullptr);
         backgroundSession.push_back(session2);
         return backgroundSession;
     };
     sptr<SceneSession> sceneSession;
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
     EXPECT_NE(sceneSession, nullptr);
-    WSRect rect = { 0, 0, 320, 240}; // width: 320, height: 240
+    WSRect rect = { 0, 0, 320, 240 }; // width: 320, height: 240
     sceneSession->SetSessionRect(rect);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
@@ -1112,7 +1118,7 @@ HWTEST_F(SceneSessionTest, GetAvoidAreaByType, Function | SmallTest | Level2)
  * @tc.desc: TransferPointerEvent
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, TransferPointerEvent, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, TransferPointerEvent, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1139,7 +1145,7 @@ HWTEST_F(SceneSessionTest, TransferPointerEvent, Function | SmallTest | Level2)
  * @tc.desc: TransferPointerEventDecorDialog
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, TransferPointerEventDecorDialog, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, TransferPointerEventDecorDialog, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "TransferPointerEventDecorDialog";
@@ -1148,11 +1154,10 @@ HWTEST_F(SceneSessionTest, TransferPointerEventDecorDialog, Function | SmallTest
     sptr<Rosen::ISession> session_;
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
-    sptr<SceneSession> sceneSession =
-        sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
     sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(12, WindowType::WINDOW_TYPE_FLOAT);
     sceneSession->SetSessionState(SessionState::STATE_ACTIVE);
-    std::shared_ptr<MMI::PointerEvent> pointerEvent_ =  MMI::PointerEvent::Create();
+    std::shared_ptr<MMI::PointerEvent> pointerEvent_ = MMI::PointerEvent::Create();
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
     property->SetWindowMode(WindowMode::WINDOW_MODE_FLOATING);
     property->SetMaximizeMode(MaximizeMode::MODE_FULL_FILL);
@@ -1165,11 +1170,29 @@ HWTEST_F(SceneSessionTest, TransferPointerEventDecorDialog, Function | SmallTest
 }
 
 /**
+ * @tc.name: NotifyAddOrRemoveSnapshotWindowTest
+ * @tc.desc: NotifyAddOrRemoveSnapshotWindowTest
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, NotifyAddOrRemoveSnapshotWindowTest, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "test";
+    info.bundleName_ = "test";
+    info.windowType_ = 1;
+    auto specificCallback = sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(sceneSession, nullptr);
+    sceneSession->showRecent_ = true;
+    sceneSession->NotifyAddOrRemoveSnapshotWindow(true);
+}
+
+/**
  * @tc.name: ProcessWindowMoving
  * @tc.desc: ProcessWindowMoving
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, ProcessWindowMoving, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, ProcessWindowMoving, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "ProcessWindowMoving";
@@ -1187,7 +1210,7 @@ HWTEST_F(SceneSessionTest, ProcessWindowMoving, Function | SmallTest | Level2)
  * @tc.desc: CalculateAvoidAreaRect
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, CalculateAvoidAreaRect, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, CalculateAvoidAreaRect, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1216,7 +1239,7 @@ HWTEST_F(SceneSessionTest, CalculateAvoidAreaRect, Function | SmallTest | Level2
  * @tc.desc: OnNeedAvoid
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, OnNeedAvoid, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, OnNeedAvoid, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1240,7 +1263,7 @@ HWTEST_F(SceneSessionTest, OnNeedAvoid, Function | SmallTest | Level2)
  * @tc.desc: SetCollaboratorType
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetCollaboratorType, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetCollaboratorType, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1262,7 +1285,7 @@ HWTEST_F(SceneSessionTest, SetCollaboratorType, Function | SmallTest | Level2)
  * @tc.desc: GetAbilityInfo
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetAbilityInfo, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetAbilityInfo, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1285,7 +1308,7 @@ HWTEST_F(SceneSessionTest, GetAbilityInfo, Function | SmallTest | Level2)
  * @tc.desc: UpdateCameraWindowStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateCameraWindowStatus, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateCameraWindowStatus, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "Background01";
@@ -1327,7 +1350,7 @@ HWTEST_F(SceneSessionTest, UpdateCameraWindowStatus, Function | SmallTest | Leve
  * @tc.desc: GetRatioPreferenceKey
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetRatioPreferenceKey, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetRatioPreferenceKey, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "ability";
@@ -1358,7 +1381,7 @@ HWTEST_F(SceneSessionTest, GetRatioPreferenceKey, Function | SmallTest | Level2)
  * @tc.desc: NotifyPropertyWhenConnect
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, NotifyPropertyWhenConnect, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, NotifyPropertyWhenConnect, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "ability";
@@ -1384,38 +1407,45 @@ HWTEST_F(SceneSessionTest, NotifyPropertyWhenConnect, Function | SmallTest | Lev
 }
 
 /**
- * @tc.name: DumpSessionInfo
- * @tc.desc: DumpSessionInfo
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, DumpSessionInfo, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.bundleName_ = "SceneSessionTest";
-    info.abilityName_ = "DumpSessionInfo";
-    info.windowType_ = 1;
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    std::vector<std::string> infos;
-    sceneSession->DumpSessionInfo(infos);
-    ASSERT_FALSE(infos.empty());
-}
-
-/**
  * @tc.name: CalcRectForStatusBar
  * @tc.desc: CalcRectForStatusBar
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, CalcRectForStatusBar, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, CalcRectForStatusBar, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "CalcRectForStatusBar";
     info.bundleName_ = "CalcRectForStatusBar";
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    uint32_t width = sceneSession->CalcRectForStatusBar().width_;
-    uint32_t height = sceneSession->CalcRectForStatusBar().height_;
-    EXPECT_EQ(width, 0);
-    EXPECT_EQ(height, 0);
+    DMRect statusBarRect = sceneSession->CalcRectForStatusBar();
+    ASSERT_EQ(statusBarRect.width_, 0);
+    ASSERT_EQ(statusBarRect.height_, 0);
+
+    sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
+    statusBarRect = sceneSession->CalcRectForStatusBar();
+    ASSERT_EQ(statusBarRect.width_, 0);
+    ASSERT_EQ(statusBarRect.height_, 0);
+
+    WSRect rect({0, 0, 1, 1});
+    sceneSession->winRect_ = rect;
+    sceneSession->specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ =
+        [&](WindowType type, uint64_t displayId) -> std::vector<sptr<SceneSession>> {
+        std::vector<sptr<SceneSession>> vec;
+        vec.push_back(sceneSession);
+        return vec;
+    };
+
+    sceneSession->isVisible_ = false;
+    statusBarRect = sceneSession->CalcRectForStatusBar();
+    EXPECT_EQ(statusBarRect.width_, 1);
+    EXPECT_EQ(statusBarRect.height_, 0);
+
+    sceneSession->isVisible_ = true;
+    statusBarRect = sceneSession->CalcRectForStatusBar();
+    EXPECT_EQ(statusBarRect.width_, 1);
+    EXPECT_EQ(statusBarRect.height_, 1);
 }
 
 /**
@@ -1423,7 +1453,7 @@ HWTEST_F(SceneSessionTest, CalcRectForStatusBar, Function | SmallTest | Level2)
  * @tc.desc: InitializeMoveInputBar
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, InitializeMoveInputBar, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, InitializeMoveInputBar, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "InitializeMoveInputBar";
@@ -1442,7 +1472,7 @@ HWTEST_F(SceneSessionTest, InitializeMoveInputBar, Function | SmallTest | Level2
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, OnSessionEvent, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, OnSessionEvent, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "OnSessionEvent";
@@ -1462,7 +1492,7 @@ HWTEST_F(SceneSessionTest, OnSessionEvent, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SyncSessionEvent, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SyncSessionEvent, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SyncSessionEvent";
@@ -1489,7 +1519,7 @@ HWTEST_F(SceneSessionTest, SyncSessionEvent, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetTopmost, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetTopmost, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetTopmost";
@@ -1508,7 +1538,7 @@ HWTEST_F(SceneSessionTest, SetTopmost, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetMainWindowTopmost, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetMainWindowTopmost, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetMainWindowTopmost";
@@ -1524,7 +1554,7 @@ HWTEST_F(SceneSessionTest, SetMainWindowTopmost, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient01, TestSize.Level1)
 {
     DisplayId displayId = 0;
     SessionInfo info;
@@ -1534,25 +1564,25 @@ HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient01, Function | SmallTe
     ASSERT_NE(sceneSession, nullptr);
     sceneSession->sessionInfo_.screenId_ = 0;
     EXPECT_EQ(sceneSession->GetScreenId(), 0);
-    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::EXPANDED,
-        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    WSRect rect = {0, 0, 0, 0};
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::EXPANDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
+    WSRect rect = { 0, 0, 0, 0 };
     sceneSession->UpdateSessionRectPosYFromClient(SizeChangeReason::UNDEFINED, displayId, rect);
     EXPECT_EQ(rect.posY_, 0);
-    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::KEYBOARD,
-        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    rect = {0, 100, 0, 0};
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::KEYBOARD, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
+    rect = { 0, 100, 0, 0 };
     sceneSession->UpdateSessionRectPosYFromClient(SizeChangeReason::UNDEFINED, displayId, rect);
     EXPECT_EQ(rect.posY_, 100);
 
-    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(0, SuperFoldStatus::HALF_FOLDED,
-        { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
     sceneSession->clientDisplayId_ = 0;
-    rect = {0, 100, 100, 100};
+    rect = { 0, 100, 100, 100 };
     sceneSession->UpdateSessionRectPosYFromClient(SizeChangeReason::UNDEFINED, displayId, rect);
     EXPECT_EQ(rect.posY_, 100);
     sceneSession->clientDisplayId_ = 999;
-    rect = {0, 100, 100, 100};
+    rect = { 0, 100, 100, 100 };
     auto rect2 = rect;
     sceneSession->UpdateSessionRectPosYFromClient(SizeChangeReason::UNDEFINED, displayId, rect);
     EXPECT_EQ(rect.posY_, rect2.posY_);
@@ -1563,7 +1593,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRectPosYFromClient01, Function | SmallTe
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateSessionRect, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateSessionRect, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateSessionRect";
@@ -1581,7 +1611,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect, Function | SmallTest | Level2)
     property->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
 
     sceneSession->SetSessionProperty(property);
-    WSRect rect({1, 1, 1, 1});
+    WSRect rect({ 1, 1, 1, 1 });
     SizeChangeReason reason = SizeChangeReason::MOVE;
     WSError result = sceneSession->UpdateSessionRect(rect, reason);
     ASSERT_EQ(result, WSError::WS_OK);
@@ -1592,7 +1622,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateSessionRect1, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateSessionRect1, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateSessionRect";
@@ -1610,7 +1640,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect1, Function | SmallTest | Level2)
     property->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
 
     sceneSession->SetSessionProperty(property);
-    WSRect rect({1, 1, 1, 1});
+    WSRect rect({ 1, 1, 1, 1 });
     SizeChangeReason reason = SizeChangeReason::RESIZE;
     WSError result = sceneSession->UpdateSessionRect(rect, reason);
     ASSERT_EQ(result, WSError::WS_OK);
@@ -1621,7 +1651,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect1, Function | SmallTest | Level2)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateSessionRect2, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateSessionRect2, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateSessionRect";
@@ -1639,7 +1669,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect2, Function | SmallTest | Level2)
     property->keyboardLayoutParams_.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
 
     sceneSession->SetSessionProperty(property);
-    WSRect rect({1, 1, 1, 1});
+    WSRect rect({ 1, 1, 1, 1 });
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
     WSError result = sceneSession->UpdateSessionRect(rect, reason);
     ASSERT_EQ(result, WSError::WS_OK);
@@ -1650,7 +1680,7 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect2, Function | SmallTest | Level2)
  * @tc.desc: test for isGlobal is true
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, UpdateSessionRect3, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, UpdateSessionRect3, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "UpdateSessionRect";
@@ -1664,8 +1694,8 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect3, Function | SmallTest | Level2)
 
     sceneSession->SetSessionProperty(property);
     SizeChangeReason reason = SizeChangeReason::UNDEFINED;
-    WSRect oldRect({1, 1, 1, 1});
-    WSRect parentRect({10, 10, 1, 1});
+    WSRect oldRect({ 1, 1, 1, 1 });
+    WSRect parentRect({ 10, 10, 1, 1 });
 
     sptr<SceneSession> parentSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sceneSession->SetParentSession(parentSession);
@@ -1683,11 +1713,55 @@ HWTEST_F(SceneSessionTest, UpdateSessionRect3, Function | SmallTest | Level2)
 }
 
 /**
+ * @tc.name: UpdateSessionRect4
+ * @tc.desc: test for isGlobal is true and multilevel subWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, UpdateSessionRect4, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "UpdateSessionRect4";
+    info.bundleName_ = "UpdateSessionRect4";
+    sptr<SceneSession> mainSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    mainSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    mainSession->property_->SetPersistentId(1111);
+    mainSession->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    sptr<SceneSession> subSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subSession->property_->SetPersistentId(1122);
+    subSession->SetParentSession(mainSession);
+    subSession->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    sptr<SceneSession> subSubSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    subSubSession->property_->SetWindowType(WindowType::WINDOW_TYPE_APP_SUB_WINDOW);
+    subSubSession->property_->SetPersistentId(1133);
+    subSubSession->SetParentSession(subSession);
+    subSubSession->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    // Test the changes in the rect value of the first-level subWindow in the phone scenario
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+    WSRect oldRect1({ 20, 20, 20, 20 });
+    WSRect mainRect({ 10, 10, 10, 10 });
+    mainSession->SetSessionRect(mainRect);
+    bool isGlobal = true;
+    WSError result = subSession->UpdateSessionRect(oldRect1, reason, isGlobal);
+    EXPECT_EQ(result, WSError::WS_OK);
+    WSRect newRect1 = subSession->GetSessionRect();
+    EXPECT_EQ(newRect1.posX_, oldRect1.posX_ - mainRect.posX_);
+    EXPECT_EQ(newRect1.posY_, oldRect1.posY_ - mainRect.posY_);
+    // Test the changes of rect values of multi-level subWindow in the phone scenario
+    WSRect oldRect2({ 30, 30, 30, 30 });
+    result = subSubSession->UpdateSessionRect(oldRect2, reason, isGlobal);
+    EXPECT_EQ(result, WSError::WS_OK);
+    WSRect newRect2 = subSubSession->GetSessionRect();
+    EXPECT_EQ(newRect2.posX_, oldRect2.posX_ - mainRect.posX_);
+    EXPECT_EQ(newRect2.posY_, oldRect2.posY_ - mainRect.posY_);
+}
+
+/**
  * @tc.name: GetStatusBarHeight
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetStatusBarHeight, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionTest, GetStatusBarHeight, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GetStatusBarHeight";
@@ -1698,8 +1772,7 @@ HWTEST_F(SceneSessionTest, GetStatusBarHeight, Function | SmallTest | Level1)
     ASSERT_EQ(height, 0);
     SystemBarProperty propertyHide;
     propertyHide.enable_ = false;
-    ASSERT_EQ(WSError::WS_OK, sceneSession->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR,
-        propertyHide));
+    ASSERT_EQ(WSError::WS_OK, sceneSession->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, propertyHide));
     ASSERT_EQ(height, 0);
     sptr<SceneSession::SpecificSessionCallback> specificCallback_ =
         sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
@@ -1707,11 +1780,10 @@ HWTEST_F(SceneSessionTest, GetStatusBarHeight, Function | SmallTest | Level1)
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
     height = sceneSession->GetStatusBarHeight();
     ASSERT_EQ(height, 0);
-    WSRect rect({0, 0, 0, 1});
+    WSRect rect({ 0, 0, 0, 1 });
     sceneSession->winRect_ = rect;
-    specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ = [&](WindowType type,
-        uint64_t displayId)->std::vector<sptr<SceneSession>>
-    {
+    specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ =
+        [&](WindowType type, uint64_t displayId) -> std::vector<sptr<SceneSession>> {
         std::vector<sptr<SceneSession>> vec;
         vec.push_back(sceneSession);
         return vec;
@@ -1721,8 +1793,7 @@ HWTEST_F(SceneSessionTest, GetStatusBarHeight, Function | SmallTest | Level1)
     sceneSession->property_ = property;
     height = sceneSession->GetStatusBarHeight();
     ASSERT_EQ(height, 1);
-    ASSERT_EQ(WSError::WS_OK, sceneSession->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR,
-        propertyHide));
+    ASSERT_EQ(WSError::WS_OK, sceneSession->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, propertyHide));
     ASSERT_EQ(height, 1);
 }
 
@@ -1731,7 +1802,7 @@ HWTEST_F(SceneSessionTest, GetStatusBarHeight, Function | SmallTest | Level1)
  * @tc.desc: normal function
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetDockHeight, Function | SmallTest | Level1)
+HWTEST_F(SceneSessionTest, GetDockHeight, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GetDockHeight";
@@ -1744,11 +1815,10 @@ HWTEST_F(SceneSessionTest, GetDockHeight, Function | SmallTest | Level1)
     EXPECT_NE(specificCallback_, nullptr);
     sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback_);
     ASSERT_EQ(sceneSession->GetDockHeight(), 0);
-    WSRect rect({0, 0, 0, 112});
+    WSRect rect({ 0, 0, 0, 112 });
     sceneSession->winRect_ = rect;
-    specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ = [&](WindowType type,
-        uint64_t displayId)->std::vector<sptr<SceneSession>>
-    {
+    specificCallback_->onGetSceneSessionVectorByTypeAndDisplayId_ =
+        [&](WindowType type, uint64_t displayId) -> std::vector<sptr<SceneSession>> {
         std::vector<sptr<SceneSession>> vec;
         vec.push_back(sceneSession);
         return vec;
@@ -1768,7 +1838,7 @@ HWTEST_F(SceneSessionTest, GetDockHeight, Function | SmallTest | Level1)
  * @tc.desc: GetAppForceLandscapeConfig
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetAppForceLandscapeConfig, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetAppForceLandscapeConfig, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GetAppForceLandscapeConfig";
@@ -1784,77 +1854,11 @@ HWTEST_F(SceneSessionTest, GetAppForceLandscapeConfig, Function | SmallTest | Le
 }
 
 /**
- * @tc.name: HandleCompatibleModeMoveDrag
- * @tc.desc: HandleCompatibleModeMoveDrag
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, HandleCompatibleModeMoveDrag, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "HandleCompatibleModeMoveDrag";
-    info.bundleName_ = "HandleCompatibleModeMoveDrag";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(12, WindowType::WINDOW_TYPE_FLOAT);
-
-    WSRect rect = {1, 1, 1, 1};
-    WSRect rect2 = {2, 2, 2, 1};
-    sceneSession->winRect_ = rect2;
-    sceneSession->moveDragController_->moveDragProperty_.originalRect_ = rect;
-    sceneSession->HandleCompatibleModeMoveDrag(rect2, SizeChangeReason::HIDE);
-    WSRect rect3 = {1, 1, 2, 1};
-    ASSERT_NE(rect2, rect3);
-    ASSERT_EQ(rect2.posX_, 2);
-    ASSERT_EQ(rect2.posY_, 2);
-
-    sceneSession->HandleCompatibleModeMoveDrag(rect2, SizeChangeReason::DRAG_MOVE);
-    ASSERT_NE(rect2, rect3);
-    ASSERT_EQ(rect2.posX_, 2);
-    ASSERT_EQ(rect2.posY_, 2);
-}
-
-/**
- * @tc.name: HandleCompatibleModeDrag
- * @tc.desc: HandleCompatibleModeDrag
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionTest, HandleCompatibleModeDrag, Function | SmallTest | Level2)
-{
-    SessionInfo info;
-    info.abilityName_ = "HandleCompatibleModeDrag";
-    info.bundleName_ = "HandleCompatibleModeDrag";
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    EXPECT_NE(sceneSession, nullptr);
-    sceneSession->moveDragController_ = sptr<MoveDragController>::MakeSptr(12, WindowType::WINDOW_TYPE_FLOAT);
-
-    WSRect rect = {1, 1, 1, 1};
-    WSRect rect2 = {2, 1, 1, 1};
-    sceneSession->winRect_ = rect2;
-    sceneSession->HandleCompatibleModeDrag(rect, SizeChangeReason::DRAG_MOVE, false);
-    ASSERT_EQ(sceneSession->winRect_, rect2);
-
-    rect2 = {1, 2, 1, 1};
-    sceneSession->winRect_ = rect2;
-    sceneSession->HandleCompatibleModeDrag(rect, SizeChangeReason::DRAG_MOVE, false);
-    ASSERT_EQ(sceneSession->winRect_, rect2);
-
-    rect2 = {1, 1, 2, 1};
-    sceneSession->winRect_ = rect2;
-    sceneSession->HandleCompatibleModeDrag(rect, SizeChangeReason::DRAG_MOVE, false);
-    ASSERT_EQ(sceneSession->winRect_, rect2);
-
-    rect2 = {1, 1, 1, 2};
-    sceneSession->winRect_ = rect2;
-    sceneSession->HandleCompatibleModeDrag(rect, SizeChangeReason::DRAG_MOVE, false);
-    ASSERT_EQ(sceneSession->winRect_, rect2);
-}
-
-/**
  * @tc.name: SetMoveDragCallback
  * @tc.desc: SetMoveDragCallback
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetMoveDragCallback, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetMoveDragCallback, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetMoveDragCallback";
@@ -1874,7 +1878,7 @@ HWTEST_F(SceneSessionTest, SetMoveDragCallback, Function | SmallTest | Level2)
  * @tc.desc: GetScreenWidthAndHeightFromServer
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, GetScreenWidthAndHeightFromServer, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, GetScreenWidthAndHeightFromServer, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "GetScreenWidthAndHeightFromServer";
@@ -1904,7 +1908,7 @@ HWTEST_F(SceneSessionTest, GetScreenWidthAndHeightFromServer, Function | SmallTe
  * @tc.desc: SetDefaultDisplayIdIfNeed
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetDefaultDisplayIdIfNeed, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetDefaultDisplayIdIfNeed, TestSize.Level0)
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -1924,7 +1928,7 @@ HWTEST_F(SceneSessionTest, SetDefaultDisplayIdIfNeed, Function | SmallTest | Lev
  * @tc.desc: SetSessionGlobalRect
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetSessionGlobalRect, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetSessionGlobalRect, TestSize.Level1)
 {
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
@@ -1940,7 +1944,7 @@ HWTEST_F(SceneSessionTest, SetSessionGlobalRect, Function | SmallTest | Level2)
  * @tc.desc: SetSessionGlobalRect
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetIsStatusBarVisibleInner01, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetIsStatusBarVisibleInner01, TestSize.Level0)
 {
     SessionInfo info;
     info.abilityName_ = "SetIsStatusBarVisibleInner01";
@@ -1955,9 +1959,7 @@ HWTEST_F(SceneSessionTest, SetIsStatusBarVisibleInner01, Function | SmallTest | 
     EXPECT_EQ(sceneSession->SetIsStatusBarVisibleInner(true), WSError::WS_OK);
     EXPECT_EQ(sceneSession->SetIsStatusBarVisibleInner(false), WSError::WS_ERROR_NULLPTR);
 
-    sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
-        return WSError::WS_ERROR_NULLPTR;
-    };
+    sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) { return WSError::WS_ERROR_NULLPTR; };
     EXPECT_EQ(sceneSession->SetIsStatusBarVisibleInner(true), WSError::WS_ERROR_NULLPTR);
 
     sceneSession->isLastFrameLayoutFinishedFunc_ = [](bool& isLayoutFinished) {
@@ -1979,7 +1981,7 @@ HWTEST_F(SceneSessionTest, SetIsStatusBarVisibleInner01, Function | SmallTest | 
  * @tc.desc: SetMousePointerDownEventStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetMousePointerDownEventStatus, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetMousePointerDownEventStatus, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetMousePointerDownEventStatus";
@@ -1999,7 +2001,7 @@ HWTEST_F(SceneSessionTest, SetMousePointerDownEventStatus, Function | SmallTest 
  * @tc.desc: SetFingerPointerDownStatus
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetFingerPointerDownStatus, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetFingerPointerDownStatus, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetFingerPointerDownStatus";
@@ -2028,7 +2030,7 @@ HWTEST_F(SceneSessionTest, SetFingerPointerDownStatus, Function | SmallTest | Le
  * @tc.desc: SetUIFirstSwitch
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionTest, SetUIFirstSwitch, Function | SmallTest | Level2)
+HWTEST_F(SceneSessionTest, SetUIFirstSwitch, TestSize.Level1)
 {
     SessionInfo info;
     info.abilityName_ = "SetUIFirstSwitch";
@@ -2040,6 +2042,78 @@ HWTEST_F(SceneSessionTest, SetUIFirstSwitch, Function | SmallTest | Level2)
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->SetUIFirstSwitch(RSUIFirstSwitch::FORCE_DISABLE_NONFOCUS);
 }
+
+/**
+ * @tc.name: IsFollowParentMultiScreenPolicy
+ * @tc.desc: IsFollowParentMultiScreenPolicy
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, IsFollowParentMultiScreenPolicy, TestSize.Level1)
+{
+    SessionInfo info;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
+    EXPECT_EQ(sceneSession->IsFollowParentMultiScreenPolicy(), false);
+}
+
+/**
+ * @tc.name: CloneWindow
+ * @tc.desc: CloneWindow
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, CloneWindow, TestSize.Level1)
+{
+    LOG_SetCallback(SceneSessionLogCallback);
+    SessionInfo info;
+    info.abilityName_ = "CloneWindow";
+    info.bundleName_ = "CloneWindow";
+    info.windowType_ = 1;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(sceneSession, nullptr);
+    uint64_t surfaceNodeId = 1;
+    bool needOffScreen = false;
+    struct RSSurfaceNodeConfig config;
+    std::shared_ptr<RSSurfaceNode> surfaceNode = RSSurfaceNode::Create(config);
+    sceneSession->SetSurfaceNode(surfaceNode);
+    sceneSession->CloneWindow(surfaceNodeId, needOffScreen);
+    EXPECT_TRUE(logMsg.find("cloned") != std::string::npos);
+}
+
+/**
+ * @tc.name: GetGlobalOrWinRect
+ * @tc.desc: GetGlobalOrWinRect
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest, GetGlobalOrWinRect, Function | SmallTest | Level2)
+{
+    SessionInfo info;
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, specificCallback);
+    sceneSession->winRect_ = {1, 1, 1, 1};
+    sceneSession->globalRect_ = {2, 2, 1, 1};
+    sceneSession->isScbCoreEnabled_ = true;
+    sceneSession->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    auto rect = sceneSession->GetGlobalOrWinRect();
+    EXPECT_EQ(1, rect.posX_);
+    EXPECT_EQ(1, rect.posY_);
+
+    sceneSession->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    sceneSession->systemConfig_.freeMultiWindowEnable_ = true;
+    sceneSession->systemConfig_.freeMultiWindowSupport_ = true;
+    rect = sceneSession->GetGlobalOrWinRect();
+    EXPECT_EQ(1, rect.posX_);
+    EXPECT_EQ(1, rect.posY_);
+
+    sceneSession->systemConfig_.freeMultiWindowEnable_ = false;
+    sceneSession->systemConfig_.freeMultiWindowSupport_ = false;
+    rect = sceneSession->GetGlobalOrWinRect();
+    EXPECT_EQ(2, rect.posX_);
+    EXPECT_EQ(2, rect.posY_);
+}
 } // namespace
-} // Rosen
-} // OHOS
+} // namespace Rosen
+} // namespace OHOS

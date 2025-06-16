@@ -28,6 +28,8 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowImpl"};
+constexpr uint32_t API_VERSION_MOD = 1000;
+constexpr int32_t API_VERSION_18 = 18;
 }
 std::map<std::string, std::pair<uint32_t, sptr<Window>>> WindowImpl::windowMap_;
 std::map<uint32_t, std::vector<sptr<WindowImpl>>> WindowImpl::subWindowMap_;
@@ -473,6 +475,17 @@ WMError WindowImpl::GetSystemBarProperties(std::map<WindowType, SystemBarPropert
     return WMError::WM_OK;
 }
 
+void WindowImpl::UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
+    SystemBarProperty& property)
+{
+    property.enable_ = systemBarEnable;
+    property.enableAnimation_ = systemBarEnableAnimation;
+    // isolate on api 18
+    if (GetApiTargetVersion() >= API_VERSION_18) {
+        property.settingFlag_ |= SystemBarSettingFlag::ENABLE_SETTING;
+    }
+}
+
 WMError WindowImpl::SetLayoutFullScreen(bool status)
 {
     isIgnoreSafeArea_ = status;
@@ -533,8 +546,22 @@ WMError WindowImpl::UpdateSurfaceNodeAfterCustomAnimation(bool isAdd)
     return WMError::WM_OK;
 }
 
+void WindowImpl::SetShowWithOptions(bool showWithOptions)
+{
+    showWithOptions_ = showWithOptions;
+}
+
+bool WindowImpl::IsShowWithOptions() const
+{
+    return showWithOptions_;
+}
+
 WMError WindowImpl::Show(uint32_t reason, bool withAnimation, bool withFocus)
 {
+    if (IsShowWithOptions()) {
+        SetShowWithOptions(false);
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
     return WMError::WM_OK;
 }
 
@@ -994,6 +1021,10 @@ void WindowImpl::NotifyPreferredOrientationChange(Orientation orientation)
 {
 }
 
+void WindowImpl::SetUserRequestedOrientation(Orientation orientation)
+{
+}
+
 void WindowImpl::SetRequestedOrientation(Orientation orientation)
 {
 }
@@ -1237,6 +1268,15 @@ WMError WindowImpl::SetImmersiveModeEnabledState(bool enable)
 bool WindowImpl::GetImmersiveModeEnabledState() const
 {
     return true;
+}
+
+uint32_t WindowImpl::GetApiTargetVersion() const
+{
+    uint32_t version = 0;
+    if ((context_ != nullptr) && (context_->GetApplicationInfo() != nullptr)) {
+        version = context_->GetApplicationInfo()->apiTargetVersion % API_VERSION_MOD;
+    }
+    return version;
 }
 } // namespace Rosen
 } // namespace OHOS

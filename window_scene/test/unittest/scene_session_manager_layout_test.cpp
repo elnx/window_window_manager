@@ -33,7 +33,7 @@ namespace {
 const std::string EMPTY_DEVICE_ID = "";
 constexpr float SINGLE_HAND_SCALE = 0.75f;
 constexpr float SINGLE_HAND_DEFAULT_SCALE = 1.0f;
-}
+} // namespace
 class SceneSessionManagerLayoutTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -41,6 +41,7 @@ public:
     void SetUp() override;
     void TearDown() override;
     static sptr<SceneSessionManager> ssm_;
+
 private:
     static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
@@ -74,7 +75,7 @@ namespace {
  * @tc.desc: test function : GetNormalSingleHandTransform
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLayoutTest, GetNormalSingleHandTransform, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerLayoutTest, GetNormalSingleHandTransform, TestSize.Level1)
 {
     SingleHandTransform preTransform = ssm_->singleHandTransform_;
     ssm_->singleHandTransform_.posX = 100;
@@ -87,7 +88,7 @@ HWTEST_F(SceneSessionManagerLayoutTest, GetNormalSingleHandTransform, Function |
  * @tc.desc: test function : NotifySingleHandInfoChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestUIType, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestUIType, TestSize.Level1)
 {
     SingleHandTransform singleHandTransform;
     ssm_->singleHandTransform_ = singleHandTransform;
@@ -95,8 +96,8 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestUIType, F
     WSRect originRect, singleHandRect;
     singleHandScreenInfo.scaleRatio = SINGLE_HAND_SCALE;
     singleHandScreenInfo.mode = SingleHandMode::LEFT;
-    originRect = {0, 0, 400, 600};
-    singleHandRect = {0, 100, 200, 300};
+    originRect = { 0, 0, 400, 600 };
+    singleHandRect = { 0, 100, 200, 300 };
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
@@ -118,7 +119,7 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestUIType, F
  * @tc.desc: test function : NotifySingleHandInfoChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestWindowName, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestWindowName, TestSize.Level1)
 {
     SingleHandTransform singleHandTransform;
     ssm_->singleHandTransform_ = singleHandTransform;
@@ -128,14 +129,14 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestWindowNam
     sptr<SceneSession> sceneSession = ssm_->CreateSceneSession(sessionInfo, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     sceneSession->property_->SetWindowName("OneHandModeBackground_testWindow");
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.clear();
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     ScreenSessionManagerClient::GetInstance().screenSessionMap_.insert(std::make_pair(0, screenSession));
     SingleHandScreenInfo singleHandScreenInfo;
     WSRect originRect, singleHandRect;
-    originRect = {0, 0, 400, 600};
-    singleHandRect = {0, 100, 200, 300};
+    originRect = { 0, 0, 400, 600 };
+    singleHandRect = { 0, 100, 200, 300 };
     singleHandScreenInfo.scaleRatio = SINGLE_HAND_SCALE;
     singleHandScreenInfo.mode = SingleHandMode::LEFT;
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
@@ -149,14 +150,14 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestWindowNam
  * @tc.desc: test function : NotifySingleHandInfoChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestDisplayId, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestDisplayId, TestSize.Level1)
 {
     SingleHandTransform singleHandTransform;
     ssm_->singleHandTransform_ = singleHandTransform;
     SingleHandScreenInfo singleHandScreenInfo;
     WSRect originRect, singleHandRect;
-    originRect = {0, 0, 400, 600};
-    singleHandRect = {0, 100, 200, 300};
+    originRect = { 0, 0, 400, 600 };
+    singleHandRect = { 0, 100, 200, 300 };
     singleHandScreenInfo.scaleRatio = SINGLE_HAND_SCALE;
     singleHandScreenInfo.mode = SingleHandMode::LEFT;
     ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
@@ -170,7 +171,7 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestDisplayId
     EXPECT_NE(sceneSession, nullptr);
 
     sceneSession->GetSessionProperty()->SetDisplayId(2025);
-    ssm_->sceneSessionMap_.insert({sceneSession->GetPersistentId(), sceneSession});
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
     ssm_->NotifySingleHandInfoChange(singleHandScreenInfo, originRect, singleHandRect);
     usleep(WAIT_SYNC_IN_NS);
     EXPECT_NE(singleHandScreenInfo.scaleRatio, sceneSession->singleHandTransform_.scaleX);
@@ -187,7 +188,7 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestDisplayId
  * @tc.desc: test function : NotifySingleHandInfoChange
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, TestSize.Level1)
 {
     SingleHandTransform singleHandTransform;
     ssm_->singleHandTransform_ = singleHandTransform;
@@ -198,8 +199,8 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, Fun
 
     SingleHandScreenInfo singleHandScreenInfo;
     WSRect originRect, singleHandRect;
-    originRect = {0, 0, 400, 600};
-    singleHandRect = {0, 100, 200, 300};
+    originRect = { 0, 0, 400, 600 };
+    singleHandRect = { 0, 100, 200, 300 };
     singleHandScreenInfo.scaleRatio = SINGLE_HAND_SCALE;
     singleHandScreenInfo.mode = SingleHandMode::LEFT;
     ssm_->NotifySingleHandInfoChange(singleHandScreenInfo, originRect, singleHandRect);
@@ -209,7 +210,7 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, Fun
     ssm_->singleHandTransform_ = singleHandTransform;
 
     singleHandScreenInfo.mode = SingleHandMode::RIGHT;
-    singleHandRect = {50, 100, 200, 300};
+    singleHandRect = { 50, 100, 200, 300 };
     ssm_->NotifySingleHandInfoChange(singleHandScreenInfo, originRect, singleHandRect);
     usleep(WAIT_SYNC_IN_NS);
     EXPECT_EQ(100, ssm_->singleHandTransform_.posY);
@@ -218,7 +219,7 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, Fun
 
     singleHandScreenInfo.scaleRatio = SINGLE_HAND_DEFAULT_SCALE;
     singleHandScreenInfo.mode = SingleHandMode::MIDDLE;
-    singleHandRect = {0, 0, 200, 300};
+    singleHandRect = { 0, 0, 200, 300 };
     ssm_->NotifySingleHandInfoChange(singleHandScreenInfo, originRect, singleHandRect);
     usleep(WAIT_SYNC_IN_NS);
     EXPECT_EQ(0, ssm_->singleHandTransform_.posY);
@@ -227,11 +228,78 @@ HWTEST_F(SceneSessionManagerLayoutTest, NotifySingleHandInfoChange_TestMode, Fun
 }
 
 /**
+ * @tc.name: SetHasRootSceneRequestedVsyncFunc
+ * @tc.desc: SetHasRootSceneRequestedVsyncFunc
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, SetHasRootSceneRequestedVsyncFunc, TestSize.Level1)
+{
+    ssm_->SetHasRootSceneRequestedVsyncFunc(nullptr);
+    ASSERT_EQ(nullptr, ssm_->hasRootSceneRequestedVsyncFunc_);
+    ssm_->SetHasRootSceneRequestedVsyncFunc([] {
+        bool tempBool = false;
+        return tempBool;
+    });
+    ASSERT_NE(nullptr, ssm_->hasRootSceneRequestedVsyncFunc_);
+}
+
+/**
+ * @tc.name: HasRootSceneRequestedVsync
+ * @tc.desc: HasRootSceneRequestedVsync
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, HasRootSceneRequestedVsync, TestSize.Level1)
+{
+    bool tempBool = false;
+    ssm_->hasRootSceneRequestedVsyncFunc_ = nullptr;
+    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, ssm_->HasRootSceneRequestedVsync(tempBool));
+    EXPECT_EQ(false, tempBool);
+
+    ssm_->SetHasRootSceneRequestedVsyncFunc([] {
+        bool tempInnerBool = true;
+        return tempInnerBool;
+    });
+    EXPECT_EQ(WSError::WS_OK, ssm_->HasRootSceneRequestedVsync(tempBool));
+    EXPECT_EQ(true, tempBool);
+}
+
+/**
+ * @tc.name: SetRequestVsyncByRootSceneWhenModeChangeFunc
+ * @tc.desc: SetRequestVsyncByRootSceneWhenModeChangeFunc
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, SetRequestVsyncByRootSceneWhenModeChangeFunc, TestSize.Level1)
+{
+    ssm_->SetRequestVsyncByRootSceneWhenModeChangeFunc(nullptr);
+    ASSERT_EQ(nullptr, ssm_->requestVsyncByRootSceneWhenModeChangeFunc_);
+    ssm_->SetRequestVsyncByRootSceneWhenModeChangeFunc([](const std::shared_ptr<VsyncCallback>& vsyncCallback) {
+        auto tempCallback = vsyncCallback;
+    });
+    ASSERT_NE(nullptr, ssm_->requestVsyncByRootSceneWhenModeChangeFunc_);
+}
+
+/**
+ * @tc.name: RequestVsyncByRootSceneWhenModeChange
+ * @tc.desc: RequestVsyncByRootSceneWhenModeChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerLayoutTest, RequestVsyncByRootSceneWhenModeChange, TestSize.Level1)
+{
+    std::shared_ptr<VsyncCallback> nextVsyncCallback = std::make_shared<VsyncCallback>();
+    ssm_->requestVsyncByRootSceneWhenModeChangeFunc_ = nullptr;
+    EXPECT_EQ(WSError::WS_ERROR_NULLPTR, ssm_->RequestVsyncByRootSceneWhenModeChange(nextVsyncCallback));
+    ssm_->SetRequestVsyncByRootSceneWhenModeChangeFunc([](const std::shared_ptr<VsyncCallback>& vsyncCallback) {
+        auto tempCallback = vsyncCallback;
+    });
+    EXPECT_EQ(WSError::WS_OK, ssm_->RequestVsyncByRootSceneWhenModeChange(nextVsyncCallback));
+}
+
+/**
  * @tc.name: GetDisplaySizeById_TestDisplayId
  * @tc.desc: test function : GetDisplaySizeById
  * @tc.type: FUNC
  */
-HWTEST_F(SceneSessionManagerLayoutTest, GetDisplaySizeById_TestDisplayId, Function | SmallTest | Level3)
+HWTEST_F(SceneSessionManagerLayoutTest, GetDisplaySizeById_TestDisplayId, TestSize.Level1)
 {
     DisplayId displayId = 2025;
     int32_t displayWidth = 0;
@@ -241,6 +309,6 @@ HWTEST_F(SceneSessionManagerLayoutTest, GetDisplaySizeById_TestDisplayId, Functi
     displayId = 0;
     EXPECT_EQ(true, ssm_->GetDisplaySizeById(displayId, displayWidth, displayHeight));
 }
-}
+} // namespace
 } // namespace Rosen
 } // namespace OHOS
