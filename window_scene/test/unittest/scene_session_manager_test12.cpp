@@ -484,6 +484,47 @@ HWTEST_F(SceneSessionManagerTest12, TestCheckSystemWindowPermission_012, TestSiz
 }
 
 /**
+ * @tc.name: TestCheckSystemWindowPermission_013
+ * @tc.desc: Test CheckSystemWindowPermission with windowType WINDOW_TYPE_SELECTION
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TestCheckSystemWindowPermission_013, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_SELECTION);
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    EXPECT_EQ(false, ssm_->CheckSystemWindowPermission(property));
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    EXPECT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+}
+
+/**
+ * @tc.name: TestCheckSystemWindowPermission_014
+ * @tc.desc: Test CheckSystemWindowPermission with windowType WINDOW_TYPE_MAGNIFICATION
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TestCheckSystemWindowPermission_014, TestSize.Level1)
+{
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION);
+
+    MockAccesstokenKit::MockIsSACalling(false);
+    EXPECT_EQ(false, ssm_->CheckSystemWindowPermission(property));
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    EXPECT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+
+    property->SetWindowType(WindowType::WINDOW_TYPE_MAGNIFICATION_MENU);
+    MockAccesstokenKit::MockIsSACalling(false);
+    EXPECT_EQ(false, ssm_->CheckSystemWindowPermission(property));
+
+    MockAccesstokenKit::MockIsSACalling(true);
+    EXPECT_EQ(true, ssm_->CheckSystemWindowPermission(property));
+}
+
+/**
  * @tc.name: CreateAndConnectSpecificSession
  * @tc.desc: CreateAndConnectSpecificSession
  * @tc.type: FUNC
@@ -1509,9 +1550,8 @@ HWTEST_F(SceneSessionManagerTest12, HasFloatingWindowForeground01, TestSize.Leve
 HWTEST_F(SceneSessionManagerTest12, ConfigSupportFollowRelativePositionToParent01, TestSize.Level1)
 {
     ASSERT_NE(ssm_, nullptr);
-    bool ret = true;
     ssm_->ConfigSupportFollowRelativePositionToParent();
-    EXPECT_EQ(ret, true);
+    EXPECT_EQ(ssm_->systemConfig_.supportFollowRelativePositionToParent_, false);
 }
 
 /**
@@ -2002,6 +2042,80 @@ HWTEST_F(SceneSessionManagerTest12, UpdateSessionDisplayId3, TestSize.Level1)
     ConstructKeyboardCallingWindowTestData(keyboardTestData);
     EXPECT_CALL(*wmAgentLiteMocker, NotifyCallingWindowDisplayChanged(_)).Times(1);
     ssm_->UpdateSessionDisplayId(86, 12);
+}
+
+/**
+ * @tc.name: TerminateSessionByPersistentIdWhenNoPermission
+ * @tc.desc: test function : TerminateSessionByPersistentIdWhenNoPermission
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TerminateSessionByPersistentIdWhenNoPermission, Function | SmallTest | Level3)
+{
+    const int32_t persistentId = 1;
+    MockAccesstokenKit::MockAccessTokenKitRet(-1);
+    auto result = ssm_->TerminateSessionByPersistentId(persistentId);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PERMISSION);
+    MockAccesstokenKit::MockAccessTokenKitRet(0);
+ 
+    MockAccesstokenKit::MockIsSystemApp(false);
+    result = ssm_->TerminateSessionByPersistentId(persistentId);
+    EXPECT_EQ(result, WMError::WM_ERROR_NOT_SYSTEM_APP);
+    MockAccesstokenKit::MockIsSystemApp(true);
+ 
+    MockAccesstokenKit::MockIsSACalling(false);
+    result = ssm_->TerminateSessionByPersistentId(persistentId);
+    EXPECT_EQ(result, WMError::WM_ERROR_NOT_SYSTEM_APP);
+    MockAccesstokenKit::MockIsSACalling(true);
+ 
+    result = ssm_->TerminateSessionByPersistentId(persistentId);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+}
+ 
+/**
+ * @tc.name: PendingSessionToBackgroundByPersistentId
+ * @tc.desc: test function : PendingSessionToBackgroundByPersistentId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, PendingSessionToBackgroundByPersistentId, Function | SmallTest | Level3)
+{
+    const int32_t persistentId = 1;
+    bool shouldBackToCaller = true;
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockAccesstokenKit::MockIsSACalling(false);
+    auto result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PERMISSION);
+ 
+    MockAccesstokenKit::MockIsSystemApp(false);
+    result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PERMISSION);
+    MockAccesstokenKit::MockIsSystemApp(true);
+ 
+    MockAccesstokenKit::MockIsSACalling(false);
+    result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PERMISSION);
+    MockAccesstokenKit::MockIsSACalling(true);
+ 
+    MockAccesstokenKit::MockAccessTokenKitRet(-1);
+    result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PERMISSION);
+    MockAccesstokenKit::MockAccessTokenKitRet(0);
+ 
+    result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
+ 
+    SessionInfo targetInfo;
+    targetInfo.persistentId_ = persistentId;
+    targetInfo.windowType_ = 1000;
+    sptr<SceneSession> targetSceneSession = sptr<SceneSession>::MakeSptr(targetInfo, nullptr);
+    ssm_->sceneSessionMap_.insert({ persistentId, targetSceneSession });
+    result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_ERROR_INVALID_PARAM);
+ 
+    targetInfo.windowType_ = 1;
+    targetSceneSession = sptr<SceneSession>::MakeSptr(targetInfo, nullptr);
+    ssm_->sceneSessionMap_.insert({ persistentId, targetSceneSession });
+    result = ssm_->PendingSessionToBackgroundByPersistentId(persistentId, shouldBackToCaller);
+    EXPECT_EQ(result, WSError::WS_OK);
 }
 
 /**

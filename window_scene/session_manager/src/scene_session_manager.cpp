@@ -461,7 +461,7 @@ bool SceneSessionManager::IsSyncLoadStartingWindow()
 {
     return syncLoadStartingWindow_;
 }
- 
+
 void SceneSessionManager::RegisterFlushWindowInfoCallback()
 {
     SceneInputManager::GetInstance().
@@ -1598,7 +1598,7 @@ sptr<SceneSession> SceneSessionManager::GetMainSessionByPersistentId(int32_t per
     auto it = sceneSessionMap_.find(persistentId);
     if (it != sceneSessionMap_.end() && it->second && SessionHelper::IsMainWindow(it->second->GetWindowType())) {
         return it->second;
-    }  
+    }
     return nullptr;
 }
 
@@ -2281,6 +2281,10 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
         sceneSession->SetRequestNextVsyncWhenModeChangeFunc(
             [this](const std::shared_ptr<VsyncCallback>& vsyncCallback) {
             return this->RequestVsyncByRootSceneWhenModeChange(vsyncCallback);
+        });
+        sceneSession->SetGetAllAppUseControlMapFunc([this]() ->
+            std::unordered_map<std::string, std::unordered_map<ControlAppType, ControlInfo>>& {
+            return allAppUseControlMap_;
         });
         DragResizeType dragResizeType = DragResizeType::RESIZE_TYPE_UNDEFINED;
         GetAppDragResizeType(sessionInfo.bundleName_, dragResizeType);
@@ -3421,8 +3425,12 @@ WSError SceneSessionManager::RequestSceneSessionDestructionInner(sptr<SceneSessi
         AAFwk::AbilityManagerClient::GetInstance()->CleanUIAbilityBySCB(sceneSessionInfo, isUserRequestedExit,
             static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL));
     } else {
-        AAFwk::AbilityManagerClient::GetInstance()->CloseUIAbilityBySCB(sceneSessionInfo, isUserRequestedExit,
-            static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL));
+        ffrtQueueHelper_->SubmitTask([sceneSessionInfo, persistentId, isUserRequestedExit, where = __func__] {
+            auto ret = AAFwk::AbilityManagerClient::GetInstance()->CloseUIAbilityBySCB(sceneSessionInfo,
+                isUserRequestedExit, static_cast<uint32_t>(WindowStateChangeReason::ABILITY_CALL));
+            TLOGNI(WmsLogTag::WMS_LIFE, "%{public}s close ability ret:%{public}d, persistentId:%{public}d",
+                where, static_cast<int32_t>(ret), persistentId);
+        });
     }
     sceneSession->SetIsUserRequestedExit(isUserRequestedExit);
     sceneSession->SetSessionInfoAncoSceneState(AncoSceneState::DEFAULT_STATE);
@@ -3882,7 +3890,7 @@ bool SceneSessionManager::CheckSystemWindowPermission(const sptr<WindowSessionPr
             TLOGW(WmsLogTag::WMS_SYSTEM, "check system subWindow permission warning, parentId:%{public}d.", parentId);
         }
     }
-    if (SessionHelper::IsMagnificationWindow(type)) {
+    if (SessionHelper::IsNeedSACalling(type)) {
         if (SessionPermission::IsSACalling()) {
             TLOGI(WmsLogTag::WMS_SYSTEM, "check sa permission success, create with SA calling.");
             return true;
@@ -6412,7 +6420,7 @@ WSError SceneSessionManager::GetSessionDumpInfo(const std::vector<std::string>& 
         std::vector<std::string> resetParams;
         resetParams.assign(params.begin() + 1, params.end());
         SessionChangeRecorder::GetInstance().GetSceneSessionNeedDumpInfo(resetParams, dumpInfo);
-        return WSError::WS_OK; 
+        return WSError::WS_OK;
     }
     return WSError::WS_ERROR_INVALID_OPERATION;
 }
@@ -7088,7 +7096,7 @@ sptr<SceneSession> SceneSessionManager::GetNextFocusableSession(DisplayId displa
             return false;
         }
         if (previousFocusedSessionFound && session->CheckFocusable() &&
-            session->IsVisible() && IsParentSessionVisible(session)) {
+            session->IsVisibleNotBackground() && IsParentSessionVisible(session)) {
             nextFocusableSession = session;
             return true;
         }
@@ -10374,12 +10382,12 @@ WSError SceneSessionManager::NotifyAppUseControlList(
 
         std::vector<sptr<SceneSession>> mainSessions;
         for (const auto& appUseControlInfo : controlList) {
-            refreshAllAppUseControlMap(appUseControlInfo, type);
+            RefreshAllAppUseControlMap(appUseControlInfo, type);
             GetMainSessionByBundleNameAndAppIndex(appUseControlInfo.bundleName_, appUseControlInfo.appIndex_, mainSessions);
             if (mainSessions.empty()) {
                 continue;
             }
-            SceneSession::ControlInfo controlInfo = {
+            ControlInfo controlInfo = {
                 .isNeedControl = appUseControlInfo.isNeedControl_,
                 .isControlRecentOnly = appUseControlInfo.isControlRecentOnly_
             };
@@ -10392,24 +10400,22 @@ WSError SceneSessionManager::NotifyAppUseControlList(
     return WSError::WS_OK;
 }
 
-void SceneSessionManager::refreshAllAppUseControlMap(const AppUseControlInfo& appUseControlInfo, ControlAppType type)
+void SceneSessionManager::RefreshAllAppUseControlMap(const AppUseControlInfo& appUseControlInfo, ControlAppType type)
 {
-    SceneSession::ControlInfo controlInfo = {
+    ControlInfo controlInfo = {
         .isNeedControl = appUseControlInfo.isNeedControl_,
         .isControlRecentOnly = appUseControlInfo.isControlRecentOnly_
     };
-    std::string key = appUseControlInfo.bundleName_ + "#" + std::to_string(appUseControlInfo.appIndex_);
-    std::unordered_map<std::string, std::unordered_map<ControlAppType, SceneSession::ControlInfo>>&
-        allAppUseControlMap = SceneSession::GetAllAppUseControlMap();
+    std::string key = SessionUtils::GetAppLockKey(appUseControlInfo.bundleName_, appUseControlInfo.appIndex_);
     if (!controlInfo.isNeedControl && !controlInfo.isControlRecentOnly) {
-        if (allAppUseControlMap.find(key) != allAppUseControlMap.end()) {
-            allAppUseControlMap[key].erase(type);
-            if (allAppUseControlMap[key].empty()){
-                allAppUseControlMap.erase(key);
+        if (allAppUseControlMap_.find(key) != allAppUseControlMap_.end()) {
+            allAppUseControlMap_[key].erase(type);
+            if (allAppUseControlMap_[key].empty()){
+                allAppUseControlMap_.erase(key);
             }
         }
     } else {
-        allAppUseControlMap[key][type] = controlInfo;
+        allAppUseControlMap_[key][type] = controlInfo;
     }
 }
 
@@ -12061,6 +12067,26 @@ void SceneSessionManager::SetRequestVsyncByRootSceneWhenModeChangeFunc(
     requestVsyncByRootSceneWhenModeChangeFunc_ = std::move(func);
 }
 
+WMError SceneSessionManager::UpdateWindowLayoutById(int32_t windowId, int32_t updateMode)
+{
+    if (!SessionPermission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_LAYOUT, "permission denied!");
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
+    auto task = [this, windowId, updateMode, where = __func__] {
+        auto sceneSession = GetSceneSession(windowId);
+        if (sceneSession == nullptr) {
+            TLOGNE(WmsLogTag::WMS_LAYOUT, "sceneSession is nullptr, windowId: %{public}d, updateMode: %{public}d",
+                windowId, updateMode);
+            return WMError::WM_ERROR_INVALID_WINDOW;
+        }
+        TLOGNI(WmsLogTag::WMS_LAYOUT, "%{public}s, windowId: %{public}d, updateMode: %{public}d", where , windowId, updateMode);
+        return sceneSession->UpdateWindowLayoutById(windowId, updateMode);
+    };
+    return taskScheduler_->PostSyncTask(task,
+        "UpdateWindowLayoutById windowId: " + std::to_string(windowId) + " updateMode: " + std::to_string(updateMode));
+}
+
 WSError SceneSessionManager::RequestVsyncByRootSceneWhenModeChange(const std::shared_ptr<VsyncCallback>& vsyncCallback)
 {
     if (!requestVsyncByRootSceneWhenModeChangeFunc_) {
@@ -12113,7 +12139,7 @@ void SceneSessionManager::FlushUIParams(ScreenId screenId, std::unordered_map<in
                 }
             }
         }
-        if (keyboardSession != nullptr && 
+        if (keyboardSession != nullptr &&
             (keyboardSession->GetOccupiedAreaDirtyFlags() &
             static_cast<uint32_t>(SessionUIDirtyFlag::KEYBOARD_OCCUPIED_AREA)) !=
             static_cast<uint32_t>(SessionUIDirtyFlag::NONE)) {
@@ -14370,7 +14396,7 @@ WMError SceneSessionManager::TerminateSessionByPersistentId(int32_t persistentId
         TLOGE(WmsLogTag::WMS_LIFE, "The caller has no permission granted.");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
-    if (!SessionPermission::IsSystemAppCall()) {
+    if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
         TLOGE(WmsLogTag::WMS_LIFE, "The caller is not system app.");
         return WMError::WM_ERROR_NOT_SYSTEM_APP;
     }
@@ -14386,6 +14412,33 @@ WMError SceneSessionManager::TerminateSessionByPersistentId(int32_t persistentId
     sceneSession->Clear(true);
     TLOGI(WmsLogTag::WMS_LIFE, "Terminate success, id:%{public}d.", persistentId);
     return WMError::WM_OK;
+}
+
+WSError SceneSessionManager::PendingSessionToBackgroundByPersistentId(const int32_t persistentId,
+    bool shouldBackToCaller)
+{
+    if (!SessionPermission::IsSystemAppCall() && !SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_LIFE, "The caller is neither a system app nor an SA.");
+        return WSError::WS_ERROR_INVALID_PERMISSION;
+    }
+    uint32_t callerToken = IPCSkeleton::GetCallingTokenID();
+    if (!SessionPermission::VerifyPermissionByCallerToken(callerToken,
+            PermissionConstants::PERMISSION_MANAGE_MISSION)) {
+        TLOGE(WmsLogTag::WMS_LIFE, "Permission denied, no manage misson permission");
+        return WSError::WS_ERROR_INVALID_PERMISSION;
+    }
+    return taskScheduler_->PostSyncTask([this, persistentId, shouldBackToCaller] {
+        auto sceneSession = GetSceneSession(persistentId);
+        if (sceneSession == nullptr) {
+            TLOGE(WmsLogTag::WMS_LIFE, "Session id:%{public}d is not found.", persistentId);
+            return WSError::WS_ERROR_INVALID_PARAM;
+        }
+        if (!WindowHelper::IsMainWindow(sceneSession->GetWindowType())) {
+            TLOGE(WmsLogTag::WMS_MAIN, "Session id:%{public}d is not mainWindow.", persistentId);
+            return WSError::WS_ERROR_INVALID_OPERATION;
+        }
+        return sceneSession->PendingSessionToBackgroundForDelegator(shouldBackToCaller);
+    }, __func__);
 }
 
 void SceneSessionManager::SetRootSceneProcessBackEventFunc(const RootSceneProcessBackEventFunc& processBackEventFunc)
@@ -14926,7 +14979,7 @@ bool SceneSessionManager::GetPersistentImageFit(int32_t persistentId, int32_t& i
     auto persistentImageFit = ScenePersistentStorage::HasKey("SetImageForRecent_" + std::to_string(persistentId),
         ScenePersistentStorageType::MAXIMIZE_STATE);
     if (persistentImageFit) {
-        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId), 
+        ScenePersistentStorage::Get("SetImageForRecent_" + std::to_string(persistentId),
             imageFit, ScenePersistentStorageType::MAXIMIZE_STATE);
         return true;
     }
@@ -15854,7 +15907,7 @@ WMError SceneSessionManager::EnterKioskMode(const sptr<IRemoteObject>& token)
         if (kioskModeChangeFunc_ != nullptr) {
             kioskModeChangeFunc_(true, session->GetPersistentId());
             return WMError::WM_OK;
-        } 
+        }
         isKioskMode_ = true;
         kioskAppPersistentId_ = session->GetPersistentId();
         return WMError::WM_OK;

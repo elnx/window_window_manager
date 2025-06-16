@@ -2719,6 +2719,7 @@ sptr<ScreenSession> ScreenSessionManager::GetOrCreateScreenSession(ScreenId scre
     screenEventTracker_.RecordEvent("create screen session success.");
     SetHdrFormats(screenId, session);
     SetColorSpaces(screenId, session);
+    SetSupportedRefreshRate(session);
     RegisterRefreshRateChangeListener();
     TLOGW(WmsLogTag::DMS, "CreateScreenSession success. ScreenId: %{public}" PRIu64 "", screenId);
     return session;
@@ -2782,6 +2783,22 @@ void ScreenSessionManager::SetColorSpaces(ScreenId screenId, sptr<ScreenSession>
         });
         session->SetColorSpaces(std::move(colorSpace));
     }
+}
+
+void ScreenSessionManager::SetSupportedRefreshRate(sptr<ScreenSession>& session)
+{
+    std::vector<RSScreenModeInfo> allModes = rsInterface_.GetScreenSupportedModes(
+        screenIdManager_.ConvertToRsScreenId(session->screenId_));
+    if (allModes.size() == 0) {
+        TLOGE(WmsLogTag::DMS, "allModes.size() == 0, screenId=%{public}" PRIu64"", session->rsId_);
+        return;
+    }
+    std::set<uint32_t> uniqueRefreshRates;
+    for (const RSScreenModeInfo& rsScreenModeInfo : allModes) {
+        uniqueRefreshRates.insert(rsScreenModeInfo.GetScreenRefreshRate());
+    }
+    std::vector<uint32_t> supportedRefreshRate(uniqueRefreshRates.begin(), uniqueRefreshRates.end());
+    session->SetSupportedRefreshRate(std::move(supportedRefreshRate));
 }
 
 ScreenId ScreenSessionManager::GetDefaultScreenId()
@@ -2989,9 +3006,6 @@ bool ScreenSessionManager::SetScreenPowerById(ScreenId screenId, ScreenPowerStat
 bool ScreenSessionManager::SetScreenPowerByIdForPC(ScreenId screenId, ScreenPowerState state)
 {
     std::lock_guard<std::mutex> lock(screenPowerMutex_);
-    if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
-        return SetScreenPowerByIdDefault(screenId, state);
-    }
     switch (state) {
         case ScreenPowerState::POWER_ON: {
             TLOGI(WmsLogTag::DMS, "[UL_POWER]Set ScreenPowerStatus: POWER_STATUS_ON");
@@ -10012,9 +10026,9 @@ void ScreenSessionManager::NotifyCreatedScreen(sptr<ScreenSession> screenSession
     ScreenProperty property = screenSession->GetScreenProperty();
     if (FoldScreenStateInternel::IsSuperFoldDisplayDevice()) {
         TLOGW(WmsLogTag::DMS, "super fold device, change by rotation.");
-        screenSession->PropertyChange(screenSession->GetScreenProperty(), ScreenPropertyChangeReason::ROTATION);
+        screenSession->PropertyChange(property, ScreenPropertyChangeReason::ROTATION);
     } else {
-        screenSession->PropertyChange(screenSession->GetScreenProperty(), ScreenPropertyChangeReason::UNDEFINED);
+        screenSession->PropertyChange(property, ScreenPropertyChangeReason::UNDEFINED);
     }
     NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::CHANGE_MODE);
     NotifyDisplayChanged(screenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
