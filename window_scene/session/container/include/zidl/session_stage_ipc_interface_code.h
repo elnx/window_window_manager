@@ -90,6 +90,7 @@ enum class SessionStageInterfaceCode {
     TRANS_ID_NOTIFY_WINDOW_ATTACH_STATE_CHANGE,
     TRANS_ID_NOTIFY_APP_FORCE_LANDSCAPE_CONFIG_UPDATED,
     TRANS_ID_CLOSE_SPECIFIC_SCENE,
+    TRANS_ID_SEND_FB_ACTION_EVENT,
 };
 }   // namespace Rosen
 }   // namespace OHOS
