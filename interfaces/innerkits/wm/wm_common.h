@@ -2343,6 +2343,16 @@ struct KeyboardEffectOption : public Parcelable {
             std::to_string(static_cast<uint32_t>(gradientMode_)) << ", blurHeight: " << std::to_string(blurHeight_);
         return oss.str();
     }
+
+    inline std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "[" << static_cast<uint32_t>(viewMode_) << " "
+            << static_cast<uint32_t>(flowLightMode_) << " "
+            << static_cast<uint32_t>(gradientMode_) << " "
+            << blurHeight_ << "]";
+        return oss.str();
+    }
 };
 
 /*
