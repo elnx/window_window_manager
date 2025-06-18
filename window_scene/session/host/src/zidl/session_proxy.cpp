@@ -2063,7 +2063,12 @@ WSError SessionProxy::ChangeKeyboardEffectOption(const KeyboardEffectOption& eff
         TLOGE(WmsLogTag::WMS_KEYBOARD, "SendRequest failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    return static_cast<WSError>(reply.ReadInt32());
+    int32_t ret = 0;
+    if (!reply.ReadInt32(ret)) {
+        TLOGE(WmsLogTag::WMS_KEYBOARD, "Read reply failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    return static_cast<WSError>(ret);
 }
 
 WMError SessionProxy::UpdateSessionPropertyByAction(const sptr<WindowSessionProperty>& property,
@@ -3308,7 +3313,7 @@ WSError SessionProxy::SetSubWindowSource(SubWindowSource source)
     return static_cast<WSError>(ret);
 }
 
-WSError SessionProxy::SetFrameRectForParticalZoomIn(const Rect& frameRect)
+WSError SessionProxy::SetFrameRectForPartialZoomIn(const Rect& frameRect)
 {
     TLOGD(WmsLogTag::WMS_ANIMATION, "in");
     MessageParcel data;
@@ -3329,7 +3334,7 @@ WSError SessionProxy::SetFrameRectForParticalZoomIn(const Rect& frameRect)
         TLOGE(WmsLogTag::WMS_ANIMATION, "remote is null");
         return WSError::WS_ERROR_IPC_FAILED;
     }
-    if (remote->SendRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_FRAMERECT_FOR_PARTICAL_ZOOMIN),
+    if (remote->SendRequest(static_cast<uint32_t>(SessionInterfaceCode::TRANS_ID_SET_FRAMERECT_FOR_PARTIAL_ZOOMIN),
         data, reply, option) != ERR_NONE) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "SendRequest failed");
         return WSError::WS_ERROR_IPC_FAILED;

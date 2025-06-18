@@ -91,7 +91,6 @@ constexpr uint32_t ROTATION_DEGREE = 90;
 constexpr int32_t HALF_VALUE = 2;
 const int32_t ROTATE_POLICY_WINDOW = 0;
 const int32_t ROTATE_POLICY_SCREEN = 1;
-const uint32_t CIRCULAR_ANGLE = 360;
 
 bool CheckIfRectElementIsTooLarge(const WSRect& rect)
 {
@@ -528,11 +527,11 @@ WMError SceneSession::NotifySnapshotUpdate()
 {
     PostTask([weakThis = wptr(this), where = __func__] {
         auto session = weakThis.promote();
-        TLOGNI(WmsLogTag::WMS_PATTERN, "id: %{public}d", session->GetPersistentId());
         if (!session) {
             TLOGNE(WmsLogTag::WMS_PATTERN, "%{public}s: session is null", where);
             return;
         }
+        TLOGNI(WmsLogTag::WMS_PATTERN, "%{public}s: id: %{public}d", where, session->GetPersistentId());
         if (WindowHelper::IsMainWindow(session->GetWindowType())) {
             session->SaveSnapshot(true, true, nullptr, true);
         }
@@ -944,14 +943,24 @@ void SceneSession::HandleSessionDragEvent(SessionEvent event)
         (event == SessionEvent::EVENT_DRAG || event == SessionEvent::EVENT_DRAG_START)) {
         WSRect rect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
+        auto property = GetSessionProperty();
         if (event == SessionEvent::EVENT_DRAG_START && moveDragController_->GetStartDragFlag()) {
-            dragResizeType = GetAppDragResizeType();
+            if (property->IsAdaptToDragScale()) {
+                dragResizeType = DragResizeType::RESIZE_SCALE;
+            } else {
+                dragResizeType = GetAppDragResizeType();
+            }
             SetDragResizeTypeDuringDrag(dragResizeType);
         } else if (event == SessionEvent::EVENT_DRAG) {
-            dragResizeType = GetDragResizeTypeDuringDrag();
+            if (property->IsAdaptToDragScale()) {
+                dragResizeType = DragResizeType::RESIZE_SCALE;
+            } else {
+                dragResizeType = GetDragResizeTypeDuringDrag();
+            }
         }
+        Gravity gravity = moveDragController_->GetGravity();
         SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_,
-            static_cast<uint32_t>(dragResizeType)});
+            static_cast<uint32_t>(dragResizeType), static_cast<uint32_t>(gravity)});
     } else if (event == SessionEvent::EVENT_END_MOVE) {
         SetDragResizeTypeDuringDrag(dragResizeType);
     }
@@ -3253,6 +3262,10 @@ void SceneSession::RotateDragWindow(std::shared_ptr<RSTransaction> rsTransaction
 void SceneSession::NotifySessionRectChange(const WSRect& rect,
     SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig)
 {
+    if (IsDragResizeScale(reason)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "compatiblemode drag scale no need notify rect change");
+        return;
+    }
     PostTask([weakThis = wptr(this), rect, reason, displayId, rectAnimationConfig, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
@@ -3842,12 +3855,12 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
     bool isPcOrPcModeMainWindow = (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
         WindowHelper::IsMainWindow(property->GetWindowType());
     bool isReasonMatched = reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END;
-    bool isResizeWhenEnd = isReasonMatched && isPcOrPcModeMainWindow &&
-        GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END;
+    bool isResizeWhenEnd = (isReasonMatched && isPcOrPcModeMainWindow &&
+        GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END) || IsDragResizeScale(reason);
     if (isResizeWhenEnd) {
         UpdateSizeChangeReason(reason);
         if (reason == SizeChangeReason::DRAG) {
-            OnSessionEvent(SessionEvent::EVENT_DRAG);
+            HandleMoveDragEvent(reason);
         } else {
             TLOGI(WmsLogTag::WMS_LAYOUT, "trigger client rect change by scb");
             WSRect relativeRect = moveDragController_->GetTargetRect(
@@ -3857,6 +3870,46 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
         }
     }
     return isResizeWhenEnd;
+}
+
+void SceneSession::HandleMoveDragEvent(SizeChangeReason reason)
+{
+    if (!IsDragResizeScale(reason)) {
+        OnSessionEvent(SessionEvent::EVENT_DRAG);
+        return;
+    }
+    compatibleDragScaleFlags_ = true;
+    std::shared_ptr<VsyncCallback> nextVsyncDragCallback = std::make_shared<VsyncCallback>();
+    nextVsyncDragCallback->onCallback = [weakThis = wptr(this), where = __func__](int64_t, int64_t) {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s: session is null", where);
+            return;
+        }
+        if (session->IsCompatibleModeDirtyDragScaleWindow()) {
+            session->OnSessionEvent(SessionEvent::EVENT_DRAG);
+            session->ResetCompatibleModeDragScaleFlags();
+        }
+    };
+    if (requestNextVsyncFunc_) {
+        requestNextVsyncFunc_(nextVsyncDragCallback);
+    } else {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Func is null, could not request vsync");
+    }
+}
+
+bool SceneSession::IsDragResizeScale(SizeChangeReason reason)
+{
+    auto property = GetSessionProperty();
+    if (property == nullptr) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "property is null");
+        return false;
+    }
+    bool isPcOrPcModeMainWindow = (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
+        WindowHelper::IsMainWindow(property->GetWindowType());
+    bool result = (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END) &&
+        isPcOrPcModeMainWindow && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_SCALE;
+    return result;
 }
 
 WSError SceneSession::UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode,
@@ -4494,7 +4547,7 @@ void SceneSession::SetPrivacyMode(bool isPrivacy)
     }
     bool lastPrivacyMode = property->GetPrivacyMode() || property->GetSystemPrivacyMode();
     if (lastPrivacyMode == isPrivacy) {
-        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "privacy mode does not change, isPrivacy:%{public}d", isPrivacy);
+        TLOGW(WmsLogTag::WMS_ATTRIBUTE, "mode is same as: %{public}d", isPrivacy);
         return;
     }
     property->SetPrivacyMode(isPrivacy);
@@ -6703,6 +6756,16 @@ void SceneSession::ResetDirtyDragFlags()
     isDragging_ = false;
 }
 
+bool SceneSession::IsCompatibleModeDirtyDragScaleWindow() const
+{
+    return compatibleDragScaleFlags_;
+}
+
+void SceneSession::ResetCompatibleModeDragScaleFlags()
+{
+    compatibleDragScaleFlags_ = false;
+}
+
 void SceneSession::NotifyUILostFocus()
 {
     if (moveDragController_) {
@@ -7642,7 +7705,7 @@ bool SceneSession::UpdateRectInner(const SessionUIParam& uiParam, SizeChangeReas
         return false;
     }
     if (WindowHelper::IsSubWindow(GetWindowType())) {
-        isSubWinowResizingOrMoving_ = false;
+        isSubWindowResizingOrMoving_ = false;
     }
     ProcessCallingSessionRectDirty();
     NotifyClientToUpdateRect("WMSPipeline", RSSyncTransactionAdapter::GetRSTransaction(GetRSUIContext()));
@@ -7931,7 +7994,7 @@ void SceneSession::SetNeedSyncSessionRect(bool needSync)
             return;
         }
         TLOGNI(WmsLogTag::WMS_PIPELINE,
-            "%{public}s: change isNeedSync from %{public}d to %{public}d, id:%{public}d",
+            "%{public}s: change applyToSubWindow from %{public}d to %{public}d, id:%{public}d",
             where, session->isNeedSyncSessionRect_, needSync, session->GetPersistentId());
         session->isNeedSyncSessionRect_ = needSync;
     }, __func__);
@@ -9115,7 +9178,8 @@ int32_t SceneSession::GetRotatePolicy()
         return (foldStatus == FoldStatus::FOLD_STATE_EXPAND_WITH_SECOND_EXPAND || foldStatus == FoldStatus::EXPAND) ?
             std::atoi(foldableRotatePolicyArr[1].c_str()) : std::atoi(foldableRotatePolicyArr[0].c_str());
     }
-    return ROTATE_POLICY_WINDOW;
+    // If the size of foldableRotatePolicyArr is 1 return foldableRotatePolicyArr[0]
+    return foldableRotatePolicyArr.size() == 1 ? std::atoi(foldableRotatePolicyArr[0].c_str()) : ROTATE_POLICY_WINDOW;
 }
 
 /**
@@ -9157,56 +9221,61 @@ Rect SceneSession::RecalculateFrameRect(const Rect& frameRect, uint32_t rotation
     return newRect;
 }
 
-WSError SceneSession::SetFrameRectForParticalZoomIn(const Rect& frameRect)
+WSError SceneSession::SetFrameRectForPartialZoomIn(const Rect& frameRect)
 {
     if (!SessionPermission::IsSACalling()) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "permission denied.");
         return WSError::WS_ERROR_INVALID_PERMISSION;
     }
-
     PostTask([weakThis = wptr(this), frameRect] {
         auto session = weakThis.promote();
         if (!session) {
             TLOGE(WmsLogTag::WMS_ANIMATION, "session is null");
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
-        auto surfaceNode = session->GetSurfaceNode();
-        if (surfaceNode == nullptr) {
-            TLOGE(WmsLogTag::WMS_ANIMATION, "surface node is null");
-            return WSError::WS_ERROR_INVALID_WINDOW;
-        }
-        auto currentScreenSession =
-            ScreenSessionManagerClient::GetInstance().GetScreenSessionById(session->GetDisplayId());
-        if (currentScreenSession == nullptr) {
-            TLOGE(WmsLogTag::WMS_ANIMATION, "screen session is null");
-            return WSError::WS_ERROR_INVALID_DISPLAY;
-        }
-        const ScreenProperty& screenProperty = currentScreenSession->GetScreenProperty();
-        uint32_t screenWidth = screenProperty.GetBounds().rect_.width_;
-        uint32_t screenHeight = screenProperty.GetBounds().rect_.height_;
-        Rect screenRect = {
-            screenProperty.GetBounds().rect_.left_,
-            screenProperty.GetBounds().rect_.top_,
-            screenWidth,
-            screenHeight
-        };
-        if (!frameRect.IsInsideOf(screenRect)) {
-            TLOGE(WmsLogTag::WMS_ANIMATION, "frame rect is out of screen rect: %{public}s",
-                  screenRect.ToString().c_str());
-            return WSError::WS_ERROR_INVALID_PARAM;
-        }
-        float deviceRotation = SessionHelper::ConvertDisplayOrientationToFloat(screenProperty.GetDeviceOrientation());
-        float screenComponentRotation = screenProperty.GetScreenComponentRotation();
-        uint32_t rotation = static_cast<uint32_t>(deviceRotation + screenComponentRotation) % 360; // degree 360
         int32_t rotatePolicy = session->GetRotatePolicy();
-        TLOGI(WmsLogTag::WMS_ANIMATION, "rotate policy: %{public}d, device rotation: %{publid}f, "
-            "screen component rotation: %{public}f", rotatePolicy, deviceRotation, screenComponentRotation);
-        rotation = rotatePolicy != ROTATE_POLICY_SCREEN ? rotation :
-            static_cast<uint32_t>(screenComponentRotation) % 360; // degree 360
-        Rect newRect = session->RecalculateFrameRect(frameRect, rotation, screenWidth, screenHeight);
-        surfaceNode->SetRegionToBeMagnified({ newRect.posX_, newRect.posY_, newRect.width_, newRect.height_ });
-        return WSError::WS_OK;
+        return session->SetFrameRectForPartialZoomInInner(frameRect, rotatePolicy);
     }, __func__);
+    return WSError::WS_OK;
+}
+
+WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect, int rotatePolicy)
+{
+    auto surfaceNode = GetSurfaceNode();
+    if (surfaceNode == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "surface node is null");
+        return WSError::WS_ERROR_INVALID_WINDOW;
+    }
+    auto currentScreenSession =
+        ScreenSessionManagerClient::GetInstance().GetScreenSessionById(GetDisplayId());
+    if (currentScreenSession == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "screen session is null");
+        return WSError::WS_ERROR_INVALID_DISPLAY;
+    }
+    const ScreenProperty& screenProperty = currentScreenSession->GetScreenProperty();
+    uint32_t screenWidth = screenProperty.GetBounds().rect_.width_;
+    uint32_t screenHeight = screenProperty.GetBounds().rect_.height_;
+    Rect screenRect = {
+        screenProperty.GetBounds().rect_.left_,
+        screenProperty.GetBounds().rect_.top_,
+        screenWidth,
+        screenHeight
+    };
+    if (!frameRect.IsInsideOf(screenRect)) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "frame rect is out of screen rect: %{public}s",
+              screenRect.ToString().c_str());
+        return WSError::WS_ERROR_INVALID_PARAM;
+    }
+    float deviceRotation = SessionHelper::ConvertDisplayOrientationToFloat(screenProperty.GetDeviceOrientation());
+    float screenComponentRotation = screenProperty.GetScreenComponentRotation();
+    uint32_t rotation = static_cast<uint32_t>(deviceRotation + screenComponentRotation) % 360; // degree 360
+    TLOGI(WmsLogTag::WMS_ANIMATION, "rotate policy: %{public}d, device rotation: %{public}f, "
+        "screen component rotation: %{public}f", rotatePolicy, deviceRotation, screenComponentRotation);
+    rotation = rotatePolicy != ROTATE_POLICY_SCREEN ? rotation :
+        static_cast<uint32_t>(screenComponentRotation) % 360; // degree 360
+    AutoRSTransaction trans(GetRSUIContext(), true);
+    Rect newRect = RecalculateFrameRect(frameRect, rotation, screenWidth, screenHeight);
+    surfaceNode->SetRegionToBeMagnified({ newRect.posX_, newRect.posY_, newRect.width_, newRect.height_ });
     return WSError::WS_OK;
 }
 } // namespace OHOS::Rosen

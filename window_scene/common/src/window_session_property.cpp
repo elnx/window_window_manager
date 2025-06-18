@@ -310,6 +310,11 @@ void WindowSessionProperty::SetDisplayId(DisplayId displayId)
     displayId_ = displayId;
 }
 
+void WindowSessionProperty::SetIsFollowParentWindowDisplayId(bool enabled)
+{
+    isFollowParentWindowDisplayId_ = enabled;
+}
+
 void WindowSessionProperty::SetFloatingWindowAppType(bool isAppType)
 {
     isFloatingWindowAppType_ = isAppType;
@@ -451,6 +456,11 @@ bool WindowSessionProperty::GetSystemCalling() const
 DisplayId WindowSessionProperty::GetDisplayId() const
 {
     return displayId_;
+}
+
+bool WindowSessionProperty::IsFollowParentWindowDisplayId() const
+{
+    return isFollowParentWindowDisplayId_;
 }
 
 void WindowSessionProperty::SetParentId(int32_t parentId)
@@ -1244,7 +1254,7 @@ bool WindowSessionProperty::Marshalling(Parcel& parcel) const
         parcel.WriteUint64(displayId_) && parcel.WriteInt32(persistentId_) &&
         MarshallingSessionInfo(parcel) &&
         MarshallingTransitionAnimationMap(parcel) &&
-        parcel.WriteInt32(parentPersistentId_) &&
+        parcel.WriteInt32(parentPersistentId_) && parcel.WriteBool(isFollowParentWindowDisplayId_) &&
         parcel.WriteUint32(accessTokenId_) && parcel.WriteUint32(static_cast<uint32_t>(maximizeMode_)) &&
         parcel.WriteUint32(static_cast<uint32_t>(requestedOrientation_)) &&
         parcel.WriteBool(needRotateAnimation_) &&
@@ -1321,6 +1331,7 @@ WindowSessionProperty* WindowSessionProperty::Unmarshalling(Parcel& parcel)
         return nullptr;
     }
     property->SetParentPersistentId(parcel.ReadInt32());
+    property->SetIsFollowParentWindowDisplayId(parcel.ReadBool());
     property->SetAccessTokenId(parcel.ReadUint32());
     property->SetMaximizeMode(static_cast<MaximizeMode>(parcel.ReadUint32()));
     property->SetRequestedOrientation(static_cast<Orientation>(parcel.ReadUint32()), parcel.ReadBool());
@@ -1424,6 +1435,7 @@ void WindowSessionProperty::CopyFrom(const sptr<WindowSessionProperty>& property
     parentId_ = property->parentId_;
     flags_ = property->flags_;
     persistentId_ = property->persistentId_;
+    isFollowParentWindowDisplayId_ = property->isFollowParentWindowDisplayId_;
     parentPersistentId_ = property->parentPersistentId_;
     accessTokenId_ = property->accessTokenId_;
     maximizeMode_ = property->maximizeMode_;
@@ -2037,11 +2049,13 @@ bool WindowSessionProperty::IsSystemKeyboard() const
 
 void WindowSessionProperty::SetKeyboardEffectOption(const KeyboardEffectOption& effectOption)
 {
+    std::lock_guard<std::mutex> lock(keyboardMutex_);
     keyboardEffectOption_ = effectOption;
 }
 
 KeyboardEffectOption WindowSessionProperty::GetKeyboardEffectOption() const
 {
+    std::lock_guard<std::mutex> lock(keyboardMutex_);
     return keyboardEffectOption_;
 }
 
@@ -2145,6 +2159,11 @@ bool WindowSessionProperty::IsAdaptToBackButton() const
     return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToBackButton();
 }
 
+bool WindowSessionProperty::IsAdaptToDragScale() const
+{
+    return compatibleModeProperty_ && compatibleModeProperty_->IsAdaptToDragScale();
+}
+
 bool WindowSessionProperty::IsDragResizeDisabled() const
 {
     return compatibleModeProperty_ && compatibleModeProperty_->IsDragResizeDisabled();
@@ -2218,6 +2237,16 @@ void CompatibleModeProperty::SetIsAdaptToBackButton(bool isAdaptToBackButton)
 bool CompatibleModeProperty::IsAdaptToBackButton() const
 {
     return isAdaptToBackButton_;
+}
+
+void CompatibleModeProperty::SetIsAdaptToDragScale(bool isAdaptToDragScale)
+{
+    isAdaptToDragScale_ = isAdaptToDragScale;
+}
+
+bool CompatibleModeProperty::IsAdaptToDragScale() const
+{
+    return isAdaptToDragScale_;
 }
 
 void CompatibleModeProperty::SetDisableDragResize(bool disableDragResize)
@@ -2296,6 +2325,7 @@ bool CompatibleModeProperty::Marshalling(Parcel& parcel) const
         parcel.WriteBool(isAdaptToEventMapping_) &&
         parcel.WriteBool(isAdaptToProportionalScale_) &&
         parcel.WriteBool(isAdaptToBackButton_) &&
+        parcel.WriteBool(isAdaptToDragScale_) &&
         parcel.WriteBool(disableDragResize_) &&
         parcel.WriteBool(disableResizeWithDpi_) &&
         parcel.WriteBool(disableFullScreen_) &&
@@ -2315,6 +2345,7 @@ CompatibleModeProperty* CompatibleModeProperty::Unmarshalling(Parcel& parcel)
     property->isAdaptToEventMapping_ = parcel.ReadBool();
     property->isAdaptToProportionalScale_ = parcel.ReadBool();
     property->isAdaptToBackButton_ = parcel.ReadBool();
+    property->isAdaptToDragScale_ = parcel.ReadBool();
     property->disableDragResize_ = parcel.ReadBool();
     property->disableResizeWithDpi_ = parcel.ReadBool();
     property->disableFullScreen_ = parcel.ReadBool();

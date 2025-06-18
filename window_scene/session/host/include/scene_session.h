@@ -566,7 +566,7 @@ public:
     void RegisterAnimateToCallback(NotifyAnimateToFunc&& callback);
     WMError AnimateTo(const WindowAnimationProperty& animationProperty,
         const WindowAnimationOption& animationOption);
-    WSError SetFrameRectForParticalZoomIn(const Rect& frameRect) override;
+    WSError SetFrameRectForPartialZoomIn(const Rect& frameRect) override;
 
     /*
      * Window Visibility
@@ -752,6 +752,8 @@ public:
     }
     bool IsAnyParentSessionDragMoving() const override;
     bool IsAnyParentSessionDragZooming() const override;
+    bool IsCompatibleModeDirtyDragScaleWindow() const;
+    void ResetCompatibleModeDragScaleFlags();
 
     /*
      * Gesture Back
@@ -771,7 +773,6 @@ public:
     void SetSupportEnterWaterfallMode(bool isSupportEnter);
     void ThrowSlipDirectly(ThrowSlipMode throwSlipMode, const WSRectF& velocity);
     WSError GetWaterfallMode(bool& isWaterfallMode) override;
-    bool isSubWinowResizingOrMoving_ = false;
 
     /*
      * Keyboard
@@ -796,6 +797,7 @@ public:
     virtual void ResetOccupiedAreaDirtyFlags() {}
     virtual uint32_t GetOccupiedAreaDirtyFlags() { return dirtyFlags_; }
     void ProcessCallingSessionRectDirty();
+    bool isSubWindowResizingOrMoving_ = false;
 
     /*
      * Window Focus
@@ -1036,6 +1038,8 @@ private:
     virtual void HandleMoveDragSurfaceNode(SizeChangeReason reason);
     void OnMoveDragCallback(SizeChangeReason reason);
     bool DragResizeWhenEndFilter(SizeChangeReason reason);
+    void HandleMoveDragEvent(SizeChangeReason reason);
+    bool IsDragResizeScale(SizeChangeReason reason);
     void InitializeCrossMoveDrag();
     WSError InitializeMoveInputBar();
     void HandleMoveDragSurfaceBounds(WSRect& rect, WSRect& globalRect, SizeChangeReason reason);
@@ -1159,6 +1163,7 @@ private:
     void NotifyExtensionSecureLimitChange(bool isLimit);
 
     // window animation
+    WSError SetFrameRectForPartialZoomInInner(const Rect& frameRect, int32_t rotatePolicy);
     Rect RecalculateFrameRect(const Rect& frameRect, uint32_t rotation, uint32_t displayWidth, uint32_t displayHeight);
     int32_t GetRotatePolicy();
 

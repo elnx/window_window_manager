@@ -370,6 +370,7 @@ const std::map<WMError, WmErrorCode> WM_JS_TO_ERROR_CODE_MAP {
     {WMError::WM_ERROR_START_ABILITY_FAILED,           WmErrorCode::WM_ERROR_START_ABILITY_FAILED     },
     {WMError::WM_ERROR_SYSTEM_ABNORMALLY,              WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY        },
     {WMError::WM_ERROR_TIMEOUT,                        WmErrorCode::WM_ERROR_TIMEOUT                  },
+    {WMError::WM_ERROR_ILLEGAL_PARAM,                  WmErrorCode::WM_ERROR_ILLEGAL_PARAM            },
 };
 
 /**
@@ -705,6 +706,23 @@ struct Rect {
 };
 
 inline constexpr Rect Rect::EMPTY_RECT { 0, 0, 0, 0 };
+
+/**
+ * @struct Position
+ *
+ * @brief Represent a two-dimensional position in a specific coordinate system.
+ */
+struct Position {
+    int32_t x = 0;
+    int32_t y = 0;
+
+    inline std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "[" << x << ", " << y << "]";
+        return oss.str();
+    }
+};
 
 /**
  * @struct SystemBarProperty
@@ -1175,6 +1193,9 @@ struct WindowMetaInfo : public Parcelable {
     uint64_t surfaceNodeId = 0;
     uint64_t leashWinSurfaceNodeId = 0;
     bool isPrivacyMode = false;
+    WindowMode windowMode = WindowMode::WINDOW_MODE_UNDEFINED;
+    bool isMidScene = false;
+    bool isFocused = false;
 
     bool Marshalling(Parcel& parcel) const override
     {
@@ -1182,23 +1203,27 @@ struct WindowMetaInfo : public Parcelable {
                parcel.WriteString(abilityName) && parcel.WriteInt32(appIndex) &&
                parcel.WriteUint32(static_cast<uint32_t>(windowType)) && parcel.WriteUint32(parentWindowId) &&
                parcel.WriteUint64(surfaceNodeId) && parcel.WriteUint64(leashWinSurfaceNodeId) &&
-               parcel.WriteBool(isPrivacyMode);
+               parcel.WriteBool(isPrivacyMode) && parcel.WriteBool(isMidScene) &&
+               parcel.WriteBool(isFocused) && parcel.WriteUint32(static_cast<uint32_t>(windowMode));
     }
 
     static WindowMetaInfo* Unmarshalling(Parcel& parcel)
     {
         uint32_t windowTypeValue = 1;
+        uint32_t windowModeValue = 1;
         WindowMetaInfo* windowMetaInfo = new WindowMetaInfo();
         if (!parcel.ReadInt32(windowMetaInfo->windowId) || !parcel.ReadString(windowMetaInfo->windowName) ||
             !parcel.ReadString(windowMetaInfo->bundleName) || !parcel.ReadString(windowMetaInfo->abilityName) ||
             !parcel.ReadInt32(windowMetaInfo->appIndex) || !parcel.ReadUint32(windowTypeValue) ||
             !parcel.ReadUint32(windowMetaInfo->parentWindowId) || !parcel.ReadUint64(windowMetaInfo->surfaceNodeId) ||
             !parcel.ReadUint64(windowMetaInfo->leashWinSurfaceNodeId) ||
-            !parcel.ReadBool(windowMetaInfo->isPrivacyMode)) {
+            !parcel.ReadBool(windowMetaInfo->isPrivacyMode) || !parcel.ReadBool(windowMetaInfo->isMidScene) ||
+            !parcel.ReadBool(windowMetaInfo->isFocused) || !parcel.ReadUint32(windowModeValue)) {
             delete windowMetaInfo;
             return nullptr;
         }
         windowMetaInfo->windowType = static_cast<WindowType>(windowTypeValue);
+        windowMetaInfo->windowMode = static_cast<WindowMode>(windowModeValue);
         return windowMetaInfo;
     }
 };

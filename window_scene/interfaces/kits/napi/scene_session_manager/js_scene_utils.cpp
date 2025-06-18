@@ -1201,6 +1201,7 @@ bool ConvertCompatibleModePropertyFromJs(napi_env env, napi_value value, Compati
         {"isAdaptToEventMapping", &CompatibleModeProperty::SetIsAdaptToProportionalScale},
         {"isAdaptToProportionalScale", &CompatibleModeProperty::SetIsAdaptToProportionalScale},
         {"isAdaptToBackButton", &CompatibleModeProperty::SetIsAdaptToBackButton},
+        {"isAdaptToDragScale", &CompatibleModeProperty::SetIsAdaptToDragScale},
         {"disableDragResize", &CompatibleModeProperty::SetDisableDragResize},
         {"disableResizeWithDpi", &CompatibleModeProperty::SetDisableResizeWithDpi},
         {"disableFullScreen", &CompatibleModeProperty::SetDisableFullScreen},
@@ -1801,6 +1802,8 @@ napi_value CreateJsSessionDragResizeType(napi_env env)
         static_cast<uint32_t>(DragResizeType::RESIZE_EACH_FRAME)));
     napi_set_named_property(env, objValue, "RESIZE_WHEN_DRAG_END", CreateJsValue(env,
         static_cast<uint32_t>(DragResizeType::RESIZE_WHEN_DRAG_END)));
+    napi_set_named_property(env, objValue, "RESIZE_SCALE", CreateJsValue(env,
+        static_cast<uint32_t>(DragResizeType::RESIZE_SCALE)));
     return objValue;
 }
 
@@ -1854,6 +1857,7 @@ napi_value CreateJsSessionEventParam(napi_env env, const SessionEventParam& para
     napi_set_named_property(env, objValue, "sessionWidth", CreateJsValue(env, param.sessionWidth_));
     napi_set_named_property(env, objValue, "sessionHeight", CreateJsValue(env, param.sessionHeight_));
     napi_set_named_property(env, objValue, "dragResizeType", CreateJsValue(env, param.dragResizeType));
+    napi_set_named_property(env, objValue, "gravity", CreateJsValue(env, param.gravity));
     return objValue;
 }
 
@@ -2138,7 +2142,7 @@ napi_value KeyboardViewModeInit(napi_env env)
     return objValue;
 }
 
-napi_value KeyboardFlowlightModeInit(napi_env env)
+napi_value KeyboardFlowLightModeInit(napi_env env)
 {
     TLOGD(WmsLogTag::WMS_KEYBOARD, "In");
     if (env == nullptr) {
@@ -2147,17 +2151,17 @@ napi_value KeyboardFlowlightModeInit(napi_env env)
     }
 
     napi_value objValue = nullptr;
-    napi_create_object(env, &objValue);
-    if (objValue == nullptr) {
+    napi_status status = napi_create_object(env, &objValue);
+    if (status != napi_ok || objValue == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to get object");
         return nullptr;
     }
-    napi_set_named_property(env, objValue, "NONE", CreateJsValue(env,
-        static_cast<uint32_t>(KeyboardFlowLightMode::NONE)));
-    napi_set_named_property(env, objValue, "BACKGROUND_FLOW_LIGHT", CreateJsValue(env,
-        static_cast<uint32_t>(KeyboardFlowLightMode::BACKGROUND_FLOW_LIGHT)));
-    napi_set_named_property(env, objValue, "END", CreateJsValue(env,
-        static_cast<uint32_t>(KeyboardFlowLightMode::END)));
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "NONE", CreateJsValue(env, \
+        static_cast<uint32_t>(KeyboardFlowLightMode::NONE))), "NONE set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "BACKGROUND_FLOW_LIGHT", CreateJsValue(env, \
+        static_cast<uint32_t>(KeyboardFlowLightMode::BACKGROUND_FLOW_LIGHT))), "BACKGROUND_FLOW_LIGHT set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "END", CreateJsValue(env, \
+        static_cast<uint32_t>(KeyboardFlowLightMode::END))), "END set failed");
     return objValue;
 }
 
@@ -2170,17 +2174,17 @@ napi_value KeyboardGradientModeInit(napi_env env)
     }
 
     napi_value objValue = nullptr;
-    napi_create_object(env, &objValue);
-    if (objValue == nullptr) {
+    napi_status status = napi_create_object(env, &objValue);
+    if (status != napi_ok || objValue == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "Failed to get object");
         return nullptr;
     }
-    napi_set_named_property(env, objValue, "NONE", CreateJsValue(env,
-        static_cast<uint32_t>(KeyboardGradientMode::NONE)));
-    napi_set_named_property(env, objValue, "LINEAR_GRADIENT", CreateJsValue(env,
-        static_cast<uint32_t>(KeyboardGradientMode::LINEAR_GRADIENT)));
-    napi_set_named_property(env, objValue, "END", CreateJsValue(env,
-        static_cast<uint32_t>(KeyboardGradientMode::END)));
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "NONE", CreateJsValue(env, \
+        static_cast<uint32_t>(KeyboardGradientMode::NONE))), "NONE set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "LINEAR_GRADIENT", CreateJsValue(env, \
+        static_cast<uint32_t>(KeyboardGradientMode::LINEAR_GRADIENT))), "LINEAR_GRADIENT set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "END", CreateJsValue(env, \
+        static_cast<uint32_t>(KeyboardGradientMode::END))), "END set failed");
     return objValue;
 }
 
@@ -2189,14 +2193,14 @@ napi_value ConvertKeyboardEffectOptionToJsValue(napi_env env, const KeyboardEffe
     napi_value objValue = nullptr;
     CHECK_NAPI_CREATE_OBJECT_RETURN_IF_NULL(env, objValue);
 
-    napi_set_named_property(env, objValue, "viewMode", CreateJsValue(env,
-        static_cast<uint32_t>(effectOption.viewMode_)));
-    napi_set_named_property(env, objValue, "flowLightMode", CreateJsValue(env,
-        static_cast<uint32_t>(effectOption.flowLightMode_)));
-    napi_set_named_property(env, objValue, "gradientMode", CreateJsValue(env,
-        static_cast<uint32_t>(effectOption.gradientMode_)));
-    napi_set_named_property(env, objValue, "blurHeight", CreateJsValue(env,
-        effectOption.blurHeight_));
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "viewMode", CreateJsValue(env, \
+        static_cast<uint32_t>(effectOption.viewMode_))), "viewMode set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "flowLightMode", CreateJsValue(env, \
+        static_cast<uint32_t>(effectOption.flowLightMode_))), "flowLightMode set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "gradientMode", CreateJsValue(env, \
+        static_cast<uint32_t>(effectOption.gradientMode_))), "gradientMode set failed");
+    NAPI_CHECK_RETURN_IF_NULL(napi_set_named_property(env, objValue, "blurHeight", CreateJsValue(env, \
+        effectOption.blurHeight_)), "blurHeight set failed");
     return objValue;
 }
 
