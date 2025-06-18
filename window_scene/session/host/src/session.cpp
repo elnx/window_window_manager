@@ -37,6 +37,7 @@
 #include <hisysevent.h>
 #include "hitrace_meter.h"
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "session_manager/include/scene_session_manager.h"
 #include "session/host/include/pc_fold_screen_manager.h"
 #include "perform_reporter.h"
 #include "session/host/include/scene_persistent_storage.h"
@@ -1024,6 +1025,7 @@ WSError Session::UpdateClientDisplayId(DisplayId displayId)
     sessionStage_->UpdateDisplayId(displayId);
     if (displayId != clientDisplayId_) {
         AddPropertyDirtyFlags(static_cast<uint32_t>(SessionPropertyFlag::DISPLAY_ID));
+        SceneSessionManager::GetInstance().NotifyCallingWindowDisplayChanged(GetPersistentId(), displayId);
     }
     clientDisplayId_ = displayId;
     return WSError::WS_OK;
