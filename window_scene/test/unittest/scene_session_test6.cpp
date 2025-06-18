@@ -1175,7 +1175,7 @@ HWTEST_F(SceneSessionTest6, SendPointerEventForHover, Function | SmallTest | Lev
     WSError ret = sceneSession->SendPointerEventForHover(pointerEvent);
     EXPECT_EQ(ret, WSError::WS_ERROR_INVALID_SESSION);
 
-    sceneSession->SetSessionState(SessionState::STATE_FOREGROUND);
+    sceneSession->state_ = SessionState::STATE_FOREGROUND;
     ret = sceneSession->SendPointerEventForHover(pointerEvent);
     EXPECT_EQ(ret, WSError::WS_OK);
 }

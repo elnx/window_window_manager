@@ -122,10 +122,9 @@ HWTEST_F(WindowAdapterLiteTest, ListWindowInfo01, Function | SmallTest | Level2)
 HWTEST_F(WindowAdapterLiteTest, SendPointerEventForHover, Function | SmallTest | Level2)
 {
     WindowAdapterLite WindowAdapterLite;
-    WindowInfoOption windowInfoOption;
-    std::vector<sptr<WindowInfo>> infos;
-    auto err = WindowAdapterLite.SendPointerEventForHover(windowInfoOption, infos);
-    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
+    std::shared_ptr<MMI::PointerEvent> pointerEvent = MMI::PointerEvent::Create();
+    auto err = WindowAdapterLite.SendPointerEventForHover(pointerEvent);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
 }
 } // namespace
 } // namespace Rosen

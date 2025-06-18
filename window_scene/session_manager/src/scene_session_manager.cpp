@@ -5874,7 +5874,7 @@ WSError SceneSessionManager::SendPointerEventForHover(const std::shared_ptr<MMI:
         return WSError::WS_ERROR_INVALID_PARAM;
     }
     return taskScheduler_->PostSyncTask([this, &pointerEvent]() {
-        uint32_t windowId = static_cast<uint32_t>(pointerEvent->GetAgentWindowId());
+        int32_t windowId = pointerEvent->GetAgentWindowId();
         TLOGNI(WmsLogTag::WMS_EVENT, "windowId: %{public}d", windowId);
         auto sceneSession = GetSceneSession(windowId);
         if (sceneSession == nullptr) {

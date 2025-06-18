@@ -1257,7 +1257,7 @@ WMError WindowManagerLite::SendPointerEventForHover(const std::shared_ptr<MMI::P
     }
     WMError ret = SingletonContainer::Get<WindowAdapterLite>().SendPointerEventForHover(pointerEvent);
     if (ret != WMError::WM_OK) {
-        TLOGE(WmsLogTag::WMS_EVENT, "failed");
+        TLOGE(WmsLogTag::WMS_EVENT, "send failed");
     }
     return ret;
 }

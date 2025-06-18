@@ -1464,7 +1464,7 @@ HWTEST_F(WindowManagerLiteTest, SendPointerEventForHover, Function | SmallTest |
     auto& windowManager = WindowManagerLite::GetInstance();
     std::shared_ptr<MMI::PointerEvent> pointerEvent = nullptr;
     WMError ret = windowManager.SendPointerEventForHover(pointerEvent);
-    EXPECT_EQ(ret, WSError::WM_ERROR_NULLPTR);
+    EXPECT_EQ(ret, WMError::WM_ERROR_NULLPTR);
 
     pointerEvent = MMI::PointerEvent::Create();
     ret = windowManager.SendPointerEventForHover(pointerEvent);
@@ -1473,7 +1473,7 @@ HWTEST_F(WindowManagerLiteTest, SendPointerEventForHover, Function | SmallTest |
     pointerEvent->pointerAction_ = MMI::PointerEvent::POINTER_ACTION_HOVER_ENTER;
     pointerEvent->sourceType_ = MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN;
     ret = windowManager.SendPointerEventForHover(pointerEvent);
-    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PARAM);
+    EXPECT_EQ(ret, WMError::WM_ERROR_INVALID_PERMISSION);
 }
 } // namespace
 } // namespace OHOS::Rosen
