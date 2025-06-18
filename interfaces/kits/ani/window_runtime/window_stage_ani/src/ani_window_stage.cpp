@@ -377,6 +377,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
 
     AniWindowManager::AniWindowManagerInit(env);
     OHOS::Rosen::ANI_Window_Constructor(vm, result);
+    OHOS::Rosen::ANI_Transition_Controller_Constructor(vm, result);
     return ANI_OK;
 }
 }

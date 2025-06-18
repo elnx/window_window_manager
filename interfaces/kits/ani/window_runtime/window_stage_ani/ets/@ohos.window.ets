@@ -1150,6 +1150,42 @@ export interface TransitionController {
     animationForHidden(context: window.TransitionContext): void;
 }
 
+export native function transContextFinalizerCallback(nativeObj: long): void;
+let transContextFinalizerRegister = new FinalizationRegistry<long>(transContextFinalizerCallback);
+export class TransitionContextInternal implements TransitionContext {
+    setNativeObj(nativeObj: long):void {
+        if (!this.nativeObj) {
+            transContextFinalizerRegister.register(this, this.nativeObj);
+        }
+        this.nativeObj = nativeObj;
+    }
+
+    toWindow: Window;
+
+    private nativeObj: long = 0;
+    private native completeTransitionSync(nativeObj: long, shouldHide: boolean): void;
+
+    public completeTransition(isCompleted: boolean): void {
+      this.completeTransitionSync(this.nativeObj, isCompleted);
+    }
+}
+
+export native function transControllerFinalizerCallback(nativeObj: long): void;
+let transControllerFinalizerRegister = new FinalizationRegistry<long>(transControllerFinalizerCallback);
+export class TransitionControllerInternal implements TransitionController {
+    constructor(nativeObj: long) {
+      if (!this.nativeObj) {
+        transControllerFinalizerRegister.register(this, nativeObj);
+      }
+      this.nativeObj = nativeObj;
+    }
+
+    private nativeObj: long = 0;
+
+    public animationForShown(context: window.TransitionContext): void;
+    public animationForHidden(context: window.TransitionContext): void;
+}
+
 /**
  * Limits of window.
  *
@@ -1629,6 +1665,7 @@ export class WindowInternal implements Window {
 
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
+    private native setCornerRadius(nativeObj: long, cornerRadius: number): int;
     private native setImmersiveModeEnabledState(nativeObj: long, enable: boolean): int;
     private native setWindowDecorVisible(nativeObj: long, isVisible: boolean): int;
     private native setWindowDecorHeight(nativeObj: long, height: double): int;
@@ -1671,6 +1708,7 @@ export class WindowInternal implements Window {
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
+    private native getTransitionControllerSync(): TransitionController;
 
     public startMoving(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
@@ -1836,6 +1874,10 @@ export class WindowInternal implements Window {
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
         });
+    }
+
+    public setCornerRadius(cornerRadius: number) :void {
+        this.setCornerRadius(this.nativeObj, cornerRadius);
     }
 
     public setImmersiveModeEnabledState(enable: boolean): void {
@@ -2393,6 +2435,10 @@ export class WindowInternal implements Window {
         });
       });
     }
+
+    public getTransitionController(): TransitionController {
+      return this.getTransitionControllerSync();
+    }
 }
 
 export interface Window {
@@ -2414,6 +2460,7 @@ export interface Window {
     setWindowBackgroundColor(color: string | ColorMetrics): void;
     setBackgroundColor(color: string): Promise<void>;
     setBackgroundColor(color: string, callback: AsyncCallback<void>): void;
+    setCornerRadius(cornerRadius: number): void;
     setImmersiveModeEnabledState(enable: boolean): void;
     setWindowDecorVisible(isVisible: boolean): void;
     setWindowDecorHeight(height: number): void;
@@ -2474,6 +2521,7 @@ export interface Window {
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: number, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
+    getTransitionController(): TransitionController;
 }
 
 export native function CreateWindowStage(scene: long): WindowStageInternal;

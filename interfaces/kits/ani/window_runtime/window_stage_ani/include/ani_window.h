@@ -73,6 +73,9 @@ public:
     static void Rotate(ani_env* env, ani_object obj, ani_long nativeObj, ani_object rotateOptions);
     static void SetShadow(ani_env* env, ani_object obj, ani_long nativeObj, ani_double radius,
         ani_string color, ani_object offsetX, ani_object offsetY);
+    static void SetCornerRadius(ani_env* env, ani_object obj, ani_long nativeObj, ani_double cornerRadius);
+    static ani_object GetTransitionController(ani_env* env, ani_object obj, ani_long nativeObj);
+
     static void Finalizer(ani_env* env, ani_long nativeObj);
 
     void StartMoving(ani_env* env);
@@ -129,6 +132,7 @@ private:
     void OnTranslate(ani_env* env, ani_object translateOptions);
     void OnRotate(ani_env* env, ani_object rotateOptions);
     void OnSetShadow(ani_env* env, ani_double radius, ani_string color, ani_object offsetX, ani_object offsetY);
+    void OnSetCornerRadius(ani_env* env, ani_double cornerRadius);
     static bool ParseScaleOption(ani_env* env, ani_object scaleOptions, Transform& trans);
     static bool ParseTranslateOption(ani_env* env, ani_object translateOptions, Transform& trans);
     static bool ParseRotateOption(ani_env* env, ani_object rotateOptions, Transform& trans);
@@ -140,8 +144,13 @@ private:
     WMError SetSystemBarPropertiesByFlags(std::map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags,
         std::map<WindowType, SystemBarProperty>& systemBarProperties, sptr<Window> windowToken);
 
+    // animation Config
+    ani_object OnGetTransitionController(ani_env* env);
+    WmErrorCode CreateTransitionController(ani_env* env);
+
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
+    ani_object aniTransControllerObj_ = nullptr;
     ani_ref aniRef_ = nullptr;
 };
 
