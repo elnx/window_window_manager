@@ -113,6 +113,20 @@ HWTEST_F(WindowAdapterLiteTest, ListWindowInfo01, Function | SmallTest | Level2)
     auto err = WindowAdapterLite.ListWindowInfo(windowInfoOption, infos);
     ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
 }
+
+/**
+ * @tc.name: SendPointerEventForHover
+ * @tc.desc: SendPointerEventForHover
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowAdapterLiteTest, SendPointerEventForHover, Function | SmallTest | Level2)
+{
+    WindowAdapterLite WindowAdapterLite;
+    WindowInfoOption windowInfoOption;
+    std::vector<sptr<WindowInfo>> infos;
+    auto err = WindowAdapterLite.SendPointerEventForHover(windowInfoOption, infos);
+    ASSERT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, err);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
