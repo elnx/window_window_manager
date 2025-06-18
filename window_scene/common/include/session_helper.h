@@ -126,7 +126,7 @@ public:
     }
 
     static AreaType GetAreaType(int32_t pointWinX, int32_t pointWinY,
-        int32_t sourceType, int outside, float vpr, const WSRect& rect)
+        int32_t sourceType, int outside, float vpr, const WSRect& rect, const WindowLimits& limits)
     {
         int32_t insideCorner = WINDOW_FRAME_CORNER_WIDTH * vpr;
         int32_t insideEdge = WINDOW_FRAME_WIDTH * vpr;
@@ -144,23 +144,29 @@ public:
         int32_t bottomOut = rect.height_ + outside;
 
         auto isInRange = [](int32_t min, int32_t max, int32_t value) { return min <= value && value <= max; };
+        auto isLimitWidth = limits.minWidth_ == limits.maxWidth_;
+        auto isLimitHeight = limits.minHeight_ == limits.maxHeight_;
 
         AreaType type;
-        if (isInRange(leftOut, leftCorner, pointWinX) && isInRange(topOut, topCorner, pointWinY)) {
+        if (isInRange(leftOut, leftCorner, pointWinX) && isInRange(topOut, topCorner, pointWinY)
+            && !isLimitWidth && !isLimitHeight) {
             type = AreaType::LEFT_TOP;
-        } else if (isInRange(rightCorner, rightOut, pointWinX) && isInRange(topOut, topCorner, pointWinY)) {
+        } else if (isInRange(rightCorner, rightOut, pointWinX) && isInRange(topOut, topCorner, pointWinY)
+            && !isLimitWidth && !isLimitHeight) {
             type = AreaType::RIGHT_TOP;
-        } else if (isInRange(rightCorner, rightOut, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)) {
+        } else if (isInRange(rightCorner, rightOut, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)
+            && !isLimitWidth && !isLimitHeight) {
             type = AreaType::RIGHT_BOTTOM;
-        } else if (isInRange(leftOut, leftCorner, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)) {
+        } else if (isInRange(leftOut, leftCorner, pointWinX) && isInRange(bottomCorner, bottomOut, pointWinY)
+            && !isLimitWidth && !isLimitHeight) {
             type = AreaType::LEFT_BOTTOM;
-        } else if (isInRange(leftOut, leftIn, pointWinX)) {
+        } else if (isInRange(leftOut, leftIn, pointWinX) && !isLimitWidth) {
             type = AreaType::LEFT;
-        } else if (isInRange(topOut, topIn, pointWinY)) {
+        } else if (isInRange(topOut, topIn, pointWinY) && !isLimitHeight) {
             type = AreaType::TOP;
-        } else if (isInRange(rightIn, rightOut, pointWinX)) {
+        } else if (isInRange(rightIn, rightOut, pointWinX) && !isLimitWidth) {
             type = AreaType::RIGHT;
-        } else if (isInRange(bottomIn, bottomOut, pointWinY)) {
+        } else if (isInRange(bottomIn, bottomOut, pointWinY) && !isLimitHeight) {
             type = AreaType::BOTTOM;
         } else {
             type = AreaType::UNDEFINED;
