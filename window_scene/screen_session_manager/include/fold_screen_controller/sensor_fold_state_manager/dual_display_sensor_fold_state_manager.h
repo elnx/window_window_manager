@@ -70,12 +70,16 @@ private:
     FoldStatus GetNextFoldState(float angle, int hall);
     void UpdateHallSwitchAppInfo(FoldStatus foldStatus);
     void HandleHallChangeInner(float angle, int hall, sptr<FoldScreenPolicy> foldScreenPolicy);
+    void SensorReportTimeOutPro(float angle, int hall, sptr<FoldScreenPolicy> foldScreenPolicy);
+    bool CheckUpdateAngle(float& angle, int hall);
+    void HandleAngleChangeInTask(float angle, int hall, sptr<FoldScreenPolicy> foldScreenPolicy);
     sptr<ApplicationStateObserver> applicationStateObserver_;
     bool isHallSwitchApp_ = true;
     std::vector<std::string> packageNames_;
     int tentModeType_ = 0;
     float currentAngle_ = -1.0F;
     int32_t currentHall_ = -1;
+    std::atomic_bool isInTask_ = false;
     std::shared_ptr<TaskScheduler> screenPowerTaskScheduler_;
 };
 } // namespace Rosen
