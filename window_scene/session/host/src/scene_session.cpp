@@ -1560,7 +1560,7 @@ bool SceneSession::GetScreenWidthAndHeightFromServer(const sptr<WindowSessionPro
             static_cast<uint32_t>(defaultDisplay->GetPhysicalHeight()) : screenHeight;
         TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, display is half-fold", GetPersistentId());
     }
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenWidth: %{public}d, screenHeight: %{public}d", screenWidth, screenHeight);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "width: %{public}d, height: %{public}d", screenWidth, screenHeight);
     return true;
 }
 
@@ -1579,7 +1579,7 @@ bool SceneSession::GetScreenWidthAndHeightFromClient(const sptr<WindowSessionPro
         screenHeight = static_cast<uint32_t>(defaultDisplayInfo->GetPhysicalHeight());
         TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, display is half-fold", GetPersistentId());
     }
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenWidth: %{public}d, screenHeight: %{public}d", screenWidth, screenHeight);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "width: %{public}d, height: %{public}d", screenWidth, screenHeight);
     return true;
 }
 
@@ -8543,20 +8543,20 @@ void SceneSession::NotifyKeyboardAnimationWillBegin(bool isKeyboardShow, const W
         rsTransaction, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s session is null", where);
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "session is null");
             return;
         }
         if (session->sessionStage_ == nullptr) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "%{public}s sessionStage_ is null, id: %{public}d",
-                where, session->GetPersistentId());
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "sessionStage_ is null, id: %{public}d",
+                session->GetPersistentId());
             return;
         }
         if (isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo().isKeyboardWillShowRegistered_) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard will show listener is not registered");
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "show listener is not registered");
             return;
         }
         if (!isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo().isKeyboardWillHideRegistered_) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard will hide listener is not registered");
+            TLOGNE(WmsLogTag::WMS_KEYBOARD, "hide listener is not registered");
             return;
         }
         KeyboardAnimationInfo keyboardAnimationInfo;
