@@ -96,7 +96,7 @@ WSError KeyboardSession::Show(sptr<WindowSessionProperty> property)
         session->GetSessionProperty()->SetKeyboardEffectOption(property->GetKeyboardEffectOption());
         session->UseFocusIdIfCallingSessionIdInvalid();
         TLOGNI(WmsLogTag::WMS_KEYBOARD,
-            "Show keyboard session, id: %{public}d, calling id: %{public}d, effectOption: %{public}s",
+            "id: %{public}d, calling id: %{public}d, effectOption: %{public}s",
             session->GetPersistentId(), session->GetCallingSessionId(),
             property->GetKeyboardEffectOption().ToString().c_str());
         session->MoveAndResizeKeyboard(property->GetKeyboardLayoutParams(), property, true);
@@ -117,7 +117,7 @@ WSError KeyboardSession::Hide()
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
 
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Hide keyboard session, set callingSessionId to 0, id: %{public}d",
+        TLOGNI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d",
             session->GetPersistentId());
         auto ret = session->SetActive(false);
         if (ret != WSError::WS_OK) {
@@ -272,7 +272,7 @@ WSError KeyboardSession::AdjustKeyboardLayout(const KeyboardLayoutParams& params
         if (session->adjustKeyboardLayoutFunc_) {
             session->adjustKeyboardLayoutFunc_(params);
         }
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Adjust keyboard layout, keyboardId: %{public}d, gravity: %{public}u, "
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, gravity: %{public}u, "
             "landscapeAvoidHeight: %{public}d, portraitAvoidHeight: %{public}d, "
             "LandscapeKeyboardRect: %{public}s, PortraitKeyboardRect: %{public}s, LandscapePanelRect: %{public}s, "
             "PortraitPanelRect: %{public}s, requestRect: %{public}s", session->GetPersistentId(),
@@ -356,7 +356,7 @@ void KeyboardSession::NotifyOccupiedAreaChanged(const sptr<SceneSession>& callin
             ", size of avoidAreas: %{public}d", callingSession->GetPersistentId(),
             callingSessionRect.ToString().c_str(), static_cast<int32_t>(avoidAreas.size()));
         for (const auto& [type, avoidArea] : avoidAreas) {
-            TLOGI(WmsLogTag::WMS_KEYBOARD, "avoidAreaType: %{public}u, avoidArea: %{public}s",
+            TLOGI(WmsLogTag::WMS_KEYBOARD, "Type: %{public}u, avoidArea: %{public}s",
                 type, avoidArea.ToString().c_str());
         }
     }
@@ -380,7 +380,7 @@ bool KeyboardSession::CalculateOccupiedArea(const sptr<SceneSession>& callingSes
             callingSession->GetScaleX(), callingSession->GetScaleY());
     const WSRect& lastSafeRect = callingSession->GetLastSafeRect();
     if (lastSafeRect == safeRect) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "SafeRect is same to lastSafeRect: %{public}s", safeRect.ToString().c_str());
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Same rect");
         return false;
     }
     callingSession->SetLastSafeRect(safeRect);
@@ -532,9 +532,9 @@ bool KeyboardSession::RaiseCallingSession(const sptr<SceneSession>& callingSessi
         occupiedAreaChanged = CalculateOccupiedArea(callingSession, newRect, panelAvoidRect, occupiedAreaInfo);
     }
 
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "KeyboardRect: %{public}s, callSession OriRect: %{public}s, newRect: %{public}s"
-        ", oriPosYBeforeRaisedByKeyboard: %{public}d, isCallingSessionFloating: %{public}d",
-        panelAvoidRect.ToString().c_str(), callingSessionRect.ToString().c_str(), newRect.ToString().c_str(),
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "OriRect: %{public}s, newRect: %{public}s"
+        ", oriPosY: %{public}d, isFloating: %{public}d",
+        callingSessionRect.ToString().c_str(), newRect.ToString().c_str(),
         oriPosYBeforeRaisedByKeyboard, isCallingSessionFloating);
     return occupiedAreaChanged;
 }
@@ -667,7 +667,6 @@ void KeyboardSession::OpenKeyboardSyncTransaction()
             TLOGNI(WmsLogTag::WMS_KEYBOARD, "Keyboard sync transaction is already open");
             return WSError::WS_OK;
         }
-        TLOGNI(WmsLogTag::WMS_KEYBOARD, "Open keyboard sync");
         session->isKeyboardSyncTransactionOpen_ = true;
         RSSyncTransactionAdapter::OpenSyncTransaction(session->GetRSUIContext(), session->GetEventHandler());
         session->PostKeyboardAnimationSyncTimeoutTask();
@@ -686,7 +685,7 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
             return WSError::WS_ERROR_DESTROYED_OBJECT;
         }
         auto callingId = animationInfo.callingId;
-        TLOGNI(WmsLogTag::WMS_KEYBOARD, "Close keyboard sync, callingId: %{public}d, isKeyboardShow: %{public}d,"
+        TLOGNI(WmsLogTag::WMS_KEYBOARD, "callingId: %{public}d, isShow: %{public}d,"
             " isGravityChanged: %{public}d", callingId, isKeyboardShow, animationInfo.isGravityChanged);
         std::shared_ptr<RSTransaction> rsTransaction = nullptr;
         if (session->isKeyboardSyncTransactionOpen_) {
@@ -730,13 +729,11 @@ void KeyboardSession::CloseKeyboardSyncTransaction(const WSRect& keyboardPanelRe
 void KeyboardSession::CloseRSTransaction()
 {
     if (!isKeyboardSyncTransactionOpen_) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard sync transaction is closed");
         return;
     }
     isKeyboardSyncTransactionOpen_ = false;
     auto handler = GetEventHandler();
     if (handler) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "Keyboard anim_sync event cancelled");
         handler->RemoveTask(KEYBOARD_ANIM_SYNC_EVENT_NAME);
     }
     RSSyncTransactionAdapter::CloseSyncTransaction(GetRSUIContext(), handler);
@@ -795,8 +792,7 @@ void KeyboardSession::MoveAndResizeKeyboard(const KeyboardLayoutParams& params,
         SessionHelper::TransferToWSRect(params.PortraitKeyboardRect_);
     SetSessionRequestRect(rect);
     TLOGI(WmsLogTag::WMS_KEYBOARD, "Id: %{public}d, rect: %{public}s, isLandscape: %{public}d"
-        ", screenWidth: %{public}d, screenHeight: %{public}d", GetPersistentId(),
-        rect.ToString().c_str(), isLandscape, screenWidth, screenHeight);
+        , GetPersistentId(), rect.ToString().c_str(), isLandscape);
 }
 
 bool KeyboardSession::IsVisibleForeground() const
