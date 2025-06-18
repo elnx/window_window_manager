@@ -1171,7 +1171,8 @@ std::vector<AppExecFwk::SupportWindowMode> WindowSceneSessionImpl::ParseWindowMo
     return updateWindowModes;
 }
 
-uint32_t WindowSceneSessionImpl::GetSupportedWindowModesConfiguration(const std::shared_ptr<AppExecfwk::AbilityInfo>& abilityInfo)
+uint32_t WindowSceneSessionImpl::GetSupportedWindowModesConfiguration(
+    const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo)
 {
     uint32_t windowModeSupportType = 0;
     std::vector<AppExecFwk::SupportWindowMode> supportedWindowModes;
@@ -1225,7 +1226,7 @@ void WindowSceneSessionImpl::GetConfigurationFromAbilityInfo()
         UpdateProperty(WSPropertyChangeAction::ACTION_UPDATE_WINDOW_LIMITS);
         // get support modes configuration
         uint32_t windowModeSupportType = GetSupportedWindowModesConfiguration(abilityInfo);
-        if(windowSystemConfig_.IsPhoneWindow() ||
+        if (windowSystemConfig_.IsPhoneWindow() ||
             (windowSystemConfig_.IsPadWindow() && !windowSystemConfig_.IsFreeMultiWindowMode())) {
                 windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
         }
@@ -5213,13 +5214,15 @@ WSError WindowSceneSessionImpl::SwitchFreeMultiWindow(bool enable)
     UpdateEnableDragWhenSwitchMultiWindow(enable);
 
     uint32_t windowModeSupportType = property_->GetWindowModeSupportType();
-    if(enable) {
+    TLOGI(WmsLogTag::WMS_LAYOUT, "enable: %{public}d, windowModeSupportType: %{public}u",
+        enable, windowModeSupportType);
+    if (enable) {
         windowModeSupportType &= ~WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
-    }
-    else {
+    } else {
         windowModeSupportType |= WindowModeSupport::WINDOW_MODE_SUPPORT_FULLSCREEN;
     }
     property_->SetWindowModeSupportType(windowModeSupportType);
+    TLOGI(WmsLogTag::WMS_LAYOUT, "windowModeSupportType: %{public}u", windowModeSupportType);
     return WSError::WS_OK;
 }
 
