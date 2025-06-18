@@ -698,4 +698,45 @@ ScreenCombination AbstractScreenGroup::GetScreenCombination() const
 {
     return combination_;
 }
+
+DisplaySourceMode AbstractScreen::GetDisplaySourceMode() const
+{
+    sptr<AbstractScreenGroup> abstractScreenGroup = GetGroup();
+    TLOGI(WmsLogTag::DMS, "in");
+    if (abstractScreenGroup == nullptr || screenController_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "err ALONE");
+        return DisplaySourceMode::ALONE;
+    }
+    ScreenId defaultId = screenController_->GetDefaultAbstractScreenId();
+    if (dmsId_ == defaultId) {
+        TLOGE(WmsLogTag::DMS, "err MAIN");
+        return DisplaySourceMode::MAIN;
+    }
+    ScreenCombination combination = abstractScreenGroup->GetScreenCombination();
+    switch (combination) {
+        case ScreenCombination::SCREEN_MAIN: {
+            return DisplaySourceMode::MAIN;
+        }
+        case ScreenCombination::SCREEN_MIRROR: {
+            return DisplaySourceMode::MIRROR;
+        }
+        case ScreenCombination::SCREEN_EXPAND: {
+            return DisplaySourceMode::EXTEND;
+        }
+        case ScreenCombination::SCREEN_EXTEND: {
+            return DisplaySourceMode::EXTEND;
+        }
+        case ScreenCombination::SCREEN_UNIQUE: {
+            return DisplaySourceMode::ALONE;
+        }
+        case ScreenCombination::SCREEN_ALONE: {
+            return DisplaySourceMode::NONE;
+        }
+        default: {
+            TLOGE(WmsLogTag::DMS, "default NONE");
+            return DisplaySourceMode::NONE;
+        }
+    }
+}
+
 } // namespace OHOS::Rosen
