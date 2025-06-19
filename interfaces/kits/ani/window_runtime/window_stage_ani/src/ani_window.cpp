@@ -938,10 +938,11 @@ static ani_int WindowSetSpecificSystemBarEnabled(ani_env* env, ani_object obj, a
 ani_object CreateAniWindow(ani_env* env, OHOS::sptr<OHOS::Rosen::Window>& window)
 __attribute__((no_sanitize("cfi")))
 {
+    using namespace OHOS::Rosen;
     if (window == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] xlxl from out window is nullptr");
     }
-    using namespace OHOS::Rosen;
+    
     if (env == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env");
         return nullptr;
