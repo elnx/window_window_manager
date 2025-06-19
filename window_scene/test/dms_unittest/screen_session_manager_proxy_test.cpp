@@ -57,7 +57,6 @@ void ScreenSessionManagerProxyTest::SetUp()
 namespace {
 static constexpr DisplayId DEFAULT_DISPLAY = 1ULL;
 static const int32_t PIXELMAP_SIZE = 2;
-static const int32_t DEFAULT_ROATION = 0;
 static const int32_t SDR_PIXELMAP = 0;
 static const int32_t HDR_PIXELMAP = 1;
 

@@ -6982,7 +6982,7 @@ HWTEST_F(ScreenSessionManagerTest, GetScreenHdrSnapshot001, TestSize.Level1)
     std::vector<NodeId> blackList = {};
     std::vector<std::shared_ptr<Media::PixelMap>> result = ssm_->GetScreenHdrSnapshot(
         validDisplayId, isUseDma, isCaptureFullOfScreen, blackList);
-    EXPECT_EQ(result.size(), EXECUTION_TIMES);
+    EXPECT_EQ(result.size(), PIXELMAP_SIZE);
     EXPECT_EQ(result[SDR_PIXELMAP], nullptr);
     EXPECT_EQ(result[HDR_PIXELMAP], nullptr);
 }
