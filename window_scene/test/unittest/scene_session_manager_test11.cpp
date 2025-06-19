@@ -1470,7 +1470,7 @@ HWTEST_F(SceneSessionManagerTest11, GetVisibilityWindowInfo, Function | SmallTes
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerTest11, SendPointerEventForHover_Vaild, Function | SmallTest | Level2)
-{   
+{
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     MockAccesstokenKit::MockIsSACalling(false);
