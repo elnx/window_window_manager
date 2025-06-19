@@ -714,6 +714,7 @@ HWTEST_F(WindowSessionTest3, PresentFocusIfNeed02, TestSize.Level1)
             hasNotifyManagerToRequestFocus = true;
         });
 
+    hasNotifyManagerToRequestFocus = false;
     int32_t pointerAction = MMI::PointerEvent::POINTER_ACTION_DOWN;
     int32_t sourceType = MMI::PointerEvent::SOURCE_TYPE_UNKNOWN;
     session_->property_->focusable_ = true;

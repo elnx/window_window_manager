@@ -395,7 +395,7 @@ public:
      *
      * This function is used to send pointer event for hover
      *
-     * @caller SA 
+     * @caller SA
      * @permission SA permission
      *
      * @param pointerEvent The pointer event for hover

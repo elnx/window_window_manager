@@ -2427,7 +2427,7 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
         return WSError::WS_ERROR_NULLPTR;
     }
     WSError focusRet = HandlePointerEventForFocus(pointerEvent, isExecuteDelayRaise);
-    if (focusRet != WSError::WS_OK ) {
+    if (focusRet != WSError::WS_OK) {
         return focusRet;
     }
     if (!windowEventChannel_) {

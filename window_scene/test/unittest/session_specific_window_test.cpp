@@ -710,6 +710,7 @@ HWTEST_F(SessionSpecificWindowTest, HandleSubWindowClick07, Function | SmallTest
     sptr<Session> subSession = sptr<Session>::MakeSptr(info);
     subSession->SetParentSession(session_);
     session_->property_->SetRaiseEnabled(true);
+    hasNotifyManagerToRequestFocus = false;
     session_->HandleSubWindowClick(MMI::PointerEvent::POINTER_ACTION_HOVER_ENTER,
         MMI::PointerEvent::SOURCE_TYPE_TOUCHSCREEN, false);
     EXPECT_EQ(hasNotifyManagerToRequestFocus, true);
