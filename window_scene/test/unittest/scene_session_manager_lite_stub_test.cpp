@@ -295,7 +295,7 @@ class MockSceneSessionManagerLiteStub : public SceneSessionManagerLiteStub {
     }
     WSError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) override
     {
-        return WMError::WM_OK;
+        return WSError::WS_OK;
     }
 };
 
