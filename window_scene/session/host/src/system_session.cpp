@@ -408,8 +408,9 @@ WSError SystemSession::UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemp
             TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
-        TLOGNI(WmsLogTag::WMS_SYSTEM, "%{public}s, template %{public}d, title: %{public}s, content: %{public}s", where,
-            fbTemplateInfo.template_, fbTemplateInfo.title_.c_str(), fbTemplateInfo.content_.c_str());
+        TLOGNI(WmsLogTag::WMS_SYSTEM, "template %{public}d, title: %{public}s, content: %{public}s, color: %{public}s",
+            fbTemplateInfo.template_, fbTemplateInfo.title_.c_str(), fbTemplateInfo.content_.c_str(),
+            fbTemplateInfo.backgroundColor_.c_str());
         session->NotifyUpdateFloatingBall(fbTemplateInfo);
         return WSError::WS_OK;
     };

@@ -294,8 +294,9 @@ static napi_value CreatePipTemplateInfo(napi_env env, const PiPTemplateInfo& pip
 
 static napi_value CreateFbTemplateInfo(napi_env env, const FloatingBallTemplateInfo& fbTemplateInfo)
 {
-    TLOGI(WmsLogTag::WMS_SYSTEM, "template %{public}d, title %{public}s, content%{public}s", fbTemplateInfo.template_,
-        fbTemplateInfo.title_.c_str(), fbTemplateInfo.content_.c_str());
+    TLOGI(WmsLogTag::WMS_SYSTEM, "template %{public}d, title %{public}s, content%{public}s, color%{public}s",
+        fbTemplateInfo.template_, fbTemplateInfo.title_.c_str(), fbTemplateInfo.content_.c_str(),
+        fbTemplateInfo.backgroundColor_.c_str());
     napi_value fbTemplateInfoValue = nullptr;
     napi_create_object(env, &fbTemplateInfoValue);
     napi_set_named_property(env, fbTemplateInfoValue, "template",
@@ -304,6 +305,8 @@ static napi_value CreateFbTemplateInfo(napi_env env, const FloatingBallTemplateI
         CreateJsValue(env, fbTemplateInfo.title_));
     napi_set_named_property(env, fbTemplateInfoValue, "content",
         CreateJsValue(env, fbTemplateInfo.content_));
+    napi_set_named_property(env, fbTemplateInfoValue, "backgroundColor",
+        CreateJsValue(env, fbTemplateInfo.backgroundColor_));
     napi_value jsIcon = Media::PixelMapNapi::CreatePixelMap(env, fbTemplateInfo.icon_);
     if (jsIcon == nullptr) {
         TLOGNE(WmsLogTag::WMS_SYSTEM, "icon is nullptr");
@@ -3861,6 +3864,11 @@ void JsSceneSession::OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemp
             TLOGNE(WmsLogTag::WMS_MAIN, "jsContent is nullptr");
             return;
         }
+        napi_value jsBackgroundColor = CreateJsValue(env, fbTemplateInfo.backgroundColor_);
+        if (jsBackgroundColor == nullptr) {
+            TLOGNE(WmsLogTag::WMS_MAIN, "jsBackgroundColor is nullptr");
+            return;
+        }
         napi_value jsIcon = Media::PixelMapNapi::CreatePixelMap(env, fbTemplateInfo.icon_);
         if (jsIcon == nullptr) {
             TLOGNE(WmsLogTag::WMS_MAIN, "icon is nullptr");
@@ -3871,6 +3879,7 @@ void JsSceneSession::OnFloatingBallUpdate(const FloatingBallTemplateInfo& fbTemp
         napi_set_named_property(env, fbTemplateInfoValue, "template", jsTemplate);
         napi_set_named_property(env, fbTemplateInfoValue, "title", jsTitle);
         napi_set_named_property(env, fbTemplateInfoValue, "content", jsContent);
+        napi_set_named_property(env, fbTemplateInfoValue, "backgroundColor", jsBackgroundColor);
         napi_set_named_property(env, fbTemplateInfoValue, "icon", jsIcon);
         napi_value argv[] = {fbTemplateInfoValue};
         napi_call_function(env, NapiGetUndefined(env), jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
