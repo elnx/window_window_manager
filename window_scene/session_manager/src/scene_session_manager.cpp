@@ -8009,6 +8009,17 @@ void SceneSessionManager::RegisterSessionInfoChangeNotifyManagerFunc(sptr<SceneS
     });
 }
 
+void SceneSessionManager::RegisterCallingWindowDisplayChangedNotifyManagerFunc(const sptr<SceneSession>& sceneSession)
+{
+    if (sceneSession == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "session is nullptr");
+        return;
+    }
+    sceneSession->SetCallingWindowDspChangedNotifyManagerListener([this](int32_t persistentid, uint64_t screenId) {        
+    NotifyCallingWindowDisplayChanged(persistentId, newScreenId);
+    });
+}
+
 void SceneSessionManager::RegisterRequestFocusStatusNotifyManagerFunc(const sptr<SceneSession>& sceneSession)
 {
     if (sceneSession == nullptr) {
@@ -13992,7 +14003,7 @@ WMError SceneSessionManager::GetCallingWindowInfo(CallingWindowInfo& callingWind
     return WMError::WM_OK;
 }
 
-WMError SceneSessionManager::NotifyCallingWindowDisplayChanged(int32_t persistentId, uint64_t screenId)
+WSError SceneSessionManager::NotifyCallingWindowDisplayChanged(int32_t persistentId, uint64_t screenId)
 {    
     auto sceneSession = GetSceneSession(persistentId);
     if (!sceneSession) {
@@ -14016,7 +14027,7 @@ WMError SceneSessionManager::NotifyCallingWindowDisplayChanged(int32_t persisten
         }
     }
 
-    return WMError::WM_OK;
+    return WSError::WM_OK;
 }
 
 WMError SceneSessionManager::GetWindowIdsByCoordinate(DisplayId displayId, int32_t windowNumber,
