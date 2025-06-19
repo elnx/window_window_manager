@@ -943,14 +943,24 @@ void SceneSession::HandleSessionDragEvent(SessionEvent event)
         (event == SessionEvent::EVENT_DRAG || event == SessionEvent::EVENT_DRAG_START)) {
         WSRect rect = moveDragController_->GetTargetRect(
             MoveDragController::TargetRectCoordinate::RELATED_TO_START_DISPLAY);
+        auto property = GetSessionProperty();
         if (event == SessionEvent::EVENT_DRAG_START && moveDragController_->GetStartDragFlag()) {
-            dragResizeType = GetAppDragResizeType();
+            if (property->IsAdaptToDragScale()) {
+                dragResizeType = DragResizeType::RESIZE_SCALE;
+            } else {
+                dragResizeType = GetAppDragResizeType();
+            }
             SetDragResizeTypeDuringDrag(dragResizeType);
         } else if (event == SessionEvent::EVENT_DRAG) {
-            dragResizeType = GetDragResizeTypeDuringDrag();
+            if (property->IsAdaptToDragScale()) {
+                dragResizeType = DragResizeType::RESIZE_SCALE;
+            } else {
+                dragResizeType = GetDragResizeTypeDuringDrag();
+            }
         }
+        Gravity gravity = moveDragController_->GetGravity();
         SetSessionEventParam({rect.posX_, rect.posY_, rect.width_, rect.height_,
-            static_cast<uint32_t>(dragResizeType)});
+            static_cast<uint32_t>(dragResizeType), static_cast<uint32_t>(gravity)});
     } else if (event == SessionEvent::EVENT_END_MOVE) {
         SetDragResizeTypeDuringDrag(dragResizeType);
     }
@@ -1550,7 +1560,7 @@ bool SceneSession::GetScreenWidthAndHeightFromServer(const sptr<WindowSessionPro
             static_cast<uint32_t>(defaultDisplay->GetPhysicalHeight()) : screenHeight;
         TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, display is half-fold", GetPersistentId());
     }
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenWidth: %{public}d, screenHeight: %{public}d", screenWidth, screenHeight);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenWidth: [%{public}d, %{public}d]", screenWidth, screenHeight);
     return true;
 }
 
@@ -1569,7 +1579,7 @@ bool SceneSession::GetScreenWidthAndHeightFromClient(const sptr<WindowSessionPro
         screenHeight = static_cast<uint32_t>(defaultDisplayInfo->GetPhysicalHeight());
         TLOGI(WmsLogTag::WMS_KEYBOARD, "id: %{public}d, display is half-fold", GetPersistentId());
     }
-    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenWidth: %{public}d, screenHeight: %{public}d", screenWidth, screenHeight);
+    TLOGI(WmsLogTag::WMS_KEYBOARD, "screenSize: [%{public}d, %{public}d]", screenWidth, screenHeight);
     return true;
 }
 
@@ -2972,6 +2982,15 @@ WSError SceneSession::SendPointEventForMoveDrag(const std::shared_ptr<MMI::Point
     return WSError::WS_OK;
 }
 
+WSError SceneSession::SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+{
+    if (!IsSystemSession() && !IsSessionValid()) {
+        return WSError::WS_ERROR_INVALID_SESSION;
+    }
+    HandlePointerEventForFocus(pointerEvent, false);
+    return WSError::WS_OK;
+}
+
 void SceneSession::NotifyOutsideDownEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     // notify touchOutside and touchDown event
@@ -3077,7 +3096,7 @@ WSError SceneSession::TransferPointerEventInner(const std::shared_ptr<MMI::Point
             moveDragController_->ConsumeDragEvent(pointerEvent, GetGlobalOrWinRect(), property, systemConfig_)) {
             auto surfaceNode = GetSurfaceNode();
             moveDragController_->UpdateGravityWhenDrag(pointerEvent, surfaceNode);
-            PresentFoucusIfNeed(pointerEvent->GetPointerAction());
+            PresentFocusIfNeed(pointerEvent->GetPointerAction());
             pointerEvent->MarkProcessed();
             return WSError::WS_OK;
         }
@@ -3085,7 +3104,7 @@ WSError SceneSession::TransferPointerEventInner(const std::shared_ptr<MMI::Point
              WindowHelper::IsSubWindow(windowType) ||
              WindowHelper::IsSystemWindow(windowType)) && !isFollowParentLayout_ &&
             moveDragController_->ConsumeMoveEvent(pointerEvent, winRect_)) {
-            PresentFoucusIfNeed(pointerEvent->GetPointerAction());
+            PresentFocusIfNeed(pointerEvent->GetPointerAction());
             pointerEvent->MarkProcessed();
             Session::TransferPointerEvent(pointerEvent, needNotifyClient, isExecuteDelayRaise);
             ProcessWindowMoving(pointerEvent);
@@ -3252,6 +3271,10 @@ void SceneSession::RotateDragWindow(std::shared_ptr<RSTransaction> rsTransaction
 void SceneSession::NotifySessionRectChange(const WSRect& rect,
     SizeChangeReason reason, DisplayId displayId, const RectAnimationConfig& rectAnimationConfig)
 {
+    if (IsDragResizeScale(reason)) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "compatiblemode drag scale no need notify rect change");
+        return;
+    }
     PostTask([weakThis = wptr(this), rect, reason, displayId, rectAnimationConfig, where = __func__] {
         auto session = weakThis.promote();
         if (!session) {
@@ -3841,12 +3864,12 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
     bool isPcOrPcModeMainWindow = (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
         WindowHelper::IsMainWindow(property->GetWindowType());
     bool isReasonMatched = reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END;
-    bool isResizeWhenEnd = isReasonMatched && isPcOrPcModeMainWindow &&
-        GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END;
+    bool isResizeWhenEnd = (isReasonMatched && isPcOrPcModeMainWindow &&
+        GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_WHEN_DRAG_END) || IsDragResizeScale(reason);
     if (isResizeWhenEnd) {
         UpdateSizeChangeReason(reason);
         if (reason == SizeChangeReason::DRAG) {
-            OnSessionEvent(SessionEvent::EVENT_DRAG);
+            HandleMoveDragEvent(reason);
         } else {
             TLOGI(WmsLogTag::WMS_LAYOUT, "trigger client rect change by scb");
             WSRect relativeRect = moveDragController_->GetTargetRect(
@@ -3856,6 +3879,46 @@ bool SceneSession::DragResizeWhenEndFilter(SizeChangeReason reason)
         }
     }
     return isResizeWhenEnd;
+}
+
+void SceneSession::HandleMoveDragEvent(SizeChangeReason reason)
+{
+    if (!IsDragResizeScale(reason)) {
+        OnSessionEvent(SessionEvent::EVENT_DRAG);
+        return;
+    }
+    compatibleDragScaleFlags_ = true;
+    std::shared_ptr<VsyncCallback> nextVsyncDragCallback = std::make_shared<VsyncCallback>();
+    nextVsyncDragCallback->onCallback = [weakThis = wptr(this), where = __func__](int64_t, int64_t) {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_COMPAT, "%{public}s: session is null", where);
+            return;
+        }
+        if (session->IsCompatibleModeDirtyDragScaleWindow()) {
+            session->OnSessionEvent(SessionEvent::EVENT_DRAG);
+            session->ResetCompatibleModeDragScaleFlags();
+        }
+    };
+    if (requestNextVsyncFunc_) {
+        requestNextVsyncFunc_(nextVsyncDragCallback);
+    } else {
+        TLOGE(WmsLogTag::WMS_COMPAT, "Func is null, could not request vsync");
+    }
+}
+
+bool SceneSession::IsDragResizeScale(SizeChangeReason reason)
+{
+    auto property = GetSessionProperty();
+    if (property == nullptr) {
+        TLOGE(WmsLogTag::WMS_COMPAT, "property is null");
+        return false;
+    }
+    bool isPcOrPcModeMainWindow = (systemConfig_.IsPcWindow() || IsFreeMultiWindowMode()) &&
+        WindowHelper::IsMainWindow(property->GetWindowType());
+    bool result = (reason == SizeChangeReason::DRAG || reason == SizeChangeReason::DRAG_END) &&
+        isPcOrPcModeMainWindow && GetDragResizeTypeDuringDrag() == DragResizeType::RESIZE_SCALE;
+    return result;
 }
 
 WSError SceneSession::UpdateKeyFrameCloneNode(std::shared_ptr<RSCanvasNode>& rsCanvasNode,
@@ -6702,6 +6765,16 @@ void SceneSession::ResetDirtyDragFlags()
     isDragging_ = false;
 }
 
+bool SceneSession::IsCompatibleModeDirtyDragScaleWindow() const
+{
+    return compatibleDragScaleFlags_;
+}
+
+void SceneSession::ResetCompatibleModeDragScaleFlags()
+{
+    compatibleDragScaleFlags_ = false;
+}
+
 void SceneSession::NotifyUILostFocus()
 {
     if (moveDragController_) {
@@ -8451,7 +8524,7 @@ void SceneSession::NotifyKeyboardAnimationCompleted(bool isShowAnimation,
             return;
         }
         if (session->sessionStage_ == nullptr) {
-            TLOGNI(WmsLogTag::WMS_KEYBOARD, "%{public}s sessionStage_ is null, id: %{public}d",
+            TLOGND(WmsLogTag::WMS_KEYBOARD, "%{public}s sessionStage_ is null, id: %{public}d",
                 where, session->GetPersistentId());
             return;
         }
@@ -8488,11 +8561,11 @@ void SceneSession::NotifyKeyboardAnimationWillBegin(bool isKeyboardShow, const W
             return;
         }
         if (isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo().isKeyboardWillShowRegistered_) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard will show listener is not registered");
+            TLOGNI(WmsLogTag::WMS_KEYBOARD, "keyboard will show listener is not registered");
             return;
         }
         if (!isKeyboardShow && !session->GetSessionProperty()->EditSessionInfo().isKeyboardWillHideRegistered_) {
-            TLOGNE(WmsLogTag::WMS_KEYBOARD, "keyboard will hide listener is not registered");
+            TLOGNI(WmsLogTag::WMS_KEYBOARD, "keyboard will hide listener is not registered");
             return;
         }
         KeyboardAnimationInfo keyboardAnimationInfo;
@@ -9209,6 +9282,7 @@ WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect, i
         "screen component rotation: %{public}f", rotatePolicy, deviceRotation, screenComponentRotation);
     rotation = rotatePolicy != ROTATE_POLICY_SCREEN ? rotation :
         static_cast<uint32_t>(screenComponentRotation) % 360; // degree 360
+    AutoRSTransaction trans(GetRSUIContext(), true);
     Rect newRect = RecalculateFrameRect(frameRect, rotation, screenWidth, screenHeight);
     surfaceNode->SetRegionToBeMagnified({ newRect.posX_, newRect.posY_, newRect.width_, newRect.height_ });
     return WSError::WS_OK;
