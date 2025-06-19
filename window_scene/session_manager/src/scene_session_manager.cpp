@@ -9988,6 +9988,10 @@ bool SceneSessionManager::FillWindowInfo(std::vector<sptr<AccessibilityWindowInf
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "filter DragScale window.");
         return false;
     }
+    if (sceneSession->IsHidingStartingWindowBeforeFirstFrame()) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "filter hidding starting window before the first frame");
+        return false;
+    }
     sptr<AccessibilityWindowInfo> info = sptr<AccessibilityWindowInfo>::MakeSptr();
     if (sceneSession->GetSessionInfo().isSystem_) {
         info->wid_ = 1;
@@ -10082,8 +10086,16 @@ void SceneSessionManager::GetWindowLayerChangeInfo(std::shared_ptr<RSOcclusionDa
         switch (windowLayerState) {
             case WINDOW_ALL_VISIBLE:
             case WINDOW_SEMI_VISIBLE:
-            case WINDOW_IN_VISIBLE:
                 currVisibleData.emplace_back(iter->first, static_cast<WindowVisibilityState>(iter->second));
+                break;
+            case WINDOW_IN_VISIBLE:
+                auto visibilityState = static_cast<WindowVisibilityState>(iter->second);
+                sptr<SceneSession> session = SelectSesssionFromMap(iter->first);
+                if (session != nullptr && session->IsHidingStartingWindowBeforeFirstFrame()) {
+                    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "change the visibility state from invisible to visible");
+                    visibilityState = WINDOW_VISIBILITY_STATE_NO_OCCLUSION;
+                }
+                currVisibleData.emplace_back(iter->first, visibilityState);
                 break;
             case WINDOW_LAYER_DRAWING:
                 currDrawingContentData.emplace_back(iter->first, true);

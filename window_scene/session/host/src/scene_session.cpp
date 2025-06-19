@@ -5033,6 +5033,11 @@ bool SceneSession::GetBufferAvailableCallbackEnable() const
     return bufferAvailableCallbackEnable_;
 }
 
+bool SceneSession::IsHidingStartingWindowBeforeFirstFrame() const
+{
+    return !GetBufferAvailable() && GetStartingWindowEnableStatus() == StartWindowType::RETAIN_AND_INVISIBLE;
+}
+
 int32_t SceneSession::GetCollaboratorType() const
 {
     return collaboratorType_;

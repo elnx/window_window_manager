@@ -884,6 +884,11 @@ protected:
     GetStatusBarConstantlyShowFunc onGetStatusBarConstantlyShowFunc_;
 
     /*
+     * Window Property
+     */
+    bool IsHidingStartingWindowBeforeFirstFrame() const;
+
+    /*
      * Gesture Back
      */
     void UpdateGestureBackEnabled() override;
