@@ -827,6 +827,7 @@ public:
     WMError NotifySubSessionAcrossDisplaysChange(bool isAcrossDisplays);
     WMError NotifyFollowedParentWindowAcrossDisplaysChange(bool isAcrossDisplays);
     void NotifySessionAcrossDisplaysChange(const sptr<SceneSession>& sceneSession, bool isAcrossDisplays);
+    bool IsHidingStartingWindowBeforeFirstFrame() const;
 
     /*
      * Window Pattern
@@ -882,11 +883,6 @@ protected:
     NotifySystemBarPropertyChangeFunc onSystemBarPropertyChange_;
     GetStatusBarAvoidHeightFunc onGetStatusBarAvoidHeightFunc_;
     GetStatusBarConstantlyShowFunc onGetStatusBarConstantlyShowFunc_;
-
-    /*
-     * Window Property
-     */
-    bool IsHidingStartingWindowBeforeFirstFrame() const;
 
     /*
      * Gesture Back
