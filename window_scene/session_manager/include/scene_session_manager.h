@@ -30,7 +30,7 @@
 
 #include "ability_info.h"
 #include "agent_death_recipient.h"
-#include "iapp_debug_listener.h"
+#include "app_debug_listener_interface.h"
 #include "app_mgr_client.h"
 #include "common/include/task_scheduler.h"
 #include "display_change_info.h"
@@ -164,8 +164,8 @@ using KioskModeChangeFunc = std::function<void(bool isKioskMode, int32_t persist
 
 class AppAnrListener : public IRemoteStub<AppExecFwk::IAppDebugListener> {
 public:
-    ErrCode OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
-    ErrCode OnAppDebugStoped(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
+    void OnAppDebugStarted(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
+    void OnAppDebugStoped(const std::vector<AppExecFwk::AppDebugInfo>& debugInfos) override;
 };
 
 class DisplayChangeListener : public IDisplayChangeListener {
@@ -310,6 +310,7 @@ public:
     WSError GetFocusSessionElement(AppExecFwk::ElementName& element, DisplayId displayId = DEFAULT_DISPLAY_ID) override;
     WSError AddFocusGroup(DisplayId displayId);
     WSError RemoveFocusGroup(DisplayId displayId);
+    WSError SendPointerEventForHover(const std::shared_ptr<MMI::PointerEvent>& pointerEvent);
 
     WSError UpdateWindowMode(int32_t persistentId, int32_t windowMode);
     WSError SendTouchEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent, uint32_t zIndex);
@@ -739,7 +740,6 @@ public:
     bool GetPersistentImageFit(int32_t persistentId, int32_t& imageFit);
     WMError SetStartWindowBackgroundColor(const std::string& moduleName, const std::string& abilityName,
         uint32_t color, int32_t uid) override;
-    bool IsSyncLoadStartingWindow();
 
     /*
      * Window Animation
@@ -1515,8 +1515,6 @@ private:
      * Window Pattern
      */
     std::atomic<bool> delayRemoveSnapshot_ = false;
-    void InitWindowPattern();
-    void InitStartingWindow();
     void InitStartingWindowRdb(const std::string& rdbPath);
     bool GetStartingWindowInfoFromCache(const SessionInfo& sessionInfo, StartingWindowInfo& startingWindowInfo);
     uint32_t UpdateCachedColorToAppSet(const std::string& bundleName, const std::string& moduleName,
@@ -1537,7 +1535,6 @@ private:
     bool needCloseSync_ = false;
     std::function<void()> closeSyncFunc_ = nullptr;
     WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId) override;
-    bool syncLoadStartingWindow_ = false;
 };
 } // namespace OHOS::Rosen
 
