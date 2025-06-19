@@ -10088,7 +10088,7 @@ void SceneSessionManager::GetWindowLayerChangeInfo(std::shared_ptr<RSOcclusionDa
             case WINDOW_SEMI_VISIBLE:
                 currVisibleData.emplace_back(iter->first, static_cast<WindowVisibilityState>(iter->second));
                 break;
-            case WINDOW_IN_VISIBLE:
+            case WINDOW_IN_VISIBLE: {
                 auto visibilityState = static_cast<WindowVisibilityState>(iter->second);
                 sptr<SceneSession> session = SelectSesssionFromMap(iter->first);
                 if (session != nullptr && session->IsHidingStartingWindowBeforeFirstFrame()) {
@@ -10097,6 +10097,7 @@ void SceneSessionManager::GetWindowLayerChangeInfo(std::shared_ptr<RSOcclusionDa
                 }
                 currVisibleData.emplace_back(iter->first, visibilityState);
                 break;
+            }
             case WINDOW_LAYER_DRAWING:
                 currDrawingContentData.emplace_back(iter->first, true);
                 break;
