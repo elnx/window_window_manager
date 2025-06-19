@@ -133,6 +133,10 @@ void AniWindow::OnSetWindowPrivacyMode(ani_env* env, ani_boolean isPrivacyMode)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     auto window = GetWindow();
+    TLOGI(WmsLogTag::DEFAULT, "[ANI] xlxl Window [%{public}u, %{public}s] OnGetDecorHeight end",
+        windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+    std::unique_ptr<AniWindow> uniqueWindow = std::make_unique<AniWindow>(window);
+    TLOGE(WmsLogTag::WMS_IMMS, "[ANI] xlxl native obj %{public}p", uniqueWindow.get());
     if (window == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] window is nullptr");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -940,9 +944,10 @@ __attribute__((no_sanitize("cfi")))
 {
     using namespace OHOS::Rosen;
     if (window == nullptr) {
-        TLOGE(WmsLogTag::DEFAULT, "[ANI] xlxl from out window is nullptr");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] xlxl window null");
+    }else{
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] xlxl window not null");
     }
-    
     if (env == nullptr) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env");
         return nullptr;
