@@ -2368,7 +2368,7 @@ WSError Session::HandleSubWindowClick(int32_t action, int32_t sourceType, bool i
     return WSError::WS_OK;
 }
 
-WSError Session:::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
+WSError Session::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     bool isExecuteDelayRaise)
 {
     if (pointerEvent == nullptr) {
@@ -2418,12 +2418,12 @@ WSError Session:::HandlePointerEventForFocus(const std::shared_ptr<MMI::PointerE
 WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent,
     bool needNotifyClient, bool isExecuteDelayRaise)
 {
-    WLOGFD("Session TransferPointEvent, id: %{public}d", GetPersistentId());
+    TLOGD(WmsLogTag::WMS_EVENT, "Session TransferPointEvent, id: %{public}d", GetPersistentId());
     if (!IsSystemSession() && !IsSessionValid()) {
         return WSError::WS_ERROR_INVALID_SESSION;
     }
     if (pointerEvent == nullptr) {
-        WLOGFE("PointerEvent is nullptr");
+        TLOGE(WmsLogTag::WMS_EVENT, "PointerEvent is nullptr");
         return WSError::WS_ERROR_NULLPTR;
     }
     WSError focusRet = HandlePointerEventForFocus(pointerEvent, isExecuteDelayRaise);
@@ -2432,7 +2432,7 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
     }
     if (!windowEventChannel_) {
         if (!IsSystemSession()) {
-            WLOGFE("windowEventChannel_ is null");
+            TLOGE(WmsLogTag::WMS_EVENT, "windowEventChannel_ is null");
         }
         return WSError::WS_ERROR_NULLPTR;
     }
@@ -2463,12 +2463,11 @@ WSError Session::TransferPointerEvent(const std::shared_ptr<MMI::PointerEvent>& 
         pointerAction == MMI::PointerEvent::POINTER_ACTION_LEAVE_WINDOW ||
         pointerAction == MMI::PointerEvent::POINTER_ACTION_PULL_IN_WINDOW ||
         pointerAction == MMI::PointerEvent::POINTER_ACTION_PULL_OUT_WINDOW) {
-        WLOGFD("Action:%{public}s, eventId:%{public}d, report without timer",
+        TLOGD(WmsLogTag::WMS_EVENT, "Action:%{public}s, eventId:%{public}d, report without timer",
             pointerEvent->DumpPointerAction(), pointerEvent->GetId());
     }
     return WSError::WS_OK;
 }
-
 
 WSError Session::TransferKeyEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent)
 {
