@@ -173,21 +173,21 @@ public:
     {
         listenerLifeCycleInfo.windowId = lifeCycleInfo.windowId;
         listenerLifeCycleInfo.windowType = lifeCycleInfo.windowType;
-        listenerLifeCycleInfo.windowName = lifeCycleInfo.windowName;        
+        listenerLifeCycleInfo.windowName = lifeCycleInfo.windowName;
     }
 
     void OnWindowDestroyed(WindowLifeCycleInfo lifeCycleInfo) override
     {
         listenerLifeCycleInfo.windowId = lifeCycleInfo.windowId;
         listenerLifeCycleInfo.windowType = lifeCycleInfo.windowType;
-        listenerLifeCycleInfo.windowName = lifeCycleInfo.windowName;        
+        listenerLifeCycleInfo.windowName = lifeCycleInfo.windowName;
     }
 
     TestIWindowLifeCycleListener()
     {
         listenerLifeCycleInfo.windowId = 0;
         listenerLifeCycleInfo.windowType = WindowType::SYSTEM_WINDOW_END;
-        listenerLifeCycleInfo.windowName = "";        
+        listenerLifeCycleInfo.windowName = "";
     }
 
     WindowLifeCycleInfo listenerLifeCycleInfo;
@@ -2139,7 +2139,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowCreated01, TestSize.Level1)
     WindowLifeCycleInfo lifeCycleInfo;
     lifeCycleInfo.windowId = 101;
     lifeCycleInfo.windowType = WindowType::APP_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window101";     
+    lifeCycleInfo.windowName = "window101";
     ret = WindowManager::GetInstance().NotifyWMSWindowCreated(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2147,7 +2147,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowCreated01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 102;
     lifeCycleInfo.windowType = WindowType::APP_SUB_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window102";     
+    lifeCycleInfo.windowName = "window102";
     ret = WindowManager::GetInstance().NotifyWMSWindowCreated(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2155,7 +2155,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowCreated01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 103;
     lifeCycleInfo.windowType = WindowType::SYSTEM_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window103";     
+    lifeCycleInfo.windowName = "window103";
     ret = WindowManager::GetInstance().NotifyWMSWindowCreated(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2163,7 +2163,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowCreated01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 104;
     lifeCycleInfo.windowType = WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window104";     
+    lifeCycleInfo.windowName = "window104";
     ret = WindowManager::GetInstance().NotifyWMSWindowCreated(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2171,7 +2171,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowCreated01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 105;
     lifeCycleInfo.windowType = WindowType::SYSTEM_SUB_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window105";     
+    lifeCycleInfo.windowName = "window105";
     ret = WindowManager::GetInstance().NotifyWMSWindowCreated(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2193,7 +2193,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowCreated02, TestSize.Level1)
     WindowLifeCycleInfo lifeCycleInfo;
     lifeCycleInfo.windowId = 101;
     lifeCycleInfo.windowType = WindowType::APP_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window101";     
+    lifeCycleInfo.windowName = "window101";
     ret = WindowManager::GetInstance().NotifyWMSWindowCreated(lifeCycleInfo);
     ASSERT_NE(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_NE(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2215,7 +2215,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowDestroyed01, TestSize.Level1)
     WindowLifeCycleInfo lifeCycleInfo;
     lifeCycleInfo.windowId = 101;
     lifeCycleInfo.windowType = WindowType::APP_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window101";     
+    lifeCycleInfo.windowName = "window101";
     ret = WindowManager::GetInstance().NotifyWMSWindowDestroyed(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2223,7 +2223,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowDestroyed01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 102;
     lifeCycleInfo.windowType = WindowType::APP_SUB_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window102";     
+    lifeCycleInfo.windowName = "window102";
     ret = WindowManager::GetInstance().NotifyWMSWindowDestroyed(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2231,7 +2231,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowDestroyed01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 103;
     lifeCycleInfo.windowType = WindowType::SYSTEM_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window103";     
+    lifeCycleInfo.windowName = "window103";
     ret = WindowManager::GetInstance().NotifyWMSWindowDestroyed(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2239,7 +2239,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowDestroyed01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 104;
     lifeCycleInfo.windowType = WindowType::ABOVE_APP_SYSTEM_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window104";     
+    lifeCycleInfo.windowName = "window104";
     ret = WindowManager::GetInstance().NotifyWMSWindowDestroyed(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2247,7 +2247,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowDestroyed01, TestSize.Level1)
 
     lifeCycleInfo.windowId = 105;
     lifeCycleInfo.windowType = WindowType::SYSTEM_SUB_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window105";     
+    lifeCycleInfo.windowName = "window105";
     ret = WindowManager::GetInstance().NotifyWMSWindowDestroyed(lifeCycleInfo);
     ASSERT_EQ(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_EQ(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
@@ -2269,7 +2269,7 @@ HWTEST_F(WindowManagerTest, NotifyWMSWindowDestroyed02, TestSize.Level1)
     WindowLifeCycleInfo lifeCycleInfo;
     lifeCycleInfo.windowId = 101;
     lifeCycleInfo.windowType = WindowType::APP_WINDOW_BASE;
-    lifeCycleInfo.windowName = "window101";     
+    lifeCycleInfo.windowName = "window101";
     ret = WindowManager::GetInstance().NotifyWMSWindowDestroyed(lifeCycleInfo);
     ASSERT_NE(lifeCycleInfo.windowId, listener->listenerLifeCycleInfo.windowId);
     ASSERT_NE(lifeCycleInfo.windowType, listener->listenerLifeCycleInfo.windowType);
