@@ -55,7 +55,7 @@ namespace {
  */
 HWTEST_F(WindowFocusControllerTest, AddFocusGroup, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "WindowFocusControllerTest:AddFocusGroup start";
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::AddFocusGroup start";
     EXPECT_NE(ssm_, nullptr);
     WSError res = ssm_->windowFocusController_->AddFocusGroup(0, DISPLAY_ID_INVALID);
     ASSERT_EQ(WSError::WS_ERROR_INVALID_PARAM, res);
@@ -65,7 +65,7 @@ HWTEST_F(WindowFocusControllerTest, AddFocusGroup, TestSize.Level1)
 
     res = ssm_->windowFocusController_->AddFocusGroup(1, 1);
     ASSERT_EQ(WSError::WS_OK, res);
-    GTEST_LOG_(INFO) << "WindowFocusControllerTest:AddFocusGroup end";
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::AddFocusGroup end";
 }
 
 /**
@@ -75,7 +75,7 @@ HWTEST_F(WindowFocusControllerTest, AddFocusGroup, TestSize.Level1)
  */
 HWTEST_F(WindowFocusControllerTest, RemoveFocusGroup, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "WindowFocusControllerTest:RemoveFocusGroup start";
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::RemoveFocusGroup start";
     EXPECT_NE(ssm_, nullptr);
     WSError res = ssm_->windowFocusController_->RemoveFocusGroup(0, DISPLAY_ID_INVALID);
     ASSERT_EQ(WSError::WS_ERROR_INVALID_PARAM, res);
@@ -86,7 +86,7 @@ HWTEST_F(WindowFocusControllerTest, RemoveFocusGroup, TestSize.Level1)
     ssm_->windowFocusController_->AddFocusGroup(0, 0);
     res = ssm_->windowFocusController_->RemoveFocusGroup(0, 0);
     ASSERT_EQ(WSError::WS_OK, res);
-    GTEST_LOG_(INFO) << "WindowFocusControllerTest:RemoveFocusGroup end";
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::RemoveFocusGroup end";
 }
 
 /**
@@ -96,7 +96,7 @@ HWTEST_F(WindowFocusControllerTest, RemoveFocusGroup, TestSize.Level1)
  */
 HWTEST_F(WindowFocusControllerTest, GetDisplayGroupId, TestSize.Level1)
 {
-    GTEST_LOG_(INFO) << "WindowFocusControllerTest:GetDisplayGroupId start";
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetDisplayGroupId start";
     EXPECT_NE(ssm_, nullptr);
     DisplayId res = ssm_->windowFocusController_->GetDisplayGroupId(DEFAULT_DISPLAY_ID);
     ASSERT_EQ(DEFAULT_DISPLAY_ID, res);
@@ -108,7 +108,7 @@ HWTEST_F(WindowFocusControllerTest, GetDisplayGroupId, TestSize.Level1)
     ssm_->windowFocusController_->displayId2GroupIdMap_.insert({ 1, 1 });
     res = ssm_->windowFocusController_->GetDisplayGroupId(1);
     ASSERT_EQ(1, res);
-    GTEST_LOG_(INFO) << "WindowFocusControllerTest:GetDisplayGroupId end";
+    GTEST_LOG_(INFO) << "WindowFocusControllerTest::GetDisplayGroupId end";
 }
 
 } // namespace
