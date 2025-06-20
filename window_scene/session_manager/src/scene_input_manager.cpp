@@ -52,7 +52,7 @@ bool operator==(const MMI::ScreenInfo& a, const MMI::ScreenInfo& b)
 {
     if (a.id != b.id || a.uniqueId != b.uniqueId || a.screenType != b.screenType ||
         a.width != b.width || a.height != b.height ||
-        a.physicaWidth != b.physicaWidth || a.physicaHeight != b.physicaHeight ||
+        a.physicalWidth != b.physicalWidth || a.physicalHeight != b.physicalHeight ||
         static_cast<int32_t>(a.tpDirection) != static_cast<int32_t>(b.tpDirection) ||
         a.dpi != b.dpi || a.ppi != b.ppi) {
         return false;
@@ -70,7 +70,7 @@ bool operator==(const MMI::DisplayInfo& a, const MMI::DisplayInfo& b)
         a.transform != b.transform || a.scalePercent != b.scalePercent || a.expandHeight != b.expandHeight ||
         a.isCurrentOffScreenRendering != b.isCurrentOffScreenRendering || a.displaySourceMode != b.displaySourceMode ||
         a.oneHandX != b.oneHandX || a.oneHandY != b.oneHandY || a.screenArea.id != b.screenArea.id ||
-        a.screenArea.area != b.screenArea.area || a.rsId != b.rsId ) {
+        a.screenArea.area != b.screenArea.area || a.rsId != b.rsId) {
         return false;
     }
     return true;
@@ -232,11 +232,11 @@ void SceneInputManager::ConstructScreenInfos(std::map<ScreenId, ScreenProperty>&
         MMI::ScreenInfo screenInfo = {
             .id = screenId,
             .uniqueId = "default" + std::to_string(screenProperty.GetRsId()),
-            .screenType = static_cast<MMO::ScreenType>(screenProperty.GetScreenType()),
-            .width = screenProperty.GetScreenWidth(),
-            .height = screenProperty.GetScreenHeight(),
-            .physicaWidth = screenProperty.GetPhyWidth(),
-            .physicaHeight = screenProperty.GetPhyHeight(),
+            .screenType = static_cast<MMI::ScreenType>(screenProperty.GetScreenType()),
+            .width = screenProperty.GetScreenRealWidth(),
+            .height = screenProperty.GetScreenRealHeight(),
+            .physicalWidth = screenProperty.GetPhyWidth(),
+            .physicalHeight = screenProperty.GetPhyHeight(),
             .tpDirection = ConvertDegreeToMMIRotation(screenProperty.GetDefaultDeviceRotationOffset()),
             .dpi = screenProperty.GetScreenRealPPI(),
             .ppi = screenProperty.GetXDpi(),
@@ -295,7 +295,7 @@ void SceneInputManager::ConstructDisplayGroupInfos(std::map<ScreenId, ScreenProp
             .offsetY = screenProperty.GetInputOffsetY(),
             .ppi = screenProperty.GetXDpi(),
             .isCurrentOffScreenRendering = screenProperty.GetCurrentOffScreenRendering(),
-            .displaySourceMode = static_cast<MMI::DisplaySourceMode>(screenProperty.GetScreenCombination()),
+            .displaySourceMode = static_cast<MMI::DisplaySourceMode>(screenSession->GetScreenCombination()),
             .oneHandX = screenOneHandX,
             .oneHandY = screenOneHandY,
             .scalePercent = scalePercent,
@@ -344,7 +344,7 @@ std::unordered_map<DisplayId, int32_t> SceneInputManager::GetFocusedSessionMap()
 
 void SceneInputManager::FlushFullInfoToMMI(std::vector<MMI::ScreenInfo>& screenInfos,
     std::unordered_map<DisplayGroupId, MMI::DisplayGroupInfo>& displayGroupMap,
-    const std::vector<MMI::WindowInfo>& windowInfoList, bool isOverBatchSize = false)
+    const std::vector<MMI::WindowInfo>& windowInfoList, bool isOverBatchSize)
 {
     auto focusInfoMap = GetFocusedSessionMap();
     std::unordered_map<DisplayId, std::vector<MMI::WindowInfo>> windowInfoMap;
@@ -362,9 +362,9 @@ void SceneInputManager::FlushFullInfoToMMI(std::vector<MMI::ScreenInfo>& screenI
     }
     MMI::UserScreenInfo userScreenInfo = {
         .userId = currentUserId_,
-        .screen = screenInfos,
+        .screens = screenInfos,
         .displayGroups = displayGroupInfos
-    }
+    };
     MMI::InputManager::GetInstance()->UpdateDisplayInfo(userScreenInfo);
 
     for (auto groupInfo : displayGroupInfos) {
@@ -383,11 +383,11 @@ void SceneInputManager::FlushFullInfoToMMI(std::vector<MMI::ScreenInfo>& screenI
 void SceneInputManager::FlushEmptyInfoToMMI()
 {
     auto task = [this]() {
-        std::map<<ScreenId, ScreenProperty>& screensProperties =
+        std::map<ScreenId, ScreenProperty> screensProperties =
             ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
         std::vector<MMI::ScreenInfo> screenInfos;
         ConstructScreenInfos(screensProperties, screenInfos);
-        std::unordered_map<DisplayId, MMI::DisplayGroupInfo>& displayGroupMap;
+        std::unordered_map<DisplayId, MMI::DisplayGroupInfo> displayGroupMap;
         ConstructDisplayGroupInfos(screensProperties, displayGroupMap);
         std::vector<MMI::DisplayGroupInfo> displayGroupInfos;
         for (auto& [displayGroupId, displayGroup] : displayGroupMap) {
@@ -395,14 +395,14 @@ void SceneInputManager::FlushEmptyInfoToMMI()
         }
         MMI::UserScreenInfo userScreenInfo = {
             .userId = currentUserId_,
-            .screen = screenInfos,
+            .screens = screenInfos,
             .displayGroups = displayGroupInfos
-        }
+        };
         int mainScreenWidth = 0;
         int mainScreenHeight = 0;
-        if (!displayGroupInfos.empty() && !displayGroupInfos[0].displayInfo.empty()) {
-            mainScreenWidth = displayGroupInfos[0].displayInfo[0].width;
-            mainScreenHeight = displayGroupInfos[0].displayInfo[0].height;
+        if (!displayGroupInfos.empty() && !displayGroupInfos[0].displaysInfo.empty()) {
+            mainScreenWidth = displayGroupInfos[0].displaysInfo[0].width;
+            mainScreenHeight = displayGroupInfos[0].displaysInfo[0].height;
         }
         TLOGI(WmsLogTag::WMS_EVENT, "userId:%{public}d width:%{public}d height:%{public}d",
             currentUserId_, mainScreenWidth, mainScreenHeight);
@@ -543,20 +543,20 @@ void SceneInputManager::PrintScreenInfo(const std::vector<MMI::ScreenInfo>& scre
 {
     int screenListSize = static_cast<int>(screenInfos.size());
     std::ostringstream screenListStream;
-    static std::string lastscreenList = "";
+    static std::string lastScreenList = "";
     for (auto& screenInfo : screenInfos) {
         screenListStream << screenInfo.id << "|" << screenInfo.uniqueId << "|"
                          << static_cast<uint32_t>(screenInfo.screenType) << "|"
                          << screenInfo.width << "|" << screenInfo.height << "|"
-                         << screenInfo.physicaWidth << "|" << screenInfo.physicaHeight << "|"
-                         << static_cast<uint32_t>(screenInfo.tpDirection) << "|"
-                         << screenInfo.dpi << "|" << screenInfo.ppi << "|";
+                         << screenInfo.physicalWidth << "|" << screenInfo.physicalHeight << "|"
+                         << static_cast<int32_t>(screenInfo.tpDirection) << "|"
+                         << screenInfo.dpi << "|" << screenInfo.ppi << ",";
 
 
     std::string screenList = screenListStream.str();
-    if (lastscreenList != screenList) {
-        TLOGNI(WmsLogTag::WMS_EVENT, "num:%{public}d,idList:%{public}s", screenListSize, screenList.c_str());
-        lastscreenList = screenList;
+    if (lastScreenList != screenList) {
+        TLOGNI(WmsLogTag::WMS_EVENT, "num:%{public}d,list:%{public}s", screenListSize, screenList.c_str());
+        lastScreenList = screenList;
     }
 }
 
@@ -613,16 +613,18 @@ void SceneInputManager::PrintDisplayInfo(const std::vector<MMI::DisplayInfo>& di
     for (auto& displayInfo : displayInfos) {
         displayListStream << displayInfo.id << "|" << displayInfo.x << "|" << displayInfo.y << "|"
                           << displayInfo.width << "|" << displayInfo.height << "|"
+                          << displayInfo.dpi << "|"
                           << static_cast<int32_t>(displayInfo.direction) << "|"
                           << static_cast<int32_t>(displayInfo.displayDirection) << "|"
                           << static_cast<int32_t>(displayInfo.displayMode) << "|"
                           << displayInfo.scalePercent << "|" << displayInfo.expandHeight << "|"
                           << displayInfo.isCurrentOffScreenRendering << "|"
-                          << static_cast<int32_t>(displayInfo.displaySourceMode) << "|" << displayInfo.oneHandX << "|"
+                          << static_cast<uint32_t>(displayInfo.displaySourceMode) << "|" << displayInfo.oneHandX << "|"
                           << displayInfo.oneHandY << "|" << displayInfo.screenArea.area.x << "|"
                           << displayInfo.screenArea.area.y << "|" << displayInfo.screenArea.area.width << "|"
                           << displayInfo.screenArea.area.height << "|" << displayInfo.rsId << ",";
     }
+
     std::string displayList = displayListStream.str();
     if (lastDisplayList != displayList) {
         TLOGI(WmsLogTag::WMS_EVENT, "num:%{public}d,list:%{public}s", displayListSize, displayList.c_str());
@@ -643,7 +645,7 @@ void SceneInputManager::SetCurrentUserId(int32_t userId)
     MMI::InputManager::GetInstance()->SetCurrentUser(userId);
 }
 
-void SceneInputManager::UpdateDisplayAndWindowInfo(std::vector<MMI::ScreenInfo>& screenInfos,
+void SceneInputManager::UpdateDisplayAndWindowInfo(const std::vector<MMI::ScreenInfo>& screenInfos,
     std::unordered_map<DisplayGroupId, MMI::DisplayGroupInfo>& displayGroupMap,
     std::vector<MMI::WindowInfo> windowInfoList)
 {
@@ -698,7 +700,7 @@ void SceneInputManager::FlushDisplayInfoToMMI(std::vector<MMI::WindowInfo>&& win
             TLOGNE(WmsLogTag::WMS_EVENT, "sceneSessionDirty_ is nullptr");
             return;
         }
-        std::map<<ScreenId, ScreenProperty>& screensProperties =
+        std::map<<ScreenId, ScreenProperty> screensProperties =
             ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
         std::vector<MMI::ScreenInfo> screenInfos;
         ConstructScreenInfos(screensProperties, screenInfos);
@@ -717,8 +719,8 @@ void SceneInputManager::FlushDisplayInfoToMMI(std::vector<MMI::WindowInfo>&& win
             return;
         }
         std::vector<MMI::DisplayInfo> displayInfos;
-        for (auto& [displayGroupId, displayGroup]) {
-            for (auto& [displayInfo, displayGroup.displayInfo]) {
+        for (auto& [displayGroupId, displayGroup] : displayGroupMap) {
+            for (auto& displayInfo : displayGroup.displaysInfo) {
                 displayInfos.emplace_back(displayInfo);
             }
         }

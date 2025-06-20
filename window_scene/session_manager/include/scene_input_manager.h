@@ -1,4 +1,4 @@
- /*
+/*
  * Copyright (c) 2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,7 +62,7 @@ protected:
 
 private:
     void UpdateFocusedSessionId(int32_t focusedSessionId);
-    void FlushFullInfoToMMI(std::vector<MMI::ScreenInfo>& screenInfos,
+    void FlushFullInfoToMMI(const std::vector<MMI::ScreenInfo>& screenInfos,
         std::unordered_map<DisplayGroupId, MMI::DisplayGroupInfo>& displayGroupMap,
         const std::vector<MMI::WindowInfo>& windowInfoList, bool isOverBatchSize = false);
     void FlushChangeInfoToMMI(const std::map<uint64_t, std::vector<MMI::WindowInfo>>& screenId2Windows);
@@ -76,14 +76,14 @@ private:
     void PrintScreenInfo(const std::vector<MMI::ScreenInfo>& screenInfos);
     void PrintDisplayInfo(const std::vector<MMI::DisplayInfo>& displayInfos);
     void PrintWindowInfo(const std::vector<MMI::WindowInfo>& windowInfoList);
-    void UpdateDisplayAndWindowInfo(std::vector<MMI::ScreenInfo>& screenInfos,
+    void UpdateDisplayAndWindowInfo(const std::vector<MMI::ScreenInfo>& screenInfos,
         std::unordered_map<DisplayGroupId, MMI::DisplayGroupInfo>& displayGroupMap,
         std::vector<MMI::WindowInfo> windowInfoList);
     std::unordered_map<DisplayId, int32_t> GetFocusedSessionMap() const;
     std::shared_ptr<SceneSessionDirtyManager> sceneSessionDirty_;
     std::shared_ptr<AppExecFwk::EventRunner> eventLoop_;
     std::shared_ptr<AppExecFwk::EventHandler> eventHandler_;
-    std::vector<MMI::ScreenInfo>& lastScreenInfos_;
+    std::vector<MMI::ScreenInfo> lastScreenInfos_;
     std::vector<MMI::DisplayInfo> lastDisplayInfos_;
     std::vector<MMI::WindowInfo> lastWindowInfoList_;
     int32_t lastFocusId_ { -1 };
