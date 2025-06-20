@@ -31,16 +31,9 @@ namespace Rosen {
 namespace {
 std::string GetHexColor(uint32_t color)
 {
-    std::stringstream ioss;
-    std::string temp;
-    ioss << std::setiosflags(std::ios::uppercase) << std::hex << color;
-    ioss >> temp;
-    int count = RGBA_LENGTH - static_cast<int>(temp.length());
-    std::string tmpColor(count, '0');
-    tmpColor += temp;
-    std::string finalColor("#");
-    finalColor += tmpColor;
-    return finalColor;
+    std::ostringstream oss;
+    oss << '#' << std::uppercase << std::hex << std::setw(RGBA_LENGTH) << std::setfill('0') << color;
+    return oss.str();
 }
 }
 
@@ -426,6 +419,154 @@ ani_object AniWindowUtils::CreateAniSystemBarRegionTint(ani_env* env, const Syst
     CallAniMethodVoid(env, regionTint, regionTintCls, "<set>contentColor", nullptr, contentColor);
     CallAniMethodVoid(env, regionTint, regionTintCls, "<set>region", nullptr, CreateAniRect(env, tint.region_));
     return regionTint;
+}
+
+ani_object AniWindowUtils::CreateAniStatusBarProperty(ani_env* env, const SystemBarProperty& prop)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/StatusBarPropertyInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object statusBarProperty;
+    if (env->Object_New(cls, ctor, &statusBarProperty) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, statusBarProperty, cls, "<set>contentColor", nullptr, GetHexColor(prop.contentColor_));
+    return statusBarProperty;
+}
+
+ani_object AniWindowUtils::CreateAniWindowSystemBarProperties(ani_env* env,
+    const SystemBarProperty& status, const SystemBarProperty& navi)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/SystemBarPropertiesInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object systemBarProperties;
+    if (env->Object_New(cls, ctor, &systemBarProperties) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarColor", nullptr,
+        GetHexColor(status.backgroundColor_));
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarContentColor", nullptr,
+        GetHexColor(status.contentColor_));
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>isStatusBarLightIcon", nullptr,
+        status.contentColor_ == SYSTEM_COLOR_WHITE);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarColor", nullptr,
+        GetHexColor(navi.backgroundColor_));
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarContentColor", nullptr,
+        GetHexColor(navi.contentColor_));
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>isNavigationBarLightIcon", nullptr,
+        navi.contentColor_ == SYSTEM_COLOR_WHITE);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>enableStatusBarAnimation", nullptr,
+        status.enableAnimation_);
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>enableNavigationBarAnimation", nullptr,
+        navi.enableAnimation_);
+    return systemBarProperties;
+}
+
+ani_object AniWindowUtils::CreateAniWindowLayoutInfo(ani_env* env, const WindowLayoutInfo& info)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/WindowLayoutInfoInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object windowLayoutInfo;
+    if (env->Object_New(cls, ctor, &windowLayoutInfo) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowLayoutInfo, cls, "<set>windowRect", nullptr, CreateAniRect(info.rect));
+    return windowLayoutInfo;
+}
+
+ani_object AniWindowUtils::CreateAniWindowLayoutInfoArray(ani_env* env, const std::vector<sptr<WindowLayoutInfo>>& infos)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/WindowLayoutInfoInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_array_ref windowLayoutInfoArray = nullptr;
+    if (env->Array_New_Ref(cls, infos.size(), CreateAniUndefined(env), &windowLayoutInfoArray) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create array failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < infos.size(); i++) {
+        if (env->Array_Set_Ref(windowLayoutInfoArray, i, CreateAniWindowLayoutInfo(env, *infos[i])) != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] create region tint failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return windowLayoutInfoArray;
+}
+
+ani_object AniWindowUtils::CreateAniWindowInfo(ani_env* env, const WindowVisibilityInfo& info)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/WindowInfoInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object windowInfo;
+    if (env->Object_New(cls, ctor, &windowInfo) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowInfo, cls, "<set>rect", nullptr, CreateAniRect(info.GetRect()));
+    CallAniMethodVoid(env, windowInfo, cls, "<set>bundleName", nullptr, info.GetBundleName());
+    CallAniMethodVoid(env, windowInfo, cls, "<set>abilityName", nullptr, info.GetAbilityName());
+    CallAniMethodVoid(env, windowInfo, cls, "<set>windowId", nullptr, info.GetWindowId());
+    CallAniMethodVoid(env, windowInfo, cls, "<set>windowStatusType", nullptr, ani_long(info.GetWindowStatus()));
+    CallAniMethodVoid(env, windowInfo, cls, "<set>isFocused", nullptr, info.IsFocused());
+    return windowInfo;
+}
+
+ani_object AniWindowUtils::CreateAniWindowInfoArray(ani_env* env,
+    const std::vector<sptr<WindowVisibilityInfo>>& infos)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/WindowInfoInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_array_ref windowInfoArray = nullptr;
+    if (env->Array_New_Ref(cls, infos.size(), CreateAniUndefined(env), &windowInfoArray) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create array failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    for (size_t i = 0; i < infos.size(); i++) {
+        if (env->Array_Set_Ref(windowInfoArray, i, CreateAniWindowInfo(env, *infos[i])) != ANI_OK) {
+            TLOGE(WmsLogTag::DEFAULT, "[ANI] create region tint failed");
+            return AniWindowUtils::CreateAniUndefined(env);
+        }
+    }
+    return windowInfoArray;
 }
 
 ani_status AniWindowUtils::CallAniFunctionVoid(ani_env *env, const char* ns,

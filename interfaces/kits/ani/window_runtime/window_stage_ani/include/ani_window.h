@@ -98,8 +98,29 @@ public:
     void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
         ani_boolean enableAnimation);
+
+    /*
+     * Window Attribute
+     */
+    void SetWindowBrightness(ani_env* env, ani_double brightness);
+    ani_int GetWindowColorSpace(ani_env* env);
+    void SetSnapshotSkip(ani_env* env, ani_boolean isSkip);
+    ani_object SnapshotIgnorePrivacy(ani_env* env);
     ani_object Snapshot(ani_env* env);
+    void SetWindowGrayScale(ani_env* env, ani_double grayScale);
+    ani_object GetWindowDensityInfo(ani_env* env);
     void HideNonSystemFloatingWindows(ani_env* env, ani_boolean shouldHide);
+    void SetSingleFrameComposerEnabled(ani_env* env, ani_boolean enabled);
+
+    /*
+     * Window Immersive
+     */
+    ani_object GetStatusBarProperty(ani_env* env);
+    void SetStatusBarColor(ani_env* env, ani_int color);
+    ani_boolean IsSystemAvoidAreaEnabled(ani_env* env);
+    void SetSystemAvoidAreaEnabled(ani_env* env, ani_boolean enabled);
+    ani_boolean GetImmersiveModeEnabledState(ani_env* env);
+    ani_object GetWindowSystemBarProperties(ani_env* env);
 
 private:
     void OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);

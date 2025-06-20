@@ -18,6 +18,8 @@
 
 #include "ani.h"
 #include "ani_window_register_manager.h"
+#include "pixel_map.h"
+#include "pixel_map_ani.h"
 #include "window.h"
 
 namespace OHOS {
@@ -41,6 +43,11 @@ public:
     static void UnregisterWindowManagerCallback(ani_env* env, ani_long nativeObj, ani_string type, ani_ref callback);
     static void ShiftAppWindowFocus(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_double sourceWindowId, ani_double targetWindowId);
+    static ani_object GetAllWindowLayoutInfo(ani_env* env, ani_long nativeObj, ani_int displayId);
+    static ani_object GetSnapshot(ani_env* env, ani_long nativeObj, ani_int windowId);
+    static ani_object GetVisibleWindowInfo(ani_env* env, ani_long nativeObj);
+    static void SetGestureNavigationEnabled(ani_env* env, ani_long nativeObj, ani_boolean enabled);
+    static void SetWaterMarkImage(ani_env* env, ani_long nativeObj, ani_object nativePixelMap, ani_boolean enable);
 private:
     ani_ref OnGetLastWindow(ani_env* env, ani_object context);
     ani_ref OnFindWindow(ani_env* env, ani_string windowName);
@@ -49,6 +56,11 @@ private:
     ani_object GetTopWindowTask(ani_env* env, void* contextPtr, bool newApi);
     void OnRegisterWindowManagerCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnUnregisterWindowManagerCallback(ani_env* env, ani_string type, ani_ref callback);
+    ani_object OnGetAllWindowLayoutInfo(ani_env* env, ani_int displayId);
+    ani_object OnGetSnapshot(ani_env* env, ani_int windowId);
+    ani_object OnGetVisibleWindowInfo(ani_env* env);
+    void OnSetGestureNavigationEnabled(ani_env* env, ani_boolean enabled);
+    void OnSetWaterMarkImage(ani_env* env, ani_object nativePixelMap, ani_boolean enable);
 
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
 };
