@@ -7950,7 +7950,7 @@ void SceneSessionManager::UpdatePrivateStateAndNotify(uint32_t persistentId)
     }
     if (!isNotifyPrivacyMode) {
         TLOGI(WmsLogTag::WMS_MAIN, "isNotifyPrivacyMode: %{public}u, winId: %{public}u",
-            isSkipNotifyPrivateState, persistentId);
+            isNotifyPrivacyMode, persistentId);
         return;
     }
     std::unordered_map<DisplayId, bool> displayIdListForNotify;
@@ -7962,8 +7962,12 @@ void SceneSessionManager::UpdatePrivateStateAndNotify(uint32_t persistentId)
     ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayIdListForNotify);
     ScreenSessionManagerClient::GetInstance().SetScreenPrivacyWindowList(bundleListForNotify);
     for (const auto& iter : bundleListForNotify) {
-        TLOGI(WmsLogTag::WMS_MAIN, "displayId: %{public}u" PRIu64 ", size: %{public}zu",
-            iter.first, iter.second.sezi());
+        TLOGI(WmsLogTag::WMS_MAIN, "displayId: %{public}" PRIu64 ", size: %{public}zu",
+            iter.first, iter.second.size());
+        for (const auto& name: iter.second) {
+            TLOGD(WmsLogTag::WMS_MAIN, "displayId: %{public}" PRIu64 ", name: %{public}s",
+                iter.first, name.c_str());
+        }
     }
 }
 
@@ -7973,7 +7977,7 @@ void SceneSessionManager::UpdatePrivateStateAndNotifyForAllScreens()
     auto screenProperties = ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
     for (auto& iter : screenProperties) {
         auto displayId = iter.first;
-        GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList[displayId]);
+        GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
     }
     std::unordered_map<DisplayId, bool> displayIdListForNotify;
     for (const auto& iter : privacyBundleList) {
@@ -8007,7 +8011,7 @@ void SceneSessionManager::GetSceneSessionPrivacyModeBundles(DisplayId displayId,
             sceneSession->GetCombinedExtWindowFlags().privacyModeFlag;
         bool IsSystemWindowVisible = sceneSession->GetSessionInfo().isSystem_ && sceneSession->IsVisible();
         if ((isForeground || IsSystemWindowVisible) && isPrivate) {
-            if (PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()) &&
+            if (PcFoldScreenManager::GetInstance().IsHalfFolded(currentDisplayId) &&
                 !PcFoldScreenManager::GetInstance().HasSystemKeyboard()) {
                 ProcessPrivacyModeBundlesForSuperFold(sceneSession, privacyBundles);
                 continue;

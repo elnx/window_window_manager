@@ -1890,7 +1890,7 @@ void SceneSession::HandleCrossMoveTo(WSRect& globalRect)
     SetSurfaceBounds(globalRect, true, true);
 }
 
-void SceneSession::UpdateCrossDisplayState(const WSRect& rect)
+CrossDisplayState SceneSession::UpdateCrossDisplayState(const WSRect& rect)
 {
     if (!PcFoldScreenManager::GetInstance().IsHalfFolded(GetScreenId()) ||
         PcFoldScreenManager::GetInstance().HasSystemKeyboard()) {
@@ -1931,9 +1931,9 @@ void SceneSession::UpdatePrivateStateOfLayout(const WSRect& rect)
         crossDisplayState != CrossDisplayState::UNDEFINED && crossDisplayState != crossDisplayState_;
     crossDisplayState_ = crossDisplayState;
 
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "needNotifyPrivate, win: %{public}d, rect: %{public}s"
-        ", crossDisplayState: %{public}u", needNotifyPrivateState, GetPersistentId(), rect.ToString().c_str()
-        crossDisplayState);
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "needNotifyPrivate: %{public}u, win: %{public}d, rect: %{public}s"
+        ", crossDisplayState: %{public}u", needNotifyPrivateState, GetPersistentId(),
+        rect.ToString().c_str(), crossDisplayState);
     if (!needNotifyPrivateState) {
         return;
     }

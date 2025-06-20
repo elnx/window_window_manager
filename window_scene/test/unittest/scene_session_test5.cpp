@@ -2471,6 +2471,92 @@ HWTEST_F(SceneSessionTest5, SetColorSpace, TestSize.Level1)
 }
 
 /**
+ * @tc.name: UpdateCrossDisplayState
+ * @tc.desc: UpdateCrossDisplayState
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, UpdateCrossDisplayState, TestSize.Level1)
+{
+    const SessionInfo info;
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    ASSERT(nullptr, sceneSession);
+    sceneSession->sessionInfo_.screenId_ = 0;
+    WSRect rect = { 0, 10, 10, 10 };
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    auto ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_DEFAULT_DISPLAY, ret);
+
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    PcFoldScreenManager::GetInstance().hasSystemKeyboard_ = true;
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_DEFAULT_DISPLAY, ret);
+    PcFoldScreenManager::GetInstance().hasSystemKeyboard_ = false;
+
+    rect = { 0, 10, 10, 100 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_DEFAULT_DISPLAY, ret);
+
+    rect = { 0, 10, 10, 1000 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_DEFAULT_AND_CREASE_DISPLAY, ret);
+
+    rect = { 0, 1010, 10, 10 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_CREASE_DISPLAY, ret);
+
+    rect = { 0, 1010, 10, 500 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_VIRTUAL_AND_CREASE_DISPLAY, ret);
+
+    rect = { 0, 1210, 10, 100 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_VIRTUAL_DISPLAY, ret);
+
+    rect = { 0, 0, 10, 1210 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::CROSS_ALL_DISPLAY, ret);
+
+    rect = { 10000, 10000, 10, 1210 };
+    ret = sceneSession->UpdateCrossDisplayState(rect);
+    EXPECT_EQ(CrossDisplayState::UNDEFINED, ret);
+}
+
+/**
+ * @tc.name: UpdatePrivateStateOfLayout
+ * @tc.desc: UpdatePrivateStateOfLayout
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest5, UpdatePrivateStateOfLayout, TestSize.Level1)
+{
+    const SessionInfo info;
+    sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
+    ASSERT(nullptr, sceneSession);
+    sceneSession->NotifyClientToUpdateRectTask("UpdatePrivateStateOfLayout", nullptr);
+    UpdatePrivateStateAndNotifyFunc func = [](int32_t persistentId) {};
+    sceneSession->updatePrivateStateAndNotifyFunc_ = func;
+    WSRect rect = { 10, 10, 800, 600 };
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::UNKNOWN, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    sceneSession->UpdatePrivateStateOfLayout(rect);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    sceneSession->UpdatePrivateStateOfLayout(rect);
+
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    EXPECT_CALL(*sceneSession, UpdateCrossDisplayState(rect)).WillOnce(Return(CrossDisplayState::CROSS_ALL_DISPLAY));
+    sceneSession->UpdatePrivateStateOfLayout(rect);
+
+    sceneSession->updatePrivateStateAndNotifyFunc_ = nullptr;
+    EXPECT_CALL(*sceneSession, UpdateCrossDisplayState(rect)).WillOnce(Return(CrossDisplayState::CROSS_CREASE_DISPLAY));
+    sceneSession->UpdatePrivateStateOfLayout(rect);
+    EXPECT_CALL(*sceneSession, UpdateCrossDisplayState(rect)).WillOnce(Return(CrossDisplayState::CROSS_CREASE_DISPLAY));
+    sceneSession->UpdatePrivateStateOfLayout(rect);
+}
+
+/**
  * @tc.name: UpdateCrossAxisOfLayout
  * @tc.desc: UpdateCrossAxisOfLayout
  * @tc.type: FUNC
