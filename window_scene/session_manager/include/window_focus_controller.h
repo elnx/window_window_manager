@@ -65,8 +65,8 @@ public:
     ~WindowFocusController() = default;
 
     DisplayId GetDisplayGroupId(DisplayId displayId);
-    WSError AddFocusGroup(DisplayGroupId displayIdGroupId, DisplayId displayId);
-    WSError RemoveFocusGroup(DisplayGroupId displayIdGroupId, DisplayId displayId);
+    WSError AddFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId);
+    WSError RemoveFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId);
     int32_t GetFocusedSessionId(DisplayId displayId);
     sptr<FocusGroup> GetFocusGroup(DisplayId displayId = DEFAULT_DISPLAY_ID);
     std::vector<std::pair<DisplayId, int32_t>> GetAllFocusedSessionList() const;
