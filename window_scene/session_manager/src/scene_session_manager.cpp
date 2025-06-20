@@ -8069,7 +8069,7 @@ void SceneSessionManager::ProcessPrivacyModeBundlesForSuperFold(const sptr<Scene
     if (rect.IsInvalid()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d invalid rect", persistentId);
     }
-    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d rect", persistentId, rect.ToString().c_str());
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d rect: %{public}s", persistentId, rect.ToString().c_str());
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
     if (!rect.IsOverlap(defaultDisplayRect) && !rect.IsOverlap(virtualDisplayRect) && rect.IsOverlap(foldCreaseRect)) {
