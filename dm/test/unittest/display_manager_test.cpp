@@ -2196,6 +2196,20 @@ HWTEST_F(DisplayManagerTest, ShouldReturnNullptrWhenScreenshotCaptureFailes, Tes
 }
 
 /**
+ * @tc.name: GetPrimaryDisplaySystemDpi
+ * @tc.desc: Test GetPrimaryDisplaySystemDpi
+ * @tc.type: FUNC
+ */
+HWTEST_F(DisplayManagerTest, GetPrimaryDisplaySystemDpi, TestSize.Level1)
+{
+    float dpi = SingletonContainer::Get<DisplayManager>().GetPrimaryDisplaySystemDpi();
+    SingletonContainer::Get<DisplayManagerAdapter>().InitDMSProxy();
+    auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetPrimaryDisplayInfo();
+    float primaryDisplaySystemDpi = displayInfo->GetDefaultVirtualPixelRatio();
+    EXPECT_EQ(dpi, primaryDisplaySystemDpi);
+}
+
+/**
  * @tc.name: ConvertRelativeCoordinateToGlobalNullDisplay
  * @tc.desc: Test convert relative coordinate to global coordinate failed
  * @tc.type: FUNC
@@ -2330,20 +2344,6 @@ HWTEST_F(DisplayManagerTest, ConvertGlobalCoordinateToRelativeWithDisplayIdInRan
     EXPECT_EQ(relativePosition.displayId, 0);
     EXPECT_EQ(relativePosition.position.x, 10);
     EXPECT_EQ(relativePosition.position.y, 20);
-}
-
-/**
- * @tc.name: GetPrimaryDisplaySystemDpi
- * @tc.desc: Test GetPrimaryDisplaySystemDpi
- * @tc.type: FUNC
- */
-HWTEST_F(DisplayManagerTest, GetPrimaryDisplaySystemDpi, TestSize.Level1)
-{
-    float dpi = SingletonContainer::Get<DisplayManager>().GetPrimaryDisplaySystemDpi();
-    SingletonContainer::Get<DisplayManagerAdapter>().InitDMSProxy();
-    auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetPrimaryDisplayInfo();
-    float primaryDisplaySystemDpi = displayInfo->GetDefaultVirtualPixelRatio();
-    EXPECT_EQ(dpi, primaryDisplaySystemDpi);
 }
 }
 } // namespace Rosen
