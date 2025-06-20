@@ -39,46 +39,62 @@ WSError FocusGroup::UpdateFocusedAppSessionId(int32_t persistentId)
 WindowFocusController::WindowFocusController() noexcept
 {
     TLOGI(WmsLogTag::WMS_FOCUS, "constructor");
-    AddFocusGroup(DEFAULT_DISPLAY_ID);
+    AddFocusGroup(DEFAULT_DISPLAY_ID, DEFAULT_DISPLAY_ID);
 }
 
 DisplayId WindowFocusController::GetDisplayGroupId(DisplayId displayId)
 {
-    if (displayId == DEFAULT_DISPLAY_ID || virtualScreenDisplayIdSet_.size() == 0) {
+    if (displayId == DEFAULT_DISPLAY_ID) {
         return DEFAULT_DISPLAY_ID;
     }
-    if (virtualScreenDisplayIdSet_.find(displayId) != virtualScreenDisplayIdSet_.end()) {
-        return displayId;
+    auto iter = displayId2GroupIdMap_.find(displayId);
+    if(iter != displayId2GroupIdMap_.end()) {
+        TLOGD(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64, displayId, iter->second);
+        return iter->second;
     }
     return DEFAULT_DISPLAY_ID;
 }
 
-WSError WindowFocusController::AddFocusGroup(DisplayId displayId)
+WSError WindowFocusController::AddFocusGroup(DisplayGroupId displayIdGroupId, DisplayId displayId)
 {
-    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, displayId);
+    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64, displayId, displayIdGroupId);
     if (displayId == DISPLAY_ID_INVALID) {
         TLOGE(WmsLogTag::WMS_FOCUS, "displayId invalid");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
-    sptr<FocusGroup> focusGroup = sptr<FocusGroup>::MakeSptr(displayId);
-    focusGroupMap_.insert(std::make_pair(displayId, focusGroup));
-    if (displayId != DEFAULT_DISPLAY_ID) {
-        virtualScreenDisplayIdSet_.emplace(displayId);
+    displayId2GroupIdMap_[displayId] = displayIdGroupId;
+    auto iter = focusGroupMap_.find(displayIdGroupId);
+    if(iter == focusGroupMap_.end()){
+        sptr<FocusGroup> focusGroup = sptr<FocusGroup>::MakeSptr(displayIdGroupId);
+        focusGroup->displayIds_.insert(displayId);
+        focusGroupMap_.insert(std::make_pair(displayIdGroupId, focusGroup));
+        LogDisplayIds(focusGroup->displayIds_);
+    }else{
+        iter->second->displayIds_.insert(displayId);
+        LogDisplayIds(focusGroup->displayIds_);
     }
     return WSError::WS_OK;
 }
 
-WSError WindowFocusController::RemoveFocusGroup(DisplayId displayId)
+WSError WindowFocusController::RemoveFocusGroup(DisplayGroupId displayIdGroupId, DisplayId displayId)
 {
-    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, displayId);
+    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64, displayId, displayIdGroupId);
     if (displayId == DISPLAY_ID_INVALID) {
         TLOGE(WmsLogTag::WMS_FOCUS, "displayId invalid");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
-    focusGroupMap_.erase(displayId);
-    if (displayId != DEFAULT_DISPLAY_ID) {
-        virtualScreenDisplayIdSet_.erase(displayId);
+    auto iter = focusGroupMap_.find(displayIdGroupId);
+    if(iter == focusGroupMap_.end()){
+        auto displayIds = iter->second->displayIds_;
+        displayIds.erase(displayId);
+        if(displayIds.size() == 0){
+            focusGroupMap_.erase(displayIdGroupId);
+        }
+        LogDisplayIds(focusGroup->displayIds_);
+    }else{
+        TLOGE(WmsLogTag::WMS_FOCUS, "displayGroupId invalid, displayGroupId: %{public}" PRIu64, displayIdGroupId);
     }
+    displayId2GroupIdMap_.erase(displayId);
     return WSError::WS_OK;
 }
 
@@ -161,6 +177,21 @@ WSError WindowFocusController::UpdateFocusedAppSessionId(DisplayId displayId, in
         return WSError::WS_ERROR_NULLPTR;
     }
     return focusGroup->UpdateFocusedAppSessionId(persistentId);
+}
+
+void WindowFocusController::LogDisplayIds(std::unordered_set<DisplayId>& displayIds)
+{
+    std::ostringstream oss;
+    {
+        for (auto it = displayIds.begin(); it != displayIds.end(); it++) {
+            oss << *it;
+            if(std::next(it) != displayIds.end()) {
+                oss << ", ";
+            }
+        }
+
+    }
+    TLOGI(WmsLogTag::WMS_FOCUS, "displayIds: %{public}s", oss.str().c_str());
 }
 }
 }
