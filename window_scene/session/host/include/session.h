@@ -853,9 +853,11 @@ protected:
     float clientScaleY_ = 1.0f;
     float clientPivotX_ = 0.0f;
     float clientPivotY_ = 0.0f;
+    std::atomic<CrossDisplayState> crossDisplayState_ = CrossDisplayState::UNDEFINED;
     DisplayId clientDisplayId_ = 0; // Window displayId on the client
     DisplayId configDisplayId_ = DISPLAY_ID_INVALID;
     SuperFoldStatus lastScreenFoldStatus_ = SuperFoldStatus::UNKNOWN;
+
     virtual bool IsNeedConvertToRelativeRect(
         SizeChangeReason reason = SizeChangeReason::UNDEFINED) const { return false; }
     virtual WSRect ConvertRelativeRectToGlobal(const WSRect& relativeRect,

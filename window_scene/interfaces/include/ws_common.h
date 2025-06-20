@@ -941,5 +941,15 @@ enum class SnapshotNodeType : uint32_t {
 enum class AsyncTraceTaskId: int32_t {
     THROW_SLIP_ANIMATION = 0,
 };
+
+enum class CrossDisplayState: uint32_t {
+    UNDEFINED = 0,
+    CROSS_DEFAULT_DISPLAY,
+    CROSS_CREASE_DISPLAY,
+    CROSS_VIRTUAL_DISPLAY,
+    CROSS_DEFAULT_AND_CREASE_DISPLAY,
+    CROSS_VIRTUAL_AND_CREASE_DISPLAY,
+    CROSS_ALL_DISPLAY,
+};
 } // namespace OHOS::Rosen
 #endif // OHOS_ROSEN_WINDOW_SCENE_WS_COMMON_H
