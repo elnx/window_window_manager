@@ -857,7 +857,6 @@ protected:
     DisplayId clientDisplayId_ = 0; // Window displayId on the client
     DisplayId configDisplayId_ = DISPLAY_ID_INVALID;
     SuperFoldStatus lastScreenFoldStatus_ = SuperFoldStatus::UNKNOWN;
-
     virtual bool IsNeedConvertToRelativeRect(
         SizeChangeReason reason = SizeChangeReason::UNDEFINED) const { return false; }
     virtual WSRect ConvertRelativeRectToGlobal(const WSRect& relativeRect,
