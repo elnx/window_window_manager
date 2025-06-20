@@ -3289,6 +3289,7 @@ HWTEST_F(ScreenSessionManagerStubTest, ProcSetPrimaryDisplaySystemDpi, Function 
     EXPECT_EQ(res, 0);
 }
 
+
 /**
  * @tc.name: GetPhysicalScreenIds
  * @tc.desc: normal function, GetPhysicalScreenIds test

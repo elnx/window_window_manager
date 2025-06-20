@@ -10242,6 +10242,7 @@ void ScreenSessionManager::CalculateScreenArea(const DMRect& displayRegion, cons
 
 DMError ScreenSessionManager::SetPrimaryDisplaySystemDpi(float virtualPixelRatio)
 {
+    if () {}
     sptr<DisplayInfo> displayInfo = GetPrimaryDisplayInfo();
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::DMS, "displayInfo is null.");

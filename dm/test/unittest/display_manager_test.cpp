@@ -2343,6 +2343,7 @@ HWTEST_F(DisplayManagerTest, ConvertGlobalCoordinateToRelativeWithDisplayIdInRan
     EXPECT_EQ(relativePosition.position.x, 10);
     EXPECT_EQ(relativePosition.position.y, 20);
 }
+
 }
 } // namespace Rosen
 } // namespace OHOS

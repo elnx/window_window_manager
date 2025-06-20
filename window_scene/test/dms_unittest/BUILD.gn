@@ -28,6 +28,7 @@ group("unittest") {
     ":ws_screen_session_manager_client_proxy_test",
     ":ws_screen_session_manager_client_stub_test",
     ":ws_screen_session_manager_lite_proxy_test",
+    ":ws_screen_session_manager_lite_proxy_test2",
     ":ws_screen_session_manager_lite_stub_test",
     ":ws_screen_session_manager_lite_test",
     ":ws_screen_session_manager_stub_test",
@@ -450,6 +451,10 @@ ohos_unittest("ws_screen_session_manager_lite_proxy_test") {
     "${window_base_path}/wmserver:sms",
   ]
   external_deps = test_external_deps
+}
+
+ohos_unittest("ws_screen_session_manager_lite_proxy_test2") {
+
 }
 
 ohos_unittest("ws_screen_session_manager_lite_stub_test") {
