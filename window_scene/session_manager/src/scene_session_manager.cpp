@@ -2622,7 +2622,8 @@ void SceneSessionManager::InitSceneSession(sptr<SceneSession>& sceneSession, con
     }
 }
 
-void SceneSessionManager::InitFbWindow(sptr<SceneSession>& sceneSession, const sptr<WindowSessionProperty>& property)
+void SceneSessionManager::InitFbWindow(const sptr<SceneSession>& sceneSession,
+    const sptr<WindowSessionProperty>& property)
 {
     if (property != nullptr && WindowHelper::IsFbWindow(property->GetWindowType())) {
         sceneSession->SetFbTemplateInfo(property->GetFbTemplateInfo());

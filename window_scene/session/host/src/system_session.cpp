@@ -408,9 +408,7 @@ WSError SystemSession::UpdateFloatingBall(const FloatingBallTemplateInfo& fbTemp
             TLOGNW(WmsLogTag::WMS_SYSTEM, "%{public}s permission denied, not call by the same process", where);
             return WSError::WS_ERROR_INVALID_PERMISSION;
         }
-        TLOGNI(WmsLogTag::WMS_SYSTEM, "template %{public}d, title: %{public}s, content: %{public}s, color: %{public}s",
-            fbTemplateInfo.template_, fbTemplateInfo.title_.c_str(), fbTemplateInfo.content_.c_str(),
-            fbTemplateInfo.backgroundColor_.c_str());
+        TLOGNI(WmsLogTag::WMS_SYSTEM, "update template %{public}d", fbTemplateInfo.template_);
         session->NotifyUpdateFloatingBall(fbTemplateInfo);
         return WSError::WS_OK;
     };
@@ -516,8 +514,8 @@ void SystemSession::NotifyUpdateFloatingBall(const FloatingBallTemplateInfo& fbT
             return;
         }
         session->SetFbTemplateInfo(fbTemplateInfo);
-        if (session->updateFlotingBallFunc_) {
-            session->updateFlotingBallFunc_(fbTemplateInfo);
+        if (session->updateFloatingBallFunc_) {
+            session->updateFloatingBallFunc_(fbTemplateInfo);
         }
     }, __func__);
 }
@@ -531,9 +529,9 @@ void SystemSession::NotifyStopFloatingBall()
             TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s session is null", where);
             return;
         }
-        if (session->stopFlotingBallFunc_) {
+        if (session->stopFloatingBallFunc_) {
             TLOGI(WmsLogTag::WMS_SYSTEM, "StopFloatingBall Func");
-            session->stopFlotingBallFunc_();
+            session->stopFloatingBallFunc_();
         } else {
             TLOGW(WmsLogTag::WMS_SYSTEM, "%{public}s StopFloatingBall Func is null", where);
             session->needStopFb_ = true;
@@ -601,8 +599,8 @@ void SystemSession::SetFloatingBallUpdateCallback(NotifyUpdateFloatingBallFunc&&
             TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s update floating ball id is null", where);
             return;
         }
-        session->updateFlotingBallFunc_ = std::move(func);
-        session->updateFlotingBallFunc_(session->GetFbTemplateInfo());
+        session->updateFloatingBallFunc_ = std::move(func);
+        session->updateFloatingBallFunc_(session->GetFbTemplateInfo());
     }, __func__);
 }
 
@@ -615,10 +613,10 @@ void SystemSession::SetFloatingBallStopCallback(NotifyStopFloatingBallFunc&& fun
             TLOGNE(WmsLogTag::WMS_SYSTEM, "%{public}s stop floating ball id is null", where);
             return;
         }
-        session->stopFlotingBallFunc_ = std::move(func);
+        session->stopFloatingBallFunc_ = std::move(func);
         if (session->needStopFb_) {
             TLOGW(WmsLogTag::WMS_SYSTEM, "StopFloatingBall when register callBack");
-            session->stopFlotingBallFunc_();
+            session->stopFloatingBallFunc_();
             session->needStopFb_ = false;
         }
     }, __func__);

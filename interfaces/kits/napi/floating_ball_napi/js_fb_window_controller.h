@@ -63,6 +63,8 @@ private:
     napi_value CheckParams(napi_env env, const FbOption& option);
     napi_value GetIcon(napi_env env, napi_value value, FbOption& option);
 
+    static WmErrorCode FindCodeByError(const WMError& error);
+
     sptr<FloatingBallController> fbController_ = nullptr;
     std::unordered_map<std::string, std::set<sptr<JsFbWindowListener>>> jsCbMap_;
     std::mutex callbBackMutex_;
