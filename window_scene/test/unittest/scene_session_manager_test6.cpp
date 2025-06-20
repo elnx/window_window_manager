@@ -1186,6 +1186,9 @@ HWTEST_F(SceneSessionManagerTest6, FillWindowInfo01, TestSize.Level1)
     ret = ssm_->FillWindowInfo(infos, sceneSession);
     EXPECT_EQ(true, ret);
     EXPECT_EQ(1, infos.size());
+    sceneSession->hidingStartWindow_ = true;
+    ret = ssm_->FillWindowInfo(infos, sceneSession);
+    EXPECT_EQ(ret, false);
 }
 
 /**
