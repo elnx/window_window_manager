@@ -615,7 +615,7 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles, TestSize.L
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
     DisplayId displayId = 0;
-    std::unordered_set<std::string> privacyBundles;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
     SessionInfo sessionInfoFirst;
     sessionInfoFirst.bundleName_ = "";
@@ -647,7 +647,7 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles, TestSize.L
 HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles01, TestSize.Level1)
 {
     DisplayId displayId = 0;
-    std::unordered_set<std::string> privacyBundles;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
     SessionInfo sessionInfoFirst;
     sessionInfoFirst.bundleName_ = "privacy.test.first";
@@ -685,7 +685,7 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles01, TestSize
 HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles02, TestSize.Level1)
 {
     DisplayId displayId = 0;
-    std::unordered_set<std::string> privacyBundles;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
     ASSERT_NE(nullptr, ssm_);
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
     SessionInfo sessionInfoFirst;
@@ -700,6 +700,95 @@ HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles02, TestSize
     sceneSessionFirst->property_->isPrivacyMode_ = false;
     ASSERT_NE(nullptr, ssm_);
     ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
+}
+
+/**
+ * @tc.name: GetSceneSessionPrivacyModeBundles03
+ * @tc.desc: GetSceneSessionPrivacyModeBundles
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, GetSceneSessionPrivacyModeBundles03, TestSize.Level1)
+{
+    DisplayId displayId = 0;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
+    ASSERT_NE(nullptr, ssm_);
+    ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "privacy.test.first";
+    sessionInfo.abilityName_ = "privacyAbilityName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    sceneSession->property_ = sptr<WindowSessionProperty>::MakeSptr();
+    ASSERT_NE(nullptr, sceneSession->property_);
+    sceneSession->property_->SetDisplayId(0);
+    sceneSession->state_ = SessionState::STATE_ACTIVE;
+    sceneSession->property_->isPrivacyMode_ = true;
+    ASSERT_NE(nullptr, ssm_);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    ssm_->GetSceneSessionPrivacyModeBundles(displayId, privacyBundles);
+}
+
+/**
+ * @tc.name: ProcessPrivacyModeBundlesForSuperFold01
+ * @tc.desc: privacyBundles is empty
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, ProcessPrivacyModeBundlesForSuperFold01, TestSize.Level1)
+{
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
+    ASSERT_NE(nullptr, ssm_);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "privacy.test.first";
+    sessionInfo.abilityName_ = "privacyAbilityName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    WSRect rect = { 0, 0, 0, 0 };
+    sceneSession->SetSessionRect(rect);
+    ssm_->ProcessPrivacyModeBundlesForSuperFold(sceneSession, privacyBundles);
+    EXPECT_EQ(0, privacyBundles.size());
+
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    rect = { 0, 1210, 10, 10 };
+    sceneSession->SetSessionRect(rect);
+    sceneSession->sessionInfo_.bundleName_ = "";
+    ssm_->ProcessPrivacyModeBundlesForSuperFold(displayId, privacyBundles);
+    EXPECT_EQ(0, privacyBundles.size());
+}
+
+/**
+ * @tc.name: ProcessPrivacyModeBundlesForSuperFold02
+ * @tc.desc: privacyBundles not empty
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest6, ProcessPrivacyModeBundlesForSuperFold02, TestSize.Level1)
+{
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundles;
+    ASSERT_NE(nullptr, ssm_);
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "privacy.test.first";
+    sessionInfo.abilityName_ = "privacyAbilityName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ASSERT_NE(sceneSession, nullptr);
+    PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
+        0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 1000, 1000 }, { 0, 1200, 1000, 1000 }, { 0, 1000, 1000, 200 });
+    WSRect rect = { 0, 0, 10, 10 };
+    sceneSession->SetSessionRect(rect);
+    ssm_->ProcessPrivacyModeBundlesForSuperFold(sceneSession, privacyBundles);
+    EXPECT_EQ(1, privacyBundles.size());
+    
+    privacyBundles.clear();
+    rect = { 0, 1210, 10, 10 };
+    sceneSession->SetSessionRect(rect);
+    ssm_->ProcessPrivacyModeBundlesForSuperFold(sceneSession, privacyBundles);
+    EXPECT_EQ(1, privacyBundles.size());
+
+    privacyBundles.clear();
+    rect = { 0, 0, 10, 2000 };
+    sceneSession->SetSessionRect(rect);
+    ssm_->ProcessPrivacyModeBundlesForSuperFold(sceneSession, privacyBundles);
+    EXPECT_EQ(2, privacyBundles.size());
 }
 
 /**

@@ -2479,7 +2479,7 @@ HWTEST_F(SceneSessionTest5, UpdateCrossDisplayState, TestSize.Level1)
 {
     const SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ASSERT(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession);
     sceneSession->sessionInfo_.screenId_ = 0;
     WSRect rect = { 0, 10, 10, 10 };
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
@@ -2532,7 +2532,7 @@ HWTEST_F(SceneSessionTest5, UpdatePrivateStateOfLayout, TestSize.Level1)
 {
     const SessionInfo info;
     sptr<SceneSessionMocker> sceneSession = sptr<SceneSessionMocker>::MakeSptr(info, nullptr);
-    ASSERT(nullptr, sceneSession);
+    ASSERT_NE(nullptr, sceneSession);
     sceneSession->NotifyClientToUpdateRectTask("UpdatePrivateStateOfLayout", nullptr);
     UpdatePrivateStateAndNotifyFunc func = [](int32_t persistentId) {};
     sceneSession->updatePrivateStateAndNotifyFunc_ = func;
