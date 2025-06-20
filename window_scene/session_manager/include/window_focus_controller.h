@@ -48,6 +48,7 @@ public:
     void SetNeedBlockNotifyUnfocusStatus(bool needBlock) { needBlockNotifyUnfocusStatus_ = needBlock; }
     WSError UpdateFocusedSessionId(int32_t persistentId);
     WSError UpdateFocusedAppSessionId(int32_t persistentId);
+    void LogDisplayIds(std::unordered_set<DisplayId>& displayIds);
     std::unordered_set<DisplayId> displayIds_;
 
 private:
