@@ -48,7 +48,6 @@ public:
     void SetNeedBlockNotifyUnfocusStatus(bool needBlock) { needBlockNotifyUnfocusStatus_ = needBlock; }
     WSError UpdateFocusedSessionId(int32_t persistentId);
     WSError UpdateFocusedAppSessionId(int32_t persistentId);
-    void LogDisplayIds(std::unordered_set<DisplayId>& displayIds);
     std::unordered_set<DisplayId> displayIds_;
 
 private:
@@ -73,6 +72,7 @@ public:
     std::vector<std::pair<DisplayId, int32_t>> GetAllFocusedSessionList() const;
     WSError UpdateFocusedSessionId(DisplayId displayId, int32_t persistentId);
     WSError UpdateFocusedAppSessionId(DisplayId displayId, int32_t persistentId);
+    void LogDisplayIds(std::unordered_set<DisplayId>& displayIds);
 
 private:
     sptr<FocusGroup> GetFocusGroupInner(DisplayId displayId);
