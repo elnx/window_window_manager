@@ -8033,13 +8033,11 @@ void SceneSessionManager::ProcessPrivacyModeBundlesForSuperFold(const sptr<Scene
     auto rect = sceneSession->GetSessionRect();
     if (rect.IsInvalid()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d invalid rect", persistentId);
+        return;
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d rect: %{public}s", persistentId, rect.ToString().c_str());
     const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
         PcFoldScreenManager::GetInstance().GetDisplayRects();
-    if (!rect.IsOverlap(defaultDisplayRect) && !rect.IsOverlap(virtualDisplayRect) && rect.IsOverlap(foldCreaseRect)) {
-        return;
-    }
     std::string bundleName = !sceneSession->GetSessionInfo().bundleName_.empty()
                                  ? sceneSession->GetSessionInfo().bundleName_
                                  : sceneSession->GetWindowName();
