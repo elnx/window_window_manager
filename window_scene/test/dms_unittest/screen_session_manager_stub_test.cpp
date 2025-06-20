@@ -3283,12 +3283,19 @@ HWTEST_F(ScreenSessionManagerStubTest, ProcSetPrimaryDisplaySystemDpi, Function 
     MessageParcel reply;
     MessageOption option;
     data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
-    data.WriteFloat(2.2f);
     uint32_t code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_PRIMARY_DISPLAY_SYSTEM_DPI);
     int res = stub_->OnRemoteRequest(code, data, reply, option);
     EXPECT_EQ(res, 0);
-}
 
+    code = static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_SET_PRIMARY_DISPLAY_SYSTEM_DPI);
+    data.WriteInterfaceToken(ScreenSessionManagerStub::GetDescriptor());
+    data.WriteFloat(2.2f);
+    res = stub_->OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, 0);
+ 
+    stub_->ProcSetPrimaryDisplaySystemDpi(data, reply);
+    EXPECT_EQ(res, 0);
+}
 
 /**
  * @tc.name: GetPhysicalScreenIds
