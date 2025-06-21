@@ -743,6 +743,7 @@ public:
     bool GetPersistentImageFit(int32_t persistentId, int32_t& imageFit);
     WMError SetStartWindowBackgroundColor(const std::string& moduleName, const std::string& abilityName,
         uint32_t color, int32_t uid) override;
+    bool IsSyncLoadStartingWindow();
 
     /*
      * Window Animation
@@ -1544,6 +1545,7 @@ private:
     bool needCloseSync_ = false;
     std::function<void()> closeSyncFunc_ = nullptr;
     WMError SetImageForRecent(uint32_t imgResourceId, ImageFit imageFit, int32_t persistentId) override;
+    bool syncLoadStartingWindow_ = false;
 };
 } // namespace OHOS::Rosen
 
