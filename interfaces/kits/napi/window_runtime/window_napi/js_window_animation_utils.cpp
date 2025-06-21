@@ -155,6 +155,7 @@ bool ConvertWindowAnimationOptionFromJsValue(napi_env env, napi_value jsAnimatio
             animationConfig.duration = duration;
             break;
         }
+        case static_cast<uint32_t>(WindowAnimationCurve::CUBIC_BEZIER):
         case static_cast<uint32_t>(WindowAnimationCurve::INTERPOLATION_SPRING): {
             napi_value paramsValue = nullptr;
             napi_get_named_property(env, jsAnimationConfig, "param", &paramsValue);
