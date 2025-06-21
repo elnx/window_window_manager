@@ -10247,10 +10247,6 @@ DMError ScreenSessionManager::SetPrimaryDisplaySystemDpi(float virtualPixelRatio
             SysCapUtil::GetClientName().c_str(), IPCSkeleton::GetCallingPid());
         return DMError::DM_ERROR_NOT_SYSTEM_APP;
     }
-    if (virtualPixelRatio < static_cast<float>(DOT_PER_INCH_MINIMUM_VALUE) &&
-        virtualPixelRatio > static_cast<float>(DOT_PER_INCH_MAXIMUM_VALUE)) {
-        return DMError::DM_ERROR_INVALID_PARAM;
-    }
     sptr<DisplayInfo> displayInfo = GetPrimaryDisplayInfo();
     if (displayInfo == nullptr) {
         TLOGE(WmsLogTag::DMS, "displayInfo is null.");
