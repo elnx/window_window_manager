@@ -1907,7 +1907,7 @@ WSError SceneSession::UpdateSessionRect(
     return WSError::WS_OK;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSError SceneSession::UpdateGlobalDisplayRectFromClient(const WSRect& rect, SizeChangeReason reason)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, rect: %{public}s, reason: %{public}u",

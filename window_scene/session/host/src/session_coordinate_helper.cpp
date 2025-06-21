@@ -18,7 +18,7 @@
 #include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSRect SessionCoordinateHelper::RelativeToGlobalDisplayRect(DisplayId displayId, const WSRect& relativeRect)
 {
     auto screenSession = ScreenSessionManagerClient::GetInstance().GetScreenSession(displayId);
@@ -40,7 +40,7 @@ WSRect SessionCoordinateHelper::RelativeToGlobalDisplayRect(DisplayId displayId,
     return globalRect;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSRelativeDisplayRect SessionCoordinateHelper::GlobalToRelativeDisplayRect(
     DisplayId originalDisplayId, const WSRect& globalRect)
 {
@@ -65,7 +65,7 @@ WSRelativeDisplayRect SessionCoordinateHelper::GlobalToRelativeDisplayRect(
     return FallbackToOriginalOrPrimaryScreen(screenRectMap, globalRect, originalDisplayId);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSRect SessionCoordinateHelper::ToRelative(const WSRect& globalRect, const WSRect& screenRect)
 {
     return {
@@ -75,7 +75,7 @@ WSRect SessionCoordinateHelper::ToRelative(const WSRect& globalRect, const WSRec
     };
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 std::unordered_map<uint64_t, WSRect> SessionCoordinateHelper::BuildScreenRectMap()
 {
     std::unordered_map<uint64_t, WSRect> screenRectMap;
@@ -95,7 +95,7 @@ std::unordered_map<uint64_t, WSRect> SessionCoordinateHelper::BuildScreenRectMap
     return screenRectMap;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 std::optional<WSRelativeDisplayRect> SessionCoordinateHelper::MatchTopLeftInScreen(
     const std::unordered_map<uint64_t, WSRect>& screenRectMap, const WSRect& globalRect)
 {
@@ -111,7 +111,7 @@ std::optional<WSRelativeDisplayRect> SessionCoordinateHelper::MatchTopLeftInScre
     return std::nullopt;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 std::optional<WSRelativeDisplayRect> SessionCoordinateHelper::MatchOverlapWithOriginalScreen(
     const std::unordered_map<uint64_t, WSRect>& screenRectMap, const WSRect& globalRect, DisplayId originalDisplayId)
 {
@@ -126,7 +126,7 @@ std::optional<WSRelativeDisplayRect> SessionCoordinateHelper::MatchOverlapWithOr
     return std::nullopt;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 std::optional<WSRelativeDisplayRect> SessionCoordinateHelper::MatchBestIntersectionScreen(
     const std::unordered_map<uint64_t, WSRect>& screenRectMap, const WSRect& globalRect)
 {
@@ -149,12 +149,11 @@ std::optional<WSRelativeDisplayRect> SessionCoordinateHelper::MatchBestIntersect
     return std::nullopt;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSRelativeDisplayRect SessionCoordinateHelper::FallbackToOriginalOrPrimaryScreen(
     const std::unordered_map<uint64_t, WSRect>& screenRectMap, const WSRect& globalRect, DisplayId originalDisplayId)
 {
-    // TODO: 这里后面换成从 dm_common 里面获取
-    constexpr uint64_t mainDisplayId = 0;
+    constexpr uint64_t mainDisplayId = MAIN_SCREEN_ID_DEFAULT;
     auto it = screenRectMap.find(originalDisplayId);
     if (it == screenRectMap.end()) {
         TLOGW(WmsLogTag::WMS_LAYOUT, "Fallback to mainDisplayId: %{public}" PRIu64 ", globalRect: %{public}s",

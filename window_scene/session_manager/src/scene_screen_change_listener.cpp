@@ -20,24 +20,29 @@
 namespace OHOS {
 namespace Rosen {
 WM_IMPLEMENT_SINGLE_INSTANCE(SceneScreenChangeListener);
-// TODO: 添加 TDD
+// TODO：已补充 TDD，待验证
 void SceneScreenChangeListener::OnPropertyChange(
     const ScreenProperty& newProperty, ScreenPropertyChangeReason reason, ScreenId screenId)
 {
     if (reason == ScreenPropertyChangeReason::RELATIVE_POSITION_CHANGE) {
-        TLOGI(WmsLogTag::WMS_LAYOUT, "screenId: %{public}" PRIu64 ", x: %{public}d, y: %{public}d",
-            screenId, newProperty.GetX(), newProperty.GetY());
-        // In global coordinates, when the screen position changes,
-        // the rect information of the contained windows needs to be updated.
-        auto sceneSessions = SceneSessionManager::GetInstance().GetSceneSessions(screenId);
-        for (const auto& session : sceneSessions) {
-            if (session == nullptr) {
-                TLOGW(WmsLogTag::WMS_LAYOUT, "session is nullptr");
-                continue;
-            }
-            auto rect = session->RecalcGlobalDisplayRect();
-            session->UpdateGlobalDisplayRect(rect, SizeChangeReason::SCREEN_CHANGE);
+        HandleRelativePositionChange(newProperty, screenId);
+    }
+}
+
+void SceneScreenChangeListener::HandleRelativePositionChange(const ScreenProperty& newProperty, ScreenId screenId)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "screenId: %{public}" PRIu64 ", x: %{public}d, y: %{public}d",
+        screenId, newProperty.GetX(), newProperty.GetY());
+    // In global coordinates, when the screen position changes,
+    // the rect information of the contained windows needs to be updated.
+    auto sceneSessions = SceneSessionManager::GetInstance().GetSceneSessions(screenId);
+    for (const auto& session : sceneSessions) {
+        if (session == nullptr) {
+            TLOGW(WmsLogTag::WMS_LAYOUT, "session is nullptr");
+            continue;
         }
+        auto rect = session->RecalcGlobalDisplayRect();
+        session->UpdateGlobalDisplayRect(rect, SizeChangeReason::SCREEN_CHANGE);
     }
 }
 } // namespace Rosen

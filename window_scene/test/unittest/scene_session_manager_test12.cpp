@@ -2502,6 +2502,33 @@ HWTEST_F(SceneSessionManagerTest12, RegisterGetStartWindowConfigCallback, TestSi
     ssm_->RegisterGetStartWindowConfigCallback(nullptr);
     EXPECT_TRUE(g_logMsg.find("session is nullptr") != std::string::npos);
 }
+
+// TODO：待验证
+/**
+ * @tc.name: TestGetSceneSessions
+ * @tc.desc: Test filtering scene sessions by screenId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TestGetSceneSessions, TestSize.Level1)
+{
+    SessionInfo info;
+    info.screenId_ = 1001;
+    auto sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession1->SetScreenId(1001);
+    auto sceneSession2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession2->SetScreenId(1001);
+
+    {
+        std::unique_lock<std::shared_mutex> lock(ssm_->sceneSessionMapMutex_);
+        ssm_->sceneSessionMap_.emplace(1, sceneSession1);
+        ssm_->sceneSessionMap_.emplace(2, sceneSession2);
+    }
+
+    auto result = ssm_->GetSceneSessions(1001);
+    EXPECT_EQ(result.size(), 2);
+    EXPECT_TRUE(std::find(result.begin(), result.end(), sceneSession1) != result.end());
+    EXPECT_TRUE(std::find(result.begin(), result.end(), sceneSession2) != result.end());
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

@@ -315,7 +315,7 @@ int SessionStageStub::HandleUpdateRect(MessageParcel& data, MessageParcel& reply
     return ERR_NONE;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 int SessionStageStub::HandleUpdateGlobalDisplayRectFromServer(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "In");

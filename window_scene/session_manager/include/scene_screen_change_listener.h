@@ -26,6 +26,9 @@ WM_DECLARE_SINGLE_INSTANCE(SceneScreenChangeListener)
 public:
     void OnPropertyChange(
         const ScreenProperty& newProperty, ScreenPropertyChangeReason reason, ScreenId screenId) override;
+
+private:
+    void HandleRelativePositionChange(const ScreenProperty& newProperty, ScreenId screenId);
 };
 } // namespace Rosen
 } // namespace OHOS

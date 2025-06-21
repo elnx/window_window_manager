@@ -4515,7 +4515,7 @@ void Session::DeletePersistentImageFit()
     }
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 void Session::SetGlobalDisplayRect(const WSRect& rect)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT,
@@ -4524,7 +4524,7 @@ void Session::SetGlobalDisplayRect(const WSRect& rect)
     GetSessionProperty()->SetGlobalDisplayRect(SessionHelper::TransferToRect(rect));
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSRect Session::GetGlobalDisplayRect() const
 {
     WSRect rect = SessionHelper::TransferToWSRect(GetSessionProperty()->GetGlobalDisplayRect());
@@ -4534,7 +4534,7 @@ WSRect Session::GetGlobalDisplayRect() const
     return rect;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSRect Session::RecalcGlobalDisplayRect() const
 {
     // In multi-screen drag-and-move scenarios, the GlobalRect is relative to the
@@ -4544,7 +4544,7 @@ WSRect Session::RecalcGlobalDisplayRect() const
     return SessionCoordinateHelper::RelativeToGlobalDisplayRect(GetDisplayId(), relativeDisplayRect);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSError Session::UpdateGlobalDisplayRect(const WSRect& rect, SizeChangeReason reason)
 {
     WSRect curGlobalDisplayRect = GetGlobalDisplayRect();

@@ -2318,13 +2318,13 @@ Rect WindowSessionImpl::GetRequestRect() const
     return property_->GetRequestRect();
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 Rect WindowSessionImpl::GetGlobalDisplayRect() const
 {
     return property_->GetGlobalDisplayRect();
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 Position WindowSessionImpl::ClientToGlobalDisplay(const Position& position) const
 {
     const auto globalDisplayRect = GetGlobalDisplayRect();
@@ -2340,7 +2340,7 @@ Position WindowSessionImpl::ClientToGlobalDisplay(const Position& position) cons
     return globalDisplayPos;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 Position WindowSessionImpl::GlobalDisplayToClient(const Position& position) const
 {
     const auto globalDisplayRect = GetGlobalDisplayRect();
@@ -2356,7 +2356,7 @@ Position WindowSessionImpl::GlobalDisplayToClient(const Position& position) cons
     return clientPos;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSError WindowSessionImpl::UpdateGlobalDisplayRectFromServer(const WSRect& rect, SizeChangeReason reason)
 {
     TLOGI(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, rect: %{public}s, reason: %{public}d",
@@ -2366,7 +2366,6 @@ WSError WindowSessionImpl::UpdateGlobalDisplayRectFromServer(const WSRect& rect,
         return WSError::WS_DO_NOTHING;
     }
     property_->SetGlobalDisplayRect(newRect);
-    // TODO: 这里应该抛到 SSM 线程吗？
     NotifyGlobalDisplayRectChange(newRect, static_cast<WindowSizeChangeReason>(reason));
     return WSError::WS_OK;
 }
@@ -3611,7 +3610,7 @@ WMError WindowSessionImpl::UnregisterWindowRectChangeListener(const sptr<IWindow
     return ret;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 template<typename T>
 EnableIfSame<T, IRectChangeInGlobalDisplayListener,
     std::vector<sptr<IRectChangeInGlobalDisplayListener>>> WindowSessionImpl::GetListeners()
@@ -3624,7 +3623,7 @@ EnableIfSame<T, IRectChangeInGlobalDisplayListener,
     return {};
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WMError WindowSessionImpl::RegisterRectChangeInGlobalDisplayListener(
     const sptr<IRectChangeInGlobalDisplayListener>& listener)
 {
@@ -3632,7 +3631,7 @@ WMError WindowSessionImpl::RegisterRectChangeInGlobalDisplayListener(
     return RegisterListener(rectChangeInGlobalDisplayListeners_[GetPersistentId()], listener);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WMError WindowSessionImpl::UnregisterRectChangeInGlobalDisplayListener(
     const sptr<IRectChangeInGlobalDisplayListener>& listener)
 {
@@ -5198,7 +5197,7 @@ void WindowSessionImpl::NotifySizeChange(Rect rect, WindowSizeChangeReason reaso
     NotifyUIExtHostWindowRectChangeListeners(rect, reason);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 void WindowSessionImpl::NotifyGlobalDisplayRectChange(const Rect& rect, WindowSizeChangeReason reason)
 {
     auto listeners = GetListeners<IRectChangeInGlobalDisplayListener>();

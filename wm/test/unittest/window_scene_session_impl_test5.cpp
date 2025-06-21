@@ -2013,6 +2013,37 @@ HWTEST_F(WindowSceneSessionImplTest5, UpdateEnableDragWhenSwitchMultiWindow, Fun
     window->UpdateEnableDragWhenSwitchMultiWindow(true);
     EXPECT_EQ(true, window->property_->dragEnabled_);
 }
+
+// TODO: 待验证
+/**
+ * @tc.name: TestMoveWindowToGlobalDisplay
+ * @tc.desc: Test MoveWindowToGlobalDisplay under multiple conditions
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, TestMoveWindowToGlobalDisplay, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "MoveWindowToGlobalDisplay", "MoveWindowToGlobalDisplay", "MoveWindowToGlobalDisplay" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+
+    window->property_->SetPersistentId(123);
+    window->property_->SetGlobalDisplayRect({100, 100, 300, 300});
+    window->property_->SetRequestRect({0, 0, 300, 300});
+
+    // Case 1: Same position
+    auto ret = window->MoveWindowToGlobalDisplay(100, 100, {});
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    // Case 2: Illegal position
+    ret = window->MoveWindowToGlobalDisplay(INT32_MAX, INT32_MAX, {});
+    EXPECT_EQ(ret, WMError::WM_ERROR_ILLEGAL_PARAM);
+
+    // Case 3: Move to new position
+    ret = window->MoveWindowToGlobalDisplay(200, 300, {});
+    EXPECT_EQ(ret, WMError::WM_OK);
+}
 }
 } // namespace Rosen
 } // namespace OHOS

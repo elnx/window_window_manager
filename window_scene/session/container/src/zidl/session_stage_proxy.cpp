@@ -244,7 +244,7 @@ WSError SessionStageProxy::UpdateRect(const WSRect& rect, SizeChangeReason reaso
     return static_cast<WSError>(ret);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 WSError SessionStageProxy::UpdateGlobalDisplayRectFromServer(const WSRect& rect, SizeChangeReason reason)
 {
     MessageParcel data;

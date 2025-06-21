@@ -1171,6 +1171,78 @@ HWTEST_F(SessionStageStubTest, HandleSendFbActionEvent, TestSize.Level1)
     code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_SEND_FB_ACTION_EVENT);
     ASSERT_EQ(ERR_NONE, sessionStageStub_->OnRemoteRequest(code, data1, reply, option));
 }
+
+// TODO: 待验证
+/**
+ * @tc.name: HandleUpdateGlobalDisplayRectFromServer
+ * @tc.desc: Test SessionStageStub::HandleUpdateGlobalDisplayRectFromServer behavior
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageStubTest, HandleUpdateGlobalDisplayRectFromServer, TestSize.Level1)
+{
+    MessageParcel reply;
+    MessageOption option;
+    uint32_t code = static_cast<uint32_t>(SessionStageInterfaceCode::TRANS_ID_UPDATE_GLOBAL_DISPLAY_RECT);
+    ASSERT_NE(sessionStageStub_, nullptr);
+
+    // Case 1: Missing interface token
+    {
+        MessageParcel data;
+        int result = sessionStageStub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(result, ERR_INVALID_VALUE);
+    }
+
+    // Case 2: Invalid rect fields
+    {
+        MessageParcel data;
+        data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+        // Only write 2 of 4 required fields
+        data.WriteInt32(10); // posX
+        data.WriteInt32(20); // posY
+        int result = sessionStageStub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(result, ERR_INVALID_DATA);
+    }
+
+    // Case 3: Missing reason field
+    {
+        MessageParcel data;
+        data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+        data.WriteInt32(10); // posX
+        data.WriteInt32(20); // posY
+        data.WriteInt32(100); // width
+        data.WriteInt32(200); // height
+        // No reason written
+        int result = sessionStageStub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(result, ERR_INVALID_DATA);
+    }
+
+    // Case 4: Invalid reason value
+    {
+        MessageParcel data;
+        data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+        data.WriteInt32(10);
+        data.WriteInt32(20);
+        data.WriteInt32(100);
+        data.WriteInt32(200);
+        data.WriteUint32(static_cast<uint32_t>(9999)); // Invalid reason
+        int result = sessionStageStub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(result, ERR_INVALID_DATA);
+    }
+
+    // Case 5: All fields valid
+    {
+        MessageParcel data;
+        data.WriteInterfaceToken(SessionStageStub::GetDescriptor());
+        data.WriteInt32(10);
+        data.WriteInt32(20);
+        data.WriteInt32(100);
+        data.WriteInt32(200);
+        data.WriteUint32(static_cast<uint32_t>(SizeChangeReason::UNDEFINED));
+        int result = sessionStageStub_->OnRemoteRequest(code, data, reply, option);
+        EXPECT_EQ(result, ERR_NONE);
+        // NOTE: We cannot assert internal state change without further exposure, just flow verification.
+    }
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

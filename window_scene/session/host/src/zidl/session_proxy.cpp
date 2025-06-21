@@ -877,7 +877,7 @@ WSError SessionProxy::UpdateSessionRect(const WSRect& rect, SizeChangeReason rea
     return static_cast<WSError>(ret);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 /** @note @window.layout */
 WSError SessionProxy::UpdateGlobalDisplayRectFromClient(const WSRect& rect, SizeChangeReason reason)
 {

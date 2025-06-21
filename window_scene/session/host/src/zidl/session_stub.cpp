@@ -2093,7 +2093,7 @@ int SessionStub::HandleSetFrameRectForPartialZoomIn(MessageParcel& data, Message
     return ERR_NONE;
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 int SessionStub::HandleUpdateGlobalDisplayRectFromClient(MessageParcel& data, MessageParcel& reply)
 {
     TLOGD(WmsLogTag::WMS_LAYOUT, "In");

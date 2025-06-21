@@ -968,6 +968,49 @@ HWTEST_F(SessionStageProxyTest, SendFbActionEvent, TestSize.Level1)
     ASSERT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->SendFbActionEvent("error"));
     MockMessageParcel::ClearAllErrorFlag();
 }
+
+// TODO：待验证
+/**
+ * @tc.name: TestUpdateGlobalDisplayRectFromServer
+ * @tc.desc: Test SessionStageProxy::UpdateGlobalDisplayRectFromServer behavior in various IPC scenarios
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionStageProxyTest, TestUpdateGlobalDisplayRectFromServer, TestSize.Level1)
+{
+    ASSERT_TRUE(sessionStage_ != nullptr);
+    WSRect rect = { 10, 20, 100, 200 };
+    SizeChangeReason reason = SizeChangeReason::UNDEFINED;
+
+    // Case 1: WriteInterfaceToken fails
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateGlobalDisplayRectFromServer(rect, reason));
+
+    // Case 2: WriteInterfaceToken ok, but write rect fields fails
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+    MockMessageParcel::SetWriteInt32ErrorFlag(true); // Simulate failure on third WriteInt32
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateGlobalDisplayRectFromServer(rect, reason));
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    // Case 3: WriteUint32 fails
+    MockMessageParcel::SetWriteUint32ErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionStage_->UpdateGlobalDisplayRectFromServer(rect, reason));
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    // Case 4: Remote() returns nullptr
+    sptr<SessionStageProxy> nullProxy = sptr<SessionStageProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->UpdateGlobalDisplayRectFromServer(rect, reason));
+
+    // Case 5: SendRequest returns failure
+    auto remoteMock = sptr<MockIRemoteObject>::MakeSptr();
+    remoteMock->sendRequestResult_ = -1;
+    sptr<SessionStageProxy> failSendProxy = sptr<SessionStageProxy>::MakeSptr(remoteMock);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failSendProxy->UpdateGlobalDisplayRectFromServer(rect, reason));
+
+    // Case 6: All success
+    remoteMock->sendRequestResult_ = 0;
+    sptr<SessionStageProxy> successProxy = sptr<SessionStageProxy>::MakeSptr(remoteMock);
+    EXPECT_EQ(WSError::WS_OK, successProxy->UpdateGlobalDisplayRectFromServer(rect, reason));
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

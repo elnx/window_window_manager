@@ -19,7 +19,7 @@
 
 namespace OHOS {
 namespace Rosen {
-// TODO: 添加 TDD
+// TODO: 已补充 TDD，待验证
 Rect WindowCoordinateHelper::ComputeScaledRect(const Rect& rect, const Transform& transform)
 {
     // Compute the absolute position of the scaling center (pivot)
@@ -42,7 +42,7 @@ Rect WindowCoordinateHelper::ComputeScaledRect(const Rect& rect, const Transform
     };
 }
 
-// TODO: 添加 TDD
+// TODO: 已补充 TDD，待验证
 Position WindowCoordinateHelper::LocalToExternal(const Rect& window, const Position& localPos)
 {
     int32_t externalX = window.posX_ + localPos.x;
@@ -50,7 +50,7 @@ Position WindowCoordinateHelper::LocalToExternal(const Rect& window, const Posit
     return { externalX, externalY };
 }
 
-// TODO: 添加 TDD
+// TODO: 已补充 TDD，待验证
 Position WindowCoordinateHelper::LocalToExternal(
     const Rect& window, const Transform& transform, const Position& localPos)
 {
@@ -60,7 +60,7 @@ Position WindowCoordinateHelper::LocalToExternal(
     return { externalX, externalY };
 }
 
-// TODO: 添加 TDD
+// TODO: 已补充 TDD，待验证
 Position WindowCoordinateHelper::ExternalToLocal(const Rect& window, const Position& externalPos)
 {
     int32_t localX = externalPos.x - window.posX_;
@@ -68,7 +68,7 @@ Position WindowCoordinateHelper::ExternalToLocal(const Rect& window, const Posit
     return { localX, localY };
 }
 
-// TODO: 添加 TDD
+// TODO：已补充 TDD，待验证
 Position WindowCoordinateHelper::ExternalToLocal(
     const Rect& window, const Transform& transform, const Position& externalPos)
 {

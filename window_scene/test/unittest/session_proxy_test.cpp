@@ -1895,6 +1895,49 @@ HWTEST_F(SessionProxyTest, NotifyFloatingBallPrepareClose, Function | SmallTest 
     sProxy = sptr<SessionProxy>::MakeSptr(iRemoteObjectMocker);
     sProxy->NotifyFloatingBallPrepareClose();
 }
+
+// TODO：待验证
+/**
+ * @tc.name: TestUpdateGlobalDisplayRectFromClient
+ * @tc.desc: Test SessionProxy::UpdateGlobalDisplayRectFromClient
+ * @tc.type: FUNC
+ */
+HWTEST_F(SessionProxyTest, TestUpdateGlobalDisplayRectFromClient, Function | SmallTest | Level1)
+{
+    auto mockRemote = sptr<MockIRemoteObject>::MakeSptr();
+    auto sessionProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    WSRect rect = {10, 20, 200, 100};
+    SizeChangeReason reason = SizeChangeReason::MOVE;
+
+    // Case 1: Simulate WriteInterfaceToken fail
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(true);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->UpdateGlobalDisplayRectFromClient(rect, reason));
+    MockMessageParcel::SetWriteInterfaceTokenErrorFlag(false);
+
+    // Case 2: Simulate WriteInt32 failure
+    MockMessageParcel::SetWriteInt32ErrorFlag(true); // Fail first WriteInt32 call
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->UpdateGlobalDisplayRectFromClient(rect, reason));
+    MockMessageParcel::SetWriteInt32ErrorFlag(false);
+
+    // Case 3: Simulate WriteUint32 failure
+    MockMessageParcel::SetWriteUint32ErrorFlag(true); // Fail WriteUint32
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, sessionProxy->UpdateGlobalDisplayRectFromClient(rect, reason));
+    MockMessageParcel::SetWriteUint32ErrorFlag(false);
+
+    // Case 4: Remote() returns nullptr
+    sptr<SessionProxy> nullProxy = sptr<SessionProxy>::MakeSptr(nullptr);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, nullProxy->UpdateGlobalDisplayRectFromClient(rect, reason));
+
+    // Case 5: SendRequest fails
+    mockRemote->sendRequestResult_ = -1; // Simulate failure
+    sptr<SessionProxy> failProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_ERROR_IPC_FAILED, failProxy->UpdateGlobalDisplayRectFromClient(rect, reason));
+
+    // Case 6: Success case
+    mockRemote->sendRequestResult_ = ERR_NONE;
+    sptr<SessionProxy> okProxy = sptr<SessionProxy>::MakeSptr(mockRemote);
+    EXPECT_EQ(WSError::WS_OK, okProxy->UpdateGlobalDisplayRectFromClient(rect, reason));
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

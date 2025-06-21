@@ -1357,6 +1357,59 @@ HWTEST_F(WindowSessionTest4, SetHidingStartingWindow, TestSize.Level1)
     EXPECT_TRUE(session_->GetHidingStartingWindow());
     EXPECT_EQ(ret, WSError::WS_OK);
 }
+
+// TODO：待验证
+/**
+ * @tc.name: SetAndGetGlobalDisplayRect
+ * @tc.desc: Verify that setting and getting global display rect works as expected
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, SetAndGetGlobalDisplayRect, TestSize.Level1)
+{
+    WSRect rect = { 10, 20, 200, 100 };
+    session_->SetGlobalDisplayRect(rect);
+    WSRect result = session_->GetGlobalDisplayRect();
+    EXPECT_EQ(result.posX_, 10);
+    EXPECT_EQ(result.posY_, 20);
+    EXPECT_EQ(result.width_, 200);
+    EXPECT_EQ(result.height_, 100);
+}
+
+// TODO：待验证（待优化）
+/**
+ * @tc.name: RecalcGlobalDisplayRect
+ * @tc.desc: Verify that recalculated global rect uses display ID and relative rect
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, RecalcGlobalDisplayRect, TestSize.Level1)
+{
+    auto originalRect = session_->GetGlobalDisplayRect();
+    WSRect newRect = { 0, 0, 100, 100 };
+    session_->SetSessionGlobalRect(newRect);
+    WSRect result = session_->RecalcGlobalDisplayRect();
+    EXPECT_NE(result, WSRect::EMPTY_RECT);
+
+    session_->SetSessionGlobalRect(originalRect);
+}
+
+// TODO：待验证
+/**
+ * @tc.name: TestUpdateGlobalDisplayRect
+ * @tc.desc: Verify that updating global display rect works as expected
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSessionTest4, TestUpdateGlobalDisplayRect, TestSize.Level1)
+{
+    WSRect rect = { 10, 20, 200, 100 };
+    session_->SetGlobalDisplayRect(rect);
+    auto result = session_->UpdateGlobalDisplayRect(rect, SizeChangeReason::RESIZE);
+    EXPECT_EQ(result, WSError::WS_DO_NOTHING);
+
+    session_->sessionStage_ = sptr<SessionStageMocker>::MakeSptr();
+    WSRect updated = { 30, 40, 200, 100 };
+    result = session_->UpdateGlobalDisplayRect(updated, SizeChangeReason::MOVE);
+    EXPECT_EQ(result, WSError::WS_OK);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

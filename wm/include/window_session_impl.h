@@ -634,8 +634,7 @@ protected:
     std::shared_ptr<AbilityRuntime::Context> context_;
     mutable std::shared_mutex contextMutex_;
     std::shared_ptr<RSSurfaceNode> surfaceNode_;
-    // TODO: 客户端使用的 Rect 是保存在 property 中的；服务端使用的 Rect 是在 Session 中的
-    // TODO: WindowSessionProperty 是黄区 Property，WindowProperty 是蓝区 Property
+
     sptr<WindowSessionProperty> property_;
     SystemSessionConfig windowSystemConfig_;
     NotifyNativeWinDestroyFunc notifyNativeFunc_;
@@ -1027,7 +1026,6 @@ private:
     Transform layoutTransform_;
     SingleHandTransform singleHandTransform_;
     mutable std::mutex currentTransformMutex_;
-    // TODO：这里面有缩放中心点和缩放配置，这个好像是给所有窗口布局用的？
     Transform currentTransform_;
     std::atomic_bool needRenotifyTransform_ = false;
     KeyFramePolicy keyFramePolicy_;

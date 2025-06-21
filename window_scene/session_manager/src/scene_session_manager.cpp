@@ -16153,7 +16153,7 @@ void SceneSessionManager::RegisterKioskModeChangeCallback(KioskModeChangeFunc&& 
     }, __func__);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 std::vector<sptr<SceneSession>> SceneSessionManager::GetSceneSessions(ScreenId screenId)
 {
     std::vector<sptr<SceneSession>> sceneSessions;
@@ -16163,7 +16163,7 @@ std::vector<sptr<SceneSession>> SceneSessionManager::GetSceneSessions(ScreenId s
             sceneSessions.emplace_back(sceneSession);
         }
     }
-    TLOGI(WmsLogTag::WMS_LAYOUT, "screenId: %{public}" PRIu64 ", sceneSession count: %{public}zu",
+    TLOGD(WmsLogTag::WMS_LAYOUT, "screenId: %{public}" PRIu64 ", sceneSession count: %{public}zu",
         screenId, sceneSessions.size());
     return sceneSessions;
 }

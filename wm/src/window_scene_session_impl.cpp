@@ -1422,11 +1422,9 @@ void WindowSceneSessionImpl::PreLayoutOnShow(WindowType type, const sptr<Display
         UpdateViewportConfig(requestRect, WindowSizeChangeReason::RESIZE, nullptr, info);
         if (auto hostSession = GetHostSession()) {
             WSRect wsRect = { requestRect.posX_, requestRect.posY_, requestRect.width_, requestRect.height_ };
-            // TODO: 这里会直接修改客户端 rect
             if (type != WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT) {
                 property_->SetWindowRect(requestRect);
             }
-            // TODO: 这里让服务端的 clientRect 和客户端的 rect 一致
             hostSession->UpdateClientRect(wsRect);
         } else {
             TLOGE(WmsLogTag::WMS_LAYOUT, "hostSession is null");
@@ -2049,7 +2047,7 @@ WMError WindowSceneSessionImpl::MoveToAsync(int32_t x, int32_t y, MoveConfigurat
     return static_cast<WMError>(ret);
 }
 
-// TODO：添加 TDD
+// TODO：已补充 TDD，待验证
 /** @note @window.layout */
 WMError WindowSceneSessionImpl::MoveWindowToGlobalDisplay(
     int32_t x, int32_t y, MoveConfiguration /*moveConfiguration*/)

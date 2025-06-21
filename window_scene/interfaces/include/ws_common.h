@@ -705,14 +705,14 @@ using WSRectF = WSRectT<float>;
  */
 struct WSRelativeDisplayRect {
     // The ID of the associated display.
-    uint64_t displayId_ = UINT64_MAX;
+    uint64_t displayId = UINT64_MAX;
     // The window rectangle relative to the specified display.
-    WSRect rect_ = WSRect::EMPTY_RECT;
+    WSRect rect = WSRect::EMPTY_RECT;
 
     inline std::string ToString() const
     {
         std::ostringstream oss;
-        oss << displayId_ << ", " << rect_.ToString();
+        oss << displayId << ", " << rect.ToString();
         return oss.str();
     }
 };
