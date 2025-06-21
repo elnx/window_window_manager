@@ -526,17 +526,17 @@ void ScreenSession::SetValidHeight(uint32_t validHeight)
 {
     property_.SetValidHeight(validHeight);
 }
- 
+
 void ScreenSession::SetValidWidth(uint32_t validWidth)
 {
     property_.SetValidWidth(validWidth);
 }
- 
+
 uint32_t ScreenSession::GetValidHeight() const
 {
     return property_.GetValidHeight();
 }
- 
+
 uint32_t ScreenSession::GetValidWidth() const
 {
     return property_.GetValidWidth();
@@ -2319,7 +2319,7 @@ void ScreenSession::SetIsEnableRegionRotation(bool isEnableRegionRotation)
     std::lock_guard<std::mutex> lock(isEnableRegionRotationMutex_);
     isEnableRegionRotation_ = isEnableRegionRotation;
 }
- 
+
 bool ScreenSession::GetIsEnableRegionRotation()
 {
     std::lock_guard<std::mutex> lock(isEnableRegionRotationMutex_);
@@ -2462,5 +2462,65 @@ bool ScreenSession::GetIsEnableCanvasRotation()
 {
     std::lock_guard<std::mutex> lock(isEnableCanvasRotationMutex_);
     return isEnableCanvasRotation_;
+}
+
+void SetDisplayGroupId(DisplayGroupId displayGroupId)
+{
+    displayGroupId_ = displayGroupId;
+}
+
+DisplayGroupId GetDisplayGroup() const
+{
+    return displayGroupId_;
+}
+
+void SetMainScreenIdOfGroup(ScreenId screenId)
+{
+    mainScreenIdOfGroup_ = screenId;
+}
+
+ScreenId GetMainScreenIdOfGroup() const
+{
+    return mainScreenIdOfGroup_;
+}
+
+void SetScreenAreaOffsetX(uint32_t screenAreaOffsetX)
+{
+    screenAreaOffsetX = screenAreaOffsetX_;
+}
+
+uint32_t GetScreenAreaOffsetX() const
+{
+    return screenAreaOffsetX_;
+}
+
+void SetScreenAreaOffsetY(uint32_t screenAreaOffsetY)
+{
+    screenAreaOffsetY = screenAreaOffsetY_;
+}
+
+uint32_t GetScreenAreaOffsetY() const
+{
+    return screenAreaOffsetY_;
+}
+
+void SetScreenAreaWidth(uint32_t screenAreaWidth)
+{
+    screenAreaWidth_ = screenAreaWidth;
+}
+
+uint32_t GetScreenAreaWidth() const
+{
+    return screenAreaWidth;
+}
+
+void SetScreenAreaHeight(uint32_t screenAreaHeight)\
+{
+    screenAreaHeight_ = screenAreaHeight;
+}
+
+uint32_t GetScreenAreaHeight() const
+{
+    return screenAreaHeight_;
 }
 } // namespace OHOS::Rosen
