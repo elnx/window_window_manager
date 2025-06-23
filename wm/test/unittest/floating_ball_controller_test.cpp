@@ -31,19 +31,30 @@ namespace Rosen {
 
 class MockWindow : public Window {
 public:
+    WindowState state_ = WindowState::STATE_INITIAL;
     const uint32_t mockWindowId_ = 101;
     MockWindow() {};
     ~MockWindow() {};
     MOCK_METHOD3(Show, WMError(uint32_t reason, bool withAnimation, bool withFocus));
     MOCK_METHOD1(Destroy, WMError(uint32_t reason));
     MOCK_METHOD0(NotifyPrepareCloseFloatingBall, void());
-    MOCK_METHOD2(UpdateFloatingBall, void(const FloatingBallTemplateBaseInfo& fbTemplateBaseInfo,
+    MOCK_METHOD2(UpdateFloatingBall, WMError(const FloatingBallTemplateBaseInfo& fbTemplateBaseInfo,
         const std::shared_ptr<Media::PixelMap>& icon));
     MOCK_METHOD1(RestoreFbMainWindow, WMError(const std::shared_ptr<AAFwk::Want>& want));
     MOCK_METHOD1(GetFloatingBallWindowId, WMError(uint32_t& windowId));
     uint32_t GetWindowId() const override
     {
         return mockWindowId_;
+    }
+
+    void SetWindowState(const WindowState& state)
+    {
+        state_ = state;
+    }
+
+    WindowState GetWindowState() const override
+    {
+        return state_;
     }
 };
 
@@ -105,12 +116,18 @@ HWTEST_F(FloatingBallControllerTest, CreateFloatingBallWindow01, TestSize.Level1
     auto option = sptr<FbOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto fbController = sptr<FloatingBallController>::MakeSptr(mw, 100, nullptr);
+    AbilityRuntime::AbilityContextImpl* contextPtr = new AbilityRuntime::AbilityContextImpl();
+    fbController->contextPtr_ = contextPtr;
     fbController->fbOption_ = nullptr;
-    EXPECT_EQ(WMError::WM_ERROR_FB_CREATE_FAILED, fbController->CreateFloatingBallWindow());
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController->CreateFloatingBallWindow());
     fbController->fbOption_ = option;
+
+    mw->SetWindowState(WindowState::STATE_INITIAL);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, fbController->CreateFloatingBallWindow());
+
+    mw->SetWindowState(WindowState::STATE_SHOWN);
     EXPECT_EQ(WMError::WM_ERROR_FB_CREATE_FAILED, fbController->CreateFloatingBallWindow());
 
-    AbilityRuntime::AbilityContextImpl* contextPtr = new AbilityRuntime::AbilityContextImpl();
     fbController->contextPtr_ = contextPtr;
     fbController->CreateFloatingBallWindow();
     fbController->UpdateMainWindow(nullptr);
@@ -128,12 +145,13 @@ HWTEST_F(FloatingBallControllerTest, CreateFloatingBallWindow01, TestSize.Level1
 HWTEST_F(FloatingBallControllerTest, StartFloatingBall01, TestSize.Level1)
 {
     auto mw = sptr<MockWindow>::MakeSptr();
+    mv->SetWindowState(WindowState::STATE_SHOWN);
     ASSERT_NE(nullptr, mw);
     auto option = sptr<FbOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto fbController = sptr<FloatingBallController>::MakeSptr(mw, 100, nullptr);
     sptr<FbOption> nullOption = nullptr;
-    EXPECT_EQ(WMError::WM_ERROR_FB_CREATE_FAILED, fbController->StartFloatingBall(nullOption));
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController->StartFloatingBall(nullOption));
     fbController->curState_ = FbWindowState::STATE_STARTING;
     EXPECT_EQ(WMError::WM_ERROR_FB_REPEAT_OPERATION, fbController->StartFloatingBall(option));
     fbController->curState_ = FbWindowState::STATE_STARTED;
@@ -141,7 +159,7 @@ HWTEST_F(FloatingBallControllerTest, StartFloatingBall01, TestSize.Level1)
 
     fbController->curState_ = FbWindowState::STATE_UNDEFINED;
     FloatingBallManager::SetActiveController(fbController);
-    EXPECT_EQ(WMError::WM_ERROR_FB_CREATE_FAILED, fbController->StartFloatingBall(option));
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController->StartFloatingBall(option));
     FloatingBallManager::RemoveActiveController(fbController);
 
     auto activeFbController = sptr<FloatingBallController>::MakeSptr(mw, 100, nullptr);
@@ -149,7 +167,7 @@ HWTEST_F(FloatingBallControllerTest, StartFloatingBall01, TestSize.Level1)
     EXPECT_EQ(WMError::WM_ERROR_FB_REPEAT_CONTROLLER, fbController->StartFloatingBall(option));
 
     FloatingBallManager::RemoveActiveController(activeFbController);
-    EXPECT_EQ(WMError::WM_ERROR_FB_CREATE_FAILED, fbController->StartFloatingBall(option));
+    EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController->StartFloatingBall(option));
     EXPECT_EQ(FbWindowState::STATE_UNDEFINED, fbController->curState_);
 
     AbilityRuntime::AbilityContextImpl* contextPtr = new AbilityRuntime::AbilityContextImpl();
@@ -171,7 +189,7 @@ HWTEST_F(FloatingBallControllerTest, LifeCycleTest01, TestSize.Level1)
     auto option = sptr<FbOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto fbController = sptr<FloatingBallController>::MakeSptr(mw, 100, nullptr);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, fbController->RegisterFbLifecycle(nullptr));
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, fbController->RegisterFbLifecycle(nullptr));
     auto lifeListener = sptr<MockLifeCycleListener>::MakeSptr();
     EXPECT_EQ(WMError::WM_OK, fbController->RegisterFbLifecycle(lifeListener));
     // repeat register
@@ -180,7 +198,7 @@ HWTEST_F(FloatingBallControllerTest, LifeCycleTest01, TestSize.Level1)
     fbController->OnFloatingBallStart();
     fbController->OnFloatingBallStop();
     // unregister
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, fbController->UnRegisterFbLifecycle(nullptr));
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, fbController->UnRegisterFbLifecycle(nullptr));
     EXPECT_EQ(WMError::WM_OK, fbController->UnRegisterFbLifecycle(lifeListener));
     fbController->fbLifeCycleListeners_.clear();
 }
@@ -197,7 +215,7 @@ HWTEST_F(FloatingBallControllerTest, ClickTest01, TestSize.Level1)
     auto option = sptr<FbOption>::MakeSptr();
     ASSERT_NE(nullptr, option);
     auto fbController = sptr<FloatingBallController>::MakeSptr(mw, 100, nullptr);
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, fbController->RegisterFbClickObserver(nullptr));
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, fbController->RegisterFbClickObserver(nullptr));
     auto clickListener = sptr<MockClickListener>::MakeSptr();
     EXPECT_EQ(WMError::WM_OK, fbController->RegisterFbClickObserver(clickListener));
     // repeat register
@@ -205,7 +223,7 @@ HWTEST_F(FloatingBallControllerTest, ClickTest01, TestSize.Level1)
     fbController->fbClickObservers_.emplace_back(nullptr);
     fbController->OnFloatingBallClick();
     // unregister
-    EXPECT_EQ(WMError::WM_ERROR_NULLPTR, fbController->UnRegisterFbClickObserver(nullptr));
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, fbController->UnRegisterFbClickObserver(nullptr));
     EXPECT_EQ(WMError::WM_OK, fbController->UnRegisterFbClickObserver(clickListener));
     fbController->fbClickObservers_.clear();
 }
@@ -233,7 +251,7 @@ HWTEST_F(FloatingBallControllerTest, UpdateFloatingBall01, TestSize.Level1)
     EXPECT_EQ(WMError::WM_ERROR_FB_STATE_ABNORMALLY, fbController->UpdateFloatingBall(option));
 
     fbController->window_ = mw;
-    EXPECT_CALL(*(mw), UpdateFloatingBall(_, _)).Times(1);
+    EXPECT_CALL(*(mw), UpdateFloatingBall(_, _)).Times(1).WillOnce(Return(WMError::WM_OK));
     EXPECT_EQ(WMError::WM_OK, fbController->UpdateFloatingBall(option));
 }
 
@@ -331,6 +349,8 @@ HWTEST_F(FloatingBallControllerTest, GetFloatingBallInfo, TestSize.Level1)
     EXPECT_CALL(*(mw), GetFloatingBallWindowId(_)).Times(1).WillOnce(Return(WMError::WM_OK));
     fbController->window_ = mw;
     uint32_t mockId = 1;
+    EXPECT_EQ(WMError::WM_ERROR_FB_INVALID_STATE, fbController->GetFloatingBallWindowInfo(mockId));
+    fbController->curState_ = FbWindowState::STATE_STARTED;
     EXPECT_EQ(WMError::WM_OK, fbController->GetFloatingBallWindowInfo(mockId));
 }
 }
