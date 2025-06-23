@@ -1978,8 +1978,8 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerColor01, TestSize.Level1
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
 
     window->property_->SetWindowType(WindowType::APP_SUB_WINDOW_BASE);
-    std::string activeColor = "#00000000";
-    std::string inactiveColor = "#FF000000";
+    activeColor = "#00000000";
+    inactiveColor = "#FF000000";
     WMError res = window->WM_ERROR_INVALID_WINDOW(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_ERROR_INVALID_CALLING);
 
