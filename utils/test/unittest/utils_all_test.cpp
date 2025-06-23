@@ -14,7 +14,7 @@
  */
 
 #include <gtest/gtest.h>
-
+#include "window_manager_hilog.h"
 #include <iremote_broker.h>
 #include <iremote_object.h>
 
