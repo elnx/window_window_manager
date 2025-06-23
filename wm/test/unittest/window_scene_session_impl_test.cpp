@@ -2146,6 +2146,40 @@ HWTEST_F(WindowSceneSessionImplTest, IsImmersiveLayout01, TestSize.Level0)
 }
 
 /**
+ * @tc.name: IsImmersiveLayout02
+ * @tc.desc: IsPcOrPadFreeMultiWindowMode true
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest, IsImmersiveLayout02, TestSize.Level0)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    window->property_->SetPersistentId(1);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->isIgnoreSafeArea_ = true;
+    window->state_ = WindowState::STATE_CREATED;
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    window->uiContent_ = nullptr;
+
+    bool isImmersiveLayout = false;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->IsImmersiveLayout(isImmersiveLayout));
+
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
+    EXPECT_EQ(WMError::WM_OK, window->IsImmersiveLayout(isImmersiveLayout));
+    EXPECT_EQ(true, isImmersiveLayout);
+
+    Rect windowRect = { 200, 200, 1000, 1000 };
+    window->property_->SetWindowRect(windowRect);
+    EXPECT_EQ(WMError::WM_OK, window->IsImmersiveLayout(isImmersiveLayout));
+    EXPECT_EQ(false, isImmersiveLayout);
+
+    window->state_ = WindowState::STATE_DESTROYED;
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, window->IsImmersiveLayout(isImmersiveLayout));
+}
+
+/**
  * @tc.name: SetLayoutFullScreen01
  * @tc.desc: SetLayoutFullScreen test
  * @tc.type: FUNC
