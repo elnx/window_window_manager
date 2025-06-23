@@ -561,6 +561,10 @@ void SubSession::RemoveSurfaceNodeFromScreen()
         screenSession->GetDisplayNode()->RemoveCrossScreenChild(currSurfacedNode);
         cloneNodeCount_--;
         currSurfacedNode->SetIsCrossNode(false);
+        RunIfRSClientMultiInstanceEnabled([&] {
+            RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode);
+            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
+        });
         TLOGI(WmsLogTag::WMS_LAYOUT, "Remove sub window from display:%{public}" PRIu64 " persistentId:%{public}d, "
             "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);
     }
