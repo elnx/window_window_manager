@@ -945,7 +945,7 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
 }
 
 void KeyboardSession::HandleCrossScreenChildMoveOrDrag(bool isMoveOrDrag, std::shared_ptr<RSSurfaceNode> surfaceNode,
-    std::shared_ptr<RSDisplayNode> displayNode, DisplayId displayId);
+    std::shared_ptr<RSDisplayNode> displayNode, DisplayId displayId)
 {
     if (isMoveOrDrag) {
         surfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
