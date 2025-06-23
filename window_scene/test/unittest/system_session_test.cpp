@@ -886,14 +886,14 @@ HWTEST_F(SystemSessionTest, UpdateFloatingBall, Function | SmallTest | Level2)
     EXPECT_NE(property, nullptr);
     property->SetWindowType(WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT);
     systemSession->SetSessionProperty(property);
-    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WSError::WS_DO_NOTHING);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_DO_NOTHING);
 
     property->SetWindowType(WindowType::WINDOW_TYPE_FB);
     systemSession->SetSessionProperty(property);
-    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WSError::WS_OK);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_OK);
 
     LOCK_GUARD_EXPR(SCENE_GUARD, systemSession->SetCallingPid(IPCSkeleton::GetCallingPid()));
-    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WSError::WS_OK);
+    EXPECT_EQ(systemSession->UpdateFloatingBall(fbTemplateInfo), WMError::WM_OK);
 }
 
 /**
