@@ -1987,7 +1987,7 @@ static void GetStatusBarProperty(ani_env* env, ani_object obj, ani_long nativeOb
     aniWindow->GetStatusBarProperty(env);
 }
 
-void AniWindow::SetStatusBarColor(ani_env* env, ani_int color)
+void AniWindow::SetStatusBarColor(ani_env* env, ani_long color)
 {
     if (windowToken_ == nullptr) {
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -2007,7 +2007,7 @@ void AniWindow::SetStatusBarColor(ani_env* env, ani_int color)
     }
 }
 
-static void SetStatusBarColor(ani_env* env, ani_object obj, ani_long nativeObj, ani_int color)
+static void SetStatusBarColor(ani_env* env, ani_object obj, ani_long nativeObj, ani_long color)
 {
     using namespace OHOS::Rosen;
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");

@@ -1779,11 +1779,12 @@ export class WindowInternal implements Window {
       return this.getStatusBarProperty(this.nativeObj);
     }
 
-    private native setStatusBarColor(nativeObj: long, color: int): void;
+    private native setStatusBarColor(nativeObj: long, color: long): void;
     public setStatusBarColor(color: ColorMetrics): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.setStatusBarColor(this.nativeObj, color['toNumeric']());
+          this.setStatusBarColor(
+            this.nativeObj, (color.alpha << 6) | (color.red << 4) | (color.green << 2) | color.blue);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {

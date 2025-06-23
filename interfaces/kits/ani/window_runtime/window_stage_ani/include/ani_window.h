@@ -115,7 +115,7 @@ public:
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
         ani_boolean enableAnimation);
     ani_object GetStatusBarProperty(ani_env* env);
-    void SetStatusBarColor(ani_env* env, ani_int color);
+    void SetStatusBarColor(ani_env* env, ani_long color);
     ani_boolean IsSystemAvoidAreaEnabled(ani_env* env);
     void SetSystemAvoidAreaEnabled(ani_env* env, ani_boolean enabled);
     ani_boolean GetImmersiveModeEnabledState(ani_env* env);

@@ -26,12 +26,12 @@
 #include "ani_window_utils.h"
 #include "singleton_container.h"
 #include "image_ani_utils.h"
+#include "permission.h"
 #include "pixel_map.h"
 #include "pixel_map_ani.h"
 #include "window_manager.h"
 #include "window_manager_hilog.h"
 #include "window_scene.h"
-#include "ani_window_utils.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -326,7 +326,7 @@ ani_object AniWindowManager::OnGetVisibleWindowInfo(ani_env* env)
     if (ret == WmErrorCode::WM_OK) {
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "OnGetVisibleWindowInfo success");
         for (auto it = infos.begin(); it != infos.end();) {
-            auto windowType = it.second->GetWindowType();
+            auto windowType = (*it).GetWindowType();
             if (windowType >= WindowType::APP_MAIN_WINDOW_BASE && windowType < WindowType::APP_MAIN_WINDOW_END) {
                 it++;
             } else {
@@ -345,7 +345,7 @@ void AniWindowManager::SetGestureNavigationEnabled(ani_env* env, ani_long native
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
     if (aniWindowManager != nullptr) {
-        aniWindowManager->OnSetGestureNavigationEnabled(env, enabled)
+        aniWindowManager->OnSetGestureNavigationEnabled(env, enabled);
     } else {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
     }
@@ -375,7 +375,7 @@ void AniWindowManager::SetWaterMarkImage(ani_env* env, ani_long nativeObj, ani_o
 void AniWindowManager::OnSetWaterMarkImage(ani_env* env, ani_object nativePixelMap, ani_boolean enable)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
-    std::shared_ptr<Media::PixelMap> pixelMap = Media::ImageAniUtils::GetPixelMapFromEnv(env, nativePixelMap);
+    auto pixelMap = std::shared_ptr<Media::PixelMap>(Media::ImageAniUtils::GetPixelMapFromEnv(env, nativePixelMap));
     if (pixelMap == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to PixelMap");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
