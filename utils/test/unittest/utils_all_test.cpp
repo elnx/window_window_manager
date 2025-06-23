@@ -30,7 +30,7 @@ using namespace testing::ext;
 
 namespace {
     std::string logMsg;
-    void MyLogCallback(const LogType type,const LogLevel level, const unsigned int domain,const char *tag,
+    void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
                        const char *msg)
     {
         logMag = msg
@@ -115,7 +115,6 @@ HWTEST_F(UtilsAllTest, SCAddSingleton01, TestSize.Level1)
     EXPEXT_TRUE(logMsg.find("add test")!= std::string::npos);
     auto testId = singletonContainer.stringMap["test"];
     singletonContainer.AddSingleton("test", nullptr);
-    // ASSERT_EQ(testId, singletonContainer.stringMap["test"]);
     EXPEXT_TRUE(logMsg.find("add test")!= std::string::npos);
     singletonContainer.AddSingleton("test2", nullptr);
     ASSERT_EQ(testId + 1, singletonContainer.stringMap["test2"]);
