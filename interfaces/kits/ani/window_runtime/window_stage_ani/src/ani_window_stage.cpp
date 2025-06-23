@@ -324,27 +324,27 @@ void AniWindowStage::OnLoadContentWithStorage(ani_env* env, ani_string path, ani
 
 void AniWindowStage::SetCustomDensity(ani_env* env, ani_object obj, ani_long nativeObj, ani_double density)
 {
-    TLOGI(WmsLogTag::WMS_DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage != nullptr) {
         aniWindowStage->OnSetCustomDensity(env, density);
     } else {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI] aniWindowStage is nullptr");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowStage is nullptr");
     }
 }
 
 void AniWindowStage::OnSetCustomDensity(ani_env* env, ani_double density)
 {
-    TLOGI(WmsLogTag::WMS_DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI]windowScene is nullptr!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]windowScene is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
     auto window = windowScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI] mainWindow is nullptr!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] mainWindow is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
@@ -358,27 +358,27 @@ void AniWindowStage::OnSetCustomDensity(ani_env* env, ani_double density)
 
 void AniWindowStage::SetDefaultDensityEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled)
 {
-    TLOGI(WmsLogTag::WMS_DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage != nullptr) {
-        aniWindowStage->OnSetDefaultDensityEnabled(env, density);
+        aniWindowStage->OnSetDefaultDensityEnabled(env, enabled);
     } else {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI] aniWindowStage is nullptr");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowStage is nullptr");
     }
 }
 
 void AniWindowStage::OnSetDefaultDensityEnabled(ani_env* env, ani_boolean enabled)
 {
-    TLOGI(WmsLogTag::WMS_DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI]windowScene is nullptr!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]windowScene is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
     auto window = windowScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI] mainWindow is nullptr!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] mainWindow is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
@@ -389,27 +389,27 @@ void AniWindowStage::OnSetDefaultDensityEnabled(ani_env* env, ani_boolean enable
 
 void AniWindowStage::SetWindowModal(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isModal)
 {
-    TLOGI(WmsLogTag::WMS_DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     AniWindowStage* aniWindowStage = reinterpret_cast<AniWindowStage*>(nativeObj);
     if (aniWindowStage != nullptr) {
         aniWindowStage->OnSetWindowModal(env, isModal);
     } else {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI] aniWindowStage is nullptr");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowStage is nullptr");
     }
 }
 
 void AniWindowStage::OnSetWindowModal(ani_env* env, ani_boolean isModal)
 {
-    TLOGI(WmsLogTag::WMS_DEFAULT, "[ANI]");
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     auto windowScene = GetWindowScene().lock();
     if (windowScene == nullptr) {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI]windowScene is nullptr!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]windowScene is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
     auto window = windowScene->GetMainWindow();
     if (window == nullptr) {
-        TLOGE(WmsLogTag::WMS_DEFAULT, "[ANI] mainWindow is nullptr!");
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] mainWindow is nullptr!");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }

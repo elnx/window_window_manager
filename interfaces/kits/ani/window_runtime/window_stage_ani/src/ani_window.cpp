@@ -1770,6 +1770,18 @@ void AniWindow::SetWindowBrightness(ani_env* env, ani_double brightness)
     }
 }
 
+static void SetWindowBrightness(ani_env* env, ani_object obj, ani_long nativeObj, ani_double brightness)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return;
+    }
+    aniWindow->SetWindowBrightness(env, brightness);
+}
+
 ani_int AniWindow::GetWindowColorSpace(ani_env* env)
 {
     if (windowToken_ == nullptr) {
@@ -1780,6 +1792,18 @@ ani_int AniWindow::GetWindowColorSpace(ani_env* env)
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "window [%{public}u, %{public}s] colorSpace=%{public}u",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), static_cast<uint32_t>(colorSpace));
     return static_cast<ani_int>(colorSpace);
+}
+
+static ani_int GetWindowColorSpace(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return ANI_ERROR;
+    }
+    return aniWindow->GetWindowColorSpace(env);
 }
 
 void AniWindow::SetSnapshotSkip(ani_env* env, ani_boolean isSkip)
@@ -1796,6 +1820,18 @@ void AniWindow::SetSnapshotSkip(ani_env* env, ani_boolean isSkip)
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "[%{public}u, %{public}s] set snapshotSkip end",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str());
+}
+
+static void SetSnapshotSkip(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isSkip)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return;
+    }
+    aniWindow->SetSnapshotSkip(env, isSkip);
 }
 
 ani_object AniWindow::SnapshotIgnorePrivacy(ani_env* env)
@@ -1822,9 +1858,43 @@ ani_object AniWindow::SnapshotIgnorePrivacy(ani_env* env)
     return nativePixelMap;
 }
 
+static ani_object SnapshotIgnorePrivacy(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return nullptr;
+    }
+    return aniWindow->SnapshotIgnorePrivacy(env);
+}
+
 ani_object AniWindow::GetWindowDensityInfo(ani_env* env)
 {
-    // TODO
+    if (windowToken_ == nullptr) {
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
+    }
+    WindowDensityInfo densityInfo;
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetWindowDensityInfo(densityInfo));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "get failed, result=%{public}d", ret);
+        return AniWindowUtils::AniThrowError(env, ret);
+    }
+    return AniWindowUtils::CreateAniWindowDensityInfo(env, densityInfo);
+}
+
+static ani_object GetWindowDensityInfo(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return nullptr;
+    }
+    return aniWindow->GetWindowDensityInfo(env);
 }
 
 void AniWindow::SetWindowGrayScale(ani_env* env, ani_double grayScale)
@@ -1845,6 +1915,18 @@ void AniWindow::SetWindowGrayScale(ani_env* env, ani_double grayScale)
     }
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "end, window [%{public}u, %{public}s] grayScale=%{public}f",
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), grayScale);
+}
+
+static void SetWindowGrayScale(ani_env* env, ani_object obj, ani_long nativeObj, ani_double grayScale)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return;
+    }
+    aniWindow->SetWindowGrayScale(env, grayScale);
 }
 
 void AniWindow::SetSingleFrameComposerEnabled(ani_env* env, ani_boolean enabled)
@@ -1868,6 +1950,18 @@ void AniWindow::SetSingleFrameComposerEnabled(ani_env* env, ani_boolean enabled)
         windowToken_->GetWindowId(), windowToken_->GetWindowName().c_str(), enabled);
 }
 
+static void SetSingleFrameComposerEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return;
+    }
+    aniWindow->SetSingleFrameComposerEnabled(env, enabled);
+}
+
 ani_object AniWindow::GetStatusBarProperty(ani_env* env)
 {
     if (windowToken_ == nullptr) {
@@ -1877,14 +1971,27 @@ ani_object AniWindow::GetStatusBarProperty(ani_env* env)
         TLOGE(WmsLogTag::WMS_IMMS, "only main window is allowed");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
     }
-    SystemBarProperty statusBarProperty = window->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
-    return CreateAniStatusBarProperty(env, statusBarProperty);
+    SystemBarProperty statusBarProperty = windowToken_->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    return AniWindowUtils::CreateAniStatusBarProperty(env, statusBarProperty);
+}
+
+static void GetStatusBarProperty(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return nullptr;
+    }
+    aniWindow->GetStatusBarProperty(env);
 }
 
 void AniWindow::SetStatusBarColor(ani_env* env, ani_int color)
 {
     if (windowToken_ == nullptr) {
-        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+        return;
     }
     TLOGI(WmsLogTag::WMS_IMMS, "target color: %{public}u", static_cast<uint32_t>(color));
     auto property = windowToken_->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
@@ -1898,6 +2005,18 @@ void AniWindow::SetStatusBarColor(ani_env* env, ani_int color)
         AniWindowUtils::AniThrowError(env, ret);
         return;
     }
+}
+
+static void SetStatusBarColor(ani_env* env, ani_object obj, ani_long nativeObj, ani_int color)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return;
+    }
+    aniWindow->SetStatusBarColor(env, color);
 }
 
 ani_boolean AniWindow::IsSystemAvoidAreaEnabled(ani_env* env)
@@ -1922,13 +2041,25 @@ ani_boolean AniWindow::IsSystemAvoidAreaEnabled(ani_env* env)
     return static_cast<ani_boolean>(enabled);
 }
 
+static ani_boolean IsSystemAvoidAreaEnabled(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return ANI_ERROR;
+    }
+    return aniWindow->IsSystemAvoidAreaEnabled(env);
+}
+
 void AniWindow::SetSystemAvoidAreaEnabled(ani_env* env, ani_boolean enabled)
 {
     if (windowToken_ == nullptr) {
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    if (!WindowHelper::IsSystemWindow(window->GetType())) {
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "only system window is valid");
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
@@ -1938,7 +2069,7 @@ void AniWindow::SetSystemAvoidAreaEnabled(ani_env* env, ani_boolean enabled)
     if (ret != WmErrorCode::WM_OK) {
         return;
     }
-    if (enable) {
+    if (enabled) {
         option |= static_cast<uint32_t>(AvoidAreaOption::ENABLE_SYSTEM_WINDOW);
     } else {
         option &= ~static_cast<uint32_t>(AvoidAreaOption::ENABLE_SYSTEM_WINDOW);
@@ -1948,6 +2079,18 @@ void AniWindow::SetSystemAvoidAreaEnabled(ani_env* env, ani_boolean enabled)
         TLOGE(WmsLogTag::WMS_IMMS, "failed, ret %{public}d", ret);
         AniWindowUtils::AniThrowError(env, ret, "set system avoid area enabled failed.");
     }
+}
+
+static void SetSystemAvoidAreaEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return;
+    }
+    aniWindow->SetSystemAvoidAreaEnabled(env, enabled);
 }
 
 ani_boolean AniWindow::GetImmersiveModeEnabledState(ani_env* env)
@@ -1968,6 +2111,18 @@ ani_boolean AniWindow::GetImmersiveModeEnabledState(ani_env* env)
     return static_cast<ani_boolean>(isEnabled);
 }
 
+static ani_boolean GetImmersiveModeEnabledState(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return ANI_ERROR;
+    }
+    return aniWindow->GetImmersiveModeEnabledState(env);
+}
+
 ani_object AniWindow::GetWindowSystemBarProperties(ani_env* env)
 {
     if (windowToken_ == nullptr) {
@@ -1978,9 +2133,21 @@ ani_object AniWindow::GetWindowSystemBarProperties(ani_env* env)
         TLOGE(WmsLogTag::WMS_IMMS, "only main window is allowed");
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
     }
-    SystemBarProperty status = window->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
-    SystemBarProperty navi = window->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_BAR);
+    SystemBarProperty status = windowToken_->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    SystemBarProperty navi = windowToken_->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_NAVIGATION_BAR);
     return AniWindowUtils::CreateAniWindowSystemBarProperties(env, status, navi);
+}
+
+static ani_object GetWindowSystemBarProperties(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
+        return nullptr;
+    }
+    return aniWindow->GetWindowSystemBarProperties(env);
 }
 
 ani_object AniWindow::Snapshot(ani_env* env)
@@ -2514,31 +2681,31 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"showWithAnimationSync", nullptr,
             reinterpret_cast<void *>(AniWindow::ShowWithAnimation)},
         ani_native_function {"getStatusBarProperty", nullptr,
-            reinterpret_cast<void *>(AniWindow::GetStatusBarProperty)},
+            reinterpret_cast<void *>(GetStatusBarProperty)},
         ani_native_function {"setStatusBarColor", nullptr,
-            reinterpret_cast<void *>(AniWindow::SetStatusBarColor)},
+            reinterpret_cast<void *>(SetStatusBarColor)},
         ani_native_function {"isSystemAvoidAreaEnabled", nullptr,
-            reinterpret_cast<void *>(AniWindow::IsSystemAvoidAreaEnabled)},
+            reinterpret_cast<void *>(IsSystemAvoidAreaEnabled)},
         ani_native_function {"setSystemAvoidAreaEnabled", nullptr,
-            reinterpret_cast<void *>(AniWindow::SetSystemAvoidAreaEnabled)},
+            reinterpret_cast<void *>(SetSystemAvoidAreaEnabled)},
         ani_native_function {"getImmersiveModeEnabledState", nullptr,
-            reinterpret_cast<void *>(AniWindow::GetImmersiveModeEnabledState)},
+            reinterpret_cast<void *>(GetImmersiveModeEnabledState)},
         ani_native_function {"getWindowSystemBarProperties", nullptr,
-            reinterpret_cast<void *>(AniWindow::GetWindowSystemBarProperties)},
+            reinterpret_cast<void *>(GetWindowSystemBarProperties)},
         ani_native_function {"setWindowBrightness", nullptr,
-            reinterpret_cast<void *>(AniWindow::SetWindowBrightness)},
+            reinterpret_cast<void *>(SetWindowBrightness)},
         ani_native_function {"getWindowColorSpace", nullptr,
-            reinterpret_cast<void *>(AniWindow::GetWindowColorSpace)},
+            reinterpret_cast<void *>(GetWindowColorSpace)},
         ani_native_function {"setSnapshotSkip", nullptr,
-            reinterpret_cast<void *>(AniWindow::SetSnapshotSkip)},
+            reinterpret_cast<void *>(SetSnapshotSkip)},
         ani_native_function {"snapshotIgnorePrivacy", nullptr,
-            reinterpret_cast<void *>(AniWindow::SnapshotIgnorePrivacy)},
+            reinterpret_cast<void *>(SnapshotIgnorePrivacy)},
         ani_native_function {"setWindowGrayScale", nullptr,
-            reinterpret_cast<void *>(AniWindow::SetWindowGrayScale)},
+            reinterpret_cast<void *>(SetWindowGrayScale)},
         ani_native_function {"getWindowDensityInfo", nullptr,
-            reinterpret_cast<void *>(AniWindow::GetWindowDensityInfo)},
+            reinterpret_cast<void *>(GetWindowDensityInfo)},
         ani_native_function {"setSingleFrameComposerEnabled", nullptr,
-            reinterpret_cast<void *>(AniWindow::SetSingleFrameComposerEnabled)},
+            reinterpret_cast<void *>(SetSingleFrameComposerEnabled)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u", ret);

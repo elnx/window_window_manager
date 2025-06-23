@@ -1171,6 +1171,12 @@ export interface WindowDensityInfo {
     customDensity: number;
 }
 
+export class WindowDensityInfoInternal implements WindowDensityInfo {
+  systemDensity: number;
+  defaultDensity: number;
+  customDensity: number;
+}
+
 export interface AvoidAreaOptions {
     type: AvoidAreaType;
     area: AvoidArea;
@@ -1777,9 +1783,7 @@ export class WindowInternal implements Window {
     public setStatusBarColor(color: ColorMetrics): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          if ('toNumeric' in color) {
-            this.setStatusBarColor(this.nativeObj, color.toNumeric);
-          }
+          this.setStatusBarColor(this.nativeObj, color['toNumeric']());
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -1861,7 +1865,7 @@ export class WindowInternal implements Window {
       });
     }
 
-    private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): void;
+    private native setWindowColorSpaceSync(nativeObj: long, colorSpace: int): ColorSpace;
     public setWindowColorSpace(colorSpace: ColorSpace): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {

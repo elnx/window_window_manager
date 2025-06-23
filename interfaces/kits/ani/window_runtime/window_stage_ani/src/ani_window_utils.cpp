@@ -438,7 +438,12 @@ ani_object AniWindowUtils::CreateAniStatusBarProperty(ani_env* env, const System
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, statusBarProperty, cls, "<set>contentColor", nullptr, GetHexColor(prop.contentColor_));
+    ani_string contentColor;
+    if (GetAniString(env, GetHexColor(prop.contentColor_), &contentColor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, statusBarProperty, cls, "<set>contentColor", nullptr, contentColor);
     return statusBarProperty;
 }
 
@@ -460,16 +465,32 @@ ani_object AniWindowUtils::CreateAniWindowSystemBarProperties(ani_env* env,
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarColor", nullptr,
-        GetHexColor(status.backgroundColor_));
-    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarContentColor", nullptr,
-        GetHexColor(status.contentColor_));
+    ani_string backgroundColor;
+    if (GetAniString(env, GetHexColor(status.backgroundColor_), &backgroundColor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarColor", nullptr, backgroundColor);
+    ani_string statusBarContentColor;
+    if (GetAniString(env, GetHexColor(status.contentColor_), &statusBarContentColor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>statusBarContentColor", nullptr, statusBarContentColor);
     CallAniMethodVoid(env, systemBarProperties, cls, "<set>isStatusBarLightIcon", nullptr,
         status.contentColor_ == SYSTEM_COLOR_WHITE);
-    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarColor", nullptr,
-        GetHexColor(navi.backgroundColor_));
-    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarContentColor", nullptr,
-        GetHexColor(navi.contentColor_));
+    ani_string navigationBarColor;
+    if (GetAniString(env, GetHexColor(navi.backgroundColor_), &navigationBarColor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarColor", nullptr, navigationBarColor);
+    ani_string navigationBarContentColor;
+    if (GetAniString(env, GetHexColor(navi.contentColor_), &navigationBarContentColor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, systemBarProperties, cls, "<set>navigationBarContentColor", nullptr, navigationBarContentColor);
     CallAniMethodVoid(env, systemBarProperties, cls, "<set>isNavigationBarLightIcon", nullptr,
         navi.contentColor_ == SYSTEM_COLOR_WHITE);
     CallAniMethodVoid(env, systemBarProperties, cls, "<set>enableStatusBarAnimation", nullptr,
@@ -496,7 +517,7 @@ ani_object AniWindowUtils::CreateAniWindowLayoutInfo(ani_env* env, const WindowL
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, windowLayoutInfo, cls, "<set>windowRect", nullptr, CreateAniRect(info.rect));
+    CallAniMethodVoid(env, windowLayoutInfo, cls, "<set>windowRect", nullptr, CreateAniRect(env, info.rect));
     return windowLayoutInfo;
 }
 
@@ -538,9 +559,19 @@ ani_object AniWindowUtils::CreateAniWindowInfo(ani_env* env, const WindowVisibil
         TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
         return AniWindowUtils::CreateAniUndefined(env);
     }
-    CallAniMethodVoid(env, windowInfo, cls, "<set>rect", nullptr, CreateAniRect(info.GetRect()));
-    CallAniMethodVoid(env, windowInfo, cls, "<set>bundleName", nullptr, info.GetBundleName());
-    CallAniMethodVoid(env, windowInfo, cls, "<set>abilityName", nullptr, info.GetAbilityName());
+    CallAniMethodVoid(env, windowInfo, cls, "<set>rect", nullptr, CreateAniRect(env, info.GetRect()));
+    ani_string bundleName;
+    if (GetAniString(env, info.GetBundleName(), &bundleName) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowInfo, cls, "<set>bundleName", nullptr, bundleName);
+    ani_string abilityName;
+    if (GetAniString(env, info.GetAbilityName(), &abilityName) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] create string failed");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowInfo, cls, "<set>abilityName", nullptr, abilityName);
     CallAniMethodVoid(env, windowInfo, cls, "<set>windowId", nullptr, info.GetWindowId());
     CallAniMethodVoid(env, windowInfo, cls, "<set>windowStatusType", nullptr, ani_long(info.GetWindowStatus()));
     CallAniMethodVoid(env, windowInfo, cls, "<set>isFocused", nullptr, info.IsFocused());
@@ -567,6 +598,32 @@ ani_object AniWindowUtils::CreateAniWindowInfoArray(ani_env* env,
         }
     }
     return windowInfoArray;
+}
+
+ani_object AniWindowUtils::CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& windowDensityInfo)
+{
+    ani_class cls;
+    if (env->FindClass("L@ohos/window/window/WindowDensityInfoInternal;", &cls) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] class not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_method ctor;
+    if (env->Class_FindMethod(cls, "<ctor>", nullptr, &ctor) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] ctor not found");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    ani_object windowDensityInfo;
+    if (env->Object_New(cls, ctor, &windowDensityInfo) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] fail to new obj");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    CallAniMethodVoid(env, windowDensityInfo, cls, "<set>systemDensity", nullptr,
+        static_cast<double>(windowDensityInfo.systemDensity));
+    CallAniMethodVoid(env, windowDensityInfo, cls, "<set>defaultDensity", nullptr,
+        static_cast<double>(windowDensityInfo.defaultDensity));
+    CallAniMethodVoid(env, windowDensityInfo, cls, "<set>customDensity", nullptr,
+        static_cast<double>(windowDensityInfo.customDensity));
+    return windowDensityInfo;
 }
 
 ani_status AniWindowUtils::CallAniFunctionVoid(ani_env *env, const char* ns,

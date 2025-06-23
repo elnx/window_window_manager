@@ -283,6 +283,7 @@ public:
     static ani_object CreateAniWindowLayoutInfoArray(ani_env* env, const std::vector<sptr<WindowLayoutInfo>>& infos);
     static ani_object CreateAniWindowInfo(ani_env* env, const WindowVisibilityInfo& info);
     static ani_object CreateAniWindowInfoArray(ani_env* env, const std::vector<sptr<WindowVisibilityInfo>>& infos);
+    static ani_object CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& windowDensityInfo);
     static ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* func, const char* signature, ...);
     static ani_status CallAniMethodVoid(ani_env* env, ani_object object, const char* cls,
         const char* method, const char* signature, ...);
