@@ -113,10 +113,10 @@ HWTEST_F(UtilsAllTest, SCAddSingleton01, TestSize.Level1)
     auto& singletonContainer = SingletonContainer::GetInstance();
 
     singletonContainer.AddSingleton(name, nullptr);
-    EXPEXT_TRUE(logMsg.find("add test")!= std::string::npos);
+    EXPEXT_TRUE(logMsg.find("add test") != std::string::npos);
     auto testId = singletonContainer.stringMap["test"];
     singletonContainer.AddSingleton("test", nullptr);
-    EXPEXT_TRUE(logMsg.find("add failed: ")!= std::string::npos);
+    EXPEXT_TRUE(logMsg.find("add failed: ") != std::string::npos);
     singletonContainer.AddSingleton("test2", nullptr);
     ASSERT_EQ(testId + 1, singletonContainer.stringMap["test2"]);
 
