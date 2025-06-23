@@ -378,7 +378,6 @@ void SubSession::HandleCrossSurfaceNodeByWindowAnchor(SizeChangeReason reason, c
         surfaceNode->SetIsCrossNode(true);
         RunIfRSClientMultiInstanceEnabled([&] {
             RSTransactionAdapter::FlushImplicitTransaction(surfaceNode);
-            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
         });
         cloneNodeCountDuringCross_.fetch_add(1);
         TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d, "
@@ -389,7 +388,6 @@ void SubSession::HandleCrossSurfaceNodeByWindowAnchor(SizeChangeReason reason, c
         surfaceNode->SetIsCrossNode(false);
         RunIfRSClientMultiInstanceEnabled([&] {
             RSTransactionAdapter::FlushImplicitTransaction(surfaceNode);
-            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
         });
         cloneNodeCountDuringCross_.fetch_sub(1);
         TLOGI(WmsLogTag::WMS_LAYOUT, "Remove sub window from display:%{public}" PRIu64 " persistentId:%{public}d, "
@@ -458,7 +456,6 @@ void SubSession::HandleCrossMoveToSurfaceNode(WSRect& globalRect)
         movedSurfaceNode->SetIsCrossNode(true);
         RunIfRSClientMultiInstanceEnabled([&] {
             RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
-            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
         });
         TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d, "
             "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);
@@ -527,7 +524,6 @@ void SubSession::AddSurfaceNodeToScreen(DisplayId draggingOrMovingParentDisplayI
         currSurfacedNode->SetIsCrossNode(true);
         RunIfRSClientMultiInstanceEnabled([&] {
             RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode);
-            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
         });
         TLOGI(WmsLogTag::WMS_LAYOUT, "Add sub window to display:%{public}" PRIu64 " persistentId:%{public}d, "
             "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);
@@ -563,7 +559,6 @@ void SubSession::RemoveSurfaceNodeFromScreen()
         currSurfacedNode->SetIsCrossNode(false);
         RunIfRSClientMultiInstanceEnabled([&] {
             RSTransactionAdapter::FlushImplicitTransaction(currSurfacedNode);
-            RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
         });
         TLOGI(WmsLogTag::WMS_LAYOUT, "Remove sub window from display:%{public}" PRIu64 " persistentId:%{public}d, "
             "cloneNodeCount:%{public}d", displayId, GetPersistentId(), cloneNodeCount_);

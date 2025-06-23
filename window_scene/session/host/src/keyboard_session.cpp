@@ -939,7 +939,6 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
         HandleCrossScreenChildMoveOrDrag(isMoveOrDrag, keyboardPanelSurfaceNode, displayNode, displayId);
         RunIfRSClientMultiInstanceEnabled([&] {
             RSTransactionAdapter::FlushImplicitTransaction(keyboardPanelSurfaceNode);
-            RSTransactionAdapter::FlushImplicitTransaction(displayNode);
         });
     }
 }
