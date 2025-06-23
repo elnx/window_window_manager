@@ -4217,6 +4217,10 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
             movedSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
             screenSession->GetDisplayNode()->AddCrossScreenChild(movedSurfaceNode, -1, true);
             movedSurfaceNode->SetIsCrossNode(true);
+            RunIfRSClientMultiInstanceEnabled([&] {
+                RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
+                RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
+            });
             TLOGD(WmsLogTag::WMS_LAYOUT, "Add window to display: %{public}" PRIu64, displayId);
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, screenSession);
         }
@@ -4243,6 +4247,10 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
             movedSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
             screenSession->GetDisplayNode()->RemoveCrossScreenChild(movedSurfaceNode);
             movedSurfaceNode->SetIsCrossNode(false);
+            RunIfRSClientMultiInstanceEnabled([&] {
+                RSTransactionAdapter::FlushImplicitTransaction(movedSurfaceNode);
+                RSTransactionAdapter::FlushImplicitTransaction(screenSession->GetDisplayNode());
+            });
             TLOGD(WmsLogTag::WMS_LAYOUT, "Remove window from display: %{public}" PRIu64, displayId);
             HandleSubSessionSurfaceNodeByWindowAnchor(reason, screenSession);
         }

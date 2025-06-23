@@ -18,6 +18,7 @@
 
 #include "session/host/include/system_session.h"
 #include "transaction/rs_sync_transaction_controller.h"
+#include <ui/rs_display_node.h>
 
 namespace OHOS::Rosen {
 enum class SystemKeyboardAvoidChangeReason : uint32_t {
@@ -104,6 +105,8 @@ private:
     void NotifySystemKeyboardAvoidChange(SystemKeyboardAvoidChangeReason reason);
     void NotifyRootSceneOccupiedAreaChange(const sptr<OccupiedAreaChangeInfo>& info);
     void HandleCrossScreenChild(bool isMoveOrDrag);
+    void HandleCrossScreenChildMoveOrDrag(bool isMoveOrDrag, std::shared_ptr<RSSurfaceNode> surfaceNode,
+        std::shared_ptr<RSDisplayNode> displayNode, DisplayId displayId);
     void HandleMoveDragSurfaceNode(SizeChangeReason reason) override;
     void SetSurfaceBounds(const WSRect& rect, bool isGlobal, bool needFlush = true) override;
     bool IsNeedRaiseSubWindow(const sptr<SceneSession>& callingSession, const WSRect& callingSessionRect);

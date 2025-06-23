@@ -926,31 +926,39 @@ void KeyboardSession::HandleCrossScreenChild(bool isMoveOrDrag)
             TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel session is null");
             return;
         }
-        auto keyboardPanelSurfaceNode = keyboardPanelSession_->GetSurfaceNode();
+        std::shared_ptr<RSSurfaceNode> keyboardPanelSurfaceNode = keyboardPanelSession_->GetSurfaceNode();
         if (keyboardPanelSurfaceNode == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboard panel surface node is null");
             return;
         }
-        auto displayNode = screenSession->GetDisplayNode();
+        std::shared_ptr<RSDisplayNode> displayNode = screenSession->GetDisplayNode();
         if (displayNode == nullptr) {
             TLOGE(WmsLogTag::WMS_KEYBOARD, "target display node is null");
             return;
         }
-        if (isMoveOrDrag) {
-            keyboardPanelSurfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
-            displayNode->AddCrossScreenChild(keyboardPanelSurfaceNode, INSERT_TO_THE_END, true);
-            keyboardPanelSurfaceNode->SetIsCrossNode(true);
-            TLOGI(WmsLogTag::WMS_KEYBOARD, "Add window: %{public}d to display: %{public}" PRIu64,
+        HandleCrossScreenChildMoveOrDrag(isMoveOrDrag, keyboardPanelSurfaceNode, displayNode, displayId);
+        RunIfRSClientMultiInstanceEnabled([&] {
+            RSTransactionAdapter::FlushImplicitTransaction(keyboardPanelSurfaceNode);
+            RSTransactionAdapter::FlushImplicitTransaction(displayNode);
+        });
+    }
+}
 
-                keyboardPanelSession_->GetPersistentId(), displayId);
-        } else {
-            keyboardPanelSurfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
-            displayNode->RemoveCrossScreenChild(keyboardPanelSurfaceNode);
-            keyboardPanelSurfaceNode->SetIsCrossNode(false);
-            TLOGI(WmsLogTag::WMS_KEYBOARD, "Remove window: %{public}d from display: %{public}" PRIu64,
-
-                keyboardPanelSession_->GetPersistentId(), displayId);
-        }
+void KeyboardSession::HandleCrossScreenChildMoveOrDrag(bool isMoveOrDrag, std::shared_ptr<RSSurfaceNode> surfaceNode,
+    std::shared_ptr<RSDisplayNode> displayNode, DisplayId displayId);
+{
+    if (isMoveOrDrag) {
+        surfaceNode->SetPositionZ(MOVE_DRAG_POSITION_Z);
+        displayNode->AddCrossScreenChild(surfaceNode, INSERT_TO_THE_END, true);
+        surfaceNode->SetIsCrossNode(true);
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Add window: %{public}d to display: %{public}" PRIu64,
+            keyboardPanelSession_->GetPersistentId(), displayId);
+    } else {
+        surfaceNode->SetPositionZ(moveDragController_->GetOriginalPositionZ());
+        displayNode->RemoveCrossScreenChild(surfaceNode);
+        surfaceNode->SetIsCrossNode(false);
+        TLOGI(WmsLogTag::WMS_KEYBOARD, "Remove window: %{public}d from display: %{public}" PRIu64,
+            keyboardPanelSession_->GetPersistentId(), displayId);
     }
 }
 
