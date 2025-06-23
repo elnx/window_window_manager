@@ -1637,6 +1637,7 @@ export class WindowInternal implements Window {
     private native isWindowSupportWideGamut(nativeObj: long): boolean;
     private native setWindowLayoutFullScreen(nativeObj: long, isLayoutFullScreen: boolean): int;
     private native setWindowSystemBarProperties(nativeObj: long, systemBarProperties: SystemBarProperties): int;
+    private native setExclusivelyHighlighted(nativeObj: long, exclusivelyHighlighted: boolean): int;
     private native setSpecificSystemBarEnabled(nativeObj: long, name: String, enable: boolean, enableAnimation: boolean): int;
     private native snapshot(nativeObj: long): image.PixelMap;
     private native hideNonSystemFloatingWindows(nativeObj: long, shouldHide: boolean): void;
@@ -1929,6 +1930,18 @@ export class WindowInternal implements Window {
             callback(new BusinessError(), undefined);
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
+        });
+    }
+
+    public setExclusivelyHighlighted(exclusivelyHighlighted: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+            taskpool.execute((): void => {
+                this.setExclusivelyHighlighted(this.nativeObj, exclusivelyHighlighted);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
         });
     }
 
@@ -2449,6 +2462,7 @@ export interface Window {
     isWindowSupportWideGamut(callback: AsyncCallback<boolean>): void;
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void>;
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean, callback: AsyncCallback<void>): void;
+    setExclusivelyHighlighted(exclusivelyHighlighted: boolean): Promise<void>;
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties): Promise<void>;
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties, callback: AsyncCallback<void>): void;
     setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation?: boolean): Promise<void>;
