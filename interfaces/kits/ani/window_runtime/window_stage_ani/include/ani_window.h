@@ -48,7 +48,7 @@ public:
     static void SetWindowKeepScreenOn(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isKeepScreenOn);
     static void SetWaterMarkFlag(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enable);
     static void SetWindowFocusable(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isFocusable);
-    static void GetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_double GetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj);
     static void SetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj, ani_double zLevel);
 
     static void setWindowTouchable(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isTouchable);
@@ -67,6 +67,7 @@ public:
     static void ShowWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static void DestroyWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsWindowShowing(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_boolean IsWindowHighlighted(ani_env* env, ani_object obj, ani_long nativeObj);
     static void HideWithAnimation(ani_env* env, ani_object obj, ani_long nativeObj);
     static void ShowWithAnimation(ani_env* env, ani_object obj, ani_long nativeObj);
     static void KeepKeyboardOnFocus(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean keepKeyboardFlag);
@@ -126,6 +127,7 @@ private:
     void OnShowWindow(ani_env* env);
     void OnDestroyWindow(ani_env* env);
     ani_boolean OnIsWindowShowing(ani_env* env);
+    ani_boolean OnIsWindowHighlighted(ani_env* env);
     void OnHideWithAnimation(ani_env* env);
     void OnShowWithAnimation(ani_env* env);
     void OnKeepKeyboardOnFocus(ani_env* env, ani_boolean keepKeyboardFlag);

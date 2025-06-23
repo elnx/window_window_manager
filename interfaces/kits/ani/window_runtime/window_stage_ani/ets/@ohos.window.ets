@@ -1662,6 +1662,7 @@ export class WindowInternal implements Window {
     private native showWindowSync(nativeObj: long): void;
     private native destroyWindowSync(nativeObj: long): void;
     private native isWindowShowingSync(nativeObj: long): boolean;
+    private native isWindowHighlightedSync(nativeObj: long): boolean;
     private native hideWithAnimationSync(nativeObj: long): void;
     private native showWithAnimationSync(nativeObj: long): void;
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
@@ -2370,6 +2371,10 @@ export class WindowInternal implements Window {
       return this.isWindowShowingSync(this.nativeObj);
     }
 
+    public isWindowHighlighted(): boolean {
+      return this.isWindowHighlightedSync(this.nativeObj);
+    }
+    
     public hideWithAnimation(callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
         this.hideWithAnimationSync(this.nativeObj);
@@ -2477,6 +2482,7 @@ export interface Window {
     destroyWindow(callback: AsyncCallback<void>): void;
     destroyWindow(): Promise<void>;
     isWindowShowing(): boolean;
+    isWindowHighlighted(): boolean;
     hideWithAnimation(callback: AsyncCallback<void>): void;
     hideWithAnimation(): Promise<void>;
     showWithAnimation(callback: AsyncCallback<void>): void;
