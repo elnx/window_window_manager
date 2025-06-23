@@ -161,6 +161,10 @@ public:
      * @return ScreenInfo object.
      */
     sptr<ScreenInfo> GetScreenInfoById(ScreenId screenId);
+
+
+    DMError GetPhysicalScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
+
 private:
     ScreenManagerLite();
     ~ScreenManagerLite();
