@@ -14,11 +14,11 @@
  */
 #include <gtest/gtest.h>
 #include "interfaces/include/ws_common.h"
-#include "session_manager/include/scene_session_manager.h"
-#include "session_manager.h"
+#include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/scene_session.h"
 #include "session/screen/include/screen_session.h"
-#include "screen_session_manager_client/include/screen_session_manager_client.h"
+#include "session_manager.h"
+#include "session_manager/include/scene_session_manager.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -57,21 +57,21 @@ namespace {
  */
 HWTEST_F(SceneSessionManagerFocusTest, AddFocusGroup, Function | SmallTest | Level2)
 {
-    EXPECT_NE(nullptr, ssm_);
+    ASSERT_NE(nullptr, ssm_);
     WSError ret = ssm_->AddFocusGroup(0, 0);
-    ASSERT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(ret, WSError::WS_OK);
 }
 
 /**
- * @tc.name: AddFocusGroup
+ * @tc.name: RemoveFocusGroup
  * @tc.desc: RemoveFocusGroup_Invalid
  * @tc.type: FUNC
  */
 HWTEST_F(SceneSessionManagerFocusTest, RemoveFocusGroup_Invalid, Function | SmallTest | Level2)
 {
-    EXPECT_NE(nullptr, ssm_);
+    ASSERT_NE(nullptr, ssm_);
     WSError ret = ssm_->RemoveFocusGroup(0, 0);
-    ASSERT_EQ(ret, WSError::WS_OK);
+    EXPECT_EQ(ret, WSError::WS_OK);
 }
 
 /**
@@ -82,7 +82,7 @@ HWTEST_F(SceneSessionManagerFocusTest, RemoveFocusGroup_Invalid, Function | Smal
 HWTEST_F(SceneSessionManagerFocusTest, OnScreenConnected, Function | SmallTest | Level2)
 {
     auto screenConnectionChangeListener = sptr<ScreenConnectionChangeListener>::MakeSptr();
-    EXPECT_NE(nullptr, screenConnectionChangeListener);
+    ASSERT_NE(nullptr, screenConnectionChangeListener);
     screenConnectionChangeListener->OnScreenConnected(nullptr);
 
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
@@ -105,8 +105,8 @@ HWTEST_F(SceneSessionManagerFocusTest, OnScreenConnected, Function | SmallTest |
 HWTEST_F(SceneSessionManagerFocusTest, OnScreenDisconnected, Function | SmallTest | Level2)
 {
     auto screenConnectionChangeListener = sptr<ScreenConnectionChangeListener>::MakeSptr();
-    EXPECT_NE(nullptr, screenConnectionChangeListener);
-    screenConnectionChangeListener->OnScreenConnected(nullptr);
+    ASSERT_NE(nullptr, screenConnectionChangeListener);
+    screenConnectionChangeListener->OnScreenDisconnected(nullptr);
 
     sptr<ScreenSession> screenSession = sptr<ScreenSession>::MakeSptr();
     screenConnectionChangeListener->OnScreenDisconnected(screenSession);
