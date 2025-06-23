@@ -1560,7 +1560,7 @@ export class WindowStageInternal implements WindowStage {
         let ret = this.getMainWindowSync(this.nativeObj);
         return ret;
     }
-
+    
     public getMainWindow(): Promise<Window> {
         return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
             taskpool.execute((): Window => {
@@ -1665,6 +1665,9 @@ export class WindowInternal implements Window {
     private native hideWithAnimationSync(nativeObj: long): void;
     private native showWithAnimationSync(nativeObj: long): void;
     private native setWindowFocusableSync(nativeObj: long, isFocusable: boolean): void;
+    private native getSubWindowZLevelSync(nativeObj: long): double;
+    private native setSubWindowZLevelSync(nativeObj: long, zLevel: number): void;
+    
 
     private native setWindowTouchableSync(nativeObj: long, enable: boolean): void;
     private native onNoInteractionDetected(nativeObj: long, type: string, timeout: number, callback: Object): void;
@@ -2244,6 +2247,23 @@ export class WindowInternal implements Window {
       });
     }
 
+    public getSubWindowZLevel(): number{
+      let ret = this.getSubWindowZLevelSync(this.nativeObj);
+      return ret;
+    };
+
+    public setSubWindowZLevel(zLevel: number): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setSubWindowZLevelSync(this.nativeObj, zLevel);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
     public keepKeyboardOnFocus(keepKeyboardFlag: boolean): void {
       this.keepKeyboardOnFocusSync(this.nativeObj, keepKeyboardFlag);
     }
@@ -2463,6 +2483,8 @@ export interface Window {
     showWithAnimation(): Promise<void>;
     setWindowFocusable(isFocusable: boolean): Promise<void>;
     setWindowFocusable(isFocusable: boolean, callback: AsyncCallback<void>): void;
+    getSubWindowZLevel(): number;
+    setSubWindowZLevel(zLevel: number): Promise<void>;
     keepKeyboardOnFocus(enable: boolean): void;
     setWindowTouchable(isTouchable: boolean): Promise<void>
     setWindowTouchable(isTouchable: boolean, callback: AsyncCallback<void>): void
