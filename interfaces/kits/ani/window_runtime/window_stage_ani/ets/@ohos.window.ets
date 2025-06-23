@@ -1636,6 +1636,7 @@ export class WindowInternal implements Window {
     private native getProperties(nativeObj: long): WindowProperties;
     private native isWindowSupportWideGamut(nativeObj: long): boolean;
     private native setWindowLayoutFullScreen(nativeObj: long, isLayoutFullScreen: boolean): int;
+    private native setRaiseByClickEnabled(nativeObj: long, enable: boolean): int;
     private native setWindowSystemBarProperties(nativeObj: long, systemBarProperties: SystemBarProperties): int;
     private native setExclusivelyHighlighted(nativeObj: long, exclusivelyHighlighted: boolean): int;
     private native setSpecificSystemBarEnabled(nativeObj: long, name: String, enable: boolean, enableAnimation: boolean): int;
@@ -1926,6 +1927,28 @@ export class WindowInternal implements Window {
     public setWindowLayoutFullScreen(isLayoutFullScreen: boolean, callback: AsyncCallback<void>): void {
         taskpool.execute((): void => {
             this.setWindowLayoutFullScreen(this.nativeObj, isLayoutFullScreen);
+        }).then((ret: NullishType) => {
+            callback(new BusinessError(), undefined);
+        }).catch((err: NullishType) => {
+            callback(err as BusinessError, undefined);
+        });
+    }
+
+    public setRaiseByClickEnabled(enable: boolean): Promise<void> {
+        return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
+            taskpool.execute((): void => {
+                this.setRaiseByClickEnabled(this.nativeObj, enable);
+            }).then((ret: NullishType) :void => {
+                resolve(undefined);
+            }).catch((err: NullishType) :void => {
+                reject(err as BusinessError);
+            });
+        });
+    }
+
+    public setRaiseByClickEnabled(enable: boolean, callback: AsyncCallback<void>): void {
+        taskpool.execute((): void => {
+            this.setRaiseByClickEnabled(this.nativeObj, enable);
         }).then((ret: NullishType) => {
             callback(new BusinessError(), undefined);
         }).catch((err: NullishType) => {
@@ -2463,6 +2486,8 @@ export interface Window {
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean): Promise<void>;
     setWindowLayoutFullScreen(isLayoutFullScreen: boolean, callback: AsyncCallback<void>): void;
     setExclusivelyHighlighted(exclusivelyHighlighted: boolean): Promise<void>;
+    setRaiseByClickEnabled(enable: boolean): Promise<void>;
+    setRaiseByClickEnabled(enable: boolean, callback: AsyncCallback<void>): void;
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties): Promise<void>;
     setWindowSystemBarProperties(systemBarProperties: SystemBarProperties, callback: AsyncCallback<void>): void;
     setSpecificSystemBarEnabled(name: String, enable: boolean, enableAnimation?: boolean): Promise<void>;

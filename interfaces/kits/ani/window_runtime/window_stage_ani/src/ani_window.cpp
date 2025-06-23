@@ -1784,6 +1784,21 @@ ani_object AniWindow::SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayo
     return 0;
 }
 
+ani_object AniWindow::SetRaiseByClickEnabled(ani_env* env, ani_boolean enable)
+{
+    if (windowToken_ == nullptr) {
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    WMError ret = windowToken_->SetRaiseByClickEnabled(static_cast<bool>(enable));
+    
+    if (ret != WMError::WM_OK) {
+        TLOGE(WmsLogTag::WMS_IMMS, "[ANI] SetRaiseByClickEnabled set error");
+        return AniWindowUtils::CreateAniUndefined(env);
+    }
+    return 0;
+}
+
 ani_object AniWindow::SetExclusivelyHighlighted(ani_env* env, ani_boolean exclusivelyHighlighted)
 {
     if (windowToken_ == nullptr) {
@@ -2171,6 +2186,21 @@ static ani_int WindowSetWindowLayoutFullScreen(ani_env* env, ani_object obj,
     return ANI_OK;
 }
 
+static ani_int WindowSetRaiseByClickEnabled(ani_env* env, ani_object obj,
+    ani_long nativeObj, ani_boolean enable)
+{
+    using namespace OHOS::Rosen;
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr || aniWindow->GetWindow() == nullptr) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken_ is nullptr");
+        return ANI_ERROR;
+    }
+    aniWindow->setRaiseByClickEnabled(env, enable);
+    TLOGI(WmsLogTag::WMS_IMMS, "[ANI] setRaiseByClickEnabled end");
+    return ANI_OK;
+}
+
 static ani_int WindowSetExclusivelyHighlighted(ani_env* env, ani_object obj,
     ani_long nativeObj, ani_boolean exclusivelyHighlighted)
 {
@@ -2358,6 +2388,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(WindowIsWindowSupportWideGamut)},
         ani_native_function {"setWindowLayoutFullScreen", "JZ:I",
             reinterpret_cast<void *>(WindowSetWindowLayoutFullScreen)},
+        ani_native_function {"setRaiseByClickEnabled", "JZ:I",
+            reinterpret_cast<void *>(WindowSetRaiseByClickEnabled)},
         ani_native_function {"setExclusivelyHighlighted", "JZ:I",
             reinterpret_cast<void *>(WindowSetExclusivelyHighlighted)},
         ani_native_function {"setWindowSystemBarProperties", "JL@ohos/window/window/SystemBarProperties;:I",

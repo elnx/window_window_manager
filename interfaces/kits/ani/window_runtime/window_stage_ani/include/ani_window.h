@@ -99,6 +99,7 @@ public:
     ani_object GetWindowPropertiesSync(ani_env* env);
     ani_boolean IsWindowSupportWideGamut(ani_env* env);
     ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
+    ani_object SetRaiseByClickEnabled(ani_env* env, ani_boolean enable);
     ani_object SetExclusivelyHighlighted(ani_env* env, ani_boolean exclusivelyHighlighted);
     void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
