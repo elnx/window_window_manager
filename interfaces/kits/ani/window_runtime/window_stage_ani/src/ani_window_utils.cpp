@@ -600,7 +600,7 @@ ani_object AniWindowUtils::CreateAniWindowInfoArray(ani_env* env,
     return windowInfoArray;
 }
 
-ani_object AniWindowUtils::CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& windowDensityInfo)
+ani_object AniWindowUtils::CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& info)
 {
     ani_class cls;
     if (env->FindClass("L@ohos/window/window/WindowDensityInfoInternal;", &cls) != ANI_OK) {
@@ -618,11 +618,11 @@ ani_object AniWindowUtils::CreateAniWindowDensityInfo(ani_env* env, const Window
         return AniWindowUtils::CreateAniUndefined(env);
     }
     CallAniMethodVoid(env, windowDensityInfo, cls, "<set>systemDensity", nullptr,
-        static_cast<double>(windowDensityInfo.systemDensity));
+        static_cast<double>(info.systemDensity));
     CallAniMethodVoid(env, windowDensityInfo, cls, "<set>defaultDensity", nullptr,
-        static_cast<double>(windowDensityInfo.defaultDensity));
+        static_cast<double>(info.defaultDensity));
     CallAniMethodVoid(env, windowDensityInfo, cls, "<set>customDensity", nullptr,
-        static_cast<double>(windowDensityInfo.customDensity));
+        static_cast<double>(info.customDensity));
     return windowDensityInfo;
 }
 

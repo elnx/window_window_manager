@@ -1873,8 +1873,7 @@ static ani_object SnapshotIgnorePrivacy(ani_env* env, ani_object obj, ani_long n
 ani_object AniWindow::GetWindowDensityInfo(ani_env* env)
 {
     if (windowToken_ == nullptr) {
-        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-        return;
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     WindowDensityInfo densityInfo;
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->GetWindowDensityInfo(densityInfo));
@@ -1975,7 +1974,7 @@ ani_object AniWindow::GetStatusBarProperty(ani_env* env)
     return AniWindowUtils::CreateAniStatusBarProperty(env, statusBarProperty);
 }
 
-static void GetStatusBarProperty(ani_env* env, ani_object obj, ani_long nativeObj)
+static ani_object GetStatusBarProperty(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
@@ -1984,7 +1983,7 @@ static void GetStatusBarProperty(ani_env* env, ani_object obj, ani_long nativeOb
         TLOGE(WmsLogTag::DEFAULT, "[ANI] windowToken is nullptr");
         return nullptr;
     }
-    aniWindow->GetStatusBarProperty(env);
+    return aniWindow->GetStatusBarProperty(env);
 }
 
 void AniWindow::SetStatusBarColor(ani_env* env, ani_long color)

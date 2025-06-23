@@ -326,7 +326,7 @@ ani_object AniWindowManager::OnGetVisibleWindowInfo(ani_env* env)
     if (ret == WmErrorCode::WM_OK) {
         TLOGD(WmsLogTag::WMS_ATTRIBUTE, "OnGetVisibleWindowInfo success");
         for (auto it = infos.begin(); it != infos.end();) {
-            auto windowType = (*it).GetWindowType();
+            auto windowType = (*it)->GetWindowType();
             if (windowType >= WindowType::APP_MAIN_WINDOW_BASE && windowType < WindowType::APP_MAIN_WINDOW_END) {
                 it++;
             } else {
