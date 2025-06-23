@@ -1887,8 +1887,12 @@ void AniWindow::SetStatusBarColor(ani_env* env, ani_int color)
         return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
     }
     TLOGI(WmsLogTag::WMS_IMMS, "target color: %{public}u", static_cast<uint32_t>(color));
+    auto property = windowToken_->GetSystemBarPropertyByType(WindowType::WINDOW_TYPE_STATUS_BAR);
+    property.contentColor_ = static_cast<uint32_t>(color);
+    property.settingFlag_ = static_cast<SystemBarSettingFlag>(static_cast<uint32_t>(property.settingFlag_) |
+        static_cast<uint32_t>(SystemBarSettingFlag::COLOR_SETTING));
     WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
-        windowToken_->UpdateStatusBarProperty(window, static_cast<uint32_t>(color)));
+        windowToken_->SetSystemBarProperty(WindowType::WINDOW_TYPE_STATUS_BAR, property));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_IMMS, "set status bar property error %{public}d", ret);
         AniWindowUtils::AniThrowError(env, ret);
@@ -2509,6 +2513,32 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::HideWithAnimation)},
         ani_native_function {"showWithAnimationSync", nullptr,
             reinterpret_cast<void *>(AniWindow::ShowWithAnimation)},
+        ani_native_function {"getStatusBarProperty", nullptr,
+            reinterpret_cast<void *>(AniWindow::GetStatusBarProperty)},
+        ani_native_function {"setStatusBarColor", nullptr,
+            reinterpret_cast<void *>(AniWindow::SetStatusBarColor)},
+        ani_native_function {"isSystemAvoidAreaEnabled", nullptr,
+            reinterpret_cast<void *>(AniWindow::IsSystemAvoidAreaEnabled)},
+        ani_native_function {"setSystemAvoidAreaEnabled", nullptr,
+            reinterpret_cast<void *>(AniWindow::SetSystemAvoidAreaEnabled)},
+        ani_native_function {"getImmersiveModeEnabledState", nullptr,
+            reinterpret_cast<void *>(AniWindow::GetImmersiveModeEnabledState)},
+        ani_native_function {"getWindowSystemBarProperties", nullptr,
+            reinterpret_cast<void *>(AniWindow::GetWindowSystemBarProperties)},
+        ani_native_function {"setWindowBrightness", nullptr,
+            reinterpret_cast<void *>(AniWindow::SetWindowBrightness)},
+        ani_native_function {"getWindowColorSpace", nullptr,
+            reinterpret_cast<void *>(AniWindow::GetWindowColorSpace)},
+        ani_native_function {"setSnapshotSkip", nullptr,
+            reinterpret_cast<void *>(AniWindow::SetSnapshotSkip)},
+        ani_native_function {"snapshotIgnorePrivacy", nullptr,
+            reinterpret_cast<void *>(AniWindow::SnapshotIgnorePrivacy)},
+        ani_native_function {"setWindowGrayScale", nullptr,
+            reinterpret_cast<void *>(AniWindow::SetWindowGrayScale)},
+        ani_native_function {"getWindowDensityInfo", nullptr,
+            reinterpret_cast<void *>(AniWindow::GetWindowDensityInfo)},
+        ani_native_function {"setSingleFrameComposerEnabled", nullptr,
+            reinterpret_cast<void *>(AniWindow::SetSingleFrameComposerEnabled)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u", ret);

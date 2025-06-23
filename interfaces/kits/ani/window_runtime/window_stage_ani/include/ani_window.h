@@ -86,22 +86,16 @@ public:
     ani_object Resize(ani_env* env, ani_double width, ani_double height);
     ani_object MoveWindowTo(ani_env* env, ani_double x, ani_double y);
     ani_object GetGlobalRect(ani_env* env);
-
     ani_double GetWindowDecorHeight(ani_env* env);
-    ani_object SetWindowBackgroundColor(ani_env* env, const std::string& color);
-    ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
     ani_object SetWindowDecorVisible(ani_env* env, bool isVisible);
     ani_object SetWindowDecorHeight(ani_env* env, ani_double height);
-    ani_object GetWindowPropertiesSync(ani_env* env);
     ani_boolean IsWindowSupportWideGamut(ani_env* env);
-    ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
-    void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
-    ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
-        ani_boolean enableAnimation);
 
     /*
      * Window Attribute
      */
+    ani_object GetWindowPropertiesSync(ani_env* env);
+    ani_object SetWindowBackgroundColor(ani_env* env, const std::string& color);
     void SetWindowBrightness(ani_env* env, ani_double brightness);
     ani_int GetWindowColorSpace(ani_env* env);
     void SetSnapshotSkip(ani_env* env, ani_boolean isSkip);
@@ -115,6 +109,11 @@ public:
     /*
      * Window Immersive
      */
+    ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
+    ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
+    void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
+    ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
+        ani_boolean enableAnimation);
     ani_object GetStatusBarProperty(ani_env* env);
     void SetStatusBarColor(ani_env* env, ani_int color);
     ani_boolean IsSystemAvoidAreaEnabled(ani_env* env);

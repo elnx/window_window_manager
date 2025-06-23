@@ -474,6 +474,12 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
+        ani_native_function {"setCustomDensity", nullptr,
+            reinterpret_cast<void *>(AniWindowStage::SetCustomDensity)},
+        ani_native_function {"setDefaultDensityEnabled", nullptr,
+            reinterpret_cast<void *>(AniWindowStage::SetDefaultDensityEnabled)},
+        ani_native_function {"setWindowModal", nullptr,
+            reinterpret_cast<void *>(AniWindowStage::SetWindowModal)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind fail %{public}u", ret);

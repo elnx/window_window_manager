@@ -68,6 +68,16 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env)
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindowManager::UnregisterWindowManagerCallback)},
         ani_native_function {"windowDestroyCallback", nullptr, reinterpret_cast<void *>(AniWindow::Finalizer)},
+        ani_native_function {"getAllWindowLayoutInfo", nullptr,
+            reinterpret_cast<void *>(AniWindowManager::GetAllWindowLayoutInfo)},
+        ani_native_function {"getSnapshot", nullptr,
+            reinterpret_cast<void *>(AniWindowManager::GetSnapshot)},
+        ani_native_function {"getVisibleWindowInfo", nullptr,
+            reinterpret_cast<void *>(AniWindowManager::GetVisibleWindowInfo)},
+        ani_native_function {"setGestureNavigationEnabled", nullptr,
+            reinterpret_cast<void *>(AniWindowManager::SetGestureNavigationEnabled)},
+        ani_native_function {"setWaterMarkImage", nullptr,
+            reinterpret_cast<void *>(AniWindowManager::SetWaterMarkImage)},
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind ns func %{public}u", ret);

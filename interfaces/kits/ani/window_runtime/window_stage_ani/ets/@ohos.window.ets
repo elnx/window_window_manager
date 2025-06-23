@@ -1777,7 +1777,9 @@ export class WindowInternal implements Window {
     public setStatusBarColor(color: ColorMetrics): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.setStatusBarColor(this.nativeObj, color.toNumeric());
+          if ('toNumeric' in color) {
+            this.setStatusBarColor(this.nativeObj, color.toNumeric);
+          }
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -1791,7 +1793,7 @@ export class WindowInternal implements Window {
       return this.isSystemAvoidAreaEnabled(this.nativeObj);
     }
 
-    private native setSystemAvoidAreaEnabled(enabled: boolean): void;
+    private native setSystemAvoidAreaEnabled(nativeObj: long, enabled: boolean): void;
     public setSystemAvoidAreaEnabled(enabled: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
@@ -1982,7 +1984,7 @@ export class WindowInternal implements Window {
 
     private native getWindowColorSpace(nativeObj: long): int;
     public getWindowColorSpace(): ColorSpace {
-      return this.getWindowColorSpace(this.nativeObj);
+      return this.getWindowColorSpace(this.nativeObj) as int;
     }
 
     private native setSnapshotSkip(nativeObj: long, isSkip: boolean): void;
@@ -2690,7 +2692,7 @@ native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: number, targetWindowId: number): void;
 
 /** Attribute Native Bindings */
-native function getAllWindowLayoutInfo(displayId: number): Array<WindowLayoutInfo>;
+native function getAllWindowLayoutInfo(nativeObj: long, displayId: number): Array<WindowLayoutInfo>;
 export function getAllWindowLayoutInfo(displayId: number): Promise<Array<WindowLayoutInfo>> {
   return new Promise<Array<WindowLayoutInfo>>((resolve: (value: Array<WindowLayoutInfo>) => void, reject: (error: BusinessError) => void): void => {
     taskpool.execute(() => {
@@ -2703,7 +2705,7 @@ export function getAllWindowLayoutInfo(displayId: number): Promise<Array<WindowL
   });
 }
 
-native function getSnapshot(windowId: number): image.PixelMap;
+native function getSnapshot(nativeObj: long, windowId: number): image.PixelMap;
 export function getSnapshot(windowId: number): Promise<image.PixelMap> {
   return new Promise<image.PixelMap>((resolve: (value: image.PixelMap) => void, reject: (error: BusinessError) => void): void => {
     taskpool.execute(() => {
@@ -2716,7 +2718,7 @@ export function getSnapshot(windowId: number): Promise<image.PixelMap> {
   });
 }
 
-native function getVisibleWindowInfo(): Array<WindowInfo>;
+native function getVisibleWindowInfo(nativeObj: long): Array<WindowInfo>;
 export function getVisibleWindowInfo(): Promise<Array<WindowInfo>> {
   return new Promise<Array<WindowInfo>>((resolve: (value: Array<WindowInfo>) => void, reject: (error: BusinessError) => void): void => {
     taskpool.execute(() => {
@@ -2729,11 +2731,11 @@ export function getVisibleWindowInfo(): Promise<Array<WindowInfo>> {
   });
 }
 
-native function setGestureNavigationEnabled(enable: boolean): void;
+native function setGestureNavigationEnabled(nativeObj: long, enable: boolean): void;
 export function setGestureNavigationEnabled(enable: boolean): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
     taskpool.execute(() => {
-      return setGestureNavigationEnabled(nativeObj);
+      return setGestureNavigationEnabled(nativeObj, enable);
     }).then((ret: NullishType) => {
       resolve(undefined);
     }).catch((err: NullishType) => {
@@ -2742,7 +2744,7 @@ export function setGestureNavigationEnabled(enable: boolean): Promise<void> {
   });
 }
 
-native function setWaterMarkImage(pixelMap: image.PixelMap, enable: boolean): void;
+native function setWaterMarkImage(nativeObj: long, pixelMap: image.PixelMap, enable: boolean): void;
 export function setWaterMarkImage(pixelMap: image.PixelMap, enable: boolean): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
     taskpool.execute(() => {
