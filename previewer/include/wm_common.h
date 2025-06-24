@@ -255,7 +255,7 @@ enum class WMError : int32_t {
     WM_ERROR_PIP_INTERNAL_ERROR,
     WM_ERROR_PIP_REPEAT_OPERATION,
     WM_ERROR_ILLEGAL_PARAM,
-    WM_ERROR_FILTER_ERROR,
+    WM_ERROR_UI_EFFECT_ERROR,
     WM_ERROR_TIMEOUT,
 };
 
@@ -285,7 +285,7 @@ enum class WmErrorCode : int32_t {
     WM_ERROR_PIP_INTERNAL_ERROR = 1300014,
     WM_ERROR_PIP_REPEAT_OPERATION = 1300015,
     WM_ERROR_ILLEGAL_PARAM = 1300016,
-    WM_ERROR_FILTER_ERROR = 1300017,
+    WM_ERROR_UI_EFFECT_ERROR = 1300017,
     WM_ERROR_TIMEOUT = 1300018,
 };
 
@@ -371,6 +371,7 @@ const std::map<WMError, WmErrorCode> WM_JS_TO_ERROR_CODE_MAP {
     {WMError::WM_ERROR_SYSTEM_ABNORMALLY,              WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY        },
     {WMError::WM_ERROR_TIMEOUT,                        WmErrorCode::WM_ERROR_TIMEOUT                  },
     {WMError::WM_ERROR_ILLEGAL_PARAM,                  WmErrorCode::WM_ERROR_ILLEGAL_PARAM            },
+    {WMError::WM_ERROR_UI_EFFECT_ERROR,                WmErrorCode::WM_ERROR_UI_EFFECT_ERROR          },
 };
 
 /**
@@ -1498,6 +1499,11 @@ enum class WindowAnimationCurve : uint32_t {
      * animation curve type interpolation_spring.
      */
     INTERPOLATION_SPRING = 1,
+
+    /**
+     * animation curve type cubic_bezier.
+     */
+    CUBIC_BEZIER = 2,
 };
 
 const uint32_t ANIMATION_PARAM_SIZE = 4;
