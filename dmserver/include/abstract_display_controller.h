@@ -56,6 +56,7 @@ private:
     void ProcessVirtualPixelRatioChange(sptr<AbstractScreen> absScreen);
     void ProcessDisplayRotationChange(sptr<AbstractScreen> absScreen, DisplayStateChangeType type);
     void ProcessDisplayCompression(sptr<AbstractScreen> absScreen);
+    void ProcessDisplayVirtualScreenCreate(sptr<AbstractScreen> absScreen);
     sptr<AbstractDisplay> GetAbstractDisplayByAbsScreen(sptr<AbstractScreen> absScreen);
     void BindAloneScreenLocked(sptr<AbstractScreen> absScreen);
     void AddScreenToMirrorLocked(sptr<AbstractScreen> absScreen);
