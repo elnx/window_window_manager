@@ -1129,29 +1129,38 @@ HWTEST_F(SceneSessionManagerTest8, GetFbPanelWindowId, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     uint32_t windowId = 0;
-    ASSERT_NE(WMError::WM_ERROR_INVALID_PERMISSION, ssm_->GetFbPanelWindowId(windowId));
-
-    MockAccesstokenKit::MockAccessTokenKitRet(0);
-    ASSERT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
-    MockAccesstokenKit::MockAccessTokenKitRet(-1);
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, ssm_->GetFbPanelWindowId(windowId));
 
     SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "Fb_panel8";
-    sessionInfo.abilityName_ = "Fb_panel8";
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::WINDOW_TYPE_FB);
-    property->SetWindowName(sessionInfo.bundleName_);
+    property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     sceneSession->property_ = property;
-    sceneSession->SetSessionInfoPersistentId(18);
+
+    sessionInfo.bundleName_ = "SCBGlobalSearch7";
+    sptr<WindowSessionProperty> property2 = sptr<WindowSessionProperty>::MakeSptr();
+    property2->SetWindowType(WindowType::WINDOW_TYPE_FB);
+    property2->SetWindowName(sessionInfo.bundleName_);
+    sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession2->property_ = property2;
+
+    sessionInfo.bundleName_ = "Fb_panel8";
+    sptr<WindowSessionProperty> property3 = sptr<WindowSessionProperty>::MakeSptr();
+    property3->SetWindowType(WindowType::WINDOW_TYPE_FB);
+    property3->SetWindowName(sessionInfo.bundleName_);
+    sptr<SceneSession> sceneSession3 = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession3->property_ = property3;
+
+    ssm_->sceneSessionMap_.insert({0, nullptr});
     ssm_->sceneSessionMap_.insert({1, sceneSession});
+    ssm_->sceneSessionMap_.insert({2, sceneSession2});
+    ssm_->sceneSessionMap_.insert({3, sceneSession3});
 
     MockAccesstokenKit::MockAccessTokenKitRet(0);
-    ASSERT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
-    ASSERT_EQ(sceneSession->GetWindowId(), windowId);
+    EXPECT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
+    EXPECT_EQ(sceneSession3->GetWindowId(), windowId);
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
 }
-
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
