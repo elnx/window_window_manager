@@ -1996,7 +1996,7 @@ HWTEST_F(WindowSceneSessionImplTest4, SetWindowContainerColor01, TestSize.Level1
     EXPECT_EQ(res, WMError::WM_ERROR_NULLPTR);
 
     window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    WMError res = window->SetWindowContainerColor(activeColor, inactiveColor);
+    res = window->SetWindowContainerColor(activeColor, inactiveColor);
     EXPECT_EQ(res, WMError::WM_OK);
 
     inactiveColor = "rgb#FF000000";
