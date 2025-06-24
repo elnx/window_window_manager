@@ -9333,12 +9333,7 @@ WSError SceneSession::SetFrameRectForPartialZoomInInner(const Rect& frameRect, i
     const ScreenProperty& screenProperty = currentScreenSession->GetScreenProperty();
     uint32_t screenWidth = screenProperty.GetBounds().rect_.width_;
     uint32_t screenHeight = screenProperty.GetBounds().rect_.height_;
-    Rect screenRect = {
-        screenProperty.GetBounds().rect_.left_,
-        screenProperty.GetBounds().rect_.top_,
-        screenWidth,
-        screenHeight
-    };
+    Rect screenRect = { screenProperty.GetX(), screenProperty.GetY(), screenWidth, screenHeight };
     if (!frameRect.IsInsideOf(screenRect)) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "frame rect is out of screen rect: %{public}s",
               screenRect.ToString().c_str());
