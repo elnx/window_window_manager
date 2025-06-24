@@ -56,6 +56,7 @@ group("unittest") {
     ":ws_scene_session_test",
     ":ws_scene_system_ability_listener_test",
     ":ws_session_change_recorder_test",
+    ":ws_session_coordinate_helper_test",
     ":ws_session_lifecycle_test",
     ":ws_session_listener_controller_test",
     ":ws_session_manager_agent_controller_test",
@@ -1525,5 +1526,24 @@ ohos_unittest("ws_session_change_recorder_test") {
     "hilog:libhilog",
     "image_framework:image_native",
   ]
+}
+
+ohos_unittest("ws_session_coordinate_helper_test") {
+  module_out_path = module_out_path
+
+  include_dirs = [
+    "${window_base_path}/test/common/utils/include/",
+    "${window_base_path}/window_scene/test/mock"
+  ]
+
+  sources = [
+    "session_coordinate_helper_test.cpp",
+  ]
+
+  cflags_cc = [ "-Wno-thread-safety" ]
+
+  deps = [ ":ws_unittest_common" ]
+
+  external_deps = test_external_deps
 }
 ## Build ws_unittest_common.a }}}
