@@ -2132,6 +2132,7 @@ HWTEST_F(WindowSceneSessionImplTest, IsImmersiveLayout01, TestSize.Level0)
     window->hostSession_ = session;
     window->isIgnoreSafeArea_ = true;
     window->state_ = WindowState::STATE_CREATED;
+    window->uiContent_ = std::make_unique<Ace::UIContentMocker>();
 
     bool isImmersiveLayout = false;
     EXPECT_EQ(WMError::WM_OK, window->IsImmersiveLayout(isImmersiveLayout));
