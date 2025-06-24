@@ -48,8 +48,10 @@ DisplayId WindowFocusController::GetDisplayGroupId(DisplayId displayId)
         return DEFAULT_DISPLAY_ID;
     }
     auto iter = displayId2GroupIdMap_.find(displayId);
-    if(iter != displayId2GroupIdMap_.end()) {
-        TLOGD(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64, displayId, iter->second);
+    if (iter != displayId2GroupIdMap_.end()) {
+        TLOGD(WmsLogTag::WMS_FOCUS,
+              "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64,
+              displayId, iter->second);
         return iter->second;
     }
     return DEFAULT_DISPLAY_ID;
@@ -57,19 +59,23 @@ DisplayId WindowFocusController::GetDisplayGroupId(DisplayId displayId)
 
 WSError WindowFocusController::AddFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId)
 {
-    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, " ,displayGroupId: %{public}" PRIu64, displayId, displayGroupId);
+    TLOGI(WmsLogTag::WMS_FOCUS,
+          "displayId: %{public}" PRIu64,
+          " ,displayGroupId: %{public}" PRIu64,
+          displayId,
+          displayGroupId);
     if (displayId == DISPLAY_ID_INVALID) {
         TLOGE(WmsLogTag::WMS_FOCUS, "displayId invalid");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
     displayId2GroupIdMap_[displayId] = displayGroupId;
     auto iter = focusGroupMap_.find(displayGroupId);
-    if(iter == focusGroupMap_.end()){
+    if (iter == focusGroupMap_.end()) {
         sptr<FocusGroup> focusGroup = sptr<FocusGroup>::MakeSptr(displayGroupId);
         focusGroup->displayIds_.insert(displayId);
         focusGroupMap_.insert(std::make_pair(displayGroupId, focusGroup));
         LogDisplayIds();
-    }else{
+    } else {
         iter->second->displayIds_.insert(displayId);
         LogDisplayIds();
     }
@@ -78,16 +84,20 @@ WSError WindowFocusController::AddFocusGroup(DisplayGroupId displayGroupId, Disp
 
 WSError WindowFocusController::RemoveFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId)
 {
-    TLOGI(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, " ,displayGroupId: %{public}" PRIu64, displayId, displayGroupId);
+    TLOGI(WmsLogTag::WMS_FOCUS,
+          "displayId: %{public}" PRIu64,
+          " ,displayGroupId: %{public}" PRIu64,
+          displayId,
+          displayGroupId);
     if (displayId == DISPLAY_ID_INVALID) {
         TLOGE(WmsLogTag::WMS_FOCUS, "displayId invalid");
         return WSError::WS_ERROR_INVALID_PARAM;
     }
     auto iter = focusGroupMap_.find(displayGroupId);
-    if(iter == focusGroupMap_.end()){
+    if (iter != focusGroupMap_.end()) {
         auto displayIds = iter->second->displayIds_;
         displayIds.erase(displayId);
-        if(displayIds.size() == 0){
+        if (displayIds.size() == 0) {
             focusGroupMap_.erase(displayGroupId);
         }
     } else {
@@ -184,7 +194,7 @@ void WindowFocusController::LogDisplayIds()
     std::ostringstream oss;
     {
         for (auto it = focusGroupMap_.begin(); it != focusGroupMap_.end(); it++) {
-            oss << "focusGroupId: " << it->first << ", displayids";
+            oss << "focusGroupId: " << it->first << ", displayids:";
             auto displayIds = it->second->displayIds_;
             for (auto it2 = displayIds.begin(); it2 != displayIds.end(); it2++) {
                 oss << *it2;
@@ -204,5 +214,5 @@ void WindowFocusController::LogDisplayIds()
     }
     TLOGI(WmsLogTag::WMS_FOCUS, "%{public}s", oss.str().c_str());
 }
-}
-}
+} // namespace Rosen
+} // namespace OHOS
