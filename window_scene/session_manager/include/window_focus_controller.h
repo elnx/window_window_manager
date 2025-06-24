@@ -72,7 +72,7 @@ public:
     std::vector<std::pair<DisplayId, int32_t>> GetAllFocusedSessionList() const;
     WSError UpdateFocusedSessionId(DisplayId displayId, int32_t persistentId);
     WSError UpdateFocusedAppSessionId(DisplayId displayId, int32_t persistentId);
-    void LogDisplayIds(std::unordered_set<DisplayId>& displayIds);
+    void LogDisplayIds();
 
 private:
     sptr<FocusGroup> GetFocusGroupInner(DisplayId displayId);
