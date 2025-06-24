@@ -4411,6 +4411,9 @@ WMError WindowSessionImpl::SetWindowContainerColor(const std::string& activeColo
     if (!windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
     if (!WindowHelper::IsMainWindow(GetType())) {
         TLOGE(WmsLogTag::WMS_DECOR, "winId: %{public}d, type: %{public}u is not supported",
             GetPersistentId(), GetType());
