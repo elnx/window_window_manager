@@ -130,11 +130,11 @@ HWTEST_F(OHWindowTest, OH_WindowManager_GetAllWindowLayoutInfoList, TestSize.Lev
     }
     if (windowLayoutInfo != nullptr) {
         free(windowLayoutInfo);
-        windowLayoutInfo = nullptr
+        windowLayoutInfo = nullptr;
     }
     if (windowLayoutInfoSize != nullptr) {
         free(windowLayoutInfoSize);
-        windowLayoutInfoSize = NULL;
+        windowLayoutInfoSize = nullptr;
     }
 }
 
