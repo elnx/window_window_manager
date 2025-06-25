@@ -124,13 +124,18 @@ HWTEST_F(OHWindowTest, OH_WindowManager_GetAllWindowLayoutInfoList, TestSize.Lev
     windowLayoutInfo = (WindowManager_Rect**)malloc(sizeof(WindowManager_Rect*));
     windowLayoutInfoSize = (size_t*)malloc(sizeof(size_t*));
     ret = OH_WindowManager_GetAllWindowLayoutInfoList(displayId, windowLayoutInfo, windowLayoutInfoSize);
-    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_DEVICE_NOT_SUPPORTED), ret);
-    OH_WindowManager_ReleaseAllWindowLayoutInfoList(*windowLayoutInfo);
-    *windowLayoutInfo = NULL;
-    free(windowLayoutInfo);
-    windowLayoutInfo = NULL;
-    free(windowLayoutInfoSize);
-    windowLayoutInfoSize = NULL;
+    EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
+    if (*windowLayoutInfo != nullptr) {
+        OH_WindowManager_ReleaseAllWindowLayoutInfoList(*windowLayoutInfo);
+    }
+    if (windowLayoutInfo != nullptr) {
+        free(windowLayoutInfo);
+        windowLayoutInfo = nullptr
+    }
+    if (windowLayoutInfoSize != nullptr) {
+        free(windowLayoutInfoSize);
+        windowLayoutInfoSize = NULL;
+    }
 }
 
 /**
