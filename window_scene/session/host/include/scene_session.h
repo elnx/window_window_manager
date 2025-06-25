@@ -145,7 +145,7 @@ using NotifyAnimateToFunc = std::function<void(const WindowAnimationProperty& an
     const WindowAnimationOption& animationOption)>;
 using GetAllAppUseControlMapFunc =
     std::function<std::unordered_map<std::string, std::unordered_map<ControlAppType, ControlInfo>>&()>;
-
+using GetFbPanelWindowIdFunc =  std::function<WMError(uint32_t& windowId)>;
 struct UIExtensionTokenInfo {
     bool canShowOnLockScreen { false };
     uint32_t callingTokenId { 0 };
@@ -336,11 +336,11 @@ public:
     virtual WSError SendFbActionEvent(const std::string& action) { return WSError::WS_OK; };
     virtual FloatingBallTemplateInfo GetFbTemplateInfo() const { return fbTemplateInfo_; };
     virtual void SetFbTemplateInfo(const FloatingBallTemplateInfo& fbTemplateInfo) {};
-    virtual void SetFbWindowId(const uint32_t& windowId) {};
-    virtual uint32_t GetFbWindowId() { return floatingBallWindowId_; };
+    virtual uint32_t GetFbWindowId() const { return 0; };
     virtual void SetFloatingBallUpdateCallback(NotifyUpdateFloatingBallFunc&& func) {};
     virtual void SetFloatingBallStopCallback(NotifyStopFloatingBallFunc&& func) {};
     virtual void SetFloatingBallRestoreMainWindowCallback(NotifyRestoreFloatingBallMainWindowFunc&& func) {};
+    virtual void RegisterGetFbPanelWindowIdFunc(GetFbPanelWindowIdFunc&& func) {};
 
     /*
      * Window Layout
@@ -384,6 +384,11 @@ public:
     virtual WSError SetSubWindowZLevel(int32_t zLevel) { return WSError::WS_ERROR_INVALID_CALLING; }
     virtual int32_t GetSubWindowZLevel() const { return 0; }
     void SetMainWindowTopmostChangeCallback(NotifyMainWindowTopmostChangeFunc&& func);
+
+    /*
+     * Compatible Mode
+     */
+    bool IsInCompatScaleStatus() const;
 
     /*
      * PC Window
@@ -753,7 +758,8 @@ public:
     void ResetDirtyDragFlags();
     void ResetSizeChangeReasonIfDirty();
     void SetRequestNextVsyncFunc(RequestVsyncFunc&& func);
-    void OnNextVsyncReceivedWhenDrag();
+    void OnNextVsyncReceivedWhenDrag(const WSRect& globalRect,
+        bool isGlobal, bool needFlush, bool needSetBoundsNextVsync);
     void RegisterLayoutFullScreenChangeCallback(NotifyLayoutFullScreenChangeFunc&& callback);
     bool SetFrameGravity(Gravity gravity);
     WSError GetCrossAxisState(CrossAxisState& state) override;
@@ -826,6 +832,7 @@ public:
     void SetHighlightChangeNotifyFunc(const NotifyHighlightChangeFunc& func);
     void SetFollowParentRectFunc(NotifyFollowParentRectFunc&& func);
     WSError SetFollowParentWindowLayoutEnabled(bool isFollow) override;
+    bool IsDelayFocusChange();
 
     /*
      * Window Property
@@ -981,7 +988,6 @@ protected:
     uint64_t fbClickTime_ = 0;
     std::mutex fbClickMutex_;
     FloatingBallTemplateInfo fbTemplateInfo_ = {};
-    uint32_t floatingBallWindowId_ = 0;
 
     /*
      * Window Lifecycle

@@ -61,7 +61,7 @@ using NotifySessionDisplayIdChangeFunc = std::function<void(uint64_t displayId)>
 using NotifyPendingSessionActivationFunc = std::function<void(SessionInfo& info)>;
 using NotifyChangeSessionVisibilityWithStatusBarFunc = std::function<void(const SessionInfo& info, bool visible)>;
 using NotifySessionStateChangeFunc = std::function<void(const SessionState& state)>;
-using NotifyBufferAvailableChangeFunc = std::function<void(const bool isAvailable)>;
+using NotifyBufferAvailableChangeFunc = std::function<void(const bool isAvailable, bool startWindowInvisible)>;
 using NotifySessionStateChangeNotifyManagerFunc = std::function<void(int32_t persistentId, const SessionState& state)>;
 using NotifyRequestFocusStatusNotifyManagerFunc =
     std::function<void(int32_t persistentId, const bool isFocused, const bool byForeground, FocusChangeReason reason)>;
@@ -128,6 +128,7 @@ public:
         int64_t uiExtensionIdLevel) {}
     virtual void OnAppRemoveStartingWindow() {}
     virtual void OnUpdateSnapshotWindow() {}
+    virtual void OnPreLoadStartingWindowFinished() {}
 };
 
 enum class LifeCycleTaskType : uint32_t {
@@ -225,6 +226,7 @@ public:
     void NotifyAddSnapshot(bool useFfrt = false, bool needPersist = false, bool needSaveSnapshot = true);
     void NotifyRemoveSnapshot();
     void NotifyUpdateSnapshotWindow();
+    void NotifyPreLoadStartingWindowFinished();
     void NotifyExtensionDied() override;
     void NotifyExtensionTimeout(int32_t errorCode) override;
     void NotifyTransferAccessibilityEvent(const Accessibility::AccessibilityEventInfo& info,
@@ -356,7 +358,7 @@ public:
     WSRectF GetBounds();
     void SetRotation(Rotation rotation);
     Rotation GetRotation() const;
-    void SetBufferAvailable(bool bufferAvailable);
+    void SetBufferAvailable(bool bufferAvailable, bool startWindowInvisible = false);
     bool GetBufferAvailable() const;
     void SetNeedSnapshot(bool needSnapshot);
     virtual void SetExitSplitOnBackground(bool isExitSplitOnBackground);
@@ -627,6 +629,8 @@ public:
     bool GetAppBufferReady() const;
     void SetUseStartingWindowAboveLocked(bool useStartingWindowAboveLocked);
     bool UseStartingWindowAboveLocked() const;
+    WSError SetHidingStartingWindow(bool hidingStartWindow);
+    bool GetHidingStartingWindow() const;
 
     /*
      * Window Hierarchy
@@ -863,8 +867,8 @@ protected:
     SizeChangeReason reason_ = SizeChangeReason::UNDEFINED;
     NotifySessionRectChangeFunc sessionRectChangeFunc_;
     NotifySessionDisplayIdChangeFunc sessionDisplayIdChangeFunc_;
-    NotifyUpdateFloatingBallFunc updateFlotingBallFunc_;
-    NotifyStopFloatingBallFunc stopFlotingBallFunc_;
+    NotifyUpdateFloatingBallFunc updateFloatingBallFunc_;
+    NotifyStopFloatingBallFunc stopFloatingBallFunc_;
     NotifyRestoreFloatingBallMainWindowFunc restoreFloatingBallMainWindowFunc_;
     float clientScaleX_ = 1.0f;
     float clientScaleY_ = 1.0f;
@@ -1064,6 +1068,7 @@ private:
     bool enableRemoveStartingWindow_ { false };
     bool appBufferReady_ { false };
     bool useStartingWindowAboveLocked_ { false };
+    bool hidingStartWindow_ { false };
 
     /*
      * Window Layout
