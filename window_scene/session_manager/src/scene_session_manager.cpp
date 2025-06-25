@@ -8129,40 +8129,57 @@ void SceneSessionManager::UpdatePrivateStateAndNotify(uint32_t persistentId)
     }
 
     auto displayId = sceneSession->GetSessionProperty()->GetDisplayId();
-    std::unordered_set<std::string> privacyBundleList;
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundleList;
     GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
-    if (isUserBackground_ || !JudgeNeedNotifyPrivacyInfo(displayId, privacyBundleList)) {
+    if (isUserBackground_) {
+        TLOGW(WmsLogTag::WMS_MAIN, "isUserBackground, winId: %{public}u", persistentId);
         return;
     }
-
-    std::vector<std::string> bundleListForNotify(privacyBundleList.begin(), privacyBundleList.end());
-    ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayId,
-        !bundleListForNotify.empty() || specialExtWindowHasPrivacyMode_.load());
-    ScreenSessionManagerClient::GetInstance().SetScreenPrivacyWindowList(displayId, bundleListForNotify);
-    if (!bundleListForNotify.empty()) {
-        TLOGI(WmsLogTag::WMS_MAIN, "first privacy window bundle name: %{public}s.", bundleListForNotify[0].c_str());
+    bool isNotifyPrivacyMode = JudgeNeedNotifyPrivacyInfo(displayId, privacyBundleList[displayId]);
+    if (PcFoldScreenManager::GetInstance().IsHalfFolded(displayId) &&
+        !PcFoldScreenManager::GetInstance().HasSystemKeyboard()) {
+        isNotifyPrivacyMode |= JudgeNeedNotifyPrivacyInfo(VIRTUAL_DISPLAY_ID, privacyBundleList[VIRTUAL_DISPLAY_ID]);
     }
-    for (const auto& bundle : bundleListForNotify) {
-        TLOGD(WmsLogTag::WMS_MAIN, "notify dms privacy bundle, display=%{public}" PRIu64 ", bundle=%{public}s.",
-              displayId, bundle.c_str());
+    if (!isNotifyPrivacyMode) {
+        TLOGI(WmsLogTag::WMS_MAIN, "isNotifyPrivacyMode: %{public}u, winId: %{public}u",
+            isNotifyPrivacyMode, persistentId);
+        return;
+    }
+    std::unordered_map<DisplayId, bool> displayIdListForNotify;
+    std::unordered_map<DisplayId, std::vector<std::string>> bundleListForNotify;
+    for (const auto& iter : privacyBundleList) {
+        displayIdListForNotify[iter.first] = !iter.second.empty() || specialExtWindowHasPrivacyMode_.load();
+        bundleListForNotify[iter.first] = std::vector<std::string>(iter.second.begin(), iter.second.end());
+    }
+    ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayIdListForNotify);
+    ScreenSessionManagerClient::GetInstance().SetScreenPrivacyWindowList(bundleListForNotify);
+    for (const auto& iter : bundleListForNotify) {
+        TLOGI(WmsLogTag::WMS_MAIN, "displayId: %{public}" PRIu64 ", size: %{public}zu",
+            iter.first, iter.second.size());
+        for (const auto& name: iter.second) {
+            TLOGD(WmsLogTag::WMS_MAIN, "displayId: %{public}" PRIu64 ", name: %{public}s",
+                iter.first, name.c_str());
+        }
     }
 }
 
 void SceneSessionManager::UpdatePrivateStateAndNotifyForAllScreens()
 {
+    std::unordered_map<DisplayId, std::unordered_set<std::string>> privacyBundleList;
     auto screenProperties = ScreenSessionManagerClient::GetInstance().GetAllScreensProperties();
     for (auto& iter : screenProperties) {
         auto displayId = iter.first;
-        std::unordered_set<std::string> privacyBundleList;
         GetSceneSessionPrivacyModeBundles(displayId, privacyBundleList);
-
-        ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayId,
-            !privacyBundleList.empty() || specialExtWindowHasPrivacyMode_.load());
     }
+    std::unordered_map<DisplayId, bool> displayIdListForNotify;
+    for (const auto& iter : privacyBundleList) {
+        displayIdListForNotify[iter.first] = !iter.second.empty() || specialExtWindowHasPrivacyMode_.load();
+    }
+    ScreenSessionManagerClient::GetInstance().SetPrivacyStateByDisplayId(displayIdListForNotify);
 }
 
 void SceneSessionManager::GetSceneSessionPrivacyModeBundles(DisplayId displayId,
-    std::unordered_set<std::string>& privacyBundles)
+    std::unordered_map<DisplayId, std::unordered_set<std::string>>& privacyBundles)
 {
     std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
     for (const auto& [persistentId, sceneSession] : sceneSessionMap_) {
@@ -8186,13 +8203,41 @@ void SceneSessionManager::GetSceneSessionPrivacyModeBundles(DisplayId displayId,
             sceneSession->GetCombinedExtWindowFlags().privacyModeFlag;
         bool IsSystemWindowVisible = sceneSession->GetSessionInfo().isSystem_ && sceneSession->IsVisible();
         if ((isForeground || IsSystemWindowVisible) && isPrivate) {
+            if (PcFoldScreenManager::GetInstance().IsHalfFolded(currentDisplayId) &&
+                !PcFoldScreenManager::GetInstance().HasSystemKeyboard()) {
+                ProcessPrivacyModeBundlesForSuperFold(sceneSession, privacyBundles);
+                continue;
+            }
             if (!sceneSession->GetSessionInfo().bundleName_.empty()) {
-                privacyBundles.insert(sceneSession->GetSessionInfo().bundleName_);
+                privacyBundles[displayId].insert(sceneSession->GetSessionInfo().bundleName_);
             } else {
                 TLOGD(WmsLogTag::WMS_ATTRIBUTE, "bundle name is empty, wid=%{public}d.", persistentId);
-                privacyBundles.insert(sceneSession->GetWindowName());
+                privacyBundles[displayId].insert(sceneSession->GetWindowName());
             }
         }
+    }
+}
+
+void SceneSessionManager::ProcessPrivacyModeBundlesForSuperFold(const sptr<SceneSession>& sceneSession,
+    std::unordered_map<DisplayId, std::unordered_set<std::string>>& privacyBundles)
+{
+    auto persistentId = sceneSession->GetPersistentId();
+    auto rect = sceneSession->GetSessionRect();
+    if (rect.IsInvalid()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d invalid rect", persistentId);
+        return;
+    }
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d rect: %{public}s", persistentId, rect.ToString().c_str());
+    const auto& [defaultDisplayRect, virtualDisplayRect, foldCreaseRect] =
+        PcFoldScreenManager::GetInstance().GetDisplayRects();
+    std::string bundleName = !sceneSession->GetSessionInfo().bundleName_.empty()
+                                 ? sceneSession->GetSessionInfo().bundleName_
+                                 : sceneSession->GetWindowName();
+    if (rect.IsOverlap(defaultDisplayRect)) {
+        privacyBundles[DEFAULT_DISPLAY_ID].insert(bundleName);
+    }
+    if (rect.IsOverlap(virtualDisplayRect)) {
+        privacyBundles[VIRTUAL_DISPLAY_ID].insert(bundleName);
     }
 }
 
