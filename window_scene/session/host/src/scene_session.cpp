@@ -4211,10 +4211,8 @@ void SceneSession::HandleMoveDragSurfaceNode(SizeChangeReason reason)
                 TLOGD(WmsLogTag::WMS_LAYOUT, "ScreenSession is null");
                 continue;
             }
-            bool isStartScreenMainOrExtend = isMainOrExtendScreenMode(startDisplayId);
-            bool isDestScreenMainOrExtend = isMainOrExtendScreenMode(displayId);
             // Not main to extend or extend to main or extend to extend, no need to add cross parent child
-            if (!(isStartScreenMainOrExtend && isDestScreenMainOrExtend)) {
+            if (!(isMainOrExtendScreenMode(startDisplayId) && isMainOrExtendScreenMode(displayId))) {
                 TLOGD(WmsLogTag::WMS_LAYOUT, "No need to add cross-parent child elements for out-of-scope situations, "
                     "DisplayId: %{public}" PRIu64, displayId);
                 continue;
