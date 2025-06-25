@@ -4705,6 +4705,10 @@ WMError WindowSceneSessionImpl::SetWindowShadowEnabled(bool isEnabled)
     if (!windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+    if (!SessionPermission::VerifyCallingPermission("ohos.permission.WINDOW_TRANSPARENT") &&
+        containerColorList_.count(property_->GetSessionInfo().bundleName_) == 0) {
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
