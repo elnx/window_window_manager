@@ -4411,6 +4411,10 @@ WMError WindowSessionImpl::SetWindowContainerColor(const std::string& activeColo
     if (!windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
+    if (!SessionPermission::VerifyCallingPermission("ohos.permission.WINDOW_TRANSPARENT") &&
+        containerColorList_.count(property_->GetSessionInfo().bundleName_) == 0) {
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
@@ -4434,7 +4438,7 @@ WMError WindowSessionImpl::SetWindowContainerColor(const std::string& activeColo
             GetWindowName().c_str(), inactiveColor.c_str(), inactiveColorValue);
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-    if (!SessionPermission::IsSystemCalling() && (inactiveColorValue & OPAQUE) != OPAQUE) {
+    if ((inactiveColorValue & OPAQUE) != OPAQUE) {
         TLOGE(WmsLogTag::WMS_DECOR, "winId: %{public}d, inactive alpha value error", GetPersistentId());
         return WMError::WM_ERROR_INVALID_PARAM;
     }
@@ -4452,6 +4456,12 @@ WMError WindowSessionImpl::SetWindowContainerModalColor(const std::string& activ
 {
     if (!windowSystemConfig_.IsPcWindow()) {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+    if (!SessionPermission::IsSystemCalling()) {
+        return WMError::WM_ERROR_NOT_SYSTEM_APP;
+    }
+    if (IsWindowSessionInvalid()) {
+        return WMError::WM_ERROR_INVALID_WINDOW;
     }
     if (!WindowHelper::IsMainWindow(GetType())) {
         return WMError::WM_ERROR_INVALID_CALLING;
@@ -4471,17 +4481,13 @@ WMError WindowSessionImpl::SetWindowContainerModalColor(const std::string& activ
             GetPersistentId(), inactiveColor.c_str(), inactiveColorValue);
         return WMError::WM_ERROR_INVALID_PARAM;
     }
-    if ((inactiveColorValue & OPAQUE) != OPAQUE) {
-        TLOGE(WmsLogTag::WMS_DECOR, "winId: %{public}d, inactive alpha value error", GetPersistentId());
-        return WMError::WM_ERROR_INVALID_PARAM;
-    }
     if (auto uiContent = GetUIContentSharedPtr()) {
         TLOGI(WmsLogTag::WMS_DECOR, "winId: %{public}d, activeValue: %{public}u, inactiveValue: %{public}u",
             GetPersistentId(), activeColorValue, inactiveColorValue);
         uiContent->SetWindowContainerColor(activeColorValue, inactiveColorValue);
     } else {
         TLOGE(WmsLogTag::WMS_DECOR, "uiContent is null!");
-        return WMError::WM_ERROR_INVALID_WINDOW;
+        return WMError::WM_ERROR_NULLPTR;
     }
     return WMError::WM_OK;
 }
