@@ -251,7 +251,7 @@ DisplayId AbstractDisplayController::ProcessExpandScreenDisconnected(
         } else {
             abstractDisplay->SetOffset(0, 0);
             auto screenId = abstractDisplay->GetAbstractScreenId();
-            abstractScreenController_->GetRSDisplayNodeByScreenId(screenId)->SetDisplayOffset(0, 0);
+            SetScreenOffsetInner(screenId);
         }
     }
     return displayId;
@@ -711,5 +711,18 @@ DisplayId AbstractDisplayController::GetDefaultDisplayId()
         defaultDisplayId = defaultDisplay->GetId();
     }
     return defaultDisplayId;
+}
+
+bool AbstractDisplayController::SetScreenOffsetInner(ScreenId screenId)
+{
+    ScreenId rsScreenId =
+        abstractScreenController_->ConvertToRsScreenId(screenId);
+    if (rsScreenId == SCREEN_ID_INVALID) {
+        TLOGE(WmsLogTag::DMS, "rsScreenId is invalid.");
+        return false;
+    }
+    TLOGI(WmsLogTag::DMS, "screenId = %{public}" PRIu64"", screenId);
+    RSInterfaces::GetInstance().SetScreenOffset(rsScreenId, 0, 0);
+    return true;
 }
 } // namespace OHOS::Rosen

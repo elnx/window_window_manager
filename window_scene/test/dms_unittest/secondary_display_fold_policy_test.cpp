@@ -587,6 +587,78 @@ HWTEST_F(SecondaryDisplayFoldPolicyTest, SetMainScreenRegion, TestSize.Level1)
     policy.SetMainScreenRegion(mainScreenRegion);
     EXPECT_EQ(mainScreenRegion, targetMainScreenRegion);
 }
+
+/**
+ * @tc.name: ChangeScreenDisplayModeToCoordination
+ * @tc.desc: test function : ChangeScreenDisplayModeToCoordination
+ * @tc.type: FUNC
+ */
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ChangeScreenDisplayModeToCoordination, TestSize.Level1)
+{
+    std::recursive_mutex displayInfoMutex;
+    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
+    SecondaryDisplayFoldPolicy policy(displayInfoMutex, screenPowerTaskScheduler);
+ 
+    policy.screenPowerTaskScheduler_ = std::make_shared<TaskScheduler>("Test");
+    policy.ChangeScreenDisplayModeToCoordination();
+    EXPECT_EQ(ScreenSessionManager::GetInstance().isCoordinationFlag_, true);
+}
+ 
+/**
+ * @tc.name: CloseCoordinationScreen
+ * @tc.desc: test function : CloseCoordinationScreen
+ * @tc.type: FUNC
+ */
+HWTEST_F(SecondaryDisplayFoldPolicyTest, CloseCoordinationScreen, TestSize.Level1)
+{
+    if (FoldScreenStateInternel::IsSecondaryDisplayFoldDevice()) {
+        std::recursive_mutex displayInfoMutex;
+        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
+        SecondaryDisplayFoldPolicy policy(displayInfoMutex, screenPowerTaskScheduler);
+ 
+        policy.screenPowerTaskScheduler_ = std::make_shared<TaskScheduler>("Test");
+        policy.CloseCoordinationScreen();
+        EXPECT_EQ(ScreenSessionManager::GetInstance().isCoordinationFlag_, false);
+    }
+}
+ 
+/**
+ * @tc.name: AddOrRemoveDisplayNodeToTree
+ * @tc.desc: AddOrRemoveDisplayNodeToTree
+ * @tc.type: FUNC
+ */
+HWTEST_F(SecondaryDisplayFoldPolicyTest, AddOrRemoveDisplayNodeToTree, TestSize.Level1)
+{
+    std::recursive_mutex displayInfoMutex;
+    std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
+    SecondaryDisplayFoldPolicy policy(displayInfoMutex, screenPowerTaskScheduler);
+ 
+    sptr<ScreenSession> screenSession = new ScreenSession();
+    ScreenId screenId = 0;
+    int32_t command = 1;
+    policy.AddOrRemoveDisplayNodeToTree(screenId, command);
+    FoldDisplayMode mode = ScreenSessionManager::GetInstance().GetFoldDisplayMode();
+    ASSERT_EQ(mode, ScreenSessionManager::GetInstance().GetFoldDisplayMode());
+}
+ 
+/**
+ * @tc.name: ExitCoordination
+ * @tc.desc: test function : ExitCoordination
+ * @tc.type: FUNC
+ */
+HWTEST_F(SecondaryDisplayFoldPolicyTest, ExitCoordination, TestSize.Level1)
+{
+    if (FoldScreenStateInternel::IsSingleDisplayPocketFoldDevice()) {
+        std::recursive_mutex displayInfoMutex;
+        std::shared_ptr<TaskScheduler> screenPowerTaskScheduler = nullptr;
+        SecondaryDisplayFoldPolicy policy(displayInfoMutex, screenPowerTaskScheduler);
+ 
+        policy.currentFoldStatus_ = FoldStatus::EXPAND;
+        policy.ExitCoordination();
+        EXPECT_EQ(policy.currentDisplayMode_, FoldDisplayMode::FULL);
+        EXPECT_EQ(policy.lastDisplayMode_, FoldDisplayMode::FULL);
+    }
+}
 }
 } // namespace Rosen
 } // namespace OHOS
