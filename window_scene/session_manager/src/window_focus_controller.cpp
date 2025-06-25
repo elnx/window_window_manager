@@ -42,19 +42,22 @@ WindowFocusController::WindowFocusController() noexcept
     AddFocusGroup(DEFAULT_DISPLAY_ID, DEFAULT_DISPLAY_ID);
 }
 
-DisplayId WindowFocusController::GetDisplayGroupId(DisplayId displayId)
+DisplayId WindowFocusController::GetDisplayGroupId(DisplayId displayId, bool isRealDisplayGroupId)
 {
     if (displayId == DEFAULT_DISPLAY_ID) {
         return DEFAULT_DISPLAY_ID;
     }
     auto iter = displayId2GroupIdMap_.find(displayId);
     if (iter != displayId2GroupIdMap_.end()) {
-        TLOGD(WmsLogTag::WMS_FOCUS,
-              "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64,
+        TLOGD(WmsLogTag::WMS_FOCUS, "displayId: %{public}" PRIu64, "displayGroupId: %{public}" PRIu64,
               displayId, iter->second);
         return iter->second;
     }
-    return DEFAULT_DISPLAY_ID;
+    if (isRealDisplayGroupId) {
+        return DISPLAY_ID_INVALID;
+    } else {
+        return DEFAULT_DISPLAY_ID;
+    }
 }
 
 WSError WindowFocusController::AddFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId)

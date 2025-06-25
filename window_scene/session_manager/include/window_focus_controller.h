@@ -64,7 +64,7 @@ public:
     WindowFocusController() noexcept;
     ~WindowFocusController() = default;
 
-    DisplayId GetDisplayGroupId(DisplayId displayId);
+    DisplayId GetDisplayGroupId(DisplayId displayId, bool isRealDisplayGroupId = false);
     WSError AddFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId);
     WSError RemoveFocusGroup(DisplayGroupId displayGroupId, DisplayId displayId);
     int32_t GetFocusedSessionId(DisplayId displayId);
