@@ -303,7 +303,7 @@ HWTEST_F(SceneInputManagerTest, UpdateFocusedSessionId, Function | SmallTest | L
  * @tc.desc: GetFocusedSessionMap
  * @tc.type: FUNC
  */
-HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap, Function | SmallTest | Level3)
+HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap, TestSize.Level1)
 {
     ssm_->windowFocusController_->AddFocusGroup(0);
     ssm_->windowFocusController_->AddFocusGroup(5);
@@ -313,13 +313,13 @@ HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap, Function | SmallTest | Lev
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
-    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession));
-    auto focusInfoMap = SceneInputManagerTest::GetInstance().GetFocusedSessionMap();
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
+    auto focusInfoMap = SceneInputManager::GetInstance().GetFocusedSessionMap();
     ASSERT_EQ(focusInfoMap.size(), 2);
     ASSERT_EQ(focusInfoMap[0], 1);
     ASSERT_EQ(focusInfoMap[5], 2);
-    ssm_->windowFocusController_->RemoveFocusGroup(0);
     ssm_->windowFocusController_->RemoveFocusGroup(5);
+    ssm_->windowFocusController_->RemoveFocusGroup(0);
     ssm_->sceneSessionMap_.clear();
 }
 
@@ -328,22 +328,22 @@ HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap, Function | SmallTest | Lev
  * @tc.desc: GetFocusedSessionMap
  * @tc.type: FUNC
  */
-HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap01, Function | SmallTest | Level3)
+HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap01, TestSize.Level1)
 {
     ssm_->windowFocusController_->AddFocusGroup(0);
     ssm_->windowFocusController_->UpdateFocusedSessionId(0, 1);
     SessionInfo info;
     sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
-    auto focusInfoMap = SceneInputManagerTest::GetInstance().GetFocusedSessionMap();
+    auto focusInfoMap = SceneInputManager::GetInstance().GetFocusedSessionMap();
     ASSERT_EQ(focusInfoMap.size(), 1);
     ASSERT_EQ(focusInfoMap[0], 1);
     ssm_->windowFocusController_->UpdateFocusedSessionId(0, 2);
-    focusInfoMap = SceneInputManagerTest::GetInstance().GetFocusedSessionMap();
+    focusInfoMap = SceneInputManager::GetInstance().GetFocusedSessionMap();
     ASSERT_EQ(focusInfoMap[0], 0);
     sptr<SceneSession> sceneSession1 = sptr<SceneSession>::MakeSptr(info, nullptr);
-    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession));
-    focusInfoMap = SceneInputManagerTest::GetInstance().GetFocusedSessionMap();
+    ssm_->sceneSessionMap_.insert(std::make_pair(2, sceneSession1));
+    focusInfoMap = SceneInputManager::GetInstance().GetFocusedSessionMap();
     ASSERT_EQ(focusInfoMap[0], 2);
     ssm_->windowFocusController_->RemoveFocusGroup(0);
 
