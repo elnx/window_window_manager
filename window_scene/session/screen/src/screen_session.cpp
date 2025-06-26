@@ -55,6 +55,7 @@ constexpr uint32_t SECONDARY_ROTATION_270 = 3;
 constexpr uint32_t SECONDARY_ROTATION_MOD = 4;
 constexpr ScreenId SCREEN_ID_DEFAULT = 0;
 constexpr float HORIZONTAL = 270.f;
+const uint32_t VIRTUAL_REFRESHRATE_FLAG = 0;
 ScreenCache<int32_t, int32_t> g_uidVersionMap(MAP_SIZE, NO_EXIST_UID_VERSION);
 }
 
@@ -2078,6 +2079,16 @@ void ScreenSession::SetColorSpaces(std::vector<uint32_t>&& colorSpaces)
 void ScreenSession::SetSupportedRefreshRate(std::vector<uint32_t>&& supportedRefreshRate)
 {
     supportedRefreshRate_ = std::move(supportedRefreshRate);
+}
+
+std::vector<uint32_t> ScreenSession::GetSupportedRefreshRate()
+{
+    return supportedRefreshRate_;
+}
+ 
+void ScreenSession::UpdateSupportedRefreshRate(uint32_t refreshRate)
+{
+    supportedRefreshRate_[VIRTUAL_REFRESHRATE_FLAG] = refreshRate;
 }
 
 void ScreenSession::SetForceCloseHdr(bool isForceCloseHdr)

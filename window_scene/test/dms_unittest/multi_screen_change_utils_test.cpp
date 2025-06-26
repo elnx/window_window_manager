@@ -413,6 +413,36 @@ HWTEST_F(MultiScreenChangeUtilsTest, ScreenPropertyChange, TestSize.Level1)
 }
 
 /**
+ * @tc.name: ScreenSupportedRefreshRateChange
+ * @tc.desc: ScreenSupportedRefreshRateChange func
+ * @tc.type: FUNC
+ */
+HWTEST_F(MultiScreenChangeUtilsTest, ScreenSupportedRefreshRateChange, TestSize.Level1)
+{
+    sptr<ScreenSession> innerScreen = nullptr;
+    sptr<ScreenSession> externalScreen = nullptr;
+    multiSCU_.ScreenSupportedRefreshRateChange(innerScreen, externalScreen);
+ 
+    sptr<IDisplayManagerAgent> displayManagerAgent = new(std::nothrow) DisplayManagerAgentDefault();
+    VirtualScreenOption virtualOption;
+    virtualOption.name_ = "createVirtualOption";
+    ScreenId screenId = ssm_.CreateVirtualScreen(
+        virtualOption, displayManagerAgent->AsObject());
+    innerScreen = ssm_.GetScreenSession(screenId);
+    multiSCU_.ScreenSupportedRefreshRateChange(innerScreen, externalScreen);
+    ASSERT_NE(innerScreen, nullptr);
+ 
+    externalScreen = ssm_.GetOrCreateScreenSession(0);
+    innerScreen = nullptr;
+    multiSCU_.ScreenSupportedRefreshRateChange(innerScreen, externalScreen);
+    ASSERT_NE(externalScreen, nullptr);
+ 
+    innerScreen = ssm_.GetScreenSession(screenId);
+    multiSCU_.ScreenSupportedRefreshRateChange(innerScreen, externalScreen);
+    ASSERT_NE(innerScreen, nullptr);
+}
+
+/**
  * @tc.name: ScreenPhysicalInfoChange
  * @tc.desc: ScreenPhysicalInfoChange func
  * @tc.type: FUNC
