@@ -1492,7 +1492,7 @@ export native function windowDestroyCallback(nativeObj: long): void;
 let windowDestroyRegister = new FinalizationRegistry<long>(windowDestroyCallback);
 
 export class WindowStageInternal implements WindowStage {
-    static { loadLibrary('windowstageani_kit.z') }
+    static { loadLibrary('windowstageani_module.z') }
 
     private nativeObj: long = 0;
     setNativeObj(nativeObj: long):void {
