@@ -740,7 +740,7 @@ bool AniWindowUtils::SetWindowStatusBarContentColor(ani_env* env,
     ani_boolean aniStatusIcon;
     env->Object_GetPropertyByName_Boolean(aniObject, "isStatusBarLightIcon", &aniStatusIcon);
     ani_boolean aniStatusIconIsUndef = ANI_FALSE;
-    env->Reference_IsUndefined(aniStatusIcon, &aniStatusIconIsUndef);
+    env->Reference_IsUndefined(static_cast<ani_ref>(aniStatusIcon), &aniStatusIconIsUndef);
 
     if (aniStatusContentColorIsUndef != ANI_TRUE) {
         properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ =  GetColorFromAni(
@@ -776,7 +776,7 @@ bool AniWindowUtils::SetWindowNavigationBarContentColor(ani_env* env,
     ani_boolean aniNavigationIcon;
     env->Object_GetPropertyByName_Boolean(aniObject, "isNavigationBarLightIcon", &aniNavigationIcon);
     ani_boolean aniNavigationIconIsUndef = ANI_FALSE;
-    env->Reference_IsUndefined(aniNavigationIcon, &aniNavigationIconIsUndef);
+    env->Reference_IsUndefined(static_cast<ani_ref>(aniNavigationIcon), &aniNavigationIconIsUndef);
 
     if (aniNavigationBarContentColorIsUndef != ANI_TRUE) {
         properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ =  GetColorFromAni(
