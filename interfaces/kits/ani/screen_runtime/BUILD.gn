@@ -47,6 +47,7 @@ ohos_shared_library("screenani_kit") {
     "screen_ani/src/screen_ani_listener.cpp",
     "screen_ani/src/screen_ani_manager.cpp",
     "screen_ani/src/screen_ani_utils.cpp",
+    "screen_ani/src/screen_ani.cpp"
   ]
 
   configs = [

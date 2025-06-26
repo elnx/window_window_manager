@@ -19,6 +19,7 @@ group("ani_packages") {
     "embeddable_window_stage:embeddable_window_stage_ani",
     "picture_in_picture_runtime:pipwindow_ani_pack",
     "screen_runtime:screen_ani",
+    "screenshot_runtime:screenshot_ani",
     "window_runtime:window_stage_ani_pack",
   ]
 }
