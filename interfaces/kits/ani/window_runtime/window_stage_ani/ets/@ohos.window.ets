@@ -1669,6 +1669,7 @@ export class WindowInternal implements Window {
     private native setWindowTouchableSync(nativeObj: long, enable: boolean): void;
     private native onNoInteractionDetected(nativeObj: long, type: string, timeout: number, callback: Object): void;
     private native keepKeyboardOnFocusSync(nativeObj: long, enable: boolean): void;
+    private native setCornerRadiusSync(nativeObj: long, cornerRadius: double): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
 
@@ -1836,6 +1837,10 @@ export class WindowInternal implements Window {
         }).catch((err: NullishType) => {
             callback(err as BusinessError, undefined);
         });
+    }
+
+    public setCornerRadius(cornerRadius: double): void {
+      this.setCornerRadiusSync(this.nativeObj, cornerRadius);
     }
 
     public setImmersiveModeEnabledState(enable: boolean): void {
@@ -2471,6 +2476,7 @@ export interface Window {
     translate(translateOptions: TranslateOptions): void;
     rotate(rotateOptions: RotateOptions): void;
     setShadow(radius: number, color?: string, offsetX?: number, offsetY?: number): void;
+    setCornerRadius(cornerRadius: double): void;
     on<T>(type: string, callback: Callback<T>): void;
     on<T>(type: 'noInteractionDetected', timeout: number, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
