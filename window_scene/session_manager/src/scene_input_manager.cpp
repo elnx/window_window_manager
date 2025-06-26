@@ -311,8 +311,7 @@ void SceneInputManager::FlushFullInfoToMMI(const std::vector<MMI::DisplayInfo>& 
     }
     std::unordered_map<DisplayId, std::vector<MMI::WindowInfo>> windowInfoMap;
     for (const auto& windowInfo : windowInfoList) {
-        auto displayGroupId = SceneSessionManager::GetInstance().GetDisplayGroupId(windowInfo.displayId);
-        windowInfoMap[displayGroupId].emplace_back(windowInfo);
+        windowInfoMap[windowInfo.groupId].emplace_back(windowInfo);
     }
     std::vector<MMI::DisplayGroupInfo> DisplayGroupInfoArray;
     for (const auto& pair : displayInfoMap) {
@@ -595,16 +594,24 @@ void SceneInputManager::UpdateDisplayAndWindowInfo(const std::vector<MMI::Displa
             static_cast<int32_t>(windowInfoList[0].defaultHotAreas.size()),
             static_cast<int32_t>(displayInfos.size()));
     }
-    windowInfoList.back().action = MMI::WINDOW_UPDATE_ACTION::ADD_END;
     int32_t windowListSize = static_cast<int32_t>(windowInfoList.size());
     if (windowListSize <= windowBatchSize) {
         FlushFullInfoToMMI(displayInfos, windowInfoList);
         return;
     }
+    std::unordered_map<int32_t, std::vector<int32_t>> windowIndexMap;
+    int32_t index = 0;
+    for (const auto& windowInfo : windowInfoList) {
+        windowIndexMap[windowInfo.groupId].emplace_back(index);
+        index++;
+    }
+    for (auto& [displayGroupId, indexInfos] : windowIndexMap) {
+        windowInfoList[indexInfos.back()].action = MMI::WINDOW_UPDATE_ACTION::ADD_END;
+    }
     auto iterBegin = windowInfoList.begin();
     auto iterEnd = windowInfoList.end();
     auto iterNext = std::next(iterBegin, windowBatchSize);
-    FlushFullInfoToMMI(displayInfos, std::vector<MMI::WindowInfo>(iterBegin, iterNext));
+    FlushFullInfoToMMI(displayInfos, std::vector<MMI::WindowInfo>(iterBegin, iterNext), true);
     while (iterNext != iterEnd) {
         auto iterNewBegin = iterNext;
         if (iterNewBegin->defaultHotAreas.size() <= MMI::WindowInfo::DEFAULT_HOTAREA_COUNT) {
