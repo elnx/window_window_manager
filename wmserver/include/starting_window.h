@@ -33,7 +33,20 @@
 
 namespace OHOS {
 namespace Rosen {
-
+struct ResInfoShowState {
+    int frameIdx = 0;
+    int frameCount = 0;
+    std::vector<int32_t> delay;
+    std::chrono::steady_clock::time_point next;
+};
+struct WindowShowInfo {
+    wptr<WindowNode> node;
+    Rect rect;
+    std::shared_ptr<Rosen::StartingWindowPageDrawInfo> info;
+    float vpRatio;
+    std::array<ResInfoShowState, 4> resStates {};
+    std::array<int, 4> frameIndex {};
+};
 class StartingWindow : public RefBase {
 public:
     StartingWindow() = delete;
@@ -68,15 +81,27 @@ private:
         const sptr<AppExecFwk::IBundleMgr>& bundleMgr);
     static std::shared_ptr<Global::Resource::ResourceManager> CreateResourceManager(
         const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
-    static std::shared_ptr<Media::PixelMap> GetPixelMap(uint32_t mediaDataId,
+    static std::shared_ptr<Rosen::ResourceInfo> GetPixelMapListInfo(uint32_t mediaDataId,
         const std::shared_ptr<Global::Resource::ResourceManager>& resourceMgr,
         const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo);
-    static bool LoadCustomStartingWindowInfo(const sptr<WindowNode>& node,
-        const sptr<AppExecFwk::IBundleMgr>& bundleMgr);
-    static bool DoLoadCustomStartingWindowInfo(const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo,
+    static std::shared_ptr<Rosen::StartingWindowPageDrawInfo> LoadCustomStartingWindowInfo(
+        const sptr<WindowNode>& node, const sptr<AppExecFwk::IBundleMgr>& bundleMgr);
+    static std::shared_ptr<Rosen::StartingWindowPageDrawInfo> DoLoadCustomStartingWindowInfo(
+        const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo,
         const std::shared_ptr<Global::Resource::ResourceManager>& resourceMgr);
-    static WMError DrawStartingWindow(const sptr<WindowNode>& node, const Rect& rect);
-    static std::shared_ptr<Rosen::StartingWindowPageDrawInfo> startingWindowPageDrawInfo_;
+    static WMError DrawStartingWindow(const std::shared_ptr<Rosen::StartingWindowPageDrawInfo>& info,
+        const sptr<WindowNode>& node, const Rect& rect);
+    static void RegisterStartingWindowShower(const sptr<WindowNode>& node, const Rect& rect,
+        const std::shared_ptr<Rosen::StartingWindowPageDrawInfo>& info, float vpRatio);
+    static void UnRegisterStartingWindowShower();
+    static void UpdateWindowShowInfo(WindowShowInfo& windowShowInfo,
+        const std::chrono::steady_clock::time_point now, bool& needRedraw);
+    static void DrawWindowShowInfoIfNeeded(const WindowShowInfo& windowShowInfo);
+    static void StartingWindowShow();
+    static std::map<uint32_t, WindowShowInfo> windowShowMap_;
+    static std::mutex windowShowMapMutex_;
+    static std::atomic<bool> windowShowRunning_;
+    static std::thread windowShowThread_;
 };
 } // Rosen
 } // OHOS

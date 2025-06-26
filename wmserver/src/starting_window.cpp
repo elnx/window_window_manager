@@ -60,7 +60,10 @@ WindowMode StartingWindow::defaultMode_ = WindowMode::WINDOW_MODE_FULLSCREEN;
 bool StartingWindow::transAnimateEnable_ = true;
 WindowUIType StartingWindow::windowUIType_ = WindowUIType::INVALID_WINDOW;
 AnimationConfig StartingWindow::animationConfig_;
-std::shared_ptr<Rosen::StartingWindowPageDrawInfo> StartingWindow::startingWindowPageDrawInfo_ = nullptr;
+std::map<uint32_t, WindowShowInfo> StartingWindow::windowShowMap_;
+std::mutex StartingWindow::windowShowMapMutex_;
+std::atomic<bool> StartingWindow::windowShowRunning_{false};
+std::thread StartingWindow::windowShowThread_;
 
 sptr<WindowNode> StartingWindow::CreateWindowNode(const sptr<WindowTransitionInfo>& info, uint32_t winId)
 {
@@ -206,8 +209,9 @@ WMError StartingWindow::DrawStartingWindow(sptr<WindowNode>& node,
         TLOGE(WmsLogTag::WMS_STARTUP_PAGE, "no starting Window SurfaceNode!");
         return WMError::WM_ERROR_NULLPTR;
     }
-    if (LoadCustomStartingWindowInfo(node, GetBundleManager())) {
-        if (DrawStartingWindow(node, rect)  ==  WMError::WM_OK) {
+    auto info = LoadCustomStartingWindowInfo(node, GetBundleManager());
+    if (info) {
+        if (DrawStartingWindow(info, node, rect)  ==  WMError::WM_OK) {
             return WMError::WM_OK;
         }
     }
@@ -327,6 +331,7 @@ void StartingWindow::ReleaseStartWinSurfaceNode(sptr<WindowNode>& node)
             node->GetWindowId());
         return;
     }
+    UnRegisterStartingWindowShower(); // unregister the shower before releasing surfaceNode
     node->leashWinSurfaceNode_->RemoveChild(node->startingWinSurfaceNode_);
     node->leashWinSurfaceNode_->RemoveChild(node->closeWinSurfaceNode_);
     node->leashWinSurfaceNode_->RemoveChild(node->surfaceNode_);
@@ -486,7 +491,7 @@ std::shared_ptr<Global::Resource::ResourceManager> StartingWindow::CreateResourc
     return resourceMgr;
 }
 
-std::shared_ptr<Media::PixelMap> StartingWindow::GetPixelMap(uint32_t mediaDataId,
+std::shared_ptr<Rosen::ResourceInfo> StartingWindow::GetPixelMapListInfo(uint32_t mediaDataId,
     const std::shared_ptr<Global::Resource::ResourceManager>& resourceMgr,
     const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo)
 {
@@ -512,82 +517,191 @@ std::shared_ptr<Media::PixelMap> StartingWindow::GetPixelMap(uint32_t mediaDataI
         imageSource = Media::ImageSource::CreateImageSource(dataPath, opts, errorCode);
     }
     if (errorCode != 0 || imageSource == nullptr) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "failed, id %{private}u err %{public}u", mediaDataId, errorCode);
+        TLOGE(WmsLogTag::WMS_PATTERN, "imageSource failed, id %{public}u err %{public}u", mediaDataId, errorCode);
         return nullptr;
     }
     Media::DecodeOptions decodeOpts;
-    auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+    auto pixelMapList = imageSource->CreatePixelMapList(decodeOpts, errorCode);
     if (errorCode != 0) {
-        TLOGE(WmsLogTag::WMS_PATTERN, "failed, id %{private}u err %{public}u", mediaDataId, errorCode);
+        TLOGE(WmsLogTag::WMS_PATTERN, "pixelMapList failed, id %{public}u err %{public}u", mediaDataId, errorCode);
         return nullptr;
     }
-    return std::shared_ptr<Media::PixelMap>(std::move(pixelMapPtr));
+    auto convertToVec = [](std::unique_ptr<std::vector<std::unique_ptr<OHOS::Media::PixelMap>>>&& input) {
+        std::vector<std::shared_ptr<OHOS::Media::PixelMap>> result;
+        for (auto& ptr : *input) {
+            result.push_back(std::move(ptr));
+        }
+        return result;
+    };
+    auto pixelMaps = convertToVec(std::move(pixelMapList));
+    auto info = std::make_shared<Rosen::ResourceInfo>();
+    info->pixelMaps = std::move(pixelMaps);
+    if (info->pixelMaps.size() > 1) {             // multiple frames
+        auto delaytimes = imageSource->GetDelayTime(errorCode);
+        if (errorCode != 0) {
+            TLOGE(WmsLogTag::WMS_PATTERN, "delaytimes failed, id %{public}u err %{public}u", mediaDataId, errorCode);
+            return nullptr;
+        }
+        info->delayTimes = std::move(*delaytimes);
+    }
+    return info;
 }
 
-bool StartingWindow::LoadCustomStartingWindowInfo(const sptr<WindowNode>& node,
-    const sptr<AppExecFwk::IBundleMgr>& bundleMgr)
+std::shared_ptr<Rosen::StartingWindowPageDrawInfo> StartingWindow::LoadCustomStartingWindowInfo(
+    const sptr<WindowNode>& node, const sptr<AppExecFwk::IBundleMgr>& bundleMgr)
 {
     if (node == nullptr || bundleMgr == nullptr) {
         TLOGE(WmsLogTag::WMS_PATTERN, "node or bundleMgr is nullptr.");
-        return false;
+        return nullptr;
     }
     auto abilityInfo = GetAbilityInfoFromBMS(node, bundleMgr);
     if (abilityInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Failed to retrieve abilityinfo from BMS");
-        return false;
+        return nullptr;
     }
     auto resourceMgr = CreateResourceManager(abilityInfo);
     if (resourceMgr == nullptr) {
         TLOGE(WmsLogTag::WMS_PATTERN, "Failed to create resource manager");
-        return false;
+        return nullptr;
     }
     return DoLoadCustomStartingWindowInfo(abilityInfo, resourceMgr);
 }
 
-bool StartingWindow::DoLoadCustomStartingWindowInfo(const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo,
+std::shared_ptr<Rosen::StartingWindowPageDrawInfo> StartingWindow::DoLoadCustomStartingWindowInfo(
+    const std::shared_ptr<AppExecFwk::AbilityInfo>& abilityInfo,
     const std::shared_ptr<Global::Resource::ResourceManager>& resourceMgr)
 {
     if (resourceMgr == nullptr || abilityInfo == nullptr) {
         TLOGE(WmsLogTag::WMS_PATTERN, "resourMgr or abilityInfo is nullptr.");
-        return false;
+        return nullptr;
     }
 
-    auto info = std::make_shared<Rosen::StartingWindowPageDrawInfo>();
     const auto& startWindowRes = abilityInfo->startWindowResource;
     auto loadPixelMap = [&](uint32_t resId) {
-        return GetPixelMap(resId, resourceMgr, abilityInfo);
+        return GetPixelMapListInfo(resId, resourceMgr, abilityInfo);
     };
 
+    auto info = std::make_shared<Rosen::StartingWindowPageDrawInfo>();
     if (resourceMgr->GetColorById(startWindowRes.startWindowBackgroundColorId, info->bgColor) ==
         Global::Resource::RState::SUCCESS) {
-        info->bgImagePixelMap = loadPixelMap(startWindowRes.startWindowBackgroundImageId);
-        info->brandingPixelMap = loadPixelMap(startWindowRes.startWindowBrandingImageId);
+        info->bgImage = loadPixelMap(startWindowRes.startWindowBackgroundImageId);
+        info->branding = loadPixelMap(startWindowRes.startWindowBrandingImageId);
         info->startWindowBackgroundImageFit = startWindowRes.startWindowBackgroundImageFit;
-        info->appIconPixelMap = loadPixelMap(startWindowRes.startWindowAppIconId);
-        if (info->appIconPixelMap == nullptr) {
-            info->illustrationPixelMap = loadPixelMap(startWindowRes.startWindowIllustrationId);
+        info->appIcon = loadPixelMap(startWindowRes.startWindowAppIconId);
+        if (info->appIcon == nullptr) {
+            info->illustration = loadPixelMap(startWindowRes.startWindowIllustrationId);
         }
-        startingWindowPageDrawInfo_ = std::move(info);
-        return true;
+        return info;
     }
     TLOGE(WmsLogTag::WMS_PATTERN, "Failed to load custom startingwindow color.");
-    return false;
+    return nullptr;
 }
 
-WMError StartingWindow::DrawStartingWindow(const sptr<WindowNode>& node, const Rect& rect)
+WMError StartingWindow::DrawStartingWindow(const std::shared_ptr<Rosen::StartingWindowPageDrawInfo>& info,
+    const sptr<WindowNode>& node, const Rect& rect)
 {
-    if (startingWindowPageDrawInfo_ == nullptr) {
+    if (info == nullptr) {
         TLOGE(WmsLogTag::WMS_PATTERN, "startingWindowPageDrawInfo_ is nullptr.");
         return WMError::WM_ERROR_NULLPTR;
     }
-
-    const float vpRatio = DisplayGroupInfo::GetInstance().GetDisplayVirtualPixelRatio(node->GetDisplayId());
-    if (!SurfaceDraw::DrawCustomStartingWindow(node->startingWinSurfaceNode_,
-        rect, startingWindowPageDrawInfo_, vpRatio)) {
-            TLOGE(WmsLogTag::WMS_PATTERN, "Draw Custom startingWindowPage failed.");
-            return WMError::WM_ERROR_INVALID_PARAM;
-        }
+    float vpRatio = DisplayGroupInfo::GetInstance().GetDisplayVirtualPixelRatio(node->GetDisplayId());
+    RegisterStartingWindowShower(node, rect, info, vpRatio);
+    StartingWindowShow();
     return WMError::WM_OK;
+}
+
+void StartingWindow::RegisterStartingWindowShower(const sptr<WindowNode>& node, const Rect& rect,
+    const std::shared_ptr<Rosen::StartingWindowPageDrawInfo>& info, float vpRatio)
+{
+    WindowShowInfo windowShowInfo { node, rect, info, vpRatio };
+    std::array<std::weak_ptr<Rosen::ResourceInfo>, 4> resources = {
+        info->appIcon, info->illustration, info->branding, info->bgImage
+    };
+
+    auto now = std::chrono::steady_clock::now();
+    for (size_t i = 0; i < resources.size(); ++i) {
+        auto resInfo = resources[i].lock();
+        auto& state = windowShowInfo.resStates[i];
+        if (!resInfo) {
+            state.frameCount = 0;
+            continue;
+        }
+        state.delay = (!resInfo->delayTimes.empty()) ? resInfo->delayTimes : std::vector<int32_t>{ INT32_MAX };
+        state.frameCount = (resInfo->pixelMaps.size() > 1) ? resInfo->pixelMaps.size() : 1;
+        state.next = now;
+    }
+    std::lock_guard<std::mutex> lock(windowShowMapMutex_);
+    windowShowMap_[node->GetWindowId()] = std::move(windowShowInfo);
+}
+
+void StartingWindow::UnRegisterStartingWindowShower()
+{
+    auto cleanResource = [](std::shared_ptr<Rosen::ResourceInfo>& resInfo) {
+        if (resInfo) {
+            for (auto& pixelMap : resInfo->pixelMaps) {
+                pixelMap->FreePixelMap();
+            }
+        }
+    };
+    std::lock_guard<std::mutex> lock(windowShowMapMutex_);
+    for (auto& [id, animInfo] : windowShowMap_) {
+        if (animInfo.info) {
+            cleanResource(animInfo.info->appIcon);
+            cleanResource(animInfo.info->bgImage);
+            cleanResource(animInfo.info->illustration);
+            cleanResource(animInfo.info->branding);
+        }
+    }
+    windowShowMap_.clear();
+    windowShowRunning_ = false;
+}
+
+void StartingWindow::UpdateWindowShowInfo(WindowShowInfo& windowShowInfo, const std::chrono::steady_clock::time_point now, bool& needRedraw)
+{
+    for (size_t i = 0; i < windowShowInfo.resStates.size(); ++i) {
+        auto& state = windowShowInfo.resStates[i];
+        if (state.frameCount == 0 || now < state.next) {
+            continue;
+        }
+        state.frameIdx = (state.frameIdx + 1) % state.frameCount;
+        state.next = now + std::chrono::milliseconds(state.delay[state.frameIdx]);
+        windowShowInfo.frameIndex[i] = state.frameIdx;
+        needRedraw = true;
+    }
+}
+
+void StartingWindow::DrawWindowShowInfoIfNeeded(const WindowShowInfo& windowShowInfo)
+{
+    SurfaceDraw::DrawCustomStartingWindow(
+        windowShowInfo.node.promote()->startingWinSurfaceNode_,
+        windowShowInfo.rect,
+        windowShowInfo.info,
+        windowShowInfo.vpRatio,
+        windowShowInfo.frameIndex
+    );
+}
+
+void StartingWindow::StartingWindowShow()
+{
+    if (windowShowRunning_) {
+        return;
+    }
+    windowShowRunning_ = true;
+    std::function<void()> threadFunc = []() {
+        while (windowShowRunning_) {
+            auto now = std::chrono::steady_clock::now();
+            std::lock_guard<std::mutex> lock(windowShowMapMutex_);
+            for (auto& [windowId, animInfo] : windowShowMap_) {
+                bool needRedraw = false;
+                UpdateWindowShowInfo(animInfo, now, needRedraw);
+                if (needRedraw) {
+                    DrawWindowShowInfoIfNeeded(animInfo);
+                }
+            }
+        }
+    };
+    windowShowThread_ = std::thread(threadFunc);
+    windowShowThread_.detach();
 }
 } // Rosen
 } // OHOS
