@@ -734,20 +734,29 @@ bool AniWindowUtils::SetWindowStatusBarContentColor(ani_env* env,
     auto statusProperty = properties[WindowType::WINDOW_TYPE_STATUS_BAR];
     ani_ref aniStatusContentColor;
     env->Object_GetPropertyByName_Ref(aniObject, "statusBarContentColor", &aniStatusContentColor);
+    ani_boolean aniStatusContentColorIsUndef = ANI_FALSE;
+    env->Reference_IsUndefined(aniStatusContentColor, &aniStatusContentColorIsUndef);
+
     ani_boolean aniStatusIcon;
     env->Object_GetPropertyByName_Boolean(aniObject, "isStatusBarLightIcon", &aniStatusIcon);
-    properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ =  GetColorFromAni(
-        env,
-        "statusBarContentColor",
-        statusProperty.contentColor_,
-        propertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].contentColorFlag,
-        aniObject);
-    if (aniStatusIcon) {
-        properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
-    } else {
-        properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_BLACK;
+    ani_boolean aniStatusIconIsUndef = ANI_FALSE;
+    env->Reference_IsUndefined(aniStatusIcon, &aniStatusIconIsUndef);
+
+    if (aniStatusContentColorIsUndef != ANI_TRUE) {
+        properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ =  GetColorFromAni(
+            env,
+            "statusBarContentColor",
+            statusProperty.contentColor_,
+            propertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].contentColorFlag,
+            aniObject);
+    } else if (aniStatusIconIsUndef != ANI_TRUE) {
+        if (aniStatusIcon) {
+            properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
+        } else {
+            properties[WindowType::WINDOW_TYPE_STATUS_BAR].contentColor_ = SYSTEM_COLOR_BLACK;
+        }
+        propertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].contentColorFlag = true;
     }
-    propertyFlags[WindowType::WINDOW_TYPE_STATUS_BAR].contentColorFlag = true;
     return true;
 }
 
@@ -759,22 +768,31 @@ bool AniWindowUtils::SetWindowNavigationBarContentColor(ani_env* env,
                                                         SystemBarPropertyFlag>& propertyFlags)
 {
     auto navProperty = properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR];
-    ani_ref aniNaviGationBarColor;
-    env->Object_GetPropertyByName_Ref(aniObject, "navigationBarContentColor", &aniNaviGationBarColor);
+    ani_ref aniNaviGationBarContentColor;
+    env->Object_GetPropertyByName_Ref(aniObject, "navigationBarContentColor", &aniNaviGationBarContentColor);
+    ani_boolean aniNavigationBarContentColorIsUndef = ANI_FALSE;
+    env->Reference_IsUndefined(aniNavigationBarContentColor, &aniNavigationBarContentColorIsUndef);
+
     ani_boolean aniNavigationIcon;
     env->Object_GetPropertyByName_Boolean(aniObject, "isNavigationBarLightIcon", &aniNavigationIcon);
-    properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ =  GetColorFromAni(
-        env,
-        "navigationBarContentColor",
-        navProperty.contentColor_,
-        propertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColorFlag,
-        aniObject);
-    if (aniNavigationIcon) {
-        properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
-    } else {
-        properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_BLACK;
+    ani_boolean aniNavigationIconIsUndef = ANI_FALSE;
+    env->Reference_IsUndefined(aniNavigationIcon, &aniNavigationIconIsUndef);
+
+    if (aniNavigationBarContentColorIsUndef != ANI_TRUE) {
+        properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ =  GetColorFromAni(
+            env,
+            "navigationBarContentColor",
+            navProperty.contentColor_,
+            propertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColorFlag,
+            aniObject);
+    } else if (aniNavigationIconIsUndef) {
+        if (aniNavigationIcon) {
+            properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_WHITE;
+        } else {
+            properties[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColor_ = SYSTEM_COLOR_BLACK;
+        }
+        propertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColorFlag = true;
     }
-    propertyFlags[WindowType::WINDOW_TYPE_NAVIGATION_BAR].contentColorFlag = true;
     return true;
 }
 
