@@ -346,7 +346,6 @@ HWTEST_F(SceneInputManagerTest, GetFocusedSessionMap01, TestSize.Level1)
     focusInfoMap = SceneInputManager::GetInstance().GetFocusedSessionMap();
     ASSERT_EQ(focusInfoMap[0], 2);
     ssm_->windowFocusController_->RemoveFocusGroup(0);
-
 }
 
 /**
