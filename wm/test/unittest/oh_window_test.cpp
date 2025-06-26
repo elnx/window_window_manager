@@ -121,16 +121,21 @@ HWTEST_F(OHWindowTest, OH_WindowManager_GetAllWindowLayoutInfoList, TestSize.Lev
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
     displayId = 0;
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::WINDOW_MANAGER_ERRORCODE_INVALID_PARAM), ret);
-    windowLayoutInfo = (WindowManager_Rect**)malloc(sizeof(WindowManager_Rect**));
-    windowLayoutInfoSize = (size_t*)malloc(sizeof(size_t*));
+    windowLayoutInfo = (WindowManager_Rect**)malloc(sizeof(WindowManager_Rect*));
+    windowLayoutInfoSize = (size_t*)malloc(sizeof(size_t));
     ret = OH_WindowManager_GetAllWindowLayoutInfoList(displayId, windowLayoutInfo, windowLayoutInfoSize);
     EXPECT_EQ(static_cast<int32_t>(WindowManager_ErrorCode::OK), ret);
-    OH_WindowManager_ReleaseAllWindowLayoutInfoList(*windowLayoutInfo);
-    *windowLayoutInfo = NULL;
-    free(windowLayoutInfo);
-    windowLayoutInfo = NULL;
-    free(windowLayoutInfoSize);
-    windowLayoutInfoSize = NULL;
+    if (*windowLayoutInfo != nullptr) {
+        OH_WindowManager_ReleaseAllWindowLayoutInfoList(*windowLayoutInfo);
+    }
+    if (windowLayoutInfo != nullptr) {
+        free(windowLayoutInfo);
+        windowLayoutInfo = nullptr;
+    }
+    if (windowLayoutInfoSize != nullptr) {
+        free(windowLayoutInfoSize);
+        windowLayoutInfoSize = nullptr;
+    }
 }
 
 /**
