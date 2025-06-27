@@ -5909,7 +5909,18 @@ WMError WindowSceneSessionImpl::IsImmersiveLayout(bool& isImmersiveLayout) const
     if (IsWindowSessionInvalid()) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-    isImmersiveLayout = isIgnoreSafeArea_;
+    auto uiContent = GetUIContentSharedPtr();
+    if (uiContent == nullptr) {
+        TLOGE(WmsLogTag::WMS_IMMS, "uiContent is null");
+        return WMError::WM_ERROR_INVALID_WINDOW;
+    }
+    if (IsPcOrPadFreeMultiWindowMode()) {
+        Rect drawableRect = Rect::EMPTY_RECT;
+        uiContent->GetWindowPaintSize(drawableRect);
+        isImmersiveLayout = drawableRect == GetRect();
+    } else {
+        isImmersiveLayout = isIgnoreSafeArea_;
+    }
     return WMError::WM_OK;
 }
 
