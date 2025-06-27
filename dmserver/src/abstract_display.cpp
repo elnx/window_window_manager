@@ -290,6 +290,11 @@ sptr<DisplayInfo> AbstractDisplay::ConvertToDisplayInfo() const
     displayInfo->SetWaterfallDisplayCompressionStatus(waterfallDisplayCompressionStatus_);
     displayInfo->SetDisplayOrientation(displayOrientation_);
     displayInfo->SetIsDefaultVertical(isDefaultVertical_);
+    if (id_ == 0) {
+        displayInfo->SetDisplaySourceMode(DisplaySourceMode::MAIN);
+    } else {
+        displayInfo->SetDisplaySourceMode(DisplaySourceMode::NONE);
+    }
     return displayInfo;
 }
 } // namespace OHOS::Rosen
