@@ -420,7 +420,6 @@ void SceneSessionManager::Init()
 
     RegisterAppListener();
     openDebugTrace_ = std::atoi((system::GetParameter("persist.sys.graphic.openDebugTrace", "0")).c_str()) != 0;
-    isKeyboardPanelEnabled_ = system::GetParameter("persist.sceneboard.keyboardPanel.enabled", "1")  == "1";
 
     // Input init.
     SceneInputManager::GetInstance().Init();
@@ -1516,7 +1515,6 @@ void SceneSessionManager::CreateRootSceneSession()
         onNotifyAvoidAreaChangeForRootFunc_(avoidArea, type, nullptr);
     };
     rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
-    rootSceneSession_->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
     rootSceneSession_->SetEventHandler(taskScheduler_->GetEventHandler());
     rootSceneSession_->SetSystemConfig(systemConfig_);
 
@@ -2172,10 +2170,6 @@ sptr<SceneSession> SceneSessionManager::RequestKeyboardPanelSession(const std::s
 
 void SceneSessionManager::CreateKeyboardPanelSession(sptr<SceneSession> keyboardSession)
 {
-    if (!isKeyboardPanelEnabled_) {
-        TLOGI(WmsLogTag::WMS_KEYBOARD, "keyboardPanel is not enabled");
-        return;
-    }
     if (keyboardSession == nullptr) {
         TLOGE(WmsLogTag::WMS_KEYBOARD, "keyboardSession is nullptr");
         return;
@@ -2248,7 +2242,6 @@ sptr<SceneSession> SceneSessionManager::CreateSceneSession(const SessionInfo& se
     if (sceneSession != nullptr) {
         sceneSession->SetWindowAnimationDuration(appWindowSceneConfig_.windowAnimation_.duration_);
         sceneSession->SetSessionInfoPersistentId(sceneSession->GetPersistentId());
-        sceneSession->isKeyboardPanelEnabled_ = isKeyboardPanelEnabled_;
         sceneSession->RegisterForceSplitListener([this](const std::string& bundleName) {
             return this->GetAppForceLandscapeConfig(bundleName);
         });
@@ -4328,8 +4321,7 @@ void SceneSessionManager::NotifyCreateSpecificSession(sptr<SceneSession> newSess
         if (type != WindowType::WINDOW_TYPE_DIALOG) {
             if (WindowHelper::IsSystemSubWindow(type)) {
                 NotifyCreateSubSession(property->GetParentPersistentId(), newSession);
-            } else if (isKeyboardPanelEnabled_ && type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT
-                && createKeyboardSessionFunc_) {
+            } else if (type == WindowType::WINDOW_TYPE_INPUT_METHOD_FLOAT && createKeyboardSessionFunc_) {
                 createKeyboardSessionFunc_(newSession, newSession->GetKeyboardPanelSession());
             } else if (createSystemSessionFunc_) {
                 SetFocusedSessionDisplayIdIfNeeded(newSession);

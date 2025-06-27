@@ -99,10 +99,6 @@ HWTEST_F(KeyboardSessionTest, Show01, TestSize.Level0)
     sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCb, keyboardCb);
     sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
 
-    keyboardSession->isKeyboardPanelEnabled_ = true;
-    ASSERT_EQ(WSError::WS_OK, keyboardSession->Show(property));
-
-    keyboardSession->isKeyboardPanelEnabled_ = false;
     ASSERT_EQ(WSError::WS_OK, keyboardSession->Show(property));
 
     ASSERT_NE(nullptr, keyboardSession->property_);

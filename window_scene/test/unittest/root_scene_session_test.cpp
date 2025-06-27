@@ -254,7 +254,6 @@ HWTEST_F(RootSceneSessionTest, GetKeyboardAvoidAreaForRoot_01, TestSize.Level1)
     };
     ssm_->rootSceneSession_ = sptr<RootSceneSession>::MakeSptr(specificCb);
     ssm_->rootSceneSession_->winRect_ = { 0, 0, 1260, 2720 };
-    ssm_->rootSceneSession_->isKeyboardPanelEnabled_ = false;
     SessionInfo keyboardSessionInfo;
     keyboardSessionInfo.abilityName_ = "keyboard";
     keyboardSessionInfo.bundleName_ = "keyboard";
@@ -269,14 +268,6 @@ HWTEST_F(RootSceneSessionTest, GetKeyboardAvoidAreaForRoot_01, TestSize.Level1)
     keyboardSession->isVisible_ = true;
     ssm_->sceneSessionMap_.insert({ keyboardSession->GetPersistentId(), keyboardSession });
     AvoidArea avoidArea;
-    ssm_->rootSceneSession_->GetKeyboardAvoidAreaForRoot(ssm_->rootSceneSession_->winRect_, avoidArea);
-    Rect rect = { 0, 1700, 1260, 1020 };
-    ASSERT_EQ(avoidArea.bottomRect_, rect);
-    keyboardSession->isVisible_ = false;
-    avoidArea.bottomRect_ = { 0, 0, 0, 0 };
-    ssm_->rootSceneSession_->GetKeyboardAvoidAreaForRoot(ssm_->rootSceneSession_->winRect_, avoidArea);
-    EXPECT_TRUE(avoidArea.isEmptyAvoidArea());
-    ssm_->rootSceneSession_->isKeyboardPanelEnabled_ = true;
     ssm_->rootSceneSession_->GetKeyboardAvoidAreaForRoot(ssm_->rootSceneSession_->winRect_, avoidArea);
 }
 
