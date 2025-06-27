@@ -805,8 +805,12 @@ HWTEST_F(WindowSessionTest2, PostExportTask, TestSize.Level1)
 HWTEST_F(WindowSessionTest2, GetPersistentId, TestSize.Level1)
 {
     ASSERT_NE(session_, nullptr);
-    int32_t persistentId_ = 0;
-    EXPECT_EQ(0, session_->GetPersistentId());
+    int32_t persistentId = 0;
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    EXPECT_NE(nullptr, property);
+    property->SetPersistentId(persistentId);
+    int32_t ret = session_->GetPersistentId();
+    ASSERT_EQ(ret, 0);
 }
 
 /**
