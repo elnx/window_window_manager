@@ -91,7 +91,7 @@ ohos_shared_library("embeddablewindowstageani_module") {
     debug = false
   }
   sources = [
-    "src/ani_embeddable_window_module.cpp",
+    "src/ani_embeddable_window_stage_module.cpp",
   ]
 
   configs = [
