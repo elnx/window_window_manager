@@ -106,7 +106,7 @@ ani_status AniWindowUtils::GetPropertyIntObject(ani_env* env, const char* proper
     }
 
     ani_int int_value;
-    if (ANI_OK != env->Object_CallMethodByName_Int(static_cast<ani_object>(int_ref), "intValue", nullptr, &int_value)) {
+    if (ANI_OK != env->Object_CallMethodByName_Int(static_cast<ani_object>(int_ref), "unboxed", nullptr, &int_value)) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
         return ret;
     }
@@ -139,7 +139,7 @@ ani_status AniWindowUtils::GetPropertyDoubleObject(ani_env* env, const char* pro
 
     ani_double double_value;
     if (ANI_OK != env->Object_CallMethodByName_Double(static_cast<ani_object>(double_ref),
-        "doubleValue", nullptr, &double_value)) {
+        "unboxed", nullptr, &double_value)) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_GetPropertyByName_Ref %{public}s Failed", propertyName);
         return ret;
     }
@@ -163,7 +163,7 @@ ani_status AniWindowUtils::GetDoubleObject(ani_env* env, ani_object double_objec
     }
 
     ani_double double_value;
-    ani_status ret = env->Object_CallMethodByName_Double(double_object, "doubleValue", nullptr, &double_value);
+    ani_status ret = env->Object_CallMethodByName_Double(double_object, "unboxed", nullptr, &double_value);
     if (ANI_OK != ret) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] Object_CallMethodByName_Double Failed!");
         return ret;
