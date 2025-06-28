@@ -1987,9 +1987,9 @@ export class WindowInternal implements Window {
       });
     }
 
-    private native getWindowColorSpace(nativeObj: long): int;
+    private native getWindowColorSpace(nativeObj: long): ColorSpace;
     public getWindowColorSpace(): ColorSpace {
-      return this.getWindowColorSpace(this.nativeObj) as int;
+      return this.getWindowColorSpace(this.nativeObj);
     }
 
     private native setSnapshotSkip(nativeObj: long, isSkip: boolean): void;
