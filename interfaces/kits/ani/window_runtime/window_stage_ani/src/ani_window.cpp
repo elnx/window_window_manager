@@ -1996,7 +1996,7 @@ ani_boolean AniWindow::IsGestureBackEnabled(ani_env* env)
 {
     if (windowToken_ == nullptr) {
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
-        return;
+        return false;
     }
     if (!WindowHelper::IsMainWindow(windowToken_->GetType())) {
         TLOGE(WmsLogTag::WMS_IMMS, "get failed since invalid window type");
