@@ -105,6 +105,8 @@ public:
     ani_object GetWindowDensityInfo(ani_env* env);
     void HideNonSystemFloatingWindows(ani_env* env, ani_boolean shouldHide);
     void SetSingleFrameComposerEnabled(ani_env* env, ani_boolean enabled);
+    void SetGestureBackEnabled(ani_env* env, ani_boolean enabled);
+    ani_boolean IsGestureBackEnabled(ani_env* env);
 
     /*
      * Window Immersive
