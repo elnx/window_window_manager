@@ -1961,18 +1961,18 @@ static void SetSingleFrameComposerEnabled(ani_env* env, ani_object obj, ani_long
     aniWindow->SetSingleFrameComposerEnabled(env, enabled);
 }
 
-void SetGestureBackEnabled(ani_env* env, ani_boolean enabled)
+void AniWindow::SetGestureBackEnabled(ani_env* env, ani_boolean enabled)
 {
     if (windowToken_ == nullptr) {
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
         return;
     }
-    if (!WindowHelper::IsMainWindow(window->GetType())) {
-        TLOGE(WmsLogTag::WMS_IMMS, "%{public}s invalid window type", where);
+    if (!WindowHelper::IsMainWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_IMMS, "invalid window type");
          AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
         return;
     }
-    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(window->SetGestureBackEnabled(enabled));
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->SetGestureBackEnabled(enabled));
     if (ret != WmErrorCode::WM_OK) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Set single frame composer enabled failed, ret is %{public}d", ret);
         AniWindowUtils::AniThrowError(env, ret, "set failed.");
@@ -1992,7 +1992,7 @@ static void SetGestureBackEnabled(ani_env* env, ani_object obj, ani_long nativeO
     aniWindow->SetGestureBackEnabled(env, enabled);
 }
 
-ani_boolean IsGestureBackEnabled(ani_env* env)
+ani_boolean AniWindow::IsGestureBackEnabled(ani_env* env)
 {
     if (windowToken_ == nullptr) {
         AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
@@ -2778,7 +2778,7 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         ani_native_function {"setGestureBackEnabled", nullptr,
             reinterpret_cast<void *>(SetGestureBackEnabled)},
         ani_native_function {"IsGestureBackEnabled", nullptr,
-            reinterpret_cast<void *>(isGestureBackEnabled)},
+            reinterpret_cast<void *>(IsGestureBackEnabled)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u", ret);
