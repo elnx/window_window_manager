@@ -32,11 +32,11 @@ using namespace testing::ext;
 namespace OHOS {
 namespace Rosen {
 namespace {
-    std::string g_errLog;
+    std::string logMsg;
     void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
         const char *msg)
     {
-        g_errLog = msg;
+        logMsg = msg;
     }
 }
 class SessionManagerUTTest : public testing::Test {
@@ -118,16 +118,16 @@ HWTEST_F(SessionManagerUTTest, ClearSessionManagerProxy, TestSize.Level1)
  */
 HWTEST_F(SessionManagerUTTest, OnWMSConnectionChangedCallback, TestSize.Level1)
 {
-    g_errLog.clear();
+    logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ASSERT_NE(nullptr, sm_);
     sm_->wmsConnectionChangedFunc_ = nullptr;
     sm_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, false);
-    EXPECT_FALSE(g_errLog.find("WMS CallbackFunc is null.") != std::string::npos);
+    EXPECT_FALSE(logMsg.find("WMS CallbackFunc is null.") != std::string::npos);
 
     sm_->wmsConnectionChangedFunc_ = [&](int32_t userId, int32_t screenId, bool isConnected) {};
     sm_->OnWMSConnectionChangedCallback(101, DEFAULT_SCREEN_ID, true, true);
-    EXPECT_TRUE(g_errLog.find("WMS connection changed") != std::string::npos);
+    EXPECT_TRUE(logMsg.find("WMS connection changed") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 
@@ -179,13 +179,13 @@ HWTEST_F(SessionManagerUTTest, OnWMSConnectionChanged2, TestSize.Level1)
  */
 HWTEST_F(SessionManagerUTTest, RecoverSessionManagerService, TestSize.Level1)
 {
-    g_errLog.clear();
+    logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ASSERT_NE(nullptr, sm_);
     sptr<ISessionManagerService> sessionManagerService;
     sm_->RecoverSessionManagerService(sessionManagerService);
     EXPECT_EQ(nullptr, sm_->sessionManagerServiceProxy_);
-    EXPECT_TRUE(g_errLog.find("Run recover") != std::string::npos);
+    EXPECT_TRUE(logMsg.find("Run recover") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 
@@ -211,17 +211,17 @@ HWTEST_F(SessionManagerUTTest, RegisterUserSwitchListener, TestSize.Level1)
  */
 HWTEST_F(SessionManagerUTTest, OnUserSwitch, TestSize.Level1)
 {
-    g_errLog.clear();
+    logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ASSERT_NE(nullptr, sm_);
     sm_->OnUserSwitch(nullptr);
     ASSERT_EQ(nullptr, sm_->sessionManagerServiceProxy_);
-    EXPECT_TRUE(g_errLog.find("sceneSessionManagerServiceProxy is null") != std::string::npos);
+    EXPECT_TRUE(logMsg.find("sceneSessionManagerServiceProxy is null") != std::string::npos);
 
     sm_->userSwitchCallbackFunc_ = [&]() {};
     auto sessionManagerService = SessionManagerLite::GetInstance().GetSessionManagerServiceProxy();
     sm_->OnUserSwitch(sessionManagerService);
-    EXPECT_FALSE(g_errLog.find("sceneSessionManagerServiceProxy is null") != std::string::npos);
+    EXPECT_FALSE(logMsg.find("sceneSessionManagerServiceProxy is null") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 
