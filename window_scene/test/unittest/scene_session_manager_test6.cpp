@@ -41,11 +41,11 @@ namespace Rosen {
 namespace {
 const std::string EMPTY_DEVICE_ID = "";
 using ConfigItem = WindowSceneConfig::ConfigItem;
-    std::string g_errLog;
+    std::string logMsg;
     void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
         const char *msg)
     {
-        g_errLog = msg;
+        logMsg = msg;
     }
 } // namespace
 class SceneSessionManagerTest6 : public testing::Test {
@@ -1058,7 +1058,7 @@ HWTEST_F(SceneSessionManagerTest6, NotifyCompleteFirstFrameDrawing, TestSize.Lev
  */
 HWTEST_F(SceneSessionManagerTest6, NotifyCompleteFirstFrameDrawing02, TestSize.Level1)
 {
-    g_errLog.clear();
+    logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ASSERT_NE(nullptr, ssm_);
     ssm_->sceneSessionMap_.clear();
@@ -1076,7 +1076,7 @@ HWTEST_F(SceneSessionManagerTest6, NotifyCompleteFirstFrameDrawing02, TestSize.L
     ASSERT_NE(nullptr, sceneSession);
     ssm_->sceneSessionMap_.insert(std::make_pair(1, sceneSession));
     ssm_->NotifyCompleteFirstFrameDrawing(1);
-    EXPECT_FALSE(g_errLog.find("sceneSession is nullptr.") != std::string::npos);
+    EXPECT_FALSE(logMsg.find("sceneSession is nullptr.") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 
@@ -1708,13 +1708,13 @@ HWTEST_F(SceneSessionManagerTest6, DeleteStateDetectTask, TestSize.Level1)
  */
 HWTEST_F(SceneSessionManagerTest6, GetWindowStyleType, TestSize.Level1)
 {
-    g_errLog.clear();
+    logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ASSERT_NE(nullptr, ssm_);
     WindowStyleType windowModeType = Rosen::WindowStyleType::WINDOW_STYLE_DEFAULT;
     auto ret = ssm_->GetWindowStyleType(windowModeType);
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
-    EXPECT_TRUE(g_errLog.find("permission denied!") != std::string::npos);
+    EXPECT_TRUE(logMsg.find("permission denied!") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 
