@@ -40,11 +40,11 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 const std::string UNDEFINED = "undefined";
-    std::string logMsg;
+    std::string g_logMsg;
     void MyLogCallback(const LogType type, const LogLevel level, const unsigned int domain, const char *tag,
         const char *msg)
     {
-        logMsg = msg;
+        g_logMsg = msg;
     }
 }
 
@@ -623,7 +623,7 @@ HWTEST_F(WindowSessionTest2, UpdateWindowMode01, TestSize.Level1)
  */
 HWTEST_F(WindowSessionTest2, NotifyForegroundInteractiveStatus, TestSize.Level1)
 {
-    logMsg.clear();
+    g_logMsg.clear();
     LOG_SetCallback(MyLogCallback);
     ASSERT_NE(session_, nullptr);
     int32_t persistentId = 123;
@@ -638,7 +638,7 @@ HWTEST_F(WindowSessionTest2, NotifyForegroundInteractiveStatus, TestSize.Level1)
     session_->persistentId_ = persistentId;
     interactive = false;
     session_->NotifyForegroundInteractiveStatus(interactive);
-    EXPECT_TRUE(logMsg.find("id:123") != std::string::npos);
+    EXPECT_TRUE(g_logMsg.find("id:123") != std::string::npos);
     LOG_SetCallback(nullptr);
 }
 
