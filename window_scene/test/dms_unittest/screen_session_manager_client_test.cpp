@@ -1701,19 +1701,25 @@ HWTEST_F(ScreenSessionManagerClientTest, SetPrimaryDisplaySystemDpi, TestSize.Le
     sptr<ScreenSessionManagerClient> client = new ScreenSessionManagerClient();
     ASSERT_TRUE(client != nullptr);
     client->ConnectToServer();
+    client->screenSessionManager_ = nullptr;
+    float dpi = 2.125f;
+    auto ret = client->SetPrimaryDisplaySystemDpi(dpi);
+    EXPECT_EQ(ret, DMError::DM_ERROR_NULLPTR);
 
+    sptr<IRemoteObject> iRemoteObjectMocker = new IRemoteObjectMocker();
+    client->screenSessionManager_ = new ScreenSessionManagerProxy(iRemoteObjectMocker);
     RSDisplayNodeConfig config;
     std::shared_ptr<RSDisplayNode> node = std::make_shared<RSDisplayNode>(config);
     sptr<ScreenSession> screenSession = new ScreenSession(50, 50, "SetPrimaryDisplaySystemDpi", ScreenProperty(), node);
     ASSERT_NE(nullptr, screenSession);
-    float dpi = 2.125f;
     screenSession->SetDensityInCurResolution(dpi);
     screenSession->SetIsExtend(false);
     client->screenSessionMap_[0] = screenSession;
-    EXPECT_EQ(screenSession->GetDensityInCurResolution(), 2.125f);
-    dpi = 2.2f;
-    client->SetPrimaryDisplaySystemDpi(dpi);
-    EXPECT_EQ(DisplayManager::GetInstance().GetPrimaryDisplaySystemDpi(), 2.2f);
+    screenSession->property_.SetDensityInCurResolution(dpi);
+    EXPECT_EQ(screenSession->GetDensityInCurResolution(), screenSession->property_.GetDensityInCurResolution());
+    dpi = 2.125f;
+    ret = client->SetPrimaryDisplaySystemDpi(dpi);
+    EXPECT_EQ(ret, DMError::DM_OK);
 }
 } // namespace Rosen
 } // namespace OHOS

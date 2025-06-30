@@ -7053,7 +7053,20 @@ HWTEST_F(ScreenSessionManagerTest, NotifyCreatedScreen, TestSize.Level1)
  */
 HWTEST_F(ScreenSessionManagerTest, SetPrimaryDisplaySystemDpi, Function | SmallTest | Level3)
 {
-    DMError ret = ssm_->SetPrimaryDisplaySystemDpi(2.2);
+    float dpi = 2.2f;
+    ssm_->screenSessionMap_.clear();
+    DMError ret = ssm_->SetPrimaryDisplaySystemDpi(dpi);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret);
+
+    DisplayId id = 0;
+    sptr<ScreenSession> invalidScreenSession = new (std::nothrow) ScreenSession(1, ScreenProperty(), 1);
+    ssm_->screenSessionMap_[id] = invalidScreenSession;
+    ret = ssm_->SetPrimaryDisplaySystemDpi(dpi);
+    EXPECT_EQ(DMError::DM_ERROR_NULLPTR, ret);
+
+    sptr<ScreenSession> screenSession = new (std::nothrow) ScreenSession(0, ScreenProperty(), 0);
+    ssm_->screenSessionMap_[id] = screenSession;
+    ret = ssm_->SetPrimaryDisplaySystemDpi(dpi);
     EXPECT_EQ(DMError::DM_OK, ret);
 }
 

@@ -2202,9 +2202,11 @@ HWTEST_F(DisplayManagerTest, ShouldReturnNullptrWhenScreenshotCaptureFailes, Tes
  */
 HWTEST_F(DisplayManagerTest, GetPrimaryDisplaySystemDpi, TestSize.Level1)
 {
-    sptr<DisplayInfo> displayInfo = new DisplayInfo();
-    float dpi = DisplayManager::GetInstance().GetPrimaryDisplaySystemDpi();
-    EXPECT_EQ(dpi, displayInfo->GetDensityInCurResolution());
+    float dpi = SingletonContainer::Get<DisplayManager>().GetPrimaryDisplaySystemDpi();
+    SingletonContainer::Get<DisplayManagerAdapter>().InitDMSProxy();
+    auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetPrimaryDisplayInfo();
+    float primaryDisplaySystemDpi = displayInfo->GetDefaultVirtualPixelRatio();
+    EXPECT_EQ(dpi, primaryDisplaySystemDpi);
 }
 
 /**

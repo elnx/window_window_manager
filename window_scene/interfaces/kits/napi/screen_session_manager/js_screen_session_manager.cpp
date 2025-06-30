@@ -1142,6 +1142,13 @@ napi_value JsScreenSessionManager::OnSetPrimaryDisplaySystemDpi(napi_env env, na
             "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
+    if (dpi < static_cast<double>(DOT_PER_INCH_MINIMUM_VALUE) ||
+        dpi > static_cast<double>(DOT_PER_INCH_MAXIMUM_VALUE)) {
+        TLOGE(WmsLogTag::DMS, "[NAPI]Parameter dpi is invalid.");
+        napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
+            "Input parameter is invalid"));
+        return NapiGetUndefined(env);
+    }
     float floatDpi = static_cast<float>(dpi / BASELINE_DENSITY);
     ScreenSessionManagerClient::GetInstance().SetPrimaryDisplaySystemDpi(floatDpi);
     return NapiGetUndefined(env);
