@@ -32,7 +32,10 @@ public:
         hdrPixelMap_ = nullptr;
         FutureCall(pixelmap);
     }
+<<<<<<< HEAD
 
+=======
+>>>>>>> ce290beae33388b650674d1a8d8513b238a4b827
     void OnSurfaceCaptureHDR(std::shared_ptr<Media::PixelMap> pixelmap,
         std::shared_ptr<Media::PixelMap> hdrPixelmap) override
     {
