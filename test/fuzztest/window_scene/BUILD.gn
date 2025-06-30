@@ -34,6 +34,8 @@ group("fuzztest") {
     "sessionstagestubactive_fuzzer:fuzztest",
     "sessionstagestubchange_fuzzer:fuzztest",
     "sessionstagestubupdate_fuzzer:fuzztest",
+    "sessionstub_layout_fuzzer:fuzztest",
+    "sessionstub_pc_fuzzer:fuzztest",
     "sessionstubbase_fuzzer:fuzztest",
     "sessionstubextension_fuzzer:fuzztest",
     "sessionstubscene_fuzzer:fuzztest",
