@@ -676,6 +676,24 @@ public:
     virtual void OnOrientationChange() {}
 };
 
+/*
+ * @class IWindowRotationChangeListener
+ *
+ * @brief IWindowRotationChangeListener is used to observe the window rotation change.
+ */
+class IWindowRotationChangeListener : virtual public RefBase {
+public:
+    /**
+     * @brief Notify caller when window rotate
+     *
+     * @param rotationChangeInfo information of rotation
+     * @param rotationChangeResult result of rotation
+     *
+     */
+    virtual void OnRotationChange(const RotationChangeInfo& rotationChangeInfo,
+        RotationChangeResult& rotationChangeResult) {}
+};
+
 static WMError DefaultCreateErrCode = WMError::WM_OK;
 class Window : virtual public RefBase {
 public:
@@ -2117,6 +2135,11 @@ public:
     virtual WMError CloseDirectly() { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
+     * @brief notify rotation change result.
+     */
+    virtual void NotifyRotationChangeResult(RotationChangeResult rotationChangeResult) {}
+
+    /**
      * @brief start move main window. It is called by ACE when title is moved.
      *
      */
@@ -3452,6 +3475,28 @@ public:
     virtual WMError UnregisterWindowAttachStateChangeListener()
     {
         return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Register window rotation change listener.
+     *
+     * @param listener IWindowRotationChangeListener.
+     * @return WM_OK means register success, others means register failed.
+     */
+    virtual WMError RegisterWindowRotationChangeListener(const sptr<IWindowRotationChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
+    }
+
+    /**
+     * @brief Unregister window rotation change listener.
+     *
+     * @param listener IWindowRotationChangeListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    virtual WMError UnregisterWindowRotationChangeListener(const sptr<IWindowRotationChangeListener>& listener)
+    {
+        return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
 
     /**
