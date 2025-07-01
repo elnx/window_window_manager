@@ -15,6 +15,8 @@
 
 #include "window_impl.h"
 
+#include <filesystem>
+#include <fstream>
 #include <unordered_set>
 
 #include "dm_common.h"
@@ -336,6 +338,64 @@ WMError WindowImpl::SetUIContentByName(
     return WMError::WM_OK;
 }
 
+WMError WindowImpl::SetUIContentByName(
+    const std::string& contentInfo, ani_env* env, ani_object storage, AppExecFwk::Ability* ability)
+{
+    TLOGD(WmsLogTag::WMS_LIFE, "[ANI] contentInfo: %{public}s", contentInfo.c_str());
+    if (uiContent_) {
+        uiContent_->Destroy();
+    }
+    std::unique_ptr<Ace::UIContent> uiContent;
+    if (ability != nullptr) {
+        uiContent = Ace::UIContent::Create(ability);
+    } else {
+        uiContent = Ace::UIContent::CreateWithAniEnv(context_.get(), reinterpret_cast<ani_env*>(env));
+    }
+    if (uiContent == nullptr) {
+        TLOGE(WmsLogTag::WMS_LIFE, "fail to SetUIContentByName");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    uiContent->InitializeByNameWithAniStorage(this, contentInfo, (ani_object)storage);
+    uiContent_ = std::move(uiContent);
+    NotifySetIgnoreSafeArea(isIgnoreSafeArea_);
+    UpdateViewportConfig();
+    if (contentInfoCallback_) {
+        contentInfoCallback_(contentInfo);
+    }
+    return WMError::WM_OK;
+}
+
+class UIContentImpl;
+
+
+std::shared_ptr<std::vector<uint8_t>> GetAbcContent(const std::string& abcPath)
+{
+    std::filesystem::path abcFile { abcPath };
+    if (abcFile.empty() || !abcFile.is_absolute() || !std::filesystem::exists(abcFile)) {
+        WLOGFE("abc file path is not valid");
+        return nullptr;
+    }
+    int begin, end;
+    std::fstream file(abcFile, std::ios::in | std::ios::binary);
+    if (!file) {
+        return nullptr;
+    }
+    begin = file.tellg();
+    file.seekg(0, std::ios::end);
+    end = file.tellg();
+    int len = end - begin;
+    WLOGFD("abc file: %{public}s, size: %{public}d", abcPath.c_str(), len);
+
+    if (len <= 0) {
+        WLOGFE("abc file size is 0");
+        return nullptr;
+    }
+    std::vector<uint8_t> abcBytes(len);
+    file.seekg(0, std::ios::beg);
+    file.read(reinterpret_cast<char *>(abcBytes.data()), len);
+    return std::make_shared<std::vector<uint8_t>>(abcBytes);
+}
+
 WMError WindowImpl::NapiSetUIContent(const std::string& contentInfo, napi_env env, napi_value storage,
     BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
 {
@@ -358,6 +418,32 @@ WMError WindowImpl::NapiSetUIContent(const std::string& contentInfo, napi_env en
             Ace::ContentInfoType::CONTINUATION : Ace::ContentInfoType::APP_RECOVERY);
     } else {
         uiContent->Initialize(this, contentInfo, storage);
+    }
+    uiContent_ = std::move(uiContent);
+    if (uiContent_ == nullptr) {
+        WLOGFE("uiContent_ is NULL");
+        return WMError::WM_ERROR_NULLPTR;
+    }
+    NotifySetIgnoreSafeArea(isIgnoreSafeArea_);
+    UpdateViewportConfig();
+    if (contentInfoCallback_) {
+        contentInfoCallback_(contentInfo);
+    }
+    return WMError::WM_OK;
+}
+
+WMError WindowImpl::NapiSetUIContent(const std::string& contentInfo, ani_env* env, ani_object storage,
+    BackupAndRestoreType type, sptr<IRemoteObject> token, AppExecFwk::Ability* ability)
+{
+    WLOGFD("[ANI]NapiSetUIContent: %{public}s", contentInfo.c_str());
+    if (uiContent_) {
+        uiContent_->Destroy();
+    }
+    std::unique_ptr<Ace::UIContent> uiContent;
+    uiContent = Ace::UIContent::CreateWithAniEnvAndInitialize(this, context_.get(), env, contentInfo, (ani_object)storage);
+    if (uiContent == nullptr) {
+        WLOGFE("fail to ANISetUIContent");
+        return WMError::WM_ERROR_NULLPTR;
     }
     uiContent_ = std::move(uiContent);
     if (uiContent_ == nullptr) {

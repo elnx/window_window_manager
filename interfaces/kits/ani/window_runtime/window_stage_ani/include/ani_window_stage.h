@@ -17,7 +17,11 @@
 #define OHOS_ANI_WINDOW_STAGE_H
 
 #include "ani.h"
+#ifdef LINUX_PREVIEW
+#include "mock/ani_window_register_manager.h"
+#else
 #include "ani_window_register_manager.h"
+#endif
 #include "window_scene.h"
 
 namespace OHOS {
