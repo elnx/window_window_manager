@@ -573,9 +573,12 @@ void ScreenSessionManager::OnVirtualScreenChange(ScreenId screenId, ScreenEvent 
         return;
     }
     if (screenEvent == ScreenEvent::DISCONNECTED) {
-        if (clientProxy_) {
-            clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName());
+        std::lock_guard<std::mutex> lock(clientProxyMutex_);
+        for (const auto& [userId, clientProxy] : clientProxyMap_) {
+            if (clientProxy) {
+                clientProxy->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
+                    screenSession->GetRSScreenId(), screenSession->GetName());
+            }
         }
     }
 }
