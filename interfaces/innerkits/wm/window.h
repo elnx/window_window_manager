@@ -4450,6 +4450,14 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    /**
+     * @brief UIExtension get host status bar content color, only for NPIC Call
+     *
+     * @param properties system bar properties got
+     * @return WMError
+     */
+    virtual uint32_t GetHostStatusBarContentColor() const { return 0; }
 };
 }
 }

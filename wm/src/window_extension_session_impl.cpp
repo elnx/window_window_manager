@@ -1113,15 +1113,15 @@ void WindowExtensionSessionImpl::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaC
 WMError WindowExtensionSessionImpl::RegisterOccupiedAreaChangeListener(
     const sptr<IOccupiedAreaChangeListener>& listener)
 {
-    occupiedAreaChangeListener_ = listener;
-    return WMError::WM_OK;
+    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerList_);
+    return RegisterListener(occupiedAreaChangeListenerList_, listener);
 }
 
 WMError WindowExtensionSessionImpl::UnregisterOccupiedAreaChangeListener(
     const sptr<IOccupiedAreaChangeListener>& listener)
 {
-    occupiedAreaChangeListener_ = nullptr;
-    return WMError::WM_OK;
+    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerList_);
+    return UnregisterListener(occupiedAreaChangeListenerList_, listener);
 }
 
 WMError WindowExtensionSessionImpl::GetAvoidAreaByType(AvoidAreaType type, AvoidArea& avoidArea,
@@ -2089,6 +2089,9 @@ void WindowExtensionSessionImpl::RegisterDataConsumer()
     RegisterConsumer(Extension::Businesscode::NOTIFY_HOST_WINDOW_RECT_CHANGE,
         std::bind(&WindowExtensionSessionImpl::OnHostWindowRectChange,
         this, std::placeholders::_1, std::placeholders::_2));
+    RegisterConsumer(Extension::Businesscode::SYNC_HOST_STATUS_BAR_CONTENT_COLOR,
+        std::bind(&WindowExtensionSessionImpl::OnHostStatusBarContentColorChange,
+        this, std::placeholders::_1, std::placeholders::_2));
 
     auto consumersEntry = [weakThis = wptr(this)](SubSystemId id, uint32_t customId, AAFwk::Want&& data,
                                                   std::optional<AAFwk::Want>& reply) -> int32_t {
@@ -2173,6 +2176,31 @@ WMError WindowExtensionSessionImpl::OnHostWindowCompatInfoChange(AAFwk::Want&& d
             data, static_cast<uint8_t>(SubSystemId::WM_UIEXT));
     }
     return WMError::WM_OK;
+}
+
+WMError WindowExtensionSessionImpl::OnHostStatusBarContentColorChange(AAFwk::Want&& data,
+    std::optional<AAFwk::Want>& reply)
+{
+    uint32_t contentColor = data.GetIntParam(Extension::HOST_STATUS_BAR_CONTENT_COLOR, 0);
+    TLOGI(WmsLogTag::WMS_COMPAT, "contentColor: %{public}u", contentColor);
+    hostStatusBarContentColor_ = contentColor;
+    return WMError::WM_OK;
+}
+
+uint32_t WindowExtensionSessionImpl::GetHostStatusBarContentColor() const
+{
+    return hostStatusBarContentColor_;
+}
+
+void WindowExtensionSessionImpl::NotifyOccupiedAreaChange(sptr<OccupiedAreaChangeInfo> info)
+{
+    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerList_);
+    auto occupiedAreaChangeListeners = GetListeners<IOccupiedAreaChangeListener>();
+    for (auto& listener : occupiedAreaChangeListeners) {
+        if (listener != nullptr) {
+            listener->OnSizeChange(info);
+        }
+    }
 }
 } // namespace Rosen
 } // namespace OHOS

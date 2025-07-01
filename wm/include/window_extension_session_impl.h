@@ -179,6 +179,7 @@ public:
         const AAFwk::Want& data) override;
     WMError HandleUnregisterHostWindowRectChangeListener(uint32_t code, int32_t persistentId,
         const AAFwk::Want& data) override;
+    uint32_t GetHostStatusBarContentColor() const override;
 
 protected:
     NotifyTransferComponentDataFunc notifyTransferComponentDataFunc_;
@@ -217,6 +218,8 @@ private:
     WMError OnImmersiveModeEnabledChange(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply);
     WMError OnHostWindowDelayRaiseStateChange(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply);
     WMError OnHostWindowRectChange(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply);
+    WMError OnHostStatusBarContentColorChange(AAFwk::Want&& data, std::optional<AAFwk::Want>& reply);
+    void NotifyOccupiedAreaChange(sptr<OccupiedAreaChangeInfo> info);
 
     /*
      * Compatible Mode
@@ -242,7 +245,10 @@ private:
     bool hostGestureBackEnabled_ { true };
     bool hostImmersiveModeEnabled_ { false };
     std::mutex hostWindowRectChangeListenerMutex_;
+    std::mutex occupiedAreaChangeListenerMutex_;
     std::vector<sptr<IWindowRectChangeListener>> hostWindowRectChangeListener_;
+    std::vector<sptr<IOccupiedAreaChangeListener>> occupiedAreaChangeListenerList_;
+    uint32_t hostStatusBarContentColor_;
 
     /*
      * PC Fold Screen
