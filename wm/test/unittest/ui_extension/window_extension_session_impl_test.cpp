@@ -3173,7 +3173,7 @@ HWTEST_F(WindowExtensionSessionImplTest, RegisterKeyboardDidShowListener, TestSi
  */
 HWTEST_F(WindowExtensionSessionImplTest, UnregisterKeyboardDidShowListener, TestSize.Level1)
 {
-    window_->dataHandler = nullptr;
+    window_->dataHandler_ = nullptr;
     sptr<IKeyboardDidShowListener> listener = nullptr;
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, window_->UnregisterKeyboardDidShowListener(listener));
 
