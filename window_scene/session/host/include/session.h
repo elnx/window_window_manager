@@ -971,6 +971,11 @@ private:
     std::mutex saveSnapshotCallbackMutex_;
     std::mutex removeSnapshotCallbackMutex_;
     std::atomic<bool> needNotifyAttachState_ = { false };
+
+    /*
+     * Window Pattern
+     */
+    uint32_t GetBackgroundColor() const;
 };
 } // namespace OHOS::Rosen
 
