@@ -2312,27 +2312,27 @@ HWTEST_F(WindowSessionImplTest, OnExtensionMessage_KeyboardListener, TestSize.Le
     int32_t persistentId = 1111;
     AAFwk::Want want;
 
-    ASSERT_TRUE(window_->keyboardDidShowUIExtListenrs_.empty());
+    ASSERT_TRUE(window->keyboardDidShowUIExtListeners_.empty());
     code = static_cast<uint32_t>(Extension::Businesscode::REGISTER_KEYBOARD_DID_SHOW_LISTENER);
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
-    ASSERT_FALSE(window_->keyboardDidShowUIExtListenrs_.empty());
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    ASSERT_FALSE(window->keyboardDidShowUIExtListeners_.empty());
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
 
     code = static_cast<uint32_t>(Extension::Businesscode::UNREGISTER_KEYBOARD_DID_SHOW_LISTENER);
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
-    ASSERT_TRUE(window_->keyboardDidShowUIExtListenrs_.empty());
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    ASSERT_TRUE(window->keyboardDidShowUIExtListeners_.empty());
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
 
-    ASSERT_TRUE(window_->keyboardDidHideUIExtListenrs_.empty());
+    ASSERT_TRUE(window->keyboardDidHideUIExtListeners_.empty());
     code = static_cast<uint32_t>(Extension::Businesscode::REGISTER_KEYBOARD_DID_HIDE_LISTENER);
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
-    ASSERT_FALSE(window_->keyboardDidHideUIExtListenrs_.empty());
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    ASSERT_FALSE(window->keyboardDidHideUIExtListeners_.empty());
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
 
     code = static_cast<uint32_t>(Extension::Businesscode::UNREGISTER_KEYBOARD_DID_HIDE_LISTENER);
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
-    ASSERT_TRUE(window_->keyboardDidHideUIExtListenrs_.empty());
-    EXPECT_EQ(WMError::WM_OK, window_->OnExtensionMessage(code, persistentId, want));
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
+    ASSERT_TRUE(window->keyboardDidHideUIExtListeners_.empty());
+    EXPECT_EQ(WMError::WM_OK, window->OnExtensionMessage(code, persistentId, want));
 }
 
 /**

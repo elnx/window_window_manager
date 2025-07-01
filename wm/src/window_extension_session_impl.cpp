@@ -1113,14 +1113,14 @@ void WindowExtensionSessionImpl::NotifyOccupiedAreaChangeInfo(sptr<OccupiedAreaC
 WMError WindowExtensionSessionImpl::RegisterOccupiedAreaChangeListener(
     const sptr<IOccupiedAreaChangeListener>& listener)
 {
-    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerList_);
+    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerMutex_);
     return RegisterListener(occupiedAreaChangeListenerList_, listener);
 }
 
 WMError WindowExtensionSessionImpl::UnregisterOccupiedAreaChangeListener(
     const sptr<IOccupiedAreaChangeListener>& listener)
 {
-    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerList_);
+    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerMutex_);
     return UnregisterListener(occupiedAreaChangeListenerList_, listener);
 }
 
@@ -2181,8 +2181,8 @@ WMError WindowExtensionSessionImpl::OnHostWindowCompatInfoChange(AAFwk::Want&& d
 WMError WindowExtensionSessionImpl::OnHostStatusBarContentColorChange(AAFwk::Want&& data,
     std::optional<AAFwk::Want>& reply)
 {
-    uint32_t contentColor = data.GetIntParam(Extension::HOST_STATUS_BAR_CONTENT_COLOR, 0);
-    TLOGI(WmsLogTag::WMS_COMPAT, "contentColor: %{public}u", contentColor);
+    auto contentColor = data.GetIntParam(Extension::HOST_STATUS_BAR_CONTENT_COLOR, 0);
+    TLOGI(WmsLogTag::WMS_UIEXT, "contentColor: %{public}u", contentColor);
     hostStatusBarContentColor_ = contentColor;
     return WMError::WM_OK;
 }
@@ -2194,9 +2194,8 @@ uint32_t WindowExtensionSessionImpl::GetHostStatusBarContentColor() const
 
 void WindowExtensionSessionImpl::NotifyOccupiedAreaChange(sptr<OccupiedAreaChangeInfo> info)
 {
-    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerList_);
-    auto occupiedAreaChangeListeners = GetListeners<IOccupiedAreaChangeListener>();
-    for (auto& listener : occupiedAreaChangeListeners) {
+    std::lock_guard<std::mutex> lockListener(occupiedAreaChangeListenerMutex_);
+    for (auto& listener : occupiedAreaChangeListenerList_) {
         if (listener != nullptr) {
             listener->OnSizeChange(info);
         }

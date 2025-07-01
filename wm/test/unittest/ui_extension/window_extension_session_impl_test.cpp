@@ -2910,7 +2910,7 @@ HWTEST_F(WindowExtensionSessionImplTest, OnExtensionMessage, TestSize.Level1)
 HWTEST_F(WindowExtensionSessionImplTest, OnExtensionMessage_KeyboardListener, TestSize.Level1)
 {
     SessionInfo sessionInfo;
-    window->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window_->hostSession_ = sptr<SessionMocker>::MakeSptr(sessionInfo);
     uint32_t code = 9999;
     int32_t persistentId = 1111;
     AAFwk::Want want;
@@ -3156,7 +3156,7 @@ HWTEST_F(WindowExtensionSessionImplTest, UpdateHostSpecificSystemBarEnabled, Tes
  */
 HWTEST_F(WindowExtensionSessionImplTest, RegisterKeyboardDidShowListener, TestSize.Level1)
 {
-    window_->dataHandler = nullptr;
+    window_->dataHandler_ = nullptr;
     sptr<IKeyboardDidShowListener> listener = sptr<IKeyboardDidShowListener>::MakeSptr();
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window_->RegisterKeyboardDidShowListener(listener));
     window_->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
@@ -3180,12 +3180,12 @@ HWTEST_F(WindowExtensionSessionImplTest, UnregisterKeyboardDidShowListener, Test
     // Test need notify host
     listener = sptr<IKeyboardDidShowListener>::MakeSptr();
     window_->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
-    window_->RegisterKeyboardDidShowListener(listener)
+    window_->RegisterKeyboardDidShowListener(listener);
     EXPECT_EQ(WMError::WM_OK, window_->UnregisterKeyboardDidShowListener(listener));
     ASSERT_TRUE(window_->keyboardDidShowListenerList_.empty());
 
     // Test no need notify host
-    window_->keyboardDidShowUIExtListeners[1] = listener;
+    window_->keyboardDidShowUIExtListeners_[1] = listener;
     EXPECT_EQ(WMError::WM_OK, window_->UnregisterKeyboardDidShowListener(listener));
 }
 
@@ -3196,7 +3196,7 @@ HWTEST_F(WindowExtensionSessionImplTest, UnregisterKeyboardDidShowListener, Test
  */
 HWTEST_F(WindowExtensionSessionImplTest, RegisterKeyboardDidHideListener, TestSize.Level1)
 {
-    window_->dataHandler = nullptr;
+    window_->dataHandler_ = nullptr;
     sptr<IKeyboardDidHideListener> listener = sptr<IKeyboardDidHideListener>::MakeSptr();
     EXPECT_EQ(WMError::WM_ERROR_INVALID_PARAM, window_->RegisterKeyboardDidHideListener(listener));
     window_->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
@@ -3213,19 +3213,19 @@ HWTEST_F(WindowExtensionSessionImplTest, RegisterKeyboardDidHideListener, TestSi
  */
 HWTEST_F(WindowExtensionSessionImplTest, UnregisterKeyboardDidHideListener, TestSize.Level1)
 {
-    window_->dataHandler = nullptr;
+    window_->dataHandler_ = nullptr;
     sptr<IKeyboardDidHideListener> listener = nullptr;
     EXPECT_EQ(WMError::WM_ERROR_NULLPTR, window_->UnregisterKeyboardDidHideListener(listener));
 
     // Test need notify host
     listener = sptr<IKeyboardDidHideListener>::MakeSptr();
     window_->dataHandler_ = std::make_shared<Extension::MockDataHandler>();
-    window_->RegisterKeyboardDidHideListener(listener)
+    window_->RegisterKeyboardDidHideListener(listener);
     EXPECT_EQ(WMError::WM_OK, window_->UnregisterKeyboardDidHideListener(listener));
     ASSERT_TRUE(window_->keyboardDidHideListenerList_.empty());
 
     // Test no need notify host
-    window_->keyboardDidHideUIExtListeners[1] = listener;
+    window_->keyboardDidHideUIExtListeners_[1] = listener;
     EXPECT_EQ(WMError::WM_OK, window_->UnregisterKeyboardDidHideListener(listener));
 }
 
@@ -3260,7 +3260,7 @@ HWTEST_F(WindowExtensionSessionImplTest, OnKeyboardDidHide, TestSize.Level1)
     window_->RegisterKeyboardDidHideListener(listener);
     EXPECT_EQ(WMError::WM_OK, window_->OnKeyboardDidHide(std::move(want), reply));
     window_->uiContent_ = std::make_unique<Ace::UIContentMocker>();
-    EXPECT_EQ(WMError::WM_OK, window_->OnKeyboardDidHide(std::move(wantantPtr), reply));
+    EXPECT_EQ(WMError::WM_OK, window_->OnKeyboardDidHide(std::move(want), reply));
 }
 
 /**
@@ -3273,7 +3273,7 @@ HWTEST_F(WindowExtensionSessionImplTest, OnHostStatusBarContentColorChange, Test
     AAFwk::Want want;
     std::optional<AAFwk::Want> reply;
     want.SetParam(Extension::HOST_STATUS_BAR_CONTENT_COLOR, static_cast<int32_t>(8888));
-    EXPECT_EQ(WMError::WM_OK, window_->OnHostStatusBarContentColorChange(std::move(*wantPtr), reply));
+    EXPECT_EQ(WMError::WM_OK, window_->OnHostStatusBarContentColorChange(std::move(want), reply));
     EXPECT_EQ(8888, window_->GetHostStatusBarContentColor());
 }
 
@@ -3287,7 +3287,7 @@ HWTEST_F(WindowExtensionSessionImplTest, RegisterOccupiedAreaChangeListener, Tes
     sptr<IOccupiedAreaChangeListener> listener = sptr<IOccupiedAreaChangeListener>::MakeSptr();
     EXPECT_EQ(WMError::WM_OK, window_->RegisterOccupiedAreaChangeListener(listener));
     sptr<OccupiedAreaChangeInfo> info = sptr<OccupiedAreaChangeInfo>::MakeSptr();
-    window_->NotifyOccupiedAreaChange(info)
+    window_->NotifyOccupiedAreaChange(info);
     EXPECT_EQ(WMError::WM_OK, window_->UnregisterOccupiedAreaChangeListener(listener));
 }
 }

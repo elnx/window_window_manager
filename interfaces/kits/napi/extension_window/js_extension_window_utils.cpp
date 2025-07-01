@@ -114,14 +114,14 @@ napi_value CreateJsExtensionWindowProperties(napi_env env, sptr<Window>& window)
 
 napi_value GetStatusBarPropertyObject(napi_env env, sptr<Window>& window)
 {
+    TLOGI(WmsLogTag::WMS_UIEXT, "in");
     napi_value objValue = nullptr;
     napi_create_object(env, &objValue);
     if (objValue == nullptr) {
         TLOGE(WmsLogTag::WMS_UIEXT, "Failed to convert statusbar property to jsObject");
         return nullptr;
     }
-
-    uint32_t contentColor =  = window->GetHostStatusBarContentColor();
+    uint32_t contentColor = window->GetHostStatusBarContentColor();
     napi_set_named_property(env, objValue, "contentColor", CreateJsValue(env, GetHexColor(contentColor)));
     return objValue;
 }

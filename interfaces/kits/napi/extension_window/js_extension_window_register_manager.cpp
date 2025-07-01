@@ -116,7 +116,7 @@ WmErrorCode JsExtensionWindowRegisterManager::ProcessOccupiedAreaChangeRegister(
     const sptr<JsExtensionWindowListener>& listener, const sptr<Window>& window, bool isRegister)
 {
     if (window == nullptr) {
-        WLOGFE("Window is nullptr");
+        TLOGE(WmsLogTag::WMS_UIEXT, "Window is nullptr");
         return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
     }
     sptr<IOccupiedAreaChangeListener> thisListener(listener);
@@ -251,7 +251,7 @@ WmErrorCode JsExtensionWindowRegisterManager::ProcessRegister(CaseType caseType,
             case ListenerType::WINDOW_EVENT_CB:
                 ret = ProcessLifeCycleEventRegister(listener, window, isRegister);
                 break;
-             case ListenerType::KEYBOARD_HEIGHT_CHANGE_CB:
+            case ListenerType::KEYBOARD_HEIGHT_CHANGE_CB:
                 ret = ProcessOccupiedAreaChangeRegister(listener, window, isRegister);
                 break;
             default:
