@@ -42,6 +42,7 @@ constexpr const char* const COMPAT_IS_SIMULATION_SCALE_FIELD = "compat.isSimulat
 constexpr const char* const COMPAT_IS_PROPORTION_SCALE_FIELD = "compat.isProportionScale";
 constexpr const char* const COMPAT_SCALE_X_FIELD = "compat.scaleX";
 constexpr const char* const COMPAT_SCALE_Y_FIELD = "compat.scaleY";
+constexpr const char* const HOST_STATUS_BAR_CONTENT_COLOR = "hostStatusBarContentColor";
 
 enum class Businesscode : uint32_t {
     SYNC_HOST_WINDOW_MODE = 0,  // Synchronize the host's window mode
@@ -53,6 +54,8 @@ enum class Businesscode : uint32_t {
     SYNC_HOST_WINDOW_DELAY_RAISE_STATE,
     NOTIFY_HOST_WINDOW_RECT_CHANGE,
     SYNC_COMPAT_INFO,
+    SYNC_HOST_STATUS_BAR_CONTENT_COLOR,
+    
 
     // IPC messages corresponding to the Businesscode between 10000 and 20000
     // will be forwarded to the host window by the UEC
