@@ -147,11 +147,11 @@ void DisplayAniUtils::CreateAniArrayInt(ani_env* env, ani_size size, ani_array* 
         TLOGE(WmsLogTag::DMS, "[ANI] create colorSpace array error");
     }
     ani_class intClass = nullptr;
-    if (ANI_OK != env->FindClass("Lstd/core/Int;", &intClass)) {
+    if (ANI_OK != env->FindClass("std.core.Int", &intClass)) {
         TLOGE(WmsLogTag::DMS, "[ANI] Find int class error");
     }
     ani_method intCtor = nullptr;
-    if (ANI_OK != env->Class_FindMethod(intClass, "<ctor>", "I:V", &intCtor)) {
+    if (ANI_OK != env->Class_FindMethod(intClass, "<ctor>", "i:", &intCtor)) {
         TLOGE(WmsLogTag::DMS, "[ANI] Find int class constructor error");
     }
 
@@ -202,7 +202,7 @@ ani_status DisplayAniUtils::NewAniObject(ani_env* env, ani_class cls, const char
 ani_status DisplayAniUtils::NewAniObjectNoParams(ani_env* env, ani_class cls, ani_object* object)
 {
     ani_method aniCtor;
-    auto ret = env->Class_FindMethod(cls, "<ctor>", ":V", &aniCtor);
+    auto ret = env->Class_FindMethod(cls, "<ctor>", ":", &aniCtor);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] find ctor method fail");
         return ret;

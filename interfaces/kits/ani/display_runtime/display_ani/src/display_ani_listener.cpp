@@ -112,8 +112,8 @@ void DisplayAniListener::OnCreate(DisplayId id)
             TLOGE(WmsLogTag::DMS, "[ANI] OnCreate Callback is null, return");
             return;
         }
-        DisplayAniUtils::CallAniFunctionVoid(env_, "L@ohos/display/display;", "displayEventCallBack",
-            "Lstd/core/Object;D:V", oneAniCallback, static_cast<ani_double>(id));
+        DisplayAniUtils::CallAniFunctionVoid(env_, "@ohos.display.display", "displayEventCallBack",
+            "C{std.core.Object}d:", oneAniCallback, static_cast<ani_double>(id));
     }
 }
 
@@ -160,8 +160,8 @@ void DisplayAniListener::OnChange(DisplayId id)
             TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback null, return");
             return;
         }
-        DisplayAniUtils::CallAniFunctionVoid(env_, "L@ohos/display/display;", "displayEventCallBack",
-            "Lstd/core/Object;D:V", oneAniCallback, static_cast<ani_double>(id));
+        DisplayAniUtils::CallAniFunctionVoid(env_, "@ohos.display.display", "displayEventCallBack",
+            "C{std.core.Object}d:", oneAniCallback, static_cast<ani_double>(id));
     }
 }
 void DisplayAniListener::OnPrivateWindow(bool hasPrivate)
@@ -188,8 +188,8 @@ void DisplayAniListener::OnFoldStatusChanged(FoldStatus foldStatus)
     if (env_ != nullptr) {
         auto it = aniCallBack_.find(EVENT_FOLD_STATUS_CHANGED);
         for (auto oneAniCallback : it->second) {
-            ani_status ret = DisplayAniUtils::CallAniFunctionVoid(env_, "L@ohos/display/display;", "foldStatusCallback",
-                "Lstd/core/Object;I:V", oneAniCallback, static_cast<ani_int>(foldStatus));
+            ani_status ret = DisplayAniUtils::CallAniFunctionVoid(env_, "@ohos.display.display", "foldStatusCallback",
+                "C{std.core.Object}i:", oneAniCallback, static_cast<ani_int>(foldStatus));
             if (ret != ANI_OK) {
                 TLOGE(WmsLogTag::DMS, "[ANI] OnFoldStatusChanged: Failed to trigger OnFoldStatusChanged.");
                 break;
@@ -226,8 +226,8 @@ void DisplayAniListener::OnDisplayModeChanged(FoldDisplayMode foldDisplayMode)
     if (env_ != nullptr) {
         auto it = aniCallBack_.find(EVENT_DISPLAY_MODE_CHANGED);
         for (auto oneAniCallback : it->second) {
-            ani_status ret = DisplayAniUtils::CallAniFunctionVoid(env_, "L@ohos/display/display;",
-                "foldDisplayModeCallback", "Lstd/core/Object;I:V", oneAniCallback,
+            ani_status ret = DisplayAniUtils::CallAniFunctionVoid(env_, "@ohos.display.display",
+                "foldDisplayModeCallback", "C{std.core.Object}i:", oneAniCallback,
                 static_cast<ani_int>(foldDisplayMode));
             if (ret != ANI_OK) {
                 TLOGE(WmsLogTag::DMS, "[ANI] OnDisplayModeChanged: Failed to SendEvent.");
