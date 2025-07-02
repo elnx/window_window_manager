@@ -62,7 +62,7 @@ void AniWindowListener::OnSizeChange(Rect rect, WindowSizeChangeReason reason,
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowSizeCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowSizeCallBack",
             nullptr, thisListener->aniCallBack_, AniWindowUtils::CreateAniSize(eng, rect.width_, rect.height_));
     };
     if (!eventHandler_) {
@@ -86,7 +86,7 @@ void AniWindowListener::OnSystemBarPropertyChange(DisplayId displayId, const Sys
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runSystemBarTintChangeCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runSystemBarTintChangeCallBack",
             nullptr, thisListener->aniCallBack_, AniWindowUtils::CreateAniSystemBarTintState(eng, displayId, tints));
     };
     if (!eventHandler_) {
@@ -108,7 +108,7 @@ void AniWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaT
             return;
         }
         auto nativeAvoidArea = AniWindowUtils::CreateAniAvoidArea(eng, avoidArea, static_cast<AvoidAreaType>(type));
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runAvoidAreaChangeCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runAvoidAreaChangeCallBack",
             nullptr, thisListener->aniCallBack_, nativeAvoidArea, ani_int(type));
     };
     if (!eventHandler_) {
@@ -128,7 +128,7 @@ void AniWindowListener::LifeCycleCallBack(LifeCycleEventType eventType)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowEventCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowEventCallBack",
             nullptr, thisListener->aniCallBack_, static_cast<ani_int>(eventType));
     };
     if (!eventHandler_) {
@@ -203,7 +203,7 @@ void AniWindowListener::OnSizeChange(const sptr<OccupiedAreaChangeInfo>& info,
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env_, "L@ohos/window/window;", "runKeyboardHeightChangeCallBack",
+    AniWindowUtils::CallAniFunctionVoid(env_, "@ohos.window.window", "runKeyboardHeightChangeCallBack",
         nullptr, thisListener->aniCallBack_, static_cast<ani_double>(info->rect_.height_));
 }
 
@@ -218,7 +218,7 @@ void AniWindowListener::OnKeyboardDidShow(const KeyboardPanelInfo& keyboardPanel
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env_, "L@ohos/window/window;", "runKeyboardDidShowCallBack",
+    AniWindowUtils::CallAniFunctionVoid(env_, "@ohos.window.window", "runKeyboardDidShowCallBack",
         nullptr, thisListener->aniCallBack_, AniWindowUtils::CreateAniKeyboardInfo(env_, keyboardPanelInfo));
 }
 
@@ -233,7 +233,7 @@ void AniWindowListener::OnKeyboardDidHide(const KeyboardPanelInfo& keyboardPanel
         TLOGE(WmsLogTag::WMS_KEYBOARD, "this listener or env is nullptr.");
         return;
     }
-    AniWindowUtils::CallAniFunctionVoid(env_, "L@ohos/window/window;", "runKeyboardDidHideCallBack",
+    AniWindowUtils::CallAniFunctionVoid(env_, "@ohos.window.window", "runKeyboardDidHideCallBack",
         nullptr, thisListener->aniCallBack_, AniWindowUtils::CreateAniKeyboardInfo(env_, keyboardPanelInfo));
 }
 
@@ -246,7 +246,7 @@ void AniWindowListener::OnTouchOutside() const
             TLOGE(WmsLogTag::DEFAULT, "this listener is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowTouchOutCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowTouchOutCallback",
             nullptr, thisListener->aniCallBack_);
     };
     if (!eventHandler_) {
@@ -266,7 +266,7 @@ void AniWindowListener::OnScreenshot()
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowListenerVoidArgCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerVoidArgCallBack",
             nullptr, thisListener->aniCallBack_);
     };
     if (!eventHandler_) {
@@ -285,7 +285,7 @@ void AniWindowListener::OnDialogTargetTouch() const
             TLOGE(WmsLogTag::DEFAULT, "this listener is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowDialogTargetCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowDialogTargetCallback",
             nullptr, thisListener->aniCallBack_);
     };
     if (!eventHandler_) {
@@ -309,7 +309,7 @@ void AniWindowListener::OnGestureNavigationEnabledUpdate(bool enable)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowListenerBooleanArgCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallBack",
             nullptr, thisListener->aniCallBack_, ani_boolean(enable));
     };
     if (!eventHandler_) {
@@ -328,7 +328,7 @@ void AniWindowListener::OnWaterMarkFlagUpdate(bool showWaterMark)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowListenerBooleanArgCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallBack",
             nullptr, thisListener->aniCallBack_, ani_boolean(showWaterMark));
     };
     if (!eventHandler_) {
@@ -347,7 +347,7 @@ void AniWindowListener::OnWindowNoInteractionCallback()
             TLOGE(WmsLogTag::DEFAULT, "this listener is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowNoInteractionCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowNoInteractionCallback",
             nullptr, thisListener->aniCallBack_);
     };
     if (!eventHandler_) {
@@ -367,7 +367,7 @@ void AniWindowListener::OnWindowStatusChange(WindowStatus windowstatus)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowStatusCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowStatusCallBack",
             nullptr, thisListener->aniCallBack_, static_cast<ani_int>(windowstatus));
     };
     if (!eventHandler_) {
@@ -387,7 +387,7 @@ void AniWindowListener::OnWindowVisibilityChangedCallback(const bool isVisible)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowListenerBooleanArgCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallBack",
             nullptr, thisListener->aniCallBack_, ani_boolean(isVisible));
     };
     if (!eventHandler_) {
@@ -406,7 +406,7 @@ void AniWindowListener::OnWindowHighlightChange(bool isHighlight)
             TLOGE(WmsLogTag::DEFAULT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowListenerBooleanArgCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallBack",
             nullptr, thisListener->aniCallBack_, ani_boolean(isHighlight));
     };
     if (!eventHandler_) {
@@ -443,7 +443,7 @@ void AniWindowListener::OnRectChange(Rect rect, WindowSizeChangeReason reason)
             TLOGE(WmsLogTag::WMS_LAYOUT, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowRectCallback",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowRectCallback",
             nullptr, thisListener->aniCallBack_, AniWindowUtils::CreateAniRect(eng, rect),
             static_cast<ani_int>(reason));
     };
@@ -470,7 +470,7 @@ void AniWindowListener::OnSubWindowClose(bool& terminateCloseProcess)
             TLOGNE(WmsLogTag::WMS_SUB, "[ANI]this listener or eng is nullptr");
             return;
         }
-        AniWindowUtils::CallAniFunctionVoid(eng, "L@ohos/window/window;", "runWindowListenerBooleanArgCallBack",
+        AniWindowUtils::CallAniFunctionVoid(eng, "@ohos.window.window", "runWindowListenerBooleanArgCallBack",
             nullptr, thisListener->aniCallBack_, ani_boolean(terminateCloseProcess));
     };
     if (!eventHandler_) {
