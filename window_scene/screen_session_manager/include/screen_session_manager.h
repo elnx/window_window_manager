@@ -809,6 +809,20 @@ private:
     std::mutex pcModeSwitchMutex_;
     std::atomic<DisplayGroupId> displayGroupNum_ { 1 };
 
+    mutable std::recursive_mutex userDisplayNodeMapMutex_;
+    std::map<int32_t, std::map<ScreenId, std::shared_ptr<RSDisplayNode>>> userDisplayNodeMap_;
+    std::condition_variable switchUserDisplayNodeCV_;
+    std::mutex switchUserDisplayNodeMutex_;
+    void AddOrUpdateUserDisplayNode(int32_t userId, ScreenId screenId, std::shared_ptr<RSDisplayNode>& displayNode);
+    void RemoveUserDisplayNode(int32_t userId, ScreenId screenId);
+    std::map<ScreenId, std::shared_ptr<RSDisplayNode>> GetUserDisplayNodeMap(int32_t userId);
+    void SwitchUserDealUserDisplayNode(int32_t newUserId);
+    void AddUserDisplayNodeToTree(int32_t userId);
+    void RemoveUserDisplayNodeFromTree(int32_t userId);
+    void SetUserDisplayNodePositionZ(int32_t userId, float positionZ);
+    void HandleNewUserDisplayNode(int32_t newUserId);
+    void WaitSwitchUserAnimateFinish(int32_t newUserId);
+    void NotifySwitchUserAnimateFinish();
 private:
     class ScbClientListenerDeathRecipient : public IRemoteObject::DeathRecipient {
         public:
