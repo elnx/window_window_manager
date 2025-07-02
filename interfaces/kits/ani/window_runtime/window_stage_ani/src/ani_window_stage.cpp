@@ -131,7 +131,7 @@ __attribute__((no_sanitize("cfi")))
 
     ani_status ret;
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos.window.window.WindowStageInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env %{public}u", ret);
         return cls;
     }
@@ -140,7 +140,7 @@ __attribute__((no_sanitize("cfi")))
     TLOGD(WmsLogTag::DEFAULT, "[ANI] native obj %{public}p", windowStage.get());
 
     ani_method initFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":V", &initFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "<ctor>", ":", &initFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] get ctor fail %{public}u", ret);
         return nullptr;
     }
@@ -150,7 +150,7 @@ __attribute__((no_sanitize("cfi")))
         return nullptr;
     }
     ani_method setObjFunc = nullptr;
-    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "J:V", &setObjFunc)) != ANI_OK) {
+    if ((ret = env->Class_FindMethod(cls, "setNativeObj", "l:", &setObjFunc)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] call setNativeObj fail %{public}u", ret);
         return nullptr;
     }
@@ -492,27 +492,27 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/window/window/WindowStageInternal;", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos.window.window.WindowStageInternal", &cls)) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] can't find class %{public}u", ret);
         return ANI_NOT_FOUND;
     }
     std::array methods = {
-        ani_native_function {"setWindowRectAutoSave", "JZZ:V",
+        ani_native_function {"setWindowRectAutoSave", "lzz:",
             reinterpret_cast<void *>(SetWindowRectAutoSave)},
-        ani_native_function {"isWindowRectAutoSave", "J:Z",
+        ani_native_function {"isWindowRectAutoSave", "l:z",
             reinterpret_cast<void *>(IsWindowRectAutoSave)},
-        ani_native_function {"removeStartingWindow", "J:V",
+        ani_native_function {"removeStartingWindow", "l:",
             reinterpret_cast<void *>(RemoveStartingWindow)},
         ani_native_function {"loadContentSync",
-            "JLstd/core/String;Larkui/stateManagement/storages/localStorage/LocalStorage;:V",
+            "lC{std.core.String}C{arkui.stateManagement.storages.localStorage.LocalStorage}:",
             reinterpret_cast<void *>(AniWindowStage::LoadContent)},
         ani_native_function {"disableWindowDecorSync", nullptr,
             reinterpret_cast<void *>(AniWindowStage::DisableWindowDecor)},
         ani_native_function {"setShowOnLockScreenSync",
             nullptr, reinterpret_cast<void *>(AniWindowStage::SetShowOnLockScreen)},
-        ani_native_function {"getMainWindowSync", "J:L@ohos/window/window/Window;",
+        ani_native_function {"getMainWindowSync", "l:C{@ohos.window.window.Window}",
             reinterpret_cast<void *>(WindowGetMainWindow)},
-        ani_native_function {"createSubWindowSync", "JLstd/core/String;:L@ohos/window/window/Window;",
+        ani_native_function {"createSubWindowSync", "lC{std.core.String}:C{@ohos.window.window.Window}",
             reinterpret_cast<void *>(CreateSubWindow)},
         ani_native_function {"onSync", nullptr,
             reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},

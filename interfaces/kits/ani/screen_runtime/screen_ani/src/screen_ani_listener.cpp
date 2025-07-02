@@ -200,8 +200,8 @@ void ScreenAniListener::OnChange(ScreenId id)
             return;
         }
         
-        ScreenAniUtils::CallAniFunctionVoid(env_, "L@ohos/screen/screen;", "screenEventCallBack",
-            "Lstd/core/Object;D:V", oneAniCallback, static_cast<ani_double>(id));
+        ScreenAniUtils::CallAniFunctionVoid(env_, "@ohos.screen.screen", "screenEventCallBack",
+            "C{std.core.Object}d:", oneAniCallback, static_cast<ani_double>(id));
     }
 }
  
