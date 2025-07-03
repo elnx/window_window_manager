@@ -16489,13 +16489,13 @@ std::vector<sptr<SceneSession>> SceneSessionManager::GetSceneSessions(ScreenId s
 
 void SceneSessionManager::SetPiPSettingSwitchStatus(bool switchStatus)
 {
-    std::unique_lockstd::shared_mutex lock(pipSettingSwitchMutex_);
+    std::unique_lock<std::shared_mutex> lock(pipSettingSwitchMutex_);
     pipSwitchStatus_ = switchStatus;
 }
 
 WMError SceneSessionManager::GetPiPSettingSwitchStatus(bool& switchStatus)
 {
-    std::shared_lockstd::shared_mutex lock(pipSettingSwitchMutex_);
+    std::shared_lock<std::shared_mutex> lock(pipSettingSwitchMutex_);
     switchStatus = pipSwitchStatus_;
     return WMError::WM_OK;
 }

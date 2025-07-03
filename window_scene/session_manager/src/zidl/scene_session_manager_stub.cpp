@@ -2213,7 +2213,6 @@ int SceneSessionManagerStub::HandleGetPiPSettingSwitchStatus(MessageParcel& data
     bool switchStatus = false;
     WMError errCode = GetPiPSettingSwitchStatus(switchStatus);
     if (!reply.WriteBool(switchStatus)) {
-
         TLOGE(WmsLogTag::WMS_UIEXT, "Write switchStatus fail.");
         return ERR_INVALID_DATA;
     }

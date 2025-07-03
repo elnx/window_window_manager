@@ -3612,6 +3612,6 @@ WMError SceneSessionManagerProxy::GetPiPSettingSwitchStatus(bool& switchStatus)
     return WMError::WM_ERROR_IPC_FAILED;
     }
     switchStatus = status;
-    return static_cast(ret);
+    return static_cast<WMError>(ret);
 }
 } // namespace OHOS::Rosen

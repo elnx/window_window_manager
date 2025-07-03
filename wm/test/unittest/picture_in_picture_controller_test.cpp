@@ -60,6 +60,8 @@ public:
     static void TearDownTestCase();
     void SetUp() override;
     void TearDown() override;
+private:
+    static constexpr uint32_t WAIT_SYNC_IN_NS = 200000;
 };
 
 void PictureInPictureControllerTest::SetUpTestCase() {}
@@ -1220,6 +1222,7 @@ HWTEST_F(PictureInPictureControllerTest, GetPiPSettingSwitchStatus, TestSize.Lev
     window->windowSessionMap_.insert(std::make_pair(window->GetWindowName(),
         std::make_pair(window->GetWindowId(), window)));
     pipControl->GetPiPSettingSwitchStatus();
+    usleep(WAIT_SYNC_IN_NS);
 }
 } // namespace
 } // namespace Rosen
