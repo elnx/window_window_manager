@@ -573,9 +573,12 @@ void ScreenSessionManager::OnVirtualScreenChange(ScreenId screenId, ScreenEvent 
         return;
     }
     if (screenEvent == ScreenEvent::DISCONNECTED) {
-        if (clientProxy_) {
-            clientProxy_->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
-                screenSession->GetRSScreenId(), screenSession->GetName());
+        std::lock_guard<std::mutex> lock(clientProxyMutex_);
+        for (const auto& [userId, clientProxy] : clientProxyMap_) {
+            if (clientProxy) {
+                clientProxy->OnScreenConnectionChanged(screenId, ScreenEvent::DISCONNECTED,
+                    screenSession->GetRSScreenId(), screenSession->GetName());
+            }
         }
     }
 }
@@ -2352,7 +2355,7 @@ void ScreenSessionManager::UpdateScreenDirectionInfo(ScreenId screenId, float sc
 }
 
 void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const RRect& bounds, float rotation,
-    ScreenPropertyChangeType screenPropertyChangeType)
+    ScreenPropertyChangeType screenPropertyChangeType, bool isSwitchUser)
 {
     std::ostringstream oss;
     std::string changeType = TransferPropertyChangeTypeToString(screenPropertyChangeType);
@@ -2389,7 +2392,9 @@ void ScreenSessionManager::UpdateScreenRotationProperty(ScreenId screenId, const
             }
             NotifyDisplayChanged(displayInfo, DisplayChangeEvent::UPDATE_ROTATION);
             NotifyScreenChanged(screenSession->ConvertToScreenInfo(), ScreenChangeEvent::UPDATE_ROTATION);
-            screenSession->UpdateDisplayNodeRotation(rotation);
+            if (!isSwitchUser) {
+                screenSession->UpdateDisplayNodeRotation(rotation);
+            }
             return;
         }
     }

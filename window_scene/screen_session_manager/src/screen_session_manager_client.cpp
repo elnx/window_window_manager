@@ -482,7 +482,7 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
         RRect bounds = screenProperty.GetBounds();
         float rotation = screenSession->ConvertRotationToFloat(screenSession->GetRotation());
         screenSessionManager_->UpdateScreenRotationProperty(screenId, bounds, rotation,
-            ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY);
+            ScreenPropertyChangeType::ROTATION_UPDATE_PROPERTY_ONLY, true);
     }
     WLOGFI("switch user callback end");
 }
