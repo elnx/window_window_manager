@@ -1400,8 +1400,8 @@ napi_value CreateJsSessionRecoverInfo(
 
     napi_value jsPropertyArrayObject = CreateJsSystemBarPropertyArrayObject(env, property->GetSystemBarProperty());
     if (jsPropertyArrayObject == nullptr) {
-        TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s jsPropertyArrayObject is nullptr", where);
-        return;
+        TLOGE(WmsLogTag::WMS_IMMS, "jsPropertyArrayObject is nullptr");
+        return nullptr;
     }
     napi_set_named_property(env, objValue, "systemBarPropertyArray", jsPropertyArrayObject);
     return objValue;
