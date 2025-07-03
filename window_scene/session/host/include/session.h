@@ -673,6 +673,7 @@ public:
     WSRect GetGlobalDisplayRect() const;
     WSRect ComputeGlobalDisplayRect() const;
     virtual WSError UpdateGlobalDisplayRect(const WSRect& rect, SizeChangeReason reason);
+    WSError NotifyClientToUpdateGlobalDisplayRect(const WSRect& rect, SizeChangeReason reason);
 
     /*
      * Screen Lock
