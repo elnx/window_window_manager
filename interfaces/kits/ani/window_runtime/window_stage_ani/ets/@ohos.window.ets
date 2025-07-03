@@ -2806,7 +2806,7 @@ native function onSync(nativeObj: long, type: string, callback: object): void;
 native function offSync(nativeObj: long, type: string, callback?: object): void;
 native function shiftAppWindowFocusSync(nativeObj: long, sourceWindowId: number, targetWindowId: number): void;
 
-export function getLastWindow(ctx: BaseContext): Promise<Window> {
+export function getLastWindow_chinast_1(ctx: BaseContext): Promise<Window> {
   return new Promise<Window>((resolve: (value: Window) => void, reject: (error: BusinessError) => void) => {
       taskpool.execute((): Window => {
           hilog.info(DOMAIN, TAG, 'getLastWindow, ctx:' + ctx);
@@ -2819,7 +2819,7 @@ export function getLastWindow(ctx: BaseContext): Promise<Window> {
   }); 
 }
 
-export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>): void {
+export function getLastWindow_chinast_2(ctx: BaseContext, callback: AsyncCallback<Window>): void {
     taskpool.execute((): Window => {
         hilog.info(DOMAIN, TAG, 'getLastWindow, ctx:' + ctx);
         return getLastWindowSync(nativeObj, ctx);
@@ -2830,7 +2830,9 @@ export function getLastWindow(ctx: BaseContext, callback: AsyncCallback<Window>)
     });
 }
 
-export function minimizeAll(id: number): Promise<void> {
+overload getLastWindow { getLastWindow_chinast_1,  getLastWindow_chinast_2 };  
+
+export function minimizeAll_chinast_1(id: number): Promise<void> {
   return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
       taskpool.execute((): void => {
           minimizeAllSync(nativeObj, id);
@@ -2842,7 +2844,7 @@ export function minimizeAll(id: number): Promise<void> {
   }); 
 }
 
-export function minimizeAll(id: number, callback: AsyncCallback<void>): void {
+export function minimizeAll_chinast_2(id: number, callback: AsyncCallback<void>): void {
     taskpool.execute((): void => {
         minimizeAllSync(nativeObj, id);
     }).then((ret: NullishType) => {
@@ -2851,6 +2853,8 @@ export function minimizeAll(id: number, callback: AsyncCallback<void>): void {
         callback(err as BusinessError, undefined);
     });
 }
+
+overload minimizeAll { minimizeAll_chinast_1,  minimizeAll_chinast_2 };
 
 export function getWindowsByCoordinate(displayId: number, windowNumber?: number,
                                        x?: number, y?: number): Promise<Array<Window>> {
