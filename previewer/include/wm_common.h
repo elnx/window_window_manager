@@ -662,6 +662,18 @@ public:
                parcel.WriteFloat(translateX_) && parcel.WriteFloat(translateY_) && parcel.WriteFloat(translateZ_);
     }
 
+    std::string ToString() const
+    {
+        std::ostringstream oss;
+        oss << "["
+            << pivotX_ << ", " << pivotY_ << ", "
+            << scaleX_ << ", " << scaleY_ << ", " << scaleZ_ << ", "
+            << rotationX_ << ", " << rotationY_ << ", "  << rotationZ_ << ", "
+            << translateX_ << ", " << translateY_ << ", " << translateZ_
+            << "]";
+        return oss.str();
+    }
+
 private:
     static inline bool NearZero(float val)
     {
