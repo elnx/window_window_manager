@@ -1398,6 +1398,13 @@ napi_value CreateJsSessionRecoverInfo(
     }
     napi_set_named_property(env, objValue, "transitionAnimationMap", jsTransitionAnimationMapValue);
 
+    napi_value jsSystemBarPropertyArrayObject = CreateJsSystemBarPropertyArrayObject(env,
+        property->GetSystemBarProperty());
+    if (jsSystemBarPropertyArrayObject == nullptr) {
+        TLOGNE(WmsLogTag::WMS_IMMS, "%{public}s jsSystemBarPropertyArrayObject is nullptr", where);
+        return;
+    }
+    napi_set_named_property(env, objValue, "systemBarPropertyArray", jsSystemBarPropertyArrayObject);
     return objValue;
 }
 

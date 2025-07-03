@@ -202,6 +202,12 @@ public:
         sptr<IRemoteObject> token = nullptr, int32_t pid = -1, int32_t uid = -1) REQUIRES(SCENE_GUARD);
 
     /*
+     * Window Immersive
+     */
+    void SetIsSystemSessionNeedAvoid(bool isNeedAvoid) { isSystemSessionNeedAvoid_ = isNeedAvoid; }
+    bool IsSystemSessionNeedAvoid() const { return isSystemSessionNeedAvoid_; }
+
+    /*
      * Callbacks for ILifecycleListener
      */
     void NotifyActivation();
@@ -976,6 +982,11 @@ private:
     std::function<bool()> isScreenLockedCallback_;
 
     sptr<WindowSessionProperty> property_;
+
+    /*
+     * Window Immersive
+     */
+    bool isSystemSessionNeedAvoid_ = false;
 
     /*
      * Window Focus
