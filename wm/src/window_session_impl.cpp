@@ -6370,6 +6370,16 @@ std::vector<sptr<Window>> WindowSessionImpl::GetSubWindow(int parentId)
     return std::vector<sptr<Window>>(subWindowSessionMap_[parentId].begin(), subWindowSessionMap_[parentId].end());
 }
 
+bool WindowSessionImpl::IsApplicationModalSubWindowExist(int32_t parentId)
+{
+    auto subWindowSessionMap = GetSubWindow(parentId);
+    auto applicationModalIndex = std::find_if(subWindowSessionMap.begin(), subWindowSessionMap.end(),
+        [](const auto& subWindow) {
+            return WindowHelper::IsApplicationModalSubWindow(subWindow->GetType(), subWindow->GetWindowFlags());
+        });
+    return applicationModalIndex != subWindowSessionMap.end();
+}
+
 uint32_t WindowSessionImpl::GetBackgroundColor() const
 {
     if (auto uiContent = GetUIContentSharedPtr()) {
