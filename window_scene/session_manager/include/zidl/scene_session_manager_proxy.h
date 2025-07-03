@@ -169,6 +169,7 @@ public:
         const sptr<IWindowManagerAgent>& windowManagerAgent) override;
     WMError AnimateTo(int32_t windowId, const WindowAnimationProperty& animationProperty,
         const WindowAnimationOption& animationOption) override;
+    WMError GetPiPSettingSwitchStatus(bool& switchStatus) override;
 
 private:
     template<typename T>
