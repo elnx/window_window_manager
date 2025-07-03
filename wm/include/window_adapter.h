@@ -200,6 +200,11 @@ public:
      */
     virtual WMError NotifyScreenshotEvent(ScreenshotEventType type);
 
+    /*
+     * PiP Window
+     */
+    WMError GetPiPSettingSwitchStatus(bool& switchStatus);
+
 private:
     static inline SingletonDelegator<WindowAdapter> delegator;
     bool InitWMSProxy();
