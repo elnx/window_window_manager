@@ -593,11 +593,11 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindowStage::RegisterWindowCallback)},
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindowStage::UnregisterWindowCallback)},
-        ani_native_function {"setCustomDensity", nullptr,
+        ani_native_function {"setCustomDensity", "JD:V",
             reinterpret_cast<void *>(AniWindowStage::SetCustomDensity)},
-        ani_native_function {"setDefaultDensityEnabled", nullptr,
+        ani_native_function {"setDefaultDensityEnabled", "JZ:V",
             reinterpret_cast<void *>(AniWindowStage::SetDefaultDensityEnabled)},
-        ani_native_function {"setWindowModal", nullptr,
+        ani_native_function {"setWindowModal", "JZ:V",
             reinterpret_cast<void *>(AniWindowStage::SetWindowModal)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {

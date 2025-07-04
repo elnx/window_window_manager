@@ -2178,6 +2178,29 @@ export class WindowInternal implements Window {
       });
     }
 
+    private native getWindowDensityInfo(nativeObj: long): WindowDensityInfo;
+    public getWindowDensityInfo(): WindowDensityInfo {
+      return this.getWindowDensityInfo(this.nativeObj);
+    }
+
+    private native setGestureBackEnabled(nativeObj: long, enabled: boolean);
+    public setGestureBackEnabled(enabled: boolean): Promise<void> {
+      return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
+        taskpool.execute((): void => {
+          this.setGestureBackEnabled(this.nativeObj, enabled);
+        }).then((ret: NullishType) => {
+          resolve(undefined);
+        }).catch((err: NullishType) => {
+          reject(err as BusinessError);
+        });
+      });
+    }
+
+    private native isGestureBackEnabled(nativeObj: long);
+    public isGestureBackEnabled() {
+      return this.isGestureBackEnabled(this.nativeObj);
+    }
+
     private native setSingleFrameComposerEnabled(nativeObj: long, enable: boolean): void;
     public setSingleFrameComposerEnabled(enable: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
@@ -2920,6 +2943,9 @@ export interface Window {
     setSnapshotSkip(isSkip: boolean): void;
     snapshotIgnorePrivacy(): Promise<image.PixelMap>;
     setWindowGrayScale(grayScale: number): Promise<void>;
+    getWindowDensityInfo(): WindowDensityInfo;
+    setGestureBackEnabled(enabled: boolean): Promise<void>;
+    isGestureBackEnabled(): boolean;
     setSingleFrameComposerEnabled(enable: boolean): Promise<void>;
 
     /** Unclassified */
