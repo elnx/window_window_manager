@@ -256,6 +256,80 @@ HWTEST_F(SCBSystemSessionTest, SetSkipEventOnCastPlus01, TestSize.Level1)
     scbSystemSession_->SetSkipEventOnCastPlus(false);
     ASSERT_EQ(false, scbSystemSession_->GetSessionProperty()->GetSkipEventOnCastPlus());
 }
+
+/**
+ * @tc.name: SCBSystemSession
+ * @tc.desc: check func SCBSystemSession Construction method
+ * @tc.type: FUNC
+ */
+HWTEST_F(SCBSystemSessionTest, SCBSystemSessionConstruction001, Function | SmallTest | Level10)
+{
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBDesktop";
+    info.isSystem_ = true;
+    auto scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBWallpaper";
+    info.isSystem_ = true;
+    scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBScreenLock";
+    info.isSystem_ = true;
+    scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBNegativeScreen";
+    info.isSystem_ = true;
+    scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBDropdownPanel";
+    info.isSystem_ = true;
+    scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+}
+
+/**
+ * @tc.name: SCBSystemSession
+ * @tc.desc: check func SCBSystemSession Construction method
+ * @tc.type: FUNC
+ */
+HWTEST_F(SCBSystemSessionTest, SCBSystemSessionConstruction002, Function | SmallTest | Level10)
+{
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBVolumePanel";
+    info.isSystem_ = true;
+    auto scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBBannerNotification";
+    info.isSystem_ = true;
+    scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+    SessionInfo info;
+    info.abilityName_ = "testSCBSystemSession1";
+    info.moduleName_ = "testSCBSystemSession2";
+    info.bundleName_ = "SCBGestureBack";
+    info.isSystem_ = true;
+    scbSystemSession = sptr<SCBSystemSession>::MakeSptr(info, specificCallback);
+    EXPECT_NE(nullptr, scbSystemSession);
+}
 } // namespace
 } // namespace Rosen
 } // namespace OHOS
