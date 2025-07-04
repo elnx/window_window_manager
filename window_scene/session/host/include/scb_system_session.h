@@ -43,6 +43,12 @@ public:
     bool IsVisibleNotBackground() const override;
 
     /*
+     * Window Immersive
+     */
+    void SetIsSystemSessionNeedAvoid(bool isNeedAvoid) override { isSystemSessionNeedAvoid_ = isNeedAvoid; }
+    bool IsSystemSessionNeedAvoid() const override { return isSystemSessionNeedAvoid_; }
+
+    /*
      * App Use Control
      */
     bool GetIsUseControlSession() const override;

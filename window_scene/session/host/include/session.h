@@ -204,8 +204,8 @@ public:
     /*
      * Window Immersive
      */
-    void SetIsSystemSessionNeedAvoid(bool isNeedAvoid) { isSystemSessionNeedAvoid_ = isNeedAvoid; }
-    bool IsSystemSessionNeedAvoid() const { return isSystemSessionNeedAvoid_; }
+    virtual void SetIsSystemSessionNeedAvoid(bool isNeedAvoid) {}
+    virtual bool IsSystemSessionNeedAvoid() const { return false; }
 
     /*
      * Callbacks for ILifecycleListener
