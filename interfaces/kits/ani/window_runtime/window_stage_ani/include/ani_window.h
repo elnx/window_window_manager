@@ -100,20 +100,42 @@ public:
     ani_object Resize(ani_env* env, ani_double width, ani_double height);
     ani_object MoveWindowTo(ani_env* env, ani_double x, ani_double y);
     ani_object GetGlobalRect(ani_env* env);
-
     ani_double GetWindowDecorHeight(ani_env* env);
-    ani_object SetWindowBackgroundColor(ani_env* env, const std::string& color);
-    ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
     ani_object SetWindowDecorVisible(ani_env* env, bool isVisible);
     ani_object SetWindowDecorHeight(ani_env* env, ani_double height);
-    ani_object GetWindowPropertiesSync(ani_env* env);
     ani_boolean IsWindowSupportWideGamut(ani_env* env);
+
+    /*
+     * Window Attribute
+     */
+    ani_object GetWindowPropertiesSync(ani_env* env);
+    ani_object SetWindowBackgroundColor(ani_env* env, const std::string& color);
+    void SetWindowBrightness(ani_env* env, ani_double brightness);
+    ani_int GetWindowColorSpace(ani_env* env);
+    void SetSnapshotSkip(ani_env* env, ani_boolean isSkip);
+    ani_object SnapshotIgnorePrivacy(ani_env* env);
+    ani_object Snapshot(ani_env* env);
+    void SetWindowGrayScale(ani_env* env, ani_double grayScale);
+    ani_object GetWindowDensityInfo(ani_env* env);
+    void HideNonSystemFloatingWindows(ani_env* env, ani_boolean shouldHide);
+    void SetSingleFrameComposerEnabled(ani_env* env, ani_boolean enabled);
+    void SetGestureBackEnabled(ani_env* env, ani_boolean enabled);
+    ani_boolean IsGestureBackEnabled(ani_env* env);
+
+    /*
+     * Window Immersive
+     */
+    ani_object SetImmersiveModeEnabledState(ani_env* env, bool enable);
     ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
     void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
         ani_boolean enableAnimation);
-    ani_object Snapshot(ani_env* env);
-    void HideNonSystemFloatingWindows(ani_env* env, ani_boolean shouldHide);
+    ani_object GetStatusBarProperty(ani_env* env);
+    void SetStatusBarColor(ani_env* env, ani_long color);
+    ani_boolean IsSystemAvoidAreaEnabled(ani_env* env);
+    void SetSystemAvoidAreaEnabled(ani_env* env, ani_boolean enabled);
+    ani_boolean GetImmersiveModeEnabledState(ani_env* env);
+    ani_object GetWindowSystemBarProperties(ani_env* env);
 
 private:
     void OnSetWindowColorSpace(ani_env* env, ani_int colorSpace);

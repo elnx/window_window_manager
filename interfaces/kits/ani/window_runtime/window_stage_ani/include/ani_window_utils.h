@@ -279,6 +279,14 @@ public:
     static ani_object CreateAniKeyboardInfo(ani_env* env, const KeyboardPanelInfo& keyboardPanelInfo);
     static ani_object CreateAniSystemBarTintState(ani_env* env, DisplayId displayId, const SystemBarRegionTints& tints);
     static ani_object CreateAniSystemBarRegionTint(ani_env* env, const SystemBarRegionTint& tint);
+    static ani_object CreateAniStatusBarProperty(ani_env* env, const SystemBarProperty& prop);
+    static ani_object CreateAniWindowSystemBarProperties(ani_env* env,
+        const SystemBarProperty& status, const SystemBarProperty& navi);
+    static ani_object CreateAniWindowLayoutInfo(ani_env* env, const WindowLayoutInfo& info);
+    static ani_object CreateAniWindowLayoutInfoArray(ani_env* env, const std::vector<sptr<WindowLayoutInfo>>& infos);
+    static ani_object CreateAniWindowInfo(ani_env* env, const WindowVisibilityInfo& info);
+    static ani_object CreateAniWindowInfoArray(ani_env* env, const std::vector<sptr<WindowVisibilityInfo>>& infos);
+    static ani_object CreateAniWindowDensityInfo(ani_env* env, const WindowDensityInfo& info);
     static ani_status CallAniFunctionVoid(ani_env *env, const char* ns, const char* func, const char* signature, ...);
     static ani_status CallAniMethodVoid(ani_env* env, ani_object object, const char* cls,
         const char* method, const char* signature, ...);

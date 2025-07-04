@@ -16,6 +16,7 @@
 #include "ani_window_manager.h"
 
 #include <ability.h>
+#include <transaction/rs_interfaces.h>
 
 #include "ani.h"
 #include "ani_window.h"
@@ -24,10 +25,13 @@
 #include "ani_window_stage.h"
 #include "ani_window_utils.h"
 #include "singleton_container.h"
+#include "image_ani_utils.h"
+#include "permission.h"
+#include "pixel_map.h"
+#include "pixel_map_ani.h"
 #include "window_manager.h"
 #include "window_manager_hilog.h"
 #include "window_scene.h"
-#include "ani_window_utils.h"
 
 namespace OHOS {
 namespace Rosen {
@@ -69,6 +73,16 @@ ani_status AniWindowManager::AniWindowManagerInit(ani_env* env)
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindowManager::UnregisterWindowManagerCallback)},
         ani_native_function {"windowDestroyCallback", nullptr, reinterpret_cast<void *>(AniWindow::Finalizer)},
+        ani_native_function {"getAllWindowLayoutInfo", "JI:L@ohos/window/window/WindowLayoutInfo;",
+            reinterpret_cast<void *>(AniWindowManager::GetAllWindowLayoutInfo)},
+        ani_native_function {"getSnapshot", "JI:L@ohos/multimedia/image/image/PixelMap;",
+            reinterpret_cast<void *>(AniWindowManager::GetSnapshot)},
+        ani_native_function {"getVisibleWindowInfo", "J:L@ohos/window/window/WindowInfo;",
+            reinterpret_cast<void *>(AniWindowManager::GetVisibleWindowInfo)},
+        ani_native_function {"setGestureNavigationEnabled", "JZ:V",
+            reinterpret_cast<void *>(AniWindowManager::SetGestureNavigationEnabled)},
+        ani_native_function {"setWaterMarkImage", "JL@ohos/multimedia/image/image/PixelMap;Z:V",
+            reinterpret_cast<void *>(AniWindowManager::SetWaterMarkImage)},
     };
     if ((ret = env->Namespace_BindNativeFunctions(ns, functions.data(), functions.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind ns func %{public}u", ret);
@@ -294,6 +308,138 @@ void AniWindowManager::OnShiftAppWindowFocus(ani_env* env, ani_double sourceWind
         AniWindowUtils::AniThrowError(env, ret, "ShiftAppWindowFocus failed.");
     }
     return ;
+}
+
+ani_object AniWindowManager::GetAllWindowLayoutInfo(ani_env* env, ani_long nativeObj, ani_int displayId)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetAllWindowLayoutInfo(env, displayId) : nullptr;
+}
+
+ani_object AniWindowManager::OnGetAllWindowLayoutInfo(ani_env* env, ani_int displayId)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    if (static_cast<int64_t>(displayId) < 0 ||
+        SingletonContainer::Get<DisplayManager>().GetDisplayById(static_cast<uint64_t>(displayId)) == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "[ANI] GetAllWindowLayoutInfo failed, Invalidate params.");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+    }
+    std::vector<sptr<WindowLayoutInfo>> infos;
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<WindowManager>().GetAllWindowLayoutInfo(static_cast<uint64_t>(displayId), infos));
+    if (ret != WmErrorCode::WM_OK) {
+        TLOGE(WmsLogTag::WMS_LIFE, "[ANI] GetAllWindowLayoutInfo failed, ret:%{public}d", ret);
+        return AniWindowUtils::AniThrowError(env, ret, "failed");
+    }
+    return AniWindowUtils::CreateAniWindowLayoutInfoArray(env, infos);
+}
+
+ani_object AniWindowManager::GetSnapshot(ani_env* env, ani_long nativeObj, ani_int windowId)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetSnapshot(env, windowId) : nullptr;
+}
+
+ani_object AniWindowManager::OnGetSnapshot(ani_env* env, ani_int windowId)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    std::shared_ptr<Media::PixelMap> pixelMap = nullptr;
+    WMError result = SingletonContainer::Get<WindowManager>().GetSnapshotByWindowId(windowId, pixelMap);
+    if (result != WMError::WM_OK) {
+        TLOGW(WmsLogTag::WMS_SYSTEM, "Get snapshot not ok!");
+        return AniWindowUtils::AniThrowError(env, WM_JS_TO_ERROR_CODE_MAP.at(result));
+    }
+    if (pixelMap == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Get snapshot is nullptr!");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    auto nativePixelMap = Media::PixelMapAni::CreatePixelMap(env, pixelMap);
+    if (nativePixelMap == nullptr) {
+        TLOGE(WmsLogTag::WMS_SYSTEM, "Create native pixelmap is nullptr!");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    return nativePixelMap;
+}
+
+ani_object AniWindowManager::GetVisibleWindowInfo(ani_env* env, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    return aniWindowManager != nullptr ? aniWindowManager->OnGetVisibleWindowInfo(env) : nullptr;
+}
+
+ani_object AniWindowManager::OnGetVisibleWindowInfo(ani_env* env)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    std::vector<sptr<WindowVisibilityInfo>> infos;
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<WindowManager>().GetVisibilityWindowInfo(infos));
+    if (ret == WmErrorCode::WM_OK) {
+        TLOGD(WmsLogTag::WMS_ATTRIBUTE, "OnGetVisibleWindowInfo success");
+        for (auto it = infos.begin(); it != infos.end();) {
+            auto windowType = (*it)->GetWindowType();
+            if (windowType >= WindowType::APP_MAIN_WINDOW_BASE && windowType < WindowType::APP_MAIN_WINDOW_END) {
+                it++;
+            } else {
+                it = infos.erase(it);
+            }
+        }
+        return AniWindowUtils::CreateAniWindowInfoArray(env, infos);
+    } else {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "OnGetVisibleWindowInfo failed");
+        return AniWindowUtils::AniThrowError(env, ret, "OnGetVisibleWindowInfo failed");
+    }
+}
+
+void AniWindowManager::SetGestureNavigationEnabled(ani_env* env, ani_long nativeObj, ani_boolean enabled)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    if (aniWindowManager != nullptr) {
+        aniWindowManager->OnSetGestureNavigationEnabled(env, enabled);
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
+    }
+}
+
+void AniWindowManager::OnSetGestureNavigationEnabled(ani_env* env, ani_boolean enabled)
+{
+    TLOGI(WmsLogTag::DEFAULT, "Set gesture navigation enable as %{public}d", enabled);
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(
+        SingletonContainer::Get<WindowManager>().SetGestureNavigationEnabled(enabled));
+    if (ret != WmErrorCode::WM_OK) {
+        AniWindowUtils::AniThrowError(env, ret, "OnGetVisibleWindowInfo failed");
+    }
+}
+
+void AniWindowManager::SetWaterMarkImage(ani_env* env, ani_long nativeObj, ani_object nativePixelMap, ani_boolean enable)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    AniWindowManager* aniWindowManager = reinterpret_cast<AniWindowManager*>(nativeObj);
+    if (aniWindowManager != nullptr) {
+        aniWindowManager->OnSetWaterMarkImage(env, nativePixelMap, enable);
+    } else {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] aniWindowManager is nullptr");
+    }
+}
+
+void AniWindowManager::OnSetWaterMarkImage(ani_env* env, ani_object nativePixelMap, ani_boolean enable)
+{
+    TLOGI(WmsLogTag::DEFAULT, "[ANI]");
+    auto pixelMap = std::shared_ptr<Media::PixelMap>(Media::ImageAniUtils::GetPixelMapFromEnv(env, nativePixelMap));
+    if (pixelMap == nullptr) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Failed to convert parameter to PixelMap");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_PARAM);
+        return;
+    }
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "set watermark image permission denied!");
+        AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+        return;
+    }
+    RSInterfaces::GetInstance().ShowWatermark(pixelMap, enable);
 }
 }  // namespace Rosen
 }  // namespace OHOS

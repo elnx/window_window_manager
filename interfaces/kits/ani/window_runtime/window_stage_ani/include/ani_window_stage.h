@@ -42,6 +42,9 @@ class AniWindowStage {
         ani_string path);
     static void LoadContentWithStorage(ani_env* env, ani_object obj, ani_long nativeObj,
         ani_string path, ani_object storage);
+    static void SetCustomDensity(ani_env* env, ani_object obj, ani_long nativeObj, ani_double density);
+    static void SetDefaultDensityEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled);
+    static void SetWindowModal(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isModal);
 
     void SetWindowRectAutoSave(ani_env* env, ani_boolean enabled, ani_boolean isSaveBySpecifiedFlag);
     ani_boolean IsWindowRectAutoSave(ani_env* env);
@@ -55,6 +58,10 @@ private:
     void OnRegisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_ref callback);
     void OnLoadContentWithStorage(ani_env* env, ani_string path, ani_object storage);
+    void OnSetCustomDensity(ani_env* env, ani_double density);
+    void OnSetDefaultDensityEnabled(ani_env* env, ani_boolean enabled);
+    void OnSetWindowModal(ani_env* env, ani_boolean isModal);
+
     std::weak_ptr<WindowScene> windowScene_;
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
 };
