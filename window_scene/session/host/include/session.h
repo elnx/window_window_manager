@@ -984,11 +984,6 @@ private:
     sptr<WindowSessionProperty> property_;
 
     /*
-     * Window Immersive
-     */
-    bool isSystemSessionNeedAvoid_ = false;
-
-    /*
      * Window Focus
      */
     mutable std::shared_mutex uiRequestFocusMutex_;

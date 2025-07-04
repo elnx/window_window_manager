@@ -62,6 +62,11 @@ private:
     bool isNeedSyncGlobalPos_ = true; // can only accessed in main thread
 
     /*
+     * Window Immersive
+     */
+    bool isSystemSessionNeedAvoid_ = false;
+
+    /*
      * App Use Control
      */
     bool isUseControlSession_ = false; // Indicates whether the session is used for controlling a main session.
