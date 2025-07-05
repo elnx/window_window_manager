@@ -47,6 +47,7 @@
 #include "session_manager/include/session_manager.h"
 #include "vsync_station.h"
 #include "window_adapter.h"
+#include "window_coordinate_helper.h"
 #include "window_inspector.h"
 #include "window_manager_hilog.h"
 #include "window_helper.h"
@@ -2350,20 +2351,30 @@ Rect WindowSessionImpl::GetGlobalDisplayRect() const
 Position WindowSessionImpl::ClientToGlobalDisplay(const Position& position) const
 {
     const auto globalDisplayRect = GetGlobalDisplayRect();
-    // Note: currently assumes no scaling is applied to the window.
-    Position globalDisplayPos = { globalDisplayRect.posX_ + position.x, globalDisplayRect.posY_ + position.y };
-    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, position: %{public}s, globalDisplayPos: %{public}s",
-        GetPersistentId(), position.ToString().c_str(), globalDisplayPos.ToString().c_str());
+    // since globalDisplayRect stores the window's coordinates before scaling,
+    // but the actual displayed window is scaled, we need to apply layoutTransform
+    // to globalDisplayRect before performing coordinate conversion.
+    const auto layoutTransform = GetLayoutTransform();
+    Position globalDisplayPos =
+        WindowCoordinateHelper::ClientToGlobalDisplay(globalDisplayRect, layoutTransform, position);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "windowId: %{public}d, clientPos: %{public}s, globalDisplayPos: %{public}s, layoutTransform: %{public}s",
+        GetPersistentId(), position.ToString().c_str(), globalDisplayPos.ToString().c_str(),
+        layoutTransform.ToString().c_str());
     return globalDisplayPos;
 }
 
 Position WindowSessionImpl::GlobalDisplayToClient(const Position& position) const
 {
     const auto globalDisplayRect = GetGlobalDisplayRect();
-    // Note: currently assumes no scaling is applied to the window.
-    Position clientPos = { position.x - globalDisplayRect.posX_, position.y - globalDisplayRect.posY_ };
-    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, position: %{public}s, clientPos: %{public}s",
-        GetPersistentId(), position.ToString().c_str(), clientPos.ToString().c_str());
+    // same as ClientToGlobalDisplay, we need to apply layoutTransform to globalDisplayRect.
+    const auto layoutTransform = GetLayoutTransform();
+    Position clientPos =
+        WindowCoordinateHelper::GlobalDisplayToClient(globalDisplayRect, layoutTransform, position);
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "windowId: %{public}d, globalDisplayPos: %{public}s, clientPos: %{public}s, layoutTransform: %{public}s",
+        GetPersistentId(), position.ToString().c_str(), clientPos.ToString().c_str(),
+        layoutTransform.ToString().c_str());
     return clientPos;
 }
 

@@ -1587,6 +1587,12 @@ HWTEST_F(WindowSessionImplTest5, TestClientToGlobalDisplay, TestSize.Level1)
 
     Rect globalRect { 100, 200, 300, 400 };
     window->property_->SetGlobalDisplayRect(globalRect);
+    Transform transform;
+    transform.pivotX_ = 0.0f;
+    transform.pivotY_ = 0.0f;
+    transform.scaleX_ = 1.0f;
+    transform.scaleY_ = 1.0f;
+    window->SetLayoutTransform(transform);
 
     Position clientPos { 10, 20 };
     Position expectedGlobalPos { 110, 220 };
@@ -1607,6 +1613,12 @@ HWTEST_F(WindowSessionImplTest5, TestGlobalDisplayToClient, TestSize.Level1)
 
     Rect globalRect { 100, 200, 300, 400 };
     window->property_->SetGlobalDisplayRect(globalRect);
+    Transform transform;
+    transform.pivotX_ = 0.0f;
+    transform.pivotY_ = 0.0f;
+    transform.scaleX_ = 1.0f;
+    transform.scaleY_ = 1.0f;
+    window->SetLayoutTransform(transform);
 
     Position globalPos { 110, 220 };
     Position expectedClientPos { 10, 20 };
