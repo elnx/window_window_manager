@@ -392,6 +392,9 @@ public:
     virtual WMError RemoveSkipSelfWhenShowOnVirtualScreenList(
         const std::vector<int32_t>& persistentIds) { return WMError::WM_OK; }
 
+    virtual WMError SetScreenPrivacyWindowTagSwitch(
+        uint64_t screenId, std::vector<std::string> privacyWidnowTag, bool enable) { return WMError::WM_OK; }
+
     WMError IsPcOrPadFreeMultiWindowMode(bool& isPcOrPadFreeMultiWindowMode) override { return WMError::WM_OK; }
 
     WMError IsWindowRectAutoSave(const std::string& key, bool& enabled,
