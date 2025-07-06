@@ -15,6 +15,7 @@
 
 #include "session/host/include/session.h"
 
+#include <application_context.h>
 #include <regex>
 #include <string>
 
@@ -29,6 +30,7 @@
 
 #include "common/include/session_permission.h"
 #include "rs_adapter.h"
+#include "session_coordinate_helper.h"
 #include "session_helper.h"
 #include "surface_capture_future.h"
 #include "window_helper.h"
@@ -51,6 +53,8 @@ constexpr float INNER_BORDER_VP = 5.0f;
 constexpr float OUTSIDE_BORDER_VP = 4.0f;
 constexpr float INNER_ANGLE_VP = 16.0f;
 constexpr uint32_t MAX_LIFE_CYCLE_TASK_IN_QUEUE = 15;
+constexpr uint32_t COLOR_WHITE = 0xffffffff;
+constexpr uint32_t COLOR_BLACK = 0xff000000;
 constexpr int64_t LIFE_CYCLE_TASK_EXPIRED_TIME_LIMIT = 350;
 static bool g_enableForceUIFirst = system::GetParameter("window.forceUIFirst.enabled", "1") == "1";
 constexpr int64_t STATE_DETECT_DELAYTIME = 3 * 1000;
@@ -83,6 +87,10 @@ Session::Session(const SessionInfo& info) : sessionInfo_(info)
 {
     property_ = sptr<WindowSessionProperty>::MakeSptr();
     property_->SetWindowType(static_cast<WindowType>(info.windowType_));
+    layoutController_ = sptr<LayoutController>::MakeSptr(property_);
+    layoutController_->SetSystemConfigFunc([this]() {
+        return this->GetSystemConfig();
+    });
 
     if (!mainHandler_) {
         auto runner = AppExecFwk::EventRunner::GetMainEventRunner();
@@ -116,6 +124,7 @@ Session::~Session()
 {
     TLOGI(WmsLogTag::WMS_LIFE, "id:%{public}d", GetPersistentId());
     DeletePersistentImageFit();
+    DeleteHasSnapshot();
     if (mainHandler_) {
         mainHandler_->PostTask([surfaceNode = std::move(surfaceNode_)]() {
             // do nothing
@@ -220,9 +229,8 @@ std::shared_ptr<RSSurfaceNode> Session::GetSurfaceNodeForMoveDrag() const
 
 std::shared_ptr<Media::PixelMap> Session::GetSnapshot() const
 {
-    auto key = GetWindowStatus();
     std::lock_guard<std::mutex> lock(snapshotMutex_);
-    return snapshot_[key.first][key.second];
+    return snapshot_;
 }
 
 void Session::SetSessionInfoAncoSceneState(int32_t ancoSceneState)
@@ -313,6 +321,7 @@ void Session::SetSessionInfo(const SessionInfo& info)
     sessionInfo_.want = info.want;
     sessionInfo_.callerToken_ = info.callerToken_;
     sessionInfo_.requestCode = info.requestCode;
+    sessionInfo_.scenarios = info.scenarios;
     sessionInfo_.callerPersistentId_ = info.callerPersistentId_;
     sessionInfo_.callingTokenId_ = info.callingTokenId_;
     sessionInfo_.uiAbilityId_ = info.uiAbilityId_;
@@ -326,6 +335,16 @@ void Session::SetSessionInfo(const SessionInfo& info)
     sessionInfo_.reuseDelegatorWindow = info.reuseDelegatorWindow;
 }
 
+void Session::SetSessionInfoWindowInputType(uint32_t windowInputType)
+{
+    TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d, type:%{public}u", GetPersistentId(), windowInputType);
+    {
+        std::lock_guard<std::recursive_mutex> lock(sessionInfoMutex_);
+        sessionInfo_.windowInputType_ = windowInputType;
+    }
+    NotifySessionInfoChange();
+}
+
 DisplayId Session::GetScreenId() const
 {
     return sessionInfo_.screenId_;
@@ -337,6 +356,7 @@ void Session::SetScreenId(uint64_t screenId)
     if (sessionStage_) {
         sessionStage_->UpdateDisplayId(screenId);
     }
+    RSAdapterUtil::SetRSUIContext(GetSurfaceNode(), GetRSUIContext(), true);
 }
 
 void Session::SetAppInstanceKey(const std::string& appInstanceKey)
@@ -589,12 +609,12 @@ void Session::NotifyExtensionDetachToDisplay()
 
 float Session::GetAspectRatio() const
 {
-    return aspectRatio_;
+    return layoutController_->GetAspectRatio();
 }
 
 WSError Session::SetAspectRatio(float ratio)
 {
-    aspectRatio_ = ratio;
+    layoutController_->SetAspectRatio(ratio);
     return WSError::WS_OK;
 }
 
@@ -762,7 +782,7 @@ void Session::SetForceTouchable(bool forceTouchable)
 void Session::SetSystemTouchable(bool touchable)
 {
     if (touchable != systemTouchable_) {
-        TLOGI(WmsLogTag::WMS_EVENT, "id:%{public}d, %{public}d", GetPersistentId(), touchable);
+        TLOGNI(WmsLogTag::WMS_EVENT, "sysTouch:%{public}d, %{public}d", GetPersistentId(), touchable);
     }
     systemTouchable_ = touchable;
     NotifySessionInfoChange();
@@ -1011,10 +1031,10 @@ void Session::UpdatePointerArea(const WSRect& rect)
 
 WSError Session::UpdateSizeChangeReason(SizeChangeReason reason)
 {
-    if (reason_ == reason) {
+    if (GetSizeChangeReason() == reason) {
         return WSError::WS_DO_NOTHING;
     }
-    reason_ = reason;
+    GetLayoutController()->UpdateSizeChangeReason(reason);
     return WSError::WS_OK;
 }
 
@@ -1160,12 +1180,12 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
     TLOGD(WmsLogTag::WMS_LAYOUT, "session update rect: id: %{public}d, rect:%{public}s, "
         "reason:%{public}u %{public}s", GetPersistentId(), rect.ToString().c_str(), reason, updateReason.c_str());
     if (!IsSessionValid()) {
-        winRect_ = rect;
+        GetLayoutController()->SetSessionRect(rect);
         TLOGD(WmsLogTag::WMS_MAIN, "Session is invalid, id: %{public}d state: %{public}u",
             GetPersistentId(), GetSessionState());
         return WSError::WS_ERROR_INVALID_SESSION;
     }
-    winRect_ = rect;
+    GetLayoutController()->SetSessionRect(rect);
     if (!Session::IsBackgroundUpdateRectNotifyEnabled() && !IsSessionForeground()) {
         return WSError::WS_DO_NOTHING;
     }
@@ -1174,15 +1194,15 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         SceneAnimationConfig config { .rsTransaction_ = rsTransaction, .animationDuration_ = rotateAnimationDuration };
         WSRect updateRect = rect;
         UpdateClientRectPosYAndDisplayId(updateRect);
-        updateRect =
-            IsNeedConvertToRelativeRect(reason) ? ConvertGlobalRectToRelative(updateRect, GetDisplayId()) : updateRect;
+        updateRect = IsNeedConvertToRelativeRect(reason) ?
+            GetLayoutController()->ConvertGlobalRectToRelative(updateRect, GetDisplayId()) : updateRect;
         sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas);
         SetClientRect(rect);
         RectCheckProcess();
     } else {
         WLOGFE("sessionStage_ is nullptr");
     }
-    UpdatePointerArea(winRect_);
+    UpdatePointerArea(GetSessionRect());
     return WSError::WS_OK;
 }
 
@@ -1248,8 +1268,14 @@ __attribute__((no_sanitize("cfi"))) WSError Session::ConnectInner(const sptr<ISe
     SetCallingPid(pid);
     callingUid_ = uid;
     UpdateSessionState(SessionState::STATE_CONNECT);
-    WindowHelper::IsUIExtensionWindow(GetWindowType()) ? UpdateRect(winRect_, SizeChangeReason::UNDEFINED, "Connect") :
+    WindowHelper::IsUIExtensionWindow(GetWindowType()) ?
+        UpdateRect(GetSessionRect(), SizeChangeReason::UNDEFINED, "Connect") :
         NotifyClientToUpdateRect("Connect", nullptr);
+
+    // Window Layout Global Coordinate System
+    auto globalDisplayRect = ComputeGlobalDisplayRect();
+    UpdateGlobalDisplayRect(globalDisplayRect, SizeChangeReason::UNDEFINED);
+
     EditSessionInfo().disableDelegator = property->GetIsAbilityHookOff();
     NotifyConnect();
     if (WindowHelper::IsSubWindow(GetWindowType()) && surfaceNode_ != nullptr) {
@@ -1285,8 +1311,9 @@ void Session::InitSessionPropertyWhenConnect(const sptr<WindowSessionProperty>& 
             session->NotifySessionInfoChange();
         });
 
-    Rect rect = {winRect_.posX_, winRect_.posY_, static_cast<uint32_t>(winRect_.width_),
-        static_cast<uint32_t>(winRect_.height_)};
+    WSRect winRect = GetSessionRect();
+    Rect rect = {winRect.posX_, winRect.posY_, static_cast<uint32_t>(winRect.width_),
+        static_cast<uint32_t>(winRect.height_)};
     property->SetWindowRect(rect);
     property->SetPersistentId(GetPersistentId());
     property->SetFullScreenStart(GetSessionInfo().fullScreenStart_);
@@ -1589,7 +1616,7 @@ WSError Session::SetActive(bool active)
 
 void Session::ProcessClickModalWindowOutside(int32_t posX, int32_t posY)
 {
-    if (clickModalWindowOutsideFunc_ && !winRect_.IsInRegion(posX, posY)) {
+    if (clickModalWindowOutsideFunc_ && !GetSessionRect().IsInRegion(posX, posY)) {
         clickModalWindowOutsideFunc_();
     }
 }
@@ -1759,6 +1786,19 @@ void Session::SetPendingSessionActivationEventListener(NotifyPendingSessionActiv
             return;
         }
         session->pendingSessionActivationFunc_ = std::move(func);
+    }, where);
+}
+
+void Session::SetBatchPendingSessionsActivationEventListener(NotifyBatchPendingSessionsActivationFunc&& func)
+{
+    const char* const where = __func__;
+    PostTask([weakThis = wptr(this), func = std::move(func), where] {
+        auto session = weakThis.promote();
+        if (!session) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "%{public}s session is nullptr", where);
+            return;
+        }
+        session->batchPendingSessionsActivationFunc_ = std::move(func);
     }, where);
 }
 
@@ -2555,17 +2595,19 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     if (isPersistentImageFit) key = defaultStatus;
     if (!surfaceNode || !surfaceNode->IsBufferAvailable()) {
         scenePersistence_->SetHasSnapshot(false, key);
+        scenePersistence_->SetHasSnapshotFreeMultiWindow(false);
         return nullptr;
     }
-    scenePersistence_->SetHasSnapshot(true, key);
     auto callback = std::make_shared<SurfaceCaptureFuture>();
     auto scaleValue = (scaleParam < 0.0f || std::fabs(scaleParam) < std::numeric_limits<float>::min()) ?
         snapshotScale_ : scaleParam;
+    uint32_t backGroundColor = GetBackgroundColor();
     RSSurfaceCaptureConfig config = {
         .scaleX = scaleValue,
         .scaleY = scaleValue,
         .useDma = true,
         .useCurWindow = useCurWindow,
+        .backGroundColor = backGroundColor,
     };
     bool ret = RSInterfaces::GetInstance().TakeSurfaceCapture(surfaceNode, callback, config);
     if (!ret) {
@@ -2590,15 +2632,27 @@ std::shared_ptr<Media::PixelMap> Session::Snapshot(bool runInFfrt, float scalePa
     return nullptr;
 }
 
+uint32_t Session::GetBackgroundColor() const
+{
+    std::shared_ptr<AbilityRuntime::ApplicationContext> appContext = AbilityRuntime::Context::GetApplicationContext();
+    if (appContext != nullptr) {
+        std::shared_ptr<AppExecFwk::Configuration> appConfig = appContext->GetConfiguration();
+        if (appConfig != nullptr) {
+            std::string colorMode = appConfig->GetItem(AAFwk::GlobalConfigurationKey::SYSTEM_COLORMODE);
+            TLOGI(WmsLogTag::WMS_PATTERN, ":%{public}s", colorMode.c_str());
+            return (colorMode == AppExecFwk::ConfigurationInner::COLOR_MODE_DARK) ? COLOR_BLACK : COLOR_WHITE;
+        }
+    } else {
+        TLOGE(WmsLogTag::WMS_PATTERN, "app context is nullptr, use default backGroundColor WHITE");
+    }
+    return COLOR_WHITE;
+}
+
 void Session::ResetSnapshot()
 {
     TLOGI(WmsLogTag::WMS_PATTERN, "id: %{public}d", persistentId_);
     std::lock_guard lock(snapshotMutex_);
-    for (auto& row : snapshot_) {
-        for (auto& snapshot : row) {
-            snapshot = nullptr;
-        }
-    }
+    snapshot_ = nullptr;
     if (scenePersistence_ == nullptr) {
         TLOGI(WmsLogTag::WMS_PATTERN, "scenePersistence_ %{public}d nullptr", persistentId_);
         return;
@@ -2624,7 +2678,7 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
         return;
     }
     auto key = GetSessionStatus();
-    auto rotate = WSSnapshotHelper::GetDisplayOrientation(currentRotation_);
+    auto rotate = GetWindowOrientation();
     if (persistentPixelMap) {
         key = defaultStatus;
         rotate = DisplayOrientation::PORTRAIT;
@@ -2643,7 +2697,7 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
         }
         {
             std::lock_guard<std::mutex> lock(session->snapshotMutex_);
-            session->snapshot_[key.first][key.second] = pixelMap;
+            session->snapshot_ = pixelMap;
         }
         {
             std::lock_guard<std::mutex> lock(session->addSnapshotCallbackMutex_);
@@ -2661,13 +2715,27 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
             TLOGNE(WmsLogTag::WMS_PATTERN, "scenePersistence_ is null");
             return;
         }
+        if (session->freeMultiWindow_) {
+            session->scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
+            ScenePersistentStorage::Insert("Snapshot_" + std::to_string(session->persistentId_), true,
+                ScenePersistentStorageType::MAXIMIZE_STATE);
+        } else {
+            session->scenePersistence_->SetHasSnapshot(true, key);
+            ScenePersistentStorage::Insert("Snapshot_" + std::to_string(session->persistentId_) +
+                "_" + std::to_string(key.first) + std::to_string(key.second), true,
+                ScenePersistentStorageType::MAXIMIZE_STATE);
+        }
+        session->scenePersistence_->ResetSnapshotCache();
         Task removeSnapshotCallback = []() {};
         {
             std::lock_guard lock(session->removeSnapshotCallbackMutex_);
             removeSnapshotCallback = session->removeSnapshotCallback_;
         }
-        session->scenePersistence_->SaveSnapshot(pixelMap, removeSnapshotCallback, key, rotate);
+        session->scenePersistence_->SaveSnapshot(pixelMap, removeSnapshotCallback, key, rotate,
+            session->freeMultiWindow_);
         if (updateSnapshot) {
+            session->SetExitSplitOnBackground(false);
+            session->scenePersistence_->ClearSnapshot(key);
             session->NotifyUpdateSnapshotWindow();
         }
     };
@@ -2679,6 +2747,80 @@ void Session::SaveSnapshot(bool useFfrt, bool needPersist, std::shared_ptr<Media
     std::string taskName = "Session::SaveSnapshot" + std::to_string(persistentId_);
     snapshotFfrtHelper->CancelTask(taskName);
     snapshotFfrtHelper->SubmitTask(std::move(task), taskName);
+}
+
+void Session::SetFreeMultiWindow()
+{
+    if (GetWindowMode() == WindowMode::WINDOW_MODE_FULLSCREEN) {
+        freeMultiWindow_ = false;
+    } else {
+        freeMultiWindow_ = true;
+    }
+}
+
+void Session::DeleteHasSnapshot()
+{
+    for (uint32_t screen = SCREEN_UNKNOWN; screen < SCREEN_COUNT; screen++) {
+        for (uint32_t orientation = SNAPSHOT_PORTRAIT; orientation < ORIENTATION_COUNT; orientation++) {
+            DeleteHasSnapshot({ screen, orientation });
+        }
+    }
+    DeleteHasSnapshotFreeMultiWindow();
+}
+
+void Session::DeleteHasSnapshot(SnapshotStatus key)
+{
+    auto hasSnapshot = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_) +
+        "_" + std::to_string(key.first) + std::to_string(key.second),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
+    if (hasSnapshot) {
+        ScenePersistentStorage::Delete("Snapshot_" + std::to_string(persistentId_) +
+            "_" + std::to_string(key.first) + std::to_string(key.second),
+            ScenePersistentStorageType::MAXIMIZE_STATE);
+    }
+}
+
+void Session::DeleteHasSnapshotFreeMultiWindow()
+{
+    auto hasSnapshotFreeMultiWindow = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
+    if (hasSnapshotFreeMultiWindow) {
+        ScenePersistentStorage::Delete("Snapshot_" + std::to_string(persistentId_),
+            ScenePersistentStorageType::MAXIMIZE_STATE);
+    }
+}
+
+bool Session::HasSnapshot(SnapshotStatus key)
+{
+    auto hasSnapshot = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_) +
+        "_" + std::to_string(key.first) + std::to_string(key.second),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
+    if (hasSnapshot && scenePersistence_) {
+        scenePersistence_->SetHasSnapshot(true, key);
+    }
+    return hasSnapshot;
+}
+
+bool Session::HasSnapshotFreeMultiWindow()
+{
+    auto hasSnapshotFreeMultiWindow = ScenePersistentStorage::HasKey("Snapshot_" + std::to_string(persistentId_),
+        ScenePersistentStorageType::MAXIMIZE_STATE);
+    if (hasSnapshotFreeMultiWindow && scenePersistence_) {
+        scenePersistence_->SetHasSnapshotFreeMultiWindow(true);
+    }
+    return hasSnapshotFreeMultiWindow;
+}
+
+bool Session::HasSnapshot()
+{
+    for (uint32_t screen = SCREEN_UNKNOWN; screen < SCREEN_COUNT; screen++) {
+        for (uint32_t orientation = SNAPSHOT_PORTRAIT; orientation < ORIENTATION_COUNT; orientation++) {
+            if (HasSnapshot({ screen, orientation })) {
+                return true;
+            }
+        }
+    }
+    return HasSnapshotFreeMultiWindow();
 }
 
 void Session::InitSnapshotCapacity()
@@ -2726,6 +2868,9 @@ SnapshotStatus Session::GetSessionStatus() const
         snapshotScreen = WSSnapshotHelper::GetScreenStatus();
     }
     uint32_t orientation = WSSnapshotHelper::GetOrientation(currentRotation_);
+    if (snapshotScreen == SCREEN_UNKNOWN) {
+        orientation = (orientation + 1) % ORIENTATION_COUNT;
+    }
     return std::make_pair(snapshotScreen, orientation);
 }
 
@@ -2742,12 +2887,7 @@ DisplayOrientation Session::GetWindowOrientation() const
     }
     auto screenProperty = screenSession->GetScreenProperty();
     DisplayOrientation displayOrientation = screenProperty.GetDisplayOrientation();
-    auto windowOrientation = static_cast<uint32_t>(displayOrientation);
-    auto snapshotScreen = WSSnapshotHelper::GetScreenStatus();
-    if (snapshotScreen == SCREEN_UNKNOWN) {
-        windowOrientation = (windowOrientation + SECONDARY_EXPAND_OFFSET) % ROTATION_COUNT;
-    }
-    return static_cast<DisplayOrientation>(windowOrientation);
+    return displayOrientation;
 }
 
 uint32_t Session::GetLastOrientation() const
@@ -2755,7 +2895,12 @@ uint32_t Session::GetLastOrientation() const
     if (!SupportSnapshotAllSessionStatus()) {
         return SNAPSHOT_PORTRAIT;
     }
-    return static_cast<uint32_t>(WSSnapshotHelper::GetDisplayOrientation(currentRotation_));
+    auto snapshotScreen = WSSnapshotHelper::GetScreenStatus();
+    auto rotation = currentRotation_;
+    if (snapshotScreen == SCREEN_UNKNOWN) {
+        rotation = (rotation + LANDSCAPE_INVERTED_ANGLE) % ROTATION_ANGLE;
+    }
+    return static_cast<uint32_t>(WSSnapshotHelper::GetDisplayOrientation(rotation));
 }
 
 void Session::SetSessionStateChangeListenser(const NotifySessionStateChangeFunc& func)
@@ -3384,11 +3529,11 @@ void Session::RectCheckProcess()
 /** @note @window.layout */
 void Session::SetSessionRect(const WSRect& rect)
 {
-    if (winRect_ == rect) {
-        WLOGFW("id: %{public}d skip same rect", persistentId_);
+    if (GetSessionRect() == rect) {
+        TLOGW(WmsLogTag::WMS_LAYOUT, "id: %{public}d skip same rect", persistentId_);
         return;
     }
-    winRect_ = rect;
+    layoutController_->SetSessionRect(rect);
     dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
     RectCheckProcess();
 }
@@ -3396,7 +3541,7 @@ void Session::SetSessionRect(const WSRect& rect)
 /** @note @window.layout */
 WSRect Session::GetSessionRect() const
 {
-    return winRect_;
+    return layoutController_->GetSessionRect();
 }
 
 /** @note @window.layout */
@@ -3408,10 +3553,7 @@ WMError Session::GetGlobalScaledRect(Rect& globalScaledRect)
             TLOGNE(WmsLogTag::WMS_LAYOUT, "session is null");
             return WMError::WM_ERROR_DESTROYED_OBJECT;
         }
-        WSRect scaledRect = session->GetSessionGlobalRect();
-        scaledRect.width_ *= session->scaleX_;
-        scaledRect.height_ *= session->scaleY_;
-        globalScaledRect = { scaledRect.posX_, scaledRect.posY_, scaledRect.width_, scaledRect.height_ };
+        session->GetLayoutController()->GetGlobalScaledRect(globalScaledRect);
         TLOGNI(WmsLogTag::WMS_LAYOUT, "Id:%{public}d globalScaledRect:%{public}s",
             session->GetPersistentId(), globalScaledRect.ToString().c_str());
         return WMError::WM_OK;
@@ -3422,18 +3564,14 @@ WMError Session::GetGlobalScaledRect(Rect& globalScaledRect)
 /** @note @window.layout */
 WSRect Session::GetSessionGlobalRect() const
 {
-    if (IsScbCoreEnabled()) {
-        std::lock_guard<std::mutex> lock(globalRectMutex_);
-        return globalRect_;
-    }
-    return winRect_;
+    return layoutController_->GetSessionGlobalRect();
 }
 
 /** @note @window.layout */
 WSRect Session::GetSessionGlobalRectInMultiScreen() const
 {
     if (IsDragMoving()) {
-        return ConvertGlobalRectToRelative(GetSessionRect(), GetDisplayId());
+        return GetLayoutController()->ConvertGlobalRectToRelative(GetSessionRect(), GetDisplayId());
     }
     return GetSessionGlobalRect();
 }
@@ -3441,11 +3579,9 @@ WSRect Session::GetSessionGlobalRectInMultiScreen() const
 /** @note @window.layout */
 void Session::SetSessionGlobalRect(const WSRect& rect)
 {
-    std::lock_guard<std::mutex> lock(globalRectMutex_);
-    if (globalRect_ != rect) {
+    if (layoutController_->SetSessionGlobalRect(rect)) {
         dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::GLOBAL_RECT);
     }
-    globalRect_ = rect;
 }
 
 /** @note @window.layout */
@@ -3477,15 +3613,13 @@ WSRect Session::GetSessionRequestRect() const
 /** @note @window.layout */
 void Session::SetClientRect(const WSRect& rect)
 {
-    clientRect_ = rect;
-    TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, update client rect:%{public}s",
-        GetPersistentId(), rect.ToString().c_str());
+    layoutController_->SetClientRect(rect);
 }
 
 /** @note @window.layout */
 WSRect Session::GetClientRect() const
 {
-    return clientRect_;
+    return layoutController_->GetClientRect();
 }
 
 WSError Session::SetHidingStartingWindow(bool hidingStartWindow)
@@ -3978,40 +4112,32 @@ float Session::GetFloatingScale() const
 
 void Session::SetScale(float scaleX, float scaleY, float pivotX, float pivotY)
 {
-    scaleX_ = scaleX;
-    scaleY_ = scaleY;
-    pivotX_ = pivotX;
-    pivotY_ = pivotY;
+    layoutController_->SetScale(scaleX, scaleY, pivotX, pivotY);
 }
 
 void Session::SetClientScale(float scaleX, float scaleY, float pivotX, float pivotY)
 {
-    TLOGD(WmsLogTag::WMS_LAYOUT, "Id:%{public}d, preScaleX:%{public}f, preScaleY:%{public}f, "
-        "newScaleX:%{public}f, newScaleY:%{public}f", GetPersistentId(), clientScaleX_, clientScaleY_, scaleX, scaleY);
-    clientScaleX_ = scaleX;
-    clientScaleY_ = scaleY;
-    clientPivotX_ = pivotX;
-    clientPivotY_ = pivotY;
+    layoutController_->SetClientScale(scaleX, scaleY, pivotX, pivotY);
 }
 
 float Session::GetScaleX() const
 {
-    return scaleX_;
+    return layoutController_->GetScaleX();
 }
 
 float Session::GetScaleY() const
 {
-    return scaleY_;
+    return layoutController_->GetScaleY();
 }
 
 float Session::GetPivotX() const
 {
-    return pivotX_;
+    return layoutController_->GetPivotX();
 }
 
 float Session::GetPivotY() const
 {
-    return pivotY_;
+    return layoutController_->GetPivotY();
 }
 
 void Session::SetSCBKeepKeyboard(bool scbKeepKeyboardFlag)
@@ -4034,7 +4160,7 @@ void Session::SetOffset(float x, float y)
         .width_ = std::round(bounds_.width_),
         .height_ = std::round(bounds_.height_),
     };
-    if (newRect != winRect_) {
+    if (newRect != GetSessionRect()) {
         UpdateRect(newRect, SizeChangeReason::UNDEFINED, "SetOffset");
     }
 }
@@ -4246,8 +4372,8 @@ std::shared_ptr<Media::PixelMap> Session::GetSnapshotPixelMap(const float oriSca
         return nullptr;
     }
     auto key = GetWindowStatus();
-    return scenePersistence_->IsSavingSnapshot(key) ? GetSnapshot() :
-        scenePersistence_->GetLocalSnapshotPixelMap(oriScale, newScale, key);
+    return scenePersistence_->IsSavingSnapshot(key, freeMultiWindow_) ? GetSnapshot() :
+        scenePersistence_->GetLocalSnapshotPixelMap(oriScale, newScale, key, freeMultiWindow_);
 }
 
 bool Session::IsVisibleForeground() const
@@ -4339,6 +4465,7 @@ std::shared_ptr<Media::PixelMap> Session::SetFreezeImmediately(float scale, bool
         .scaleY = scaleValue,
         .useDma = true,
         .useCurWindow = true,
+        .isHdrCapture = true,
     };
     bool ret = RSInterfaces::GetInstance().SetWindowFreezeImmediately(surfaceNode, isFreeze, callback, config, blur);
     if (!ret) {
@@ -4514,6 +4641,47 @@ void Session::DeletePersistentImageFit()
         Rosen::ScenePersistentStorage::Delete("SetImageForRecent_" + std::to_string(GetPersistentId()),
             Rosen::ScenePersistentStorageType::MAXIMIZE_STATE);
     }
+}
+
+void Session::SetGlobalDisplayRect(const WSRect& rect)
+{
+    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, rect: %{public}s", GetPersistentId(), rect.ToString().c_str());
+    GetSessionProperty()->SetGlobalDisplayRect(SessionHelper::TransferToRect(rect));
+}
+
+WSRect Session::GetGlobalDisplayRect() const
+{
+    WSRect rect = SessionHelper::TransferToWSRect(GetSessionProperty()->GetGlobalDisplayRect());
+    TLOGD(WmsLogTag::WMS_LAYOUT, "windowId: %{public}d, rect: %{public}s", GetPersistentId(), rect.ToString().c_str());
+    return rect;
+}
+
+WSRect Session::ComputeGlobalDisplayRect() const
+{
+    // In multi-screen drag-and-move scenarios, the global rect is relative to the top-left
+    // corner of the bounding rectangle of all screens. In other cases, it is relative to
+    // the top-left corner of its associated screen.
+    // The method GetSessionGlobalRectInMultiScreen abstracts this difference and always
+    // returns the window's rect relative to its screen, regardless of the scenario.
+    WSRect relativeRect = GetSessionGlobalRectInMultiScreen();
+    return SessionCoordinateHelper::RelativeToGlobalDisplayRect(GetDisplayId(), relativeRect);
+}
+
+WSError Session::UpdateGlobalDisplayRect(const WSRect& rect, SizeChangeReason reason)
+{
+    WSRect curGlobalDisplayRect = GetGlobalDisplayRect();
+    TLOGD(WmsLogTag::WMS_LAYOUT,
+        "windowId: %{public}d, rect: %{public}s, reason: %{public}u, curGlobalDisplayRect: %{public}s",
+        GetPersistentId(), rect.ToString().c_str(), reason, curGlobalDisplayRect.ToString().c_str());
+    if (rect == curGlobalDisplayRect) {
+        return WSError::WS_DO_NOTHING;
+    }
+    SetGlobalDisplayRect(rect);
+    // Notify client if necessary
+    if (sessionStage_ != nullptr) {
+        sessionStage_->UpdateGlobalDisplayRectFromServer(rect, reason);
+    }
+    return WSError::WS_OK;
 }
 
 std::shared_ptr<RSUIContext> Session::GetRSUIContext(const char* caller)

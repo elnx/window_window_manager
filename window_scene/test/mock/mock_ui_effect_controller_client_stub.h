@@ -13,16 +13,19 @@
  * limitations under the License.
  */
 
-#ifndef MOCK_UIEXTENSION_SESSION_PERMISSION_H
-#define MOCK_UIEXTENSION_SESSION_PERMISSION_H
+#ifndef OHOS_ROSEN_WINDOW_SCENE_MOCK_UI_EFFECT_CONTROLLER_STUB_H
+#define OHOS_ROSEN_WINDOW_SCENE_MOCK_UI_EFFECT_CONTROLLER_STUB_H
+#include <gmock/gmock.h>
+
+#include "../../session/host/include/ui_effect_controller_client_stub.h"
 
 namespace OHOS {
 namespace Rosen {
-class MockSessionPermission {
+class UIEffectControllerClientStubMocker : public UIEffectControllerClientStub {
 public:
-    static void ClearAllFlag();
-    static void SetIsStartedByUIExtensionFlag(const bool isStartedByUIExtensionFlag);
+    MOCK_METHOD(WMError, SetParams, (const sptr<UIEffectParams>& params), (override));
+    MOCK_METHOD(sptr<IRemoteObject>, AsObject, (), (override));
 };
 }
-}
-#endif
+} // namespace OHOS::Rosen
+#endif // OHOS_ROSEN_WINDOW_SCENE_MOCK_SUB_SESSION_H

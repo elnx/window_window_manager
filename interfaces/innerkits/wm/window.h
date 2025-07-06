@@ -1419,6 +1419,18 @@ public:
                          bool withFocus = true) { return WMError::WM_OK; }
 
     /**
+     * @brief Show window
+     *
+     * @param reason Reason for window state change.
+     * @param withAnimation True means window show with animation, false means window show without animation.
+     * @param withFocus True means window can get focus when it shows to foreground, false means the opposite;
+     * @param waitAttach True means window need waiting for attach when it, false means the opposite;
+     * @return WM_OK means window show success, others means failed.
+     */
+    virtual WMError Show(uint32_t reason, bool withAnimation,
+                         bool withFocus, bool waitAttach) { return WMError::WM_OK; }
+
+    /**
      * @brief Resume window
      */
     virtual void Resume() {}
@@ -1437,6 +1449,21 @@ public:
      * @return WM_OK means window hide success, others means failed.
      */
     virtual WMError Hide(uint32_t reason = 0, bool withAnimation = false, bool isFromInnerkits = true)
+    {
+        return WMError::WM_OK;
+    }
+
+    /**
+     * @brief Hide window
+     *
+     * @param reason Reason for window state change.
+     * @param withAnimation True means window show with animation, false means window show without animation.
+     * @param isFromInnerkits True means remove command is from inner kits.
+     * @param waitDetach True means window need waiting for detach, false means the opposite;
+     * @return WM_OK means window hide success, others means failed.
+     */
+    virtual WMError Hide(uint32_t reason, bool withAnimation,
+        bool isFromInnerkits, bool waitDetach)
     {
         return WMError::WM_OK;
     }
@@ -1548,6 +1575,14 @@ public:
     virtual WMError SetKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
 
     /**
+     * @brief Extension told host to set the screen always on, only for NAPI call.
+     *
+     * @param keepScreenOn
+     * @return WMError
+     */
+    virtual WMError ExtensionSetKeepScreenOn(bool keepScreenOn) { return WMError::WM_OK; }
+
+    /**
      * @brief Get the screen is always on or not.
      *
      * @return True means screen is always on, false means the opposite.
@@ -1614,6 +1649,14 @@ public:
      * @return WM_OK means set success, others means set failed.
      */
     virtual WMError SetBrightness(float brightness) { return WMError::WM_OK; }
+
+    /**
+     * @brief Extension told host to set brightness value of window, only for NAPI call.
+     *
+     * @param brightness Brightness of window.
+     * @return WM_OK means set success, others means set failed.
+     */
+    virtual WMError ExtensionSetBrightness(float brightness) { return WMError::WM_OK; }
 
     /**
      * @brief Get brightness value of window.
@@ -4389,12 +4432,12 @@ public:
     virtual WMError SetSubWindowSource(SubWindowSource source) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /**
-     * @brief Set the frameRect in a partical zoom-in scene.
+     * @brief Set the frameRect in a partial zoom-in scene.
      *
-     * @param frameRect The original rect of frameBuffer before partical zoom-in.
+     * @param frameRect The original rect of frameBuffer before partial zoom-in.
      * @return WMError::WM_OK means set success, otherwise failed.
      */
-    virtual WMError SetFrameRectForParticalZoomIn(const Rect& frameRect)
+    virtual WMError SetFrameRectForPartialZoomIn(const Rect& frameRect)
     {
         return WMError::WM_ERROR_DEVICE_NOT_SUPPORT;
     }
@@ -4412,16 +4455,22 @@ public:
      * @param pointerEvent PointerEvent of Multi-Model Input.
      * @return WM_OK means set success.
      */
-    virtual WMError InjectTouchEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) { return WMError::WM_OK; }
+    virtual WMError InjectTouchEvent(const std::shared_ptr<MMI::PointerEvent>& pointerEvent)
+    {
+        return WMError::WM_ERROR_SYSTEM_ABNORMALLY;
+    }
 
     /**
-     * @brief update the floating ball window instance (w,h,r).
+     * @brief update the floating ball window instance.
      *
-     * @param fbTemplateInfo the tempalte info of the floating-ball.
+     * @param fbTemplateInfo the template info of the floating-ball.
      * @param icon the icon of the floating-ball.
      */
-    virtual void UpdateFloatingBall(const FloatingBallTemplateBaseInfo& fbTemplateBaseInfo,
-        const std::shared_ptr<Media::PixelMap>& icon) {}
+    virtual WMError UpdateFloatingBall(const FloatingBallTemplateBaseInfo& fbTemplateBaseInfo,
+        const std::shared_ptr<Media::PixelMap>& icon)
+    {
+        return WMError::WM_OK;
+    }
     
     /**
      * @brief Notify prepare to close window
@@ -4429,7 +4478,7 @@ public:
     virtual void NotifyPrepareCloseFloatingBall() {}
  
     /**
-     * @brief restore floating ball ability (w,h,r).
+     * @brief restore floating ball ability.
      *
      * @param want the want of the ability.
      */
@@ -4447,6 +4496,21 @@ public:
     {
         return WMError::WM_OK;
     }
+
+    /**
+     * @brief UIExtension get host status bar content color, only for NAPI Call.
+     *
+     * @return content color
+     */
+    virtual uint32_t GetHostStatusBarContentColor() const { return 0; }
+
+    /**
+     * @brief Get autoStart picture-in-picture switch status of system setting.
+     *
+     * @param switchStatus autoStart picture-in-picture switch status.
+     * @return WM_OK means get success.
+     */
+    virtual WMError GetPiPSettingSwitchStatus(bool& switchStatus) const { return WMError::WM_OK; }
 };
 }
 }

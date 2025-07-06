@@ -45,7 +45,7 @@ explicit JsDisplayManager(napi_env env) {
 
 static void Finalizer(napi_env env, void* data, void* hint)
 {
-    TLOGI(WmsLogTag::DMS, "Finalizer is called");
+    TLOGD(WmsLogTag::DMS, "Finalizer is called");
     std::unique_ptr<JsDisplayManager>(static_cast<JsDisplayManager*>(data));
 }
 
@@ -1815,9 +1815,9 @@ napi_value InitDisplaySourceMode(napi_env env)
 
 static void BindCoordinateConvertNativeFunction(napi_env env, napi_value exportObj, const char* moduleName)
 {
-    BindNativeFunction(env, exportObj, "convertRelativeCoordinateToGlobal", moduleName,
+    BindNativeFunction(env, exportObj, "convertRelativeToGlobalCoordinate", moduleName,
         JsDisplayManager::ConvertRelativeCoordinateToGlobal);
-    BindNativeFunction(env, exportObj, "convertGlobalCoordinateToRelative", moduleName,
+    BindNativeFunction(env, exportObj, "convertGlobalToRelativeCoordinate", moduleName,
         JsDisplayManager::ConvertGlobalCoordinateToRelative);
 }
 

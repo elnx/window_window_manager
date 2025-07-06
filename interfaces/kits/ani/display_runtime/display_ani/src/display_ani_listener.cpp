@@ -42,7 +42,12 @@ void DisplayAniListener::AddCallback(const std::string& type, ani_ref callback)
         return;
     }
     std::lock_guard<std::mutex> lock(aniCallBackMtx_);
-    aniCallBack_[type].emplace_back(callback);
+    ani_ref cbRef{};
+    if (env_->GlobalReference_Create(callback, &cbRef) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI]create global ref fail");
+        return;
+    };
+    aniCallBack_[type].emplace_back(cbRef);
     TLOGI(WmsLogTag::DMS, "[ANI] AddCallback success aniCallBack_ size: %{public}u!",
         static_cast<uint32_t>(aniCallBack_[type].size()));
 }

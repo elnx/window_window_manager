@@ -356,7 +356,7 @@ HWTEST_F(SceneSessionTest2, UpdateSizeChangeReason01, TestSize.Level1)
     sceneSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
     sceneSession->sessionStage_ = mockSessionStage;
     sceneSession->UpdateSizeChangeReason(SizeChangeReason::ROTATION);
-    ASSERT_EQ(sceneSession->reason_, SizeChangeReason::ROTATION);
+    ASSERT_EQ(sceneSession->GetSizeChangeReason(), SizeChangeReason::ROTATION);
     ASSERT_EQ(WSError::WS_OK, sceneSession->UpdateSizeChangeReason(SizeChangeReason::UNDEFINED));
 }
 
@@ -894,6 +894,29 @@ HWTEST_F(SceneSessionTest2, ProcessPointDownSession, TestSize.Level1)
 }
 
 /**
+ * @tc.name: SetSessionInfoWindowInputType
+ * @tc.desc: SetSessionInfoWindowInputType
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionTest2, SetSessionInfoWindowInputType, TestSize.Level1)
+{
+    SessionInfo info;
+    info.abilityName_ = "SetSessionInfoWindowInputType";
+    info.bundleName_ = "SetSessionInfoWindowInputType";
+    info.windowInputType_ = static_cast<uint32_t>(MMI::WindowInputType::NORMAL);
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(info, nullptr);
+    sceneSession->isActive_ = true;
+    sceneSession->SetSessionInfoWindowInputType(static_cast<uint32_t>(MMI::WindowInputType::TRANSMIT_AXIS_MOVE));
+
+    SessionInfo sessionInfo = sceneSession->GetSessionInfo();
+    ASSERT_EQ(sessionInfo.windowInputType_, static_cast<uint32_t>(MMI::WindowInputType::TRANSMIT_AXIS_MOVE));
+
+    sceneSession->SetSessionInfoWindowInputType(static_cast<uint32_t>(MMI::WindowInputType::TRANSMIT_ALL));
+    sessionInfo = sceneSession->GetSessionInfo();
+    ASSERT_EQ(sessionInfo.windowInputType_, static_cast<uint32_t>(MMI::WindowInputType::TRANSMIT_ALL));
+}
+
+/**
  * @tc.name: SetSelfToken
  * @tc.desc: SetSelfToken
  * @tc.type: FUNC
@@ -1261,7 +1284,7 @@ HWTEST_F(SceneSessionTest2, TransferPointerEvent03, TestSize.Level1)
     float ratio = 0.0;
     bool isDecor = true;
     float vpr = 0.0;
-    sceneSession->AdjustRectByLimits(limits, ratio, isDecor, vpr, rect);
+    sceneSession->GetLayoutController()->AdjustRectByLimits(limits, ratio, isDecor, vpr, rect);
     sceneSession->SetPipActionEvent("pointerEvent", 0);
 
     auto property = sptr<WindowSessionProperty>::MakeSptr();
@@ -1274,7 +1297,7 @@ HWTEST_F(SceneSessionTest2, TransferPointerEvent03, TestSize.Level1)
     property->SetWindowType(WindowType::WINDOW_TYPE_PIP);
     property->SetWindowMode(WindowMode::WINDOW_MODE_PIP);
     sceneSession->SetSessionProperty(property);
-    sceneSession->AdjustRectByLimits(limits, ratio, false, vpr, rect);
+    sceneSession->GetLayoutController()->AdjustRectByLimits(limits, ratio, false, vpr, rect);
     ASSERT_EQ(WSError::WS_OK, sceneSession->SetPipActionEvent("pointerEvent", 0));
 }
 

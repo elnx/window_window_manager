@@ -25,6 +25,14 @@
 #include "screen_session_manager_client/include/screen_session_manager_client.h"
 #include "session/host/include/scene_session.h"
 
+#define protected public
+#include "session/host/include/session.h"
+#undef protected
+
+#define private public
+#include "session/host/include/keyboard_session.h"
+#undef private
+
 using namespace testing;
 using namespace testing::ext;
 
@@ -32,6 +40,12 @@ namespace OHOS {
 namespace Rosen {
 namespace {
 constexpr uint32_t SLEEP_TIME_US = 100000; // 100ms
+std::string g_logMsg;
+void KeyboardSessionTest2Callback(const LogType type, const LogLevel level,
+    const unsigned int domain, const char *tag, const char *msg)
+{
+    g_logMsg = msg;
+}
 }
 class KeyboardSessionTest3 : public testing::Test {
 public:
@@ -40,7 +54,6 @@ public:
     void SetUp() override;
     void TearDown() override;
 
-private:
     sptr<KeyboardSession> GetKeyboardSession(const std::string& abilityName, const std::string& bundleName);
     sptr<SceneSession> GetSceneSession(const std::string& abilityName, const std::string& bundleName);
 };
@@ -185,33 +198,6 @@ HWTEST_F(KeyboardSessionTest3, UseFocusIdIfCallingSessionIdInvalid01, TestSize.L
 }
 
 /**
- * @tc.name: MoveAndResizeKeyboard01
- * @tc.desc: test function: MoveAndResizeKeyboard
- * @tc.type: FUNC
- */
-HWTEST_F(KeyboardSessionTest3, MoveAndResizeKeyboard01, TestSize.Level1)
-{
-    auto keyboardSession = GetKeyboardSession("MoveAndResizeKeyboard01", "MoveAndResizeKeyboard01");
-    ASSERT_NE(keyboardSession, nullptr);
-
-    KeyboardLayoutParams param;
-    param.LandscapeKeyboardRect_ = { 100, 100, 100, 200 };
-    param.PortraitKeyboardRect_ = { 200, 200, 200, 100 };
-
-    // branch SESSION_GRAVITY_BOTTOM
-    param.gravity_ = WindowGravity::WINDOW_GRAVITY_BOTTOM;
-    uint32_t screenWidth = 0;
-    uint32_t screenHeight = 0;
-    auto defaultDisplayInfo = DisplayManager::GetInstance().GetDefaultDisplay();
-    ASSERT_NE(defaultDisplayInfo, nullptr);
-    screenWidth = static_cast<uint32_t>(defaultDisplayInfo->GetWidth());
-    screenHeight = static_cast<uint32_t>(defaultDisplayInfo->GetHeight());
-    const Rect& expectRect = screenWidth > screenHeight ? param.LandscapeKeyboardRect_ : param.PortraitKeyboardRect_;
-    keyboardSession->MoveAndResizeKeyboard(param, nullptr, false);
-    ASSERT_EQ(keyboardSession->property_->requestRect_, expectRect);
-}
-
-/**
  * @tc.name: SetSurfaceBounds01
  * @tc.desc: test function: SetSurfaceBounds
  * @tc.type: FUNC
@@ -266,7 +252,7 @@ HWTEST_F(KeyboardSessionTest3, UpdateSizeChangeReason01, TestSize.Level1)
     ASSERT_NE(keyboardSession, nullptr);
 
     keyboardSession->UpdateSizeChangeReason(SizeChangeReason::DRAG_END);
-    ASSERT_EQ(keyboardSession->reason_, SizeChangeReason::DRAG_END);
+    ASSERT_EQ(keyboardSession->GetSizeChangeReason(), SizeChangeReason::DRAG_END);
     ASSERT_EQ(WSError::WS_OK, keyboardSession->UpdateSizeChangeReason(SizeChangeReason::UNDEFINED));
 }
 
@@ -473,6 +459,67 @@ HWTEST_F(KeyboardSessionTest3, CalculateOccupiedArea_MIDSCENE, Function | SmallT
     EXPECT_EQ(rectEqual, true);
     ret = keyboardSession->CalculateOccupiedArea(callingSession, zeroRect1, zeroRect2, occupiedAreaInfo);
     EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.name: CalculateOccupiedAreaAfterUIRefresh01
+ * @tc.desc: check func CalculateOccupiedAreaAfterUIRefresh
+ * @tc.type: FUNC
+ */
+HWTEST_F(KeyboardSessionTest3, CalculateOccupiedAreaAfterUIRefresh01, Function | SmallTest | Level1)
+{
+    sptr<KeyboardSession::KeyboardSessionCallback> keyboardCallback =
+        sptr<KeyboardSession::KeyboardSessionCallback>::MakeSptr();
+    keyboardCallback->onGetSceneSession = [](uint32_t persistentId) {
+        SessionInfo callingSessionInfo;
+        callingSessionInfo.abilityName_ = "CallingSession";
+        callingSessionInfo.bundleName_ = "CallingSession";
+        auto callingSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
+        callingSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+        callingSession->persistentId_ = persistentId;
+        return callingSession;
+    };
+
+    sptr<SceneSession::SpecificSessionCallback> specificCallback =
+        sptr<SceneSession::SpecificSessionCallback>::MakeSptr();
+
+    SessionInfo info;
+    info.abilityName_ = "keyboardSession";
+    info.bundleName_ = "keyboardSession";
+    sptr<KeyboardSession> keyboardSession = sptr<KeyboardSession>::MakeSptr(info, specificCallback, keyboardCallback);
+    keyboardSession->property_->SetCallingSessionId(36);
+    keyboardSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::VISIBLE);
+    keyboardSession->isVisible_ = true;
+
+    keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
+    EXPECT_EQ(keyboardSession->stateChanged_, false);
+
+    keyboardSession->isVisible_ = false;
+    keyboardSession->dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::VISIBLE);
+    keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
+    EXPECT_EQ(keyboardSession->stateChanged_, false);
+
+    keyboardCallback->onGetSceneSession = [](uint32_t persistentId) { return nullptr; };
+    keyboardSession->isVisible_ = true;
+    keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
+    EXPECT_EQ(keyboardSession->stateChanged_, false);
+
+    keyboardSession->dirtyFlags_ |= static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    keyboardCallback->onGetSceneSession = [](uint32_t persistentId) {
+        SessionInfo callingSessionInfo;
+        callingSessionInfo.abilityName_ = "CallingSession";
+        callingSessionInfo.bundleName_ = "CallingSession";
+        auto callingSession = sptr<SceneSession>::MakeSptr(callingSessionInfo, nullptr);
+        callingSession->persistentId_ = persistentId;
+        return callingSession;
+    };
+    keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
+    EXPECT_EQ(keyboardSession->stateChanged_, false);
+
+    keyboardSession->stateChanged_ = true;
+    keyboardSession->dirtyFlags_ &= ~static_cast<uint32_t>(SessionUIDirtyFlag::RECT);
+    keyboardSession->CalculateOccupiedAreaAfterUIRefresh();
+    EXPECT_EQ(keyboardSession->stateChanged_, false);
 }
 } // namespace
 } // namespace Rosen

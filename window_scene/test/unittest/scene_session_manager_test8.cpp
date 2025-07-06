@@ -40,6 +40,7 @@ public:
 private:
     sptr<SceneSessionManager> ssm_;
     static constexpr uint32_t WAIT_SYNC_IN_NS = 500000;
+    sptr<SceneSession> CreateSceneSession(const std::string& bundleName, WindowType windowType);
 };
 
 void SceneSessionManagerTest8::SetUpTestCase() {}
@@ -58,6 +59,20 @@ void SceneSessionManagerTest8::TearDown()
     ssm_->sceneSessionMap_.clear();
     usleep(WAIT_SYNC_IN_NS);
     ssm_ = nullptr;
+}
+
+sptr<SceneSession> SceneSessionManagerTest8::CreateSceneSession(const std::string& bundleName, WindowType windowType)
+{
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = bundleName;
+ 
+    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
+    property->SetWindowType(windowType);
+    property->SetWindowName(bundleName);
+ 
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    sceneSession->property_ = property;
+    return sceneSession;
 }
 
 namespace {
@@ -339,14 +354,14 @@ HWTEST_F(SceneSessionManagerTest8, SubtractIntersectArea, TestSize.Level1)
     sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
     EXPECT_NE(sceneSession, nullptr);
     WSRect wsRect{ .posX_ = 0, .posY_ = 0, .width_ = 100, .height_ = 100 };
-    sceneSession->winRect_ = wsRect;
+    sceneSession->GetLayoutController()->SetSessionRect(wsRect);
     EXPECT_EQ(ssm_->SubtractIntersectArea(unaccountedSpace, sceneSession), true);
 
     SessionInfo sessionInfo2;
     sptr<SceneSession> sceneSession2 = sptr<SceneSession>::MakeSptr(sessionInfo2, nullptr);
     ASSERT_NE(sceneSession2, nullptr);
     WSRect wsRect2 { .posX_ = 100, .posY_ = 150, .width_ = 100, .height_ = 100 };
-    sceneSession2->winRect_ = wsRect2;
+    sceneSession2->GetLayoutController()->SetSessionRect(wsRect2);
     std::vector<Rect> hotAreas;
     hotAreas.push_back(Rect::EMPTY_RECT);
     hotAreas.push_back({.posX_ = 0, .posY_ = 0, .width_ = 10, .height_ = 10});
@@ -703,18 +718,18 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
     EXPECT_EQ(rect.posY_, 0);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::KEYBOARD, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    sceneSession->winRect_ = { 0, 100, 0, 0 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 100, 0, 0 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 100);
 
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
-    sceneSession->winRect_ = { 0, 1000, 100, 100 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 1000, 100, 100 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 1000);
-    sceneSession->winRect_ = { 0, 2000, 100, 100 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 2000, 100, 100 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     WSRect hostRect = { 0, 2000, 100, 100 };
     sceneSession->TransformGlobalRectToRelativeRect(hostRect);
@@ -724,13 +739,13 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
     sceneSession->GetSessionProperty()->SetIsSystemKeyboard(false);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::UNKNOWN, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    sceneSession->winRect_ = { 0, 0, 0, 0 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 0, 0, 0 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 0);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1624, 2472, 1648 });
-    sceneSession->winRect_ = { 0, 100, 0, 0 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 100, 0, 0 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 100);
@@ -738,7 +753,7 @@ HWTEST_F(SceneSessionManagerTest8, GetHostWindowRect, TestSize.Level1)
     sceneSession->GetSessionProperty()->SetIsSystemKeyboard(true);
     PcFoldScreenManager::GetInstance().UpdateFoldScreenStatus(
         0, SuperFoldStatus::HALF_FOLDED, { 0, 0, 2472, 1648 }, { 0, 1648, 2472, 1648 }, { 0, 1649, 2472, 40 });
-    sceneSession->winRect_ = { 0, 1000, 100, 100 };
+    sceneSession->GetLayoutController()->SetSessionRect({ 0, 1000, 100, 100 });
     ret = ssm_->GetHostWindowRect(hostWindowId, rect);
     EXPECT_EQ(WSError::WS_OK, ret);
     EXPECT_EQ(rect.posY_, 1000);
@@ -1129,29 +1144,18 @@ HWTEST_F(SceneSessionManagerTest8, GetFbPanelWindowId, TestSize.Level1)
 {
     ASSERT_NE(nullptr, ssm_);
     uint32_t windowId = 0;
-    ASSERT_NE(WMError::WM_ERROR_INVALID_PERMISSION, ssm_->GetFbPanelWindowId(windowId));
+    EXPECT_EQ(WMError::WM_ERROR_FB_INTERNAL_ERROR, ssm_->GetFbPanelWindowId(windowId));
+    ssm_->sceneSessionMap_.insert({0, nullptr});
+    ssm_->sceneSessionMap_.insert({1, CreateSceneSession("", WindowType::WINDOW_TYPE_PIP)});
+    ssm_->sceneSessionMap_.insert({2, CreateSceneSession("SCBGlobalSearch7", WindowType::WINDOW_TYPE_FB)});
+    sptr<SceneSession> sceneSession = CreateSceneSession("Fb_panel8", WindowType::WINDOW_TYPE_FB);
+    ssm_->sceneSessionMap_.insert({3, sceneSession});
 
     MockAccesstokenKit::MockAccessTokenKitRet(0);
-    ASSERT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
-    MockAccesstokenKit::MockAccessTokenKitRet(-1);
-
-    SessionInfo sessionInfo;
-    sessionInfo.bundleName_ = "Fb_panel8";
-    sessionInfo.abilityName_ = "Fb_panel8";
-    sptr<WindowSessionProperty> property = sptr<WindowSessionProperty>::MakeSptr();
-    property->SetWindowType(WindowType::WINDOW_TYPE_FB);
-    property->SetWindowName(sessionInfo.bundleName_);
-    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
-    sceneSession->property_ = property;
-    sceneSession->SetSessionInfoPersistentId(18);
-    ssm_->sceneSessionMap_.insert({1, sceneSession});
-
-    MockAccesstokenKit::MockAccessTokenKitRet(0);
-    ASSERT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
-    ASSERT_EQ(sceneSession->GetWindowId(), windowId);
+    EXPECT_EQ(WMError::WM_OK, ssm_->GetFbPanelWindowId(windowId));
+    EXPECT_EQ(sceneSession->GetWindowId(), windowId);
     MockAccesstokenKit::MockAccessTokenKitRet(-1);
 }
-
 } // namespace
 } // namespace Rosen
 } // namespace OHOS

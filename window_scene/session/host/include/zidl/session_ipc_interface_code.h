@@ -32,6 +32,7 @@ enum class SessionInterfaceCode {
     TRANS_ID_EXCEPTION,
     TRANS_ID_DRAWING_COMPLETED,
     TRANS_ID_APP_REMOVE_STARTING_WINDOW,
+    TRANS_ID_BATCH_ACTIVE_PENDING_SESSION,
 
     // Scene
     TRANS_ID_SESSION_EVENT = 100,
@@ -103,6 +104,9 @@ enum class SessionInterfaceCode {
 
     // Window Transition Animation For PC
     TRANS_ID_SET_WINDOW_TRANSITION_ANIMATION,
+
+    // Window Layout Global Coordinate System
+    TRANS_ID_UPDATE_GLOBAL_DISPLAY_RECT,
 
     // Extension
     TRANS_ID_TRANSFER_ABILITY_RESULT = 500,

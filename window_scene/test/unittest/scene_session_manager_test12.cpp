@@ -37,6 +37,8 @@
 #include "mock/mock_window_manager_agent_lite.h"
 #include "session_manager/include/session_manager_agent_controller.h"
 #include "session_manager/include/zidl/session_router_stack_listener_stub.h"
+#include "ui_effect_manager.h"
+#include "ui_effect_controller_client_proxy.h"
 
 using namespace testing;
 using namespace testing::ext;
@@ -217,51 +219,6 @@ HWTEST_F(SceneSessionManagerTest12, GetResourceManager, TestSize.Level1)
     AppExecFwk::AbilityInfo abilityInfo;
     auto result = ssm_->GetResourceManager(abilityInfo);
     EXPECT_EQ(result, nullptr);
-}
-
-/**
- * @tc.name: GetDisplayGroupId
- * @tc.desc: GetDisplayGroupId
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest12, GetDisplayGroupId, TestSize.Level1)
-{
-    DisplayId displayGroupId = ssm_->GetDisplayGroupId(DEFAULT_DISPLAY_ID);
-    EXPECT_EQ(displayGroupId, DEFAULT_DISPLAY_ID);
-    displayGroupId = ssm_->GetDisplayGroupId(1);
-    EXPECT_EQ(displayGroupId, DEFAULT_DISPLAY_ID);
-}
-
-/**
- * @tc.name: GetDisplayGroupId01
- * @tc.desc: GetDisplayGroupId
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest12, GetDisplayGroupId01, TestSize.Level1)
-{
-    ssm_->AddFocusGroup(1);
-    DisplayId displayGroupId = ssm_->GetDisplayGroupId(1);
-    EXPECT_EQ(displayGroupId, 1);
-    displayGroupId = ssm_->GetDisplayGroupId(2);
-    EXPECT_EQ(displayGroupId, DEFAULT_DISPLAY_ID);
-    ssm_->RemoveFocusGroup(1);
-}
-
-/**
- * @tc.name: GetAllFocusedSessionList
- * @tc.desc: GetAllFocusedSessionList
- * @tc.type: FUNC
- */
-HWTEST_F(SceneSessionManagerTest12, GetAllFocusedSessionList, TestSize.Level1)
-{
-    auto focusInfoMapArray = ssm_->GetAllFocusedSessionList();
-    EXPECT_EQ(focusInfoMapArray.size(), 1);
-    ssm_->AddFocusGroup(1);
-    ssm_->AddFocusGroup(2);
-    focusInfoMapArray = ssm_->GetAllFocusedSessionList();
-    EXPECT_EQ(focusInfoMapArray.size(), 3);
-    ssm_->RemoveFocusGroup(1);
-    ssm_->RemoveFocusGroup(2);
 }
 
 /**
@@ -2501,6 +2458,139 @@ HWTEST_F(SceneSessionManagerTest12, RegisterGetStartWindowConfigCallback, TestSi
     g_logMsg.clear();
     ssm_->RegisterGetStartWindowConfigCallback(nullptr);
     EXPECT_TRUE(g_logMsg.find("session is nullptr") != std::string::npos);
+}
+
+/**
+ * @tc.name: NotifyHookOrientationChange01
+ * @tc.desc: test function : NotifyHookOrientationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, NotifyHookOrientationChange01, TestSize.Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    WMError result = ssm_->NotifyHookOrientationChange(INVALID_SESSION_ID);
+    EXPECT_EQ(result, WMError::WM_ERROR_INVALID_PARAM);
+}
+
+/**
+ * @tc.name: NotifyHookOrientationChange02
+ * @tc.desc: test function : NotifyHookOrientationChange
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, NotifyHookOrientationChange02, TestSize.Level1)
+{
+    ssm_->sceneSessionMap_.clear();
+    SessionInfo sessionInfo;
+    sessionInfo.bundleName_ = "testBundleName";
+    sessionInfo.moduleName_ = "testModuleName";
+    sessionInfo.abilityName_ = "testAbilityName";
+    sptr<SceneSession> sceneSession = sptr<SceneSession>::MakeSptr(sessionInfo, nullptr);
+    ssm_->sceneSessionMap_.insert({ sceneSession->GetPersistentId(), sceneSession });
+    WMError result = ssm_->NotifyHookOrientationChange(sceneSession->GetPersistentId());
+    EXPECT_EQ(result, WMError::WM_OK);
+    ssm_->sceneSessionMap_.erase(sceneSession->GetPersistentId());
+}
+
+/**
+ * @tc.name: TestGetSceneSessions
+ * @tc.desc: Verify that GetSceneSessions correctly filters sessions by screenId
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, TestGetSceneSessions, TestSize.Level1)
+{
+    constexpr ScreenId screenId = 1001;
+    SessionInfo info;
+    auto session1 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session1->SetScreenId(screenId);
+    auto session2 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session2->SetScreenId(screenId);
+    auto session3 = sptr<SceneSession>::MakeSptr(info, nullptr);
+    session3->SetScreenId(1000); // 1000: different screenId
+
+    {
+        std::unique_lock<std::shared_mutex> lock(ssm_->sceneSessionMapMutex_);
+        auto& sessionMap = ssm_->sceneSessionMap_;
+        sessionMap.clear();
+        sessionMap.emplace(1, session1);
+        sessionMap.emplace(2, session2);
+        sessionMap.emplace(3, session3);
+    }
+
+    auto result = ssm_->GetSceneSessions(screenId);
+    EXPECT_EQ(result.size(), 2u);
+    EXPECT_NE(std::find(result.begin(), result.end(), session1), result.end());
+    EXPECT_NE(std::find(result.begin(), result.end(), session2), result.end());
+    EXPECT_EQ(std::find(result.begin(), result.end(), session3), result.end());
+
+    {
+        std::unique_lock<std::shared_mutex> lock(ssm_->sceneSessionMapMutex_);
+        ssm_->sceneSessionMap_.clear();
+    }
+}
+
+/**
+ * @tc.name: CreateUIEffectController
+ * @tc.desc: test function : CreateUIEffectController
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, CreateUIEffectController, TestSize.Level1)
+{
+    sptr<MockIRemoteObject> mocker = sptr<MockIRemoteObject>::MakeSptr();
+    sptr<UIEffectControllerClientProxy> controllerClient = sptr<UIEffectControllerClientProxy>::MakeSptr(mocker);
+    sptr<IUIEffectController> controller = sptr<UIEffectController>::MakeSptr(0, nullptr, nullptr);
+    int32_t controllerId = 10;
+    MockAccesstokenKit::MockIsSystemApp(false);
+    MockAccesstokenKit::MockIsSACalling(false);
+    EXPECT_EQ(ssm_->CreateUIEffectController(controllerClient, controller, controllerId),
+        WMError::WM_ERROR_NOT_SYSTEM_APP);
+    MockAccesstokenKit::MockIsSystemApp(true);
+    MockAccesstokenKit::MockIsSACalling(true);
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_NE(ssm_->CreateUIEffectController(controllerClient, controller, controllerId),
+        WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    EXPECT_EQ(ssm_->CreateUIEffectController(controllerClient, controller, controllerId),
+        WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+    ssm_->systemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ssm_->systemConfig_.freeMultiWindowEnable_ = true;
+    ssm_->systemConfig_.freeMultiWindowSupport_ = true;
+    EXPECT_EQ(ssm_->CreateUIEffectController(controllerClient, controller, controllerId),
+        WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+    ssm_->systemConfig_.freeMultiWindowSupport_ = false;
+    EXPECT_NE(ssm_->CreateUIEffectController(controllerClient, controller, controllerId),
+        WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
+}
+
+/**
+ * @tc.name: SetPiPSettingSwitchStatus
+ * @tc.desc: test function : SetPiPSettingSwitchStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, SetPiPSettingSwitchStatus, Function | SmallTest | Level2)
+{
+    ssm_->SetPiPSettingSwitchStatus(true);
+    EXPECT_EQ(ssm_->pipSwitchStatus_, true);
+    ssm_->SetPiPSettingSwitchStatus(false);
+    EXPECT_EQ(ssm_->pipSwitchStatus_, false);
+}
+
+/**
+ * @tc.name: GetPiPSettingSwitchStatus
+ * @tc.desc: test function : GetPiPSettingSwitchStatus
+ * @tc.type: FUNC
+ */
+HWTEST_F(SceneSessionManagerTest12, GetPiPSettingSwitchStatus, Function | SmallTest | Level2)
+{
+    bool switchStatus = false;
+    ssm_->SetPiPSettingSwitchStatus(true);
+    WMError ret = ssm_->GetPiPSettingSwitchStatus(switchStatus);
+    EXPECT_EQ(switchStatus, true);
+    EXPECT_EQ(ret, WMError::WM_OK);
+
+    ssm_->SetPiPSettingSwitchStatus(false);
+    ret = ssm_->GetPiPSettingSwitchStatus(switchStatus);
+    EXPECT_EQ(switchStatus, false);
+    EXPECT_EQ(ret, WMError::WM_OK);
 }
 } // namespace
 } // namespace Rosen

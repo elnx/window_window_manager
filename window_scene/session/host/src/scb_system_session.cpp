@@ -29,7 +29,10 @@ const std::unordered_map<std::string, SurfaceWindowType> surfaceWindowTypeMap = 
     { "SCBWallpaper", SurfaceWindowType::SCB_WALLPAPER },
     { "SCBScreenLock", SurfaceWindowType::SCB_SCREEN_LOCK },
     { "SCBNegativeScreen", SurfaceWindowType::SCB_NEGATIVE_SCREEN },
-    { "SCBDropdownPanel", SurfaceWindowType::SCB_DROPDOWN_PANEL }
+    { "SCBDropdownPanel", SurfaceWindowType::SCB_DROPDOWN_PANEL },
+    { "SCBVolumePanel", SurfaceWindowType::SCB_VOLUME_PANEL },
+    { "SCBBannerNotification", SurfaceWindowType::SCB_BANNER_NOTIFICATION },
+    { "SCBGestureBack", SurfaceWindowType::SCB_GESTURE_BACK }
 };
 } // namespace
 
@@ -90,9 +93,6 @@ WSError SCBSystemSession::NotifyClientToUpdateRect(const std::string& updateReas
                 session->specificCallback_->onUpdateAvoidArea_(session->GetPersistentId());
             }
             session->specificCallback_->onClearDisplayStatusBarTemporarilyFlags_();
-        }
-        if (session->GetWindowType() == WindowType::WINDOW_TYPE_KEYBOARD_PANEL && session->GetKeyboardSession()) {
-            session->GetKeyboardSession()->MarkOccupiedAreaAsDirty();
         }
         return ret;
     }, "NotifyClientToUpdateRect");
