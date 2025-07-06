@@ -592,7 +592,7 @@ public:
     WMError AddSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
     WMError RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
     WMError SetScreenPrivacyWindowTagSwitch(
-        uint64_t screenId, std::vector<std::string> privacyWidnowTag, bool enable) override;
+        uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
     WMError NotifyScreenshotEvent(ScreenshotEventType type) override;
     WMError UpdateSessionScreenshotAppEventListener(int32_t persistentId, bool haveListener);
 
@@ -1517,21 +1517,22 @@ private:
         uint32_t interestInfo, const sptr<IWindowManagerAgent>& windowManagerAgent) override;
     void PackWindowPropertyChangeInfo(const sptr<SceneSession>& sceneSession,
         std::unordered_map<WindowInfoKey, std::any>& windowPropertyChangeInfo);
+    std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
 
     struct SessionBlackListInfo {
         int32_t windowId = INVALID_SESSION_ID;
-        std::string privateWindowTag;
+        std::string privacyWindowTag;
     };
     struct BlackListEqual {
         bool operator()(const SessionBlackListInfo& left, const SessionBlackListInfo& right) const
         {
-            return left.windowId == right.windowId && left.privateWindowTag == right.privateWindowTag;
+            return left.windowId == right.windowId && left.privacyWindowTag == right.privacyWindowTag;
         }
     };
     struct BlackListHasher {
         size_t operator()(const SessionBlackListInfo& info) const
         {
-            return std::hash<int32_t>()(info.windowId) + std::hash<int32_t>()(info.privateWindowTag);
+            return std::hash<int32_t>()(info.windowId) + std::hash<int32_t>()(info.privacyWindowTag);
         }
     };
     using SessionBlackListInfoSet = std::unordered_set<SessionBlackListInfo, BlackListHasher, BlackListEqual>;

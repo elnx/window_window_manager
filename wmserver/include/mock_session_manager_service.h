@@ -38,7 +38,7 @@ public:
     void AddSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds);
     void RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds);
     WMError SetScreenPrivacyWindowTagSwitch(
-        uint64_t screenId, std::vector<std::string> privacyWidnowTag, bool enable) override;
+        uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
 
     /*
      * Multi User

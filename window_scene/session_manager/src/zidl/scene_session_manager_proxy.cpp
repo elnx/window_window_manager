@@ -2981,6 +2981,42 @@ WMError SceneSessionManagerProxy::RemoveSkipSelfWhenShowOnVirtualScreenList(cons
     return static_cast<WMError>(reply.ReadInt32());
 }
 
+WMError SetScreenPrivacyWindowTagSwitch(uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write token failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint64(screenId)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write screenId failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint64(privacyWindowTags.size())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write size failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    for (const auto privacyWidnowTag: privacyWindowTags) {
+        if (!data.WriteString(privacyWidnowTag)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write privacyWidnowTag failed");
+            return WMError::WM_ERROR_IPC_FAILED;
+        }
+    }
+    if (!data.WriteBool(enable)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "write enable failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (Remote()->SendRequest(
+        static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_WINDOW_TAG_SWITCH),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "SendRequest failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return static_cast<WMError>(reply.ReadInt32());
+}
+
 WMError SceneSessionManagerProxy::IsPcOrPadFreeMultiWindowMode(bool& isPcOrPadFreeMultiWindowMode)
 {
     MessageParcel data;

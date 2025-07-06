@@ -123,6 +123,7 @@ public:
         TRANS_ID_UPDATE_SESSION_SCREEN_LOCK,
         TRANS_ID_ADD_SKIP_SELF_ON_VIRTUAL_SCREEN,
         TRANS_ID_REMOVE_SKIP_SELF_ON_VIRTUAL_SCREEN,
+        TRANS_ID_SET_SCREEN_PRIVACY_WINDOW_TAG_SWITCH,
         TRANS_ID_IS_PC_WINDOW,
         TRANS_ID_IS_FREE_MULTI_WINDOW,
         TRANS_ID_IS_PC_OR_PAD_FREE_MULTI_WINDOW_MODE,
@@ -393,7 +394,7 @@ public:
         const std::vector<int32_t>& persistentIds) { return WMError::WM_OK; }
 
     virtual WMError SetScreenPrivacyWindowTagSwitch(
-        uint64_t screenId, std::vector<std::string> privacyWidnowTag, bool enable) { return WMError::WM_OK; }
+        uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) { return WMError::WM_OK; }
 
     WMError IsPcOrPadFreeMultiWindowMode(bool& isPcOrPadFreeMultiWindowMode) override { return WMError::WM_OK; }
 

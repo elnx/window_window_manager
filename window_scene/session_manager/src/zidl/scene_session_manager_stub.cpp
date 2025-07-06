@@ -204,6 +204,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleAddSkipSelfWhenShowOnVirtualScreenList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_SKIP_SELF_ON_VIRTUAL_SCREEN):
             return HandleRemoveSkipSelfWhenShowOnVirtualScreenList(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_SET_SCREEN_PRIVACY_WINDOW_TAG_SWITCH):
+            return HandleSetScreenPrivacyWindowTagSwitch(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_IS_PC_WINDOW):
             return HandleIsPcWindow(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_IS_FREE_MULTI_WINDOW):
@@ -1841,6 +1843,41 @@ int SceneSessionManagerStub::HandleRemoveSkipSelfWhenShowOnVirtualScreenList(Mes
         persistentIds.push_back(persistentId);
     }
     WMError errCode = RemoveSkipSelfWhenShowOnVirtualScreenList(persistentIds);
+    reply.WriteInt32(static_cast<int32_t>(errCode));
+    return ERR_NONE;
+}
+
+int SceneSessionManagerStub::HandleSetScreenPrivacyWindowTagSwitch(MessageParcel& data, MessageParcel& reply)
+{
+    uint64_t screenId = INVALID_SCREEN_ID;
+    if (!data.ReadUint64(screenId)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read screenId failed.");
+        return ERR_INVALID_DATA;
+    }
+
+    uint64_t size = 0;
+    if (!data.ReadUint64(size)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed.");
+        return ERR_INVALID_DATA;
+    }
+
+    std::vector<std::string> privacyWindowTags;
+    for (uint64_t i = 0; i < size; i++) {
+        std::string privacyWidnowTag;
+        if (!data.ReadString(privacyWidnowTag)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWidnowTag failed.");
+            return ERR_INVALID_DATA;
+        }
+        privacyWindowTags.push_back(privacyWidnowTag);
+    }
+
+    bool enable;
+    if (!data.ReadBool(enable)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read enable failed.");
+        return ERR_INVALID_DATA;
+    }
+
+    WMError errCode = SetScreenPrivacyWindowTagSwitch(screenId, privacyWindowTags, enable);
     reply.WriteInt32(static_cast<int32_t>(errCode));
     return ERR_NONE;
 }
