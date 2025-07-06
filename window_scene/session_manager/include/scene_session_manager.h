@@ -1520,17 +1520,18 @@ private:
 
     struct SessionBlackListInfo {
         int32_t windowId = INVALID_SESSION_ID;
+        std::string privateWindowTag;
     };
     struct BlackListEqual {
         bool operator()(const SessionBlackListInfo& left, const SessionBlackListInfo& right) const
         {
-            return left.windowId == right.windowId;
+            return left.windowId == right.windowId && left.privateWindowTag == right.privateWindowTag;
         }
     };
     struct BlackListHasher {
         size_t operator()(const SessionBlackListInfo& info) const
         {
-            return std::hash<int32_t>()(info.windowId);
+            return std::hash<int32_t>()(info.windowId) + std::hash<int32_t>()(info.privateWindowTag);
         }
     };
     using SessionBlackListInfoSet = std::unordered_set<SessionBlackListInfo, BlackListHasher, BlackListEqual>;
