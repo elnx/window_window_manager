@@ -51,13 +51,31 @@ void DisplayAniListener::AddCallback(const std::string& type, ani_ref callback)
     TLOGI(WmsLogTag::DMS, "[ANI] AddCallback success aniCallBack_ size: %{public}u!",
         static_cast<uint32_t>(aniCallBack_[type].size()));
 }
+bool DisplayAniListener::IsAniCallBackExist(ani_env* env, const std::string& type, ani_ref callback)
+{
+    std::lock_guard<std::mutex> lock(aniCallBackMtx_);
+    auto it = aniCallBack_.find(type);
+    if (it == aniCallBack_.end()) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Listener is not found");
+        return false;
+    }
+    auto& listeners = it->second;
+    for (auto iter = listeners.begin(); iter != listeners.end(); iter++) {
+        ani_boolean isEquals = 0;
+        env->Reference_StrictEquals(callback, *iter, &isEquals);
+        if (isEquals) {
+            return true;
+        }
+    }
+    return false;
+}
 
 void DisplayAniListener::RemoveCallback(ani_env* env, const std::string& type, ani_ref callback)
 {
     std::lock_guard<std::mutex> lock(aniCallBackMtx_);
     auto it = aniCallBack_.find(type);
     if (it == aniCallBack_.end()) {
-        TLOGE(WmsLogTag::DMS, "[ANI] Listener no callback to remove");
+        TLOGE(WmsLogTag::DMS, "[ANI] Listener is not found");
         return;
     }
     auto& listeners = it->second;
@@ -106,10 +124,6 @@ void DisplayAniListener::OnCreate(DisplayId id)
             TLOGE(WmsLogTag::DMS, "[ANI] OnCreate Callback is undefined, return");
             return;
         }
-        if (ANI_OK != env_->Reference_IsNull(oneAniCallback, &result)) {
-            TLOGE(WmsLogTag::DMS, "[ANI] OnCreate Callback is null, return");
-            return;
-        }
         auto task = [env = env_, oneAniCallback, id] () {
             DisplayAniUtils::CallAniFunctionVoid(env, "L@ohos/display/display;", "displayEventCallBack",
                 nullptr, oneAniCallback, static_cast<ani_double>(id));
@@ -152,12 +166,10 @@ void DisplayAniListener::OnChange(DisplayId id)
             return;
         }
         ani_boolean undefRes;
-        ani_boolean nullRes;
         env_->Reference_IsUndefined(oneAniCallback, &undefRes);
-        env_->Reference_IsNull(oneAniCallback, &nullRes);
-        if (undefRes || nullRes) {
+        if (undefRes) {
             TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback undefRes, return");
-            return;
+            continue;
         }
         auto task = [env = env_, oneAniCallback, id] () {
             DisplayAniUtils::CallAniFunctionVoid(env, "L@ohos/display/display;", "displayEventCallBack",
