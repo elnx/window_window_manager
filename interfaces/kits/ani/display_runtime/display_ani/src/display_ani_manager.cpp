@@ -207,7 +207,7 @@ void DisplayManagerAni::onRegisterCallback(ani_env* env, ani_string type, ani_re
     DmErrorCode ret;
     if (callbackUndefined) {
         std::string errMsg = "[ANI] failed to register display listener with type, cbk null or undefined";
-        TLOGE(WmsLogTag::DMS, " callbackNull or undefined");
+        TLOGE(WmsLogTag::DMS, "callbackNull or undefined");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_PARAM, errMsg);
         return;
     }
@@ -276,7 +276,7 @@ void DisplayManagerAni::unRegisterCallback(ani_env* env, ani_string type,
     if (displayManagerAni != nullptr) {
         displayManagerAni->onUnRegisterCallback(env, type, callback);
     } else {
-        TLOGI(WmsLogTag::DMS, "[ANI]  null ptr");
+        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
     }
 }
 
@@ -327,7 +327,7 @@ DMError DisplayManagerAni::UnRegisterDisplayListenerWithType(std::string type, a
             TLOGI(WmsLogTag::DMS, "[ANI] isEquals check begin");
             it->second->RemoveCallback(env, type, callback);
             if (type == EVENT_ADD || type == EVENT_REMOVE || type == EVENT_CHANGE) {
-                TLOGI(WmsLogTag::DMS, "[ANI]  start to unregis display event listener! event = %{public}s",
+                TLOGI(WmsLogTag::DMS, "[ANI] start to unregis display event listener! event = %{public}s",
                     type.c_str());
                 sptr<DisplayManager::IDisplayListener> thisListener(it->second);
                 ret = SingletonContainer::Get<DisplayManager>().UnregisterDisplayListener(thisListener);
