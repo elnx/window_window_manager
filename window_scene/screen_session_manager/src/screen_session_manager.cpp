@@ -189,6 +189,10 @@ constexpr int32_t STATUS_PARAM_VALID_INDEX = 4;
 constexpr uint32_t MAIN_STATUS_DEFAULT_WIDTH = 1008;
 constexpr uint32_t SCREEN_DEFAULT_HEIGHT = 2232;
 
+constexpr float POSITION_Z_DEFAULT = 2.0f;
+constexpr float POSITION_Z_HIGHT = 3.0f;
+constexpr float POSITION_Z_LOW = 1.0f;
+
 // based on the bundle_util
 inline int32_t GetUserIdByCallingUid()
 {
@@ -1369,6 +1373,7 @@ void ScreenSessionManager::UnregisterSettingWireCastObserver(ScreenId screenId)
 void ScreenSessionManager::HandleScreenConnectEvent(sptr<ScreenSession> screenSession,
     ScreenId screenId, ScreenEvent screenEvent)
 {
+    AddOrUpdateUserDisplayNode(currentUserId_, screenId, screenSession->GetDisplayNode());
     bool phyMirrorEnable = IsDefaultMirrorMode(screenId);
     HandlePhysicalMirrorConnect(screenSession, phyMirrorEnable);
     auto clientProxy = GetClientProxy();
@@ -1415,6 +1420,7 @@ void ScreenSessionManager::HandleScreenDisconnectEvent(sptr<ScreenSession> scree
        TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
        return;
     }
+    RemoveUserDisplayNode(currentUserId_, screenId);
     if (g_isPcDevice) {
         ScreenId rsId = screenSession->GetRSScreenId();
         if (screenId != rsId && screenSession->GetScreenProperty().GetScreenType() == ScreenType::REAL) {
@@ -8305,6 +8311,7 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
         << "  coldBoot: " << static_cast<int32_t>(coldBoot);
     TLOGI(WmsLogTag::DMS, "%{public}s", oss.str().c_str());
     screenEventTracker_.RecordEvent(oss.str());
+    HandleNewUserDisplayNode(newUserId);
 
     std::unique_lock<std::mutex> lock(oldScbPidsMutex_);
     if (currentScbPId_ != INVALID_SCB_PID) {
@@ -8334,6 +8341,7 @@ void ScreenSessionManager::SwitchScbNodeHandle(int32_t newUserId, int32_t newScb
     currentScbPId_ = newScbPid;
     scbSwitchCV_.notify_all();
     oldScbDisplayMode_ = GetFoldDisplayMode();
+    WaitSwitchUserAnimateFinish(newUserId);
 #endif
 }
 
@@ -10611,6 +10619,140 @@ DMError ScreenSessionManager::SetPrimaryDisplaySystemDpi(float virtualPixelRatio
         displayInfo->GetDisplayId(), screenSession->GetDensityInCurResolution());
     screenSession->SetDensityInCurResolution(virtualPixelRatio);
     return DMError::DM_OK;
+}
+
+void ScreenSessionManager::AddOrUpdateUserDisplayNode(int32_t userId, ScreenId screenId, std::shared_ptr<RSDisplayNode>& displayNode)
+{
+    TLOGI(WmsLogTag::DMS, "userId: %{public}d, screenId: %{public}" PRIu64 "", userId, screenId);
+    std::lock_guard<std::recursive_mutex> lock(userDisplayNodeMapMutex_);
+    userDisplayNodeMap_[userId].insert_or_assign(screenId, displayNode);
+}
+
+void ScreenSessionManager::RemoveUserDisplayNode(int32_t userId, ScreenId screenId)
+{
+    std::lock_guard<std::recursive_mutex> lock(userDisplayNodeMapMutex_);
+    auto iter = userDisplayNodeMap_.find(userId);
+    if (iter != userDisplayNodeMap_.end()) {
+        if (userDisplayNodeMap_[userId].find(screenId) == userDisplayNodeMap_[userId].end()) {
+            return;
+        }
+        TLOGI(WmsLogTag::DMS, "remove diaplayNode, userId: %{public}d, screenId: %{public}" PRIu64 "", userId, screenId);
+        userDisplayNodeMap_[userId].erase(screenId);
+    }
+}
+
+std::map<ScreenId, std::shared_ptr<RSDisplayNode>> ScreenSessionManager::GetUserDisplayNodeMap(int32_t userId)
+{
+    std::lock_guard<std::recursive_mutex> lock(userDisplayNodeMapMutex_);
+    return userDisplayNodeMap_[userId];
+}
+
+void ScreenSessionManager::SwitchUserDealUserDisplayNode(int32_t newUserId)
+{
+    auto newUserDisplayNodeMap = GetUserDisplayNodeMap(newUserId);
+    std::vector<ScreenId> phyScreenIds;
+    std::lock_guard<std::recursive_mutex> lock(screenSessionMapMutex_);
+    for (auto sessionIt : screenSessionMap_) {
+        auto screenSession = sessionIt.second;
+        if (screenSession == nullptr) {
+            TLOGI(WmsLogTag::DMS, "screenSession is nullptr, ScreenId: %{public}" PRIu64,
+                sessionIt.first);
+            continue;
+        }
+        if (screenSession->GetMirrorScreenType() == MirrorScreenType::PHYSICAL_MIRROR) {
+            auto screenId = screenSession->GetScreenId();
+            auto newUserDisplayNodeIt = newUserDisplayNodeMap.find(screenId);
+            if (newUserDisplayNodeIt == newUserDisplayNodeMap.end()) {
+                TLOGI(WmsLogTag::DMS, "create displayNode, ScreenId: %{public}" PRIu64 "", screenId);
+                //新用户没有，创建新displayNode，插入map中
+                Rosen::RSDisplayNodeConfig rsConfig;
+                rsConfig.screenId = screenId;
+                screenSession->CreateDisplayNode(rsConfig);
+                AddOrUpdateUserDisplayNode(newUserId, screenId, screenSession->GetDisplayNode());
+            } else {
+                TLOGI(WmsLogTag::DMS, "change displayNode, ScreenId: %{public}" PRIu64 "", screenId);
+                //新用户有，将displayNode取出来，替换screenSession的displayNode
+                screenSession->SetDisplayNode(newUserDisplayNodeIt.second);
+            }
+            phyScreenIds.emplace_back(screenId);
+        }
+    }
+    for (auto newUserMapIt : newUserDisplayNodeMap) {
+        //新用户有，但是物理屏幕不存在，删除
+        auto screenId = newUserMapIt.first;
+        if (phyScreenIds.find(screenId) == phyScreenIds.end()) {
+            RemoveUserDisplayNode(newUserId, screenId);
+        }
+    }
+}
+
+void ScreenSessionManager::AddUserDisplayNodeToTree(int32_t userId)
+{
+    TLOGI(WmsLogTag::DMS, "userId: %{public}d", userId);
+    auto userDisplayNodeMap = GetUserDisplayNodeMap(userId);
+    for (auto userDisplayNodeIt : userDisplayNodeMap) {
+        auto displayNode = userDisplayNodeIt.second;
+        if (displayNode == nullptr) {
+            continue;
+        }
+        displayNode->AddDisplayNodeToTree();
+    }
+    RSTransactionAdapter::FlushImplicitTransaction(mirrorSession->GetRSUIContext());
+}
+
+void ScreenSessionManager::RemoveUserDisplayNodeFromTree(int32_t userId)
+{
+    TLOGI(WmsLogTag::DMS, "userId: %{public}d", userId);
+    auto userDisplayNodeMap = GetUserDisplayNodeMap(userId);
+    for (auto userDisplayNodeIt : userDisplayNodeMap) {
+        auto displayNode = userDisplayNodeIt.second;
+        if (displayNode == nullptr) {
+            continue;
+        }
+        displayNode->RemoveDisplayNodeFromTree();
+    }
+    RSTransactionAdapter::FlushImplicitTransaction(mirrorSession->GetRSUIContext());
+}
+
+void ScreenSessionManager::SetUserDisplayNodePositionZ(int32_t userId, float positionZ)
+{
+    TLOGI(WmsLogTag::DMS, "userId: %{public}d, positionZ: %{public}f", userId, positionZ);
+    auto userDisplayNodeMap = GetUserDisplayNodeMap(userId);
+    for (auto userDisplayNodeIt : userDisplayNodeMap) {
+        auto displayNode = userDisplayNodeIt.second;
+        if (displayNode == nullptr) {
+            continue;
+        }
+        displayNode->SetPositionZ(positionZ);
+    }
+    RSTransactionAdapter::FlushImplicitTransaction(mirrorSession->GetRSUIContext());
+}
+
+void ScreenSessionManager::HandleNewUserDisplayNode(int32_t newUserId)
+{
+    std::unique_lock<std::mutex> lock(switchUserDisplayNodeMutex_);
+    TLOGI(WmsLogTag::DMS, "newUserId: %{public}d", newUserId);
+    SetUserDisplayNodePositionZ(currentUserId_, POSITION_Z_DEFAULT);
+    SwitchUserDealUserDisplayNode(newUserId);
+    SetUserDisplayNodePositionZ(newUserId, POSITION_Z_LOW);
+    AddUserDisplayNodeToTree(newUserId);
+}
+
+void ScreenSessionManager::WaitSwitchUserAnimateFinish(int32_t newUserId)
+{
+    TLOGI(WmsLogTag::DMS, "enter");
+    if (switchUserDisplayNodeCV_.wait_for(lock, std::chrono::milliseconds(3000)) == std::cv_status::timeout) {
+        TLOGI(WmsLogTag::DMS, "switch user animate timeout");
+    }
+    SetUserDisplayNodePositionZ(newUserId, POSITION_Z_HIGHT);
+    RemoveUserDisplayNodeFromTree(currentUserId_);
+    TLOGI(WmsLogTag::DMS, "success");
+}
+
+void ScreenSessionManager::NotifySwitchUserAnimateFinish()
+{
+    TLOGI(WmsLogTag::DMS, "enter");
+    switchUserDisplayNodeCV_.notify_all();
 }
 
 bool ScreenSessionManager::SetScreenOffset(ScreenId screenId, float offsetX, float offsetY)

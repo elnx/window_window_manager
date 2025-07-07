@@ -564,15 +564,15 @@ void ScreenSessionManagerClient::SwitchUserCallback(std::vector<int32_t> oldScbP
         screenSessionMapCopy = screenSessionMap_;
     }
     for (const auto& iter : screenSessionMapCopy) {
-        {
-            auto displayNode = screenSessionManager_->GetDisplayNode(iter.first);
-            if (displayNode == nullptr) {
-                TLOGE(WmsLogTag::DMS, "display node is null");
-                continue;
-            }
-            displayNode->SetScbNodePid(oldScbPids, currentScbPid);
-            RSTransactionAdapter::FlushImplicitTransaction(displayNode);
-        }
+        // {
+        //     auto displayNode = screenSessionManager_->GetDisplayNode(iter.first);
+        //     if (displayNode == nullptr) {
+        //         TLOGE(WmsLogTag::DMS, "display node is null");
+        //         continue;
+        //     }
+        //     displayNode->SetScbNodePid(oldScbPids, currentScbPid);
+        //     RSTransactionAdapter::FlushImplicitTransaction(displayNode);
+        // }
         ScreenId screenId = iter.first;
         sptr<ScreenSession> screenSession = iter.second;
         if (screenSession == nullptr) {
