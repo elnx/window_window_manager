@@ -313,6 +313,8 @@ public:
         const WindowAnimationOption& animationOption) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
     virtual WMError AddSessionBlackListWithWindowIds(const std::vector<int32_t>& windowIds,
         const std::vector<std::string>& privacyWindowTags) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
+    virtual WMError RemoveSessionBlackListWithWindowIds(const std::vector<int32_t>& windowIds,
+        const std::vector<std::string>& privacyWindowTags) { return WMError::WM_ERROR_DEVICE_NOT_SUPPORT; }
 
     /*
      * Sub Window

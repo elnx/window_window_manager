@@ -207,6 +207,8 @@ public:
         sptr<IUIEffectController>& controller, int32_t& controllerId);
     virtual WMError AddSessionBlackListWithWindowIds(
         const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
+    virtual WMError RemoveSessionBlackListWithWindowIds(
+        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
 
      /*
      * PiP Window

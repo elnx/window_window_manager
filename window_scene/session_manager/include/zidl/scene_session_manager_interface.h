@@ -151,6 +151,7 @@ public:
         TRANS_ID_ANIMATE_TO_WINDOW,
         TRANS_ID_CREATE_UI_EFFECT_CONTROLLER,
         TRANS_ID_ADD_SESSION_BLACK_LIST_WITH_WINODWIDS,
+        TRANS_ID_REMOVE_SESSION_BLACK_LIST_WITH_WINODWIDS,
         TRANS_ID_GET_PIP_SWITCH_STATUS,
     };
 
@@ -429,6 +430,8 @@ public:
     WMError CreateUIEffectController(const sptr<IUIEffectControllerClient>& controllerClient,
         sptr<IUIEffectController>& controller, int32_t& controllerId) override { return WMError::WM_OK; };
     WMError AddSessionBlackListWithWindowIds(const std::vector<int32_t>& windowIds,
+        const std::vector<std::string>& privacyWindowTags) override { return WMError::WM_OK; }
+    WMError RemoveSessionBlackListWithWindowIds(const std::vector<int32_t>& windowIds,
         const std::vector<std::string>& privacyWindowTags) override { return WMError::WM_OK; }
     WMError GetPiPSettingSwitchStatus(bool& switchStatus) override { return WMError::WM_OK; }
 };

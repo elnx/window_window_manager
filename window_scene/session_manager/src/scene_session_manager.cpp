@@ -10113,7 +10113,7 @@ WMError SceneSessionManager::AddSessionBlackListWithWindowIds(
             }
         }
     }
-    for (auto& skipSurfaceNodeIdPair : skipSurfaceNodeIdMap) {
+    for (const auto& skipSurfaceNodeIdPair : skipSurfaceNodeIdMap) {
         if (skipSurfaceNodeIdPair.second.size() == 0) {
             continue;
         }
@@ -10121,6 +10121,47 @@ WMError SceneSessionManager::AddSessionBlackListWithWindowIds(
     }
     return WMError::WM_OK;
 }
+
+WMError SceneSessionManager::RemoveSessionBlackListWithWindowIds(
+    const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+{
+    std::unordered_map<DisplayId, std::vector<uint64_t>> skipSurfaceNodeIdMap;
+    for (const auto& windowId : windowIds) {
+        for (auto& info : sessionBlackListInfoMap_) {
+            for (const auto& privacyWindowTag : privacyWindowTags) {
+                if (info.second.erase({ .windowId = windowId, .privacyWindowTag = privacyWidnowTag }) == 0) {
+                    continue;
+                }
+                sptr<SceneSession> sceneSession = GetSceneSession(windowId);
+                if (sceneSession == nullptr) {
+                    continue;
+                }
+                auto screenId = info.first;
+                if (SessionHelper::IsMainWindow(static_cast<WindowType>(sceneSession->GetWindowType()))) {
+                    auto leashWinSurfaceNode = sceneSession->GetLeashWinSurfaceNode();
+                    if (leashWinSurfaceNode != nullptr &&
+                        std::find(skipSurfaceNodeIdMap[screenId].begin(), skipSurfaceNodeIdMap[screenId].end(),
+                            leashWinSurfaceNode->GetId()) != skipSurfaceNodeIdMap[screenId].end()) {
+                        skipSurfaceNodeIdMap[screenId].emplace_back(leashWinSurfaceNode->GetId());
+                    }
+                }
+                auto surfaceNode = sceneSession->GetSurfaceNode();
+                if (surfaceNode != nullptr &&
+                    std::find(skipSurfaceNodeIdMap[screenId].begin(), skipSurfaceNodeIdMap[screenId].end(),
+                        surfaceNode->GetId()) != skipSurfaceNodeIdMap[screenId].end()) {
+                    skipSurfaceNodeIdMap[screenId].emplace_back(surfaceNode->GetId());
+                }
+            }
+        }
+    }
+    for (const auto& skipSurfaceNodeIdPair : skipSurfaceNodeIdMap) {
+        if (skipSurfaceNodeIdPair.second.size() == 0) {
+            continue;
+        }
+        rsInterface_.RemoveVirtualScreenBlackList(skipSurfaceNodeIdPair.first, skipSurfaceNodeIdPair.second);
+    }
+}
+
 
 std::vector<DisplayId> SceneSessionManager::AddSessionBlackListWithTagsForAllScreens(
     const sptr<SceneSession>& sceneSession, const std::vector<std::string>& privacyWindowTags)

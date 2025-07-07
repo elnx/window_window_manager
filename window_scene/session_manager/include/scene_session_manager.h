@@ -597,6 +597,8 @@ public:
     WMError UpdateSessionScreenshotAppEventListener(int32_t persistentId, bool haveListener);
     WMError AddSessionBlackListWithWindowIds(
         const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags) override;
+    WMError RemoveSessionBlackListWithWindowIds(
+        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags) override;
 
     /*
      * Multi Window

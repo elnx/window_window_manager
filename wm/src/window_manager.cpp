@@ -2217,5 +2217,14 @@ WMError WindowManager::AddSessionBlackListWithWindowIds(
     auto ret = SingletonContainer::Get<WindowAdapter>().AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
     return ret;
 }
+
+WMError WindowManager::RemoveSessionBlackListWithWindowIds(
+        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+{
+    TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
+    auto ret = SingletonContainer::Get<WindowAdapter>().
+        RemoveSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    return ret;
+}
 } // namespace Rosen
 } // namespace OHOS

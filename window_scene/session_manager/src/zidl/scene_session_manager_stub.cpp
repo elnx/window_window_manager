@@ -252,6 +252,8 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
             return HandleCreateUIEffectController(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_SESSION_BLACK_LIST_WITH_WINODWIDS):
             return HandleAddSessionBlackListWithWindowIds(data, reply);
+        case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_SESSION_BLACK_LIST_WITH_WINODWIDS):
+            return HandleRemovedSessionBlackListWithWindowIds(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PIP_SWITCH_STATUS):
             return HandleGetPiPSettingSwitchStatus(data, reply);
         default:
@@ -2311,6 +2313,45 @@ int SceneSessionManagerStub::HandleAddSessionBlackListWithWindowIds(MessageParce
         privacyWindowTags.emplace_back(privacyWindowTag);
     }
     WMError errCode = AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed");
+        return ERR_INVALID_DATA;
+    }
+    return ERR_NONE;
+}
+
+int SceneSessionManagerStub::HandleRemoveSessionBlackListWithWindowIds(MessageParcel& data, MessageParcel& reply)
+{
+    uint64_t size = 0;
+    if (!data.ReadUint64(size)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
+        return ERR_INVALID_DATA;
+    }
+    std::vector<int32_t> windowIds;
+    for (int i = 0; i < size; i++) {
+        int32_t windowId = 0;
+        if (!data.ReadInt32(windowId)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
+            return ERR_INVALID_DATA;
+        }
+        windowIds.emplace_back(windowId);
+    }
+
+    size = 0;
+    if (!data.ReadUint64(size)) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
+        return ERR_INVALID_DATA;
+    }
+    std::vector<std::string> privacyWindowTags;
+    for (int64_t i = 0; i < size; i++) {
+        std::string privacyWindowTag = 0;
+        if (!data.ReadString(privacyWindowTag)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWindowTag failed");
+            return ERR_INVALID_DATA;
+        }
+        privacyWindowTags.emplace_back(privacyWindowTag);
+    }
+    WMError errCode = RemoveSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed");
         return ERR_INVALID_DATA;
