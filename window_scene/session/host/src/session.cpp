@@ -1722,8 +1722,10 @@ void Session::SetAttachState(bool isAttach, WindowMode windowMode)
             TLOGND(WmsLogTag::WMS_LIFE, "session is null");
             return;
         }
-        if (session->needNotifyAttachState_.load() && session->sessionStage_) {
-            session->sessionStage_->NotifyWindowAttachStateChange(isAttach);
+        if (session->sessionStage_ && !SessionHelper::IsMainWindow(GetWindowType())) {
+            TLOGNI(WmsLogTag::WMS_LIFE, "NotifyWindowAttachStateChange, persistentId:%{public}d",
+                session->GetPersistentId());
+            session->sessionStage_->NotifyWindowAttachStateChange(isAttach, session->needNotifyAttachState_.load());
         }
         TLOGND(WmsLogTag::WMS_LIFE, "isAttach:%{public}d persistentId:%{public}d", isAttach,
             session->GetPersistentId());
