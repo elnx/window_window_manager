@@ -37,8 +37,8 @@ public:
         const std::vector<uint64_t>& windowIdList, std::vector<uint64_t>& surfaceNodeIds);
     void AddSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds);
     void RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds);
-    WMError SetScreenPrivacyWindowTagSwitch(
-        uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
+    void SetScreenPrivacyWindowTagSwitch(
+        uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable);
 
     /*
      * Multi User

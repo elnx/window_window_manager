@@ -2214,7 +2214,7 @@ WMError WindowManager::AddSessionBlackListWithWindowIds(
         const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
-    auto ret = AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    auto ret = SingletonContainer::Get<WindowAdapter>().AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
     return ret;
 }
 } // namespace Rosen

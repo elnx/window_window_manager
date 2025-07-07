@@ -2301,8 +2301,8 @@ int SceneSessionManagerStub::HandleAddSessionBlackListWithWindowIds(MessageParce
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::vector<std::string> privacyWindowTags
-    for (int i = 0; i < size; i++) {
+    std::vector<std::string> privacyWindowTags;
+    for (int64_t i = 0; i < size; i++) {
         std::string privacyWindowTag = 0;
         if (!data.ReadString(privacyWindowTag)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWindowTag failed");
