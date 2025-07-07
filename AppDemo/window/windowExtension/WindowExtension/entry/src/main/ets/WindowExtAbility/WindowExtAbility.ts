@@ -16,6 +16,7 @@
 // @ts-nocheck
 import Extension from '@ohos.application.WindowExtension';
 import rpc from '@ohos.rpc';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 export default class WindowExtAbility extends Extension {
   onWindowReady(window) {
@@ -23,6 +24,8 @@ export default class WindowExtAbility extends Extension {
       let pro = window.getWindowProperties();
       console.log("WindowExtension " + JSON.stringify(pro));
       window.showWindow();
+    }).catch((err: BusinessError)=> {
+      console.error(`Failed to setUIContent. Cause:${JSON.stringify(err)}`);
     })
   }
 
