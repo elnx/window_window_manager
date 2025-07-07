@@ -1920,7 +1920,7 @@ void SessionStageProxy::NotifyWindowCrossAxisChange(CrossAxisState state)
     }
 }
 
-WSError SessionStageProxy::NotifyWindowAttachStateChange(bool isAttach)
+WSError SessionStageProxy::NotifyWindowAttachStateChange(bool isAttach, bool needNotifyAttachState)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -1930,6 +1930,10 @@ WSError SessionStageProxy::NotifyWindowAttachStateChange(bool isAttach)
         return WSError::WS_ERROR_IPC_FAILED;
     }
     if (!data.WriteBool(isAttach)) {
+        TLOGE(WmsLogTag::WMS_SUB, "Write params failed");
+        return WSError::WS_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteBool(needNotifyAttachState)) {
         TLOGE(WmsLogTag::WMS_SUB, "Write params failed");
         return WSError::WS_ERROR_IPC_FAILED;
     }

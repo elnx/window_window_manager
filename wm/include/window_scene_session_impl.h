@@ -493,7 +493,7 @@ private:
      */
     static std::mutex windowAttachStateChangeListenerMutex_;
     sptr<IWindowAttachStateChangeListner> windowAttachStateChangeListener_;
-    WSError NotifyWindowAttachStateChange(bool isAttach) override;
+    WSError NotifyWindowAttachStateChange(bool isAttach, bool needNotifyAttachState = false) override;
 
     /*
      * Window Rotation

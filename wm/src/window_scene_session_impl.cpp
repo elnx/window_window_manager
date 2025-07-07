@@ -5808,9 +5808,18 @@ WMError WindowSceneSessionImpl::UnregisterWindowAttachStateChangeListener()
     return WMError::WM_OK;
 }
 
-WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach)
+WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach, bool needNotifyAttachState)
 {
-    TLOGD(WmsLogTag::WMS_SUB, "id: %{public}d", GetPersistentId());
+    TLOGI(WmsLogTag::WMS_SUB, "id: %{public}d", GetPersistentId());
+    if (lifecycleCallback_) {
+        TLOGI(WmsLogTag::WMS_SUB, "notifyAttachState id: %{public}d", GetPersistentId());
+        lifecycleCallback_->OnNotifyAttachState(isAttach);
+    }
+    if (!needNotifyAttachState) {
+        TLOGI(WmsLogTag::WMS_SUB, "needNotifyAttachState: %{public}d, id: %{public}d",
+            needNotifyAttachState, GetPersistentId());
+        return WSError::WS_OK;
+    }
     std::lock_guard<std::mutex> lockListener(windowAttachStateChangeListenerMutex_);
     if (!windowAttachStateChangeListener_) {
         TLOGW(WmsLogTag::WMS_SUB, "listener is null");
@@ -5820,9 +5829,6 @@ WSError WindowSceneSessionImpl::NotifyWindowAttachStateChange(bool isAttach)
         windowAttachStateChangeListener_->AfterAttached();
     } else {
         windowAttachStateChangeListener_->AfterDetached();
-    }
-    if (lifecycleCallback_) {
-        lifecycleCallback_->OnNotifyAttachState(isAttach);
     }
     return WSError::WS_OK;
 }

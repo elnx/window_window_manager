@@ -100,7 +100,7 @@ public:
     WSError NotifyExtensionSecureLimitChange(bool isLimit) override;
     WSError NotifyHighlightChange(bool isHighlight) override;
     void NotifyWindowCrossAxisChange(CrossAxisState state) override;
-    WSError NotifyWindowAttachStateChange(bool isAttach) override;
+    WSError NotifyWindowAttachStateChange(bool isAttach, bool needNotifyAttachState = false) override;
     void NotifyKeyboardAnimationCompleted(const KeyboardPanelInfo& keyboardPanelInfo) override;
     void NotifyKeyboardAnimationWillBegin(const KeyboardAnimationInfo& keyboardAnimationInfo,
         const std::shared_ptr<RSTransaction>& rsTransaction) override;

@@ -1047,10 +1047,14 @@ int SessionStageStub::HandleNotifyWindowAttachStateChange(MessageParcel& data, M
 {
     TLOGD(WmsLogTag::WMS_SUB, "in");
     bool isAttach = false;
+    bool needNotifyAttachState = false;
     if (!data.ReadBool(isAttach)) {
         return ERR_INVALID_DATA;
     }
-    NotifyWindowAttachStateChange(isAttach);
+    if (!data.ReadBool(needNotifyAttachState)) {
+        return ERR_INVALID_DATA;
+    }
+    NotifyWindowAttachStateChange(isAttach, needNotifyAttachState);
     return ERR_NONE;
 }
 
