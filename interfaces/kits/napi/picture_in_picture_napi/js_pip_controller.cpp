@@ -14,7 +14,6 @@
  */
 
 #include "js_pip_controller.h"
-
 #include "js_pip_utils.h"
 #include "picture_in_picture_manager.h"
 #include "window_manager_hilog.h"
@@ -37,6 +36,7 @@ void BindFunctions(napi_env env, napi_value object, const char* moduleName)
 {
     BindNativeFunction(env, object, "startPiP", moduleName, JsPipController::StartPictureInPicture);
     BindNativeFunction(env, object, "stopPiP", moduleName, JsPipController::StopPictureInPicture);
+    BindNativeFunction(env, object, "updateContentNode", moduleName, JsPipController::UpdateContentNode);
     BindNativeFunction(env, object, "updateContentSize", moduleName, JsPipController::UpdateContentSize);
     BindNativeFunction(env, object, "updatePiPControlStatus", moduleName, JsPipController::UpdatePiPControlStatus);
     BindNativeFunction(env, object, "setAutoStartEnabled", moduleName, JsPipController::SetAutoStartEnabled);
@@ -180,6 +180,62 @@ napi_value JsPipController::OnSetAutoStartEnabled(napi_env env, napi_callback_in
     }
     pipController_->SetAutoStartEnabled(enable);
     return NapiGetUndefined(env);
+}
+
+napi_value JsPipController::UpdateContentNode(napi_env env, napi_callback_info info)
+{
+    JsPipController *me = CheckParamsAndGetThis<JsPipController>(env, info);
+    return (me != nullptr) ? me->OnUpdateContentNode(env, info) : nullptr;
+}
+
+napi_value JsPipController::OnUpdateContentNode(napi_env env, napi_callback_info info)
+{
+    TLOGI(WmsLogTag::WMS_PIP, "OnUpdateContentNode is called");
+    size_t argc = NUMBER_FOUR;
+    napi_value argv[NUMBER_FOUR] = {nullptr};
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc != NUMBER_ONE) {
+        TLOGE(WmsLogTag::WMS_PIP, "Argc count is invalid:%{public}zu", argc);
+        return NapiThrowInvalidParam(env, "Invalid args count, 1 arg is needed.");
+    }
+    napi_value typeNode = argv[0];
+    if (GetType(env, typeNode) == napi_null || GetType(env, typeNode) == napi_undefined) {
+        TLOGE(WmsLogTag::WMS_PIP, "Invalid typeNode");
+        return NapiThrowInvalidParam(env, "Invalid typeNode.");
+    }
+    napi_ref typeNodeRef = nullptr;
+    napi_create_reference(env, typeNode, NUMBER_ONE, &typeNodeRef);
+    napi_value result = nullptr;
+    std::shared_ptr<NapiAsyncTask> napiAsyncTask = CreateEmptyAsyncTask(env, nullptr, &result);
+    auto asyncTask = [env, task = napiAsyncTask, typeNodeRef,
+            weak = wptr<PictureInPictureController>(pipController_)]() {
+        if (!PictureInPictureManager::IsSupportPiP()) {
+            napi_delete_reference(env, typeNodeRef);
+            task->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_DEVICE_NOT_SUPPORT),
+                "Capability not supported. Failed to call the API due to limited device capabilities."));
+            return;
+        }
+        auto pipController = weak.promote();
+        if (pipController == nullptr) {
+            napi_delete_reference(env, typeNodeRef);
+            task->Reject(env, CreateJsError(env, static_cast<int32_t>(WmErrorCode::WM_ERROR_PIP_INTERNAL_ERROR),
+                "PiP internal error."));
+            return;
+        }
+        napi_ref oldTypeNodeRef = pipController->GetTypeNode();
+        pipController->UpdateContentNodeRef(typeNodeRef);
+        if (oldTypeNodeRef != nullptr) {
+            napi_delete_reference(env, oldTypeNodeRef);
+            oldTypeNodeRef = nullptr;
+        }
+        task->Resolve(env, NapiGetUndefined(env));
+    };
+    if (napi_status::napi_ok != napi_send_event(env, asyncTask, napi_eprio_immediate)) {
+        napi_delete_reference(env, typeNodeRef);
+        napiAsyncTask->Reject(env, CreateJsError(env,
+            static_cast<int32_t>(WMError::WM_ERROR_PIP_INTERNAL_ERROR), "Send event failed"));
+    }
+    return result;
 }
 
 napi_value JsPipController::UpdateContentSize(napi_env env, napi_callback_info info)
