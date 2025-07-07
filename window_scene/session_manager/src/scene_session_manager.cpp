@@ -10118,10 +10118,10 @@ WMError SceneSessionManager::AddSessionBlackListWithWindowIds(
     return WMError::WM_OK;
 }
 
-std::vector<DispalyId> SceneSessionManager::AddSessionBlackListWithTagsForAllScreens(
+std::vector<DisplayId> SceneSessionManager::AddSessionBlackListWithTagsForAllScreens(
     const sptr<SceneSession>& sceneSession, const std::vector<std::string>& privacyWindowTags)
 {
-    std::vector<DispalyId> screenBlackList;
+    std::vector<DisplayId> screenBlackList;
     for (auto& info : sessionBlackListInfoMap_) {
         for (const auto& privacyWidnowTag : privacyWindowTags) {
             info.second.insert({ .windowId = sceneSession->GetPersistentId(), .privacyWindowTag = privacyWidnowTag });

@@ -1050,7 +1050,7 @@ private:
     void UpdateSessionDisplayIdBySessionInfo(sptr<SceneSession> sceneSession, const SessionInfo& sessionInfo);
     void CheckFloatWindowIsAnco(pid_t pid, const sptr<SceneSession>& newSession);
     bool IsNeedUpdateBrightness(int32_t persistentId, float brightness);
-    std::vector<DispalyId> AddSessionBlackListWithTagsForAllScreens(
+    std::vector<DisplayId> AddSessionBlackListWithTagsForAllScreens(
         const sptr<SceneSession>& sceneSession, const std::vector<std::string>& privacyWindowTags);
 
     /*
