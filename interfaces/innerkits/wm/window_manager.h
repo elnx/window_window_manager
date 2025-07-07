@@ -1325,6 +1325,14 @@ public:
      */
     void NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo);
 
+    /**
+     * @brief Add window blacklist with windowIds.
+     * @param listener IWindowLifeCycleListener.
+     * @return WM_OK means unregister success, others means unregister failed.
+     */
+    WMError AddSessionBlackListWithWindowIds(
+        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
+
 private:
     WindowManager();
     ~WindowManager();

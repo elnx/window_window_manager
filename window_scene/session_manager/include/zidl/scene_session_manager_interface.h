@@ -427,6 +427,8 @@ public:
         const WindowAnimationOption& animationOption) override { return WMError::WM_OK; }
     WMError CreateUIEffectController(const sptr<IUIEffectControllerClient>& controllerClient,
         sptr<IUIEffectController>& controller, int32_t& controllerId) override { return WMError::WM_OK; };
+    WMError AddSessionBlackListWithWindowIds(const std::vector<int32_t>& windowIds,
+        const std::vector<std::string>& privacyWindowTags) override { return WMError::WM_OK; }
     WMError GetPiPSettingSwitchStatus(bool& switchStatus) override { return WMError::WM_OK; }
 };
 } // namespace OHOS::Rosen

@@ -3657,6 +3657,50 @@ WMError SceneSessionManagerProxy::CreateUIEffectController(const sptr<IUIEffectC
     return err;
 }
 
+WMError SceneSessionManagerProxy::AddSessionBlackListWithWindowIds(
+    const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+{
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write interfaceToken failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (!data.WriteUint64(windowIds.size())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write size failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    for (auto windowId : windowIds) {
+        if (!data.WriteInt32(windowId)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write windowId failed");
+            return WMError::WM_ERROR_IPC_FAILED;
+        }
+    }
+    if (!data.WriteUint64(privacyWindowTags.size())) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write size failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    for (auto privacyWindowTag : privacyWindowTags) {
+        if (!data.WriteString(privacyWindowTag)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write privacyWindowTag failed");
+            return WMError::WM_ERROR_IPC_FAILED;
+        }
+    }
+    sptr<IRemoteObject> remote = Remote();
+    if (remote == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Remote is null");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    if (remote->SendRequest(
+        static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_SESSION_BLACK_LIST_WITH_WINODWIDS),
+        data, reply, option) != ERR_NONE) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "SendRequest failed");
+        return WMError::WM_ERROR_IPC_FAILED;
+    }
+    return static_cast<WMError>(reply.ReadInt32());
+}
+
 WMError SceneSessionManagerProxy::GetPiPSettingSwitchStatus(bool& switchStatus)
 {
     MessageParcel data;
