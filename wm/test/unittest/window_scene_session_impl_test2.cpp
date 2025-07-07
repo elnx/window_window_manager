@@ -1000,6 +1000,96 @@ HWTEST_F(WindowSceneSessionImplTest2, GetSubWindowZLevel, TestSize.Level1)
 }
 
 /**
+ * @tc.name: RaiseMainWindowAboveTarget_DeviceTypeTest
+ * @tc.desc: Test raising main window above target on different devices
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, RaiseMainWindowAboveTarget_DeviceTypeTest, TestSize.Level1)
+{
+    sptr<WindowOption> option1 = sptr<WindowOption>::MakeSptr();
+    option1->SetWindowName("RaiseMainWindowAboveTarget_DeviceTypeTest_SourceWindow");
+    option1->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> sourceSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option1);
+
+    sourceSceneSession->state_ = WindowState::STATE_SHOWN;
+    sourceSceneSession->property_->SetDisplayId(0);
+    sourceSceneSession->property_->SetPersistentId(101);
+    sourceSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    option2->SetWindowName("RaiseMainWindowAboveTarget_DeviceTypeTest_TargetWindow");
+    option2->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> targetSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+
+    targetSceneSession->state_ = WindowState::STATE_SHOWN;
+    targetSceneSession->property_->SetDisplayId(0);
+    targetSceneSession->property_->SetPersistentId(102);
+    targetSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+
+    WMError ret = sourceSceneSession->RaiseMainWindowAboveTarget(102);
+    EXPECT_NE(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+
+    targetSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+    ret = sourceSceneSession->RaiseMainWindowAboveTarget(102);
+    EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+
+    targetSceneSession->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    targetSceneSession->windowSystemConfig_.freeMultiWindowEnable_ = true;
+
+    ret = sourceSceneSession->RaiseMainWindowAboveTarget(102);
+    EXPECT_NE(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+
+    targetSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    ret = sourceSceneSession->RaiseMainWindowAboveTarget(102);
+    EXPECT_EQ(WMError::WM_ERROR_DEVICE_NOT_SUPPORT, ret);
+}
+
+/**
+ * @tc.name: RaiseMainWindowAboveTarget_WindowStateTest01
+ * @tc.desc: Test raising main window above target while window state invalid
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest2, RaiseMainWindowAboveTarget_WindowStateTest01, TestSize.Level1)
+{
+    SessionInfo sessionInfo = {"CreateTestBundle", "CreateTestModule", "CreateTestAbility"};
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+
+    sptr<WindowOption> option1 = sptr<WindowOption>::MakeSptr();
+    option1->SetWindowName("RaiseMainWindowAboveTarget_WindowStateTest01_SourceWindow");
+    option1->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> sourceSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option1);
+
+    sourceSceneSession->state_ = WindowState::STATE_SHOWN;
+    sourceSceneSession->property_->SetDisplayId(0);
+    sourceSceneSession->property_->SetPersistentId(103);
+    sourceSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    sourceSceneSession->hostSession_ = session;
+
+    sptr<WindowOption> option2 = sptr<WindowOption>::MakeSptr();
+    option2->SetWindowName("RaiseMainWindowAboveTarget_WindowStateTest01_TargetWindow");
+    option2->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> targetSceneSession = sptr<WindowSceneSessionImpl>::MakeSptr(option2);
+
+    targetSceneSession->state_ = WindowState::STATE_SHOWN;
+    targetSceneSession->property_->SetDisplayId(0);
+    targetSceneSession->property_->SetPersistentId(104);
+    targetSceneSession->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
+    targetSceneSession->hostSession_ = session;
+
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(sourceSceneSession->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(sourceSceneSession->GetWindowId(), sourceSceneSession)));
+
+    WMError ret = sourceSceneSession->RaiseMainWindowAboveTarget(104);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_WINDOW, ret);
+
+    WindowSceneSessionImpl::windowSessionMap_.insert(std::make_pair(targetSceneSession->GetWindowName(),
+        std::pair<uint64_t, sptr<WindowSessionImpl>>(targetSceneSession->GetWindowId(), targetSceneSession)));
+
+    ret = sourceSceneSession->RaiseMainWindowAboveTarget(104);
+    EXPECT_NE(WMError::WM_ERROR_INVALID_WINDOW, ret);
+}
+
+/**
  * @tc.name: FindParentSessionByParentId02
  * @tc.desc: FindParentSessionByParentId
  * @tc.type: FUNC
