@@ -595,6 +595,8 @@ public:
         uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
     WMError NotifyScreenshotEvent(ScreenshotEventType type) override;
     WMError UpdateSessionScreenshotAppEventListener(int32_t persistentId, bool haveListener);
+    WMError AddSessionBlackListWithWindowIds(
+        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags) override;
 
     /*
      * Multi Window
@@ -1048,6 +1050,8 @@ private:
     void UpdateSessionDisplayIdBySessionInfo(sptr<SceneSession> sceneSession, const SessionInfo& sessionInfo);
     void CheckFloatWindowIsAnco(pid_t pid, const sptr<SceneSession>& newSession);
     bool IsNeedUpdateBrightness(int32_t persistentId, float brightness);
+    std::vector<DispalyId> AddSessionBlackListWithTagsForAllScreens(
+        const sptr<SceneSession>& sceneSession, const std::vector<std::string>& privacyWindowTags);
 
     /*
      * Window Rotate Animation
@@ -1517,6 +1521,7 @@ private:
         uint32_t interestInfo, const sptr<IWindowManagerAgent>& windowManagerAgent) override;
     void PackWindowPropertyChangeInfo(const sptr<SceneSession>& sceneSession,
         std::unordered_map<WindowInfoKey, std::any>& windowPropertyChangeInfo);
+    void UpdateScreenPrivacyWindow(uint64_t screenId);
     std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
 
     struct SessionBlackListInfo {

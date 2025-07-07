@@ -1901,7 +1901,8 @@ WMError SceneSessionManager::RemoveSkipSelfWhenShowOnVirtualScreenList(const std
     return taskScheduler_->PostSyncTask(task, __func__);
 }
 
-WMError SetScreenPrivacyWindowTagSwitch(uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable);
+WMError SceneSessionManager::SetScreenPrivacyWindowTagSwitch(
+    uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable)
 {
     auto& blackListDisplaySet = blackListDisplayMap_[screenId];
     if (enable) {
@@ -1916,7 +1917,7 @@ WMError SetScreenPrivacyWindowTagSwitch(uint64_t screenId, std::vector<std::stri
     UpdateScreenPrivacyWindow(screenId);
 }
 
-WMError UpdateScreenPrivacyWindow(uint64_t screenId);
+void SceneSessionManager::UpdateScreenPrivacyWindow(uint64_t screenId)
 {
     const auto& sessionBlackListInfoSet = sessionBlackListInfoMap_[screenId];
     const auto& blackListDisplaySet = blackListDisplayMap_[screenId];
