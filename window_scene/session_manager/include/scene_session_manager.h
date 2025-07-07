@@ -1537,7 +1537,7 @@ private:
     struct BlackListHasher {
         size_t operator()(const SessionBlackListInfo& info) const
         {
-            return std::hash<int32_t>()(info.windowId) + std::hash<int32_t>()(info.privacyWindowTag);
+            return std::hash<int32_t>()(info.windowId) + std::hash<std::string>()(info.privacyWindowTag);
         }
     };
     using SessionBlackListInfoSet = std::unordered_set<SessionBlackListInfo, BlackListHasher, BlackListEqual>;
