@@ -16,13 +16,14 @@ import type { AsyncCallback, Callback} from '@ohos.base';
 import { BusinessError } from '@ohos.base';
 import colorSpaceManager from '@ohos.graphics.colorSpaceManager';
 import hdrCapability from '@ohos.graphics.hdrCapability';
+import hilog from '@ohos.hilog';
+
+const DOMAIN = 0x4201;
+const TAG = '[ANI]';
 
 export default namespace display {
 
 loadLibrary('displayani_kit.z');
-
-const DISPLAY_ARRAY_LENGTH = 15;  
-const CUTO_ARRAY_LENGTH = 5;  
 
 export interface Rect {
     left: number;
@@ -78,7 +79,7 @@ export interface CutoutInfo {
 
 export class CutoutInfoImpl implements CutoutInfo {
     constructor() {
-        this.boundingRects = new Array<Rect>(CUTO_ARRAY_LENGTH);
+        this.boundingRects = new Array<Rect>(5);
         for (let i = 0; i < this.boundingRects.length; i++) {
             this.boundingRects[i] = new RectImpl();
         }
@@ -217,6 +218,7 @@ export class DisplayImpl implements Display {
     alive: boolean;
 
     state: DisplayState;
+    state_: int;
 
     refreshRate: double;
 
@@ -233,6 +235,7 @@ export class DisplayImpl implements Display {
     densityDPI: double;
 
     orientation: Orientation;
+    orientation_: int;
 
     densityPixels: double;
 
@@ -328,16 +331,20 @@ export native function getCurrentFoldCreaseRegionNative(foldCreaseRegion: object
 
 // display sync interfaces
 export function getDisplayByIdSync(displayId: number): Display {
-    let display:Display = new DisplayImpl();
+    let display = new DisplayImpl();
     getDisplayByIdSyncNative(display as object, displayId);
+    display.state = display.state_ as DisplayState;
+    display.orientation = display.orientation_ as Orientation;
     return display;
 }
 
 export native function getDisplayByIdSyncNative(obj: object, displayId: number): void;
 
 export function getDefaultDisplaySync(): Display {
-    let display:Display = new DisplayImpl();
+    let display = new DisplayImpl();
     getDefaultDisplaySyncNative(display as object);
+    display.state = display.state_ as DisplayState;
+    display.orientation = display.orientation_ as Orientation;
     return display;
 }
 
@@ -346,7 +353,8 @@ export native function getDefaultDisplaySyncNative(obj: object): void;
 export native function getAllDisplaysSyncNative(displayArray: Array<Display>): void;
 
 export function getAllDisplays(callback: AsyncCallback<Array<Display>>): void {
-    let res: Array<Display> = new Array<Display>(DISPLAY_ARRAY_LENGTH);
+    hilog.info(DOMAIN, TAG, 'get all display from ani');
+    let res: Array<Display> = new Array<Display>(5);
     for (let i = 0; i < res.length; i++) {
         res[i] = new DisplayImpl();
     }
@@ -355,14 +363,26 @@ export function getAllDisplays(callback: AsyncCallback<Array<Display>>): void {
         minusDisplayArray(res);
         callback(new BusinessError(), res);
     } catch (err: BusinessError) {
+        hilog.info(DOMAIN, TAG, 'get all display from err');
         callback(err, res);
     }
     return;
+    // taskpool is not available
+    //taskpool.execute((): void => {
+    //    hilog.info(DOMAIN, TAG, 'get all display from start');
+    //    getAllDisplaysSyncNative(res);
+    //    minusDisplayArray(res);
+    //}).then((ret: NullishType) => {
+    //    callback(new BusinessError(), res);
+    //}).catch((err: NullishType) => {
+    //    hilog.info(DOMAIN, TAG, 'get all display from err');
+    //    callback(err as BusinessError, res);
+    //});
 }
 export function getAllDisplays(): Promise<Array<Display>> {
     return new Promise<Array<Display>>((resolve: (value: Array<Display>) => void, reject: (error: BusinessError) => void ) => {
         taskpool.execute((): Array<Display> => {
-            let res: Array<Display> = new Array<Display>(DISPLAY_ARRAY_LENGTH);
+            let res: Array<Display> = new Array<Display>(5);
             for (let i = 0; i < res.length; i++) {
                 res[i] = new DisplayImpl();
             }
@@ -383,6 +403,9 @@ function minusDisplayArray(displayArr: Array<Display>): void {
         if (displayArr[i].width == 0) {
             break;
         }
+        let dp = displayArr[i] as DisplayImpl;
+        dp.state = dp.state_ as DisplayState;
+        dp.orientation = dp.orientation_ as Orientation;
     }
     displayArr.splice(i);
 }
