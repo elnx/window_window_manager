@@ -1528,7 +1528,7 @@ private:
 
     struct SessionBlackListInfo {
         int32_t windowId = INVALID_SESSION_ID;
-        std::string privacyWindowTag;
+        std::string privacyWindowTag = "WMS_DEFUALT";
     };
     struct BlackListEqual {
         bool operator()(const SessionBlackListInfo& left, const SessionBlackListInfo& right) const
