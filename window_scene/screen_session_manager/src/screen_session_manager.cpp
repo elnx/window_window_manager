@@ -1957,6 +1957,13 @@ void ScreenSessionManager::CalculateSecondryXYPosition(sptr<ScreenSession> first
 {
     if (firstScreenSession == nullptr || secondaryScreenSession == nullptr) {
         TLOGE(WmsLogTag::DMS, "screenSession is nullptr");
+        if (firstScreenSession != nullptr) {
+            NotifyDisplayChanged(firstScreenSession->ConvertToDisplayInfo(),
+                DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+        } else if (secondaryScreenSession != nullptr) {
+            NotifyDisplayChanged(secondaryScreenSession->ConvertToDisplayInfo(),
+                DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
+        }
         return;
     }
     ScreenProperty firstScreenProperty = firstScreenSession->GetScreenProperty();
@@ -1968,6 +1975,7 @@ void ScreenSessionManager::CalculateSecondryXYPosition(sptr<ScreenSession> first
     int32_t secondaryX = -firstStartX + secondaryStartX;
     int32_t secondaryY = -firstStartY + secondaryStartY;
     secondaryScreenSession->SetXYPosition(secondaryX, secondaryY);
+    NotifyDisplayChanged(secondaryScreenSession->ConvertToDisplayInfo(), DisplayChangeEvent::DISPLAY_SIZE_CHANGED);
 }
 
 sptr<ScreenInfo> ScreenSessionManager::GetScreenInfoById(ScreenId screenId)
@@ -9627,6 +9635,12 @@ void ScreenSessionManager::MultiScreenModeChange(ScreenId mainScreenId, ScreenId
         TLOGE(WmsLogTag::DMS, "params error");
     }
     NotifyScreenModeChange();
+    if (firstSession != nullptr) {
+        NotifyDisplayChanged(firstSession->ConvertToDisplayInfo(), DisplayChangeEvent::SOURCE_MODE_CHANGED);
+    }
+    if (secondarySession != nullptr) {
+        NotifyDisplayChanged(secondarySession->ConvertToDisplayInfo(), DisplayChangeEvent::SOURCE_MODE_CHANGED);
+    }
     OnScreenModeChange(ScreenModeChangeEvent::END);
 #endif
 }
