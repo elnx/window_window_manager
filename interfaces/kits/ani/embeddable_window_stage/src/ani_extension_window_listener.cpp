@@ -124,8 +124,7 @@ void AniExtensionWindowListener::OnSizeChange(Rect rect, WindowSizeChangeReason 
     currentHeight_ = rect.height_;
 }
 
-void AniExtensionWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type,
-    const sptr<OccupiedAreaChangeInfo>& info)
+void AniExtensionWindowListener::OnAvoidAreaChanged(const AvoidArea avoidArea, AvoidAreaType type)
 {
     TLOGI(WmsLogTag::WMS_UIEXT, "[ANI]OnAvoidAreaChanged");
 }

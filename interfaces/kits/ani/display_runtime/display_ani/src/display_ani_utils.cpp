@@ -94,9 +94,9 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     env->Object_SetFieldByName_Ref(obj, "<property>name", str);
     env->Object_SetFieldByName_Boolean(obj, "<property>alive", info->GetAliveStatus());
     if (NATIVE_TO_JS_DISPLAY_STATE_MAP.count(info->GetDisplayState()) != 0) {
-        env->Object_SetFieldByName_Int(obj, "<property>state", static_cast<uint32_t>(info->GetDisplayState()));
+        env->Object_SetFieldByName_Int(obj, "<property>state_", static_cast<uint32_t>(info->GetDisplayState()));
     } else {
-        env->Object_SetFieldByName_Int(obj, "<property>state", 0);
+        env->Object_SetFieldByName_Int(obj, "<property>state_", 0);
     }
     env->Object_SetFieldByName_Double(obj, "<property>refreshRate", info->GetRefreshRate());
     env->Object_SetFieldByName_Double(obj, "<property>rotation", static_cast<uint32_t>(info->GetRotation()));
@@ -109,17 +109,21 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     env->Object_SetFieldByName_Double(obj, "<property>availableWidth", info->GetAvailableWidth());
     env->Object_SetFieldByName_Double(obj, "<property>availableHeight", info->GetAvailableHeight());
     env->Object_SetFieldByName_Double(obj, "<property>densityDPI", info->GetVirtualPixelRatio() * DOT_PER_INCH);
-    env->Object_SetFieldByName_Double(obj, "<property>orientation",
+    env->Object_SetFieldByName_Int(obj, "<property>orientation_",
         static_cast<uint32_t>(info->GetDisplayOrientation()));
+    TLOGI(WmsLogTag::DMS, "[ANI] display = %{public}u, name = %{public}s",
+        static_cast<uint32_t>(info->GetDisplayId()), info->GetName().c_str());
     env->Object_SetFieldByName_Double(obj, "<property>densityPixels", info->GetVirtualPixelRatio());
     env->Object_SetFieldByName_Double(obj, "<property>scaledDensity", info->GetVirtualPixelRatio());
     env->Object_SetFieldByName_Double(obj, "<property>xDPI", info->GetXDpi());
     env->Object_SetFieldByName_Double(obj, "<property>yDPI", info->GetYDpi());
+    TLOGI(WmsLogTag::DMS, "[ANI] display = %{public}u, name = %{public}s",
+        static_cast<uint32_t>(info->GetDisplayId()), info->GetName().c_str());
     auto colorSpaces = info->GetColorSpaces();
     auto hdrFormats = info->GetHdrFormats();
-    TLOGI(WmsLogTag::DMS, "[ANI] colorSpaces(0) %{public}u, %{public}u", colorSpaces.size(), colorSpaces[1]);
+    TLOGI(WmsLogTag::DMS, "[ANI] colorSpaces(0) %{public}u, %{public}u", colorSpaces.size(), 0);
     if (colorSpaces.size() != 0) {
-        ani_array_int colorSpacesAni;
+        ani_array colorSpacesAni;
         CreateAniArrayInt(env, colorSpaces.size(), &colorSpacesAni, colorSpaces);
         if (ANI_OK != env->Object_SetFieldByName_Ref(obj, "<property>colorSpaces",
             static_cast<ani_ref>(colorSpacesAni))) {
@@ -127,7 +131,7 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
         }
     }
     if (hdrFormats.size() != 0) {
-        ani_array_int hdrFormatsAni;
+        ani_array hdrFormatsAni;
         CreateAniArrayInt(env, hdrFormats.size(), &hdrFormatsAni, hdrFormats);
         if (ANI_OK != env->Object_SetFieldByName_Ref(obj, "<property>hdrFormats",
             static_cast<ani_ref>(hdrFormatsAni))) {
@@ -137,14 +141,28 @@ ani_status DisplayAniUtils::cvtDisplay(sptr<Display> display, ani_env* env, ani_
     return ANI_OK;
 }
 
-void DisplayAniUtils::CreateAniArrayInt(ani_env* env, ani_size size, ani_array_int *aniArray, std::vector<uint32_t> vec)
+void DisplayAniUtils::CreateAniArrayInt(ani_env* env, ani_size size, ani_array* aniArray, std::vector<uint32_t> vec)
 {
-    if (ANI_OK != env->Array_New_Int(size, aniArray)) {
+    if (ANI_OK != env->Array_New(size, nullptr, aniArray)) {
         TLOGE(WmsLogTag::DMS, "[ANI] create colorSpace array error");
     }
-    ani_int* aniArrayBuf = reinterpret_cast<ani_int *>(vec.data());
-    if (ANI_OK != env->Array_SetRegion_Int(*aniArray, 0, size, aniArrayBuf)) {
-        TLOGE(WmsLogTag::DMS, "[ANI] Array set region int error");
+    ani_class intClass = nullptr;
+    if (ANI_OK != env->FindClass("Lstd/core/Int;", &intClass)) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Find int class error");
+    }
+    ani_method intCtor = nullptr;
+    if (ANI_OK != env->Class_FindMethod(intClass, "<ctor>", "I:V", &intCtor)) {
+        TLOGE(WmsLogTag::DMS, "[ANI] Find int class constructor error");
+    }
+
+    for (ani_size i = 0; i < size; ++i) {
+        ani_object boxedInt {};
+        if (ANI_OK != env->Object_New(intClass, intCtor, &boxedInt, vec[i])) {
+            TLOGE(WmsLogTag::DMS, "[ANI] Create boxed int error");
+        }
+        if (ANI_OK != env->Array_Set(*aniArray, i, boxedInt)) {
+            TLOGE(WmsLogTag::DMS, "[ANI] Array set error");
+        }
     }
 }
 
