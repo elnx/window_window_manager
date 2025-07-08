@@ -48,6 +48,9 @@ public:
     static void SetWindowKeepScreenOn(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isKeepScreenOn);
     static void SetWaterMarkFlag(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enable);
     static void SetWindowFocusable(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isFocusable);
+    static ani_double GetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj);
+    static void SetSubWindowZLevel(ani_env* env, ani_object obj, ani_long nativeObj, ani_double zLevel);
+
     static void setWindowTouchable(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isTouchable);
     static void LoadContent(ani_env* env, ani_object obj, ani_long nativeObj, ani_string path);
     static void LoadContentNew(ani_env* env, ani_object obj, ani_long nativeObj,
@@ -64,6 +67,7 @@ public:
     static void ShowWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static void DestroyWindow(ani_env* env, ani_object obj, ani_long nativeObj);
     static ani_boolean IsWindowShowing(ani_env* env, ani_object obj, ani_long nativeObj);
+    static ani_boolean IsWindowHighlighted(ani_env* env, ani_object obj, ani_long nativeObj);
     static void HideWithAnimation(ani_env* env, ani_object obj, ani_long nativeObj);
     static void ShowWithAnimation(ani_env* env, ani_object obj, ani_long nativeObj);
     static void KeepKeyboardOnFocus(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean keepKeyboardFlag);
@@ -109,6 +113,8 @@ public:
     ani_object GetWindowPropertiesSync(ani_env* env);
     ani_boolean IsWindowSupportWideGamut(ani_env* env);
     ani_object SetWindowLayoutFullScreen(ani_env* env, ani_boolean isLayoutFullScreen);
+    ani_object SetRaiseByClickEnabled(ani_env* env, ani_boolean enable);
+    ani_object SetExclusivelyHighlighted(ani_env* env, ani_boolean exclusivelyHighlighted);
     void SetSystemBarProperties(ani_env* env, ani_object aniSystemBarProperties);
     ani_object SetSpecificSystemBarEnabled(ani_env* env, ani_string, ani_boolean enable,
         ani_boolean enableAnimation);
@@ -125,6 +131,8 @@ private:
     void OnSetWindowKeepScreenOn(ani_env* env, ani_boolean isKeepScreenOn);
     void OnSetWaterMarkFlag(ani_env* env, ani_boolean enable);
     void OnSetWindowFocusable(ani_env* env, ani_boolean isFocusable);
+    void OnGetSubWindowZLevel(ani_env* env);
+    void OnSetSubWindowZLevel(ani_env* env, ani_double zLevel);
     void OnLoadContent(ani_env* env, ani_string path);
     void OnLoadContent(ani_env* env, ani_string path, ani_object storage);
     void OnSetWindowSystemBarEnable(ani_env* env, ani_object nameAry);
@@ -135,6 +143,7 @@ private:
     void OnShowWindow(ani_env* env);
     void OnDestroyWindow(ani_env* env);
     ani_boolean OnIsWindowShowing(ani_env* env);
+    ani_boolean OnIsWindowHighlighted(ani_env* env);
     void OnHideWithAnimation(ani_env* env);
     void OnShowWithAnimation(ani_env* env);
     void OnKeepKeyboardOnFocus(ani_env* env, ani_boolean keepKeyboardFlag);
