@@ -409,6 +409,7 @@ napi_value JsSceneSession::Create(napi_env env, const sptr<SceneSession>& sessio
     napi_set_named_property(env, objValue, "type",
         CreateJsValue(env, static_cast<uint32_t>(GetApiType(session->GetWindowType()))));
     napi_set_named_property(env, objValue, "isAppType", CreateJsValue(env, session->IsFloatingWindowAppType()));
+    napi_set_named_property(env, objValue, "isSACalling", static_cast<int32_t>(session->IsSACalling()));
     napi_set_named_property(env, objValue, "pipTemplateInfo",
         CreatePipTemplateInfo(env, session->GetPiPTemplateInfo()));
     napi_set_named_property(env, objValue, "fbTemplateInfo",

@@ -3610,8 +3610,9 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
     // Get pid and uid before posting task.
     auto pid = IPCSkeleton::GetCallingRealPid();
     auto uid = IPCSkeleton::GetCallingUid();
+    bool isSACalling = SessionPermission::IsSACalling();
     auto task = [this, sessionStage, eventChannel, surfaceNode, property, &persistentId, &session, &systemConfig, token,
-                 pid, uid, isSystemCalling, initClientDisplayId]() {
+                 pid, uid, isSystemCalling, initClientDisplayId, isSACalling]() {
         if (property == nullptr) {
             TLOGNE(WmsLogTag::WMS_LIFE, "property is nullptr");
             return WSError::WS_ERROR_NULLPTR;
@@ -3642,6 +3643,7 @@ WSError SceneSessionManager::CreateAndConnectSpecificSession(const sptr<ISession
         newSession->SetClientDisplayId(initClientDisplayId);
         newSession->GetSessionProperty()->SetWindowCornerRadius(property->GetWindowCornerRadius());
         property->SetSystemCalling(isSystemCalling);
+        newSession->SetSACalling(isSACalling);
         auto errCode = newSession->ConnectInner(
             sessionStage, eventChannel, surfaceNode, systemConfig_, property, token, pid, uid);
         newSession->SetIsSystemSpecificSession(isSystemCalling);

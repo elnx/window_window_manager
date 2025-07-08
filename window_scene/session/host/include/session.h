@@ -734,6 +734,8 @@ public:
      * Specific Window
      */
     void SetWindowAnimationDuration(int32_t duration);
+    void SetSACalling(bool isSACalling);
+    bool IsSACalling();
 
     /*
      * RS Client Multi Instance
@@ -1109,6 +1111,7 @@ private:
      * Specific Window
      */
     int32_t windowAnimationDuration_;
+    bool isSACalling_ = false;
 
     /*
      * RS Client Multi Instance
