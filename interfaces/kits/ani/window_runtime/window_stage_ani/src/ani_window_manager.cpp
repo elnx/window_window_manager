@@ -20,14 +20,11 @@
 #include "ani.h"
 #include "ani_window.h"
 #include "ani_window_stage.h"
-#include "ani_window.h"
-#include "ani_window_stage.h"
 #include "ani_window_utils.h"
 #include "singleton_container.h"
 #include "window_manager.h"
 #include "window_manager_hilog.h"
 #include "window_scene.h"
-#include "ani_window_utils.h"
 
 namespace OHOS {
 namespace Rosen {
