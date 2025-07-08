@@ -30,7 +30,7 @@ ani_status PiPWindowAni::Init(ani_env* env, ani_namespace nsp)
         return ANI_ERROR;
     }
     ani_function setObjFunc = nullptr;
-    ani_status ret = env->Namespace_FindFunction(nsp, "setNativeObj", "J:V", &setObjFunc);
+    ani_status ret = env->Namespace_FindFunction(nsp, "setNativeObj", "l:", &setObjFunc);
     if (ret != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "[ANI] find setNativeObj func fail %{public}u", ret);
         return ret;
@@ -114,19 +114,19 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         return ANI_NOT_FOUND;
     }
     ani_namespace nsp;
-    if ((ret = env->FindNamespace("L@ohos/PiPWindow/PiPWindow;", &nsp)) != ANI_OK) {
+    if ((ret = env->FindNamespace("@ohos.PiPWindow.PiPWindow", &nsp)) != ANI_OK) {
         TLOGE(WmsLogTag::WMS_PIP, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
 
     ani_class cls = nullptr;
-    if ((ret = env->FindClass("L@ohos/PiPWindow/PiPWindow/PiPControllerInternal;", &cls)) != ANI_OK) {
+    if ((ret = env->FindClass("@ohos.PiPWindow.PiPWindow.PiPControllerInternal", &cls)) != ANI_OK) {
         TLOGD(WmsLogTag::WMS_PIP, "[ANI] null env %{public}u", ret);
         return ANI_NOT_FOUND;
     }
 
     std::array funcs = {
-        ani_native_function {"isPiPEnabled", ":Z", reinterpret_cast<void*>(PiPWindowAni::IsPiPEnabledAni)},
+        ani_native_function {"isPiPEnabled", ":z", reinterpret_cast<void*>(PiPWindowAni::IsPiPEnabledAni)},
     };
 
     if ((ret = env->Namespace_BindNativeFunctions(nsp, funcs.data(), funcs.size()))) {
@@ -135,8 +135,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     }
 
     std::array methods = {
-        ani_native_function {"startPiPNative", "J:V", reinterpret_cast<void*>(PiPWindowAni::StartPiPAni)},
-        ani_native_function {"stopPiPNative", "J:V", reinterpret_cast<void*>(PiPWindowAni::StopPiPAni)},
+        ani_native_function {"startPiPNative", "l:", reinterpret_cast<void*>(PiPWindowAni::StartPiPAni)},
+        ani_native_function {"stopPiPNative", "l:", reinterpret_cast<void*>(PiPWindowAni::StopPiPAni)},
     };
 
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
