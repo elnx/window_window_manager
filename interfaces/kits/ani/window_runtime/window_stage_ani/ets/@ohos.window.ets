@@ -1306,6 +1306,8 @@ export class TranslateOptionsInternal implements TranslateOptions {
   x?: number;
   y?: number;
   z?: number;
+}
+
  * The information of keyboard
  *
  * @interface KeyboardInfo
