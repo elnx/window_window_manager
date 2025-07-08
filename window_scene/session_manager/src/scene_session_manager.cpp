@@ -10178,13 +10178,10 @@ WMError SceneSessionManager::RemoveSessionBlackList(const std::vector<sptr<Scene
                 info.second.erase(
                     { .windowId = sceneSession->GetPersistentId(), .privacyWindowTag = privacyWindowTag });
             }
-            for (const auto& it : info.second) {
-                if (it.windowId == sceneSession->GetPersistentId()) {
-                    skip = true;
-                    break;
-                }
-            }
-            if (!skip) {
+            bool hasWindowId = std::any_of(info.second.begin(), info.second.end(), [&](const auto& it) {
+                return it.windowId == sceneSession->GetPersistentId();
+            });
+            if (!hasWindowId) {
                 AddskipSurfaceNodeIdMap(sceneSession, skipSurfaceNodeIdMap, info.first);
             }
         }

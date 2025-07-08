@@ -1326,8 +1326,8 @@ public:
     void NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycleInfo);
 
     /**
-     * @brief Add windowIds to window blacklist.
-     * @param bundleNames BundleNames that need to add to blacklist.
+     * @brief Add BundleNames to the list that will hide on virtual screen.
+     * @param bundleNames BundleNames that need to add.
      * @param privacyWindowTags Tags of privacy window.
      * @return WM_OK means add success, others means add failed.
      */
@@ -1335,8 +1335,8 @@ public:
         const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags);
 
     /**
-     * @brief Remove windowIds from window blacklist.
-     * @param bundleNames BundleNames that need to remove from blacklist.
+     * @brief Remove BundleNames from the list that will hide on virtual screen.
+     * @param bundleNames BundleNames that need to remove.
      * @param privacyWindowTags Tags of privacy window.
      * @return WM_OK means add success, others means add failed.
      */
