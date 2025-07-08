@@ -735,8 +735,10 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
         }
         case DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO_WITH_ROTATION: {
             DisplayId displayId = static_cast<DisplayId>(data.ReadUint64());
-            int32_t rotation = data.ReadInt32();
-            sptr<CutoutInfo> cutoutInfo = GetCutoutInfoWithRotation(displayId, rotation);
+            int32_t width = data.ReadInt32();
+            int32_t height = data.ReadInt32();
+            Rotation rotation = static_cast<Rotation>(data.ReadUint32());
+            sptr<CutoutInfo> cutoutInfo = GetCutoutInfo(displayId, width, height, rotation);
             reply.WriteParcelable(cutoutInfo);
             break;
         }

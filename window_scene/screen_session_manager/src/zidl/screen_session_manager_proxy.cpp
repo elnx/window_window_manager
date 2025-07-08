@@ -2284,7 +2284,8 @@ sptr<CutoutInfo> ScreenSessionManagerProxy::GetCutoutInfo(DisplayId displayId)
     return info;
 }
 
-sptr<CutoutInfo> ScreenSessionManagerProxy::GetCutoutInfoWithRotation(DisplayId displayId, int32_t rotation)
+sptr<CutoutInfo> ScreenSessionManagerProxy::GetCutoutInfo(DisplayId displayId, int32_t width,
+                                                          int32_t height, Rotation rotation)
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
@@ -2298,12 +2299,11 @@ sptr<CutoutInfo> ScreenSessionManagerProxy::GetCutoutInfoWithRotation(DisplayId 
         TLOGE(WmsLogTag::DMS, "with rotation : failed!");
         return nullptr;
     }
-    if (!data.WriteUint64(displayId)) {
-        TLOGE(WmsLogTag::DMS, "write displayId failed!");
-        return nullptr;
-    }
-    if (!data.WriteInt32(rotation)) {
-        TLOGE(WmsLogTag::DMS, "write rotation failed!");
+    if (!data.WriteUint64(displayId) ||
+        !data.WriteInt32(width) ||
+        !data.WriteInt32(height) ||
+        !data.WriteUint32(static_cast<uint32_t>(rotation))) {
+        TLOGE(WmsLogTag::DMS, "write data failed!");
         return nullptr;
     }
     if (remote->SendRequest(static_cast<uint32_t>(DisplayManagerMessage::TRANS_ID_GET_CUTOUT_INFO_WITH_ROTATION),
