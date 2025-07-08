@@ -4582,6 +4582,16 @@ void Session::SetWindowAnimationDuration(int32_t duration)
     windowAnimationDuration_ = duration;
 }
 
+void Session::SetSACalling(bool isSACalling)
+{
+    isSACalling_ = isSACalling;
+}
+
+bool Session::IsSACalling()
+{
+    return isSACalling_;
+}
+
 bool Session::IsNeedReportTimeout() const
 {
     WindowType type = GetWindowType();
