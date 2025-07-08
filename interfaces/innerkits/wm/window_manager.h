@@ -1327,21 +1327,21 @@ public:
 
     /**
      * @brief Add windowIds to window blacklist.
-     * @param windowIds WindowIds that need to add to blacklist.
+     * @param bundleNames BundleNames that need to add to blacklist.
      * @param privacyWindowTags Tags of privacy window.
      * @return WM_OK means add success, others means add failed.
      */
-    WMError AddSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
+    WMError AddSessionBlackList(
+        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags);
 
     /**
      * @brief Remove windowIds from window blacklist.
-     * @param windowIds WindowIds that need to remove from blacklist.
+     * @param bundleNames BundleNames that need to remove from blacklist.
      * @param privacyWindowTags Tags of privacy window.
      * @return WM_OK means add success, others means add failed.
      */
-    WMError RemoveSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
+    WMError RemoveSessionBlackList(
+        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags);
 
 private:
     WindowManager();

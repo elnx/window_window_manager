@@ -1291,22 +1291,22 @@ WMError WindowAdapter::CreateUIEffectController(const sptr<IUIEffectControllerCl
     return wmsProxy->CreateUIEffectController(controllerClient, controller, controllerId);
 }
 
-WMError WindowAdapter::AddSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+WMError WindowAdapter::AddSessionBlackList(
+    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    return wmsProxy->AddSessionBlackList(bundleNames, privacyWindowTags);
 }
 
-WMError WindowAdapter::RemoveSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+WMError WindowAdapter::RemoveSessionBlackList(
+    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
     CHECK_PROXY_RETURN_ERROR_IF_NULL(wmsProxy, WMError::WM_ERROR_SAMGR);
-    return wmsProxy->RemoveSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    return wmsProxy->RemoveSessionBlackList(bundleNames, privacyWindowTags);
 }
 
 WMError WindowAdapter::GetPiPSettingSwitchStatus(bool& switchStatus)

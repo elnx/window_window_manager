@@ -2210,20 +2210,20 @@ void WindowManager::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycl
     pImpl_->NotifyWMSWindowDestroyed(lifeCycleInfo, jsWindowNapiValue);
 }
 
-WMError WindowManager::AddSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+WMError WindowManager::AddSessionBlackList(
+    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
-    auto ret = SingletonContainer::Get<WindowAdapter>().AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    auto ret = SingletonContainer::Get<WindowAdapter>().AddSessionBlackList(bundleNames, privacyWindowTags);
     return ret;
 }
 
-WMError WindowManager::RemoveSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+WMError WindowManager::RemoveSessionBlackList(
+    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     auto ret = SingletonContainer::Get<WindowAdapter>().
-        RemoveSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+        RemoveSessionBlackList(bundleNames, privacyWindowTags);
     return ret;
 }
 } // namespace Rosen

@@ -205,10 +205,10 @@ public:
     virtual WMError NotifyScreenshotEvent(ScreenshotEventType type);
     virtual WMError CreateUIEffectController(const sptr<IUIEffectControllerClient>& controllerClient,
         sptr<IUIEffectController>& controller, int32_t& controllerId);
-    virtual WMError AddSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
-    virtual WMError RemoveSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags);
+    virtual WMError AddSessionBlackList(
+        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags);
+    virtual WMError RemoveSessionBlackList(
+        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags);
 
      /*
      * PiP Window

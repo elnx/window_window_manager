@@ -595,10 +595,10 @@ public:
         uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
     WMError NotifyScreenshotEvent(ScreenshotEventType type) override;
     WMError UpdateSessionScreenshotAppEventListener(int32_t persistentId, bool haveListener);
-    WMError AddSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags) override;
-    WMError RemoveSessionBlackListWithWindowIds(
-        const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags) override;
+    WMError AddSessionBlackList(
+        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags) override;
+    WMError RemoveSessionBlackList(
+        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags) override;
 
     /*
      * Multi Window

@@ -251,9 +251,9 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_CREATE_UI_EFFECT_CONTROLLER):
             return HandleCreateUIEffectController(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_SESSION_BLACK_LIST_WITH_WINODWIDS):
-            return HandleAddSessionBlackListWithWindowIds(data, reply);
+            return HandleAddSessionBlackList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_SESSION_BLACK_LIST_WITH_WINODWIDS):
-            return HandleRemovedSessionBlackListWithWindowIds(data, reply);
+            return HandleRemovedSessionBlackList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PIP_SWITCH_STATUS):
             return HandleGetPiPSettingSwitchStatus(data, reply);
         default:
@@ -2281,7 +2281,7 @@ int SceneSessionManagerStub::HandleCreateUIEffectController(MessageParcel& data,
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleAddSessionBlackListWithWindowIds(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, MessageParcel& reply)
 {
     uint64_t size = 0;
     if (!data.ReadUint64(size)) {
@@ -2312,7 +2312,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackListWithWindowIds(MessageParce
         }
         privacyWindowTags.emplace_back(privacyWindowTag);
     }
-    WMError errCode = AddSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    WMError errCode = AddSessionBlackList(windowIds, privacyWindowTags);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed");
         return ERR_INVALID_DATA;

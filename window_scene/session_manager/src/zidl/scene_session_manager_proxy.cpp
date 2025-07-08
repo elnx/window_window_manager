@@ -3657,8 +3657,8 @@ WMError SceneSessionManagerProxy::CreateUIEffectController(const sptr<IUIEffectC
     return err;
 }
 
-WMError SceneSessionManagerProxy::AddSessionBlackListWithWindowIds(
-    const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+WMError SceneSessionManagerProxy::AddSessionBlackList(
+    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
 {
     MessageParcel data;
     MessageParcel reply;
