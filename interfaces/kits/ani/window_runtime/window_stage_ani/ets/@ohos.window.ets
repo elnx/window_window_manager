@@ -1140,8 +1140,6 @@ export interface WindowLimits {
 export interface ScaleOptions {
   /**
     * The scale param of x direction. Default is 1.f
-
-
     *
     * @type { ?number }
     * @syscap SystemCapability.WindowManager.WindowManager.Core
@@ -1152,8 +1150,6 @@ export interface ScaleOptions {
 
   /**
     * The scale param of y direction. Default is 1.f
-
-
     *
     * @type { ?number }
     * @syscap SystemCapability.WindowManager.WindowManager.Core
@@ -1184,8 +1180,6 @@ export interface ScaleOptions {
 }
 
 export class ScaleOptionsInternal implements ScaleOptions {
-
-
   x?: number;
   y?: number;
   pivotX?: number;
@@ -1271,8 +1265,6 @@ export class RotateOptionsInternal implements RotateOptions {
 export interface TranslateOptions {
   /**
     * The translate pixel param of x direction. Default is 0.f
-
-
     *
     * @type { ?number }
     * @syscap SystemCapability.WindowManager.WindowManager.Core
