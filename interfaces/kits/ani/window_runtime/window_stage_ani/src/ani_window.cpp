@@ -996,7 +996,6 @@ __attribute__((no_sanitize("cfi")))
     return obj;
 }
 
-<<<<<<< HEAD
 void AniWindow::SetFollowParentWindowLayoutEnabled(ani_env* env, ani_boolean enabled)
 {
     if (windowToken_ == nullptr) {
@@ -1299,8 +1298,6 @@ void AniWindow::Restore(ani_env* env)
     }
 }
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
 void AniWindow::StartMoving(ani_env* env)
 {
     if (windowToken_ == nullptr) {
@@ -1514,7 +1511,6 @@ void AniWindow::Maximize(ani_env* env, ani_int presentation)
     }
 }
 
-<<<<<<< HEAD
 ani_object AniWindow::Resize(ani_env* env, ani_double width, ani_double height)
 {
     if (windowToken_ == nullptr) {
@@ -1564,8 +1560,6 @@ ani_object AniWindow::GetGlobalRect(ani_env* env)
     return AniWindowUtils::CreateAniRect(env, globalScaleRect);
 }
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
 ani_double AniWindow::GetWindowDecorHeight(ani_env* env)
 {
     int32_t height { 0 };
@@ -2124,7 +2118,6 @@ void AniWindow::Finalizer(ani_env* env, ani_long nativeObj)
 }  // namespace Rosen
 }  // namespace OHOS
 
-<<<<<<< HEAD
 static void SetFollowParentWindowLayoutEnabled(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean enabled)
 {
     using namespace OHOS::Rosen;
@@ -2294,8 +2287,6 @@ static void Restore(ani_env* env, ani_object obj, ani_long nativeObj)
     aniWindow->Restore(env);
 }
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
 static void StartMoving(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
@@ -2382,7 +2373,6 @@ static void Maximize(ani_env* env, ani_object obj, ani_long nativeObj, ani_int p
     aniWindow->Maximize(env, presentation);
 }
 
-<<<<<<< HEAD
 static ani_object WindowResize(ani_env* env, ani_object obj, ani_long nativeObj, ani_double width, ani_double height)
 {
     using namespace OHOS::Rosen;
@@ -2419,8 +2409,6 @@ static ani_object WindowGetGlobalRect(ani_env* env, ani_object obj, ani_long nat
     return aniWindow->GetGlobalRect(env);
 }
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
 static ani_double WindowGetWindowDecorHeight(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     using namespace OHOS::Rosen;
@@ -2666,7 +2654,6 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
         return ANI_NOT_FOUND;
     }
     std::array methods = {
-<<<<<<< HEAD
         ani_native_function {"setFollowParentWindowLayoutEnabled", "JZ:V",
             reinterpret_cast<void *>(SetFollowParentWindowLayoutEnabled)},
         ani_native_function {"setWindowDelayRaiseOnDrag", "JZ:V",
@@ -2695,8 +2682,6 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(SetTitleAndDockHoverShown)},
         ani_native_function {"restore", "J:V",
             reinterpret_cast<void *>(Restore)},
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
         ani_native_function {"startMoving", "J:V",
             reinterpret_cast<void *>(StartMoving)},
         ani_native_function {"startMoveWindowWithCoordinate", "JDD:V",
@@ -2711,15 +2696,12 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(Minimize)},
         ani_native_function {"maximize", "JI:V",
             reinterpret_cast<void *>(Maximize)},
-<<<<<<< HEAD
         ani_native_function {"resize", "JDD:I",
             reinterpret_cast<void *>(WindowResize)},
         ani_native_function {"moveWindowTo", "JDD:I",
             reinterpret_cast<void *>(WindowMoveWindowTo)},
         ani_native_function {"getGlobalRect", "J:L@ohos/window/window/Rect;",
             reinterpret_cast<void *>(WindowGetGlobalRect)},
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
         ani_native_function {"getWindowDecorHeight", "J:D",
             reinterpret_cast<void *>(WindowGetWindowDecorHeight)},
         ani_native_function {"setWindowBackgroundColor", "JLstd/core/String;:I",

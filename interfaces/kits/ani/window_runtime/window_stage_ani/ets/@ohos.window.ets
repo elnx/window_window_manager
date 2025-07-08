@@ -1237,80 +1237,12 @@ export interface WindowLimits {
 }
 
 /**
-<<<<<<< HEAD
    * Rectangular area of the title buttons relative to the upper right corner of the window.
    *
    * @interface TitleButtonRect
    * @syscap SystemCapability.Window.SessionManager
    * @since 11
    */
-=======
- * The decor button style of the window.
- * 
- * @interface DecorButtonStyle
- * @syscap SystemCapability.Window.SessionManager
- * @atomicservice
- * @since 14
- * @arkts 1.1&1.2
- */
-export interface DecorButtonStyle {
-  /**
-   * color mode.
-   * 
-   * @type { ?colorMode }
-   * @syscap SystemCapability.Window.SessionManager
-   * @atomicservice
-   * @since 14
-   */
-  colorMode?: ConfigurationConstant.ColorMode;
-
-  /**
-   * button background size when hover.
-   * 
-   * @type { ?number }
-   * @syscap SystemCapability.Window.SessionManager
-   * @atomicservice
-   * @since 14
-   */
-  buttonBackgroundSize?: number;
-
-  /**
-   * button spacing.
-   * 
-   * @type { ?number }
-   * @syscap SystemCapability.Window.SessionManager
-   * @atomicservice
-   * @since 14
-   */
-  spacingBetweenButtons?: number;
-
-  /**
-   * close button right margin.
-   * 
-   * @type { ?number }
-   * @syscap SystemCapability.Window.SessionManager
-   * @atomicservice
-   * @since 14
-   */
-  closeButtonRightMargin?: number;
-}
-
-export interface WindowTitleButtonVisibleParam {
-  isMaximizeButtonVisible: boolean;
-  isMinimizeButtonVisible: boolean;
-  isCloseButtonVisible: boolean;
-}
-
-/**
-  * Describes the scale Transition Options of window
-  *
-  * @interface ScaleOptions
-  * @syscap SystemCapability.WindowManager.WindowManager.Core
-  * @systemapi
-  * @since 9
-  */
-export interface ScaleOptions {
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
   /**
    * Rectangular area of the title buttons relative to the upper right corner of the window.
    *
@@ -1839,7 +1771,6 @@ export class WindowInternal implements Window {
         this.nativeObj = nativeObj;
     }
 
-<<<<<<< HEAD
     private native setFollowParentWindowLayoutEnabled(nativeObj: long, enabled: boolean): void;
     private native setWindowDelayRaiseOnDrag(nativeObj: long, isEnabled: boolean): void;
     private native getParentWindow(nativeObj: long): Window;
@@ -1855,8 +1786,6 @@ export class WindowInternal implements Window {
     private native setTitleAndDockHoverShown(nativeObj: long, isTitleHoverShown: boolean, isDockHoverShown: boolean): void;
     private native restore(nativeObj: long): void;
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
     private native startMoving(nativeObj: long): void;
     private native startMoveWindowWithCoordinate(nativeObj: long, offsetX: double, offsetY: double): void;
     private native setWindowTitleButtonVisible(nativeObj: long, visibleParam: WindowTitleButtonVisibleParam): void;
@@ -1864,13 +1793,10 @@ export class WindowInternal implements Window {
     private native getWindowStatus(nativeObj: long): int;
     private native minimize(nativeObj: long): void;
     private native maximize(nativeObj: long, presentation: int): void;
-<<<<<<< HEAD
     private native resize(nativeObj: long, width: double, height: double): int;
     private native moveWindowTo(nativeObj: long, x: double, y: double): int;
     private native getGlobalRect(nativeObj:long): Rect;
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
     private native getWindowDecorHeight(nativeObj:long): double;
     private native setWindowBackgroundColor(nativeObj: long, color: string): int;
     private native setImmersiveModeEnabledState(nativeObj: long, enable: boolean): int;
@@ -1916,7 +1842,6 @@ export class WindowInternal implements Window {
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
 
-<<<<<<< HEAD
     public setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ): void => {
         taskpool.execute((): void => {
@@ -2044,8 +1969,6 @@ export class WindowInternal implements Window {
       });
     }
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
     public startMoving(): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
@@ -2118,12 +2041,8 @@ export class WindowInternal implements Window {
         taskpool.execute((): void => {
           if (presentation == undefined) {
             this.maximize(this.nativeObj, MaximizePresentation.ENTER_IMMERSIVE as int);
-<<<<<<< HEAD
           }
           else {
-=======
-          } else {
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
             this.maximize(this.nativeObj, presentation as int);
           }
         }).then((ret: NullishType) :void => {
@@ -2133,7 +2052,6 @@ export class WindowInternal implements Window {
         });
       });
     }
-<<<<<<< HEAD
     
     public resize(width: double, height: double): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void) :void => {
@@ -2184,9 +2102,6 @@ export class WindowInternal implements Window {
        return ret;
     }
   
-=======
-
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
     public getWindowDecorHeight(): number {
        let ret = this.getWindowDecorHeight(this.nativeObj);
        return ret;
@@ -2778,7 +2693,6 @@ export class WindowInternal implements Window {
 }
 
 export interface Window {
-<<<<<<< HEAD
     setFollowParentWindowLayoutEnabled(enabled: boolean): Promise<void>;
     setWindowDelayRaiseOnDrag(isEnabled: boolean): void;
     getParentWindow(): Window;
@@ -2794,8 +2708,6 @@ export interface Window {
     setTitleAndDockHoverShown(isTitleHoverShown?: boolean, isDockHoverShown?: boolean): Promise<void>;
     restore(): Promise<void>;
 
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
     startMoving(): Promise<void>;
     startMoving(offsetX: double, offsetY: double): Promise<void>;
     setWindowTitleButtonVisible(isMaximizeButtonVisible: boolean, isMinimizeButtonVisible: boolean,
@@ -2805,14 +2717,11 @@ export interface Window {
     minimize(callback: AsyncCallback<void>): void;
     minimize(): Promise<void>;
     maximize(presentation?: MaximizePresentation): Promise<void>;
-<<<<<<< HEAD
     resize(width: double, height: double): Promise<void>;
     moveWindowTo(x: double, y: double): Promise<void>;
     resize(width: double, height: double, callback: AsyncCallback<void>): void;
     moveWindowTo(x: double, y: double, callback: AsyncCallback<void>): void;
     getGlobalRect(): Rect;
-=======
->>>>>>> b43560ef293173ee077676429613f35e917d4bb9
     getWindowDecorHeight(): double;
     setWindowBackgroundColor(color: string | ColorMetrics): void;
     setBackgroundColor(color: string): Promise<void>;
