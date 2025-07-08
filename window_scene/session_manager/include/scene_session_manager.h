@@ -1528,7 +1528,7 @@ private:
         const std::unordered_set<std::string>& privacyWindowTags);
     WMError RemoveSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
         const std::unordered_set<std::string>& privacyWindowTags);
-    void AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession
+    void AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession,
         std::unordered_map<SreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId);
     std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
 
