@@ -3658,7 +3658,7 @@ WMError SceneSessionManagerProxy::CreateUIEffectController(const sptr<IUIEffectC
 }
 
 WMError SceneSessionManagerProxy::AddSessionBlackList(
-    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
+    const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
     MessageParcel data;
     MessageParcel reply;

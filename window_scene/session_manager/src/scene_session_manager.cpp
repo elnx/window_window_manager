@@ -10087,7 +10087,7 @@ WMError SceneSessionManager::OnVirtualScreenDisconnected(DisplayId displayId)
 }
 
 WMError SceneSessionManager::AddSessionBlackListWithWindowIds(
-    const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+    const std::unordered_set<int32_t>& windowIds, const std::unordered_set<std::string>& privacyWindowTags)
 {
     std::unordered_map<DisplayId, std::vector<uint64_t>> skipSurfaceNodeIdMap;
     for (auto& windowId : windowIds) {

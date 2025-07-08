@@ -173,10 +173,10 @@ public:
         const WindowAnimationOption& animationOption) override;
     WMError CreateUIEffectController(const sptr<IUIEffectControllerClient>& controllerClient,
         sptr<IUIEffectController>& controller, int32_t& controllerId) override;
-    WMError AddSessionBlackList(
-        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags) override;
-    WMError RemoveSessionBlackList(
-        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags) override;
+    WMError AddSessionBlackList(const std::unordered_set<std::string>& bundleNames,
+        const std::unordered_set<std::string>& privacyWindowTags) override;
+    WMError RemoveSessionBlackList(const std::unordered_set<std::string>& bundleNames,
+        const std::unordered_set<std::string>& privacyWindowTags) override;
     WMError GetPiPSettingSwitchStatus(bool& switchStatus) override;
 
 private:

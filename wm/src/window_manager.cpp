@@ -2211,7 +2211,7 @@ void WindowManager::NotifyWMSWindowDestroyed(const WindowLifeCycleInfo& lifeCycl
 }
 
 WMError WindowManager::AddSessionBlackList(
-    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
+    const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     auto ret = SingletonContainer::Get<WindowAdapter>().AddSessionBlackList(bundleNames, privacyWindowTags);
@@ -2219,7 +2219,7 @@ WMError WindowManager::AddSessionBlackList(
 }
 
 WMError WindowManager::RemoveSessionBlackList(
-    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
+    const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
     TLOGI(WmsLogTag::WMS_ATTRIBUTE, "in");
     auto ret = SingletonContainer::Get<WindowAdapter>().

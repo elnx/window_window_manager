@@ -2288,14 +2288,14 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::vector<int32_t> windowIds;
+    std::unordered_set<int32_t> bundleNames;
     for (int i = 0; i < size; i++) {
-        int32_t windowId = 0;
-        if (!data.ReadInt32(windowId)) {
+        std::string bundleName;
+        if (!data.ReadString(bundleName)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
             return ERR_INVALID_DATA;
         }
-        windowIds.emplace_back(windowId);
+        bundleNames.insert(bundleName);
     }
 
     size = 0;
@@ -2303,16 +2303,16 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::vector<std::string> privacyWindowTags;
+    std::unordered_set<std::string> privacyWindowTags;
     for (int64_t i = 0; i < size; i++) {
         std::string privacyWindowTag = 0;
         if (!data.ReadString(privacyWindowTag)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWindowTag failed");
             return ERR_INVALID_DATA;
         }
-        privacyWindowTags.emplace_back(privacyWindowTag);
+        privacyWindowTags.insert(privacyWindowTag);
     }
-    WMError errCode = AddSessionBlackList(windowIds, privacyWindowTags);
+    WMError errCode = AddSessionBlackList(bundleNames, privacyWindowTags);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed");
         return ERR_INVALID_DATA;
@@ -2320,21 +2320,21 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
     return ERR_NONE;
 }
 
-int SceneSessionManagerStub::HandleRemoveSessionBlackListWithWindowIds(MessageParcel& data, MessageParcel& reply)
+int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, MessageParcel& reply)
 {
     uint64_t size = 0;
     if (!data.ReadUint64(size)) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::vector<int32_t> windowIds;
+    std::vector<int32_t> bundleNames;
     for (int i = 0; i < size; i++) {
-        int32_t windowId = 0;
-        if (!data.ReadInt32(windowId)) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
+        std::string bundleName;
+        if (!data.ReadString(bundleName)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read bundleName failed");
             return ERR_INVALID_DATA;
         }
-        windowIds.emplace_back(windowId);
+        bundleNames.emplace_back(bundleName);
     }
 
     size = 0;
@@ -2351,7 +2351,7 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackListWithWindowIds(MessagePa
         }
         privacyWindowTags.emplace_back(privacyWindowTag);
     }
-    WMError errCode = RemoveSessionBlackListWithWindowIds(windowIds, privacyWindowTags);
+    WMError errCode = RemoveSessionBlackListWithWindowIds(bundleNames, privacyWindowTags);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed");
         return ERR_INVALID_DATA;

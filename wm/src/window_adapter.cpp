@@ -1292,7 +1292,7 @@ WMError WindowAdapter::CreateUIEffectController(const sptr<IUIEffectControllerCl
 }
 
 WMError WindowAdapter::AddSessionBlackList(
-    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
+    const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();
@@ -1301,7 +1301,7 @@ WMError WindowAdapter::AddSessionBlackList(
 }
 
 WMError WindowAdapter::RemoveSessionBlackList(
-    const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags)
+    const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
     INIT_PROXY_CHECK_RETURN(WMError::WM_ERROR_SAMGR);
     auto wmsProxy = GetWindowManagerServiceProxy();

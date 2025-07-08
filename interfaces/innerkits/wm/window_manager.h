@@ -1332,7 +1332,7 @@ public:
      * @return WM_OK means add success, others means add failed.
      */
     WMError AddSessionBlackList(
-        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags);
+        const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags);
 
     /**
      * @brief Remove windowIds from window blacklist.
@@ -1341,7 +1341,7 @@ public:
      * @return WM_OK means add success, others means add failed.
      */
     WMError RemoveSessionBlackList(
-        const std::vector<std::string>& bundleNames, const std::vector<std::string>& privacyWindowTags);
+        const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags);
 
 private:
     WindowManager();
