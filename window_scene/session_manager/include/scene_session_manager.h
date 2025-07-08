@@ -1524,6 +1524,12 @@ private:
     void PackWindowPropertyChangeInfo(const sptr<SceneSession>& sceneSession,
         std::unordered_map<WindowInfoKey, std::any>& windowPropertyChangeInfo);
     void UpdateScreenPrivacyWindow(uint64_t screenId);
+    WMError AddSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
+        const std::unordered_set<std::string>& privacyWindowTags);
+    WMError RemoveSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
+        const std::unordered_set<std::string>& privacyWindowTags);
+    void AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession
+        std::unordered_map<SreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId);
     std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
 
     struct SessionBlackListInfo {
