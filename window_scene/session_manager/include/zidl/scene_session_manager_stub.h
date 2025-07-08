@@ -145,7 +145,7 @@ private:
     int HandleUseImplicitAnimation(MessageParcel& data, MessageParcel& reply);
     int HandleCreateUIEffectController(MessageParcel& data, MessageParcel& reply);
     int HandleAddSessionBlackList(MessageParcel& data, MessageParcel& reply);
-    int HandleRemovedSessionBlackList(MessageParcel& data, MessageParcel& reply);
+    int HandleRemoveSessionBlackList(MessageParcel& data, MessageParcel& reply);
     int HandleGetPiPSettingSwitchStatus(MessageParcel& data, MessageParcel& reply);
 };
 } // namespace OHOS::Rosen

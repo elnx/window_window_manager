@@ -10093,23 +10093,23 @@ WMError SceneSessionManager::AddSessionBlackList(
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied!");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
-    std::unordered_set<sptr<SceneSession>> sceneSessionSet;
+    std::vector<sptr<SceneSession>> sceneSessionList;
     {
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
         for (const auto& [_, sceneSession] : sceneSessionMap_) {
-            if (sceneSession && bundleNames.find(sceneSession->GetSessionInfo().bundleName) != bundleNames.end()) {
-                sceneSessionSet.insert(sceneSession);
+            if (sceneSession && bundleNames.find(sceneSession->GetSessionInfo().bundleName_) != bundleNames.end()) {
+                sceneSessionList.emplace_back(sceneSession);
             }
         }
     }
-    return AddSessionBlackList(sceneSessionSet, privacyWindowTags);
+    return AddSessionBlackList(sceneSessionList, privacyWindowTags);
 }
 
-WMError SceneSessionManager::AddSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
+WMError SceneSessionManager::AddSessionBlackList(const std::vector<sptr<SceneSession>>& sceneSessionList,
     const std::unordered_set<std::string>& privacyWindowTags)
 {
-    std::unordered_map<SreenId, std::unordered_set<uint64_t>> skipSurfaceNodeIdMap;
-    for (const auto& SceneSession : sceneSessionSet) {
+    std::unordered_map<ScreenId, std::unordered_set<uint64_t>> skipSurfaceNodeIdMap;
+    for (const auto& sceneSession : sceneSessionList) {
         if (sceneSession == nullptr) {
             TLOGW(WmsLogTag::WMS_ATTRIBUTE, "Session is null");
             continue;
@@ -10123,7 +10123,7 @@ WMError SceneSessionManager::AddSessionBlackList(const std::unordered_set<sptr<S
         if (skipSurfaceNodeIdPair.second.size() == 0) {
             continue;
         }
-        std::vector<uint64_t>> skipSurfaceNodeIds(
+        std::vector<uint64_t> skipSurfaceNodeIds(
             skipSurfaceNodeIdPair.second.begin(), skipSurfaceNodeIdPair.second.end());
         rsInterface_.AddVirtualScreenBlackList(skipSurfaceNodeIdPair.first, skipSurfaceNodeIds);
     }
@@ -10152,23 +10152,23 @@ WMError SceneSessionManager::RemoveSessionBlackList(
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied!");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
-    std::unordered_set<sptr<SceneSession>> sceneSessionSet;
+    std::vector<sptr<SceneSession>> sceneSessionList;
     {
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
         for (const auto& [_, sceneSession] : sceneSessionMap_) {
-            if (sceneSession && bundleNames.find(sceneSession->GetSessionInfo().bundleName) != bundleNames.end()) {
-                sceneSessionSet.insert(sceneSession);
+            if (sceneSession && bundleNames.find(sceneSession->GetSessionInfo().bundleName_) != bundleNames.end()) {
+                sceneSessionList.emplace_back(sceneSession);
             }
         }
     }
-    return AddSessionBlackList(sceneSessionSet, privacyWindowTags);
+    return AddSessionBlackList(sceneSessionList, privacyWindowTags);
 }
 
-WMError SceneSessionManager::RemoveSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
+WMError SceneSessionManager::RemoveSessionBlackList(const std::vector<sptr<SceneSession>>& sceneSessionList,
     const std::unordered_set<std::string>& privacyWindowTags)
 {
     std::unordered_map<ScreenId, std::unordered_set<uint64_t>> skipSurfaceNodeIdMap;
-    for (const auto& sceneSession : sceneSessionSet) {
+    for (const auto& sceneSession : sceneSessionList) {
         if (sceneSession == nullptr) {
             continue;
         }
@@ -10179,7 +10179,7 @@ WMError SceneSessionManager::RemoveSessionBlackList(const std::unordered_set<spt
                     { .windowId = sceneSession->GetPersistentId(), .privacyWindowTag = privacyWindowTag });
             }
             for (const auto& it : info.second) {
-                if (it.windowId == windowId) {
+                if (it.windowId == sceneSession->GetPersistentId()) {
                     skip = true;
                     break;
                 }
@@ -10193,22 +10193,22 @@ WMError SceneSessionManager::RemoveSessionBlackList(const std::unordered_set<spt
         if (skipSurfaceNodeIdPair.second.size() == 0) {
             continue;
         }
-        std::vector<uint64_t>> skipSurfaceNodeIds(
+        std::vector<uint64_t> skipSurfaceNodeIds(
             skipSurfaceNodeIdPair.second.begin(), skipSurfaceNodeIdPair.second.end());
         rsInterface_.RemoveVirtualScreenBlackList(skipSurfaceNodeIdPair.first, skipSurfaceNodeIds);
     }
     return WMError::WM_OK;
 }
 
-void SceneSessionManager::AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession
-    std::unordered_map<SreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId)
+void SceneSessionManager::AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession,
+    std::unordered_map<ScreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId)
 {
     if (SessionHelper::IsMainWindow(static_cast<WindowType>(sceneSession->GetWindowType()))) {
         auto leashWinSurfaceNode = sceneSession->GetLeashWinSurfaceNode();
         if (leashWinSurfaceNode != nullptr &&
             skipSurfaceNodeIdMap[screenId].find(leashWinSurfaceNode->GetId()) !=
             skipSurfaceNodeIdMap[screenId].end()) {
-            skipSurfaceNodeIdMap[screenId].insert(static_cast<uint64_t>(session->GetPersistentId()));
+            skipSurfaceNodeIdMap[screenId].insert(static_cast<uint64_t>(sceneSession->GetPersistentId()));
         }
     }
     auto surfaceNode = sceneSession->GetSurfaceNode();

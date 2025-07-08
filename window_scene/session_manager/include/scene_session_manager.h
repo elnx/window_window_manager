@@ -1053,7 +1053,7 @@ private:
     void CheckFloatWindowIsAnco(pid_t pid, const sptr<SceneSession>& newSession);
     bool IsNeedUpdateBrightness(int32_t persistentId, float brightness);
     std::vector<DisplayId> AddSessionBlackListWithTagsForAllScreens(
-        const sptr<SceneSession>& sceneSession, const std::vector<std::string>& privacyWindowTags);
+        const sptr<SceneSession>& sceneSession, const std::unordered_set<std::string>& privacyWindowTags);
 
     /*
      * Window Rotate Animation
@@ -1524,12 +1524,12 @@ private:
     void PackWindowPropertyChangeInfo(const sptr<SceneSession>& sceneSession,
         std::unordered_map<WindowInfoKey, std::any>& windowPropertyChangeInfo);
     void UpdateScreenPrivacyWindow(uint64_t screenId);
-    WMError AddSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
+    WMError AddSessionBlackList(const std::vector<sptr<SceneSession>>& sceneSessionList,
         const std::unordered_set<std::string>& privacyWindowTags);
-    WMError RemoveSessionBlackList(const std::unordered_set<sptr<SceneSession>>& sceneSessionSet,
+    WMError RemoveSessionBlackList(const std::vector<sptr<SceneSession>>& sceneSessionList,
         const std::unordered_set<std::string>& privacyWindowTags);
     void AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession,
-        std::unordered_map<SreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId);
+        std::unordered_map<ScreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId);
     std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
 
     struct SessionBlackListInfo {

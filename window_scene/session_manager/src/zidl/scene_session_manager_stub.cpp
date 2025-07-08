@@ -253,7 +253,7 @@ int SceneSessionManagerStub::ProcessRemoteRequest(uint32_t code, MessageParcel& 
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_ADD_SESSION_BLACK_LIST):
             return HandleAddSessionBlackList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_REMOVE_SESSION_BLACK_LIST):
-            return HandleRemovedSessionBlackList(data, reply);
+            return HandleRemoveSessionBlackList(data, reply);
         case static_cast<uint32_t>(SceneSessionManagerMessage::TRANS_ID_GET_PIP_SWITCH_STATUS):
             return HandleGetPiPSettingSwitchStatus(data, reply);
         default:
@@ -2289,7 +2289,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
         return ERR_INVALID_DATA;
     }
     std::unordered_set<std::string> bundleNames;
-    for (int i = 0; i < size; i++) {
+    for (int64_t i = 0; i < size; i++) {
         std::string bundleName;
         if (!data.ReadString(bundleName)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read windowId failed");
@@ -2328,7 +2328,7 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
         return ERR_INVALID_DATA;
     }
     std::unordered_set<std::string> bundleNames;
-    for (int i = 0; i < size; i++) {
+    for (int64_t i = 0; i < size; i++) {
         std::string bundleName;
         if (!data.ReadString(bundleName)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read bundleName failed");
@@ -2351,7 +2351,7 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
         }
         privacyWindowTags.insert(privacyWindowTag);
     }
-    WMError errCode = RemoveSessionBlackListWithWindowIds(bundleNames, privacyWindowTags);
+    WMError errCode = RemoveSessionBlackList(bundleNames, privacyWindowTags);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
         TLOGE(WmsLogTag::WMS_ANIMATION, "Write errCode failed");
         return ERR_INVALID_DATA;
