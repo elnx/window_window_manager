@@ -3667,13 +3667,13 @@ WMError SceneSessionManagerProxy::AddSessionBlackList(
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteUint64(windowIds.size())) {
+    if (!data.WriteUint64(bundleNames.size())) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write size failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    for (auto windowId : windowIds) {
-        if (!data.WriteInt32(windowId)) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write windowId failed");
+    for (auto bundleName : bundleNames) {
+        if (!data.WriteString(bundleName)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write bundleName failed");
             return WMError::WM_ERROR_IPC_FAILED;
         }
     }
@@ -3701,8 +3701,8 @@ WMError SceneSessionManagerProxy::AddSessionBlackList(
     return static_cast<WMError>(reply.ReadInt32());
 }
 
-WMError SceneSessionManagerProxy::RemoveSessionBlackListWithWindowIds(
-    const std::vector<int32_t>& windowIds, const std::vector<std::string>& privacyWindowTags)
+WMError SceneSessionManagerProxy::RemoveSessionBlackList(
+    const std::unordered_set<std::string>& bundleNames, const std::unordered_set<std::string>& privacyWindowTags)
 {
     MessageParcel data;
     MessageParcel reply;
@@ -3711,13 +3711,13 @@ WMError SceneSessionManagerProxy::RemoveSessionBlackListWithWindowIds(
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write interfaceToken failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    if (!data.WriteUint64(windowIds.size())) {
+    if (!data.WriteUint64(bundleNames.size())) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write size failed");
         return WMError::WM_ERROR_IPC_FAILED;
     }
-    for (auto windowId : windowIds) {
-        if (!data.WriteInt32(windowId)) {
-            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write windowId failed");
+    for (auto bundleName : bundleNames) {
+        if (!data.WriteString(bundleName)) {
+            TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Write bundleName failed");
             return WMError::WM_ERROR_IPC_FAILED;
         }
     }

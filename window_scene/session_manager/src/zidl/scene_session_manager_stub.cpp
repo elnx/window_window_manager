@@ -2288,7 +2288,7 @@ int SceneSessionManagerStub::HandleAddSessionBlackList(MessageParcel& data, Mess
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::unordered_set<int32_t> bundleNames;
+    std::unordered_set<std::string> bundleNames;
     for (int i = 0; i < size; i++) {
         std::string bundleName;
         if (!data.ReadString(bundleName)) {
@@ -2327,14 +2327,14 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::vector<int32_t> bundleNames;
+    std::unordered_set<std::string> bundleNames;
     for (int i = 0; i < size; i++) {
         std::string bundleName;
         if (!data.ReadString(bundleName)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read bundleName failed");
             return ERR_INVALID_DATA;
         }
-        bundleNames.emplace_back(bundleName);
+        bundleNames.insert(bundleName);
     }
 
     size = 0;
@@ -2342,14 +2342,14 @@ int SceneSessionManagerStub::HandleRemoveSessionBlackList(MessageParcel& data, M
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read size failed");
         return ERR_INVALID_DATA;
     }
-    std::vector<std::string> privacyWindowTags;
+    std::unordered_set<std::string> privacyWindowTags;
     for (int64_t i = 0; i < size; i++) {
         std::string privacyWindowTag = 0;
         if (!data.ReadString(privacyWindowTag)) {
             TLOGE(WmsLogTag::WMS_ATTRIBUTE, "Read privacyWindowTag failed");
             return ERR_INVALID_DATA;
         }
-        privacyWindowTags.emplace_back(privacyWindowTag);
+        privacyWindowTags.insert(privacyWindowTag);
     }
     WMError errCode = RemoveSessionBlackListWithWindowIds(bundleNames, privacyWindowTags);
     if (!reply.WriteInt32(static_cast<int32_t>(errCode))) {
