@@ -593,6 +593,7 @@ public:
     WMError RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
     WMError SetScreenPrivacyWindowTagSwitch(
         uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
+    void OnAttachToFrameNode(int32_t windowId);
     WMError NotifyScreenshotEvent(ScreenshotEventType type) override;
     WMError UpdateSessionScreenshotAppEventListener(int32_t persistentId, bool haveListener);
     WMError AddSessionBlackList(const std::unordered_set<std::string>& bundleNames,
@@ -1531,7 +1532,7 @@ private:
     WMError AddVirtualScreenBlackList(ScreenId screenId);
     WMError RemoveVirtualScreenBlackList();
     WMError RemoveVirtualScreenBlackList(ScreenId screenId);
-    std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
+    std::unordered_map<std::string, std::unordered_set<std::string>> privacyBundleTagMap_;
 
     struct SessionBlackListInfo {
         int32_t windowId = INVALID_SESSION_ID;

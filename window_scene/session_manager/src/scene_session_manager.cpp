@@ -10102,6 +10102,10 @@ WMError SceneSessionManager::AddSessionBlackList(
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied!");
         return WMError::WM_ERROR_INVALID_PERMISSION;
     }
+    for (const auto& bundleName : bundleNames) {
+        privacyBundleTagMap_.insert({ bundleName, {} });
+        privacyBundleTagMap_[bundleName].insert(privacyWindowTags.begin(), privacyWindowTags.end());
+    }
     std::vector<sptr<SceneSession>> sceneSessionList;
     {
         std::shared_lock<std::shared_mutex> lock(sceneSessionMapMutex_);
@@ -10132,6 +10136,15 @@ WMError SceneSessionManager::RemoveSessionBlackList(
     if (!SessionPermission::IsSACalling()) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied!");
         return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
+    for (const auto& bundleName : bundleNames) {
+        privacyBundleTagMap_.insert({ bundleName, {} });
+        for(const auto& privacyWindowTag : privacyWindowTags) {
+            privacyBundleTagMap_[bundleName].erase(privacyWindowTag);
+        }
+        if (privacyBundleTagMap_[bundleName].empty()) {
+            privacyBundleTagMap_.erase(bundleName);
+        }
     }
     std::vector<sptr<SceneSession>> sceneSessionList;
     {
@@ -10245,6 +10258,20 @@ WMError SceneSessionManager::RemoveVirtualScreenBlackList(ScreenId screenId)
     return WMError::WM_OK;
 }
 
+void SceneSessionManager::OnAttachToFrameNode(int32_t windowId)
+{
+    auto task = [this, windowId, where] {
+        auto sceneSession = GetSceneSession(windowId);
+        if (sceneSession == nullptr) {
+            return;
+        }
+        if (privacyBundleTagMap_.find(sceneSession->GetSessionInfo().bundleName_) != privacyBundleTagMap_.end()) {
+            AddSessionBlackList({ sceneSession }, privacyBundleTagMap_[sceneSession->GetSessionInfo().bundleName_]);
+        }
+    }
+    taskScheduler_->PostAsyncTask(task, where);
+}
+
 void SceneSessionManager::AddskipSurfaceNodeIdSet(int32_t windowId, std::unordered_set<uint64_t>& skipSurfaceNodeIdSet)
 {
     auto sceneSession = GetSceneSession(windowId);
@@ -10318,6 +10345,13 @@ WMError SceneSessionManager::UpdateSubSessionBlackList(const sptr<SceneSession>&
 WMError SceneSessionManager::RemoveSessionFromBlackList(const sptr<SceneSession>& sceneSession)
 {
     WMError ret = WMError::WM_DO_NOTHING;
+    if (sceneSession == nullptr) {
+        return;
+    }
+    if (privacyBundleTagMap_.find(sceneSession->GetSessionInfo().bundleName_) == privacyBundleTagMap_.end()) {
+        RemoveSessionBlackList({ sceneSession }, privacyBundleTagMap_[sceneSession->GetSessionInfo().bundleName_]);
+        ret = WMError::WM_OK;
+    }
     SessionBlackListInfo sessionBlackListInfo = { .windowId = sceneSession->GetPersistentId() };
     for (auto it = sessionBlackListInfoMap_.begin(); it != sessionBlackListInfoMap_.end();) {
         auto& sessionBlackListInfoSet = it->second;
