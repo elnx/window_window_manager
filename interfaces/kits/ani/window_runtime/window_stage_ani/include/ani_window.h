@@ -37,6 +37,7 @@ public:
 
     /* window obj stored in ANI */
     static AniWindow* GetWindowObjectFromEnv(ani_env* env, ani_object obj);
+    static ani_ref FindAniWindowObject(const std:string& windowName);
 
     static void SetWindowColorSpace(ani_env* env, ani_object obj, ani_long nativeObj, ani_int colorSpace);
     static void SetPreferredOrientation(ani_env* env, ani_object obj, ani_long nativeObj, ani_int orientation);
@@ -55,6 +56,7 @@ public:
         ani_ref callback);
     static void UnregisterWindowCallback(ani_env* env, ani_object obj, ani_long nativeObj, ani_string type,
         ani_ref callback);
+    static ani_object GetTransitionController(ani_env* env, ani_object obj, ani_long nativeObj);
 
     ani_double GetWindowDecorHeight(ani_env* env);
     ani_object SetWindowBackgroundColor(ani_env* env, const std::string& color);
@@ -91,8 +93,15 @@ private:
     WMError SetSystemBarPropertiesByFlags(std::map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags,
         std::map<WindowType, SystemBarProperty>& systemBarProperties, sptr<Window> windowToken);
 
+    /*
+     * animation
+     */
+    WmErrorCode CreateTransitionController(ani_env* env, ani_object obj);
+    ani_object OnGetTransitionController(ani_env* env, ani_object obj);
+
     sptr<Window> windowToken_ = nullptr;
     std::unique_ptr<AniWindowRegisterManager> registerManager_ = nullptr;
+    ani_object aniTransControllerObj_ = nullptr;
 };
 
 /* window obj stored in ANI */

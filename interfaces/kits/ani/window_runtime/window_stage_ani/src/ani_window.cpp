@@ -21,6 +21,7 @@
 
 #include "ani.h"
 #include "ani_err_utils.h"
+#include "ani_transition_controller.h
 #include "ani_window_utils.h"
 #include "window_helper.h"
 #include "window_scene.h"
@@ -37,6 +38,7 @@ constexpr int32_t MAX_DECOR_HEIGHT = 112;
 namespace {
 /* used for free, ani has no destructor right now, only free when aniObj freed */
 static std::map<ani_object, AniWindow*> localObjs;
+static std::map<std::string&, ani_ref> g_aniWindowMap;
 } // namespace
 
 AniWindow::AniWindow(const sptr<Window>& window)
@@ -63,6 +65,14 @@ AniWindow* AniWindow::GetWindowObjectFromEnv(ani_env* env, ani_object obj)
         return nullptr;
     }
     return reinterpret_cast<AniWindow*>(nativeObj);
+}
+
+ani_ref FindAniWindowObject(const std:string& windowName)
+{
+    if (g_aniWindowMap.find(windowName) == g_aniWindowMap.end()) {
+        return nullptr;
+    }
+    return g_aniWindowMap[windowName];
 }
 
 void AniWindow::SetWindowColorSpace(ani_env* env, ani_object obj, ani_long nativeObj, ani_int colorSpace)
@@ -495,6 +505,12 @@ __attribute__((no_sanitize("cfi")))
         TLOGE(WmsLogTag::DEFAULT, "[ANI] null env");
         return nullptr;
     }
+
+    std::string windowName = window->GetWindowName();
+    ani_ref aniWindowObj = FindAniWindowObject(windowName);
+    if (aniWindowObj != nullptr) {
+        return reinterpret_cast<ani_object>(aniWindowObj);
+    }
     TLOGD(WmsLogTag::DEFAULT, "[ANI] create window obj");
 
     ani_status ret;
@@ -522,6 +538,13 @@ __attribute__((no_sanitize("cfi")))
     }
     env->Object_CallMethod_Void(obj, setObjFunc, aniWindow.get());
     localObjs.insert(std::pair(obj, aniWindow.release()));
+
+    ani_ref ref = nullptr;
+    if (env->GlobalReference_Create(obj, &ref) != ANI_OK) {
+        TLOGE(WmsLogTag::DEFAULT, "[ANI] Create global ref fail");
+        return nullptr;
+    }
+    g_aniWindowMap[windowName] = ref;
     return obj;
 }
 
@@ -621,6 +644,76 @@ void AniWindow::OnUnregisterWindowCallback(ani_env* env, ani_string type, ani_re
         AniWindowUtils::AniThrowError(env, ret);
         return;
     }
+}
+
+ani_object AniWindow::GetTransitionController(ani_env* env, ani_object obj, ani_long nativeObj)
+{
+    TLOGI(WmsLogTag::WMS_ANIMATION, "[ANI]");
+    AniWindow* aniWindow = reinterpret_cast<AniWindow*>(nativeObj);
+    if (aniWindow == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "[ANI] AniWindow is null");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+    return aniWindow->OnGetTransitionController(env, obj);
+}
+
+ani_object AniWindow::OnGetTransitionController(ani_env* env, ani_object obj)
+{
+    if (!Permission::IsSystemCalling()) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Not system app, permission denied");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_NOT_SYSTEM_APP);
+    }
+
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Window is null");
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_STATE_ABNORMALLY);
+    }
+
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Unexpected window type: %{public}d", windowToken_->GetType());
+        return AniWindowUtils::AniThrowError(env, WmErrorCode::WM_ERROR_INVALID_CALLING);
+    }
+
+    if (aniTransControllerObj_ == nullptr) {
+        WmErrorCode ret = CreateTransitionController(env, obj);
+        if (ret != WmErrorCode::WM_OK) {
+            TLOGE(WmsLogTag::WMS_ANIMATION, "CreateTransitionController failed, error code: %{public}d", ret);
+            return AniWindowUtils::AniThrowError(env, ret);
+        }
+    }
+    return aniTransControllerObj_;
+}
+
+WmErrorCode AniWindow::CreateTransitionController(ani_env* env, ani_object obj)
+{
+    if (windowToken_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "windowToken_ is null");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+
+    if (!WindowHelper::IsSystemWindow(windowToken_->GetType())) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Unexpected window type: %{public}d", windowToken_->GetType());
+        return WmErrorCode::WM_ERROR_INVALID_CALLING;
+    }
+
+    auto windowName = windowToken_->GetWindowName();
+    ani_ref aniWindowObj = FindAniWindowObject(windowName);
+    if (aniWindowObj == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "Find ani window %{public}s object failed", windowName.c_str());
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+
+    sptr<AniTransitionController> transController = AniTransitionController::CreateAniTransitionController(env,
+        nativeObj, windowToken_);
+    if (transController == nullptr) {
+        TLOGE(WmsLogTag::WMS_ANIMATION, "transition controller create failed");
+        return WmErrorCode::WM_ERROR_STATE_ABNORMALLY;
+    }
+    WmErrorCode ret = WM_JS_TO_ERROR_CODE_MAP.at(windowToken_->RegisterAnimationTransitionController(transController));
+    ani_object aniControllerObj = transController->GetAniControllerObj();
+    aniTransControllerObj_ = aniControllerObj;
+    TLOGI(WmsLogTag::WMS_ANIMATION, "Transition controller create success for window %{public}s", windowName.c_str());
+    return ret;
 }
 
 ani_object AniWindow::SetImmersiveModeEnabledState(ani_env* env, bool enable)
@@ -1063,6 +1156,8 @@ ani_status OHOS::Rosen::ANI_Window_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(AniWindow::RegisterWindowCallback)},
         ani_native_function {"offSync", nullptr,
             reinterpret_cast<void *>(AniWindow::UnregisterWindowCallback)},
+        ani_native_function {"getTransitionControllerSync", nullptr,
+            reinterpret_cast<void *>(AniWindow::GetTransitionController)},
     };
     if ((ret = env->Class_BindNativeMethods(cls, methods.data(), methods.size())) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI] bind window method fail %{public}u", ret);

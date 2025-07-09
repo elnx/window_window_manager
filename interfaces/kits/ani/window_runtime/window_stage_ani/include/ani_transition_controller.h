@@ -1,0 +1,71 @@
+/*
+ * Copyright (c) 2025 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+#ifndef OHOS_ANI_TRANSITION_CONTROLLER_H
+#define OHOS_ANI_TRANSITION_CONTROLLER_H
+
+#include "ani.h"
+#include "ani_window.h"
+#include "window.h"
+
+namespace OHOS{
+namespace Rosen {
+class AniTransitionContext {
+public:
+    AniTransitionContext(sptr<Window> window, bool isShownTransContext);
+    ~AniTransitionContext();
+
+    static ani_status AniTransitionContextInit(ani_vm* vm, uint32_t *result);
+    static ani_object CreateAniObj(ani_env* env, ani_ref aniWindowObj,
+        sptr<Window> window, ani_boolean isShownTransitionContext);
+    static void Finalizer(ani_env* env, ani_long nativeObj);
+    static void CompleteTransition(ani_env* env, ani_object obj, ani_long nativeObj, ani_boolean isCompleted);
+
+    ani_object GetAniTransContextObj() { return aniTransContextObj_; };
+private:
+    void OnCompleteTransition(ani_env* env, ani_boolean isCompleted);
+    wptr<Window> windowToken_;
+    bool isShownTransContext_ = false;
+    ani_object aniTransContextObj_;
+}; // AniTransitionContext
+
+class AniTransitionController: public IAnimationTransitionController {
+public:
+    AniTransitionController(ani_env* env, ani_ref aniWindowObj, sptr<Window> window);
+    ~AniTransitionController();
+    ani_object GetAniControllerObj() { return aniTransControllerObj_; };
+    void SetAniTransControllerObj(const ani_object& aniObj) { aniTransControllerObj_ = aniObj; };
+    static sptr<AniTransitionController> CreateAniTransitionController(ani_env* env,
+        ani_ref aniWindowObj, sptr<Window> window);
+    static ani_status AniTransitionControllerInit(ani_vm* vm, uint32_t *result);
+    static void Finalizer(ani_env* env, ani_long nativeObj);
+    void AnimationForShown() override;
+    void AnimationForHidden() override;
+
+private:
+    ani_env* env_ = nullptr;
+    ani_object aniTransControllerObj_;
+    ani_ref aniWindowObj_;
+    wptr<Window> windowToken_;
+    wptr<AniTransitionController> weakRef_;
+    std::shared_ptr<AppExecFwk::EventHandler> eventHandler_ = nullptr;
+}; // AniTransitionController
+
+ani_status ANI_Transition_Controller_Constructor(ani_vm* vm, uint32_t *result);
+} // Rosen
+} // OHOS
+
+
+#endif // OHOS_ANI_TRANSITION_CONTROLLER_H

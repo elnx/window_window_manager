@@ -19,6 +19,7 @@
 #include <memory>
 
 #include "ani.h"
+#include "ani_transition_controller.h"
 #include "ani_window.h"
 #include "ani_window_manager.h"
 #include "ani_window_utils.h"
@@ -309,6 +310,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     AniWindowManager::AniWindowManagerInit(env, ns);
 
     OHOS::Rosen::ANI_Window_Constructor(vm, result);
+    OHOS::Rosen::ANI_Transition_Controller_Constructor(vm, result);
     return ANI_OK;
 }
 }

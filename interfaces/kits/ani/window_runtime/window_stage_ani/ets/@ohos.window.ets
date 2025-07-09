@@ -1037,8 +1037,44 @@ export interface TransitionContext {
 }
 
 export interface TransitionController {
-    animationForShown(context: window.TransitionContext): void;
-    animationForHidden(context: window.TransitionContext): void;
+    animationForShown: (context: window.TransitionContext): void => {};
+    animationForHidden: (context: window.TransitionContext): void => {};
+}
+
+export native function transContextFinalizerCallback(nativeObj: long): void;
+let transContextFinalizerRegister = new FinalizationRegistry<long>(transContextFinalizerCallback);
+export class TransitionContextInternal implements TransitionContext {
+    toWindow: Window;
+    private nativeObj: long = 0;
+
+    setNativeObj(nativeObj: long): void {
+        if (!this.nativeObj) {
+          transContextFinalizerRegister.register(this, this.nativeObj);
+        }
+        this.nativeObj = nativeObj;
+    }
+
+    private native completeTransitionSync(nativeObj: long, shouldHide: boolean): void;
+
+    public completeTransition(isCompleted: boolean): void {
+        this.completeTransitionSync(this.nativeObj, isCompleted);
+    }
+}
+
+export native function transControllerFinalizerCallback(nativeObj: long): void;
+let transControllerFinalizerRegister = new FinalizationRegistry<long>(transControllerFinalizerCallback);
+export class TransitionControllerInternal implements TransitionController {
+    private nativeObj: long = 0;
+
+    setNativeObj(nativeObj: long): void {
+        if (!this.nativeObj) {
+          transControllerFinalizerRegister.register(this, this.nativeObj);
+        }
+        this.nativeObj = nativeObj;
+    }
+
+    animationForShown: (context: window.TransitionContext): void => {};
+    animationForHidden: (context: window.TransitionContext): void => {};
 }
 
 /**
@@ -1240,6 +1276,7 @@ export class WindowInternal implements Window {
     private native setWaterMarkFlagSync(nativeObj: long, enable: boolean): void;
     private native onSync(nativeObj: long, type: string, callback: object): void;
     private native offSync(nativeObj: long, type: string, callback?: object): void;
+    private native getTransitionControllerSync(nativeObj: long): TransitionController;
 
     public getWindowDecorHeight(): number {
        let ret = this.getWindowDecorHeight(this.nativeObj);
@@ -1614,6 +1651,10 @@ export class WindowInternal implements Window {
       });
     }
 
+    public getTransitionController(): TransitionController {
+      return this.getTransitionControllerSync(this.nativeObj);
+    }
+
     public on<T>(type: string, callback: Callback<T>): void {
       this.onSync(this.nativeObj, type, callback);
     }
@@ -1662,6 +1703,7 @@ export interface Window {
     getWindowAvoidArea(type: AvoidAreaType): AvoidArea;
     setWaterMarkFlag(enable: boolean): Promise<void>;
     setWaterMarkFlag(enable: boolean, callback: AsyncCallback<void>): void;
+    getTransitionController(): TransitionController;
     on<T>(type: string, callback: Callback<T>): void;
     off<T>(type: string, callback?: Callback<T>): void;
 }
