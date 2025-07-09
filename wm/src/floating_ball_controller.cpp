@@ -62,15 +62,20 @@ WMError FloatingBallController::UpdateFloatingBall(sptr<FbOption>& option)
     TLOGI(WmsLogTag::WMS_SYSTEM, "UpdateFloatingBall");
     if (curState_ != FbWindowState::STATE_STARTED) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "cur state is not started, can not update");
+        SingletonContainer::Get<FloatingballReporter>().ReportFbUpdateContent(fbOption_->GetTemplate(),
+            "cur state is not started, can not update");
         return WMError::WM_ERROR_FB_INVALID_STATE;
     }
     if (option == nullptr || window_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "option or window is nullptr");
+        SingletonContainer::Get<FloatingballReporter>().ReportFbUpdateContent(fbOption_->GetTemplate(),
+            "option or window is nullptr");
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
     fbOption_ = option;
     FloatingBallTemplateBaseInfo fbTemplateBaseInfo;
     fbOption_->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
+    SingletonContainer::Get<FloatingballReporter>().ReportFbUpdateContent(fbOption_->GetTemplate(), "");
     return window_->UpdateFloatingBall(fbTemplateBaseInfo, fbOption_->GetIcon());
 }
 
@@ -125,6 +130,7 @@ WMError FloatingBallController::StartFloatingBallInner()
     mainWindowLifeCycleListener_ = sptr<FloatingBallController::WindowLifeCycleListener>::MakeSptr();
     mainWindow_->RegisterLifeCycleListener(mainWindowLifeCycleListener_);
     curState_ = FbWindowState::STATE_STARTED;
+    SingletonContainer::Get<FloatingballReporter>().ReportFbStart(fbOption_->GetTemplate(), "");
     OnFloatingBallStart();
     return WMError::WM_OK;
 }
@@ -158,6 +164,8 @@ WMError FloatingBallController::CreateFloatingBallWindow()
     fbOption_->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
     WMError errCode = WMError::WM_OK;
     auto context = static_cast<std::weak_ptr<AbilityRuntime::Context>*>(contextPtr_);
+    const std::shared_ptr<AbilityRuntime::Context>& abilityContext = context->lock();
+    SingletonContainer::Get<FloatingballReporter>().SetCurrentPackageName(abilityContext->GetApplicationInfo()->name);
     sptr<Window> window = Window::CreateFb(windowOption, fbTemplateBaseInfo, fbOption_->GetIcon(),
         context->lock(), errCode);
     if (window == nullptr || errCode != WMError::WM_OK) {
@@ -242,12 +250,17 @@ WMError FloatingBallController::RestoreMainWindow(const std::shared_ptr<AAFwk::W
     TLOGI(WmsLogTag::WMS_SYSTEM, "restoreMainWindow");
     if (curState_ != FbWindowState::STATE_STARTED) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "state is not started when restore main window");
+        SingletonContainer::Get<FloatingballReporter>().ReportFbRestoreMainWindow(fbOption_->GetTemplate(),
+            "state is not started when restore main window");
         return WMError::WM_ERROR_FB_INVALID_STATE;
     }
     if (window_ == nullptr) {
         TLOGE(WmsLogTag::WMS_SYSTEM, "window is null when restoreMainWindow");
+        SingletonContainer::Get<FloatingballReporter>().ReportFbRestoreMainWindow(fbOption_->GetTemplate(),
+            "window is null when restoreMainWindow");
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
+    SingletonContainer::Get<FloatingballReporter>().ReportFbRestoreMainWindow(fbOption_->GetTemplate(), "");
     return window_->RestoreFbMainWindow(want);
 }
 
