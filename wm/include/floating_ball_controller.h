@@ -22,6 +22,7 @@
 #include "wm_common.h"
 #include "floating_ball_option.h"
 #include "floating_ball_interface.h"
+#include "floating_ball_report.h"
  
 namespace OHOS {
 namespace Rosen {
