@@ -437,7 +437,7 @@ export function getAllDisplays(callback: AsyncCallback<Array<Display>>): void {
 export function getAllDisplays(): Promise<Array<Display>> {
     return new Promise<Array<Display>>((resolve: (value: Array<Display>) => void, reject: (error: BusinessError) => void ) => {
         taskpool.execute((): Array<Display> => {
-            let res: Array<Display> = new Array<Display>();
+            let res: Array<Display> = new Array<Display>(DISPLAY_ARRAY_LENGTH);
             for (let i = 0; i < res.length; i++) {
                 res[i] = new DisplayImpl();
             }
@@ -533,35 +533,29 @@ export function getAllDisplayPhysicalResolution(): Promise<Array<DisplayPhysical
 }
 
 function minusResolutionArray(resolutions: Array<DisplayPhysicalResolution>): void {
-    let i = 0;
-    for (; i < resolutions.length; i++) {
-        if (resolutions[i].physicalWidth == 0) {
+    let index = 0;
+    for (; index < resolutions.length; index++) {
+        if (resolutions[index].physicalWidth == 0) {
             break;
         }
-        let resolution = resolutions[i] as DisplayPhysicalResolutionImpl;
+        let resolution = resolutions[index] as DisplayPhysicalResolutionImpl;
         resolution.foldDisplayMode = resolution.foldDisplayMode_ as FoldDisplayMode;
     }
-    resolutions.splice(i);
+    resolutions.splice(index);
 }
 
 export native function getAllDisplayPhysicalResolutionNative(PhysicalResolutions: Array<DisplayPhysicalResolution>, nativeObj: long): void;
 
 export interface DisplayPhysicalResolution {
-
     foldDisplayMode: FoldDisplayMode;
-
     physicalWidth: number;
-
     physicalHeight: number;
 }
 
 export class DisplayPhysicalResolutionImpl implements DisplayPhysicalResolution{
-
     foldDisplayMode: FoldDisplayMode;
     foldDisplayMode_: int;
-
     physicalWidth: number;
-
     physicalHeight: number;
 }
 

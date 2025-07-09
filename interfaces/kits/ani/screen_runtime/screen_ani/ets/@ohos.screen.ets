@@ -20,6 +20,8 @@ export default namespace screen {
 
 loadLibrary('screenani_kit.z');
 
+const SCREEN_ARRAY_LENGTH = 10;
+
 export function on(eventType: 'connect' | 'disconnect' | 'change', callback: Callback<number>): void{
     syncOn(eventType, callback, screenMgrRef);
 }
@@ -60,8 +62,8 @@ export native function makeMirrorInternal(mainScreen: number, mirrorScreen: Arra
 
 export function getAllScreens(callback: AsyncCallback<Array<Screen>>): void {
     taskpool.execute((): Array<Screen> => {
-        let screens: Array<Screen> = new Array<Screen>(10);
-        for (let i = 0; i < 10; i++) {
+        let screens: Array<Screen> = new Array<Screen>(SCREEN_ARRAY_LENGTH);
+        for (let i = 0; i < SCREEN_ARRAY_LENGTH; i++) {
             screens[i] = new ScreenImpl();
         }
         getAllScreensInternal(screens);
@@ -78,8 +80,8 @@ export function getAllScreens(): Promise<Array<Screen>> {
     return new Promise<Array<Screen>>((resolve: (value: Array<Screen>) => void,
         reject: (error: BusinessError) => void ) => {
             taskpool.execute((): Array<Screen> => {
-                let screens: Array<Screen> = new Array<Screen>(10);
-                for (let i = 0; i < 10; i++) {
+                let screens: Array<Screen> = new Array<Screen>(SCREEN_ARRAY_LENGTH);
+                for (let i = 0; i < SCREEN_ARRAY_LENGTH; i++) {
                     screens[i] = new ScreenImpl();
                 }
                 getAllScreensInternal(screens);
@@ -154,7 +156,7 @@ class ScreenImpl implements Screen {
 
     constructor() {
         this.id = -1;
-        this.supportedModeInfo = new Array<ScreenModeInfo>(10);
+        this.supportedModeInfo = new Array<ScreenModeInfo>(SCREEN_ARRAY_LENGTH);
         for (let i = 0; i < this.supportedModeInfo.length;i++) {
             this.supportedModeInfo[i] = new ScreenModeInfoImpl();
         }
@@ -187,13 +189,6 @@ class ScreenImpl implements Screen {
     sourceModeLen: int;
 
     screenNativeObj: long;
-    // setOrientation(orientation: Orientation, callback: AsyncCallback<void>): void;
-
-    // setOrientation(orientation: Orientation): Promise<void>;
-
-    // setScreenActiveMode(modeIndex: number, callback: AsyncCallback<void>): void;
-
-    // setScreenActiveMode(modeIndex: number): Promise<void>;
 
     setDensityDpi(densityDpi: number, callback: AsyncCallback<void>): void {
         taskpool.execute((): void => {

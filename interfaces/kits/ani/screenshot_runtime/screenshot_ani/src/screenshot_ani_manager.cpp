@@ -40,10 +40,6 @@ void ScreenshotManagerAni::InitScreenshotManagerAni(ani_namespace nsp, ani_env* 
 ani_object ScreenshotManagerAni::Save(ani_env* env, ani_object options)
 {
     auto param = std::make_unique<Param>();
-    if (param == nullptr) {
-        TLOGI(WmsLogTag::DMS, "Create param failed.");
-        return nullptr;
-    }
     param->option.displayId = DisplayManager::GetInstance().GetDefaultDisplayId();
     ani_boolean optionsUndefined = 0;
     env->Reference_IsUndefined(options, &optionsUndefined);

@@ -12,8 +12,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#ifndef OHOS_ANI_SCREEN_UTILS_H
-#define OHOS_ANI_SCREEN_UTILS_H
+#ifndef OHOS_SCREENSHOT_ANI_UTILS_H
+#define OHOS_SCREENSHOT_ANI_UTILS_H
 #include <hitrace_meter.h>
  
 #include "ani.h"

@@ -17,6 +17,7 @@
 
 #include "ani.h"
 #include "screen_ani_utils.h"
+#include "ani_err_utils.h"
 #include "screen.h"
 #include "singleton_container.h"
 #include "screen_manager.h"
@@ -65,19 +66,24 @@ ani_status ScreenAniUtils::ConvertScreen(ani_env *env, sptr<Screen> screen, ani_
     TLOGI(WmsLogTag::DMS, "[ANI] convert screen id %{public}u", static_cast<uint32_t>(info->GetScreenId()));
     if (env->Object_SetFieldByName_Double(obj, "<property>id", static_cast<ani_double>(info->GetScreenId()))) {
         TLOGE(WmsLogTag::DMS, "[ANI] set screen id fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set screen id fail");
     }
     if (env->Object_SetFieldByName_Double(obj, "<property>parent", static_cast<ani_double>(info->GetParentId()))) {
         TLOGE(WmsLogTag::DMS, "[ANI] set parent fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set parent fail");
     }
     if (env->Object_SetFieldByName_Double(obj, "<property>activeModeIndex",
         static_cast<ani_double>(info->GetModeId()))) {
         TLOGE(WmsLogTag::DMS, "[ANI] set activeModeIndex fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set activeModeIndex fail");
     }
     if (env->Object_SetFieldByName_Int(obj, "orientation_", static_cast<ani_int>(info->GetOrientation()))) {
         TLOGE(WmsLogTag::DMS, "[ANI] set orientation_ fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set orientation_ fail");
     }
     if (env->Object_SetFieldByName_Int(obj, "sourceMode_", static_cast<ani_int>(info->GetSourceMode()))) {
         TLOGE(WmsLogTag::DMS, "[ANI] set sourceMode_ fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set sourceMode_ fail");
     }
     std::unique_ptr<ScreenAni> screenAni = std::make_unique<ScreenAni>(screen);
     if (ANI_OK != env->Object_SetFieldByName_Long(obj, "screenNativeObj",

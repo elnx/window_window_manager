@@ -16,6 +16,7 @@
 #include <hitrace_meter.h>
  
 #include "ani.h"
+#include "ani_err_utils.h"
 #include "screenshot_ani_utils.h"
 #include "singleton_container.h"
 #include "window_manager_hilog.h"
@@ -99,21 +100,25 @@ void ScreenshotAniUtils::GetScreenshotParam(ani_env *env, std::unique_ptr<Param>
     ani_double displayId;
     if (ANI_OK != env->Object_GetPropertyByName_Double(options, "displayId", &displayId)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get displayId fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get displayId fail");
     }
     param->option.displayId = static_cast<DisplayId>(displayId);
     ani_double rotation;
     if (ANI_OK != env->Object_GetPropertyByName_Double(options, "rotation", &rotation)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get rotation fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get rotation fail");
     }
     param->option.rotation = static_cast<int32_t>(rotation);
     ani_double isNeedNotify;
     if (ANI_OK != env->Object_GetPropertyByName_Double(options, "isNeedNotify", &isNeedNotify)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get isNeedNotify fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get isNeedNotify fail");
     }
     param->option.isNeedNotify = static_cast<bool>(isNeedNotify);
     ani_double isNeedPointer;
     if (ANI_OK != env->Object_GetPropertyByName_Double(options, "isNeedPointer", &isNeedPointer)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get isNeedPointer fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get isNeedPointer fail");
     }
     param->option.isNeedPointer = static_cast<bool>(isNeedPointer);
     GetScreenshotSize(env, param, options);
@@ -125,14 +130,17 @@ void ScreenshotAniUtils::GetScreenshotSize(ani_env *env, std::unique_ptr<Param> 
     ani_ref obj;
     if (ANI_OK != env->Object_GetPropertyByName_Ref(options, "imageSize", &obj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get imageSize fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get imageSize fail");
     }
     ani_double width;
     ani_double height;
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(obj), "width", &width)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get imageSize width fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get imageSize width fail");
     }
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(obj), "height", &height)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get imageSize height fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get imageSize height fail");
     }
     param->option.size.width = static_cast<int32_t>(width);
     param->option.size.height = static_cast<int32_t>(height);
@@ -145,6 +153,7 @@ void ScreenshotAniUtils::GetScreenshotRect(ani_env *env, std::unique_ptr<Param> 
     ani_ref obj;
     if (ANI_OK != env->Object_GetPropertyByName_Ref(options, "screenRect", &obj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get screenRect fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get screenRect fail");
     }
     ani_double left;
     ani_double top;
@@ -152,15 +161,19 @@ void ScreenshotAniUtils::GetScreenshotRect(ani_env *env, std::unique_ptr<Param> 
     ani_double height;
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(obj), "left", &left)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get screenRect left fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get screenRect left fail");
     }
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(obj), "top", &top)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get screenRect top fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get screenRect top fail");
     }
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(obj), "width", &width)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get screenRect width fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get screenRect width fail");
     }
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(obj), "height", &height)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get screenRect height fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get screenRect height fail");
     }
     param->option.rect.left = static_cast<int32_t>(left);
     param->option.rect.top = static_cast<int32_t>(top);

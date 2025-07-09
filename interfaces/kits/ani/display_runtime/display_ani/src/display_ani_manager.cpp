@@ -36,7 +36,7 @@ DisplayManagerAni::DisplayManagerAni()
 {
 }
 
-ani_status DisplayManagerAni::initDisplayManagerAni(ani_namespace displayNameSpace, ani_env* env)
+ani_status DisplayManagerAni::InitDisplayManagerAni(ani_namespace displayNameSpace, ani_env* env)
 {
     TLOGI(WmsLogTag::DEFAULT, "[ANI]");
     ani_function setObjFunc = nullptr;
@@ -54,68 +54,72 @@ ani_status DisplayManagerAni::initDisplayManagerAni(ani_namespace displayNameSpa
     return ret;
 }
 
-ani_int DisplayManagerAni::getFoldDisplayModeAni(ani_env* env)
+ani_int DisplayManagerAni::GetFoldDisplayModeAni(ani_env* env)
 {
     auto mode = SingletonContainer::Get<DisplayManager>().GetFoldDisplayMode();
-    TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", getFoldDisplayMode = %{public}u", mode);
+    TLOGI(WmsLogTag::DMS, "[ANI], getFoldDisplayMode = %{public}u", mode);
     return static_cast<ani_int>(mode);
 }
 
-ani_boolean DisplayManagerAni::isFoldableAni(ani_env* env)
+ani_boolean DisplayManagerAni::IsFoldableAni(ani_env* env)
 {
     bool foldable = SingletonContainer::Get<DisplayManager>().IsFoldable();
-    TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", isFoldable = %{public}u", foldable);
+    TLOGI(WmsLogTag::DMS, "[ANI], isFoldable = %{public}u", foldable);
     return static_cast<ani_boolean>(foldable);
 }
 
 ani_boolean DisplayManagerAni::IsCaptured(ani_env* env)
 {
     bool isCapture = SingletonContainer::Get<DisplayManager>().IsCaptured();
-    TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", isCapture = %{public}u", isCapture);
+    TLOGI(WmsLogTag::DMS, "[ANI], isCapture = %{public}u", isCapture);
     return static_cast<ani_boolean>(isCapture);
 }
 
-ani_int DisplayManagerAni::getFoldStatus(ani_env* env)
+ani_int DisplayManagerAni::GetFoldStatus(ani_env* env)
 {
     auto status = SingletonContainer::Get<DisplayManager>().GetFoldStatus();
-    TLOGI(WmsLogTag::DMS, "[ANI]" PRIu64", getFoldStatus = %{public}u", status);
+    TLOGI(WmsLogTag::DMS, "[ANI], GetFoldStatus = %{public}u", status);
     return static_cast<ani_int>(status);
 }
 
-void DisplayManagerAni::getCurrentFoldCreaseRegion(ani_env* env, ani_object obj, ani_long nativeObj)
+void DisplayManagerAni::GetCurrentFoldCreaseRegion(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
-    if (displayManagerAni != nullptr) {
-        displayManagerAni->onGetCurrentFoldCreaseRegion(env, obj);
-    } else {
-        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+    if (displayManagerAni == nullptr) {
+        TLOGE(WmsLogTag::DMS, "[ANI] null ptr");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] null ptr");
     }
+    displayManagerAni->OnGetCurrentFoldCreaseRegion(env, obj);
 }
 
-void DisplayManagerAni::onGetCurrentFoldCreaseRegion(ani_env* env, ani_object obj)
+void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object obj)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] getCurrentFoldCreaseRegion begin instance");
+    TLOGI(WmsLogTag::DMS, "[ANI] GetCurrentFoldCreaseRegion begin instance");
     sptr<FoldCreaseRegion> region = SingletonContainer::Get<DisplayManager>().GetCurrentFoldCreaseRegion();
     if (region == nullptr) {
-        return;
+        TLOGE(WmsLogTag::DMS, "[ANI] region null ptr");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] region null ptr");
     }
-    TLOGI(WmsLogTag::DMS, "[ANI] SingletonContainer getCurrentFoldCreaseRegion");
     uint64_t displayId = region->GetDisplayId();
     std::vector<DMRect> rects = region->GetCreaseRects();
     if (rects.size() == 0) {
+        TLOGE(WmsLogTag::DMS, "[ANI] rects size is zero");
         return;
     }
-    TLOGI(WmsLogTag::DMS, "[ANI] DisplayManager getCurrentFoldCreaseRegion success %{public}d", (int)displayId);
+    TLOGI(WmsLogTag::DMS, "[ANI] DisplayManager GetCurrentFoldCreaseRegion success %{public}d", (int)displayId);
     if (ANI_OK != env->Object_SetFieldByName_Double(obj, "<property>displayId", (ani_double)displayId)) {
         TLOGE(WmsLogTag::DMS, "[ANI] set displayId field fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set displayId field fail");
     }
     ani_ref creaseRectsObj{};
     if (ANI_OK != env->Object_GetFieldByName_Ref(obj, "<property>creaseRects", &creaseRectsObj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array len fail");
     }
     ani_double length;
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(creaseRectsObj), "length", &length)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array len fail");
     }
     TLOGI(WmsLogTag::DMS, "[ANI] set CurrentFoldCreaseRegion property begin");
     for (int i = 0; i < std::min(int(length), static_cast<int>(rects.size())); i++) {
@@ -123,15 +127,17 @@ void DisplayManagerAni::onGetCurrentFoldCreaseRegion(ani_env* env, ani_object ob
         if (ANI_OK != env->Object_CallMethodByName_Ref(static_cast<ani_object>(creaseRectsObj),
             "$_get", "I:Lstd/core/Object;", &currentCrease, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
+            AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM,
+                "[ANI]  get ani_array index fail");
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
-        DisplayAniUtils::convertRect(rects[i], static_cast<ani_object>(currentCrease), env);
+        DisplayAniUtils::ConvertRect(rects[i], static_cast<ani_object>(currentCrease), env);
     }
 }
 
-void DisplayManagerAni::getAllDisplaysAni(ani_env* env, ani_object arrayObj)
+void DisplayManagerAni::GetAllDisplaysAni(ani_env* env, ani_object arrayObj)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] getAllDisplaysAni start");
+    TLOGI(WmsLogTag::DMS, "[ANI] GetAllDisplaysAni start");
     std::vector<sptr<Display>> displays = SingletonContainer::Get<DisplayManager>().GetAllDisplays();
     if (displays.empty()) {
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
@@ -139,6 +145,7 @@ void DisplayManagerAni::getAllDisplaysAni(ani_env* env, ani_object arrayObj)
     ani_double length;
     if (ANI_OK != env->Object_GetPropertyByName_Double(arrayObj, "length", &length)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array len fail");
     }
 
     for (int i = 0; i < std::min(int(length), static_cast<int>(displays.size())); i++) {
@@ -146,60 +153,59 @@ void DisplayManagerAni::getAllDisplaysAni(ani_env* env, ani_object arrayObj)
         if (ANI_OK != env->Object_CallMethodByName_Ref(arrayObj, "$_get", "I:Lstd/core/Object;",
             &currentDisplay, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
+            AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM,
+                "[ANI] get ani_array index %{public}u fail");
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
-        DisplayAniUtils::cvtDisplay(displays[i], env, static_cast<ani_object>(currentDisplay));
+        DisplayAniUtils::CvtDisplay(displays[i], env, static_cast<ani_object>(currentDisplay));
         DisplayAni::CreateDisplayAni(displays[i], static_cast<ani_object>(currentDisplay), env);
     }
-    TLOGI(WmsLogTag::DMS, "[ANI] getAllDisplaysAni end");
+    TLOGI(WmsLogTag::DMS, "[ANI] GetAllDisplaysAni end");
 }
 
-void DisplayManagerAni::getDisplayByIdSyncAni(ani_env* env, ani_object obj, ani_double displayId)
+void DisplayManagerAni::GetDisplayByIdSyncAni(ani_env* env, ani_object obj, ani_double displayId)
 {
-    TLOGE(WmsLogTag::DMS, "[ANI] getDisplayByIdSyncAni begin");
+    TLOGE(WmsLogTag::DMS, "[ANI] GetDisplayByIdSyncAni begin");
     if (displayId < 0) {
         TLOGE(WmsLogTag::DMS, "[ANI] Invalid displayId, less than 0");
         return;
     }
     sptr<Display> display = SingletonContainer::Get<DisplayManager>().GetDisplayById(static_cast<DisplayId>(displayId));
     if (display == nullptr) {
-        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_SYSTEM_INNORMAL, "");
-    }
-    if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] Display null");
-        return;
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "[ANI] Display null");
     }
-    DisplayAniUtils::cvtDisplay(display, env, obj);
+    DisplayAniUtils::CvtDisplay(display, env, obj);
     DisplayAni::CreateDisplayAni(display, static_cast<ani_object>(obj), env);
 }
 
-void DisplayManagerAni::getDefaultDisplaySyncAni(ani_env* env, ani_object obj)
+void DisplayManagerAni::GetDefaultDisplaySyncAni(ani_env* env, ani_object obj)
 {
     sptr<Display> display = SingletonContainer::Get<DisplayManager>().GetDefaultDisplaySync(true);
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] Display null");
-        return;
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "[ANI] Display null");
     }
-    TLOGI(WmsLogTag::DMS, "[ANI] getDefaultDisplaySyncAni");
-    DisplayAniUtils::cvtDisplay(display, env, obj);
+    TLOGI(WmsLogTag::DMS, "[ANI] GetDefaultDisplaySyncAni");
+    DisplayAniUtils::CvtDisplay(display, env, obj);
     DisplayAni::CreateDisplayAni(display, static_cast<ani_object>(obj), env);
     return;
 }
 
-void DisplayManagerAni::registerCallback(ani_env* env, ani_string type,
+void DisplayManagerAni::RegisterCallback(ani_env* env, ani_string type,
     ani_ref callback, ani_long nativeObj)
 {
     DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
     if (displayManagerAni != nullptr) {
-        displayManagerAni->onRegisterCallback(env, type, callback);
+        displayManagerAni->OnRegisterCallback(env, type, callback);
     } else {
-        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+        TLOGE(WmsLogTag::DMS, "[ANI] null ptr");
     }
 }
 
-void DisplayManagerAni::onRegisterCallback(ani_env* env, ani_string type, ani_ref callback)
+void DisplayManagerAni::OnRegisterCallback(ani_env* env, ani_string type, ani_ref callback)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] onRegisterCallback");
+    TLOGI(WmsLogTag::DMS, "[ANI] OnRegisterCallback");
     std::lock_guard<std::mutex> lock(mtx_);
     std::string typeString;
     DisplayAniUtils::GetStdString(env, type, typeString);
@@ -228,7 +234,7 @@ void DisplayManagerAni::onRegisterCallback(ani_env* env, ani_string type, ani_re
     displayAniListener->AddCallback(typeString, cbRef);
     displayAniListener->SetMainEventHandler();
 
-    ret = processRegisterCallback(env, typeString, displayAniListener);
+    ret = ProcessRegisterCallback(env, typeString, displayAniListener);
     if (ret != DmErrorCode::DM_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] register display listener with type, errcode: %{public}d", ret);
         std::string errMsg = "Failed to register display listener with type";
@@ -239,12 +245,12 @@ void DisplayManagerAni::onRegisterCallback(ani_env* env, ani_string type, ani_re
     jsCbMap_[typeString][callback] = displayAniListener;
 }
 
-DmErrorCode DisplayManagerAni::processRegisterCallback(ani_env* env, std::string& typeStr,
+DmErrorCode DisplayManagerAni::ProcessRegisterCallback(ani_env* env, std::string& typeStr,
     sptr<DisplayAniListener> displayAniListener)
 {
     DmErrorCode ret = DmErrorCode::DM_ERROR_INVALID_PARAM;
     if (typeStr == EVENT_ADD || typeStr == EVENT_REMOVE || typeStr == EVENT_CHANGE) {
-        TLOGI(WmsLogTag::DMS, "processRegisterCallback %{public}s", typeStr.c_str());
+        TLOGI(WmsLogTag::DMS, "ProcessRegisterCallback %{public}s", typeStr.c_str());
         ret = DM_JS_TO_ERROR_CODE_MAP.at(
             SingletonContainer::Get<DisplayManager>().RegisterDisplayListener(displayAniListener));
     } else if (typeStr == EVENT_FOLD_STATUS_CHANGED) {
@@ -269,21 +275,21 @@ DmErrorCode DisplayManagerAni::processRegisterCallback(ani_env* env, std::string
     return ret;
 }
 
-void DisplayManagerAni::unRegisterCallback(ani_env* env, ani_string type,
+void DisplayManagerAni::UnRegisterCallback(ani_env* env, ani_string type,
     ani_long nativeObj, ani_ref callback)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] unRegisterCallback begin");
+    TLOGI(WmsLogTag::DMS, "[ANI] UnRegisterCallback begin");
     DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
     if (displayManagerAni != nullptr) {
-        displayManagerAni->onUnRegisterCallback(env, type, callback);
+        displayManagerAni->OnUnRegisterCallback(env, type, callback);
     } else {
-        TLOGI(WmsLogTag::DMS, "[ANI] null ptr");
+        TLOGE(WmsLogTag::DMS, "[ANI] null ptr");
     }
 }
 
-void DisplayManagerAni::onUnRegisterCallback(ani_env* env, ani_string type, ani_ref callback)
+void DisplayManagerAni::OnUnRegisterCallback(ani_env* env, ani_string type, ani_ref callback)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] onUnRegisterCallback begin");
+    TLOGI(WmsLogTag::DMS, "[ANI] OnUnRegisterCallback begin");
     std::string typeString;
     DisplayAniUtils::GetStdString(env, type, typeString);
     std::lock_guard<std::mutex> lock(mtx_);
@@ -291,10 +297,10 @@ void DisplayManagerAni::onUnRegisterCallback(ani_env* env, ani_string type, ani_
     env->Reference_IsUndefined(callback, &callbackNull);
     DmErrorCode ret;
     if (callbackNull) {
-        TLOGI(WmsLogTag::DMS, "[ANI] onUnRegisterCallback for all");
+        TLOGI(WmsLogTag::DMS, "[ANI] OnUnRegisterCallback for all");
         ret = DM_JS_TO_ERROR_CODE_MAP.at(UnregisterAllDisplayListenerWithType(typeString));
     } else {
-        TLOGI(WmsLogTag::DMS, "[ANI] onUnRegisterCallback with type");
+        TLOGI(WmsLogTag::DMS, "[ANI] OnUnRegisterCallback with type");
         ret = DM_JS_TO_ERROR_CODE_MAP.at(UnRegisterDisplayListenerWithType(typeString, env, callback));
     }
 
@@ -396,9 +402,9 @@ DMError DisplayManagerAni::UnregisterAllDisplayListenerWithType(std::string type
     return ret;
 }
 
-ani_boolean DisplayManagerAni::hasPrivateWindow(ani_env* env, ani_double displayId)
+ani_boolean DisplayManagerAni::HasPrivateWindow(ani_env* env, ani_double displayId)
 {
-    TLOGI(WmsLogTag::DMS, "[ANI] DMS hasPrivateWindow begin");
+    TLOGI(WmsLogTag::DMS, "[ANI] DMS HasPrivateWindow begin");
     bool hasPrivateWindow = false;
     if (displayId < 0) {
         std::string errMsg = "Invalid args count, need one arg";
@@ -431,7 +437,7 @@ void DisplayManagerAni::OnGetAllDisplayPhysicalResolution(ani_env* env, ani_obje
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_SYSTEM_INNORMAL,
             "JsDisplayManager::OnGetAllDisplayPhysicalResolution failed.");
     } else {
-        DisplayAniUtils::convertDisplayPhysicalResolution(displayPhysicalArray, arrayObj, env);
+        DisplayAniUtils::ConvertDisplayPhysicalResolution(displayPhysicalArray, arrayObj, env);
     }
 }
 }
