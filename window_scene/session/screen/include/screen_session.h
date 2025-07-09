@@ -415,6 +415,7 @@ private:
     bool isAvailableAreaNeedNotify_ = false;
     bool isSecurity_ = true;
     uint64_t sessionId_;
+    bool isForceCloseHdr_ = false;
 
     /*
      * RS Client Multi Instance
