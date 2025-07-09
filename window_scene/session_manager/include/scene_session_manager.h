@@ -1052,8 +1052,6 @@ private:
     void UpdateSessionDisplayIdBySessionInfo(sptr<SceneSession> sceneSession, const SessionInfo& sessionInfo);
     void CheckFloatWindowIsAnco(pid_t pid, const sptr<SceneSession>& newSession);
     bool IsNeedUpdateBrightness(int32_t persistentId, float brightness);
-    std::vector<DisplayId> AddSessionBlackListWithTagsForAllScreens(
-        const sptr<SceneSession>& sceneSession, const std::unordered_set<std::string>& privacyWindowTags);
 
     /*
      * Window Rotate Animation
@@ -1528,28 +1526,52 @@ private:
         const std::unordered_set<std::string>& privacyWindowTags);
     WMError RemoveSessionBlackList(const std::vector<sptr<SceneSession>>& sceneSessionList,
         const std::unordered_set<std::string>& privacyWindowTags);
-    void AddskipSurfaceNodeIdMap(const sptr<SceneSession>& sceneSession,
-        std::unordered_map<ScreenId, std::unordered_set<uint64_t>>& skipSurfaceNodeIdMap, ScreenId screenId);
+    void AddskipSurfaceNodeIdSet(int32_t windowId, std::unordered_set<uint64_t>& skipSurfaceNodeIdSet);
+    WMError AddVirtualScreenBlackList();
+    WMError AddVirtualScreenBlackList(ScreenId screenId);
+    WMError RemoveVirtualScreenBlackList();
+    WMError RemoveVirtualScreenBlackList(ScreenId screenId);
     std::unordered_map<uint64_t, std::unordered_set<std::string>> blackListDisplayMap_;
 
     struct SessionBlackListInfo {
         int32_t windowId = INVALID_SESSION_ID;
         std::string privacyWindowTag = "WMS_DEFUALT";
     };
-    struct BlackListEqual {
+    struct SessionBlackListEqual {
         bool operator()(const SessionBlackListInfo& left, const SessionBlackListInfo& right) const
         {
             return left.windowId == right.windowId && left.privacyWindowTag == right.privacyWindowTag;
         }
     };
-    struct BlackListHasher {
+    struct SessionBlackListHasher {
         size_t operator()(const SessionBlackListInfo& info) const
         {
             return std::hash<int32_t>()(info.windowId) + std::hash<std::string>()(info.privacyWindowTag);
         }
     };
-    using SessionBlackListInfoSet = std::unordered_set<SessionBlackListInfo, BlackListHasher, BlackListEqual>;
+    using SessionBlackListInfoSet =
+        std::unordered_set<SessionBlackListInfo, SessionBlackListHasher, SessionBlackListEqual>;
+    SessionBlackListInfoSet sessionBlackListInfoSet_;
     std::unordered_map<DisplayId, SessionBlackListInfoSet> sessionBlackListInfoMap_;
+
+    struct ScreenBlackListInfo {
+        std::string privacyWindowTag = "";
+    };
+    struct ScreenBlackListEqual {
+        bool operator()(const ScreenBlackListInfo& left, const ScreenBlackListInfo& right) const
+        {
+            return left.privacyWindowTag == right.privacyWindowTag;
+        }
+    };
+    struct ScreenBlackListHasher {
+        size_t operator()(const ScreenBlackListInfo& info) const
+        {
+            return std::hash<std::string>()(info.privacyWindowTag);
+        }
+    };
+    using ScreenBlackListInfoSet =
+        std::unordered_set<ScreenBlackListInfo, ScreenBlackListHasher, ScreenBlackListEqual>;
+    std::unordered_map<ScreenId, ScreenBlackListInfoSet> ScreenBlackListInfoMap_;
 
     /*
      * Move Drag

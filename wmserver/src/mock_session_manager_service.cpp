@@ -833,6 +833,10 @@ void MockSessionManagerService::RemoveSkipSelfWhenShowOnVirtualScreenList(const 
 void MockSessionManagerService::SetScreenPrivacyWindowTagSwitch(
     uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable)
 {
+    if (privacyWindowTags.empty()) {
+        TLOGI(WmsLogTag::WMS_ATTRIBUTE, "Do noting");
+        return;
+    }
     auto sessionManagerService = GetSessionManagerServiceByUserId(currentWMSUserId_);
     if (sessionManagerService == nullptr) {
         TLOGE(WmsLogTag::WMS_ATTRIBUTE, "sessionManagerService is nullptr");
