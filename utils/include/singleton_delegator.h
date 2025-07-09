@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -30,21 +30,19 @@ public:
         nameT = __PRETTY_FUNCTION__;
         nameT = nameT.substr(nameT.find("T = "));
         nameT = nameT.substr(sizeof("T ="), nameT.length() - sizeof("T = "));
-        SingletonContainer::GetInstance()->AddSingleton(nameT, T::GetInstance());
+        SingletonContainer::GetInstance().SetSingleton(nameT, &T::GetInstance());
     }
     ~SingletonDelegator() = default;
 
     template<class S>
-    sptr<S> Dep()
+    S& Dep()
     {
         std::string nameS = __PRETTY_FUNCTION__;
         nameS = nameS.substr(nameS.find("S = "));
         nameS = nameS.substr(sizeof("S ="), nameS.length() - sizeof("S = "));
 
         auto ret = SingletonContainer::Get<S>();
-        if (ret != nullptr) {
-            SingletonContainer::GetInstance()->DependOn(nameT, nameS);
-        }
+        SingletonContainer::GetInstance().DependOn(nameT, nameS);
         return ret;
     }
 

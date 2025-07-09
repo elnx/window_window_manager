@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -16,20 +16,45 @@
 #ifndef OHOS_WINDOW_AGENT_H
 #define OHOS_WINDOW_AGENT_H
 
-#include "window_stub.h"
+#include "zidl/window_stub.h"
 #include "window_impl.h"
 #include "window_property.h"
+#include "wm_common.h"
 
 namespace OHOS {
 namespace Rosen {
 class WindowAgent : public WindowStub {
 public:
-    WindowAgent(sptr<WindowImpl>& window);
+    explicit WindowAgent(sptr<WindowImpl>& window);
     ~WindowAgent() = default;
-    void UpdateWindowProperty(const WindowProperty& windowProperty) override;
-    void UpdateWindowRect(const struct Rect& rect) override;
-    void UpdateWindowMode(WindowMode mode) override;
-    void UpdateFocusStatus(bool focused) override;
+    WMError UpdateWindowRect(const struct Rect& rect, bool decoStatus, WindowSizeChangeReason reason,
+        const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
+    WMError UpdateWindowMode(WindowMode mode) override;
+    WMError UpdateWindowModeSupportType(uint32_t windowModeSupportType) override;
+    WMError UpdateFocusStatus(bool focused) override;
+    WMError UpdateAvoidArea(const sptr<AvoidArea>& avoidArea, AvoidAreaType type) override;
+    WMError UpdateWindowState(WindowState state) override;
+    WMError UpdateWindowDragInfo(const PointInfo& point, DragEvent event) override;
+    WMError UpdateDisplayId(DisplayId from, DisplayId to) override;
+    WMError UpdateOccupiedAreaChangeInfo(const sptr<OccupiedAreaChangeInfo>& info,
+        const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
+    WMError UpdateOccupiedAreaAndRect(const sptr<OccupiedAreaChangeInfo>& info, const Rect& rect,
+        const std::shared_ptr<RSTransaction>& rsTransaction = nullptr) override;
+    WMError UpdateActiveStatus(bool isActive) override;
+    sptr<WindowProperty> GetWindowProperty() override;
+    WMError NotifyTouchOutside() override;
+    WMError NotifyScreenshot() override;
+    WMError NotifyScreenshotAppEvent(ScreenshotEventType type) override;
+    WMError DumpInfo(const std::vector<std::string>& params) override;
+    WMError NotifyDestroy(void) override;
+    WMError NotifyForeground(void) override;
+    WMError NotifyBackground(void) override;
+    WMError NotifyWindowClientPointUp(const std::shared_ptr<MMI::PointerEvent>& pointerEvent) override;
+    WMError UpdateZoomTransform(const Transform& trans, bool isDisplayZoomOn) override;
+    WMError RestoreSplitWindowMode(uint32_t mode) override;
+    void ConsumeKeyEvent(std::shared_ptr<MMI::KeyEvent> event) override;
+    void NotifyForegroundInteractiveStatus(bool interactive) override;
+    void NotifyMMIServiceOnline(uint32_t winId) override;
 
 private:
     sptr<WindowImpl> window_;

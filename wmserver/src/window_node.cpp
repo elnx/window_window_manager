@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,18 +14,55 @@
  */
 
 #include "window_node.h"
+
+#include "rs_adapter.h"
+#include "window_helper.h"
 #include "window_manager_hilog.h"
 
 namespace OHOS {
 namespace Rosen {
-void WindowNode::SetDisplayId(int32_t displayId)
+namespace {
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "WindowNode"};
+}
+
+WindowNode::~WindowNode()
+{
+    WLOGI("~WindowNode id:%{public}u", GetWindowId());
+}
+
+void WindowNode::SetDisplayId(DisplayId displayId)
 {
     property_->SetDisplayId(displayId);
 }
 
-void WindowNode::UpdateLayoutRects(const LayoutRects& rects)
+void WindowNode::SetEntireWindowTouchHotArea(const Rect& rect)
 {
-    layoutRects_ = rects;
+    entireWindowTouchHotArea_ = rect;
+}
+
+void WindowNode::SetEntireWindowPointerHotArea(const Rect& rect)
+{
+    entireWindowPointerHotArea_ = rect;
+}
+
+void WindowNode::SetWindowRect(const Rect& rect)
+{
+    property_->SetWindowRect(rect);
+}
+
+void WindowNode::SetDecorEnable(bool decorEnable)
+{
+    property_->SetDecorEnable(decorEnable);
+}
+
+void WindowNode::SetDecoStatus(bool decoStatus)
+{
+    property_->SetDecoStatus(decoStatus);
+}
+
+void WindowNode::SetRequestRect(const Rect& rect)
+{
+    property_->SetRequestRect(rect);
 }
 
 void WindowNode::SetWindowProperty(const sptr<WindowProperty>& property)
@@ -33,14 +70,190 @@ void WindowNode::SetWindowProperty(const sptr<WindowProperty>& property)
     property_ = property;
 }
 
+void WindowNode::SetSystemBarProperty(WindowType type, const SystemBarProperty& property)
+{
+    property_->SetSystemBarProperty(type, property);
+}
+
+void WindowNode::SetWindowMode(WindowMode mode)
+{
+    property_->SetWindowMode(mode);
+}
+
+void WindowNode::SetBrightness(float brightness)
+{
+    property_->SetBrightness(brightness);
+}
+
+void WindowNode::SetFocusable(bool focusable)
+{
+    property_->SetFocusable(focusable);
+}
+
+void WindowNode::SetTouchable(bool touchable)
+{
+    property_->SetTouchable(touchable);
+}
+
+void WindowNode::SetTurnScreenOn(bool turnScreenOn)
+{
+    property_->SetTurnScreenOn(turnScreenOn);
+}
+
+void WindowNode::SetKeepScreenOn(bool keepScreenOn)
+{
+    property_->SetKeepScreenOn(keepScreenOn);
+}
+
+void WindowNode::SetCallingWindow(uint32_t windowId)
+{
+    property_->SetCallingWindow(windowId);
+}
+
+uint32_t WindowNode::GetCallingWindow() const
+{
+    return property_->GetCallingWindow();
+}
+
+void WindowNode::SetWindowSizeChangeReason(WindowSizeChangeReason reason)
+{
+    windowSizeChangeReason_ = reason;
+}
+
+void WindowNode::SetRequestedOrientation(Orientation orientation)
+{
+    property_->SetRequestedOrientation(orientation);
+}
+
+void WindowNode::SetShowingDisplays(const std::vector<DisplayId>& displayIdVec)
+{
+    showingDisplays_.clear();
+    showingDisplays_.assign(displayIdVec.begin(), displayIdVec.end());
+}
+
+void WindowNode::SetWindowModeSupportType(uint32_t windowModeSupportType)
+{
+    property_->SetWindowModeSupportType(windowModeSupportType);
+}
+
+void WindowNode::ResetWindowSizeChangeReason()
+{
+    windowSizeChangeReason_ = WindowSizeChangeReason::UNDEFINED;
+}
+
 const sptr<IWindow>& WindowNode::GetWindowToken() const
 {
     return windowToken_;
 }
 
-int32_t WindowNode::GetDisplayId() const
+void WindowNode::SetWindowToken(sptr<IWindow> window)
+{
+    windowToken_ = window;
+}
+
+void WindowNode::SetInputEventCallingPid(int32_t pid)
+{
+    inputCallingPid_ = pid;
+}
+
+void WindowNode::SetCallingPid(int32_t pid)
+{
+    callingPid_ = pid;
+    SetInputEventCallingPid(pid);
+}
+
+void WindowNode::SetCallingUid(int32_t uid)
+{
+    callingUid_ = uid;
+}
+
+void WindowNode::SetDragType(DragType dragType)
+{
+    property_->SetDragType(dragType);
+}
+
+void WindowNode::SetOriginRect(const Rect& rect)
+{
+    property_->SetOriginRect(rect);
+}
+
+void WindowNode::SetTouchHotAreas(const std::vector<Rect>& rects)
+{
+    touchHotAreas_ = rects;
+}
+
+void WindowNode::SetPointerHotAreas(const std::vector<Rect>& rects)
+{
+    pointerHotAreas_ = rects;
+}
+
+void WindowNode::SetWindowSizeLimits(const WindowLimits& sizeLimits)
+{
+    property_->SetSizeLimits(sizeLimits);
+}
+
+void WindowNode::SetWindowUpdatedSizeLimits(const WindowLimits& sizeLimits)
+{
+    property_->SetUpdatedSizeLimits(sizeLimits);
+}
+
+void WindowNode::ComputeTransform()
+{
+    property_->ComputeTransform();
+}
+
+void WindowNode::SetTransform(const Transform& trans)
+{
+    property_->SetTransform(trans);
+}
+
+Transform WindowNode::GetZoomTransform() const
+{
+    return property_->GetZoomTransform();
+}
+
+void WindowNode::UpdateZoomTransform(const Transform& trans, bool isDisplayZoomOn)
+{
+    property_->SetZoomTransform(trans);
+    property_->SetDisplayZoomState(isDisplayZoomOn);
+    if (windowToken_) {
+        windowToken_->UpdateZoomTransform(trans, isDisplayZoomOn);
+    }
+}
+
+WindowLimits WindowNode::GetWindowSizeLimits() const
+{
+    return property_->GetSizeLimits();
+}
+
+WindowLimits WindowNode::GetWindowUpdatedSizeLimits() const
+{
+    return property_->GetUpdatedSizeLimits();
+}
+
+DragType WindowNode::GetDragType() const
+{
+    return property_->GetDragType();
+}
+
+bool WindowNode::GetStretchable() const
+{
+    return property_->GetStretchable();
+}
+
+const Rect& WindowNode::GetOriginRect() const
+{
+    return property_->GetOriginRect();
+}
+
+DisplayId WindowNode::GetDisplayId() const
 {
     return property_->GetDisplayId();
+}
+
+const std::string& WindowNode::GetWindowName() const
+{
+    return property_->GetWindowName();
 }
 
 uint32_t WindowNode::GetWindowId() const
@@ -48,9 +261,34 @@ uint32_t WindowNode::GetWindowId() const
     return property_->GetWindowId();
 }
 
-const LayoutRects& WindowNode::GetLayoutRects() const
+uint32_t WindowNode::GetParentId() const
 {
-    return layoutRects_;
+    return property_->GetParentId();
+}
+
+Rect WindowNode::GetEntireWindowTouchHotArea() const
+{
+    return entireWindowTouchHotArea_;
+}
+
+Rect WindowNode::GetEntireWindowPointerHotArea() const
+{
+    return entireWindowPointerHotArea_;
+}
+
+Rect WindowNode::GetWindowRect() const
+{
+    return property_->GetWindowRect();
+}
+
+bool WindowNode::GetDecoStatus() const
+{
+    return property_->GetDecoStatus();
+}
+
+Rect WindowNode::GetRequestRect() const
+{
+    return property_->GetRequestRect();
 }
 
 WindowType WindowNode::GetWindowType() const
@@ -63,6 +301,28 @@ WindowMode WindowNode::GetWindowMode() const
     return property_->GetWindowMode();
 }
 
+bool WindowNode::EnableDefaultAnimation(bool animationPlayed)
+{
+    // system config enabled && not in remote animation && not custom animation && not crash
+    bool defaultAnimation = property_->GetAnimationFlag() == (static_cast<uint32_t>(WindowAnimation::DEFAULT));
+    return ((!animationPlayed) && (defaultAnimation) && (!isAppCrash_));
+}
+
+float WindowNode::GetBrightness() const
+{
+    return property_->GetBrightness();
+}
+
+bool WindowNode::IsTurnScreenOn() const
+{
+    return property_->IsTurnScreenOn();
+}
+
+bool WindowNode::IsKeepScreenOn() const
+{
+    return property_->IsKeepScreenOn();
+}
+
 uint32_t WindowNode::GetWindowFlags() const
 {
     return property_->GetWindowFlags();
@@ -71,6 +331,11 @@ uint32_t WindowNode::GetWindowFlags() const
 const sptr<WindowProperty>& WindowNode::GetWindowProperty() const
 {
     return property_;
+}
+
+int32_t WindowNode::GetInputEventCallingPid() const
+{
+    return inputCallingPid_;
 }
 
 int32_t WindowNode::GetCallingPid() const
@@ -82,5 +347,113 @@ int32_t WindowNode::GetCallingUid() const
 {
     return callingUid_;
 }
+
+const std::unordered_map<WindowType, SystemBarProperty>& WindowNode::GetSystemBarProperty() const
+{
+    return property_->GetSystemBarProperty();
 }
+
+bool WindowNode::IsSplitMode() const
+{
+    return (property_->GetWindowMode() == WindowMode::WINDOW_MODE_SPLIT_PRIMARY ||
+        property_->GetWindowMode() == WindowMode::WINDOW_MODE_SPLIT_SECONDARY);
 }
+
+WindowSizeChangeReason WindowNode::GetWindowSizeChangeReason() const
+{
+    return windowSizeChangeReason_;
+}
+
+Orientation WindowNode::GetRequestedOrientation() const
+{
+    return property_->GetRequestedOrientation();
+}
+
+std::vector<DisplayId> WindowNode::GetShowingDisplays() const
+{
+    return showingDisplays_;
+}
+
+uint32_t WindowNode::GetWindowModeSupportType() const
+{
+    return property_->GetWindowModeSupportType();
+}
+
+void WindowNode::GetTouchHotAreas(std::vector<Rect>& rects) const
+{
+    rects = touchHotAreas_;
+}
+
+void WindowNode::GetPointerHotAreas(std::vector<Rect>& rects) const
+{
+    rects = pointerHotAreas_;
+}
+
+uint32_t WindowNode::GetAccessTokenId() const
+{
+    return property_->GetAccessTokenId();
+}
+
+void WindowNode::SetSnapshot(std::shared_ptr<Media::PixelMap> pixelMap)
+{
+    snapshot_ = pixelMap;
+}
+
+std::shared_ptr<Media::PixelMap> WindowNode::GetSnapshot()
+{
+    return snapshot_;
+}
+
+void WindowNode::SetAspectRatio(float ratio)
+{
+    property_->SetAspectRatio(ratio);
+}
+
+float WindowNode::GetAspectRatio() const
+{
+    return property_->GetAspectRatio();
+}
+
+void WindowNode::SetWindowGravity(WindowGravity gravity, uint32_t percent)
+{
+    property_->SetWindowGravity(gravity, percent);
+}
+
+void WindowNode::GetWindowGravity(WindowGravity& gravity, uint32_t& percent) const
+{
+    property_->GetWindowGravity(gravity, percent);
+}
+
+void WindowNode::SetVisibilityState(WindowVisibilityState state)
+{
+    visibilityState_ = state;
+}
+
+WindowVisibilityState WindowNode::GetVisibilityState() const
+{
+    return visibilityState_;
+}
+
+bool WindowNode::GetTouchable() const
+{
+    return property_->GetTouchable();
+}
+
+std::shared_ptr<RSUIContext> WindowNode::GetRSUIContext() const
+{
+    RETURN_IF_RS_CLIENT_MULTI_INSTANCE_DISABLED(nullptr);
+    std::shared_ptr<RSUIContext> rsUIContext;
+    for (const auto& node : {surfaceNode_, leashWinSurfaceNode_, startingWinSurfaceNode_, closeWinSurfaceNode_}) {
+        if (node) {
+            rsUIContext = node->GetRSUIContext();
+            if (rsUIContext) {
+                break;
+            }
+        }
+    }
+    TLOGD(WmsLogTag::WMS_RS_CLI_MULTI_INST, "%{public}s",
+          RSAdapterUtil::RSUIContextToStr(rsUIContext).c_str());
+    return rsUIContext;
+}
+} // namespace Rosen
+} // namespace OHOS

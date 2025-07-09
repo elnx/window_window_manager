@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -18,64 +18,65 @@
 
 #include <any>
 #include <cstdint>
-#include <map>
+#include <unordered_map>
 #include <set>
 #include <string>
 
-#include <refbase.h>
-
+#include "wm_single_instance.h"
 namespace OHOS {
 namespace Rosen {
-class SingletonContainer : public RefBase {
+class SingletonContainer {
+WM_DECLARE_SINGLE_INSTANCE_BASE(SingletonContainer);
+
 public:
-    static sptr<SingletonContainer> GetInstance();
+    void AddSingleton(const std::string& name, void* instance);
 
-    void AddSingleton(const std::string &name, const std::any &instance);
-    void SetSingleton(const std::string &name, const std::any &instance);
-    const std::any &GetSingleton(const std::string &name);
-    const std::any &DependOn(const std::string &instance, const std::string &name);
+    void SetSingleton(const std::string& name, void* instance);
 
-    template<class T>
-    static sptr<T> Get()
+    void* GetSingleton(const std::string& name);
+
+    void* DependOn(const std::string& instance, const std::string& name);
+
+    static bool IsDestroyed()
     {
-        std::string nameT = __PRETTY_FUNCTION__;
-        nameT = nameT.substr(nameT.find("T = "));
-        nameT = nameT.substr(sizeof("T ="), nameT.length() - sizeof("T = "));
-
-        using sptrT = sptr<T>;
-        sptrT ret = nullptr;
-        const std::any &instance = SingletonContainer::GetInstance()->GetSingleton(nameT);
-        auto pRet = std::any_cast<sptrT>(&instance);
-        if (pRet != nullptr) {
-            ret = *pRet;
-        }
-        return ret;
+        return SingletonContainer::GetInstance().destroyed_;
     }
 
     template<class T>
-    static void Set(const sptr<T> &ptr)
+    static T& Get()
     {
         std::string nameT = __PRETTY_FUNCTION__;
         nameT = nameT.substr(nameT.find("T = "));
         nameT = nameT.substr(sizeof("T ="), nameT.length() - sizeof("T = "));
+        if (SingletonContainer::GetInstance().GetSingleton(nameT) == nullptr) {
+            return T::GetInstance();
+        }
+        return *(reinterpret_cast<T*>(SingletonContainer::GetInstance().GetSingleton(nameT)));
+    }
 
-        SingletonContainer::GetInstance()->SetSingleton(nameT, ptr);
+    template<class T>
+    static void Set(T& instance)
+    {
+        std::string nameT = __PRETTY_FUNCTION__;
+        nameT = nameT.substr(nameT.find("T = "));
+        nameT = nameT.substr(sizeof("T ="), nameT.length() - sizeof("T = "));
+        SingletonContainer::GetInstance().SetSingleton(nameT, &instance);
     }
 
 private:
     SingletonContainer() = default;
-    virtual ~SingletonContainer() override;
-    static inline sptr<SingletonContainer> instance = nullptr;
+
+    virtual ~SingletonContainer();
 
     struct Singleton {
-        std::any value;
+        void* value;
         int32_t refCount;
     };
-    std::map<std::string, int32_t> stringMap;
-    std::map<int32_t, SingletonContainer::Singleton> singletonMap;
-    std::map<int32_t, std::set<int32_t>> dependencySetMap;
+    std::unordered_map<std::string, int32_t> stringMap;
+    std::unordered_map<int32_t, SingletonContainer::Singleton> singletonMap;
+    std::unordered_map<int32_t, std::set<int32_t>> dependencySetMap;
+    bool destroyed_ { false };
 };
 } // namespace Rosen
 } // namespace OHOS
-
 #endif // FRAMEWORKS_WM_INCLUDE_SINGLETON_CONTAINER_H

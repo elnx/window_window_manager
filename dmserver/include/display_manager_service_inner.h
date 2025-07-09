@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,22 +17,41 @@
 #define FOUNDATION_DMSERVER_DISPLAY_MANAGER_SERVICE_INNER_H
 
 #include <vector>
+
+#include <pixel_map.h>
 #include <system_ability.h>
 
-#include "display_screen.h"
-#include "single_instance.h"
+#include "abstract_display.h"
+#include "cutout_info.h"
+#include "display_change_listener.h"
 #include "singleton_delegator.h"
+#include "wm_single_instance.h"
+#include "window_info_queried_listener.h"
 
 namespace OHOS::Rosen {
-class DisplayManagerServiceInner : public RefBase {
-DECLARE_SINGLE_INSTANCE(DisplayManagerServiceInner);
+class DisplayManagerServiceInner {
+WM_DECLARE_SINGLE_INSTANCE(DisplayManagerServiceInner);
 
 public:
-    std::vector<const sptr<DisplayScreen>> GetAllDisplays();
-    DisplayId GetDefaultDisplayId();
-    const sptr<DisplayScreen> GetDefaultDisplay();
-    const sptr<DisplayScreen> GetDisplayById(DisplayId displayId);
-    std::vector<DisplayId> GetAllDisplayIds();
+    std::vector<sptr<DisplayInfo>> GetAllDisplays() const;
+    DisplayId GetDefaultDisplayId() const;
+    sptr<DisplayInfo> GetDefaultDisplay() const;
+    sptr<DisplayInfo> GetDisplayById(DisplayId displayId) const;
+    std::vector<DisplayId> GetAllDisplayIds() const;
+    sptr<ScreenInfo> GetScreenInfoByDisplayId(DisplayId displayId) const;
+    ScreenId GetScreenGroupIdByDisplayId(DisplayId displayId) const;
+    sptr<SupportedScreenModes> GetScreenModesByDisplayId(DisplayId displayId) const;
+    std::shared_ptr<Media::PixelMap> GetDisplaySnapshot(DisplayId displayId, DmErrorCode* errorCode = nullptr,
+        bool isUseDma = false, bool isCaptureFullOfScreen = false) const;
+    void UpdateRSTree(DisplayId displayId, DisplayId parentDisplayId, std::shared_ptr<RSSurfaceNode>& surfaceNode,
+        bool isAdd, bool isMultiDisplay);
+    void RegisterDisplayChangeListener(sptr<IDisplayChangeListener> listener);
+    DMError SetOrientationFromWindow(DisplayId displayId, Orientation orientation, bool withAnimation = true);
+    bool SetRotationFromWindow(DisplayId displayId, Rotation targetRotation, bool withAnimation = true);
+    void SetGravitySensorSubscriptionEnabled();
+    void RegisterWindowInfoQueriedListener(const sptr<IWindowInfoQueriedListener>& listener);
+    sptr<CutoutInfo> GetCutoutInfo(DisplayId displayId) const;
+    void NotifyPrivateWindowStateChanged(bool hasPrivate);
 };
 } // namespace OHOS::Rosen
 

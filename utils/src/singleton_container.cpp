@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -20,23 +20,13 @@
 namespace OHOS {
 namespace Rosen {
 namespace {
-constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, 0, "WindowManager_SingletonContainer"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "SingletonContainer"};
 } // namespace
-
-sptr<SingletonContainer> SingletonContainer::GetInstance()
-{
-    if (instance == nullptr) {
-        static std::mutex mutex;
-        std::lock_guard<std::mutex> lock(mutex);
-        if (instance == nullptr) {
-            instance = new SingletonContainer();
-        }
-    }
-    return instance;
-}
+WM_IMPLEMENT_SINGLE_INSTANCE(SingletonContainer)
 
 SingletonContainer::~SingletonContainer()
 {
+    destroyed_ = true;
     while (singletonMap.empty() == false) {
         auto it = singletonMap.begin();
         while (it != singletonMap.end()) {
@@ -63,44 +53,47 @@ SingletonContainer::~SingletonContainer()
     }
 }
 
-void SingletonContainer::AddSingleton(const std::string &name, const std::any &instance)
+void SingletonContainer::AddSingleton(const std::string& name, void* instance)
 {
     if (stringMap.find(name) == stringMap.end()) {
         static int32_t nextId = 0;
         singletonMap[nextId].value = instance;
         singletonMap[nextId].refCount = 0;
-        WLOGFD("add %{public}s", name.c_str());
+        WLOGD("add %{public}s", name.c_str());
         stringMap[name] = nextId++;
     } else {
         WLOGFE("add failed: %{public}s", name.c_str());
     }
 }
 
-void SingletonContainer::SetSingleton(const std::string &name, const std::any &instance)
+void SingletonContainer::SetSingleton(const std::string& name, void* instance)
 {
     if (stringMap.find(name) == stringMap.end()) {
         AddSingleton(name, instance);
     } else {
-        WLOGFD("set %{public}s", name.c_str());
+        WLOGI("set %{public}s", name.c_str());
         singletonMap[stringMap[name]].value = instance;
     }
 }
 
-const std::any &SingletonContainer::GetSingleton(const std::string &name)
+void* SingletonContainer::GetSingleton(const std::string& name)
 {
     if (stringMap.find(name) == stringMap.end()) {
-        WLOGFD("cannot get %{public}s", name.c_str());
-        static std::any voidAny;
-        return voidAny;
+        TLOGE(WmsLogTag::DEFAULT, "cant get %{public}s", name.c_str());
+        return nullptr;
+    }
+    if (singletonMap.find(stringMap[name]) == singletonMap.end()) {
+        TLOGE(WmsLogTag::DEFAULT, "cant find %{public}s", name.c_str());
+        return nullptr;
     }
     return singletonMap[stringMap[name]].value;
 }
 
-const std::any &SingletonContainer::DependOn(const std::string &instance, const std::string &name)
+void* SingletonContainer::DependOn(const std::string& instance, const std::string& name)
 {
-    auto &instanceDependencySet = dependencySetMap[stringMap[instance]];
+    auto& instanceDependencySet = dependencySetMap[stringMap[instance]];
     if (instanceDependencySet.find(stringMap[name]) == instanceDependencySet.end()) {
-        WLOGFD("%{public}s dependon %{public}s", instance.c_str(), name.c_str());
+        WLOGFD("%{public}s DependOn %{public}s", instance.c_str(), name.c_str());
         instanceDependencySet.insert(stringMap[name]);
         singletonMap[stringMap[name]].refCount++;
     }

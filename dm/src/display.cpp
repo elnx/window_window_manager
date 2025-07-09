@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,55 +14,233 @@
  */
 
 #include "display.h"
+
+#include <cstdint>
+#include <new>
+#include <refbase.h>
+
+#include "class_var_definition.h"
 #include "display_info.h"
+#include "display_manager_adapter.h"
+#include "dm_common.h"
+#include "singleton_container.h"
+#include "window_manager_hilog.h"
 
 namespace OHOS::Rosen {
-Display::Display(const std::string& name, DisplayInfo* info)
-    : name_(name),
-      id_(info->id_),
-      width_(info->width_),
-      height_(info->height_),
-      freshRate_(info->freshRate_)
+class Display::Impl : public RefBase {
+public:
+    Impl(const std::string& name, sptr<DisplayInfo> info)
+    {
+        name_= name;
+        displayInfo_ = info;
+    }
+    ~Impl() = default;
+    DEFINE_VAR_FUNC_GET_SET(std::string, Name, name);
+    sptr<DisplayInfo> GetDisplayInfo()
+    {
+        std::lock_guard<std::mutex> lock(displayInfoMutex_);
+        return displayInfo_;
+    }
+
+    void SetDisplayInfo(sptr<DisplayInfo> value)
+    {
+        std::lock_guard<std::mutex> lock(displayInfoMutex_);
+        displayInfo_ = value;
+    }
+
+private:
+    sptr<DisplayInfo> displayInfo_;
+    std::mutex displayInfoMutex_;
+};
+
+Display::Display(const std::string& name, sptr<DisplayInfo> info)
+    : pImpl_(new Impl(name, info))
+{
+}
+
+Display::~Display()
 {
 }
 
 DisplayId Display::GetId() const
 {
-    return id_;
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return DisplayId(0);
+    }
+    return pImpl_->GetDisplayInfo()->GetDisplayId();
+}
+
+std::string Display::GetName() const
+{
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return std::string();
+    }
+    return pImpl_->GetDisplayInfo()->GetName();
 }
 
 int32_t Display::GetWidth() const
 {
-    return width_;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return 0;
+    }
+    return pImpl_->GetDisplayInfo()->GetWidth();
 }
 
 int32_t Display::GetHeight() const
 {
-    return height_;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return 0;
+    }
+    return pImpl_->GetDisplayInfo()->GetHeight();
 }
 
-uint32_t Display::GetFreshRate() const
+int32_t Display::GetPhysicalWidth() const
 {
-    return freshRate_;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return 0;
+    }
+    return pImpl_->GetDisplayInfo()->GetPhysicalWidth();
 }
 
-void Display::SetWidth(int32_t width)
+int32_t Display::GetPhysicalHeight() const
 {
-    width_ = width;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return 0;
+    }
+    return pImpl_->GetDisplayInfo()->GetPhysicalHeight();
 }
 
-void Display::SetHeight(int32_t height)
+uint32_t Display::GetRefreshRate() const
 {
-    height_ = height;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return 0;
+    }
+    return pImpl_->GetDisplayInfo()->GetRefreshRate();
 }
 
-void Display::SetFreshRate(uint32_t freshRate)
+ScreenId Display::GetScreenId() const
 {
-    freshRate_ = freshRate;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return SCREEN_ID_INVALID;
+    }
+    return pImpl_->GetDisplayInfo()->GetScreenId();
 }
 
-void Display::SetId(DisplayId id)
+Rotation Display::GetRotation() const
 {
-    id_ = id;
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return Rotation::ROTATION_0;
+    }
+    return pImpl_->GetDisplayInfo()->GetRotation();
 }
+
+Orientation Display::GetOrientation() const
+{
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return Orientation::UNSPECIFIED;
+    }
+    return pImpl_->GetDisplayInfo()->GetOrientation();
+}
+
+void Display::UpdateDisplayInfo(sptr<DisplayInfo> displayInfo) const
+{
+    if (displayInfo == nullptr) {
+        TLOGE(WmsLogTag::DMS, "displayInfo is invalid");
+        return;
+    }
+    if (pImpl_ == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ is nullptr");
+        return;
+    }
+    pImpl_->SetDisplayInfo(displayInfo);
+}
+
+void Display::UpdateDisplayInfo() const
+{
+    auto displayInfo = SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayInfo(GetId());
+    UpdateDisplayInfo(displayInfo);
+}
+
+float Display::GetVirtualPixelRatio() const
+{
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return 0;
+    }
+    return pImpl_->GetDisplayInfo()->GetVirtualPixelRatio();
+}
+
+int Display::GetDpi() const
+{
+    return static_cast<int>(GetVirtualPixelRatio() * DOT_PER_INCH);
+}
+
+sptr<DisplayInfo> Display::GetDisplayInfo() const
+{
+    UpdateDisplayInfo();
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return nullptr;
+    }
+    return pImpl_->GetDisplayInfo();
+}
+
+sptr<DisplayInfo> Display::GetDisplayInfoWithCache() const
+{
+    if (pImpl_ == nullptr || pImpl_->GetDisplayInfo() == nullptr) {
+        TLOGE(WmsLogTag::DMS, "pImpl_ or pImpl_->GetDisplayInfo is nullptr");
+        return nullptr;
+    }
+    return pImpl_->GetDisplayInfo();
+}
+
+sptr<CutoutInfo> Display::GetCutoutInfo() const
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetCutoutInfo(GetId());
+}
+
+DMError Display::HasImmersiveWindow(bool& immersive)
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().HasImmersiveWindow(GetScreenId(), immersive);
+}
+
+DMError Display::GetAvailableArea(DMRect& area) const
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetAvailableArea(GetId(), area);
+}
+
+DMError Display::GetSupportedHDRFormats(std::vector<uint32_t>& hdrFormats) const
+{
+    return SingletonContainer::Get<ScreenManagerAdapter>().GetSupportedHDRFormats(GetScreenId(), hdrFormats);
+}
+
+DMError Display::GetSupportedColorSpaces(std::vector<uint32_t>& colorSpaces) const
+{
+    return SingletonContainer::Get<ScreenManagerAdapter>().GetSupportedColorSpaces(GetScreenId(), colorSpaces);
+}
+
+DMError Display::GetDisplayCapability(std::string& capabilitInfo) const
+{
+    return SingletonContainer::Get<DisplayManagerAdapter>().GetDisplayCapability(capabilitInfo);
+}
+
 } // namespace OHOS::Rosen

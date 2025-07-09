@@ -19,53 +19,33 @@
 #include <input_manager.h>
 #include <refbase.h>
 
+#include "display_info.h"
 #include "window_root.h"
+#include "wm_common.h"
 
 namespace OHOS {
 namespace Rosen {
 class InputWindowMonitor : public RefBase {
 public:
-    InputWindowMonitor(sptr<WindowRoot>& root) : windowRoot_(root)
-    {
-        MMI::PhysicalDisplayInfo physicalDisplayInfo = {
-            .id = 0, //todo: update when DMS is ready
-            .leftDisplayId = -1, // todo: invalid displayId for testing
-            .upDisplayId = -1, // todo: invalid displayId for testing
-            .topLeftX = 0, // todo: use wgn info for testing
-            .topLeftY = 0, // todo: use wgn info for testing
-            .width = 2560, // todo: use wgn info for testing
-            .height = 1600, // todo: use wgn info for testing
-            .name = "physical_display0", // todo: wait for DMS
-            .seatId = "seat0", // todo: update seatId
-            .seatName = "default0", // todo: update seatId
-            .logicWidth = 2560, // todo: use wgn info for testing
-            .logicHeight = 1600, // todo: use wgn info for testing
-            .direction = MMI::Direction0 // todo: use direction 0 for testing
-        };
-        physicalDisplays_.emplace_back(physicalDisplayInfo);
-        MMI::LogicalDisplayInfo logicalDisplayInfo = {
-            .id = 0, //todo: update when DMS is ready
-            .topLeftX = 0, // todo: use wgn info for testing
-            .topLeftY = 0, // todo: use wgn info for testing
-            .width = 2560, // todo: use wgn info for testing
-            .height = 1600, // todo: use wgn info for testing
-            .name = "logical_display0", // todo: wait for DMS
-            .seatId = "seat0", // todo: update seatId
-            .seatName = "default0", // todo: update seatName
-            .focusWindowId = -1,
-            .windowsInfo_ = {},
-        };
-        logicalDisplays_.emplace_back(logicalDisplayInfo);
-    }
+    explicit InputWindowMonitor(sptr<WindowRoot>& root) : windowRoot_(root) {}
     ~InputWindowMonitor() = default;
     void UpdateInputWindow(uint32_t windowId);
+    void UpdateInputWindowByDisplayId(DisplayId displayId);
 
 private:
     sptr<WindowRoot> windowRoot_;
-    std::vector<MMI::PhysicalDisplayInfo> physicalDisplays_;
-    std::vector<MMI::LogicalDisplayInfo> logicalDisplays_;
+    MMI::DisplayGroupInfo displayGroupInfo_ = {};
     void TraverseWindowNodes(const std::vector<sptr<WindowNode>>& windowNodes,
-                              std::vector<MMI::LogicalDisplayInfo>::iterator& iter);
+                             std::vector<MMI::WindowInfo>& windowsInfo);
+    void UpdateDisplayGroupInfo(const sptr<WindowNodeContainer>& windowNodeContainer,
+                                MMI::DisplayGroupInfo& displayGroupInfo, DisplayId displayId);
+    void UpdateDisplayInfo(const std::vector<sptr<DisplayInfo>>& displayInfos,
+                           std::vector<MMI::DisplayInfo>& displayInfoVector);
+    void ConstructScreenInfos(std::vector<MMI::DisplayInfo>& displayInfoVector,
+        std::vector<MMI::ScreenInfo>& screenInfos);
+    MMI::Direction GetDisplayDirectionForMmi(Rotation rotation);
+    void TransformWindowRects(const sptr<WindowNode>& windowNode, Rect& areaRect,
+        std::vector<Rect>& touchHotAreas, std::vector<Rect>& pointerHotAreas);
 };
 }
 }

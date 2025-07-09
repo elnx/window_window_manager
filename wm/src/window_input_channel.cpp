@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -14,70 +14,156 @@
  */
 
 #include "window_input_channel.h"
-#include <window_manager_hilog.h>
+#ifdef IMF_ENABLE
+#include <input_method_controller.h>
+#endif // IMF_ENABLE
+#include "window_manager_hilog.h"
+#include "window_helper.h"
 
 namespace OHOS {
 namespace Rosen {
 namespace {
-    constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, 0, "WindowInputChannel"};
+constexpr HiviewDFX::HiLogLabel LABEL = {LOG_CORE, HILOG_DOMAIN_WINDOW, "InputChannel"};
 }
-WindowInputChannel::WindowInputChannel(const sptr<Window>& window)
+WindowInputChannel::WindowInputChannel(const sptr<Window>& window): window_(window), isAvailable_(true)
 {
-    window_ = window;
-    callback_->onCallback = std::bind(&WindowInputChannel::OnVsync, this, std::placeholders::_1);
 }
 
-void WindowInputChannel::HandleKeyEvent(std::shared_ptr<MMI::KeyEvent>& keyEvent)
+WindowInputChannel::~WindowInputChannel()
+{
+    WLOGI("windowName: %{public}s, windowId: %{public}d", window_->GetWindowName().c_str(), window_->GetWindowId());
+    window_->SetNeedRemoveWindowInputChannel(false);
+}
+
+void WindowInputChannel::DispatchKeyEventCallback(std::shared_ptr<MMI::KeyEvent>& keyEvent, bool consumed)
 {
     if (keyEvent == nullptr) {
-        WLOGE("HandleKeyEvent keyEvent is nullptr");
+        WLOGFW("keyEvent is null");
         return;
     }
-    if (inputListener_ != nullptr) {
-        inputListener_->OnInputEvent(keyEvent);
+
+    if (consumed) {
+        WLOGD("Input method has processed key event, id:%{public}d", keyEvent->GetId());
         return;
     }
+
+    if (window_ != nullptr) {
+        WLOGD("dispatch keyEvent to ACE");
+        window_->ConsumeKeyEvent(keyEvent);
+    } else {
+        keyEvent->MarkProcessed();
+    }
+}
+
+__attribute__((no_sanitize("cfi"))) void WindowInputChannel::HandleKeyEvent(
+    std::shared_ptr<MMI::KeyEvent>& keyEvent)
+{
+    if (keyEvent == nullptr) {
+        WLOGFE("keyEvent is nullptr");
+        return;
+    }
+    WLOGFD("Receive key event, Id: %{public}u, keyCode: %{public}d",
+        window_->GetWindowId(), keyEvent->GetKeyCode());
+    if (window_->GetType() == WindowType::WINDOW_TYPE_DIALOG) {
+        if (keyEvent->GetAgentWindowId() != keyEvent->GetTargetWindowId()) {
+            window_->NotifyTouchDialogTarget();
+            keyEvent->MarkProcessed();
+            return;
+        }
+        if (keyEvent->GetKeyCode() == MMI::KeyEvent::KEYCODE_BACK) {
+            keyEvent->MarkProcessed();
+            return;
+        }
+    }
+    bool isConsumed = window_->PreNotifyKeyEvent(keyEvent);
+    if (isConsumed) {
+        TLOGI(WmsLogTag::WMS_EVENT, "PreNotifyKeyEvent id:%{public}d isConsumed:%{public}d",
+            keyEvent->GetId(), static_cast<int>(isConsumed));
+        return;
+    }
+#ifdef IMF_ENABLE
+    bool isKeyboardEvent = IsKeyboardEvent(keyEvent);
+    if (isKeyboardEvent) {
+        WLOGD("Async dispatch keyEvent to input method");
+        auto callback = [weakThis = wptr(this)] (std::shared_ptr<MMI::KeyEvent>& keyEvent, bool consumed) {
+            auto promoteThis = weakThis.promote();
+            if (promoteThis == nullptr) {
+                keyEvent->MarkProcessed();
+                WLOGFW("promoteThis is nullptr");
+                return;
+            }
+            promoteThis->DispatchKeyEventCallback(keyEvent, consumed);
+        };
+        auto ret = MiscServices::InputMethodController::GetInstance()->DispatchKeyEvent(keyEvent, callback);
+        if (ret != 0) {
+            TLOGI(WmsLogTag::WMS_EVENT, "DispatchKeyEvent ret:%{public}d, id:%{public}d", ret, keyEvent->GetId());
+            DispatchKeyEventCallback(keyEvent, false);
+        }
+        return;
+    }
+#endif // IMF_ENABLE
+    WLOGD("dispatch keyEvent to ACE");
     window_->ConsumeKeyEvent(keyEvent);
-    keyEvent->MarkProcessed();
 }
 
 void WindowInputChannel::HandlePointerEvent(std::shared_ptr<MMI::PointerEvent>& pointerEvent)
 {
     if (pointerEvent == nullptr) {
-        WLOGE("HandlePointerEvent pointerEvent is nullptr");
+        TLOGE(WmsLogTag::WMS_EVENT, "pointerEvent is nullptr");
         return;
     }
-    if (inputListener_ != nullptr) {
-        inputListener_->OnInputEvent(pointerEvent);
+    if (window_ == nullptr) {
+        TLOGE(WmsLogTag::WMS_EVENT, "window_ is nullptr, id:%{public}d", pointerEvent->GetId());
         return;
     }
-    if (pointerEvent->GetPointerAction() == MMI::PointerEvent::POINTER_ACTION_MOVE) {
-        if (pointerEventPool_.size() > MAX_INPUT_NUM) {
-            pointerEventPool_.clear();
+    auto action = pointerEvent->GetPointerAction();
+    TLOGD(WmsLogTag::WMS_EVENT, "Receive pointer event, Id: %{public}u, action: %{public}d",
+        window_->GetWindowId(), action);
+
+    bool isPointDown = action == MMI::PointerEvent::POINTER_ACTION_DOWN ||
+        action == MMI::PointerEvent::POINTER_ACTION_BUTTON_DOWN;
+    MMI::PointerEvent::PointerItem pointerItem;
+    bool isValidPointItem = pointerEvent->GetPointerItem(pointerEvent->GetPointerId(), pointerItem);
+    if ((window_->GetType() == WindowType::WINDOW_TYPE_DIALOG ||
+         WindowHelper::IsModalSubWindow(window_->GetType(), window_->GetWindowFlags()) ||
+         WindowHelper::IsModalMainWindow(window_->GetType(), window_->GetWindowFlags())) &&
+        pointerEvent->GetAgentWindowId() != pointerEvent->GetTargetWindowId() &&
+        action != MMI::PointerEvent::POINTER_ACTION_PULL_UP) {
+        if (isPointDown && isValidPointItem) {
+            window_->NotifyTouchDialogTarget(pointerItem.GetDisplayX(), pointerItem.GetDisplayY());
         }
-        pointerEventPool_.emplace_back(pointerEvent);
-        VsyncStation::GetInstance()->RequestVsync(VsyncStation::CallbackType::CALLBACK_INPUT, callback_);
-    } else {
-        window_->ConsumePointerEvent(pointerEvent);
         pointerEvent->MarkProcessed();
-    }
-}
-
-void WindowInputChannel::OnVsync(int64_t timeStamp)
-{
-    if (pointerEventPool_.empty()) {
-        WLOGE("pointerEventPool_ is empty");
         return;
     }
-    auto pointerEvent = pointerEventPool_.back();
-    HandlePointerEvent(pointerEvent);
-    pointerEvent->MarkProcessed();
-    pointerEventPool_.clear();
+    TLOGD(WmsLogTag::WMS_EVENT, "Dispatch move event, windowId: %{public}u, action: %{public}d",
+        window_->GetWindowId(), action);
+    window_->ConsumePointerEvent(pointerEvent);
 }
 
-void WindowInputChannel::SetInputListener(std::shared_ptr<MMI::IInputEventConsumer>& listener)
+void WindowInputChannel::Destroy()
 {
-    inputListener_ = listener;
+    std::lock_guard<std::mutex> lock(mtx_);
+    WLOGI("Destroy WindowInputChannel, windowId:%{public}u", window_->GetWindowId());
+    isAvailable_ = false;
+}
+
+Rect WindowInputChannel::GetWindowRect()
+{
+    if (window_ == nullptr) {
+        return { 0, 0, 0, 0 };
+    }
+    return window_->GetRect();
+}
+
+bool WindowInputChannel::IsKeyboardEvent(const std::shared_ptr<MMI::KeyEvent>& keyEvent) const
+{
+    int32_t keyCode = keyEvent->GetKeyCode();
+    bool isKeyFN = (keyCode == MMI::KeyEvent::KEYCODE_FN);
+    bool isKeyBack = (keyCode == MMI::KeyEvent::KEYCODE_BACK);
+    bool isKeyboard = (keyCode >= MMI::KeyEvent::KEYCODE_0 && keyCode <= MMI::KeyEvent::KEYCODE_NUMPAD_RIGHT_PAREN);
+    bool isKeySound = (keyCode == MMI::KeyEvent::KEYCODE_SOUND);
+    TLOGD(WmsLogTag::WMS_EVENT, "isKeyFN:%{public}d, isKeyboard:%{public}d", isKeyFN, isKeyboard);
+    return (isKeyFN || isKeyboard || isKeyBack || isKeySound);
 }
 }
 }

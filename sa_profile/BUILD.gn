@@ -1,4 +1,4 @@
-# Copyright (c) 2021 Huawei Device Co., Ltd.
+# Copyright (c) 2021-2022 Huawei Device Co., Ltd.
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -12,11 +12,14 @@
 # limitations under the License.
 
 import("//build/ohos/sa_profile/sa_profile.gni")
+import("../windowmanager_aafwk.gni")
 
 ohos_sa_profile("wms_sa_profile") {
-  sources = [
-    "4605.xml",
-    "4606.xml",
-  ]
+  sources = [ "4606.json" ]
+  if (window_manager_use_sceneboard) {
+    sources += [ "scene_board/4607.json" ]
+  } else {
+    sources += [ "4607.json" ]
+  }
   part_name = "window_manager"
 }
