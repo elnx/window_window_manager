@@ -1906,52 +1906,19 @@ WMError SceneSessionManager::SetScreenPrivacyWindowTagSwitch(
 {
     if (enable) {
         for (auto privacyWindowTag : privacyWindowTags) {
-            ScreenBlackListInfoMap_.insert({ screenId, {} });
             ScreenBlackListInfoMap_[screenId].insert({ .privacyWindowTag = privacyWindowTag });
         }
         AddVirtualScreenBlackList(screenId);
     } else {
         for (auto privacyWindowTag : privacyWindowTags) {
-            ScreenBlackListInfoMap_.insert({ screenId, {} });
             ScreenBlackListInfoMap_[screenId].erase({ .privacyWindowTag = privacyWindowTag });
             if (ScreenBlackListInfoMap_[screenId].empty()) {
-                ScreenBlackListInfoMap_.erase[screenId];
+                ScreenBlackListInfoMap_.erase(screenId);
             }
         }
         RemoveVirtualScreenBlackList(screenId);
     }
     return WMError::WM_OK;
-}
-
-void SceneSessionManager::UpdateScreenPrivacyWindow(uint64_t screenId)
-{
-    if (ScreenBlackListInfoMap_[screenId].empty()) {
-        sessionBlackListInfoMap_.erase[screenId];
-        return;
-    }
-    const auto& sessionBlackListInfoSet = sessionBlackListInfoMap_[screenId];
-    const auto& screenBlackListInfoSet = ScreenBlackListInfoMap_[screenId];
-    std::vector<uint64_t> skipSurfaceNodeIds;
-    for (const auto& info : sessionBlackListInfoSet) {
-        if (screenBlackListInfoSet.find({ info.privacyWindowTag }) == screenBlackListInfoSet.end()) {
-            continue;
-        }
-        auto sceneSession = GetSceneSession(info.windowId);
-        if (SessionHelper::IsMainWindow(static_cast<WindowType>(sceneSession->GetWindowType()))) {
-            auto leashWinSurfaceNode = sceneSession->GetLeashWinSurfaceNode();
-            if (leashWinSurfaceNode != nullptr &&
-                std::find(skipSurfaceNodeIds.begin(), skipSurfaceNodeIds.end(),
-                    leashWinSurfaceNode->GetId()) != skipSurfaceNodeIds.end()) {
-                skipSurfaceNodeIds.emplace_back(leashWinSurfaceNode->GetId());
-            }
-        }
-        auto surfaceNode = sceneSession->GetSurfaceNode();
-        if (surfaceNode != nullptr && std::find(skipSurfaceNodeIds.begin(), skipSurfaceNodeIds.end(),
-            surfaceNode->GetId()) != skipSurfaceNodeIds.end()) {
-            skipSurfaceNodeIds.emplace_back(surfaceNode->GetId());
-        }
-    }
-    rsInterface_.SetVirtualScreenBlackList(screenId, skipSurfaceNodeIds);
 }
 
 void SceneSessionManager::SetSkipEventOnCastPlusInner(int32_t windowId, bool isSkip)
