@@ -85,12 +85,11 @@ ani_int DisplayManagerAni::GetFoldStatus(ani_env* env)
 void DisplayManagerAni::GetCurrentFoldCreaseRegion(ani_env* env, ani_object obj, ani_long nativeObj)
 {
     DisplayManagerAni* displayManagerAni = reinterpret_cast<DisplayManagerAni*>(nativeObj);
-    if (displayManagerAni == nullptr) {
+    if (displayManagerAni != nullptr) {
+        displayManagerAni->OnGetCurrentFoldCreaseRegion(env, obj);
+    } else {
         TLOGE(WmsLogTag::DMS, "[ANI] null ptr");
-        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] null ptr");
-        return;
     }
-    displayManagerAni->OnGetCurrentFoldCreaseRegion(env, obj);
 }
 
 void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object obj)

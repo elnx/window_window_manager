@@ -58,13 +58,15 @@ ani_object ScreenshotManagerAni::Save(ani_env* env, ani_object options)
     TLOGI(WmsLogTag::DMS, "snapshot save pixelMap, currentId = %{public}d", static_cast<int>(pixelMap->currentId));
     auto nativePixelMap = Media::PixelMapAni::CreatePixelMap(env, pixelMap);
     if (nativePixelMap == nullptr) {
-        TLOGI(WmsLogTag::DMS, "snapshot save nativePixelMap null");
+        TLOGE(WmsLogTag::DMS, "snapshot save nativePixelMap null");
         AniErrUtils::ThrowBusinessError(env, param->wret, param->errMessage);
         return ScreenshotAniUtils::CreateAniUndefined(env);
     }
     ani_double wid;
     if (ANI_OK != env->Object_GetPropertyByName_Double(options, "isNeedNotify", &wid)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get isNeedNotify fail");
+        AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "get isNeedNotify fail");
+        return ScreenshotAniUtils::CreateAniUndefined(env);
     }
     TLOGI(WmsLogTag::DMS, "snapshot save function exe success");
     return nativePixelMap;

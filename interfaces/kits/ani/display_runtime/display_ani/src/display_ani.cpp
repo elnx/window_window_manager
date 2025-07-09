@@ -245,12 +245,12 @@ DMError DisplayAni::UnregisterAllDisplayListenerWithType(std::string type)
 DMError DisplayAni::UnregisterDisplayListenerWithType(std::string type, ani_env* env, ani_ref callback)
 {
     TLOGI(WmsLogTag::DMS, "[ANI] begin");
+    std::lock_guard<std::mutex> lock(mtx_);
     if (jsCbMap_.empty() || jsCbMap_.find(type) == jsCbMap_.end()) {
         TLOGI(WmsLogTag::DMS, "[ANI] methodName %{public}s not registered!", type.c_str());
         return DMError::DM_OK;
     }
     DMError ret = DMError::DM_OK;
-    std::lock_guard<std::mutex> lock(mtx_);
     for (auto it = jsCbMap_[type].begin(); it != jsCbMap_[type].end(); it++) {
         ani_boolean isEquals = 0;
         env->Reference_StrictEquals(callback, it->first, &isEquals);
@@ -313,7 +313,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
             reinterpret_cast<void *>(DisplayManagerAni::RegisterCallback)},
         ani_native_function {"syncOff", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::UnRegisterCallback)},
-        ani_native_function {"HasPrivateWindow", nullptr,
+        ani_native_function {"hasPrivateWindow", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::HasPrivateWindow)},
         ani_native_function {"getAllDisplayPhysicalResolutionNative", nullptr,
             reinterpret_cast<void *>(DisplayManagerAni::GetAllDisplayPhysicalResolution)},
