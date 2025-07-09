@@ -185,8 +185,9 @@ ani_double ScreenManagerAni::MakeMirror(ani_env* env, ani_double mainScreen, ani
     std::vector<ScreenId> screenIds;
     if (ANI_OK != env->Object_GetPropertyByName_Double(mirrorScreen, "length", &length)) {
         std::string errMsg = "[ANI] get ani_array len fail";
-        TLOGE(WmsLogTag::DMS, errMsg);
+        TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, errMsg);
+        return INVALID_SCREEN_ID;
     }
     TLOGI(WmsLogTag::DMS, "[ANI] length %{public}d", (ani_int)length);
     for (uint32_t i = 0; i < length; i++) {
@@ -195,6 +196,7 @@ ani_double ScreenManagerAni::MakeMirror(ani_env* env, ani_double mainScreen, ani
             &screenId, (ani_int)i)) {
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
             AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array index fail");
+            return INVALID_SCREEN_ID;
         }
         screenIds.emplace_back(static_cast<ScreenId>(screenId));
     }
@@ -204,6 +206,7 @@ ani_double ScreenManagerAni::MakeMirror(ani_env* env, ani_double mainScreen, ani
             screenIds, screenGroupId));
     if (ret != DmErrorCode::DM_OK) {
         AniErrUtils::ThrowBusinessError(env, ret, "JsScreenManager::OnMakeMirror failed.");
+        return INVALID_SCREEN_ID;
     }
     return static_cast<ani_double>(screenGroupId);
 }

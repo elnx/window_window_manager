@@ -42,6 +42,7 @@ void DisplayAni::GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutIn
     sptr<CutoutInfo> cutoutInfo = display->GetCutoutInfo();
     if (cutoutInfo == nullptr) {
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
+        return;
     }
     std::vector<DMRect> rects = cutoutInfo->GetBoundingRects();
     // bounding rects
@@ -80,6 +81,7 @@ void DisplayAni::GetAvailableArea(ani_env* env, ani_object obj, ani_object avail
         TLOGE(WmsLogTag::DMS, "GetAvailableArea failed, can not find display.");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN,
             "JsDisplay::GetAvailableArea failed, can not find display.");
+        return;
     }
     DMRect area;
     DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display->GetAvailableArea(area));
@@ -87,6 +89,7 @@ void DisplayAni::GetAvailableArea(ani_env* env, ani_object obj, ani_object avail
         TLOGE(WmsLogTag::DMS, "JsDisplay::GetAvailableArea failed.");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN,
             "JsDisplay::GetAvailableArea failed.");
+        return;
     }
     DisplayAniUtils::ConvertRect(area, availableAreaObj, env);
 }
@@ -101,12 +104,14 @@ ani_boolean DisplayAni::HasImmersiveWindow(ani_env* env, ani_object obj)
         TLOGE(WmsLogTag::DMS, "JsDisplay::HasImmersiveWindow failed, can not find display.");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN,
             "JsDisplay::HasImmersiveWindow failed, can not find display.");
+        return false;
     }
     bool immersive = false;
     DmErrorCode ret = DM_JS_TO_ERROR_CODE_MAP.at(display->HasImmersiveWindow(immersive));
     if (ret != DmErrorCode::DM_OK) {
         TLOGE(WmsLogTag::DMS, "JsDisplay::HasImmersiveWindow failed.");
         AniErrUtils::ThrowBusinessError(env, ret, "JsDisplay::HasImmersiveWindow failed.");
+        return false;
     }
     return immersive;
 }
@@ -144,6 +149,7 @@ void DisplayAni::OnRegisterCallback(ani_env* env, ani_object obj, ani_string typ
     if (env->GlobalReference_Create(callback, &cbRef) != ANI_OK) {
         TLOGE(WmsLogTag::DEFAULT, "[ANI]create global ref fail");
         AniErrUtils::ThrowBusinessError(env, DMError::DM_ERROR_INVALID_PARAM, "create global ref fail");
+        return;
     }
     sptr<DisplayAniListener> displayAniListener = new(std::nothrow) DisplayAniListener(env);
     if (displayAniListener == nullptr) {
@@ -163,8 +169,9 @@ void DisplayAni::OnRegisterCallback(ani_env* env, ani_object obj, ani_string typ
     DmErrorCode retCode = DM_JS_TO_ERROR_CODE_MAP.at(ret);
     if (retCode != DmErrorCode::DM_OK) {
         std::string errMsg = "Failed to register display listener with type";
-        TLOGE(WmsLogTag::DMS, errMsg);
+        TLOGE(WmsLogTag::DMS, "Failed to register display listener with type");
         AniErrUtils::ThrowBusinessError(env, retCode, errMsg);
+        return;
     }
     std::lock_guard<std::mutex> lock(mtx_);
     jsCbMap_[typeString][callback] = displayAniListener;
@@ -205,7 +212,7 @@ void DisplayAni::OnUnRegisterCallback(ani_env* env, ani_object obj, ani_string t
             errCode = ret;
         }
         std::string errMsg = "[ANI] failed to unregister display listener with type";
-        TLOGE(WmsLogTag::DMS, errMsg);
+        TLOGE(WmsLogTag::DMS, "[ANI] failed to unregister display listener with type");
         AniErrUtils::ThrowBusinessError(env, DMError::DM_ERROR_INVALID_PARAM, errMsg);
     }
 }

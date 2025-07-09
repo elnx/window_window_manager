@@ -88,6 +88,7 @@ void DisplayManagerAni::GetCurrentFoldCreaseRegion(ani_env* env, ani_object obj,
     if (displayManagerAni == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] null ptr");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] null ptr");
+        return;
     }
     displayManagerAni->OnGetCurrentFoldCreaseRegion(env, obj);
 }
@@ -99,6 +100,7 @@ void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object ob
     if (region == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] region null ptr");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] region null ptr");
+        return;
     }
     uint64_t displayId = region->GetDisplayId();
     std::vector<DMRect> rects = region->GetCreaseRects();
@@ -110,16 +112,19 @@ void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object ob
     if (ANI_OK != env->Object_SetFieldByName_Double(obj, "<property>displayId", (ani_double)displayId)) {
         TLOGE(WmsLogTag::DMS, "[ANI] set displayId field fail");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] set displayId field fail");
+        return;
     }
     ani_ref creaseRectsObj{};
     if (ANI_OK != env->Object_GetFieldByName_Ref(obj, "<property>creaseRects", &creaseRectsObj)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array len fail");
+        return;
     }
     ani_double length;
     if (ANI_OK != env->Object_GetPropertyByName_Double(static_cast<ani_object>(creaseRectsObj), "length", &length)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array len fail");
+        return;
     }
     TLOGI(WmsLogTag::DMS, "[ANI] set CurrentFoldCreaseRegion property begin");
     for (int i = 0; i < std::min(int(length), static_cast<int>(rects.size())); i++) {
@@ -129,6 +134,7 @@ void DisplayManagerAni::OnGetCurrentFoldCreaseRegion(ani_env* env, ani_object ob
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
             AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM,
                 "[ANI]  get ani_array index fail");
+            return;
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
         DisplayAniUtils::ConvertRect(rects[i], static_cast<ani_object>(currentCrease), env);
@@ -141,11 +147,13 @@ void DisplayManagerAni::GetAllDisplaysAni(ani_env* env, ani_object arrayObj)
     std::vector<sptr<Display>> displays = SingletonContainer::Get<DisplayManager>().GetAllDisplays();
     if (displays.empty()) {
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "");
+        return;
     }
     ani_double length;
     if (ANI_OK != env->Object_GetPropertyByName_Double(arrayObj, "length", &length)) {
         TLOGE(WmsLogTag::DMS, "[ANI] get ani_array len fail");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM, "[ANI] get ani_array len fail");
+        return;
     }
 
     for (int i = 0; i < std::min(int(length), static_cast<int>(displays.size())); i++) {
@@ -155,6 +163,7 @@ void DisplayManagerAni::GetAllDisplaysAni(ani_env* env, ani_object arrayObj)
             TLOGE(WmsLogTag::DMS, "[ANI] get ani_array index %{public}u fail", (ani_int)i);
             AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_ILLEGAL_PARAM,
                 "[ANI] get ani_array index %{public}u fail");
+            return;
         }
         TLOGI(WmsLogTag::DMS, "current i: %{public}d", i);
         DisplayAniUtils::CvtDisplay(displays[i], env, static_cast<ani_object>(currentDisplay));
@@ -174,6 +183,7 @@ void DisplayManagerAni::GetDisplayByIdSyncAni(ani_env* env, ani_object obj, ani_
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] Display null");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "[ANI] Display null");
+        return;
     }
     DisplayAniUtils::CvtDisplay(display, env, obj);
     DisplayAni::CreateDisplayAni(display, static_cast<ani_object>(obj), env);
@@ -185,6 +195,7 @@ void DisplayManagerAni::GetDefaultDisplaySyncAni(ani_env* env, ani_object obj)
     if (display == nullptr) {
         TLOGE(WmsLogTag::DMS, "[ANI] Display null");
         AniErrUtils::ThrowBusinessError(env, DmErrorCode::DM_ERROR_INVALID_SCREEN, "[ANI] Display null");
+        return;
     }
     TLOGI(WmsLogTag::DMS, "[ANI] GetDefaultDisplaySyncAni");
     DisplayAniUtils::CvtDisplay(display, env, obj);

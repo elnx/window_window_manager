@@ -152,7 +152,6 @@ void ScreenAniListener::OnDisconnect(ScreenId id)
             TLOGE(WmsLogTag::DMS, "[ANI] oneAniCallback null, return");
             return;
         }
-        
         ScreenAniUtils::CallAniFunctionVoid(env_, "L@ohos/screen/screen;", "screenEventCallBack",
             "Lstd/core/Object;D:V", oneAniCallback, static_cast<ani_double>(id));
     }
