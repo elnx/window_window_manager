@@ -2981,7 +2981,7 @@ WMError SceneSessionManagerProxy::RemoveSkipSelfWhenShowOnVirtualScreenList(cons
     return static_cast<WMError>(reply.ReadInt32());
 }
 
-WMError SceneSessionManagerProxy:: SetScreenPrivacyWindowTagSwitch(
+WMError SceneSessionManagerProxy::SetScreenPrivacyWindowTagSwitch(
     uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable)
 {
     MessageParcel data;
