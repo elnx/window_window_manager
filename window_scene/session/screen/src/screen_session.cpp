@@ -2100,11 +2100,19 @@ void ScreenSession::SetForceCloseHdr(bool isForceCloseHdr)
         TLOGE(WmsLogTag::DMS, "displayNode_ is null");
         return;
     }
+    int hdrDuration = DURATION_1000MS;
+    HdrStatus hdrStatus = HdrStatus::NO_HDR;
+    auto ret = RSInterfaces::GetInstance().GetScreenHDRStatus(rsId_, hdrStatus);
+    if (ret != StatusCode::SUCCESS) {
+        TLOGE(WmsLogTag::DMS, "SCB: fail! rsId %{public}" PRIu64 ", ret:%{public}d", rsId_, ret);
+    } else if (hdrStatus == HdrStatus::NO_HDR) {
+        hdrDuration = DURATION_0MS;
+    }
     TLOGI(WmsLogTag::DMS, "ForceCloseHdr is %{public}d", isForceCloseHdr);
     auto rsUIContext = GetRSUIContext();
     RSAnimationTimingProtocol timingProtocol;
     // Duration of the animation
-    timingProtocol.SetDuration(isForceCloseHdr ? DURATION_0MS : DURATION_1000MS);
+    timingProtocol.SetDuration(isForceCloseHdr ? DURATION_0MS : hdrDuration);
     // Increase animation when HDR luminance changes abruptly
     RSNode::OpenImplicitAnimation(rsUIContext, timingProtocol, Rosen::RSAnimationTimingCurve::LINEAR, nullptr);
     displayNode_->SetHDRBrightnessFactor(isForceCloseHdr ? BRIGHTNESS_FACTOR_0 : BRIGHTNESS_FACTOR_1);
