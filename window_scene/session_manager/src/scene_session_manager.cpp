@@ -1915,7 +1915,7 @@ WMError SceneSessionManager::SetScreenPrivacyWindowTagSwitch(
             ScreenBlackListInfoMap_.insert({ screenId, {} });
             ScreenBlackListInfoMap_[screenId].erase({ .privacyWindowTag = privacyWindowTag });
             if (ScreenBlackListInfoMap_[screenId].empty()) {
-                ScreenBlackListInfoMap_.erase[screenId]
+                ScreenBlackListInfoMap_.erase[screenId];
             }
         }
         RemoveVirtualScreenBlackList(screenId);
