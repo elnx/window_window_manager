@@ -10314,7 +10314,7 @@ WMError SceneSessionManager::RemoveSessionFromBlackList(const sptr<SceneSession>
         auto& sessionBlackListInfoSet = it->second;
         RemoveSessionFromBlackListInfoSet(sceneSession, sessionBlackListInfoSet);
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, displayId: %{public}" PRIu64,
-            sessionBlackListInfo.windowId, it->first);
+            sceneSession->GetPersistentId(), it->first);
         ret = WMError::WM_OK;
         if (sessionBlackListInfoSet.empty()) {
             it = sessionBlackListInfoMap_.erase(it);

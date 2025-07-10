@@ -441,8 +441,6 @@ public:
         const sptr<SceneSession>& sceneSession, std::vector<uint64_t>& surfaceNodeIds);
     WMError UpdateSubSessionBlackList(const sptr<SceneSession>& sceneSession);
     WMError RemoveSessionFromBlackList(const sptr<SceneSession>& sceneSession);
-    void RemoveSessionFromBlackListInfoSet(
-        const sptr<SceneSession>& sceneSession, SessionBlackListInfoSet& sessionBlackListInfoSet);
     WMError SetSurfaceNodeIds(DisplayId displayId, const std::vector<uint64_t>& surfaceNodeIds);
     WMError OnVirtualScreenDisconnected(DisplayId displayId);
     WSError UpdateTitleInTargetPos(int32_t persistentId, bool isShow, int32_t height);
@@ -1556,6 +1554,9 @@ private:
         std::unordered_set<SessionBlackListInfo, SessionBlackListHasher, SessionBlackListEqual>;
     SessionBlackListInfoSet sessionBlackListInfoSet_;
     std::unordered_map<DisplayId, SessionBlackListInfoSet> sessionBlackListInfoMap_;
+
+    void RemoveSessionFromBlackListInfoSet(
+        const sptr<SceneSession>& sceneSession, SessionBlackListInfoSet& sessionBlackListInfoSet);
 
     struct ScreenBlackListInfo {
         std::string privacyWindowTag = "";
