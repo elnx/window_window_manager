@@ -10040,6 +10040,7 @@ WMError SceneSessionManager::SetSurfaceNodeIds(DisplayId displayId, const std::v
             funSet.insert({ .windowId = sceneSession->GetPersistentId() });
         }
         sessionBlackListInfoMap_[displayId] = std::move(funSet);
+        UpdateVirtualScreenBlackList(displayId);
         return WMError::WM_OK;
     };
     return taskScheduler_->PostSyncTask(task, __func__);
@@ -10146,12 +10147,7 @@ WMError SceneSessionManager::AddVirtualScreenBlackList()
                 sessionBlackListInfoMap_[screenId].insert(info);   
             }
         }
-        std::unordered_set<uint64_t> skipSurfaceNodeIdSet;
-        for (const auto& info : sessionBlackListInfoMap_[screenId]) {
-            AddskipSurfaceNodeIdSet(info.windowId, skipSurfaceNodeIdSet);
-        }
-        std::vector<uint64_t> skipSurfaceNodeIds(skipSurfaceNodeIdSet.begin(), skipSurfaceNodeIdSet.end());
-        rsInterface_.SetVirtualScreenBlackList(screenId, skipSurfaceNodeIds);
+        UpdateVirtualScreenBlackList(screenId);
     }
     return WMError::WM_OK;
 }
@@ -10164,12 +10160,7 @@ WMError SceneSessionManager::AddVirtualScreenBlackList(ScreenId screenId)
             sessionBlackListInfoMap_[screenId].insert(info);   
         }
     }
-    std::unordered_set<uint64_t> skipSurfaceNodeIdSet;
-    for (const auto& info : sessionBlackListInfoMap_[screenId]) {
-        AddskipSurfaceNodeIdSet(info.windowId, skipSurfaceNodeIdSet);
-    }
-    std::vector<uint64_t> skipSurfaceNodeIds(skipSurfaceNodeIdSet.begin(), skipSurfaceNodeIdSet.end());
-    rsInterface_.SetVirtualScreenBlackList(screenId, skipSurfaceNodeIds);
+    UpdateVirtualScreenBlackList(screenId);
     return WMError::WM_OK;
 }
 
@@ -10187,19 +10178,13 @@ WMError SceneSessionManager::RemoveVirtualScreenBlackList()
                 sessionBlackListInfoMap_[screenId].erase(info);   
             }
         }
-        std::unordered_set<uint64_t> skipSurfaceNodeIdSet;
-        for (const auto& info : sessionBlackListInfoMap_[screenId]) {
-            AddskipSurfaceNodeIdSet(info.windowId, skipSurfaceNodeIdSet);
-        }
-        std::vector<uint64_t> skipSurfaceNodeIds(skipSurfaceNodeIdSet.begin(), skipSurfaceNodeIdSet.end());
-        rsInterface_.SetVirtualScreenBlackList(screenId, skipSurfaceNodeIds);
+        UpdateVirtualScreenBlackList(screenId);
     }
     return WMError::WM_OK;
 }
 
 WMError SceneSessionManager::RemoveVirtualScreenBlackList(ScreenId screenId)
 {
-    std::unordered_set<uint64_t> skipSurfaceNodeIdSet;
     if (sessionBlackListInfoMap_.find(screenId) == sessionBlackListInfoMap_.end()) {
         std::vector<uint64_t> emptyList;
         rsInterface_.SetVirtualScreenBlackList(screenId, emptyList);
@@ -10216,12 +10201,24 @@ WMError SceneSessionManager::RemoveVirtualScreenBlackList(ScreenId screenId)
             sessionBlackListInfoMap_[screenId].erase(info);   
         }
     }
+    UpdateVirtualScreenBlackList(screenId);
+    return WMError::WM_OK;
+}
+
+void SceneSessionManager::UpdateVirtualScreenBlackList(ScreenId screenId)
+{
+    std::unordered_set<uint64_t> skipSurfaceNodeIdSet;
     for (const auto& info : sessionBlackListInfoMap_[screenId]) {
         AddskipSurfaceNodeIdSet(info.windowId, skipSurfaceNodeIdSet);
     }
     std::vector<uint64_t> skipSurfaceNodeIds(skipSurfaceNodeIdSet.begin(), skipSurfaceNodeIdSet.end());
+    std::ostringstream oss;
+    oss << "surfaceNodeIds[" << screenId << "]: ";
+    for (auto id : skipSurfaceNodeIds) {
+        oss << id << " ";
+    }
+    TLOGD(WmsLogTag::WMS_ATTRIBUTE, "%{public}s", oss.str().c_str());
     rsInterface_.SetVirtualScreenBlackList(screenId, skipSurfaceNodeIds);
-    return WMError::WM_OK;
 }
 
 void SceneSessionManager::OnAttachToFrameNode(int32_t windowId)

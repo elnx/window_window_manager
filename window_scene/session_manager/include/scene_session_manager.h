@@ -1531,6 +1531,7 @@ private:
     WMError AddVirtualScreenBlackList(ScreenId screenId);
     WMError RemoveVirtualScreenBlackList();
     WMError RemoveVirtualScreenBlackList(ScreenId screenId);
+    void UpdateVirtualScreenBlackList(ScreenId screenId);
     std::unordered_map<std::string, std::unordered_set<std::string>> privacyBundleTagMap_;
 
     struct SessionBlackListInfo {
