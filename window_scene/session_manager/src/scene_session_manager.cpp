@@ -10309,18 +10309,10 @@ WMError SceneSessionManager::RemoveSessionFromBlackList(const sptr<SceneSession>
     if (sceneSession == nullptr) {
         return;
     }
-    if (privacyBundleTagMap_.find(sceneSession->GetSessionInfo().bundleName_) == privacyBundleTagMap_.end()) {
-        RemoveSessionBlackList({ sceneSession }, privacyBundleTagMap_[sceneSession->GetSessionInfo().bundleName_]);
-        ret = WMError::WM_OK;
-    }
-    SessionBlackListInfo sessionBlackListInfo = { .windowId = sceneSession->GetPersistentId() };
+    RemoveSessionFromBlackListInfoSet(sceneSession, sessionBlackListInfoSet_);
     for (auto it = sessionBlackListInfoMap_.begin(); it != sessionBlackListInfoMap_.end();) {
         auto& sessionBlackListInfoSet = it->second;
-        if (sessionBlackListInfoSet.find(sessionBlackListInfo) == sessionBlackListInfoSet.end()) {
-            ++it;
-            continue;
-        }
-        sessionBlackListInfoSet.erase(sessionBlackListInfo);
+        RemoveSessionFromBlackListInfoSet(sceneSession, sessionBlackListInfoSet);
         TLOGI(WmsLogTag::WMS_ATTRIBUTE, "winId: %{public}d, displayId: %{public}" PRIu64,
             sessionBlackListInfo.windowId, it->first);
         ret = WMError::WM_OK;
@@ -10331,6 +10323,18 @@ WMError SceneSessionManager::RemoveSessionFromBlackList(const sptr<SceneSession>
         }
     }
     return ret;
+}
+
+void SceneSessionManager::RemoveSessionFromBlackListInfoSet(
+    const sptr<SceneSession>& sceneSession, SessionBlackListInfoSet& sessionBlackListInfoSet)
+{
+    for (auto it = sessionBlackListInfoSet.begin(); it != sessionBlackListInfoSet.end();) {
+        if (it->windowId == sceneSession->GetPersistentId()) {
+            it = sessionBlackListInfoSet.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 WMError SceneSessionManager::RegisterWindowPropertyChangeAgent(WindowInfoKey windowInfoKey,
