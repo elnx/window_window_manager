@@ -54,7 +54,7 @@ public:
      */
     virtual WSError UpdateRect(const WSRect& rect, SizeChangeReason reason,
         const SceneAnimationConfig& config = { nullptr, ROTATE_ANIMATION_DURATION },
-        const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {}) = 0;
+        const std::map<AvoidAreaType, AvoidArea>& avoidAreas = {}, bool isWindowCoordinateChange = true) = 0;
 
     /**
      * @brief Update the window's rectangle in global coordinates from server-side state.

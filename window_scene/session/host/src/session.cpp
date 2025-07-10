@@ -1196,7 +1196,8 @@ WSError Session::UpdateRectWithLayoutInfo(const WSRect& rect, SizeChangeReason r
         UpdateClientRectPosYAndDisplayId(updateRect);
         updateRect = IsNeedConvertToRelativeRect(reason) ?
             GetLayoutController()->ConvertGlobalRectToRelative(updateRect, GetDisplayId()) : updateRect;
-        sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas);
+        bool isWindowCoordinateChanged = updateReason != "ScreenFoldStatusChanged";
+        sessionStage_->UpdateRect(updateRect, reason, config, avoidAreas, isWindowCoordinateChanged);
         SetClientRect(rect);
         RectCheckProcess();
     } else {
