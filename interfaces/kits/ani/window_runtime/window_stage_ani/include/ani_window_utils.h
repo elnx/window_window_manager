@@ -275,6 +275,8 @@ public:
     static ani_object CreateAniWindowArray(ani_env* env, std::vector<ani_ref>& windows);
     static ani_object CreateAniSize(ani_env* env, int32_t width, int32_t height);
     static ani_object CreateAniRect(ani_env* env, const Rect& rect);
+    static ani_object createDouble(ani_env *env, const double& value);
+    static ani_object CreateAniLimits(ani_env* env, const WindowLimits& windowLimits);
     static ani_object CreateAniAvoidArea(ani_env* env, const AvoidArea& avoidArea, AvoidAreaType type);
     static ani_object CreateAniKeyboardInfo(ani_env* env, const KeyboardPanelInfo& keyboardPanelInfo);
     static ani_object CreateAniSystemBarTintState(ani_env* env, DisplayId displayId, const SystemBarRegionTints& tints);
@@ -301,6 +303,8 @@ public:
         std::map<WindowType, SystemBarPropertyFlag>& windowPropertyFlags,
         const ani_object& aniProperties,
         const sptr<Window>& window);
+    static bool ConvertWindowLimitsFromAni(ani_env* env, const ani_object& windowLimitsAni,
+        WindowLimits& windowLimits);
     static bool SetDecorButtonStyleFromAni(ani_env* env, DecorButtonStyle& decorButtonStyle,
         const ani_object& decorStyle);
     static void GetSystemBarPropertiesFromAni(sptr<Window>& window,
