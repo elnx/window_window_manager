@@ -293,12 +293,23 @@ void JsRootSceneSession::PendingSessionActivationInner(std::shared_ptr<SessionIn
             return;
         }
         napi_value argv[] = {jsSessionInfo};
-        TLOGNI(WmsLogTag::WMS_LIFE, "pend active success, id:%{public}d",
-            sessionInfo->persistentId_);
+        TLOGI(WmsLogTag::WMS_LIFE, "pend active success, id:%{public}d, requestId:%{public}d",
+            sessionInfo->persistentId_, sessionInfo->requestId);
+        napi_value callResult = nullptr;
         napi_call_function(env_ref, NapiGetUndefined(env_ref),
-            jsCallBack->GetNapiValue(), ArraySize(argv), argv, nullptr);
+            jsCallBack->GetNapiValue(), ArraySize(argv), argv, &callResult);
         SceneSessionManager::GetInstance().RemoveLifeCycleTaskByPersistentId(
             sessionInfo->persistentId_, LifeCycleTaskType::START);
+        uint32_t resultCode = 0;
+        std::string resultMessage = "";
+        if (!ParseJsValue(env_ref, callResult, "resultCode", resultCode) ||
+            !ParseJsValue(env_ref, callResult, "resultMessage", resultMessage)) {
+            TLOGNE(WmsLogTag::WMS_LIFE, "JsRootSceneSession ParseJsValue resultCode fail");
+        }
+        if (resultCode >= static_cast<uint32_t>(RequestResultCode::FAIL)) {
+            SceneSessionManager::GetInstance().NotifyAmsPendingSessionWhenFail(resultCode,
+                resultMessage, sessionInfo->requestId);
+        }
     };
     taskScheduler_->PostMainThreadTask(task, "PendingSessionActivationInner");
 }
@@ -406,6 +417,10 @@ void JsRootSceneSession::PendingSessionActivation(SessionInfo& info)
     sceneSession->SetSessionInfo(info);
     std::shared_ptr<SessionInfo> sessionInfo = std::make_shared<SessionInfo>(info);
     auto task = [this, sessionInfo]() {
+        std::shared_ptr<RequestInfoForIPC> requestInfo = std::make_shared<RequestInfoForIPC>();
+        requestInfo->callSource = static_cast<uint32_t>(CallSourceEnum::AMS);
+        requestInfo->startTime = std::chrono::steady_clock::now();
+        SceneSessionManager::GetInstance().SetRequsetInfoForIPC(sessionInfo->requestId, requestInfo);
         PendingSessionActivationInner(sessionInfo);
     };
     sceneSession->PostLifeCycleTask(task, "PendingSessionActivation", LifeCycleTaskType::START);
