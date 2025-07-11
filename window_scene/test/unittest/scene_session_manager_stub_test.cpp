@@ -2801,7 +2801,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetScreenPrivacyWindowTagSwitch01, F
 {
     MessageParcel data;
     MessageParcel reply;
-    std::vector<std::string> privacyWindowTags = "test";
+    std::vector<std::string> privacyWindowTags = { "test" };
     uint64_t screenId = INVALID_SCREEN_ID;
     data.WriteUint64(screenId);
 
@@ -2811,7 +2811,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleSetScreenPrivacyWindowTagSwitch01, F
         data.WriteString(privacyWindowTag);
     }
 
-    bool enable;
+    bool enable = false;
     data.WriteBool(enable);
 
     int res = stub_->HandleSetScreenPrivacyWindowTagSwitch(data, reply);
@@ -2827,8 +2827,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddSessionBlackList01, Function | Sm
 {
     MessageParcel data;
     MessageParcel reply;
-    std::unordered_set<std::string> bundleNames = "test";
-    std::vector<std::string> privacyWindowTags = "test";
+    std::unordered_set<std::string> bundleNames = { "test" };
+    std::vector<std::string> privacyWindowTags = { "test" };
 
     uint64_t size = bundleNames.size();
     data.WriteUint64(size);
@@ -2836,7 +2836,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleAddSessionBlackList01, Function | Sm
         data.WriteString(bundleName);
     }
 
-    uint64_t size = privacyWindowTags.size();
+    size = privacyWindowTags.size();
     data.WriteUint64(size);
     for (auto privacyWindowTag : privacyWindowTags) {
         data.WriteString(privacyWindowTag);
@@ -2855,8 +2855,8 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRemoveSessionBlackList01, Function |
 {
     MessageParcel data;
     MessageParcel reply;
-    std::unordered_set<std::string> bundleNames = "test";
-    std::vector<std::string> privacyWindowTags = "test";
+    std::unordered_set<std::string> bundleNames = { "test" };
+    std::vector<std::string> privacyWindowTags = { "test" };
 
     uint64_t size = bundleNames.size();
     data.WriteUint64(size);
@@ -2864,7 +2864,7 @@ HWTEST_F(SceneSessionManagerStubTest, HandleRemoveSessionBlackList01, Function |
         data.WriteString(bundleName);
     }
 
-    uint64_t size = privacyWindowTags.size();
+    size = privacyWindowTags.size();
     data.WriteUint64(size);
     for (auto privacyWindowTag : privacyWindowTags) {
         data.WriteString(privacyWindowTag);

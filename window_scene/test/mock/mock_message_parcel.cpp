@@ -260,7 +260,7 @@ bool Parcel::ReadInt32(int32_t& value)
 }
 #endif
 
-bool Parcel::ReadUint64(uint64_t value)
+bool Parcel::ReadUint64(uint64_t& value)
 {
     if (g_setReadUint64ErrorFlag) {
         return false;
