@@ -592,7 +592,7 @@ public:
     WMError AddSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
     WMError RemoveSkipSelfWhenShowOnVirtualScreenList(const std::vector<int32_t>& persistentIds) override;
     WMError SetScreenPrivacyWindowTagSwitch(
-        uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable) override;
+        uint64_t screenId, const std::vector<std::string>& privacyWindowTags, bool enable) override;
     void OnAttachToFrameNode(int32_t windowId);
     WMError NotifyScreenshotEvent(ScreenshotEventType type) override;
     WMError UpdateSessionScreenshotAppEventListener(int32_t persistentId, bool haveListener);

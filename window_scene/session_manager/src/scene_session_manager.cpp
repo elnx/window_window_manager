@@ -10171,9 +10171,8 @@ WMError SceneSessionManager::RemoveVirtualScreenBlackList()
             if (info.privacyWindowTag == "WMS_DEFAULT") {
                 continue;
             }
-            if ((ScreenBlackListInfoMap_.find(screenId) == ScreenBlackListInfoMap_.end() &&
-                ScreenBlackListInfoMap_[screenId].find({ .privacyWindowTag = info.privacyWindowTag }) !=
-                    ScreenBlackListInfoMap_[screenId].end()) ||
+            if (ScreenBlackListInfoMap_[screenId].find({ .privacyWindowTag = info.privacyWindowTag }) ==
+                    ScreenBlackListInfoMap_[screenId].end() ||
                 sessionBlackListInfoSet_.find(info) == sessionBlackListInfoSet_.end()) {
                 sessionBlackListInfoMap_[screenId].erase(info);   
             }
@@ -10195,7 +10194,7 @@ WMError SceneSessionManager::RemoveVirtualScreenBlackList(ScreenId screenId)
         if (info.privacyWindowTag == "WMS_DEFAULT") {
             continue;
         }
-        if (ScreenBlackListInfoMap_[screenId].find({ .privacyWindowTag = info.privacyWindowTag }) !=
+        if (ScreenBlackListInfoMap_[screenId].find({ .privacyWindowTag = info.privacyWindowTag }) ==
                 ScreenBlackListInfoMap_[screenId].end() ||
             sessionBlackListInfoSet_.find(info) == sessionBlackListInfoSet_.end()) {
             sessionBlackListInfoMap_[screenId].erase(info);   
