@@ -2178,7 +2178,7 @@ export class WindowInternal implements Window {
     }
 
     public getWindowStatus(): WindowStatusType {
-      return this.getWindowStatus(this.nativeObj) as WindowStatusType;
+      return WindowStatusType.fromValue(this.getWindowStatus(this.nativeObj));
     }
 
     public minimize(): Promise<void> {
@@ -2207,10 +2207,10 @@ export class WindowInternal implements Window {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void ) :void => {
         taskpool.execute((): void => {
           if (presentation == undefined) {
-            this.maximize(this.nativeObj, MaximizePresentation.ENTER_IMMERSIVE as int);
+            this.maximize(this.nativeObj, MaximizePresentation.ENTER_IMMERSIVE);
           }
           else {
-            this.maximize(this.nativeObj, presentation as int);
+            this.maximize(this.nativeObj, presentation);
           }
         }).then((ret: NullishType) :void => {
             resolve(undefined);
@@ -2316,7 +2316,7 @@ export class WindowInternal implements Window {
 
     public getWindowProperties(): WindowProperties {
         let windowProperties = this.getWindowProperties(this.nativeObj) as WindowPropertiesInternal;
-        windowProperties.type = windowProperties.typeInternal as WindowType;
+        windowProperties.type = WindowType.fromValue(windowProperties.typeInternal);
         return windowProperties;
     }
 
@@ -2325,7 +2325,7 @@ export class WindowInternal implements Window {
             reject: (error: BusinessError) => void) => {
             taskpool.execute((): WindowProperties => {
                 let res = this.getProperties(this.nativeObj) as WindowPropertiesInternal;
-                res.type = res.typeInternal as WindowType;
+                res.type = WindowType.fromValue(res.typeInternal);
                 return res;
             }).then((ret: NullishType) => {
                 resolve(ret as WindowProperties);
@@ -2477,7 +2477,7 @@ export class WindowInternal implements Window {
     public setWindowColorSpace(colorSpace: ColorSpace): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.setWindowColorSpaceSync(this.nativeObj, colorSpace as int);
+          this.setWindowColorSpaceSync(this.nativeObj, colorSpace);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -2488,7 +2488,7 @@ export class WindowInternal implements Window {
 
     public setWindowColorSpace(colorSpace: ColorSpace, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
-        this.setWindowColorSpaceSync(this.nativeObj, colorSpace as int);
+        this.setWindowColorSpaceSync(this.nativeObj, colorSpace);
       }).then((ret: NullishType) => {
         callback(new BusinessError(), undefined);
       }).catch((err: NullishType) => {
@@ -2499,7 +2499,7 @@ export class WindowInternal implements Window {
     public setPreferredOrientation(orientation: Orientation): Promise<void> {
       return new Promise<void>((resolve: (value: undefined) => void, reject: (error: BusinessError) => void): void => {
         taskpool.execute((): void => {
-          this.setPreferredOrientationSync(this.nativeObj, orientation as int);
+          this.setPreferredOrientationSync(this.nativeObj, orientation);
         }).then((ret: NullishType) => {
           resolve(undefined);
         }).catch((err: NullishType) => {
@@ -2510,7 +2510,7 @@ export class WindowInternal implements Window {
 
     public setPreferredOrientation(orientation: Orientation, callback: AsyncCallback<void>): void {
       taskpool.execute((): void => {
-        this.setPreferredOrientationSync(this.nativeObj, orientation as int);
+        this.setPreferredOrientationSync(this.nativeObj, orientation);
       }).then((ret: NullishType) => {
         callback(new BusinessError(), undefined);
       }).catch((err: NullishType) => {
@@ -3110,7 +3110,7 @@ function runSystemBarTintChangeCallback(cb: object, tint: object): void {
 
 function runAvoidAreaChangeCallback(cb: object, area: object, type: int): void {
   const func = cb as (data: AvoidAreaOptions) => void;
-  func({type: type as AvoidAreaType, area: area as AvoidArea});
+  func({type: AvoidAreaType.fromValue(type), area: area as AvoidArea});
 }
 
 export function shiftAppWindowFocus(sourceWindowId: int, targetWindowId: int): Promise<void> {
@@ -3132,7 +3132,7 @@ function runWindowDialogTargetCallback(cb: object): void {
 
 function runWindowEventCallback(cb: object, cbArg: int): void {
     const func = cb as (cbArg: WindowEventType) => void;
-    func(cbArg as WindowEventType);
+    func(WindowEventType.fromValue(cbArg));
 }
 
 function runWindowStageEventCallback(cb: object, cbArg: int): void {
@@ -3172,7 +3172,7 @@ function runKeyboardDidHideCallback(cb: object, cbArg: object): void {
 
 function runWindowStatusCallback(cb: object, cbArg: int): void {
     const func = cb as (cbArg: WindowStatusType) => void;
-    func(cbArg as WindowStatusType);
+    func(WindowStatusType.fromValue(cbArg));
 }
 
 function runWindowNoInteractionCallback(cb: object): void {
