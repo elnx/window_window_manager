@@ -10604,20 +10604,6 @@ DMError ScreenSessionManager::SetPrimaryDisplaySystemDpi(float virtualPixelRatio
     return DMError::DM_OK;
 }
 
-bool ScreenSessionManager::SetScreenOffset(ScreenId screenId, float offsetX, float offsetY)
-{
-    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
-    if (screenSession == nullptr) {
-        TLOGE(WmsLogTag::DMS, "screenSession is null.");
-        return false;
-    }
-    TLOGI(WmsLogTag::DMS, "screenId:%{public}" PRIu64 " rsId_:%{public}" PRIu64 \
-        " GetRSScreenId:%{public}" PRIu64 " offsetX:%{public}f, offsetY:%{public}f",
-        screenId, screenSession->rsId_, screenSession->GetRSScreenId(), offsetX, offsetY);
-    RSInterfaces::GetInstance().SetScreenOffset(screenSession->rsId_, offsetX, offsetY);
-    return true;
-}
-
 DMError ScreenSessionManager::SetScreenPrivacyWindowTagSwitch(ScreenId screenId,
     const std::vector<std::string>& privacyWindowTag, bool enable)
 {
@@ -10638,5 +10624,19 @@ DMError ScreenSessionManager::SetScreenPrivacyWindowTagSwitch(ScreenId screenId,
     TLOGI(WmsLogTag::DMS, "screenId:%{public}" PRIu64 " privacyWindowTag:%{public}s, enable:%{public}d", screenId,
         oss.str().c_str(), enable);
     return DMError::DM_OK;
+}
+
+bool ScreenSessionManager::SetScreenOffset(ScreenId screenId, float offsetX, float offsetY)
+{
+    sptr<ScreenSession> screenSession = GetScreenSession(screenId);
+    if (screenSession == nullptr) {
+        TLOGE(WmsLogTag::DMS, "screenSession is null.");
+        return false;
+    }
+    TLOGI(WmsLogTag::DMS, "screenId:%{public}" PRIu64 " rsId_:%{public}" PRIu64 \
+        " GetRSScreenId:%{public}" PRIu64 " offsetX:%{public}f, offsetY:%{public}f",
+        screenId, screenSession->rsId_, screenSession->GetRSScreenId(), offsetX, offsetY);
+    RSInterfaces::GetInstance().SetScreenOffset(screenSession->rsId_, offsetX, offsetY);
+    return true;
 }
 } // namespace OHOS::Rosen
