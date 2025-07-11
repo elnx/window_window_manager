@@ -68,10 +68,16 @@ WMError FloatingBallController::UpdateFloatingBall(sptr<FbOption>& option)
         TLOGE(WmsLogTag::WMS_SYSTEM, "option or window is nullptr");
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
-    fbOption_ = option;
+
+    std::shared_ptr<Media::PixelMap> icon = nullptr;
     FloatingBallTemplateBaseInfo fbTemplateBaseInfo;
-    fbOption_->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
-    return window_->UpdateFloatingBall(fbTemplateBaseInfo, fbOption_->GetIcon());
+    {
+        std::lock_guard<std::mutex> lock(updateFbMutex_);
+        fbOption_ = option;
+        fbOption_->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
+        icon = fbOption_->GetIcon();
+    }
+    return window_->UpdateFloatingBall(fbTemplateBaseInfo, icon);
 }
 
 WMError FloatingBallController::StartFloatingBall(sptr<FbOption>& option)
