@@ -121,7 +121,7 @@ namespace uiExtensionHost {
     }
     getWindowAvoidArea(type: window.AvoidAreaType): window.AvoidArea {
         let area: window.AvoidArea = new UIEAvoidArea();
-        let ret = this.getWindowAvoidArea(this.nativeObj, type as int, area as object);
+        let ret = this.getWindowAvoidArea(this.nativeObj, type, area as object);
         return area;
     }
 
