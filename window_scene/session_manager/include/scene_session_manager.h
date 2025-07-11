@@ -37,7 +37,7 @@
 #include "display_change_listener.h"
 #include "display_info.h"
 #include "future.h"
-#include "include/core/SkRegion.h"
+#include "core/SkRegion.h"
 #include "interfaces/include/ws_common.h"
 #include "mission_snapshot.h"
 #include "scb_session_handler.h"

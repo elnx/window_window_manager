@@ -21,10 +21,10 @@
 #include <refbase.h>
 #include <vector>
 
-#include "include/core/SkPath.h"
-#include "include/core/SkMatrix.h"
-#include "include/core/SkPathMeasure.h"
-#include "include/utils/SkParsePath.h"
+#include "core/SkPath.h"
+#include "core/SkMatrix.h"
+#include "core/SkPathMeasure.h"
+#include "utils/SkParsePath.h"
 
 #include "cutout_info.h"
 #include "dm_common.h"
