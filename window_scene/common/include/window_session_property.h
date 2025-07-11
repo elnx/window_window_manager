@@ -262,8 +262,8 @@ public:
     /*
      * Window Lifecycle
      */
-    void SetUseControlStateToProperty(bool isUseControlState);
-    bool GetUseControlStateFromProperty() const;
+    void SetUseControlState(bool isUseControlState);
+    bool GetUseControlState() const;
 
     /*
      * UIExtension

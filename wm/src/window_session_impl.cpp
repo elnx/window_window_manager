@@ -1617,7 +1617,7 @@ void WindowSessionImpl::NotifyForegroundInteractiveStatus(bool interactive)
     if (IsWindowSessionInvalid() || state_ != WindowState::STATE_SHOWN) {
         return;
     }
-    bool useControlState = property_->GetUseControlStateFromProperty();
+    bool useControlState = property_->GetUseControlState();
     if (useControlState && interactive) {
         TLOGI(WmsLogTag::WMS_LIFE, "app is in control state, no need notify new resume");
         NotifyAfterResumed();
@@ -1638,9 +1638,11 @@ void WindowSessionImpl::NotifyForegroundInteractiveStatus(bool interactive)
 
 void WindowSessionImpl::NotifyAppUseControlStatus(bool isUseControl)
 {
-    std::lock_guard<std::mutex> lock(appUseControlMutex_);
-    isAppUseControl_ = isUseControl;
-    property_->SetUseControlStateToProperty(isUseControl);
+    {
+        std::lock_guard<std::mutex> lock(appUseControlMutex_);
+        isAppUseControl_ = isUseControl;
+    }
+    property_->SetUseControlState(isUseControl);
 }
 
 void WindowSessionImpl::NotifyLifecyclePausedStatus()
@@ -4937,7 +4939,7 @@ void WindowSessionImpl::NotifyAfterLifecycleResumed()
 {
     TLOGI(WmsLogTag::WMS_LIFE, "in");
     std::lock_guard<std::recursive_mutex> lockListener(windowStageLifeCycleListenerMutex_);
-    bool useControlState = property_->GetUseControlStateFromProperty();
+    bool useControlState = property_->GetUseControlState();
     if (useControlState) {
         auto lifecycleListeners = GetListeners<IWindowStageLifeCycle>();
         CALL_LIFECYCLE_LISTENER(AfterLifecyclePaused, lifecycleListeners);
