@@ -2302,7 +2302,7 @@ HWTEST_F(WindowManagerTest, AddSessionBlackList01, TestSize.Level1)
     std::unordered_set<std::string> bundleNames;
     std::unordered_set<std::string> privacyWindowTags;
     ret = WindowManager::GetInstance().AddSessionBlackList(bundleNames, privacyWindowTags);
-    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
 }
 
 /**
@@ -2316,7 +2316,7 @@ HWTEST_F(WindowManagerTest, RemoveSessionBlackList01, TestSize.Level1)
     std::unordered_set<std::string> bundleNames;
     std::unordered_set<std::string> privacyWindowTags;
     ret = WindowManager::GetInstance().RemoveSessionBlackList(bundleNames, privacyWindowTags);
-    EXPECT_EQ(WMError::WM_OK, ret);
+    EXPECT_EQ(WMError::WM_ERROR_INVALID_PERMISSION, ret);
 }
 }
 } // namespace

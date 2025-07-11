@@ -1904,6 +1904,10 @@ WMError SceneSessionManager::RemoveSkipSelfWhenShowOnVirtualScreenList(const std
 WMError SceneSessionManager::SetScreenPrivacyWindowTagSwitch(
     uint64_t screenId, std::vector<std::string> privacyWindowTags, bool enable)
 {
+    if (!SessionPermission::IsSACalling()) {
+        TLOGE(WmsLogTag::WMS_ATTRIBUTE, "permission denied!");
+        return WMError::WM_ERROR_INVALID_PERMISSION;
+    }
     if (enable) {
         for (const auto& privacyWindowTag : privacyWindowTags) {
             ScreenBlackListInfoMap_[screenId].insert({ .privacyWindowTag = privacyWindowTag });
