@@ -80,6 +80,7 @@ private:
     };
     sptr<IWindowLifeCycle> mainWindowLifeCycleListener_ = nullptr;
     std::mutex listenerMutex_;
+    std::mutex updateFbMutex_;
 };
 } // namespace Rosen
 } // namespace OHOS

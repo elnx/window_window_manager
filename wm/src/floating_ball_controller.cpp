@@ -68,6 +68,8 @@ WMError FloatingBallController::UpdateFloatingBall(sptr<FbOption>& option)
         TLOGE(WmsLogTag::WMS_SYSTEM, "option or window is nullptr");
         return WMError::WM_ERROR_FB_STATE_ABNORMALLY;
     }
+
+    std::lock_guard<std::mutex> lock(updateFbMutex_);
     fbOption_ = option;
     FloatingBallTemplateBaseInfo fbTemplateBaseInfo;
     fbOption_->GetFbTemplateBaseInfo(fbTemplateBaseInfo);
