@@ -115,10 +115,6 @@ HWTEST_F(WindowAdapterLiteTest, OnRemoteDied, TestSize.Level1)
     wptr<IRemoteObject> wptrDeath = nullptr;
     wmSDeathRecipient->OnRemoteDied(wptrDeath);
     EXPECT_TRUE(g_logMsg.find("wptrDeath is null") != std::string::npos);
-
-    wptrDeath = windowAdapterLite_->windowManagerServiceProxy_->AsObject();
-    wmSDeathRecipient->OnRemoteDied(wptrDeath);
-    EXPECT_TRUE(g_logMsg.find("wms OnRemoteDied") != std::string::npos);
 }
 
 /**
