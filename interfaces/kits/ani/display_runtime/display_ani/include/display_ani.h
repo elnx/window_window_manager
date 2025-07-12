@@ -26,8 +26,8 @@ class DisplayAni {
 public:
     explicit DisplayAni(const sptr<Display>& display);
 
-    static void getCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutInfoObj);
-    static void getAvailableArea(ani_env* env, ani_object obj, ani_object availableAreaObj);
+    static void GetCutoutInfo(ani_env* env, ani_object obj, ani_object cutoutInfoObj);
+    static void GetAvailableArea(ani_env* env, ani_object obj, ani_object availableAreaObj);
     static ani_boolean HasImmersiveWindow(ani_env* env, ani_object obj);
     static void RegisterCallback(ani_env* env, ani_object obj, ani_string type, ani_ref aniCallback);
     static void UnRegisterCallback(ani_env* env, ani_object obj, ani_string type, ani_ref aniCallback);
