@@ -95,6 +95,7 @@ public:
     virtual ScreenPowerState GetScreenPower();
     virtual sptr<ScreenInfo> GetScreenInfo(ScreenId screenId);
     virtual DMError GetAllScreenInfos(std::vector<sptr<ScreenInfo>>& screenInfos);
+    virtual void SynchronizePowerStatus(ScreenPowerState state);
 private:
     static inline SingletonDelegator<ScreenManagerAdapterLite> delegator;
 };

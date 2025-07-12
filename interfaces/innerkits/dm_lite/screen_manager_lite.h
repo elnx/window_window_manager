@@ -132,6 +132,13 @@ public:
     bool SetScreenPowerForAll(ScreenPowerState state, PowerStateChangeReason reason);
 
     /**
+     * @brief Synchronize the screen state in power mansger.
+     *
+     * @param state State of the screen.
+     */
+    bool SynchronizePowerStatus(ScreenPowerState state);
+
+    /**
      * @brief Get screen power state.
      *
      * @param screenId Screen id.

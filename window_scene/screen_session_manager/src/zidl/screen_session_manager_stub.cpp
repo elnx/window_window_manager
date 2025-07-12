@@ -1315,6 +1315,11 @@ int32_t ScreenSessionManagerStub::OnRemoteRequest(uint32_t code, MessageParcel& 
             }
             break;
         }
+        case DisplayManagerMessage::TRANS_ID_SYNCHRONIZED_POWER_STATUS: {
+            ScreenPowerState state = static_cast<ScreenPowerState>(data.ReadUint32());
+            SynchronizePowerStatus(state);
+            break;
+        }
         default:
             TLOGW(WmsLogTag::DMS, "unknown transaction code");
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
