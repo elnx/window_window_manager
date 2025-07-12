@@ -224,8 +224,8 @@ HWTEST_F(UtilsAllTest, ConvertErrorToCode, TestSize.Level1)
     EXPECT_EQ(ConvertErrorToCode(WMError::WM_OK), WmErrorCode::WM_OK);
     EXPECT_EQ(ConvertErrorToCode(WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED),
         WmErrorCode::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED);
-    WMError error = static_cast<WMError>(-1);
-    EXPECT_EQ(ConvertErrorToCode(error), WmErrorCode::WM_ERROR_SYSTEM_ABNORMALLY);
+    WMError error = static_cast<WMError>(static_cast<int>(WMError::WM_ERROR_FB_RESTORE_MAIN_WINDOW_FAILED) + 1);
+    EXPECT_EQ(ConvertErrorToCode(error), WmErrorCode::WM_ERROR_FB_UPDATE_TEMPLATE_TYPE_DENIED);
 }
 
 /**
