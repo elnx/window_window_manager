@@ -265,7 +265,7 @@ HWTEST_F(WindowSessionImplTest5, RegisterWindowRotationChangeListener, Function 
     window->windowRotationChangeListeners_[window->property_->GetPersistentId()] = holder;
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ret = window->RegisterWindowRotationChangeListener(listener);
-    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICENOT_SUPPORT);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     ret = window->RegisterWindowRotationChangeListener(listener);
@@ -302,7 +302,7 @@ HWTEST_F(WindowSessionImplTest5, UnregisterWindowRotationChangeListener, Functio
     window->windowRotationChangeListeners_[window->property_->GetPersistentId()] = holder;
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PC_WINDOW;
     ret = window->UnregisterWindowRotationChangeListener(listener);
-    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICENOT_SUPPORT);
+    EXPECT_EQ(ret, WMError::WM_ERROR_DEVICE_NOT_SUPPORT);
 
     window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
     ret = window->UnregisterWindowRotationChangeListener(listener);
