@@ -455,4 +455,10 @@ void ScreenManagerLite::OnRemoteDied()
     pImpl_->OnRemoteDied();
 }
 
+void ScreenManagerLite::SynchronizePowerStatus(ScreenPowerState state)
+{
+    TLOGD(WmsLogTag::DMS, "state: %{public}u", state);
+    SingletonContainer::Get<ScreenManagerAdapterLite>().SynchronizePowerStatus(state);
+}
+
 } // namespace OHOS::Rosen

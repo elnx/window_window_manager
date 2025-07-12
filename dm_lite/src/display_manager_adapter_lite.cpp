@@ -357,4 +357,11 @@ bool DisplayManagerAdapterLite::GetKeyboardState()
 
     return displayManagerServiceProxy_->GetKeyboardState();
 }
+
+void ScreenManagerAdapterLite::SynchronizePowerStatus(ScreenPowerState state)
+{
+    INIT_PROXY_CHECK_RETURN();
+
+    displayManagerServiceProxy_->SynchronizePowerStatus(state);
+}
 } // namespace OHOS::Rosen
