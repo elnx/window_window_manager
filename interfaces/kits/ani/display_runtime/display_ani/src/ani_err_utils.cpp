@@ -147,7 +147,7 @@ ani_status AniErrUtils::CreateBusinessError(ani_env* env, int32_t error, std::st
 {
     TLOGI(WmsLogTag::DMS, "[ANI] in");
     ani_class aniClass;
-    ani_status status = env->FindClass("L@ohos/display/BusinessError;", &aniClass);
+    ani_status status = env->FindClass("L@ohos/base/BusinessError;", &aniClass);
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] class not found, status:%{public}d", static_cast<int32_t>(status));
         return status;
@@ -165,13 +165,11 @@ ani_status AniErrUtils::CreateBusinessError(ani_env* env, int32_t error, std::st
         TLOGE(WmsLogTag::DMS, "[ANI] fail to new err, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
-    status = env->Object_SetFieldByName_Int(*err, "<property>code", static_cast<ani_int>(error));
+    status = env->Object_SetFieldByName_Double(*err, "code", static_cast<ani_double>(error));
     if (status != ANI_OK) {
         TLOGE(WmsLogTag::DMS, "[ANI] fail to set code, status:%{public}d", static_cast<int32_t>(status));
         return status;
     }
-    status = env->Object_SetFieldByName_Int(*err, "<property>code", static_cast<ani_int>(error));
-    
     return ANI_OK;
 }
 
