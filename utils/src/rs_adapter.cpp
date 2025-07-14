@@ -459,8 +459,10 @@ bool RSAdapterUtil::IsClientMultiInstanceEnabled()
 {
     static bool enabled = [] {
         bool value = system::GetParameter("persist.rosen.rsclientmultiinstance.enabled", "0") != "0";
-        TLOGNI(WmsLogTag::WMS_SCB, "RS multi-instance enabled: %{public}d", value);
-        return value;
+        std::string deviceType = system::GetParameter("const.product.devicetype", "");
+        TLOGNI(WmsLogTag::WMS_SCB, "RS multi-instance enabled: %{public}d, deviceType %{public}s", value, deviceType.c_str());
+        bool phone = deviceType == "phone";
+        return value && phone;
     }();
     return enabled;
 }
