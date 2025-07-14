@@ -75,6 +75,7 @@ ohos_shared_library("windowstageani_kit") {
     "bundle_framework:appexecfwk_base",
     "c_utils:utils",
     "eventhandler:libeventhandler",
+    "form_fwk:form_manager",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "image_framework:image",

@@ -75,6 +75,7 @@
           "resource_management",
           "resource_schedule_service",
           "imf",
+          "form_fwk",
           "frame_aware_sched",
           "memmgr",
           "data_share",
