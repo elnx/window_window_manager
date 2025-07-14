@@ -296,7 +296,7 @@ public:
         int32_t apiVersion = API_VERSION_INVALID) override;
     SystemBarProperty GetSystemBarPropertyByType(WindowType type) const override;
     WMError SetSystemBarProperty(WindowType type, const SystemBarProperty& property) override;
-    WMError SetLayoutFullScreen(bool status) override;
+    WMError SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow = false) override;
     WMError SetFullScreen(bool status) override;
     WMError UpdateSystemBarProperties(const std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,
         const std::unordered_map<WindowType, SystemBarPropertyFlag>& systemBarPropertyFlags) override;

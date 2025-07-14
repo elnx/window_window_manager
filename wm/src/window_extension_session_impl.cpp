@@ -1533,7 +1533,7 @@ WMError WindowExtensionSessionImpl::SetGestureBackEnabled(bool enable)
     return WMError::WM_OK;
 }
 
-WMError WindowExtensionSessionImpl::SetLayoutFullScreen(bool status)
+WMError WindowExtensionSessionImpl::SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow)
 {
     TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] status %{public}d",
         GetWindowId(), GetWindowName().c_str(), static_cast<int32_t>(status));

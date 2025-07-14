@@ -171,7 +171,7 @@ public:
     bool IsFullScreen() const override;
     bool IsLayoutFullScreen() const override;
     virtual WMError UpdateSystemBarProperty(bool status);
-    WMError SetLayoutFullScreen(bool status) override;
+    WMError SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow = false) override;
     WMError SetFullScreen(bool status) override;
     bool IsSystemWindow() const override { return WindowHelper::IsSystemWindow(GetType()); }
     bool IsAppWindow() const override { return WindowHelper::IsAppWindow(GetType()); }

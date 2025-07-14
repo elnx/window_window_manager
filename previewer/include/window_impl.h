@@ -94,7 +94,7 @@ public:
     virtual WMError GetSystemBarProperties(std::map<WindowType, SystemBarProperty>& properties) override;
     void UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool systemBarEnableAnimation,
         SystemBarProperty& property) override;
-    virtual WMError SetLayoutFullScreen(bool status) override;
+    virtual WMError SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow = false) override;
     virtual WMError SetFullScreen(bool status) override;
     virtual const Transform& GetTransform() const override;
     virtual WMError UpdateSurfaceNodeAfterCustomAnimation(bool isAdd) override;

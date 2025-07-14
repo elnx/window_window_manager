@@ -2798,7 +2798,7 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreenByApiVersion(bool status)
     return WMError::WM_OK;
 }
 
-WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
+WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow)
 {
     TLOGI(WmsLogTag::WMS_IMMS, "win [%{public}u %{public}s] status %{public}d",
         GetWindowId(), GetWindowName().c_str(), static_cast<int32_t>(status));
@@ -2810,15 +2810,21 @@ WMError WindowSceneSessionImpl::SetLayoutFullScreen(bool status)
         return WMError::WM_OK;
     }
 
-    if (IsPcOrPadFreeMultiWindowMode() && property_->IsAdaptToImmersive()) {
-        SetLayoutFullScreenByApiVersion(status);
-        // compatibleMode app may set statusBarColor before ignoreSafeArea
-        auto systemBarProperties = property_->GetSystemBarProperty();
-        if (status && systemBarProperties.find(WindowType::WINDOW_TYPE_STATUS_BAR) != systemBarProperties.end()) {
-            auto statusBarProperty = systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR];
-            HookDecorButtonStyleInCompatibleMode(statusBarProperty.contentColor_);
+    if (IsPcOrPadFreeMultiWindowMode()) {
+        if (property_->IsAdaptToImmersive()) {
+            SetLayoutFullScreenByApiVersion(status);
+            // compatibleMode app may set statusBarColor before ignoreSafeArea
+            auto systemBarProperties = property_->GetSystemBarProperty();
+            if (status && systemBarProperties.find(WindowType::WINDOW_TYPE_STATUS_BAR) != systemBarProperties.end()) {
+                auto statusBarProperty = systemBarProperties[WindowType::WINDOW_TYPE_STATUS_BAR];
+                HookDecorButtonStyleInCompatibleMode(statusBarProperty.contentColor_);
+            }
+            return WMError::WM_OK;
+        } else if (isIgnoreFreeMultWindow) {
+            TLOGE(WmsLogTag::WMS_IMMS, "id:%{public}u device not support", GetWindowId());
+            SetLayoutFullScreenByApiVersion(status);
+            return WMError::WM_OK;
         }
-        return WMError::WM_OK;
     }
 
     bool preStatus = property_->IsLayoutFullScreen();
@@ -6029,7 +6035,11 @@ WMError WindowSceneSessionImpl::SetImmersiveModeEnabledState(bool enable)
     if (!WindowHelper::IsMainWindow(curWindowType) && !WindowHelper::IsSubWindow(curWindowType)) {
         return WMError::WM_ERROR_INVALID_WINDOW;
     }
-
+    if (IsPcOrPadFreeMultiWindowMode()) {
+        SetLayoutFullScreenByApiVersion(enable);
+        TLOGE(WmsLogTag::WMS_IMMS, "id: %{public}u device not support", GetWindowId());
+        return WMError::WM_OK;
+    }
     enableImmersiveMode_ = enable;
     hostSession->OnLayoutFullScreenChange(enableImmersiveMode_);
     AAFwk::Want want;

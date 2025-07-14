@@ -146,7 +146,7 @@ public:
     /*
      * Immersive
      */
-    WMError SetLayoutFullScreen(bool status) override;
+    WMError SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow = false) override;
     WMError SetImmersiveModeEnabledState(bool enable) override;
     bool GetImmersiveModeEnabledState() const override;
     WMError UpdateSystemBarProperties(const std::unordered_map<WindowType, SystemBarProperty>& systemBarProperties,

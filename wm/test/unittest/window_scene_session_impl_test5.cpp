@@ -2083,6 +2083,78 @@ HWTEST_F(WindowSceneSessionImplTest5, GetConfigurationFromAbilityInfo, TestSize.
 }
 
 /**
+ * @tc.name: SetLayoutFullScreen_IsPcOrPadFreeMultiWindowMode
+ * @tc.desc: SetLayoutFullScreen
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SetLayoutFullScreen_IsPcOrPadFreeMultiWindowMode, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetLayoutFullScreen_IsPcOrPadFreeMultiWindowMode");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    window->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+
+    std::shared_ptr<AbilityRuntime::AbilityContextImpl> context =
+        std::make_shared<AbilityRuntime::AbilityContextImpl>();
+    std::shared_ptr<AppExecFwk::AbilityInfo> info = std::make_shared<AppExecFwk::AbilityInfo>();
+    context->SetAbilityInfo(info);
+    window->context_ = context;
+    sptr<CompatibleModeProperty> compatibleModeProperty = sptr<CompatibleModeProperty>::MakeSptr();
+    compatibleModeProperty->SetIsAdaptToImmersive(true);
+    window->property_->SetCompatibleModeProperty(compatibleModeProperty);
+    EXPECT_EQ(WMError::WM_OK, window->SetLayoutFullScreen(true, true));
+    EXPECT_TRUE(window->isIgnoreSafeArea_);
+    window->isIgnoreSafeArea_ = false;
+
+    compatibleModeProperty->SetIsAdaptToImmersive(false);
+    EXPECT_EQ(WMError::WM_OK, window->SetLayoutFullScreen(true, true));
+    EXPECT_TRUE(window->isIgnoreSafeArea_);
+
+    EXPECT_EQ(WMError::WM_OK, window->SetLayoutFullScreen(false, true));
+    EXPECT_FALSE(window->isIgnoreSafeArea_);
+
+    EXPECT_EQ(WMError::WM_OK, window->SetLayoutFullScreen(false, false));
+    EXPECT_FALSE(window->isIgnoreSafeArea_);
+
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PHONE_WINDOW;
+    EXPECT_EQ(WMError::WM_OK, window->SetLayoutFullScreen(true, false));
+    EXPECT_TRUE(window->isIgnoreSafeArea_);
+}
+
+/**
+ * @tc.name: SetImmersiveModeEnabledState_IsPcOrPadFreeMultiWindowMode
+ * @tc.desc: SetImmersiveModeEnabledState
+ * @tc.type: FUNC
+ */
+HWTEST_F(WindowSceneSessionImplTest5, SetImmersiveModeEnabledState_IsPcOrPadFreeMultiWindowMode, TestSize.Level1)
+{
+    sptr<WindowOption> option = sptr<WindowOption>::MakeSptr();
+    option->SetWindowName("SetImmersiveModeEnabledState_IsPcOrPadFreeMultiWindowMode");
+    option->SetWindowType(WindowType::WINDOW_TYPE_APP_MAIN_WINDOW);
+    sptr<WindowSceneSessionImpl> window = sptr<WindowSceneSessionImpl>::MakeSptr(option);
+    SessionInfo sessionInfo = { "CreateTestBundle", "CreateTestModule", "CreateTestAbility" };
+    sptr<SessionMocker> session = sptr<SessionMocker>::MakeSptr(sessionInfo);
+    window->hostSession_ = session;
+    window->property_->SetPersistentId(1);
+    window->windowSystemConfig_.freeMultiWindowEnable_ = true;
+    window->windowSystemConfig_.freeMultiWindowSupport_ = true;
+    window->windowSystemConfig_.windowUIType_ = WindowUIType::PAD_WINDOW;
+
+    EXPECT_EQ(WMError::WM_OK, window->SetImmersiveModeEnabledState(true));
+    EXPECT_TRUE(window->isIgnoreSafeArea_);
+
+    EXPECT_EQ(WMError::WM_OK, window->SetImmersiveModeEnabledState(false));
+    EXPECT_FALSE(window->isIgnoreSafeArea_);
+}
+
+/**
  * @tc.name: TestMoveWindowToGlobalDisplay
  * @tc.desc: Test MoveWindowToGlobalDisplay under multiple conditions
  * @tc.type: FUNC

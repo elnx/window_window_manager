@@ -486,7 +486,7 @@ void WindowImpl::UpdateSpecificSystemBarEnabled(bool systemBarEnable, bool syste
     }
 }
 
-WMError WindowImpl::SetLayoutFullScreen(bool status)
+WMError WindowImpl::SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow)
 {
     isIgnoreSafeArea_ = status;
     NotifySetIgnoreSafeArea(status);

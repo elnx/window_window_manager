@@ -1363,7 +1363,7 @@ public:
      * @param status
      * @return WMError
      */
-    virtual WMError SetLayoutFullScreen(bool status) { return WMError::WM_OK; }
+    virtual WMError SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow = false) { return WMError::WM_OK; }
 
     /**
      * @brief Set whether the title bar and dock bar will show, when the mouse hovers over hot area.

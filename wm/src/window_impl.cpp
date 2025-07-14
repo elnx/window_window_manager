@@ -1097,7 +1097,7 @@ WMError WindowImpl::UpdateSystemBarProperty(bool status)
     return ret;
 }
 
-WMError WindowImpl::SetLayoutFullScreen(bool status)
+WMError WindowImpl::SetLayoutFullScreen(bool status, bool isIgnoreFreeMultWindow)
 {
     WLOGI("Window %{public}u status: %{public}u", property_->GetWindowId(), status);
     if (!IsWindowValid() ||
