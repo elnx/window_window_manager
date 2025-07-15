@@ -3271,7 +3271,7 @@ napi_value JsSceneSessionManager::OnHandlePcAppInPadStatus(napi_env env, napi_ca
                                       "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
-    SceneSessionManager::GetInstance().HandlePcAppInPadStatus(eventType, isActive);
+    SceneSessionManager::GetInstance().HandlePcAppInPadStatus(isActive);
     return NapiGetUndefined(env);
 }
 
