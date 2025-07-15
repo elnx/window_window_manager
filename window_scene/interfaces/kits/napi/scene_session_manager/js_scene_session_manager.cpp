@@ -3259,14 +3259,14 @@ napi_value JsSceneSessionManager::OnHandlePcAppInPadStatus(napi_env env, napi_ca
     napi_value argv[DEFAULT_ARG_COUNT] = {nullptr};
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
     if (argc != ARGC_ONE) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Argc is invalid: %{public}zu", argc);
+        TLOGE(WmsLogTag::WMS_LIFE, "Argc is invalid: %{public}zu", argc);
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
                                       "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
     }
     bool isActive = true;
     if (!ConvertFromJsValue(env, argv[ARG_INDEX_ZERO], isActive)) {
-        TLOGE(WmsLogTag::WMS_MULTI_USER, "Failed to convert parameter to isActive");
+        TLOGE(WmsLogTag::WMS_LIFE, "Failed to convert parameter to isActive");
         napi_throw(env, CreateJsError(env, static_cast<int32_t>(WSErrorCode::WS_ERROR_INVALID_PARAM),
                                       "Input parameter is missing or invalid"));
         return NapiGetUndefined(env);
